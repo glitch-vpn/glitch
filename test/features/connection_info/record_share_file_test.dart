@@ -46,6 +46,21 @@ void main() {
     expect(newestWholeLines(['éééé', 'aaaa'], byteLimit: 4), 'aaaa');
   });
 
+  test('a blank tail is not text, and Copy needs the newest line to fit', () {
+    final tooLong = 'x' * (clipboardCopyByteLimit + 1);
+    expect(
+      newestWholeLines([tooLong, '', ''], byteLimit: clipboardCopyByteLimit),
+      isEmpty,
+    );
+    expect(newestLineFitsClipboard([tooLong, '']), isFalse);
+    expect(newestLineFitsClipboard(['short', tooLong]), isFalse);
+    expect(newestLineFitsClipboard([tooLong, 'short']), isTrue);
+    expect(newestLineFitsClipboard(const ['', '']), isFalse);
+    // 30000 code units sits between one and three bytes each.
+    expect(newestLineFitsClipboard(['a' * 30000]), isTrue);
+    expect(newestLineFitsClipboard(['文' * 30000]), isFalse);
+  });
+
   test('names a log file with a UTC timestamp', () {
     expect(
       recordShareFileName(
@@ -141,12 +156,7 @@ void main() {
 
     await RecordShareTarget().copy(lines);
 
-    final text = copied.single;
-    expect(utf8.encode(text).length, lessThanOrEqualTo(clipboardCopyByteLimit));
-    expect(text.split('\n').last, lines.last);
-    expect(text.split('\n').first, isNot(lines.first));
-    expect(lines.join('\n').endsWith(text), isTrue);
-    expect(text, newestWholeLines(lines, byteLimit: clipboardCopyByteLimit));
+    _expectMaximalSuffix(copied.single, lines);
   });
 
   test('share writes every line of a full buffer into the file', () async {
@@ -222,11 +232,7 @@ void main() {
     expect(File(handed.single.path).readAsStringSync(), lines.join('\n'));
 
     await _press(tester, find.widgetWithText(GlitchButton, 'Copy'));
-    expect(
-      copied.single,
-      newestWholeLines(lines, byteLimit: clipboardCopyByteLimit),
-    );
-    expect(copied.single.split('\n').last, lines.last);
+    _expectMaximalSuffix(copied.single, lines);
   });
 
   testWidgets(
@@ -282,13 +288,59 @@ void main() {
       expect(File(file.path).readAsStringSync(), lines.join('\n'));
 
       await _press(tester, find.widgetWithText(GlitchButton, 'Copy'));
-      expect(
-        copied.single,
-        newestWholeLines(lines, byteLimit: clipboardCopyByteLimit),
-      );
+      _expectMaximalSuffix(copied.single, lines);
       expect(copied.single, contains('host-1999.example'));
       expect(copied.single, isNot(contains('host-0.example')));
     },
+  );
+
+  testWidgets('Copy is off when the newest line does not fit', (tester) async {
+    final cache = Directory.systemTemp.createTempSync('record_share_huge');
+    addTearDown(() => cache.deleteSync(recursive: true));
+    final tooLong = 'x' * (clipboardCopyByteLimit + 1);
+
+    await _pumpOpener(
+      tester,
+      cache: cache,
+      handed: [],
+      overrides: const [],
+      keep: (_) {},
+      open:
+          (context, ref) => showRecordShare(
+            context,
+            linesFor: ({required hideAppNames}) => [tooLong, ''],
+            filePrefix: logsShareFilePrefix,
+          ),
+    );
+    await tester.tap(find.text('Open'));
+    await pumpFrames(tester);
+
+    expect(
+      tester
+          .widget<GlitchButton>(find.widgetWithText(GlitchButton, 'Copy'))
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<GlitchButton>(find.widgetWithText(GlitchButton, 'Share'))
+          .onPressed,
+      isNotNull,
+    );
+  });
+}
+
+void _expectMaximalSuffix(String text, List<String> lines) {
+  expect(text, isNotEmpty);
+  expect(utf8.encode(text).length, lessThanOrEqualTo(clipboardCopyByteLimit));
+  expect(text.split('\n').last, lines.last);
+  expect(lines.join('\n').endsWith(text), isTrue);
+  final kept = text.split('\n').length;
+  expect(kept, lessThan(lines.length));
+  final older = lines[lines.length - kept - 1];
+  expect(
+    utf8.encode('$older\n$text').length,
+    greaterThan(clipboardCopyByteLimit),
   );
 }
 

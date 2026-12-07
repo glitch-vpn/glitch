@@ -29,7 +29,8 @@ import '../application/record_share_file.dart';
 ///
 /// Nothing leaves the device before Copy or Share, and closing hands nothing
 /// over. Share writes every line to a file. Copy puts on the clipboard the
-/// newest whole lines that fit [clipboardCopyByteLimit].
+/// newest whole lines that fit [clipboardCopyByteLimit], and is off when the
+/// newest non-empty line does not fit.
 Future<void> showRecordShare(
   BuildContext context, {
   required List<String> Function({required bool hideAppNames}) linesFor,
@@ -143,8 +144,10 @@ class _ShareBody extends StatelessWidget {
   }
 }
 
-/// Copy and Share: two secondaries of equal width, 12 apart, both off while
-/// there is nothing to hand over.
+/// Copy and Share: two secondaries of equal width, 12 apart. Both are off
+/// while there is nothing to hand over. Copy is also off when the newest
+/// non-empty line does not fit [clipboardCopyByteLimit]; Share still sends
+/// the file.
 class _ShareActions extends ConsumerWidget {
   const _ShareActions({required this.lines, required this.filePrefix});
 
@@ -166,7 +169,7 @@ class _ShareActions extends ConsumerWidget {
             block: true,
             confirmsCopy: true,
             onPressed:
-                hasText
+                newestLineFitsClipboard(lines)
                     ? () => unawaited(
                       ref.read(recordShareTargetProvider).copy(lines),
                     )

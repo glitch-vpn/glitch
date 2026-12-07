@@ -34,19 +34,40 @@ Future<T> runOffUiThread<T>(FutureOr<T> Function() computation) =>
     Isolate.run(computation);
 
 /// The newest whole lines whose UTF-8 form fits [byteLimit], oldest first
-/// inside what is kept. A line longer than the limit on its own is left out.
+/// inside what is kept. A line longer than the limit on its own is left out,
+/// and a suffix of only empty lines is not text.
 String newestWholeLines(List<String> lines, {required int byteLimit}) {
   var size = 0;
   var start = lines.length;
+  var keptText = false;
   for (var index = lines.length - 1; index >= 0; index--) {
-    final lineSize = utf8.encode(lines[index]).length;
+    final line = lines[index];
+    final lineSize = utf8.encode(line).length;
     final added = start == lines.length ? lineSize : lineSize + 1;
     if (size + added > byteLimit) break;
     size += added;
     start = index;
+    if (line.isNotEmpty) keptText = true;
   }
-  if (start == lines.length) return '';
+  if (!keptText) return '';
   return lines.sublist(start).join('\n');
+}
+
+/// True when Copy has a newest non-empty line that fits
+/// [clipboardCopyByteLimit]. Older lines are not a reason to enable it:
+/// Copy keeps a trailing run, and a newest line past the limit leaves that
+/// run empty. Three bytes is the most one code unit encodes, and one byte
+/// is the least, so those two comparisons skip encoding the line.
+bool newestLineFitsClipboard(List<String> lines) {
+  for (var index = lines.length - 1; index >= 0; index--) {
+    final line = lines[index];
+    if (line.isEmpty) continue;
+    final units = line.length;
+    if (units * 3 <= clipboardCopyByteLimit) return true;
+    if (units > clipboardCopyByteLimit) return false;
+    return utf8.encode(line).length <= clipboardCopyByteLimit;
+  }
+  return false;
 }
 
 /// `glitch-logs-20261207T171100Z.txt` at [at], in UTC.
