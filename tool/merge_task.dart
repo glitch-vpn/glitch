@@ -7,7 +7,7 @@ import 'dart:io';
 
 const _usage = '''
 usage: dart run tool/merge_task.dart <branch> [--worktrees <folder>] [--card B-NNNN]
-                                     [--goldens] [--keep] [--dry-run [--no-tests]]''';
+                                     [--keep] [--dry-run [--no-tests]]''';
 
 const _targetBranch = 'oss';
 
@@ -17,8 +17,6 @@ const _lockName = 'merge-task.lock';
 const _summaryLineLimit = 10;
 const _failureTailLines = 4;
 const _tailLineWidth = 140;
-
-const _goldenFolder = 'test/golden';
 
 final _cardId = RegExp(r'^B-\d{4}$');
 final _doneHash = RegExp(r' — [0-9a-f]{7,40}(, [0-9a-f]{7,40})*$');
@@ -120,7 +118,6 @@ class _Request {
     required this.branch,
     required this.worktrees,
     required this.card,
-    required this.goldens,
     required this.keep,
     required this.dryRun,
     required this.noTests,
@@ -129,7 +126,6 @@ class _Request {
   final String branch;
   final String? worktrees;
   final String? card;
-  final bool goldens;
   final bool keep;
   final bool dryRun;
   final bool noTests;
@@ -138,15 +134,12 @@ class _Request {
     String? branch;
     String? worktrees;
     String? card;
-    var goldens = false;
     var keep = false;
     var dryRun = false;
     var noTests = false;
     for (var index = 0; index < arguments.length; index++) {
       final argument = arguments[index];
       switch (argument) {
-        case '--goldens':
-          goldens = true;
         case '--keep':
           keep = true;
         case '--dry-run':
@@ -175,7 +168,6 @@ class _Request {
       branch: branch,
       worktrees: worktrees,
       card: card,
-      goldens: goldens,
       keep: keep,
       dryRun: dryRun,
       noTests: noTests,
@@ -524,13 +516,11 @@ class _Merge {
   }
 
   Future<List<String>> _runTests() async {
-    final folders =
-        [
-            for (final entry in Directory('$_checkPath/test').listSync())
-              if (entry is Directory)
-                'test/${entry.uri.pathSegments.lastWhere((name) => name.isNotEmpty)}',
-          ].where((folder) => request.goldens || folder != _goldenFolder).toList()
-          ..sort();
+    final folders = [
+      for (final entry in Directory('$_checkPath/test').listSync())
+        if (entry is Directory)
+          'test/${entry.uri.pathSegments.lastWhere((name) => name.isNotEmpty)}',
+    ]..sort();
     if (folders.isNotEmpty) {
       await _require('tests', _checkPath, ['flutter', 'test', ...folders]);
     }

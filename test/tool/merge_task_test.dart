@@ -150,7 +150,7 @@ void main() {
     expect(repository.calls, contains('flutter analyze'));
     expect(repository.calls, contains('dart run tool/areas.dart --check'));
     expect(repository.calls, contains('dart run slang'));
-    expect(repository.calls, contains('flutter test test/app'));
+    expect(repository.calls, contains('flutter test test/app test/golden'));
   });
 
   test('a failing analyzer merges nothing and exits non-zero', () async {
@@ -194,7 +194,7 @@ void main() {
 
   test('a failing test run merges nothing', () async {
     final before = repository.head('oss');
-    repository.answers['flutter test test/app'] =
+    repository.answers['flutter test test/app test/golden'] =
         (_) => const CommandResult(1, 'Some tests failed.');
 
     final result = await repository.merge([]);
@@ -396,7 +396,7 @@ void main() {
     expect(result.code, 0, reason: result.output);
     expect(repository.head('oss'), before);
     expect(repository.branchExists('feature'), isTrue);
-    expect(repository.calls, contains('flutter test test/app'));
+    expect(repository.calls, contains('flutter test test/app test/golden'));
   });
 
   group('--no-tests', () {
@@ -441,15 +441,8 @@ void main() {
     );
   });
 
-  test('the goldens run only with --goldens', () async {
+  test('every test folder runs, the goldens included', () async {
     await repository.merge(['--dry-run']);
-    expect(
-      repository.calls.where((call) => call.contains('test/golden')),
-      isEmpty,
-    );
-
-    repository.calls.clear();
-    await repository.merge(['--dry-run', '--goldens']);
     expect(repository.calls, contains('flutter test test/app test/golden'));
   });
 

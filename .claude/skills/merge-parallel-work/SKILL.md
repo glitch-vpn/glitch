@@ -11,10 +11,11 @@ belongs to (`--fixup` and an autosquash rebase), and check each commit of a spli
 its own. Git before 2.44 acts on `--autosquash` only with `-i` (`git --version` says which this is):
 `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>` runs it with no editor.
 
-Bring a task's branch in with `dart run tool/merge_task.dart <branch> [--card B-NNNN] [--goldens]
-[--keep] [--dry-run] [--worktrees <dir>]` from the main checkout on `oss`. It rebases the branch in a
-check worktree, runs `flutter analyze` and the areas check on every commit and the generators and the
-tests at the tip, and fast-forwards `oss` only when every step exited 0; then it removes the worktrees
+Bring a task's branch in with `dart run tool/merge_task.dart <branch> [--card B-NNNN] [--keep]
+[--dry-run] [--worktrees <dir>]` from the main checkout on `oss`. It rebases the branch in a check
+worktree, runs `flutter analyze` and the areas check on every commit and the generators and every test
+folder at the tip, the goldens included (about two minutes; a card's builder judging that nothing drawn
+moved let a lost line through once, 2026-12-07), and fast-forwards `oss` only when every step exited 0; then it removes the worktrees
 and the branch, and with `--card` moves the card's line to Done. It prints at most ten lines and names
 a log with the rest. A failed step leaves the check worktree and merges nothing; a held
 `.git/merge-task.lock` means another merge is running. Never merge by a hand script that does not read
