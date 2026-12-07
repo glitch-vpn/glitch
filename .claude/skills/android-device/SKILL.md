@@ -71,6 +71,14 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   the tun in `ip link`.
   Android 10 (the TV stick) prints the VPN as `Transports: WIFI|VPN` beside Wi-Fi, so count `type: VPN`
   rather than grep for `Transports: VPN`.
+- Which network the plugin's service follows: in `dumpsys connectivity` the app's request (`RequestorPkg:` the app
+  id, `LISTEN_FOR_BEST` from Android 12) sits under the Wi-Fi or cellular `NetworkAgentInfo`, never the VPN's, and
+  the VPN's `underlying{[N]}` names that network. Check both after any change to how the service follows networks:
+  the default-network callback once handed the app its own VPN, and only this showed it (B-0678, a Pixel 9).
+- Whether traffic comes back after a network switch, second by second: a loop in `adb shell` that starts, once a
+  second, `GET /` to `1.1.1.1:80` through `nc` under `timeout 4` and logs ok or fail (the shell user is inside the
+  tunnel), with Wi-Fi turned off and on by `svc wifi disable` and `enable`. From Git Bash set `MSYS_NO_PATHCONV=1`,
+  or `/sdcard` and `/data/local/tmp` are rewritten into Windows paths.
 - Whether an app's traffic is in the tunnel: MIUI refuses `run-as <package> cat /proc/<pid>/net/tcp6`.
   `dumpsys connectivity` lists the apps the VPN network carries under `Uids:`, and
   `dumpsys netstats detail` shows a UID's bytes under an ident of `type=17` (the VPN) when they went

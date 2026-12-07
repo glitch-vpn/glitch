@@ -265,10 +265,12 @@ mihomo it parses the session's config again, closes the old proxies and the flow
 server, and applies it without touching the TUN, so direct and LAN traffic stays up. Either way the gRPC,
 HTTP/2 and QUIC transports redial on the network the device has now; a socket that died silently on a
 network that went away would otherwise be noticed only by TCP, minutes later. On Android the plugin's
-service also follows the default network while it holds a tunnel (plugin v0.2.44): it names that network
-as the VPN's underlying one on every change, and about 1 s after the default becomes a different network it
-calls the same reset through JNI. The app adds nothing to either; Home says «Reconnecting» while the link
-reads down (`linkLostProvider`).
+service also follows the network beneath the tunnel while it holds one (plugin v0.2.45): the best network
+that is not a VPN, since from Android 9 the default-network callback hands a VPN app its own VPN. It names
+that network as the VPN's underlying one on every change, and about 1 s after it becomes a different
+network it calls the same reset through JNI; a gRPC connection left on mobile data when Wi-Fi returns
+would otherwise stay silent until the liveness reset. The app adds nothing to either; Home says
+«Reconnecting» while the link reads down (`linkLostProvider`).
 
 ### IPv6 through an exit without it
 
