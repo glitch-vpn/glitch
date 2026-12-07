@@ -440,7 +440,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	@override String get share => 'Поделиться';
 	@override late final _Translations$serverSelection$shareRows$ru shareRows = _Translations$serverSelection$shareRows$ru._(_root);
 	@override String get change => 'Сменить';
-	@override String get unencrypted => 'без шифрования';
+	@override String get unencrypted => 'не защищено';
 	@override late final _Translations$serverSelection$table$ru table = _Translations$serverSelection$table$ru._(_root);
 }
 
@@ -2707,7 +2707,7 @@ extension on TranslationsRu {
 			'serverSelection.shareRows.link' => 'Ссылка',
 			'serverSelection.shareRows.config' => 'Конфиг',
 			'serverSelection.change' => 'Сменить',
-			'serverSelection.unencrypted' => 'без шифрования',
+			'serverSelection.unencrypted' => 'не защищено',
 			'serverSelection.table.server' => 'Сервер',
 			'serverSelection.table.ping' => 'Пинг',
 			'serverSelection.table.updated' => 'Обновлён',

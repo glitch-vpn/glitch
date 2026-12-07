@@ -326,7 +326,7 @@
       "config": "Konfiguration"
     },
     "change": "Ändern",
-    "unencrypted": "unverschlüsselt",
+    "unencrypted": "ungesichert",
     "table": {
       "server": "Server",
       "ping": "Ping",

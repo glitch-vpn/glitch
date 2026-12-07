@@ -344,7 +344,7 @@
       "config": "Конфиг"
     },
     "change": "Сменить",
-    "unencrypted": "без шифрования",
+    "unencrypted": "не защищено",
     "table": {
       "server": "Сервер",
       "ping": "Пинг",
