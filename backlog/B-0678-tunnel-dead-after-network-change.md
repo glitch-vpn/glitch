@@ -57,7 +57,7 @@ xray's per-flow `grpc: creating connection` with no dial error); the investigati
 `netswitch/`, with v2rayNG's and SFA's monitors in `ext/`).
 
 2026-12-07, the person's answers: reconnecting by hand brings it back at once; it breaks both when Wi-Fi drops and when
-it comes back; whether it recovers by itself, and after how long, is being tested.
+it comes back; it did not recover by itself within 3–4 minutes.
 
 ## Notes
 «Connecting lags», the person's other symptom, needs a log of a connect: not explained here. Questions for the person:
