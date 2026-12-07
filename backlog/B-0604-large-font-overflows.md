@@ -29,3 +29,22 @@ Info › Logs overflows by 4.0 on the bottom, the message line cut under the str
 The phone's row is a fixed 48 (`_PhoneLogRow.height`, `logs_view.dart:531`) handed to the list as its row height, so
 any scale above 1.0 overflows; a common setting meets it, not only the large ones, which makes it more than cosmetic.
 The desktop row (`LogRow.height`) and the Inspector's rows are built the same way and are to be checked with it.
+
+## Card
+Goal: at the system's text scales (×1.15, ×1.3, ×1.6, ×2.0) no row of Info › Logs (phone `_PhoneLogRow`, desktop
+`LogRow`), of the Routing Inspector (`InspectorRow`, `TouchInspectorRow`) or of the K22 connection card overflows; a
+row keeps its design height at ×1.0 and grows with the text above it, and the K22 row ellipsises or wraps as its frame
+says.
+Out of scope: other screens (B-0167 is the sweep); the rows' content and layout at ×1.0.
+Domains: app-ui.
+Contract: one mechanism for a list row's fixed extent under text scaling, in `lib/core/` (beside the other list
+helpers), used by every list above: the design height at ×1.0 plus what the row's text lines grow by under the
+context's `TextScaler`, so the list keeps a fixed extent and stays lazy over 2000 rows. No per-screen constants for
+other scales.
+Design: none new — the rows' frames stay; B-0167's rule is that a row grows with the system's text.
+Copy: none.
+Flows: from `dart run tool/areas.dart --files` on the changed paths.
+Done when: widget tests pump each list at ×1.0, ×1.15, ×1.3, ×1.6 and ×2.0 on the phone and the desktop shells and
+find no overflow (the overflow collector the settings tests use); the goldens at ×1.0 do not move; `flutter analyze`
+clean; areas `--check`.
+Base: oss at `dad812b9e`.
