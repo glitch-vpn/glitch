@@ -88,7 +88,7 @@ and run `apply.py`, never the card's file.
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Простая разметка и ссылки в тексте уведомления — курсив, полужирный, ссылки https и http, полный адрес до открытия, предупреждение с хостом и адресом, QR на TV, простой текст в шторке; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
 - **K49** `design/cross-platform/cards/K49-tray.jsx:243` — Окно и трей (Windows) — переключатели «Minimize to tray on close» и «Launch at sign-in», значок трея в четырёх состояниях, подсказка, меню по правому клику, уведомление первого закрытия; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
 - **K50** `design/cross-platform/cards/K50-own-traffic.jsx:140` — Собственный трафик приложения — одна настройка пути для обновлений, проверки выпуска и имён серверов: строка в обеих глубинах, выбор с одним раскрытым исключением, тост «не отвечает» и найденная строка (B-0460); rules `design/cross-platform/cards/K50-own-traffic.rules.md`; approved 2026-12-05 B-0460
-- **K51** `design/cross-platform/cards/K51-autostart.jsx:174` — Автозапуск — переключатель «Start automatically» в Connection, выключен по умолчанию; под ним, пока включён, разрешения с состоянием из системы и путём к выдаче; две строки окна обновления (B-0672); rules `design/cross-platform/cards/K51-autostart.rules.md`; proposal B-0672
+- **K51** `design/cross-platform/cards/K51-autostart.jsx:176` — Автозапуск — переключатель «Start automatically» в Connection, выключен по умолчанию; под ним, пока включён, разрешения с состоянием из системы и путём к выдаче; две строки окна обновления (B-0672); rules `design/cross-platform/cards/K51-autostart.rules.md`; proposal B-0672
 
 ## Frames
 
@@ -1696,15 +1696,15 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/cards/K51-autostart.jsx`
 
-- `autostartReady` :60 — The tunnel comes back by itself only when the switch is on and every need of the platform reads granted: an unread state counts as not granted. — used by GM4, GM5
-- `AutostartNeedRow` :67 — One need as a row under the switch: its glyph and label, the state read from the system as the second line. — used by K51, GM1, GM2, GM3, GM6, GB1, TV158, TV159
-- `AutostartSwitchRow` :86 — The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3 toggler; the whole row toggles. — used by K51, GM1, GM2, GM3, GM6, GB1, TV158, TV159
-- `ConnectOnLaunchRow` :91 — Connect on launch's row: the glyph, the label, its one line, the F3 toggler; the whole row toggles. — used by K51, GM1, GM2, GM3, GM6, GB1, TV158, TV159
-- `AutostartGroup` :98 — The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the tunnel starts without a tap on Connect. — used by K51, GM1, GM2, GM3, GM6, GB1
-- `TvAutostartRows` :113 — used by K51, TV158, TV159
-- `AutostartUpdateLine` :148 — used by K51, GM4, GM5, GM7, TV160
-- `AutostartUpdateWindow` :162 — The window at its Install step, Android's installer dismissed, as Install opens it again. — used by K51, GM4, GM5, GM7
-- `autostartColumn` :169 — used by K51
+- `autostartReady` :62 — The tunnel comes back by itself only when the switch is on and every need of the platform reads granted: an unread state counts as not granted. — used by GM4, GM5
+- `AutostartNeedRow` :69 — One need as a row under the switch: its glyph and label, the state read from the system as the second line. — used by K51, GM1, GM2, GM3, GM6, GB1, TV158, TV159
+- `AutostartSwitchRow` :88 — The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3 toggler; the whole row toggles. — used by K51, GM1, GM2, GM3, GM6, GB1, TV158, TV159
+- `ConnectOnLaunchRow` :93 — Connect on launch's row: the glyph, the label, its one line, the F3 toggler; the whole row toggles. — used by K51, GM1, GM2, GM3, GM6, GB1, TV158, TV159
+- `AutostartGroup` :100 — The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the tunnel starts without a tap on Connect. — used by K51, GM1, GM2, GM3, GM6, GB1
+- `TvAutostartRows` :115 — used by K51, TV158, TV159
+- `AutostartUpdateLine` :150 — used by K51, GM4, GM5, GM7, TV160
+- `AutostartUpdateWindow` :164 — The window at its Install step, Android's installer dismissed, as Install opens it again. — used by K51, GM4, GM5, GM7
+- `autostartColumn` :171 — used by K51
 
 ### `design/cross-platform/cards/K6-supported-formats.jsx`
 

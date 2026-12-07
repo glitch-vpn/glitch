@@ -8,11 +8,13 @@
 // The strings are drafts for the copywriter. Alone, the switch brings back the tunnel that was up before the system's
 // start and otherwise does nothing; with Connect on launch on it connects at every start (AUTOSTART_CASES). The
 // description names the system's start alone, the same on every device (the person, 2026-12-07, q127): an in-app update
-// is a start the switch helps, and the update window says so.
+// is a start the switch helps, and the update window says so. «With the device», not «when it turns on»: a phone or a
+// tablet starts the app after the first unlock, when the keystore releases the database's key; a TV, with no lock, at
+// power-on.
 const AUTOSTART = {
   icon: 'power_settings_new',
   label: 'Start automatically',
-  description: 'Starts when the device turns on',
+  description: 'Starts with the device',
 };
 
 // The block's other switch (B-0474): connect to the selected server at every start of the app — the user opening it,

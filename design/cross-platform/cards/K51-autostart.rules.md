@@ -9,11 +9,19 @@ Status: proposal B-0672
   запуск, но второстепенный: переключатель ему помогает, а окно обновления говорит об этом само. На телефоне
   переключатель тоже запускает приложение при включении; Always-on VPN (строка Kill switch) остаётся системным путём
   рядом, не вместо.
+- Телефон и планшет: собственный запуск приложения — после первой разблокировки, не при самом включении. Конфиги
+  лежат в зашифрованной базе, ключ которой хранилище ключей Android отдаёт только после первой разблокировки
+  (LOCKED_BOOT_COMPLETED приложению не поможет). TV блокировки не имеет и стартует при включении.
+- Always-on VPN Android тоже запускает приложение при загрузке и может держать трафик закрытым, пока туннель не
+  поднят («Block connections without VPN»). Где включено и то и другое, запуск один: кто пришёл первым, тот и
+  поднимает туннель, второй видит поднятый и ничего не делает — второго туннеля нет. Always-on живёт в строке Kill
+  switch (K15), под этим блоком: там его состояние и ↗ в настройки VPN Android.
 - Имя (черновик для копирайтера): «Start automatically». Отвергнуто: «Autostart» — так MIUI зовёт своё разрешение,
   строка которого стоит под переключателем, и две строки с одним словом читались бы как одна настройка;
   «Auto-reconnect» — читается как переподключение после обрыва сети, которое приложение делает и так (Reconnecting).
-- Описание одной строкой, одно на всех устройствах — запуск системой: «Starts when the device turns on» (черновик;
-  слова копирайтера). Обновления не названы (q127). Отвергнуто: «Restores the VPN after app updates» — делало
+- Описание одной строкой, одно на всех устройствах — запуск системой: «Starts with the device» (черновик; слова
+  копирайтера). Обновления не названы (q127). Не «when the device turns on»: на телефоне и планшете запуск ждёт
+  первой разблокировки, и буквальное «при включении» обещало бы то, чего нет. Отвергнуто: «Restores the VPN after app updates» — делало
   второстепенный запуск главным; отдельные описания телефона и TV — запуск теперь один и тот же.
 - Иконка power_settings_new — та же, что у «Launch at sign-in» на Windows (K49): одно понятие, один знак.
 
@@ -98,7 +106,7 @@ Status: proposal B-0672
 ## Слова (черновики для копирайтера)
 
 - Connect on launch; Connects whenever the app starts.
-- Start automatically; Starts when the device turns on.
+- Start automatically; Starts with the device.
 - VPN connection — Allowed, Not allowed; Battery usage — Unrestricted, Optimized; Notifications — On, Off;
   Autostart — On, Off, Can't be checked.
 - The VPN stops during the install. Open the app to reconnect.; Settings › Connection › Start automatically.
