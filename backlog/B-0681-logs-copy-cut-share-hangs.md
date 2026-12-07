@@ -35,3 +35,25 @@ Where the cut to about 115 lines happens — the app, Android's clipboard, or th
 into — is not known; find it before choosing Copy's limit. Weighed (the person's proposal, Share as a file): right —
 it is how clients of this kind export logs (v2rayNG, sing-box), it removes the binder limit and keeps the whole log,
 and the targets people send logs to (a messenger, mail) take a file; the redaction must stay on the way to the file.
+
+## Card
+Goal: Info › Logs › Share hands over the whole visible log as a UTF-8 `.txt` file through the system's share sheet,
+redacted line by line as today; Copy puts on the clipboard the newest lines that fit a limit the clipboard holds
+reliably; neither hangs the app with a full buffer (2000 lines). The Routing Inspector's Share and Copy do the same.
+Out of scope: what the redactor hides (B-0140, B-0399), the sheet's layout, Save to a chosen folder (the diagnostics
+report has it; logs do not need it now).
+Domains: app-ui (the share sheet's two actions), platform (the file handed to the share sheet).
+Contract: one mechanism — the diagnostics report's file share (`report_files.dart`: a file written under the app's
+cache in a folder of its own, cleared before each share, handed as `XFile` with its MIME type). The text is built off
+the UI thread where it is large. Copy keeps the newest lines, whole lines only, under one named limit, chosen from where
+the cut to about 115 lines happens: find it first (does `Clipboard.setData` receive every line? measure on a device),
+and write what was found in the report and the card.
+Design: none; the sheet's frames stay. Copy: none — Copy confirms as it does now.
+Flows: from `dart run tool/areas.dart --files` on the changed paths.
+Done when: tests that Share writes every visible line to the file through the redactor and hands the file over, that
+Copy keeps the newest lines under the limit, and that neither runs the join on the UI thread for a full buffer; the
+area tests and `flutter analyze` pass; the cut's cause is named with its evidence.
+Base: oss at `2bdc3046a`.
+Weighed (the coordinator on Copy): a clipboard is for a few lines, not a 2000-line log — Share as a file carries the
+whole one; keeping the newest lines is right because a log is read from its end, and Copy saying nothing new avoids a
+string for a corner case, since Share is where a whole log goes.
