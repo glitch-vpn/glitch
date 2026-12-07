@@ -48,3 +48,17 @@ Done when: widget tests pump each list at ×1.0, ×1.15, ×1.3, ×1.6 and ×2.0 
 find no overflow (the overflow collector the settings tests use); the goldens at ×1.0 do not move; `flutter analyze`
 clean; areas `--check`.
 Base: oss at `dad812b9e`.
+
+## Done
+`ac9d7ae5e..2ea88ecb2` on oss, merged 2026-12-07. A row's fixed extent is its design height at ×1.0 plus what its
+text lines grow by, measured as the engine paints them (`textRowExtent`, `lineHeightOf` in `lib/core/ui/`), in whole
+logical pixels at every device pixel ratio; the row owns its `RowText`, which the list takes. Info › Logs (phone,
+desktop, TV), the Routing Inspector, `GlitchTableHead` (the servers table too) and the K22 card grow with the system's
+text and keep their heights at ×1.0, where no golden moved. In K22 a figure or a protocol keeps its width and the
+label ellipsises, a name ellipsises (F7), and an address wraps rather than being cut. Tested at device pixel ratios 1,
+2.625 and 3 and text ×1.0 to ×2.0, K22 in six locales at the tablet's 240 lead; TB25 at ×1.3 redrawn.
+Left: the rest of the app at large text sizes is B-0167's sweep.
+
+## Cost
+fullstack (Grok 4.7 in Cursor), three rounds; domain-reviewer (Claude Opus in Claude Code), a review with probes at
+real device pixel ratios and a recheck; the coordinator's rebase so each commit compiles.
