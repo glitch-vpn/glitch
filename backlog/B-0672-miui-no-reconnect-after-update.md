@@ -58,3 +58,7 @@ Copy: the switch, its one-line description if it needs one, each permission's na
 lines — by the copywriter after the frames.
 Base: oss at 0de7e5003
 
+2026-12-07, the person: the same block also holds B-0474's «Connect on launch» switch, so what the app does by itself
+is in one place. The design card grows by that switch (off by default, no permission rows of its own, B-0474's rules
+for when it does nothing); B-0474's code goes with this card's.
+
