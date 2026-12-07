@@ -39,6 +39,12 @@ the TV with the country column open (httpupgrade not on the 320 phone either), a
 the mark stays whole. The mark's Russian «без шифрования» (97) and German «unverschlüsselt» (85) do not fit the TV with the country column open (78), so the copywriter shortens them.
 Frames: K8, K11, K12, K33, TV157 (`6e88f7dcd`), marked approved in `design/cross-platform/cards/K8-ping-protocol.rules.md`.
 
+## The mark's word, 2026-12-07 (q125)
+The person chose «не защищено» for the Russian mark (76.7 px in `body-s`, inside the TV's 78), the browser's own words
+for a page sent in the clear; «без защиты» and keeping «без шифрования» were the other options. English stays
+«unencrypted»; German becomes «ungesichert» (64.2) in its place, since «unverschlüsselt» (85.7) does not fit; tr, zh
+and es fit as they are.
+
 ## Card
 Goal: every K8 protocol line names the link's security, `vless reality tcp`, `trojan tls httpupgrade`, as the approved
 K8 rules say, and is never cut; a VLESS link with no TLS and no VLESS encryption carries the unencrypted mark as socks
