@@ -32,7 +32,8 @@
     "flows/flow-O.js",
     "flows/flow-V.js",
     "flows/flow-W.js",
-    "flows/flow-R.js"
+    "flows/flow-R.js",
+    "flows/flow-G.js"
   ],
   "menu": [
     "system/F1-buttons.jsx",
@@ -270,7 +271,8 @@
         "K21",
         "K43",
         "K47",
-        "K50"
+        "K50",
+        "K51"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -347,7 +349,9 @@
         "screens/V-tv-update.jsx",
         "cards/K49-tray.jsx",
         "cards/K50-own-traffic.jsx",
-        "screens/R-own-traffic.jsx"
+        "screens/R-own-traffic.jsx",
+        "cards/K51-autostart.jsx",
+        "screens/G-autostart.jsx"
       ]
     },
     "info": {
@@ -614,6 +618,7 @@
         "cards/K16-routing-outcomes.jsx",
         "cards/K16-routing-standard.jsx",
         "cards/K16-routing-add-rule.jsx",
+        "cards/K17-geo-files.jsx",
         "cards/K18-split-tunneling.jsx",
         "cards/K19-dns.jsx",
         "cards/K20-about.jsx",
@@ -657,11 +662,14 @@
         "data/notify-history-samples.js",
         "cards/K46-notification-history.jsx",
         "screens/U-tv-history.jsx",
+        "cards/K47-app-update.jsx",
         "data/notify-link-samples.js",
         "cards/K48-notice-links.jsx",
         "screens/U-tv-links.jsx",
         "cards/K50-own-traffic.jsx",
-        "screens/R-own-traffic.jsx"
+        "screens/R-own-traffic.jsx",
+        "cards/K51-autostart.jsx",
+        "screens/G-autostart.jsx"
       ]
     },
     "tablet": {
@@ -733,7 +741,9 @@
         "data/inspector-samples.js",
         "cards/K24-inspector-recording.jsx",
         "cards/K42-play-home.jsx",
-        "cards/K43-home-style.jsx"
+        "cards/K43-home-style.jsx",
+        "cards/K51-autostart.jsx",
+        "screens/G-autostart.jsx"
       ]
     },
     "onboarding": {
@@ -848,7 +858,8 @@
         "K47",
         "K48",
         "K49",
-        "K50"
+        "K50",
+        "K51"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -949,7 +960,8 @@
         "data/notify-link-samples.js",
         "cards/K48-notice-links.jsx",
         "cards/K49-tray.jsx",
-        "cards/K50-own-traffic.jsx"
+        "cards/K50-own-traffic.jsx",
+        "cards/K51-autostart.jsx"
       ]
     }
   },

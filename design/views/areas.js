@@ -36,7 +36,7 @@ window.DESIGN_AREAS = [
     id: 'settings',
     name: 'Настройки',
     line: 'Вкладки General, Connection, Routing и About; маршрутизация в двух глубинах, DNS, geo-файлы, раздельное туннелирование; на телефоне Routing — свой экран.',
-    rows: [{ flow: 'N', without: ['Android TV', 'Планшет'] }, { flow: 'V', prefix: 'Обновления · ' }, { flow: 'R', without: 'Android TV', prefix: 'Собственный трафик · ' }],
+    rows: [{ flow: 'N', without: ['Android TV', 'Планшет'] }, { flow: 'V', prefix: 'Обновления · ' }, { flow: 'R', without: 'Android TV', prefix: 'Собственный трафик · ' }, { flow: 'G', without: ['Android TV', 'Планшет'], prefix: 'Автозапуск · ' }],
     view: {
       cardsLine: 'Компоненты настроек с образцами и правилами под каждым: страница и вкладки, интерфейс, подключение, маршрутизация, geo-файлы, раздельное туннелирование, DNS, About и экран Routing на телефоне.',
       stepsLine: 'Что происходит на каждом шаге флоу N и какие карточки и кадры его показывают; ряды Android TV и планшета — в их разделах.',
@@ -76,7 +76,7 @@ window.DESIGN_AREAS = [
     id: 'tv',
     name: 'Android TV',
     line: 'Приложение для пульта: оболочка и язык фокуса, Home с плитками провайдеров и их серверами, связь с телефоном и компьютером, Settings, диагностика и Info.',
-    rows: [{ flow: 'T' }, { flow: 'N', with: 'Android TV', title: 'Экраны под Settings, из флоу N' }, { flow: 'U', with: 'Android TV', title: 'Тосты, из флоу U' }, { flow: 'R', with: 'Android TV', title: 'Собственный трафик приложения, из флоу R' }],
+    rows: [{ flow: 'T' }, { flow: 'N', with: 'Android TV', title: 'Экраны под Settings, из флоу N' }, { flow: 'U', with: 'Android TV', title: 'Тосты, из флоу U' }, { flow: 'R', with: 'Android TV', title: 'Собственный трафик приложения, из флоу R' }, { flow: 'G', with: 'Android TV', title: 'Автозапуск, из флоу G' }],
     view: {
       cardsLine: 'Компоненты TV с образцами и правилами под каждым: холст и фокус, Home, связь с устройством, Settings и Info.',
       stepsLine: 'Что происходит на каждом шаге флоу T и какие карточки и кадры его показывают.',
@@ -86,7 +86,7 @@ window.DESIGN_AREAS = [
     id: 'tablet',
     name: 'Планшет',
     line: 'Альбомная раскладка: Home TV для пальца, строка с ★ и пингом, Settings и Info списком и деталью, drawer вместо шторки; в портрете — оболочка телефона.',
-    rows: [{ flow: 'B' }, { flow: 'N', with: 'Планшет', title: 'Панели Settings, из флоу N' }],
+    rows: [{ flow: 'B' }, { flow: 'N', with: 'Планшет', title: 'Панели Settings, из флоу N' }, { flow: 'G', with: 'Планшет', title: 'Автозапуск, из флоу G' }],
     view: {
       cardsLine: 'Компоненты планшета с образцами и правилами: когда раскладка, сетка Home TV для пальца, страницы списком и деталью, портрет.',
       stepsLine: 'Что происходит на каждом шаге флоу B и какие карточки и кадры его показывают; ряд Settings из флоу N — ниже.',
