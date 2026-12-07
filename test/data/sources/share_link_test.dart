@@ -10,6 +10,7 @@ import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parse_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/share_link_server.dart';
 import 'package:glitch_vpn/data/sources/subscription_body.dart';
 
 import '../../support/base64_text.dart';
@@ -478,7 +479,11 @@ proxies:
         ('', null, true),
         ('security=none&encryption=none', null, true),
         ('security=&encryption=', null, true),
+        ('security=plain', null, true),
+        ('security=plain&encryption=%20NONE%20', null, true),
         ('encryption=mlkem768x25519plus.native.0rtt.key', null, false),
+        ('encryption=auto', null, false),
+        ('encryption=0', null, false),
         ('security=reality', 'reality', false),
         ('security=%54LS&security=none', 'tls', false),
       ]) {
@@ -489,7 +494,11 @@ proxies:
     });
 
     test('VMess reads its TLS layer in either link form', () {
-      for (final (declared, expected) in [('tls', 'tls'), ('none', null)]) {
+      for (final (declared, expected) in [
+        ('tls', 'tls'),
+        ('none', null),
+        ('reality', null),
+      ]) {
         final payload = base64Text(
           jsonEncode({
             'id': 'uuid',
@@ -509,14 +518,50 @@ proxies:
       }
     });
 
-    test('Trojan uses TLS unless the link chooses REALITY', () {
-      const link = 'trojan://password@h.example.com:443';
-      expect(parsedServer(link).security, 'tls');
-      expect(parsedServer('$link?security=reality').security, 'reality');
+    test('corrupt VMess links have no security word', () {
+      for (final payload in ['%%%', base64Text('{')]) {
+        final link = 'vmess://$payload';
+        expect(parseLink(link), isA<LinkFailed>());
+        expect(proxyLinkProtection(ServerProtocol.vmess, link), (
+          security: null,
+          isUnencrypted: false,
+        ));
+      }
     });
 
-    test('a protocol with fixed protection needs no separate word', () {
-      expect(parsedServer('https://a:b@h.example.com:8443').security, isNull);
+    test('Trojan uses TLS unless the link chooses REALITY', () {
+      for (final (query, expected) in [
+        ('', 'tls'),
+        ('?security=none', 'tls'),
+        ('?security=plain', 'tls'),
+        ('?security=reality', 'reality'),
+      ]) {
+        final server = parsedServer(
+          'trojan://password@h.example.com:443$query',
+        );
+        expect(server.security, expected, reason: query);
+        expect(server.isUnencrypted, isFalse, reason: query);
+      }
     });
+
+    for (final (protocol, link) in [
+      (ServerProtocol.http, 'https://a:b@h.example.com:8443'),
+      (ServerProtocol.hysteria2, 'hysteria2://password@h.example.com:443'),
+      (ServerProtocol.tuic, 'tuic://uuid:password@h.example.com:443'),
+      (ServerProtocol.anytls, 'anytls://password@h.example.com:443'),
+      (ServerProtocol.wireguard, wireguardLink(scheme: 'wg')),
+      (ServerProtocol.amneziaWg, wireguardLink(scheme: 'wg', query: '&jc=4')),
+      (
+        ServerProtocol.shadowsocks,
+        'ss://aes-128-gcm:password@h.example.com:443',
+      ),
+    ]) {
+      test('${protocol.label} needs no word for its fixed protection', () {
+        final server = parsedServer(link);
+        expect(server.protocol, protocol);
+        expect(server.security, isNull);
+        expect(server.isUnencrypted, isFalse);
+      });
+    }
   });
 }

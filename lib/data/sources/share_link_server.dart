@@ -401,9 +401,12 @@ Map<String, String>? proxyLinkParameters(
   String rawLink,
 ) {
   final parameters = proxyLinkParameters(protocol, rawLink);
-  final declaredSecurity = _linkOption(parameters?['security']);
-  final security = switch (declaredSecurity) {
-    'reality' || 'tls' => declaredSecurity,
+  final security = switch (_linkOption(parameters?['security'])) {
+    'reality'
+        when protocol == ServerProtocol.vless ||
+            protocol == ServerProtocol.trojan =>
+      'reality',
+    'tls' => 'tls',
     _ when protocol == ServerProtocol.trojan => 'tls',
     _ => null,
   };
@@ -412,14 +415,13 @@ Map<String, String>? proxyLinkParameters(
     ServerProtocol.socks => true,
     ServerProtocol.http => !isTlsProxyLink(protocol, rawLink),
     ServerProtocol.vless =>
-      noEncryption.contains(declaredSecurity) &&
+      security == null &&
           noEncryption.contains(_linkOption(parameters?['encryption'])),
     _ => false,
   };
   return (security: security, isUnencrypted: isUnencrypted);
 }
 
-/// Whether the link sends traffic in the clear.
 bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
     proxyLinkProtection(protocol, rawLink).isUnencrypted;
 
