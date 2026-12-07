@@ -64,3 +64,29 @@ decided apart from `carried`, so a verdict can refuse a link for the pool (`carr
 `laterHop: true` — a named hop keeps the link's own fingerprint where the pool applies the request's. The app's policy
 reads the two separately. Round 3 makes a raw INI answer `protocol` on xray (it said `malformed`), aligns the core's
 own `detail` texts, and completes the core's docs.
+
+## Card (app)
+Goal: the app decides which engine carries each link from the core's verdicts (plugin 0.2.43 `GlitchVpnCore.checkLinks`
+over core v0.2.42), not from a copy of the core's rules: `xrayCarries`, `mihomoCarries` and their readers of queries,
+`extra` and addresses leave `lib/data/vpn/engine_support.dart`; `lib/data/vpn/xray_xhttp_extra.dart` and
+`httpProxyPinIsReadable` go; `_xrayChainProtocols` becomes the verdicts' `laterHop`.
+Out of scope: the group rules themselves (`selectEngine`, `poolEngine`, the pinned engine, `sessionEngine`,
+`asPoolLink`) keep their behaviour; no new screen or string unless a refusal code needs words the app does not have
+(then the copywriter, before the code that shows it).
+Domains: data — a verdict source and the policy over it (`engine_support.dart`, `route_targets.dart`,
+`active_connection.dart`, `vpn_service.dart`, `diagnostics_run.dart`); app-ui only through the callers that read it
+(`auto_left_out.dart`, `rule_support.dart`, the diagnostics controller).
+Contract: one mechanism. A Riverpod verdict source fed by the links of the config groups and the fingerprints in use,
+asking `checkLinks` in batches and caching by (link, fingerprint) in memory for the plugin version that answered; the
+existing selection functions read a verdict lookup where they read the link today, so their shape and their callers'
+stay. `carried` and `laterHop` are read apart (a link refused for the pool may still be a later hop). Until the core has
+answered for a link nothing calls it left out; a connect waits for the answer for the links it starts with; no fallback
+copy of the rules is kept. A check that fails as a whole (`LINK_CHECK_FAILED`) is a connect error shown as today's
+engine errors are, never a silent fallback.
+Design: none. Copy: none expected (see Out of scope).
+Flows: from `dart run tool/areas.dart --files` on the changed paths; the engine selection is a high-risk area.
+Done when: the pin is plugin v0.2.43; the old engine-support tests become policy tests over stub verdicts
+(`debugCheckLinksJsonProvider`), with a test that a connect waits for the check and one that a failed check is an error;
+`flutter analyze` clean; areas `--check` and the named tests pass, the whole golden folder if anything drawn moves;
+`dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
+Base: oss after the plugin's tag v0.2.43.
