@@ -56,8 +56,9 @@ decision recorded on a card carries a `Weighed:` line (the `backlog` skill).
 ## How work runs
 
 Every task — a feature, a fix, a change — goes through the `task` skill, and its roles are the agent
-types in `.claude/agents/`. A defect found along the way that does not block the task goes to the
-backlog, not into the current work.
+types in `.claude/agents/`. A defect found along the way is fixed in the task when it is of the same kind
+and in the code the task already changes; anything else that does not block the task goes to the backlog
+(*Finishing the work*).
 
 An agent's report to the coordinator is at most 15 lines, in the order its agent type gives: the
 coordinator reads every line of every report, and its context is what runs out first. Measurements,
@@ -202,8 +203,12 @@ design through the coordinator, as `docs/map/design.md` says.
 What the task's card asks is finished in full, the last ten percent too: goldens that moved, a test that
 encoded the old contract, a stale comment, a domain file the change made untrue. Findings a review made
 on the task's own diff are fixed, then reported — not handed back as a menu; ask only where a fix needs
-a product decision the code cannot settle. A defect outside the card that does not block it — yours, an
-agent's, or one that was already there — goes to the backlog through the coordinator. Where something
+a product decision the code cannot settle. A defect of the same kind in the code the card already changes —
+the same widget or function, or a sibling the same fix covers — is fixed in the card: a card of its own would
+cost a second review and merge for the same lines, and the reviewer is already reading that code; the builder
+names it in its report (the person, 2026-12-07). A defect elsewhere or of another kind that does not block the
+card — yours, an agent's, or one that was already there — goes to the backlog through the coordinator, so a
+card's diff stays the change it describes. Where something
 waits on a decision only the person can make, it ends the run in the list the `task` skill's *Close*
 describes: context, proposal, use case and the frames, every open question again before stopping.
 

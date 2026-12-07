@@ -47,6 +47,7 @@ it. The coordinator will split the task.
 - **Verified**: what, and how.
 - **Not verified**: what, and why.
 - **Deviations**: anything done differently from the card, and why.
-- **Found**: defects outside the card, one per line, with domain, where and evidence.
+- **Found**: defects outside the card that you left, one per line, with domain, where and evidence. One of the
+  same kind in the code the card changes you fixed, and list under Deviations (AGENTS.md, *Finishing the work*).
 - **Files**: any file you made that is not part of the deliverable, and where it is.
 - **Decisions**: anything only the coordinator or the person can decide.
