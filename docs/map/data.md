@@ -53,7 +53,7 @@ A provider is a source of servers, and every server came from one:
    and Trojan can name `reality`; Trojan defaults to `tls`. `ParsedServer.isUnencrypted` marks a
    plain SOCKS or HTTP proxy and VLESS links with neither a recognized TLS layer nor a non-empty
    `encryption` option other than `none`. For stored links, the core's link check determines what
-   each engine can carry. See [Engine selection](vpn.md#engines-are-not-interchangeable).
+   each engine can carry. See [Engine selection](vpn.md#choosing-an-engine).
 4. **Deep links**: the app's own `glitchvpn://`, which the Android manifest and the Windows installer
    register, plus imports of `happ://` and `incy://`.
 
