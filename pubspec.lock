@@ -505,11 +505,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.2.45"
-      resolved-ref: c29c214037449172863c665d3740cbef83cbe902
+      ref: "v0.2.46"
+      resolved-ref: "58ec990504ee6cc1601ee54c9db915909b7e1745"
       url: "https://github.com/glitch-vpn/glitch_vpn_core_plugin.git"
     source: git
-    version: "0.2.45"
+    version: "0.2.46"
   glob:
     dependency: "direct dev"
     description:
