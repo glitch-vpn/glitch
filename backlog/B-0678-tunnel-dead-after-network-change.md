@@ -129,3 +129,9 @@ the old adapters (their pooled gRPC, HTTP/2 and QUIC transports go with them) an
 apply it with `force` false, which keeps the TUN listener and the session. Recovery is proven on gRPC on both engines;
 QUIC transports (hysteria2, TUIC, xhttp over h3) have no test of their own.
 
+2026-12-07, the core's review: the reset schedule clears only once the link has stayed up for 60 s, not at the first
+reading of «up» — a server that answers one probe and stalls again would otherwise be reset every 16–17 s for ever;
+a fall back to down within those 60 s continues the schedule where it was. The mihomo reset closes only flows whose leaf
+outbound is a server (anything but Direct, Reject, Pass, Compatible or DNS), so direct and LAN traffic stays up while a
+server is down; teardown still closes every flow.
+
