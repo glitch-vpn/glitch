@@ -11,10 +11,34 @@ Status: proposal B-0672
   строка которого стоит под переключателем, и две строки с одним словом читались бы как одна настройка; «Start on
   boot» — на телефоне при загрузке он ничего не делает; «Auto-reconnect» — читается как переподключение после обрыва
   сети, которое приложение делает и так (Reconnecting).
-- Описание одной строкой — когда он срабатывает, без него переключатель не понять: телефон и планшет «Reconnects
-  after app updates», TV «Connects at startup and after app updates». Отвергнуто: одно описание на всех — на
-  телефоне «at startup» обещало бы то, что делает Always-on.
+- Описание одной строкой — когда он срабатывает и что делает один, без него переключатель не понять: телефон и
+  планшет «Restores the VPN after app updates», TV «Restores the VPN after power-on and app updates». «Restores» —
+  возвращает поднятый до того туннель, не подключает заново (таблица ниже). Отвергнуто: одно описание на всех — на
+  телефоне «power-on» обещало бы то, что делает Always-on; «Reconnects…» — читается как подключение и тогда, когда
+  VPN был выключен.
 - Иконка power_settings_new — та же, что у «Launch at sign-in» на Windows (K49): одно понятие, один знак.
+
+## Connect on launch
+
+- Человек, 2026-12-07 (через координатора): второй переключатель в том же блоке — подключаться при запуске
+  приложения (B-0474), при любом запуске. Выключен по умолчанию; разрешений не требует, строк под ним нет.
+- Что делают два переключателя, по тому, кто запустил приложение (человек, 2026-12-07; таблица и на карточке):
+  только Start automatically — запуск системой (после обновления, при включении TV; на Windows «Launch at sign-in»
+  открывает приложение в трее) возвращает туннель, если он был поднят, иначе ничего; открыл пользователь — ничего.
+  Только Connect on launch — система приложение не запускает; открыл пользователь — подключает. Оба — подключают
+  при каждом запуске, системой и пользователем, даже если VPN до того был выключен: этого ждёт тот, кто включил оба.
+- Исключения во всех случаях: сервер не выбран; пользователь отключился сам в этом сеансе; туннель уже поднят.
+- Имя (черновик для копирайтера): «Connect on launch», как в B-0474; описание «Connects whenever the app starts» —
+  «whenever» включает и запуски системой, так что рядом с описанием Start automatically оба вместе читаются как
+  третья строка таблицы. Иконка play_arrow — запуск. Отвергнуто: без описания — тогда не видно, что с Start
+  automatically он подключает и при запуске системой; power_settings_new — у Start automatically; один
+  переключатель с тремя положениями — каждый из двух читается сам и включается без другого.
+- Порядок в блоке: Connect on launch первым, Start automatically и его разрешения под ним (GM1–GM3, GB1, TV158,
+  TV159). Отвергнуто: Connect on launch последним — строки разрешений встали бы между двумя переключателями и
+  читались бы как его.
+- Desktop (не нарисовано, предложение): в General сразу под «Launch at sign-in» (K49), строкой с переключателем.
+  «Launch at sign-in» — Start automatically Windows (открывает приложение в трее и возвращает туннель, если он был
+  поднят), вместе с Connect on launch — подключение при каждом входе в Windows.
 
 ## Где стоит
 
@@ -28,7 +52,7 @@ Status: proposal B-0672
   один говорит, чьи это строки. Отвергнуто: блок F19 на TV — K35 отказался от блоков на чёрном.
 - Desktop (не нарисовано, предложение): на Windows та же настройка — «Launch at sign-in» в General (K49, B-0148):
   приложение стартует при входе и, если туннель был поднят, поднимает его; разрешений у Windows нет, строк под ним
-  нет, второго переключателя не будет. Окно обновления на Windows открывает выпуск (VS1), строки о переподключении
+  нет, второго Start automatically не будет (Connect on launch — под ним, выше). Окно обновления на Windows открывает выпуск (VS1), строки о переподключении
   у него нет, пока установщик не умеет запускать приложение после себя.
 
 ## Что ему нужно и состояния
@@ -60,7 +84,9 @@ Status: proposal B-0672
 
 - Шаг Install при поднятом туннеле (K47, строка над кнопками). Включён и каждое разрешение платформы дано —
   строка K47 «The VPN pauses during the install and reconnects by itself.» (GM4, TV161). Иначе — «The VPN stops
-  during the install. Open the app to reconnect.» и путь к настройке (GM5, TV160). Без туннеля строки нет, как в K47.
+  during the install. Open the app to reconnect.» и путь к настройке (GM5, TV160).
+- Шаг Install без туннеля: оба переключателя включены и всё дано — «The VPN connects by itself after the install.»
+  (GM7, третья строка таблицы); иначе строки нет, как в K47 — после установки туннель выключен, как и был.
 - Путь на телефоне и планшете — ссылка F1 с именем настройки: открывает Settings на CONNECTION, строка
   переключателя — F19 found (GM6), как тост K50 ведёт к своей строке. Имя настройки, а не «Settings»: человек узнаёт
   строку, к которой пришёл. Отвергнуто: третья кнопка — F13 держит два выхода; путь строкой — касание дешевле чтения.
@@ -72,9 +98,11 @@ Status: proposal B-0672
 
 ## Слова (черновики для копирайтера)
 
-- Start automatically; Reconnects after app updates; Connects at startup and after app updates.
+- Connect on launch; Connects whenever the app starts.
+- Start automatically; Restores the VPN after app updates; Restores the VPN after power-on and app updates.
 - VPN connection — Allowed, Not allowed; Battery usage — Unrestricted, Optimized; Notifications — On, Off;
   Autostart — On, Off, Can't be checked.
 - The VPN stops during the install. Open the app to reconnect.; Settings › Connection › Start automatically.
-- Иконки: power_settings_new, vpn_lock, bolt (батареи в шрифте нет; bolt — энергия, отвергнут новый глиф ради одной
+- The VPN connects by itself after the install.
+- Иконки: play_arrow, power_settings_new, vpn_lock, bolt (батареи в шрифте нет; bolt — энергия, отвергнут новый глиф ради одной
   строки), notifications, smartphone.
