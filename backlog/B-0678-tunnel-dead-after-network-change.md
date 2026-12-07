@@ -63,3 +63,42 @@ it comes back; whether it recovers by itself, and after how long, is being teste
 «Connecting lags», the person's other symptom, needs a log of a connect: not explained here. Questions for the person:
 does toggling the VPN fix it at once; does it happen on entering Wi-Fi, on leaving it, or both; does it come back by
 itself within 2–15 min.
+
+The person's second answer does not fit the investigation's account of break-before-make: on their phone the tunnel
+also dies when Wi-Fi drops and mobile data takes over, where the B-0616 walks (a phone with no SIM, Wi-Fi cut and back)
+recovered in seconds. The fix below covers both directions; the builder reproduces both on the emulator before and
+after, and says which part each direction needed.
+
+## Card
+Goal: on Android the tunnel moves to the new network within about 2 s of a change of the default network, in either
+direction (Wi-Fi to mobile data and back), and on every platform it comes back on its own within about 15 s whenever the
+core's liveness calls the link down, on xray and mihomo alike.
+Out of scope: a network monitor in the core for Windows, Linux and macOS (a later card, proposal item 6); gRPC keepalive
+and `tcpUserTimeout` (the liveness-driven reset covers a socket that died silently); «connecting lags», which waits on
+a connect log from the person.
+Domains: core (`libglitchcore`) — an export that resets the engine's server connections, and the liveness that calls it
+when the link reads down, with a backoff; plugin (`glitch_vpn_core_plugin`) — Android's `GlitchVpnService` registers a
+default-network callback while it holds a tunnel, calls `setUnderlyingNetworks` on each change, and about 1 s after the
+default network changes calls the reset through its JNI bridge (the one `nativeEngineTraffic` uses); app — the
+`link_lost.dart` comment, `docs/map/vpn.md` (*Reattach, and what the core owns*) and `docs/map/platform.md` (the VPN no
+longer reads metered on Wi-Fi), and the pin.
+Contract: one mechanism, the dialers the core already owns for server sockets on both engines (xray's managed dialer in
+`internal/xraydialer`, mihomo's socket hook): the reset closes every server socket they hold, so gRPC, HTTP/2 and QUIC
+transports redial on the current network. No engine restart, unless a test shows a transport that does not recover
+when its socket closes; then an in-place restart that keeps the TUN and the session, named in the report. The export
+takes no arguments and returns nothing; the liveness probes again at once after a reset. The backoff when the link stays
+down: reset at once, then after 10 s, 30 s and 60 s, then at the liveness idle interval; the link coming back clears it.
+No IPC method for the Windows service until a desktop caller exists (the core's own liveness reset runs inside the
+service without one).
+Design: none.
+Copy: none.
+Flows: AF sections the core's liveness and Android's tunnel touch, from `dart run tool/areas.dart --files` on the app's
+changed paths; a walk on the emulator `Pixel_8_API_33` (cellular and Wi-Fi) with xray VLESS gRPC and with mihomo:
+connected on mobile data, Wi-Fi on, then Wi-Fi off, each time traffic within about 2 s (the per-second `Generic: Stats`
+line's `rx` moving).
+Done when: core — a deterministic test, a loopback VLESS gRPC server behind a relay that freezes an existing connection
+silently while it accepts new ones: without the reset traffic stays dead, after it traffic flows on a new connection, on
+both engines; a liveness test of the reset and its backoff schedule; the core's gate (all tag sets, race with `-p 2`,
+cgo vets, gofmt) and two reviewers. Plugin — its own gate and CI, the service's callback unregistered when the tunnel
+stops. App — `flutter analyze` clean, areas `--check` and the named tests, the emulator walk above.
+Base: core main after B-0669's release; plugin main after its B-0669 bump; app oss at the pin of that plugin.
