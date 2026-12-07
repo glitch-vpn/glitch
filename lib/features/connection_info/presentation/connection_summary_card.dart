@@ -219,9 +219,11 @@ class _Row extends StatelessWidget {
 }
 
 /// The label at the left and the value at the right edge. A label that does
-/// not fit yields with an ellipsis and the value keeps its width. An address
-/// that does not fit takes the room beside the label and wraps onto another
-/// line, because an address is never cut.
+/// not fit yields with an ellipsis and the value keeps its width. A value
+/// wider than the line takes the line and its own overflow applies: a name
+/// ellipsises (F7), a figure is clipped on its one line. An address that does
+/// not fit takes the room beside the label and wraps onto another line,
+/// because an address is never cut.
 class _FactLine extends MultiChildRenderObjectWidget {
   _FactLine({
     required this.gap,
@@ -310,16 +312,14 @@ class _RenderFactLine extends RenderBox
     } else if (labelWidth + _gap + valueWidth <= maxWidth) {
       labelMax = labelWidth;
       valueMax = valueWidth;
-    } else if (_wrapValue && rawValueWidth.isFinite) {
-      labelMax = math.min(labelWidth, math.max(0, maxWidth - _gap));
-      valueMax = math.max(0, maxWidth - _gap - labelMax);
-    } else if (labelWidth + _gap <= maxWidth) {
-      labelMax = labelWidth;
-      valueMax = maxWidth - _gap - labelWidth;
+    } else if (_wrapValue || !rawValueWidth.isFinite) {
+      // An address, and a value with no finite intrinsic width, keep the
+      // label and take the room beside it.
+      labelMax = math.min(labelWidth, math.max(0.0, maxWidth - _gap));
+      valueMax = math.max(0.0, maxWidth - _gap - labelMax);
     } else {
-      final room = math.max(0.0, maxWidth - _gap);
-      valueMax = math.min(valueWidth, room);
-      labelMax = math.max(0.0, room - valueMax);
+      valueMax = math.min(valueWidth, maxWidth);
+      labelMax = math.max(0.0, maxWidth - _gap - valueMax);
     }
 
     label.layout(

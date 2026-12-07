@@ -7,14 +7,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/shell/tablet_shell.dart';
+import 'package:glitch_vpn/core/format/units.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/badges/protocol_line.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/core/ui/measure_line_width.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_summary_card.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/info_tabs.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
@@ -277,4 +280,158 @@ void main() {
       expect(height, scale == 1 ? line : greaterThan(line));
     });
   }
+
+  // Goldens are drawn at text ×1.0, where the label and the value both fit,
+  // so they cannot see which of the two is cut once the line is short.
+  for (final locale in [AppLocale.de, AppLocale.ru]) {
+    testWidgets(
+      'session figures stay whole at text ×1.6 in ${locale.languageCode}',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpTabletPage(
+          tester,
+          ThemeVariant.dark,
+          ShellDestination.info,
+          const TabletPage(
+            lead: TabletInfoLead(selection: ConnectionSelection.none),
+            main: TabletInfoMain(),
+          ),
+          locale: locale,
+          size: tabletCompact,
+        );
+
+        final units = locale.translations.notification.units;
+        final stats = tabletConnectionInfo.stats!;
+        final downloaded = formatBytes(stats.downloadBytes, units);
+        final uploaded = formatBytes(stats.uploadBytes, units);
+        final duration = formatDuration(stats.durationMs);
+        expect(duration, '23m 58s');
+        if (locale == AppLocale.de) expect(downloaded, '4.2 MB');
+        for (final figure in [downloaded, uploaded, duration]) {
+          expectKeepsItsWidth(tester, figure);
+        }
+      },
+    );
+  }
+
+  for (final locale in AppLocale.values) {
+    testWidgets(
+      'the protocol stays whole at text ×1.3 in ${locale.languageCode} '
+      'when it fits the column',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpTabletPage(
+          tester,
+          ThemeVariant.dark,
+          ShellDestination.info,
+          const TabletPage(
+            lead: TabletInfoLead(selection: ConnectionSelection.none),
+            main: TabletInfoMain(),
+          ),
+          locale: locale,
+          size: tabletCompact,
+        );
+
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byType(ProtocolLine),
+            matching: find.byType(RichText),
+          ),
+        );
+        final factLine = paragraph.parent! as RenderBox;
+        expect(paragraph.text.toPlainText(), 'vless tls xhttp');
+        expect(
+          paragraph.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(factLine.size.width),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(
+          paragraph.size.width,
+          closeTo(paragraph.getMaxIntrinsicWidth(double.infinity), 0.01),
+        );
+      },
+    );
+  }
+
+  // The sample name fits the goldens, so they cannot see a name cut on one line.
+  testWidgets('a server name wider than the column ends in an ellipsis', (
+    tester,
+  ) async {
+    const name = 'Amsterdam 1 North Sea Edge ';
+    final longName = name * 4;
+    await pumpScreen(
+      tester,
+      const ConnectionSummaryCard(),
+      size: const Size(240, 640),
+      overrides: [
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(connectedInfo(name: longName)),
+      ],
+    );
+
+    final text = tester.widget<Text>(find.text(longName));
+    expect(text.overflow, TextOverflow.ellipsis);
+    expect(text.maxLines, 1);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(longName), matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isTrue);
+  });
+
+  // The sample figures fit the goldens, so they cannot see a figure that is
+  // wider than the column on its own.
+  testWidgets('a figure wider than the column takes the column', (
+    tester,
+  ) async {
+    const figure = '100000h 0m';
+    final collector = OverflowCollector();
+    final sample = connectedInfo();
+    await collector.collecting(() async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpScreen(
+        tester,
+        const ConnectionSummaryCard(),
+        // The address wraps per character at this width, so the frame is
+        // tall enough that the column's height is not what is measured.
+        size: const Size(160, 2000),
+        overrides: [
+          connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
+            ConnectionInfo(
+              phase: sample.phase,
+              node: sample.node,
+              stats: VpnStats.now(1, 1, 100000 * 60 * 60 * 1000),
+              ipv4: sample.ipv4,
+              ipv6: sample.ipv6,
+            ),
+          ),
+        ],
+      );
+    });
+
+    expect(collector.overflows, isEmpty);
+    expect(find.text(figure), findsOneWidget);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(figure), matching: find.byType(RichText)),
+    );
+    final factLine = paragraph.parent! as RenderBox;
+    expect(paragraph.didExceedMaxLines, isTrue);
+    expect(paragraph.size.width, closeTo(factLine.size.width, 1));
+  });
+}
+
+void expectKeepsItsWidth(WidgetTester tester, String text) {
+  final finder = find.text(text);
+  expect(finder, findsOneWidget);
+  final paragraph = tester.renderObject<RenderParagraph>(
+    find.descendant(of: finder, matching: find.byType(RichText)),
+  );
+  expect(paragraph.didExceedMaxLines, isFalse);
+  expect(
+    paragraph.size.width,
+    closeTo(paragraph.getMaxIntrinsicWidth(double.infinity), 0.01),
+  );
 }
