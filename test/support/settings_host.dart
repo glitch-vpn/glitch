@@ -24,7 +24,9 @@ List<Override> settingsOverrides(
   SettingsRepository? repository,
 }) => [
   if (mode != null) shellModeProvider.overrideWithValue(mode),
+  // A drift stream outlives the tree, and the database then never closes.
   subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+  configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(
