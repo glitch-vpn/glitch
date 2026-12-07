@@ -7,9 +7,10 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0672: the autostart switch drawn first (designer), then copy and code. The phone.
-- **core** — B-0669: core v0.2.42 released, the plugin's `checkLinks` (Grok in Cursor), then the app step. B-0678's
-  core part in Codex, then its plugin part. Then B-0179 with B-0458. The phone and the emulator.
+- **home** — B-0672 with B-0474: the autostart and connect-on-launch frames wait on q127; then copy and code. The phone.
+- **core** — B-0669: core v0.2.42 and plugin v0.2.43 released, the app step building (Gemini in agy). B-0678: the core
+  part in Codex (xray done, mihomo through its own config path), then the plugin's network callback; the emulator does
+  not reproduce it, so the walk is on the person's phone. Then B-0179 with B-0458.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
 - [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
