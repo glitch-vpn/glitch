@@ -143,3 +143,15 @@ service as a foreground start from the system's own trigger, runs the app's hand
 receiver helps while Autostart is off (B-0672's evidence), which is why that row exists. Enabling and disabling the
 receiver components, rather than checking a flag inside them, keeps a switched-off app from being woken at all, as
 «start on boot» settings usually work. Windows waits for its frame rather than borrowing the phone's.
+
+## Decision, 2026-12-07 (the plugin part's reviews)
+Claude's review found the contract's consent read wrong: `VpnService.prepare` returning null makes the app the
+prepared VPN app and revokes another app's right (its javadoc, android-34 `VpnService.java:194-198`), so reading
+consent on every return to Settings would drop a tunnel another VPN app holds. The coordinator decided: the read is
+the app op `android:activate_vpn` for the app's own uid and package (`unsafeCheckOpNoThrow`, `checkOpNoThrow` below
+API 29) — allowed is granted, any other mode is not, an op that cannot be read is «Can't be checked» — and `prepare`
+is never called to read. Both reviewers found overlapping system starts racing: `alwaysOn` and `restart` now outrank
+`boot` and `update`, and a decline that answers a reason since raised does not stop the service.
+Weighed: the system has no public read of VPN consent; the app op is the record the consent dialog writes, and
+reading it for the app's own package needs no permission; where an OEM hides it, saying so beats a read that can take
+another app's tunnel down.
