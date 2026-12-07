@@ -1702,7 +1702,7 @@ and run `apply.py`, never the card's file.
 - `ProtocolLine` :46 — K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one space between the words, the transport in muted-fg;… — used by K8, K10, K11, K12, K15, K16, K21, K22, K29, K32, K33, K36 and 232 more (14 cards, 230 frames)
 - `securityTvList` :70 — used by K8
 - `RejectedSecurityLook` :90 — The looks the proposal set aside, drawn beside the chosen one so the person compares them on one line. — used by K8
-- `securityRows` :101 — `pingAbove` false draws the row as it stands today, as the first proposal drew it: the ping in a column of its own beside both lines, where the line had to g… — used by K8
+- `securityRows` :101 — `pingAbove` false draws the row with the ping in a column of its own beside both lines: the rejected first proposal's row, where the line gives way. — used by K8
 - `securityTvRows` :112 — The D-pad in the list (the column folded) holds every row's button slots; in the countries (the column open) it does not, and a row keeps only its star's slot. — used by K8
 - `SecuritySpecimens` :126 — used by K8
 
