@@ -230,8 +230,7 @@ class InspectorTable extends StatelessWidget {
               child: FollowingList<InspectorRecord>(
                 items: records,
                 rowHeight: InspectorRow.height,
-                textLines: InspectorRow.textLines,
-                lineStyle: context.tokens.typography.codeS,
+                rowText: InspectorRow.rowText(context),
                 bottomInset: bottomInset,
                 rowBuilder: rowBuilder,
               ),
@@ -463,8 +462,7 @@ class TouchInspectorBody extends ConsumerWidget {
             child: FollowingList<InspectorRecord>(
               items: records,
               rowHeight: TouchInspectorRow.height,
-              textLines: TouchInspectorRow.textLines,
-              lineStyle: tokens.typography.codeS,
+              rowText: TouchInspectorRow.rowText(context),
               padding: listInsets,
               bottomInset: bottomInset,
               rowBuilder:

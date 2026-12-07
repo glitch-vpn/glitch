@@ -130,7 +130,8 @@ class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
                   walk: _walk,
                   child: FollowingList(
                     items: state.visible,
-                    rowHeight: 32,
+                    rowHeight: LogRow.height,
+                    rowText: LogRow.rowText(context),
                     bottomInset: fade,
                     rowBuilder:
                         (context, index, line) => TvLazyRow(

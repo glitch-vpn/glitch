@@ -15,7 +15,7 @@ import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
-import '../../../core/ui/list_row_extent.dart';
+import '../../../core/ui/text_row_extent.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
@@ -78,8 +78,7 @@ class LogsView extends ConsumerWidget {
           child: FollowingList(
             items: lines,
             rowHeight: PhoneLogRow.height,
-            textLines: PhoneLogRow.textLines,
-            lineStyle: context.tokens.typography.codeS,
+            rowText: PhoneLogRow.rowText(context),
             bottomInset: bottomInset,
             rowBuilder:
                 (context, _, line) => PhoneLogRow(
@@ -392,8 +391,7 @@ class _LogsTable extends StatelessWidget {
             child: FollowingList(
               items: lines,
               rowHeight: LogRow.height,
-              textLines: LogRow.textLines,
-              lineStyle: context.tokens.typography.codeS,
+              rowText: LogRow.rowText(context),
               rowBuilder:
                   (context, _, line) => LogRow(
                     line: line,
@@ -436,12 +434,11 @@ class LogsTableHead extends StatelessWidget {
         ),
       ),
       child: SizedBox(
-        height: listRowExtent(
+        height: textRowExtent(
+          context: context,
           designHeight: headHeight * metrics.scale,
-          textScaler: MediaQuery.textScalerOf(context),
           style: tokens.typography.overline,
           lines: 1,
-          devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
@@ -482,6 +479,11 @@ class LogRow extends StatelessWidget {
 
   static const textLines = 1;
 
+  static RowText rowText(BuildContext context) => (
+    lines: textLines,
+    style: context.tokens.typography.codeS,
+  );
+
   const LogRow({
     required this.line,
     this.selected = false,
@@ -504,7 +506,7 @@ class LogRow extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final code = tokens.typography.codeS;
+    final code = LogRow.rowText(context).style;
 
     Widget cell(String text, Color color) => Text(
       text,
@@ -553,6 +555,11 @@ class PhoneLogRow extends StatelessWidget {
 
   static const textLines = 2;
 
+  static RowText rowText(BuildContext context) => (
+    lines: textLines,
+    style: context.tokens.typography.codeS,
+  );
+
   const PhoneLogRow({
     required this.line,
     required this.selected,
@@ -569,7 +576,7 @@ class PhoneLogRow extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final code = tokens.typography.codeS;
+    final code = PhoneLogRow.rowText(context).style;
 
     return GlitchSurface(
       calm: colors.bg,

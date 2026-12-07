@@ -147,6 +147,7 @@ areas:
       - test/support/favourites_harness.dart
       - test/features/home/servers_table_test.dart
       - test/features/home/servers_table_columns_test.dart
+      - test/features/home/servers_table_text_scale_test.dart
       - lib/core/ui/table_column_layout.dart
       - lib/core/ui/glitch_table_head.dart
       - lib/core/ui/resizable_table.dart
@@ -469,8 +470,8 @@ areas:
     what: The Info destination — the connection strip and the phone's connection card (K22) over the live-session providers, the logs (K23), the Routing Inspector (K24) and the record details (K25) and Share's preview (K31)
     paths:
       - lib/features/connection_info/**
-      - lib/core/ui/list_row_extent.dart
-      - test/core/ui/list_row_extent_test.dart
+      - lib/core/ui/text_row_extent.dart
+      - test/core/ui/text_row_extent_test.dart
       - lib/core/utils/share_cache.dart
       - test/golden/connection_info_golden_test.dart
       - test/golden/goldens/connection_strip_*

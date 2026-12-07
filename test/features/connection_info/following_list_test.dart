@@ -13,6 +13,8 @@ class _Row {
   final String name;
 }
 
+const _rowText = (lines: 1, style: TextStyle(fontSize: 12, height: 16 / 12));
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -32,6 +34,7 @@ void main() {
         child: FollowingList<_Row>(
           items: items,
           rowHeight: rowHeight,
+          rowText: _rowText,
           rowBuilder: (context, _, row) => Text(row.name),
         ),
       ),
@@ -170,6 +173,7 @@ void main() {
             child: FollowingList<_Row>(
               items: items,
               rowHeight: rowHeight,
+              rowText: _rowText,
               rowBuilder:
                   (context, _, row) => Focus(
                     focusNode: row.name == 'row 39' ? node : null,

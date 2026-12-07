@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/list_row_extent.dart';
+import '../../../core/ui/text_row_extent.dart';
 
 /// A list of one-height rows, oldest at the top and newest at the bottom, built
 /// lazily. It opens at the end and follows new rows while the view is at the
@@ -20,9 +20,8 @@ class FollowingList<T> extends StatefulWidget {
   const FollowingList({
     required this.items,
     required this.rowHeight,
+    required this.rowText,
     required this.rowBuilder,
-    this.textLines = 0,
-    this.lineStyle,
     this.bottomInset = 0,
     this.padding = EdgeInsets.zero,
     super.key,
@@ -33,12 +32,8 @@ class FollowingList<T> extends StatefulWidget {
   /// A row's height at text ×1.0, in design pixels.
   final double rowHeight;
 
-  /// How many lines of [lineStyle] the row draws. The extent grows by what
-  /// those lines grow under the text scale; zero keeps [rowHeight].
-  final int textLines;
-
-  /// The style of the row's text lines. Null while [textLines] is zero.
-  final TextStyle? lineStyle;
+  /// The row's own lines and the style they are drawn in.
+  final RowText rowText;
   final Widget Function(BuildContext context, int index, T item) rowBuilder;
   final double bottomInset;
   final EdgeInsets padding;
@@ -136,16 +131,12 @@ class _FollowingListState<T> extends State<FollowingList<T>> {
   /// The row's extent: [FollowingList.rowHeight] at the interface scale, plus
   /// what its text lines grow by under the context's text scale.
   double _extent() {
-    final designHeight = widget.rowHeight * context.tokens.metrics.scale;
-    final style = widget.lineStyle;
-    final lines = widget.textLines;
-    if (style == null || lines == 0) return designHeight;
-    return listRowExtent(
-      designHeight: designHeight,
-      textScaler: MediaQuery.textScalerOf(context),
-      style: style,
-      lines: lines,
-      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+    final text = widget.rowText;
+    return textRowExtent(
+      context: context,
+      designHeight: widget.rowHeight * context.tokens.metrics.scale,
+      style: text.style,
+      lines: text.lines,
     );
   }
 

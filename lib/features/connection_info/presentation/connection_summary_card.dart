@@ -12,7 +12,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/list_row_extent.dart';
+import '../../../core/ui/text_row_extent.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/connection_info.dart';
 import 'connection_values.dart';
@@ -138,12 +138,11 @@ class ConnectionSummaryCard extends ConsumerWidget {
           spacing: metrics.spacingXs,
           children: [
             SizedBox(
-              height: listRowExtent(
+              height: textRowExtent(
+                context: context,
                 designHeight: headerHeight * metrics.scale,
-                textScaler: MediaQuery.textScalerOf(context),
                 style: tokens.typography.label,
                 lines: 1,
-                devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
               ),
               child: Row(
                 spacing: metrics.spacingXs,
@@ -189,12 +188,11 @@ class _Row extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return SizedBox(
-      height: listRowExtent(
+      height: textRowExtent(
+        context: context,
         designHeight: ConnectionSummaryCard.rowHeight * metrics.scale,
-        textScaler: MediaQuery.textScalerOf(context),
         style: tokens.typography.labelS,
         lines: 1,
-        devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       ),
       child: Row(
         spacing: metrics.spacingSm,

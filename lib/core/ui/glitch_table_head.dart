@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'table_column_layout.dart';
+import 'text_row_extent.dart';
 
 /// K5's head: the columns' captions over a `border` rule, and K5's
 /// [ColumnHandle] on the edge of every column the user can resize. The captions
@@ -47,8 +48,15 @@ class GlitchTableHead extends StatelessWidget {
     final layout = TableColumnLayoutScope.of(context);
     final columns = layout.columns;
 
+    // An overline grows past [height] above text ×1.0, and a head that stays
+    // [height] clips the caption.
     return SizedBox(
-      height: height * scale,
+      height: textRowExtent(
+        context: context,
+        designHeight: height * scale,
+        style: tokens.typography.overline,
+        lines: 1,
+      ),
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(

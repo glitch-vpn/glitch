@@ -20,70 +20,75 @@ void main() {
   setUpAll(loadAppFonts);
 
   const scales = [1.0, 1.15, 1.3, 1.6, 2.0];
+  const ratios = [1.0, 2.625, 3.0];
   const shells = [
     ShellMode.mobile,
     ShellMode.desktopSimple,
     ShellMode.desktopAdvanced,
   ];
 
-  for (final scale in scales) {
-    for (final mode in shells) {
-      testWidgets('logs do not overflow at text ×$scale on ${mode.name}', (
-        tester,
-      ) async {
-        final vpn = FakeVpnService()..loggedLines.addAll(sampleLogs);
-        final collector = OverflowCollector();
-        await collector.collecting(() async {
-          await _pump(tester, const LogsView(), mode, scale, vpn);
-        });
+  for (final ratio in ratios) {
+    for (final scale in scales) {
+      for (final mode in shells) {
+        testWidgets(
+          'logs do not overflow at text ×$scale on ${mode.name} at $ratio px',
+          (tester) async {
+            final vpn = FakeVpnService()..loggedLines.addAll(sampleLogs);
+            final collector = OverflowCollector();
+            await collector.collecting(() async {
+              await _pump(tester, const LogsView(), mode, scale, vpn, ratio);
+            });
 
-        expect(collector.overflows, isEmpty);
-        _expectRowHeight(
-          tester,
-          sampleLogs.first.message,
-          designHeight:
-              mode.isDesktopScope ? LogRow.height : PhoneLogRow.height,
-          scale: scale,
-        );
-      });
-
-      testWidgets(
-        'the inspector does not overflow at text ×$scale on ${mode.name}',
-        (tester) async {
-          final vpn = FakeVpnService();
-          final collector = OverflowCollector();
-          await collector.collecting(() async {
-            await _pump(
+            expect(collector.overflows, isEmpty);
+            _expectRowHeight(
               tester,
-              mode.isDesktopScope
-                  ? InspectorView(
-                    compact: mode == ShellMode.desktopSimple,
-                    onSelect: (_) {},
-                  )
-                  : TouchInspectorBody(onSelect: (_) {}),
-              mode,
-              scale,
-              vpn,
+              sampleLogs.first.message,
+              designHeight:
+                  mode.isDesktopScope ? LogRow.height : PhoneLogRow.height,
+              scale: scale,
             );
-            await startInspectorRecording(tester);
-            for (final event in connectionSamples) {
-              vpn.emitConnection(event);
-            }
-            await pumpFrames(tester);
-          });
+          },
+        );
 
-          expect(collector.overflows, isEmpty);
-          _expectRowHeight(
-            tester,
-            'api.telegram.org:443',
-            designHeight:
+        testWidgets(
+          'the inspector does not overflow at text ×$scale on ${mode.name} at $ratio px',
+          (tester) async {
+            final vpn = FakeVpnService();
+            final collector = OverflowCollector();
+            await collector.collecting(() async {
+              await _pump(
+                tester,
                 mode.isDesktopScope
-                    ? InspectorRow.height
-                    : TouchInspectorRow.height,
-            scale: scale,
-          );
-        },
-      );
+                    ? InspectorView(
+                      compact: mode == ShellMode.desktopSimple,
+                      onSelect: (_) {},
+                    )
+                    : TouchInspectorBody(onSelect: (_) {}),
+                mode,
+                scale,
+                vpn,
+                ratio,
+              );
+              await startInspectorRecording(tester);
+              for (final event in connectionSamples) {
+                vpn.emitConnection(event);
+              }
+              await pumpFrames(tester);
+            });
+
+            expect(collector.overflows, isEmpty);
+            _expectRowHeight(
+              tester,
+              'api.telegram.org:443',
+              designHeight:
+                  mode.isDesktopScope
+                      ? InspectorRow.height
+                      : TouchInspectorRow.height,
+              scale: scale,
+            );
+          },
+        );
+      }
     }
   }
 }
@@ -94,6 +99,7 @@ Future<void> _pump(
   ShellMode mode,
   double scale,
   FakeVpnService vpn,
+  double devicePixelRatio,
 ) async {
   reduceMotion(tester);
   tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -106,6 +112,12 @@ Future<void> _pump(
     settle: false,
     tickersEnabled: true,
   );
+  if (devicePixelRatio != 1) {
+    final logical = tester.view.physicalSize / tester.view.devicePixelRatio;
+    tester.view
+      ..devicePixelRatio = devicePixelRatio
+      ..physicalSize = logical * devicePixelRatio;
+  }
   await pumpFrames(tester);
 }
 

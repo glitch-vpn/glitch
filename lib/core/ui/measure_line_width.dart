@@ -24,7 +24,29 @@ double measureLineWidth(BuildContext context, String text, TextStyle style) {
   return width;
 }
 
-/// The height of one line of [style] at the context's text scale. The style
+/// The height of one line of [style] at the context's text scale.
+///
+/// The text engine paints that line on a whole logical pixel at any device
+/// pixel ratio, which is the height a `Text` of [style] takes. [textScaler]
+/// measures the line at another scale; a row's extent passes
+/// [TextScaler.noScaling] for the line at text ×1.0. The style
 /// carries its size and its line height, as every token style does.
-double lineHeightOf(BuildContext context, TextStyle style) =>
-    MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+double lineHeightOf(
+  BuildContext context,
+  TextStyle style, {
+  TextScaler? textScaler,
+}) {
+  assert(
+    style.fontSize != null && style.height != null,
+    'A measured line needs the style\'s size and line height',
+  );
+  final painter = TextPainter(
+    text: TextSpan(text: ' ', style: style),
+    textDirection: Directionality.of(context),
+    textScaler: textScaler ?? MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  );
+  final height = painter.preferredLineHeight;
+  painter.dispose();
+  return height;
+}

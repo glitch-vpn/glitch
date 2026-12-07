@@ -11,7 +11,8 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_table_head.dart';
-import '../../../core/ui/list_row_extent.dart';
+import '../../../core/ui/measure_line_width.dart';
+import '../../../core/ui/text_row_extent.dart';
 import '../../../core/ui/route_target_line.dart';
 import '../../../core/ui/table_column_layout.dart';
 import '../../../core/utils/timestamp_format.dart';
@@ -199,6 +200,11 @@ class InspectorRow extends StatelessWidget {
 
   static const textLines = 1;
 
+  static RowText rowText(BuildContext context) => (
+    lines: textLines,
+    style: context.tokens.typography.codeS,
+  );
+
   final InspectorRecord record;
   final bool selected;
 
@@ -213,13 +219,14 @@ class InspectorRow extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final event = record.event;
+    final code = InspectorRow.rowText(context).style;
     final layout = TableColumnLayoutScope.of(context);
 
     Widget cell(String text, Color color) => Text(
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: tokens.typography.codeS.copyWith(color: color),
+      style: code.copyWith(color: color),
     );
 
     Widget cellOf(String id) => switch (id) {
@@ -248,12 +255,11 @@ class InspectorRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
-        height: listRowExtent(
+        height: textRowExtent(
+          context: context,
           designHeight: height * metrics.scale,
-          textScaler: MediaQuery.textScalerOf(context),
-          style: tokens.typography.codeS,
+          style: code,
           lines: textLines,
-          devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
@@ -285,6 +291,11 @@ class TouchInspectorRow extends StatelessWidget {
 
   static const textLines = 2;
 
+  static RowText rowText(BuildContext context) => (
+    lines: textLines,
+    style: context.tokens.typography.codeS,
+  );
+
   final InspectorRecord record;
   final bool selected;
   final VoidCallback onTap;
@@ -295,14 +306,8 @@ class TouchInspectorRow extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final event = record.event;
-    final style = tokens.typography.codeS;
-    final textScaler = MediaQuery.textScalerOf(context);
-    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final lineHeight = textLineExtent(
-      textScaler: textScaler,
-      style: style,
-      devicePixelRatio: devicePixelRatio,
-    );
+    final style = TouchInspectorRow.rowText(context).style;
+    final lineHeight = lineHeightOf(context, style);
 
     return GlitchSurface(
       calm: colors.bg,
@@ -316,12 +321,11 @@ class TouchInspectorRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
-        height: listRowExtent(
+        height: textRowExtent(
+          context: context,
           designHeight: height * metrics.scale,
-          textScaler: textScaler,
           style: style,
           lines: textLines,
-          devicePixelRatio: devicePixelRatio,
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
