@@ -57,3 +57,10 @@ Order: B-0667 and B-0668 in the core first, then this card's core part and a rel
 Decided by the coordinator, open to the person's objection (2026-12-06): a new export rather than a flag on
 `MeasurePings`; names are not looked up (as the app does today); nothing is shown as left out until the core answers,
 a connect waits for the answer, and no fallback copy is kept.
+
+## Review, round 2 (2026-12-07)
+Both reviewers approved the core's round 2 (bc20bc2). One contract point for the plugin and the app: `laterHop` is
+decided apart from `carried`, so a verdict can refuse a link for the pool (`carried: false`) and still say
+`laterHop: true` — a named hop keeps the link's own fingerprint where the pool applies the request's. The app's policy
+reads the two separately. Round 3 makes a raw INI answer `protocol` on xray (it said `malformed`), aligns the core's
+own `detail` texts, and completes the core's docs.
