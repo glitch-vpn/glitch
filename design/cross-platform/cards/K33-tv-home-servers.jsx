@@ -35,7 +35,7 @@ const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed:
 // Delete): `focus` 'menu' keeps the row lit, surface2 with its buttons and no ring, since the ring has gone into the
 // menu, and `menu` stands the F18 panel at the row (TvOptionsMenu), 8 from the row's right edge, as F18 does on the
 // phone. `run` is the long name's marquee under the D-pad (K32): 'mid' a frame of the run, 'end' its pause at the
-// end; `mark` draws the run's marker under it. `pingAbove` (proposal B-0675): the ping on the name's line, 12 after the
+// end; `mark` draws the run's marker under it. `pingAbove` (approved 2026-12-07, B-0675): the ping on the name's line, 12 after the
 // name, and the buttons at the row's end, so the protocol line runs to the buttons (K11's TwoLinesPingAbove).
 function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density, pingAbove = false }) {
   const d = useDensity(density);

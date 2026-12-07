@@ -17,6 +17,7 @@ Streams:
 ## Next
 
 - [B-0678](backlog/B-0678-tunnel-dead-after-network-change.md) `vpn` `platform` The tunnel stays dead for minutes after the phone changes networks (the person)
+- [B-0675](backlog/B-0675-protocol-line-shows-security.md) `app-ui` `data` `copy` The protocol line shows the link's security, not only its transport (the person)
 - [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
 - B-0674 private
 - B-0677 private
@@ -73,7 +74,6 @@ Streams:
 ## Later
 
 - [B-0676](backlog/B-0676-core-pipe-test-hangs-under-race.md) `vpn` A core service test hung for ten minutes under the race detector once
-- [B-0675](backlog/B-0675-protocol-line-shows-security.md) `design` `app-ui` The protocol line shows the link's security, not only its transport (the person)
 - [B-0673](backlog/B-0673-tv-update-no-progress-before-installer.md) `app-ui` `platform` On the TV the update shows no progress for minutes between the download and the installer
 - [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
 - B-0671 private

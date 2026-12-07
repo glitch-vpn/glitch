@@ -28,7 +28,7 @@ const EMPTY_ACTIONS = <span style={{ width: TABLE_ACTIONS, flexShrink: 0 }} />;
 // the actions cell that every line keeps included, holds the head's width; the server cell gives way only
 // where the head's does. `spanned` takes the Server through Updated columns in their place (rename).
 // `pinging`: the one-server ping runs, the F1 loader at the ping column's right edge.
-// `protocolWidth`: the Protocol column's width where a K8 specimen draws it wider than TABLE_COLUMNS (proposal B-0675).
+// `protocolWidth`: the Protocol column's width where a K8 specimen draws it wider than TABLE_COLUMNS (approved 2026-12-07, B-0675).
 function TableLine({ height, state = 'default', selected = false, server, ping, pinging = false, protocol, protocolWidth = PROTOCOL_COLUMN, updated, spanned, actions = EMPTY_ACTIONS }) {
   if (spanned) {
     return (

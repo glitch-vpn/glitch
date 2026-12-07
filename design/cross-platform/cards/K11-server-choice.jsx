@@ -50,7 +50,7 @@ function ProviderProtocolLine({ provider, protocol }) {
 // the one-server ping chosen from the options runs, and the F1 loader holds the ping's slot until its number comes.
 // `longPress`: the phone's long press, the row pressed and the server's options under it; `menuUp` opens the options
 // above the row where the container ends sooner (F18 place).
-// `pingAbove` (proposal B-0675): the ping on the name's line (TwoLinesPingAbove), so the protocol line runs to the actions.
+// `pingAbove` (approved 2026-12-07, B-0675): the ping on the name's line (TwoLinesPingAbove), so the protocol line runs to the actions.
 function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false, menuUp = false, home = false, desktop = false, favourite = false, pinging = false, longPress = false, pingAbove = false }) {
   if (rename && touch) {
     return (

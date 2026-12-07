@@ -123,7 +123,7 @@ XP.screens.TV156 = () => <ReceivedServersConfirm focus={TV_RECEIVED_SERVERS.leng
 
 const TV156_SCROLL = 48;
 
-// TV157 (proposal B-0675) TV155 with the link's security on each K8 line, at the longest real cases: «vless reality
+// TV157 (approved 2026-12-07, B-0675) TV155 with the link's security on each K8 line, at the longest real cases: «vless reality
 // xhttp», «trojan tls httpupgrade», a long name — the security word in the protocol's colour, the transport muted — and a
 // plain VLESS link with the unencrypted mark, no word. Every line stands whole beside its address.
 XP.screens.TV157 = () => <ReceivedServersConfirm servers={TV_RECEIVED_SERVERS_SECURITY} />;

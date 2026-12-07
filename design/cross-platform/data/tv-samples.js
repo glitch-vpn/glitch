@@ -129,7 +129,7 @@ const TV_RECEIVED_SERVERS = [
   { name: 'Tokyo', protocol: { transport: 'ss' }, address: '198.51.100.7:8388' },
 ];
 
-// TV157 (proposal B-0675): the same config's servers with the link's security on the K8 line — reality or tls where the
+// TV157 (approved 2026-12-07, B-0675): the same config's servers with the link's security on the K8 line — reality or tls where the
 // link chooses it, nothing where the protocol fixes it — at the longest real cases: «vless reality xhttp», «trojan tls
 // httpupgrade», a long name, and a plain VLESS link (no TLS, no VLESS encryption) with the unencrypted mark, as the
 // socks proxy has.
