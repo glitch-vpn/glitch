@@ -110,10 +110,16 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   (`docs/map/app-ui.md`, *The permission screens*).
 - `GlitchVpnCore.registerSystemStartHandler(onVpnSystemStart)` runs at every launch once `initialize()`
   has answered (`lib/main.dart`). Android calls the handler when it starts the tunnel with no app
-  session — always-on, or a restart after the process died — on the running UI's container when the
-  isolate has one (`adoptUiContainer`, so the home shows the connection and the database opens once),
-  and on a container of its own in a fresh isolate when no UI is up. It reads the stored language and
-  the last selection from the app's own store and connects (`lib/app/system_start.dart`); returning with no engine running declines the start.
+  session — always-on, a restart after the process died, boot, or a replaced package — on the running
+  UI's container when the isolate has one (`adoptUiContainer`, so the home shows the connection and the
+  database opens once), and on a container of its own in a fresh isolate when no UI is up. Always-on and
+  a sticky restart connect. Boot and a replaced package connect when Connect on launch is on, or when a
+  tunnel was left up (`app_settings.tunnel_left_up`, set when a session starts and cleared only when the
+  user or the app stops it). None of them connects with no saved server, over a tunnel already up, or —
+  for boot, update and Connect on launch — after the user disconnected in this process. Start
+  automatically gates the plugin's receivers, not this decision; every start applies the stored switch
+  again (`lib/app/start_with_system.dart`). Connect on launch runs when the interface starts (`lib/app/ui_launch.dart`),
+  once per launch. Returning with no engine running declines the start (`lib/app/system_start.dart`).
 - `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`)
@@ -781,6 +787,9 @@ Areas: `docs/map/areas/vpn.yaml`.
   redirect, the body kept only as an IP literal of 64 bytes or less, an address on the user's own
   network refused unrequested.
 - `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.
+  `lib/app/ui_launch.dart` connects when the interface starts. `lib/app/start_with_system.dart` applies
+  the stored Start automatically switch. `lib/app/system_start_readiness.dart` is what the update window
+  reads about those switches and the permissions they need.
 - `lib/data/vpn/routing_rules_service.dart` — `RoutingRulesService.assemble`,
   `ruleSupport`, the offer set per platform (`offerableRuleKinds`).
 - `lib/data/vpn/route_targets.dart` — `resolveRoutes`, `routeTargetLinks`, `ResolvedRoutes`: the
