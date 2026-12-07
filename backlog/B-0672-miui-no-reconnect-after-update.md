@@ -74,4 +74,11 @@ helps it). So the description names the system start, and on a phone too the app
 `BOOT_COMPLETED` start of the VPN service once the VPN consent is granted, MIUI's Autostart on Xiaomi), no longer leaving
 boot to Always-on VPN alone. The designer's three questions were left as recommended: no battery or notification rows
 on TV, no second warning before the download, no manual confirmation of MIUI's Autostart.
+Weighed (the person asked for it, rightly): the decision holds — autostart means starting with the system in clients of
+this kind, and it maps one to one onto Windows' «Launch at sign-in». Two caveats shape the build: on a phone or tablet
+the app's own start comes after the first unlock, since the configs sit in the encrypted database whose key the Android
+keystore releases only then, so the copy must not promise power-on literally (the TV has no lock); and Android's
+Always-on VPN starts the app at boot as well and can block traffic until the tunnel is up, so a start from both must
+bring up one tunnel. The VPN service's foreground type is `specialUse`, which Android 15's limits on starts from
+`BOOT_COMPLETED` do not cover.
 
