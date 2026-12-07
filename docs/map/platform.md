@@ -50,9 +50,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **Whether the network carries a limit** is `MainActivity`'s channel `io.github.glitchvpn/network`:
   `isMetered` answers `ConnectivityManager.isActiveNetworkMetered`, under `ACCESS_NETWORK_STATE`, which the
   manifest already declares. The data layer asks it only when the user turned «Background downloads on
-  Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, which
-  lacks `NOT_METERED` even when the Wi-Fi beneath it has it (measured on a Redmi Note 10 Pro, MIUI), so
-  the answer reads metered while connected.
+  Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the plugin's service names the network beneath
+  it as the VPN's underlying network on every change (B-0678), so the VPN is metered exactly when that
+  network is; before that, the VPN lacked `NOT_METERED` even over Wi-Fi (measured on a Redmi Note 10 Pro,
+  MIUI) and the answer read metered while connected.
 - **Android TV lists and launches the same APK.** Each launcher alias carries `LEANBACK_LAUNCHER` beside
   `LAUNCHER`, so a disguised launcher shows on a television too, and its own `android:banner`
   (`drawable/tv_banner_glitch.xml`, `tv_banner_weather.xml`, `tv_banner_camera.xml`): a layer list of that

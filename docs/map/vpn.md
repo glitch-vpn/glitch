@@ -258,6 +258,18 @@ option with the core's default, carried by the plugin's `connect()`: `livenessPr
 `livenessStallSec` 3. The app passes none of them, so the defaults stand. The core's CLAUDE.md, «Liveness»,
 holds the rates per state.
 
+A link that reads down is the core's to bring back (core v0.2.43, B-0678): it resets the engine's server
+connections at once, then after 10 s, 30 s and 60 s, then on the idle interval, and the schedule clears only
+once the link has stayed up for 60 s. On xray the reset closes the sockets its managed dialer holds; on
+mihomo it parses the session's config again, closes the old proxies and the flows whose outbound is a
+server, and applies it without touching the TUN, so direct and LAN traffic stays up. Either way the gRPC,
+HTTP/2 and QUIC transports redial on the network the device has now; a socket that died silently on a
+network that went away would otherwise be noticed only by TCP, minutes later. On Android the plugin's
+service also follows the default network while it holds a tunnel (plugin v0.2.44): it names that network
+as the VPN's underlying one on every change, and about 1 s after the default becomes a different network it
+calls the same reset through JNI. The app adds nothing to either; Home says «Reconnecting» while the link
+reads down (`linkLostProvider`).
+
 ### IPv6 through an exit without it
 
 When the session's exit has no IPv6, the TUN stack (sing-tun, and tun2socks in the core's other build) refuses an IPv6 connection

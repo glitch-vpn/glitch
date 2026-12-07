@@ -9,11 +9,12 @@ import '../../../data/live_session.dart';
 part 'link_lost.g.dart';
 
 /// Whether the session is connected and the core reports its link down: the
-/// core is bringing it back, and Home with Play says «Reconnecting». The core's
-/// stats carry the link's level every second (`VpnStats.linkUp`, null until its
-/// first conclusive probe, which reads Connected). A link that reads down is
-/// lost whether or not it was ever up, so a server that never answers reads
-/// Reconnecting while the tunnel holds.
+/// core is resetting its server connections to bring it back, and Home with
+/// Play says «Reconnecting». The core's stats carry the link's level every
+/// second (`VpnStats.linkUp`, null until its first conclusive probe, which
+/// reads Connected). A link that reads down is lost whether or not it was ever
+/// up, so a server that never answers reads Reconnecting while the tunnel
+/// holds.
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.
