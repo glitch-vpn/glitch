@@ -70,6 +70,70 @@ void main() {
     expect(utf8.encode(seen.text).length, greaterThan(clipboardCopyByteLimit));
   });
 
+  test('share and copy of a full buffer leave the caller', () async {
+    final lines = _formattedBuffer();
+    final cache = Directory.systemTemp.createTempSync('record_share_off');
+    addTearDown(() => cache.deleteSync(recursive: true));
+    var left = 0;
+    final target = RecordShareTarget(
+      cacheDirectory: () async => cache,
+      shareSheet:
+          (params) async => const ShareResult('', ShareResultStatus.success),
+      offUiThread: <T>(computation) async {
+        left++;
+        return await computation();
+      },
+    );
+
+    await target.share(filePrefix: logsShareFilePrefix, lines: lines);
+    expect(left, 1);
+
+    captureClipboard((text) {});
+    await target.copy(lines);
+    expect(left, 2);
+  });
+
+  test('copy of many short non-latin lines leaves the caller', () async {
+    final lines = [
+      for (var index = 0; index < VpnService.logCapacity; index++) '文' * 30,
+    ];
+    var characters = 0;
+    for (final line in lines) {
+      characters += line.length + 1;
+    }
+    expect(characters, lessThanOrEqualTo(clipboardCopyByteLimit));
+    expect(
+      utf8.encode(lines.join('\n')).length,
+      greaterThan(clipboardCopyByteLimit),
+    );
+
+    captureClipboard((text) {});
+    var left = false;
+    await RecordShareTarget(
+      offUiThread: <T>(computation) async {
+        left = true;
+        return await computation();
+      },
+    ).copy(lines);
+
+    expect(left, isTrue);
+  });
+
+  test('copy of a short list stays on the caller', () async {
+    final copied = <String>[];
+    captureClipboard((text) => copied.add(text!));
+    var left = false;
+    await RecordShareTarget(
+      offUiThread: <T>(computation) async {
+        left = true;
+        return await computation();
+      },
+    ).copy(const ['one', 'two']);
+
+    expect(left, isFalse);
+    expect(copied, ['one\ntwo']);
+  });
+
   test('copy of a full buffer hands the clipboard the newest lines', () async {
     final lines = _formattedBuffer();
     final copied = <String>[];

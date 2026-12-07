@@ -60,8 +60,9 @@ String recordShareFileName(String prefix, DateTime at) {
 }
 
 /// Share and Copy for logs and routes. Share builds the file off the UI
-/// thread. Copy does that when the lines exceed the clipboard limit, and
-/// trims a shorter list on the caller so the clipboard is set in that turn.
+/// thread. Copy trims off the UI thread unless a bound of three bytes per
+/// code unit already fits the clipboard limit, and trims that shorter list
+/// on the caller so the clipboard is set in that turn.
 /// Tests replace the cache, the sheet and the runner; the system's sheet
 /// cannot be driven there.
 class RecordShareTarget {
@@ -111,13 +112,13 @@ class RecordShareTarget {
   }
 }
 
-/// Character length stands in for UTF-8 size. Past the copy limit the trim
-/// leaves the UI thread; a shorter list is trimmed here.
+/// UTF-8 encodes one code unit in at most three bytes. Under that bound the
+/// trim stays on the caller; past it, the trim leaves the UI thread.
 bool _shortEnoughToCopyHere(List<String> lines) {
-  var characters = 0;
+  var bound = 0;
   for (final line in lines) {
-    characters += line.length + 1;
-    if (characters > clipboardCopyByteLimit) return false;
+    bound += 3 * line.length + 1;
+    if (bound > clipboardCopyByteLimit) return false;
   }
   return true;
 }
