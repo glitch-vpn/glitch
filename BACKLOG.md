@@ -75,6 +75,7 @@ Streams:
 
 ## Later
 
+- [B-0680](backlog/B-0680-core-answers-chain-first-hop.md) `vpn` The core says whether a link can open a chain, not only whether it can follow in one
 - [B-0679](backlog/B-0679-wireguard-bare-allowed-ips.md) `vpn` A WireGuard peer whose AllowedIPs names a bare address works, as wg(8) reads it
 - [B-0676](backlog/B-0676-core-pipe-test-hangs-under-race.md) `vpn` A core service test hung for ten minutes under the race detector once
 - [B-0673](backlog/B-0673-tv-update-no-progress-before-installer.md) `app-ui` `platform` On the TV the update shows no progress for minutes between the download and the installer

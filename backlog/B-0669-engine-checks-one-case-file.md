@@ -90,3 +90,13 @@ Done when: the pin is plugin v0.2.43; the old engine-support tests become policy
 `flutter analyze` clean; areas `--check` and the named tests pass, the whole golden folder if anything drawn moves;
 `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
 Base: oss after the plugin's tag v0.2.43.
+
+## Decision, 2026-12-07 (the app step's reviews)
+Both reviewers found that the app judged a chain's first hop by `carried` alone, while xray refuses a chain unless
+every hop is one it can chain; a socks first hop would have failed the whole start. The coordinator decided that on
+xray a first hop counts only with `carried && laterHop`.
+Weighed: putting a list of chainable protocols back in the app would be the copy of the core's rules this card
+removes; the exact answer belongs to the core (B-0680). The stand-in is stricter than the core — a first hop with an ECH
+lookup or a browser dialer goes to block — but it can never send a start the core refuses, which is the failure that
+costs a user their connection.
+
