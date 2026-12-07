@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
@@ -12,6 +14,10 @@ import '../sources/parsed_server.dart';
 final class LinkCheckRefused implements Exception {
   const LinkCheckRefused();
 }
+
+/// How long one batch may take. Past this the check is refused and dropped
+/// from the in-flight set, so a later check can ask again.
+const linkCheckTimeout = Duration(seconds: 15);
 
 /// One batch call to the core's link check.
 typedef LinkCheckBatch =
@@ -115,8 +121,12 @@ class LinkVerdictCache {
   final _cache = <(String, String), LinkCheckResult>{};
   final _inFlight =
       <(String, String), Future<Result<void, LinkCheckRefused>>>{};
+  final _cached = StreamController<void>.broadcast();
 
   LinkVerdicts get snapshot => LinkVerdicts.of(_cache);
+
+  /// Fires when a batch has been stored, including one a connect asked for.
+  Stream<void> get onCached => _cached.stream;
 
   /// Ensures verdicts are cached for every link of [links] under each engine's
   /// accepted form of [fingerprints].
@@ -152,13 +162,7 @@ class LinkVerdictCache {
           missing.add(link);
         }
       }
-      if (missing.isNotEmpty) {
-        final batch = _fetchBatch(missing, fingerprint);
-        pending.add(batch);
-        for (final link in missing) {
-          _inFlight[(link, fingerprint)] = batch;
-        }
-      }
+      if (missing.isNotEmpty) pending.add(_startBatch(missing, fingerprint));
     }
 
     for (final outcome in await Future.wait(pending)) {
@@ -167,21 +171,45 @@ class LinkVerdictCache {
     return Ok(snapshot);
   }
 
-  Future<Result<void, LinkCheckRefused>> _fetchBatch(
+  /// The future is recorded before the check runs, so a check that throws as
+  /// it is called still leaves the in-flight set in its own finally.
+  Future<Result<void, LinkCheckRefused>> _startBatch(
     List<String> links,
     String fingerprint,
+  ) {
+    final flight = Completer<Result<void, LinkCheckRefused>>();
+    for (final link in links) {
+      _inFlight[(link, fingerprint)] = flight.future;
+    }
+    unawaited(_fetchBatch(links, fingerprint, flight));
+    return flight.future;
+  }
+
+  Future<void> _fetchBatch(
+    List<String> links,
+    String fingerprint,
+    Completer<Result<void, LinkCheckRefused>> flight,
   ) async {
     try {
-      switch (await _check(links, fingerprint: fingerprint)) {
+      final checked = await _check(
+        links,
+        fingerprint: fingerprint,
+      ).timeout(linkCheckTimeout);
+      switch (checked) {
         case Ok(:final value) when value.length == links.length:
           for (var index = 0; index < links.length; index++) {
             _cache[(links[index], fingerprint)] = value[index];
           }
-          return const Ok(null);
+          if (!_cached.isClosed) _cached.add(null);
+          flight.complete(const Ok(null));
         case Ok():
-          return const Err(LinkCheckRefused());
+          flight.complete(const Err(LinkCheckRefused()));
         case Err(:final failure):
-          return Err(failure);
+          flight.complete(Err(failure));
+      }
+    } on Object {
+      if (!flight.isCompleted) {
+        flight.complete(const Err(LinkCheckRefused()));
       }
     } finally {
       for (final link in links) {

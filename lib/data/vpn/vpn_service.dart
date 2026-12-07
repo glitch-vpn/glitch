@@ -254,10 +254,20 @@ class VpnService {
   bool _unavailable = false;
   bool _initialized = false;
   bool _quitting = false;
+
+  /// Bumped when the user disconnects, so a connect still waiting on verdicts
+  /// does not start the tunnel after the stop has returned.
+  int _connectGeneration = 0;
   late final _verdictCache = LinkVerdictCache(checkLinks);
+
+  /// True after [initialize] failed, for the rest of the process.
+  bool get coreUnavailable => _unavailable;
 
   /// The verdicts this service has cached in memory so far.
   LinkVerdicts get linkVerdicts => _verdictCache.snapshot;
+
+  /// Fires when a link check has been stored, including one a connect asked for.
+  Stream<void> get onLinkVerdicts => _verdictCache.onCached;
 
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
 
@@ -515,12 +525,21 @@ class VpnService {
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
   }) async {
+    final generation = _connectGeneration;
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());
     if (_quitting) return const Err(TunnelSetupFailed());
 
+    // A quit refuses the start. A disconnect while this call waited does not
+    // start the tunnel after the stop has returned.
+    Result<void, ConnectFailure>? abandoned() {
+      if (_quitting) return const Err(TunnelSetupFailed());
+      if (generation != _connectGeneration) return const Ok(null);
+      return null;
+    }
+
     final available = await availableEngines();
-    if (_quitting) return const Err(TunnelSetupFailed());
+    if (abandoned() case final failure?) return failure;
     final protocols = servers.map((s) => s.protocol).toSet();
     final mode = preferences?.engineMode ?? EngineMode.auto;
     final wantedFingerprint = fingerprint ?? preferences?.tlsFingerprint;
@@ -532,8 +551,8 @@ class VpnService {
             : groupsInForce(groups: groups, scope: scope);
     final targets = routeTargetLinks(inForce, providers);
 
-    final LinkVerdicts verdicts;
-    switch (await ensureLinkVerdictBatches(
+    if (abandoned() case final failure?) return failure;
+    final checked = await ensureLinkVerdictBatches(
       verdictBatchesForConnect(
         pool: servers,
         routeTargets: [
@@ -544,13 +563,15 @@ class VpnService {
         ],
         wantedFingerprint: wantedFingerprint,
       ),
-    )) {
+    );
+    if (abandoned() case final failure?) return failure;
+    final LinkVerdicts verdicts;
+    switch (checked) {
       case Ok(:final value):
         verdicts = value;
       case Err():
         return const Err(LinkCheckFailed());
     }
-    if (_quitting) return const Err(TunnelSetupFailed());
 
     final engine = sessionEngine(
       pool: servers,
@@ -599,7 +620,7 @@ class VpnService {
 
     try {
       if (preferences == null) {
-        if (_quitting) return const Err(TunnelSetupFailed());
+        if (abandoned() case final failure?) return failure;
         await _core.connect(
           engine: engine,
           config: config,
@@ -656,7 +677,7 @@ class VpnService {
             return const Err(RouteTargetsNotInBuild());
           }
         }
-        if (_quitting) return const Err(TunnelSetupFailed());
+        if (abandoned() case final failure?) return failure;
         await _core.connect(
           engine: engine,
           config: config,
@@ -681,6 +702,7 @@ class VpnService {
   }
 
   Future<void> disconnect() async {
+    _connectGeneration++;
     await _core.disconnect();
   }
 

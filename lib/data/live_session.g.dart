@@ -430,7 +430,7 @@ final class SessionMoveProvider extends $NotifierProvider<SessionMove, int> {
   }
 }
 
-String _$sessionMoveHash() => r'0439bd9fd46aa9423510829018257c4306052183';
+String _$sessionMoveHash() => r'fa0ae3eeebcc79acaa9944ed3e3fd644dac1e51b';
 
 /// How many moves of the tunnel onto another session are under way: the old
 /// session dropped and the new one not yet started. The core reports the drop

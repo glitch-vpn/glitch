@@ -2415,5 +2415,68 @@ void main() {
         expect(failingVpn.connected, isNull);
       },
     );
+
+    test(
+      'a disconnect during the verdict wait does not start the tunnel',
+      () async {
+        final gate = Completer<void>();
+        final narrowVpn = FakeVpnService(engines: const {VpnEngine.xray})
+          ..linkCheckGate = gate;
+        final other = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(narrowVpn)],
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
+        await notifier.addConfigs(
+          'vless://uuid@a.example.com:443?security=tls#A\n'
+          'vless://uuid@b.example.com:443?security=tls#B',
+        );
+        final servers = await db.select(db.servers).get();
+        await notifier.selectServer(servers.first.id);
+        expect(await notifier.connect(), isA<Ok<void, ConnectFailure>>());
+        narrowVpn.emit(VpnStatus.connected);
+        await pumpEventQueue();
+
+        final pick = notifier.selectAllProviders();
+        await pumpEventQueue();
+        expect(narrowVpn.checkedLinkBatches, isNotEmpty);
+        final started = narrowVpn.connected;
+
+        await notifier.disconnect();
+        gate.complete();
+        await pick;
+        await pumpEventQueue();
+
+        expect(narrowVpn.connected, same(started));
+      },
+    );
+
+    test(
+      'returns CoreUnavailable without asking for verdicts when the core never loaded',
+      () async {
+        final unavailableVpn =
+            FakeVpnService(engines: const {VpnEngine.xray})
+              ..unavailable = true
+              ..linkCheckFailed = true
+              ..failure = const CoreUnavailable();
+        final other = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(unavailableVpn)],
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
+        await notifier.addConfigs(
+          'vless://uuid@a.example.com:443?security=tls#A',
+        );
+        await other
+            .read(settingsRepositoryProvider)
+            .setSelection(const SelectedAllProviders());
+
+        final result = await notifier.connect();
+
+        expect(failureOf(result), isA<CoreUnavailable>());
+        expect(unavailableVpn.checkedLinkBatches, isEmpty);
+        expect(unavailableVpn.connected, isNull);
+      },
+    );
   });
 }

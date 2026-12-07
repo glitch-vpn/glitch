@@ -442,6 +442,26 @@ void main() {
       expect(calls, 2);
     });
 
+    test('a check that throws as it is called can be asked again', () async {
+      var calls = 0;
+      final cache = LinkVerdictCache((links, {String fingerprint = ''}) {
+        calls++;
+        if (calls == 1) throw StateError('check failed');
+        return Future.value(Ok([for (final _ in links) linkVerdictResult()]));
+      });
+      const link = 'vless://u@one.example.com:443?security=tls';
+
+      expect(
+        await cache.ensure([link]),
+        isA<Err<LinkVerdicts, LinkCheckRefused>>(),
+      );
+      expect(
+        await cache.ensure([link]),
+        isA<Ok<LinkVerdicts, LinkCheckRefused>>(),
+      );
+      expect(calls, 2);
+    });
+
     test('refuses a response whose count differs from the input', () async {
       GlitchVpnCore.debugCheckLinksJsonProvider =
           (_) async => checkLinksResponseJson([linkVerdictResult()]);

@@ -118,6 +118,9 @@ class FakeVpnService extends VpnService {
   bool unavailable = false;
 
   @override
+  bool get coreUnavailable => unavailable;
+
+  @override
   Future<Set<VpnEngine>> availableEngines() async => engines;
 
   /// What the core would report about its engines; an engine the build lacks

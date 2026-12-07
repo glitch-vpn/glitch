@@ -19,6 +19,7 @@ import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/link_verdicts.dart' show linkCheckTimeout;
 import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
@@ -1926,6 +1927,106 @@ void main() {
                 as VpnRouting;
         expect(routing.tiers.single.routes.single.to, 'c1');
         expect(routing.targets!.chains.single.hops, ['s1', 's2']);
+      },
+    );
+
+    test(
+      'a disconnect during the link check does not start the tunnel',
+      () async {
+        final gate = Completer<void>();
+        GlitchVpnCore.debugCheckLinksJsonProvider = (requestJson) async {
+          await gate.future;
+          return stubCheckLinksJson((_, _) => linkVerdictResult())(requestJson);
+        };
+        when(() => core.disconnect()).thenAnswer((_) async {});
+        final service = _Build(const {
+          VpnEngine.xray,
+          VpnEngine.mihomo,
+        }, core: core);
+
+        final connecting = service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+        );
+        await pumpEventQueue();
+        await service.disconnect();
+        gate.complete();
+
+        expect(await connecting, isA<Ok<void, ConnectFailure>>());
+        verifyNever(
+          () => core.connect(
+            engine: any(named: 'engine'),
+            config: any(named: 'config'),
+            notification: any(named: 'notification'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+            fingerprint: any(named: 'fingerprint'),
+            probeUrl: any(named: 'probeUrl'),
+          ),
+        );
+      },
+    );
+
+    test(
+      'a link check that does not answer is a failed check and can run again',
+      () {
+        fakeAsync((clock) {
+          var calls = 0;
+          final gate = Completer<void>();
+          GlitchVpnCore.debugCheckLinksJsonProvider = (requestJson) async {
+            calls++;
+            await gate.future;
+            return stubCheckLinksJson((_, _) => linkVerdictResult())(
+              requestJson,
+            );
+          };
+          final service = _Build(const {
+            VpnEngine.xray,
+            VpnEngine.mihomo,
+          }, core: core);
+          Result<void, ConnectFailure>? first;
+          unawaited(
+            service
+                .connect(
+                  notification: testNotificationTexts,
+                  servers: [_server(ServerProtocol.vless)],
+                )
+                .then((value) => first = value),
+          );
+          clock.elapse(linkCheckTimeout);
+          clock.flushMicrotasks();
+
+          expect(failureOf(first!), isA<LinkCheckFailed>());
+          verifyNever(
+            () => core.connect(
+              engine: any(named: 'engine'),
+              config: any(named: 'config'),
+              notification: any(named: 'notification'),
+              balancerStrategy: any(named: 'balancerStrategy'),
+              fingerprint: any(named: 'fingerprint'),
+              probeUrl: any(named: 'probeUrl'),
+            ),
+          );
+
+          GlitchVpnCore.debugCheckLinksJsonProvider = (requestJson) async {
+            calls++;
+            return stubCheckLinksJson((_, _) => linkVerdictResult())(
+              requestJson,
+            );
+          };
+          Result<void, ConnectFailure>? second;
+          unawaited(
+            service
+                .connect(
+                  notification: testNotificationTexts,
+                  servers: [_server(ServerProtocol.vless)],
+                )
+                .then((value) => second = value),
+          );
+          clock.flushMicrotasks();
+
+          expect(second, isA<Ok<void, ConnectFailure>>());
+          expect(calls, 2);
+        });
       },
     );
   });

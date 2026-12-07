@@ -166,6 +166,10 @@ class SessionMove extends _$SessionMove {
     return _userCancels;
   }
 
+  /// Disconnects asked for so far. A connect reads this before a wait and
+  /// [cancelledSince] after.
+  int get cancels => _userCancels;
+
   bool cancelledSince(int cancelsAtStart) => cancelsAtStart != _userCancels;
 
   void end(int cancelsAtStart) {

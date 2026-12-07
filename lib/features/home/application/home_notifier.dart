@@ -780,16 +780,24 @@ class HomeController extends _$HomeController {
     if (pool == null) return const Err(NothingSelected());
     if (selection.poolsAcrossProviders) {
       final vpn = ref.read(vpnServiceProvider);
+      if (vpn.coreUnavailable) return const Err(CoreUnavailable());
+      final cancelsAtStart = ref.read(sessionMoveProvider.notifier).cancels;
       final available = await vpn.availableEngines();
       final protocols = {
         for (final pooled in pool.servers) pooled.parsed.protocol,
       };
       final wantedFingerprint = pool.fingerprint ?? preferences.tlsFingerprint;
-      final LinkVerdicts verdicts;
-      switch (await vpn.ensureLinkVerdicts(
+      final checked = await vpn.ensureLinkVerdicts(
         [for (final pooled in pool.servers) pooled.parsed.rawLink],
         fingerprints: [wantedFingerprint],
-      )) {
+      );
+      if (ref
+          .read(sessionMoveProvider.notifier)
+          .cancelledSince(cancelsAtStart)) {
+        return const Ok(null);
+      }
+      final LinkVerdicts verdicts;
+      switch (checked) {
         case Ok(:final value):
           verdicts = value;
         case Err():
