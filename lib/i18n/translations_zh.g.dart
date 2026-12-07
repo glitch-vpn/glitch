@@ -548,6 +548,8 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$disableUdp$zh disableUdp = _Translations$settings$disableUdp$zh._(_root);
 	@override late final _Translations$settings$tlsFingerprint$zh tlsFingerprint = _Translations$settings$tlsFingerprint$zh._(_root);
 	@override late final _Translations$settings$pingAddress$zh pingAddress = _Translations$settings$pingAddress$zh._(_root);
+	@override String get connectOnLaunch => '启动时连接';
+	@override late final _Translations$settings$autostart$zh autostart = _Translations$settings$autostart$zh._(_root);
 	@override String get comingSoon => '尚不可用';
 	@override late final _Translations$settings$tab$zh tab = _Translations$settings$tab$zh._(_root);
 	@override String get aboutSection => '关于';
@@ -895,6 +897,9 @@ class _Translations$appUpdate$zh extends Translations$appUpdate$en {
 	@override late final _Translations$appUpdate$opens$zh opens = _Translations$appUpdate$opens$zh._(_root);
 	@override String get install => '安装';
 	@override String get disconnects => '安装期间 VPN 会断开，之后自动重新连接。';
+	@override String get stopsDuringInstall => '安装期间 VPN 会停止。打开应用即可重新连接。';
+	@override String get connectsAfterInstall => '安装后 VPN 会自动连接。';
+	@override String get autostartPath => '设置 › 连接 › 自动启动';
 	@override late final _Translations$appUpdate$failed$zh failed = _Translations$appUpdate$failed$zh._(_root);
 	@override String get tryAgain => '重试';
 	@override String get openRelease => '打开发布页';
@@ -1417,6 +1422,24 @@ class _Translations$settings$pingAddress$zh extends Translations$settings$pingAd
 	@override String get description => '同时用于检测连接';
 	@override String get kDefault => '默认';
 	@override String get custom => '自定义';
+}
+
+// Path: settings.autostart
+class _Translations$settings$autostart$zh extends Translations$settings$autostart$en {
+	_Translations$settings$autostart$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '自动启动';
+	@override String get description => '随设备启动';
+	@override late final _Translations$settings$autostart$vpnAccess$zh vpnAccess = _Translations$settings$autostart$vpnAccess$zh._(_root);
+	@override late final _Translations$settings$autostart$batteryUsage$zh batteryUsage = _Translations$settings$autostart$batteryUsage$zh._(_root);
+	@override String get notifications => '通知';
+	@override String get xiaomiAutostart => '自启动';
+	@override String get unreadable => '无法检查';
+	@override String get on => '开启';
+	@override String get off => '关闭';
 }
 
 // Path: settings.tab
@@ -2247,6 +2270,31 @@ class _Translations$settings$routing$filter$zh extends Translations$settings$rou
 	@override String get unsupported => '不支持';
 }
 
+// Path: settings.autostart.vpnAccess
+class _Translations$settings$autostart$vpnAccess$zh extends Translations$settings$autostart$vpnAccess$en {
+	_Translations$settings$autostart$vpnAccess$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'VPN 权限';
+	@override String get allowed => '已允许';
+	@override String get notAllowed => '未允许';
+}
+
+// Path: settings.autostart.batteryUsage
+class _Translations$settings$autostart$batteryUsage$zh extends Translations$settings$autostart$batteryUsage$en {
+	_Translations$settings$autostart$batteryUsage$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '电池用量';
+	@override String get unrestricted => '无限制';
+	@override String get optimized => '已优化';
+	@override String get restricted => '受限';
+}
+
 // Path: settings.mimic.confirm
 class _Translations$settings$mimic$confirm$zh extends Translations$settings$mimic$confirm$en {
 	_Translations$settings$mimic$confirm$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -2876,6 +2924,21 @@ extension on TranslationsZh {
 			'settings.pingAddress.description' => '同时用于检测连接',
 			'settings.pingAddress.kDefault' => '默认',
 			'settings.pingAddress.custom' => '自定义',
+			'settings.connectOnLaunch' => '启动时连接',
+			'settings.autostart.title' => '自动启动',
+			'settings.autostart.description' => '随设备启动',
+			'settings.autostart.vpnAccess.title' => 'VPN 权限',
+			'settings.autostart.vpnAccess.allowed' => '已允许',
+			'settings.autostart.vpnAccess.notAllowed' => '未允许',
+			'settings.autostart.batteryUsage.title' => '电池用量',
+			'settings.autostart.batteryUsage.unrestricted' => '无限制',
+			'settings.autostart.batteryUsage.optimized' => '已优化',
+			'settings.autostart.batteryUsage.restricted' => '受限',
+			'settings.autostart.notifications' => '通知',
+			'settings.autostart.xiaomiAutostart' => '自启动',
+			'settings.autostart.unreadable' => '无法检查',
+			'settings.autostart.on' => '开启',
+			'settings.autostart.off' => '关闭',
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
@@ -2890,6 +2953,8 @@ extension on TranslationsZh {
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.mimic.confirm.title' => ({required Object identity}) => '切换为 ${identity}？',
+			_ => null,
+		} ?? switch (path) {
 			'settings.mimic.confirm.body' => '应用将关闭，VPN 保持开启。',
 			'settings.mimic.confirm.action' => '切换',
 			'settings.updates.title' => '下载更新',
@@ -2905,8 +2970,6 @@ extension on TranslationsZh {
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
 			'settings.about.licences.title' => '开源许可',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			'settings.about.licences.sourceCode' => '源代码',
@@ -3187,6 +3250,9 @@ extension on TranslationsZh {
 			'appUpdate.opens.download' => ({required Object size}) => '将下载 ${size} MB，随后 Android 会提示安装。',
 			'appUpdate.install' => '安装',
 			'appUpdate.disconnects' => '安装期间 VPN 会断开，之后自动重新连接。',
+			'appUpdate.stopsDuringInstall' => '安装期间 VPN 会停止。打开应用即可重新连接。',
+			'appUpdate.connectsAfterInstall' => '安装后 VPN 会自动连接。',
+			'appUpdate.autostartPath' => '设置 › 连接 › 自动启动',
 			'appUpdate.failed.network' => '无网络连接。下载已中断。',
 			'appUpdate.failed.damaged' => '文件已损坏，已删除。',
 			'appUpdate.failed.refused' => 'Android 未安装此更新。',

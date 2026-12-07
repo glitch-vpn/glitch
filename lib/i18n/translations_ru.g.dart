@@ -564,6 +564,8 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$disableUdp$ru disableUdp = _Translations$settings$disableUdp$ru._(_root);
 	@override late final _Translations$settings$tlsFingerprint$ru tlsFingerprint = _Translations$settings$tlsFingerprint$ru._(_root);
 	@override late final _Translations$settings$pingAddress$ru pingAddress = _Translations$settings$pingAddress$ru._(_root);
+	@override String get connectOnLaunch => 'Подключать при запуске';
+	@override late final _Translations$settings$autostart$ru autostart = _Translations$settings$autostart$ru._(_root);
 	@override String get comingSoon => 'Пока недоступно';
 	@override late final _Translations$settings$tab$ru tab = _Translations$settings$tab$ru._(_root);
 	@override String get aboutSection => 'О приложении';
@@ -939,6 +941,9 @@ class _Translations$appUpdate$ru extends Translations$appUpdate$en {
 	@override late final _Translations$appUpdate$opens$ru opens = _Translations$appUpdate$opens$ru._(_root);
 	@override String get install => 'Установить';
 	@override String get disconnects => 'VPN отключится на время установки и снова подключится сам.';
+	@override String get stopsDuringInstall => 'VPN отключится на время установки. Чтобы подключиться, откройте приложение.';
+	@override String get connectsAfterInstall => 'VPN подключится сам после установки.';
+	@override String get autostartPath => 'Настройки › Подключение › Запускать автоматически';
 	@override late final _Translations$appUpdate$failed$ru failed = _Translations$appUpdate$failed$ru._(_root);
 	@override String get tryAgain => 'Повторить';
 	@override String get openRelease => 'Открыть релиз';
@@ -1485,6 +1490,24 @@ class _Translations$settings$pingAddress$ru extends Translations$settings$pingAd
 	@override String get description => 'Также проверяет соединение';
 	@override String get kDefault => 'По умолчанию';
 	@override String get custom => 'Свой';
+}
+
+// Path: settings.autostart
+class _Translations$settings$autostart$ru extends Translations$settings$autostart$en {
+	_Translations$settings$autostart$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Запускать автоматически';
+	@override String get description => 'Запускается вместе с устройством';
+	@override late final _Translations$settings$autostart$vpnAccess$ru vpnAccess = _Translations$settings$autostart$vpnAccess$ru._(_root);
+	@override late final _Translations$settings$autostart$batteryUsage$ru batteryUsage = _Translations$settings$autostart$batteryUsage$ru._(_root);
+	@override String get notifications => 'Уведомления';
+	@override String get xiaomiAutostart => 'Автозапуск';
+	@override String get unreadable => 'Не удаётся проверить';
+	@override String get on => 'Вкл';
+	@override String get off => 'Выкл';
 }
 
 // Path: settings.tab
@@ -2323,6 +2346,31 @@ class _Translations$settings$routing$filter$ru extends Translations$settings$rou
 	@override String get unsupported => 'Не поддерживаются';
 }
 
+// Path: settings.autostart.vpnAccess
+class _Translations$settings$autostart$vpnAccess$ru extends Translations$settings$autostart$vpnAccess$en {
+	_Translations$settings$autostart$vpnAccess$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Доступ к VPN';
+	@override String get allowed => 'Разрешён';
+	@override String get notAllowed => 'Не разрешён';
+}
+
+// Path: settings.autostart.batteryUsage
+class _Translations$settings$autostart$batteryUsage$ru extends Translations$settings$autostart$batteryUsage$en {
+	_Translations$settings$autostart$batteryUsage$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Использование батареи';
+	@override String get unrestricted => 'Без ограничений';
+	@override String get optimized => 'Оптимизировано';
+	@override String get restricted => 'Ограничено';
+}
+
 // Path: settings.mimic.confirm
 class _Translations$settings$mimic$confirm$ru extends Translations$settings$mimic$confirm$en {
 	_Translations$settings$mimic$confirm$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -2956,6 +3004,21 @@ extension on TranslationsRu {
 			'settings.pingAddress.description' => 'Также проверяет соединение',
 			'settings.pingAddress.kDefault' => 'По умолчанию',
 			'settings.pingAddress.custom' => 'Свой',
+			'settings.connectOnLaunch' => 'Подключать при запуске',
+			'settings.autostart.title' => 'Запускать автоматически',
+			'settings.autostart.description' => 'Запускается вместе с устройством',
+			'settings.autostart.vpnAccess.title' => 'Доступ к VPN',
+			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
+			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
+			'settings.autostart.batteryUsage.title' => 'Использование батареи',
+			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
+			'settings.autostart.batteryUsage.optimized' => 'Оптимизировано',
+			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
+			'settings.autostart.notifications' => 'Уведомления',
+			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
+			'settings.autostart.unreadable' => 'Не удаётся проверить',
+			'settings.autostart.on' => 'Вкл',
+			'settings.autostart.off' => 'Выкл',
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
@@ -2970,6 +3033,8 @@ extension on TranslationsRu {
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Переключить на ${identity}?',
+			_ => null,
+		} ?? switch (path) {
 			'settings.mimic.confirm.body' => 'Приложение закроется. VPN продолжит работать.',
 			'settings.mimic.confirm.action' => 'Переключить',
 			'settings.updates.title' => 'Загрузка обновлений',
@@ -2985,8 +3050,6 @@ extension on TranslationsRu {
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
 			'settings.about.licences.title' => 'Лицензии открытого ПО',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Исходный код',
@@ -3267,6 +3330,9 @@ extension on TranslationsRu {
 			'appUpdate.opens.download' => ({required Object size}) => 'Скачает ${size} МБ, затем Android предложит установить.',
 			'appUpdate.install' => 'Установить',
 			'appUpdate.disconnects' => 'VPN отключится на время установки и снова подключится сам.',
+			'appUpdate.stopsDuringInstall' => 'VPN отключится на время установки. Чтобы подключиться, откройте приложение.',
+			'appUpdate.connectsAfterInstall' => 'VPN подключится сам после установки.',
+			'appUpdate.autostartPath' => 'Настройки › Подключение › Запускать автоматически',
 			'appUpdate.failed.network' => 'Нет соединения. Загрузка прервана.',
 			'appUpdate.failed.damaged' => 'Файл повреждён и удалён.',
 			'appUpdate.failed.refused' => 'Android не установил обновление.',

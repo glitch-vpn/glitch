@@ -965,6 +965,11 @@ class Translations$settings$en {
 	late final Translations$settings$tlsFingerprint$en tlsFingerprint = Translations$settings$tlsFingerprint$en.internal(_root);
 	late final Translations$settings$pingAddress$en pingAddress = Translations$settings$pingAddress$en.internal(_root);
 
+	/// en: 'Connect on launch'
+	String get connectOnLaunch => 'Connect on launch';
+
+	late final Translations$settings$autostart$en autostart = Translations$settings$autostart$en.internal(_root);
+
 	/// en: 'Not available yet'
 	String get comingSoon => 'Not available yet';
 
@@ -1649,6 +1654,15 @@ class Translations$appUpdate$en {
 
 	/// en: 'The VPN pauses during the install and reconnects by itself.'
 	String get disconnects => 'The VPN pauses during the install and reconnects by itself.';
+
+	/// en: 'The VPN stops during the install. Open the app to reconnect.'
+	String get stopsDuringInstall => 'The VPN stops during the install. Open the app to reconnect.';
+
+	/// en: 'The VPN connects by itself after the install.'
+	String get connectsAfterInstall => 'The VPN connects by itself after the install.';
+
+	/// en: 'Settings › Connection › Start automatically'
+	String get autostartPath => 'Settings › Connection › Start automatically';
 
 	late final Translations$appUpdate$failed$en failed = Translations$appUpdate$failed$en.internal(_root);
 
@@ -2481,6 +2495,39 @@ class Translations$settings$pingAddress$en {
 
 	/// en: 'Custom'
 	String get custom => 'Custom';
+}
+
+// Path: settings.autostart
+class Translations$settings$autostart$en {
+	Translations$settings$autostart$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Start automatically'
+	String get title => 'Start automatically';
+
+	/// en: 'Starts with the device'
+	String get description => 'Starts with the device';
+
+	late final Translations$settings$autostart$vpnAccess$en vpnAccess = Translations$settings$autostart$vpnAccess$en.internal(_root);
+	late final Translations$settings$autostart$batteryUsage$en batteryUsage = Translations$settings$autostart$batteryUsage$en.internal(_root);
+
+	/// en: 'Notifications'
+	String get notifications => 'Notifications';
+
+	/// en: 'Autostart'
+	String get xiaomiAutostart => 'Autostart';
+
+	/// en: 'Can't be checked'
+	String get unreadable => 'Can\'t be checked';
+
+	/// en: 'On'
+	String get on => 'On';
+
+	/// en: 'Off'
+	String get off => 'Off';
 }
 
 // Path: settings.tab
@@ -3848,6 +3895,45 @@ class Translations$settings$routing$filter$en {
 	String get unsupported => 'Unsupported';
 }
 
+// Path: settings.autostart.vpnAccess
+class Translations$settings$autostart$vpnAccess$en {
+	Translations$settings$autostart$vpnAccess$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'VPN access'
+	String get title => 'VPN access';
+
+	/// en: 'Allowed'
+	String get allowed => 'Allowed';
+
+	/// en: 'Not allowed'
+	String get notAllowed => 'Not allowed';
+}
+
+// Path: settings.autostart.batteryUsage
+class Translations$settings$autostart$batteryUsage$en {
+	Translations$settings$autostart$batteryUsage$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Battery usage'
+	String get title => 'Battery usage';
+
+	/// en: 'Unrestricted'
+	String get unrestricted => 'Unrestricted';
+
+	/// en: 'Optimized'
+	String get optimized => 'Optimized';
+
+	/// en: 'Restricted'
+	String get restricted => 'Restricted';
+}
+
 // Path: settings.mimic.confirm
 class Translations$settings$mimic$confirm$en {
 	Translations$settings$mimic$confirm$en.internal(this._root);
@@ -4551,6 +4637,21 @@ extension on Translations {
 			'settings.pingAddress.description' => 'Also used to check the connection',
 			'settings.pingAddress.kDefault' => 'Default',
 			'settings.pingAddress.custom' => 'Custom',
+			'settings.connectOnLaunch' => 'Connect on launch',
+			'settings.autostart.title' => 'Start automatically',
+			'settings.autostart.description' => 'Starts with the device',
+			'settings.autostart.vpnAccess.title' => 'VPN access',
+			'settings.autostart.vpnAccess.allowed' => 'Allowed',
+			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
+			'settings.autostart.batteryUsage.title' => 'Battery usage',
+			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
+			'settings.autostart.batteryUsage.optimized' => 'Optimized',
+			'settings.autostart.batteryUsage.restricted' => 'Restricted',
+			'settings.autostart.notifications' => 'Notifications',
+			'settings.autostart.xiaomiAutostart' => 'Autostart',
+			'settings.autostart.unreadable' => 'Can\'t be checked',
+			'settings.autostart.on' => 'On',
+			'settings.autostart.off' => 'Off',
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
@@ -4565,6 +4666,8 @@ extension on Translations {
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Switch to ${identity}?',
+			_ => null,
+		} ?? switch (path) {
 			'settings.mimic.confirm.body' => 'The app closes. The VPN stays on.',
 			'settings.mimic.confirm.action' => 'Switch',
 			'settings.updates.title' => 'Download updates',
@@ -4580,8 +4683,6 @@ extension on Translations {
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
 			'settings.about.licences.title' => 'Open-source licences',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Source code',
@@ -4862,6 +4963,9 @@ extension on Translations {
 			'appUpdate.opens.download' => ({required Object size}) => 'Downloads ${size} MB, then Android asks to install it.',
 			'appUpdate.install' => 'Install',
 			'appUpdate.disconnects' => 'The VPN pauses during the install and reconnects by itself.',
+			'appUpdate.stopsDuringInstall' => 'The VPN stops during the install. Open the app to reconnect.',
+			'appUpdate.connectsAfterInstall' => 'The VPN connects by itself after the install.',
+			'appUpdate.autostartPath' => 'Settings › Connection › Start automatically',
 			'appUpdate.failed.network' => 'No connection. The download stopped.',
 			'appUpdate.failed.damaged' => 'The file arrived damaged and was deleted.',
 			'appUpdate.failed.refused' => 'Android didn\'t install the update.',

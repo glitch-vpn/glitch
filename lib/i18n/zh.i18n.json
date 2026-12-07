@@ -687,6 +687,27 @@
       "default": "默认",
       "custom": "自定义"
     },
+    "connectOnLaunch": "启动时连接",
+    "autostart": {
+      "title": "自动启动",
+      "description": "随设备启动",
+      "vpnAccess": {
+        "title": "VPN 权限",
+        "allowed": "已允许",
+        "notAllowed": "未允许"
+      },
+      "batteryUsage": {
+        "title": "电池用量",
+        "unrestricted": "无限制",
+        "optimized": "已优化",
+        "restricted": "受限"
+      },
+      "notifications": "通知",
+      "xiaomiAutostart": "自启动",
+      "unreadable": "无法检查",
+      "on": "开启",
+      "off": "关闭"
+    },
     "comingSoon": "尚不可用",
     "tab": {
       "general": "常规",
@@ -1124,6 +1145,9 @@
     },
     "install": "安装",
     "disconnects": "安装期间 VPN 会断开，之后自动重新连接。",
+    "stopsDuringInstall": "安装期间 VPN 会停止。打开应用即可重新连接。",
+    "connectsAfterInstall": "安装后 VPN 会自动连接。",
+    "autostartPath": "设置 › 连接 › 自动启动",
     "failed": {
       "network": "无网络连接。下载已中断。",
       "damaged": "文件已损坏，已删除。",

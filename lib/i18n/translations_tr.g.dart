@@ -548,6 +548,8 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$disableUdp$tr disableUdp = _Translations$settings$disableUdp$tr._(_root);
 	@override late final _Translations$settings$tlsFingerprint$tr tlsFingerprint = _Translations$settings$tlsFingerprint$tr._(_root);
 	@override late final _Translations$settings$pingAddress$tr pingAddress = _Translations$settings$pingAddress$tr._(_root);
+	@override String get connectOnLaunch => 'Açılışta bağlan';
+	@override late final _Translations$settings$autostart$tr autostart = _Translations$settings$autostart$tr._(_root);
 	@override String get comingSoon => 'Henüz kullanılamıyor';
 	@override late final _Translations$settings$tab$tr tab = _Translations$settings$tab$tr._(_root);
 	@override String get aboutSection => 'Hakkında';
@@ -895,6 +897,9 @@ class _Translations$appUpdate$tr extends Translations$appUpdate$en {
 	@override late final _Translations$appUpdate$opens$tr opens = _Translations$appUpdate$opens$tr._(_root);
 	@override String get install => 'Yükle';
 	@override String get disconnects => 'VPN kurulum sırasında kesilir, sonra kendiliğinden yeniden bağlanır.';
+	@override String get stopsDuringInstall => 'VPN kurulum sırasında durur. Yeniden bağlanmak için uygulamayı açın.';
+	@override String get connectsAfterInstall => 'VPN kurulumdan sonra kendiliğinden bağlanır.';
+	@override String get autostartPath => 'Ayarlar › Bağlantı › Otomatik başlat';
 	@override late final _Translations$appUpdate$failed$tr failed = _Translations$appUpdate$failed$tr._(_root);
 	@override String get tryAgain => 'Yeniden dene';
 	@override String get openRelease => 'Sürümü aç';
@@ -1418,6 +1423,24 @@ class _Translations$settings$pingAddress$tr extends Translations$settings$pingAd
 	@override String get description => 'Bağlantıyı kontrol etmek için de kullanılır';
 	@override String get kDefault => 'Varsayılan';
 	@override String get custom => 'Özel';
+}
+
+// Path: settings.autostart
+class _Translations$settings$autostart$tr extends Translations$settings$autostart$en {
+	_Translations$settings$autostart$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Otomatik başlat';
+	@override String get description => 'Cihazla birlikte başlar';
+	@override late final _Translations$settings$autostart$vpnAccess$tr vpnAccess = _Translations$settings$autostart$vpnAccess$tr._(_root);
+	@override late final _Translations$settings$autostart$batteryUsage$tr batteryUsage = _Translations$settings$autostart$batteryUsage$tr._(_root);
+	@override String get notifications => 'Bildirimler';
+	@override String get xiaomiAutostart => 'Otomatik başlatma';
+	@override String get unreadable => 'Kontrol edilemiyor';
+	@override String get on => 'Açık';
+	@override String get off => 'Kapalı';
 }
 
 // Path: settings.tab
@@ -2248,6 +2271,31 @@ class _Translations$settings$routing$filter$tr extends Translations$settings$rou
 	@override String get unsupported => 'Desteklenmeyen';
 }
 
+// Path: settings.autostart.vpnAccess
+class _Translations$settings$autostart$vpnAccess$tr extends Translations$settings$autostart$vpnAccess$en {
+	_Translations$settings$autostart$vpnAccess$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'VPN erişimi';
+	@override String get allowed => 'İzin verildi';
+	@override String get notAllowed => 'İzin verilmedi';
+}
+
+// Path: settings.autostart.batteryUsage
+class _Translations$settings$autostart$batteryUsage$tr extends Translations$settings$autostart$batteryUsage$en {
+	_Translations$settings$autostart$batteryUsage$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Pil kullanımı';
+	@override String get unrestricted => 'Sınırsız';
+	@override String get optimized => 'Optimize edildi';
+	@override String get restricted => 'Kısıtlı';
+}
+
 // Path: settings.mimic.confirm
 class _Translations$settings$mimic$confirm$tr extends Translations$settings$mimic$confirm$en {
 	_Translations$settings$mimic$confirm$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -2877,6 +2925,21 @@ extension on TranslationsTr {
 			'settings.pingAddress.description' => 'Bağlantıyı kontrol etmek için de kullanılır',
 			'settings.pingAddress.kDefault' => 'Varsayılan',
 			'settings.pingAddress.custom' => 'Özel',
+			'settings.connectOnLaunch' => 'Açılışta bağlan',
+			'settings.autostart.title' => 'Otomatik başlat',
+			'settings.autostart.description' => 'Cihazla birlikte başlar',
+			'settings.autostart.vpnAccess.title' => 'VPN erişimi',
+			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
+			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
+			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
+			'settings.autostart.batteryUsage.unrestricted' => 'Sınırsız',
+			'settings.autostart.batteryUsage.optimized' => 'Optimize edildi',
+			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
+			'settings.autostart.notifications' => 'Bildirimler',
+			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
+			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
+			'settings.autostart.on' => 'Açık',
+			'settings.autostart.off' => 'Kapalı',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
@@ -2891,6 +2954,8 @@ extension on TranslationsTr {
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Şuna geçilsin mi: ${identity}?',
+			_ => null,
+		} ?? switch (path) {
 			'settings.mimic.confirm.body' => 'Uygulama kapanır. VPN açık kalır.',
 			'settings.mimic.confirm.action' => 'Geç',
 			'settings.updates.title' => 'Güncellemeleri indir',
@@ -2906,8 +2971,6 @@ extension on TranslationsTr {
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
 			'settings.about.licences.title' => 'Açık kaynak lisansları',
-			_ => null,
-		} ?? switch (path) {
 			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			'settings.about.licences.sourceCode' => 'Kaynak kodu',
@@ -3188,6 +3251,9 @@ extension on TranslationsTr {
 			'appUpdate.opens.download' => ({required Object size}) => '${size} MB indirilir, ardından Android yüklemeyi önerir.',
 			'appUpdate.install' => 'Yükle',
 			'appUpdate.disconnects' => 'VPN kurulum sırasında kesilir, sonra kendiliğinden yeniden bağlanır.',
+			'appUpdate.stopsDuringInstall' => 'VPN kurulum sırasında durur. Yeniden bağlanmak için uygulamayı açın.',
+			'appUpdate.connectsAfterInstall' => 'VPN kurulumdan sonra kendiliğinden bağlanır.',
+			'appUpdate.autostartPath' => 'Ayarlar › Bağlantı › Otomatik başlat',
 			'appUpdate.failed.network' => 'Bağlantı yok. İndirme durdu.',
 			'appUpdate.failed.damaged' => 'Dosya bozuk geldi ve silindi.',
 			'appUpdate.failed.refused' => 'Android güncellemeyi yüklemedi.',

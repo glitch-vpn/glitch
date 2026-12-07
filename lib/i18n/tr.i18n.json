@@ -688,6 +688,27 @@
       "default": "Varsayılan",
       "custom": "Özel"
     },
+    "connectOnLaunch": "Açılışta bağlan",
+    "autostart": {
+      "title": "Otomatik başlat",
+      "description": "Cihazla birlikte başlar",
+      "vpnAccess": {
+        "title": "VPN erişimi",
+        "allowed": "İzin verildi",
+        "notAllowed": "İzin verilmedi"
+      },
+      "batteryUsage": {
+        "title": "Pil kullanımı",
+        "unrestricted": "Sınırsız",
+        "optimized": "Optimize edildi",
+        "restricted": "Kısıtlı"
+      },
+      "notifications": "Bildirimler",
+      "xiaomiAutostart": "Otomatik başlatma",
+      "unreadable": "Kontrol edilemiyor",
+      "on": "Açık",
+      "off": "Kapalı"
+    },
     "comingSoon": "Henüz kullanılamıyor",
     "tab": {
       "general": "Genel",
@@ -1125,6 +1146,9 @@
     },
     "install": "Yükle",
     "disconnects": "VPN kurulum sırasında kesilir, sonra kendiliğinden yeniden bağlanır.",
+    "stopsDuringInstall": "VPN kurulum sırasında durur. Yeniden bağlanmak için uygulamayı açın.",
+    "connectsAfterInstall": "VPN kurulumdan sonra kendiliğinden bağlanır.",
+    "autostartPath": "Ayarlar › Bağlantı › Otomatik başlat",
     "failed": {
       "network": "Bağlantı yok. İndirme durdu.",
       "damaged": "Dosya bozuk geldi ve silindi.",

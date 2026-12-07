@@ -698,6 +698,27 @@
       "default": "Default",
       "custom": "Custom"
     },
+    "connectOnLaunch": "Connect on launch",
+    "autostart": {
+      "title": "Start automatically",
+      "description": "Starts with the device",
+      "vpnAccess": {
+        "title": "VPN access",
+        "allowed": "Allowed",
+        "notAllowed": "Not allowed"
+      },
+      "batteryUsage": {
+        "title": "Battery usage",
+        "unrestricted": "Unrestricted",
+        "optimized": "Optimized",
+        "restricted": "Restricted"
+      },
+      "notifications": "Notifications",
+      "xiaomiAutostart": "Autostart",
+      "unreadable": "Can't be checked",
+      "on": "On",
+      "off": "Off"
+    },
     "comingSoon": "Not available yet",
     "tab": {
       "general": "General",
@@ -1144,6 +1165,9 @@
     },
     "install": "Install",
     "disconnects": "The VPN pauses during the install and reconnects by itself.",
+    "stopsDuringInstall": "The VPN stops during the install. Open the app to reconnect.",
+    "connectsAfterInstall": "The VPN connects by itself after the install.",
+    "autostartPath": "Settings › Connection › Start automatically",
     "failed": {
       "network": "No connection. The download stopped.",
       "damaged": "The file arrived damaged and was deleted.",
