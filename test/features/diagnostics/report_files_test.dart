@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/utils/platform_channels.dart';
+import 'package:glitch_vpn/core/utils/share_cache.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';

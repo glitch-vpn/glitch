@@ -27,8 +27,8 @@ import 'app/windows_tray.dart';
 import 'core/l10n/plural_resolvers.dart';
 import 'core/layout/shell_mode.dart';
 import 'core/result.dart';
+import 'core/utils/share_cache.dart';
 import 'data/data_providers.dart';
-import 'features/diagnostics/application/report_files.dart';
 import 'features/licences/data/component_licences.dart';
 import 'i18n/translations.g.dart';
 

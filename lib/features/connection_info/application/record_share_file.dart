@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../diagnostics/application/report_files.dart';
+import '../../../core/utils/share_cache.dart';
 
 part 'record_share_file.g.dart';
 

@@ -469,6 +469,7 @@ areas:
     what: The Info destination — the connection strip and the phone's connection card (K22) over the live-session providers, the logs (K23), the Routing Inspector (K24) and the record details (K25) and Share's preview (K31)
     paths:
       - lib/features/connection_info/**
+      - lib/core/utils/share_cache.dart
       - test/golden/connection_info_golden_test.dart
       - test/golden/goldens/connection_strip_*
       - test/golden/goldens/connection_card_*
@@ -768,6 +769,7 @@ areas:
     what: The diagnostics wizard (provider step, check addresses, run step K27, result step K28), its controller and the panel that holds the steps, and how a report leaves the app, as a saved file or through the share sheet
     paths:
       - lib/features/diagnostics/**
+      - lib/core/utils/share_cache.dart
       - test/features/diagnostics/**
       - test/support/diagnostics_step_host.dart
       - test/support/diagnostics_run.dart

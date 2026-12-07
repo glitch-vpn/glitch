@@ -1447,7 +1447,7 @@ Logs (K23): `LogsController` (`connection_info/application`) holds the newest 20
 the level, the search and the pause. Pause freezes the list while lines keep arriving; Resume shows them.
 Clear empties it, and `LogsClearedMark` (kept alive for the session) remembers the newest line it
 emptied, so reopening Logs seeds only what came after. The level is not stored: `VpnService.setLogLevel` takes it and Off is the launch state.
-Share opens K31 (`showRecordShare`: a drawer on the desktop, a sheet on the phone) over `LogsController.shareLines` and `InspectorController.shareLines`, which pass «Hide app names» (off at every opening, not kept) to `RecordRedactor` and format each line as `shareText` does, never a `VpnLog`. The preview holds those lines and lays out only the ones in view. Share writes every line, UTF-8, into `<application cache directory>/records/` and hands that file to the sheet (`shareCachedFile`, `text/plain`, named `glitch-logs-` or `glitch-routes-` with a UTC timestamp); the folder is cleared before the share, apart from diagnostics. Copy puts on the clipboard the newest whole lines that fit `clipboardCopyByteLimit` (64 KB of UTF-8), oldest first inside what is kept. Share joins every line off the UI thread (`runOffUiThread`). Copy trims a list that already exceeds the limit there too, and a shorter one on the caller, so the clipboard is set in that turn. `textSharerProvider` stays the seam for a server link. `LogsView` is the lazy list (and, on the phone, its toolbar; the desktop's is `LogsToolbar`, over the Info body) and takes `onSelected` for K25; `LogsScreen` is the
+Share opens K31 (`showRecordShare`: a drawer on the desktop, a sheet on the phone) over `LogsController.shareLines` and `InspectorController.shareLines`, which pass «Hide app names» (off at every opening, not kept) to `RecordRedactor` and format each line as `shareText` does, never a `VpnLog`. The preview holds those lines and lays out only the ones in view. Share writes every line, UTF-8, into `<application cache directory>/records/` and hands that file to the sheet (`shareCachedFile` in `lib/core/utils/share_cache.dart`, `text/plain`, named `glitch-logs-` or `glitch-routes-` with a UTC timestamp); the folder is cleared before the share, apart from diagnostics. Copy puts on the clipboard the newest whole lines that fit `clipboardCopyByteLimit` (64 KB of UTF-8), oldest first inside what is kept. Share joins every line off the UI thread (`runOffUiThread`). Copy trims a list that already exceeds the limit there too, and a shorter one on the caller, so the clipboard is set in that turn. `textSharerProvider` stays the seam for a server link. `LogsView` is the lazy list (and, on the phone, its toolbar; the desktop's is `LogsToolbar`, over the Info body) and takes `onSelected` for K25; `LogsScreen` is the
 phone's pushed screen (every `GlitchPushedScreen` registers with the shell's `PushedScreenPresence`, and the
 phone shell hides its top bar and its status-bar padding while one stands: the pushed header is the top of the frame and
 pays the inset itself, its `surface` running up behind the status bar, whose icons it sets for that fill), whose pause, Clear and Share sit in the header (`GlitchPushedScreen.actions`). Under
@@ -1475,7 +1475,7 @@ and a pop during the run stops it and shows the result. The result's Send (prima
 report's own file to a phone or computer: see *Sending from the television*.
 Share writes the report itself into `<application cache directory>/diagnostics/` (the app's own folder on every platform; the system's shared temp belongs to other programs) and shares the path, since
 `share_plus` never deletes the copy it makes of in-memory bytes. The folder is emptied before each share
-and once at app start (`clearSharedCache`, called in `main`, which also empties `records`), not when the sheet returns: the target may
+and once at app start (`clearSharedCache` in `lib/core/utils/share_cache.dart`, called in `main`, which also empties `records`), not when the sheet returns: the target may
 read the file later. A folder that cannot be emptied, held open by another program, is left and never reaches `main`.
 
 ### Sending from the television
@@ -1577,7 +1577,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,
   `glitch_metrics.dart`, `glitch_tokens.dart`, `glitch_theme.dart` (`context.tokens`),
   `theme_variant.dart`, `glitch_icons.g.dart` (generated).
-- `lib/core/layout/` (the shell mode and `container_regions.dart`), `lib/core/format/`, `lib/core/utils/{open_url,timestamp_format}.dart`,
+- `lib/core/layout/` (the shell mode and `container_regions.dart`), `lib/core/format/`, `lib/core/utils/{open_url,timestamp_format,share_cache}.dart`,
   `lib/core/result.dart`.
 - `lib/gallery_main.dart`, `lib/gallery/` — the component gallery, a second entry point.
 - `assets/icons_src/` (the icon vectors), `assets/fonts/`, `assets/images/`.

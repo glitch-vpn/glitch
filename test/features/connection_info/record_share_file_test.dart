@@ -18,7 +18,7 @@ import 'package:glitch_vpn/features/connection_info/application/inspector_contro
 import 'package:glitch_vpn/features/connection_info/application/logs_controller.dart';
 import 'package:glitch_vpn/features/connection_info/application/record_share_file.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/record_share.dart';
-import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+import 'package:glitch_vpn/core/utils/share_cache.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
