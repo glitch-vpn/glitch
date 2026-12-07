@@ -3,8 +3,10 @@ package io.github.glitchvpn
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.app.UiModeManager
 import android.content.Intent
@@ -20,6 +22,7 @@ import android.view.KeyEvent
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
+import android.os.Process
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -40,7 +43,9 @@ import kotlin.concurrent.thread
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
  * through the system's document picker, from bytes Dart hands over, and reads one it picks up to a limit
  * Dart names, refusing a larger one before it is read. Says whether the device is a television,
- * and the name its user gave it, which the device link shows the other end. Reports whether
+ * and the name its user gave it, which the device link shows the other end. On Xiaomi, reads
+ * Autostart and opens its page. Tells Dart when this activity is created again against an engine
+ * that is already running. Reports whether
  * Android calls the device low on RAM and how much memory it has, which Reduce motion reads. On a television,
  * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
  * app. Dart saying it is handled, stopping the watch, and leaving the app all end that wait. Hands over the
@@ -94,6 +99,16 @@ class MainActivity : FlutterActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CHANNEL)
             .setMethodCallHandler(::handleDevice)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUTOSTART_CHANNEL)
+            .setMethodCallHandler(::handleAutostart)
+        if (boundEngine !== flutterEngine) {
+            boundEngine = flutterEngine
+            launchesOfBoundEngine = 0
+        }
+        uiLaunchChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            UI_LAUNCH_CHANNEL,
+        )
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -162,6 +177,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        noteUiLaunch()
         val content = findViewById<ViewGroup>(android.R.id.content)
         val flutterView = content.getChildAt(0) ?: return
         val params = flutterView.layoutParams
@@ -448,6 +464,83 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /**
+     * The first creation of an engine is the cold start, which Dart counts
+     * itself. A later creation of the activity against that same engine is
+     * another launch.
+     */
+    private fun noteUiLaunch() {
+        val engine = flutterEngine
+        if (engine != null && boundEngine !== engine) {
+            boundEngine = engine
+            launchesOfBoundEngine = 0
+        }
+        launchesOfBoundEngine += 1
+        if (launchesOfBoundEngine > 1) {
+            uiLaunchChannel?.invokeMethod("launched", null)
+        }
+    }
+
+    private fun handleAutostart(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "read" -> result.success(readXiaomiAutostart())
+            "open" -> result.success(openXiaomiAutostart())
+            else -> result.notImplemented()
+        }
+    }
+
+    /** On, off, unknown, or absent when this is not a Xiaomi device. */
+    private fun readXiaomiAutostart(): String {
+        if (!isXiaomi()) return "absent"
+        return try {
+            val appOps = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+            val mode = appOps.javaClass.getMethod(
+                "checkOpNoThrow",
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                String::class.java,
+            ).invoke(appOps, XIAOMI_AUTOSTART_OP, Process.myUid(), packageName) as Int
+            when (mode) {
+                AppOpsManager.MODE_ALLOWED -> "on"
+                AppOpsManager.MODE_IGNORED, AppOpsManager.MODE_DEFAULT -> "off"
+                else -> "unknown"
+            }
+        } catch (_: Exception) {
+            "unknown"
+        }
+    }
+
+    private fun isXiaomi(): Boolean {
+        if (Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) return true
+        return systemProperty("ro.miui.ui.version.name").isNotEmpty() ||
+            systemProperty("ro.mi.os.version.name").isNotEmpty()
+    }
+
+    private fun systemProperty(key: String): String =
+        try {
+            val properties = Class.forName("android.os.SystemProperties")
+            val get = properties.getMethod("get", String::class.java, String::class.java)
+            get.invoke(null, key, "") as String
+        } catch (_: Exception) {
+            ""
+        }
+
+    /** MIUI's Autostart list. False where that page is not there. */
+    private fun openXiaomiAutostart(): Boolean {
+        val intent = Intent().setComponent(
+            ComponentName(
+                "com.miui.securitycenter",
+                "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            ),
+        )
+        return try {
+            startActivity(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
+
     private fun handleCamera(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "canAskAgain" -> result.success(shouldShowRequestPermissionRationale(Manifest.permission.CAMERA))
@@ -489,6 +582,15 @@ class MainActivity : FlutterActivity() {
         // The same name is `deviceChannel` in `platform_channels.dart` and in
         // `windows/runner/flutter_window.cpp`.
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
+        // The same name is `xiaomiAutostartChannel` in `autostart_permissions.dart`.
+        const val AUTOSTART_CHANNEL = "io.github.glitchvpn/autostart"
+        // The same name is `uiLaunchChannel` in `ui_launch.dart`.
+        const val UI_LAUNCH_CHANNEL = "io.github.glitchvpn/ui_launch"
+        // MIUI and HyperOS Autostart, `appops` op 10008.
+        const val XIAOMI_AUTOSTART_OP = 10008
+        private var uiLaunchChannel: MethodChannel? = null
+        private var boundEngine: FlutterEngine? = null
+        private var launchesOfBoundEngine = 0
         const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410
         const val OPEN_DOCUMENT_REQUEST = 7411
