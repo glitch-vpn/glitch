@@ -36,7 +36,7 @@ mark on VLESS with no TLS and no VLESS encryption; the ping moved into the name 
 text block's whole width (K11, K33); the advanced table's Protocol column 160; K33's pings shift once with the country
 column. The limit they accepted with it: an unencrypted VLESS over xhttp or httpupgrade with the mark does not fit on
 the TV with the country column open (httpupgrade not on the 320 phone either), and there the transport yields while
-the mark stays whole. The Russian «незашифрованный» is too long for the 320 phone, so the copywriter shortens it.
+the mark stays whole. The mark's Russian «без шифрования» (97) and German «unverschlüsselt» (85) do not fit the TV with the country column open (78), so the copywriter shortens them.
 Frames: K8, K11, K12, K33, TV157 (`6e88f7dcd`), marked approved in `design/cross-platform/cards/K8-ping-protocol.rules.md`.
 
 ## Card
@@ -58,7 +58,7 @@ Design: K8 rules «Защита ссылки» and «Строке протоко
 `protocolWidth`, K33 `pingAbove`, TV157. Measurements: 320 phone protocol line 192, TV with countries open 167, K12
 column 160, F19 line 250.
 Copy: `serverSelection.unencrypted` shortened by the copywriter to fit beside «vless tcp» within 103 on the 320 phone and
-78 on the TV with countries open (en 69 fits; ru «незашифрованный» 110 and de «unverschlüsselt» 85 do not), the person
+78 on the TV with countries open (en 69 fits; ru «без шифрования» 97 and de «unverschlüsselt» 85 do not), the person
 approving en and ru.
 Flows: from `dart run tool/areas.dart --files` on the changed paths.
 Done when: unit tests for the security read (vless reality, tls, none with and without encryption; vmess tls and none;
