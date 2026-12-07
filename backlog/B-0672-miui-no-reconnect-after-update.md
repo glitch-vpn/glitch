@@ -99,3 +99,47 @@ Weighed: «Autostart» is MIUI's name for its own row, so the switch must not ta
 states, and the draft named two; «Connect on launch» explains itself, and its link with autostart shows from the row
 beside it (AGENTS.md: a description only where a control is not self-explanatory).
 
+
+## Card (code, with B-0474)
+Goal: on Android (phone, tablet, TV) «Start automatically» makes the system's starts — boot (after the first unlock on a
+phone or tablet, at power-on on TV) and a replaced package (an in-app or store update) — bring back the tunnel that was
+up before; «Connect on launch» connects at every start of the app; with both on, every start connects, the system's
+included, even when the VPN was off. None of them connects with no server, after the user disconnected by hand in this
+process, or over a tunnel already up. Under the switch, while it is on, the rows K51 draws read their state from the
+system on every return to the app, and a missing one opens its way to grant it. The update window says what K51 says.
+Out of scope: Windows — «Launch at sign-in» exists (B-0148) and its `--tray` start restores nothing yet; the desktop row
+for «Connect on launch» is not drawn, so the desktop half of B-0474 stays open. Always-on VPN and the sticky restart
+keep connecting as they do now, whatever the switches say: those are the system's own VPN starts, not the app's.
+Domains: plugin — receivers and the start reasons; data — two settings and the stored fact of a tunnel left up; app-ui
+— the Connection block, the TV rows, the update window; platform — the permission reads and their ways to grant.
+Contract: one mechanism for every system start, the plugin's (B-0102). The plugin owns receivers for
+`BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` (with `RECEIVE_BOOT_COMPLETED`), disabled until the app turns them on with a
+new call (`setStartWithSystem(bool)`, which enables or disables the receiver components); each starts
+`GlitchVpnService` within the broadcast's exemption and goes through `handleSystemStart` with its own reason, which
+reaches Dart as new `VpnSystemStart` values beside `restart` and `alwaysOn`. The plugin also answers two reads:
+VPN consent without a dialog (`VpnService.prepare` returning null) and the battery state in three (exempt →
+Unrestricted; else `ActivityManager.isBackgroundRestricted` → Restricted; else Optimized). The app's system-start
+handler connects on `restart` and `alwaysOn` as now; on boot and update it connects when «Connect on launch» is on, or
+when a tunnel was left up, and otherwise declines. «A tunnel was left up» is one stored fact, set when a session starts
+and cleared when the user or the app stops it — never by the process ending — so a reboot or an update finds it set.
+«Disconnected by hand» is process-local. A launch is the UI starting (a cold start, or the activity created again in
+a live process); «Connect on launch» acts once per launch. The app re-syncs `setStartWithSystem` with the stored switch
+at every start. MIUI's Autostart is read through the hidden app op 10008 (unknown when it cannot be read) and opened at
+MIUI's own page; notifications reuse `io.github.glitchvpn/notifications`. The github flavour's
+`PackageReplacedReceiver`, its WorkManager worker, the `reconnect_after_update` preference and
+`post_update_reconnect.dart` go: the plugin's receiver replaces them (delete rather than deprecate).
+Design: K51 (GM1–GM7, GB1) and TV158–TV161, approved 2026-12-07 with q127's change. Copy: merged at `4479661b0` (q128);
+«Connect on launch» has no description.
+Flows: from `dart run tool/areas.dart --files` on the changed paths; AF-02 `self-update-reconnect` walked on the phone
+with MIUI's Autostart on and off, a reboot walk on the phone and on the stick.
+Done when: plugin — Kotlin unit tests for the receivers' gating and the reasons, Dart tests for the new
+`VpnSystemStart` values, its gate and CI, two reviewers; app — the schema step (a new version with its dump and steps),
+tests of the handler's table (reason × switches × tunnel left up × no server), of the update window's lines and of
+the rows' states, goldens for the new frames, `flutter analyze` clean, areas `--check`, the walks above.
+Order: after B-0678's plugin release (both change `GlitchVpnService.kt`); the plugin part first, then the app on its pin.
+Weighed (the coordinator's choices): the receivers live in the plugin because its system start already raises the
+service as a foreground start from the system's own trigger, runs the app's handler in a headless engine and stops after
+60 s without a tunnel — a second path through WorkManager in the app would duplicate that and is slower; on MIUI no
+receiver helps while Autostart is off (B-0672's evidence), which is why that row exists. Enabling and disabling the
+receiver components, rather than checking a flag inside them, keeps a switched-off app from being woken at all, as
+«start on boot» settings usually work. Windows waits for its frame rather than borrowing the phone's.
