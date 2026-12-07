@@ -108,8 +108,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   open answers `BUSY`, a failed write `WRITE_FAILED`, and a phone with no documents UI `NO_PICKER` (the
   pending call is cleared, so the next Save is not `BUSY`); Dart treats every error as the
   save-failed toast. Nothing is written before the user picks (`lib/features/diagnostics/application/report_files.dart`).
-  The same file hands a log or a route list to the share sheet: UTF-8 bytes in `<cache>/records/`,
-  `text/plain`, that folder cleared before the share and, with the diagnostics folder, at launch.
+  A log or a route list goes to the share sheet the same way, through `lib/core/utils/share_cache.dart`, which
+  both use: UTF-8 bytes in `<cache>/records/`, `text/plain`, that folder cleared before the share and, with the
+  diagnostics folder, at launch.
 - **The kill switch row's value is the plugin's `GlitchVpnCore.alwaysOn()`**, read in
   `lib/data/vpn/system_kill_switch.dart`: On is always-on with «Block connections without VPN». Android
   tells an app only through `VpnService.isAlwaysOn()` and `isLockdownEnabled()`, which answer while the
