@@ -147,16 +147,41 @@ class _ShareBody extends StatelessWidget {
 /// Copy and Share: two secondaries of equal width, 12 apart. Both are off
 /// while there is nothing to hand over. Copy is also off when the newest
 /// non-empty line does not fit [clipboardCopyByteLimit]; Share still sends
-/// the file.
-class _ShareActions extends ConsumerWidget {
+/// the file. Share is off while one file is being handed over, so a second
+/// tap does not clear the folder the first is writing.
+class _ShareActions extends ConsumerStatefulWidget {
   const _ShareActions({required this.lines, required this.filePrefix});
 
   final List<String> lines;
   final String filePrefix;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ShareActions> createState() => _ShareActionsState();
+}
+
+class _ShareActionsState extends ConsumerState<_ShareActions> {
+  var _sharing = false;
+
+  void _share() {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    unawaited(_finishShare());
+  }
+
+  Future<void> _finishShare() async {
+    try {
+      await ref
+          .read(recordShareTargetProvider)
+          .share(filePrefix: widget.filePrefix, lines: widget.lines);
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final lines = widget.lines;
     final hasText = lines.any((line) => line.isNotEmpty);
 
     return Row(
@@ -181,14 +206,7 @@ class _ShareActions extends ConsumerWidget {
             label: context.t.serverSelection.share,
             icon: tokens.icons.share,
             block: true,
-            onPressed:
-                hasText
-                    ? () => unawaited(
-                      ref
-                          .read(recordShareTargetProvider)
-                          .share(filePrefix: filePrefix, lines: lines),
-                    )
-                    : null,
+            onPressed: hasText && !_sharing ? _share : null,
           ),
         ),
       ],

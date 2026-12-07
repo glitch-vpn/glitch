@@ -181,6 +181,42 @@ void main() {
     expect(File(file.path).readAsStringSync(), lines.join('\n'));
   });
 
+  test('a second share leaves the file the first is handing over', () async {
+    final cache = Directory.systemTemp.createTempSync('record_share_overlap');
+    addTearDown(() => cache.deleteSync(recursive: true));
+    final opened = Completer<String>();
+    final release = Completer<void>();
+    var sheets = 0;
+    final target = RecordShareTarget(
+      cacheDirectory: () async => cache,
+      shareSheet: (params) async {
+        sheets++;
+        opened.complete(params.files!.single.path);
+        await release.future;
+        return const ShareResult('', ShareResultStatus.success);
+      },
+      clock: () => DateTime.utc(2026, 12, 7, 17, 11),
+      offUiThread: <T>(computation) async => computation(),
+    );
+
+    final first = target.share(
+      filePrefix: logsShareFilePrefix,
+      lines: const ['one'],
+    );
+    final path = await opened.future;
+    final second = await target.share(
+      filePrefix: logsShareFilePrefix,
+      lines: const ['two'],
+    );
+
+    expect(second, isFalse);
+    expect(sheets, 1);
+    expect(File(path).readAsStringSync(), 'one');
+    release.complete();
+    expect(await first, isTrue);
+    expect(File(path).readAsStringSync(), 'one');
+  });
+
   testWidgets('Logs share a full redacted buffer and copy its newest lines', (
     tester,
   ) async {

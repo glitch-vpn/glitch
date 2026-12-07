@@ -102,8 +102,26 @@ class RecordShareTarget {
   final DateTime Function() _clock;
   final OffUiThread _offUiThread;
 
-  /// Every line, as a UTF-8 file the share sheet receives.
+  /// The share that is writing or handing over the records file. A second
+  /// call would clear that folder out from under it.
+  Future<bool>? _shareInFlight;
+
+  /// Every line, as a UTF-8 file the share sheet receives. False when a
+  /// share is already in flight: that one keeps the file.
   Future<bool> share({
+    required String filePrefix,
+    required List<String> lines,
+  }) {
+    final inFlight = _shareInFlight;
+    if (inFlight != null) return Future<bool>.value(false);
+    final run = _handOver(filePrefix: filePrefix, lines: lines);
+    _shareInFlight = run;
+    return run.whenComplete(() {
+      if (identical(_shareInFlight, run)) _shareInFlight = null;
+    });
+  }
+
+  Future<bool> _handOver({
     required String filePrefix,
     required List<String> lines,
   }) async {
