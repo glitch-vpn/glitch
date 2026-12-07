@@ -4,7 +4,7 @@ Domain: platform
 Kind: defect
 Weight: gets in the way
 Found: 2026-12-06, the walk `AF-02/self-update-reconnect` on the Redmi Note 10 Pro (MIUI V140), B-0149
-Related: B-0149, B-0151, B-0659
+Related: B-0149, B-0151, B-0659, B-0474, B-0148
 
 ## What happens
 The self-update downloads, checks and installs the newer APK, and Android replaces the package; the tunnel drops with
@@ -32,3 +32,29 @@ app.glitch.vpn.debug` at the package replace, yet no process started, and MIUI r
 ## Notes
 The app never started, so nothing in it ran or failed: the fix is to get the process started (MIUI's Autostart, asked
 for with a reason) or to tell the user before the update that they will reconnect by hand.
+
+## Decision, 2026-12-07 (q126)
+The person: autostart is a setting the app needs; it goes into Settings, off by default. The update window says the
+app reconnects by itself only when that setting is on and the permissions it needs are really granted, which the app
+checks. Weighed: this is how clients of this kind do it (a «start on boot» switch, off by default), and the checks are
+readable — the VPN consent (`VpnService.prepare`), the battery-optimisation exemption, notifications, and on MIUI and
+HyperOS its Autostart (a hidden app op, unknown when it cannot be read). With the switch off by default, stock Android
+also stops reconnecting after an update until the user turns it on, and the window says so.
+
+## Card (design)
+Goal: the pages draw an «autostart» setting (the copywriter words it) — off by default; when on, the system's own
+starts bring the tunnel back: after an in-app update on every Android, and at boot on Android TV, where Always-on VPN
+cannot be reached (B-0474's notes); on a phone at boot Always-on VPN stays the system's way. Under the switch, only
+while it is on, the permissions it needs, each with its state read from the system and, where one is missing, the way
+to grant it (Android's VPN consent, battery «no restrictions», notifications, MIUI's Autostart page on Xiaomi); a state
+that cannot be read says so. The update window (VM16 and its TV and desktop siblings) says the tunnel comes back by
+itself only when the switch is on and every permission is granted, and otherwise that it comes back when the app is
+opened, with the way to the setting.
+Out of scope: «Connect on launch» (B-0474), which builds on this switch later; Windows start at sign-in (B-0148), though
+the designer proposes in one line how the same switch reads on desktop.
+Design: Settings › Connection on the phone and tablet (K15), the TV's Connection list (TV42) with a TV row for each
+permission, VM16 and the update window's other platforms; new frames as proposals for the person.
+Copy: the switch, its one-line description if it needs one, each permission's name and state, the update window's two
+lines — by the copywriter after the frames.
+Base: oss at 0de7e5003
+

@@ -7,11 +7,12 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0672 (MIUI after an update) next. The phone.
+- **home** — B-0672: the autostart switch drawn first (designer), then copy and code. The phone.
 - **core** — B-0669: core v0.2.42 released, the plugin's `checkLinks` (Grok in Cursor), then the app step. B-0678's
   core part in Codex, then its plugin part. Then B-0179 with B-0458. The phone and the emulator.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
+- [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
@@ -76,7 +77,6 @@ Streams:
 - [B-0679](backlog/B-0679-wireguard-bare-allowed-ips.md) `vpn` A WireGuard peer whose AllowedIPs names a bare address works, as wg(8) reads it
 - [B-0676](backlog/B-0676-core-pipe-test-hangs-under-race.md) `vpn` A core service test hung for ten minutes under the race detector once
 - [B-0673](backlog/B-0673-tv-update-no-progress-before-installer.md) `app-ui` `platform` On the TV the update shows no progress for minutes between the download and the installer
-- [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
 - B-0671 private
 - [B-0668](backlog/B-0668-mihomo-splithttp-dials-tcp.md) `vpn` A VLESS link with type splithttp dials plain TCP on mihomo
 - [B-0665](backlog/B-0665-core-sniff-access-test-reads-too-early.md) `vpn` A core test reads the access log before the flow's own line arrives

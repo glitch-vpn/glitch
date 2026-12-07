@@ -31,3 +31,7 @@ The setting needs a row on the pages (Settings › Connection, K15) before code,
 not start an app's UI at boot. What it allows: the system's Always-on VPN connects at boot on phones, and on
 TV, which has no VPN settings screen, the app's own `BOOT_COMPLETED` start of the VPN service. On Android
 the switch therefore means «connect at boot», not «open the app».
+
+2026-12-07: B-0672 brings an «autostart» switch in Settings, off by default (the person, q126): the system's own starts
+(after an in-app update, at boot on TV) bring the tunnel back only when it is on and its permissions are granted. This
+card's «Connect on launch» builds on that switch rather than adding a second boot path.
