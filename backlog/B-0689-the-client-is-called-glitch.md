@@ -35,8 +35,13 @@ and its registry key — are q155.
   `glitchvpn://` is the scheme of the old proprietary app, still installed on people's phones and out of the person's
   hands, so a link would open it or ask which app to use. Weighed: right; nothing is broken by changing it now, and
   only an https link on a domain of one's own is unique, which this client does not have.
-- **Proposed, waiting on the person**: the Dart package `glitch_vpn` becomes `glitch`; the registry key, the service's
-  display name and the installer say Glitch; `io.github.glitchvpn`, the plugin `glitch_vpn_core` and the service name
-  `GlitchVpnCore` stay, as the organization's namespace and its public library.
+- **The identifiers** (the person, 2026-12-08): the application id becomes `io.github.glitchvpn.glitch` (debug
+  `….glitch.debug`), with the Kotlin namespace and `MainActivity`'s folder moved to match; the Dart package `glitch_vpn`
+  becomes `glitch`; the registry key, the service's display name and the installer say Glitch. The plugin
+  `glitch_vpn_core`, the service name `GlitchVpnCore` and the method channels named `io.github.glitchvpn/…` stay, as the
+  organization's public library and namespace.
+  Weighed: right; `io.github.<organization>.<app>` is the usual id for a project on GitHub, names the product inside the
+  organization's namespace and leaves room for another app of it, and with no build of this client installed but the
+  test devices the change costs nothing but their configs, re-added there.
 - **«Open Glitch» was weighed and not taken**: «Open» before the name reads as an open edition of Glitch, the provider
   link again; beside VPN it suggests OpenVPN, which the client does not speak; and the approved wordmark says GLITCH.
