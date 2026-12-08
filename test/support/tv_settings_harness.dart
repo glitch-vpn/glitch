@@ -20,6 +20,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart'
     show ProviderWithServers;
 import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch_vpn/features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
@@ -100,6 +101,7 @@ Future<void> pumpTvSettings(
   bool? reduceMotionChoice,
   bool startWithSystem = false,
   bool connectOnLaunch = false,
+  Stream<AppPreferences>? preferencesStream,
   AppLocale locale = AppLocale.en,
   AppUpdateView appUpdate = const AppUpdateView(),
   List<Override> extraOverrides = const [],
@@ -158,6 +160,7 @@ Future<void> pumpTvSettings(
         groups: homeGroups(),
         subscriptions: homeSubscriptions(),
         preferences: preferencesInForce,
+        preferencesStream: preferencesStream,
         notices: notices,
         noticesStream: noticesStream,
       ),

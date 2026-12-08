@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show KeyDownEvent;
 
@@ -172,8 +174,29 @@ class _TvFocusBoxState extends State<TvFocusBox> {
       (oldWidget.focusNode ?? _own)?.removeListener(_onFocusChange);
       _node.addListener(_onFocusChange);
     }
-    // A disabled element is no stop: the D-pad walks past it.
-    _node.canRequestFocus = widget.enabled;
+    // A row that stops being a stop while the D-pad stands on it hands the
+    // focus to the stop above, still inside the section's walk. The move is
+    // applied after this build. Clearing canRequestFocus before that unfocuses
+    // to the root and replaces the move.
+    if (oldWidget.enabled && !widget.enabled && _node.hasPrimaryFocus) {
+      _handFocusToStopAbove();
+      final node = _node;
+      final enabled = widget.enabled;
+      scheduleMicrotask(() {
+        if (!mounted) return;
+        node.canRequestFocus = enabled;
+      });
+    } else {
+      _node.canRequestFocus = widget.enabled;
+    }
+  }
+
+  void _handFocusToStopAbove() {
+    final region = focusWalkRegion(_node);
+    if (region == null) return;
+    final stops = focusStopsInDrawOrder(region);
+    final index = stops.indexOf(_node);
+    if (index > 0) stops[index - 1].requestFocus();
   }
 
   @override

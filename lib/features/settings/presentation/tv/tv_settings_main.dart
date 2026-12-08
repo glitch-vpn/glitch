@@ -22,7 +22,6 @@ import '../../../../data/data_providers.dart';
 import '../../../../data/repositories/repository_failure.dart';
 import '../../../../data/repositories/settings_repository.dart'
     show AppPreferences;
-import '../../../../data/vpn/autostart_permissions.dart';
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/settings_section.dart';
@@ -37,11 +36,11 @@ import 'tv_choice_levels.dart';
 import 'tv_routing_section.dart';
 
 /// K35's section in the main column, a plain list (`TvList`), each row one stop
-/// for the D-pad. The order is by position, not by geometry: ↑ and ↓ walk the
-/// rows, ← goes back to the section in the lead, and ↑ from the first row goes
-/// to the navigation. A row with › opens what it sets on OK and on →; a choice
-/// opens in place of the list (`TvChoiceLevel`), where ← and Back return to the
-/// row that opened it and ↑ from the first option goes nowhere.
+/// for the D-pad. ↑ and ↓ walk the rows in the order they are drawn, ← goes
+/// back to the section in the lead, and ↑ from the first row goes to the
+/// navigation. A row with › opens what it sets on OK and on →; a choice opens
+/// in place of the list (`TvChoiceLevel`), where ← and Back return to the row
+/// that opened it and ↑ from the first option goes nowhere.
 class TvSettingsMain extends ConsumerStatefulWidget {
   const TvSettingsMain({
     required this.preferences,
@@ -116,7 +115,7 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
     final direction = tvDirectionOf(event);
     if (direction == null) return KeyEventResult.ignored;
     final scope = TvPageScope.of(context);
-    final rows = _region.traversalDescendants.toList();
+    final rows = focusStopsInDrawOrder(_region);
     final index = rows.indexOf(FocusManager.instance.primaryFocus!);
     final inChoice = _open != null;
 
@@ -152,10 +151,6 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
   Widget build(BuildContext context) {
     final scale = context.tokens.metrics.scale;
     final section = ref.watch(shownSettingsSectionProvider);
-    // VPN access is inserted between rows of Connection. A focus node attached
-    // after that list's first frame is appended to the D-pad walk, so the
-    // read is started before the section opens.
-    ref.watch(vpnConsentProvider);
     final body = switch (section) {
       SettingsSection.interface => _InterfaceSection(
         preferences: widget.preferences,

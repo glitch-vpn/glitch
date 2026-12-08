@@ -27,7 +27,7 @@ List<Widget> tvAutostartRows(BuildContext context, WidgetRef ref) {
 
   final tokens = context.tokens;
   final labels = context.t.settings;
-  final consent = ref.watch(vpnConsentProvider);
+  final consent = ShownPermission.from(ref.watch(vpnConsentProvider));
   final rows = <Widget>[
     _switchRow(
       context,
@@ -52,8 +52,11 @@ List<Widget> tvAutostartRows(BuildContext context, WidgetRef ref) {
     ),
   ];
 
-  if (preferences.startWithSystem && consent.hasValue) {
-    final state = vpnAccessState(context.t, consent.value);
+  if (preferences.startWithSystem && !consent.pending) {
+    final state = vpnAccessState(
+      context.t,
+      consent.failed ? null : consent.value,
+    );
     // TV159: the permission's icon lines up with the switch's label.
     final indent =
         GlitchSettingsRow.iconSize * tokens.metrics.scale +

@@ -43,6 +43,44 @@ const tvSelectKeys = [
 bool isTvSelect(KeyEvent event) =>
     event is KeyDownEvent && tvSelectKeys.contains(event.logicalKey);
 
+/// The D-pad stops under [region], in the order they are drawn.
+///
+/// A stop is attached where it mounted, which is not where it stands. The
+/// walk follows each stop's place on screen, so a row between two others is
+/// the stop between them.
+List<FocusNode> focusStopsInDrawOrder(FocusNode region) {
+  final attached = region.traversalDescendants.toList();
+  final order = <FocusNode, int>{
+    for (var index = 0; index < attached.length; index++)
+      attached[index]: index,
+  };
+  attached.sort((a, b) {
+    final byTop = _leadingEdge(a).dy.compareTo(_leadingEdge(b).dy);
+    if (byTop != 0) return byTop;
+    final byLeft = _leadingEdge(a).dx.compareTo(_leadingEdge(b).dx);
+    if (byLeft != 0) return byLeft;
+    return order[a]!.compareTo(order[b]!);
+  });
+  return attached;
+}
+
+/// The nearest ancestor that owns a D-pad walk: it takes no focus itself and
+/// is skipped, and the stops under it are what ↑ and ↓ move between.
+FocusNode? focusWalkRegion(FocusNode node) {
+  for (final ancestor in node.ancestors) {
+    if (ancestor.skipTraversal && !ancestor.canRequestFocus) return ancestor;
+  }
+  return null;
+}
+
+Offset _leadingEdge(FocusNode node) {
+  final object = node.context?.findRenderObject();
+  if (object is! RenderBox || !object.attached || !object.hasSize) {
+    return const Offset(double.infinity, double.infinity);
+  }
+  return object.localToGlobal(Offset.zero);
+}
+
 /// The remote's Menu key. Android's `KEYCODE_MENU` (82) reaches Flutter as
 /// `contextMenu`, by `kAndroidToLogicalKey`.
 const tvMenuKey = LogicalKeyboardKey.contextMenu;
