@@ -131,3 +131,26 @@ Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum che
   Weighed: right; it is how open repositories work and what outside contributors already do, so agents and contributors
   share one path, and GitHub's required checks and merge queue do what the script's lock and test step did here. The
   check-branch mode first planned would have rebuilt a pull request by hand.
+- **`merge_task` goes at the flip; nobody merges through a script** (the person, 2026-12-08). A contributor never runs
+  it, and every check it ran locally CI now runs on the PR, each commit included («Each commit»), while GitHub's merge
+  queue replaces its lock. Agents take the contributor's path: the checks before each commit (AGENTS.md), a pushed
+  branch, `gh pr create`, CI, «Rebase and merge»; the coordinator moves the card to Done in a commit of the PR. The
+  planned `--pr` mode was dropped before it merged. Until the flip the local merge stays.
+  Weighed: right; one path for agents and people, and what the script added over GitHub was a `gh pr create`.
+
+## Decision, 2026-12-08 (the person, on the rewrite's dry run)
+The dry run (`scratchpad/rewrite/`, scripts for the app and the public repositories, proved on mirror clones) found what
+the audit missed. Corrected: the tree of `230dc9eb0` is not clean — `link_parser_test.dart` held a real provider VLESS
+config (a client UUID, hosts and a Reality key, on the person's own API, no longer live), and `import_link_test.dart` an
+Incy subscription URL with its token. Also a second AmneziaWG address, home paths in two cards, the PC's name, and
+`android/app/glitch_vpn.lnk` holding a home path, the machine's name and a Windows SID.
+- **All of it goes**: replaced in every blob of the history, and in the tree before the rewrite — the two tests get
+  made-up values, the shortcut is deleted. Weighed: right; a dead credential still names the person's API, and fixtures
+  are made up or redacted (AGENTS.md).
+- **`docs/happ/` goes from the tree and the history**: Happ's own pages, under a licence nobody checked. Weighed: right;
+  another project's docs cannot be republished without one.
+- **The sample server «Amsterdam 1» and the design's IPs 198.51.100.43 and 198.51.100.61 become placeholders**, in the
+  code, the design and the goldens before the rewrite, and in the history by it. Weighed: right; they may be real, and a
+  placeholder costs nothing.
+- **Before force-pushing the core's tags, its `release.yml` is turned off**: it runs on every `v*` tag and would rebuild
+  the release assets, changing the sha256 the plugin pins.
