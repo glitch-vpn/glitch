@@ -47,3 +47,6 @@ and its registry key — are q155.
   link again; beside VPN it suggests OpenVPN, which the client does not speak; and the approved wordmark says GLITCH.
 - **The renamed strings are approved** (q156, settled in the conversation on the one key): fifteen strings a locale
   link `@:appName`, «Glitch» in each; Turkish takes its suffix after an apostrophe, German writes «Glitch-Link».
+- **The User-Agent becomes `Glitch/<version> (<OS>)`** (the person, 2026-12-08), on subscription and geo requests.
+  Weighed: right; clients of this kind name themselves in it (`v2rayNG/…`, `Happ/…`, `Hiddify/…`) and panels key their
+  templates to it. A provider whose panel keys a rule to `GlitchVPN` renames it, or the client gets the default format.
