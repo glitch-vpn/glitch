@@ -3133,8 +3133,8 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// Off until the user turns it on.
   final bool startWithSystem;
 
-  /// Connects when the interface starts, and when a boot or a replaced
-  /// package starts the app.
+  /// Connects when the interface starts, including a boot or a replaced
+  /// package.
   final bool connectOnLaunch;
   const Settings({
     required this.id,
