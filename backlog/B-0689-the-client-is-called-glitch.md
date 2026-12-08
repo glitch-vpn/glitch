@@ -25,3 +25,18 @@ search and used by other products before; a store listing carries «VPN client»
 Identifiers that carry the organization's name and no user reads — the package id `io.github.glitchvpn`, the Dart
 package `glitch_vpn`, the plugin `glitch_vpn_core`, the link scheme `glitchvpn://`, the Windows service `GlitchVpnCore`
 and its registry key — are q155.
+
+## Decision, 2026-12-08 (the person, on q155 and the strings)
+- **The name is one key.** Each locale holds it once, as `appName`, and every string that names the client links it
+  (`@:appName`); each platform names it once outside slang, with a comment at each copy naming the others
+  (`docs/map/copy.md`, *How a string is built*). Weighed: right; the first pass wrote the new name into about forty
+  strings a locale, which is the magic string the rule now forbids.
+- **The link scheme becomes `glitch://`.** No build of this client is installed anywhere but the test devices, and
+  `glitchvpn://` is the scheme of the old proprietary app, still installed on people's phones and out of the person's
+  hands, so a link would open it or ask which app to use. Weighed: right; nothing is broken by changing it now, and
+  only an https link on a domain of one's own is unique, which this client does not have.
+- **Proposed, waiting on the person**: the Dart package `glitch_vpn` becomes `glitch`; the registry key, the service's
+  display name and the installer say Glitch; `io.github.glitchvpn`, the plugin `glitch_vpn_core` and the service name
+  `GlitchVpnCore` stay, as the organization's namespace and its public library.
+- **«Open Glitch» was weighed and not taken**: «Open» before the name reads as an open edition of Glitch, the provider
+  link again; beside VPN it suggests OpenVPN, which the client does not speak; and the approved wordmark says GLITCH.
