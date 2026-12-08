@@ -17,6 +17,7 @@ Streams:
 
 ## Next
 
+- [B-0691](backlog/B-0691-edit-own-servers.md) `app-ui` `data` `design` `copy` A server in My servers can be edited (the person)
 - [B-0684](backlog/B-0684-make-the-repository-public.md) `repo` `release` Make the app's repository public, before v1 (the person)
   - [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
   - [B-0686](backlog/B-0686-the-design-in-english.md) `design` `repo` The design pages in English, without the extension and the assembled pages (the person)
