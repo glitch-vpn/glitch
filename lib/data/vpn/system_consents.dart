@@ -47,6 +47,10 @@ abstract interface class SystemConsents {
   /// Raises Android's VPN consent dialog and answers whether it was given.
   Future<bool> requestVpnConsent();
 
+  /// Raises Android's request to leave battery use unrestricted, and answers
+  /// whether it was given.
+  Future<bool> requestBatteryUnrestricted();
+
   /// Raises Android's prompt. The answer arrives later through
   /// [notificationsAllowed], never through this call.
   Future<void> askNotificationPermission();
@@ -107,6 +111,10 @@ class PlatformSystemConsents implements SystemConsents {
 
   @override
   Future<bool> requestVpnConsent() => GlitchVpnCore.requestVpnPermission();
+
+  @override
+  Future<bool> requestBatteryUnrestricted() =>
+      GlitchVpnCore.requestIgnoreBatteryOptimization();
 
   @override
   Future<void> askNotificationPermission() async {

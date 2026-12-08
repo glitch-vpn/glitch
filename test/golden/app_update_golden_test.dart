@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/app_update_window.dart';
 import 'package:glitch_vpn/app/self_update_flow.dart';
+import 'package:glitch_vpn/app/system_start_readiness.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
@@ -208,6 +209,16 @@ void main() {
         ),
         mode: ShellMode.mobile,
         variant: variant,
+        overrides: [
+          // The install step draws the reconnect line. A start that is not
+          // ready draws a different one.
+          systemStartReadinessProvider.overrideWith(
+            (ref) async => const SystemStartReadiness(
+              startRestoresTunnel: true,
+              everyStartConnects: true,
+            ),
+          ),
+        ],
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();

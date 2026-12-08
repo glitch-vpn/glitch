@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -30,10 +31,12 @@ class AutostartBlock extends ConsumerWidget {
 
     final labels = context.t.settings;
     final icons = context.tokens.icons;
-    final consent = ref.watch(vpnConsentProvider);
-    final battery = ref.watch(batteryStateProvider);
-    final notifications = ref.watch(notificationPermissionProvider);
-    final xiaomi = ref.watch(xiaomiAutostartProvider);
+    final consent = ShownPermission.from(ref.watch(vpnConsentProvider));
+    final battery = ShownPermission.from(ref.watch(batteryStateProvider));
+    final notifications = ShownPermission.from(
+      ref.watch(notificationPermissionProvider),
+    );
+    final xiaomi = ShownPermission.from(ref.watch(xiaomiAutostartProvider));
     final on = preferences.startWithSystem;
 
     return GlitchSettingsGroup(
@@ -47,34 +50,50 @@ class AutostartBlock extends ConsumerWidget {
                   repository.setConnectOnLaunch(!preferences.connectOnLaunch),
         ),
         _StartAutomaticallyRow(on: on),
-        if (on && consent.hasValue)
+        if (on && !consent.pending)
           _NeedRow(
             icon: icons.vpnLock,
             label: labels.autostart.vpnAccess.title,
-            state: vpnAccessState(context.t, consent.value),
+            state: vpnAccessState(
+              context.t,
+              consent.failed ? null : consent.value,
+            ),
             onGrant: () => ref.read(systemConsentsProvider).requestVpnConsent(),
           ),
-        if (on && battery.hasValue)
+        if (on && !battery.pending)
           _NeedRow(
             icon: icons.battery,
             label: labels.autostart.batteryUsage.title,
-            state: batteryUsageState(context.t, battery.value),
-            onGrant: () => ref.read(requestBatteryUnrestrictedProvider)(),
+            state: batteryUsageState(
+              context.t,
+              battery.failed ? null : battery.value,
+            ),
+            onGrant:
+                () =>
+                    ref
+                        .read(systemConsentsProvider)
+                        .requestBatteryUnrestricted(),
           ),
-        if (on && notifications.hasValue)
+        if (on && !notifications.pending)
           _NeedRow(
             icon: icons.notifications,
             label: labels.autostart.notifications,
-            state: notificationsState(context.t, notifications.value),
+            state: notificationsState(
+              context.t,
+              notifications.failed ? null : notifications.value,
+            ),
             onGrant:
                 () =>
                     ref.read(systemConsentsProvider).openNotificationSettings(),
           ),
-        if (on && xiaomi.asData?.value != null)
+        if (on && !xiaomi.pending && (xiaomi.failed || xiaomi.value != null))
           _NeedRow(
             icon: icons.xiaomiAutostart,
             label: labels.autostart.xiaomiAutostart,
-            state: xiaomiAutostartState(context.t, xiaomi.value!),
+            state: xiaomiAutostartState(
+              context.t,
+              xiaomi.failed ? XiaomiAutostart.unknown : xiaomi.value!,
+            ),
             onGrant: () => ref.read(openXiaomiAutostartProvider)(),
           ),
       ],
@@ -129,25 +148,51 @@ class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
   final _rowKey = GlobalKey();
   late final AnimationController _foundFade;
   Timer? _foundHold;
+  ScrollPosition? _scroll;
   var _foundHoldStarted = false;
+  var _bringingIntoView = false;
 
   @override
   void initState() {
     super.initState();
-    _foundFade = AnimationController(vsync: this, duration: autostartFoundFade)
-      ..addListener(() {
-        if (mounted) setState(() {});
-      });
+    _foundFade = AnimationController(
+      vsync: this,
+      duration: GlitchMotion.foundFade,
+    )..addListener(() {
+      if (mounted) setState(() {});
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _sync(ref.read(autostartRowFoundProvider));
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = Scrollable.maybeOf(context)?.position;
+    if (next == _scroll) return;
+    _scroll?.isScrollingNotifier.removeListener(_clearFoundOnUserScroll);
+    _scroll = next;
+    _scroll?.isScrollingNotifier.addListener(_clearFoundOnUserScroll);
+  }
+
+  @override
   void dispose() {
+    _scroll?.isScrollingNotifier.removeListener(_clearFoundOnUserScroll);
     _foundHold?.cancel();
     _foundFade.dispose();
     super.dispose();
+  }
+
+  /// A drag or a wheel clears the fill. The scroll that brings the row into
+  /// view is this row's own, and leaves the fill to run.
+  void _clearFoundOnUserScroll() {
+    final position = _scroll;
+    if (position == null || _bringingIntoView) return;
+    if (!position.isScrollingNotifier.value) return;
+    final highlight = ref.read(autostartRowFoundProvider);
+    if (!highlight.visible || !highlight.animated) return;
+    ref.read(autostartRowFoundProvider.notifier).clear();
   }
 
   void _sync(AutostartRowHighlight highlight) {
@@ -161,7 +206,7 @@ class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
     _foundHoldStarted = true;
     _foundFade.value = 0;
     _reveal();
-    _foundHold = Timer(autostartFoundHold, () async {
+    _foundHold = Timer(GlitchMotion.foundHold, () async {
       if (!mounted) return;
       await _foundFade.forward();
       if (!mounted) return;
@@ -172,13 +217,17 @@ class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
   void _reveal() {
     final row = _rowKey.currentContext;
     if (row == null || !row.mounted) return;
+    _bringingIntoView = true;
     Scrollable.ensureVisible(row, alignment: _foundAlignment);
+    _bringingIntoView = false;
   }
 
-  Color? _fill(AutostartRowHighlight highlight) {
+  Color? _spotlight(AutostartRowHighlight highlight) {
     if (!highlight.visible) return null;
     final colors = context.tokens.colors;
-    if (!highlight.animated || _foundFade.value == 0) return colors.accentBgBlue;
+    if (!highlight.animated || _foundFade.value == 0) {
+      return colors.accentBgBlue;
+    }
     return Color.lerp(colors.accentBgBlue, colors.surface, _foundFade.value);
   }
 
@@ -201,7 +250,7 @@ class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
         icon: context.tokens.icons.startWithSystem,
         label: labels.title,
         description: labels.description,
-        fill: _fill(highlight),
+        spotlight: _spotlight(highlight),
         control: GlitchRowToggle(value: widget.on),
         onTap: () async {
           if (highlight.visible) {

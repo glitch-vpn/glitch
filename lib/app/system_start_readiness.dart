@@ -26,6 +26,17 @@ class SystemStartReadiness {
   final bool everyStartConnects;
 }
 
+/// The readiness the update window draws.
+///
+/// A read that is running again keeps the readiness already drawn. A read
+/// with no value, the first one or one that failed, is not ready.
+SystemStartReadiness? shownStartReadiness(
+  AsyncValue<SystemStartReadiness> read,
+) {
+  if (read.isLoading) return read.value;
+  return read.asData?.value;
+}
+
 /// A permission that cannot be read counts as not granted. A television asks
 /// only for the VPN consent; Xiaomi's Autostart counts only where it is read.
 SystemStartReadiness readinessFor({

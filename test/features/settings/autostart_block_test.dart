@@ -6,6 +6,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
@@ -75,9 +77,14 @@ void main() {
     bool? notifications = true,
     XiaomiAutostart? xiaomi,
     bool holdFound = false,
+    bool tallScroll = false,
     FakeSystemConsents? consents,
-    Future<bool> Function()? requestBattery,
     Future<void> Function()? openXiaomi,
+    Override? vpnRead,
+    Override? batteryRead,
+    Override? notificationRead,
+    Override? xiaomiRead,
+    List<Override> extra = const [],
   }) async {
     final db = AppDatabase.inMemory();
     final stream = StreamController<AppPreferences>();
@@ -94,27 +101,37 @@ void main() {
 
     await pumpScreen(
       tester,
-      const Material(child: AutostartBlock()),
+      tallScroll
+          ? const SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(height: 1200),
+                AutostartBlock(),
+                SizedBox(height: 1200),
+              ],
+            ),
+          )
+          : const Material(child: AutostartBlock()),
       settle: false,
       tickersEnabled: true,
       overrides: [
         settingsRepositoryProvider.overrideWithValue(store),
         preferencesProvider.overrideWith((ref) => stream.stream),
         systemConsentsProvider.overrideWithValue(grants),
-        vpnConsentProvider.overrideWith((ref) async => vpn),
-        batteryStateProvider.overrideWith((ref) async => battery),
-        notificationPermissionProvider.overrideWith(
-          (ref) async => notifications,
-        ),
-        xiaomiAutostartProvider.overrideWith((ref) async => xiaomi),
-        if (requestBattery != null)
-          requestBatteryUnrestrictedProvider.overrideWith(
-            (ref) => requestBattery,
-          ),
+        vpnRead ?? vpnConsentProvider.overrideWith((ref) async => vpn),
+        batteryRead ??
+            batteryStateProvider.overrideWith((ref) async => battery),
+        notificationRead ??
+            notificationPermissionProvider.overrideWith(
+              (ref) async => notifications,
+            ),
+        xiaomiRead ??
+            xiaomiAutostartProvider.overrideWith((ref) async => xiaomi),
         if (openXiaomi != null)
           openXiaomiAutostartProvider.overrideWith((ref) => openXiaomi),
         if (holdFound)
           autostartRowFoundProvider.overrideWith(HeldAutostartFound.new),
+        ...extra,
       ],
     );
     await pumpFrames(tester);
@@ -185,7 +202,6 @@ void main() {
 
   testWidgets('a missing or unreadable row opens its grant', (tester) async {
     final consents = FakeSystemConsents();
-    var batteryRequests = 0;
     var xiaomiOpens = 0;
     await pumpBlock(
       tester,
@@ -195,10 +211,6 @@ void main() {
       notifications: false,
       xiaomi: XiaomiAutostart.unknown,
       consents: consents,
-      requestBattery: () async {
-        batteryRequests++;
-        return true;
-      },
       openXiaomi: () async => xiaomiOpens++,
     );
     final words = _labels.settings.autostart;
@@ -219,7 +231,7 @@ void main() {
     }
 
     expect(consents.vpnConsentsRequested, 1);
-    expect(batteryRequests, 1);
+    expect(consents.batteryRequests, 1);
     expect(consents.settingsOpened, 1);
     expect(xiaomiOpens, 1);
   });
@@ -251,7 +263,7 @@ void main() {
     final colors = tester.element(find.byType(AutostartBlock)).tokens.colors;
 
     expect(
-      row(tester, _labels.settings.autostart.title).fill,
+      row(tester, _labels.settings.autostart.title).spotlight,
       colors.accentBgBlue,
     );
 
@@ -266,4 +278,184 @@ void main() {
       isFalse,
     );
   });
+
+  testWidgets('a failed read is unreadable and opens the grant', (
+    tester,
+  ) async {
+    final consents = FakeSystemConsents();
+    await pumpBlock(
+      tester,
+      start: true,
+      consents: consents,
+      vpnRead: vpnConsentProvider.overrideWith(
+        (ref) => Future<bool?>.error(StateError('unread')),
+      ),
+    );
+
+    expect(
+      find.text(_labels.settings.autostart.vpnAccess.allowed),
+      findsNothing,
+    );
+    expect(find.text(_labels.settings.autostart.unreadable), findsOneWidget);
+    await tester.tap(find.text(_labels.settings.autostart.unreadable));
+    await pumpFrames(tester);
+    expect(consents.vpnConsentsRequested, 1);
+  });
+
+  testWidgets('a refresh that fails replaces a granted read', (tester) async {
+    final step = NotifierProvider<_ReadStep, int>(_ReadStep.new);
+    final consents = FakeSystemConsents();
+    await pumpBlock(
+      tester,
+      start: true,
+      consents: consents,
+      vpnRead: vpnConsentProvider.overrideWith((ref) async {
+        if (ref.watch(step) == 0) return true;
+        throw StateError('unread');
+      }),
+    );
+    expect(
+      find.text(_labels.settings.autostart.vpnAccess.allowed),
+      findsOneWidget,
+    );
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AutostartBlock)),
+    );
+    container.read(step.notifier).fail();
+    await pumpFrames(tester);
+
+    expect(
+      find.text(_labels.settings.autostart.vpnAccess.allowed),
+      findsNothing,
+    );
+    expect(find.text(_labels.settings.autostart.unreadable), findsOneWidget);
+    await tester.tap(find.text(_labels.settings.autostart.unreadable));
+    await pumpFrames(tester);
+    expect(consents.vpnConsentsRequested, 1);
+  });
+
+  testWidgets('a refresh keeps the row that was already drawn', (tester) async {
+    final step = NotifierProvider<_ReadStep, int>(_ReadStep.new);
+    final pending = Completer<bool?>();
+    final xiaomiPending = Completer<XiaomiAutostart?>();
+    addTearDown(() {
+      if (!pending.isCompleted) pending.complete(true);
+      if (!xiaomiPending.isCompleted) {
+        xiaomiPending.complete(XiaomiAutostart.off);
+      }
+    });
+    await pumpBlock(
+      tester,
+      start: true,
+      vpnRead: vpnConsentProvider.overrideWith((ref) {
+        if (ref.watch(step) == 0) return Future<bool?>.value(true);
+        return pending.future;
+      }),
+      xiaomiRead: xiaomiAutostartProvider.overrideWith((ref) {
+        if (ref.watch(step) == 0) return Future.value(XiaomiAutostart.off);
+        return xiaomiPending.future;
+      }),
+    );
+    expect(
+      find.text(_labels.settings.autostart.vpnAccess.allowed),
+      findsOneWidget,
+    );
+    expect(
+      find.text(_labels.settings.autostart.xiaomiAutostart),
+      findsOneWidget,
+    );
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AutostartBlock)),
+    );
+    container.read(step.notifier).fail();
+    await tester.pump();
+
+    expect(
+      find.text(_labels.settings.autostart.vpnAccess.allowed),
+      findsOneWidget,
+    );
+    expect(
+      find.text(_labels.settings.autostart.xiaomiAutostart),
+      findsOneWidget,
+    );
+    expect(find.text(_labels.settings.autostart.unreadable), findsNothing);
+  });
+
+  testWidgets('the first read draws no permission row yet', (tester) async {
+    final pending = Completer<bool?>();
+    addTearDown(() => pending.complete(null));
+    await pumpBlock(
+      tester,
+      start: true,
+      vpnRead: vpnConsentProvider.overrideWith((ref) => pending.future),
+    );
+
+    expect(find.text(_labels.settings.autostart.vpnAccess.title), findsNothing);
+    expect(find.text(_labels.settings.autostart.unreadable), findsNothing);
+  });
+
+  testWidgets('a press shows the pressed rung over the found fill', (
+    tester,
+  ) async {
+    await pumpBlock(tester, holdFound: true);
+    final colors = tester.element(find.byType(AutostartBlock)).tokens.colors;
+    final row =
+        find
+            .ancestor(
+              of: find.text(_labels.settings.autostart.title),
+              matching: find.byType(GlitchSettingsRow),
+            )
+            .first;
+    final gesture = await tester.startGesture(tester.getCenter(row));
+    try {
+      await tester.pump();
+
+      final surface = find.descendant(
+        of: row,
+        matching: find.byType(GlitchSurface),
+      );
+      final decoration =
+          tester
+                  .widget<AnimatedContainer>(
+                    find
+                        .descendant(
+                          of: surface.first,
+                          matching: find.byType(AnimatedContainer),
+                        )
+                        .first,
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(decoration.color, isNot(colors.accentBgBlue));
+    } finally {
+      await gesture.up();
+    }
+  });
+
+  testWidgets('a scroll clears the found fill', (tester) async {
+    await pumpBlock(tester, tallScroll: true);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AutostartBlock)),
+    );
+    container.read(autostartRowFoundProvider.notifier).show();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(container.read(autostartRowFoundProvider).visible, isTrue);
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -400),
+    );
+    await tester.pump();
+    expect(container.read(autostartRowFoundProvider).visible, isFalse);
+  });
+}
+
+class _ReadStep extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void fail() => state = 1;
 }

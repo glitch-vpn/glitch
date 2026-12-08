@@ -26,6 +26,8 @@ class FakeSystemConsents implements SystemConsents {
   bool permissionIsAsked;
   bool vpnConsentAnswer;
   int vpnConsentsRequested = 0;
+  int batteryRequests = 0;
+  bool batteryUnrestricted = true;
   int promptsRaised = 0;
   int settingsOpened = 0;
   Map<NoticeChannel, ChannelSound> channels;
@@ -41,6 +43,12 @@ class FakeSystemConsents implements SystemConsents {
   Future<bool> requestVpnConsent() async {
     vpnConsentsRequested++;
     return vpnConsentAnswer;
+  }
+
+  @override
+  Future<bool> requestBatteryUnrestricted() async {
+    batteryRequests++;
+    return batteryUnrestricted;
   }
 
   @override

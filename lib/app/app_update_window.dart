@@ -335,7 +335,7 @@ Widget? selfUpdateStatusWidget(
       context,
       ref,
       vpnConnected: state.vpnConnected,
-      readiness: ref.watch(systemStartReadinessProvider).asData?.value,
+      readiness: shownStartReadiness(ref.watch(systemStartReadinessProvider)),
     ),
     SelfUpdateStep.network => Text(words.failed.network, style: danger),
     SelfUpdateStep.damaged => Text(words.failed.damaged, style: danger),

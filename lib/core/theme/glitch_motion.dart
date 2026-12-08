@@ -11,6 +11,11 @@ abstract final class GlitchMotion {
   static const stateDuration = Duration(milliseconds: 200);
   static const stateCurve = Curves.ease;
 
+  /// F19's found fill: held after the row is reached, then faded back to the
+  /// row's calm fill. A touch, a hover or a scroll clears it at once (K50).
+  static const foundHold = Duration(seconds: 2);
+  static const foundFade = Duration(milliseconds: 400);
+
   /// With reduced motion every shift and scale becomes an opacity change of
   /// this length (F11, F14, F16, F17).
   static const reducedDuration = Duration(milliseconds: 150);

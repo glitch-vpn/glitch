@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'autostart_row_found.g.dart';
@@ -20,10 +19,6 @@ class AutostartRowHighlight {
   static const none = AutostartRowHighlight();
 }
 
-/// How long the found fill stays, then how long it fades (F19).
-const autostartFoundHold = Duration(seconds: 2);
-const autostartFoundFade = Duration(milliseconds: 400);
-
 @Riverpod(keepAlive: true)
 class AutostartRowFound extends _$AutostartRowFound {
   @override
@@ -33,8 +28,3 @@ class AutostartRowFound extends _$AutostartRowFound {
 
   void clear() => state = AutostartRowHighlight.none;
 }
-
-/// Opens Android's request to leave battery use unrestricted.
-@Riverpod(keepAlive: true)
-Future<bool> Function() requestBatteryUnrestricted(Ref ref) =>
-    GlitchVpnCore.requestIgnoreBatteryOptimization;

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'app_icons.dart';
+import 'glitch_interaction.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'glitch_focus_group.dart';
@@ -263,6 +264,7 @@ class GlitchSettingsRow extends StatelessWidget {
     this.child,
     this.childBleeds = false,
     this.fill,
+    this.spotlight,
     super.key,
   }) : assert(
          value == null || detail == null,
@@ -309,6 +311,11 @@ class GlitchSettingsRow extends StatelessWidget {
   /// lets a ring out: the block's `surface` at rest, one step up under the
   /// television's D-pad. The pointer's rungs stay put.
   final Color? fill;
+
+  /// A fill over the calm rung and under the text, painted at once. The
+  /// pointer's rungs stay the surface's own, so a press or a hover shows them
+  /// and a found row (F19) can fade this without the surface fading it again.
+  final Color? spotlight;
 
   /// Half of what a described row has over its two lines, so the row's own
   /// height is the padding plus the text: 8 on the phone and 4 on the desktop.
@@ -430,6 +437,7 @@ class GlitchSettingsRow extends StatelessWidget {
               ),
             );
 
+    final spotlight = this.spotlight;
     return Opacity(
       opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
       child: GlitchSurface(
@@ -438,7 +446,26 @@ class GlitchSettingsRow extends StatelessWidget {
         pressed: fill,
         onTap: enabled ? onTap : null,
         decoration: (fill, _) => BoxDecoration(color: fill),
-        child: content,
+        child:
+            spotlight == null
+                ? content
+                : Builder(
+                  builder: (context) {
+                    final interaction = GlitchInteraction.of(context);
+                    final cover = !interaction.hovered && !interaction.pressed;
+                    return Stack(
+                      children: [
+                        if (cover)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: ColoredBox(color: spotlight),
+                            ),
+                          ),
+                        content,
+                      ],
+                    );
+                  },
+                ),
       ),
     );
   }
