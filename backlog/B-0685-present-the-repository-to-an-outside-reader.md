@@ -4,7 +4,7 @@ Domain: repo, design, copy
 Kind: idea
 Weight: gets in the way
 Found: 2026-12-08, the person («Readme написать, оформить его по красоте, с баннером»)
-Related: B-0684, B-0647
+Related: B-0684, B-0647, B-0686, B-0687
 
 ## What happens
 `README.md` describes the proprietary client this one grew out of: its API protection, its DNS TXT scheme, its
@@ -31,3 +31,18 @@ On oss, before B-0684's rewrite:
 ## Notes
 The person also plans a Telegram community for support and news (2026-12-08); its shape is asked on the questions
 page, and its link goes into the README and the issue templates.
+
+## Decision, 2026-12-08 (the person, q139–q143)
+- **Telegram is one supergroup with topics**: News (only admins post), Help, Bugs, Ideas, General. Weighed: right for one
+  person; one place to moderate and one link, against a channel and a group. A reader who wants only releases mutes
+  every topic but News, and a channel can be added later without anyone moving.
+- **News goes out in English and Russian, and help is given in either.** Weighed: right; one group keeps support in one
+  place for its only admin, and the README stays English (AGENTS.md).
+- **The app links the group from About** (B-0687, before v1). Weighed: right; clients of this kind show their community
+  there, and the app only hands the address to the system on a tap, as it does the documentation.
+- **The banner and the social preview are redrawn** (K52). The person rejected all three taglines and the platform
+  list: «no account» means nothing for a client, which has none; «local-first» and «every screen» say nothing a reader
+  can check; a list of platforms locks the banner while Linux, macOS and iOS are coming. The client is a VPN client and
+  says so, no more. The logo reads best as in C; B's desktop window is too round and presses on its content; the
+  mascot is never drawn without its mask. Weighed: right; the rule now stands in AGENTS.md, *How copy reads*, and
+  `docs/map/design.md`, *The mascot*. The coordinator passed the taglines on unweighed and recommended one.

@@ -29,6 +29,11 @@ digest, rather than the pages.
 - The pages' annotations and rule text are in Russian and are documentation. The product copy the
   app's frames draw is English, quoted from `lib/i18n/en.i18n.json`.
 
+### The mascot
+
+- **The mascot is always drawn with its mask** (the visor, F4), wherever it appears: a frame, a banner, a store
+  image. The bare dog is not a form of it (the person, 2026-12-08).
+
 ### Status
 
 - **Only approved and built ids bind the code** (B-0582, the person, 2026-11-26). Every card and frame can carry one
