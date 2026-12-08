@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/glitch-vpn/glitch/security/advisories/new
+    about: Report it privately. Never in a public issue.

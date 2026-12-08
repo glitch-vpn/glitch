@@ -1,25 +1,39 @@
-name: "Bug Report"
-description: "Create a report to help us improve."
-title: "[BUG] "
+name: "Bug report"
+description: "Report something that does not work."
+title: "[Bug] "
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: "Do not paste subscription links, configs or keys, here or in the log. Remove them first."
   - type: textarea
     id: description
     attributes:
-      label: "Description"
-      description: "A clear and concise description of what the bug is."
-      placeholder: "Describe the bug..."
+      label: "What happened"
+      description: "What you did, what you expected and what you saw."
     validations:
       required: true
-  - type: dropdown
-    id: priority
+  - type: input
+    id: version
     attributes:
-      label: "Priority"
-      description: "What is the priority of this bug?"
-      options:
-        - "Low"
-        - "Medium"
-        - "High"
-      default: 1 # Medium
+      label: "App version"
+      description: "Settings › About."
+      placeholder: "1.0.0"
     validations:
-      required: false
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: "Platform"
+      description: "The system and its version."
+      placeholder: "Android 14, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: "Log"
+      description: "Remove subscription links, configs and keys first."
+      render: text
+    validations:
+      required: true

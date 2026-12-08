@@ -1,25 +1,12 @@
-name: "Task / Feature Request"
-description: "Suggest an idea or describe a feature for this project."
+name: "Feature request"
+description: "Suggest a change."
 title: "[Feature] "
-labels: ["feature", "enhancement"]
+labels: ["enhancement"]
 body:
   - type: textarea
     id: description
     attributes:
-      label: "Description"
-      description: "A clear and concise description of the feature or feature."
-      placeholder: "Describe the feature or feature..."
+      label: "What you would like"
+      description: "The change, and the case it serves."
     validations:
       required: true
-  - type: dropdown
-    id: priority
-    attributes:
-      label: "Priority"
-      description: "What is the priority of this feature?"
-      options:
-        - "Low"
-        - "Medium"
-        - "High"
-      default: 1 # Medium
-    validations:
-      required: false
