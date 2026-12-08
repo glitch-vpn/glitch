@@ -1,13 +1,12 @@
 # Glitch design pages
 
-The design of the extension and the app, worked on here: this folder is the source of truth. It began
-as the Claude Design project "Glitch Extension", which is no longer kept in step. Compared with that
-project as it was first downloaded:
+The design of the app, worked on here: this folder is the source of truth. It began as the Claude
+Design project "Glitch Extension", which is no longer kept in step; the browser extension's own pages
+live in the extension's repository. Compared with that project as it was first downloaded:
 
 | File | Change |
 |---|---|
 | `UI-kit - Design System.dc.html` | Figma colour tokens; component colours from Figma; F1 `secondary-icon`, F2 `config`; intro covers both products |
-| `Extension New.dc.html` | Figma colour tokens; mascot and components recoloured from Figma |
 | `Cross-platform app.dc.html` | rebuilt page |
 | `cross-platform/` | new folder the page loads |
 | `ui-kit/` | new folder: the UI-kit page's F cards, one file each |
@@ -18,15 +17,15 @@ project as it was first downloaded:
 
 ## One system
 
-- **"UI-kit - Design System" is the design system for the extension and the app.** It owns
-  component structure, sizes, typography and icons. These pages are the source of truth; Figma is
-  no longer updated.
+- **"UI-kit - Design System" is the app's design system**; the extension's repository keeps a
+  snapshot of it. It owns component structure, sizes, typography and icons. These pages are the
+  source of truth; Figma is no longer updated.
 - **Colours** use the `GlitchTheme` token names and values taken from Figma (`--surface2`,
-  `--accent-green`, `--brand-blue`…, four themes). All three pages share one token block. The
+  `--accent-green`, `--brand-blue`…, four themes). Both pages share one token block. The
   light themes' `--overlay` deliberately dims, unlike Figma's white veil.
-- **Product pages hold only what is unique to their platform.** "Extension New" has the extension's
-  screens. "Cross-platform app" has the app's own components (K1–K38) and its screens. A component
-  the UI-kit already has is used there, not redrawn.
+- **Product pages hold only what is unique to their platform.** "Cross-platform app" has the app's
+  own components (K1–K38) and its screens. A component the UI-kit already has is used there, not
+  redrawn.
 - **One geometry scale on every page** (UI-kit S2 «Геометрия»):
   - spacing 4/8/12/16/24/32/48;
   - radius 4/8/12/16/24/full, by element class;

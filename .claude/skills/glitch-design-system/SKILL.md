@@ -5,9 +5,9 @@ description: The Glitch design system as built in design/ — tokens, geometry, 
 
 # Glitch design system
 
-One system for the extension and the app (Android phone, tablet and TV, Windows). The extension's screens are on
-`design/Extension New.dc.html`, the app's on `design/Cross-platform app.dc.html`; both use the UI-kit
-as is. Figma is no longer updated.
+The app's one system (Android phone, tablet and TV, Windows). The app's screens are on
+`design/Cross-platform app.dc.html` and use the UI-kit as is; the browser extension's screens live in its own
+repository, on a snapshot of the UI-kit. Figma is no longer updated.
 
 ## Sources
 

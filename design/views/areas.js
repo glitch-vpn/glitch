@@ -117,7 +117,6 @@ window.DESIGN_AREAS = [
 window.DESIGN_PAGES = [
   { href: 'Cross-platform app.dc.html', name: 'Cross-platform app, целиком', line: 'Все карточки и кадры приложения на одном холсте, как до разбиения на разделы.' },
   { href: 'UI-kit - Design System.dc.html', name: 'UI-kit', line: 'Система для приложения и расширения: токены в четырёх темах, типографика, геометрия, иконки и карточки F1–F20.' },
-  { href: 'Extension New.dc.html', name: 'Extension New', line: 'Экраны браузерного расширения.' },
   { href: 'logo-stills.html', name: 'Неподвижный логотип', line: 'Выбор кадра глитча для режима «Меньше анимации» (K40): сетка читаемых кадров и ползунок по всем шагам.' },
   { href: 'explorations/index.html', name: 'Исследования', line: 'Живые варианты, из которых выбирал человек: выбранный отмечен, остальные можно сыграть для будущей карточки.' },
 ];

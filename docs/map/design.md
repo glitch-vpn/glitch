@@ -14,13 +14,14 @@ digest, rather than the pages.
   2026-11-24). They began as the Claude Design project «Glitch Extension», which is no longer kept in
   step; nothing is carried back to it, and the pages need not stay loadable there. Figma is not updated
   any more: the old file `l5Kiis8finPGtgMJaxiqPw` is history, and nothing is built from it.
-- `design/` holds every page, asset and video, with a `README.md`. Git tracks it, but for the promo
-  videos and audio (`.gitignore`), which stay beside it untracked. The pages are looked at locally,
+- `design/` holds every page and asset of the app's design, with a `README.md`; git tracks it. The browser
+  extension's pages, its store banners and promo video live in the extension's repository, with a snapshot of
+  the UI-kit they link to (the person, 2026-12-08). The pages are looked at locally,
   through `python -I tool/design/serve.py` (`tool/design/README.md`), which opens on `design/index.html`, the design's
   start (*The views a person looks at*, below).
-- **One system.** «UI-kit - Design System» is the design system for the extension and the app: it
-  owns structure, sizes, type, icons and the colour tokens, in four themes. A product page —
-  «Extension New», «Cross-platform app» — holds only what is unique to its platform, and a shared
+- **One system.** «UI-kit - Design System» is the app's design system: it owns structure, sizes,
+  type, icons and the colour tokens, in four themes. A product page — «Cross-platform app» — holds
+  only what is unique to its platform, and a shared
   component redrawn on a product page is a bug. A variant the kit lacks is added to its card and to
   its replica in `design/cross-platform/system/F<n>-*.jsx` together.
 - The pages' colours are CSS variables named as the `GlitchTheme` tokens; which way the tokens flow:
@@ -79,7 +80,7 @@ digest, rather than the pages.
   edited by hand: after any change to a design file, run `python -I tool/design/design_index.py` and
   commit the index.
 - Work directly in `design/`, which git tracks: a change to the pages is committed like any other, and
-  `git checkout` rolls a file back. The promo videos and audio stay out of git (`.gitignore`).
+  `git checkout` rolls a file back.
 - The agent type that draws on the pages is `designer` (`.claude/agents/designer.md`).
 - Two agents work on the pages in parallel in worktrees, as on code, split by file; the coordinator
   merges their branches (the `merge-parallel-work` skill). Agents have written CRLF into LF files: a
@@ -198,7 +199,6 @@ one view per area, a start view listing the areas, and in every view a side menu
   how the page is assembled: `design/cross-platform/README.md`. Android TV (flow T,
   frames `TV*`, K32–K35) is those files and `screens/T-tv-*.jsx`: a TV stage is the desktop scope of the tokens at
   1.25 on a 960 × 540 dp canvas, so the other cards' components stand on it as they are.
-- `design/Extension New.dc.html` — the extension's screens.
 - `design/glitch-icons.js`, `design/glitch-art.js` — the icon font and the mascot on the pages.
 - `design/logo-stills.html` — Reduce motion's still wordmark picker (K40): a grid of readable frames of the logo's
   glitch and a scrubber over every step, with the numbers of the chosen step; it reads the token block over HTTP, so
