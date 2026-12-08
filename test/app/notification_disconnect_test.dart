@@ -166,8 +166,9 @@ void main() {
     final added = await seedServers(db, 1, const [('Office', null)]);
 
     final deleting = repository.deleteServer(added.single.id);
-    // This binding never answers the channel. 300 ms is past the host wait.
-    await tester.pump(const Duration(milliseconds: 300));
+    // This binding never answers the channel. The delete waits for the
+    // launch's read (2 s) and then the write (200 ms); 3 s is past both.
+    await tester.pump(const Duration(seconds: 3));
 
     expect(await deleting, isA<Ok<SavedServer, RepositoryFailure>>());
     expect(await db.select(db.servers).get(), isEmpty);
