@@ -11,7 +11,6 @@ Streams:
 - **core** — B-0179 with B-0458 next. B-0682 (the network change and each reset in the log) after B-0681 and B-0604.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
-- [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
@@ -169,6 +168,7 @@ Streams:
 
 ## Done
 
+- [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update — 710dbf39
 - [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card — 2ea88ecb
 - [B-0681](backlog/B-0681-logs-copy-cut-share-hangs.md) `app-ui` `platform` Logs' Copy hands over about 115 lines, and Share of a full buffer hangs the app (the person) — 1ad66929
 - [B-0678](backlog/B-0678-tunnel-dead-after-network-change.md) `vpn` `platform` The tunnel stays dead for minutes after the phone changes networks (the person) — f7d95e27
