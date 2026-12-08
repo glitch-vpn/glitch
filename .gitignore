@@ -78,3 +78,8 @@ flutter_*.png
 
 # A local link to an unreleased plugin, never committed (the task skill, 8a).
 pubspec_overrides.yaml
+
+# Local secrets: tokens, signing passwords. Never committed (AGENTS.md, Hard rules).
+.env
+.env.*
+!.env*.example
