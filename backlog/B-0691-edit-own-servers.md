@@ -2,7 +2,7 @@
 
 Domain: app-ui, data, design, copy
 Kind: idea
-Weight: gets in the way
+Weight: blocks a release
 Found: 2026-12-08, the person, after their AmneziaWG server changed its address («мы редактирование не сделали своих серверов»)
 Related: B-0688
 
@@ -22,3 +22,8 @@ Weighed: right; clients of this kind let the user edit a server they added (v2ra
 and NekoBox as raw config), and a moved server is the ordinary case. Raw editing through the existing editor is the one
 mechanism the tree already has; a form per protocol would be a second path and much more to build. The editor shows
 the config's keys, as the add flow already does.
+
+## Decision, 2026-12-08 (the person)
+Before v1, right after the repository opens (B-0684): «это прям то за что нас будут ругать после релиза».
+Weighed: right; people who add their own servers run their own WireGuard or AmneziaWG, whose addresses and keys change
+often, and delete-and-add-again on every change is the first complaint a release would collect.

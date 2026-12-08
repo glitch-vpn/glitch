@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0688 merged; its reboot and update walk on the Redmi (MIUI) and the stick; B-0689 (the name Glitch), then B-0684 with B-0685 and B-0686. The phone.
+- **home** — B-0689 (the name Glitch), then B-0684 with B-0685 and B-0686, then B-0691 (editing own servers, before v1). The phone.
 - **core** — B-0179 with B-0458 next. B-0682 (the network change and each reset in the log) after B-0681 and B-0604.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
