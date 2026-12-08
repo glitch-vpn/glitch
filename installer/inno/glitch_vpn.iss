@@ -13,6 +13,11 @@
 ; title in web/index.html, name in web/manifest.json, and CFBundleDisplayName
 ; and CFBundleName in ios/Runner/Info.plist.
 #define MyAppName      "Glitch"
+; Shown for GlitchVpnCore. The service's own name stays GlitchVpnCore.
+#define ServiceDisplayName MyAppName + " Core Service"
+#define ServiceDescription "Manages VPN tunnels for " + MyAppName
+; The DisplayName the WiX package registers. An Inno upgrade is matched by AppId.
+#define MsiDisplayName "Glitch VPN"
 ; MyAppExeName is also in lib/data/vpn/routing_rules_service.dart (ownExecutableNames).
 #define MyAppExeName   "glitch.exe"
 ; The proprietary layout's executable; also in ownExecutableNames, beside MyAppExeName.
@@ -316,8 +321,14 @@ begin
   if IsServiceInstalled then
   begin
     StopService;
-    Log('Service exists — updating binPath');
+    Log('Service exists — updating binPath, display name and description');
     Exec('sc.exe', 'config ' + SERVICE_NAME + ' binPath= "' + BinPath + '"',
+         '', SW_HIDE, ewWaitUntilTerminated, RC);
+    Exec('sc.exe',
+         'config ' + SERVICE_NAME + ' DisplayName= "{#ServiceDisplayName}"',
+         '', SW_HIDE, ewWaitUntilTerminated, RC);
+    Exec('sc.exe',
+         'description ' + SERVICE_NAME + ' "{#ServiceDescription}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
   end
   else
@@ -327,10 +338,10 @@ begin
          'create ' + SERVICE_NAME +
          ' binPath= "' + BinPath + '"' +
          ' start= auto obj= LocalSystem' +
-         ' DisplayName= "Glitch Core Service"',
+         ' DisplayName= "{#ServiceDisplayName}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
     Exec('sc.exe',
-         'description ' + SERVICE_NAME + ' "Manages VPN tunnels for Glitch"',
+         'description ' + SERVICE_NAME + ' "{#ServiceDescription}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
   end;
 
@@ -356,7 +367,7 @@ begin
     begin
       if RegQueryStringValue(HKLM, SubKey + '\' + Keys[I], 'DisplayName', DisplayName) then
       begin
-        if (DisplayName = '{#MyAppName}') then
+        if (DisplayName = '{#MsiDisplayName}') then
         begin
           if RegQueryStringValue(HKLM, SubKey + '\' + Keys[I], 'UninstallString', UninstallStr) then
           begin
@@ -419,7 +430,7 @@ begin
     begin
       if RegQueryStringValue(HKLM, MsiKey + '\' + Keys[I], 'DisplayName', DisplayName) then
       begin
-        if (DisplayName = '{#MyAppName}') then
+        if (DisplayName = '{#MsiDisplayName}') then
         begin
           if RegQueryStringValue(HKLM, MsiKey + '\' + Keys[I], 'InstallLocation', InstallDir) then
           begin
