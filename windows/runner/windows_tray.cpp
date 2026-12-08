@@ -29,10 +29,10 @@ constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Ru
 constexpr wchar_t kPersonalizeKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
 #ifdef GLITCH_DEBUG_DATA_FOLDER
-constexpr wchar_t kSettingsKey[] = L"Software\\Glitch VPN\\Debug";
+constexpr wchar_t kSettingsKey[] = L"Software\\Glitch\\Debug";
 constexpr wchar_t kRunValue[] = L"GlitchVPNDebug";
 #else
-constexpr wchar_t kSettingsKey[] = L"Software\\Glitch VPN";
+constexpr wchar_t kSettingsKey[] = L"Software\\Glitch";
 constexpr wchar_t kRunValue[] = L"GlitchVPN";
 #endif
 constexpr wchar_t kMinimizeValue[] = L"MinimizeToTrayOnClose";

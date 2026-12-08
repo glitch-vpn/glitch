@@ -320,10 +320,10 @@ begin
          'create ' + SERVICE_NAME +
          ' binPath= "' + BinPath + '"' +
          ' start= auto obj= LocalSystem' +
-         ' DisplayName= "Glitch VPN Core Service"',
+         ' DisplayName= "Glitch Core Service"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
     Exec('sc.exe',
-         'description ' + SERVICE_NAME + ' "Manages VPN tunnels for Glitch VPN"',
+         'description ' + SERVICE_NAME + ' "Manages VPN tunnels for Glitch"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
   end;
 
