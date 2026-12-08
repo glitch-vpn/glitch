@@ -126,6 +126,81 @@ the first commit that fails. Generated files are committed, so that job runs no 
 Flutter is pinned to 3.44.6. No secrets, no upload; forks run it as it is. The workflow's
 permission is `contents: read`.
 
+### Branch protection
+
+These calls protect `main` on the public repository `glitch-vpn/glitch`. Nothing in this
+repository runs them.
+
+The repository accepts only a rebase merge, so history stays a line of the commits as written:
+
+```sh
+gh api --method PATCH repos/glitch-vpn/glitch \
+  -F allow_merge_commit=false \
+  -F allow_squash_merge=false \
+  -F allow_rebase_merge=true \
+  -F allow_auto_merge=true \
+  -F delete_branch_on_merge=true
+```
+
+One ruleset on `main` requires the CI jobs `Analyze and test`, `Goldens` and `Each commit`,
+a linear history, and no force-push and no deletion. A pull request is required and needs no
+approving review, so the checks alone let it merge. The merge queue rebases, and one pull
+request merges on its own.
+
+```sh
+gh api --method POST repos/glitch-vpn/glitch/rulesets --input - <<'EOF'
+{
+  "name": "main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/main"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          {"context": "Analyze and test"},
+          {"context": "Goldens"},
+          {"context": "Each commit"}
+        ]
+      }
+    },
+    {"type": "required_linear_history"},
+    {"type": "non_fast_forward"},
+    {"type": "deletion"},
+    {
+      "type": "merge_queue",
+      "parameters": {
+        "merge_method": "REBASE",
+        "grouping_strategy": "ALLGREEN",
+        "max_entries_to_build": 5,
+        "min_entries_to_merge": 1,
+        "max_entries_to_merge": 5,
+        "min_entries_to_merge_wait_minutes": 0,
+        "check_response_timeout_minutes": 60
+      }
+    }
+  ]
+}
+EOF
+```
+
 ## Map
 
 Areas: `docs/map/areas/release.yaml`.
