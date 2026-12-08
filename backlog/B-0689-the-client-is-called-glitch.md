@@ -45,3 +45,5 @@ and its registry key — are q155.
   test devices the change costs nothing but their configs, re-added there.
 - **«Open Glitch» was weighed and not taken**: «Open» before the name reads as an open edition of Glitch, the provider
   link again; beside VPN it suggests OpenVPN, which the client does not speak; and the approved wordmark says GLITCH.
+- **The renamed strings are approved** (q156, settled in the conversation on the one key): fifteen strings a locale
+  link `@:appName`, «Glitch» in each; Turkish takes its suffix after an apostrophe, German writes «Glitch-Link».
