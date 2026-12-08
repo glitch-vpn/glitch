@@ -19,7 +19,13 @@ Before B-0684's rewrite:
   `promo-video.jsx`) and the files only they use are copied, with the shared files they need to render, into the
   extension's repository at `../chromext` (left uncommitted there, for the person), and removed from this tree. The
   rewrite then removes them from the history by path (B-0684, q138).
-- The assembled pages are removed once the person names them (q144), with whatever still reads them moved onto the views.
+- The UI-kit joins the design's start and its views, with the search and the links by address, as the app's cards
+  did: the views read the F cards from a registry as they read the K cards, and the design index and `probe_page.py`
+  read the registries. Then both assembled pages go, «Cross-platform app.dc.html» («Cross-platform app, целиком», every
+  card on one sheet) and «UI-kit - Design System.dc.html». The extension's copy in `../chromext` takes a snapshot of
+  the UI-kit page as it is (the person, 2026-12-08). Weighed: right; otherwise the design keeps two structures, and the
+  system's cards are the only ones a search or an address cannot reach. This comes before the translation, so nothing
+  about to be deleted is translated.
 - Everything on the pages is English: annotations, rules files, flow steps, frame titles, the index. `docs/map/design.md`'s
   rule that the pages are in Russian goes, and AGENTS.md's «The design project keeps its own rule» with it.
 - Nothing on screen moves but the words: every frame is rendered before and after in dark and a light theme, and only

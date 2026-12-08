@@ -110,3 +110,10 @@ Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum che
   It hides the address from `git log` and the commit pages but does not take it back: GitHub's public event feed has
   carried it since each repository went public, and archives of that feed keep it. GitHub's «Block command line pushes
   that expose my email» keeps it from coming back.
+- **The author's name becomes the GitHub handle, `max-did-it`, in every repository's rewrite**, both spellings of the name
+  («max-did-it», «max-did-it») with every personal address. The same pass replaces the name wherever a tree
+  holds it: the copyright lines of libglitchcore's `LICENSE` and `third_party/nolzo/LICENSE`, the plugin's `LICENSE`,
+  the app's copy of the core's licence (`assets/licenses/libglitchcore.txt`), and the plugin's two podspecs, whose author
+  address is a second personal Gmail (the person, 2026-12-08, q145). What the copyright lines say instead is q146.
+  Weighed: right; a real name beside a noreply address identifies the author as well as the address did, and a handle
+  is common in open source. The GitHub profile's Name field must not hold the name either.
