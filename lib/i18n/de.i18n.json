@@ -1,4 +1,5 @@
 {
+  "appName": "Glitch",
   "navigation": {
     "home": "Start",
     "info": "Info",
@@ -131,7 +132,7 @@
   },
   "home": {
     "exit": {
-      "title": "Glitch beenden?",
+      "title": "@:appName beenden?",
       "body": "Das VPN bleibt aktiv.",
       "verb": "Beenden"
     },
@@ -736,7 +737,7 @@
       "description": "Ändert Namen und Symbol der App",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch",
+      "glitch": "@:appName",
       "confirm": {
         "title": "Zu $identity wechseln?",
         "body": "Die App wird geschlossen. Das VPN bleibt aktiv.",
@@ -895,15 +896,15 @@
     "connect": "Verbinden",
     "disconnect": "Trennen",
     "showWindow": "Fenster anzeigen",
-    "quit": "Glitch beenden",
-    "tooltip": "Glitch\n$status",
+    "quit": "@:appName beenden",
+    "tooltip": "@:appName\n$status",
     "firstClose": {
       "title": "Läuft weiter im Infobereich",
       "body": "Zum Beenden das Menü des Infobereichssymbols verwenden."
     }
   },
   "notification": {
-    "title": "Glitch",
+    "title": "@:appName",
     "channel": "VPN-Status",
     "connecting": "Verbindung wird hergestellt…",
     "connected": "Verbunden",
@@ -946,11 +947,11 @@
     "kind": {
       "version": {
         "title": "Neue Version",
-        "text": "Glitch $version ist verfügbar"
+        "text": "@:appName $version ist verfügbar"
       },
       "security": {
         "title": "Sicherheitsupdate",
-        "text": "Glitch $version behebt eine Sicherheitslücke"
+        "text": "@:appName $version behebt eine Sicherheitslücke"
       },
       "ending": {
         "text": {
@@ -1067,8 +1068,8 @@
     "sendToTv": "An TV senden",
     "receiveFromTv": "Vom TV empfangen",
     "sendToAnotherDevice": "An anderes Gerät senden",
-    "chooseSendToTv": "In Glitch auf dem anderen Gerät „An TV senden“ wählen und Adresse und Code eingeben",
-    "chooseReceiveFromTv": "In Glitch auf dem anderen Gerät „Vom TV empfangen“ wählen und Adresse und Code eingeben",
+    "chooseSendToTv": "In @:appName auf dem anderen Gerät „An TV senden“ wählen und Adresse und Code eingeben",
+    "chooseReceiveFromTv": "In @:appName auf dem anderen Gerät „Vom TV empfangen“ wählen und Adresse und Code eingeben",
     "scanWithCamera": "Mit der Telefonkamera scannen",
     "sameNetwork": "Beide Geräte im selben Netzwerk",
     "address": "Adresse",
@@ -1133,11 +1134,11 @@
     "otherWays": "Weitere Möglichkeiten",
     "vpnDisclosure": {
       "title": "VPN-Verbindung",
-      "line": "Glitch verbindet über den VPN-Dienst von Android.",
+      "line": "@:appName verbindet über den VPN-Dienst von Android.",
       "routeTitle": "Daten laufen über den gewählten Server",
       "routeDescription": "Welcher Datenverkehr es ist, bestimmen die Routing-Regeln.",
       "telemetryTitle": "Keine Telemetrie",
-      "telemetryDescription": "Glitch sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.",
+      "telemetryDescription": "@:appName sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.",
       "next": "Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll."
     },
     "notifications": {
@@ -1149,11 +1150,11 @@
   },
   "linkWarning": {
     "title": "Link öffnen?",
-    "line": "Das ist kein Glitch-Link. Öffnen auf eigene Gefahr.",
+    "line": "Das ist kein @:appName-Link. Öffnen auf eigene Gefahr.",
     "open": "Öffnen"
   },
   "appUpdate": {
-    "title": "Glitch $version",
+    "title": "@:appName $version",
     "installed": "Installiert",
     "securityNote": "Diese Version behebt eine Sicherheitslücke.",
     "later": "Später",
@@ -1176,13 +1177,13 @@
     "tryAgain": "Wiederholen",
     "openRelease": "Release öffnen",
     "allow": {
-      "title": "Installationen aus Glitch erlauben",
+      "title": "Installationen aus @:appName erlauben",
       "line": "Android fragt einmal nach. „Aus dieser Quelle zulassen“ aktivieren, dann zurückkehren."
     },
     "openSettings": "Einstellungen öffnen",
     "tvAllow": {
       "line": "Android installiert Updates nur aus erlaubten Apps.",
-      "steps": "Einstellungen öffnen, Glitch aktivieren und Zurück drücken.",
+      "steps": "Einstellungen öffnen, @:appName aktivieren und Zurück drücken.",
       "where": "Falls sich die Einstellungen nicht öffnen",
       "path": "Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Quellen"
     }

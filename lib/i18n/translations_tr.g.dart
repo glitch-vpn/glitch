@@ -39,6 +39,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsTr $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsTr(meta: meta ?? this.$meta);
 
 	// Translations
+	@override String get appName => 'Glitch';
 	@override late final _Translations$navigation$tr navigation = _Translations$navigation$tr._(_root);
 	@override late final _Translations$common$tr common = _Translations$common$tr._(_root);
 	@override late final _Translations$connect$tr connect = _Translations$connect$tr._(_root);
@@ -667,8 +668,8 @@ class _Translations$tray$tr extends Translations$tray$en {
 	@override String get connect => 'Bağlan';
 	@override String get disconnect => 'Kes';
 	@override String get showWindow => 'Pencereyi göster';
-	@override String get quit => 'Glitch\'ten çık';
-	@override String tooltip({required Object status}) => 'Glitch\n${status}';
+	@override String get quit => '${_root.appName}\'ten çık';
+	@override String tooltip({required Object status}) => '${_root.appName}\n${status}';
 	@override late final _Translations$tray$firstClose$tr firstClose = _Translations$tray$firstClose$tr._(_root);
 }
 
@@ -679,7 +680,7 @@ class _Translations$notification$tr extends Translations$notification$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Glitch';
+	@override String get title => _root.appName;
 	@override String get channel => 'VPN durumu';
 	@override String get connecting => 'Bağlanıyor…';
 	@override String get connected => 'Bağlandı';
@@ -803,8 +804,8 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String get sendToTv => 'TV\'ye gönder';
 	@override String get receiveFromTv => 'TV\'den al';
 	@override String get sendToAnotherDevice => 'Başka cihaza gönder';
-	@override String get chooseSendToTv => 'Diğer cihazdaki Glitch\'te “TV\'ye gönder” seçin, ardından adresi ve kodu girin';
-	@override String get chooseReceiveFromTv => 'Diğer cihazdaki Glitch\'te “TV\'den al” seçin, ardından adresi ve kodu girin';
+	@override String get chooseSendToTv => 'Diğer cihazdaki ${_root.appName}\'te “TV\'ye gönder” seçin, ardından adresi ve kodu girin';
+	@override String get chooseReceiveFromTv => 'Diğer cihazdaki ${_root.appName}\'te “TV\'den al” seçin, ardından adresi ve kodu girin';
 	@override String get scanWithCamera => 'Telefonunuzun kamerasıyla tarayın';
 	@override String get sameNetwork => 'İki cihaz da aynı ağda';
 	@override String get address => 'Adres';
@@ -878,7 +879,7 @@ class _Translations$linkWarning$tr extends Translations$linkWarning$en {
 
 	// Translations
 	@override String get title => 'Bu bağlantı açılsın mı?';
-	@override String get line => 'Bu bir Glitch bağlantısı değil. Kendi sorumluluğunuzda açın.';
+	@override String get line => 'Bu bir ${_root.appName} bağlantısı değil. Kendi sorumluluğunuzda açın.';
 	@override String get open => 'Aç';
 }
 
@@ -889,7 +890,7 @@ class _Translations$appUpdate$tr extends Translations$appUpdate$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required Object version}) => 'Glitch ${version}';
+	@override String title({required Object version}) => '${_root.appName} ${version}';
 	@override String get installed => 'Yüklü';
 	@override String get securityNote => 'Bu sürüm bir güvenlik açığını kapatıyor.';
 	@override String get later => 'Sonra';
@@ -968,7 +969,7 @@ class _Translations$home$exit$tr extends Translations$home$exit$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Glitch\'ten çıkılsın mı?';
+	@override String get title => '${_root.appName}\'ten çıkılsın mı?';
 	@override String get body => 'VPN açık kalır.';
 	@override String get verb => 'Çık';
 }
@@ -1478,7 +1479,7 @@ class _Translations$settings$mimic$tr extends Translations$settings$mimic$en {
 	@override String get description => 'Uygulamanın adını ve simgesini değiştirir';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
-	@override String get glitch => 'Glitch';
+	@override String get glitch => _root.appName;
 	@override late final _Translations$settings$mimic$confirm$tr confirm = _Translations$settings$mimic$confirm$tr._(_root);
 }
 
@@ -1821,11 +1822,11 @@ class _Translations$onboarding$vpnDisclosure$tr extends Translations$onboarding$
 
 	// Translations
 	@override String get title => 'VPN bağlantısı';
-	@override String get line => 'Glitch, Android\'in VPN hizmeti üzerinden bağlanır.';
+	@override String get line => '${_root.appName}, Android\'in VPN hizmeti üzerinden bağlanır.';
 	@override String get routeTitle => 'Trafik seçilen sunucu üzerinden geçer';
 	@override String get routeDescription => 'Hangi trafiğin geçeceğine yönlendirme kuralları karar verir.';
 	@override String get telemetryTitle => 'Telemetri yok';
-	@override String get telemetryDescription => 'Glitch hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.';
+	@override String get telemetryDescription => '${_root.appName} hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.';
 	@override String get next => 'Ardından Android bağlantıya izin vermenizi isteyecek.';
 }
 
@@ -1873,7 +1874,7 @@ class _Translations$appUpdate$allow$tr extends Translations$appUpdate$allow$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Glitch\'ten yüklemeye izin ver';
+	@override String get title => '${_root.appName}\'ten yüklemeye izin ver';
 	@override String get line => 'Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün.';
 }
 
@@ -1885,7 +1886,7 @@ class _Translations$appUpdate$tvAllow$tr extends Translations$appUpdate$tvAllow$
 
 	// Translations
 	@override String get line => 'Android yalnızca izin verdiğiniz uygulamalardan güncelleme yükler.';
-	@override String get steps => 'Ayarları açın, Glitch\'i etkinleştirin ve Geri\'ye basın.';
+	@override String get steps => 'Ayarları açın, ${_root.appName}\'i etkinleştirin ve Geri\'ye basın.';
 	@override String get where => 'Ayarlar açılmıyorsa';
 	@override String get path => 'Ayarlar › Cihaz Tercihleri › Güvenlik ve kısıtlamalar › Bilinmeyen kaynaklar';
 }
@@ -2349,7 +2350,7 @@ class _Translations$notificationCentre$kind$version$tr extends Translations$noti
 
 	// Translations
 	@override String get title => 'Yeni sürüm';
-	@override String text({required Object version}) => 'Glitch ${version} sürümü kullanıma hazır';
+	@override String text({required Object version}) => '${_root.appName} ${version} sürümü kullanıma hazır';
 }
 
 // Path: notificationCentre.kind.security
@@ -2360,7 +2361,7 @@ class _Translations$notificationCentre$kind$security$tr extends Translations$not
 
 	// Translations
 	@override String get title => 'Güvenlik güncellemesi';
-	@override String text({required Object version}) => 'Glitch ${version} bir güvenlik açığını kapatıyor';
+	@override String text({required Object version}) => '${_root.appName} ${version} bir güvenlik açığını kapatıyor';
 }
 
 // Path: notificationCentre.kind.ending
@@ -2442,6 +2443,7 @@ class _Translations$settings$about$licences$groups$tr extends Translations$setti
 extension on TranslationsTr {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'appName' => 'Glitch',
 			'navigation.home' => 'Ana sayfa',
 			'navigation.info' => 'Bilgi',
 			'navigation.settings' => 'Ayarlar',
@@ -2538,7 +2540,7 @@ extension on TranslationsTr {
 			'record.engine' => 'Motor',
 			'record.copyJson' => 'JSON\'u kopyala',
 			'record.notReported' => ({required Object engine}) => '${engine} bildirmiyor',
-			'home.exit.title' => 'Glitch\'ten çıkılsın mı?',
+			'home.exit.title' => '${_root.appName}\'ten çıkılsın mı?',
 			'home.exit.body' => 'VPN açık kalır.',
 			'home.exit.verb' => 'Çık',
 			'home.balancer' => 'Dengeleyici',
@@ -2952,10 +2954,10 @@ extension on TranslationsTr {
 			'settings.mimic.description' => 'Uygulamanın adını ve simgesini değiştirir',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
-			'settings.mimic.glitch' => 'Glitch',
-			'settings.mimic.confirm.title' => ({required Object identity}) => 'Şuna geçilsin mi: ${identity}?',
+			'settings.mimic.glitch' => _root.appName,
 			_ => null,
 		} ?? switch (path) {
+			'settings.mimic.confirm.title' => ({required Object identity}) => 'Şuna geçilsin mi: ${identity}?',
 			'settings.mimic.confirm.body' => 'Uygulama kapanır. VPN açık kalır.',
 			'settings.mimic.confirm.action' => 'Geç',
 			'settings.updates.title' => 'Güncellemeleri indir',
@@ -3066,11 +3068,11 @@ extension on TranslationsTr {
 			'tray.connect' => 'Bağlan',
 			'tray.disconnect' => 'Kes',
 			'tray.showWindow' => 'Pencereyi göster',
-			'tray.quit' => 'Glitch\'ten çık',
-			'tray.tooltip' => ({required Object status}) => 'Glitch\n${status}',
+			'tray.quit' => '${_root.appName}\'ten çık',
+			'tray.tooltip' => ({required Object status}) => '${_root.appName}\n${status}',
 			'tray.firstClose.title' => 'Tepside çalışmaya devam ediyor',
 			'tray.firstClose.body' => 'Çıkmak için tepsi simgesinin menüsünü kullanın.',
-			'notification.title' => 'Glitch',
+			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',
 			'notification.connected' => 'Bağlandı',
@@ -3100,9 +3102,9 @@ extension on TranslationsTr {
 			'notificationCentre.group.today' => 'Bugün',
 			'notificationCentre.group.thisWeek' => 'Bu hafta',
 			'notificationCentre.kind.version.title' => 'Yeni sürüm',
-			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch ${version} sürümü kullanıma hazır',
+			'notificationCentre.kind.version.text' => ({required Object version}) => '${_root.appName} ${version} sürümü kullanıma hazır',
 			'notificationCentre.kind.security.title' => 'Güvenlik güncellemesi',
-			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch ${version} bir güvenlik açığını kapatıyor',
+			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} bir güvenlik açığını kapatıyor',
 			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Bu abonelik ${n} gün sonra, ${date} tarihinde sona erecek', ), 
 			'notificationCentre.kind.refused.text' => 'Abonelik güncellenemedi',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
@@ -3179,8 +3181,8 @@ extension on TranslationsTr {
 			'deviceLink.sendToTv' => 'TV\'ye gönder',
 			'deviceLink.receiveFromTv' => 'TV\'den al',
 			'deviceLink.sendToAnotherDevice' => 'Başka cihaza gönder',
-			'deviceLink.chooseSendToTv' => 'Diğer cihazdaki Glitch\'te “TV\'ye gönder” seçin, ardından adresi ve kodu girin',
-			'deviceLink.chooseReceiveFromTv' => 'Diğer cihazdaki Glitch\'te “TV\'den al” seçin, ardından adresi ve kodu girin',
+			'deviceLink.chooseSendToTv' => 'Diğer cihazdaki ${_root.appName}\'te “TV\'ye gönder” seçin, ardından adresi ve kodu girin',
+			'deviceLink.chooseReceiveFromTv' => 'Diğer cihazdaki ${_root.appName}\'te “TV\'den al” seçin, ardından adresi ve kodu girin',
 			'deviceLink.scanWithCamera' => 'Telefonunuzun kamerasıyla tarayın',
 			'deviceLink.sameNetwork' => 'İki cihaz da aynı ağda',
 			'deviceLink.address' => 'Adres',
@@ -3228,20 +3230,20 @@ extension on TranslationsTr {
 			'onboarding.mode.advanced' => 'Gelişmiş',
 			'onboarding.otherWays' => 'Diğer yollar',
 			'onboarding.vpnDisclosure.title' => 'VPN bağlantısı',
-			'onboarding.vpnDisclosure.line' => 'Glitch, Android\'in VPN hizmeti üzerinden bağlanır.',
+			'onboarding.vpnDisclosure.line' => '${_root.appName}, Android\'in VPN hizmeti üzerinden bağlanır.',
 			'onboarding.vpnDisclosure.routeTitle' => 'Trafik seçilen sunucu üzerinden geçer',
 			'onboarding.vpnDisclosure.routeDescription' => 'Hangi trafiğin geçeceğine yönlendirme kuralları karar verir.',
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Telemetri yok',
-			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.',
+			'onboarding.vpnDisclosure.telemetryDescription' => '${_root.appName} hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.',
 			'onboarding.vpnDisclosure.next' => 'Ardından Android bağlantıya izin vermenizi isteyecek.',
 			'onboarding.notifications.title' => 'Bildirimler',
 			'onboarding.notifications.line' => 'Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.',
 			'onboarding.notifications.next' => 'Ardından Android bildirimlere izin vermenizi isteyecek.',
 			'onboarding.notifications.dontAskAgain' => 'Bir daha sorma',
 			'linkWarning.title' => 'Bu bağlantı açılsın mı?',
-			'linkWarning.line' => 'Bu bir Glitch bağlantısı değil. Kendi sorumluluğunuzda açın.',
+			'linkWarning.line' => 'Bu bir ${_root.appName} bağlantısı değil. Kendi sorumluluğunuzda açın.',
 			'linkWarning.open' => 'Aç',
-			'appUpdate.title' => ({required Object version}) => 'Glitch ${version}',
+			'appUpdate.title' => ({required Object version}) => '${_root.appName} ${version}',
 			'appUpdate.installed' => 'Yüklü',
 			'appUpdate.securityNote' => 'Bu sürüm bir güvenlik açığını kapatıyor.',
 			'appUpdate.later' => 'Sonra',
@@ -3259,11 +3261,11 @@ extension on TranslationsTr {
 			'appUpdate.failed.refused' => 'Android güncellemeyi yüklemedi.',
 			'appUpdate.tryAgain' => 'Yeniden dene',
 			'appUpdate.openRelease' => 'Sürümü aç',
-			'appUpdate.allow.title' => 'Glitch\'ten yüklemeye izin ver',
+			'appUpdate.allow.title' => '${_root.appName}\'ten yüklemeye izin ver',
 			'appUpdate.allow.line' => 'Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün.',
 			'appUpdate.openSettings' => 'Ayarları aç',
 			'appUpdate.tvAllow.line' => 'Android yalnızca izin verdiğiniz uygulamalardan güncelleme yükler.',
-			'appUpdate.tvAllow.steps' => 'Ayarları açın, Glitch\'i etkinleştirin ve Geri\'ye basın.',
+			'appUpdate.tvAllow.steps' => 'Ayarları açın, ${_root.appName}\'i etkinleştirin ve Geri\'ye basın.',
 			'appUpdate.tvAllow.where' => 'Ayarlar açılmıyorsa',
 			'appUpdate.tvAllow.path' => 'Ayarlar › Cihaz Tercihleri › Güvenlik ve kısıtlamalar › Bilinmeyen kaynaklar',
 			_ => null,

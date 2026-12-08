@@ -35,6 +35,7 @@ class TvAboutSection extends ConsumerWidget {
       children: [
         const TvAppUpdateRow(),
         for (final entry in aboutVersionEntries(
+          appName: context.t.appName,
           appVersion: ref.watch(appVersionProvider),
           coreName: about.core,
           versions: versions,

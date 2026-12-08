@@ -27,8 +27,6 @@ class AboutTab extends ConsumerWidget {
   final VoidCallback? onCollectDiagnostics;
   final VoidCallback? onReceiveFromTv;
 
-  static const appName = 'Glitch VPN';
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
@@ -53,6 +51,7 @@ class AboutVersionsBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => AboutVersions(
     versions: aboutVersionEntries(
+      appName: context.t.appName,
       appVersion: ref.watch(appVersionProvider),
       coreName: context.t.settings.about.core,
       versions: ref.watch(coreVersionsProvider).value,
@@ -98,11 +97,12 @@ class AboutGroups extends ConsumerWidget {
 /// then each engine. An older core reports no tag of its own, and its row is
 /// left out rather than drawn with a dash.
 List<({String name, String? version})> aboutVersionEntries({
+  required String appName,
   required String? appVersion,
   required String coreName,
   required CoreVersions? versions,
 }) => [
-  (name: AboutTab.appName, version: appVersion),
+  (name: appName, version: appVersion),
   if (versions?.core case final core?) (name: coreName, version: core),
   (name: engineName(VpnEngine.xray), version: versions?.xrayCore),
   (name: engineName(VpnEngine.mihomo), version: versions?.mihomo),

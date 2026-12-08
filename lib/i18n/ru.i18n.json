@@ -1,4 +1,5 @@
 {
+  "appName": "Glitch",
   "navigation": {
     "home": "Главная",
     "info": "Инфо",
@@ -137,7 +138,7 @@
   },
   "home": {
     "exit": {
-      "title": "Выйти из Glitch?",
+      "title": "Выйти из @:appName?",
       "body": "VPN остаётся включённым.",
       "verb": "Выйти"
     },
@@ -769,7 +770,7 @@
       "description": "Меняет название и значок приложения",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch",
+      "glitch": "@:appName",
       "confirm": {
         "title": "Переключить на $identity?",
         "body": "Приложение закроется. VPN продолжит работать.",
@@ -940,15 +941,15 @@
     "connect": "Подключиться",
     "disconnect": "Отключиться",
     "showWindow": "Показать окно",
-    "quit": "Выйти из Glitch",
-    "tooltip": "Glitch\n$status",
+    "quit": "Выйти из @:appName",
+    "tooltip": "@:appName\n$status",
     "firstClose": {
       "title": "Работает в трее",
       "body": "Чтобы выйти, откройте меню значка в трее."
     }
   },
   "notification": {
-    "title": "Glitch",
+    "title": "@:appName",
     "channel": "Статус VPN",
     "connecting": "Подключение…",
     "connected": "Подключено",
@@ -994,11 +995,11 @@
     "kind": {
       "version": {
         "title": "Новая версия",
-        "text": "Доступна версия Glitch $version"
+        "text": "Доступна версия @:appName $version"
       },
       "security": {
         "title": "Обновление безопасности",
-        "text": "Glitch $version исправляет уязвимость"
+        "text": "@:appName $version исправляет уязвимость"
       },
       "ending": {
         "text": {
@@ -1121,8 +1122,8 @@
     "sendToTv": "Отправить на ТВ",
     "receiveFromTv": "Получить с ТВ",
     "sendToAnotherDevice": "Отправить на другое устройство",
-    "chooseSendToTv": "В Glitch на другом устройстве выберите «Отправить на ТВ» и введите адрес и код",
-    "chooseReceiveFromTv": "В Glitch на другом устройстве выберите «Получить с ТВ» и введите адрес и код",
+    "chooseSendToTv": "В @:appName на другом устройстве выберите «Отправить на ТВ» и введите адрес и код",
+    "chooseReceiveFromTv": "В @:appName на другом устройстве выберите «Получить с ТВ» и введите адрес и код",
     "scanWithCamera": "Отсканируйте камерой телефона",
     "sameNetwork": "Оба устройства в одной сети",
     "address": "Адрес",
@@ -1193,7 +1194,7 @@
     "otherWays": "Другие способы",
     "vpnDisclosure": {
       "title": "VPN-подключение",
-      "line": "Glitch подключается через службу VPN Android.",
+      "line": "@:appName подключается через службу VPN Android.",
       "routeTitle": "Трафик идёт через выбранный сервер",
       "routeDescription": "Какой именно — решают правила маршрутизации.",
       "telemetryTitle": "Без телеметрии",
@@ -1209,11 +1210,11 @@
   },
   "linkWarning": {
     "title": "Открыть ссылку?",
-    "line": "Это не ссылка Glitch. Открывайте на свой страх и риск.",
+    "line": "Это не ссылка @:appName. Открывайте на свой страх и риск.",
     "open": "Открыть"
   },
   "appUpdate": {
-    "title": "Glitch $version",
+    "title": "@:appName $version",
     "installed": "Установлена",
     "securityNote": "Эта версия исправляет уязвимость.",
     "later": "Позже",
@@ -1236,13 +1237,13 @@
     "tryAgain": "Повторить",
     "openRelease": "Открыть релиз",
     "allow": {
-      "title": "Разрешить установку из Glitch",
+      "title": "Разрешить установку из @:appName",
       "line": "Android спросит один раз. Включите «Разрешить установку из этого источника» и вернитесь."
     },
     "openSettings": "Открыть настройки",
     "tvAllow": {
       "line": "Android устанавливает обновления только из разрешённых приложений.",
-      "steps": "Откройте настройки, включите Glitch и нажмите «Назад».",
+      "steps": "Откройте настройки, включите @:appName и нажмите «Назад».",
       "where": "Если настройки не открываются",
       "path": "Настройки › Настройки устройства › Безопасность и ограничения › Неизвестные источники"
     }

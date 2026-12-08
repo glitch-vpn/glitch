@@ -39,6 +39,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsRu $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsRu(meta: meta ?? this.$meta);
 
 	// Translations
+	@override String get appName => 'Glitch';
 	@override late final _Translations$navigation$ru navigation = _Translations$navigation$ru._(_root);
 	@override late final _Translations$common$ru common = _Translations$common$ru._(_root);
 	@override late final _Translations$connect$ru connect = _Translations$connect$ru._(_root);
@@ -699,8 +700,8 @@ class _Translations$tray$ru extends Translations$tray$en {
 	@override String get connect => 'Подключиться';
 	@override String get disconnect => 'Отключиться';
 	@override String get showWindow => 'Показать окно';
-	@override String get quit => 'Выйти из Glitch';
-	@override String tooltip({required Object status}) => 'Glitch\n${status}';
+	@override String get quit => 'Выйти из ${_root.appName}';
+	@override String tooltip({required Object status}) => '${_root.appName}\n${status}';
 	@override late final _Translations$tray$firstClose$ru firstClose = _Translations$tray$firstClose$ru._(_root);
 }
 
@@ -711,7 +712,7 @@ class _Translations$notification$ru extends Translations$notification$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Glitch';
+	@override String get title => _root.appName;
 	@override String get channel => 'Статус VPN';
 	@override String get connecting => 'Подключение…';
 	@override String get connected => 'Подключено';
@@ -839,8 +840,8 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	@override String get sendToTv => 'Отправить на ТВ';
 	@override String get receiveFromTv => 'Получить с ТВ';
 	@override String get sendToAnotherDevice => 'Отправить на другое устройство';
-	@override String get chooseSendToTv => 'В Glitch на другом устройстве выберите «Отправить на ТВ» и введите адрес и код';
-	@override String get chooseReceiveFromTv => 'В Glitch на другом устройстве выберите «Получить с ТВ» и введите адрес и код';
+	@override String get chooseSendToTv => 'В ${_root.appName} на другом устройстве выберите «Отправить на ТВ» и введите адрес и код';
+	@override String get chooseReceiveFromTv => 'В ${_root.appName} на другом устройстве выберите «Получить с ТВ» и введите адрес и код';
 	@override String get scanWithCamera => 'Отсканируйте камерой телефона';
 	@override String get sameNetwork => 'Оба устройства в одной сети';
 	@override String get address => 'Адрес';
@@ -922,7 +923,7 @@ class _Translations$linkWarning$ru extends Translations$linkWarning$en {
 
 	// Translations
 	@override String get title => 'Открыть ссылку?';
-	@override String get line => 'Это не ссылка Glitch. Открывайте на свой страх и риск.';
+	@override String get line => 'Это не ссылка ${_root.appName}. Открывайте на свой страх и риск.';
 	@override String get open => 'Открыть';
 }
 
@@ -933,7 +934,7 @@ class _Translations$appUpdate$ru extends Translations$appUpdate$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required Object version}) => 'Glitch ${version}';
+	@override String title({required Object version}) => '${_root.appName} ${version}';
 	@override String get installed => 'Установлена';
 	@override String get securityNote => 'Эта версия исправляет уязвимость.';
 	@override String get later => 'Позже';
@@ -1016,7 +1017,7 @@ class _Translations$home$exit$ru extends Translations$home$exit$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Выйти из Glitch?';
+	@override String get title => 'Выйти из ${_root.appName}?';
 	@override String get body => 'VPN остаётся включённым.';
 	@override String get verb => 'Выйти';
 }
@@ -1545,7 +1546,7 @@ class _Translations$settings$mimic$ru extends Translations$settings$mimic$en {
 	@override String get description => 'Меняет название и значок приложения';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
-	@override String get glitch => 'Glitch';
+	@override String get glitch => _root.appName;
 	@override late final _Translations$settings$mimic$confirm$ru confirm = _Translations$settings$mimic$confirm$ru._(_root);
 }
 
@@ -1892,7 +1893,7 @@ class _Translations$onboarding$vpnDisclosure$ru extends Translations$onboarding$
 
 	// Translations
 	@override String get title => 'VPN-подключение';
-	@override String get line => 'Glitch подключается через службу VPN Android.';
+	@override String get line => '${_root.appName} подключается через службу VPN Android.';
 	@override String get routeTitle => 'Трафик идёт через выбранный сервер';
 	@override String get routeDescription => 'Какой именно — решают правила маршрутизации.';
 	@override String get telemetryTitle => 'Без телеметрии';
@@ -1944,7 +1945,7 @@ class _Translations$appUpdate$allow$ru extends Translations$appUpdate$allow$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Разрешить установку из Glitch';
+	@override String get title => 'Разрешить установку из ${_root.appName}';
 	@override String get line => 'Android спросит один раз. Включите «Разрешить установку из этого источника» и вернитесь.';
 }
 
@@ -1956,7 +1957,7 @@ class _Translations$appUpdate$tvAllow$ru extends Translations$appUpdate$tvAllow$
 
 	// Translations
 	@override String get line => 'Android устанавливает обновления только из разрешённых приложений.';
-	@override String get steps => 'Откройте настройки, включите Glitch и нажмите «Назад».';
+	@override String get steps => 'Откройте настройки, включите ${_root.appName} и нажмите «Назад».';
 	@override String get where => 'Если настройки не открываются';
 	@override String get path => 'Настройки › Настройки устройства › Безопасность и ограничения › Неизвестные источники';
 }
@@ -2424,7 +2425,7 @@ class _Translations$notificationCentre$kind$version$ru extends Translations$noti
 
 	// Translations
 	@override String get title => 'Новая версия';
-	@override String text({required Object version}) => 'Доступна версия Glitch ${version}';
+	@override String text({required Object version}) => 'Доступна версия ${_root.appName} ${version}';
 }
 
 // Path: notificationCentre.kind.security
@@ -2435,7 +2436,7 @@ class _Translations$notificationCentre$kind$security$ru extends Translations$not
 
 	// Translations
 	@override String get title => 'Обновление безопасности';
-	@override String text({required Object version}) => 'Glitch ${version} исправляет уязвимость';
+	@override String text({required Object version}) => '${_root.appName} ${version} исправляет уязвимость';
 }
 
 // Path: notificationCentre.kind.ending
@@ -2521,6 +2522,7 @@ class _Translations$settings$about$licences$groups$ru extends Translations$setti
 extension on TranslationsRu {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'appName' => 'Glitch',
 			'navigation.home' => 'Главная',
 			'navigation.info' => 'Инфо',
 			'navigation.settings' => 'Настройки',
@@ -2617,7 +2619,7 @@ extension on TranslationsRu {
 			'record.engine' => 'Движок',
 			'record.copyJson' => 'Копировать JSON',
 			'record.notReported' => ({required Object engine}) => '${engine} не сообщает',
-			'home.exit.title' => 'Выйти из Glitch?',
+			'home.exit.title' => 'Выйти из ${_root.appName}?',
 			'home.exit.body' => 'VPN остаётся включённым.',
 			'home.exit.verb' => 'Выйти',
 			'home.balancer' => 'Балансер',
@@ -3031,10 +3033,10 @@ extension on TranslationsRu {
 			'settings.mimic.description' => 'Меняет название и значок приложения',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
-			'settings.mimic.glitch' => 'Glitch',
-			'settings.mimic.confirm.title' => ({required Object identity}) => 'Переключить на ${identity}?',
+			'settings.mimic.glitch' => _root.appName,
 			_ => null,
 		} ?? switch (path) {
+			'settings.mimic.confirm.title' => ({required Object identity}) => 'Переключить на ${identity}?',
 			'settings.mimic.confirm.body' => 'Приложение закроется. VPN продолжит работать.',
 			'settings.mimic.confirm.action' => 'Переключить',
 			'settings.updates.title' => 'Загрузка обновлений',
@@ -3145,11 +3147,11 @@ extension on TranslationsRu {
 			'tray.connect' => 'Подключиться',
 			'tray.disconnect' => 'Отключиться',
 			'tray.showWindow' => 'Показать окно',
-			'tray.quit' => 'Выйти из Glitch',
-			'tray.tooltip' => ({required Object status}) => 'Glitch\n${status}',
+			'tray.quit' => 'Выйти из ${_root.appName}',
+			'tray.tooltip' => ({required Object status}) => '${_root.appName}\n${status}',
 			'tray.firstClose.title' => 'Работает в трее',
 			'tray.firstClose.body' => 'Чтобы выйти, откройте меню значка в трее.',
-			'notification.title' => 'Glitch',
+			'notification.title' => _root.appName,
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',
 			'notification.connected' => 'Подключено',
@@ -3179,9 +3181,9 @@ extension on TranslationsRu {
 			'notificationCentre.group.today' => 'Сегодня',
 			'notificationCentre.group.thisWeek' => 'На этой неделе',
 			'notificationCentre.kind.version.title' => 'Новая версия',
-			'notificationCentre.kind.version.text' => ({required Object version}) => 'Доступна версия Glitch ${version}',
+			'notificationCentre.kind.version.text' => ({required Object version}) => 'Доступна версия ${_root.appName} ${version}',
 			'notificationCentre.kind.security.title' => 'Обновление безопасности',
-			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch ${version} исправляет уязвимость',
+			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} исправляет уязвимость',
 			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Подписка закончится через ${n} дней, ${date}', one: 'Подписка закончится через день, ${date}', few: 'Подписка закончится через ${n} дня, ${date}', many: 'Подписка закончится через ${n} дней, ${date}', other: 'Подписка закончится через ${n} дня, ${date}', ), 
 			'notificationCentre.kind.refused.text' => 'Не удалось обновить подписку',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
@@ -3258,8 +3260,8 @@ extension on TranslationsRu {
 			'deviceLink.sendToTv' => 'Отправить на ТВ',
 			'deviceLink.receiveFromTv' => 'Получить с ТВ',
 			'deviceLink.sendToAnotherDevice' => 'Отправить на другое устройство',
-			'deviceLink.chooseSendToTv' => 'В Glitch на другом устройстве выберите «Отправить на ТВ» и введите адрес и код',
-			'deviceLink.chooseReceiveFromTv' => 'В Glitch на другом устройстве выберите «Получить с ТВ» и введите адрес и код',
+			'deviceLink.chooseSendToTv' => 'В ${_root.appName} на другом устройстве выберите «Отправить на ТВ» и введите адрес и код',
+			'deviceLink.chooseReceiveFromTv' => 'В ${_root.appName} на другом устройстве выберите «Получить с ТВ» и введите адрес и код',
 			'deviceLink.scanWithCamera' => 'Отсканируйте камерой телефона',
 			'deviceLink.sameNetwork' => 'Оба устройства в одной сети',
 			'deviceLink.address' => 'Адрес',
@@ -3307,7 +3309,7 @@ extension on TranslationsRu {
 			'onboarding.mode.advanced' => 'Расширенный',
 			'onboarding.otherWays' => 'Другие способы',
 			'onboarding.vpnDisclosure.title' => 'VPN-подключение',
-			'onboarding.vpnDisclosure.line' => 'Glitch подключается через службу VPN Android.',
+			'onboarding.vpnDisclosure.line' => '${_root.appName} подключается через службу VPN Android.',
 			'onboarding.vpnDisclosure.routeTitle' => 'Трафик идёт через выбранный сервер',
 			'onboarding.vpnDisclosure.routeDescription' => 'Какой именно — решают правила маршрутизации.',
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Без телеметрии',
@@ -3318,9 +3320,9 @@ extension on TranslationsRu {
 			'onboarding.notifications.next' => 'Далее Android попросит разрешить уведомления.',
 			'onboarding.notifications.dontAskAgain' => 'Больше не спрашивать',
 			'linkWarning.title' => 'Открыть ссылку?',
-			'linkWarning.line' => 'Это не ссылка Glitch. Открывайте на свой страх и риск.',
+			'linkWarning.line' => 'Это не ссылка ${_root.appName}. Открывайте на свой страх и риск.',
 			'linkWarning.open' => 'Открыть',
-			'appUpdate.title' => ({required Object version}) => 'Glitch ${version}',
+			'appUpdate.title' => ({required Object version}) => '${_root.appName} ${version}',
 			'appUpdate.installed' => 'Установлена',
 			'appUpdate.securityNote' => 'Эта версия исправляет уязвимость.',
 			'appUpdate.later' => 'Позже',
@@ -3338,11 +3340,11 @@ extension on TranslationsRu {
 			'appUpdate.failed.refused' => 'Android не установил обновление.',
 			'appUpdate.tryAgain' => 'Повторить',
 			'appUpdate.openRelease' => 'Открыть релиз',
-			'appUpdate.allow.title' => 'Разрешить установку из Glitch',
+			'appUpdate.allow.title' => 'Разрешить установку из ${_root.appName}',
 			'appUpdate.allow.line' => 'Android спросит один раз. Включите «Разрешить установку из этого источника» и вернитесь.',
 			'appUpdate.openSettings' => 'Открыть настройки',
 			'appUpdate.tvAllow.line' => 'Android устанавливает обновления только из разрешённых приложений.',
-			'appUpdate.tvAllow.steps' => 'Откройте настройки, включите Glitch и нажмите «Назад».',
+			'appUpdate.tvAllow.steps' => 'Откройте настройки, включите ${_root.appName} и нажмите «Назад».',
 			'appUpdate.tvAllow.where' => 'Если настройки не открываются',
 			'appUpdate.tvAllow.path' => 'Настройки › Настройки устройства › Безопасность и ограничения › Неизвестные источники',
 			_ => null,
