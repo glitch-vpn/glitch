@@ -64,6 +64,14 @@ class _PhoneSettingsState extends ConsumerState<PhoneSettings> {
 
   @override
   Widget build(BuildContext context) {
+    // Routing is a screen of its own on the phone. A request for another
+    // section, such as the update window's link asking for Connection, leaves
+    // it: the found row is on the settings home, under nothing.
+    ref.listen(requestedSettingsSectionProvider, (previous, next) {
+      if (!_routingOpen || next == SettingsSection.routing) return;
+      setState(() => _routingOpen = false);
+    });
+
     return PopScope(
       canPop: !_routingOpen,
       onPopInvokedWithResult: (didPop, _) {

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,13 +12,21 @@ import 'package:glitch_vpn/app/autostart_update_line.dart';
 import 'package:glitch_vpn/app/shell/shell_controller.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/system_start_readiness.dart';
+import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/app/self_update_flow.dart';
+import 'package:glitch_vpn/features/notifications/application/notice_centre.dart';
 import 'package:glitch_vpn/features/settings/application/autostart_row_found.dart';
 import 'package:glitch_vpn/features/settings/application/settings_section.dart';
+import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
 
 final _words = AppLocale.en.buildSync();
@@ -224,4 +234,182 @@ void main() {
       expect(container.read(autostartRowFoundProvider).visible, isTrue);
     },
   );
+
+  testWidgets('a reload keeps the reconnect line', (tester) async {
+    final step = NotifierProvider<_ReadinessStep, int>(_ReadinessStep.new);
+    final pending = Completer<SystemStartReadiness>();
+    addTearDown(() {
+      if (!pending.isCompleted) pending.complete(_ready);
+    });
+    await pumpScreen(
+      tester,
+      Consumer(
+        builder: (context, ref, _) {
+          return selfUpdateStatusWidget(
+                context,
+                ref,
+                const SelfUpdateState(
+                  step: SelfUpdateStep.install,
+                  vpnConnected: true,
+                ),
+              ) ??
+              const Text('none');
+        },
+      ),
+      mode: ShellMode.mobile,
+      settle: false,
+      tickersEnabled: true,
+      overrides: [
+        systemStartReadinessProvider.overrideWith((ref) {
+          if (ref.watch(step) == 0) return Future.value(_ready);
+          return pending.future;
+        }),
+      ],
+    );
+    await pumpFrames(tester);
+    expect(find.text(_words.appUpdate.disconnects), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.text(_words.appUpdate.disconnects)),
+    );
+    container.read(step.notifier).reload();
+    await tester.pump();
+
+    expect(find.text(_words.appUpdate.disconnects), findsOneWidget);
+    expect(find.text(_words.appUpdate.stopsDuringInstall), findsNothing);
+  });
+
+  testWidgets('the link from the centre closes the centre too', (tester) async {
+    await pumpScreen(
+      tester,
+      Consumer(
+        builder: (context, ref, _) {
+          ref.watch(shellControllerProvider);
+          ref.watch(requestedSettingsSectionProvider);
+          ref.watch(autostartRowFoundProvider);
+          ref.watch(noticeCentreOpenProvider);
+          return TextButton(
+            onPressed: () {
+              ref.read(noticeCentreOpenProvider.notifier).opened();
+              unawaited(
+                showGlitchDrawer<void>(
+                  context,
+                  builder:
+                      (_) => const GlitchPanelContent(
+                        title: 'centre',
+                        body: SizedBox.shrink(),
+                      ),
+                ).whenComplete(() {
+                  ref.read(noticeCentreOpenProvider.notifier).closed();
+                }),
+              );
+            },
+            child: const Text('open centre'),
+          );
+        },
+      ),
+      mode: ShellMode.mobile,
+      overrides: [
+        systemStartReadinessProvider.overrideWith((ref) async => _notReady),
+      ],
+    );
+    await tester.tap(find.text('open centre'));
+    await tester.pumpAndSettle();
+    expect(find.text('centre'), findsOneWidget);
+
+    final host = tester.element(find.text('open centre'));
+    unawaited(
+      showGlitchDialogWidget<void>(
+        host,
+        mode: ShellMode.mobile,
+        child: Consumer(
+          builder:
+              (context, ref, _) => Material(
+                child:
+                    selfUpdateStatusWidget(
+                      context,
+                      ref,
+                      const SelfUpdateState(
+                        step: SelfUpdateStep.install,
+                        vpnConnected: true,
+                      ),
+                    )!,
+              ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(_words.appUpdate.stopsDuringInstall), findsOneWidget);
+
+    await tester.tap(find.text(_words.settings.autostart.title));
+    await tester.pumpAndSettle();
+
+    expect(find.text('centre'), findsNothing);
+    expect(find.text(_words.appUpdate.stopsDuringInstall), findsNothing);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('open centre')),
+    );
+    expect(
+      container.read(shellControllerProvider).destination,
+      ShellDestination.settings,
+    );
+    expect(
+      container.read(requestedSettingsSectionProvider),
+      SettingsSection.connection,
+    );
+    expect(container.read(autostartRowFoundProvider).visible, isTrue);
+  });
+
+  testWidgets('the link leaves Routing for the found row', (tester) async {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    await pumpScreen(
+      tester,
+      const SettingsScreen(),
+      mode: ShellMode.mobile,
+      settle: false,
+      tickersEnabled: true,
+      overrides: [
+        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+        configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(preferences(desktopAdvanced: false)),
+        ),
+        appDatabaseProvider.overrideWithValue(db),
+        settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+        availableEnginesProvider.overrideWith(
+          (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+      ],
+    );
+    await pumpFrames(tester);
+    await tester.scrollUntilVisible(
+      find.text(_words.settings.routing.title),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(_words.settings.routing.title));
+    await pumpFrames(tester);
+    expect(find.text(_words.settings.title), findsNothing);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
+    container
+        .read(requestedSettingsSectionProvider.notifier)
+        .request(SettingsSection.connection);
+    container.read(autostartRowFoundProvider.notifier).show();
+    await pumpFrames(tester);
+
+    expect(find.text(_words.settings.title), findsOneWidget);
+    expect(find.text(_words.settings.autostart.title), findsOneWidget);
+    expect(container.read(autostartRowFoundProvider).visible, isTrue);
+  });
+}
+
+class _ReadinessStep extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void reload() => state = 1;
 }
