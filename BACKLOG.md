@@ -72,6 +72,7 @@ Streams:
 
 ## Later
 
+- [B-0690](backlog/B-0690-miui-grant-paths-take-a-step-more.md) `platform` `app-ui` On MIUI, the battery and Autostart rows take a step more than they show
 - [B-0683](backlog/B-0683-power-comet-tap-splash.md) `app-ui` A tap on the Power Comet connect button draws a Material splash (the person)
 - [B-0680](backlog/B-0680-core-answers-chain-first-hop.md) `vpn` The core says whether a link can open a chain, not only whether it can follow in one
 - [B-0679](backlog/B-0679-wireguard-bare-allowed-ips.md) `vpn` A WireGuard peer whose AllowedIPs names a bare address works, as wg(8) reads it
