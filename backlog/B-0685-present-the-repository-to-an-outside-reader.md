@@ -93,3 +93,5 @@ page, and its link goes into the README and the issue templates.
   (TV89). Round 6 showed Power Comet everywhere because round 5's brief kept the mascot out of the banner's idea and
   the screenshots followed it. Weighed: right; the screenshots show the app as people will see it, and three Homes at
   once say there is a choice. The screenshots specimen stays a proposal until the person answers q153.
+- **The screenshots block is approved** (q153): SM33, LS2 and TV89, one Home a device. Weighed: right; it shows the three
+  Homes the app has as people will see them.

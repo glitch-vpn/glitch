@@ -121,7 +121,7 @@ function OnPage({ theme, children }) {
 
 XP.specs.K52 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Ссылки конфигурации за знаком, вуаль на весь баннер, и экраны в рамках устройств · approved 2026-12-08 B-0685 · экраны README, по виду главной на устройство — proposal B-0685</span>
+    <span style={SPEC_HEAD}>Ссылки конфигурации за знаком, вуаль на весь баннер, и экраны в рамках устройств · approved 2026-12-08 B-0685 · экраны README, по виду главной на устройство — approved 2026-12-08 B-0685</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start', width: 1304 }}>
       <Specimen caption="README · тёмная тема GitHub · 1280 × 400, WebP с петлёй 8 с"><OnPage theme="dark"><RepoBanner theme="dark" /></OnPage></Specimen>
       <Specimen caption="README · светлая тема GitHub · через <picture>"><OnPage theme="light-neutral"><RepoBanner theme="light-neutral" /></OnPage></Specimen>
