@@ -38,3 +38,20 @@ release-only items stay on B-0647 (licences, Google Play, the first tag).
 
 ## Notes
 Moved here from B-0647 on 2026-12-08: the history, secrets, branch and README items; B-0647 keeps the release.
+
+## Audit, 2026-12-08 (step 1)
+Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum checked), `git log --all` pickaxe.
+- Secrets: 22 findings in 3,666 commits, none live — the fixtures' base64 of «hello…» as WireGuard and mihomo keys,
+  the design kits' sample passwords and a TEST-NET endpoint (203.0.113.24), a test TLS key for a local server, a
+  redaction test's `key=`. The report is redacted and stays in the scratchpad.
+- Never committed: any `backlog/private/` card, `AGENTS.local.md`, `.env*` (only `.env.release.example`, placeholders,
+  since deleted), `key.properties`, `local.properties`, a keystore.
+- Personal data, a decision for the person:
+  - the author email: a personal Gmail on 3,747 of 3,753 commits (three under the GitHub noreply, two under another
+    Gmail); only a history rewrite changes it;
+  - real data in walk notes, allowed for test devices by `AGENTS.local.md` but public once the repository is: the
+    AmneziaWG server's address (in `B-0642` and `B-0648` now, three commits in all), the home Wi-Fi's name (`B-0473`,
+    two commits), a provider server's name (`B-0246`, two commits), the test phone's adb serial (50 commits; harmless);
+  - the Figma file key of the old design file in the `icons-sync` and `tokens-sync` skills.
+- Not found: subscription links or tokens in URLs in the cards, docs or skills; the provider's domains.
+- Weight: 1.07 GiB packed (B-0647).
