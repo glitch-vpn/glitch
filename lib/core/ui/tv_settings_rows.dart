@@ -181,10 +181,9 @@ class _TvFocusBoxState extends State<TvFocusBox> {
     if (oldWidget.enabled && !widget.enabled && _node.hasPrimaryFocus) {
       _handFocusToStopAbove();
       final node = _node;
-      final enabled = widget.enabled;
       scheduleMicrotask(() {
-        if (!mounted) return;
-        node.canRequestFocus = enabled;
+        if (!mounted || node != _node) return;
+        node.canRequestFocus = widget.enabled;
       });
     } else {
       _node.canRequestFocus = widget.enabled;
