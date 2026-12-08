@@ -1318,11 +1318,14 @@ void main() {
     final server = (await db.select(db.servers).get()).single;
     await controller().selectServer(server.id);
     await controller().connect();
+    expect((await settings().read()).tunnelLeftUp, isTrue);
 
     await controller().disconnect();
     await pumpEventQueue();
 
     expect(await settings().readConnectedServerIds(), isNull);
+    expect((await settings().read()).tunnelLeftUp, isFalse);
+    expect(container.read(activeConnectionProvider).disconnectedByHand, isTrue);
   });
 
   test('a balancer whose group is gone reports nothing selected', () async {
