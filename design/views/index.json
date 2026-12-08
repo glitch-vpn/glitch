@@ -70,7 +70,8 @@
         "K5",
         "K9",
         "K40",
-        "K49"
+        "K49",
+        "K52"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -93,6 +94,7 @@
         "cards/K9-mascot-status.jsx",
         "cards/K40-reduce-motion.jsx",
         "cards/K40-power-comet-motion.jsx",
+        "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "system/settings-shared.jsx",
         "cards/K13-settings-page.jsx",
@@ -100,17 +102,23 @@
         "cards/K14-interface.jsx",
         "cards/K15-connection-mode.jsx",
         "cards/K21-phone-routing.jsx",
+        "system/servers-homes.jsx",
         "screens/S-desktop-servers.jsx",
         "system/tv-stage.jsx",
         "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-shelf.jsx",
         "cards/K33-tv-home-servers.jsx",
+        "cards/K33-tv-home-provider.jsx",
         "cards/K33-tv-home.jsx",
+        "cards/K36-tablet-stage.jsx",
         "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx",
+        "cards/K42-play-home-pages.jsx",
         "cards/K43-home-style.jsx",
         "cards/K49-tray.jsx",
-        "screens/W-desktop-tray.jsx"
+        "screens/W-desktop-tray.jsx",
+        "cards/K52-repository-banner.jsx"
       ]
     },
     "add": {
@@ -859,7 +867,8 @@
         "K48",
         "K49",
         "K50",
-        "K51"
+        "K51",
+        "K52"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -951,6 +960,7 @@
         "cards/K39-auto-choice.jsx",
         "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx",
+        "cards/K42-play-home-pages.jsx",
         "cards/K43-home-style.jsx",
         "cards/K44-first-run.jsx",
         "cards/K45-permissions.jsx",
@@ -961,7 +971,8 @@
         "cards/K48-notice-links.jsx",
         "cards/K49-tray.jsx",
         "cards/K50-own-traffic.jsx",
-        "cards/K51-autostart.jsx"
+        "cards/K51-autostart.jsx",
+        "cards/K52-repository-banner.jsx"
       ]
     }
   },

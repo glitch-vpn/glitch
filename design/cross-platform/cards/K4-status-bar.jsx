@@ -21,16 +21,19 @@ function TrafficBar({ fill, color, width, grow }) {
   );
 }
 
-function DesktopStatusRow({ opened, connected, held = false }) {
+// The subscription the desktop row names: its provider, its traffic and when the allowance comes back.
+const DESKTOP_ALLOWANCE = { name: 'Glitch VPN', fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'resets on: 12.08.2026 22:30', noteColor: 'var(--warning-fg)' };
+
+function DesktopStatusRow({ opened, connected, held = false, allowance = DESKTOP_ALLOWANCE }) {
   return (
     <div style={{ padding: 'var(--spacing-sm) var(--spacing-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', whiteSpace: 'nowrap' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
         {connected && <span style={{ ...T.code, color: held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>23m 58s</span>}
-        <span style={{ ...T.body, color: 'var(--strong-muted)' }}>Glitch VPN</span>
+        <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{allowance.name}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-          <TrafficBar width={100} fill="100%" color="var(--danger)" />
-          <span style={{ ...T.bodyS, color: 'var(--danger-fg)' }}>20 GB / 20 GB</span>
-          <span style={{ ...T.bodyS, color: 'var(--warning-fg)' }}>resets on: 12.08.2026 22:30</span>
+          <TrafficBar width={100} fill={allowance.fill} color={allowance.barColor} />
+          <span style={{ ...T.bodyS, color: allowance.trafficColor }}>{allowance.traffic}</span>
+          <span style={{ ...T.bodyS, color: allowance.noteColor }}>{allowance.note}</span>
         </div>
       </div>
       <div style={{ padding: 'var(--spacing-xs)', borderRadius: 'var(--round-control)', display: 'flex', alignItems: 'center', gap: 'var(--spacing-2xs)', color: 'var(--strong-muted)' }}>
@@ -100,8 +103,9 @@ function SubscriptionsHeader({ count }) {
 
 // variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode
 // connected: the desktop bar leads with the session's duration only while a session exists; `held`, the link lost under it
-// (K9's Reconnecting), keeps the duration running in muted-fg.
-function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false }) {
+// (K9's Reconnecting), keeps the duration running in muted-fg. allowance: the subscription the bar shows, in
+// DESKTOP_ALLOWANCE's shape (the phone's leaves out the name), where a frame's sample is not the variant's own (K52).
+function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false, allowance }) {
   if (variant === 'desktop-collapsed' || variant === 'desktop-opened') {
     const opened = variant === 'desktop-opened';
     return (
@@ -111,7 +115,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
             <StatusDetails />
           </div>
         )}
-        <DesktopStatusRow opened={opened} connected={connected} held={held} />
+        <DesktopStatusRow opened={opened} connected={connected} held={held} allowance={allowance} />
       </div>
     );
   }
@@ -144,7 +148,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
       </div>
     );
   }
-  const m = MOBILE_STATUS[variant] || MOBILE_STATUS['mobile-refill'];
+  const m = allowance || MOBILE_STATUS[variant] || MOBILE_STATUS['mobile-refill'];
   return (
     <div style={{ width: 500, maxWidth: '100%', padding: 'var(--spacing-xs)', boxSizing: 'border-box', display: 'flex', alignItems: 'center' }}>
       <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)', whiteSpace: 'nowrap' }}>

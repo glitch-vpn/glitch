@@ -88,10 +88,11 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // Update and Ping all beside it, and the servers. `hover` lights a row under the pointer: its ★ and ping come up, as under
 // the D-pad; `tileHover` is a provider under the pointer. `search` is the search holding text, the caret in it (Ctrl+F):
 // the results in the servers' place, or, `search` 'none', nothing found. `playFocus` puts the keyboard's focus on Play,
-// `playHover` the pointer.
+// `playHover` the pointer. `provider`, `tiles`, `facts` and `allowance` put another sample in the tree, the open provider's
+// head and K4's bar, where a frame's sample is not the page's own (K52).
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Glitch VPN', tiles, facts = <SubscriptionFacts />, allowance }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   return (
     <div style={FILL}>
@@ -104,7 +105,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
             <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--spacing-md)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                 <Field type="search" state={search ? 'focused' : 'default'} value={search ? (search === 'none' ? NO_RESULTS_QUERY : ALL_RESULTS_QUERY) : undefined} placeholder="Search all servers" style={{ width: TREE_WIDTH }} />
-                <ProviderTree hover={tileHover} open={search ? null : 'Glitch VPN'} />
+                <ProviderTree tiles={tiles} hover={tileHover} open={search ? null : provider} selected={provider} />
               </div>
               <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
                 {search === 'none' ? (
@@ -115,7 +116,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
                   </TvListArea>
                 ) : (
                   <>
-                    <TvPaneHead name="Glitch VPN" options facts={<SubscriptionFacts />} />
+                    <TvPaneHead name={provider} options facts={facts} />
                     <TvListArea columns={false} auto={{ selected: selected === 'Auto' }} actions={{ update: 'Update', ping: true }}>
                       <TvServerList selected={selected} connected={connected} focus={lit} />
                     </TvListArea>
@@ -126,7 +127,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
           </TvDensity.Provider>
         </div>
       </div>
-      <StatusBar variant="desktop-collapsed" connected={state === 'connected'} />
+      <StatusBar variant="desktop-collapsed" connected={state === 'connected'} allowance={allowance} />
     </div>
   );
 }

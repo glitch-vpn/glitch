@@ -16,7 +16,8 @@ const SELECT_BUTTON_WIDTH = 361;
 // scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30). With Power Comet as
 // Connect (K40) the stack is shorter than the mascot's and stands in the body's centre, so the window is not half empty.
 // connectHover: the pointer on Connect. dialog: an F13 dialog under the header, the header's app buttons blocked (K47's window).
-function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false }) {
+// allowance: the subscription K4's row names, where the frame's sample is not the bar's own (K52).
+function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance }) {
   const comet = useConnectLook() === 'comet';
   return (
     <div style={FILL}>
@@ -44,7 +45,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
       </div>
-      <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'reconnecting'} held={state === 'reconnecting'} />
+      <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'reconnecting'} held={state === 'reconnecting'} allowance={allowance} />
       {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
   );
@@ -101,8 +102,8 @@ const MOBILE_COLUMN = { width: 370 };
 // sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen). state `collecting` is
 // the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
 // and not pressable, K9 «Collecting information». status: K9's own values (duration, down, up) where the frame's moment
-// needs them, such as the first second of a session. connectPressed: a finger on Connect.
-function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status, connectPressed = false }) {
+// needs them, such as the first second of a session. connectPressed: a finger on Connect. allowance: K4's bar, as on the desktop.
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status, connectPressed = false, allowance }) {
   const selection = subscription ? choice : { ...choice, ...OWN_SERVER };
   const collecting = state === 'collecting';
   return (
@@ -115,7 +116,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
         </div>
         <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <SelectServerBtn variant="mobile" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
-          {statusBar && <StatusBar variant="mobile-refill" />}
+          {statusBar && <StatusBar variant="mobile-refill" allowance={allowance} />}
         </div>
       </div>
       <MobileNav active="home" />

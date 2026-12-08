@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner directions</title>
+<link rel="icon" href="data:,">
+<style>
+/* The banner's line in Tektur 400, subset to the glyphs of «VPN client», so the page asks for nothing beyond itself. */
+@font-face{font-family:"Tektur Banner";src:url(data:font/woff2;base64,d09GMgABAAAAAAN0ABAAAAAAB2gAAAMYAAEBSAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbcBw2BmA/U1RBVEQAfBEICoMAghMBNgIkAywLGAAEIAWECgcgDAcbzQUR1ZuzAX4e2M5TlgwX0qC9YYMGfoMw3XMfD8/bxXvunbec+QAqRfBuALNOSZRs02Yu3aTttGSsy8R1FbP4EwX6H6A8fABMXFP/HywSI+0B/54ecdH2NJ5GUjRugBMcUDSuvXA34AFniE/b/9VTRqS1271zkU87E2gAKaShEBhaw2Zyux1228/EU4485zSzFWgl6hyIk4896zR9HFqRytCXpiuZa6FYDEKoJEJHip7cOtZT2s89+sKzTrH8+LOOPdny/trl0wOUPDLu0CFvygN21fXEYdaJVcgYbD/TNfSFxc6p/vz/G6e9BoquuVZ+gsV64jn+E0yXWC7PP+acE6LL+cefcE70hGKyQMZkx6ASMvpxB/kJSFSYrhKYrjgBM01W6VpsD3s5wNGOdaJTnOactk3uWJh3vO01T3nSYx7xsPsKtL0QbdskhBrMRIMDcCagAAgphNRxMSz9/nCzUtygrjv1iVhCGZ5UDpxQNRNyv8awM6E+rD60Prw+5MDqwAmanKCJ4GwEqqOjqQyWw6KmPXVJ/v45rJo8/EBr1gGbfXLF/vvsO1YN3fv9rtvvtev23POw+9zUD3z57seHPHbyKZfnkKCJDUaXjEZn7XXWHYfDoK/b4LqXRtpqzcF9a9lsrfFao3P3Gu9ls0/Gn2CEh0aj78Z/bPWHTW8crf1EWZRLhsWPA1tidYGInRb9vtaSwydt9l8/qz/h52dW/AJ/vN2ftHXbHXyETl0Jgo/GHDwyA5hcQ6BhdW5nYRTyBZvlKbv6JtNziQ1zD8pXNnPkNhCv2UygtraupToCAFSL76YorwzwRCCExhNCmugVobKOj4Rivn+Fjk2iz3fNj22AwIdxmNDTxAn+vvuuMCZrwrdjiFJN/tiiZr3ZQhv81SN/mXUaLTTQ77vGDHOMxaA0KI/b28gMa7WYQ9U/mX1L96q+QdRw6tPU1PpVFpxfXH3/jj91o1qvd0bh5ylGNVUqKM/rIXC3rzYEJOrw3P8/C8DNuV4dVFv1a1dmTz4xvP++5YObgRZPnoP2EU1K/iDaa98otwIAAAA=) format("woff2");font-weight:400;font-display:block}
+/* The kit's tokens (design/UI-kit - Design System.dc.html, token block), copied because an exploration is self-contained. */
+:root{--spacing-2xs:4px;--spacing-xs:8px;--spacing-sm:12px;--spacing-md:16px;--spacing-lg:24px;--spacing-xl:32px;--spacing-2xl:48px;--round-xs:4px;--round-control:8px;--round-card:12px;--round-dialog:16px;--round-sheet:24px;--round-pill:999px;--brand-blue:rgb(39,200,247);--brand-pink:rgb(249,65,164);--brand-green:rgb(84,251,67);--brand-gold:rgb(255,196,61);--main-dark-theme:rgb(45,45,45);--main-light-theme:rgb(222,222,222);--main-rose-theme:rgb(227,211,210);--main-cyan-theme:rgb(205,218,222)}
+:root,[data-theme="dark"]{--bg:rgb(0,0,0);--surface:rgb(28,28,28);--surface2:rgb(33,33,33);--surface3:rgb(45,45,45);--fg:rgb(254,254,241);--strong-muted:rgb(213,213,201);--muted-fg:rgb(180,178,171);--border:rgb(58,58,58);--divider:rgb(129,129,129);--accent-blue:rgb(39,200,247);--accent-green:rgb(84,251,67);--accent-pink:rgb(249,65,164);--accent-yellow:rgb(255,196,61);--warning-fg:rgb(255,196,61);--accent-blue-fg:rgb(39,200,247);--accent-green-fg:rgb(84,251,67);--accent-pink-fg:rgb(250,91,176);--warning-mark:rgb(255,196,61);--danger-fg:rgb(255,86,153);--focus:var(--strong-muted);--accent-bg-blue:rgb(44,48,53);--accent-bg-green:rgb(46,53,44);--accent-bg-pink:rgb(53,44,52);--accent-bg-yellow:rgb(50,50,45);--danger:rgb(209,46,111);--mascot-active:rgb(254,254,241);--mascot-inactive:rgb(45,45,45);--overlay:rgba(8,8,8,0.5);--overlay-inv:rgba(60,60,60,0.25);color-scheme:dark}
+[data-theme="light-neutral"]{--bg:rgb(255,255,255);--surface:rgb(247,247,247);--surface2:rgb(236,236,236);--surface3:rgb(222,222,222);--fg:rgb(28,28,28);--strong-muted:rgb(61,61,61);--muted-fg:rgb(97,97,97);--border:rgb(207,207,207);--divider:rgb(154,154,154);--accent-blue:rgb(31,156,234);--accent-green:rgb(54,179,102);--accent-pink:rgb(200,30,111);--accent-yellow:rgb(237,185,53);--warning-fg:rgb(119,88,11);--accent-blue-fg:rgb(14,96,147);--accent-green-fg:rgb(32,105,60);--accent-pink-fg:rgb(182,3,84);--warning-mark:rgb(151,112,13);--danger-fg:rgb(184,30,90);--focus:var(--strong-muted);--accent-bg-blue:rgb(209,243,255);--accent-bg-green:rgb(219,245,219);--accent-bg-pink:rgb(255,225,233);--accent-bg-yellow:rgb(248,243,232);--danger:rgb(184,30,90);--mascot-active:rgb(247,247,247);--mascot-inactive:rgb(207,207,207);--overlay:rgba(8,8,8,0.35);--overlay-inv:rgba(8,8,8,0.35);color-scheme:light}
+[data-theme="light-rose"]{--bg:rgb(255,250,250);--surface:rgb(250,241,241);--surface2:rgb(240,228,227);--surface3:rgb(227,211,210);--fg:rgb(28,18,18);--strong-muted:rgb(67,53,53);--muted-fg:rgb(104,88,87);--border:rgb(210,191,190);--divider:rgb(156,134,134);--accent-blue:rgb(31,156,234);--accent-green:rgb(54,179,102);--accent-pink:rgb(207,3,96);--accent-yellow:rgb(237,185,53);--warning-fg:rgb(119,88,11);--accent-blue-fg:rgb(14,96,147);--accent-green-fg:rgb(32,105,60);--accent-pink-fg:rgb(182,3,84);--warning-mark:rgb(151,112,13);--danger-fg:rgb(184,0,80);--focus:var(--strong-muted);--accent-bg-blue:rgb(209,243,255);--accent-bg-green:rgb(219,245,219);--accent-bg-pink:rgb(255,225,233);--accent-bg-yellow:rgb(248,243,232);--danger:rgb(189,0,82);--mascot-active:rgb(250,241,241);--mascot-inactive:rgb(210,191,190);--overlay:rgba(8,8,8,0.35);--overlay-inv:rgba(8,8,8,0.35);color-scheme:light}
+[data-theme="light-cyan"]{--bg:rgb(249,252,254);--surface:rgb(238,244,246);--surface2:rgb(223,232,235);--surface3:rgb(205,218,222);--fg:rgb(11,23,27);--strong-muted:rgb(46,60,64);--muted-fg:rgb(79,95,101);--border:rgb(183,199,204);--divider:rgb(124,142,148);--accent-blue:rgb(31,156,234);--accent-green:rgb(54,179,102);--accent-pink:rgb(207,3,96);--accent-yellow:rgb(201,131,0);--warning-fg:rgb(130,84,0);--accent-blue-fg:rgb(14,96,147);--accent-green-fg:rgb(32,105,60);--accent-pink-fg:rgb(182,3,84);--warning-mark:rgb(151,112,13);--danger-fg:rgb(184,0,80);--focus:var(--strong-muted);--accent-bg-blue:rgb(209,243,255);--accent-bg-green:rgb(219,245,219);--accent-bg-pink:rgb(255,225,233);--accent-bg-yellow:rgb(248,243,232);--danger:rgb(189,0,82);--mascot-active:rgb(238,244,246);--mascot-inactive:rgb(183,199,204);--overlay:rgba(8,8,8,0.35);--overlay-inv:rgba(8,8,8,0.35);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--surface);color:var(--fg);font:14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1328px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;line-height:28px;font-weight:500;margin:0 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);max-width:820px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;padding:0;overflow:hidden}
+button{font:500 14px/20px system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+.seg button{box-shadow:none;border-radius:0}
+.seg button[aria-pressed="true"]{background:var(--surface3)}
+button:hover{background:var(--surface2)}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dir{background:var(--surface2);border-radius:12px;padding:16px;margin-top:24px}
+.dir h2{font-size:16px;line-height:24px;font-weight:500;margin:0 0 4px}
+.dir .idea{margin:0 0 12px;color:var(--strong-muted);max-width:900px}
+.stage{border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--border);background:var(--bg)}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:1280/400}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+.notes h3{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-fg);margin:0 0 4px}
+.notes ul{margin:0;padding-left:18px;color:var(--strong-muted);font-size:13px;line-height:18px}
+.notes li+li{margin-top:4px}
+.rules{margin-top:24px;background:var(--surface2);border-radius:12px;padding:16px}
+.rules h2{font-size:16px;line-height:24px;font-weight:500;margin:0 0 8px}
+.rules ul{margin:0;padding-left:18px;color:var(--strong-muted)}
+@media (max-width:820px){.notes{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>B-0685 · Баннер репозитория: четыре направления</h1>
+<p class="lead">Четвёртый круг (08.12.2026): третий круг — знак рядом с маскотом — человек отклонил как скучный. Здесь четыре идеи, а не четыре раскладки; три из четырёх двигаются по кругу, четвёртая — сборка с паузой. Человек выбирает одну, и только её доводят до баннера. Холст в единицах кита 640 × 200, показан как README 1280 × 400; кадр для превью ссылки — кнопка «Кадр-заставка». Proposal B-0685.</p>
+<div class="bar">
+  <div class="seg" role="group" aria-label="Тема">
+    <button type="button" data-theme-pick="dark" aria-pressed="true">Dark</button>
+    <button type="button" data-theme-pick="light-neutral" aria-pressed="false">Light Neutral</button>
+    <button type="button" data-theme-pick="light-rose" aria-pressed="false">Light Rose</button>
+    <button type="button" data-theme-pick="light-cyan" aria-pressed="false">Light Cyan</button>
+  </div>
+  <button id="replay" type="button">Повторить</button>
+  <button id="pause" type="button" aria-pressed="false">Пауза</button>
+  <button id="still" type="button" aria-pressed="false">Кадр-заставка</button>
+</div>
+<div id="dirs"></div>
+<section class="rules">
+  <h2>Что держится в каждом направлении</h2>
+  <ul>
+    <li>Ни слогана, ни обещаний, ни платформ; единственная строка — «VPN client» (AGENTS.md, «How copy reads»).</li>
+    <li>Маскот всегда в маске, и в картинке бренда визор пустой: ни слова, ни полос лоадера (docs/map/design.md, «The mascot»). Пёс в цветах ожидания F4: заливка <code>accent-bg-blue</code>, рамка <code>brand-blue</code>, линза <code>accent-bg-blue</code>.</li>
+    <li>Неподвижный знак — кадр третьего круга (seed 3, шаг 645, высота 48, крупнее — тем же кадром в масштабе). Знак в движении играет глитч приложения: тот же порт GlitchRenderer, что в <code>design/glitch-art.js</code>, пресет logo. Чтобы GIF или WebP замыкался без скачка, танец и аберрация идут с периодом круга, а всплески срезов и раскол каналов поставлены на свои моменты — тем же генератором и с теми же параметрами.</li>
+    <li>Цвета — токены кита, тёмная тема первой. Размеры — шаги шкал кита на холсте 640 × 200: отступы 16–48, строка title 16/24 или display 20/28.</li>
+  </ul>
+</section>
+</main>
+<script>
+(() => {
+const SVG = { dog: `<svg id="dog" data-name="dog" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 535.69 608.94"><g id="dog" data-name="dog"><g id="face"><path fill="#262626" id="_25" data-name="25" class="cls-1" d="m260.53,153.28c0,8.7.03,8.5,8.52,8.9,4.08.19,5.4-.9,5.38-5.16-.15-36.45,1.56-111.24,0-116.51s-11.69-4.88-13.9-2.39,0,115.16,0,115.16Z"></path><path fill="#262626" id="_26" data-name="26" class="cls-1" d="m189.58,448.67c-5.26-2.36-14.86-8.4-16.33-7.32s3.41,60.03,3.41,85.15c1.64,15.83,8.02,29.86,16.38,43.87-4.62-41.36-3.07-84.11-3.47-121.7Z"></path><path fill="#262626" id="_24" data-name="24" class="cls-1" d="m72.34,380.78c.18-18.3-.05-36.6.09-54.9.42-12.23-8.18-22.3-8.15-34.62-.73-25.2-5.33-52.25,6.48-75.62,4.22-23.71.4-49.22,1.72-73.51-27.09,33.65-12.06,79.03-15.62,119.31-.17,33.91-.15,101.76-.15,101.76,0,0-1.12,16.02,1.68,23.18,10.68,13.58,21.32,27.19,31.98,40.79.47-8.55-6.62-23.54-6.62-23.54,0,0-12.54-12.91-11.42-22.85Z"></path><path fill="#262626" id="_23" data-name="23" class="cls-1" d="m465.86,303.94s-1.9,49.99-3.22,74.68c.89,8.53-4.16,13.83-8.47,20.34-2.44,8.76-7.4,17.31-8.52,26.16,9.48-15.18,27.19-28.28,31.94-44.9-.77-71.37,1.54-143.36-.76-214.43-1.87-3.94-11-22-16.19-21.92,5.39,23.21,2.94,75.2,2.94,75.2,11.32,26.91,7.43,73.7,2.29,84.87Z"></path><path fill="#262626" id="_22" data-name="22" class="cls-1" d="m375.72,67.86c.83,29.55-.77,59.28.06,88.84.25,11.97.25,11.84,12.18,12.68,7.85.33,2.14-21.92,3.95-28.14,2.61-28.14-5.72-59.94,3.43-86.3,9.58-13.46,24.12-26.24,31.81-39.48-21.25,8.23-50.07,26.15-51.42,52.39Z"></path><path fill="#262626" id="_21" data-name="21" class="cls-1" d="m143.67,169.04c4.25-.36,15.45,1.13,16.32-3.79-.07-31.79-.53-63.59.02-95.37.78-16.52-12.69-27.08-22.49-38.47-10.29-6.63-21.68-13.26-32.99-17.16,11.21,12.79,22.54,25.46,33.45,38.52,4.23,5.06,5.95,10.05,5.88,16.63-.24,33.17-.49,66.6-.19,99.64Z"></path><path fill="#262626" id="_20" data-name="20" class="cls-1" d="m108.73,391.14c-6.64-10.63-1.36-25.3-3.03-37.42.9-6.66-7.99-7.7-12.6-11.85,0,16.89,0,33.13,0,49.37,7.28,16.74,27.78,23.51,27.52,48.4,0,0-5.83,52.12,9.5,73.93,0,0,1.98-82.16.33-88.38s-13.75-23.09-21.73-34.04Z"></path><path fill="#262626" id="_19" data-name="19" class="cls-1" d="m441.75,344.06c.12-6.79-6.75,3.04-10.16,3.38-5.51,9.46-.52,22.99-2.46,33.76.69,12.38-14.43,19.97-20.83,29.56-7.21,14.42-1.38,33.41-3.45,49.41.69,17.67-.35,35.33-.08,53.01,24.28-31.57.49-77.22,19.67-98.05,1.24-1.75,2.6-3.41,4.02-5.03l-.03.06c20.39-18.38,12.52-41.47,13.33-66.1Z"></path><path fill="#262626" id="_18" data-name="18" class="cls-1" d="m224.12,591.41c0-25.09,0-48.71,0-72.33,0-18.63,0-37.27,0-55.9-5.71-2.6-11.43-5.2-17.14-7.8,3.96,45.57-11.94,96.36,17.13,136.03Z"></path><path fill="#262626" id="_17" data-name="17" class="cls-1" d="m328.28,163.22c.05-35.47.09-70.94.15-106.42.02-13.37.02-13.29-13.42-15.65-2.92-.51-3.65.08-3.64,3.05.13,39.63.14,79.27.18,118.9,5.58.03,11.15.07,16.73.1Z"></path><path fill="#262626" id="_16" data-name="16" class="cls-1" d="m324.73,538.4l.07-81.22c-11.92-1.81-12.4,1.16-17.36,6,2.18,42.46,2.09,84.78.28,127.95,10.23-16.2,16.9-34.72,17-52.74Z"></path><path fill="#262626" id="_15" data-name="15" class="cls-1" d="m218.11,156.32c-.18-34.11-.01-68.22-.09-102.32,2.28-13.94-.99-14.49-13.29-10.04-3.08.45-3.59,1.96-3.55,4.71.22,38.26.24,76.53.45,114.79,6.28-.64,17.67,2.67,16.49-7.14Z"></path><path fill="#262626" id="_14" data-name="14" class="cls-1" d="m242.21,162.71c10.11,2.8,2.53-52.71,4.76-62.04h.05c0-17.49.03-34.99-.01-52.48-.02-9.83-.06-9.62-9.6-9.26-3.61.14-4.28,1.39-4.27,4.7.12,36.82.07,73.64.11,110.46,0,8.96.08,8.73,8.95,8.63Z"></path><path fill="#262626" id="_13" data-name="13" class="cls-1" d="m292.61,468.18c-.51-3.02-11.35-.48-14.16,0,.51,46.85-.82,93.63.37,140.47,17.32-16.85,13.2-44.89,13.56-67.15.06-24.44.15-48.88.23-73.32Z"></path><path fill="#262626" id="_12" data-name="12" class="cls-1" d="m238.7,467.18c-1.12,1.06-12.99,101.79,14.09,141.76-4.99-20.44,3.97-138.28,2.76-139.78s-15.72-3.04-16.84-1.98Z"></path><path fill="#262626" id="_11" data-name="11" class="cls-1" d="m286.27,100.26h.02c0,17.98,0,35.95,0,53.93,0,8.7.03,8.5,8.52,8.9,4.08.19,5.4-.9,5.38-5.16-.15-36.45-.06-72.9-.08-109.35,0-9.22-.07-9.06-9.47-9.94-9.53-3.18-2.19,52.7-4.37,61.63Z"></path><path fill="#262626" id="_10" data-name="10" class="cls-1" d="m159.87,429.42c-5.26-2.36-14.86-8.4-16.33-7.32s0,50.96,0,76.08c1.64,15.83,8.02,29.86,16.38,43.87-.14-37.81.34-75.04-.05-112.63Z"></path><path fill="#262626" id="_9" data-name="9" class="cls-1" d="m391.86,427.19c.45-5.68-1.96-5.18-6.12-3.07-7.3,1.88-11.9,5.68-10.26,14.06.65,33.66.19,68.19-.25,101.48,23.97-32.61,14.62-74.66,16.63-112.48Z"></path><path fill="#262626" id="_8" data-name="8" class="cls-1" d="m173.72,162.23c6.95,4.95,12.01-.2,12.01-.2,0,0,2.93-112.14.42-115.01s-12.28-.34-13.23,2.8.81,112.41.81,112.41Z"></path><path fill="#262626" id="_6" data-name="6" class="cls-1" d="m361.72,438.19c.5-8.1-9.51.26-13.48.72-1.08,40.85,4.9,82.87-5.64,122.39,31.12-33.28,15.35-81.87,19.12-123.11Z"></path><path fill="#262626" id="_5" data-name="5" class="cls-1" d="m342.36,48.32s-.1,42.56-.07,63.83c0,16.03,0,32.06,0,48.08-.57,5.62,4.59,4.16,7.92,4.69.17.03.34.06.5.1,5.73.85,7.83,1.65,10.74,1.18.03-33.54.09-110.76.09-110.76-3.47-7.12-14.8-12.14-19.19-7.12Z"></path><path fill="#262626" id="_4" data-name="4" class="cls-1" d="m20.81,28.93h0c8.23-28.34,17.91-8.31,31.82,1.51t.01.01c13.29,15.28,41.63,47.21,41.63,47.21,0,0,21,21.25,22.43,25.19,5.85,20.57,1.11,45.59,1.16,68.46,0,1.86-.69,4.33,2.72,3.82l.4-.03c7.67-2.91,9.72-2.66,9.22-11.85-.42-24.74.44-68.89-.42-74.3-.31-20.75-46.44-78.27-66.04-83.41,0,0,44.38,44.28,54.12,84.54-17.02-20.38-33.99-44.78-52.09-62.87-5.57-8.16-21.21-20.72-25.4-23.95-10.64-8.42-22.48.91-28.88,11.41-.55.57-1.07,1.52-1.57,2.81-.05.09-.09.17-.13.26.04-.06.07-.12.1-.17C3.92,33.23,1.36,96.94.99,107.35c0,.09-.01.16-.01.24-2.09,26.71-1.06,53.21,5.26,79.47,4.22,17.3,16.88,28.92,14.3,45.57-1.86,28.81-7.47,58.37-3.7,87,2.87-8.09,5.57-15.72,8.28-23.35,5.62,24.16,9.91,47.25,19.43,70.04,3.71-11.73,1.96-29.24-2.3-41.96-14.97-35.72-4.75-101.86-9.14-113.55s-16.86-22.99-19.43-61.6,7.13-120.28,7.13-120.28Z"></path><path fill="#262626" id="_3" data-name="3" class="cls-1" d="m93.55,188.86c4.15-4.12,11.84-5.06,11.19-12.13-.18-20.79-.12-41.59.03-62.38-.09-9.03-39.03-33.85-48.22-39.04,11.76,22.33,30.58,44.07,36.25,68.77.74,14.84-1.4,30.36.75,44.79Z"></path><path fill="#262626" id="_2" data-name="2" class="cls-1" d="m430.36,113.89c.14,21.46.1,42.92.19,64.38-1.4,6.16,7.12,7.73,10.86,11.07,3.52-23.03-5.26-48.36,10.94-68.23v.02c7.94-15.04,17.23-29.88,26.25-43.88-1.74-3.5-51.06,32.35-48.23,36.64Z"></path><path fill="#262626" id="_1" data-name="1" class="cls-1" d="m528.09,27.22c-12.07-48.41-45.88-20.1-64.92,6.99-.1.1-.2.2-.29.31-16.23,16.93-29.34,37.58-45.48,53.91-5.54-32.01,38.13-57.56,51.75-82.36-24.97,10.83-42.98,31.6-59.82,52.1-5.07,7.04-4.68,29.08-4.68,29.08l.16,3.94.15,14.04s.66,34.36.26,59.36c.04,7.95.21,7.79,7.58,10.29,3.44,1.16,4.26.39,4.24-3.14l.31-58.99s.46-7.84,1.06-9.23c.61-1.39,4.68-5.57,4.68-5.57,0,0,38.81-42.5,57.26-65.35,5.63-3.74,8.88-10.16,14.97-13.59,0,0,4.74-2.45,8.33-2.14,3.59.32,5.77,2.37,5.77,2.37.64.77,2.08,3.01,2.08,3.01,4.69,5.43,9.06,62.2,9.06,62.2,2.24,10.49-.16,34.07-.16,34.07,0,0-3,37.64-7.08,56.04,0,0-10,29.44-13.77,44.25-1.28,37.99,5.07,77.5-10.08,113.4-2.28,11.39-.47,23.28-.76,34.87,10.5-22.37,15.47-46.28,18.71-70.68,5.32,4.65,5.96,15.8,10.02,23.9,3.03-32.49-2.25-62.44-3.96-94.4-.17-2.27-.42-4.53,1.27-6.64,17.75-25.97,20.45-89.66,20.45-89.66,2.75-62.6-7.11-102.38-7.11-102.38Z"></path></g><g id="mouth"><path fill="#262626" id="_2-2" data-name="2" class="cls-1" d="m232.48,332.99c-28.83,15.98-56.53,37.56-91.84,29.05,10.38,30.1,31.36,61.78,63.32,71.05,14.92,12.06,30.9,22.44,51.13,21.93,24.24,1.17,51.31.4,69.4-18.15,34.04-11.91,60.33-40.24,70.48-75.07-61.38,11.15-98.97-60.95-162.49-28.8h0Zm-37.45,90.61c22.18.89,43.25-5.85,66.51-8.44-38.93-12.77-74.21-63.72-13.41-72.62,76.71-9.25,100.53,35.37,25.99,72.69,24.69,3.31,43.35,9,68.47,8.12-77.38,25.29-69.44,27.99-147.56.26h0Z"></path><path fill="#262626" id="_1-2" data-name="1" class="cls-1" d="m237.34,356.37c-11.84,7.78-4.31,22.2,6.17,7.13,5.99-6.46,17.95-6.98,27.55-8.59,0,0-21.87-6.32-33.71,1.46Z"></path></g></g></svg>`, logo: `<svg width="182" height="38" viewBox="0 0 182 38" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.6122 37.2839C9.96684 37.2839 6.36151 35.7066 3.79617 32.5519C1.26551 29.3626 0.0001719 24.7172 0.0001719 18.6159C0.0001719 14.6639 0.693505 11.2839 2.08017 8.47591C3.50151 5.66791 5.39084 3.55324 7.74817 2.13191C10.1402 0.710574 12.7748 -9.27448e-05 15.6522 -9.27448e-05C17.9748 -9.27448e-05 19.9508 0.346575 21.5802 1.03991C23.2442 1.69858 24.8215 2.73858 26.3122 4.15991L22.9322 7.64391C21.8228 6.63858 20.6962 5.91058 19.5522 5.45991C18.4428 4.97457 17.1948 4.73191 15.8082 4.73191C13.0348 4.73191 10.7468 5.85857 8.94417 8.11191C7.17617 10.3306 6.29217 13.8319 6.29217 18.6159C6.29217 23.5386 6.98551 27.1092 8.37217 29.3279C9.79351 31.5119 11.9602 32.6039 14.8722 32.6039C17.0908 32.6039 19.0668 32.1012 20.8002 31.0959V21.2159H14.7162L14.0922 16.5879H26.6762V34.0079C24.8388 35.0479 22.9495 35.8626 21.0082 36.4519C19.1015 37.0066 16.9695 37.2839 14.6122 37.2839ZM35.4959 0.727907H41.4759V31.5639H57.5959L56.9199 36.6079H35.4959V0.727907ZM86.8515 5.30391H79.0515V31.9799H86.8515V36.6079H65.2195V31.9799H73.0195V5.30391H65.2195V0.727907H86.8515V5.30391ZM110.179 36.6079H104.147V5.61591H93.3312V0.727907H121.151L120.527 5.61591H110.179V36.6079ZM141.411 -9.27448e-05C143.768 -9.27448e-05 145.779 0.294574 147.443 0.883908C149.107 1.47324 150.702 2.39191 152.227 3.63991L149.107 7.38391C146.923 5.61591 144.444 4.73191 141.671 4.73191C138.759 4.73191 136.384 5.85857 134.547 8.11191C132.71 10.3306 131.791 13.8319 131.791 18.6159C131.791 23.3306 132.692 26.8146 134.495 29.0679C136.298 31.2866 138.707 32.3959 141.723 32.3959C143.456 32.3959 144.93 32.1359 146.143 31.6159C147.391 31.0612 148.622 30.2986 149.835 29.3279L152.747 33.0199C149.835 35.8626 146.091 37.2839 141.515 37.2839C138.43 37.2839 135.674 36.5732 133.247 35.1519C130.82 33.6959 128.914 31.5639 127.527 28.7559C126.175 25.9479 125.499 22.5679 125.499 18.6159C125.499 14.7332 126.192 11.3879 127.579 8.57991C129 5.77191 130.924 3.63991 133.351 2.18391C135.778 0.727907 138.464 -9.27448e-05 141.411 -9.27448e-05ZM175.451 20.2799H163.699V36.6079H157.667V0.727907H163.699V15.3399H175.451V0.727907H181.483V36.6079H175.451V20.2799Z" fill="white"></path></svg>`, visorFrame: `<svg id="vr_headset" data-name="vr_headset" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 535.69 608.94"><g id="vr_headset_outline" data-name="vr_headset_outline"><path fill="#00ffff" id="outline" class="cls-1" d="m459.84,240.57c-7.88-51.36-67.19-64.24-112.06-65.35l-160.93.13c-44.87,1.11-104.18,13.99-112.06,65.35-3.45,12.49,2.09,59.79,23.04,90.72,5.07,7.49,12.46,13.13,20.99,16.15,42.36,14.97,57.95,5.27,103.77-18.38,13.78-7.11,29.07-10.85,44.58-10.9h0c15.7-.05,31.19,3.7,45.14,10.9,45.62,23.55,61.23,33.19,103.51,18.24,8.53-3.01,15.92-8.66,20.99-16.15,20.95-30.92,26.49-78.23,23.04-90.72Zm-29.5,86.75c-4.77,6.45-11.73,11.25-19.67,13.86-39.34,12.92-54.72.86-96.01-20.18-14.71-7.5-31-11.41-47.51-11.37h0c-16.2.05-32.17,3.86-46.61,11.2-41.73,21.22-57.07,33.46-96.6,20.48-7.94-2.61-14.9-7.4-19.67-13.86-20.21-27.35-25.15-75.36-21.85-86.47,7.5-45.45,63.97-56.84,106.69-57.82l156.38-.13c42.72.98,99.19,12.38,106.69,57.82,3.3,11.11-1.64,59.12-21.85,86.47Z"></path></g></svg>`, visorLens: `<svg width="536" height="609" viewBox="0 0 536 609" fill="none" xmlns="http://www.w3.org/2000/svg"><g style="mix-blend-mode:plus-darker"><path d="M345.652 196.81C378.578 197.565 419.671 204.512 440.216 228.461C446.177 235.621 450.365 244.263 452.058 254.664C454.352 262.493 452.665 288.382 444.644 312.765C441.151 323.027 436.495 332.975 430.492 341.1H430.501C425.731 347.55 418.772 352.35 410.832 354.96C371.492 367.88 356.112 355.82 314.822 334.78C300.112 327.28 283.822 323.37 267.312 323.41C251.112 323.46 235.142 327.27 220.702 334.61C178.972 355.83 163.632 368.07 124.102 355.09C116.162 352.48 109.202 347.69 104.432 341.23C84.2221 313.88 79.2815 265.87 82.5815 254.76C90.0817 209.31 146.552 197.92 189.272 196.94L345.652 196.81Z" fill="black"></path></g></svg>` };
+const DOG_ASPECT = 535.69 / 608.94, LOGO_ASPECT = 182 / 38;
+const KIT = { w: 640, h: 200 };
+
+// ── The glitch, as design/glitch-art.js has it (its presets, rng and effectState, verbatim) ──
+const REF = 16.67;
+const MASCOT = { maxAberration: 5, aberrationEasing: 0.2, danceAmplitude: 2, danceFrequencyMultiplier: 2, maxSlices: 40, maxSliceOffset: 120, sliceDurationMs: 400, sliceTriggerChance: 0.008, sliceCooldownMs: 100, minSliceHeight: 1, maxSliceHeight: 24, extraOffsetChance: 0.5, maxExtraOffset: 50, flickerChancePerSlice: 0.1, splitTriggerChance: 0.005, maxSplitOffset: 25, splitDurationMs: 300, splitRatio: 0.3, splitJerkiness: 0.4, splitReturnEasing: 0.04, glitchTriggerChance: 0.02, maxGlitchOffset: 5, glitchDurationMs: 2000, glitchEasing: 0.2 };
+const LOGO = Object.assign({}, MASCOT, { maxAberration: 2, danceAmplitude: 1.2, danceFrequencyMultiplier: 2.5, maxSlices: 6, maxSliceOffset: 12, sliceDurationMs: 380, sliceCooldownMs: 120, minSliceHeight: 30, maxSliceHeight: 60, extraOffsetChance: 0.35, maxExtraOffset: 6, splitTriggerChance: 0.004, maxSplitOffset: 6, maxGlitchOffset: 2 });
+const PRESETS = { mascot: MASCOT, logo: LOGO };
+const CH = { blue: '#27C8F7', green: '#54FB43', pink: '#F941A4' };
+
+function overflowOf(c) {
+  const drift = c.danceAmplitude + c.maxGlitchOffset + c.maxAberration;
+  const split = c.maxSplitOffset * (1 + c.splitJerkiness * 1.1);
+  return { x: Math.ceil(drift + split + c.maxSliceOffset / 2 + c.maxExtraOffset), y: Math.ceil(drift) };
+}
+function rng(seed) {
+  if (seed == null || isNaN(seed)) return Math.random;
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function effectState(cfg, seed) {
+  const r = rng(seed), TP = Math.PI * 2;
+  let dX = r() * TP, dY = r() * TP, aX = r() * TP, aY = r() * TP;
+  let sliceRem = 0, sliceCd = 0, splitOn = false, splitEl = 0, tgX = 0, tgY = 0, gRem = 0;
+  const st = { aberrationX: 0, aberrationY: 0, danceX: 0, danceY: 0, activeSlices: [], splitRed: 0, splitGreen: 0, splitBlue: 0, glitchOffsetX: 0, glitchOffsetY: 0, update };
+  function update(dt) {
+    if (!(dt > 0) || dt > 200) return;
+    const sec = dt / 1000, f = cfg.danceFrequencyMultiplier, fs = dt / REF;
+    dX += sec * (0.5 + 0.5 * f); dY += sec * (0.5 + 0.5 * f);
+    st.danceX = Math.sin(dX) * cfg.danceAmplitude; st.danceY = Math.cos(dY) * cfg.danceAmplitude;
+    aX += sec * 1.4 * f; aY += sec * 1.1 * f;
+    st.aberrationX = Math.sin(aX + 0.5) * cfg.maxAberration; st.aberrationY = Math.sin(aY - 0.2) * cfg.maxAberration;
+    // slicing
+    if (sliceCd > 0) sliceCd -= dt;
+    if (sliceRem > 0) {
+      sliceRem -= dt;
+      for (const s of st.activeSlices) if (s.shouldFlicker) s.offsetX *= Math.pow(cfg.flickerChancePerSlice + r(), fs);
+      if (sliceRem <= 0) { st.activeSlices = []; sliceCd = cfg.sliceCooldownMs; }
+    } else if (!(sliceCd > 0) && r() < cfg.sliceTriggerChance * fs) {
+      const out = [], occ = [];
+      for (let i = 0; i < cfg.maxSlices; i++) {
+        const h = (cfg.minSliceHeight + Math.floor(r() * (cfg.maxSliceHeight - cfg.minSliceHeight + 1))) / 400;
+        const y = r() * (1 - h), e = y + h;
+        if (occ.some(([a, b]) => y < b && e > a)) continue;
+        let ox = (r() - 0.5) * cfg.maxSliceOffset;
+        if (r() < cfg.extraOffsetChance) ox += (r() - 0.5) * cfg.maxExtraOffset * 2;
+        out.push({ y, height: h, offsetX: ox, shouldFlicker: r() < cfg.flickerChancePerSlice }); occ.push([y, e]);
+      }
+      st.activeSlices = out; sliceRem = cfg.sliceDurationMs;
+    }
+    // channel split
+    if (splitOn) {
+      splitEl += dt;
+      const end = cfg.splitDurationMs * cfg.splitRatio;
+      if (splitEl < end) {
+        const b = cfg.maxSplitOffset, j = cfg.splitJerkiness * b;
+        st.splitRed = -b + (r() - 0.5) * 2 * j; st.splitGreen = b + (r() - 0.5) * 2 * j * 0.9; st.splitBlue = b + (r() - 0.5) * 2 * j * 1.1;
+      } else if (splitEl < cfg.splitDurationMs) {
+        const k = 1 - Math.pow(1 - cfg.splitReturnEasing, fs);
+        st.splitRed -= st.splitRed * k; st.splitGreen -= st.splitGreen * k; st.splitBlue -= st.splitBlue * k;
+      } else { splitOn = false; st.splitRed = st.splitGreen = st.splitBlue = 0; }
+    } else if (r() < cfg.splitTriggerChance * fs) { splitOn = true; splitEl = 0; }
+    if (gRem > 0) {
+      gRem -= dt;
+      const k = 1 - Math.pow(1 - cfg.glitchEasing, fs);
+      st.glitchOffsetX += (tgX - st.glitchOffsetX) * k; st.glitchOffsetY += (tgY - st.glitchOffsetY) * k;
+      if (gRem <= 0) { tgX = 0; tgY = 0; }
+      return;
+    }
+    if (Math.abs(st.glitchOffsetX) > 0.01 || Math.abs(st.glitchOffsetY) > 0.01) { const d = Math.pow(0.9, fs); st.glitchOffsetX *= d; st.glitchOffsetY *= d; }
+    else { st.glitchOffsetX = 0; st.glitchOffsetY = 0; }
+    if (r() < cfg.glitchTriggerChance * fs) { tgX = (r() - 0.5) * cfg.maxGlitchOffset * 2; tgY = (r() - 0.5) * cfg.maxGlitchOffset * 2; gRem = cfg.glitchDurationMs; }
+  }
+  return st;
+}
+
+const TP = Math.PI * 2;
+const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+const darkTheme = () => (document.documentElement.dataset.theme || 'dark') === 'dark';
+function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+
+// Rasters of the four vectors at a device size, loaded once each.
+const rasters = new Map(), pending = new Set();
+function need(name, w, h) {
+  w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+  const key = name + '|' + w + 'x' + h;
+  const hit = rasters.get(key);
+  if (hit) return hit;
+  if (!pending.has(key)) {
+    pending.add(key);
+    const svg = SVG[name].replace(/<svg\b([^>]*)>/i, (_m, a) => '<svg' + a.replace(/\s(width|height)\s*=\s*"[^"]*"/gi, '') + ' width="' + w + '" height="' + h + '" preserveAspectRatio="none">');
+    const img = new Image();
+    img.onload = () => { const c = mk(w, h); c.getContext('2d').drawImage(img, 0, 0, w, h); rasters.set(key, c); pending.delete(key); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  return null;
+}
+const tints = new WeakMap();
+function tint(src, color) {
+  let m = tints.get(src); if (!m) { m = new Map(); tints.set(src, m); }
+  let c = m.get(color);
+  if (!c) {
+    c = mk(src.width, src.height); const x = c.getContext('2d');
+    x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+    m.set(color, c);
+  }
+  return c;
+}
+// A tint of a canvas that changes every frame (a composed frame), into a reused buffer.
+const liveTints = new Map();
+function tintLive(src, color, slot) {
+  let c = liveTints.get(slot);
+  if (!c || c.width !== src.width || c.height !== src.height) { c = mk(src.width, src.height); liveTints.set(slot, c); }
+  const x = c.getContext('2d');
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+const buffers = new Map();
+function buffer(slot, w, h) {
+  let c = buffers.get(slot);
+  if (!c || c.width !== Math.round(w) || c.height !== Math.round(h)) { c = mk(w, h); buffers.set(slot, c); }
+  return c;
+}
+
+// ── The glitch on a loop ──
+// The same effect as effectState, read at a time t of a loop L ms long instead of stepped forever: the dance and the
+// aberration turn a whole number of times per loop, nearest the preset's own speed; a burst of slices and a channel split
+// start at the moments given, generated and flickered by the preset's own code from their own seed.
+function sliceBurst(cfg, seed, elapsed) {
+  const r = rng(seed), out = [], occ = [];
+  for (let i = 0; i < cfg.maxSlices; i++) {
+    const h = (cfg.minSliceHeight + Math.floor(r() * (cfg.maxSliceHeight - cfg.minSliceHeight + 1))) / 400;
+    const y = r() * (1 - h), e = y + h;
+    if (occ.some(([a, b]) => y < b && e > a)) continue;
+    let ox = (r() - 0.5) * cfg.maxSliceOffset;
+    if (r() < cfg.extraOffsetChance) ox += (r() - 0.5) * cfg.maxExtraOffset * 2;
+    out.push({ y, height: h, offsetX: ox, shouldFlicker: r() < cfg.flickerChancePerSlice }); occ.push([y, e]);
+  }
+  for (let k = 0, n = Math.floor(elapsed / REF); k < n; k++) for (const s of out) if (s.shouldFlicker) s.offsetX *= cfg.flickerChancePerSlice + r();
+  return out;
+}
+function channelSplit(cfg, seed, elapsed) {
+  const r = rng(seed), end = cfg.splitDurationMs * cfg.splitRatio, b = cfg.maxSplitOffset, j = cfg.splitJerkiness * b;
+  let R = 0, G = 0, B = 0;
+  for (let k = 1, n = Math.floor(elapsed / REF); k <= n; k++) {
+    const el = k * REF;
+    if (el < end) { R = -b + (r() - 0.5) * 2 * j; G = b + (r() - 0.5) * 2 * j * 0.9; B = b + (r() - 0.5) * 2 * j * 1.1; }
+    else if (el < cfg.splitDurationMs) { const q = cfg.splitReturnEasing; R -= R * q; G -= G * q; B -= B * q; }
+    else { R = G = B = 0; }
+  }
+  return [R, G, B];
+}
+function loopState(cfg, seed, t, L, ev = {}) {
+  const r = rng(seed), f = cfg.danceFrequencyMultiplier, sec = L / 1000, ph = TP * t / L;
+  const dX = r() * TP, dY = r() * TP, aX = r() * TP, aY = r() * TP;
+  const turns = (w) => Math.max(1, Math.round(sec * w / TP));
+  const calm = ev.calm == null ? 1 : ev.calm;
+  const st = { danceX: 0, danceY: 0, aberrationX: 0, aberrationY: 0, activeSlices: [], splitRed: 0, splitGreen: 0, splitBlue: 0, glitchOffsetX: 0, glitchOffsetY: 0 };
+  st.danceX = Math.sin(dX + turns(0.5 + 0.5 * f) * ph) * cfg.danceAmplitude * calm;
+  st.danceY = Math.cos(dY + turns(0.5 + 0.5 * f) * ph) * cfg.danceAmplitude * calm;
+  st.aberrationX = Math.sin(aX + turns(1.4 * f) * ph + 0.5) * cfg.maxAberration * calm;
+  st.aberrationY = Math.sin(aY + turns(1.1 * f) * ph - 0.2) * cfg.maxAberration * calm;
+  for (const b of ev.bursts || []) { const e = t - b.at; if (e >= 0 && e < (b.dur || cfg.sliceDurationMs)) st.activeSlices = sliceBurst(b.cfg || cfg, b.seed, e); }
+  for (const s of ev.splits || []) { const e = t - s.at; const c = s.cfg || cfg; if (e >= 0 && e < c.splitDurationMs) [st.splitRed, st.splitGreen, st.splitBlue] = channelSplit(c, s.seed, e); }
+  return st;
+}
+const stillLogo = (() => { const fx = effectState(LOGO, 3); for (let k = 0; k < 645; k++) fx.update(REF); return fx; })();
+const anyMotion = (st) => st.activeSlices.length || st.splitRed || st.splitGreen || st.splitBlue || st.aberrationX || st.aberrationY || st.danceX || st.danceY;
+
+// ── Drawing a glitched piece: glitch-art's layer() and drawFrame(), on a buffer of its own ──
+// `src` is the vector rastered at the piece's device size; the piece stands at x, y (kit units), w × h, and one effect
+// pixel is `zoom` kit units, so a larger piece keeps the same picture. `pad` widens the buffer for a large split.
+function glitchPiece(ctx, S, src, color, x, y, w, h, st, zoom, slot, pad = 0) {
+  const dpr = S * zoom, we = w / zoom, he = h / zoom;
+  const ovx = 160 + pad, ovy = 24 + pad;
+  const fw = we + ovx * 2, fh = he + ovy * 2;
+  const fx = buffer(slot, fw * dpr, fh * dpr), fctx = fx.getContext('2d');
+  const sc = buffer(slot + ':s', fw * dpr, fh * dpr), sctx = sc.getContext('2d');
+  fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.globalCompositeOperation = 'source-over'; fctx.clearRect(0, 0, fx.width, fx.height);
+  fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const snap = (v) => Math.round(v * dpr) / dpr;
+  const layer = (image, dx, dy, op) => {
+    const ox = ovx + dx, oy = ovy + dy, slices = st.activeSlices;
+    if (!slices.length) { fctx.globalCompositeOperation = op; fctx.drawImage(image, ox, oy, we, he); return; }
+    sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, sc.width, sc.height);
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.drawImage(image, ox, oy, we, he);
+    const bands = slices.map((s) => { const t = snap(oy + s.y * he), b = snap(oy + (s.y + s.height) * he); return { t, sz: Math.max(b - t, 1 / dpr), off: s.offsetX }; });
+    sctx.globalCompositeOperation = 'destination-out'; sctx.fillStyle = '#000';
+    for (const b of bands) sctx.fillRect(0, b.t, fw, b.sz);
+    sctx.globalCompositeOperation = 'source-over';
+    for (const b of bands) { sctx.save(); sctx.beginPath(); sctx.rect(0, b.t, fw, b.sz); sctx.clip(); sctx.drawImage(image, ox + b.off, oy, we, he); sctx.restore(); }
+    fctx.globalCompositeOperation = op; fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.drawImage(sc, 0, 0); fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  const gx = st.danceX + st.glitchOffsetX, gy = st.danceY + st.glitchOffsetY, op = darkTheme() ? 'lighter' : 'multiply';
+  if (anyMotion(st)) {
+    layer(tint(src, tok('brand-blue')), gx + st.aberrationY + st.splitBlue, gy - st.aberrationX, op);
+    layer(tint(src, tok('brand-green')), gx - st.aberrationX + st.splitGreen, gy - st.aberrationY, op);
+    layer(tint(src, tok('brand-pink')), gx + st.aberrationX + st.splitRed, gy + st.aberrationY, op);
+  }
+  layer(tint(src, color), 0, 0, 'source-over');
+  fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(fx, (x - ovx * zoom) * S, (y - ovy * zoom) * S);
+}
+
+// The wordmark at height h (kit units): the 48 of the top bar and K40, under zoom h / 48.
+function wordmark(ctx, S, x, y, h, st, slot = 'logo') {
+  const w = h * LOGO_ASPECT, src = need('logo', w * S, h * S);
+  if (!src) return false;
+  glitchPiece(ctx, S, src, tok('fg'), x, y, w, h, st, h / 48, slot);
+  return true;
+}
+function line(ctx, S, x, y, size, lh, color) {
+  ctx.save(); ctx.font = `400 ${size * S}px "Tektur Banner"`; ctx.fillStyle = color || tok('strong-muted'); ctx.textBaseline = 'middle';
+  ctx.fillText('VPN client', x * S, (y + lh / 2) * S); ctx.restore();
+}
+
+// The visor, F4's: its 168 × 84 box scaled to 1.2 · D / 168 on the dog, 0.2946 · D from the dog's top; the frame and the
+// lens are the dog-sized vectors masked to cover the box, the lens in the box's top 90 %. Empty: no word, no loader.
+function visor(ctx, S, dogX, dogY, D, frameColor) {
+  const vs = 1.2 * D / 168, vw = 168 * vs, vx = dogX + D / 2 - vw / 2, vy = dogY + 0.2946 * D;
+  const aw = 168 * vs, ah = 608.94 * (168 / 535.69) * vs;
+  const frame = need('visorFrame', aw * S, ah * S), lens = need('visorLens', aw * S, ah * S);
+  if (!frame || !lens) return false;
+  const part = (img, color, boxH) => {
+    ctx.save(); ctx.beginPath(); ctx.rect(vx * S, vy * S, vw * S, boxH * vs * S); ctx.clip();
+    ctx.drawImage(tint(img, color), vx * S, (vy + (boxH * vs - ah) / 2) * S, aw * S, ah * S); ctx.restore();
+  };
+  part(frame, frameColor || tok('brand-blue'), 84);
+  part(lens, tok('accent-bg-blue'), 84 * 0.9);
+  return true;
+}
+// The idle dog, glitched by `st` (null: still), and its empty visor over it, which the glitch does not touch (as in F4).
+function mascot(ctx, S, x, y, D, st, frameColor, slot = 'dog') {
+  const H = D / DOG_ASPECT, src = need('dog', D * S, H * S);
+  if (!src) return false;
+  if (st) glitchPiece(ctx, S, src, tok('accent-bg-blue'), x, y, D, H, st, D / 217, slot, 40);
+  else ctx.drawImage(tint(src, tok('accent-bg-blue')), x * S, y * S, D * S, H * S);
+  return visor(ctx, S, x, y, D, frameColor);
+}
+function ground(ctx, S) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = tok('bg'); ctx.fillRect(0, 0, KIT.w * S, KIT.h * S); }
+
+const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
+function mix(a, b, k) { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * k)).join(',')})`; }
+// F4's hover cycle, gl-visor-frame: blue → gold → pink → green → blue, linear, 3 s.
+function visorCycle(t) {
+  const stops = ['brand-blue', 'brand-gold', 'brand-pink', 'brand-green', 'brand-blue'].map(tok);
+  const p = ((t % 3000) / 3000) * 4, i = Math.floor(p);
+  return mix(stops[i], stops[i + 1], p - i);
+}
+
+// ── 1 · Сигнал: one signal through the whole image ──
+// Round 3's pair, larger, and the wordmark alive with the app's glitch; when it bursts, the same rows tear through the
+// dog at the same offsets and its channels split with it — one signal, not two pictures side by side.
+const D1 = (() => {
+  const D = 144, H = D / DOG_ASPECT, LH = 56, LW = LH * LOGO_ASPECT, gap = 48;
+  const left = (KIT.w - (D + gap + LW)) / 2, dogY = (KIT.h - H) / 2, colY = (KIT.h - (LH + 16 + 28)) / 2, colX = left + D + gap;
+  const L = 4000;
+  const ev = { bursts: [{ at: 1150, seed: 31, dur: 240 }, { at: 2550, seed: 11 }, { at: 3000, seed: 17, dur: 200 }], splits: [{ at: 1150, seed: 32 }, { at: 2550, seed: 12 }] };
+  // The wordmark's slices carried onto the dog: the same frame rows, the same shift in kit units.
+  function carried(ls) {
+    const lz = LH / 48, dz = D / 217, map = (v) => v * lz / dz;
+    const slices = ls.activeSlices.map((s) => ({ y: (colY + s.y * LH - dogY) / H, height: s.height * LH / H, offsetX: map(s.offsetX) * 2.2, shouldFlicker: false }));
+    const hit = slices.length || ls.splitRed || ls.splitGreen || ls.splitBlue;
+    return { danceX: 0, danceY: 0, glitchOffsetX: 0, glitchOffsetY: 0, activeSlices: slices,
+      aberrationX: hit ? map(ls.aberrationX) * 2 : 0, aberrationY: hit ? map(ls.aberrationY) * 2 : 0,
+      splitRed: map(ls.splitRed) * 2, splitGreen: map(ls.splitGreen) * 2, splitBlue: map(ls.splitBlue) * 2 };
+  }
+  function draw(ctx, S, t, still) {
+    ground(ctx, S);
+    const ls = still ? stillLogo : loopState(LOGO, 3, t, L, ev);
+    let ok = mascot(ctx, S, left, dogY, D, carried(ls));
+    ok = wordmark(ctx, S, colX, colY, LH, ls) && ok;
+    line(ctx, S, colX, colY + LH + 16, 20, 28);
+    return ok;
+  }
+  return { id: 1, slug: 'signal', L, draw, stillAt: 0, keys: [700, 2620, 3050],
+    name: '1 · Сигнал', idea: 'Пара третьего круга, крупнее, на одном сигнале. Знак живёт глитчем приложения (танец и аберрация пресета logo), и когда он срывается всплеском срезов, те же строки кадра рвутся и сквозь пса, на тот же сдвиг, и каналы расходятся у обоих — одна картинка, а не две рядом.',
+    moves: ['Танец и аберрация знака всё время, мелко, как в шапке приложения.', 'Три всплеска за круг 4 с: 1,15 с, 2,55 с (с расколом каналов), 3,0 с; срезы знака продолжаются сквозь пса в тех же строках.', 'Пёс сам не глитчит: его рвёт только сигнал знака, поэтому он остаётся маскотом в ожидании.'],
+    still: ['Заставка — кадр третьего круга (seed 3, шаг 645), и его срезы продолжены сквозь визор пса: даже неподвижный баннер показывает разрыв сигнала.'],
+    rejected: ['Свой глитч пса (пресет mascot, 40 срезов до ±110): это арт подключённого состояния, а картинка ни к чему не подключена.', 'Сдвиг сквозь пса в масштабе знака как есть (×1): на псе 144 он почти не виден; взят ×2,2.'] };
+})();
+
+// ── 2 · Крупный план: the mask up close ──
+// The dog large and cropped by the frame, its visor the image's one focal point; the glitch's three channels drift round
+// it as light, and the visor's frame runs F4's own hover cycle through the four brand colours.
+const D2 = (() => {
+  const D = 260, H = D / DOG_ASPECT, vs = 1.2 * D / 168;
+  const dogX = 520 - D / 2, dogY = 100 - (0.2946 * D + 84 * vs / 2);
+  const LH = 56, colX = 48, colY = (KIT.h - (LH + 16 + 28)) / 2;
+  const L = 3000;
+  function draw(ctx, S, t, still) {
+    ground(ctx, S);
+    const st = loopState(MASCOT, 5, still ? 1080 : t, L, { calm: 1.6 });
+    let ok = mascot(ctx, S, dogX, dogY, D, st, still ? tok('brand-blue') : visorCycle(t));
+    ok = wordmark(ctx, S, colX, colY, LH, stillLogo) && ok;
+    line(ctx, S, colX, colY + LH + 16, 20, 28);
+    return ok;
+  }
+  return { id: 2, slug: 'close-up', L, draw, stillAt: 0, keys: [0, 1000, 2000],
+    name: '2 · Крупный план', idea: 'Маска крупно: пёс 260 на холсте 200, обрезан краями кадра сверху, снизу и справа, визор — единственный фокус. Вокруг тёмного пса медленно дрейфуют три канала глитча — синий, зелёный, розовый — как контровой свет, а рамка визора идёт по кругу четырёх цветов бренда, как в hover F4.',
+    moves: ['Рамка визора: brand-blue → gold → pink → green за 3 с, линейно — анимация gl-visor-frame из F4, круг баннера — один её круг.', 'Каналы пса: танец и аберрация пресета mascot в масштабе пса (D / 217), ×1,6, без срезов — дышит, но не рвётся.', 'Знак неподвижен: кадр третьего круга.'],
+    still: ['Заставка: рамка в brand-blue (ожидание), каналы стоят на моменте 1,08 с.'],
+    rejected: ['Мягкое свечение или размытие за псом: в системе размытия нет нигде, свет здесь — сами каналы глитча, с жёсткими краями.', 'Знак поверх пса: визор и знак спорили бы за фокус; знак слева на чистом чёрном.', 'Срезы на крупном псе: на 260 они рвут маску пополам, и визор перестаёт читаться.'] };
+})();
+
+// ── 3 · Полосы: the dog's stripes run on as lines ──
+// The dog is drawn in stripes; here they run on to the frame's edges, and pulses in the loader's four colours flow down
+// them, light each stripe of the dog as they pass, vanish behind the visor and come out under it.
+const D3 = (() => {
+  const D = 120, H = D / DOG_ASPECT, dogX = 472 - D / 2, dogY = (KIT.h - H) / 2;
+  const LH = 56, colX = 48, colY = (KIT.h - (LH + 16 + 28)) / 2;
+  const L = 4000, PL = 40;
+  let cols = null, colsS = 0;
+  // Columns: the runs of the dog's stripes across a row through the forehead and one through the chin, each with the
+  // row where its stripe ends (top) or begins (bottom), read off the raster.
+  function findCols(S) {
+    if (cols && colsS === S) return cols;
+    const src = need('dog', D * S, H * S); if (!src) return null;
+    const w = src.width, h = src.height, data = src.getContext('2d').getImageData(0, 0, w, h).data;
+    const a = (x, y) => data[(y * w + x) * 4 + 3];
+    const runs = (fy, x0, x1) => { const y = Math.round(fy * h), out = []; let s = -1;
+      for (let x = Math.round(x0 * w); x <= Math.round(x1 * w); x++) { const on = a(x, y) > 128; if (on && s < 0) s = x; if (!on && s >= 0) { out.push([s, x - 1, y]); s = -1; } }
+      return out; };
+    const top = runs(0.17, 0.3, 0.7).map(([s, e, y]) => { const cx = Math.round((s + e) / 2); let yy = y; while (yy > 0 && a(cx, yy - 1) > 128) yy--; return { x: (s + e + 1) / 2 / S, w: (e - s + 1) / S, end: yy / S }; });
+    const bot = runs(0.84, 0.22, 0.78).map(([s, e, y]) => { const cx = Math.round((s + e) / 2); let yy = y; while (yy < h - 1 && a(cx, yy + 1) > 128) yy++; return { x: (s + e + 1) / 2 / S, w: (e - s + 1) / S, end: yy / S }; });
+    cols = { top, bot }; colsS = S; return cols;
+  }
+  const COLOURS = ['brand-gold', 'brand-pink', 'brand-blue', 'brand-green'];
+  // Pulses: each enters at the top on a forehead stripe and leaves at the bottom on the chin stripe nearest it.
+  const pulses = [];
+  { const r = rng(85); for (let i = 0; i < 20; i++) pulses.push({ col: i, phase: r(), turns: r() < 0.35 ? 2 : 1, colour: COLOURS[i % 4] }); }
+  function draw(ctx, S, t, still) {
+    ground(ctx, S);
+    const c = findCols(S); if (!c) return false;
+    const mat = tok('accent-bg-blue'), src = need('dog', D * S, H * S);
+    // The stripes' continuation: from the top edge down to each forehead stripe, from each chin stripe down to the bottom edge.
+    ctx.fillStyle = mat;
+    for (const k of c.top) ctx.fillRect((dogX + k.x - k.w / 2) * S, 0, k.w * S, (dogY + k.end + 1) * S);
+    for (const k of c.bot) ctx.fillRect((dogX + k.x - k.w / 2) * S, (dogY + k.end - 1) * S, k.w * S, (KIT.h - dogY - k.end + 1) * S);
+    ctx.drawImage(tint(src, mat), dogX * S, dogY * S, D * S, H * S);
+    // Light: each pulse a head and two dimmer steps behind it, laid on a buffer and kept only where there is material.
+    const lb = buffer('light', KIT.w * S, KIT.h * S), lx = lb.getContext('2d');
+    lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lb.width, lb.height);
+    const span = KIT.h + PL * 2, mid = dogY + 0.2946 * D + 40 * (1.2 * D / 168);
+    const tt = still ? 0 : t;
+    for (const p of pulses) {
+      const top = c.top[p.col % c.top.length];
+      const bot = c.bot.reduce((m, k) => Math.abs(k.x - top.x) < Math.abs(m.x - top.x) ? k : m, c.bot[0]);
+      const head = -PL + (((tt / L) * p.turns + p.phase) % 1) * span;
+      const k = head < mid ? top : bot, x = dogX + k.x, w = k.w * 1.8;
+      lx.fillStyle = tok(p.colour);
+      [[0, 14, 1], [14, 12, 0.55], [26, 12, 0.25]].forEach(([o, len, a]) => { lx.globalAlpha = a; lx.fillRect((x - w / 2) * S, (head - o - len) * S, w * S, len * S); });
+      lx.globalAlpha = 1;
+    }
+    // Keep the light on the material: the lines and the dog.
+    const mk2 = buffer('matter', KIT.w * S, KIT.h * S), mx = mk2.getContext('2d');
+    mx.globalCompositeOperation = 'source-over'; mx.clearRect(0, 0, mk2.width, mk2.height); mx.fillStyle = '#000';
+    for (const k of c.top) mx.fillRect((dogX + k.x - k.w / 2) * S, 0, k.w * S, (dogY + k.end + 1) * S);
+    for (const k of c.bot) mx.fillRect((dogX + k.x - k.w / 2) * S, (dogY + k.end - 1) * S, k.w * S, (KIT.h - dogY - k.end + 1) * S);
+    mx.drawImage(src, dogX * S, dogY * S, D * S, H * S);
+    lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mk2, 0, 0); lx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(lb, 0, 0);
+    let ok = visor(ctx, S, dogX, dogY, D);
+    ok = wordmark(ctx, S, colX, colY, LH, stillLogo) && ok;
+    line(ctx, S, colX, colY + LH + 16, 20, 28);
+    return ok;
+  }
+  return { id: 3, slug: 'stripes', L, draw, stillAt: 0, keys: [0, 1700, 2600],
+    name: '3 · Полосы', idea: 'Пёс нарисован полосами — здесь они продолжаются до краёв кадра: со лба вверх, с подбородка вниз, тем же цветом и той же толщиной, так что пёс соткан из линий баннера. По линиям сверху вниз бегут импульсы четырёх цветов лоадера, зажигают полосы пса, когда проходят сквозь него, исчезают за визором и выходят под ним.',
+    moves: ['20 импульсов за круг 4 с, у части — два прохода; голова 14 и две ступени по 12 тише за ней, без градиента.', 'Импульс зажигает только полосу, по которой идёт: свет обрезан по линиям и по псу.', 'Знак неподвижен: кадр третьего круга; движение — свет по маскоту.'],
+    still: ['Заставка — начало круга: импульсы на линиях над и под псом, и полосы пса, которые они зажигают.'],
+    rejected: ['Линии на всю ширину кадра: штрихкод за знаком мешал читать его; линии только там, где продолжаются полосы пса.', 'Импульсы вверх, к ушам: тогда свет уходит от визора, а не проходит сквозь маску.', 'Цвет линий border: они спорили бы с псом; линии — его же accent-bg-blue.'] };
+})();
+
+// ── 4 · Сборка: the banner assembles itself out of slices ──
+// The image arrives as bands of itself, shifted far apart with their channels split, and settles into place; holds, the
+// wordmark glitches once as the app's does, then the bands tear away and it assembles again.
+const D4 = (() => {
+  const D = 136, H = D / DOG_ASPECT, LH = 56, LW = LH * LOGO_ASPECT, gap = 48;
+  const left = (KIT.w - (D + gap + LW)) / 2, dogY = (KIT.h - H) / 2, colY = (KIT.h - (LH + 16 + 28)) / 2, colX = left + D + gap;
+  const L = 5200, OUT0 = 3000, OUT1 = 3500, IN0 = 3700, IN1 = 4900;
+  const bands = [];
+  { const r = rng(404); let y = 0; while (y < KIT.h) { const h = Math.min(KIT.h - y, 2 + Math.floor(r() * 15)); bands.push({ y, h, dir: r() < 0.5 ? -1 : 1, far: 90 + r() * 520, din: r() * 520, dout: r() * 260 }); y += h; } }
+  const ease = (p) => p * p * (3 - 2 * p);
+  function offsets(t) {
+    const q = Math.floor(t / 40) * 40;
+    if (q < OUT0) return null;
+    return bands.map((b) => {
+      if (q < OUT1 + 200) { const p = Math.min(1, Math.max(0, (q - OUT0 - b.dout) / (OUT1 - OUT0 - 60))); return b.dir * b.far * p * p; }
+      const p = Math.min(1, Math.max(0, (q - IN0 - b.din) / (IN1 - IN0 - 520)));
+      return b.dir * b.far * (1 - ease(p));
+    });
+  }
+  function split(t) {
+    if (t < OUT0) return 0;
+    if (t < OUT1) return 10 * (t - OUT0) / (OUT1 - OUT0);
+    if (t < IN1) return 10 * (1 - (t - OUT1) / (IN1 - OUT1));
+    return 0;
+  }
+  const ev = { bursts: [{ at: 1500, seed: 21 }], splits: [{ at: 1500, seed: 22 }] };
+  function draw(ctx, S, t, still) {
+    const comp = buffer('comp', KIT.w * S, KIT.h * S), cx = comp.getContext('2d');
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, comp.width, comp.height);
+    const ls = still ? stillLogo : loopState(LOGO, 3, t, L, ev);
+    let ok = mascot(cx, S, left, dogY, D, null);
+    ok = wordmark(cx, S, colX, colY, LH, ls, 'logo4') && ok;
+    line(cx, S, colX, colY + LH + 16, 20, 28);
+    ground(ctx, S);
+    const offs = still ? null : offsets(t);
+    if (!offs) { ctx.drawImage(comp, 0, 0); return ok; }
+    const sp = split(t), op = darkTheme() ? 'lighter' : 'multiply';
+    const ch = sp > 0.2 ? [['brand-blue', sp], ['brand-green', -sp * 0.6], ['brand-pink', -sp]].map(([n, d]) => [tintLive(comp, tok(n), n), d]) : [];
+    bands.forEach((b, i) => {
+      const sy = b.y * S, sh = b.h * S;
+      for (const [img, d] of ch) { ctx.globalCompositeOperation = op; ctx.drawImage(img, 0, sy, img.width, sh, (offs[i] + d * b.dir) * S, sy, img.width, sh); }
+      ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(comp, 0, sy, comp.width, sh, offs[i] * S, sy, comp.width, sh);
+    });
+    ctx.globalCompositeOperation = 'source-over';
+    return ok;
+  }
+  return { id: 4, slug: 'assembly', L, draw, stillAt: 0, keys: [1560, 3250, 4100],
+    name: '4 · Сборка', idea: 'Баннер собирается из срезов глитча: полосы самой картинки, разнесённые далеко в стороны с расколотыми каналами, съезжаются ступенями и встают на место. Держится 3 с, знак один раз срывается своим глитчем, потом полосы снова разлетаются, и картинка собирается заново.',
+    moves: ['0–3 с — собран: знак танцует, в 1,5 с — один всплеск срезов и раскол каналов, как в приложении.', '3,0–3,5 с — полосы разлетаются, каналы расходятся до 10; 3,7–4,9 с — съезжаются ступенями по 40 мс, каждая со своей задержкой.', 'Первый кадр GIF и WebP — собранный баннер, так что README при загрузке не показывает обломков.'],
+    still: ['Заставка — собранный баннер со знаком третьего круга: в превью ссылки и при выключенном движении.'],
+    rejected: ['Начинать круг с пустого кадра: README и Telegram при загрузке показали бы чёрный прямоугольник.', 'Плавный съезд без ступеней: читался как слайд-шоу, а не как сигнал, который ловится.', 'Сборка из вертикальных полос пса: на 136 их меньше двадцати, и сборка выходила жалюзи.'] };
+})();
+
+const DIRS = [D1, D2, D3, D4];
+
+// ── Export: frames at a scale and theme, for the PNG still and the animated WebP ──
+async function prepare(id, S) {
+  const d = DIRS[id - 1], c = mk(KIT.w * S, KIT.h * S), x = c.getContext('2d');
+  await document.fonts.load(`400 ${16 * S}px "Tektur Banner"`);
+  for (let i = 0; i < 200; i++) { if (d.draw(x, S, 0, true) && d.draw(x, S, 0, false) && !pending.size) return true; await new Promise((r) => setTimeout(r, 30)); }
+  return false;
+}
+function frame(id, t, S, still) {
+  const d = DIRS[id - 1], c = buffer('export', KIT.w * S, KIT.h * S), x = c.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  d.draw(x, S, t, still);
+  return c.toDataURL('image/png');
+}
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  document.querySelectorAll('[data-theme-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themePick === name)));
+}
+window.BANNER = { DIRS: DIRS.map((d) => ({ id: d.id, slug: d.slug, L: d.L, keys: d.keys })), prepare, frame, setTheme };
+
+// ── The live page ──
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const list = (xs) => '<ul>' + xs.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul>';
+document.getElementById('dirs').innerHTML = DIRS.map((d) => `
+  <section class="dir" id="dir-${d.id}">
+    <h2>${esc(d.name)}</h2>
+    <p class="idea">${esc(d.idea)}</p>
+    <div class="stage"><canvas data-dir="${d.id}" width="1280" height="400" aria-label="${esc(d.name)}"></canvas></div>
+    <div class="notes">
+      <div><h3>Что движется</h3>${list(d.moves)}</div>
+      <div><h3>Кадр-заставка</h3>${list(d.still)}</div>
+      <div><h3>Отвергнуто</h3>${list(d.rejected)}</div>
+    </div>
+  </section>`).join('');
+const canvases = [...document.querySelectorAll('canvas[data-dir]')];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let start = performance.now(), paused = reduce, still = reduce, pausedAt = 0;
+const pauseBtn = document.getElementById('pause'), stillBtn = document.getElementById('still');
+function sync() { pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.textContent = paused ? 'Пуск' : 'Пауза'; stillBtn.setAttribute('aria-pressed', String(still)); }
+const S = Math.min(4, 2 * Math.max(1, window.devicePixelRatio || 1));
+function tick(now) {
+  const el = paused ? pausedAt : now - start;
+  for (const c of canvases) {
+    const d = DIRS[+c.dataset.dir - 1];
+    if (c.width !== KIT.w * S) { c.width = KIT.w * S; c.height = KIT.h * S; }
+    const r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue;
+    const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); d.draw(x, S, el % d.L, still);
+  }
+  requestAnimationFrame(tick);
+}
+document.getElementById('replay').addEventListener('click', () => { start = performance.now(); pausedAt = 0; if (paused) { paused = false; } still = false; sync(); });
+pauseBtn.addEventListener('click', () => { if (paused) { start = performance.now() - pausedAt; paused = false; } else { pausedAt = performance.now() - start; paused = true; } sync(); });
+stillBtn.addEventListener('click', () => { still = !still; sync(); });
+document.querySelectorAll('[data-theme-pick]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themePick)));
+sync();
+// Every vector rastered at the page's scale before the first frame, so no frame draws the line without its art.
+Promise.all(DIRS.map((d) => prepare(d.id, S))).then(() => { start = performance.now(); requestAnimationFrame(tick); });
+})();
+</script>
+</body>
+</html>

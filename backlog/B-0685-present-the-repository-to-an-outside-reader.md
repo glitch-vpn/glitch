@@ -81,3 +81,15 @@ page, and its link goes into the README and the issue templates.
   links use `example.net`. Angle 5 stays the fallback; angles 2 and 4 go.
   Weighed: right on each point; a plate that cuts the glitch reads as a fault, a full overlay lets the links cross the
   whole banner while keeping the wordmark legible, and three screens without frames or space read as one image.
+
+## Decision, 2026-12-08 (the person, q152)
+- **K52 is approved as round 6 drew it**: the config-links banner (dark and light, animated with a still for motion
+  off), the screenshots block in device frames, and the social preview. Weighed: right; it says what the client is
+  without a word, as no client of this kind does, and every point of q151 is met. The shared status bar's new
+  `allowance` value defaults to the exact values it replaced, so SS1, SM1 and their siblings draw as before (checked in
+  the diff).
+- **The screenshots show a different Home on each device** (the person asked why every one showed Power Comet): the
+  phone the default Button Home with the Glitch Dog (SM33), the desktop the List Home (LS2), the TV Power Comet
+  (TV89). Round 6 showed Power Comet everywhere because round 5's brief kept the mascot out of the banner's idea and
+  the screenshots followed it. Weighed: right; the screenshots show the app as people will see it, and three Homes at
+  once say there is a choice. The screenshots specimen stays a proposal until the person answers q153.
