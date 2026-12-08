@@ -102,3 +102,13 @@ page, and its link goes into the README and the issue templates.
   text; «Supports Remnawave subscriptions» is the kind of line they want. Clash YAML is out until a walk confirms it,
   and xray JSON is not built (B-0178). Weighed: right; a reader looks for the few things that set a client's reach —
   the panels it reads, the protocols — and an inventory buries them. The rule is in AGENTS.md, *How copy reads*.
+
+## Decision, 2026-12-08 (the person, q154)
+- **The README is approved**: the banner, «Glitch is a VPN client.», the screenshots, the person's features as plain
+  lines (protocols, Remnawave subscriptions, logs and the Routing Inspector, three Home layouts, two routing modes,
+  diagnostics for chosen groups, provider announcements with push and no Firebase, disguise as another app, no
+  telemetry), Download, Build from source, Contributing, Security, a Licence section that names `libglitchcore`, and
+  Acknowledgements to the upstream projects. No engine is named outside the acknowledgements and the licence: which
+  engines carry a protocol is the core's and differs by platform. Weighed: right; every line is one the person chose
+  or a fact a reader needs, with no adjective about the client. It lands with B-0689's branch, whose golden pass it
+  needs.
