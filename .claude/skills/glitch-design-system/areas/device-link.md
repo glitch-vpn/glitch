@@ -70,8 +70,8 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
   Settings › About, K20; steps 5 and 6 above), to open in K28's Save and Share or K31's preview. The phone and
   the desktop never listen.
 - **K38 who listens, who connects:** the TV always listens (K34): its code is the QR, the address and a code
-  of 6 characters. The QR carries a `glitchvpn://link/…` link with the direction, the address, the port and the same
-  code (`glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X`): the camera opens it in the app, the path `link/`
+  of 6 characters. The QR carries a `glitch://link/…` link with the direction, the address, the port and the same
+  code (`glitch://link/to-listener/192.168.1.24:41873/K7QM2X`): the camera opens it in the app, the path `link/`
   tells it from a config's link, and the direction picks the flow itself — Send to TV for a TV that receives,
   Receive from TV for a TV that sends. The phone and the computer only connect and never listen. Send to TV and
   Receive from TV open on two fields labelled as on the TV, Address and Code, on the phone and on the computer
@@ -87,7 +87,7 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
   the code after — the person spends a choice on a link that may not open, while the TV's two-minute window
   runs as they read the list. A typed code ignores case and the hyphen: «k7qm2x» is the same «K7Q-M2X».
 - **K38 the TV's name and its address:** the name is what the TV says of itself, and anybody on the network can call
-  itself «Mi TV Stick» (and any app or page can open a `glitchvpn://link/…` link). So wherever the TV's name stands —
+  itself «Mi TV Stick» (and any app or page can open a `glitch://link/…` link). So wherever the TV's name stands —
   «To …» over the choice (AS23, AP16, AM25), «Receiving from …» (DM7), «From …» over what arrived (DS7, DS8, DP4, DM8,
   DM9) — under it stands the address the TV was reached at, and never a name without an address. Always: after the
   camera as after a link from outside and a typed address, one look. The name line is body (`muted-fg` over the

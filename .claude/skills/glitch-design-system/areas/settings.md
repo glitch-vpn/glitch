@@ -299,7 +299,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   provider with ←, then the provider's servers with ← (K10, K11) — and a pick returns to the choices; a
   server or the provider's Auto (`vpn_lock` 16 in the flag's place) can be taken. The choice holds until it
   is changed. A provider's server gone with a subscription update — the choice becomes that provider's Auto,
-  F8 warning toast «Updates now go through Glitch VPN Auto»; a server of the user's own deleted — the choice
+  F8 warning toast «Updates now go through Example VPN Auto»; a server of the user's own deleted — the choice
   becomes Direct, toast «Updates now go directly»; no action, 3s, over the settings. Standard has no
   Download updates row: updates always go through Auto across the user's servers. On Windows the same
   setting is the Connection tab and the drawer. Icons: `block`, `person_alert`, `globe_2_question`, `phone_cancel`.
@@ -370,8 +370,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   («All servers», the default) or on any set of server groups ticked with checkboxes: the user's own
   servers (My own servers) and any providers. A provider removed from the set leaves it; a set left empty
   means the group applies nowhere and says so in its head — it does not widen to all servers. Example: 1
-  My rules on all, 2 Glitch VPN, 3 NotAVPN, 4 Work on My own servers and Glitch VPN servers — on a server
-  of the user's own 1 and 4 are in force, on a NotAVPN server 1 and 3, on a Glitch VPN server 1, 2 and 4.
+  My rules on all, 2 Example VPN, 3 NotAVPN, 4 Work on My own servers and Example VPN servers — on a server
+  of the user's own 1 and 4 are in force, on a NotAVPN server 1 and 3, on a Example VPN server 1, 2 and 4.
   Under Auto across providers only the groups for all servers. Each group's
   toggler is on/off. The first applying group wins (process rules too); DNS is the first applying group's
   that sets it. The list of groups does not depend on the server: what is in force for a server is the
@@ -396,7 +396,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   fill or ring at rest, hover `surface2`. A 24 column (`public`, the app's icon 24, a flag or a code on a 24×16
   plate, `lan`), the value in code-s and the tag in body-s `muted-fg` (Site, App, Country, IP address), the
   status («Downloading…» with a bar, «IP only», the reason an entry is not applied in `muted` with the row at
-  0.4 — «Geo file missing», «Not supported on Android» (drafts), «Overrides Glitch VPN rule»), and × 12 in a
+  0.4 — «Geo file missing», «Not supported on Android» (drafts), «Overrides Example VPN rule»), and × 12 in a
   32 slot. (The K16 card's text still gives the desktop's entry rows no block, `padding 0 8 0 12`, radius 8
   and hover `surface2`; its replica draws every list as an F19 block on the desktop too — see the report.) An app rule — in a Standard list and in a provider's rule lines — carries the app's icon in that 24
   column; in the Advanced table (`RuleRow`) a 16 icon stands on the value's first line, 8 before it (K21's phone row
@@ -439,7 +439,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   togglers end): Catch All 40 with direct | proxy; Enable FakeIp — the label, under it the description
   (it wraps, never cut), the checkbox. 12 under, a `border` 1px divider, 12 under that the groups: all the
   groups as one ordered list — the drag handle (`drag_indicator` 16 `muted-fg` in 24), the order number in
-  code-s `muted-fg`, the name, on a second line where the group applies («All servers», «Glitch VPN
+  code-s `muted-fg`, the name, on a second line where the group applies («All servers», «Example VPN
   servers», the ticked groups of servers separated by commas, or «No servers»; no rule count), the toggler; a row is 48, padding 0 12 0 4, radius 12, hover `surface`, selected
   `surface3` with no ring; the first group wins. Under the list, 8 apart, the F1 secondary «New group» (+),
   8 under it a body-s `muted-fg` line «The first group that applies wins»; «Process rules ignore order»
@@ -465,13 +465,13 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   (B-0438; K17, K19) — the page does not grow. What opens from a panel is a step of the same panel, not a
   second one.
 - **K16 Applies to** (`vpn_lock`; every group, Advanced only): a provider's group — at the edge a locked
-  field: the F2 field's box 32, the ring `border` (a step quieter than an editable field's), «Glitch VPN
+  field: the F2 field's box 32, the ring `border` (a step quieter than an editable field's), «Example VPN
   servers» in body `strong-muted` and `lock` 12 `muted-fg` at its end; no glyph, hover or focus — it does
   not open. A group of the user's own — the value in body `muted-fg` at the edge, «All servers» or the
   ticked groups of servers separated by commas, «No servers» for an empty set, and ›; a tap opens the panel
   «Applies to» (`vpn_lock`; `AppliesToDrawer`, `AppliesToSheet`): K16 choice rows «All servers» and «Selected
   servers», and under the label of the selected «Selected servers» the groups of servers as rows with the F3
-  checkbox — My own servers, then each provider («Glitch VPN servers»). A choice applies at once and the panel
+  checkbox — My own servers, then each provider («Example VPN servers»). A choice applies at once and the panel
   stays open, so a set is ticked in one visit; closing keeps the set as it is; no footer. Any set may be
   ticked; an empty set does not mean all servers. A set left empty puts a body-s `warning-fg` line «Applies to no servers» in the
   group's head, 4 under the name. Strings are drafts.
@@ -542,7 +542,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   counts them in «N more rules in Advanced mode». **The outbound:** a fourth segment «server» (DRAFT) in
   proxy's colours — the traffic still goes through the VPN. Picked, 8 under the outcome stands
   the target: a K14 select box (`bg`, a `strong-muted` ring, `fg` under the pointer) across the column's
-  width — the flag 16×12 and the name in body, a group `vpn_lock` 16 and «Glitch VPN Auto», a chain's
+  width — the flag 16×12 and the name in body, a group `vpn_lock` 16 and «Example VPN Auto», a chain's
   servers joined by `arrow_forward` 12 `muted-fg`; names cut by an ellipsis (F7); at the end
   `arrow_forward_ios` 12 `muted-fg`. Empty, «Choose a server» in `muted-fg`, and Add is disabled.
   **In the table** the outcome in the RULE column is the target's name in
@@ -689,9 +689,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   and the note «Xray-Core only» in `warning-fg`.
 - **K20 about:** one list, not a card per version: an F19 block (`surface`, no ring, radius 8 on the desktop and 12
   on the phone) of value rows (`SettingsGroupValueRow`), the page's 640 column on the desktop (at its left edge, as every
-  settings tab) and the column on the phone, its rows Glitch VPN, Core, Xray-Core, Mihomo divided by `border` lines. «Core» is the
+  settings tab) and the column on the phone, its rows Glitch, Core, Xray-Core, Mihomo divided by `border` lines. «Core» is the
   core's own version, its release tag (`CoreVersions.core`, e.g. `v0.2.17`; DRAFT for the copywriter): the first row
-  among the engines, directly under Glitch VPN, copied like the others; the name is short and the version
+  among the engines, directly under Glitch, copied like the others; the name is short and the version
   one line of 16, no wrapping and no smaller size. The core reports an
   engine's version as its Go module version, a release (`v1.19.33`) or a build's pseudo-version
   (`v1.260327.1-0.20261021115930-1b1647cd9ddf`), with no spaces, so the version is the row's second line and
@@ -736,7 +736,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   body-s `warning-fg`; then one F19 block: Applies to (`vpn_lock`), Split tunneling › (the F6 sheet),
   Geo files ›, DNS › — each with its value as the second line and ›, each opening an F6 sheet without ×
   (Split tunneling's, `GeoFilesSheet`, `DnsSheet`; K17, K19: NM43, NM42, NM10). **Applies to** (K16, B-0398): a
-  provider's group — a 48 row with a locked field 32 at the right («Glitch VPN servers» and `lock` 12); an own
+  provider's group — a 48 row with a locked field 32 at the right («Example VPN servers» and `lock` 12); an own
   group — a 56 row: the label, as the second line the ticked groups of servers («All servers», comma
   separated, or «No servers»), ›; a tap raises the F6 sheet without × «Applies to» (icon `vpn_lock`,
   `AppliesToSheet`; NM41): K16 choice rows
@@ -755,7 +755,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   Value — the F2 field in code with a message line (a parse error in `danger`), Action — the outbound 32
   (reject, direct, proxy, server; app has direct and proxy, process has no server); with server, 8 under the
   outbound, the target 40 across the column — a select box with the flag and the server's name, a group's
-  «Glitch VPN Auto» or a chain's servers, and ›; a tap replaces the sheet's content with the Route to choice
+  «Example VPN Auto» or a chain's servers, and ›; a tap replaces the sheet's content with the Route to choice
   with ← (K16); Add and Save are disabled until there is a target. Footer: Add — an F1 secondary across the
   width, disabled without a value; in Edit rule — Delete (F1 danger) and Save side by side; Delete removes
   with an Undo toast, no dialog. Strings are DRAFTS. Groups stay rows of their own; Applies to, Split tunneling, Geo
@@ -770,7 +770,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   the checked rows `surface3` (a step above `surface2`) with no ring. The value is not cut (F2, «Width and
   wrap»): it wraps at a token's edge and the row grows by lines of 16, the tag and the outcome staying on
   the first line. A named outcome (K16, B-0182) is at the end of the row, no wider than 128, the target's
-  name in `fg` with its glyph: the flag and the name in code-s, an ellipsis by F7; a group — `vpn_lock` 12 and «Glitch VPN Auto»; a chain —
+  name in `fg` with its glyph: the flag and the name in code-s, an ellipsis by F7; a group — `vpn_lock` 12 and «Example VPN Auto»; a chain —
   the servers one per 16 line with a `muted-fg` number, the row growing. No target — a `danger` ring,
   `warning` 12 and the name in `danger`, under the row a body-s `danger` reason from the value's column. An
   error is a `danger` ring and the reason under the row in body-s `danger` from the value's column; the

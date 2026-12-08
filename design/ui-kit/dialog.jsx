@@ -140,7 +140,7 @@ UIKIT.cards.F13 = () => (
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Деструктивное: необратимое действие или потеря сделанной работы — иконка accent-pink на accent-bg-pink, глагол — кнопка danger.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Нейтральное подтверждение: действие не разрушает, но его последствие пользователь принимает заранее — смена облика закрывает приложение (NM35). Иконка без цвета — fg на surface2, глагол — F1 primary. Остальное как у деструктивного.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Новость приложения со ссылкой наружу (approved 2026-12-04 B-0149, Cross-platform K47): пришла новая версия. Иконка download — fg на surface2; исправление безопасности — тон warning: shield_lock в warning-mark на accent-bg-yellow и предупреждение F5 первым в содержимом. Заголовок — что пришло, не вопрос («Glitch VPN 1.4.0»); под ним установленная версия, заметки выпуска до 400 знаков и строка, куда ведёт глагол (body-s muted-fg). Глагол Update — F1 secondary, открывает Google Play или страницу выпуска: не тяжелее «Later», primary не берётся (B-0654). Сборка GitHub на Android (approved 2026-12-04 B-0149) скачивает выпуск сама: строка над кнопками — место состояния: во время загрузки полоса K17 с мегабайтами, «Later» становится «Cancel», глагол disabled до конца; сбой — строка в danger-fg и Try again.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Новость приложения со ссылкой наружу (approved 2026-12-04 B-0149, Cross-platform K47): пришла новая версия. Иконка download — fg на surface2; исправление безопасности — тон warning: shield_lock в warning-mark на accent-bg-yellow и предупреждение F5 первым в содержимом. Заголовок — что пришло, не вопрос («Glitch 1.4.0»); под ним установленная версия, заметки выпуска до 400 знаков и строка, куда ведёт глагол (body-s muted-fg). Глагол Update — F1 secondary, открывает Google Play или страницу выпуска: не тяжелее «Later», primary не берётся (B-0654). Сборка GitHub на Android (approved 2026-12-04 B-0149) скачивает выпуск сама: строка над кнопками — место состояния: во время загрузки полоса K17 с мегабайтами, «Later» становится «Cancel», глагол disabled до конца; сбой — строка в danger-fg и Try again.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Всё остальное — sheet (F6) или drawer (F12).</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>title</span>
@@ -439,7 +439,7 @@ UIKIT.cards.F13 = () => (
               <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <glitch-icon name="download" size="24" style={{ color: 'var(--fg)' }} />
               </div>
-              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Glitch VPN 1.4.0</span>
+              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Glitch 1.4.0</span>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                 <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)' }}>Installed</span>
                 <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--strong-muted)' }}>1.0.1</span>
@@ -462,7 +462,7 @@ UIKIT.cards.F13 = () => (
               <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--accent-bg-yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <glitch-icon name="shield_lock" size="24" style={{ color: 'var(--warning-mark)' }} />
               </div>
-              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Glitch VPN 1.4.1</span>
+              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Glitch 1.4.1</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, background: 'var(--accent-bg-yellow)', boxShadow: 'inset 0 0 0 1px var(--warning-mark)' }}>
                 <glitch-icon name="warning" size="16" style={{ color: 'var(--warning-mark)' }} />
                 <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--warning-fg)' }}>This version fixes a security issue.</span>

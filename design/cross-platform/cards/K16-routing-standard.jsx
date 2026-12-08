@@ -43,7 +43,7 @@ function EntryStatus({ status, reason, done = 12, total = 32 }) {
   const line = {
     ipOnly: { text: 'IP only', style: SET_WARNING },
     unsupported: { text: reason, style: SET_DESCRIPTION },
-    overrides: { text: 'Overrides Glitch VPN rule', style: SET_WARNING },
+    overrides: { text: 'Overrides Example VPN rule', style: SET_WARNING },
   }[status];
   return <span style={{ ...line.style, ...ONE_LINE }}>{line.text}</span>;
 }

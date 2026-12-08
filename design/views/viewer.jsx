@@ -52,7 +52,7 @@ function StartView({ model }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
       <header style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 760 }}>
-        <span style={overline()}>Glitch VPN</span>
+        <span style={overline()}>Glitch</span>
         <h1 style={{ ...T.display, margin: 0 }}>Дизайн приложения</h1>
         <p style={{ ...T.body, color: 'var(--strong-muted)', margin: 0 }}>
           Приложение для Android, Windows, Android TV и планшета по разделам: в каждом его карточки K и кадры флоу. Кадр или карточку находит поиск слева — по id или названию, клавиша «/»; адрес с id, как …#TV19, открывает раздел сразу на нём.
@@ -345,7 +345,7 @@ function App({ model, start }) {
   }, [model, area]);
 
   useEffect(() => {
-    document.title = area ? `${area.name} · дизайн Glitch VPN` : 'Дизайн Glitch VPN';
+    document.title = area ? `${area.name} · дизайн Glitch` : 'Дизайн Glitch';
     if (start.route.target) document.fonts.ready.then(() => scrollToTarget(start.route.target));
   }, []);
 

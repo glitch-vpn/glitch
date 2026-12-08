@@ -129,7 +129,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       (notes ? '<div class="notes">' + notes + '</div>' : '') +
       '<div class="opens">' + SOURCES[state.source].opens + '</div>';
   }
-  function head(r) { return '<div class="plate">' + (r.security ? '⛨' : '⤓') + '</div><div class="title">Glitch VPN ' + r.version + '</div>'; }
+  function head(r) { return '<div class="plate">' + (r.security ? '⛨' : '⤓') + '</div><div class="title">Glitch ' + r.version + '</div>'; }
   var homeHtml = '<div class="home"><div class="ph" style="width:40%"></div><div class="mascot"></div><div class="ph" style="width:60%;margin:0 auto"></div><div class="ph" style="height:56px"></div></div>';
 
   function drawDialog(phone, r) {
@@ -159,7 +159,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     phone.classList.remove('open');
     phone.innerHTML = '<div class="about"><div style="font-size:20px;line-height:28px;font-weight:500">Settings</div><div class="over">About</div>' +
       '<div class="row"><span>⤓</span><div class="t"><b>App updates</b><span style="' + (row[2] ? 'color:' + row[2] : '') + '">' + row[0] + '</span></div><button type="button" id="check"' + (state.row === 'checking' ? ' disabled' : '') + '>' + row[1] + '</button></div>' +
-      '<div class="row" style="flex-direction:column;align-items:flex-start;justify-content:center"><span class="over" style="text-transform:none;letter-spacing:0">Glitch VPN</span><code>1.0.1</code></div></div>' +
+      '<div class="row" style="flex-direction:column;align-items:flex-start;justify-content:center"><span class="over" style="text-transform:none;letter-spacing:0">Glitch</span><code>1.0.1</code></div></div>' +
       '<div class="scrim"></div><div class="dialog"></div>';
     var wrap = document.createElement('div');
     drawDialog(wrap, r);
@@ -193,7 +193,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   }
   function selfAllow() {
     var phone = document.getElementById('selfPhone');
-    phone.innerHTML = homeHtml + '<div class="scrim"></div><div class="dialog"><div class="plate">⚙</div><div class="title">Allow installs from Glitch VPN</div>' +
+    phone.innerHTML = homeHtml + '<div class="scrim"></div><div class="dialog"><div class="plate">⚙</div><div class="title">Allow installs from Glitch</div>' +
       '<div class="notes">Android asks once. Turn on Allow from this source, then come back.</div>' +
       '<div class="actions"><button type="button" data-c>Cancel</button><button type="button" data-v>Open settings</button></div></div>';
     phone.querySelector('[data-c]').onclick = selfOffer;
@@ -201,7 +201,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   }
   function selfSettings() {
     var phone = document.getElementById('selfPhone');
-    phone.innerHTML = '<div class="sys"><span>←</span><h3>Install unknown apps</h3><div class="app"><span class="mark">◉</span><div>Glitch VPN<br><small style="color:var(--muted-fg)">1.0.1</small></div></div>' +
+    phone.innerHTML = '<div class="sys"><span>←</span><h3>Install unknown apps</h3><div class="app"><span class="mark">◉</span><div>Glitch<br><small style="color:var(--muted-fg)">1.0.1</small></div></div>' +
       '<div class="sw" id="sw">Allow from this source<i></i></div><small style="color:var(--muted-fg)">Your phone and personal data are more vulnerable to attack by unknown apps.</small></div>';
     later(function () { document.getElementById('sw').classList.add('on'); }, 900);
     later(function () { state.first = false; drawFirst(); selfDownload(); }, 2000);
@@ -235,7 +235,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     var r = RELEASES[state.release];
     selfWindow(r, '<div class="status">The VPN pauses during the install and reconnects by itself.</div>', 'Later', 'Install', false, selfInstall);
     var phone = document.getElementById('selfPhone');
-    phone.insertAdjacentHTML('beforeend', '<div class="sysdim"></div><div class="sysdlg"><div style="font-size:20px;line-height:28px">Glitch VPN</div>' +
+    phone.insertAdjacentHTML('beforeend', '<div class="sysdim"></div><div class="sysdlg"><div style="font-size:20px;line-height:28px">Glitch</div>' +
       '<div class="app"><span class="mark">◉</span>Do you want to update this app?</div><div class="acts"><span data-sc style="cursor:pointer">Cancel</span><span data-su style="cursor:pointer">Update</span></div></div>');
     function close() { selfGen++; phone.querySelector('.sysdim').remove(); phone.querySelector('.sysdlg').remove(); }
     phone.querySelector('[data-sc]').onclick = close;

@@ -1,16 +1,16 @@
 // Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV81–TV83 · Android TV, choosing a provider and a server on Home,
-// a server's or a provider's options and delete, a subscription's details (K33). The choice in force is Glitch VPN's
+// a server's or a provider's options and delete, a subscription's details (K33). The choice in force is Example VPN's
 // Auto and the tunnel runs through its node Amsterdam 1, as on TV4.
 
 const TV_GERMANY_ON = TV_COUNTRIES.slice(1);
 
 function GlitchPoolPane(props) {
-  return <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts updating={props.busy === 'update'} />} {...props} />;
+  return <TvPoolPane name="Example VPN" facts={<SubscriptionFacts updating={props.busy === 'update'} />} {...props} />;
 }
 
-// TV8 the D-pad on the Glitch VPN tile: its servers are already under the shelf.
+// TV8 the D-pad on the Example VPN tile: its servers are already under the shelf.
 XP.screens.TV8 = () => (
-  <TvHome state="connected" tileFocus="Glitch VPN">
+  <TvHome state="connected" tileFocus="Example VPN">
     <GlitchPoolPane>
       <TvServerList connected="Amsterdam 1" />
     </GlitchPoolPane>
@@ -18,7 +18,7 @@ XP.screens.TV8 = () => (
 );
 
 // TV9 the D-pad down in the list, on Amsterdam 2: the shelf has folded into its strip, the countries into their
-// flags, and the rows have the width; Auto across Glitch VPN stays pinned over them.
+// flags, and the rows have the width; Auto across Example VPN stays pinned over them.
 XP.screens.TV9 = () => (
   <TvHome state="connected" scrolled>
     <GlitchPoolPane collapsed>
@@ -49,7 +49,7 @@ XP.screens.TV74 = () => (
   </TvHome>
 );
 
-// TV75 the D-pad on the last server of Glitch VPN (B-0564): the list has scrolled to its end, the fade has given way,
+// TV75 the D-pad on the last server of Example VPN (B-0564): the list has scrolled to its end, the fade has given way,
 // and Ankara 2 stands on the area's foot, its ring whole.
 XP.screens.TV75 = () => (
   <TvHome state="connected" scrolled>
@@ -78,7 +78,7 @@ XP.screens.TV11 = () => (
 );
 
 // TV12 the D-pad in the countries column, on Germany: the column has unfolded with the names, the list has followed
-// it, and Auto across Glitch VPN is still the first row under the head.
+// it, and Auto across Example VPN is still the first row under the head.
 XP.screens.TV12 = () => (
   <TvHome state="connected" scrolled>
     <GlitchPoolPane countryFocus="Germany" inView="Germany">
@@ -108,12 +108,12 @@ XP.screens.TV13 = () => (
   </TvHome>
 );
 
-// Favourites' Auto and its best ping. Glitch VPN's Auto is selected.
+// Favourites' Auto and its best ping. Example VPN's Auto is selected.
 const TV_FAVOURITES_AUTO = { selected: false, ping: 61 };
 
 const TV_FAVOURITES = [
-  { flag: 'nl', name: 'Amsterdam 2', provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 94, favourite: true },
-  { flag: 'de', name: 'Frankfurt 1', provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 112, favourite: true },
+  { flag: 'nl', name: 'Amsterdam 2', provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 94, favourite: true },
+  { flag: 'de', name: 'Frankfurt 1', provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 112, favourite: true },
   { flag: 'gb', name: 'Kestrel London', provider: 'SecureNet VPN', protocol: { transport: 'socks', unencrypted: true }, ping: 131, favourite: true },
   { flag: null, name: 'Home router', provider: 'My own servers', protocol: { transport: 'awg' }, ping: 61, favourite: true },
 ];
@@ -165,7 +165,7 @@ XP.screens.TV17 = () => (
 // Ten subscriptions and more (K33, «Много подписок»): seven providers, My own servers among them, with Auto,
 // Favourites and Add — eleven tiles on one shelf.
 
-// TV34 at rest, the D-pad on the mascot: the shelf at its start, Glitch VPN (the choice in force) third and open;
+// TV34 at rest, the D-pad on the mascot: the shelf at its start, Example VPN (the choice in force) third and open;
 // the next tile runs out to the screen's edge and the thumb under the row says the shelf is about four screens long.
 XP.screens.TV34 = () => (
   <TvHome state="connected" focus="mascot" tiles={TV_MANY_TILES}>
@@ -239,7 +239,7 @@ XP.screens.TV83 = () => <TvNorthernShelf focusAction="ping" />;
 // Options and delete (K33, the person's review of 2026-11-19: «servers cannot be deleted on the TV»). A long OK on a
 // server of the user's own, or on a provider's tile, opens an F18 menu at it; there is no visible ⋮. Delete in it opens
 // F13 with Cancel in focus, and a delete takes no toast: the focus lands straight on what took the deleted one's place.
-// The choice in force is Glitch VPN's Auto, the tunnel up on Amsterdam 1, as on TV8–TV17.
+// The choice in force is Example VPN's Auto, the tunnel up on Amsterdam 1, as on TV8–TV17.
 
 function OwnPoolPane({ count = '5 servers', ...props }) {
   return <TvPoolPane name="My own servers" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{count}</span>} {...props} />;

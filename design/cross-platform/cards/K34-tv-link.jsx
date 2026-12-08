@@ -4,15 +4,15 @@
 
 // ── K34: the device link ──
 
-// One mechanism in both directions: the TV, which has no camera, shows the code; the other device's Glitch VPN — a
+// One mechanism in both directions: the TV, which has no camera, shows the code; the other device's Glitch — a
 // phone's or a computer's — takes the address and the code typed in, and a phone also reads the QR with its camera. Then the config travels to the
 // TV (Receive from another device) or the report, the logs or the connections travel from it (Send to another device).
 
-// The code: K29's QR at 200 (250 dp on the TV, read across a room) carrying a `glitchvpn://link/…` link — the
+// The code: K29's QR at 200 (250 dp on the TV, read across a room) carrying a `glitch://link/…` link — the
 // direction, the address, the port and the code — and 8 under it what the phone does with it, «Scan with your
 // phone's camera» (body strong-muted); under that, for a device that types them, the address and the code in code
 // 14/20, each after its label-s muted-fg label on a line of its own, centred under the QR. The typing device's step is
-// the screen's own line at the left (TvLinkText), «In Glitch VPN on the other device, choose …»: a phone types the
+// the screen's own line at the left (TvLinkText), «In Glitch on the other device, choose …»: a phone types the
 // address and the code too, so the line does not say «on a computer». `left` is the time the listener stays open, under them.
 const TV_SCAN_WITH_PHONE = "Scan with your phone's camera";
 

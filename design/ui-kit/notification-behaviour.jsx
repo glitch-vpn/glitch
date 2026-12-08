@@ -65,7 +65,7 @@ UIKIT.cards.F10 = () => (
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Автоскрытие через 5s. Наведение ставит на паузу все тосты в стеке вместе с полоской.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>× — dismiss на сервере: уведомление исчезает и из панели, и из баннера.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Автоскрытие и драг вверх больше 45px — не dismiss: уведомление остаётся в панели непрочитанным.</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>cta: https — новая вкладка, попап закрывается. glitchvpn://, tg://, mailto: — тоже через новую вкладку, без пустой вкладки после.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>cta: https — новая вкладка, попап закрывается. glitch://, tg://, mailto: — тоже через новую вкладку, без пустой вкладки после.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Клик по телу тоста ничего не делает, как в веб-апе.</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

@@ -113,7 +113,7 @@ named in the rules of K32–K35.
   the chain: it chooses a page, not a level of Home; Back from it goes to the mascot. In Settings and Info:
   from main to the section or lead row, from there to the navigation, from it Home on the mascot; from a
   screen to where it was opened, with focus on what opened it; the band's back button does the same. From
-  the mascot on Home Back opens F13 «Exit Glitch VPN?»: Cancel (the default focus) and Exit, body «The VPN
+  the mascot on Home Back opens F13 «Exit Glitch?»: Cancel (the default focus) and Exit, body «The VPN
   stays on.» when the tunnel is up. A second Back in a row is Cancel (TV7). OK is the main action. While connecting (approved
   2026-12-03, q82, B-0610): OK on Connect stops the attempt; Back climbs as always — from the mascot the exit dialog, body
   «The VPN stays on.», the attempt going on without the app (TV3, TV88, TV115, TV126, TV127). Rejected: Back as cancel (two
@@ -243,7 +243,7 @@ named in the rules of K32–K35.
   focus of its own: ↑ from Auto or its actions lands on it and it unfolds into the shelf with the ring on the open
   tile (TV8); Back from anywhere in the list does the same. The price is one row deep in the list: under the
   strip the pinned Auto and three servers instead of four; at rest (the shelf unfolded) nothing changes
-  (TV9, TV12, TV14, TV15, TV16). Rejected: a compact sticky head with «‹ Glitch VPN» that takes focus (the
+  (TV9, TV12, TV14, TV15, TV16). Rejected: a compact sticky head with «‹ Example VPN» that takes focus (the
   head already stands over the list with the whole name, and a «to the shelf» button is an extra D-pad stop
   between the list and the shelf and says only «up», not «among what»); a shelf that goes away entirely, as
   it was (deep in the list the person does not see where they came from, and reads the state of Home as a
@@ -316,7 +316,7 @@ named in the rules of K32–K35.
   (K32: one focus, always visible); a button to show the address — showing a key on a screen the whole room sees,
   for nothing: there is nowhere on a TV to put it.
 - **K34 one link in both directions:** a TV has no keyboard, camera, clipboard or Share target, while the
-  phone and the computer with Glitch VPN have all four. The link is one (B-0473): the TV shows a code, the
+  phone and the computer with Glitch have all four. The link is one (B-0473): the TV shows a code, the
   other device reads it and connects to the TV over the local network. Then one of two things goes along
   it: a config to the TV («Receive from phone or computer», K7 step 2.2 on the TV) or, from the TV, the
   diagnostics report (About), the logs or the Routing Inspector's connections (the «Send» button, the screen
@@ -324,7 +324,7 @@ named in the rules of K32–K35.
   camera, 8 under it «Scan with your phone's camera» (body `strong-muted`), and below that the address and a
   code of 6 characters for the device that types them, a computer or a phone. The typing device's step is the
   screen's own line at the left:
-  «In Glitch VPN on the other device, choose Send to TV and enter the address and code» when receiving (TV19, TV22),
+  «In Glitch on the other device, choose Send to TV and enter the address and code» when receiving (TV19, TV22),
   «…choose Receive from TV and enter the address and code» when sending (TV29, TV33), and under it «Same network
   on both devices». Below the code, how long is left: «Closes in 1:42». There is no Cancel of its own: the back button in the screen's band closes the
   link (K32), as Back does; while nothing is left to choose the focus stands on it. What arrives goes on by
@@ -366,9 +366,9 @@ named in the rules of K32–K35.
   0.0.0.0 and not the tunnel's interface: its 10.0.0.2 is private too), 2 minutes. Connections are accepted
   one at a time, about 10 s for the handshake. Nothing listens in the background. No first-party address,
   cloud or relay; no mDNS announcement (rejected: it tells the whole network that a VPN client stands on
-  the TV). One CPace (X25519) handshake, for the QR and for a typed code alike. The QR carries a `glitchvpn://link/…` link — the
+  the TV). One CPace (X25519) handshake, for the QR and for a typed code alike. The QR carries a `glitch://link/…` link — the
   direction, the address, the port and the same 6-character code
-  (`glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X`), with no separate key; the phone's camera opens it
+  (`glitch://link/to-listener/192.168.1.24:41873/K7QM2X`), with no separate key; the phone's camera opens it
   in the app, and the path `link/` tells it from a config's link. The code can be brute-forced only online:
   three wrong attempts close the listener. The code lives in memory until closing and is written nowhere.
   The link lives in the app, not in the core. The direction (a config here or a report from here) is part
@@ -394,7 +394,7 @@ named in the rules of K32–K35.
   link (the typing overlay over TV18 with the F2 field «Config or subscription link» across the safe area's width,
   multi-line, and the system keyboard: TV20). A file that did not read is the second line of Import from file in `danger-fg` (TV49).
   The instruction on the link screen: under the QR «Scan with your phone's camera»; at the left the typing
-  device's step «In Glitch VPN on the other device, choose Send to TV and enter the address and code» (when
+  device's step «In Glitch on the other device, choose Send to TV and enter the address and code» (when
   sending from the TV, «…choose Receive from TV and enter the address and code»; a phone types the address and
   the code too, so the line does not say «on a computer») and under it «Same network on both devices»; a
   dead code reads «Code expired». Rejected: the typing device's step under the address and the code — in the column of
@@ -407,7 +407,7 @@ named in the rules of K32–K35.
   Routing profile and DNS blocks, and Done stands at the band's right end holding the opening focus (as Send on TV28).
   Rejected: a single column in main with Done at the bottom (focusing Done scrolled the summary and address off the top
   with no stop above Update to scroll back).
-  **Outside link on the TV (B-0574, TV85, TV86):** a `glitchvpn://` subscription or server link opens «Add
+  **Outside link on the TV (B-0574, TV85, TV86):** a `glitch://` subscription or server link opens «Add
   configuration» with Add at the band's right holding focus (after the entry input hold clears) and K7's confirmation in
   main adapted for TV: masked subscription without show or copy (TV85, as TV63), or Server facts without TLS
   fingerprint (TV86, general setting only on TV, TV66) as a reading stop when taller than the column.
@@ -583,8 +583,8 @@ named in the rules of K32–K35.
   routing profile and the DNS — each block one D-pad stop for reading, the column scrolls under it;
   4 link with a device, TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (K34): one link in both directions: the TV
   shows a QR and under it «Scan with your phone's camera» and the address and a code of 6 characters for the
-  device that types them; the typing device's step is a line at the left («In Glitch VPN on the other device,
-  choose Send to TV and enter the address and code», when sending «…Receive from TV…»). The QR carries a `glitchvpn://link/…` link with the direction, the address, the port
+  device that types them; the typing device's step is a line at the left («In Glitch on the other device,
+  choose Send to TV and enter the address and code», when sending «…Receive from TV…»). The QR carries a `glitch://link/…` link with the direction, the address, the port
   and the same code, one handshake (CPace). The TV listens in the LAN for 2 minutes, one connection at a time. A config comes here (Receive from phone
   or computer, then K7 step 2.2); a diagnostics report, the logs and the connections go from here. More ways to add:
   a file (one that did not read is the message as a second line of Import from file, TV49) and typing a link in

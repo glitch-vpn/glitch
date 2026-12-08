@@ -5,19 +5,19 @@
 const TV_TILES = [
   { id: 'auto', icon: 'vpn_lock', name: 'Auto', appNamed: true, count: 'All providers', ping: 87 },
   { id: 'favourites', icon: 'star', name: 'Favourites', appNamed: true, count: '4 servers', ping: 87 },
-  { id: 'Glitch VPN', name: 'Glitch VPN', used: 12.5, limit: 20, ping: 87 },
+  { id: 'Example VPN', name: 'Example VPN', used: 12.5, limit: 20, ping: 87 },
   { id: 'SecureNet VPN', name: 'SecureNet VPN', used: 2.3, limit: 30, ping: 112 },
   { id: 'SpeedyVPN', name: 'SpeedyVPN', ended: true, ping: 87 },
   { id: 'My own servers', name: 'My own servers', appNamed: true, count: '5 servers', ping: 61 },
 ];
 
 // Ten subscriptions and more: seven providers by last use, My own servers among them, with Auto, Favourites and
-// Add around them — eleven tiles, four screens of shelf. The choice in force is Glitch VPN's Auto, so Glitch VPN is
+// Add around them — eleven tiles, four screens of shelf. The choice in force is Example VPN's Auto, so Example VPN is
 // the third tile; the provider used longest ago, with a long name, is the last before Add.
 const TV_MANY_TILES = [
   TV_TILES[0],
   TV_TILES[1],
-  { id: 'Glitch VPN', name: 'Glitch VPN', used: 12.5, limit: 20, ping: 87 },
+  { id: 'Example VPN', name: 'Example VPN', used: 12.5, limit: 20, ping: 87 },
   { id: 'SecureNet VPN', name: 'SecureNet VPN', used: 2.3, limit: 30, ping: 112 },
   TV_TILES[5],
   { id: 'Mug VPN', name: 'Mug VPN', used: 41, limit: 50, ping: 94 },
@@ -54,7 +54,7 @@ const TV_MORE_COUNTRIES = [
   { code: 'tr', name: 'Türkiye', count: 12 },
 ];
 
-// The last country of Glitch VPN's list, its last rows: the list scrolled to its end (TV75).
+// The last country of Example VPN's list, its last rows: the list scrolled to its end (TV75).
 const TV_LAST_COUNTRY = { code: 'tr', name: 'Türkiye', count: 12, rows: [
   { name: 'Istanbul 4', ping: 251, protocol: { transport: 'vless', network: 'xhttp' } },
   { name: 'Istanbul 5', ping: 268, protocol: { transport: 'vless', network: 'xhttp' } },

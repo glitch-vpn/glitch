@@ -66,17 +66,17 @@ function TabletPermissionScreen({ out, children, ...words }) {
 
 // ── The VPN disclosure ──
 
-// The words, drafts until the copywriter, and only for the app: Glitch VPN is a client, not a provider, so it speaks
+// The words, drafts until the copywriter, and only for the app: Glitch is a client, not a provider, so it speaks
 // for what it does and leaves the server's side to the provider. Why the app needs the VPN service and how it uses
 // it, then what comes next: Google Play asks for a disclosure of its own that says what the service does with the
 // traffic and that is consented to by an explicit action; Back, Home and Not now are not consent.
 const VPN_DISCLOSURE = {
   icon: 'vpn_lock',
   title: 'VPN connection',
-  line: "To connect, Glitch VPN uses Android's VPN service.",
+  line: "To connect, Glitch uses Android's VPN service.",
   facts: [
     { icon: 'route', label: 'Traffic goes through your server', description: "The VPN service carries this device's traffic to the server you chose, as your routing rules say." },
-    { icon: 'shield_lock', label: 'No telemetry', description: 'Glitch VPN reports nothing about you. What the server sees is up to your provider.' },
+    { icon: 'shield_lock', label: 'No telemetry', description: 'Glitch reports nothing about you. What the server sees is up to your provider.' },
   ],
   next: 'Android asks you to allow the connection next.',
 };
@@ -171,7 +171,7 @@ function AndroidVpnConsent() {
   return (
     <AndroidDialog
       title="Connection request"
-      body="Glitch VPN wants to set up a VPN connection that allows it to monitor network traffic. Only accept if you trust the source."
+      body="Glitch wants to set up a VPN connection that allows it to monitor network traffic. Only accept if you trust the source."
       note={
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, lineHeight: '20px', color: 'var(--strong-muted)' }}>
           <Icon name="key" size={16} color="var(--strong-muted)" />
@@ -185,7 +185,7 @@ function AndroidVpnConsent() {
 
 // POST_NOTIFICATIONS's prompt, Android 13 and later.
 function AndroidNotificationPrompt() {
-  return <AndroidDialog stacked icon="notifications" title="Allow Glitch VPN to send you notifications?" actions={['Allow', "Don't allow"]} />;
+  return <AndroidDialog stacked icon="notifications" title="Allow Glitch to send you notifications?" actions={['Allow', "Don't allow"]} />;
 }
 
 // ── The notifications' rationale ──
@@ -207,7 +207,7 @@ function PreviewHead({ count }) {
       <span style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="glitch_icon" size={12} color="var(--accent-blue-fg)" />
       </span>
-      <span style={{ ...T.bodyS, color: 'var(--muted-fg)', flex: 1 }}>Glitch VPN</span>
+      <span style={{ ...T.bodyS, color: 'var(--muted-fg)', flex: 1 }}>Glitch</span>
       {count && <span style={{ ...T.micro, minWidth: 20, height: 16, padding: '0 4px', boxSizing: 'border-box', borderRadius: 999, background: 'var(--surface3)', color: 'var(--fg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{count}</span>}
     </div>
   );
@@ -240,7 +240,7 @@ function StatusNotificationPreview() {
 const PREVIEW_NOTICES = [
   ['SecureNet VPN', 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC.'],
   ['SpeedyVPN', 'This subscription ends in a day, on 4 December'],
-  ['New version', 'Glitch VPN 1.4.0 is available'],
+  ['New version', 'Glitch 1.4.0 is available'],
 ];
 
 function NoticeGroupPreview() {

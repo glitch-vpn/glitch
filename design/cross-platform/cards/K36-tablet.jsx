@@ -69,7 +69,7 @@ XP.specs.K36 = () => (
           tabletCell('строка · pressed', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} state="pressed" />),
           tabletCell('строка · выбрана и подключена', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 1" ping={87} selected connected />),
           tabletCell('строка · пинг одного', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} pinging />),
-          tabletCell('голова · ⋮ провайдера', <TabletHead name="Glitch VPN" facts={<SubscriptionFacts />} />, 760),
+          tabletCell('голова · ⋮ провайдера', <TabletHead name="Example VPN" facts={<SubscriptionFacts />} />, 760),
           tabletCell('страны · в виде, покой', <TvCountryColumn countries={TV_COUNTRIES} more={[]} inView="Germany" />, 216),
           tabletCell('разделы Settings', <TvSectionList sections={TABLET_SECTIONS} active="interface" />, 336),
         ]}

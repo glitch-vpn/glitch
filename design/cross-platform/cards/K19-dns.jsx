@@ -229,7 +229,7 @@ XP.specs.K19 = () => (
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <DnsSectionRow group={groupById('mine')} />
-            <DnsSectionRow group={groupById('glitch-vpn-rules')} />
+            <DnsSectionRow group={groupById('example-vpn-rules')} />
             <DnsSectionRow group={groupById('work')} />
           </div>
         ), 24)}
@@ -248,7 +248,7 @@ XP.specs.K19 = () => (
         {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('mine')} />, 12)}
       </Specimen>
       <Specimen caption="группа провайдера — DNS правится, как её правила (сбрасывается при обновлении подписки); записей нет">
-        {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('glitch-vpn-rules')} />, 12)}
+        {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('example-vpn-rules')} />, 12)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -256,7 +256,7 @@ XP.specs.K19 = () => (
         {stageFor(PHONE_COLUMN + 32, <DnsBody group={groupById('mine')} phone locked />)}
       </Specimen>
       <Specimen caption="телефон — группа провайдера: DNS правится, записей нет">
-        {stageFor(PHONE_COLUMN + 32, <DnsBody group={groupById('glitch-vpn-rules')} phone />)}
+        {stageFor(PHONE_COLUMN + 32, <DnsBody group={groupById('example-vpn-rules')} phone />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>

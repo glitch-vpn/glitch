@@ -11,7 +11,7 @@
 - Под строкой через 8 — карточка во всю ширину колонки: радиус 12, заливка bg без обводки — один признак на контейнер,
   padding 12, gap 12.
 - Три группы. В каждой подпись overline (Tektur 500 12/16, +8 %, верхний регистр, muted-fg), под ней через 8 ряд чипов с
-  переносом, gap 4: Deep links — incy:// · happ:// · glitchvpn://; Server links — vless:// · hysteria2:// · awg://;
+  переносом, gap 4: Deep links — incy:// · happ:// · glitch://; Server links — vless:// · hysteria2:// · awg://;
   Config files — [Interface] … · { "outbound" }.
 - Чип: code-s (JetBrains Mono 12/16), padding 4 / 8 — высота 24, радиус 4, фон surface2; схемы ссылок — accent-blue,
   образцы файлов — fg.

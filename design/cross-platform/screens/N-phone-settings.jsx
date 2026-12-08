@@ -21,8 +21,8 @@ Object.assign(XP.screens, {
   // B-0628: a tap on App theme, Interface scale or Mimic to app opens its control in the F6 sheet without ×, over K43's
   // layout scrolled to the Interface section. NM56 App theme: the four themes, the one the frame is drawn in marked.
   // NM57 Interface scale: the four scales, 1 in force. NM58 after a pick of 1.25: the sheet has closed and the app,
-  // under the system's status bar, is at 1.25. NM59 Mimic to app: its line and the three tiles, Glitch VPN in use.
-  // NM60 a tap on Fast Weather: K14's dialog over the sheet, the ring still on Glitch VPN.
+  // under the system's status bar, is at 1.25. NM59 Mimic to app: its line and the three tiles, Glitch in use.
+  // NM60 a tap on Fast Weather: K14's dialog over the sheet, the ring still on Glitch.
   NM56: ({ theme }) => <MobileSettings {...INTERFACE_CUT} general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled theme={theme} />} sheet={<ThemeSheet selected={theme} />} />,
   NM57: ({ theme }) => <MobileSettings {...INTERFACE_CUT} general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled theme={theme} />} sheet={<ScaleSheet />} />,
   NM58: ({ theme }) => (
@@ -45,16 +45,16 @@ Object.assign(XP.screens, {
   NM6: () => <PhoneRouting scrolled={24} />,
   NM7: () => <PhoneAdvanced scrolled view="text" />,
   NM8: () => <PhoneAdvanced rules={MOBILE_RULES_SELECTED} />,
-  NM9: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} />,
+  NM9: () => <PhoneAdvanced selected="example-vpn-rules" rules={PHONE_PROVIDER_RULES} />,
   NM10: () => <PhoneAdvanced sheet={<DnsSheet group={groupById('mine')} />} />,
   NM41: () => <PhoneAdvanced selected="work" rules={WORK_RULES} sheet={<AppliesToSheet group={groupById('work')} />} />,
-  NM42: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} sheet={<DnsSheet group={groupById('glitch-vpn-rules')} />} />,
+  NM42: () => <PhoneAdvanced selected="example-vpn-rules" rules={PHONE_PROVIDER_RULES} sheet={<DnsSheet group={groupById('example-vpn-rules')} />} />,
   NM43: () => <PhoneAdvanced sheet={<GeoFilesSheet />} />,
   NM11: () => <PhoneAdvanced selected="work" rules={WORK_RULES} menu={{}} />,
   NM12: () => <PhoneAdvanced selected="work" rules={WORK_RULES} dialog={<DeleteGroupDialog />} />,
   NM13: () => <PhoneAdvanced sheet={<NewGroup container="sheet" />} />,
-  NM15: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} profile={{ pending: true, omitted: 3 }} />,
-  NM16: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} profile={{ omitted: 3 }} />,
+  NM15: () => <PhoneAdvanced selected="example-vpn-rules" rules={PHONE_PROVIDER_RULES} profile={{ pending: true, omitted: 3 }} />,
+  NM16: () => <PhoneAdvanced selected="example-vpn-rules" rules={PHONE_PROVIDER_RULES} profile={{ omitted: 3 }} />,
   NM14: () => <PhoneAdvanced scrolled={PREVIEW_CUT} view="text" sheet={<ServerPreviewContainer container="sheet" />} />,
   NM23: () => <PhoneAdvanced />,
   NM24: () => <PhoneAdvanced sheet={<RuleSheet />} />,
@@ -62,7 +62,7 @@ Object.assign(XP.screens, {
   NM26: () => <PhoneAdvanced sheet={<RuleSheet edit type="domain" value="youtube.com" outcome="proxy" />} />,
   NM29: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} />,
   NM30: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RuleSheet type="domain" value="twitch.tv" outcome="route" target={ROUTE_TARGETS.server} />} />,
-  NM31: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet picked="Glitch VPN" />} />,
+  NM31: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet picked="Example VPN" />} />,
   NM32: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet tab="chain" />} />,
   NM36: () => <MobileSettings section="Connection" advanced sheet={<EngineSheet />} />,
   NM40: () => <MobileSettings section="Connection" advanced killSwitch sheet={<BalancerStrategySheet engine="mihomo" />} />,

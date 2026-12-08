@@ -1,7 +1,7 @@
 // Area: servers | K42 · Home with Play, its pages: the phone's (any width), the desktop's Standard window and the tablet in
 // portrait, built from the TV Home's servers part (K33) at the `phone`, `pointer` and `portrait` densities, with K42's
 // status at the top and Play in the bottom bar. The phone chooses the provider in its head through a sheet (q44, C), the
-// desktop lists the providers as a tree (q45, A). The choice in these samples is Amsterdam 1 of Glitch VPN, picked by hand.
+// desktop lists the providers as a tree (q45, A). The choice in these samples is Amsterdam 1 of Example VPN, picked by hand.
 
 // The open provider's facts in a phone's column: the traffic and the expiry. «Updated at» is left out — at 358 it would
 // be cut — and the Update button's loader says an update runs; under 340 the expiry goes too.
@@ -92,7 +92,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // head and K4's bar, where a frame's sample is not the page's own (K52).
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Glitch VPN', tiles, facts = <SubscriptionFacts />, allowance }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   return (
     <div style={FILL}>

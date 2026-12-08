@@ -12,7 +12,7 @@ device only by Save or Share. The flow also holds the other end of the device li
 and 6, K38): what a TV sends — its diagnostics report, logs or connections — opens from the same About tab.
 
 - **Desktop simple:** the About tab (NS7) under the F12 drawer «Diagnostics», 536, the scrim over the
-  body; the two-item rail. The provider is Glitch VPN, which has a support-url.
+  body; the two-item rail. The provider is Example VPN, which has a support-url.
 - **Desktop advanced:** the same About tab (NP7) and the same drawer, the scrim over the tab. The
   provider is SecureNet VPN, 50 servers, no support-url. The expanded addresses are not drawn — they
   are as in simple.

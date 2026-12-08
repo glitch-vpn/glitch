@@ -22,7 +22,7 @@ const ownTrafficLabels = {
   RP1: 'Settings › Connection, advanced — строка последней и её дровер, три варианта',
   TV148: 'TV — Settings › Connection, строка последней, D-pad на ней; сюда же приводит Settings в тосте',
   TV149: 'TV — выбор на месте: Direct и Through a server с пулом, исключение под вариантами',
-  TV150: 'TV — OK на Through a server: пулы на месте, Glitch VPN Auto в силе',
+  TV150: 'TV — OK на Through a server: пулы на месте, Example VPN Auto в силе',
   TV151: 'TV — тост над Home, D-pad сразу на Settings',
 };
 

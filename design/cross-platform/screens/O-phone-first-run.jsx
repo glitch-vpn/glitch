@@ -2,7 +2,7 @@
 // (K44), the steps after a provider's import link, the VPN disclosure before Android's consent and the dialog after it
 // (K45), the notifications' rationale, Android's prompt, the rationale after a refusal and the Settings row that stays.
 
-// The first run: Add servers with nothing yet (OM1) and with Glitch VPN added through K7 (OM2), Home style (OM3),
+// The first run: Add servers with nothing yet (OM1) and with Example VPN added through K7 (OM2), Home style (OM3),
 // Settings mode (OM4); opened by a provider's import link, the steps start at Home style, one of two (OM5).
 XP.screens.OM1 = () => <PhoneFirstRun step="add" />;
 XP.screens.OM2 = () => <PhoneFirstRun step="add" added={ADDED_SAMPLE} />;

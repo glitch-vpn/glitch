@@ -3,7 +3,7 @@
 
 const PROVIDERS = [
   { name: 'My own servers', count: '30 servers', ping: 87, mine: true },
-  { name: 'Glitch VPN', count: '30 servers', used: 17, limit: 20, ping: 87 },
+  { name: 'Example VPN', count: '30 servers', used: 17, limit: 20, ping: 87 },
   { name: 'SecureNet VPN', count: '50 servers', used: 2.3, limit: 30, ping: 87 },
   { name: 'SpeedyVPN', count: '100 servers', used: 20, limit: 20, ended: true, ping: 87 },
 ];
@@ -20,9 +20,9 @@ const SERVERS = [
 // server list; `provider` names where each comes from, before its protocol, `own` marks a server of the user's own.
 const FAVOURITE_SERVERS = [
   { flag: null, name: 'Home router', provider: 'My own servers', protocol: { transport: 'awg' }, own: true, ping: 24 },
-  { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 87 },
+  { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 87 },
   { flag: 'tr', name: 'Mira Istanbul', provider: 'SecureNet VPN', protocol: { transport: 'hysteria2' }, ping: 410 },
-  { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 720 },
+  { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 720 },
 ];
 
 const LEFT_OUT = [
@@ -97,11 +97,11 @@ const SHARED_CONFIG_SERVER = {
 
 const FLAG_NL = './assets/images/flags/nl.png';
 
-// SS1 picked a Glitch VPN server through Auto, so choose-provider marks Glitch VPN and choose-server
+// SS1 picked a Example VPN server through Auto, so choose-provider marks Example VPN and choose-server
 // marks its Auto row; SS2 runs through Mug VPN.
 const SELECTION = {
-  collecting: { title: 'Amsterdam 1', flag: FLAG_NL, auto: true, provider: 'Glitch VPN', ping: 1200 },
-  disconnected: { title: 'Amsterdam 1', flag: FLAG_NL, auto: true, provider: 'Glitch VPN', ping: 1200 },
+  collecting: { title: 'Amsterdam 1', flag: FLAG_NL, auto: true, provider: 'Example VPN', ping: 1200 },
+  disconnected: { title: 'Amsterdam 1', flag: FLAG_NL, auto: true, provider: 'Example VPN', ping: 1200 },
   connected: { title: 'Amsterdam 1', flag: FLAG_NL, auto: true, provider: 'Mug VPN', ping: 87 },
 };
 
@@ -111,14 +111,14 @@ const SELECTION = {
 const FAVOURITES_AUTO = { title: 'Home router', flag: null, auto: true, provider: 'Favourites', ping: 24 };
 
 // One server picked from the favourites (SS15, SM21, SM22): the choice remembers the group it was picked from, so the
-// provider choice selects Favourites, not Glitch VPN. The button names the server's own provider: it is one server, not a
+// provider choice selects Favourites, not Example VPN. The button names the server's own provider: it is one server, not a
 // pool, and the phone's K4 bar under it is that provider's subscription.
-const FROM_FAVOURITES = { title: 'Amsterdam 1 Amsterdam 2', flag: FLAG_NL, auto: false, provider: 'Glitch VPN', ping: 87 };
+const FROM_FAVOURITES = { title: 'Amsterdam 1 Amsterdam 2', flag: FLAG_NL, auto: false, provider: 'Example VPN', ping: 87 };
 
 // A server of the user's own: no country (the neutral flag slot), no subscription behind it.
 const OWN_SERVER = { flag: null, auto: false, provider: 'My own servers' };
 
-// The server whose options, ping and star the frames show: a Glitch VPN server that is not a favourite.
+// The server whose options, ping and star the frames show: a Example VPN server that is not a favourite.
 const PICKED_SERVER = 'Sindre Germany';
 
 const FAVOURITES_TITLE = 'Favourites';

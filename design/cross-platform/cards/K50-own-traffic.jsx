@@ -90,7 +90,7 @@ const OwnTrafficSimpleGroup = ({ route, state }) => (
 // A remote picks, it does not type: Direct and Through a server, no proxy. Through a server names the pool in force as
 // its second line and › at its end; OK on it opens the pools in place (TvOwnTrafficServers). The exception stands under the choices, a
 // line to read that the D-pad does not stop on.
-const TV_OWN_TRAFFIC_POOL = 'Glitch VPN Auto';
+const TV_OWN_TRAFFIC_POOL = 'Example VPN Auto';
 
 function TvOwnTrafficLevel({ crumb, title, children, note, overlay }) {
   return (
@@ -124,12 +124,12 @@ function TvOwnTrafficChoice({ route = 'server', focus = route }) {
 // goes, and a remote does not walk a hundred rows. No glyph leads them: one glyph on every row says nothing.
 const TV_OWN_TRAFFIC_POOLS = [
   { id: 'auto', label: 'Auto', description: 'All providers' },
-  { id: 'Glitch VPN', label: 'Glitch VPN', description: 'Auto' },
+  { id: 'Example VPN', label: 'Example VPN', description: 'Auto' },
   { id: 'SecureNet VPN', label: 'SecureNet VPN', description: 'Auto' },
   { id: 'My own servers', label: 'My own servers', description: 'Auto' },
 ];
 
-const TvOwnTrafficServers = ({ selected = 'Glitch VPN', focus = selected }) => (
+const TvOwnTrafficServers = ({ selected = 'Example VPN', focus = selected }) => (
   <TvOwnTrafficLevel crumb={OWN_TRAFFIC.label} title={OWN_TRAFFIC_ROUTES.server}>
     <TvChoices options={TV_OWN_TRAFFIC_POOLS} selected={selected} focus={focus} />
   </TvOwnTrafficLevel>

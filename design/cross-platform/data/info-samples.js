@@ -2,7 +2,7 @@
 // connections the Routing Inspector lists.
 
 const CONNECTION_SAMPLE = {
-  provider: 'Glitch VPN',
+  provider: 'Example VPN',
   server: 'Amsterdam 1',
   country: 'Netherlands',
   flag: 'nl',

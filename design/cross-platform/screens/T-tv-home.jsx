@@ -1,10 +1,10 @@
-// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127 · Android TV, the shell and Home (K32, K33). The choice in force is Glitch VPN's Auto; connected, the
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127 · Android TV, the shell and Home (K32, K33). The choice in force is Example VPN's Auto; connected, the
 // tunnel runs through its node Amsterdam 1.
 
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
 function TvHomeList({ connected = null, refreshing = false }) {
   return (
-    <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts updating={refreshing} />} busy={refreshing ? 'update' : null}>
+    <TvPoolPane name="Example VPN" facts={<SubscriptionFacts updating={refreshing} />} busy={refreshing ? 'update' : null}>
       <TvServerList connected={connected} />
     </TvPoolPane>
   );
@@ -62,7 +62,7 @@ XP.screens.TV7 = () => (
   <TvHome
     state="connected"
     focus="mascot"
-    overlay={<Dialog desktop tone="neutral" icon="logout" title="Exit Glitch VPN?" body="The VPN stays on." verb="Exit" focus="cancel" />}
+    overlay={<Dialog desktop tone="neutral" icon="logout" title="Exit Glitch?" body="The VPN stays on." verb="Exit" focus="cancel" />}
   >
     <TvHomeList connected="Amsterdam 1" />
   </TvHome>
@@ -115,7 +115,7 @@ XP.screens.TV90 = () => (
 XP.screens.TV91 = () => (
   <ReduceMotionOn>
     <ConnectLookOn>
-      <TvHome state="disconnected" tileFocus="Glitch VPN">
+      <TvHome state="disconnected" tileFocus="Example VPN">
         <TvHomeList />
       </TvHome>
     </ConnectLookOn>
@@ -126,7 +126,7 @@ XP.screens.TV92 = () => (
   <ReduceMotionOn>
     <ConnectLookOn>
       <TvHome state="connected" scrolled>
-        <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />} collapsed>
+        <TvPoolPane name="Example VPN" facts={<SubscriptionFacts />} collapsed>
           <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
         </TvPoolPane>
       </TvHome>
@@ -172,7 +172,7 @@ XP.screens.TV117 = () => (
 XP.screens.TV118 = () => (
   <ReduceMotionOn>
     <TvHome state="connected" scrolled>
-      <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />} collapsed>
+      <TvPoolPane name="Example VPN" facts={<SubscriptionFacts />} collapsed>
         <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
       </TvPoolPane>
     </TvHome>
@@ -232,7 +232,7 @@ XP.screens.TV127 = () => (
   <TvHome
     state="connecting"
     focus="mascot"
-    overlay={<Dialog desktop tone="neutral" icon="logout" title="Exit Glitch VPN?" body="The VPN stays on." verb="Exit" focus="cancel" />}
+    overlay={<Dialog desktop tone="neutral" icon="logout" title="Exit Glitch?" body="The VPN stays on." verb="Exit" focus="cancel" />}
   >
     <TvHomeList />
   </TvHome>

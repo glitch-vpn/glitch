@@ -38,7 +38,7 @@ the F6 sheet without × on the phone.
   Receive from TV at the receiving (DM7). The scan is the person's action, so Connect is not asked for; a link
   from outside still waits for Connect. A code expired or a TV that did not answer — the failure stands in the
   camera's place with «Scan again» (AM27, AM28), and the sheet stays a scanner. A routing profile
-  (`glitchvpn://routing/add/`) — its import (AM11). Anything else — «Not a Glitch code» 8 under the camera in
+  (`glitch://routing/add/`) — its import (AM11). Anything else — «Not a Glitch code» 8 under the camera in
   `danger-fg`, and the camera keeps reading (AM32); the line goes when an app's code is read and when the sheet
   closes. Why the line is reserved: the camera sees other QR codes in a row, and a sheet growing by 24 with
   each would jump under the hand. Why `danger`: the code is refused, as «This link could not be read» is at
@@ -53,7 +53,7 @@ the F6 sheet without × on the phone.
   ×, Esc, scrim or swipe opens the F13 dialog «Delete the subscription?», «It couldn't be fetched.»,
   Cancel · Delete (danger): Delete deletes the subscription, Cancel returns to the step (AS16 drawer
   over the simple window, AM18 sheet; advanced is as simple).
-- **Link opened from outside:** a `glitchvpn://` link. No «Opened from another app» line. AS8 / AP7 /
+- **Link opened from outside:** a `glitch://` link. No «Opened from another app» line. AS8 / AP7 /
   AM10 a subscription, AS14 / AM16 one server; the content is F19 blocks, a full-width secondary «Add»
   pinned to the bottom. A subscription is one block with the value row «Subscription»: its address
   masked as the host plus `********`, with show (`visibility_off`, `visibility` once shown) and copy.
@@ -78,7 +78,7 @@ the F6 sheet without × on the phone.
   insecure http link» in `warning-fg` 4 under it, Move still available (AS20, AP15, AM23; the line is a draft until
   т54); a local new address is refused before anything is stored (AS19,
   AP14, AM22): the block's ring and the message «Can't move to a local address» in `danger`, no Move.
-- **Routing link (B-0249):** `glitchvpn://routing/add/` adds a rule group of the user's own beside the
+- **Routing link (B-0249):** `glitch://routing/add/` adds a rule group of the user's own beside the
   providers' groups, with its own place in the order and its toggler; no merge and no conflict
   table. AS9, AP8, AM11, titled «Import routing profile» (the F12 drawer; on the phone the F6 sheet
   with `route`). It asks for one thing, a name: the label «Name» (label) and, 8 under it, the F2

@@ -164,7 +164,7 @@ const FAVOURITES = 'Favourites';
 // provider's list does. A row unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
 // finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state;
 // `menuUp` opens that row's options above it.
-function ServerList({ provider = 'Glitch VPN', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
+function ServerList({ provider = 'Example VPN', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
   const favouriteList = provider === FAVOURITES;
   const own = (s) => mine || Boolean(s.own);
   return (

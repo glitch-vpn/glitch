@@ -100,7 +100,7 @@ function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add =
 // there is more. `press` is the tile under the finger; it has no Add tile (`add`).
 // `menu` is a provider's options, opened by a long OK on the tile `menuAt`: the panel hangs under the tile, 4 from it,
 // left edge on the tile, over the head and the list; it stands outside the row's clip, which would cut it.
-function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density, focusedRun = null }) {
+function TvShelf({ tiles = TV_TILES, focus = null, open = 'Example VPN', selected = 'Example VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density, focusedRun = null }) {
   const d = useDensity(density);
   const tileWidth = d.tile;
   const total = shelfLength(tiles, tileWidth, add);
@@ -156,7 +156,7 @@ const STRIP = { height: 32, gap: 8, maxWidth: 140 };
 
 // `start` is where the shelf stood when it folded: the strip shows the open tile where the shelf had it, the tile
 // before it cut into a fade at the left, as the shelf's row is.
-function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, density }) {
+function TvShelfStrip({ tiles = TV_TILES, open = 'Example VPN', start = 0, density }) {
   const d = useDensity(density);
   const shown = start > 0 ? tiles.slice(start - 1) : tiles;
   return (

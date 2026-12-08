@@ -12,18 +12,18 @@ const dnsSource = (server, groups = ROUTING_GROUPS) => groups.find((g) => g.on &
 // a server, group or chain carries its `target`, a provider's `proxy:<name>` among them.
 const APPLIED_RULES = [
   { type: 'process', value: 'steam.exe', outcome: 'reject', group: 'mine' },
-  { type: 'geosite', value: 'category-ads-all', outcome: 'reject', group: 'glitch-vpn-rules' },
+  { type: 'geosite', value: 'category-ads-all', outcome: 'reject', group: 'example-vpn-rules' },
   { type: 'geosite', value: 'category-ru', outcome: 'direct', group: 'mine' },
   { type: 'ip/cidr', value: '192.168.0.0/16', outcome: 'direct', group: 'mine' },
-  { type: 'domain', value: 'sberbank.ru', outcome: 'direct', group: 'glitch-vpn-rules' },
+  { type: 'domain', value: 'sberbank.ru', outcome: 'direct', group: 'example-vpn-rules' },
   { type: 'process', value: 'slack.exe', outcome: 'direct', group: 'work' },
   { type: 'ip/cidr', value: '10.20.0.0/16', outcome: 'direct', group: 'work' },
   { type: 'domain', value: 'netflix.com', outcome: 'route', target: ROUTE_TARGETS.server, group: 'mine' },
   { type: 'domain', value: 'bank.example.com', outcome: 'route', target: ROUTE_TARGETS.chain, group: 'mine' },
-  { type: 'domain', value: 'chatgpt.com', outcome: 'route', target: { kind: 'server', hops: [{ flag: 'nl', name: 'Amsterdam' }] }, group: 'glitch-vpn-rules' },
+  { type: 'domain', value: 'chatgpt.com', outcome: 'route', target: { kind: 'server', hops: [{ flag: 'nl', name: 'Amsterdam' }] }, group: 'example-vpn-rules' },
   { type: 'geosite', value: 'twitch', outcome: 'route', target: ROUTE_TARGETS.group, group: 'work' },
   { type: 'domain', value: 'youtube.com', outcome: 'proxy', group: 'mine' },
-  { type: 'process', value: 'telegram.exe', outcome: 'proxy', group: 'glitch-vpn-rules' },
+  { type: 'process', value: 'telegram.exe', outcome: 'proxy', group: 'example-vpn-rules' },
 ];
 
 // In the order the core applies them: block, then direct, then the routes to a server, group or chain, then

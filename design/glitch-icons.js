@@ -1,4 +1,4 @@
-// <glitch-icon name="home" size="16"> — the icon font Glitch VPN ships (GlitchIcons.otf, generated
+// <glitch-icon name="home" size="16"> — the icon font Glitch ships (GlitchIcons.otf, generated
 // from the app's assets/icons_src vectors). `size` is the length of the artwork's longest side, the way the design
 // measures icons; the font fits that side into part of its em box, so the glyph is set at
 // size × 240/169, the app's GlitchMetrics.iconEmScale. The element's own box stays size × size.

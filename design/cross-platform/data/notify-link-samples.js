@@ -34,7 +34,7 @@ const SCHEME_SAMPLE = {
 // The addresses the warning and the bubble show: the host, then the whole address; `insecure` an http address.
 const LINK_ADDRESSES = {
   status: { host: 'status.securenet.example', address: 'https://status.securenet.example/frankfurt' },
-  short: { host: 'glitchvpn.net', address: 'https://glitchvpn.net/offer' },
+  short: { host: 'example.net', address: 'https://example.net/offer' },
   twoLines: { host: 'status.securenet.example', address: 'https://status.securenet.example/frankfurt/maintenance/2026-12-04?lang=en' },
   lookalike: {
     host: 'glitch-vpn.github.io.example-login.net',
@@ -51,7 +51,7 @@ const withLinkState = (parts, state, peek = true) => parts.map((part) => (part &
 const linkItem = (body, extra) => ({ provider: 'SecureNet VPN', unread: true, time: '12 min ago', day: 'Today', body, ...extra });
 const LINK_HISTORY = (parts = MARKDOWN_SAMPLE.parts, peek) => [
   linkItem(parts, peek ? { peek } : null),
-  { provider: 'Glitch VPN', unread: true, time: '1 h ago', day: 'Today', body: SCHEME_SAMPLE.parts },
+  { provider: 'Example VPN', unread: true, time: '1 h ago', day: 'Today', body: SCHEME_SAMPLE.parts },
   ...HISTORY.slice(1, 4),
 ];
 

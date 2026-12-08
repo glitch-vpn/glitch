@@ -27,7 +27,7 @@ const FULL_PRIMARY = { width: `calc(100% - ${2 * PRIMARY_INSET}px)`, margin: `0 
 // addresses, both cuts between rows: the top one above the third provider, the bottom one above «Add
 // address»); `supportUrl` whether the provider set one.
 // A run stopped part-way reaches step 3 with the servers it checked; the rest are not listed.
-function DiagnosticsWizard({ container = 'drawer', step = 'provider', provider = 'Glitch VPN', addresses = 'collapsed', rows = sampleRun({}), supportUrl = false }) {
+function DiagnosticsWizard({ container = 'drawer', step = 'provider', provider = 'Example VPN', addresses = 'collapsed', rows = sampleRun({}), supportUrl = false }) {
   const sheet = container === 'sheet';
   const index = { provider: 1, run: 2, done: 3 }[step];
   const finished = rows.filter((r) => r.state === 'done' || r.state === 'failed').length;

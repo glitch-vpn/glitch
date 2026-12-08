@@ -49,7 +49,7 @@ Step rules:
 1. **Home, not connected.** The F4 mascot at rest, under it K9: «Not connected» and an empty line for
    the place (the app does not know the user's location; the line keeps the height, so connecting moves
    nothing below). The F5 select-server-btn is the selected server: the flag, the name «Amsterdam 1» over
-   `vpn_lock` 12 and «Glitch VPN», at the right in its own slot the K8 ping (1200 — `danger`). In
+   `vpn_lock` 12 and «Example VPN», at the right in its own slot the K8 ping (1200 — `danger`). In
    advanced the K12 table stands in place of the button: Auto and the provider groups in the order they were added, one row under
    the pointer (hover `surface` on `bg`); the K5 details show a grey dot, «Not connected» and dashes.
 2. **Home, connected.** The connected mascot, K9: «Connected» and the server's name «Amsterdam 1» —
@@ -217,7 +217,7 @@ Step rules:
     provider's — the favourites no longer hold it, and highlighting a group with no selected server is as wrong
     (a designer's decision, awaiting the person's confirmation; rejected: the choice falls to Favourites' Auto,
     a reconnect with no action by the person). Home names the server itself and its provider, without
-    `vpn_lock` (SM21: «Amsterdam 1 Amsterdam 2» and «Glitch VPN»): one server, not a pool, and the K4 bar under the
+    `vpn_lock` (SM21: «Amsterdam 1 Amsterdam 2» and «Example VPN»): one server, not a pool, and the K4 bar under the
     button is that provider's subscription. The person, 2026-11-17: highlighting a row the person did not
     choose is bad UX. Replaces «a single server from the favourites selects its provider's row». Rejected:
     «Favourites» on the home button instead of the provider (it would not say whose subscription the bar below
@@ -240,7 +240,7 @@ Step rules:
     list of configs is not shown once the choice is made: the choice was made in the config's own options, a radio in the list would
     repeat it, and a long list would push Send down; another config is sent from its options or from Add configuration. No new
     strings. Rejected: the whole list with the config marked (repeats the choice, scrolling to Send); a «Sending <name>» line over
-    the form (a new copy line repeating the title); the name in the title («Send Glitch VPN to TV»: a title with a substitution in
+    the form (a new copy line repeating the title); the name in the title («Send Example VPN to TV»: a title with a substitution in
     all six languages, two lines for a long name); the config as an F19 block (a `surface` block does not show in a sheet and
     drawer of `surface`, K38); the config under «To <TV>» (the order «what, then to whom» keeps the config in one place in every
     step); Send to TV before Share (Share would leave its usual place, and a person has one TV of their own, the item is rarer); a
@@ -307,7 +307,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 - **K11 choose-server:** the F12 drawer with ← and the provider's name on desktop, the F6 sheet with ←
   on the phone (`ServerList`'s `summary` is null where a server is picked for something other than Home —
   the Route to choice of K16 — and `ProviderList`'s `auto` is false there: Auto across all providers is left
-  out). Blocks 12 apart: the summary, the F2 search «Search in Glitch VPN», the list — the provider's
+  out). Blocks 12 apart: the summary, the F2 search «Search in Example VPN», the list — the provider's
   single-line Auto (K39) and the servers, 8 apart on the phone and none in the
   drawer; in simple the servers are always sorted by ping. **Summary** (rows 8 apart): the K4
   traffic scale (4, track `border` at 70 %) with «20 GB / 20 GB» code-s at the right, coloured by use as
@@ -542,7 +542,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 ### Search (q49)
 
 - The person asked for server search; the TV Home that the list is built from has none. The phone's sheets already search: K10 over all servers, K11 inside a provider. The search is taken from there, F2 search and its sizes; no new component.
-- **Phone** (LM14, LM20, LM21): under the provider's head, 12 below, an F2 search 40 «Search in Glitch VPN», inside the open provider only, as in K11. Searching other providers from under one provider's head is wrong (the person): a field under a provider's name says it searches in it.
+- **Phone** (LM14, LM20, LM21): under the provider's head, 12 below, an F2 search 40 «Search in Example VPN», inside the open provider only, as in K11. Searching other providers from under one provider's head is wrong (the person): a field under a provider's name says it searches in it.
   While there is text in the field Auto and the countries strip give way to the results, as in K11: a flat list of K11 rows (flag, name over protocol, ★) by ping. Auto is not a match for a query, and in a short list the strip has nothing to cross. Rejected: leaving the strip over the results (country tabs of which one or two show are noise over three rows); country headings in the results (K11 has none; the row's flag names the country).
 - **All servers on the phone** is K10's search at the top of the provider sheet (LM15, LM22), 12 above the rows, as in K10. While it has text the providers give way to results: country headings (overline and a count, K33) and rows where the protocol's place holds the provider's name, as in Favourites. A tap on a result selects the server, shows its provider on the page and closes the sheet.
 - **Desktop** (LS4, LS8, LS9): an F2 search 32 at the top of the providers column, 12 above the tree, over all servers. Ctrl+F puts the caret in it, Esc clears it and returns the open provider's servers. While there is text, the results take the place of the head and servers at the right — the same country headings and provider-bearing rows as the phone sheet; the open provider's country branch in the tree

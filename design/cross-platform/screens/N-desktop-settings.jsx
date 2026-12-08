@@ -192,7 +192,7 @@ Object.assign(XP.screens, {
   ),
   NP3: () => (
     <SettingsWindow advanced tab="routing">
-      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} />
+      <AdvancedRoutingTab selected="example-vpn-rules" rows={PROVIDER_RULES} />
     </SettingsWindow>
   ),
   NP8: () => (
@@ -206,8 +206,8 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NP34: () => (
-    <SettingsWindow advanced tab="routing" drawer={<DnsDrawer group={groupById('glitch-vpn-rules')} />}>
-      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} />
+    <SettingsWindow advanced tab="routing" drawer={<DnsDrawer group={groupById('example-vpn-rules')} />}>
+      <AdvancedRoutingTab selected="example-vpn-rules" rows={PROVIDER_RULES} />
     </SettingsWindow>
   ),
   NP4: () => (
@@ -246,7 +246,7 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NP11: () => (
-    <SettingsWindow advanced tab="routing" drawer={<NewGroup name="Glitch routes" nameState="filled" source="copy" from="glitch-vpn-rules" />}>
+    <SettingsWindow advanced tab="routing" drawer={<NewGroup name="Example routes" nameState="filled" source="copy" from="example-vpn-rules" />}>
       <AdvancedRoutingTab />
     </SettingsWindow>
   ),
@@ -257,12 +257,12 @@ Object.assign(XP.screens, {
   ),
   NP13: () => (
     <SettingsWindow advanced tab="routing">
-      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} profile={{ pending: true, omitted: 3 }} />
+      <AdvancedRoutingTab selected="example-vpn-rules" rows={PROVIDER_RULES} profile={{ pending: true, omitted: 3 }} />
     </SettingsWindow>
   ),
   NP14: () => (
     <SettingsWindow advanced tab="routing">
-      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} profile={{ omitted: 3 }} />
+      <AdvancedRoutingTab selected="example-vpn-rules" rows={PROVIDER_RULES} profile={{ omitted: 3 }} />
     </SettingsWindow>
   ),
   NP20: () => (
@@ -271,12 +271,12 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NP21: () => (
-    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer picked="Glitch VPN" />}>
+    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer picked="Example VPN" />}>
       <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
     </SettingsWindow>
   ),
   NP22: () => (
-    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer provider="Glitch VPN" picked="Amsterdam 1 Amsterdam 2" />}>
+    <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer provider="Example VPN" picked="Amsterdam 1 Amsterdam 2" />}>
       <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
     </SettingsWindow>
   ),

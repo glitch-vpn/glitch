@@ -4,7 +4,7 @@
 // a server picked from the favourites keeps Favourites selected in SM21 and SM22. The home is
 // system/servers-homes.jsx.
 
-const ProviderSheet = ({ favourites = 'some', selected = 'Glitch VPN' }) => (
+const ProviderSheet = ({ favourites = 'some', selected = 'Example VPN' }) => (
   <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
     <ProviderList selected={selected} favourites={favourites} />
   </Sheet>
@@ -18,8 +18,8 @@ const LeftOutSheet = () => (
 
 // longPress: the row held, its options under it (SM15); pinging: its ping runs (SM16).
 const ServerSheet = ({ longPress = null, pinging = null }) => (
-  <Sheet title="Glitch VPN" back close={false} maxHeight={PHONE_SHEET_MAX}>
-    <ServerList provider="Glitch VPN" summary="refill" selected="Auto" home longPress={longPress} pinging={pinging} />
+  <Sheet title="Example VPN" back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ServerList provider="Example VPN" summary="refill" selected="Auto" home longPress={longPress} pinging={pinging} />
   </Sheet>
 );
 

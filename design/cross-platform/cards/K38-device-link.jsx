@@ -141,7 +141,7 @@ function LinkPeer({ direction = 'from', tv = LINKED_TV, line = `${direction === 
 // K8 protocol; no flag, so the names of both sections stand on one edge. Nothing is picked when the list opens, so
 // Send waits for a choice.
 const LINK_SUBSCRIPTIONS = [
-  { id: 'glitch', label: 'Glitch VPN', description: '30 servers' },
+  { id: 'glitch', label: 'Example VPN', description: '30 servers' },
   { id: 'mug', label: 'Mug VPN', description: '12 servers' },
 ];
 const LINK_OWN = [
@@ -188,7 +188,7 @@ const CHOSEN_OWN = { id: 'new-york', label: 'Abred New York', description: <Prot
 // Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body
 // muted-fg — the config waits at the TV's K7 step 2.2 until Add there (TV21; approved 2026-12-06, B-0648: a confirmation with no
 // config text, TV152–TV154), so nothing is stored before it.
-function LinkSent({ tv = LINKED_TV, what = 'Glitch VPN' }) {
+function LinkSent({ tv = LINKED_TV, what = 'Example VPN' }) {
   return (
     <div style={LINK_STATE}>
       <Icon name="check_circle" size={32} color="var(--accent-green-fg)" />

@@ -130,7 +130,7 @@ function TrayMenu({ state = 'connected', server, hover = null, style }) {
       <TrayMenuItem label={action} hover={hover === action} />
       <TrayMenuItem label="Show window" hover={hover === 'Show window'} />
       <TrayMenuSeparator />
-      <TrayMenuItem label="Quit Glitch VPN" hover={hover === 'Quit Glitch VPN'} />
+      <TrayMenuItem label="Quit Glitch" hover={hover === 'Quit Glitch'} />
     </div>
   );
 }
@@ -139,7 +139,7 @@ function TrayMenu({ state = 'connected', server, hover = null, style }) {
 function TrayTooltip({ state = 'connected', server, style }) {
   return (
     <div role="tooltip" style={{ ...WINDOWS_TEXT, boxSizing: 'border-box', padding: '4px 8px', borderRadius: 4, background: 'var(--surface2)', boxShadow: '0 0 0 1px var(--border)', color: 'var(--fg)', whiteSpace: 'nowrap', ...style }}>
-      <div>Glitch VPN</div>
+      <div>Glitch</div>
       <div>{trayStatus(state, server)}</div>
     </div>
   );
@@ -154,7 +154,7 @@ function TrayFirstCloseNotice({ style }) {
     <div role="status" style={{ width: 364, boxSizing: 'border-box', padding: 16, borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)', color: 'var(--fg)', display: 'flex', flexDirection: 'column', gap: 12, ...style }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <TrayIcon state="connected" cut="var(--surface)" />
-        <span style={WINDOWS_TEXT}>Glitch VPN</span>
+        <span style={WINDOWS_TEXT}>Glitch</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ ...WINDOWS_TEXT, fontSize: 14, lineHeight: '20px', fontWeight: 600 }}>{TRAY_FIRST_CLOSE.title}</span>
@@ -178,7 +178,7 @@ function TraySlot({ lit = false, above, children }) {
   );
 }
 
-// The right end of Windows 11's taskbar: the overflow's chevron, two other apps, Glitch VPN's icon, the clock. `above`:
+// The right end of Windows 11's taskbar: the overflow's chevron, two other apps, Glitch's icon, the clock. `above`:
 // the menu or the tooltip over the icon.
 function Taskbar({ state = 'disconnected', lit = false, above }) {
   return (

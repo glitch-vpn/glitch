@@ -7,12 +7,12 @@
 // where it points at the subscription's host, its support-url or its profile-web-page-url.
 const ANNOUNCEMENTS = {
   maintenance: {
-    provider: 'Glitch VPN',
+    provider: 'Example VPN',
     unread: true,
     time: '2 h ago',
     body: [
       'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: ',
-      { link: 'glitchvpn.net/status', live: true },
+      { link: 'example.net/status', live: true },
       '. Partner offer: ',
       { link: 'vpn-deals.example/glitch', live: false },
     ],
@@ -36,12 +36,12 @@ const ANNOUNCEMENTS = {
     ],
   },
   budgetEn: {
-    provider: 'Glitch VPN',
+    provider: 'Example VPN',
     unread: true,
     time: '2 h ago',
     body: [
       "Maintenance on our servers in Germany and the Netherlands runs on Saturday night from 02:00 to 04:00 UTC. Connections might drop for a few minutes during this window. If a server doesn't answer, pick Auto or another. New servers in Turkey and Kazakhstan are in the list. Status: ",
-      { link: 'glitchvpn.net/status', live: true },
+      { link: 'example.net/status', live: true },
       '.',
     ],
   },
@@ -49,7 +49,7 @@ const ANNOUNCEMENTS = {
 
 // The providers whose subscriptions the frames hold; SpeedyVPN's notices are off.
 const ANNOUNCEMENT_SWITCHES = [
-  { name: 'Glitch VPN', on: true },
+  { name: 'Example VPN', on: true },
   { name: 'SecureNet VPN', on: true },
   { name: 'SpeedyVPN', on: false },
 ];

@@ -101,7 +101,7 @@ Step rules:
 8. **Routing Inspector, outcome filter.** An outcome tab in the toolbar leaves in the list the records of
    one outcome; the search works together with it. The frames select proxy: under it the tags proxy and
    proxy-2 and the connections that took a named server (netflix.com — Amsterdam 1 Amsterdam 2), group
-   (www.twitch.tv — Glitch VPN Auto) and chain (bank.example.com, mail.example.org) — everything that leaves
+   (www.twitch.tv — Example VPN Auto) and chain (bank.example.com, mail.example.org) — everything that leaves
    through a server; the target is written as everywhere, by name in `fg` with its glyph. direct is direct
    alone, reject is block and the rejected. The selected tab is K14's green, the words are not in the
    outcomes' colours: the colour stays with the records. A tab with no records is the table's head and under

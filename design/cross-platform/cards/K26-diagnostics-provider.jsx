@@ -7,7 +7,7 @@
 const DIAGNOSTICS_PROVIDERS = PROVIDERS;
 
 // One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer.
-function DiagnosticsProviderList({ providers = DIAGNOSTICS_PROVIDERS, selected = 'Glitch VPN' }) {
+function DiagnosticsProviderList({ providers = DIAGNOSTICS_PROVIDERS, selected = 'Example VPN' }) {
   return (
     <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
       {providers.map((p) => (
@@ -70,7 +70,7 @@ const ADDRESS_REMOVED = 'Address removed';
 
 // Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. addresses:
 // collapsed | expanded | editing (the phone's Edit mode, a row just removed).
-function DiagnosticsProviderStep({ selected = 'Glitch VPN', addresses = 'collapsed', compact = false }) {
+function DiagnosticsProviderStep({ selected = 'Example VPN', addresses = 'collapsed', compact = false }) {
   const editing = addresses === 'editing';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
@@ -88,7 +88,7 @@ function DiagnosticsProviderStep({ selected = 'Glitch VPN', addresses = 'collaps
 XP.specs.K26 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`шаг 1 · тело drawer ${DRAWER_INNER} · выбран Glitch VPN, адреса свёрнуты`}>
+      <Specimen caption={`шаг 1 · тело drawer ${DRAWER_INNER} · выбран Example VPN, адреса свёрнуты`}>
         {desktopSupportStage(DRAWER_INNER + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <StepSegments step={1} steps={DIAGNOSTICS_STEPS} />

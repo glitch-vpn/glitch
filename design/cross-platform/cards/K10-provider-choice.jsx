@@ -105,7 +105,7 @@ function ListHeadActions({ refreshing = false, pinging = false, gap = SUMMARY_AC
 // container's header carries the two icon-btns of `ListHeadActions`, only where the list is Home's.
 // `favourites` draws the Favourites row after Auto, only in Home's list: 'some', or 'empty' for none; `selected`
 // 'Favourites' is its Auto chosen, or a server picked from them: the choice carries the group it was picked from.
-function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, favourites = null }) {
+function ProviderList({ providers = PROVIDERS, selected = 'Example VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, favourites = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
       <Field type="search" placeholder="Search by name, protocol or country" />
@@ -130,8 +130,8 @@ function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = n
 // One provider per priority level of the meta fact.
 const META_SAMPLES = [
   ['трафик кончился', PROVIDERS[3]],
-  ['срок < 4 дней', { name: 'Glitch VPN', ping: 87, count: '30 servers', used: 5, limit: 20, expiresIn: 3 }],
-  ['срок < недели', { name: 'Glitch VPN', ping: 87, count: '30 servers', used: 17, limit: 20, expiresIn: 6 }],
+  ['срок < 4 дней', { name: 'Example VPN', ping: 87, count: '30 servers', used: 5, limit: 20, expiresIn: 3 }],
+  ['срок < недели', { name: 'Example VPN', ping: 87, count: '30 servers', used: 17, limit: 20, expiresIn: 6 }],
   ['70–100 %', PROVIDERS[1]],
   ['ниже 70 %', PROVIDERS[2]],
   ['без подписки', PROVIDERS[0]],
@@ -166,7 +166,7 @@ XP.specs.K10 = () => (
       />
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`choose-provider · тело drawer ${DRAWER_BODY} · выбран Glitch VPN, после Auto — Favourites`}>
+      <Specimen caption={`choose-provider · тело drawer ${DRAWER_BODY} · выбран Example VPN, после Auto — Favourites`}>
         <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ProviderList favourites="some" /></Stage>
       </Specimen>
       <Specimen caption={`choose-provider · тело шторки ${SHEET_BODY} · ⋮ My own servers открыт`}>

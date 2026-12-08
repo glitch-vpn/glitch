@@ -151,7 +151,7 @@ function CountryStrip({ countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES], inV
 // The open provider's name in its head with keyboard_arrow_down 12 after it, the two one button: a tap opens the
 // providers' sheet; the arrow turns up while it is open.
 // The name keeps the head's two lines and is never cut in the middle of a word.
-function ProviderPickName({ name = 'Glitch VPN', open = false }) {
+function ProviderPickName({ name = 'Example VPN', open = false }) {
   return (
     <>
       {name}
@@ -169,7 +169,7 @@ const PROVIDER_CHOICES = TV_TILES.map((t) => ({ name: t.name, count: t.count, us
 // K10's search across every server stands over the providers, 12 above them, as K10 has it. While it holds text the
 // providers give way to the results (SearchResults); a tap on a result picks that server, shows its provider on the
 // page and closes the sheet.
-function ProviderChoiceSheet({ open = 'Glitch VPN', query = null }) {
+function ProviderChoiceSheet({ open = 'Example VPN', query = null }) {
   return (
     <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
@@ -193,7 +193,7 @@ function ProviderChoiceSheet({ open = 'Glitch VPN', query = null }) {
 // ── K42: search ──
 
 // Two scopes, each where its scope reads. On the phone the field under the open provider's head searches that provider
-// alone, as K11's «Search in Glitch VPN» does: a field under one provider's head that found another's servers would
+// alone, as K11's «Search in Example VPN» does: a field under one provider's head that found another's servers would
 // say the wrong thing (the person). While it holds text, Auto and the countries strip give way to the results as K11
 // lists them: one flat list by ping, each row K11's (the flag, the name over its protocol, the ★); Auto is no match for a
 // query, and the countries strip has nothing to cross in a short list. The search across every server is K10's, at
@@ -222,22 +222,22 @@ const PROVIDER_RESULTS = {
 const ALL_RESULTS_QUERY = 'United';
 const ALL_RESULTS = [
   { code: 'gb', name: 'United Kingdom', count: 4, rows: [
-    { name: 'London 1', ping: 64, provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'London 1', ping: 64, provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' } },
     { name: 'London 4', ping: 71, provider: 'SecureNet VPN', protocol: { transport: 'trojan', network: 'ws' }, favourite: true },
-    { name: 'London 2', ping: 83, provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'London 2', ping: 83, provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' } },
     { name: 'Manchester 1', ping: 102, provider: 'SecureNet VPN', protocol: { transport: 'hysteria2' } },
   ] },
   { code: 'us', name: 'United States', count: 3, rows: [
-    { name: 'New York 1', ping: 142, provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'New York 1', ping: 142, provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' } },
     { name: 'New York 3', ping: 156, provider: 'SecureNet VPN', protocol: { transport: 'hysteria2' } },
-    { name: 'Dallas 1', ping: 188, provider: 'Glitch VPN', protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'Dallas 1', ping: 188, provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' } },
   ] },
 ];
 
 const NO_RESULTS_QUERY = 'Tokyo';
 
 // The search inside the open provider, the phone's field under the head (F2 search, 40).
-function ProviderSearch({ provider = 'Glitch VPN', query = null }) {
+function ProviderSearch({ provider = 'Example VPN', query = null }) {
   return <Field type="search" state={query ? 'filled' : 'default'} value={query || undefined} placeholder={`Search in ${provider}`} />;
 }
 
@@ -276,7 +276,7 @@ function NoServersFound() {
 const TREE_WIDTH = 176;
 const TREE_INDENT = 16 + 8;
 
-function ProviderTree({ tiles = TV_TILES, open = 'Glitch VPN', selected = 'Glitch VPN', inView = 'Netherlands', hover = null, countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES] }) {
+function ProviderTree({ tiles = TV_TILES, open = 'Example VPN', selected = 'Example VPN', inView = 'Netherlands', hover = null, countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES] }) {
   const row = (t) => {
     const isOpen = t.id === open;
     const lead = t.icon ? <Icon name={t.icon} size={16} /> : <Icon name={isOpen ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={isOpen ? 16 : 12} />;

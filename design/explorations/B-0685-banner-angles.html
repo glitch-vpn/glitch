@@ -585,13 +585,13 @@ function shots(theme) { return ['phone', 'desk', 'tv'].map((k) => `<img src="${I
 function head(kind) {
   const theme = kind === 'dark' ? 'dark' : 'light-neutral';
   return `<div class="gh gh-${kind}" id="gh-${kind}"><div class="gh-tab">${BOOK}<span>README</span></div><article>
-    <p class="center"><img src="${ICON}" width="96" height="96" alt="Glitch VPN"></p>
-    <h1>Glitch VPN</h1>
+    <p class="center"><img src="${ICON}" width="96" height="96" alt="Glitch"></p>
+    <h1>Glitch</h1>
     <p class="center badges">${BADGES()}</p>
     <p class="center shots">${shots(theme)}</p></article></div>`;
 }
 document.getElementById('heads').innerHTML = head('dark') + head('light');
-document.getElementById('gh-still').innerHTML = `<img src="${ICON}" width="64" height="64" alt=""><div class="name">Glitch VPN</div><div class="badges" style="display:flex;gap:4px">${BADGES()}</div><div class="shots">${shots('dark')}</div>`;
+document.getElementById('gh-still').innerHTML = `<img src="${ICON}" width="64" height="64" alt=""><div class="name">Glitch</div><div class="badges" style="display:flex;gap:4px">${BADGES()}</div><div class="shots">${shots('dark')}</div>`;
 
 // ── Export: frames at a scale and theme, for the PNG still and the animated WebP ──
 async function prepare(id, S) {

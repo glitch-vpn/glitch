@@ -263,8 +263,8 @@ XP.specs.K21 = () => (
       <Specimen caption="экран Routing · Advanced — My rules: настройки вне групп, группы, шапка группы, Table: Add rule, фильтры, строки">
         {phoneStage(<PhoneRoutingAdvanced />)}
       </Specimen>
-      <Specimen caption="группа провайдера glitch-vpn-rules — строка о сбросе, Applies to заблокирован, DNS со значением; Text">
-        {phoneStage(<PhoneRoutingAdvanced selected="glitch-vpn-rules" view="text" />)}
+      <Specimen caption="группа провайдера example-vpn-rules — строка о сбросе, Applies to заблокирован, DNS со значением; Text">
+        {phoneStage(<PhoneRoutingAdvanced selected="example-vpn-rules" view="text" />)}
       </Specimen>
       <Specimen caption="своя группа Work — ⋮ открыт; Table · долгое нажатие — выбраны две строки: счётчик и Cancel, действия, чекбоксы">
         {phoneStage(<PhoneRoutingAdvanced selected="work" menu={{}} rules={MOBILE_RULES_SELECTED} />)}
@@ -312,7 +312,7 @@ XP.specs.K21 = () => (
       </Specimen>
       <Specimen caption="шторка Add rule · server, цель не выбрана — Add неактивна / Edit rule с группой; Route to — серверы провайдера с ←, его Auto — группа">
         <div style={{ display: 'flex', gap: 16 }}>
-          {[<RuleSheet type="domain" value="twitch.tv" outcome="route" />, <RuleSheet edit type="geosite" value="openai" outcome="route" target={ROUTE_TARGETS.group} />, <RouteTargetSheet provider="Glitch VPN" picked="Auto" />].map((sheet, i) => (
+          {[<RuleSheet type="domain" value="twitch.tv" outcome="route" />, <RuleSheet edit type="geosite" value="openai" outcome="route" target={ROUTE_TARGETS.group} />, <RouteTargetSheet provider="Example VPN" picked="Auto" />].map((sheet, i) => (
             <Stage key={i} width={390} padding={0} style={{ position: 'relative', height: 560, overflow: 'hidden' }}>{sheet}</Stage>
           ))}
         </div>

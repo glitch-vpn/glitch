@@ -16,7 +16,7 @@ const msgc = (bg, col, tc, icon, text) => cell({ isMsg: true, bg, col, tc, icon,
 
 const cards = { w: '840px', cols: '340px 420px', cells: [
   card({ hasFlag: true, flag: NL, text: 'Нидерланды', hasSub: true, sub: 'Amsterdam 2', fw: 400, hasTrail: true, trail: 'arrow_forward_ios', mh2: '56px', hasCap: true, cap: 'select-server-btn · телефон · радиус 12', mh: '72px' }),
-  card({ hasFlag: true, flag: NL, text: 'Amsterdam 1', fw: 400, fs: '16px', lh: '24px', tg: '0px', ff: "'Tektur',sans-serif", hasSub: true, hasLead: true, sub: 'Glitch VPN', hasPing: true, ping: '1200', pc: 'var(--danger)', pr: '12px', hasBtn: true, btn: 'Change', r: '8px', mh2: '56px', hasCap: true, cap: 'select-server-btn · desktop · Auto · радиус 8, Change 32', mh: '72px' }),
+  card({ hasFlag: true, flag: NL, text: 'Amsterdam 1', fw: 400, fs: '16px', lh: '24px', tg: '0px', ff: "'Tektur',sans-serif", hasSub: true, hasLead: true, sub: 'Example VPN', hasPing: true, ping: '1200', pc: 'var(--danger)', pr: '12px', hasBtn: true, btn: 'Change', r: '8px', mh2: '56px', hasCap: true, cap: 'select-server-btn · desktop · Auto · радиус 8, Change 32', mh: '72px' }),
   cell({ isNav: true, tabs: tabs('home'), hasCap: true, cap: 'top-bar 48 · статус-точка 24 · app-bar 56', mh: '140px' }),
   cell({ isNav: true, bare: true, tabs: tabs('home', 'settings'), hasCap: true, cap: 'навигация · focus на «Настройки»', mh: '100px' }),
   cell({ isNav: true, bare: true, tabs: tabs('home', 'settings', true), hasCap: true, cap: 'навигация · подпись за фокусом (TV: в колонке lead, K32)', mh: '100px' }),

@@ -41,7 +41,7 @@ function FirstRunHead({ step }) {
 // device with a camera Scan QR code (the F20 sheet, which reads a provider's code and another device's Share, K29).
 // What was added stands above them in a block of its own, with the green check of a done thing; the ways stay, for a
 // second provider.
-const ADDED_SAMPLE = { name: 'Glitch VPN', servers: '19 servers' };
+const ADDED_SAMPLE = { name: 'Example VPN', servers: '19 servers' };
 
 function AddServersBody({ camera = true, added = null }) {
   return (
@@ -215,7 +215,7 @@ function TabletFirstRun({ step = 'add', added = null, look, mode }) {
 // the way up stands, the title, and Skip at the band's end. At the left the typing device's step and «Other ways»,
 // which opens Add configuration's ways (TV18); at the right the code, already listening. The focus opens on Other
 // ways: someone with the phone in hand scans and needs no key at all.
-const TV_FIRST_RUN_LINES = ['In Glitch VPN on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
+const TV_FIRST_RUN_LINES = ['In Glitch on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
 
 function TvFirstRun({ focus = 'ways' }) {
   return (
@@ -252,7 +252,7 @@ XP.specs.K44 = () => (
     <span style={SPEC_HEAD}>Три шага, каждый пропускается; телефон и планшет — содержимое шага в колонке 358, desktop — 560</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="Add servers · ничего не добавлено — действие Skip">{firstRunStage(<FirstRunStep step="add" mascot={0} />)}</Specimen>
-      <Specimen caption="Add servers · добавлен Glitch VPN — действие Next">{firstRunStage(<FirstRunStep step="add" mascot={0} added={ADDED_SAMPLE} />)}</Specimen>
+      <Specimen caption="Add servers · добавлен Example VPN — действие Next">{firstRunStage(<FirstRunStep step="add" mascot={0} added={ADDED_SAMPLE} />)}</Specimen>
       <Specimen caption="Home style · миниатюры K43 ×2, Button выбран">{firstRunStage(<FirstRunStep step="look" />)}</Specimen>
       <Specimen caption="Settings mode · Standard выбран">{firstRunStage(<FirstRunStep step="mode" />)}</Specimen>
     </div>

@@ -105,25 +105,25 @@ XP.specs.K16 = () => (
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="Advanced · колонка групп 256 — Catch All и FakeIp, разделитель, группы одним списком (второй строкой — где применяется), New group, строка о порядке, внизу пунктирное «See what applies to a server»">
-        {desktopStageFor(ORDERED_GROUPS_COLUMN + 48, <OrderedGroupsList selected="glitch-vpn-rules" hover="work" />, 24)}
+        {desktopStageFor(ORDERED_GROUPS_COLUMN + 48, <OrderedGroupsList selected="example-vpn-rules" hover="work" />, 24)}
       </Specimen>
       <Specimen caption="просмотр «What applies» · тело дровера 504 — сервер как на главной, группы в силе, DNS и откуда он, правила по исходу со счётом и группой — Block, Direct, Route to с целью, Proxy, Everything else">
         {desktopStageFor(SET_DRAWER_BODY + 24, <ServerPreview />, 12)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Advanced · шапка выбранной группы провайдера 752 — имя и ⋮, строка о сбросе при обновлении подписки, Applies to — заблокированное поле «Glitch VPN servers», строки Split tunneling, Geo files и DNS">
+      <Specimen caption="Advanced · шапка выбранной группы провайдера 752 — имя и ⋮, строка о сбросе при обновлении подписки, Applies to — заблокированное поле «Example VPN servers», строки Split tunneling, Geo files и DNS">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <AdvancedGroupHead group={groupById('glitch-vpn-rules')} />
+            <AdvancedGroupHead group={groupById('example-vpn-rules')} />
           </div>
         ), 24)}
       </Specimen>
       <Specimen caption="группа провайдера · профиль по http не применён — статус warning-fg и Apply; под ними счёт оставленных записей / только счёт">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <RoutingGroupHeader group={groupById('glitch-vpn-rules')} profile={{ pending: true, omitted: 3 }} />
-            <RoutingGroupHeader group={groupById('glitch-vpn-rules')} profile={{ omitted: 3 }} />
+            <RoutingGroupHeader group={groupById('example-vpn-rules')} profile={{ pending: true, omitted: 3 }} />
+            <RoutingGroupHeader group={groupById('example-vpn-rules')} profile={{ omitted: 3 }} />
           </div>
         ), 24)}
       </Specimen>
@@ -154,7 +154,7 @@ XP.specs.K16 = () => (
           </div>
         ), 24)}
       </Specimen>
-      <Specimen caption="Applies to · тело дровера 504 — Selected servers, отмечены My own servers и Glitch VPN servers / All servers">
+      <Specimen caption="Applies to · тело дровера 504 — Selected servers, отмечены My own servers и Example VPN servers / All servers">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <AppliesToChoice group={groupById('work')} />
@@ -168,7 +168,7 @@ XP.specs.K16 = () => (
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <NewGroupForm />
-            <NewGroupForm name="Glitch routes" source="copy" from="glitch-vpn-rules" nameState="filled" />
+            <NewGroupForm name="Example routes" source="copy" from="example-vpn-rules" nameState="filled" />
             <NewGroupForm name="Work" source="link" link="https://example.com/rules/work.json" nameState="filled" />
             <NewGroupFooter valid />
           </div>
@@ -265,8 +265,8 @@ XP.specs.K16 = () => (
       <Specimen caption="Route to · тело дровера 504 — Server: провайдеры без Auto across providers; серверы провайдера: его Auto — группа">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <RouteTargetBody picked="Glitch VPN" />
-            <RouteTargetBody provider="Glitch VPN" picked="Auto" />
+            <RouteTargetBody picked="Example VPN" />
+            <RouteTargetBody provider="Example VPN" picked="Auto" />
           </div>
         ), 12)}
       </Specimen>
@@ -275,7 +275,7 @@ XP.specs.K16 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <RouteTargetBody tab="chain" hops={[ROUTE_TARGETS.chain.hops[0], null]} />
             <BtnSecondary label="Done" block state="disabled" />
-            <ChainEditor hops={[...ROUTE_TARGETS.chain.hops, { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Glitch VPN', ping: 720 }]} />
+            <ChainEditor hops={[...ROUTE_TARGETS.chain.hops, { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Example VPN', ping: 720 }]} />
           </div>
         ), 12)}
       </Specimen>

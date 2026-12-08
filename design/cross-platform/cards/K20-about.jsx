@@ -102,7 +102,7 @@ const LICENCES_SOURCE = 'github.com/glitch-vpn/glitch';
 // libraries among them, sorted by name. `windows` marks what only the Windows build carries. A Flutter package's
 // licence is named from its text; the registry gives only the text.
 const LICENCE_GROUPS = [
-  { title: 'App', items: [{ name: 'Glitch VPN', licence: 'MPL-2.0' }] },
+  { title: 'App', items: [{ name: 'Glitch', licence: 'MPL-2.0' }] },
   {
     title: 'Core and engines',
     items: [

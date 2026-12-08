@@ -10,11 +10,11 @@
 // select-server-btn writes it) and the traffic. Nothing here is a button but the mascot: the choice is made in
 // the main column. Reconnecting (`held`, K9) keeps the session's timer in muted-fg and drops the traffic.
 const TV_HERO = {
-  disconnected: { status: 'Not connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
-  connecting: { status: 'Connecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
-  connected: { status: 'Connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true, timer: '23m 58s', down: '4.2 MB', up: '429.1 KB' },
-  reconnecting: { status: 'Reconnecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true, timer: '23m 58s', held: true },
-  error: { status: 'Error', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
+  disconnected: { status: 'Not connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true },
+  connecting: { status: 'Connecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true },
+  connected: { status: 'Connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true, timer: '23m 58s', down: '4.2 MB', up: '429.1 KB' },
+  reconnecting: { status: 'Reconnecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true, timer: '23m 58s', held: true },
+  error: { status: 'Error', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true },
 };
 
 function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false }) {
@@ -79,7 +79,7 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, navDot
 // mascot.
 // `tileMenuAt` and `tileMenu` are a provider's options, opened by a long OK on its tile (TvShelf's `menuAt`, `menu`).
 // `navDot`: the navigation item with the unread dot (K46).
-function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, children }) {
+function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot = null, tiles = TV_TILES, tileFocus = null, open = 'Example VPN', selected = 'Example VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
@@ -108,14 +108,14 @@ XP.specs.K33 = () => (
         align="start"
         rows={[
           { label: 'hero · connected', cells: [<TvZoom><div style={{ height: TV_BOX.height, display: 'flex' }}><TvHero state="connected" /></div></TvZoom>] },
-          tvMainCell('полка · focus Glitch VPN', <TvShelf focus="Glitch VPN" />),
+          tvMainCell('полка · focus Example VPN', <TvShelf focus="Example VPN" />),
           tvMainCell('полка · 10 подписок, у начала', <TvShelf tiles={TV_MANY_TILES} />),
           tvMainCell('полка · 10 подписок, focus в середине', <TvShelf tiles={TV_MANY_TILES} focus="Mug VPN" />),
           tvMainCell('полка · 10 подписок, focus в конце', <TvShelf tiles={TV_MANY_TILES} focus="Northern Lights Secure Network" open="Northern Lights Secure Network" />),
-          tvMainCell('полка · свёрнута в полосу (D-pad в списке)', <TvShelfStrip open="Glitch VPN" />),
+          tvMainCell('полка · свёрнута в полосу (D-pad в списке)', <TvShelfStrip open="Example VPN" />),
           tvMainCell('голова · длинное имя', <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />),
-          tvMainCell('голова · подписка', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} />),
-          tvMainCell('действия · Ping all идёт', <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />} columns={false} auto={{}} focus="ping" busy="ping" end />),
+          tvMainCell('голова · подписка', <TvPaneHead name="Example VPN" facts={<SubscriptionFacts />} />),
+          tvMainCell('действия · Ping all идёт', <TvPoolPane name="Example VPN" facts={<SubscriptionFacts />} columns={false} auto={{}} focus="ping" busy="ping" end />),
           tvMainCell('свой сервер · долгий OK, меню у строки', <div style={{ position: 'relative', paddingTop: 128 }}><TvServerRow {...TV_OWN_SERVERS[1]} focus="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} /></div>),
           tvMainCell('провайдер · долгий OK на плитке, меню под ней', <div style={{ height: 190 }}><TvShelf focus="SpeedyVPN" open="SpeedyVPN" menuAt="SpeedyVPN" menu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Details" left={0} />} /></div>),
           tvMainCell('строка · ★ контур и заливка', <><TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" /><TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="star" /></>),

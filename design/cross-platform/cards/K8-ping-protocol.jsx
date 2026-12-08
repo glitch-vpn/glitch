@@ -78,7 +78,7 @@ const SECURITY_SERVERS = [
   { flag: 'tr', name: 'Mira Istanbul', protocol: { transport: 'vmess', security: 'tls', network: 'grpc' }, ping: 140 },
   { flag: 'us', name: 'Chicago 3', protocol: { transport: 'hysteria2' }, ping: 96 },
 ];
-const SECURITY_FAVOURITE = { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', protocol: { transport: 'vless', security: 'reality', network: 'tcp' }, ping: 87 };
+const SECURITY_FAVOURITE = { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Example VPN', protocol: { transport: 'vless', security: 'reality', network: 'tcp' }, ping: 87 };
 const SECURITY_TABLE_ROWS = [
   { flag: 'nl', name: 'Amsterdam 1 Amsterdam Premium 2', ping: 87, protocol: { transport: 'vless', security: 'reality', network: 'xhttp' }, updated: '01.11.2026' },
   { flag: 'de', name: 'Sindre Germany', ping: 320, protocol: { transport: 'trojan', security: 'tls', network: 'httpupgrade' }, updated: '12.01.2027' },

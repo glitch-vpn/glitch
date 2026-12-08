@@ -88,7 +88,7 @@ Status: approved 2026-12-05 B-0460
 ## TV
 
 - Строка в Connection последней, после TLS fingerprint: значение второй строкой, описание третьей, ›. OK открывает
-  выбор на месте (K35): Direct и Through a server; у Through a server второй строкой пул в силе («Glitch VPN Auto») и › в конце — OK ведёт дальше, а не
+  выбор на месте (K35): Direct и Through a server; у Through a server второй строкой пул в силе («Example VPN Auto») и › в конце — OK ведёт дальше, а не
   только выбирает; под
   вариантами — строка исключения, на которой D-pad не останавливается.
 - OK на Direct применяет и возвращает на строку. OK на Through a server открывает следующий уровень на месте — пулы:

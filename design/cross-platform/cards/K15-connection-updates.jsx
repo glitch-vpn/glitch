@@ -11,13 +11,13 @@ const UPDATES_ROUTE = { icon: 'download', label: 'Download updates', description
 const UPDATES_ROUTES = { direct: 'Direct', proxy: 'Through my proxy', server: 'Through a server' };
 const UPDATES_PROXY = { value: 'socks5://me:pw@10.0.0.2:1080', placeholder: 'socks5://host:port', formats: 'http://, https://, socks5://' };
 const UPDATES_SERVERS = {
-  picked: { title: 'Amsterdam 1', flag: './assets/images/flags/nl.png', provider: 'Glitch VPN', ping: 87 },
-  providerAuto: { title: 'Auto', balancing: true, provider: 'Glitch VPN', ping: 87 },
+  picked: { title: 'Amsterdam 1', flag: './assets/images/flags/nl.png', provider: 'Example VPN', ping: 87 },
+  providerAuto: { title: 'Auto', balancing: true, provider: 'Example VPN', ping: 87 },
 };
 // The notice when the chosen server goes, over Settings once the sheet is closed or on the next refresh:
 // a provider's server gone on a refresh falls back to that provider's Auto, a server of the user's own the
 // user deleted to Direct.
-const UPDATES_RESET = { provider: 'Updates now go through Glitch VPN Auto', own: 'Updates now go directly' };
+const UPDATES_RESET = { provider: 'Updates now go through Example VPN Auto', own: 'Updates now go directly' };
 
 // The row of the CONNECTION group: the label, the current route at its right and ›; a tap opens the
 // setting's sheet.
@@ -77,7 +77,7 @@ function UpdatesSheet({ route = 'direct', server, picker = false }) {
   if (picker) {
     return (
       <Sheet title="Choose a provider" back close={false} maxHeight={PHONE_SHEET_MAX}>
-        <ProviderList selected="Glitch VPN" />
+        <ProviderList selected="Example VPN" />
       </Sheet>
     );
   }
@@ -93,7 +93,7 @@ function UpdatesDrawer({ route = 'direct', server, picker = false }) {
   if (picker) {
     return (
       <RightDrawer title="Choose a provider" back>
-        <ProviderList selected="Glitch VPN" />
+        <ProviderList selected="Example VPN" />
       </RightDrawer>
     );
   }

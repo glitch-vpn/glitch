@@ -10,7 +10,7 @@ XP.screens.TV18 = () => (
 );
 
 // The typing device's step, then the condition for both; the phone's step stands under the QR (TvLinkCode).
-const TV_SEND_TO_TV = ['In Glitch VPN on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
+const TV_SEND_TO_TV = ['In Glitch on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
 
 // TV19 Receive from another device: the TV waits with its code; the phone's camera or a computer's typed code reaches it.
 // Nothing on the screen but the way up takes the D-pad, so it holds the focus: OK there closes the link.
@@ -171,7 +171,7 @@ XP.screens.TV69 = () => (
   </TvScreen>
 );
 
-const TV_RECEIVE_FROM_TV = ['In Glitch VPN on the other device, choose Receive from TV and enter the address and code', 'Same network on both devices'];
+const TV_RECEIVE_FROM_TV = ['In Glitch on the other device, choose Receive from TV and enter the address and code', 'Same network on both devices'];
 
 // TV29 the diagnostics report leaves for another device: what goes, and the code; the way up holds the focus.
 XP.screens.TV29 = () => (
@@ -181,7 +181,7 @@ XP.screens.TV29 = () => (
   </TvScreen>
 );
 
-const TV_REPORT_PAYLOAD = <TvPayload icon="support_agent" name="Diagnostics report" facts="Glitch VPN, 28 of 30 servers answering" />;
+const TV_REPORT_PAYLOAD = <TvPayload icon="support_agent" name="Diagnostics report" facts="Example VPN, 28 of 30 servers answering" />;
 
 // TV72 the phone has proved the code and the report is going: who it goes to in place of the countdown, the spent
 // code at 0.4; TV30 follows.

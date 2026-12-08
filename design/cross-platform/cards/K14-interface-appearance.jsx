@@ -155,7 +155,7 @@ function PickerTiles({ children }) {
 // on the picker's tiles.
 const MIMIC_ART = './assets/images/mimic/';
 const MIMICS = [
-  { id: 'glitch', name: 'Glitch VPN', art: 'glitch-vpn.svg' },
+  { id: 'glitch', name: 'Glitch', art: 'glitch-vpn.svg' },
   { id: 'weather', name: 'Fast Weather', art: 'fast-weather.svg' },
   { id: 'camera', name: 'Easy Cam', art: 'easy-cam.svg' },
 ];

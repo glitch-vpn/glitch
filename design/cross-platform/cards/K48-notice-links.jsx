@@ -13,7 +13,7 @@ const linkProps = ({ insecure, ...link }) => ({ ...link, mark: insecure ? <Unenc
 // surface2; the title a question, as F13 asks of a confirmation, and the line — the copywriter's draft
 // (linkWarning.title, .line); Cancel and Open, both F1 secondary, since Open leads out of the app (F13's address).
 // Back, Esc and Cancel close it; a tap on the scrim does nothing (F13).
-const LINK_WARNING = { icon: 'arrow_outward', title: 'Open this link?', line: 'Not a Glitch VPN link. Open at your own risk.' };
+const LINK_WARNING = { icon: 'arrow_outward', title: 'Open this link?', line: 'Not a Glitch link. Open at your own risk.' };
 
 function LinkWarning({ link, desktop = false, scroll = 0 }) {
   return (

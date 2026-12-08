@@ -78,9 +78,9 @@ function OutboundChip({ outcome }) {
 // `proxy:<name>` names a server of that provider and reads as a server. A target that is gone blocks what
 // the rule matches, and the rule says so (`missing`).
 const ROUTE_TARGETS = {
-  server: { kind: 'server', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', ping: 87 }] },
-  group: { kind: 'group', provider: 'Glitch VPN' },
-  chain: { kind: 'chain', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', ping: 87 }, { flag: 'de', name: 'Sindre Germany', provider: 'SecureNet VPN', ping: 320 }] },
+  server: { kind: 'server', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Example VPN', ping: 87 }] },
+  group: { kind: 'group', provider: 'Example VPN' },
+  chain: { kind: 'chain', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Example VPN', ping: 87 }, { flag: 'de', name: 'Sindre Germany', provider: 'SecureNet VPN', ping: 320 }] },
   missing: { kind: 'server', hops: [{ name: 'Ragadas Helsinki 4', missing: true }] },
   chainMissing: { kind: 'chain', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2' }, { name: 'Abred New York', missing: true }] },
 };

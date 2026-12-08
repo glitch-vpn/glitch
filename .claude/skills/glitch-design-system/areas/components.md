@@ -457,7 +457,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
 
 - Toast: auto-hide after 5s. Hover pauses every toast in the stack, its bar included. × dismisses on the server, everywhere. Auto-hide and a
   drag up over 45px are not dismiss: the item stays unread in the panel. cta opens a new tab and the
-  popup closes (`glitchvpn://`, `tg://`, `mailto:` also through a new tab, with no empty tab left). A
+  popup closes (`glitch://`, `tg://`, `mailto:` also through a new tab, with no empty tab left). A
   click on the toast body does nothing.
 - Panel: dots pulse twice on open; read on the server after 10s but shown unread until the panel
   closes; done_all reads all; × on a card removes it at once and restores it on error. Loading — 3

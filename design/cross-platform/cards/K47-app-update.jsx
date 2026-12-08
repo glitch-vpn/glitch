@@ -28,8 +28,8 @@ const UPDATE_WORDS = {
     openSettings: 'Open settings',
     disconnects: 'The VPN pauses during the install and reconnects by itself.',
     failed: { network: 'No connection. The download stopped.', damaged: 'The file arrived damaged and was deleted.', refused: "Android didn't install the update." },
-    allow: { title: 'Allow installs from Glitch VPN', line: 'Android asks once. Turn on Allow from this source, then come back.' },
-    tvAllow: { line: 'Android installs updates only from apps you allow.', steps: 'Open settings, turn on Glitch VPN, then press Back.', where: 'If settings do not open', path: 'Settings › Device Preferences › Security & restrictions › Unknown sources' },
+    allow: { title: 'Allow installs from Glitch', line: 'Android asks once. Turn on Allow from this source, then come back.' },
+    tvAllow: { line: 'Android installs updates only from apps you allow.', steps: 'Open settings, turn on Glitch, then press Back.', where: 'If settings do not open', path: 'Settings › Device Preferences › Security & restrictions › Unknown sources' },
   },
   ru: {
     installed: 'Установлена',
@@ -176,7 +176,7 @@ function UpdateWindow({ release = RELEASES.plain, source = 'apk', form = 'phone'
       news
       tone={release.security ? 'warning' : 'neutral'}
       icon={release.security ? 'shield_lock' : 'download'}
-      title={`Glitch VPN ${release.version}`}
+      title={`Glitch ${release.version}`}
       cancel={words[look.cancel]}
       verb={words[look.verb]}
       verbState={look.verbState}
@@ -239,7 +239,7 @@ function AndroidSwitch({ on = true }) {
   );
 }
 
-// Settings › Apps › Glitch VPN › Install unknown apps, where Open settings lands: the switch turned on.
+// Settings › Apps › Glitch › Install unknown apps, where Open settings lands: the switch turned on.
 function AndroidInstallUnknownApps({ on = true }) {
   return (
     <div style={{ ...FILL, fontFamily: ANDROID_FONT }}>
@@ -251,7 +251,7 @@ function AndroidInstallUnknownApps({ on = true }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '8px 24px 24px' }}>
         <AndroidAppMark />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 18, lineHeight: '24px' }}>Glitch VPN</span>
+          <span style={{ fontSize: 18, lineHeight: '24px' }}>Glitch</span>
           <span style={{ fontSize: 14, lineHeight: '20px', color: 'var(--muted-fg)' }}>{UPDATE_INSTALLED}</span>
         </div>
       </div>
@@ -273,7 +273,7 @@ function AndroidInstallUnknownApps({ on = true }) {
 function AndroidUpdatePrompt() {
   return (
     <AndroidDialog
-      title="Glitch VPN"
+      title="Glitch"
       note={
         <span style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, lineHeight: '20px', color: 'var(--strong-muted)' }}>
           <AndroidAppMark size={32} />
@@ -328,7 +328,7 @@ function TvUpdateScreen({ release = RELEASES.plain, source = 'play', step = 'off
   const look = UPDATE_STEPS[step];
   const qr = step === 'refused';
   return (
-    <TvScreen back="Home" title={`Glitch VPN ${release.version}`}>
+    <TvScreen back="Home" title={`Glitch ${release.version}`}>
       {qr ? <TvReleaseQr words={words} /> : <TvUpdateMark security={release.security} />}
       <div style={{ width: TV_MAIN, flexShrink: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <UpdateContent release={release} source={source} step={step} connected={connected} status={status} words={words} />
@@ -377,9 +377,9 @@ function TvAllowInstalls({ focus = 'verb', overlay }) {
 }
 
 // Android TV's own page for it, the side panel its settings open in over the app: Unknown sources, the apps that may
-// install, the D-pad on Glitch VPN, turned on. The system's chrome on the theme's tokens, Android's words.
+// install, the D-pad on Glitch, turned on. The system's chrome on the theme's tokens, Android's words.
 const TV_UNKNOWN_SOURCES = [
-  { name: 'Glitch VPN', on: true, focus: true },
+  { name: 'Glitch', on: true, focus: true },
   { name: 'TV Bro', on: false },
   { name: 'Files', on: false },
 ];
@@ -410,7 +410,7 @@ function TvUnknownSourcesPanel() {
             key={name}
             style={{ margin: '0 12px', padding: '10px 12px', borderRadius: 8, background: focus ? 'var(--fg)' : 'transparent', color: focus ? 'var(--bg)' : 'var(--fg)', display: 'flex', alignItems: 'center', gap: 12 }}
           >
-            {name === 'Glitch VPN' ? <AndroidAppMark size={24} /> : <AppIcon name={name} size={24} />}
+            {name === 'Glitch' ? <AndroidAppMark size={24} /> : <AppIcon name={name} size={24} />}
             <span style={{ flex: 1, fontSize: 14, lineHeight: '20px' }}>{name}</span>
             <span
               style={{

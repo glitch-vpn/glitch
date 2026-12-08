@@ -202,14 +202,14 @@ const KINDS = {
 };
 const SEED = [
   { id: 1, provider: 'SecureNet VPN', time: '12 min ago', body: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: <a>securenet.example/status</a>.', unread: true },
-  { id: 2, kind: 'ending', provider: 'Glitch VPN', time: '2 h ago', body: 'This subscription ends in a day, on 4 December.', unread: true },
-  { id: 3, kind: 'security', time: 'Yesterday', body: 'Glitch VPN 1.4.1 fixes a security issue.' },
-  { id: 4, kind: 'ending', provider: 'Glitch VPN', time: '2 days ago', body: 'This subscription ends in 3 days, on 4 December.' },
-  { id: 5, provider: 'Glitch VPN', time: '3 days ago', body: 'Maintenance on our servers in Germany and the Netherlands runs on Saturday night from 02:00 to 04:00 UTC. Connections might drop for a few minutes during this window. If a server doesn’t answer, pick Auto or another. New servers in Turkey and Kazakhstan are in the list.' },
+  { id: 2, kind: 'ending', provider: 'Example VPN', time: '2 h ago', body: 'This subscription ends in a day, on 4 December.', unread: true },
+  { id: 3, kind: 'security', time: 'Yesterday', body: 'Glitch 1.4.1 fixes a security issue.' },
+  { id: 4, kind: 'ending', provider: 'Example VPN', time: '2 days ago', body: 'This subscription ends in 3 days, on 4 December.' },
+  { id: 5, provider: 'Example VPN', time: '3 days ago', body: 'Maintenance on our servers in Germany and the Netherlands runs on Saturday night from 02:00 to 04:00 UTC. Connections might drop for a few minutes during this window. If a server doesn’t answer, pick Auto or another. New servers in Turkey and Kazakhstan are in the list.' },
   { id: 6, kind: 'refused', provider: 'VPN Cloud', time: '28 Nov', body: 'Couldn’t update the subscription.<small><code>HTTP 410</code></small>' },
-  { id: 7, provider: 'Glitch VPN', time: '24 Nov', body: 'A year for the price of six months until 1 December: <a>glitchvpn.net/offer</a>' },
+  { id: 7, provider: 'Example VPN', time: '24 Nov', body: 'A year for the price of six months until 1 December: <a>example.net/offer</a>' },
 ];
-const ARRIVING = { id: 8, provider: 'Glitch VPN', time: 'Just now', body: 'New servers in Istanbul and Warsaw are in the list.', unread: true };
+const ARRIVING = { id: 8, provider: 'Example VPN', time: 'Just now', body: 'New servers in Istanbul and Warsaw are in the list.', unread: true };
 const VARIANTS = [
   { id: 'flat', name: 'Flat, newest first', meta: 'Один список, новые сверху, все виды вместе.', chosen: true },
   { id: 'provider', name: 'By provider', meta: 'Группа на провайдера, группы по свежему пункту; уведомления приложения — в группе App.' },
@@ -285,11 +285,11 @@ document.getElementById('replay').addEventListener('click', reset);
 // ── Arriving while the app is on screen ──
 const INCOMING = {
   announcement: [{ provider: 'SecureNet VPN', body: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: <a>securenet.example/status</a>.' }],
-  security: [{ kind: 'security', body: 'Glitch VPN 1.4.1 fixes a security issue.' }],
-  ending: [{ kind: 'ending', provider: 'Glitch VPN', body: 'This subscription ends in a day, on 4 December.' }],
+  security: [{ kind: 'security', body: 'Glitch 1.4.1 fixes a security issue.' }],
+  ending: [{ kind: 'ending', provider: 'Example VPN', body: 'This subscription ends in a day, on 4 December.' }],
   several: [
     { provider: 'SecureNet VPN', body: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC.' },
-    { kind: 'ending', provider: 'Glitch VPN', body: 'This subscription ends in a day, on 4 December.' },
+    { kind: 'ending', provider: 'Example VPN', body: 'This subscription ends in a day, on 4 December.' },
     { kind: 'refused', provider: 'VPN Cloud', body: 'Couldn’t update the subscription.<small><code>HTTP 403</code></small>' },
   ],
 };
@@ -378,7 +378,7 @@ document.querySelectorAll('[data-theme-pick]').forEach((b) => b.addEventListener
 }));
 
 // ── A long history: the centre's head and where Clear all goes ──
-const LONG_PROVIDERS = ['Glitch VPN', 'SecureNet VPN', 'SpeedyVPN', 'VPN Cloud', 'Northwind', 'Northern Lights Secure Network Premium', 'Aurora Proxy', 'Blue Harbor', 'Kestrel', 'Lantern Net', 'Mosaic VPN', 'Orbit Link', 'Quiet Route', 'Tundra', 'Zephyr VPN'];
+const LONG_PROVIDERS = ['Example VPN', 'SecureNet VPN', 'SpeedyVPN', 'VPN Cloud', 'Northwind', 'Northern Lights Secure Network Premium', 'Aurora Proxy', 'Blue Harbor', 'Kestrel', 'Lantern Net', 'Mosaic VPN', 'Orbit Link', 'Quiet Route', 'Tundra', 'Zephyr VPN'];
 const LONG_TEXTS = [
   'Maintenance tonight from 01:00 to 03:00 UTC. Connections may drop for a few minutes.',
   'New servers in Warsaw and Vilnius are in the list.',
@@ -398,8 +398,8 @@ function longSeed() {
     const day = daysAgo === 0 ? 'Today' : daysAgo < 7 ? 'This week' : MONTHS[d.getMonth()] + (d.getFullYear() === TODAY.getFullYear() ? '' : ' ' + d.getFullYear());
     const time = daysAgo === 0 ? `${i * 3 + 1} h ago` : daysAgo === 1 ? 'Yesterday' : daysAgo < 7 ? `${daysAgo} days ago` : `${d.getDate()} ${SHORT[d.getMonth()]}`;
     const n = { id: i + 1, provider: LONG_PROVIDERS[(i * 7) % LONG_PROVIDERS.length], body: LONG_TEXTS[(i * 5) % LONG_TEXTS.length], time, day, unread: i < 4 };
-    if (i === 1) Object.assign(n, { kind: 'ending', provider: 'Glitch VPN', body: 'This subscription ends in a day, on 4 December.' });
-    if (i === 9) Object.assign(n, { kind: 'version', body: 'Glitch VPN 1.4.0 is available.' });
+    if (i === 1) Object.assign(n, { kind: 'ending', provider: 'Example VPN', body: 'This subscription ends in a day, on 4 December.' });
+    if (i === 9) Object.assign(n, { kind: 'version', body: 'Glitch 1.4.0 is available.' });
     if (i === 30) Object.assign(n, { kind: 'refused', provider: 'Orbit Link', body: 'Couldn’t update the subscription.<small><code>HTTP 403</code></small>' });
     out.push(n);
   }

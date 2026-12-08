@@ -22,7 +22,7 @@ function TrafficBar({ fill, color, width, grow }) {
 }
 
 // The subscription the desktop row names: its provider, its traffic and when the allowance comes back.
-const DESKTOP_ALLOWANCE = { name: 'Glitch VPN', fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'resets on: 12.08.2026 22:30', noteColor: 'var(--warning-fg)' };
+const DESKTOP_ALLOWANCE = { name: 'Example VPN', fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'resets on: 12.08.2026 22:30', noteColor: 'var(--warning-fg)' };
 
 function DesktopStatusRow({ opened, connected, held = false, allowance = DESKTOP_ALLOWANCE }) {
   return (
@@ -87,7 +87,7 @@ const MOBILE_STATUS = {
 };
 
 const SUBSCRIPTION_ROWS = [
-  { name: 'Glitch VPN', fill: '80%', color: 'var(--accent-yellow)', traffic: '16 GB / 20 GB', trafficColor: 'var(--warning-fg)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
+  { name: 'Example VPN', fill: '80%', color: 'var(--accent-yellow)', traffic: '16 GB / 20 GB', trafficColor: 'var(--warning-fg)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
   { name: 'Eazy VPN', fill: '25%', color: 'var(--accent-green)', traffic: '5 GB / 20 GB', trafficColor: 'var(--accent-green-fg)', note: 'refill 30.08', noteColor: 'var(--muted-fg)' },
   { name: 'Not A VPN', fill: '100%', color: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'expires in 3 days', noteColor: 'var(--danger-fg)' },
 ];

@@ -1,13 +1,13 @@
 // Area: tablet | TB1–TB17, TB20–TB33 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
 // list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
-// Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Glitch VPN's Auto;
+// Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Example VPN's Auto;
 // connected, the tunnel runs through its node Amsterdam 1.
 
 // Home's main column: the open tile's head with the provider's ⋮, and its servers beside the countries column.
 function TabletHomeList({ connected = null, head = {}, list = {}, area = {} }) {
   return (
     <>
-      <TabletHead name="Glitch VPN" facts={<SubscriptionFacts updating={head.busy === 'update'} />} {...head} />
+      <TabletHead name="Example VPN" facts={<SubscriptionFacts updating={head.busy === 'update'} />} {...head} />
       <TvListArea {...area}>
         <TvServerList connected={connected} {...list} />
       </TvListArea>
@@ -15,7 +15,7 @@ function TabletHomeList({ connected = null, head = {}, list = {}, area = {} }) {
   );
 }
 
-// TB1 not connected: the mascot is the one main action; Glitch VPN, the provider in force, is open under the shelf.
+// TB1 not connected: the mascot is the one main action; Example VPN, the provider in force, is open under the shelf.
 XP.screens.TB1 = () => (
   <TabletHome state="disconnected">
     <TabletHomeList />
@@ -84,7 +84,7 @@ XP.screens.TB7 = () => (
 );
 
 // TB8 ten subscriptions, the shelf under a finger: the row has moved two and a half tiles, cut tiles fade at both
-// sides, and the thumb shows while it moves. Glitch VPN, still open, has slid half out at the left.
+// sides, and the thumb shows while it moves. Example VPN, still open, has slid half out at the left.
 const TABLET_SWIPE = 2.6 * (152 + 12);
 
 XP.screens.TB8 = () => (

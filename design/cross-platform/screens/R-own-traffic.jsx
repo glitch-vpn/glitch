@@ -75,7 +75,7 @@ XP.screens.TV151 = () => (
       </TvToastLayer>
     }
   >
-    <TvPoolPane name="Glitch VPN" facts={<SubscriptionFacts />}>
+    <TvPoolPane name="Example VPN" facts={<SubscriptionFacts />}>
       <TvServerList connected="Amsterdam 1" />
     </TvPoolPane>
   </TvHome>

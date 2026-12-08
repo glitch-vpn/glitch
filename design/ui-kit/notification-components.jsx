@@ -220,7 +220,7 @@ UIKIT.cards.F8 = () => (
           <div style={{ borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 12, display: 'flex', gap: 12 }}>
             <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 14px 'Fira Mono',monospace", flexShrink: '0' }}>G</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, flex: '1' }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Glitch VPN</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Glitch</span>
               <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif" }}>Скидка 30% на годовой план</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>До воскресенья. Скидка применится при оплате.</span>
               <div style={{ marginTop: 4 }}>
@@ -325,29 +325,29 @@ UIKIT.cards.F8 = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox-карточка приложения · во всю колонку центра: телефон 358, дровер 504 (K30)</span>
       <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
-        <InboxCard title="Glitch VPN" unread time="2 h ago" width={358} body={['Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: ', { link: 'glitchvpn.net/status', live: true }, '. Partner offer: ', { link: 'vpn-deals.example/glitch', live: false }]} />
+        <InboxCard title="Example VPN" unread time="2 h ago" width={358} body={['Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: ', { link: 'example.net/status', live: true }, '. Partner offer: ', { link: 'vpn-deals.example/glitch', live: false }]} />
         <InboxCard title="SecureNet VPN" time="3 days ago" width={358} body="New servers in Istanbul and Warsaw are in the list." />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>непрочитано · прочитано · живая ссылка accent-blue с подчёркиванием, прочая — текст · без cta</span>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>одобрено 2026-12-04 B-0651 · уведомление приложения со значком вида и действием; карточка на TV (K46)</span>
       <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
-        <InboxCard title="Glitch VPN" icon="avg_time" iconColor="var(--danger-fg)" unread time="2 h ago" width={358} body="This subscription ends in 3 days, on 4 December" action="Renew" />
-        <InboxCard title="New version" icon="download" iconColor="var(--strong-muted)" remote focus time="Yesterday" width={358} body="Glitch VPN 1.4.0 is available" action="Update" />
+        <InboxCard title="Example VPN" icon="avg_time" iconColor="var(--danger-fg)" unread time="2 h ago" width={358} body="This subscription ends in 3 days, on 4 December" action="Renew" />
+        <InboxCard title="New version" icon="download" iconColor="var(--strong-muted)" remote focus time="Yesterday" width={358} body="Glitch 1.4.0 is available" action="Update" />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>значок 16 перед заголовком, через 8, в тоне факта — только у уведомлений приложения, у объявления провайдера его нет никогда · TV: без ×, кольцо фокуса на краю карточки</span>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>одобрено 2026-12-04 B-0651 · исправление безопасности: подложка предупреждения, Update — обычная кнопка; отказ сервера: код и ответ внизу (K46)</span>
       <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
-        <InboxCard title="Security update" icon="shield_lock" iconColor="var(--warning-mark)" tone="warning" time="Today" width={358} body="Glitch VPN 1.4.1 fixes a security issue" action="Update" />
+        <InboxCard title="Security update" icon="shield_lock" iconColor="var(--warning-mark)" tone="warning" time="Today" width={358} body="Glitch 1.4.1 fixes a security issue" action="Update" />
         <InboxCard title="VPN Cloud" icon="block" iconColor="var(--danger-fg)" unread time="5 min ago" width={358} body="Couldn't update the subscription" detail={<span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>HTTP 403</span><span>Access denied. This subscription key was revoked by the administrator.</span></span>} />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>tone warning — accent-bg-yellow и кольцо warning-mark, прочитано или нет; действие — F1 secondary compact, как у всех: пункт выделяет подложка · detail — body-s muted-fg под текстом, над линией</span>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>одобрено 2026-12-04 B-0651 · push-тост приложения: пункт пришёл, пока приложение на экране (K46)</span>
       <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
         <PushToast title="SecureNet VPN" body="Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status." width={358} />
-        <PushToast title="Security update" icon="shield_lock" iconColor="var(--warning-mark)" body="Glitch VPN 1.4.1 fixes a security issue" action="Update" progress={30} width={358} />
+        <PushToast title="Security update" icon="shield_lock" iconColor="var(--warning-mark)" body="Glitch 1.4.1 fixes a security issue" action="Update" progress={30} width={358} />
       </div>
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexWrap: 'wrap', gap: '16px 24px', alignItems: 'flex-start' }}>
-        <PushToast title="Glitch VPN" icon="avg_time" iconColor="var(--danger-fg)" body="This subscription ends in a day, on 4 December" action="Renew" />
+        <PushToast title="Example VPN" icon="avg_time" iconColor="var(--danger-fg)" body="This subscription ends in a day, on 4 December" action="Renew" />
         <PushToast title="SecureNet VPN" body="Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status." remote />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>кромка warning-mark · значок вида, как в центре · текст до 2 строк, ссылки текстом · действие пункта под текстом · телефон 358, desktop по тексту от 328 до 400, TV без × и действия · 5s, на desktop и TV +2s на строку</span>

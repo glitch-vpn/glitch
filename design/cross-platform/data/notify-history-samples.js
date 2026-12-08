@@ -27,17 +27,17 @@ const HISTORY = [
     day: 'Today',
     body: ['Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: ', { link: 'securenet.example/status', live: true }, '.'],
   },
-  { kind: 'ending', provider: 'Glitch VPN', unread: true, time: '2 h ago', day: 'Today', body: 'This subscription ends in a day, on 4 December' },
-  { kind: 'version', unread: false, time: 'Yesterday', day: 'This week', body: 'Glitch VPN 1.4.0 is available' },
-  { kind: 'ending', provider: 'Glitch VPN', unread: false, time: '2 days ago', day: 'This week', body: 'This subscription ends in 3 days, on 4 December' },
-  { provider: 'Glitch VPN', unread: false, time: '3 days ago', day: 'This week', body: 'New servers in Istanbul and Warsaw are in the list.' },
+  { kind: 'ending', provider: 'Example VPN', unread: true, time: '2 h ago', day: 'Today', body: 'This subscription ends in a day, on 4 December' },
+  { kind: 'version', unread: false, time: 'Yesterday', day: 'This week', body: 'Glitch 1.4.0 is available' },
+  { kind: 'ending', provider: 'Example VPN', unread: false, time: '2 days ago', day: 'This week', body: 'This subscription ends in 3 days, on 4 December' },
+  { provider: 'Example VPN', unread: false, time: '3 days ago', day: 'This week', body: 'New servers in Istanbul and Warsaw are in the list.' },
   { provider: 'SecureNet VPN', unread: false, time: '28 Nov', day: 'This week', body: 'Maintenance is over. All servers are back.' },
   {
-    provider: 'Glitch VPN',
+    provider: 'Example VPN',
     unread: false,
     time: '24 Nov',
     day: 'November',
-    body: ['A year for the price of six months until 1 December: ', { link: 'glitchvpn.net/offer', live: true }],
+    body: ['A year for the price of six months until 1 December: ', { link: 'example.net/offer', live: true }],
   },
   { provider: 'SecureNet VPN', unread: false, time: '12 Nov', day: 'November', body: 'Hysteria2 servers in Finland are in the list.' },
   { kind: 'ending', provider: 'SecureNet VPN', unread: false, time: '1 Nov', day: 'November', body: 'This subscription ends in 3 days, on 4 November' },
@@ -52,7 +52,7 @@ const OVER_BUDGET_TEXT =
 const CORNER_CASES = [
   { provider: 'SpeedyVPN', unread: true, time: 'Just now', day: 'Today', body: 'Thanks!' },
   { provider: 'Northern Lights Secure Network Premium', unread: false, time: '1 h ago', day: 'Today', body: 'New servers in Oslo.' },
-  { kind: 'security', unread: true, time: '3 h ago', day: 'Today', body: 'Glitch VPN 1.4.1 fixes a security issue' },
+  { kind: 'security', unread: true, time: '3 h ago', day: 'Today', body: 'Glitch 1.4.1 fixes a security issue' },
   { kind: 'ended', provider: 'VPN Cloud', unread: false, time: 'Yesterday', day: 'This week', body: 'This subscription has ended', noSite: true },
   { provider: 'SecureNet VPN', unread: false, time: '2 days ago', day: 'This week', body: OVER_BUDGET_TEXT },
 ];
@@ -72,8 +72,8 @@ const REFUSALS = [
 
 // A security fix beside the ordinary update before it, both read: the contrast the security fix's look makes.
 const UPDATE_PAIR = [
-  { kind: 'security', unread: false, time: '4 h ago', day: 'Today', body: 'Glitch VPN 1.4.1 fixes a security issue' },
-  { kind: 'version', unread: false, time: '20 Nov', day: 'November', body: 'Glitch VPN 1.4.0 is available' },
+  { kind: 'security', unread: false, time: '4 h ago', day: 'Today', body: 'Glitch 1.4.1 fixes a security issue' },
+  { kind: 'version', unread: false, time: '20 Nov', day: 'November', body: 'Glitch 1.4.0 is available' },
 ];
 
 // The switches: the app's notices; then the row of the providers' announcements, which opens their own list.
@@ -84,7 +84,7 @@ const NOTICE_SWITCHES = [
 
 // The providers whose announcements the list switches, fifteen of them, two off; the row says how many are on.
 const ANNOUNCEMENT_PROVIDERS = [
-  'Glitch VPN',
+  'Example VPN',
   'SecureNet VPN',
   'SpeedyVPN',
   'VPN Cloud',
@@ -115,7 +115,7 @@ const LONG_TEXTS = [
 ];
 const LONG_DAYS = ['23 Nov', '23 Nov', '22 Nov', '22 Nov', '21 Nov', '21 Nov', '20 Nov', '19 Nov', '19 Nov', '18 Nov', '17 Nov', '17 Nov', '16 Nov', '15 Nov', '14 Nov', '14 Nov', '13 Nov', '12 Nov'];
 const LONG_NOTICES = {
-  6: { kind: 'version', body: 'Glitch VPN 1.3.2 is available' },
+  6: { kind: 'version', body: 'Glitch 1.3.2 is available' },
   10: { kind: 'ending', provider: 'Kestrel', body: 'This subscription ends in 3 days, on 20 November' },
   15: { kind: 'refused', provider: 'Orbit Link', body: "Couldn't update the subscription", status: 403 },
 };
@@ -149,7 +149,7 @@ const SECURENET_HISTORY = [
   { provider: 'SecureNet VPN', unread: false, time: '29 Oct', day: 'October', body: 'Servers in Amsterdam move to a new data centre this week.' },
 ];
 
-// Android's notification channels, as Settings › Apps › Glitch VPN › Notifications lists them and as the app's System
+// Android's notification channels, as Settings › Apps › Glitch › Notifications lists them and as the app's System
 // notifications rows mirror them, each with the system's verdict: Off where the channel is off, else Sound or Silent by
 // its importance. The app makes the announcements' and the ending's channels silent and the updates' with sound; here
 // the user has switched the announcements off in Android.
@@ -164,10 +164,10 @@ const ANDROID_CHANNELS = [
 // the kind's glyph and the notice's own action; several at once are one toast that names their providers.
 const ARRIVING_TOASTS = {
   announcement: { title: 'SecureNet VPN', body: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status.' },
-  security: { title: 'Security update', icon: 'shield_lock', iconColor: 'var(--warning-mark)', body: 'Glitch VPN 1.4.1 fixes a security issue', action: 'Update' },
-  ending: { title: 'Glitch VPN', icon: 'avg_time', iconColor: 'var(--danger-fg)', body: 'This subscription ends in a day, on 4 December', action: 'Renew' },
+  security: { title: 'Security update', icon: 'shield_lock', iconColor: 'var(--warning-mark)', body: 'Glitch 1.4.1 fixes a security issue', action: 'Update' },
+  ending: { title: 'Example VPN', icon: 'avg_time', iconColor: 'var(--danger-fg)', body: 'This subscription ends in a day, on 4 December', action: 'Renew' },
   refused: { title: 'VPN Cloud', icon: 'block', iconColor: 'var(--danger-fg)', body: "Couldn't update the subscription" },
-  several: { title: '3 new notifications', body: 'SecureNet VPN, Glitch VPN and VPN Cloud' },
+  several: { title: '3 new notifications', body: 'SecureNet VPN, Example VPN and VPN Cloud' },
 };
 
 Object.assign(window, {

@@ -14,9 +14,9 @@ const MY_OWN_SERVERS = 'My own servers';
 // what the group sets; a group that sets none has no `dns`.
 const ROUTING_GROUPS = [
   { id: 'mine', name: 'My rules', own: 'default', on: true, dns: { servers: 'https://cloudflare-dns.com/dns-query\n1.1.1.1', direct: '1.1.1.1' } },
-  { id: 'glitch-vpn-rules', provider: 'Glitch VPN', on: true, dns: { servers: '10.8.0.1', direct: '77.88.8.8' } },
+  { id: 'example-vpn-rules', provider: 'Example VPN', on: true, dns: { servers: '10.8.0.1', direct: '77.88.8.8' } },
   { id: 'not-a-vpn-rules', provider: 'NotAVPN', on: true, dns: { servers: '9.9.9.9', direct: '77.88.8.8' } },
-  { id: 'work', name: 'Work', own: true, on: true, servers: [MY_OWN_SERVERS, 'Glitch VPN'] },
+  { id: 'work', name: 'Work', own: true, on: true, servers: [MY_OWN_SERVERS, 'Example VPN'] },
   { id: 'anonch-vpn-rules', provider: 'Anonch VPN', on: false },
   { id: 'surfshark-rules', provider: 'Surfshark', on: false },
 ];
@@ -310,7 +310,7 @@ const NEW_GROUP_SOURCES = [
 // link opens the app-input for the address 4 under its row, Import from file picks the file on Create. A new
 // group applies to all servers until its Applies to is changed. Footer: the F1 secondary «Create» across
 // the width, disabled until the group has a name (draft strings).
-function NewGroupForm({ name = '', source = 'empty', link = '', from = 'glitch-vpn-rules', nameState = 'focused' }) {
+function NewGroupForm({ name = '', source = 'empty', link = '', from = 'example-vpn-rules', nameState = 'focused' }) {
   const held = {
     copy: <SettingsSelect value={groupName(groupById(from))} />,
     link: <Field type="app-input" state={link ? 'filled' : 'default'} value={link} placeholder="https://" />,

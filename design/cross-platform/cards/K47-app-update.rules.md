@@ -11,7 +11,7 @@ Status: approved 2026-12-04 B-0149
 - Установка из Play узнаёт о версии, только если release.json говорит, что Play её раздаёт (выкатка дошла до всех):
   иначе окна нет, и About читает Up to date — делать нечего.
 - Вид — диалог F13, вид «новость со ссылкой наружу» (добавлен в карточку F13 UI-kit и в реплику): download на surface2;
-  заголовок — что пришло, «Glitch VPN 1.4.0», не вопрос; строка Installed и установленная версия (label-s и code-s);
+  заголовок — что пришло, «Glitch 1.4.0», не вопрос; строка Installed и установленная версия (label-s и code-s);
   заметки выпуска абзацами body strong-muted через 8; последней строкой — куда ведёт Update (body-s muted-fg), как F13
   велит назвать последствие. Кнопки: Later слева, Update справа, обе F1 secondary; скрим, Esc и Back — тоже Later.
   Телефон и планшет 358, desktop 400 под шапкой окна (VM1, VM2, VS1, VB1).
@@ -56,8 +56,8 @@ Status: approved 2026-12-04 B-0149
   (VM6 — сразу после Check now, VM7 — после Later); исправление — «1.4.1 fixes a security issue» в warning-fg; отказ —
   «Couldn't reach GitHub» в danger-fg, Check now повторяет (VM8); проверка выключена и с запуска не было ручной —
   «Automatic checks off» (VM9).
-- Версия приложения остаётся в списке версий ниже (Glitch VPN 1.0.1 с копированием): строка не повторяет число.
-- Отвергнуто: Check now в строке Glitch VPN списка версий — справа уже копирование, и строка версии ломает один список K20;
+- Версия приложения остаётся в списке версий ниже (Glitch 1.0.1 с копированием): строка не повторяет число.
+- Отвергнуто: Check now в строке Glitch списка версий — справа уже копирование, и строка версии ломает один список K20;
   строка-ссылка › вместо кнопки — действие, не переход.
 - TV: первая строка простого списка About — «Check for updates», OK проверяет, со второй строкой состояния; нашлась новее — ›
   и OK открывает экран окна (TV143).
@@ -89,7 +89,7 @@ Status: approved 2026-12-04 B-0149
   потому что на мобильных данных это цена. Отвергнуто: «Opens Android's installer» без размера — человек не знает, во что
   обойдётся нажатие.
 - Первый раз — до загрузки: Android ставит APK только из приложения, которому это разрешили, и окно становится шагом «Allow
-  installs from Glitch VPN»: значок settings на surface2, строка «Android asks once. Turn on Allow from this source, then
+  installs from Glitch»: значок settings на surface2, строка «Android asks once. Turn on Allow from this source, then
   come back.», Cancel и Open settings (VM13). Open settings открывает страницу Android Install unknown apps для приложения
   (VM14, ACTION_MANAGE_UNKNOWN_APP_SOURCES). Вернулись с разрешением — загрузка идёт сама; без него — окно снова на Update,
   без упрёка. Отвергнуто: отдать файл установщику без шага — Android сам покажет «For your security…» с Settings, но своими
@@ -110,10 +110,10 @@ Status: approved 2026-12-04 B-0149
   stopped.», Try again (VM17); хэш не совпал — «The file arrived damaged and was deleted.», Try again (VM18); Android
   отказал (другой ключ, нет места) — «Android didn't install the update.», Open release ведёт на страницу выпуска (VM19).
 - TV: те же шаги экраном окна (TV141, TV146). Шаг разрешения — экран своего уровня со значком settings в колонке lead,
-  строкой «Android installs updates only from apps you allow.» и шагами «Open settings, turn on Glitch VPN, then press Back.»;
+  строкой «Android installs updates only from apps you allow.» и шагами «Open settings, turn on Glitch, then press Back.»;
   ниже — «If settings do not open» и путь AOSP «Settings › Device Preferences › Security & restrictions › Unknown sources» в
   code-s (TV144): настройки TV глубоки и разные у производителей, а набрать поиск пультом некому. Open settings открывает
-  панель Android TV Unknown sources справа над приложением, D-pad на Glitch VPN (TV145). Отказ Android на TV — QR выпуска
+  панель Android TV Unknown sources справа над приложением, D-pad на Glitch (TV145). Отказ Android на TV — QR выпуска
   в колонке lead вместо знака, «Scan with your phone's camera» и адрес, одна кнопка Close (TV147): браузера на TV нет.
   Отвергнуто: путь только при сбое Open settings — чтобы узнать о сбое, нужен ещё один экран; QR на каждом обновлении TV —
   ставить APK руками на TV человек не станет (q104).
@@ -125,6 +125,6 @@ Status: approved 2026-12-04 B-0149
   Check for updates, Close. Самообновление: Downloads 31 MB, then Android asks to install it., Cancel,
   Downloading…, Install, The VPN pauses during the install and reconnects by itself., Try again, Open release, Open settings,
   No connection. The download stopped., The file arrived damaged and was deleted., Android didn't install the update.,
-  Allow installs from Glitch VPN, Android asks once. Turn on Allow from this source, then come back., Android installs
-  updates only from apps you allow., Open settings, turn on Glitch VPN, then press Back., If settings do not open.
+  Allow installs from Glitch, Android asks once. Turn on Allow from this source, then come back., Android installs
+  updates only from apps you allow., Open settings, turn on Glitch, then press Back., If settings do not open.
   Русский и немецкий на кадрах — тоже черновики.

@@ -4,7 +4,7 @@
 const DOCS_HOST = 'glitch-vpn.github.io/docs';
 
 const FORMAT_GROUPS = [
-  { label: 'Deep links', chips: ['incy://', 'happ://', 'glitchvpn://'], color: 'var(--accent-blue-fg)' },
+  { label: 'Deep links', chips: ['incy://', 'happ://', 'glitch://'], color: 'var(--accent-blue-fg)' },
   { label: 'Server links', chips: ['vless://', 'hysteria2://', 'awg://'], color: 'var(--accent-blue-fg)' },
   { label: 'Config files', chips: ['[Interface] …', '{ "outbound" }'], color: 'var(--fg)' },
 ];

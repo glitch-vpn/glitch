@@ -22,7 +22,7 @@ const BLOCK_ENTRIES = [{ kind: 'site', value: 'doubleclick.net' }];
 const STANDARD_PROVIDERS = [
   {
     id: 'glitch',
-    name: 'Glitch VPN',
+    name: 'Example VPN',
     on: true,
     rules: [
       { kind: 'site', value: 'youtube.com', outcome: 'proxy' },
@@ -58,7 +58,7 @@ const COUNTRIES = [
 // none, so with it only the groups that apply to every server are in.
 // `flag` is the artwork's path, as the select-server-btn takes it (the folder is FLAG_DIR, system/servers-shared.jsx).
 const ROUTING_SERVERS = {
-  glitch: { title: 'Amsterdam 1', flag: './assets/images/flags/nl.png', provider: 'Glitch VPN', ping: 42 },
+  glitch: { title: 'Amsterdam 1', flag: './assets/images/flags/nl.png', provider: 'Example VPN', ping: 42 },
   auto: { title: 'Auto', auto: true, balancing: true, provider: 'All providers', ping: 58 },
 };
 
@@ -138,7 +138,7 @@ const RECORD_ERROR = { domain: 'printer.home', addresses: ['192.168.1.300'], sta
 // the engines; a core too old to report its tag leaves the row out (WITHOUT_CORE) — unlike an engine,
 // which keeps its row with «—». «Core» is a draft for the copywriter.
 const VERSIONS = [
-  { name: 'Glitch VPN', version: '1.0.1' },
+  { name: 'Glitch', version: '1.0.1' },
   { name: 'Core', version: 'v0.2.17' },
   { name: 'Xray-Core', version: 'v1.260327.1-0.20261021115930-1b1647cd9ddf' },
   { name: 'Mihomo', version: 'v1.19.34-0.20261105120044-7e1c4f9a2b3d' },

@@ -10,7 +10,7 @@ function DesktopDiagnostics({ advanced = false, dialog, ...wizard }) {
   );
 }
 
-// Each row runs one provider: simple Glitch VPN, which set a support-url; advanced SecureNet VPN, which did not.
+// Each row runs one provider: simple Example VPN, which set a support-url; advanced SecureNet VPN, which did not.
 const SIMPLE_RUN = sampleRun({ count: 30, done: 12, failures: RUN_FAILURES, partial: RUN_PARTIAL });
 const SIMPLE_DONE = sampleRun({ count: 30, done: 30, failures: RUN_FAILURES, partial: RUN_PARTIAL });
 // Stopped at the twelfth server: × during the run led to step 3 with what was checked.

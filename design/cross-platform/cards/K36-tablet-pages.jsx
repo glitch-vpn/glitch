@@ -8,7 +8,7 @@
 // and the open tile's head and servers in the main. Nothing scrolls away: the shelf and the head stand, and the
 // list and the countries column each scroll on their own under the head — about seven rows of 56 at 1280 × 800.
 // `scroll`, `swiping` and `press` are the shelf's (TvShelf); `empty` is K3's no-servers home.
-function TabletHome({ width = TABLET.width, state = 'disconnected', tiles = TV_TILES, open = 'Glitch VPN', selected = 'Glitch VPN', scroll = null, swiping = false, press = null, empty = false, unread = false, overlay, keyboard = false, children }) {
+function TabletHome({ width = TABLET.width, state = 'disconnected', tiles = TV_TILES, open = 'Example VPN', selected = 'Example VPN', scroll = null, swiping = false, press = null, empty = false, unread = false, overlay, keyboard = false, children }) {
   return (
     <TabletStage width={width} overlay={overlay} keyboard={keyboard}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: TABLET_EDGE }}>
@@ -187,7 +187,7 @@ function TabletPortraitHome({ state = 'connected' }) {
           <ConnectionStatus layout="mobile" state={state} location="Amsterdam 1" />
         </div>
         <div style={{ width: PORTRAIT_COLUMN, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-          <SelectServerBtn variant="mobile" title="Amsterdam 1" flag="./assets/images/flags/nl.png" auto provider="Glitch VPN" ping={87} style={{ width: PORTRAIT_COLUMN }} />
+          <SelectServerBtn variant="mobile" title="Amsterdam 1" flag="./assets/images/flags/nl.png" auto provider="Example VPN" ping={87} style={{ width: PORTRAIT_COLUMN }} />
           <StatusBar variant="mobile-refill" />
         </div>
       </div>

@@ -13,7 +13,7 @@ UIKIT.cards.F18 = () => (
                 <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />
               </div>
               <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span style={{ font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Glitch VPN</span>
+                <span style={{ font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Example VPN</span>
                 <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>17 of 20 GB</span>
               </div>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green-fg)' }}>

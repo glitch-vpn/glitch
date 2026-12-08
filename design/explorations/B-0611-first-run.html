@@ -182,7 +182,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   }
 
   // ── The disclosure (K45) ──
-  var FACTS = row('Traffic goes through your server', "The VPN service carries this device's traffic to the server you chose, as your routing rules say.", '') + row('No telemetry', 'Glitch VPN reports nothing about you. What the server sees is up to your provider.', '');
+  var FACTS = row('Traffic goes through your server', "The VPN service carries this device's traffic to the server you chose, as your routing rules say.", '') + row('No telemetry', 'Glitch reports nothing about you. What the server sees is up to your provider.', '');
   var DISCLOSURE_VARIANTS = [
     { name: 'A · Свои экраны', meta: 'Раскрытие и объяснение уведомлений — экраны поверх Home одного вида, проявляются 200 ms ease-out, как шаг: это и есть «screen of its own» Google Play. Факты строками, действия внизу.', chosen: 'Выбрано (q87, q88)', kind: 'page' },
     { name: 'B · Шторки над Home', meta: 'Шторка F6 въезжает 300 ms ease-out. Короче путь глазами, но рецензент может не счесть шторку отдельным экраном.', kind: 'sheet' }
@@ -205,11 +205,11 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       var el = document.createElement('div');
       if (v.kind === 'page') {
         el.className = 'page';
-        el.innerHTML = '<div class="status"></div><div class="layer" style="top:44px;bottom:128px"><div class="mark"><i></i></div><div><div class="title">VPN connection</div><div class="line">To connect, Glitch VPN uses Android\'s VPN service.</div></div><div class="group">' + FACTS + '</div><div class="line" style="font-size:12px">Android asks you to allow the connection next.</div></div><div class="foot"><div class="btn primary go">Continue</div><div class="btn no">Not now</div></div>';
+        el.innerHTML = '<div class="status"></div><div class="layer" style="top:44px;bottom:128px"><div class="mark"><i></i></div><div><div class="title">VPN connection</div><div class="line">To connect, Glitch uses Android\'s VPN service.</div></div><div class="group">' + FACTS + '</div><div class="line" style="font-size:12px">Android asks you to allow the connection next.</div></div><div class="foot"><div class="btn primary go">Continue</div><div class="btn no">Not now</div></div>';
         over.appendChild(el);
         fadeIn(el, 200);
       } else {
-        el.innerHTML = '<div class="scrim"></div><div class="sheet"><div class="handle"></div><div class="st">VPN connection</div><div class="line" style="text-align:left">To connect, Glitch VPN uses Android\'s VPN service.</div><div class="group">' + FACTS + '</div><div class="line" style="text-align:left;font-size:12px">Android asks you to allow the connection next.</div><div class="btnrow"><div class="btn no">Not now</div><div class="btn primary go">Continue</div></div></div>';
+        el.innerHTML = '<div class="scrim"></div><div class="sheet"><div class="handle"></div><div class="st">VPN connection</div><div class="line" style="text-align:left">To connect, Glitch uses Android\'s VPN service.</div><div class="group">' + FACTS + '</div><div class="line" style="text-align:left;font-size:12px">Android asks you to allow the connection next.</div><div class="btnrow"><div class="btn no">Not now</div><div class="btn primary go">Continue</div></div></div>';
         over.appendChild(el);
         el.querySelector('.scrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 * slow, easing: 'ease-out' });
         el.querySelector('.sheet').animate(reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: (reduce ? 150 : 300) * slow, easing: 'ease-out' });
@@ -222,7 +222,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       fadeOut(prev, 150);
       cap.textContent = 'Continue → диалог Android';
       var el = document.createElement('div');
-      el.innerHTML = '<div class="scrim"></div><div class="sys"><div class="t">Connection request</div><div class="b">Glitch VPN wants to set up a VPN connection that allows it to monitor network traffic. Only accept if you trust the source.</div><div class="a"><span>Cancel</span><span>OK</span></div></div>';
+      el.innerHTML = '<div class="scrim"></div><div class="sys"><div class="t">Connection request</div><div class="b">Glitch wants to set up a VPN connection that allows it to monitor network traffic. Only accept if you trust the source.</div><div class="a"><span>Cancel</span><span>OK</span></div></div>';
       over.appendChild(el);
       fadeIn(el.querySelector('.sys'), 200, 'scale(.96)');
       later(function () { fadeOut(el, 150); home.classList.add('on'); state.textContent = 'Connected'; cap.textContent = 'OK → подключено'; later(rationale, 1200); }, 1800);
@@ -230,7 +230,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     function rationale() {
       cap.textContent = 'Первое Connected → уведомления';
       var el = document.createElement('div');
-      var NOTIF = '<div class="notif"><span>Glitch VPN</span><b>Connected</b><span>↓ 12.4 MB  ↑ 1.1 MB</span><span class="d">Disconnect</span></div>';
+      var NOTIF = '<div class="notif"><span>Glitch</span><b>Connected</b><span>↓ 12.4 MB  ↑ 1.1 MB</span><span class="d">Disconnect</span></div>';
       if (v.kind === 'page') {
         el.className = 'page';
         el.innerHTML = '<div class="status"></div><div class="layer" style="top:44px;bottom:128px"><div class="mark"><i style="width:20px;height:22px;border-radius:10px 10px 4px 4px"></i></div><div><div class="title">Connection status</div><div class="line">A notification shows the connection and its traffic, with Disconnect.</div></div>' + NOTIF + '<div class="line" style="font-size:12px">Android asks you to allow notifications next.</div></div><div class="foot"><div class="btn primary">Continue</div><div class="btn">Not now</div></div>';

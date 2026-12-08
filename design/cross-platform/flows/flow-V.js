@@ -9,7 +9,7 @@ const updateSteps = [
   { n: '4', name: 'Переключатель', rule: 'K47, K46. Один: Settings › Notifications › App updates (K46: UM9, US9, TV131), вкл. по умолчанию; решает и проверку, и уведомление. В About своего переключателя нет; выключен — строка About говорит об этом (VM9), Check now работает всегда.' },
   { n: '5', name: 'Заметки: крайние случаи', rule: 'K47, VM10–VM12. Пустые — окно без абзацев (VM10). Бюджет 400 знаков на язык: диалог растёт по содержимому без прокрутки; у бюджета немецкий — окно около 500 из 800 доступных на телефоне (VM11); длиннее — приложение режет по слову с «…». Нет языка приложения — английские, без пометки (VM12, русское приложение).' },
   { n: '6', name: 'TV', rule: 'K47, TV140, TV142, TV143. Экран своего уровня над Home, как раскрытие K45: Back — Later, D-pad на Update. Из Play — Play есть на Android TV.' },
-  { n: '7', name: 'Сборка GitHub обновляется сама', rule: 'K47, VM1, VM13–VM19, TV141, TV144–TV147. Решение человека 2026-12-04 (q104): на любом Android сборка GitHub по Update скачивает APK выпуска, сверяет SHA-256 из release.json и отдаёт системному установщику; Play-сборка открывает Play (VM2). Окно остаётся на месте, меняется только строка над кнопками: «Downloads 31 MB, then Android asks to install it.» (VM1) → полоса K17 с мегабайтами, Later становится Cancel, Update disabled (VM15) → скачано и сверено: установщик Android поверх окна, у окна Install, чтобы открыть его снова, и при подключении — «The VPN pauses during the install and reconnects by itself.» (VM16): VPN был включён — после установки приложение подключается снова само (q105). В первый раз, до загрузки, окно становится шагом «Allow installs from Glitch VPN» с Open settings (VM13), который открывает страницу Android Install unknown apps для приложения (VM14); вернулись с разрешением — загрузка идёт сама. Сбои — строка в danger-fg: нет сети и битый файл — Try again (VM17, VM18); Android отказал (другой ключ) — Open release (VM19). На TV тот же путь экраном (TV141, TV146), шаг разрешения с путём в настройках на случай, если страница не откроется (TV144), панель Unknown sources Android TV (TV145), отказ — QR выпуска для телефона (TV147).' },
+  { n: '7', name: 'Сборка GitHub обновляется сама', rule: 'K47, VM1, VM13–VM19, TV141, TV144–TV147. Решение человека 2026-12-04 (q104): на любом Android сборка GitHub по Update скачивает APK выпуска, сверяет SHA-256 из release.json и отдаёт системному установщику; Play-сборка открывает Play (VM2). Окно остаётся на месте, меняется только строка над кнопками: «Downloads 31 MB, then Android asks to install it.» (VM1) → полоса K17 с мегабайтами, Later становится Cancel, Update disabled (VM15) → скачано и сверено: установщик Android поверх окна, у окна Install, чтобы открыть его снова, и при подключении — «The VPN pauses during the install and reconnects by itself.» (VM16): VPN был включён — после установки приложение подключается снова само (q105). В первый раз, до загрузки, окно становится шагом «Allow installs from Glitch» с Open settings (VM13), который открывает страницу Android Install unknown apps для приложения (VM14); вернулись с разрешением — загрузка идёт сама. Сбои — строка в danger-fg: нет сети и битый файл — Try again (VM17, VM18); Android отказал (другой ключ) — Open release (VM19). На TV тот же путь экраном (TV141, TV146), шаг разрешения с путём в настройках на случай, если страница не откроется (TV144), панель Unknown sources Android TV (TV145), отказ — QR выпуска для телефона (TV147).' },
 ];
 
 const updateLabels = {
@@ -35,15 +35,15 @@ const updateLabels = {
   TV141: 'TV — сборка GitHub: Update скачивает, затем установщик Android',
   TV142: 'TV — исправление безопасности',
   TV143: 'TV — About, Check for updates первой строкой, нашлась 1.4.0',
-  VM13: 'Первое обновление — шаг окна: разрешить установку из Glitch VPN, Open settings',
-  VM14: 'Android — Install unknown apps для Glitch VPN, Allow from this source включён',
+  VM13: 'Первое обновление — шаг окна: разрешить установку из Glitch, Open settings',
+  VM14: 'Android — Install unknown apps для Glitch, Allow from this source включён',
   VM15: 'Загрузка — полоса K17 12 / 31 MB, Cancel, Update disabled',
   VM16: 'Скачано и сверено — установщик Android поверх окна; у окна Install, VPN прервётся и подключится сам',
   VM17: 'Сбой — нет соединения, Try again',
   VM18: 'Сбой — файл повреждён, удалён, Try again',
   VM19: 'Сбой — Android не установил, Open release',
   TV144: 'TV — разрешить установку: шаги и путь в настройках, D-pad на Open settings',
-  TV145: 'TV — панель Android TV Unknown sources, Glitch VPN включён',
+  TV145: 'TV — панель Android TV Unknown sources, Glitch включён',
   TV146: 'TV — загрузка, D-pad на Cancel',
   TV147: 'TV — Android не установил: QR выпуска для телефона, Close',
 };

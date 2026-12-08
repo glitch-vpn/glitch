@@ -304,7 +304,7 @@ function AndroidNotification({ title, text, time, actions = [], expanded = false
     <div style={{ boxSizing: 'border-box', padding: 16, borderRadius: 24, background: 'var(--surface2)', display: 'flex', flexDirection: 'column', gap: 4, fontFamily: ANDROID_FONT, minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
         <AndroidAppIcon />
-        <span style={{ ...ANDROID_META, color: 'var(--strong-muted)' }}>Glitch VPN</span>
+        <span style={{ ...ANDROID_META, color: 'var(--strong-muted)' }}>Glitch</span>
         {time && <span style={ANDROID_META}>{time}</span>}
         <span style={{ flex: 1 }} />
         <Icon name={expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={16} color="var(--muted-fg)" />
@@ -337,10 +337,10 @@ function AndroidNotification({ title, text, time, actions = [], expanded = false
 // The shade's notifications: the tunnel's, which is the plugin's and stands apart, and the app's notices.
 const SHADE_NOTICES = {
   status: { title: 'Connected', traffic: [['arrow_downward', '12.4 MB'], ['arrow_upward', '1.1 MB']], actions: ['Disconnect'], expanded: true },
-  security: { title: 'Security update', time: 'now', text: 'Glitch VPN 1.4.1 fixes a security issue', actions: ['Update'] },
+  security: { title: 'Security update', time: 'now', text: 'Glitch 1.4.1 fixes a security issue', actions: ['Update'] },
   announcement: { title: 'SecureNet VPN', time: '12m', text: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status.' },
-  ending: { title: 'Glitch VPN', time: '2h', text: 'This subscription ends in a day, on 4 December', actions: ['Renew'] },
-  version: { title: 'New version', time: '1d', text: 'Glitch VPN 1.4.0 is available', actions: ['Update'] },
+  ending: { title: 'Example VPN', time: '2h', text: 'This subscription ends in a day, on 4 December', actions: ['Renew'] },
+  version: { title: 'New version', time: '1d', text: 'Glitch 1.4.0 is available', actions: ['Update'] },
 };
 
 // The app's notices grouped under one summary (setGroup with a group summary), whatever their channel: collapsed, the
@@ -353,7 +353,7 @@ function AndroidGroup({ notices = ['security', 'announcement', 'ending'], expand
     <div style={{ boxSizing: 'border-box', padding: 16, borderRadius: 24, background: 'var(--surface2)', display: 'flex', flexDirection: 'column', gap: expanded ? 12 : 4, fontFamily: ANDROID_FONT, minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
         <AndroidAppIcon />
-        <span style={{ ...ANDROID_META, color: 'var(--strong-muted)' }}>Glitch VPN</span>
+        <span style={{ ...ANDROID_META, color: 'var(--strong-muted)' }}>Glitch</span>
         <span style={ANDROID_META}>{items[0].time}</span>
         <span style={{ flex: 1 }} />
         <span style={{ minWidth: 24, height: 20, padding: '0 8px', boxSizing: 'border-box', borderRadius: 999, background: 'var(--surface3)', display: 'flex', alignItems: 'center', justifyContent: 'center', ...ANDROID_META, color: 'var(--fg)' }}>{items.length}</span>
@@ -418,7 +418,7 @@ function AndroidShade({ expanded = false, children }) {
   );
 }
 
-// Android's page for the app's notifications (Settings › Apps › Glitch VPN › Notifications): the app-wide switch, the
+// Android's page for the app's notifications (Settings › Apps › Glitch › Notifications): the app-wide switch, the
 // permission K45 asks for, then the four channels.
 function AndroidChannelSettings({ channels = ANDROID_CHANNELS }) {
   const row = (label, on, strong = false) => (
@@ -436,7 +436,7 @@ function AndroidChannelSettings({ channels = ANDROID_CHANNELS }) {
         <Icon name="arrow_back" size={24} color="var(--fg)" />
       </div>
       <span style={{ padding: '24px 24px 32px', fontSize: 32, lineHeight: '40px', color: 'var(--fg)' }}>Notifications</span>
-      <div style={{ margin: '0 16px', borderRadius: 24, background: 'var(--accent-bg-blue)' }}>{row('All Glitch VPN notifications', true, true)}</div>
+      <div style={{ margin: '0 16px', borderRadius: 24, background: 'var(--accent-bg-blue)' }}>{row('All Glitch notifications', true, true)}</div>
       <span style={{ padding: '24px 24px 8px', fontSize: 14, lineHeight: '20px', color: 'var(--accent-blue-fg)' }}>Categories</span>
       <div>{channels.map((c) => row(c.name, c.on))}</div>
     </div>
@@ -536,7 +536,7 @@ const TvAnnouncementSwitches = ({ focus = 'all', all = true }) => (
 
 // The filter's choices opened in place: All providers, then the providers by name, the radio alone marking the one in
 // force; OK picks and returns to the history at its top, Back returns without a change.
-const TvProviderFilter = ({ selected = FILTER_ALL, focus = 'Glitch VPN' }) => (
+const TvProviderFilter = ({ selected = FILTER_ALL, focus = 'Example VPN' }) => (
   <TvNoticeLevel above="Notifications" title="Provider">
     <TvChoices options={FILTER_PROVIDERS.map((label) => ({ id: label, label }))} selected={selected} focus={focus} />
   </TvNoticeLevel>

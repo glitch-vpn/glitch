@@ -179,7 +179,7 @@ function TvDiagnosticsStep({ focus = 'SecureNet VPN', expanded = false }) {
           const focused = p.name === focus;
           return (
             <div key={p.name} style={focused ? { ...TV_FOCUS, borderRadius: 12, position: 'relative', zIndex: 2 } : undefined}>
-              <ProviderRow {...p} choice selected={p.name === 'Glitch VPN'} state={focused ? 'hover' : 'default'} />
+              <ProviderRow {...p} choice selected={p.name === 'Example VPN'} state={focused ? 'hover' : 'default'} />
             </div>
           );
         })}
@@ -190,7 +190,7 @@ function TvDiagnosticsStep({ focus = 'SecureNet VPN', expanded = false }) {
   );
 }
 
-// TV37 the diagnostics, step 1; the D-pad on SecureNet VPN, Glitch VPN picked.
+// TV37 the diagnostics, step 1; the D-pad on SecureNet VPN, Example VPN picked.
 XP.screens.TV37 = () => (
   <TvScreen back="Settings" title="Diagnostics" main>
     <TvDiagnosticsStep />

@@ -9,7 +9,7 @@
 
 // favourites: 'empty' when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14)
 // or a server picked from them (SS15).
-const ProviderDrawer = ({ favourites = 'some', selected = 'Glitch VPN' }) => (
+const ProviderDrawer = ({ favourites = 'some', selected = 'Example VPN' }) => (
   <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
     <ProviderList selected={selected} favourites={favourites} />
   </RightDrawer>
@@ -26,8 +26,8 @@ const LeftOutDrawer = () => (
 // A provider's servers in Home's choice: each row's star and ⋮ show under the pointer (`hover`); `menu` opens a row's
 // ⋮ (SS10), `pinging` runs one row's ping (SS11).
 const ServerDrawer = ({ hover = null, menu = null, pinging = null }) => (
-  <RightDrawer title="Glitch VPN" back>
-    <ServerList provider="Glitch VPN" summary="refill" selected="Auto" home desktop hover={hover} menu={menu} pinging={pinging} />
+  <RightDrawer title="Example VPN" back>
+    <ServerList provider="Example VPN" summary="refill" selected="Auto" home desktop hover={hover} menu={menu} pinging={pinging} />
   </RightDrawer>
 );
 
