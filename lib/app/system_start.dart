@@ -116,8 +116,8 @@ Future<void> onVpnSystemStart(
 Future<void> _onVpnSystemStart(
   VpnSystemStart start, {
   AutomaticConnect? connect,
-}) {
-  GlitchVpnCore.registerDisconnectPressedHandler(onNotificationDisconnect);
+}) async {
+  await registerNotificationDisconnect();
   return withSystemStartContainer((container) async {
     await container.read(startWithSystemSyncProvider.future);
     final initialized = await container.read(vpnInitializationProvider.future);

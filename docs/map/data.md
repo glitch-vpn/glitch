@@ -643,8 +643,8 @@ no tunnel and drop the live row. The id list is that delete guard: a launch with
 `app_settings.tunnel_left_up` is a different fact. `started` sets it when a connect is asked for.
 `stoppedByUser` (Disconnect in the app or the notification) and `stoppedByApp` (Quit) clear it. A
 connect that fails, a drop (`ended`), and Windows ending the session leave it set. Android ending the
-VPN is the same `onDisconnectPressed` as the notification, so that path clears it until the plugin
-names the source. `disconnectedByHand` is the process's memory (`packages/hand_disconnect`), set only by
+VPN is the same `onDisconnectPressed` as the notification, so that path clears it too.
+`disconnectedByHand` is the process's memory (`packages/hand_disconnect`), set only by
 `stoppedByUser`; a new process starts clear, and a new activity in the same process reads it because
 `main` runs again on the new engine. The delete guard
 carries a row if its id is in the record or the core's reported pool names its host (without regard

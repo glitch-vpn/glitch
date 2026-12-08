@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -40,6 +41,12 @@ void adoptUiContainer(ProviderContainer? container) {
   _uiContainer = container;
 }
 
+/// Stands in for the container a headless isolate builds. A test sets it so a
+/// disconnect driven with no interface reads a store the test owns, and the
+/// encrypted database stays closed.
+@visibleForTesting
+Future<ProviderContainer> Function()? headlessContainerForTesting;
+
 /// Runs [body] on the running UI's container when this isolate has one, and on
 /// a container of its own, disposed afterwards, in a fresh isolate.
 Future<T> withSystemStartContainer<T>(
@@ -47,7 +54,8 @@ Future<T> withSystemStartContainer<T>(
 ) async {
   final running = _uiContainer;
   if (running != null) return body(running);
-  final own = await appContainer();
+  final build = headlessContainerForTesting ?? appContainer;
+  final own = await build();
   try {
     return await body(own);
   } finally {

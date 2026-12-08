@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/app_container.dart';
 import 'package:glitch_vpn/app/notification_disconnect.dart';
@@ -46,10 +47,18 @@ void main() {
     });
   });
 
-  tearDown(() {
+  tearDown(() async {
     adoptUiContainer(null);
-    GlitchVpnCore.registerDisconnectPressedHandler(null);
+    headlessContainerForTesting = null;
+    GlitchVpnCore.debugPersistDisconnectHandler = false;
+    GlitchVpnCore.debugBackgroundDisconnectInitialize = null;
+    GlitchVpnCore.debugBackgroundDisconnect = null;
+    await GlitchVpnCore.registerDisconnectPressedHandler(null);
     messenger.setMockMethodCallHandler(handDisconnectChannel, null);
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('glitch_vpn_core'),
+      null,
+    );
   });
 
   test(
@@ -68,7 +77,9 @@ void main() {
       );
 
       adoptUiContainer(first);
-      GlitchVpnCore.registerDisconnectPressedHandler(onNotificationDisconnect);
+      await GlitchVpnCore.registerDisconnectPressedHandler(
+        onNotificationDisconnect,
+      );
       await GlitchVpnCore.debugOnNativeCall(
         const MethodCall('onDisconnectPressed'),
       );
@@ -101,6 +112,46 @@ void main() {
       expect(second.read(activeConnectionProvider).disconnectedByHand, isTrue);
     },
   );
+
+  test('a headless disconnect clears the fact', () async {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    await SettingsRepository(db).setTunnelLeftUp(true);
+    headlessContainerForTesting =
+        () async => ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            appVersionProvider.overrideWithValue('0.0.0-test'),
+            vpnServiceProvider.overrideWithValue(FakeVpnService()),
+          ],
+        );
+    final handles = <Object?>[];
+    messenger.setMockMethodCallHandler(const MethodChannel('glitch_vpn_core'), (
+      call,
+    ) async {
+      switch (call.method) {
+        case 'registerDisconnectPressedHandler':
+          handles.add((call.arguments as Map)['handle']);
+          return null;
+        case 'disconnectPressedHandler':
+          return handles.isEmpty ? null : handles.last;
+        default:
+          return null;
+      }
+    });
+    GlitchVpnCore.debugPersistDisconnectHandler = true;
+    GlitchVpnCore.debugBackgroundDisconnectInitialize = () async {};
+    GlitchVpnCore.debugBackgroundDisconnect = () async {};
+
+    await GlitchVpnCore.registerDisconnectPressedHandler(
+      onNotificationDisconnect,
+    );
+    await GlitchVpnCore.debugRunBackgroundDisconnect();
+
+    expect(handles.single, isNotNull);
+    expect(stored, isTrue);
+    expect((await SettingsRepository(db).read()).tunnelLeftUp, isFalse);
+  });
 
   testWidgets('a delete with no disconnect channel still deletes', (
     tester,

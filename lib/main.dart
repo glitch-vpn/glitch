@@ -7,7 +7,6 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import 'app/app_container.dart';
 import 'app/notification_disconnect.dart';
@@ -45,7 +44,7 @@ Future<void> main([List<String> arguments = const []]) async {
 
   final container = await appContainer();
   adoptUiContainer(container);
-  GlitchVpnCore.registerDisconnectPressedHandler(onNotificationDisconnect);
+  await registerNotificationDisconnect();
   if (Platform.isWindows) {
     container.read(windowSeenProvider.notifier).startHidden();
     var reveal = !startsInWindowsTray(arguments);

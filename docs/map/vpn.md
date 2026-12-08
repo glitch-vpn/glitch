@@ -117,7 +117,7 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   tunnel was left up (`app_settings.tunnel_left_up`, set when a connect is asked for and cleared only by
   Disconnect in the app or the notification, or by Quit). A connect that fails and Windows ending the
   session leave it set. Android ending the VPN is the same `onDisconnectPressed` as the notification,
-  so that path clears it until the plugin names the source. None of them connects with no saved server, over a tunnel
+  so that path clears it too. None of them connects with no saved server, over a tunnel
   already up, or — for boot, update and Connect on launch — after the user disconnected in this process
   (`disconnectedByHand`, process memory in `packages/hand_disconnect`; a new activity in the same process
   still sees it, and a new process starts clear). Start
@@ -126,7 +126,8 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   once per launch: a new activity starts a new engine, so `main` runs again and that is the launch.
   Returning with no engine running declines the start (`lib/app/system_start.dart`).
   The notification's Disconnect is `onNotificationDisconnect` (`lib/app/notification_disconnect.dart`),
-  registered in the UI isolate and in the system-start isolate, and it runs the same stop as Home.
+  a top-level entry the plugin stores and runs when no isolate is up, and that the UI and a system
+  start both register. It runs the same stop as Home.
 - `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`)
