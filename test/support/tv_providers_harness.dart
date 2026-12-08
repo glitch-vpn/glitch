@@ -23,16 +23,16 @@ import 'pump_screen.dart';
 import 'tv_harness.dart';
 
 // What a provider tile's options and a subscription's Details are driven
-// through (TV55 to TV57, TV63 to TV65): Glitch VPN and SecureNet as
+// through (TV55 to TV57, TV63 to TV65): Example VPN and SecureNet as
 // subscriptions held by the store, so Delete and Interval write for real.
 
-const glitchRoutingUrl = 'https://panel.glitch.example/api/v2/routing/default';
-const glitchGeoipUrl =
+const exampleRoutingUrl = 'https://panel.glitch.example/api/v2/routing/default';
+const exampleGeoipUrl =
     'https://github.com/glitch-vpn/geo/releases/latest/download/geoip.dat';
-const glitchGeositeUrl =
+const exampleGeositeUrl =
     'https://github.com/glitch-vpn/geo/releases/latest/download/geosite.dat';
 
-final glitchTileSpot =
+final exampleTileSpot =
     TvSpot(TvZone.tile, const ProviderGroupKey(2)).toString();
 final secureNetTileSpot =
     TvSpot(TvZone.tile, const ProviderGroupKey(3)).toString();
@@ -51,7 +51,7 @@ class TvProviders {
       ]);
 }
 
-/// Home with Glitch VPN (provider 2), SecureNet (3) and, unless [withOwn] is
+/// Home with Example VPN (provider 2), SecureNet (3) and, unless [withOwn] is
 /// false, the user's own servers. Updates answer through
 /// `CountingRefresh`, which the caller resets.
 Future<TvProviders> pumpTvProviders(
@@ -60,7 +60,7 @@ Future<TvProviders> pumpTvProviders(
   bool withOwn = true,
 }) async {
   final store = inMemoryStore();
-  for (final (id, name) in [(2, 'Glitch VPN'), (3, 'SecureNet VPN')]) {
+  for (final (id, name) in [(2, 'Example VPN'), (3, 'SecureNet VPN')]) {
     await store
         .into(store.providers)
         .insert(
@@ -91,10 +91,10 @@ Future<TvProviders> pumpTvProviders(
     subscriptions: {
       2: subscriptionWithProvider(
         providerId: 2,
-        providerName: 'Glitch VPN',
+        providerName: 'Example VPN',
         subscriptionHost: 'panel.glitch.example',
         lastSuccessAt: DateTime(2026, 8, 26, 8, 40),
-        autoroutingUrl: glitchRoutingUrl,
+        autoroutingUrl: exampleRoutingUrl,
         supportUrl: 'https://glitch.example/support',
         webPageUrl: 'https://glitch.example/account',
       ),
@@ -111,8 +111,8 @@ Future<TvProviders> pumpTvProviders(
           ruleGroupWithRules(
             provider: true,
             providerId: 2,
-            geoipUrl: glitchGeoipUrl,
-            geositeUrl: glitchGeositeUrl,
+            geoipUrl: exampleGeoipUrl,
+            geositeUrl: exampleGeositeUrl,
             dnsServers: '["https://dns.glitch.example/dns-query"]',
             dnsDirectServers: '["77.88.8.8"]',
           ),
@@ -132,10 +132,10 @@ Future<void> focusTile(WidgetTester tester, String spot) async {
   await settleTv(tester);
 }
 
-/// Details chosen from the Glitch VPN tile's menu, and the frames its screen
+/// Details chosen from the Example VPN tile's menu, and the frames its screen
 /// takes to open.
 Future<void> openGlitchDetails(WidgetTester tester) async {
-  await focusTile(tester, glitchTileSpot);
+  await focusTile(tester, exampleTileSpot);
   await openTileMenu(tester);
   await chooseInMenu(tester, AppLocale.en.translations.serverSelection.details);
   await pumpFrames(tester, frames: 12);

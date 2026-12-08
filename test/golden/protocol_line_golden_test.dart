@@ -150,7 +150,7 @@ void main() {
                                 'tcp',
                                 'vless://id@example.invalid:443?security=reality',
                                 87,
-                                'Glitch VPN',
+                                'Example VPN',
                               ),
                             ])
                           ServerChoiceRow(
@@ -178,7 +178,7 @@ void main() {
           'trojan tls httpupgrade',
           'vless tcp',
           'vless reality tcp',
-          'Glitch VPN',
+          'Example VPN',
           'unencrypted',
         ]) {
           expect(

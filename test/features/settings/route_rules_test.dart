@@ -34,7 +34,10 @@ void main() {
 
         expect(find.text('Amsterdam'), findsAtLeastNWidgets(1));
         expect(find.text('Frankfurt'), findsAtLeastNWidgets(1));
-        expect(find.text(labels.route.group(provider: 'Glitch VPN')), findsOne);
+        expect(
+          find.text(labels.route.group(provider: 'Example VPN')),
+          findsOne,
+        );
       });
 
       testWidgets('a rule whose server is gone says traffic is blocked', (
@@ -105,7 +108,7 @@ void main() {
         expect(find.text(labels.route.server), findsOneWidget);
         expect(find.text(labels.route.chain), findsOneWidget);
 
-        await tester.tap(find.text('Glitch VPN').last);
+        await tester.tap(find.text('Example VPN').last);
         await pumpFrames(tester, frames: 12);
         await tester.tap(find.text('Frankfurt').last);
         await pumpFrames(tester, frames: 12);
@@ -116,7 +119,7 @@ void main() {
 
       testWidgets('takes a server and adds the rule', (tester) async {
         await addRouteRule(tester, () async {
-          await tester.tap(find.text('Glitch VPN').last);
+          await tester.tap(find.text('Example VPN').last);
           await pumpFrames(tester, frames: 12);
           await tester.tap(find.text('Frankfurt').last);
           await pumpFrames(tester, frames: 12);
@@ -127,7 +130,7 @@ void main() {
 
       testWidgets('takes a provider’s Auto as a group', (tester) async {
         await addRouteRule(tester, () async {
-          await tester.tap(find.text('Glitch VPN').last);
+          await tester.tap(find.text('Example VPN').last);
           await pumpFrames(tester, frames: 12);
           await tester.tap(
             find
@@ -159,7 +162,7 @@ void main() {
                   : find.text(labels.route.chooseServer).first,
             );
             await pumpFrames(tester, frames: 12);
-            await tester.tap(find.text('Glitch VPN').last);
+            await tester.tap(find.text('Example VPN').last);
             await pumpFrames(tester, frames: 12);
             await tester.tap(find.text(name).last);
             await pumpFrames(tester, frames: 12);

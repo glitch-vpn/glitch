@@ -21,7 +21,7 @@ final _server = LiveNode(
   protocol: ServerProtocol.vless,
   rawLink: 'vless://uuid@fasgot.example.com:443?security=reality&type=xhttp',
   transport: 'xhttp',
-  provider: subscriptionProvider(2, 'Glitch VPN'),
+  provider: subscriptionProvider(2, 'Example VPN'),
 );
 
 final _stats = VpnStats.now(4404019, 439398, 23 * 60000 + 58000);

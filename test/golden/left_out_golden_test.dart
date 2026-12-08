@@ -40,7 +40,7 @@ SavedServer _carried(int id, String name, String country, int ping) =>
 final _groups = [
   ProviderWithServers(provider: manualProvider, servers: const []),
   ProviderWithServers(
-    provider: subscriptionProvider(2, 'Glitch VPN'),
+    provider: subscriptionProvider(2, 'Example VPN'),
     servers: [
       _carried(40, 'Amsterdam 1 Amsterdam 2', 'nl', 87),
       _carried(41, 'Sindre Germany', 'de', 320),

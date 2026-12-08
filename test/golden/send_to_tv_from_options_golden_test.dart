@@ -71,7 +71,7 @@ void main() {
           await seedSubscription(
             db,
             id: 2,
-            name: 'Glitch VPN',
+            name: 'Example VPN',
             url: 'https://glitch.example/sub/FAKE',
           );
           // The design's CHOSEN_OWN is an AmneziaWG server.
@@ -93,7 +93,7 @@ void main() {
                 (ref) => Stream.value([
                   ProviderWithServers(provider: manualProvider, servers: [own]),
                   ProviderWithServers(
-                    provider: subscriptionProvider(2, 'Glitch VPN'),
+                    provider: subscriptionProvider(2, 'Example VPN'),
                     servers: [
                       for (var i = 0; i < 30; i++)
                         savedServer(100 + i, 'g$i', providerId: 2),
@@ -110,7 +110,7 @@ void main() {
                     ? subscriptionSendChoice(
                       SubscriptionRepository(db),
                       2,
-                      'Glitch VPN',
+                      'Example VPN',
                     )
                     : serverSendChoice(own),
             open:

@@ -27,7 +27,7 @@ final _t = AppLocale.en.translations;
 
 final _added = [
   ProviderWithServers(
-    provider: subscriptionProvider(1, 'Glitch VPN'),
+    provider: subscriptionProvider(1, 'Example VPN'),
     servers: [savedServer(1, 'Amsterdam 1')],
   ),
 ];
@@ -94,7 +94,7 @@ void main() {
         'their choices, Advanced on Done', (tester) async {
       final settings = await pumpFirstRun(tester, groups: _added);
 
-      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('Example VPN'), findsOneWidget);
       expect(find.text(_t.common.skip), findsNothing);
 
       await _tap(tester, _t.common.next);

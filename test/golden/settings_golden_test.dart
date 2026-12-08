@@ -669,7 +669,7 @@ void main() {
           (
             'provider',
             UpdateRouteChoice.server,
-            UpdateRouteReset.providerAuto('Glitch VPN'),
+            UpdateRouteReset.providerAuto('Example VPN'),
           ),
           ('own', UpdateRouteChoice.directly, UpdateRouteReset.directly),
         ]) {

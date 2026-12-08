@@ -57,7 +57,7 @@ NoticeItem _announcement(
 );
 
 Map<int, SubscriptionWithProvider> _subscriptions() => {
-  1: subscriptionWithProvider(providerId: 1, providerName: 'Glitch VPN'),
+  1: subscriptionWithProvider(providerId: 1, providerName: 'Example VPN'),
   2: subscriptionWithProvider(providerId: 2, providerName: 'SecureNet VPN'),
 };
 
@@ -120,7 +120,7 @@ void main() {
       await _pumpShellWithBell(
         tester,
         mode: mode,
-        items: [_announcement(1, 1, 'Glitch VPN', 'News')],
+        items: [_announcement(1, 1, 'Example VPN', 'News')],
       );
       expect(find.byType(GlitchDrawer), findsNothing);
 
@@ -144,7 +144,7 @@ void main() {
           id: 1,
           kind: NoticeKind.announcement,
           providerId: 1,
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           text: 'Late news',
           arrivedAt: DateTime(2026, 12, 3, 23),
         ),
@@ -222,7 +222,7 @@ void main() {
             id: 1,
             kind: NoticeKind.subscriptionEnded,
             providerId: 1,
-            providerName: 'Glitch VPN',
+            providerName: 'Example VPN',
             arrivedAt: _now.subtract(const Duration(hours: 1)),
           ),
         ],
@@ -238,7 +238,7 @@ void main() {
 
   group('on a phone', () {
     final items = [
-      _announcement(1, 1, 'Glitch VPN', 'One'),
+      _announcement(1, 1, 'Example VPN', 'One'),
       _announcement(2, 2, 'SecureNet VPN', 'Two'),
     ];
 
@@ -285,7 +285,7 @@ void main() {
         _announcement(
           i,
           1 + i % 2,
-          i.isEven ? 'SecureNet VPN' : 'Glitch VPN',
+          i.isEven ? 'SecureNet VPN' : 'Example VPN',
           'News $i',
           age: Duration(days: i * 2),
         ),
@@ -365,7 +365,7 @@ void main() {
               await subscriptions.createSubscription('https://s.example/sub'),
             ).providerId;
         for (final (id, name) in [
-          (glitch, 'Glitch VPN'),
+          (glitch, 'Example VPN'),
           (secure, 'SecureNet'),
         ]) {
           await subscriptions.applySuccess(
@@ -487,7 +487,7 @@ void main() {
         'a filter that hid it', (tester) async {
       await open(tester);
 
-      await filterTo(tester, 'Glitch VPN');
+      await filterTo(tester, 'Example VPN');
       await tester.runAsync(
         () => notices.recordAnnouncement(
           secure,

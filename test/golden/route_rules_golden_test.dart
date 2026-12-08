@@ -120,7 +120,7 @@ void main() {
       ) async {
         await pump(tester, shell.value, variant.value);
         await openRouteTo(tester, shell.value);
-        await tester.tap(find.text('Glitch VPN').last);
+        await tester.tap(find.text('Example VPN').last);
         await pumpFrames(tester, frames: 12);
         await expectScreen(tester, 'route_to_server_$suffix');
       });

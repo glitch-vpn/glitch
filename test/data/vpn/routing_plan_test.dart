@@ -16,7 +16,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import '../../support/fixtures.dart';
 
 const _ownProvider = 1;
-const _glitch = 10;
+const _example = 10;
 const _notAVpn = 20;
 
 String _json(List<String> entries) => jsonEncode(entries);
@@ -74,7 +74,7 @@ List<int> _ids(List<RuleGroupWithRules> groups) => [
 
 RoutingPlan _plan(
   List<RuleGroupWithRules> groups, {
-  ServerScope scope = const EveryProviderServers({_glitch}),
+  ServerScope scope = const EveryProviderServers({_example}),
   RoutingDepth depth = RoutingDepth.advanced,
   AppPreferences? preferences,
   VpnEngine engine = VpnEngine.xray,
@@ -106,11 +106,11 @@ List<VpnRoutingTier> _tiers(RoutingPlan plan, ServerScope scope) =>
 
 void main() {
   group('groups in force', () {
-    const poolOfBoth = EveryProviderServers({_glitch, _notAVpn});
+    const poolOfBoth = EveryProviderServers({_example, _notAVpn});
     final user = _user(id: 1, position: 0);
-    final glitch = _provider(id: 2, providerId: _glitch, position: 1);
+    final example = _provider(id: 2, providerId: _example, position: 1);
     final notAVpn = _provider(id: 3, providerId: _notAVpn, position: 2);
-    final groups = [notAVpn, glitch, user];
+    final groups = [notAVpn, example, user];
 
     List<int> forced(ServerScope scope, {List<RuleGroupWithRules>? among}) =>
         _ids(groupsInForce(groups: among ?? groups, scope: scope));
@@ -118,13 +118,13 @@ void main() {
     test('a provider\'s group acts on its own provider\'s servers only', () {
       expect(forced(const ProviderServers(_ownProvider)), [1]);
       expect(forced(const ProviderServers(_notAVpn)), [1, 3]);
-      expect(forced(const ProviderServers(_glitch)), [1, 2]);
+      expect(forced(const ProviderServers(_example)), [1, 2]);
     });
 
     test('a user\'s group on All servers acts on every server', () {
       for (final scope in const [
         ProviderServers(_ownProvider),
-        ProviderServers(_glitch),
+        ProviderServers(_example),
         poolOfBoth,
       ]) {
         expect(forced(scope, among: [user]), [1]);
@@ -132,9 +132,9 @@ void main() {
     });
 
     test('a user\'s group acts on a provider in its set', () {
-      final chosen = _user(id: 4, isDefault: false, serverGroupIds: {_glitch});
+      final chosen = _user(id: 4, isDefault: false, serverGroupIds: {_example});
 
-      expect(forced(const ProviderServers(_glitch), among: [chosen]), [4]);
+      expect(forced(const ProviderServers(_example), among: [chosen]), [4]);
     });
 
     test(
@@ -150,14 +150,14 @@ void main() {
           4,
         ]);
         expect(
-          forced(const ProviderServers(_glitch), among: [chosen]),
+          forced(const ProviderServers(_example), among: [chosen]),
           isEmpty,
         );
       },
     );
 
     test('a user\'s group does not act on a provider outside its set', () {
-      final chosen = _user(id: 4, isDefault: false, serverGroupIds: {_glitch});
+      final chosen = _user(id: 4, isDefault: false, serverGroupIds: {_example});
 
       expect(forced(const ProviderServers(_notAVpn), among: [chosen]), isEmpty);
       expect(
@@ -171,7 +171,7 @@ void main() {
 
       for (final scope in const [
         ProviderServers(_ownProvider),
-        ProviderServers(_glitch),
+        ProviderServers(_example),
         poolOfBoth,
       ]) {
         expect(forced(scope, among: [nowhere]), isEmpty);
@@ -187,7 +187,7 @@ void main() {
         final both = _user(
           id: 4,
           isDefault: false,
-          serverGroupIds: {_glitch, _notAVpn, _ownProvider},
+          serverGroupIds: {_example, _notAVpn, _ownProvider},
         );
 
         expect(forced(poolOfBoth, among: [both]), [4]);
@@ -197,21 +197,21 @@ void main() {
         final one = _user(
           id: 4,
           isDefault: false,
-          serverGroupIds: {_glitch, _ownProvider},
+          serverGroupIds: {_example, _ownProvider},
         );
 
         expect(forced(poolOfBoth, among: [one]), isEmpty);
       });
 
       test('a provider the pool does not hold is not asked for', () {
-        final glitchOnly = _user(
+        final exampleOnly = _user(
           id: 4,
           isDefault: false,
-          serverGroupIds: {_glitch},
+          serverGroupIds: {_example},
         );
 
         expect(
-          forced(const EveryProviderServers({_glitch}), among: [glitchOnly]),
+          forced(const EveryProviderServers({_example}), among: [exampleOnly]),
           [4],
         );
       });
@@ -220,15 +220,15 @@ void main() {
         'a provider\'s group is in force only in a pool of its provider',
         () {
           expect(forced(poolOfBoth), [1]);
-          expect(forced(const EveryProviderServers({_glitch})), [1, 2]);
+          expect(forced(const EveryProviderServers({_example})), [1, 2]);
         },
       );
     });
 
     test('a user\'s set is in force in Standard as in Advanced', () {
       final nowhere = _user(id: 4, isDefault: false, serverGroupIds: {});
-      final chosen = _user(id: 5, isDefault: false, serverGroupIds: {_glitch});
-      final among = [user, nowhere, chosen, glitch, notAVpn];
+      final chosen = _user(id: 5, isDefault: false, serverGroupIds: {_example});
+      final among = [user, nowhere, chosen, example, notAVpn];
 
       for (final depth in RoutingDepth.values) {
         List<int> planned(ServerScope scope) =>
@@ -241,20 +241,20 @@ void main() {
           reason: '$depth, the user\'s own servers',
         );
         expect(
-          planned(const ProviderServers(_glitch)),
+          planned(const ProviderServers(_example)),
           [1, 5, 2],
-          reason: '$depth, Glitch VPN\'s servers',
+          reason: '$depth, Example VPN\'s servers',
         );
       }
     });
 
     test('a switched-off group is not in force', () {
-      final off = _provider(id: 4, providerId: _glitch, enabled: false);
+      final off = _provider(id: 4, providerId: _example, enabled: false);
       expect(
         _ids(
           groupsInForce(
             groups: [user, off],
-            scope: const ProviderServers(_glitch),
+            scope: const ProviderServers(_example),
           ),
         ),
         [1],
@@ -269,7 +269,7 @@ void main() {
               _user(id: 1, position: 2),
               _user(id: 2, position: 0, isDefault: false),
             ],
-            scope: const EveryProviderServers({_glitch}),
+            scope: const EveryProviderServers({_example}),
           ),
         ),
         [2, 1],
@@ -288,7 +288,7 @@ void main() {
       );
       final linked = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         position: 0,
         domainStrategy: 'ipifnonmatch',
         dnsServers: _json(['https://provider.example/dns']),
@@ -310,7 +310,7 @@ void main() {
       );
       final linked = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         domainStrategy: 'ipondemand',
       );
       final plan = _plan([user, linked]);
@@ -333,7 +333,7 @@ void main() {
       final first = _user(id: 1, dnsServers: _json(['dhcp://eth0']));
       final second = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         position: 1,
         dnsServers: _json(['https://second.example/dns']),
       );
@@ -382,7 +382,7 @@ void main() {
     test('a provider resolver loses its fragment', () {
       final linked = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         dnsServers: _json(['https://r.example/dns#DIRECT']),
       );
       final user = _user(
@@ -394,7 +394,7 @@ void main() {
         _plan([
           linked,
           user,
-        ], scope: const ProviderServers(_glitch)).dns.servers,
+        ], scope: const ProviderServers(_example)).dns.servers,
         ['https://r.example/dns'],
       );
       expect(
@@ -406,7 +406,7 @@ void main() {
     test('a provider resolver is held to its subscription origin', () {
       final linked = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         origin: Uri.parse('https://sub.example/x'),
         dnsServers: _json([
           'http://plain.example/dns',
@@ -471,9 +471,9 @@ void main() {
       dnsDirectServers: _json(['https://direct.example/dns']),
       domainStrategy: 'ipifnonmatch',
     );
-    final glitch = _provider(
+    final example = _provider(
       id: 2,
-      providerId: _glitch,
+      providerId: _example,
       position: 1,
       dnsServers: _json(['https://provider.example/dns#DIRECT']),
       dnsDirectServers: _json(['https://provider-direct.example/dns']),
@@ -481,10 +481,10 @@ void main() {
 
     PlannedDns standard(
       StandardDns choice, {
-      ServerScope scope = const ProviderServers(_glitch),
+      ServerScope scope = const ProviderServers(_example),
     }) =>
         _plan(
-          [user, glitch],
+          [user, example],
           scope: scope,
           depth: RoutingDepth.standard,
           preferences: _preferences(standardDns: choice),
@@ -496,7 +496,7 @@ void main() {
       expect(standard(StandardDns.provider).servers, [
         'https://provider.example/dns',
       ]);
-      expect(standard(StandardDns.provider).serversFrom, same(glitch));
+      expect(standard(StandardDns.provider).serversFrom, same(example));
       expect(standard(StandardDns.cloudflare).servers, ['1.1.1.1']);
       expect(standard(StandardDns.quad9).servers, ['9.9.9.9']);
       expect(standard(StandardDns.adguard).servers, ['94.140.14.14']);
@@ -513,8 +513,8 @@ void main() {
 
       final dns =
           _plan(
-            [off, glitch],
-            scope: const ProviderServers(_glitch),
+            [off, example],
+            scope: const ProviderServers(_example),
             depth: RoutingDepth.standard,
             preferences: _preferences(standardDns: StandardDns.custom),
           ).dns;
@@ -527,7 +527,7 @@ void main() {
       expect(
         standard(
           StandardDns.provider,
-          scope: const EveryProviderServers({_glitch}),
+          scope: const EveryProviderServers({_example}),
         ).servers,
         isEmpty,
       );
@@ -545,7 +545,7 @@ void main() {
       final dns = standard(StandardDns.provider);
 
       expect(dns.directServers, ['https://provider-direct.example/dns']);
-      expect(dns.directServersFrom, same(glitch));
+      expect(dns.directServersFrom, same(example));
     });
   });
 
@@ -560,7 +560,7 @@ void main() {
       );
       final low = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         position: 1,
         rules: [
           routingRule(2, RuleKind.domain, 'A.example.', RuleOutcome.reject),
@@ -582,7 +582,7 @@ void main() {
       );
       final low = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         position: 1,
         rules: [routingRule(2, RuleKind.process, 'x.exe', RuleOutcome.reject)],
       );
@@ -600,7 +600,7 @@ void main() {
       );
       final low = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         position: 1,
         rules: [routingRule(2, RuleKind.app, 'a.b', RuleOutcome.reject)],
       );
@@ -620,13 +620,13 @@ void main() {
       );
       final low = _provider(
         id: 2,
-        providerId: _glitch,
+        providerId: _example,
         position: 1,
         rules: [
           routingRule(2, RuleKind.domain, 'p.example', RuleOutcome.direct),
         ],
       );
-      const scope = ProviderServers(_glitch);
+      const scope = ProviderServers(_example);
       final tiers = _tiers(_plan([low, high], scope: scope), scope);
 
       expect(tiers[0].proxy, ['domain:u.example']);
@@ -674,14 +674,17 @@ void main() {
     }
 
     test('acts on its own provider\'s servers only', () {
-      final glitch = onList(2, _glitch);
+      final example = onList(2, _example);
 
       expect(
-        splitFor([glitch], const ProviderServers(_glitch)),
+        splitFor([example], const ProviderServers(_example)),
         SplitTunnelingType.whitelist,
       );
-      expect(splitFor([glitch], const ProviderServers(_notAVpn)), isNull);
-      expect(splitFor([glitch], const EveryProviderServers({_glitch})), isNull);
+      expect(splitFor([example], const ProviderServers(_notAVpn)), isNull);
+      expect(
+        splitFor([example], const EveryProviderServers({_example})),
+        isNull,
+      );
     });
   });
 }

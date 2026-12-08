@@ -130,7 +130,7 @@ void main() {
     showNoticeToast(
       context,
       title: 'New version',
-      text: 'Glitch VPN 1.4.0 is available',
+      text: 'Glitch 1.4.0 is available',
       icon: context.tokens.icons.download,
       openCentre: () {},
     );
@@ -233,7 +233,7 @@ void main() {
 
       showNoticeToast(
         context,
-        title: 'Glitch VPN',
+        title: 'Example VPN',
         text: 'This subscription has ended',
         actionLabel: 'Renew',
         onAction: () => action++,

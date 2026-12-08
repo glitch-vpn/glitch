@@ -112,7 +112,7 @@ Future<void> _pumpHome(
         subscriptions: {
           2: meteredSubscription(
             2,
-            'Glitch VPN',
+            'Example VPN',
             20,
             refillAt: DateTime(2026, 8, 12, 22, 30),
           ),
@@ -145,7 +145,7 @@ Future<void> _homeUnderDrawer(WidgetTester tester, _Run run) async {
   await tester.tap(find.text(run.labels.serverSelection.change));
   await _settle(tester);
   run.checkpoint('drawer open');
-  await tester.tap(find.text('Glitch VPN').last);
+  await tester.tap(find.text('Example VPN').last);
   await _settle(tester);
 }
 
@@ -293,14 +293,14 @@ Future<void> _addConfig(WidgetTester tester, _Run run) async {
 Future<void> _notificationCentre(WidgetTester tester, _Run run) async {
   final subscription = subscriptionWithProvider(
     providerId: 1,
-    providerName: 'Glitch VPN',
-    subscriptionHost: 'glitchvpn.net',
+    providerName: 'Example VPN',
+    subscriptionHost: 'example.net',
   );
   final notice = announcementNotice(
-    providerName: 'Glitch VPN',
+    providerName: 'Example VPN',
     text:
         'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. '
-        'Status: https://glitchvpn.net/status.',
+        'Status: https://example.net/status.',
     arrivedAt: _now.subtract(const Duration(hours: 2)),
   );
   final host = await pumpPanelHost(

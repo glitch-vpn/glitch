@@ -28,7 +28,7 @@ int _mostTimesSaid(SemanticsNode node, String name) {
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final name in ['Glitch VPN', 'Amsterdam 2', 'Amsterdam 1']) {
+  for (final name in ['Example VPN', 'Amsterdam 2', 'Amsterdam 1']) {
     testWidgets('$name is spoken once', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpHomeOver(tester);

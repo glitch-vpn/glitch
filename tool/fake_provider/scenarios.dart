@@ -145,7 +145,7 @@ const Map<String, String> announcePresets = {
       '[Status page](https://status.example.invalid/maintenance).',
   'lookalike':
       'Verify your plan at '
-      '[Glitch VPN Docs](https://glitch-vpn.github.io.example-login.example/renew) '
+      '[Example VPN Docs](https://glitch-vpn.github.io.example-login.example/renew) '
       'before **Monday**.',
   'long':
       'Scheduled core upgrade across our European and Asian relays this '

@@ -33,7 +33,7 @@ final _shells = [
 const _buttonFrame = Size(420, 300);
 
 SubscriptionStatus _refillStatus(ShellMode mode) => SubscriptionStatus(
-  providerName: 'Glitch VPN',
+  providerName: 'Example VPN',
   usage: const SubscriptionUsage(used: 21474836480, total: 21474836480),
   deadline: DeadlineOnDate(
     dateLabel: mode.isDesktopScope ? '12.08.2026 22:30' : '12.08',
@@ -57,7 +57,7 @@ Widget _home(
     mode: mode,
     title: connected ? 'Amsterdam 1' : 'Amsterdam 1',
     countryCode: subscription ? 'nl' : null,
-    provider: subscription ? 'Glitch VPN' : 'My own servers',
+    provider: subscription ? 'Example VPN' : 'My own servers',
     pingMilliseconds: connected ? 87 : 1200,
     onPressed: () {},
   );
@@ -215,7 +215,7 @@ void main() {
                     mode: mode,
                     title: 'Amsterdam 1',
                     countryCode: 'nl',
-                    provider: 'Glitch VPN',
+                    provider: 'Example VPN',
                     pingMilliseconds: 1200,
                     onPressed: () {},
                   ),
@@ -258,7 +258,7 @@ void main() {
   // required: the bar's rungs, each as its shell draws it.
   final states = <SubscriptionStatus>[
     const SubscriptionStatus(
-      providerName: 'Glitch VPN',
+      providerName: 'Example VPN',
       usage: SubscriptionUsage(used: 7730941133, total: 21474836480),
       deadline: DeadlineOnDate(
         dateLabel: '24.08',
@@ -267,12 +267,12 @@ void main() {
       ),
     ),
     const SubscriptionStatus(
-      providerName: 'Glitch VPN',
+      providerName: 'Example VPN',
       usage: SubscriptionUsage(used: 17179869184, total: 21474836480),
       deadline: DeadlineInDays(days: 5, tone: DeadlineTone.warning),
     ),
     const SubscriptionStatus(
-      providerName: 'Glitch VPN',
+      providerName: 'Example VPN',
       usage: SubscriptionUsage(used: 21474836480, total: 21474836480),
       deadline: DeadlineOnDate(
         dateLabel: '12.08',
@@ -281,12 +281,12 @@ void main() {
       ),
     ),
     const SubscriptionStatus(
-      providerName: 'Glitch VPN',
+      providerName: 'Example VPN',
       usage: SubscriptionUsage(used: 0),
       deadline: DeadlineInDays(days: 2, tone: DeadlineTone.danger),
     ),
     const SubscriptionStatus(
-      providerName: 'Glitch VPN',
+      providerName: 'Example VPN',
       usage: SubscriptionUsage(used: 0),
       stateLine: 'Payment required. Contact the provider',
     ),

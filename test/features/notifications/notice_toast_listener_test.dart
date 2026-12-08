@@ -103,7 +103,7 @@ void main() {
       id: 3,
       kind: NoticeKind.newVersion,
       version: '1.4.0',
-      text: 'Glitch VPN 1.4.0 is available',
+      text: 'Glitch 1.4.0 is available',
       arrivedAt: DateTime(2026, 8, 1),
     );
 

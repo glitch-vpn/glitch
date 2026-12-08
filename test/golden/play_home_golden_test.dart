@@ -41,7 +41,7 @@ Future<void> _openProviderSheet(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
       of: find.byType(ProviderPaneHead),
-      matching: find.textContaining('Glitch VPN'),
+      matching: find.textContaining('Example VPN'),
     ),
   );
 }

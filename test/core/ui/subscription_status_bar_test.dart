@@ -57,7 +57,7 @@ void main() {
       await _pump(
         tester,
         const SubscriptionStatus(
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           usage: SubscriptionUsage(used: 36 * gb ~/ 5, total: 20 * gb),
           deadline: DeadlineOnDate(
             dateLabel: '12.08',
@@ -71,7 +71,7 @@ void main() {
       expect(find.text('refill 12.08'), findsOneWidget);
       expect(find.byType(TrafficBar), findsOneWidget);
       expect(_colorOf(tester, '7.2 GB / 20 GB'), _colors(tester).mutedFg);
-      expect(find.text('Glitch VPN'), findsNothing);
+      expect(find.text('Example VPN'), findsNothing);
     });
 
     testWidgets('turns gold at 70 percent and danger once spent', (
@@ -80,7 +80,7 @@ void main() {
       await _pump(
         tester,
         const SubscriptionStatus(
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           usage: SubscriptionUsage(used: 16 * gb, total: 20 * gb),
           deadline: DeadlineInDays(days: 5, tone: DeadlineTone.warning),
         ),
@@ -91,7 +91,7 @@ void main() {
       await _pump(
         tester,
         const SubscriptionStatus(
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           usage: SubscriptionUsage(used: 20 * gb, total: 20 * gb),
           deadline: DeadlineInDays(days: 3, tone: DeadlineTone.danger),
         ),
@@ -106,7 +106,7 @@ void main() {
       await _pump(
         tester,
         const SubscriptionStatus(
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           usage: SubscriptionUsage(used: 0),
           deadline: DeadlineOnDate(
             dateLabel: '24.08',
@@ -126,7 +126,7 @@ void main() {
       await _pump(
         tester,
         SubscriptionStatus(
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           usage: const SubscriptionUsage(used: 5 * gb, total: 20 * gb),
           stateLine: _labels.subscription.paymentRequired,
         ),
@@ -149,7 +149,7 @@ void main() {
       await _pump(
         tester,
         SubscriptionStatus(
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           usage: const SubscriptionUsage(used: 20 * gb, total: 20 * gb),
           deadline: DeadlineOnDate(
             dateLabel: '12.08.2026 22:30',
@@ -164,7 +164,7 @@ void main() {
 
       expect(find.text('23m 58s'), findsOneWidget);
       expect(_colorOf(tester, '23m 58s'), _colors(tester).accentGreenFg);
-      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('Example VPN'), findsOneWidget);
       expect(find.text('resets on: 12.08.2026 22:30'), findsOneWidget);
       expect(
         tester.getSize(find.byType(SubscriptionStatusBar)).height,
@@ -179,13 +179,13 @@ void main() {
       await _pump(
         tester,
         const SubscriptionStatus(
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           usage: SubscriptionUsage(used: 0),
         ),
         mode: ShellMode.desktopSimple,
       );
 
-      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('Example VPN'), findsOneWidget);
       expect(find.text('23m 58s'), findsNothing);
     });
 
@@ -195,7 +195,7 @@ void main() {
       await _pump(
         tester,
         SubscriptionStatus(
-          providerName: 'Glitch VPN',
+          providerName: 'Example VPN',
           usage: const SubscriptionUsage(used: 0),
           stateLine: _labels.subscription.paymentRequired,
         ),

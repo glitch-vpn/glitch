@@ -48,7 +48,7 @@ List<Override> _overrides(
   ),
   subscriptionsProvider.overrideWith(
     (ref) => Stream.value({
-      1: subscriptionWithProvider(providerId: 1, providerName: 'Glitch VPN'),
+      1: subscriptionWithProvider(providerId: 1, providerName: 'Example VPN'),
       2: subscriptionWithProvider(providerId: 2, providerName: 'SecureNet VPN'),
       3: subscriptionWithProvider(
         providerId: 3,

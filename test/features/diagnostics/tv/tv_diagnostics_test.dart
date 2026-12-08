@@ -58,7 +58,7 @@ void main() {
         spots.add(focusedSpot());
       }
 
-      expect(spots.first, 'Glitch VPN');
+      expect(spots.first, 'Example VPN');
       expect(spots, contains(_labels.diagnostics.checkAddresses));
       expect(spots.last, _labels.diagnostics.run);
       expect(
@@ -78,7 +78,7 @@ void main() {
       await startRun(tester);
 
       final glitch = homeGroups().firstWhere(
-        (group) => group.provider.name == 'Glitch VPN',
+        (group) => group.provider.name == 'Example VPN',
       );
       expect(ranOverProvider, isNot(glitch.provider.id));
     });
@@ -92,7 +92,7 @@ void main() {
       await open(tester);
 
       for (final (name, picked) in [
-        ('Glitch VPN', true),
+        ('Example VPN', true),
         ('My own servers', false),
       ]) {
         final flags =

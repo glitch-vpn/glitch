@@ -66,7 +66,7 @@ void main() {
         expect(
           [for (final links in vpn.pingedLinks) ...links],
           unorderedEquals([
-            for (final server in glitchServers())
+            for (final server in exampleServers())
               if (server.favourite) server.rawLink,
           ]),
         );

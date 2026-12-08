@@ -30,7 +30,7 @@ final sampleStandardProjection = StandardProjection.read(
       id: 2,
       provider: true,
       providerId: 1,
-      name: 'Glitch VPN',
+      name: 'Example VPN',
       position: 1,
       rules: [
         routingRule(

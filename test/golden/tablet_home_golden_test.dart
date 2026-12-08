@@ -12,7 +12,7 @@ import '../support/pump_screen.dart';
 import '../support/tablet_harness.dart';
 
 // Flow B's Home as K36 draws it, 1280×800 in the two themes. The choice in
-// force is Glitch VPN's Auto; connected, the tunnel runs through Amsterdam 1.
+// force is Example VPN's Auto; connected, the tunnel runs through Amsterdam 1.
 // A golden cannot see a tap, a swipe or a long press, which the widget tests
 // of the tablet's Home drive.
 

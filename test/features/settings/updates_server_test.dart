@@ -67,7 +67,7 @@ class _RecordingSettings extends SettingsRepository {
 
 /// The sample provider's name, which the phone's ABOUT row also draws for the
 /// app: the picker's rows stand last in the tree, the settings page's first.
-final _provider = find.text('Glitch VPN');
+final _provider = find.text('Example VPN');
 
 void main() {
   setUpAll(loadAppFonts);

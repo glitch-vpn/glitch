@@ -163,7 +163,7 @@ void main() {
                 SizedBox(height: 16),
                 GlitchToast(
                   type: GlitchToastType.error,
-                  message: 'Servers are managed by "Glitch VPN"',
+                  message: 'Servers are managed by "Example VPN"',
                   progress: 0.2,
                 ),
                 SizedBox(height: 16),

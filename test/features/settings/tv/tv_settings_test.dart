@@ -173,7 +173,7 @@ void main() {
       await pressKeys(tester, [_down, _down, _select]);
 
       expect(focusedSpot(), _notices.serverSelection.auto.allProviders);
-      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('Example VPN'), findsOneWidget);
       expect(find.text('SecureNet VPN'), findsOneWidget);
 
       await pressKeys(tester, [_select]);

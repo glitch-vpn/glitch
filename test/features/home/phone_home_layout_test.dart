@@ -27,14 +27,14 @@ import '../../support/pump_screen.dart';
 const _frame = Size(390, 844);
 const _columnBottom = 714.0;
 
-final _glitch = subscriptionProvider(2, 'Glitch VPN');
+final _example = subscriptionProvider(2, 'Example VPN');
 
 Future<void> _pump(
   WidgetTester tester, {
   required bool withSubscription,
   bool metered = true,
 }) async {
-  final provider = withSubscription ? _glitch : manualProvider;
+  final provider = withSubscription ? _example : manualProvider;
   await pumpHome(
     tester,
     root: const HomeScreen(),
@@ -51,7 +51,7 @@ Future<void> _pump(
           if (withSubscription)
             provider.id: subscriptionWithProvider(
               providerId: provider.id,
-              providerName: 'Glitch VPN',
+              providerName: 'Example VPN',
               trafficDown: metered ? 3 * 1024 * 1024 * 1024 : null,
               trafficTotal: metered ? 20 * 1024 * 1024 * 1024 : null,
             ),

@@ -292,14 +292,14 @@ List<ServerGroupChoice> sampleServerGroupChoices({
   ServerGroupChoice(
     manualProvider.copyWith(id: ownServersId, name: ownServersName),
   ),
-  ServerGroupChoice(subscriptionProvider(42, 'Glitch VPN')),
+  ServerGroupChoice(subscriptionProvider(42, 'Example VPN')),
   ServerGroupChoice(subscriptionProvider(43, 'NotAVPN')),
 ];
 
 /// The default group on every server, one of the user's own on the user's own
-/// servers and Glitch VPN's, a provider's on its own servers with entries left
+/// servers and Example VPN's, a provider's on its own servers with entries left
 /// out, and a switched-off provider's. [withDns] gives the default group and
-/// Glitch VPN's the resolvers their DNS rows show; What applies reads them too,
+/// Example VPN's the resolvers their DNS rows show; What applies reads them too,
 /// so a frame that does not draw them leaves them out.
 RoutingState sampleRoutingState({bool withDns = false}) => RoutingState(
   groups: [
@@ -348,7 +348,7 @@ RoutingState sampleRoutingState({bool withDns = false}) => RoutingState(
       id: 3,
       position: 2,
       providerId: 42,
-      label: 'Glitch VPN',
+      label: 'Example VPN',
       droppedEntries: 3,
       dnsServers: withDns ? '["10.8.0.1"]' : null,
       rules: [
@@ -398,7 +398,7 @@ RoutingState emptiedRoutingState() => RoutingState(
 /// The servers the route rules below name, carried by xray so no row is dimmed.
 List<ProviderWithServers> routeProviders() => [
   ProviderWithServers(
-    provider: subscriptionProvider(42, 'Glitch VPN'),
+    provider: subscriptionProvider(42, 'Example VPN'),
     servers: [
       savedServer(
         101,
@@ -463,7 +463,7 @@ RoutingState routeRoutingState() => RoutingState(
           RuleKind.domain,
           'tv.example.com',
           RuleOutcome.route,
-          target: const RouteTarget.group(providerId: 42, name: 'Glitch VPN'),
+          target: const RouteTarget.group(providerId: 42, name: 'Example VPN'),
         ),
       ],
     ),
@@ -474,7 +474,7 @@ RoutingState routeRoutingState() => RoutingState(
 /// choose from.
 List<ProviderWithServers> sampleProviders() => [
   ProviderWithServers(
-    provider: subscriptionProvider(42, 'Glitch VPN'),
+    provider: subscriptionProvider(42, 'Example VPN'),
     servers: [
       savedServer(
         101,

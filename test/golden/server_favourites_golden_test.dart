@@ -62,10 +62,10 @@ SavedServer _server(
   );
 }
 
-final _glitch = subscriptionProvider(2, 'Glitch VPN');
+final _example = subscriptionProvider(2, 'Example VPN');
 
-/// More subscriptions after Glitch VPN: a list this long fills the sheet, so a
-/// menu opened on Glitch VPN has room under its row, as in the design.
+/// More subscriptions after Example VPN: a list this long fills the sheet, so a
+/// menu opened on Example VPN has room under its row, as in the design.
 List<ProviderWithServers> _groups({
   required bool favourites,
   bool moreProviders = false,
@@ -86,7 +86,7 @@ List<ProviderWithServers> _groups({
     ],
   ),
   ProviderWithServers(
-    provider: _glitch,
+    provider: _example,
     servers: [
       _server(
         40,
@@ -369,12 +369,12 @@ void main() {
             moreProviders: true,
             controller:
                 () => SelectedHomeController(
-                  SelectedBalancer(ProviderGroupKey(_glitch.id)),
+                  SelectedBalancer(ProviderGroupKey(_example.id)),
                 ),
             subscriptions: {
-              _glitch.id: meteredSubscription(
-                _glitch.id,
-                'Glitch VPN',
+              _example.id: meteredSubscription(
+                _example.id,
+                'Example VPN',
                 3,
                 supportUrl: 'https://glitch.example.com/support',
                 webPageUrl: 'https://glitch.example.com/account',
@@ -385,7 +385,7 @@ void main() {
               await tester.tap(
                 find.descendant(
                   of: find.ancestor(
-                    of: find.text('Glitch VPN'),
+                    of: find.text('Example VPN'),
                     matching: find.byType(ProviderChoiceRow),
                   ),
                   matching: find.byType(GlitchOptionsMenu),

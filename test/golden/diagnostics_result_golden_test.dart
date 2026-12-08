@@ -31,7 +31,7 @@ typedef _Case =
 
 final _cases = <_Case>[
   // Design golden: DS4 goldens/diagnostics_result_failed_simple
-  // DS4: Glitch VPN set a support address, two kinds of failure.
+  // DS4: Example VPN set a support address, two kinds of failure.
   (
     name: 'failed',
     run: sampleRun(

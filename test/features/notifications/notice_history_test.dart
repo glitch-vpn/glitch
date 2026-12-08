@@ -71,7 +71,7 @@ final _history = [
     1,
     NoticeKind.announcement,
     providerId: 1,
-    providerName: 'Glitch VPN',
+    providerName: 'Example VPN',
     text: 'Servers restart tonight',
     age: const Duration(minutes: 12),
   ),
@@ -79,7 +79,7 @@ final _history = [
     2,
     NoticeKind.subscriptionEnding,
     providerId: 1,
-    providerName: 'Glitch VPN',
+    providerName: 'Example VPN',
     endsAt: DateTime(2026, 12, 4, 12),
     age: const Duration(hours: 2),
   ),
@@ -145,8 +145,8 @@ Future<({BuildContext context, WidgetRef ref})> _openStatic(
             {
               1: subscriptionWithProvider(
                 providerId: 1,
-                providerName: 'Glitch VPN',
-                webPageUrl: 'https://glitchvpn.net/account',
+                providerName: 'Example VPN',
+                webPageUrl: 'https://example.net/account',
               ),
               2: subscriptionWithProvider(
                 providerId: 2,
@@ -222,7 +222,7 @@ void main() {
             1,
             NoticeKind.announcement,
             providerId: 1,
-            providerName: 'Glitch VPN',
+            providerName: 'Example VPN',
             text: 'Old',
             age: const Duration(days: 400),
           ),
@@ -241,7 +241,7 @@ void main() {
               i,
               NoticeKind.announcement,
               providerId: 1,
-              providerName: 'Glitch VPN',
+              providerName: 'Example VPN',
               text: 'News $i',
               age: Duration(hours: i),
             ),
@@ -286,7 +286,7 @@ void main() {
       final card = tester.widget<GlitchInboxCard>(
         _card('Servers restart tonight'),
       );
-      expect(card.title, 'Glitch VPN');
+      expect(card.title, 'Example VPN');
       expect(card.icon, isNull);
       expect(card.action, isNull);
       expect(card.unread, isTrue);
@@ -300,11 +300,13 @@ void main() {
       final card = tester.widget<GlitchInboxCard>(
         find.byWidgetPredicate(
           (w) =>
-              w is GlitchInboxCard && w.title == 'Glitch VPN' && w.icon != null,
+              w is GlitchInboxCard &&
+              w.title == 'Example VPN' &&
+              w.icon != null,
           description: 'the ending',
         ),
       );
-      expect(card.title, 'Glitch VPN');
+      expect(card.title, 'Example VPN');
       expect(card.action!.label, _centre.action.renew);
       expect(
         find.textContaining('This subscription ends in', findRichText: true),
@@ -334,7 +336,7 @@ void main() {
       await _openStatic(tester, onUpdate: (_) => updated++);
 
       final card = tester.widget<GlitchInboxCard>(
-        _card('Glitch VPN 1.4.1 fixes a security issue'),
+        _card('Glitch 1.4.1 fixes a security issue'),
       );
       expect(card.title, _centre.kind.security.title);
       expect(card.warning, isTrue);
@@ -351,7 +353,7 @@ void main() {
       );
 
       final card = tester.widget<GlitchInboxCard>(
-        _card('Glitch VPN 1.4.0 is available'),
+        _card('Glitch 1.4.0 is available'),
       );
       expect(card.warning, isFalse);
       expect(card.action!.label, _translations.appUpdate.update);
@@ -366,10 +368,10 @@ void main() {
       );
 
       final newer = tester.widget<GlitchInboxCard>(
-        _card('Glitch VPN 1.4.1 fixes a security issue'),
+        _card('Glitch 1.4.1 fixes a security issue'),
       );
       final older = tester.widget<GlitchInboxCard>(
-        _card('Glitch VPN 1.4.0 is available'),
+        _card('Glitch 1.4.0 is available'),
       );
       expect(newer.action!.label, _translations.appUpdate.update);
       expect(older.action, isNull);
@@ -390,7 +392,7 @@ void main() {
       );
 
       final card = tester.widget<GlitchInboxCard>(
-        _card('Glitch VPN 1.3.0 is available'),
+        _card('Glitch 1.3.0 is available'),
       );
       expect(card.action, isNull);
     });
@@ -404,7 +406,7 @@ void main() {
       );
 
       final card = tester.widget<GlitchInboxCard>(
-        _card('Glitch VPN 1.0.1 is available'),
+        _card('Glitch 1.0.1 is available'),
       );
       expect(card.action, isNull);
     });
@@ -426,7 +428,7 @@ void main() {
       await _openStatic(tester);
 
       final card = tester.widget<GlitchInboxCard>(
-        _card('Glitch VPN 1.4.1 fixes a security issue'),
+        _card('Glitch 1.4.1 fixes a security issue'),
       );
       expect(card.action!.onPressed, isNull);
     });
@@ -465,7 +467,7 @@ void main() {
       final tops = [
         for (final name in [
           _translations.serverSelection.auto.allProviders,
-          'Glitch VPN',
+          'Example VPN',
           'SecureNet VPN',
           'VPN Cloud',
         ])
@@ -538,7 +540,7 @@ void main() {
               ),
             ).providerId;
         for (final (id, name) in [
-          (glitch, 'Glitch VPN'),
+          (glitch, 'Example VPN'),
           (secure, 'SecureNet'),
         ]) {
           await subscriptions.applySuccess(
@@ -674,7 +676,7 @@ void main() {
     testWidgets('× dismisses one notice and leaves the rest', (tester) async {
       await open(tester);
 
-      // The newest card is Glitch VPN's.
+      // The newest card is Example VPN's.
       await tester.tap(
         find.descendant(
           of: find.byType(GlitchInboxCard).first,

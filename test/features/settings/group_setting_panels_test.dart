@@ -24,7 +24,7 @@ void main() {
   final t = AppLocale.en.translations;
   final labels = t.settings.routing;
   final servers = t.serverSelection.myOwnServers;
-  final glitchServers = labels.scope.provider(provider: 'Glitch VPN');
+  final exampleServers = labels.scope.provider(provider: 'Example VPN');
 
   late RecordingRuleRepository repository;
 
@@ -74,7 +74,7 @@ void main() {
       ) async {
         await pumpPage(tester, mode);
         await tapText(tester, 'Work');
-        expect(find.text('$servers, $glitchServers'), findsAtLeastNWidgets(2));
+        expect(find.text('$servers, $exampleServers'), findsAtLeastNWidgets(2));
 
         await tapText(tester, labels.appliesTo);
         expect(inPanel(mode, find.byType(AppliesToChoice)), findsOneWidget);
@@ -90,7 +90,7 @@ void main() {
         tester,
       ) async {
         await pumpPage(tester, mode);
-        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, 'Example VPN');
 
         await tapText(tester, labels.appliesTo);
 
@@ -131,7 +131,7 @@ void main() {
         tester,
       ) async {
         await pumpPage(tester, mode);
-        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, 'Example VPN');
         expect(find.text('10.8.0.1'), findsOneWidget);
 
         await tapText(tester, labels.dns.title);

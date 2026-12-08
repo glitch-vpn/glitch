@@ -31,7 +31,7 @@ void main() {
         ProviderWithServers(
           provider: homeGroups().first.provider,
           servers: [
-            for (final server in glitchServers())
+            for (final server in exampleServers())
               server.copyWith(favourite: false),
           ],
         ),
@@ -54,7 +54,7 @@ void main() {
           ProviderWithServers(
             provider: homeGroups().first.provider,
             servers: [
-              for (final server in glitchServers())
+              for (final server in exampleServers())
                 server.copyWith(favourite: false),
             ],
           ),

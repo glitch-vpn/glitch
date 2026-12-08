@@ -17,7 +17,7 @@ import '../support/pump_screen.dart';
 import '../support/fake_listening_link.dart';
 
 // The first run as K44 draws it, in the two themes (the television in four):
-// Add servers with nothing added and with Glitch VPN added, Home style, Settings
+// Add servers with nothing added and with Example VPN added, Home style, Settings
 // mode, and the steps after a provider's import link on the phone (OM1 to OM5);
 // the same steps on the desktop (OS1 to OS3) and the tablet (OB1, OB2); and the
 // television's one step (TV128). A golden cannot see a tap or the crossfade
@@ -25,10 +25,10 @@ import '../support/fake_listening_link.dart';
 
 final _labels = AppLocale.en.translations;
 
-/// Glitch VPN with the 19 servers the frames draw.
+/// Example VPN with the 19 servers the frames draw.
 final _glitchVpn = [
   ProviderWithServers(
-    provider: subscriptionProvider(1, 'Glitch VPN'),
+    provider: subscriptionProvider(1, 'Example VPN'),
     servers: [for (var id = 1; id <= 19; id++) savedServer(id, 'Server $id')],
   ),
 ];
@@ -45,7 +45,7 @@ void _frames(
   variants: goldenVariants,
 );
 
-/// The step after Add servers: Next on the page that holds Glitch VPN.
+/// The step after Add servers: Next on the page that holds Example VPN.
 Future<void> _next(WidgetTester tester) async {
   await tester.tap(find.text(_labels.common.next));
   await pumpFrames(tester);
@@ -60,7 +60,7 @@ void main() {
   });
 
   // Design golden: OM2 goldens/first_run_om2
-  _frames('om2', 'phone, Glitch VPN added', (tester, variant) async {
+  _frames('om2', 'phone, Example VPN added', (tester, variant) async {
     await pumpFirstRun(tester, variant: variant, groups: _glitchVpn);
   });
 

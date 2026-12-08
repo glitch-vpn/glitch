@@ -97,10 +97,10 @@ void main() {
     await pumpPage(tester);
 
     double top(String text) => tester.getTopLeft(find.text(text).first).dy;
-    expect(top('Work'), lessThan(top('Glitch VPN')));
-    expect(top('Glitch VPN'), lessThan(top('NotAVPN')));
+    expect(top('Work'), lessThan(top('Example VPN')));
+    expect(top('Example VPN'), lessThan(top('NotAVPN')));
     expect(
-      find.text(labels.scope.provider(provider: 'Glitch VPN')),
+      find.text(labels.scope.provider(provider: 'Example VPN')),
       findsOneWidget,
     );
     expect(find.text(labels.scope.all), findsAtLeastNWidgets(2));
@@ -115,7 +115,7 @@ void main() {
       position: 2,
       providerId: 42,
       label: 'glitch-ru-direct',
-      providerName: 'Glitch VPN',
+      providerName: 'Example VPN',
       rules: const [],
     );
 
@@ -127,7 +127,7 @@ void main() {
         serverGroupIds: group.serverGroupIds,
         choices: sampleServerGroupChoices(),
       ),
-      labels.scope.provider(provider: 'Glitch VPN'),
+      labels.scope.provider(provider: 'Example VPN'),
     );
     expect(group.source.label, 'glitch-ru-direct');
   });
@@ -170,7 +170,7 @@ void main() {
   testWidgets('says how many entries a provider left out', (tester) async {
     await pumpPage(tester);
 
-    await tester.tap(find.text('Glitch VPN').first);
+    await tester.tap(find.text('Example VPN').first);
     await pumpFrames(tester);
 
     expect(find.text(labels.profile.leftOut(n: 3)), findsOneWidget);
@@ -315,7 +315,7 @@ void main() {
     testWidgets('holds one line per rule in the order of the list', (
       tester,
     ) async {
-      await openTextOf(tester, 'Glitch VPN');
+      await openTextOf(tester, 'Example VPN');
 
       expect(find.byType(EditableText), findsOneWidget);
       expect(
@@ -325,7 +325,7 @@ void main() {
     });
 
     testWidgets('Save writes the lines in the order written', (tester) async {
-      await openTextOf(tester, 'Glitch VPN');
+      await openTextOf(tester, 'Example VPN');
 
       await tester.enterText(
         find.byType(EditableText),
@@ -354,7 +354,7 @@ void main() {
     testWidgets('a malformed line shows its message and writes nothing', (
       tester,
     ) async {
-      await openTextOf(tester, 'Glitch VPN');
+      await openTextOf(tester, 'Example VPN');
 
       await tester.enterText(
         find.byType(EditableText),
@@ -369,7 +369,7 @@ void main() {
     });
 
     testWidgets('Cancel puts the rules back as stored', (tester) async {
-      await openTextOf(tester, 'Glitch VPN');
+      await openTextOf(tester, 'Example VPN');
 
       await tester.enterText(find.byType(EditableText), 'direct domain:a.b');
       await pumpFrames(tester);
@@ -499,7 +499,7 @@ void main() {
 
   group('where a group applies', () {
     final servers = AppLocale.en.translations.serverSelection.myOwnServers;
-    final glitchServers = labels.scope.provider(provider: 'Glitch VPN');
+    final exampleServers = labels.scope.provider(provider: 'Example VPN');
     final notAVpnServers = labels.scope.provider(provider: 'NotAVPN');
 
     Finder inChoice(Finder finder) =>
@@ -520,19 +520,19 @@ void main() {
     ) async {
       await pumpPage(tester);
 
-      expect(find.text('$servers, $glitchServers'), findsOneWidget);
+      expect(find.text('$servers, $exampleServers'), findsOneWidget);
     });
 
     testWidgets("a provider's group shows its provider in a locked field", (
       tester,
     ) async {
       await pumpPage(tester);
-      await open(tester, 'Glitch VPN');
+      await open(tester, 'Example VPN');
 
       final field = find.byType(LockedField);
       expect(field, findsOneWidget);
       expect(
-        find.descendant(of: field, matching: find.text(glitchServers)),
+        find.descendant(of: field, matching: find.text(exampleServers)),
         findsOneWidget,
       );
       expect(
@@ -557,7 +557,7 @@ void main() {
       expect(inChoice(find.text(labels.scope.selected)), findsOneWidget);
       expect(inChoice(find.byType(GlitchCheckbox)), findsNWidgets(3));
       expect(inChoice(find.text(servers)), findsOneWidget);
-      expect(inChoice(find.text(glitchServers)), findsOneWidget);
+      expect(inChoice(find.text(exampleServers)), findsOneWidget);
       expect(inChoice(find.text(notAVpnServers)), findsOneWidget);
     });
 
@@ -579,7 +579,7 @@ void main() {
       await open(tester, 'Work');
       await openAppliesTo(tester);
 
-      await tester.tap(inChoice(find.text(glitchServers)));
+      await tester.tap(inChoice(find.text(exampleServers)));
       await pumpFrames(tester);
 
       expect(repository.toggledServerGroups, [(2, 42)]);
@@ -647,7 +647,7 @@ void main() {
       await openAppliesTo(tester);
 
       expect(inChoice(find.byType(GlitchCheckbox)), findsNWidgets(3));
-      await tester.tap(inChoice(find.text(glitchServers)));
+      await tester.tap(inChoice(find.text(exampleServers)));
       await pumpFrames(tester);
       expect(repository.toggledServerGroups, [(2, 42)]);
     });
@@ -689,7 +689,7 @@ void main() {
       find.text(AppLocale.en.translations.serverSelection.auto.title),
       findsOneWidget,
     );
-    await tester.tap(find.text('Glitch VPN').last);
+    await tester.tap(find.text('Example VPN').last);
     await pumpFrames(tester, frames: 12);
     await tester.tap(find.text('Frankfurt'));
     await pumpFrames(tester, frames: 12);
@@ -707,7 +707,7 @@ void main() {
       selection: const SelectedBalancer(GroupKey.favourites),
       providers: [
         ProviderWithServers(
-          provider: subscriptionProvider(42, 'Glitch VPN'),
+          provider: subscriptionProvider(42, 'Example VPN'),
           servers: [
             savedServer(
               101,
@@ -743,7 +743,7 @@ void main() {
         selection: const SelectedAllProviders(),
         providers: [
           ProviderWithServers(
-            provider: subscriptionProvider(42, 'Glitch VPN'),
+            provider: subscriptionProvider(42, 'Example VPN'),
             servers: [savedServer(101, 'Amsterdam', providerId: 42)],
           ),
           ProviderWithServers(
@@ -791,7 +791,7 @@ void main() {
       await tester.tap(find.text(labels.preview.action));
       await pumpFrames(tester, frames: 12);
       // xray drops NotAVPN's only link, so the pool Auto connects to holds
-      // Glitch VPN alone, and the group scoped to NotAVPN does not apply.
+      // Example VPN alone, and the group scoped to NotAVPN does not apply.
       expect(find.text('a.example').evaluate().length, greaterThan(onPage));
       expect(find.text('b.example'), findsNothing);
     },
@@ -834,8 +834,8 @@ void main() {
       await pumpFrames(tester, frames: 12);
     }
 
-    await reveal(find.text('Glitch VPN'));
-    await tester.tap(find.text('Glitch VPN').first);
+    await reveal(find.text('Example VPN'));
+    await tester.tap(find.text('Example VPN').first);
     await pumpFrames(tester, frames: 12);
     await reveal(find.text(labels.viewMode.text));
     await tester.tap(find.text(labels.viewMode.text).first);

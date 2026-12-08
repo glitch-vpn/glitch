@@ -72,7 +72,7 @@ ProviderWithServers groupOf(ConfigProvider provider, int servers) =>
 /// My own servers and two subscriptions, the way the frames draw K26's list.
 List<ProviderWithServers> threeProviders() => [
   groupOf(manualProvider, 5),
-  groupOf(subscriptionProvider(2, 'Glitch VPN'), 30),
+  groupOf(subscriptionProvider(2, 'Example VPN'), 30),
   groupOf(subscriptionProvider(3, 'SecureNet VPN'), 50),
 ];
 
@@ -85,7 +85,7 @@ List<Override> diagnosticsOverrides({
   configGroupsProvider.overrideWith((ref) => Stream.value(groups)),
   subscriptionsProvider.overrideWith(
     (ref) => Stream.value({
-      2: meteredSubscription(2, 'Glitch VPN', 17),
+      2: meteredSubscription(2, 'Example VPN', 17),
       3: meteredSubscription(3, 'SecureNet VPN', 2),
     }),
   ),

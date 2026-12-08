@@ -81,9 +81,9 @@ NoticeItem _notice(
 final _maintenance = _announcement(
   1,
   1,
-  'Glitch VPN',
+  'Example VPN',
   'Servers in **Frankfurt** restart tonight from 02:00 to 03:00 UTC. '
-      'Status: [status page](https://glitchvpn.net/status). Partner offer: '
+      'Status: [status page](https://example.net/status). Partner offer: '
       'https://vpn-deals.example/glitch',
   age: const Duration(hours: 2),
 );
@@ -114,12 +114,12 @@ final _atLimitRussian = _announcement(
 final _atLimitEnglish = _announcement(
   1,
   1,
-  'Glitch VPN',
+  'Example VPN',
   'Maintenance on our servers in Germany and the Netherlands runs on '
       'Saturday night from 02:00 to 04:00 UTC. Connections might drop for a few '
       'minutes during this window. If a server doesn\'t answer, pick Auto or '
       'another. New servers in Turkey and Kazakhstan are in the list. Status: '
-      'https://glitchvpn.net/status.',
+      'https://example.net/status.',
   age: const Duration(hours: 2),
   unread: false,
 );
@@ -138,7 +138,7 @@ final _history = [
     2,
     NoticeKind.subscriptionEnding,
     providerId: 1,
-    provider: 'Glitch VPN',
+    provider: 'Example VPN',
     endsAt: DateTime(2026, 8, 6, 9),
     age: const Duration(hours: 2),
   ),
@@ -153,7 +153,7 @@ final _history = [
     4,
     NoticeKind.subscriptionEnding,
     providerId: 1,
-    provider: 'Glitch VPN',
+    provider: 'Example VPN',
     endsAt: DateTime(2026, 8, 6, 12),
     age: const Duration(days: 2),
     unread: false,
@@ -161,7 +161,7 @@ final _history = [
   _announcement(
     5,
     1,
-    'Glitch VPN',
+    'Example VPN',
     'New servers in Istanbul and Warsaw are in the list.',
     age: const Duration(days: 3),
     unread: false,
@@ -274,7 +274,7 @@ final _long = [
     _announcement(
       100 + i,
       1 + i % 2,
-      i.isEven ? 'Glitch VPN' : 'SecureNet VPN',
+      i.isEven ? 'Example VPN' : 'SecureNet VPN',
       'Update number ${40 - i} of the service notes.',
       age: Duration(days: 8 + i * 3),
       unread: false,
@@ -287,8 +287,8 @@ Map<int, SubscriptionWithProvider> _subscriptionsOf(List<NoticeItem> items) => {
       id: subscriptionWithProvider(
         providerId: id,
         providerName: item.providerName ?? '',
-        subscriptionHost: id == 2 ? 'securenet.example' : 'glitchvpn.net',
-        webPageUrl: id == 1 ? 'https://glitchvpn.net/account' : null,
+        subscriptionHost: id == 2 ? 'securenet.example' : 'example.net',
+        webPageUrl: id == 1 ? 'https://example.net/account' : null,
       ),
 };
 

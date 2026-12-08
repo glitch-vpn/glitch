@@ -46,7 +46,7 @@ VpnConnEvent connectionEvent({
 /// provider with two servers, and two chains of the user's rules.
 final inspectorProviders = [
   ProviderWithServers(
-    provider: subscriptionProvider(3, 'Glitch VPN'),
+    provider: subscriptionProvider(3, 'Example VPN'),
     servers: [
       savedServer(5, 'Amsterdam 1 Amsterdam 2', countryCode: 'nl', providerId: 3),
       savedServer(6, 'Mug Helsinki 4', countryCode: 'fi', providerId: 3),

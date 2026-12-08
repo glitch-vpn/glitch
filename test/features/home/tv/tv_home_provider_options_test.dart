@@ -64,7 +64,7 @@ void main() {
     testWidgets('a long OK opens the menu under the tile, left edge on it, '
         'Details in focus, and the release chooses nothing', (tester) async {
       await pumpTvProviders(tester);
-      await focusTile(tester, glitchTileSpot);
+      await focusTile(tester, exampleTileSpot);
       await holdOk(tester);
       // The tile is grown while it holds the focus and settles back once the
       // menu takes it.
@@ -73,7 +73,7 @@ void main() {
         find.byWidgetPredicate(
           (widget) =>
               widget is TvFocusFrame &&
-              widget.node.debugLabel == glitchTileSpot,
+              widget.node.debugLabel == exampleTileSpot,
         ),
       );
 
@@ -107,11 +107,11 @@ void main() {
       tester,
     ) async {
       await pumpTvProviders(tester);
-      await focusTile(tester, glitchTileSpot);
+      await focusTile(tester, exampleTileSpot);
 
       await openTileMenu(tester);
 
-      expect(focusedSpot(), isNot(glitchTileSpot));
+      expect(focusedSpot(), isNot(exampleTileSpot));
       expect(menuItemInFocus(), isNotNull);
       final shelf = tester.widget<TvShelf>(find.byType(TvShelf));
       expect(shelf.liftedId, const ProviderGroupKey(2));
@@ -119,7 +119,7 @@ void main() {
 
     testWidgets('the Menu key opens it', (tester) async {
       await pumpTvProviders(tester);
-      await focusTile(tester, glitchTileSpot);
+      await focusTile(tester, exampleTileSpot);
 
       await tester.sendKeyEvent(tvMenuKey);
       await pumpFrames(tester, frames: 12);
@@ -130,13 +130,13 @@ void main() {
 
     testWidgets('a short OK still opens the tile', (tester) async {
       await pumpTvProviders(tester);
-      await focusTile(tester, glitchTileSpot);
+      await focusTile(tester, exampleTileSpot);
 
       await pressKeys(tester, [_select]);
       await settleTv(tester);
 
       expect(find.byType(GlitchMenuPanel), findsNothing);
-      expect(focusedSpot(), isNot(glitchTileSpot));
+      expect(focusedSpot(), isNot(exampleTileSpot));
       expect(
         focusedSpot(),
         anyOf(contains('TvZone.auto'), contains('TvZone.server')),
@@ -146,14 +146,14 @@ void main() {
 
     testWidgets('Back closes the menu onto the tile', (tester) async {
       await pumpTvProviders(tester);
-      await focusTile(tester, glitchTileSpot);
+      await focusTile(tester, exampleTileSpot);
       await openTileMenu(tester);
 
       await pressBack(tester);
       await pumpFrames(tester, frames: 12);
 
       expect(find.byType(GlitchMenuPanel), findsNothing);
-      expect(focusedSpot(), glitchTileSpot);
+      expect(focusedSpot(), exampleTileSpot);
     });
 
     testWidgets('Auto, the user\'s own tile and «+» take no menu, a '
@@ -178,7 +178,7 @@ void main() {
 
     testWidgets('the list keeps its order under an open menu', (tester) async {
       final providers = await pumpTvProviders(tester);
-      await focusTile(tester, glitchTileSpot);
+      await focusTile(tester, exampleTileSpot);
       await settleTv(tester);
       final top = tester.getTopLeft(find.text('Amsterdam 1'));
       await openTileMenu(tester);
@@ -279,7 +279,7 @@ void main() {
       await providers.without(3, homeGroups().take(2).toList());
       await pumpFrames(tester, frames: 12);
 
-      expect(focusedSpot(), glitchTileSpot);
+      expect(focusedSpot(), exampleTileSpot);
     });
   });
 
@@ -292,7 +292,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(TvSubscriptionDetails),
-          matching: find.text('Glitch VPN'),
+          matching: find.text('Example VPN'),
         ),
         findsOneWidget,
       );
@@ -341,7 +341,7 @@ void main() {
       await pumpFrames(tester, frames: 12);
 
       expect(find.byType(TvSubscriptionDetails), findsNothing);
-      expect(focusedSpot(), glitchTileSpot);
+      expect(focusedSpot(), exampleTileSpot);
     });
 
     testWidgets('↑ back to Update scrolls the column to hold the button and '

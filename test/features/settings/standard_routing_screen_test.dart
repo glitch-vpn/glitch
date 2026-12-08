@@ -33,7 +33,7 @@ void main() {
         ruleGroupWithRules(
           id: 2,
           provider: true,
-          name: 'Glitch VPN',
+          name: 'Example VPN',
           position: 1,
           rules: [
             for (var index = 0; index < providerRules; index++)
@@ -82,7 +82,7 @@ void main() {
   ) async {
     await pumpBody(tester, providerRules: 13);
 
-    await tester.tap(find.text('Glitch VPN'));
+    await tester.tap(find.text('Example VPN'));
     await pumpFrames(tester);
 
     expect(find.textContaining('.example'), findsNWidgets(10));
@@ -97,7 +97,7 @@ void main() {
     var opened = 0;
     await pumpBody(tester, providerRules: 11, onOpenMode: () => opened++);
 
-    await tester.tap(find.text('Glitch VPN'));
+    await tester.tap(find.text('Example VPN'));
     await pumpFrames(tester);
     await tester.tap(find.text(labels.moreRules(n: 1)).last);
     await pumpFrames(tester);
@@ -110,7 +110,7 @@ void main() {
   ) async {
     await pumpBody(tester, providerRules: 10);
 
-    await tester.tap(find.text('Glitch VPN'));
+    await tester.tap(find.text('Example VPN'));
     await pumpFrames(tester);
 
     expect(find.textContaining('.example'), findsNWidgets(10));

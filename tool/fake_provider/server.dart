@@ -145,7 +145,7 @@ class FakeProviderServer {
   Future<void> _sendIndex(HttpRequest request, {required bool hasHwid}) {
     final origin = _originOf(request);
     final text = [
-      'Glitch VPN fake subscription provider ($origin)',
+      'Example VPN fake subscription provider ($origin)',
       '',
       'Subscriptions: $origin/sub/<scenario>',
       '  Working:   plain, base64, clash, wireguard, hash-meta',
@@ -862,8 +862,7 @@ class FakeProviderServer {
       case 'routing':
       case 'autorouting':
         headers['profile-title'] = 'Fake Routing';
-        headers['routing'] =
-            'glitch://autorouting/add/$origin/routing/profile';
+        headers['routing'] = 'glitch://autorouting/add/$origin/routing/profile';
       case 'routing-inline':
         headers['profile-title'] = 'Fake Inline Routing';
         headers['routing'] = base64.encode(

@@ -58,8 +58,8 @@ Future<void> _pumpSteps(WidgetTester tester) async {
 /// What the frame has chosen: AS23 and AS24 a subscription, AP16, AM25 and
 /// AM26 a server of the user's own.
 String? _chosen(_State state, ShellMode mode) => switch (state) {
-  _State.sending => 'Glitch VPN',
-  _State.sent when mode == ShellMode.desktopSimple => 'Glitch VPN',
+  _State.sending => 'Example VPN',
+  _State.sent when mode == ShellMode.desktopSimple => 'Example VPN',
   _State.sent || _State.choose => 'Home router',
   _ => null,
 };
@@ -80,7 +80,7 @@ void main() {
           await seedSubscription(
             db,
             id: 2,
-            name: 'Glitch VPN',
+            name: 'Example VPN',
             url: 'https://glitch.example/sub/FAKE',
           );
           final host = await pumpPanelHost(
@@ -102,7 +102,7 @@ void main() {
                     ],
                   ),
                   ProviderWithServers(
-                    provider: subscriptionProvider(2, 'Glitch VPN'),
+                    provider: subscriptionProvider(2, 'Example VPN'),
                     servers: [
                       for (var i = 0; i < 30; i++)
                         savedServer(100 + i, 'g$i', providerId: 2),

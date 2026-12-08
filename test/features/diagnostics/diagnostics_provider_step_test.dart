@@ -83,7 +83,7 @@ void main() {
       );
 
       expect(find.text(_labels.serverSelection.myOwnServers), findsOneWidget);
-      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('Example VPN'), findsOneWidget);
       expect(find.text('SecureNet VPN'), findsOneWidget);
       expect(find.byType(GlitchRadio), findsNWidgets(3));
     });
@@ -127,7 +127,7 @@ void main() {
     ) async {
       await pump(tester);
 
-      await tester.tap(find.text('Glitch VPN'));
+      await tester.tap(find.text('Example VPN'));
       await pumpFrames(tester);
       await tester.tap(find.text('SecureNet VPN'));
       await pumpFrames(tester);
@@ -161,7 +161,7 @@ void main() {
       testWidgets('Run is disabled when the list is empty', (tester) async {
         settings = FakeCheckSettings(const [], db);
         await pump(tester, mode: mode);
-        await tester.tap(find.text('Glitch VPN'));
+        await tester.tap(find.text('Example VPN'));
         await pumpFrames(tester);
 
         expect(_runEnabled(tester), isFalse);

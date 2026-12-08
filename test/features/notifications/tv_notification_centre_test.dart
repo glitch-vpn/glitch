@@ -50,7 +50,7 @@ NoticeItem _notice(
   id: id,
   kind: NoticeKind.announcement,
   providerId: secure ? 3 : 2,
-  providerName: secure ? 'SecureNet VPN' : 'Glitch VPN',
+  providerName: secure ? 'SecureNet VPN' : 'Example VPN',
   text: body ?? 'Provider news $id',
   arrivedAt: _moment.subtract(age),
   pushedAt: _moment,
@@ -268,7 +268,7 @@ void main() {
     expect(find.text('Opens the release on GitHub.'), findsNothing);
     installedFromPlay.complete(false);
     await settleTv(tester);
-    expect(find.text('Glitch VPN 1.4.0'), findsWidgets);
+    expect(find.text('Glitch 1.4.0'), findsWidgets);
     expect(find.text('Opens the release on GitHub.'), findsOneWidget);
   });
 
@@ -306,7 +306,7 @@ void main() {
       await settleTv(tester);
 
       expect(find.byType(TvSelfUpdateScreen), findsOneWidget);
-      expect(find.text('Glitch VPN 1.4.0'), findsWidgets);
+      expect(find.text('Glitch 1.4.0'), findsWidgets);
       expect(find.text('Faster reconnect on Wi-Fi.'), findsOneWidget);
     },
   );
@@ -339,7 +339,7 @@ void main() {
     await pressKeys(tester, [_select]);
     await settleTv(tester);
     expect(find.byType(TvSelfUpdateScreen), findsNothing);
-    expect(find.text('Glitch VPN 1.0.1'), findsNothing);
+    expect(find.text('Glitch 1.0.1'), findsNothing);
   });
 
   testWidgets('the links inside a notice are stops and OK opens the QR screen', (
@@ -423,7 +423,7 @@ void main() {
     expect(find.text('Provider news 1', findRichText: true), findsNothing);
 
     await pressKeys(tester, [_select, _up]);
-    expect(focusedSpot(), 'Glitch VPN');
+    expect(focusedSpot(), 'Example VPN');
     await pressBack(tester);
     expect(focusedSpot(), 'Provider');
     expect(find.text('Provider news 2', findRichText: true), findsOneWidget);
@@ -493,7 +493,7 @@ void main() {
     await settleTv(tester);
     expect(find.byType(GlitchToast), findsOneWidget);
     expect(find.text('2 new notifications'), findsOneWidget);
-    expect(find.text('Glitch VPN, SecureNet VPN'), findsOneWidget);
+    expect(find.text('Example VPN, SecureNet VPN'), findsOneWidget);
     expect(focusedSpot(), focus);
   });
 

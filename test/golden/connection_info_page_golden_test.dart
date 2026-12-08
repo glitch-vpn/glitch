@@ -67,7 +67,7 @@ void main() {
             statusBar: SubscriptionStatusBar(
               mode: mode,
               status: const SubscriptionStatus(
-                providerName: 'Glitch VPN',
+                providerName: 'Example VPN',
                 usage: SubscriptionUsage(used: 10737418240, total: 21474836480),
               ),
               sessionDuration: '00:23:58',

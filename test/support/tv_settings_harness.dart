@@ -66,7 +66,7 @@ StandardProjection tvRoutingProjectionWith({
       id: 2,
       provider: true,
       providerId: 2,
-      name: 'Glitch VPN',
+      name: 'Example VPN',
       position: 1,
     ),
   ],

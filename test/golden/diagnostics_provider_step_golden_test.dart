@@ -21,11 +21,11 @@ import '../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
 
-/// The provider each frame has picked: DM1 My own servers, DS1 Glitch VPN, DP1
+/// The provider each frame has picked: DM1 My own servers, DS1 Example VPN, DP1
 /// SecureNet VPN.
 const _pickedIn = {
   ShellMode.mobile: 'My own servers',
-  ShellMode.desktopSimple: 'Glitch VPN',
+  ShellMode.desktopSimple: 'Example VPN',
   ShellMode.desktopAdvanced: 'SecureNet VPN',
 };
 
@@ -117,7 +117,7 @@ void main() {
     variants: const ['dark'],
     groups: [threeProviders()[1]],
     setup: (tester, mode) async {
-      await tester.tap(find.text('Glitch VPN'));
+      await tester.tap(find.text('Example VPN'));
       await pumpFrames(tester);
     },
   );

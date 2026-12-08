@@ -21,11 +21,11 @@ import '../support/home_harness.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
-// The provider choice (SS3, SM3) and the servers of Glitch VPN (SS4, SM4) as flow
+// The provider choice (SS3, SM3) and the servers of Example VPN (SS4, SM4) as flow
 // S draws them; the advanced shell opens the same drawer.
 final _now = DateTime(2026, 8, 26, 13, 4);
 
-final _glitch = subscriptionProvider(2, 'Glitch VPN');
+final _example = subscriptionProvider(2, 'Example VPN');
 
 SavedServer _server(
   int id,
@@ -59,7 +59,7 @@ final _groups = [
     ],
   ),
   ProviderWithServers(
-    provider: _glitch,
+    provider: _example,
     servers: [
       _server(40, 'Amsterdam 1 Amsterdam 2', 'nl', 87, security: 'reality'),
       _server(
@@ -104,7 +104,7 @@ final _groups = [
   ),
 ];
 
-/// The pages draw Glitch VPN twice: with 17 of 20 GB in the provider choice
+/// The pages draw Example VPN twice: with 17 of 20 GB in the provider choice
 /// and with the limit reached, a refill date and an ended plan in its summary.
 Map<int, SubscriptionWithProvider> _subscriptionsFor({required bool summary}) =>
     {
@@ -112,7 +112,7 @@ Map<int, SubscriptionWithProvider> _subscriptionsFor({required bool summary}) =>
           summary
               ? subscriptionWithProvider(
                 providerId: 2,
-                providerName: 'Glitch VPN',
+                providerName: 'Example VPN',
                 trafficUp: 20 * gb,
                 trafficTotal: 20 * gb,
                 expiresAt: DateTime(2026, 8),
@@ -123,7 +123,7 @@ Map<int, SubscriptionWithProvider> _subscriptionsFor({required bool summary}) =>
               )
               : subscriptionWithProvider(
                 providerId: 2,
-                providerName: 'Glitch VPN',
+                providerName: 'Example VPN',
                 trafficUp: 17 * gb,
                 trafficTotal: 20 * gb,
               ),
@@ -144,7 +144,7 @@ Map<int, SubscriptionWithProvider> _subscriptionsFor({required bool summary}) =>
 final _providerGroups = [
   _groups[0],
   ProviderWithServers(
-    provider: _glitch.copyWith(lastUsedAt: Value(DateTime(2026, 8, 25))),
+    provider: _example.copyWith(lastUsedAt: Value(DateTime(2026, 8, 25))),
     servers: _groups[1].servers,
   ),
   _groups[2],
@@ -204,10 +204,10 @@ void main() {
                         )
                         : servers
                         ? GlitchPanelContent(
-                          title: _glitch.name,
+                          title: _example.name,
                           onBack: () {},
                           body: ServerChoiceBody(
-                            group: ProviderGroupKey(_glitch.id),
+                            group: ProviderGroupKey(_example.id),
                             now: _now,
                             onShare: (_) {},
                             onSendToTv: (_) {},

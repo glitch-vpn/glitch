@@ -167,14 +167,14 @@ void main() {
       tester,
     ) async {
       await pumpFooter(tester, [
-        subscription(2, 'Glitch VPN', usedGigabytes: 16),
+        subscription(2, 'Example VPN', usedGigabytes: 16),
         subscription(3, 'Eazy VPN'),
       ]);
 
       final units = _labels.notification.units;
       expect(find.text(statusBar.subscriptions.toUpperCase()), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
-      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('Example VPN'), findsOneWidget);
       expect(find.text('Eazy VPN'), findsOneWidget);
       expect(
         find.text(
@@ -231,7 +231,7 @@ void main() {
     });
 
     testWidgets('Manage all opens the provider choice', (tester) async {
-      await pumpFooter(tester, [subscription(2, 'Glitch VPN')]);
+      await pumpFooter(tester, [subscription(2, 'Example VPN')]);
 
       await tester.tap(find.text(statusBar.manageAll));
       await pumpFrames(tester);

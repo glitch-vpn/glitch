@@ -81,7 +81,7 @@ Widget tabletShell({
 );
 
 /// Pumps the tablet's Home shell as a tablet holds it, 1280×800, over the groups
-/// the television's Home is drawn over, with the choice in force Glitch VPN's
+/// the television's Home is drawn over, with the choice in force Example VPN's
 /// Auto and, connected, the tunnel through Amsterdam 1.
 Future<FakeVpnService> pumpTabletHome(
   WidgetTester tester, {

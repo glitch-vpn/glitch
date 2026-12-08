@@ -29,7 +29,7 @@ List<ProviderWithServers> _withFavourites(Set<int> ids) => [
   ProviderWithServers(
     provider: homeGroups().first.provider,
     servers: [
-      for (final server in glitchServers())
+      for (final server in exampleServers())
         server.copyWith(favourite: ids.contains(server.id)),
     ],
   ),

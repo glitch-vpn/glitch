@@ -23,8 +23,8 @@ import '../support/tv_harness.dart';
 import '../support/tv_providers_harness.dart';
 
 // Flow T's Home as K32 and K33 draw it, at 960×540 in the four themes. The
-// choice in force is Glitch VPN's Auto; connected, the tunnel runs through
-// Amsterdam 1. A subscription's tile options and details are Glitch VPN's.
+// choice in force is Example VPN's Auto; connected, the tunnel runs through
+// Amsterdam 1. A subscription's tile options and details are Example VPN's.
 
 const _right = LogicalKeyboardKey.arrowRight;
 const _left = LogicalKeyboardKey.arrowLeft;
@@ -158,7 +158,7 @@ void main() {
     await settleTv(tester);
   });
 
-  // TV8: the D-pad on the Glitch VPN tile, its servers already under the shelf.
+  // TV8: the D-pad on the Example VPN tile, its servers already under the shelf.
   // Design golden: TV8 goldens/tv_home_tv8
   _frames('tv8', 'the D-pad on a tile', (tester, variant) async {
     await pumpHomeOver(
@@ -250,7 +250,7 @@ void main() {
     await settleTv(tester);
   });
 
-  // TV75: connected, the D-pad on the last server of Glitch VPN's long list: the
+  // TV75: connected, the D-pad on the last server of Example VPN's long list: the
   // list has scrolled to its end and the bottom fade has gone, the last row on
   // the area's foot with its ring whole.
   // Design golden: TV75 goldens/tv_home_tv75
@@ -343,7 +343,7 @@ void main() {
   _frames('tv55', 'a tile options', (tester, variant) async {
     CountingRefresh.reset();
     await pumpTvProviders(tester, variant: variant);
-    await focusTile(tester, glitchTileSpot);
+    await focusTile(tester, exampleTileSpot);
     await openTileMenu(tester);
     await pressKeys(tester, [_down]);
     await pumpFrames(tester, frames: 3);
@@ -354,7 +354,7 @@ void main() {
   _frames('tv56', 'Delete provider', (tester, variant) async {
     CountingRefresh.reset();
     await pumpTvProviders(tester, variant: variant);
-    await focusTile(tester, glitchTileSpot);
+    await focusTile(tester, exampleTileSpot);
     await openTileMenu(tester);
     await chooseInMenu(tester, _labels.home.delete);
     await pumpFrames(tester, frames: 12);

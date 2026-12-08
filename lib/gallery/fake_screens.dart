@@ -202,7 +202,7 @@ class _Body extends StatelessWidget {
                 mode: mode,
                 title: 'Amsterdam 1',
                 countryCode: 'nl',
-                provider: 'Glitch VPN',
+                provider: 'Example VPN',
                 autoPicked: true,
                 pingMilliseconds: 87,
                 onPressed: () {},

@@ -306,7 +306,7 @@ void main() {
     await pumpFrames(tester);
     expect(find.text('Frankfurt 1'), findsNothing);
 
-    await tester.tap(inHead('Glitch VPN'));
+    await tester.tap(inHead('Example VPN'));
     await pumpFrames(tester, frames: 14);
     await tester.tap(find.text('My own servers'));
     await pumpFrames(tester, frames: 14);
@@ -315,7 +315,7 @@ void main() {
 
     await tester.tap(inHead('My own servers'));
     await pumpFrames(tester, frames: 14);
-    await tester.tap(find.text('Glitch VPN').last);
+    await tester.tap(find.text('Example VPN').last);
     await pumpFrames(tester, frames: 14);
 
     expect(find.text('Frankfurt 1'), findsWidgets);
@@ -325,9 +325,9 @@ void main() {
     tester,
   ) async {
     await pumpPlayHome(tester);
-    expect(inHead('Glitch VPN'), findsOne);
+    expect(inHead('Example VPN'), findsOne);
 
-    await tester.tap(inHead('Glitch VPN'));
+    await tester.tap(inHead('Example VPN'));
     await pumpFrames(tester, frames: 14);
     expect(find.text(labels.serverSelection.chooseProvider), findsOne);
 
@@ -343,7 +343,7 @@ void main() {
     tester,
   ) async {
     await pumpPlayHome(tester);
-    await tester.tap(inHead('Glitch VPN'));
+    await tester.tap(inHead('Example VPN'));
     await pumpFrames(tester, frames: 14);
     await tester.enterText(find.byType(EditableText).last, 'Helsinki 2');
     await pumpFrames(tester);
@@ -520,7 +520,7 @@ void main() {
         find.text('Amsterdam 2'),
         find.descendant(
           of: find.byType(PlayHomeDesktop),
-          matching: find.text('Glitch VPN'),
+          matching: find.text('Example VPN'),
         ),
       ]) {
         await pressCtrlF(tester);

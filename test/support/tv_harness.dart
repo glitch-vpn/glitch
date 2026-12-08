@@ -68,11 +68,11 @@ SavedServer _server(
   transport: Value(transport),
 );
 
-/// Glitch VPN: Amsterdam 1 to 3 and Rotterdam in the Netherlands, Frankfurt and
+/// Example VPN: Amsterdam 1 to 3 and Rotterdam in the Netherlands, Frankfurt and
 /// Berlin in Germany, Helsinki in Finland, by best ping inside a country. [long]
 /// adds three more countries of three servers, so that a list scrolled to
 /// Germany has more under it than a screen holds.
-List<SavedServer> glitchServers({bool long = false}) => [
+List<SavedServer> exampleServers({bool long = false}) => [
   _server(11, 'Amsterdam 1', 'nl', 2, 87),
   _server(12, 'Amsterdam 2', 'nl', 2, 94, favourite: true),
   _server(13, 'Amsterdam 3', 'nl', 2, 112),
@@ -92,7 +92,7 @@ List<SavedServer> glitchServers({bool long = false}) => [
 ConfigProvider _provider(int id, String name, DateTime lastUsed) =>
     subscriptionProvider(id, name, lastUsedAt: lastUsed);
 
-/// The shelf K33 draws: Glitch VPN, the one the choice is in, then SecureNet,
+/// The shelf K33 draws: Example VPN, the one the choice is in, then SecureNet,
 /// a provider with nothing in it, and the user's own servers. [many] is the
 /// ten of TV34 and TV35.
 List<ProviderWithServers> homeGroups({
@@ -100,8 +100,8 @@ List<ProviderWithServers> homeGroups({
   bool long = false,
 }) => [
   ProviderWithServers(
-    provider: _provider(2, 'Glitch VPN', DateTime(2026, 7, 19)),
-    servers: glitchServers(long: long),
+    provider: _provider(2, 'Example VPN', DateTime(2026, 7, 19)),
+    servers: exampleServers(long: long),
   ),
   ProviderWithServers(
     provider: _provider(3, 'SecureNet VPN', DateTime(2026, 7, 18)),
@@ -146,7 +146,7 @@ List<ProviderWithServers> homeGroups({
 Map<int, SubscriptionWithProvider> homeSubscriptions({bool many = false}) => {
   2: meteredSubscription(
     2,
-    'Glitch VPN',
+    'Example VPN',
     12,
     expiresAt: DateTime(2026, 8, 1),
     lastSuccessAt: DateTime(2026, 7, 20, 13, 4),
@@ -170,7 +170,7 @@ Map<int, SubscriptionWithProvider> homeSubscriptions({bool many = false}) => {
 
 /// Pumps the television's Home at 960×540 over [groups]. [connected] brings
 /// the tunnel up on [liveServerId]'s node; the choice in force is [selection]
-/// (Glitch VPN's Auto when left out). [reduceMotion] stills the look
+/// (Example VPN's Auto when left out). [reduceMotion] stills the look
 /// Connect wears, and [phase] holds the connection in a state the fake
 /// service has no status for. The tablet's Home is the same page at touch
 /// density: it passes its own [root], [mode] and [size].
@@ -379,11 +379,11 @@ void expectFocusOnScreen({double topInset = 0}) {
   );
 }
 
-/// A Glitch VPN server with a distinct ping, so the order by ping is the id's.
+/// A Example VPN server with a distinct ping, so the order by ping is the id's.
 SavedServer pingedServer(int id, String country, {bool favourite = false}) =>
     _server(id, 'Node $id', country, 2, 40 + id, favourite: favourite);
 
-/// Glitch VPN with [count] servers, [perCountry] to each of [countries].
+/// Example VPN with [count] servers, [perCountry] to each of [countries].
 List<ProviderWithServers> glitchWithServers(
   int count, {
   required int perCountry,

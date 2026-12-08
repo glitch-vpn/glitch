@@ -22,7 +22,7 @@ ConnectionInfo connectedInfo({
     protocol: ServerProtocol.vless,
     rawLink: 'vless://uuid@$host:443?security=tls&type=xhttp',
     transport: 'xhttp',
-    provider: subscriptionProvider(2, 'Glitch VPN'),
+    provider: subscriptionProvider(2, 'Example VPN'),
   ),
   stats: VpnStats.now(4404019, 439398, 23 * 60000 + 58000),
   ipv4: const AddressReported('198.51.100.43'),

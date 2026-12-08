@@ -90,7 +90,7 @@ void main() {
 
     await tester.tap(find.text(labels.route.chooseServer));
     await pumpFrames(tester, frames: 12);
-    await tester.tap(find.text('Glitch VPN').last);
+    await tester.tap(find.text('Example VPN').last);
     await pumpFrames(tester, frames: 12);
     await tester.tap(find.text('Frankfurt').last);
     await pumpFrames(tester, frames: 12);

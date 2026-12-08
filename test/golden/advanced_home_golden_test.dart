@@ -180,7 +180,7 @@ final _subscriptions = {
   for (final subscription in [
     meteredSubscription(
       2,
-      'Glitch VPN',
+      'Example VPN',
       16,
       refillAt: DateTime(2026, 8, 12, 12),
       lastSuccessAt: DateTime(2026, 6, 20),

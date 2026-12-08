@@ -88,7 +88,7 @@ void main() {
           variant.value,
           state: sampleRoutingState(withDns: true),
         );
-        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, 'Example VPN');
         await expectPage(tester, 'routing_advanced_provider_$suffix');
       });
 
@@ -96,7 +96,7 @@ void main() {
         tester,
       ) async {
         await pump(tester, shell.value, variant.value);
-        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, 'Example VPN');
         await tapText(tester, labels.viewMode.text);
         await expectPage(tester, 'routing_advanced_text_$suffix');
       });
@@ -105,7 +105,7 @@ void main() {
         tester,
       ) async {
         await pump(tester, shell.value, variant.value);
-        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, 'Example VPN');
         await tapText(tester, labels.viewMode.text);
         await tester.enterText(
           find.byType(EditableText),
@@ -141,7 +141,7 @@ void main() {
           variant.value,
           state: sampleRoutingState(withDns: true),
         );
-        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, 'Example VPN');
         await tapText(tester, labels.dns.title);
         await expectScreen(tester, 'routing_advanced_dnsprovider_$suffix');
       });

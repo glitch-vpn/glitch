@@ -57,7 +57,7 @@ class _Centre {
           await repository.applySuccess(
             providerId,
             at: DateTime.utc(2026, 8, 5, 10),
-            title: 'Glitch VPN',
+            title: 'Example VPN',
             announce: announce,
           );
           return (

@@ -34,7 +34,7 @@ const _maintenance =
 const _providers = [
   'Aurora Proxy',
   'Blue Harbor',
-  'Glitch VPN',
+  'Example VPN',
   'Kestrel',
   'Lantern Net',
   'Mosaic VPN',
@@ -75,8 +75,8 @@ List<NoticeItem> _history({bool unread = true}) => [
   NoticeItem(
     id: 2,
     kind: NoticeKind.subscriptionEnding,
-    providerId: _providers.indexOf('Glitch VPN') + 1,
-    providerName: 'Glitch VPN',
+    providerId: _providers.indexOf('Example VPN') + 1,
+    providerName: 'Example VPN',
     arrivedAt: _moment.subtract(const Duration(hours: 2)),
     endsAt: DateTime(2026, 12, 4),
     readAt: unread ? null : _moment,
@@ -90,7 +90,7 @@ List<NoticeItem> _history({bool unread = true}) => [
   ),
   _announcement(
     4,
-    'Glitch VPN',
+    'Example VPN',
     'New servers in Istanbul and Warsaw are in the list.',
     DateTime(2026, 11, 30),
   ),

@@ -138,7 +138,7 @@ final refillDate = DateTime(2026, 8, 12, 22, 30);
 NoticeItem announcementNotice({
   int id = 1,
   int providerId = 1,
-  String providerName = 'Glitch VPN',
+  String providerName = 'Example VPN',
   required String text,
   required DateTime arrivedAt,
   bool unread = true,
@@ -156,7 +156,7 @@ NoticeItem announcementNotice({
 /// nothing by default: every figure a card draws is named by the caller.
 SubscriptionWithProvider subscriptionWithProvider({
   int providerId = 1,
-  String providerName = 'Glitch VPN',
+  String providerName = 'Example VPN',
   SubscriptionState state = SubscriptionState.ok,
   bool hideTraffic = false,
   bool insecure = false,

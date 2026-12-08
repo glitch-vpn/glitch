@@ -33,10 +33,10 @@ final _labels = AppLocale.en.translations;
 
 String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
-// Glitch VPN is provider 2 and the tile the choice in force opens; its servers
+// Example VPN is provider 2 and the tile the choice in force opens; its servers
 // are Amsterdam 1 to 3 and Rotterdam 1 (nl), Frankfurt 1 and 2 and Berlin 1
 // (de), Helsinki 1 and 2 (fi), ids 11 to 19.
-const _glitch = ProviderGroupKey(2);
+const _example = ProviderGroupKey(2);
 
 Future<void> _back(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
@@ -52,7 +52,7 @@ void main() {
 
       await pressKeys(tester, [_right]);
 
-      expect(focusedSpot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _example));
     });
 
     testWidgets('walks along the tiles, and Add is last', (tester) async {
@@ -100,7 +100,7 @@ void main() {
       await pumpHomeOver(tester);
       await pressKeys(tester, [_up, _right, _right, _right]);
 
-      expect(focusedSpot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _example));
     });
 
     testWidgets('a tile the D-pad rests on lists its servers after 300 ms', (
@@ -212,7 +212,7 @@ void main() {
       await pressKeys(tester, [_up, _right, _right, _left, _left]);
       expect(focusedSpot(), _at(TvZone.auto));
       await pressKeys(tester, [_up]);
-      expect(focusedSpot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _example));
     });
   });
 
@@ -332,7 +332,7 @@ void main() {
         expect(focusedSpot(), _at(TvZone.server, 12));
 
         await _back(tester);
-        expect(focusedSpot(), _at(TvZone.tile, _glitch));
+        expect(focusedSpot(), _at(TvZone.tile, _example));
 
         await _back(tester);
         expect(focusedSpot(), _at(TvZone.connect));
@@ -371,12 +371,12 @@ void main() {
       await pumpHomeOver(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _down]);
       await _back(tester);
-      expect(focusedSpot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _example));
 
       await pressKeys(tester, [_down, _right]);
       expect(focusedSpot(), _at(TvZone.update));
       await _back(tester);
-      expect(focusedSpot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _example));
     });
 
     testWidgets('the list starts again from its first country', (tester) async {
@@ -397,7 +397,7 @@ void main() {
 
       // The shelf's tiles carry two lines; the strip's tab is the name alone.
       expect(find.text('All providers'), findsNothing);
-      expect(find.text('Glitch VPN'), findsWidgets);
+      expect(find.text('Example VPN'), findsWidgets);
       await pressKeys(tester, [_up]);
       expect(focusedSpot(), _at(TvZone.auto));
       await pressKeys(tester, [_up]);
@@ -416,7 +416,7 @@ void main() {
       expect(find.text('Amsterdam 2'), findsOneWidget);
       expect(find.text('Frankfurt 1'), findsOneWidget);
       expect(find.text('Amsterdam 1'), findsNothing);
-      expect(find.text('Glitch VPN'), findsWidgets);
+      expect(find.text('Example VPN'), findsWidgets);
       expect(find.text(_labels.accessibility.pingServer), findsNothing);
     });
 

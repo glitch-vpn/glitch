@@ -32,9 +32,9 @@ final _labels = AppLocale.en.translations;
 /// A local moment, so the dates do not move with the machine's zone.
 final _now = DateTime(2026, 8, 10, 12);
 
-final _glitch = subscriptionProvider(
+final _example = subscriptionProvider(
   2,
-  'Glitch VPN',
+  'Example VPN',
   lastUsedAt: DateTime(2026),
 );
 final _eazy = subscriptionProvider(3, 'Eazy VPN');
@@ -57,7 +57,7 @@ SubscriptionWithProvider _subscription(
 
 List<ProviderWithServers> _groups() => [
   ProviderWithServers(
-    provider: _glitch,
+    provider: _example,
     servers: [savedServer(1, 'A', providerId: 2)],
   ),
   ProviderWithServers(
@@ -116,7 +116,7 @@ void main() {
 
     testWidgets('draws the selected server\'s subscription', (tester) async {
       await _pump(tester, {
-        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        2: _subscription(2, 'Example VPN', used: 3 * gb, total: 20 * gb),
       });
 
       expect(find.text('3 GB / 20 GB'), findsOneWidget);
@@ -124,7 +124,7 @@ void main() {
 
     testWidgets('draws none before anything is selected', (tester) async {
       await _pump(tester, {
-        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        2: _subscription(2, 'Example VPN', used: 3 * gb, total: 20 * gb),
       }, selectFirstServer: false);
 
       expect(find.byType(SubscriptionStatusBar), findsNothing);
@@ -134,7 +134,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, {
-        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        2: _subscription(2, 'Example VPN', used: 3 * gb, total: 20 * gb),
       });
       await _select(tester, (controller) => controller.selectServer(2));
 
@@ -143,7 +143,7 @@ void main() {
 
     testWidgets('follows a provider\'s Auto', (tester) async {
       await _pump(tester, {
-        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        2: _subscription(2, 'Example VPN', used: 3 * gb, total: 20 * gb),
         3: _subscription(3, 'Eazy VPN', used: 5 * gb, total: 30 * gb),
       });
       await _select(
@@ -156,7 +156,7 @@ void main() {
 
     group('under Auto across every provider', () {
       final subscriptions = {
-        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        2: _subscription(2, 'Example VPN', used: 3 * gb, total: 20 * gb),
         3: _subscription(3, 'Eazy VPN', used: 5 * gb, total: 30 * gb),
       };
 
@@ -192,7 +192,7 @@ void main() {
 
     testWidgets('follows the provider picked among several', (tester) async {
       await _pump(tester, {
-        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        2: _subscription(2, 'Example VPN', used: 3 * gb, total: 20 * gb),
         3: _subscription(3, 'Eazy VPN', used: 5 * gb, total: 30 * gb),
       });
       expect(find.text('3 GB / 20 GB'), findsOneWidget);
@@ -207,7 +207,7 @@ void main() {
       await _pump(tester, {
         2: _subscription(
           2,
-          'Glitch VPN',
+          'Example VPN',
           used: 16 * gb,
           total: 20 * gb,
           expiresAt: DateTime(2026, 8, 13, 12),
@@ -224,7 +224,7 @@ void main() {
       await _pump(tester, {
         2: _subscription(
           2,
-          'Glitch VPN',
+          'Example VPN',
           state: SubscriptionState.paymentRequired,
           used: 3 * gb,
           total: 20 * gb,
@@ -241,7 +241,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, {
-        2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
+        2: _subscription(2, 'Example VPN', used: 3 * gb, total: 20 * gb),
       }, mode: ShellMode.desktopSimple);
 
       final bar = find.byType(SubscriptionStatusBar);
@@ -266,7 +266,7 @@ void main() {
       final vpn = FakeVpnService();
       await _pump(
         tester,
-        {2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb)},
+        {2: _subscription(2, 'Example VPN', used: 3 * gb, total: 20 * gb)},
         mode: ShellMode.desktopSimple,
         vpn: vpn,
       );

@@ -220,7 +220,7 @@ class _Components extends StatelessWidget {
               spacing: tokens.metrics.spacingXs,
               children: [
                 ProviderChoiceRow(
-                  name: 'Glitch VPN',
+                  name: 'Example VPN',
                   fact: context.t.serverSelection.meta.traffic(
                     used: '17',
                     limit: '20',
