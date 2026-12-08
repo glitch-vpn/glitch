@@ -6,6 +6,7 @@ areas:
     what: Every string the product shows, in en, ru, tr, zh, es and de, and the translations slang generates
     paths:
       - lib/i18n/**
+      - lib/core/client_name.dart
       - slang.yaml
       - test/i18n/**
     tests:

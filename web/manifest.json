@@ -1,4 +1,5 @@
 {
+    "comment": "The name a user reads. Also appName in lib/i18n, clientName in lib/core/client_name.dart, app_name in android/app/src/main/res/values/strings.xml, MyAppName in installer/inno/glitch_vpn.iss, kGlitchWindowTitle in windows/runner/win32_window.h, FileDescription and ProductName in windows/runner/Runner.rc, kRunValue in windows/runner/windows_tray.cpp, the title in web/index.html, and CFBundleDisplayName and CFBundleName in ios/Runner/Info.plist.",
     "name": "Glitch",
     "short_name": "Glitch",
     "start_url": ".",

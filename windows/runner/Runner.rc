@@ -80,9 +80,13 @@ IDI_TRAY_ERROR_LIGHT        ICON "resources\\tray_error_light.ico"
 #define VERSION_AS_STRING "1.0.0"
 #endif
 
-// FileDescription and ProductName are the name a user reads. Also
-// kGlitchWindowTitle in win32_window.h, app_name in
-// android/app/src/main/res/values/strings.xml, and MyAppName in
+// FileDescription and ProductName are the name a user reads. Also appName in
+// lib/i18n, clientName in lib/core/client_name.dart, app_name in
+// android/app/src/main/res/values/strings.xml, MyAppName in
+// installer/inno/glitch_vpn.iss, kGlitchWindowTitle in win32_window.h,
+// kRunValue in windows_tray.cpp, the title in web/index.html, name in
+// web/manifest.json, and CFBundleDisplayName and CFBundleName in
+// ios/Runner/Info.plist. LegalCopyright names MyAppPublisher in
 // installer/inno/glitch_vpn.iss.
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION VERSION_AS_NUMBER
@@ -109,7 +113,7 @@ BEGIN
             VALUE "FileDescription", "Glitch" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "glitch" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 app.glitch.vpn. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) The Glitch Authors" "\0"
             VALUE "OriginalFilename", "glitch.exe" "\0"
             VALUE "ProductName", "Glitch" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

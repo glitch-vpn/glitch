@@ -33,9 +33,13 @@ constexpr wchar_t kSettingsKey[] = L"Software\\Glitch\\Debug";
 #else
 constexpr wchar_t kSettingsKey[] = L"Software\\Glitch";
 #endif
-// The Startup entry Task Manager shows. The name elsewhere is
-// kGlitchWindowTitle, app_name in android/app/src/main/res/values/strings.xml,
-// and MyAppName in installer/inno/glitch_vpn.iss.
+// The Startup entry Task Manager shows. The name elsewhere is appName in
+// lib/i18n, clientName in lib/core/client_name.dart, app_name in
+// android/app/src/main/res/values/strings.xml, MyAppName in
+// installer/inno/glitch_vpn.iss, kGlitchWindowTitle in win32_window.h,
+// FileDescription and ProductName in Runner.rc, the title in web/index.html,
+// name in web/manifest.json, and CFBundleDisplayName and CFBundleName in
+// ios/Runner/Info.plist.
 #ifdef GLITCH_DEBUG_DATA_FOLDER
 constexpr wchar_t kRunValue[] = L"GlitchDebug";
 #else

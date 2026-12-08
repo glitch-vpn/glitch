@@ -27,8 +27,12 @@ in English instead of failing, so `test/i18n/translation_parity_test.dart` is wh
 - **The product's name is one key, `appName`, in each locale.** A string that names the client links it —
   `"Exit @:appName?"`, Turkish `"@:appName'ten"` — and never writes the name out, so a rename is one line per locale
   (the person, 2026-12-08, after renaming meant rewriting about forty strings each). Outside slang each platform names
-  it once — Android's `strings.xml`, the installer's `MyAppName`, the Windows runner — with a comment at each copy
-  naming the others.
+  it once, and the comment at each copy names the others: `clientName` in `lib/core/client_name.dart`
+  (where no translation is in reach), `app_name` in `android/app/src/main/res/values/strings.xml`, `MyAppName` in
+  `installer/inno/glitch_vpn.iss`, `kGlitchWindowTitle` in `windows/runner/win32_window.h`, FileDescription and
+  ProductName in `windows/runner/Runner.rc`, `kRunValue` in `windows/runner/windows_tray.cpp`, the title in
+  `web/index.html`, `name` in `web/manifest.json`, and `CFBundleDisplayName` and `CFBundleName` in
+  `ios/Runner/Info.plist`.
 - `lib/data/` holds no user-facing text. A failure carries structured fields, and
   `lib/core/l10n/failure_text.dart` gives it words; `balancer_text.dart` does the same for balancer
   strategies. A `message` getter returning English from a repository or a parser is the thing this

@@ -5,9 +5,13 @@
 ; ============================================================================
 
 ; --- Preprocessor defines (override via /D on ISCC command line) ------------
-; The name a user reads. Also appName in the locales, app_name in
-; android/app/src/main/res/values/strings.xml, and kGlitchWindowTitle in
-; windows/runner/win32_window.h.
+; The name a user reads. Also appName in lib/i18n, clientName in
+; lib/core/client_name.dart, app_name in
+; android/app/src/main/res/values/strings.xml, kGlitchWindowTitle in
+; windows/runner/win32_window.h, FileDescription and ProductName in
+; windows/runner/Runner.rc, kRunValue in windows/runner/windows_tray.cpp, the
+; title in web/index.html, name in web/manifest.json, and CFBundleDisplayName
+; and CFBundleName in ios/Runner/Info.plist.
 #define MyAppName      "Glitch"
 ; MyAppExeName is also in lib/data/vpn/routing_rules_service.dart (ownExecutableNames).
 #define MyAppExeName   "glitch.exe"

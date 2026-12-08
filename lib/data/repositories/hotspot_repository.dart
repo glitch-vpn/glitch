@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 
+import '../../core/client_name.dart';
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
@@ -210,7 +211,7 @@ const _passphraseAlphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
 const hotspotPassphraseLength = 12;
 const _nameSuffixLength = 4;
 
-/// A name in the form `Glitch 7F3A`.
+/// The client's name, a space, and four hex digits.
 String mintHotspotName({Random? random}) {
   final source = random ?? Random.secure();
   final suffix =
@@ -218,7 +219,7 @@ String mintHotspotName({Random? random}) {
         for (var i = 0; i < _nameSuffixLength; i++)
           _nameSuffixDigits[source.nextInt(_nameSuffixDigits.length)],
       ].join();
-  return 'Glitch $suffix';
+  return '$clientName $suffix';
 }
 
 /// Lower-case letters and digits: valid WPA2 on any adapter.

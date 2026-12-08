@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../core/layout/shell_mode.dart';
+import '../i18n/translations.g.dart';
 
 /// Read through `defaultTargetPlatform`, so a test can stand in for either.
 bool get hasDesktopWindow => switch (defaultTargetPlatform) {
@@ -86,7 +87,7 @@ Future<void> showDesktopWindow(ShellMode mode, {bool reveal = true}) async {
       size: bounds.size,
       minimumSize: bounds.minimum,
       center: true,
-      title: 'Glitch',
+      title: t.appName,
       // The top bar draws the wordmark and the window's own controls, so a
       // system frame above it would be a second title bar.
       titleBarStyle: TitleBarStyle.hidden,

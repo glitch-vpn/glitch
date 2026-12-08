@@ -10,9 +10,13 @@
 // A build finds its own window without opening the process that owns it.
 const std::wstring& GlitchWindowClassName();
 
-// The name a user reads. Also appName in the locales, app_name in
-// android/app/src/main/res/values/strings.xml, and MyAppName in
-// installer/inno/glitch_vpn.iss.
+// The name a user reads. Also appName in lib/i18n, clientName in
+// lib/core/client_name.dart, app_name in
+// android/app/src/main/res/values/strings.xml, MyAppName in
+// installer/inno/glitch_vpn.iss, FileDescription and ProductName in Runner.rc,
+// kRunValue in windows_tray.cpp, the title in web/index.html, name in
+// web/manifest.json, and CFBundleDisplayName and CFBundleName in
+// ios/Runner/Info.plist.
 constexpr wchar_t kGlitchWindowTitle[] = L"Glitch";
 
 // Custom message used to request restoring the app from a hidden tray state.

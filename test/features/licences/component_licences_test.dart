@@ -141,12 +141,16 @@ void main() {
   });
 
   test(
-    'the Go modules row draws its translated name, the rest their own',
+    'a translated row draws its translation, and the rest their own name',
     () async {
       final catalogue = await _catalogue(windows: false);
       final core = catalogue.groups[LicenceGroup.core]!;
       final english = AppLocale.en.translations;
 
+      expect(
+        catalogue.groups[LicenceGroup.app]!.single.displayName(english),
+        english.appName,
+      );
       expect(
         core
             .singleWhere((item) => item.name == 'Go modules')

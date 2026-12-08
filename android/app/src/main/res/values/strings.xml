@@ -1,9 +1,13 @@
 <resources>
-    <!-- The name a user reads. Also appName in the locales, MyAppName in
-         installer/inno/glitch_vpn.iss, and kGlitchWindowTitle in
-         windows/runner/win32_window.h. -->
+    <!-- The name a user reads. Also appName in lib/i18n, clientName in
+         lib/core/client_name.dart, MyAppName in installer/inno/glitch_vpn.iss,
+         kGlitchWindowTitle in windows/runner/win32_window.h, FileDescription
+         and ProductName in windows/runner/Runner.rc, kRunValue in
+         windows/runner/windows_tray.cpp, the title in web/index.html, name in
+         web/manifest.json, and CFBundleDisplayName and CFBundleName in
+         ios/Runner/Info.plist. -->
     <string name="app_name">Glitch</string>
-    <string name="vpn_service_name">Glitch</string>
+    <string name="vpn_service_name">@string/app_name</string>
     <string name="vpn_notification_title">VPN Connected</string>
     <string name="vpn_notification_text">VPN is running</string>
 </resources>

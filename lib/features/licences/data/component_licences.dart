@@ -7,17 +7,21 @@ import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show coreGoModuleNoticesAsset;
 
+import '../../../core/client_name.dart';
 import '../../../i18n/translations.g.dart';
 
 /// The four groups of K20's licence list, in the order they are drawn.
 enum LicenceGroup { app, core, fonts, packages }
 
-/// The components whose row is a description rather than a project's name, so
-/// the list draws it in the reader's language. Every other row is a name.
+/// A row the list draws from a translation: the client's name, or a component
+/// that is a description rather than a project's name. Every other row is a
+/// name.
 enum TranslatedComponentName {
+  client,
   goModules;
 
   String localized(Translations t) => switch (this) {
+    client => t.appName,
     goModules => t.settings.about.licences.goModules,
   };
 }
@@ -67,7 +71,8 @@ const _gpl3Text = 'assets/licenses/gpl-3.0.txt';
 /// its own, and the modules a name stands for are in the comment beside it.
 const licensedComponents = <LicensedComponent>[
   LicensedComponent(
-    name: 'Glitch',
+    name: clientName,
+    translatedName: TranslatedComponentName.client,
     licence: 'MPL-2.0',
     group: LicenceGroup.app,
     assets: ['LICENSE'],

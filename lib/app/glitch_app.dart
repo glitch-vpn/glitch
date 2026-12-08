@@ -93,7 +93,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
               child: ContainerRegions(
                 child: GlitchToastHost(
                   child: MaterialApp(
-                    title: 'Glitch',
+                    title: context.t.appName,
                     theme: glitchTheme(
                       themeVariant,
                       scale: shellMode.scaleFor(interfaceScale),
