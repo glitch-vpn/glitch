@@ -714,7 +714,7 @@ refresh added afterwards is not in the tunnel.
   Start automatically and Connect on launch switches. `AppPreferences` and
   `SettingsRepository.setStartWithSystem` and `setConnectOnLaunch` hold them. Schema 48 drops
   `tunnel_left_up`: a boot or a replaced package connects when Connect on launch is on
-  (`docs/map/vpn.md`, *The plugin is the only way in*).
+  (`docs/map/vpn.md`, *Reattach, and what the core owns*).
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement
