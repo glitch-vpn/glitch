@@ -1106,5 +1106,20 @@ void main() {
       expect((await settings.read()).tunnelLeftUp, isTrue);
       expect(connection.disconnectedByHand, isFalse);
     });
+
+    test('a later connect ends the disconnect by hand', () async {
+      await connection.started(const [1]);
+      connection.stoppedByUser();
+      await pumpEventQueue();
+      expect(connection.disconnectedByHand, isTrue);
+
+      await connection.started(const [1]);
+      connection.settled();
+      connection.dropped();
+      await pumpEventQueue();
+
+      expect(connection.disconnectedByHand, isFalse);
+      expect((await settings.read()).tunnelLeftUp, isTrue);
+    });
   });
 }

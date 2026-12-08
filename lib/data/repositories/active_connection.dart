@@ -544,11 +544,15 @@ class ActiveConnection implements CarriedServers {
   /// it as the new session dropping is what leaves a live server deletable.
   ///
   /// The record is stored before the core is asked, so a process that dies under
-  /// the tunnel finds it.
+  /// the tunnel finds it. A start also ends an earlier disconnect by hand: a
+  /// drop after it is not the user's choice.
   Future<void> started(List<int> serverIds) {
     _recordedThisProcess = true;
     _record(serverIds);
     _starting = true;
+    // Not awaited: a connect must not wait on the host, and the channel
+    // delivers this ahead of any later stop's write.
+    unawaited(_hand.write(false));
     return _remember(serverIds: serverIds, tunnelLeftUp: true);
   }
 
