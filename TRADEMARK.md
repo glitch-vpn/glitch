@@ -5,8 +5,9 @@ redistributes the app.
 
 No registered trademark is claimed here, and nothing in this file waives a right that exists without
 one. "Glitch" on its own is an ordinary English word that other products use for their own purposes,
-and nothing is asserted over the word in general. What is at stake is this application's identity: its
-name together with its artwork — and the artwork is covered by copyright whatever else is true.
+and nothing is asserted over the word in general. What is at stake is this application's identity: the
+name Glitch, together with its logo and its mascot — and that artwork is covered by copyright whatever
+else is true.
 
 ## What the licences already say
 
@@ -39,6 +40,6 @@ questions to us and the trust to you.
 
 ## Referring to the project
 
-Naming it needs no permission. "Compatible with Glitch VPN", "a fork of Glitch VPN", a comparison, an
+Naming it needs no permission. "Compatible with Glitch", "a fork of Glitch", a comparison, an
 article, a comment — all fine and accurate. Naming your own product so that people take it for ours is
 what we are asking you not to do.
