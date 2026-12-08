@@ -3,3 +3,6 @@ contact_links:
   - name: Security vulnerability
     url: https://github.com/glitch-vpn/glitch/security/advisories/new
     about: Report it privately. Never in a public issue.
+  - name: Questions
+    url: https://t.me/glitch_vpn_client
+    about: Ask in the Telegram group.

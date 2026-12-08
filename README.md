@@ -61,6 +61,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 See [SECURITY.md](SECURITY.md).
 
+## Community
+
+[Telegram](https://t.me/glitch_vpn_client)
+
 ## Licence
 
 The sources are under [MPL-2.0](LICENSE). A built app links [libglitchcore](https://github.com/glitch-vpn/libglitchcore),
