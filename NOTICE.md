@@ -6,7 +6,8 @@ Licensed under the Mozilla Public License 2.0. See [LICENSE](LICENSE).
 
 ## Shipped binaries are a GPL-3.0 combined work
 
-A release of this app links `libglitchcore`, which embeds the Xray, mihomo and AmneziaWG engines. Xray is
+A release of this app links `libglitchcore`, which embeds the Xray and mihomo engines; mihomo carries AmneziaWG
+through `amneziawg-go`. Xray is
 MPL-2.0, with copyleft on its own files only. mihomo, `sing` and `sing-tun` are GPL-3.0, and
 `libglitchcore` imports `sing-tun` itself as well as through mihomo, so **any binary containing mihomo
 is a combined work distributed under the GNU General Public License, version 3**.

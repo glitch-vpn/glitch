@@ -16,8 +16,8 @@ platform. Flutter, package `io.github.glitchvpn`, Dart `^3.7.2`.
 | Persistence | Drift on SQLite3MultipleCiphers, with `flutter_secure_storage` for anything holding keys |
 | Strings | slang, in six locales |
 
-The VPN itself is a pinned plugin, `glitch_vpn_core`, over the `libglitchcore` engines (xray, mihomo,
-AmneziaWG). [docs/map/README.md](docs/map/README.md) names the domains and what crosses between them.
+The VPN itself is a pinned plugin, `glitch_vpn_core`, over the `libglitchcore` engines (xray, and
+mihomo, which also carries AmneziaWG). [docs/map/README.md](docs/map/README.md) names the domains and what crosses between them.
 After a context compaction, re-read this paragraph and that file before writing anything premised on
 what the project *is*.
 
