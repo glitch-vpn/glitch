@@ -8,10 +8,11 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 
 Streams:
 - **home** — B-0689 (the name Glitch), then B-0684 with B-0685 and B-0686, then B-0691 (editing own servers, before v1). The phone.
-- **core** — B-0179 with B-0458 next. B-0682 (the network change and each reset in the log) after B-0681 and B-0604.
+- **core** — B-0682 (the network beneath and each reset in the log) building in the core and the plugin; then B-0179 with B-0458.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
 - [B-0689](backlog/B-0689-the-client-is-called-glitch.md) `copy` `app-ui` `platform` `release` `design` `repo` The client is called Glitch, not Glitch VPN (the person)
+- [B-0682](backlog/B-0682-log-network-change-and-reset.md) `vpn` `platform` The log says when the network beneath the tunnel changes and when the core resets its connections (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
@@ -22,7 +23,6 @@ Streams:
   - [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
   - [B-0686](backlog/B-0686-the-design-in-english.md) `design` `repo` The design pages in English, without the extension and the assembled pages (the person)
   - [B-0687](backlog/B-0687-about-links-the-community.md) `app-ui` `copy` `design` About links the Telegram community (the person)
-- [B-0682](backlog/B-0682-log-network-change-and-reset.md) `vpn` `platform` The log says when the network beneath the tunnel changes and when the core resets its connections (the person)
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
