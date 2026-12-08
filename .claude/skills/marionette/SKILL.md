@@ -143,3 +143,6 @@ before the first connection is only in the `flutter run` output.
   included, may be the only one left), and its port answers 403 without the token. `am force-stop` and
   `am start` print a new line; where a restart would disturb what is being kept (a VPN session), drive
   the step with `uiautomator dump`, `input tap` and `input text` instead.
+- A process the system started — a boot or an update through the plugin's receivers — runs a headless engine with no
+  VM service, so Marionette has nothing to attach to until the app is force-stopped and started from its launcher
+  (2026-12-08, the TV stick). Check what a system start did from logcat and `dumpsys connectivity` first, then restart.

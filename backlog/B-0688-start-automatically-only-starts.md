@@ -42,3 +42,17 @@ step has its dump, generated test schema and steps, and the migration test cover
 tests cover both-on and «Connect on launch» off; `flutter analyze` clean; areas `--check`; `docs/map/data.md` and
 `docs/map/vpn.md` no longer describe the fact.
 Base: oss at the commit that files this card.
+
+## Walk, 2026-12-08
+On the Redmi (MIUI 14, Android 13), by the coordinator over adb, the PIN typed after each reboot:
+- MIUI's Autostart off, both switches on: MIUI discarded the boot broadcast (`am_broadcast_discard_app`), no VPN.
+- Autostart on (from MIUI's own switch), both on, the VPN off: the receiver ran 31 s after unlock, the tunnel 4 s later.
+- «Connect on launch» off, the VPN on: the start was declined, the service stopped, no notification left.
+- Updated over with «Connect on launch» off and the VPN on: no VPN; with it on and the VPN off: the VPN came up 4 s
+  after the install.
+- Opening the app with «Connect on launch» on connected it.
+
+On the TV stick (Android TV 10), by `qa` with Marionette, no unlock: the rows read as TV158 and TV159; both on, the VPN
+off: the receiver at boot +33 s, the tunnel at +68 s; «Connect on launch» off, the VPN on: declined at +58 s, no VPN.
+MIUI's extra steps are B-0690. The stick's AmneziaWG server carried no traffic that day on any connect, the boot's
+untested; a server or network matter, not this change's.
