@@ -7,7 +7,7 @@ Glitch VPN is an open-source, local-first VPN client in the style of Happ, v2ray
 is no backend, no account, no payments and no device registry: every server the app knows came from a
 subscription link or a config the user pasted. It runs on Android and Windows; Linux and macOS join
 after v1 (B-0190, B-0189) and iOS is a plausible later target, so no shared layer assumes any one
-platform. Flutter, package `io.github.glitchvpn`, Dart `^3.7.2`.
+platform. Flutter, package `io.github.glitchvpn.glitch`, Dart `^3.7.2`.
 
 | Topic | Decision |
 |---|---|

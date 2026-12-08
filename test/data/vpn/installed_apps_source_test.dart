@@ -99,11 +99,11 @@ void main() {
     test('leaves out every build of this app', () async {
       answerAndroidListing(const [
         AndroidAppInfo(
-          packageName: 'io.github.glitchvpn',
+          packageName: 'io.github.glitchvpn.glitch',
           appName: 'Glitch VPN',
         ),
         AndroidAppInfo(
-          packageName: 'io.github.glitchvpn.debug',
+          packageName: 'io.github.glitchvpn.glitch.debug',
           appName: 'Glitch VPN',
         ),
         AndroidAppInfo(

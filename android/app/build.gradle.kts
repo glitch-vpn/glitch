@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "io.github.glitchvpn"
+    namespace = "io.github.glitchvpn.glitch"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
 
@@ -33,9 +33,11 @@ android {
 
     defaultConfig {
 
-        // Also in lib/data/vpn/routing_rules_service.dart (`ownPackageIds`), with
-        // the debug build's suffix below.
-        applicationId = "io.github.glitchvpn"
+        // The namespace above is the same id, and so is the Kotlin package under
+        // android/app/src. Also in lib/data/vpn/routing_rules_service.dart
+        // (`ownPackageIds`), with the debug build's suffix below, and in
+        // `playPageUrl` (lib/data/updates/app_update.dart).
+        applicationId = "io.github.glitchvpn.glitch"
 
 
         minSdk = flutter.minSdkVersion

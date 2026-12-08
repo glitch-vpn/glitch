@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-package io.github.glitchvpn
+package io.github.glitchvpn.glitch
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -23,7 +23,7 @@ class RunBackgroundRefreshReceiver : BroadcastReceiver() {
 
     private companion object {
         // Also named in the debug AndroidManifest.xml's intent filter.
-        const val ACTION_RUN_BACKGROUND_REFRESH = "io.github.glitchvpn.action.RUN_BACKGROUND_REFRESH"
+        const val ACTION_RUN_BACKGROUND_REFRESH = "io.github.glitchvpn.glitch.action.RUN_BACKGROUND_REFRESH"
         const val WORK_NAME = "background_refresh_debug"
     }
 }

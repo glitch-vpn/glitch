@@ -76,9 +76,10 @@ Future<AppUpdateTarget> appUpdateTarget(Ref ref) async {
   return AppUpdateTarget.release;
 }
 
-/// The address of Google Play's page of the app.
+/// The address of Google Play's page of the app. The id is `applicationId`
+/// in `android/app/build.gradle.kts`, also `ownPackageIds`.
 const playPageUrl =
-    'https://play.google.com/store/apps/details?id=io.github.glitchvpn';
+    'https://play.google.com/store/apps/details?id=io.github.glitchvpn.glitch';
 
 /// The page of the release [version] on GitHub, path-encoded; the releases'
 /// list for anything that is not a version.

@@ -346,7 +346,7 @@ Areas: `docs/map/areas/platform.yaml`.
 
 - vpn — the plugin carries `VpnService` and the Windows service.
 - release — the installer registers `glitchvpn://` and installs the service; the manifest's
-  `applicationId` `io.github.glitchvpn` is the store's.
+  `applicationId` `io.github.glitchvpn.glitch` is the store's.
 - app-ui — the window's frames come from the shell mode.
 
 ### Tests

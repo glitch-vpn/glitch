@@ -887,11 +887,15 @@ void main() {
             final assembled = splitOf(
               catchAll,
               own: [
-                appGroup(1, RuleOutcome.proxy, app: 'io.github.glitchvpn'),
+                appGroup(
+                  1,
+                  RuleOutcome.proxy,
+                  app: 'io.github.glitchvpn.glitch',
+                ),
                 appGroup(
                   2,
                   RuleOutcome.proxy,
-                  app: 'io.github.glitchvpn.debug',
+                  app: 'io.github.glitchvpn.glitch.debug',
                 ),
               ],
               providers: [

@@ -1,4 +1,4 @@
-package io.github.glitchvpn
+package io.github.glitchvpn.glitch
 
 import android.Manifest
 import android.app.Activity

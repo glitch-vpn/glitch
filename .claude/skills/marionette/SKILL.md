@@ -53,7 +53,7 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   installed app.
 - Android: `flutter build apk --debug -t tool/qa/main_marionette.dart` (it rewrites the plugin
   registrants too: `git checkout windows/flutter` after), then `adb install -r`, then
-  `adb shell monkey -p io.github.glitchvpn.debug -c android.intent.category.LAUNCHER 1` (the launcher entry is an
+  `adb shell monkey -p io.github.glitchvpn.glitch.debug -c android.intent.category.LAUNCHER 1` (the launcher entry is an
   activity alias, `<application id>.launcher.Glitch` or its disguise, so `MainActivity` cannot be started by name;
   `android-device`; never an uninstall, `flutter run` falls back to one). The address is in `adb logcat -d | grep "VM service is
   listening"`, and `adb forward tcp:<port> tcp:<port>` reaches it. A build started from the ordinary

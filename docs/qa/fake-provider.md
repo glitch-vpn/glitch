@@ -44,21 +44,21 @@ enqueue a one-time run of the same worker without changing the periodic schedule
 
 ```powershell
 $serial = Read-Host 'Android device serial'
-adb -s $serial shell am broadcast -a io.github.glitchvpn.action.RUN_BACKGROUND_REFRESH -p io.github.glitchvpn.debug
+adb -s $serial shell am broadcast -a io.github.glitchvpn.glitch.action.RUN_BACKGROUND_REFRESH -p io.github.glitchvpn.glitch.debug
 ```
 
 The one-time work still needs a network and only fetches subscriptions that are due. Check the
 fake provider's log for a new request.
 
 To check the periodic job itself, look for
-`io.github.glitchvpn.debug/androidx.work.impl.background.systemjob.SystemJobService` in the
+`io.github.glitchvpn.glitch.debug/androidx.work.impl.background.systemjob.SystemJobService` in the
 registered jobs. Enter the job ID (the number after `/` on its `JOB #` line):
 
 ```powershell
 $serial = Read-Host 'Android device serial'
 adb -s $serial shell dumpsys jobscheduler
 $jobId = Read-Host 'Background refresh job ID'
-adb -s $serial shell cmd jobscheduler run -f io.github.glitchvpn.debug $jobId
+adb -s $serial shell cmd jobscheduler run -f io.github.glitchvpn.glitch.debug $jobId
 ```
 
 `cmd jobscheduler run -f` wakes WorkManager's system job, but does not run the worker unless

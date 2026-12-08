@@ -62,7 +62,7 @@ void main() {
     setUp(() async {
       PackageInfo.setMockInitialValues(
         appName: 'Glitch VPN',
-        packageName: 'io.github.glitchvpn',
+        packageName: 'io.github.glitchvpn.glitch',
         version: '0.0.0-test',
         buildNumber: '1',
         buildSignature: '',

@@ -13,7 +13,7 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   keys on a device is launched only while no other run holds that device.
   `AGENTS.local.md` names this machine's phone.
 - From Git Bash, adb paths need `MSYS_NO_PATHCONV=1` (`windows-host`).
-- The package is `io.github.glitchvpn`; a debug build is `io.github.glitchvpn.debug` (`applicationIdSuffix` in
+- The package is `io.github.glitchvpn.glitch`; a debug build is `io.github.glitchvpn.glitch.debug` (`applicationIdSuffix` in
   `android/app/build.gradle.kts`), so both can be on one device. Check which one a command reaches
   before concluding anything from `dumpsys`, `pm path` or `am start`.
 - Install with `flutter build apk --debug` and `adb install -r build/app/outputs/flutter-apk/app-github-debug.apk`.
@@ -89,7 +89,7 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   debug app (Marionette's VM service) and read each method call's bytes in logcat.
 - The core's per-second `Generic: Stats` line (`rx`, `tx`, `linkUp`) is not in logcat: it shows in Info › Logs
   only at log level Debug, read on screen or through Marionette; set the level back to Off after.
-- `adb logcat --pid=$(adb shell pidof io.github.glitchvpn.debug)` follows the app alone. `debugPrint`
+- `adb logcat --pid=$(adb shell pidof io.github.glitchvpn.glitch.debug)` follows the app alone. `debugPrint`
   lands there in a release build too, which is why no raw store error is ever printed
   (`docs/map/data.md`, *The encrypted database*).
 

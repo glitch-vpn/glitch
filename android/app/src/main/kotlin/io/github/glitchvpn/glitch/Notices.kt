@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-package io.github.glitchvpn
+package io.github.glitchvpn.glitch
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -257,10 +257,10 @@ class Notices(private val context: Context) {
         const val DECLINED = "declined"
         const val NO_CHANNEL = "noChannel"
         const val TAG = "notice"
-        const val GROUP = "io.github.glitchvpn.notices"
+        const val GROUP = "io.github.glitchvpn.glitch.notices"
         // No notice has this id: `notices.id` starts at 1 and the summary stands apart from them.
         const val SUMMARY_ID = 0
-        const val ACTION_OPEN_NOTICE = "io.github.glitchvpn.OPEN_NOTICE"
+        const val ACTION_OPEN_NOTICE = "io.github.glitchvpn.glitch.OPEN_NOTICE"
         const val EXTRA_NOTICE_ID = "noticeId"
     }
 }

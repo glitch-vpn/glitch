@@ -6,12 +6,12 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <application>
         <receiver
-            android:name="io.github.glitchvpn.RunBackgroundRefreshReceiver"
+            android:name="io.github.glitchvpn.glitch.RunBackgroundRefreshReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP">
             <intent-filter>
                 <!-- Also named in RunBackgroundRefreshReceiver.kt. -->
-                <action android:name="io.github.glitchvpn.action.RUN_BACKGROUND_REFRESH" />
+                <action android:name="io.github.glitchvpn.glitch.action.RUN_BACKGROUND_REFRESH" />
             </intent-filter>
         </receiver>
     </application>

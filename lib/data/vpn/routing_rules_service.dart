@@ -132,8 +132,12 @@ enum InstalledAppsNeed {
 /// This app's own package ids. A split tunnel never names them, from whatever
 /// rule: an allowed own process routes the engine's connection into the tunnel
 /// it carries. Also copied in `android/app/build.gradle.kts` (`applicationId`
-/// and the debug build's `.debug` suffix).
-const ownPackageIds = {'io.github.glitchvpn', 'io.github.glitchvpn.debug'};
+/// and the debug build's `.debug` suffix) and in `playPageUrl`
+/// (`lib/data/updates/app_update.dart`).
+const ownPackageIds = {
+  'io.github.glitchvpn.glitch',
+  'io.github.glitchvpn.glitch.debug',
+};
 
 /// The executable names of this app on Windows, lowercase: the binary
 /// (`BINARY_NAME` in `windows/CMakeLists.txt`, `MyAppExeName` in
