@@ -21,7 +21,9 @@ import '../data/updates/app_update_checker.dart';
 import '../data/updates/release_manifest.dart';
 import '../data/updates/self_update_platform.dart';
 import '../i18n/translations.g.dart';
+import 'autostart_update_line.dart';
 import 'self_update_flow.dart';
+import 'system_start_readiness.dart';
 import 'tv_app_update.dart';
 
 /// Whether [status] counts as the tunnel being up for the install step's line.
@@ -290,13 +292,16 @@ class _SelfUpdateDialogState extends State<SelfUpdateDialog> {
           tablet: tablet,
           onCancel: _close,
           onVerb: onVerb,
-          content: AppUpdateContent(
-            installedVersion: widget.installedVersion,
-            security: widget.release.security,
-            paragraphs: widget.release.paragraphsIn(
-              LocaleSettings.currentLocale.languageCode,
-            ),
-            status: selfUpdateStatusWidget(context, state),
+          content: Consumer(
+            builder:
+                (context, ref, _) => AppUpdateContent(
+                  installedVersion: widget.installedVersion,
+                  security: widget.release.security,
+                  paragraphs: widget.release.paragraphsIn(
+                    LocaleSettings.currentLocale.languageCode,
+                  ),
+                  status: selfUpdateStatusWidget(context, ref, state),
+                ),
           ),
         );
       },
@@ -305,8 +310,12 @@ class _SelfUpdateDialogState extends State<SelfUpdateDialog> {
 }
 
 /// The status line over the buttons for a self-update step (shared by phone,
-/// tablet and TV).
-Widget? selfUpdateStatusWidget(BuildContext context, SelfUpdateState state) {
+/// tablet and TV). The install step follows [systemStartReadinessProvider].
+Widget? selfUpdateStatusWidget(
+  BuildContext context,
+  WidgetRef ref,
+  SelfUpdateState state,
+) {
   final tokens = context.tokens;
   final colors = tokens.colors;
   final words = context.t.appUpdate;
@@ -322,8 +331,12 @@ Widget? selfUpdateStatusWidget(BuildContext context, SelfUpdateState state) {
       receivedBytes: state.receivedBytes,
       totalBytes: state.totalBytes,
     ),
-    SelfUpdateStep.install =>
-      state.vpnConnected ? Text(words.disconnects, style: muted) : null,
+    SelfUpdateStep.install => autostartInstallStatus(
+      context,
+      ref,
+      vpnConnected: state.vpnConnected,
+      readiness: ref.watch(systemStartReadinessProvider).asData?.value,
+    ),
     SelfUpdateStep.network => Text(words.failed.network, style: danger),
     SelfUpdateStep.damaged => Text(words.failed.damaged, style: danger),
     SelfUpdateStep.refused => Text(words.failed.refused, style: danger),

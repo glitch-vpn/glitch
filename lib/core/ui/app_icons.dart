@@ -42,8 +42,14 @@ class AppIcons {
 
   IconData get connect => GlitchIcons.playArrow;
 
+  /// Connect on launch (K51). The glyph of [connect], so it stays out of [all].
+  IconData get connectOnLaunch => GlitchIcons.playArrow;
+
   /// Power Comet's sign: Connect on Home in every state (K40).
   IconData get power => GlitchIcons.powerSettingsNew;
+
+  /// Start automatically (K51). The glyph of [power], so it stays out of [all].
+  IconData get startWithSystem => GlitchIcons.powerSettingsNew;
 
   IconData get disconnect => GlitchIcons.pause;
 
@@ -105,6 +111,9 @@ class AppIcons {
   IconData get noticeRefused => GlitchIcons.block;
 
   IconData get vpnLock => GlitchIcons.vpnLock;
+
+  /// Battery usage under Start automatically (K51).
+  IconData get battery => GlitchIcons.bolt;
   IconData get shieldLock => GlitchIcons.shieldLock;
 
   /// The app's own mark, as it heads a notification (K45's sample).
@@ -186,6 +195,10 @@ class AppIcons {
   /// TV18's first way: a config sent from the user's phone or computer.
   IconData get receiveFromDevice => GlitchIcons.smartphone;
 
+  /// MIUI and HyperOS Autostart (K51). The glyph of [receiveFromDevice], so it
+  /// stays out of [all].
+  IconData get xiaomiAutostart => GlitchIcons.smartphone;
+
   /// A device-link code that has closed (TV22).
   IconData get linkClosed => GlitchIcons.timerOff;
 
@@ -240,6 +253,7 @@ class AppIcons {
     noticeEnded,
     noticeRefused,
     vpnLock,
+    battery,
     shieldLock,
     appMark,
     lock,

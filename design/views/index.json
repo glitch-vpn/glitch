@@ -1594,6 +1594,62 @@
         "light": "test/golden/goldens/receive_from_tv_ds8_simple_light.png"
       }
     },
+    "GB1": {
+      "status": "built test/golden/goldens/autostart_gb1_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gb1_dark.png",
+        "light": "test/golden/goldens/autostart_gb1_light.png"
+      }
+    },
+    "GM1": {
+      "status": "built test/golden/goldens/autostart_gm1_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gm1_dark.png",
+        "light": "test/golden/goldens/autostart_gm1_light.png"
+      }
+    },
+    "GM2": {
+      "status": "built test/golden/goldens/autostart_gm2_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gm2_dark.png",
+        "light": "test/golden/goldens/autostart_gm2_light.png"
+      }
+    },
+    "GM3": {
+      "status": "built test/golden/goldens/autostart_gm3_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gm3_dark.png",
+        "light": "test/golden/goldens/autostart_gm3_light.png"
+      }
+    },
+    "GM4": {
+      "status": "built test/golden/goldens/autostart_gm4_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gm4_dark.png",
+        "light": "test/golden/goldens/autostart_gm4_light.png"
+      }
+    },
+    "GM5": {
+      "status": "built test/golden/goldens/autostart_gm5_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gm5_dark.png",
+        "light": "test/golden/goldens/autostart_gm5_light.png"
+      }
+    },
+    "GM6": {
+      "status": "built test/golden/goldens/autostart_gm6_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gm6_dark.png",
+        "light": "test/golden/goldens/autostart_gm6_light.png"
+      }
+    },
+    "GM7": {
+      "status": "built test/golden/goldens/autostart_gm7_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gm7_dark.png",
+        "light": "test/golden/goldens/autostart_gm7_light.png"
+      }
+    },
     "HP1": {
       "status": "built test/golden/goldens/hotspot_running_advanced_dark.png",
       "images": {
@@ -3671,6 +3727,34 @@
       "images": {
         "dark": "test/golden/goldens/tv_add_tv157_dark.png",
         "light": "test/golden/goldens/tv_add_tv157_neutral.png"
+      }
+    },
+    "TV158": {
+      "status": "built test/golden/goldens/autostart_tv158_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_tv158_dark.png",
+        "light": "test/golden/goldens/autostart_tv158_neutral.png"
+      }
+    },
+    "TV159": {
+      "status": "built test/golden/goldens/autostart_tv159_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_tv159_dark.png",
+        "light": "test/golden/goldens/autostart_tv159_neutral.png"
+      }
+    },
+    "TV160": {
+      "status": "built test/golden/goldens/autostart_tv160_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_tv160_dark.png",
+        "light": "test/golden/goldens/autostart_tv160_neutral.png"
+      }
+    },
+    "TV161": {
+      "status": "built test/golden/goldens/autostart_tv161_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_tv161_dark.png",
+        "light": "test/golden/goldens/autostart_tv161_neutral.png"
       }
     },
     "TV18": {

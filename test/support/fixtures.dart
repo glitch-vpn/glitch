@@ -285,6 +285,8 @@ AppPreferences preferences({
   bool appUpdateChecks = true,
   bool endingNotices = true,
   bool announcementsEnabled = true,
+  bool startWithSystem = false,
+  bool connectOnLaunch = false,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
@@ -295,6 +297,8 @@ AppPreferences preferences({
   appUpdateChecks: appUpdateChecks,
   endingNotices: endingNotices,
   announcementsEnabled: announcementsEnabled,
+  startWithSystem: startWithSystem,
+  connectOnLaunch: connectOnLaunch,
   connectLook: connectLook,
   engineMode: engineMode,
   catchAll: catchAll,

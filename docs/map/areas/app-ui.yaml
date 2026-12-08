@@ -322,6 +322,13 @@ areas:
       - lib/features/settings/presentation/preferences_scope.dart
       - lib/features/settings/presentation/phone_settings.dart
       - lib/features/settings/presentation/kill_switch_row.dart
+      - lib/features/settings/presentation/autostart_block.dart
+      - lib/features/settings/presentation/autostart_needs.dart
+      - lib/features/settings/application/autostart_row_found.dart
+      - lib/features/settings/application/autostart_row_found.g.dart
+      - test/features/settings/autostart_block_test.dart
+      - test/golden/autostart_golden_test.dart
+      - test/golden/goldens/autostart_*
       - test/features/settings/kill_switch_row_test.dart
       - test/support/fake_system_kill_switch.dart
       - lib/features/settings/presentation/routing_settings_body.dart
@@ -377,6 +384,7 @@ areas:
       - test/golden/goldens/settings_updates_*
       - test/golden/goldens/settings_windows_tray_*
     tests:
+      - flutter test test/features/settings/autostart_block_test.dart test/golden/autostart_golden_test.dart
       - flutter test test/features/settings/settings_mimic_test.dart test/golden/settings_mimic_golden_test.dart
       - flutter test test/golden/settings_golden_test.dart test/golden/notifications_golden_test.dart test/features/settings/notifications_section_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/phone_engine_setting_test.dart test/features/settings/interface_choices_test.dart test/features/settings/reduce_motion_row_test.dart test/features/settings/home_style_rows_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/desktop_settings_layout_test.dart test/features/settings/settings_overflow_test.dart test/features/settings/tls_fingerprint_setting_test.dart test/features/settings/kill_switch_row_test.dart test/features/settings/ping_address_setting_test.dart test/golden/ping_address_golden_test.dart
     checks: [AF-01/shells]
@@ -455,6 +463,8 @@ areas:
     paths:
       - lib/app/app_update_listener.dart
       - lib/app/app_update_window.dart
+      - lib/app/autostart_update_line.dart
+      - test/app/autostart_update_line_test.dart
       - lib/app/self_update_flow.dart
       - lib/app/tv_app_update.dart
       - lib/features/settings/presentation/app_update_row.dart
@@ -462,6 +472,7 @@ areas:
       - test/golden/app_update_tv_golden_test.dart
       - test/golden/goldens/app_update_*
     tests:
+      - flutter test test/app/autostart_update_line_test.dart
       - flutter test test/golden/app_update_golden_test.dart test/golden/app_update_tv_golden_test.dart test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
     checks: [AF-01/shells]
     checklists: [UC-02]

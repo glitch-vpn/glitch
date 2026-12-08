@@ -18,6 +18,7 @@ import 'about_tab.dart';
 import 'notifications_section.dart';
 import 'preferences_scope.dart';
 import 'routing_settings_body.dart';
+import 'autostart_block.dart';
 import 'settings_blocks.dart';
 import 'settings_section_row.dart';
 
@@ -145,6 +146,7 @@ class TabletSettingsDetail extends ConsumerWidget {
                           ),
                       ],
                       SettingsSection.connection => [
+                        const AutostartBlock(),
                         ConnectionBlock(preferences: preferences),
                       ],
                       SettingsSection.routing => [

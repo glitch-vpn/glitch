@@ -22,6 +22,7 @@ import '../../../../data/data_providers.dart';
 import '../../../../data/repositories/repository_failure.dart';
 import '../../../../data/repositories/settings_repository.dart'
     show AppPreferences;
+import '../../../../data/vpn/autostart_permissions.dart';
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/settings_section.dart';
@@ -30,6 +31,7 @@ import '../reduce_motion_row.dart';
 import '../routing_changes.dart';
 import '../settings_controls.dart';
 import 'tv_about_section.dart';
+import 'tv_autostart_rows.dart';
 import 'tv_choice_host.dart';
 import 'tv_choice_levels.dart';
 import 'tv_routing_section.dart';
@@ -150,6 +152,10 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
   Widget build(BuildContext context) {
     final scale = context.tokens.metrics.scale;
     final section = ref.watch(shownSettingsSectionProvider);
+    // VPN access is inserted between rows of Connection. A focus node attached
+    // after that list's first frame is appended to the D-pad walk, so the
+    // read is started before the section opens.
+    ref.watch(vpnConsentProvider);
     final body = switch (section) {
       SettingsSection.interface => _InterfaceSection(
         preferences: widget.preferences,
@@ -255,13 +261,13 @@ class _InterfaceSection extends ConsumerWidget {
   }
 }
 
-class _ConnectionSection extends StatelessWidget {
+class _ConnectionSection extends ConsumerWidget {
   const _ConnectionSection({required this.preferences});
 
   final AppPreferences preferences;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final t = context.t;
     final host = TvChoiceHost.of(context);
@@ -272,6 +278,7 @@ class _ConnectionSection extends StatelessWidget {
 
     return TvList(
       children: [
+        ...tvAutostartRows(context, ref),
         TvSettingsRow(
           icon: tokens.icons.shieldLock,
           label: t.settings.tlsFingerprint.title,

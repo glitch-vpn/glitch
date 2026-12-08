@@ -246,7 +246,7 @@ void main() {
 
     for (final (name, count) in [
       ('interface', 3),
-      ('connection', 1),
+      ('connection', 3),
       ('routing', 4),
       ('notifications', 2),
       ('about', 3),
@@ -267,7 +267,7 @@ void main() {
       {for (final entry in rows.entries) entry.key: entry.value.length},
       {
         'interface': 4,
-        'connection': 1,
+        'connection': 3,
         'routing': 4,
         'notifications': 2,
         'about': 3,
@@ -547,13 +547,13 @@ void main() {
   group('Connection', () {
     Future<void> openFingerprint(WidgetTester tester) async {
       await _toSection(tester, 'connection');
-      await pressKeys(tester, [_right, _select]);
+      await pressKeys(tester, [_right, _down, _down, _select]);
     }
 
     testWidgets('the row shows the value in force', (tester) async {
       await pumpTvSettings(tester, tlsFingerprint: 'firefox');
       await _toSection(tester, 'connection');
-      await pressKeys(tester, [_right]);
+      await pressKeys(tester, [_right, _down, _down]);
 
       expect(focusedSpot(), _t.tlsFingerprint.title);
       expect(find.text('firefox'), findsOneWidget);

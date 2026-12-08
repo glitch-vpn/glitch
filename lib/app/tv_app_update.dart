@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/layout/tv_layout.dart';
 import '../core/theme/glitch_tokens.dart';
@@ -287,13 +288,20 @@ class _TvSelfUpdateScreenState extends State<TvSelfUpdateScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: metrics.spacingMd,
                       children: [
-                        AppUpdateContent(
-                          installedVersion: widget.installedVersion,
-                          security: security,
-                          paragraphs: widget.release.paragraphsIn(
-                            LocaleSettings.currentLocale.languageCode,
-                          ),
-                          status: selfUpdateStatusWidget(context, state),
+                        Consumer(
+                          builder:
+                              (context, ref, _) => AppUpdateContent(
+                                installedVersion: widget.installedVersion,
+                                security: security,
+                                paragraphs: widget.release.paragraphsIn(
+                                  LocaleSettings.currentLocale.languageCode,
+                                ),
+                                status: selfUpdateStatusWidget(
+                                  context,
+                                  ref,
+                                  state,
+                                ),
+                              ),
                         ),
                         if (isRefused)
                           Row(

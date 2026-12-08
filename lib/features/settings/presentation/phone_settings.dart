@@ -9,6 +9,7 @@ import '../../../app/shell/play_bar.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/keyboard_focus.dart';
@@ -17,6 +18,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/settings_section.dart';
 import 'notifications_section.dart';
 import 'routing_settings_body.dart';
+import 'autostart_block.dart';
 import 'settings_blocks.dart';
 import 'about_tab.dart';
 
@@ -155,9 +157,22 @@ class _Home extends ConsumerWidget {
             ],
           ),
           ...notificationsSection(context, ref),
-          GlitchSection(
-            title: labels.connectionSection,
-            children: [ConnectionBlock(preferences: preferences)],
+          GlitchFocusGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: tokens.metrics.spacingLg,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: tokens.metrics.spacingSm,
+                  children: [
+                    GlitchSectionTitle(labels.connectionSection),
+                    const AutostartBlock(),
+                  ],
+                ),
+                ConnectionBlock(preferences: preferences),
+              ],
+            ),
           ),
           GlitchSettingsGroup(
             children: [

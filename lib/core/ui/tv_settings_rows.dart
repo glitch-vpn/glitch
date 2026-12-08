@@ -274,6 +274,7 @@ class TvSettingsRow extends StatelessWidget {
     this.trail,
     this.address = false,
     this.enabled = true,
+    this.focusable = true,
     this.autofocus = false,
     this.clearBelow = 0,
     this.focusNode,
@@ -300,6 +301,7 @@ class TvSettingsRow extends StatelessWidget {
        control = null,
        address = false,
        enabled = true,
+       focusable = true,
        autofocus = false,
        clearBelow = 0,
        focusNode = null,
@@ -326,6 +328,10 @@ class TvSettingsRow extends StatelessWidget {
   final GlitchRowTrail? trail;
   final bool address;
   final bool enabled;
+
+  /// A row that is only read, such as a permission already granted, is not a
+  /// D-pad stop (TV159).
+  final bool focusable;
   final bool autofocus;
   final double clearBelow;
   final FocusNode? focusNode;
@@ -370,7 +376,7 @@ class TvSettingsRow extends StatelessWidget {
     return TvFocusBox(
       label: semanticLabel ?? label,
       radius: radius,
-      enabled: enabled,
+      enabled: enabled && focusable,
       autofocus: autofocus,
       clearBelow: clearBelow,
       focusNode: focusNode,

@@ -754,18 +754,18 @@ and run `apply.py`, never the card's file.
 - **TV149** `design/cross-platform/screens/R-own-traffic.jsx:65` — R Собственный трафик приложения · Android TV · TV — выбор на месте: Direct и Through a server с пулом, исключение под вариантами; approved 2026-12-05 B-0460
 - **TV150** `design/cross-platform/screens/R-own-traffic.jsx:67` — R Собственный трафик приложения · Android TV · TV — OK на Through a server: пулы на месте, Glitch VPN Auto в силе; approved 2026-12-05 B-0460
 - **TV151** `design/cross-platform/screens/R-own-traffic.jsx:69` — R Собственный трафик приложения · Android TV · TV — тост над Home, D-pad сразу на Settings; approved 2026-12-05 B-0460
-- **GM1** `design/cross-platform/screens/G-autostart.jsx:22` — G Автозапуск · Телефон · Settings, Standard — свой блок под режимом: Connect on launch и Start automatically, оба выключены; approved 2026-12-07 B-0672
-- **GM2** `design/cross-platform/screens/G-autostart.jsx:23` — G Автозапуск · Телефон · Оба включены — под Start automatically три разрешения, все даны; approved 2026-12-07 B-0672
-- **GM3** `design/cross-platform/screens/G-autostart.jsx:24` — G Автозапуск · Телефон · Включён, Xiaomi — батарея Optimized и Autostart MIUI не прочитать: warning-fg и ↗; approved 2026-12-07 B-0672
-- **GM4** `design/cross-platform/screens/G-autostart.jsx:25` — G Автозапуск · Телефон · Окно обновления, Install, туннель поднят — включён и всё дано: подключится сам (строка K47); approved 2026-12-07 B-0672
-- **GM5** `design/cross-platform/screens/G-autostart.jsx:26` — G Автозапуск · Телефон · Окно обновления, Install — выключен или чего-то нет: Open the app to reconnect и ссылка Start automatically; approved 2026-12-07 B-0672
-- **GM6** `design/cross-platform/screens/G-autostart.jsx:27` — G Автозапуск · Телефон · После ссылки — Settings на CONNECTION, строка переключателя найдена (F19 found); approved 2026-12-07 B-0672
-- **GM7** `design/cross-platform/screens/G-autostart.jsx:28` — G Автозапуск · Телефон · Окно обновления, Install, туннель не поднят — оба включены и всё дано: подключится после установки; approved 2026-12-07 B-0672
-- **GB1** `design/cross-platform/screens/G-autostart.jsx:33` — G Автозапуск · Планшет · Планшет — Settings › Connection: блок режима, Start automatically включён на Xiaomi, блок подключения; approved 2026-12-07 B-0672
-- **TV158** `design/cross-platform/screens/G-autostart.jsx:51` — G Автозапуск · Android TV · TV — Settings › Connection, после режима Connect on launch и Start automatically, оба выключены, D-pad на Start automatically; approved 2026-12-07 B-0672
-- **TV159** `design/cross-platform/screens/G-autostart.jsx:52` — G Автозапуск · Android TV · TV — оба включены, согласие VPN забрало другое приложение: строка с отступом, D-pad на ней, OK — диалог Android; approved 2026-12-07 B-0672
-- **TV160** `design/cross-platform/screens/G-autostart.jsx:53` — G Автозапуск · Android TV · TV — экран обновления, Install, туннель поднят, не готов: строка и путь к настройке; approved 2026-12-07 B-0672
-- **TV161** `design/cross-platform/screens/G-autostart.jsx:54` — G Автозапуск · Android TV · TV — экран обновления, Install, туннель поднят, включён и всё дано: подключится сам; approved 2026-12-07 B-0672
+- **GM1** `design/cross-platform/screens/G-autostart.jsx:22` — G Автозапуск · Телефон · Settings, Standard — свой блок под режимом: Connect on launch и Start automatically, оба выключены; built test/golden/goldens/autostart_gm1_dark.png
+- **GM2** `design/cross-platform/screens/G-autostart.jsx:23` — G Автозапуск · Телефон · Оба включены — под Start automatically три разрешения, все даны; built test/golden/goldens/autostart_gm2_dark.png
+- **GM3** `design/cross-platform/screens/G-autostart.jsx:24` — G Автозапуск · Телефон · Включён, Xiaomi — батарея Optimized и Autostart MIUI не прочитать: warning-fg и ↗; built test/golden/goldens/autostart_gm3_dark.png
+- **GM4** `design/cross-platform/screens/G-autostart.jsx:25` — G Автозапуск · Телефон · Окно обновления, Install, туннель поднят — включён и всё дано: подключится сам (строка K47); built test/golden/goldens/autostart_gm4_dark.png
+- **GM5** `design/cross-platform/screens/G-autostart.jsx:26` — G Автозапуск · Телефон · Окно обновления, Install — выключен или чего-то нет: Open the app to reconnect и ссылка Start automatically; built test/golden/goldens/autostart_gm5_dark.png
+- **GM6** `design/cross-platform/screens/G-autostart.jsx:27` — G Автозапуск · Телефон · После ссылки — Settings на CONNECTION, строка переключателя найдена (F19 found); built test/golden/goldens/autostart_gm6_dark.png
+- **GM7** `design/cross-platform/screens/G-autostart.jsx:28` — G Автозапуск · Телефон · Окно обновления, Install, туннель не поднят — оба включены и всё дано: подключится после установки; built test/golden/goldens/autostart_gm7_dark.png
+- **GB1** `design/cross-platform/screens/G-autostart.jsx:33` — G Автозапуск · Планшет · Планшет — Settings › Connection: блок режима, Start automatically включён на Xiaomi, блок подключения; built test/golden/goldens/autostart_gb1_dark.png
+- **TV158** `design/cross-platform/screens/G-autostart.jsx:51` — G Автозапуск · Android TV · TV — Settings › Connection, после режима Connect on launch и Start automatically, оба выключены, D-pad на Start automatically; built test/golden/goldens/autostart_tv158_dark.png
+- **TV159** `design/cross-platform/screens/G-autostart.jsx:52` — G Автозапуск · Android TV · TV — оба включены, согласие VPN забрало другое приложение: строка с отступом, D-pad на ней, OK — диалог Android; built test/golden/goldens/autostart_tv159_dark.png
+- **TV160** `design/cross-platform/screens/G-autostart.jsx:53` — G Автозапуск · Android TV · TV — экран обновления, Install, туннель поднят, не готов: строка и путь к настройке; built test/golden/goldens/autostart_tv160_dark.png
+- **TV161** `design/cross-platform/screens/G-autostart.jsx:54` — G Автозапуск · Android TV · TV — экран обновления, Install, туннель поднят, включён и всё дано: подключится сам; built test/golden/goldens/autostart_tv161_dark.png
 
 ## Components
 

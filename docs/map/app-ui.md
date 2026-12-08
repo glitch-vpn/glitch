@@ -759,6 +759,17 @@ components and the containers, and this file does not repeat them.
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).
+- Start automatically and Connect on launch (K51, GM1–GM3, GB1, TV158, TV159) are an F19
+  block of their own above the connection block on the phone and the tablet, and the first rows of the
+  television's Connection list. Connect on launch has no description. While Start automatically is on, the
+  phone and the tablet list VPN access, battery usage, notifications, and on Xiaomi Autostart; the television
+  lists VPN access only, indented to the switch's label. A granted read is muted and not a target. A missing
+  or unreadable read is warning-coloured and opens the grant. The update window's install line
+  (`autostart_update_line.dart`) says the tunnel reconnects when a start would restore it, names the setting
+  when it would not, and says the tunnel connects after the install when the tunnel is down and every start
+  connects. The phone's and the tablet's name is a link that opens Settings on Connection with the switch
+  found (GM6); the television prints the path and does not focus it. The desktop window says the
+  tunnel pauses and reconnects while it is up, and says nothing while it is down.
 - The TLS fingerprint (K15, NP19, NM28; Advanced only, on the Connection tab and the phone's CONNECTION group) writes
   `app_settings.tls_fingerprint` unvalidated; «From the server» is null. The select offers the pinned engine's names,
   and under Auto only those both engines list (`tlsFingerprintChoices`), so a stored name the current engine mode does

@@ -112,7 +112,7 @@ void main() {
   // TV42: Connection, the D-pad on the TLS fingerprint row.
   _frames('tv42', 'Connection', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _right]);
+    await pressKeys(tester, [_down, _right, _down, _down]);
   });
 
   // TV66: the TLS fingerprint choice in place; From the server is in force and
@@ -120,7 +120,7 @@ void main() {
   // Design golden: TV66 goldens/tv_settings_tv66
   _frames('tv66', 'the TLS fingerprint choice', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _right, _select]);
+    await pressKeys(tester, [_down, _right, _down, _down, _select]);
   });
 
   // TV106: the App theme choice in place, the theme of the frame in force and the

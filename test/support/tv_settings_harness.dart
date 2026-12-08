@@ -98,6 +98,8 @@ Future<void> pumpTvSettings(
   Future<Result<void, ConnectFailure>> Function()? reconnect,
   bool diagnosticsOpen = false,
   bool? reduceMotionChoice,
+  bool startWithSystem = false,
+  bool connectOnLaunch = false,
   AppLocale locale = AppLocale.en,
   AppUpdateView appUpdate = const AppUpdateView(),
   List<Override> extraOverrides = const [],
@@ -112,6 +114,8 @@ Future<void> pumpTvSettings(
     standardDns: standardDns,
     tlsFingerprint: tlsFingerprint,
     reduceMotion: reduceMotionChoice,
+    startWithSystem: startWithSystem,
+    connectOnLaunch: connectOnLaunch,
   );
 
   await pumpHome(
