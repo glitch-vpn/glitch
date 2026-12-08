@@ -136,3 +136,11 @@ On d3c7fce1 the provider's group is labelled by its profile's name (`glitch-ru-d
 `RuleGroupWithRules.label` takes `group.name` first. Its scope line read that name as the servers' owner;
 fixed in `9ff8c69b`, it now reads «Серверы Glitch VPN». 38g's app half is done; what is left
 here is the published pages.
+
+## Evidence, 2026-12-08 (B-0689, the rename)
+The published pages (`glitch-vpn/docs`) fall behind the client in more than this card lists, and the person put their
+rewrite after the features are finished and walked: «документация у нас вообще не написана ещё… щас ничё не трогай там».
+What the rewrite must carry from B-0689: the client is Glitch, never Glitch VPN, which is the person's provider; the
+link scheme is `glitch://` (`glitchvpn://` belongs to the old proprietary app, and the client refuses it); a sample
+provider is «Example VPN». Not to promise until a walk confirms it: Clash YAML subscriptions. Not built: xray-JSON
+subscriptions (B-0178). Nothing is changed in `glitch-vpn/docs` before then.
