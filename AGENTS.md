@@ -102,7 +102,9 @@ codebase just read, and ask before inventing a format or a schema for them.
 Text that presents the client — a README, a banner, a store listing, a community's description — says what it is in
 plain words, a VPN client, and stops. No slogan, no claim that sets it against other clients («no account»,
 «local-first», «every screen»: a client has no account, and a reader cannot tell what the others mean), and no list
-of platforms, which grow (the person, 2026-12-08).
+of platforms, which grow (the person, 2026-12-08). It names what the client does — the protocols it reads, not the
+engines that carry them, which are the core's and differ by platform; the engines appear only where a licence
+asks (the person, 2026-12-08).
 
 What is written to the person, and every brief for an agent, is short and plain too: cut to the
 instruction, drop the mechanism unless a reader would do the wrong thing without it.
