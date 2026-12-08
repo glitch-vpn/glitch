@@ -75,3 +75,50 @@ jobs:
 
       - name: Test goldens
         run: flutter test --concurrency=4 test/golden
+
+  # A pull request's tip can be clean while an earlier commit does not analyze.
+  # Generated files are committed, so this job runs no generator.
+  commits:
+    name: Each commit
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Analyze each commit
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -eu
+          git fetch --no-tags origin "pull/${PR_NUMBER}/head"
+          git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+          base="$(git merge-base "origin/${BASE_REF}" "${HEAD_SHA}")"
+          resolved=""
+          while IFS= read -r commit; do
+            short="$(git rev-parse --short=8 "$commit")"
+            subject="$(git log -1 --format=%s "$commit")"
+            git checkout -q --detach "$commit"
+            if [ -z "$resolved" ] || ! git diff --quiet "$resolved" "$commit" -- pubspec.yaml pubspec.lock; then
+              if ! flutter pub get; then
+                echo "first failing commit: $short $subject"
+                exit 1
+              fi
+              resolved="$commit"
+            fi
+            if ! flutter analyze || ! dart run tool/areas.dart --check; then
+              echo "first failing commit: $short $subject"
+              exit 1
+            fi
+          done < <(git rev-list --reverse "${base}..${HEAD_SHA}")
