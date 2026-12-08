@@ -18,6 +18,7 @@ Streams:
 
 ## Next
 
+- [B-0692](backlog/B-0692-log-why-the-client-connected.md) `app-ui` `vpn` The log says why the client connected by itself (the person)
 - [B-0691](backlog/B-0691-edit-own-servers.md) `app-ui` `data` `design` `copy` A server in My servers can be edited (the person)
 - [B-0684](backlog/B-0684-make-the-repository-public.md) `repo` `release` Make the app's repository public, before v1 (the person)
   - [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
