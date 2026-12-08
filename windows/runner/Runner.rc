@@ -80,6 +80,10 @@ IDI_TRAY_ERROR_LIGHT        ICON "resources\\tray_error_light.ico"
 #define VERSION_AS_STRING "1.0.0"
 #endif
 
+// FileDescription and ProductName are the name a user reads. Also
+// kGlitchWindowTitle in win32_window.h, app_name in
+// android/app/src/main/res/values/strings.xml, and MyAppName in
+// installer/inno/glitch_vpn.iss.
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION VERSION_AS_NUMBER
  PRODUCTVERSION VERSION_AS_NUMBER

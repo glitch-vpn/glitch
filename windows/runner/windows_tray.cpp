@@ -30,10 +30,16 @@ constexpr wchar_t kPersonalizeKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
 #ifdef GLITCH_DEBUG_DATA_FOLDER
 constexpr wchar_t kSettingsKey[] = L"Software\\Glitch\\Debug";
-constexpr wchar_t kRunValue[] = L"GlitchVPNDebug";
 #else
 constexpr wchar_t kSettingsKey[] = L"Software\\Glitch";
-constexpr wchar_t kRunValue[] = L"GlitchVPN";
+#endif
+// The Startup entry Task Manager shows. The name elsewhere is
+// kGlitchWindowTitle, app_name in android/app/src/main/res/values/strings.xml,
+// and MyAppName in installer/inno/glitch_vpn.iss.
+#ifdef GLITCH_DEBUG_DATA_FOLDER
+constexpr wchar_t kRunValue[] = L"GlitchDebug";
+#else
+constexpr wchar_t kRunValue[] = L"Glitch";
 #endif
 constexpr wchar_t kMinimizeValue[] = L"MinimizeToTrayOnClose";
 constexpr wchar_t kNoticeValue[] = L"FirstTrayCloseNotified";

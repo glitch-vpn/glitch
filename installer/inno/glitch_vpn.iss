@@ -1,16 +1,19 @@
 ; ============================================================================
-; Glitch VPN — Inno Setup 6 Installer
+; Glitch — Inno Setup 6 Installer
 ; ============================================================================
 ; Build:  flutter build windows --release, then ISCC /DMyAppVersion=x.y.z glitch_vpn.iss
 ; ============================================================================
 
 ; --- Preprocessor defines (override via /D on ISCC command line) ------------
-#define MyAppName      "Glitch VPN"
+; The name a user reads. Also appName in the locales, app_name in
+; android/app/src/main/res/values/strings.xml, and kGlitchWindowTitle in
+; windows/runner/win32_window.h.
+#define MyAppName      "Glitch"
 ; MyAppExeName is also in lib/data/vpn/routing_rules_service.dart (ownExecutableNames).
 #define MyAppExeName   "glitch.exe"
 ; The proprietary layout's executable; also in ownExecutableNames, beside MyAppExeName.
 #define LegacyAppExeName "glitch_vpn.exe"
-#define MyAppPublisher "Glitch VPN"
+#define MyAppPublisher "The Glitch Authors"
 #define MyAppURL       "https://glitch-vpn.github.io/docs"
 
 #ifndef MyAppVersion

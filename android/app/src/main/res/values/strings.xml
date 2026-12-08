@@ -1,6 +1,9 @@
 <resources>
-    <string name="app_name">Glitch VPN</string>
-    <string name="vpn_service_name">Glitch VPN Service</string>
+    <!-- The name a user reads. Also appName in the locales, MyAppName in
+         installer/inno/glitch_vpn.iss, and kGlitchWindowTitle in
+         windows/runner/win32_window.h. -->
+    <string name="app_name">Glitch</string>
+    <string name="vpn_service_name">Glitch</string>
     <string name="vpn_notification_title">VPN Connected</string>
     <string name="vpn_notification_text">VPN is running</string>
 </resources>

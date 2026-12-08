@@ -1,6 +1,6 @@
 {
-    "name": "glitch_vpn",
-    "short_name": "glitch_vpn",
+    "name": "Glitch",
+    "short_name": "Glitch",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
