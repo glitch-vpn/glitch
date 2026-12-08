@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/updates/release_manifest.dart';
 
 import '../../tool/release_files.dart';
 
@@ -27,23 +28,23 @@ String _notes({
 });
 
 final _sums = {
-  'GlitchVPN-1.2.3-armeabi-v7a.apk': '01' * 32,
-  'GlitchVPN-1.2.3-arm64-v8a.apk': '02' * 32,
-  'GlitchVPN-1.2.3-x86_64.apk': '03' * 32,
+  'Glitch-1.2.3-armeabi-v7a.apk': '01' * 32,
+  'Glitch-1.2.3-arm64-v8a.apk': '02' * 32,
+  'Glitch-1.2.3-x86_64.apk': '03' * 32,
 };
 
 final _sizes = {
-  'GlitchVPN-1.2.3-armeabi-v7a.apk': 30 * 1024 * 1024,
-  'GlitchVPN-1.2.3-arm64-v8a.apk': 31 * 1024 * 1024,
-  'GlitchVPN-1.2.3-x86_64.apk': 32 * 1024 * 1024,
+  'Glitch-1.2.3-armeabi-v7a.apk': 30 * 1024 * 1024,
+  'Glitch-1.2.3-arm64-v8a.apk': 31 * 1024 * 1024,
+  'Glitch-1.2.3-x86_64.apk': 32 * 1024 * 1024,
 };
 
 void main() {
   test('parses the sums sha256sum writes', () {
     final hash = 'ab' * 32;
     expect(
-      parseSha256Sums('$hash  GlitchVPN-1.2.3.exe\n$hash *other.apk\nnoise\n'),
-      {'GlitchVPN-1.2.3.exe': hash, 'other.apk': hash},
+      parseSha256Sums('$hash  Glitch-1.2.3.exe\n$hash *other.apk\nnoise\n'),
+      {'Glitch-1.2.3.exe': hash, 'other.apk': hash},
     );
   });
 
@@ -59,17 +60,14 @@ void main() {
       expect((json['notes'] as Map)['ru'], 'Notes ru.');
       final apks = json['apks'] as Map;
       expect(apks.keys, ['armeabi-v7a', 'arm64-v8a', 'x86_64']);
-      expect(
-        (apks['arm64-v8a'] as Map)['file'],
-        'GlitchVPN-1.2.3-arm64-v8a.apk',
-      );
+      expect((apks['arm64-v8a'] as Map)['file'], 'Glitch-1.2.3-arm64-v8a.apk');
       expect(
         (apks['arm64-v8a'] as Map)['sha256'],
-        _sums['GlitchVPN-1.2.3-arm64-v8a.apk'],
+        _sums['Glitch-1.2.3-arm64-v8a.apk'],
       );
       expect(
         (apks['arm64-v8a'] as Map)['size'],
-        _sizes['GlitchVPN-1.2.3-arm64-v8a.apk'],
+        _sizes['Glitch-1.2.3-arm64-v8a.apk'],
       );
     },
   );
@@ -90,10 +88,10 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('release_sizes_test');
     addTearDown(() => dir.deleteSync(recursive: true));
     File(
-      '${dir.path}/GlitchVPN-1.2.3-arm64-v8a.apk',
+      '${dir.path}/Glitch-1.2.3-arm64-v8a.apk',
     ).writeAsBytesSync([1, 2, 3, 4]);
 
-    expect(readApkSizes(dir, _sums.keys), {'GlitchVPN-1.2.3-arm64-v8a.apk': 4});
+    expect(readApkSizes(dir, _sums.keys), {'Glitch-1.2.3-arm64-v8a.apk': 4});
 
     final previous = jsonEncode(
       ReleaseNotes.parse(_notes()).releaseJson(_sums, _sizes),
@@ -138,6 +136,29 @@ void main() {
           for (final l in playLocaleByNotesLocale.keys)
             l: 'x' * (maxNoteLength + 1),
         },
+      ),
+    );
+  });
+
+  test('release.json names the files the workflow publishes', () {
+    final workflow = File('.github/workflows/release.yml').readAsStringSync();
+    final installer = File('installer/inno/glitch_vpn.iss').readAsStringSync();
+    expect(workflow, contains('dist/apk/Glitch-\${VERSION}-\${abi}.apk'));
+    expect(workflow, contains('dist/aab/Glitch-\${VERSION}.aab'));
+    expect(workflow, contains('dist/Glitch-\${VERSION}.exe'));
+    expect(workflow, contains('build/installers/inno/Glitch-setup.exe'));
+    expect(workflow, contains('--title "Glitch \$VERSION"'));
+    expect(installer, contains('OutputBaseFilename=Glitch-setup'));
+
+    final manifest = ReleaseManifest.tryParse(
+      jsonEncode(ReleaseNotes.parse(_notes()).releaseJson(_sums, _sizes)),
+    );
+    final apk = manifest!.apks['arm64-v8a']!;
+    expect(apk.file, 'Glitch-1.2.3-arm64-v8a.apk');
+    expect(
+      releaseAssetUri('1.2.3', apk.file),
+      Uri.parse(
+        'https://github.com/glitch-vpn/glitch/releases/download/v1.2.3/Glitch-1.2.3-arm64-v8a.apk',
       ),
     );
   });

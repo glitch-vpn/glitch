@@ -128,7 +128,10 @@ class ReleaseNotes {
   ) {
     final apks = <String, Object?>{};
     for (final abi in _apkAbis) {
-      final file = 'GlitchVPN-$version-$abi.apk';
+      // `.github/workflows/release.yml` copies each APK to this name, and the
+      // installer and the bundle to `Glitch-<version>.exe` and
+      // `Glitch-<version>.aab`. The app reads `file` from release.json.
+      final file = 'Glitch-$version-$abi.apk';
       final sha256 = apkSha256ByFile[file];
       if (sha256 == null) {
         throw ReleaseNotesException('No SHA-256 for $file');

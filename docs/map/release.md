@@ -11,7 +11,9 @@ Cutting a release on a machine: the `release` skill.
 
 - Google Play is the primary channel (the AAB). GitHub Releases carries the APKs, the Windows
   installer, their SHA-256 sums and `release.json` for sideloading, and the app's daily update check
-  reads that asset (`releases/latest/download/release.json`, no GitHub API). There is no S3 upload and
+  reads that asset (`releases/latest/download/release.json`, no GitHub API). The published names are
+  `Glitch-<version>-<abi>.apk`, `Glitch-<version>.aab` and `Glitch-<version>.exe`. `release.json`
+  records each APK's file name, and the app downloads that name. There is no S3 upload and
   no DNS manifest.
 - A release is cut by pushing a tag, `v<version>`; CI builds the three artefacts and attaches them to a
   draft GitHub release whose body comes from the version's notes (*Release notes*), and the workflow

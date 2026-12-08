@@ -118,9 +118,9 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p dist/apk dist/aab
           for abi in armeabi-v7a arm64-v8a x86_64; do
-            cp "build/app/outputs/flutter-apk/app-${abi}-github-release.apk" "dist/apk/GlitchVPN-${VERSION}-${abi}.apk"
+            cp "build/app/outputs/flutter-apk/app-${abi}-github-release.apk" "dist/apk/Glitch-${VERSION}-${abi}.apk"
           done
-          cp build/app/outputs/bundle/playRelease/app-play-release.aab "dist/aab/GlitchVPN-${VERSION}.aab"
+          cp build/app/outputs/bundle/playRelease/app-play-release.aab "dist/aab/Glitch-${VERSION}.aab"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -184,7 +184,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DMyAppVersion=${VERSION%%-*}" installer/inno/glitch_vpn.iss
           mkdir -p dist
-          cp build/installers/inno/glitch_vpn_setup.exe "dist/GlitchVPN-${VERSION}.exe"
+          cp build/installers/inno/Glitch-setup.exe "dist/Glitch-${VERSION}.exe"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -216,7 +216,7 @@ jobs:
       - name: Sum the artefacts
         working-directory: dist
         run: |
-          sha256sum GlitchVPN-* > SHA256SUMS.txt
+          sha256sum Glitch-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -247,7 +247,7 @@ jobs:
           case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft $PRERELEASE \
-            --title "Glitch VPN $VERSION" --notes-file release-files/body.md
+            --title "Glitch $VERSION" --notes-file release-files/body.md
 
   play-available:
     name: Play offers the version

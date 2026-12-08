@@ -39,13 +39,13 @@ void main() {
             'notes': {'en': 'Fixes.'},
             'apks': {
               'arm64-v8a': {
-                'file': 'GlitchVPN-1.4.0-arm64-v8a.apk',
+                'file': 'Glitch-1.4.0-arm64-v8a.apk',
                 'sha256': goodHash.toUpperCase(),
                 'size': 31 * 1024 * 1024,
               },
               'armeabi-v7a': {'file': '../evil.apk', 'sha256': goodHash},
               'x86_64': {
-                'file': 'GlitchVPN-1.4.0-x86_64.apk',
+                'file': 'Glitch-1.4.0-x86_64.apk',
                 'sha256': 'not-a-hash',
               },
             },
@@ -55,12 +55,12 @@ void main() {
         expect(manifest, isNotNull);
         expect(manifest!.apks.keys, ['arm64-v8a']);
         final apk = manifest.apkForAbis(['x86_64', 'arm64-v8a']);
-        expect(apk?.file, 'GlitchVPN-1.4.0-arm64-v8a.apk');
+        expect(apk?.file, 'Glitch-1.4.0-arm64-v8a.apk');
         expect(apk?.sha256, goodHash);
         expect(apk?.sizeMb, 31);
         expect(
           releaseAssetUri(manifest.version, apk!.file).toString(),
-          'https://github.com/glitch-vpn/glitch/releases/download/v1.4.0/GlitchVPN-1.4.0-arm64-v8a.apk',
+          'https://github.com/glitch-vpn/glitch/releases/download/v1.4.0/Glitch-1.4.0-arm64-v8a.apk',
         );
       },
     );
@@ -92,7 +92,7 @@ void main() {
       final progress = <(int, int?)>[];
       final result = await downloadVerifiedApk(
         uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
-        fileName: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+        fileName: 'Glitch-1.4.0-arm64-v8a.apk',
         expectedSha256: expectedHash,
         onProgress: (received, total) => progress.add((received, total)),
         cancellation: DownloadCancellation(),
@@ -120,7 +120,7 @@ void main() {
         await request.response.close();
       });
 
-      const fileName = 'GlitchVPN-1.4.0-arm64-v8a.apk';
+      const fileName = 'Glitch-1.4.0-arm64-v8a.apk';
       final result = await downloadVerifiedApk(
         uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
         fileName: fileName,
@@ -158,7 +158,7 @@ void main() {
       });
 
       final cancellation = DownloadCancellation();
-      const fileName = 'GlitchVPN-1.4.0-arm64-v8a.apk';
+      const fileName = 'Glitch-1.4.0-arm64-v8a.apk';
       final downloadFuture = downloadVerifiedApk(
         uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
         fileName: fileName,
@@ -196,7 +196,7 @@ void main() {
         await socket.close();
       });
 
-      const fileName = 'GlitchVPN-1.4.0-arm64-v8a.apk';
+      const fileName = 'Glitch-1.4.0-arm64-v8a.apk';
       final result = await downloadVerifiedApk(
         uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
         fileName: fileName,
@@ -226,7 +226,7 @@ void main() {
 
         final notFound = await downloadVerifiedApk(
           uri: Uri.http('127.0.0.1:${server.port}', '/missing.apk'),
-          fileName: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+          fileName: 'Glitch-1.4.0-arm64-v8a.apk',
           expectedSha256: 'a' * 64,
           onProgress: (_, _) {},
           cancellation: DownloadCancellation(),
@@ -237,7 +237,7 @@ void main() {
 
         final plainHttp = await downloadVerifiedApk(
           uri: Uri.http('example.com', '/update.apk'),
-          fileName: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+          fileName: 'Glitch-1.4.0-arm64-v8a.apk',
           expectedSha256: 'a' * 64,
           onProgress: (_, _) {},
           cancellation: DownloadCancellation(),
@@ -253,7 +253,7 @@ void main() {
         final staleDir = Directory(p.join(tempDir.path, 'self_update'))
           ..createSync(recursive: true);
         final staleApk = File(
-          p.join(staleDir.path, 'GlitchVPN-1.3.0-arm64-v8a.apk'),
+          p.join(staleDir.path, 'Glitch-1.3.0-arm64-v8a.apk'),
         )..writeAsBytesSync([1, 2, 3]);
 
         final payload = Uint8List.fromList(utf8.encode('fresh apk bytes'));
@@ -270,7 +270,7 @@ void main() {
 
         final result = await downloadVerifiedApk(
           uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
-          fileName: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+          fileName: 'Glitch-1.4.0-arm64-v8a.apk',
           expectedSha256: expectedHash,
           onProgress: (_, _) {},
           cancellation: DownloadCancellation(),

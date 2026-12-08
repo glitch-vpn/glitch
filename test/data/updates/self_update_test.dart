@@ -48,7 +48,7 @@ ReleaseManifest _releaseWithApk() => ReleaseManifest(
   notes: const {'en': 'Fixes.'},
   apks: {
     'arm64-v8a': ReleaseApk(
-      file: 'GlitchVPN-1.4.0-arm64-v8a.apk',
+      file: 'Glitch-1.4.0-arm64-v8a.apk',
       sha256: 'a' * 64,
       sizeBytes: 31 * 1024 * 1024,
     ),
@@ -272,7 +272,7 @@ void main() {
                 notes: {'en': 'Newer'},
                 apks: {
                   'arm64-v8a': ReleaseApk(
-                    file: 'GlitchVPN-1.5.0-arm64-v8a.apk',
+                    file: 'Glitch-1.5.0-arm64-v8a.apk',
                     sha256:
                         '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
                     sizeBytes: 34 * 1024 * 1024,
