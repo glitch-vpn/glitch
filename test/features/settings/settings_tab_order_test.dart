@@ -112,7 +112,7 @@ Future<({List<String> hidden, List<FocusNode> stops})> _walk(
 /// at two offsets and one stop's box seems to hold another's: the phone's
 /// Settings home and Routing are drawn on a frame that holds all of them.
 Size? _frameHoldingThePage(ShellMode shell) =>
-    shell == ShellMode.mobile ? Size(ShellMode.mobile.frame.width, 1200) : null;
+    shell == ShellMode.mobile ? Size(ShellMode.mobile.frame.width, 1600) : null;
 
 /// The block a stop sits in: its settings group or section, else a block of its
 /// own, since a control outside every block is not part of one.
