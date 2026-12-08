@@ -36,8 +36,8 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
 
 - Windows: `flutter run -t tool/qa/main_marionette.dart -d windows` from the `F:` checkout, in the
   background with its output in a file; the line `A Dart VM Service on Windows is available at:
-  http://127.0.0.1:<port>/<token>=/` names the address. The debug process is `glitch.exe`; the
-  installed `glitch_vpn.exe` and its service are not yours to stop. Stop the run by the debug
+  http://127.0.0.1:<port>/<token>=/` names the address. The debug process is `glitch.exe`; an
+  installed `glitch.exe` and its service are not yours to stop. Stop the run by the debug
   process's id, then `git checkout windows/flutter` (the run rewrites the plugin registrants).
   A walk that connects over TUN needs the app elevated from its start: an unelevated app relaunches
   itself through UAC on Connect, and the new process has no `flutter run` and no Marionette behind
@@ -46,7 +46,7 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   unelevated first (`flutter build windows --debug -t tool/qa/main_marionette.dart`), so the elevated
   run only relinks; when a build stops on missing `windows/flutter/ephemeral/cpp_client_wrapper`
   sources, `flutter pub get` and that build put them back. The
-  installed `glitch_vpn.exe` is closed first, by the person, so two apps do not hold the TUN.
+  installed `glitch.exe` is closed first, by the person, so two apps do not hold the TUN.
   A `glitch://` link reaches the debug run only by starting its `glitch.exe` again with the link as
   the argument (`build/windows/x64/runner/Debug/glitch.exe <link>`): the new process hands it to the
   running window and exits. `start glitch://…` goes to whatever the scheme is registered to, here the
