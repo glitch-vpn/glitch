@@ -17,6 +17,18 @@ Glitch is a VPN client.
   </picture>
 </p>
 
+## Features
+
+- VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, WireGuard and AmneziaWG
+- Remnawave subscriptions
+- Logs and a Routing Inspector
+- Three Home layouts: Button, List and Table (desktop)
+- Routing in two modes: presets for most people, full rules for advanced users
+- Diagnostics for the server groups you pick
+- Provider announcements in a notification centre, with push notifications and no Firebase
+- Disguise as another app: its name and icon in the launcher
+- No telemetry
+
 ## Download
 
 [GitHub releases](https://github.com/glitch-vpn/glitch/releases)
@@ -51,12 +63,15 @@ See [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-The sources are under [MPL-2.0](LICENSE). A built app links the engines below, which makes it a combined work under
-GPL-3.0. [NOTICE.md](NOTICE.md) has the details. The name, logo and mascot are not covered by either licence:
-[TRADEMARK.md](TRADEMARK.md).
+The sources are under [MPL-2.0](LICENSE). A built app links [libglitchcore](https://github.com/glitch-vpn/libglitchcore),
+whose engines make it a combined work under GPL-3.0. [NOTICE.md](NOTICE.md) has the details. The name, logo and mascot
+are not covered by either licence: [TRADEMARK.md](TRADEMARK.md).
 
-## Built on
+## Acknowledgements
 
-- [Xray-core](https://github.com/XTLS/Xray-core), MPL-2.0
-- [mihomo](https://github.com/MetaCubeX/mihomo), GPL-3.0
-- [AmneziaWG](https://github.com/amnezia-vpn/amneziawg-go), MIT
+- [Xray-core](https://github.com/XTLS/Xray-core)
+- [mihomo](https://github.com/MetaCubeX/mihomo)
+- [AmneziaWG](https://github.com/amnezia-vpn/amneziawg-go)
+- [sing-tun](https://github.com/SagerNet/sing-tun)
+- [tun2socks](https://github.com/xjasonlyu/tun2socks)
+- [Wintun](https://www.wintun.net)
