@@ -319,7 +319,7 @@ THIS SOFTWARE IS PROVIDED "AS IS"''',
       await tester.pumpAndSettle();
 
       expect(launcher.launched, [
-        'https://github.com/glitch-vpn/glitch-client/tree/v1.0.1',
+        'https://github.com/glitch-vpn/glitch/tree/v1.0.1',
       ]);
     });
   });

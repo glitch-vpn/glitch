@@ -95,7 +95,7 @@ function AboutPhone({ update }) {
 
 // The address «Source code» opens: the app's repository at this version's tag, where the core and the engines
 // are reached by their pinned refs. A TV has no browser to hand it to, so there it is written out.
-const LICENCES_SOURCE = 'github.com/glitch-vpn/glitch-client';
+const LICENCES_SOURCE = 'github.com/glitch-vpn/glitch';
 
 // What ships, grouped: the app, the core's engines, the fonts and the icon set, then the Flutter packages from
 // Flutter's licence registry (LicenseRegistry) — a long list, the transitive packages and the engine's own

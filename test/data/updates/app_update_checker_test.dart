@@ -244,11 +244,11 @@ void main() {
     test('puts only a clean version into the release address', () {
       expect(
         releasePageUrl('1.4.0-rc.1'),
-        'https://github.com/glitch-vpn/glitch-client/releases/tag/v1.4.0-rc.1',
+        'https://github.com/glitch-vpn/glitch/releases/tag/v1.4.0-rc.1',
       );
       expect(
         releasePageUrl('1.4.0/../../x?y#z'),
-        'https://github.com/glitch-vpn/glitch-client/releases',
+        'https://github.com/glitch-vpn/glitch/releases',
       );
     });
 

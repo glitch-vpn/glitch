@@ -1143,7 +1143,7 @@ void main() {
 
       // The note writes the source's address out: a television has no browser.
       expect(find.text(_t.about.licences.note), findsOneWidget);
-      expect(find.text('github.com/glitch-vpn/glitch-client'), findsOneWidget);
+      expect(find.text('github.com/glitch-vpn/glitch'), findsOneWidget);
       expect(find.text(_t.about.licences.sourceCode), findsNothing);
 
       // OK on a row opens its text under the list.

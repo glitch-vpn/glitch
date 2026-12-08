@@ -290,7 +290,7 @@ function AndroidUpdatePrompt() {
 // The QR's side on the TV, 200 (250 dp at the stage's 1.25): K34's code size, readable across a room. It stands where
 // Android refused the APK (another key signed the installed app): a TV has no browser to open the release in.
 const TV_UPDATE_QR = 200;
-const TV_RELEASE_ADDRESS = 'github.com/glitch-vpn/glitch-client/releases/latest';
+const TV_RELEASE_ADDRESS = 'github.com/glitch-vpn/glitch/releases/latest';
 
 // The release page for a phone: K29's QR at the TV's size, under it the line K34 uses and the address in code-s,
 // wrapping at its tokens, for a browser or an installer app that types it.

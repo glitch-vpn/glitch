@@ -60,7 +60,7 @@ void main() {
         expect(apk?.sizeMb, 31);
         expect(
           releaseAssetUri(manifest.version, apk!.file).toString(),
-          'https://github.com/glitch-vpn/glitch-client/releases/download/v1.4.0/GlitchVPN-1.4.0-arm64-v8a.apk',
+          'https://github.com/glitch-vpn/glitch/releases/download/v1.4.0/GlitchVPN-1.4.0-arm64-v8a.apk',
         );
       },
     );

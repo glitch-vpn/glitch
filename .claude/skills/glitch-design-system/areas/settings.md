@@ -708,7 +708,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   the desktop (advanced as simple), the F6 sheet without × on the phone, the touch F12 drawer on the tablet in
   landscape (TB18), a screen under Settings on the TV (TV40). At the top the line «This app as a whole is licensed
   under GPL-3.0» (body-s `muted-fg`) and the F1 external link «Source code» (on the TV, the address
-  `github.com/glitch-vpn/glitch-client` in code-s: a TV has no browser); below, the groups App, Core and engines,
+  `github.com/glitch-vpn/glitch` in code-s: a TV has no browser); below, the groups App, Core and engines,
   Fonts and icons, Flutter packages — an overline and an F19 block each, a row is the component's name and its
   licence as the second line, ›. Wintun is Windows only. No search. A row replaces the container's content with the
   licence's text (NS11, NM46, TV41): ← and the component's name as the title, paragraphs in body `strong-muted` 12

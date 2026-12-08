@@ -19,7 +19,7 @@ const releaseManifestBytes = 64 * 1024;
 
 /// The public repository on GitHub, shared by every release and asset address.
 const releaseRepositoryHost = 'github.com';
-const releaseRepositoryPath = '/glitch-vpn/glitch-client';
+const releaseRepositoryPath = '/glitch-vpn/glitch';
 
 final _apkFileName = RegExp(r'^[A-Za-z0-9._-]+\.apk$');
 final _sha256Hex = RegExp(r'^[0-9a-fA-F]{64}$');

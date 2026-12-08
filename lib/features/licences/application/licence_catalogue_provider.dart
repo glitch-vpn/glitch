@@ -19,4 +19,4 @@ Future<LicenceCatalogue> licenceCatalogue(Ref ref) =>
 /// tag, where the core and the engines are reached by their pinned refs.
 @riverpod
 String licencesSourceUrl(Ref ref) =>
-    'https://github.com/glitch-vpn/glitch-client/tree/v${ref.watch(appVersionProvider)}';
+    'https://github.com/glitch-vpn/glitch/tree/v${ref.watch(appVersionProvider)}';
