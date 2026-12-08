@@ -16,11 +16,24 @@ const handDisconnectChannel = MethodChannel(
 /// or a binding that is not up — the copy in this isolate is the process, and
 /// a new process starts clear.
 class HandDisconnectMemory {
-  var value = false;
+  bool _value = false;
+
+  /// This isolate has written. A read that started earlier must not put the
+  /// old answer back over that write.
+  var _writtenHere = false;
+
+  bool get value => _value;
+
+  set value(bool disconnected) {
+    _writtenHere = true;
+    _value = disconnected;
+  }
 
   Future<void> load() async {
+    if (_writtenHere) return;
     final stored = await _read();
-    if (stored != null) value = stored;
+    if (_writtenHere || stored == null) return;
+    _value = stored;
   }
 
   Future<void> write(bool disconnected) async {

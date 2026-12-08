@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/app_container.dart';
@@ -93,6 +95,28 @@ void main() {
       expect(second.read(activeConnectionProvider).disconnectedByHand, isTrue);
     },
   );
+
+  test('a read that finishes after the write keeps the write', () async {
+    final gate = Completer<bool>();
+    messenger.setMockMethodCallHandler(handDisconnectChannel, (call) async {
+      switch (call.method) {
+        case 'read':
+          return gate.future;
+        case 'write':
+          return null;
+        default:
+          return null;
+      }
+    });
+    final memory = HandDisconnectMemory();
+    final loading = memory.load();
+    memory.value = true;
+    await memory.write(true);
+    gate.complete(false);
+    await loading;
+
+    expect(memory.value, isTrue);
+  });
 
   test('a new isolate connects when the user has not disconnected', () async {
     final db = AppDatabase.inMemory();
