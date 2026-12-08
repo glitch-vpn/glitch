@@ -55,3 +55,11 @@ page, and its link goes into the README and the issue templates.
   Weighed: right; the idle dog is the mascot at rest, the bars show an action the banner does not lead to, and a word
   turns the banner into a button. An empty visor is a form the app never draws, so it is allowed in brand images only
   (`docs/map/design.md`, *The mascot*).
+
+## Decision, 2026-12-08 (the person, q149, round 3)
+- **Round 3 is rejected as dull: «нужно что-то интересней».** The next round explores directions before any is finished:
+  four that differ, at least two animated, drawn rough, for the person to pick one to finish.
+  Weighed: right; the wordmark and the mascot side by side are a business card, and the two things this client has that
+  others do not, the moving glitch and the visor, stand still on it. GitHub shows animated images in a README (SVG with
+  CSS animation, GIF, WebP), so motion costs file size (kept to about 2 MB), a still frame for the link preview, which
+  Telegram and X do not animate, and a still for readers who turned motion off.
