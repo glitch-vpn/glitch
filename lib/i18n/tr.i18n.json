@@ -1091,7 +1091,7 @@
   },
   "scanner": {
     "title": "QR kodunu tara",
-    "notGlitchCode": "Glitch kodu değil",
+    "notGlitchCode": "@:appName kodu değil",
     "connecting": "Bağlanıyor"
   },
   "onboarding": {

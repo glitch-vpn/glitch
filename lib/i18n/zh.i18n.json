@@ -1090,7 +1090,7 @@
   },
   "scanner": {
     "title": "扫描二维码",
-    "notGlitchCode": "不是 Glitch 二维码",
+    "notGlitchCode": "不是 @:appName 二维码",
     "connecting": "连接中"
   },
   "onboarding": {

@@ -16,7 +16,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart'
 /// Written out rather than read from the manifest, so that a component dropped
 /// from it fails the test.
 const _shippedEverywhere = [
-  'Glitch VPN',
+  'Glitch',
   'libglitchcore',
   'Xray-Core',
   'Mihomo',

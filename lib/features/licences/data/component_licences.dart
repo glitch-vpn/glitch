@@ -67,7 +67,7 @@ const _gpl3Text = 'assets/licenses/gpl-3.0.txt';
 /// its own, and the modules a name stands for are in the comment beside it.
 const licensedComponents = <LicensedComponent>[
   LicensedComponent(
-    name: 'Glitch VPN',
+    name: 'Glitch',
     licence: 'MPL-2.0',
     group: LicenceGroup.app,
     assets: ['LICENSE'],

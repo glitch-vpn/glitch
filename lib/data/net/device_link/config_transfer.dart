@@ -5,7 +5,7 @@
 import '../../../core/utils/untrusted_input.dart';
 import '../../sources/link_parser.dart';
 
-const _serverNamePrefix = '# Glitch VPN server name: ';
+const _serverNamePrefix = '# Glitch server name: ';
 
 /// A comment carries a file's name in the config payload without changing
 /// how peers that only understand WireGuard INI read it.

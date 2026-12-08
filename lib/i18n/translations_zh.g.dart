@@ -851,7 +851,7 @@ class _Translations$scanner$zh extends Translations$scanner$en {
 
 	// Translations
 	@override String get title => '扫描二维码';
-	@override String get notGlitchCode => '不是 Glitch 二维码';
+	@override String get notGlitchCode => '不是 ${_root.appName} 二维码';
 	@override String get connecting => '连接中';
 }
 
@@ -3214,7 +3214,7 @@ extension on TranslationsZh {
 			'deviceLink.sendingTo' => ({required Object name}) => '正在发送到 ${name}',
 			'deviceLink.sendingToAnotherDevice' => '正在发送到其他设备',
 			'scanner.title' => '扫描二维码',
-			'scanner.notGlitchCode' => '不是 Glitch 二维码',
+			'scanner.notGlitchCode' => '不是 ${_root.appName} 二维码',
 			'scanner.connecting' => '连接中',
 			'onboarding.addServers.title' => '添加服务器',
 			'onboarding.addServers.pasteLink' => '粘贴链接或配置',

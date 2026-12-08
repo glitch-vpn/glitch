@@ -1582,7 +1582,7 @@ class Translations$scanner$en {
 	String get title => 'Scan QR code';
 
 	/// en: 'Not a Glitch code'
-	String get notGlitchCode => 'Not a Glitch code';
+	String get notGlitchCode => 'Not a ${_root.appName} code';
 
 	/// en: 'Connecting'
 	String get connecting => 'Connecting';
@@ -4930,7 +4930,7 @@ extension on Translations {
 			'deviceLink.sendingTo' => ({required Object name}) => 'Sending to ${name}',
 			'deviceLink.sendingToAnotherDevice' => 'Sending to another device',
 			'scanner.title' => 'Scan QR code',
-			'scanner.notGlitchCode' => 'Not a Glitch code',
+			'scanner.notGlitchCode' => 'Not a ${_root.appName} code',
 			'scanner.connecting' => 'Connecting',
 			'onboarding.addServers.title' => 'Add servers',
 			'onboarding.addServers.pasteLink' => 'Paste link or config',

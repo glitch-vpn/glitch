@@ -862,7 +862,7 @@ class _Translations$scanner$de extends Translations$scanner$en {
 
 	// Translations
 	@override String get title => 'QR-Code scannen';
-	@override String get notGlitchCode => 'Kein Glitch-Code';
+	@override String get notGlitchCode => 'Kein ${_root.appName}-Code';
 	@override String get connecting => 'Verbinde';
 }
 
@@ -3234,7 +3234,7 @@ extension on TranslationsDe {
 			'deviceLink.sendingTo' => ({required Object name}) => 'Senden an ${name}',
 			'deviceLink.sendingToAnotherDevice' => 'Senden an ein anderes Gerät',
 			'scanner.title' => 'QR-Code scannen',
-			'scanner.notGlitchCode' => 'Kein Glitch-Code',
+			'scanner.notGlitchCode' => 'Kein ${_root.appName}-Code',
 			'scanner.connecting' => 'Verbinde',
 			'onboarding.addServers.title' => 'Server hinzufügen',
 			'onboarding.addServers.pasteLink' => 'Link oder Konfiguration einfügen',

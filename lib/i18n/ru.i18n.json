@@ -1170,7 +1170,7 @@
   },
   "scanner": {
     "title": "Сканировать QR-код",
-    "notGlitchCode": "Это не код Glitch",
+    "notGlitchCode": "Это не код @:appName",
     "connecting": "Подключение"
   },
   "onboarding": {

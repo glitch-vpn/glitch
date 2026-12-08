@@ -16,7 +16,7 @@ enum SelfUpdateStep {
   /// The version offer with Update and Later.
   offer,
 
-  /// First-time permission step: «Allow installs from Glitch VPN».
+  /// First-time permission step: «Allow installs from Glitch».
   allow,
 
   /// Downloading the APK with progress and Cancel.

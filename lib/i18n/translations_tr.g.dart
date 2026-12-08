@@ -851,7 +851,7 @@ class _Translations$scanner$tr extends Translations$scanner$en {
 
 	// Translations
 	@override String get title => 'QR kodunu tara';
-	@override String get notGlitchCode => 'Glitch kodu değil';
+	@override String get notGlitchCode => '${_root.appName} kodu değil';
 	@override String get connecting => 'Bağlanıyor';
 }
 
@@ -3215,7 +3215,7 @@ extension on TranslationsTr {
 			'deviceLink.sendingTo' => ({required Object name}) => '${name} cihazına gönderiliyor',
 			'deviceLink.sendingToAnotherDevice' => 'Başka cihaza gönderiliyor',
 			'scanner.title' => 'QR kodunu tara',
-			'scanner.notGlitchCode' => 'Glitch kodu değil',
+			'scanner.notGlitchCode' => '${_root.appName} kodu değil',
 			'scanner.connecting' => 'Bağlanıyor',
 			'onboarding.addServers.title' => 'Sunucu ekle',
 			'onboarding.addServers.pasteLink' => 'Bağlantı veya yapılandırma yapıştır',

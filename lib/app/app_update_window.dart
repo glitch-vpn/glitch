@@ -58,7 +58,7 @@ Future<bool> showAppUpdateWindowForNotice(
   return showAppUpdateWindow(context, ref, release);
 }
 
-/// K47's window, F13's news kind: «Glitch VPN 1.4.0», what is installed, the
+/// K47's window, F13's news kind: «Glitch 1.4.0», what is installed, the
 /// release's notes and where Update leads. The security fix takes the warning
 /// tone and F5's line. Resolves true when Update was chosen.
 Future<bool> showAppUpdateWindow(

@@ -1110,7 +1110,7 @@
   },
   "scanner": {
     "title": "Escanear código QR",
-    "notGlitchCode": "No es un código de Glitch",
+    "notGlitchCode": "No es un código de @:appName",
     "connecting": "Conectando"
   },
   "onboarding": {
