@@ -4,7 +4,7 @@ Domain: repo, release
 Kind: decision
 Weight: gets in the way
 Found: 2026-12-08, the person (free CI for public repositories; «до v1 можем сделать паблик»)
-Related: B-0647, B-0014, B-0158, B-0159
+Related: B-0647, B-0014, B-0158, B-0159, B-0685
 
 ## What happens
 The app's repository is private. GitHub Actions on a private repository has a monthly quota (2,000 minutes, Windows
@@ -31,8 +31,9 @@ release-only items stay on B-0647 (licences, Google Play, the first tag).
    with a checkout of the fork; the release workflow's signing secrets only on tags), least `permissions:`, and the
    merge's full suite moved to CI (`merge_task --remote`: the light checks here, the tests and goldens on a pushed
    check branch, `oss` fast-forwarded on green).
-5. For an outside reader: README and CONTRIBUTING (how to build, how to run the tests, where the rules live:
-   AGENTS.md, `docs/map/`), LICENSE (GPL-3.0, present), a SECURITY note (how to report privately).
+5. For an outside reader (B-0685): README and CONTRIBUTING (how to build, how to run the tests, where the rules live:
+   AGENTS.md, `docs/map/`), LICENSE (MPL-2.0 for the sources, present; the shipped binary is a GPL-3.0 combined work,
+   `docs/map/release.md`), a SECURITY note (how to report privately).
 6. The flip: visibility public; `AGENTS.local.md`'s «no remote or cloud agents while the repository is private»
    revisited with the person; the private-card rule (`backlog/private/`) stays.
 
@@ -55,3 +56,39 @@ Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum che
   - the Figma file key of the old design file in the `icons-sync` and `tokens-sync` skills.
 - Not found: subscription links or tokens in URLs in the cards, docs or skills; the provider's domains.
 - Weight: 1.07 GiB packed (B-0647).
+
+## Decision, 2026-12-08 (the person, q129–q137)
+- **A new repository, `glitch-vpn/glitch`, whose history starts at oss's first commit.** `230dc9eb0` (2 Aug 2026,
+  the commit that deleted the old client's obfuscated secrets) becomes the root: the 169 commits of the proprietary
+  client before it go, the 3,550 after it stay with their dates and messages. Every hash changes; filter-repo rewrites
+  the ones in commit messages, and one last commit maps the ones the cards and docs cite.
+  Weighed: right. GitHub keeps unreachable commits and pull-request refs inside a repository, readable by hash and
+  not removable by its owner, so a rewrite inside `glitch-client` would not remove the old client's keys, and those
+  cannot be rotated (the Play Store client is out of the person's hands). All 3,550 commits descend from `230dc9eb0`
+  with no merge, and its tree (512 files) holds no key, address or key-like string.
+- **Every author and committer becomes the person's GitHub noreply address** (`--mailmap`), and this checkout's
+  `user.email` is set to it. Weighed: right; the personal address would be public for good, and the rewrite changes
+  every hash anyway.
+- **Real data is scrubbed across the whole history in the same pass** (`--replace-text`): the AmneziaWG server's
+  address, the home Wi-Fi's name, the provider server's name, the old Figma file's key (the skills and
+  `docs/map/design.md`), the old service's API hosts and TXT scheme in README, the old domain's support address in the
+  design pages. The test phone's adb serial stays. Weighed: right; free in the same pass, and the old API still serves
+  the Play Store client.
+- **Only the last commit's goldens stay in history** (about 411 MB less). Weighed: right; an old commit loses its
+  golden tests and nothing else, and Git LFS has quotas on GitHub even for public repositories.
+- **`glitch-client` is archived and stays private.** Weighed: right; it is the only remote copy of the proprietary
+  history.
+- **Issues on, with a bug template; pull requests accepted under MPL-2.0 with no CLA; Discussions off.** The template
+  asks for the version, the platform and the log, and forbids pasting a subscription link or a config. Weighed: right;
+  clients of this kind keep Issues open and their users paste configs there, and inbound = outbound keeps the licence
+  simple.
+- **Security reports go to GitHub's private vulnerability reporting**, named in SECURITY.md. Weighed: right; no address
+  is published, and only the person sees a report.
+- **When: after B-0672's step B merges, with no agent running.** First B-0685's commits on oss; then the rewrite in a
+  fresh clone (every local branch rewritten in the same pass, the seven with unmerged work among them); then
+  `glitch-vpn/glitch` created private, `main` pushed, gitleaks again over the new history, CI green; then the checkout
+  and its worktrees switched over. Visibility turns Public only at the person's separate word. Weighed: right; a running
+  agent's later commits would land on the old history.
+- **Cloud builders are allowed once the repository is public**; QA on the devices and anything holding keys stays on
+  this machine. Weighed: right; the rule's reason was the repository's privacy, memory on this machine is the binding
+  limit, and neither `backlog/private/` nor `AGENTS.local.md` is in git, so a cloud agent never sees them.

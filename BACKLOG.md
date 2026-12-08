@@ -18,6 +18,7 @@ Streams:
 ## Next
 
 - [B-0684](backlog/B-0684-make-the-repository-public.md) `repo` `release` Make the app's repository public, before v1 (the person)
+  - [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
 - [B-0682](backlog/B-0682-log-network-change-and-reset.md) `vpn` `platform` The log says when the network beneath the tunnel changes and when the core resets its connections (the person)
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
@@ -170,8 +171,10 @@ Streams:
 - [B-0681](backlog/B-0681-logs-copy-cut-share-hangs.md) `app-ui` `platform` Logs' Copy hands over about 115 lines, and Share of a full buffer hangs the app (the person) — 1ad66929
 - [B-0678](backlog/B-0678-tunnel-dead-after-network-change.md) `vpn` `platform` The tunnel stays dead for minutes after the phone changes networks (the person) — f7d95e27
 - [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app asks the core which engine carries a link, instead of keeping a copy of its rules — 9eed42f8
-- [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra — c9e033f6
-- [B-0668](backlog/B-0668-mihomo-splithttp-dials-tcp.md) `vpn` A VLESS link with type splithttp dials plain TCP on mihomo — c9e033f6
+- [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
+ — c9e033f6
+- [B-0668](backlog/B-0668-mihomo-splithttp-dials-tcp.md) `vpn` A VLESS link with type splithttp dials plain TCP on mihomo
+ — c9e033f6
 - [B-0674](backlog/B-0674-mihomo-reality-without-key-sends-uuid.md) `vpn` On mihomo a VLESS REALITY link without its public key sends the UUID to the camouflage site — c9e033f6
 - [B-0677](backlog/B-0677-later-hop-download-leg-direct.md) `vpn` A later chain hop's xhttp download leg can leave from the device — c9e033f6
 - [B-0675](backlog/B-0675-protocol-line-shows-security.md) `app-ui` `data` `copy` The protocol line shows the link's security, not only its transport (the person) — 97c8e9dd
