@@ -4,7 +4,7 @@ Domain: release, repo
 Kind: decision
 Weight: blocks a release
 Found: 2026-12-03, the person asked whether a skill covers the release before going public
-Related: B-0611
+Related: B-0611, B-0684
 
 ## What happens
 
@@ -33,6 +33,10 @@ A checklist walked once before the cut-over, each item ticked here with its comm
 
 A card rather than a skill: it happens once.
 
+
+2026-12-08: the repository goes public before v1 (the person); the history, secrets, branches, README and CI items
+moved to B-0684, which is walked first. This card keeps what the first release itself needs: licences, Google
+Play, the proprietary leftovers and the first tag.
 ## Before the first release: the repository's weight (2026-12-05, the person)
 Measured 5 Dec 2026: the packed repository is 1.07 GiB, of which 11,275 historical golden blobs are 411 MB; the
 current goldens are 1,853 files, 76 MB. GitHub takes it (no file near 100 MB; it recommends under 1 GB), but a public
