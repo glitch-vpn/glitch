@@ -19,7 +19,8 @@ final _server = LiveNode(
   name: 'Amsterdam 1',
   countryCode: 'nl',
   protocol: ServerProtocol.vless,
-  rawLink: 'vless://uuid@fasgot.example.com:443?security=reality&type=xhttp',
+  rawLink:
+      'vless://uuid@amsterdam1.example.net:443?security=reality&type=xhttp',
   transport: 'xhttp',
   provider: subscriptionProvider(2, 'Example VPN'),
 );

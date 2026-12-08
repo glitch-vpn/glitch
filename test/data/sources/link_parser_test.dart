@@ -39,7 +39,7 @@ const _vlessReality =
 
 const _vlessXhttp =
     'vless://$_uuid@mirror-xhttp.example.net:443'
-    '?type=xhttp&security=reality&encryption=none&fp=chrome#Amsterdam 1';
+    '?type=xhttp&security=reality&encryption=none&fp=chrome#Amsterdam%201';
 
 void main() {
   group('a clash document pasted as a blob', () {

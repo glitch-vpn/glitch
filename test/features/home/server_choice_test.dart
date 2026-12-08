@@ -76,7 +76,7 @@ void main() {
   group('a search', () {
     final server = savedServer(
       1,
-      'Amsterdam 1 Amsterdam',
+      'Amsterdam 1',
       countryCode: 'nl',
     ).copyWith(transport: const Value('xhttp'));
 
@@ -98,8 +98,8 @@ void main() {
     });
 
     test('needs every word to match', () {
-      expect(serverMatchesQuery(server, 'fasgot xhttp'), isTrue);
-      expect(serverMatchesQuery(server, 'fasgot hysteria2'), isFalse);
+      expect(serverMatchesQuery(server, 'amsterdam xhttp'), isTrue);
+      expect(serverMatchesQuery(server, 'amsterdam hysteria2'), isFalse);
     });
 
     test('matches everything when it is empty', () {

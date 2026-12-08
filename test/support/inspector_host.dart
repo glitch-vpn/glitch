@@ -48,7 +48,7 @@ final inspectorProviders = [
   ProviderWithServers(
     provider: subscriptionProvider(3, 'Example VPN'),
     servers: [
-      savedServer(5, 'Amsterdam 1 Amsterdam 2', countryCode: 'nl', providerId: 3),
+      savedServer(5, 'Amsterdam 1', countryCode: 'nl', providerId: 3),
       savedServer(6, 'Mug Helsinki 4', countryCode: 'fi', providerId: 3),
       savedServer(7, 'Ragadas Frankfurt', countryCode: 'de', providerId: 3),
     ],
@@ -59,11 +59,11 @@ final inspectorRuleGroups = [
   ruleGroupWithRules(
     targets: {
       9: const RouteTarget.chain([
-        RouteHop(serverId: 5, label: 'Amsterdam 1 Amsterdam 2'),
+        RouteHop(serverId: 5, label: 'Amsterdam 1'),
         RouteHop(serverId: 6, label: 'Mug Helsinki 4'),
       ]),
       10: const RouteTarget.chain([
-        RouteHop(serverId: 5, label: 'Amsterdam 1 Amsterdam 2'),
+        RouteHop(serverId: 5, label: 'Amsterdam 1'),
         RouteHop(serverId: 6, label: 'Mug Helsinki 4'),
         RouteHop(serverId: 7, label: 'Ragadas Frankfurt'),
       ]),

@@ -61,7 +61,7 @@ final _groups = [
   ProviderWithServers(
     provider: _example,
     servers: [
-      _server(40, 'Amsterdam 1 Amsterdam 2', 'nl', 87, security: 'reality'),
+      _server(40, 'Amsterdam 1', 'nl', 87, security: 'reality'),
       _server(
         41,
         'Sindre Germany',

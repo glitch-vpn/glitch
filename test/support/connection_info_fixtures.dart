@@ -13,7 +13,7 @@ import 'fixtures.dart';
 /// K22's sample: a VLESS server over XHTTP and TLS with the tunnel up.
 ConnectionInfo connectedInfo({
   String name = 'Amsterdam 1',
-  String host = 'fasgot.example.com',
+  String host = 'amsterdam1.example.net',
 }) => ConnectionInfo(
   phase: ConnectionPhase.connected,
   node: LiveNode(

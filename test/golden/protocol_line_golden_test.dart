@@ -117,7 +117,7 @@ void main() {
                             )
                             in [
                               (
-                                'Amsterdam 1 Amsterdam Premium 2',
+                                'Amsterdam 1',
                                 'nl',
                                 ServerProtocol.vless,
                                 'xhttp',
@@ -144,7 +144,7 @@ void main() {
                                 null,
                               ),
                               (
-                                'Amsterdam 1 Amsterdam 2',
+                                'Amsterdam 2',
                                 'nl',
                                 ServerProtocol.vless,
                                 'tcp',

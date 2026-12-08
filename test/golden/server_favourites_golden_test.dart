@@ -90,7 +90,7 @@ List<ProviderWithServers> _groups({
     servers: [
       _server(
         40,
-        'Amsterdam 1 Amsterdam 2',
+        'Amsterdam 1',
         'nl',
         87,
         2,
@@ -117,7 +117,7 @@ List<ProviderWithServers> _groups({
       (5, 'Not A VPN'),
       (6, 'StreamGuard VPN'),
       (7, 'PrivacyLink'),
-      (8, 'Amsterdam 1'),
+      (8, 'Harbor VPN'),
       (9, 'Mug VPN'),
     ])
       ProviderWithServers(

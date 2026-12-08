@@ -55,7 +55,7 @@ Widget _home(
   final desktopScope = mode.isDesktopScope;
   final button = SelectServerButton(
     mode: mode,
-    title: connected ? 'Amsterdam 1' : 'Amsterdam 1',
+    title: 'Amsterdam 1',
     countryCode: subscription ? 'nl' : null,
     provider: subscription ? 'Example VPN' : 'My own servers',
     pingMilliseconds: connected ? 87 : 1200,
@@ -213,7 +213,7 @@ void main() {
                 children: [
                   SelectServerButton(
                     mode: mode,
-                    title: 'Amsterdam 1',
+                    title: 'Rotterdam 1',
                     countryCode: 'nl',
                     provider: 'Example VPN',
                     pingMilliseconds: 1200,
