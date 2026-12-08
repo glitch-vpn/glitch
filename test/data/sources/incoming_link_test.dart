@@ -415,7 +415,7 @@ void main() {
     for (final value in [
       'happ://add/https://sub.example.invalid/t',
       'incy://import/https://sub.example.invalid/t',
-      'glitch://import/https://sub.example.invalid/t',
+      'glitchvpn://import/https://sub.example.invalid/t',
       '://import/https://sub.example.invalid/t',
       'https://sub.example.invalid/t',
       'glitch://',
