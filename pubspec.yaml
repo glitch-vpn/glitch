@@ -1,3 +1,5 @@
+# licenceRegistryPackage in lib/features/licences/data/licence_catalogue.dart
+# is this name. The catalogue test reads the line.
 name: glitch
 description: "Glitch, a VPN client."
 publish_to: 'none'

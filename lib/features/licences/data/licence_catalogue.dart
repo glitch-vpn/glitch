@@ -109,9 +109,10 @@ class LicenceCatalogue {
   final Map<LicenceGroup, List<LicenceItem>> groups;
 }
 
-/// The registry's own package for the app's sources: its text is the root
-/// `LICENSE`, which the App row already holds.
-const _appPackageName = 'glitch_vpn';
+/// The pubspec `name:` (`pubspec.yaml`). Flutter's licence registry files the
+/// root `LICENSE` under it, and the App row already holds that text. The
+/// catalogue test reads the pubspec line.
+const licenceRegistryPackage = 'glitch';
 
 /// Reads [entries] and groups them. A component of [licensedComponents] keeps
 /// its place and its licence name; every other package is a Flutter package and
@@ -147,7 +148,7 @@ Future<LicenceCatalogue> readLicenceCatalogue(
   }
 
   for (final MapEntry(key: name, value: held) in byPackage.entries) {
-    if (known.containsKey(name) || name == _appPackageName) continue;
+    if (known.containsKey(name) || name == licenceRegistryPackage) continue;
     groups[LicenceGroup.packages]!.add(LicenceItem(name: name, entries: held));
   }
   groups[LicenceGroup.packages]!.sort(

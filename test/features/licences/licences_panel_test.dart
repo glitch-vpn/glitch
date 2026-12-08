@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -72,9 +74,16 @@ void main() {
     test(
       'leaves the app out of the packages: its row is the App group',
       () async {
-        final catalogue = await catalogueOf(const [
-          LicenseEntryWithLineBreaks(['glitch_vpn'], 'Mozilla Public License'),
-          LicenseEntryWithLineBreaks(['other'], 'Some terms.'),
+        final pubspecName =
+            RegExp(
+              r'^name:\s*(\S+)',
+              multiLine: true,
+            ).firstMatch(File('pubspec.yaml').readAsStringSync())!.group(1)!;
+        expect(licenceRegistryPackage, pubspecName);
+
+        final catalogue = await catalogueOf([
+          LicenseEntryWithLineBreaks([pubspecName], 'Mozilla Public License'),
+          const LicenseEntryWithLineBreaks(['other'], 'Some terms.'),
         ]);
 
         expect(catalogue.groups[LicenceGroup.packages]!.map((p) => p.name), [
