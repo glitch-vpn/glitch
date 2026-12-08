@@ -23,7 +23,7 @@ areas:
     checklists: []
 
   - id: release/installer
-    what: The Windows installer — the app, the LocalSystem service, the glitchvpn scheme, removal
+    what: The Windows installer — the app, the LocalSystem service, the glitch scheme, removal
     paths:
       - installer/**
       - assets/banner.bmp

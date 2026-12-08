@@ -94,7 +94,7 @@ areas:
     risk: high
 
   - id: data/deep-links
-    what: The glitchvpn, happ and incy links, what an imported link resolves to, and the size cap a payload is read under
+    what: The glitch, happ and incy links, what an imported link resolves to, and the size cap a payload is read under
     paths:
       - lib/data/sources/deep_link_schemes.dart
       - lib/data/sources/import_link.dart
