@@ -23,33 +23,31 @@ void main() {
     () {
       for (final reason in VpnSystemStart.values) {
         for (final connectOnLaunch in [false, true]) {
-          for (final startWithSystem in [false, true]) {
-            for (final hasServer in [false, true]) {
-              for (final tunnelAlreadyUp in [false, true]) {
-                for (final disconnectedByHand in [false, true]) {
-                  final connects = systemStartConnects(
-                    reason: reason,
-                    connectOnLaunch: connectOnLaunch,
-                    hasServer: hasServer,
-                    tunnelAlreadyUp: tunnelAlreadyUp,
-                    disconnectedByHand: disconnectedByHand,
-                  );
-                  final sticky =
-                      reason == VpnSystemStart.alwaysOn ||
-                      reason == VpnSystemStart.restart;
-                  final expected =
-                      hasServer &&
-                      !tunnelAlreadyUp &&
-                      (sticky || (!disconnectedByHand && connectOnLaunch));
-                  expect(
-                    connects,
-                    expected,
-                    reason:
-                        '$reason launch=$connectOnLaunch '
-                        'start=$startWithSystem server=$hasServer '
-                        'up=$tunnelAlreadyUp hand=$disconnectedByHand',
-                  );
-                }
+          for (final hasServer in [false, true]) {
+            for (final tunnelAlreadyUp in [false, true]) {
+              for (final disconnectedByHand in [false, true]) {
+                final connects = systemStartConnects(
+                  reason: reason,
+                  connectOnLaunch: connectOnLaunch,
+                  hasServer: hasServer,
+                  tunnelAlreadyUp: tunnelAlreadyUp,
+                  disconnectedByHand: disconnectedByHand,
+                );
+                final sticky =
+                    reason == VpnSystemStart.alwaysOn ||
+                    reason == VpnSystemStart.restart;
+                final expected =
+                    hasServer &&
+                    !tunnelAlreadyUp &&
+                    (sticky || (!disconnectedByHand && connectOnLaunch));
+                expect(
+                  connects,
+                  expected,
+                  reason:
+                      '$reason launch=$connectOnLaunch '
+                      'server=$hasServer '
+                      'up=$tunnelAlreadyUp hand=$disconnectedByHand',
+                );
               }
             }
           }
