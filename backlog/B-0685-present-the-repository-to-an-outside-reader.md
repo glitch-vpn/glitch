@@ -63,3 +63,11 @@ page, and its link goes into the README and the issue templates.
   others do not, the moving glitch and the visor, stand still on it. GitHub shows animated images in a README (SVG with
   CSS animation, GIF, WebP), so motion costs file size (kept to about 2 MB), a still frame for the link preview, which
   Telegram and X do not animate, and a still for readers who turned motion off.
+
+## Decision, 2026-12-08 (the person, round 4)
+- **All four directions were one idea, the wordmark beside the mascot, and the person called it out: the banner was
+  never looked at from another angle.** The coordinator's seeds for round 4 put the mascot in three of four. Round 5
+  explores angles the mascot does not lead: the wordmark as the whole image, the app itself, what the client does
+  (made-up config links glitching into the wordmark, or traffic's path), the brand's glitch as texture, and no banner
+  at all (icon, name, badges and a strip of screenshots, as Hiddify and v2rayNG do). The mascot appears in one at most.
+  Weighed: right; the brief, not the designer, narrowed the search.
