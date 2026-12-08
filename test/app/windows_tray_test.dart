@@ -137,12 +137,12 @@ void main() {
       ), words);
       expect(menu.icon, icon);
       expect(menu.status, status);
-      expect(menu.tooltip, 'Glitch VPN\n$status');
+      expect(menu.tooltip, 'Glitch\n$status');
       expect(menu.action, action);
       expect(menu.actionDisconnects, action == 'Disconnect');
       expect(menu.actionEnabled, enabled);
       expect(menu.showWindow, 'Show window');
-      expect(menu.quit, 'Quit Glitch VPN');
+      expect(menu.quit, 'Quit Glitch');
     });
   }
 

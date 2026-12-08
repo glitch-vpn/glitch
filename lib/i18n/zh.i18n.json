@@ -129,7 +129,7 @@
   },
   "home": {
     "exit": {
-      "title": "退出 Glitch VPN？",
+      "title": "退出 Glitch？",
       "body": "VPN 保持开启。",
       "verb": "退出"
     },
@@ -725,7 +725,7 @@
       "description": "更改应用名称和图标",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN",
+      "glitch": "Glitch",
       "confirm": {
         "title": "切换为 $identity？",
         "body": "应用将关闭，VPN 保持开启。",
@@ -880,15 +880,15 @@
     "connect": "连接",
     "disconnect": "断开",
     "showWindow": "显示窗口",
-    "quit": "退出 Glitch VPN",
-    "tooltip": "Glitch VPN\n$status",
+    "quit": "退出 Glitch",
+    "tooltip": "Glitch\n$status",
     "firstClose": {
       "title": "仍在托盘中运行",
       "body": "要退出，请使用托盘图标的菜单。"
     }
   },
   "notification": {
-    "title": "Glitch VPN",
+    "title": "Glitch",
     "channel": "VPN 状态",
     "connecting": "正在连接…",
     "connected": "已连接",
@@ -930,11 +930,11 @@
     "kind": {
       "version": {
         "title": "新版本",
-        "text": "Glitch VPN $version 已推出"
+        "text": "Glitch $version 已推出"
       },
       "security": {
         "title": "安全更新",
-        "text": "Glitch VPN $version 修复了一个安全漏洞"
+        "text": "Glitch $version 修复了一个安全漏洞"
       },
       "ending": {
         "text": {
@@ -1049,8 +1049,8 @@
     "sendToTv": "发送到电视",
     "receiveFromTv": "从电视接收",
     "sendToAnotherDevice": "发送到其他设备",
-    "chooseSendToTv": "在另一台设备上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码",
-    "chooseReceiveFromTv": "在另一台设备上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码",
+    "chooseSendToTv": "在另一台设备上的 Glitch 中选择“发送到电视”，然后输入地址和代码",
+    "chooseReceiveFromTv": "在另一台设备上的 Glitch 中选择“从电视接收”，然后输入地址和代码",
     "scanWithCamera": "用手机相机扫描",
     "sameNetwork": "两台设备在同一网络",
     "address": "地址",
@@ -1113,11 +1113,11 @@
     "otherWays": "其他方式",
     "vpnDisclosure": {
       "title": "VPN 连接",
-      "line": "Glitch VPN 通过 Android 的 VPN 服务连接。",
+      "line": "Glitch 通过 Android 的 VPN 服务连接。",
       "routeTitle": "流量通过所选服务器",
       "routeDescription": "具体哪些流量，由路由规则决定。",
       "telemetryTitle": "无遥测",
-      "telemetryDescription": "Glitch VPN 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。",
+      "telemetryDescription": "Glitch 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。",
       "next": "接下来 Android 会请求你允许连接。"
     },
     "notifications": {
@@ -1129,11 +1129,11 @@
   },
   "linkWarning": {
     "title": "打开此链接？",
-    "line": "这不是 Glitch VPN 的链接。打开风险自负。",
+    "line": "这不是 Glitch 的链接。打开风险自负。",
     "open": "打开"
   },
   "appUpdate": {
-    "title": "Glitch VPN $version",
+    "title": "Glitch $version",
     "installed": "已安装",
     "securityNote": "此版本修复了一个安全漏洞。",
     "later": "稍后",
@@ -1156,13 +1156,13 @@
     "tryAgain": "重试",
     "openRelease": "打开发布页",
     "allow": {
-      "title": "允许从 Glitch VPN 安装",
+      "title": "允许从 Glitch 安装",
       "line": "Android 只会询问一次。打开“允许来自此来源的应用”后返回即可。"
     },
     "openSettings": "打开设置",
     "tvAllow": {
       "line": "Android 只会安装来自已允许应用的更新。",
-      "steps": "打开设置，开启 Glitch VPN，然后按“返回”键。",
+      "steps": "打开设置，开启 Glitch，然后按“返回”键。",
       "where": "如果设置未打开",
       "path": "设置 › 设备偏好设置 › 安全性和限制 › 未知来源"
     }

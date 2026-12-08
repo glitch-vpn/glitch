@@ -1201,11 +1201,11 @@ class Translations$tray$en {
 	/// en: 'Show window'
 	String get showWindow => 'Show window';
 
-	/// en: 'Quit Glitch VPN'
-	String get quit => 'Quit Glitch VPN';
+	/// en: 'Quit Glitch'
+	String get quit => 'Quit Glitch';
 
-	/// en: 'Glitch VPN $status'
-	String tooltip({required Object status}) => 'Glitch VPN\n${status}';
+	/// en: 'Glitch $status'
+	String tooltip({required Object status}) => 'Glitch\n${status}';
 
 	late final Translations$tray$firstClose$en firstClose = Translations$tray$firstClose$en.internal(_root);
 }
@@ -1218,8 +1218,8 @@ class Translations$notification$en {
 
 	// Translations
 
-	/// en: 'Glitch VPN'
-	String get title => 'Glitch VPN';
+	/// en: 'Glitch'
+	String get title => 'Glitch';
 
 	/// en: 'VPN status'
 	String get channel => 'VPN status';
@@ -1460,11 +1460,11 @@ class Translations$deviceLink$en {
 	/// en: 'Send to another device'
 	String get sendToAnotherDevice => 'Send to another device';
 
-	/// en: 'In Glitch VPN on the other device, choose Send to TV and enter the address and code'
-	String get chooseSendToTv => 'In Glitch VPN on the other device, choose Send to TV and enter the address and code';
+	/// en: 'In Glitch on the other device, choose Send to TV and enter the address and code'
+	String get chooseSendToTv => 'In Glitch on the other device, choose Send to TV and enter the address and code';
 
-	/// en: 'In Glitch VPN on the other device, choose Receive from TV and enter the address and code'
-	String get chooseReceiveFromTv => 'In Glitch VPN on the other device, choose Receive from TV and enter the address and code';
+	/// en: 'In Glitch on the other device, choose Receive from TV and enter the address and code'
+	String get chooseReceiveFromTv => 'In Glitch on the other device, choose Receive from TV and enter the address and code';
 
 	/// en: 'Scan with your phone's camera'
 	String get scanWithCamera => 'Scan with your phone\'s camera';
@@ -1617,8 +1617,8 @@ class Translations$linkWarning$en {
 	/// en: 'Open this link?'
 	String get title => 'Open this link?';
 
-	/// en: 'Not a Glitch VPN link. Open at your own risk.'
-	String get line => 'Not a Glitch VPN link. Open at your own risk.';
+	/// en: 'Not a Glitch link. Open at your own risk.'
+	String get line => 'Not a Glitch link. Open at your own risk.';
 
 	/// en: 'Open'
 	String get open => 'Open';
@@ -1632,8 +1632,8 @@ class Translations$appUpdate$en {
 
 	// Translations
 
-	/// en: 'Glitch VPN $version'
-	String title({required Object version}) => 'Glitch VPN ${version}';
+	/// en: 'Glitch $version'
+	String title({required Object version}) => 'Glitch ${version}';
 
 	/// en: 'Installed'
 	String get installed => 'Installed';
@@ -1772,8 +1772,8 @@ class Translations$home$exit$en {
 
 	// Translations
 
-	/// en: 'Exit Glitch VPN?'
-	String get title => 'Exit Glitch VPN?';
+	/// en: 'Exit Glitch?'
+	String get title => 'Exit Glitch?';
 
 	/// en: 'The VPN stays on.'
 	String get body => 'The VPN stays on.';
@@ -2586,8 +2586,8 @@ class Translations$settings$mimic$en {
 	/// en: 'Easy Cam'
 	String get camera => 'Easy Cam';
 
-	/// en: 'Glitch VPN'
-	String get glitch => 'Glitch VPN';
+	/// en: 'Glitch'
+	String get glitch => 'Glitch';
 
 	late final Translations$settings$mimic$confirm$en confirm = Translations$settings$mimic$confirm$en.internal(_root);
 }
@@ -3132,8 +3132,8 @@ class Translations$onboarding$vpnDisclosure$en {
 	/// en: 'VPN connection'
 	String get title => 'VPN connection';
 
-	/// en: 'Glitch VPN connects through Android's VPN service.'
-	String get line => 'Glitch VPN connects through Android\'s VPN service.';
+	/// en: 'Glitch connects through Android's VPN service.'
+	String get line => 'Glitch connects through Android\'s VPN service.';
 
 	/// en: 'Traffic goes through the server you chose'
 	String get routeTitle => 'Traffic goes through the server you chose';
@@ -3144,8 +3144,8 @@ class Translations$onboarding$vpnDisclosure$en {
 	/// en: 'No telemetry'
 	String get telemetryTitle => 'No telemetry';
 
-	/// en: 'Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.'
-	String get telemetryDescription => 'Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.';
+	/// en: 'Glitch reports nothing about you. Whoever runs the server sees the traffic it carries.'
+	String get telemetryDescription => 'Glitch reports nothing about you. Whoever runs the server sees the traffic it carries.';
 
 	/// en: 'Android asks you to allow the connection next.'
 	String get next => 'Android asks you to allow the connection next.';
@@ -3216,8 +3216,8 @@ class Translations$appUpdate$allow$en {
 
 	// Translations
 
-	/// en: 'Allow installs from Glitch VPN'
-	String get title => 'Allow installs from Glitch VPN';
+	/// en: 'Allow installs from Glitch'
+	String get title => 'Allow installs from Glitch';
 
 	/// en: 'Android asks once. Turn on Allow from this source, then come back.'
 	String get line => 'Android asks once. Turn on Allow from this source, then come back.';
@@ -3234,8 +3234,8 @@ class Translations$appUpdate$tvAllow$en {
 	/// en: 'Android installs updates only from apps you allow.'
 	String get line => 'Android installs updates only from apps you allow.';
 
-	/// en: 'Open settings, turn on Glitch VPN, then press Back.'
-	String get steps => 'Open settings, turn on Glitch VPN, then press Back.';
+	/// en: 'Open settings, turn on Glitch, then press Back.'
+	String get steps => 'Open settings, turn on Glitch, then press Back.';
 
 	/// en: 'If settings do not open'
 	String get where => 'If settings do not open';
@@ -4025,8 +4025,8 @@ class Translations$notificationCentre$kind$version$en {
 	/// en: 'New version'
 	String get title => 'New version';
 
-	/// en: 'Glitch VPN $version is available'
-	String text({required Object version}) => 'Glitch VPN ${version} is available';
+	/// en: 'Glitch $version is available'
+	String text({required Object version}) => 'Glitch ${version} is available';
 }
 
 // Path: notificationCentre.kind.security
@@ -4040,8 +4040,8 @@ class Translations$notificationCentre$kind$security$en {
 	/// en: 'Security update'
 	String get title => 'Security update';
 
-	/// en: 'Glitch VPN $version fixes a security issue'
-	String text({required Object version}) => 'Glitch VPN ${version} fixes a security issue';
+	/// en: 'Glitch $version fixes a security issue'
+	String text({required Object version}) => 'Glitch ${version} fixes a security issue';
 }
 
 // Path: notificationCentre.kind.ending
@@ -4250,7 +4250,7 @@ extension on Translations {
 			'record.engine' => 'Engine',
 			'record.copyJson' => 'Copy JSON',
 			'record.notReported' => ({required Object engine}) => 'Not reported by ${engine}',
-			'home.exit.title' => 'Exit Glitch VPN?',
+			'home.exit.title' => 'Exit Glitch?',
 			'home.exit.body' => 'The VPN stays on.',
 			'home.exit.verb' => 'Exit',
 			'home.balancer' => 'Balancer',
@@ -4664,7 +4664,7 @@ extension on Translations {
 			'settings.mimic.description' => 'Changes the app\'s name and icon',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
-			'settings.mimic.glitch' => 'Glitch VPN',
+			'settings.mimic.glitch' => 'Glitch',
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Switch to ${identity}?',
 			_ => null,
 		} ?? switch (path) {
@@ -4778,11 +4778,11 @@ extension on Translations {
 			'tray.connect' => 'Connect',
 			'tray.disconnect' => 'Disconnect',
 			'tray.showWindow' => 'Show window',
-			'tray.quit' => 'Quit Glitch VPN',
-			'tray.tooltip' => ({required Object status}) => 'Glitch VPN\n${status}',
+			'tray.quit' => 'Quit Glitch',
+			'tray.tooltip' => ({required Object status}) => 'Glitch\n${status}',
 			'tray.firstClose.title' => 'Still running in the tray',
 			'tray.firstClose.body' => 'To quit, use the tray icon\'s menu.',
-			'notification.title' => 'Glitch VPN',
+			'notification.title' => 'Glitch',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
 			'notification.connected' => 'Connected',
@@ -4812,9 +4812,9 @@ extension on Translations {
 			'notificationCentre.group.today' => 'Today',
 			'notificationCentre.group.thisWeek' => 'This week',
 			'notificationCentre.kind.version.title' => 'New version',
-			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch VPN ${version} is available',
+			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch ${version} is available',
 			'notificationCentre.kind.security.title' => 'Security update',
-			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch VPN ${version} fixes a security issue',
+			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch ${version} fixes a security issue',
 			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This subscription ends in a day, on ${date}', other: 'This subscription ends in ${n} days, on ${date}', ), 
 			'notificationCentre.kind.refused.text' => 'Couldn\'t update the subscription',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
@@ -4891,8 +4891,8 @@ extension on Translations {
 			'deviceLink.sendToTv' => 'Send to TV',
 			'deviceLink.receiveFromTv' => 'Receive from TV',
 			'deviceLink.sendToAnotherDevice' => 'Send to another device',
-			'deviceLink.chooseSendToTv' => 'In Glitch VPN on the other device, choose Send to TV and enter the address and code',
-			'deviceLink.chooseReceiveFromTv' => 'In Glitch VPN on the other device, choose Receive from TV and enter the address and code',
+			'deviceLink.chooseSendToTv' => 'In Glitch on the other device, choose Send to TV and enter the address and code',
+			'deviceLink.chooseReceiveFromTv' => 'In Glitch on the other device, choose Receive from TV and enter the address and code',
 			'deviceLink.scanWithCamera' => 'Scan with your phone\'s camera',
 			'deviceLink.sameNetwork' => 'Same network on both devices',
 			'deviceLink.address' => 'Address',
@@ -4940,20 +4940,20 @@ extension on Translations {
 			'onboarding.mode.advanced' => 'Advanced',
 			'onboarding.otherWays' => 'Other ways',
 			'onboarding.vpnDisclosure.title' => 'VPN connection',
-			'onboarding.vpnDisclosure.line' => 'Glitch VPN connects through Android\'s VPN service.',
+			'onboarding.vpnDisclosure.line' => 'Glitch connects through Android\'s VPN service.',
 			'onboarding.vpnDisclosure.routeTitle' => 'Traffic goes through the server you chose',
 			'onboarding.vpnDisclosure.routeDescription' => 'Your routing rules decide which traffic.',
 			'onboarding.vpnDisclosure.telemetryTitle' => 'No telemetry',
-			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.',
+			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch reports nothing about you. Whoever runs the server sees the traffic it carries.',
 			'onboarding.vpnDisclosure.next' => 'Android asks you to allow the connection next.',
 			'onboarding.notifications.title' => 'Notifications',
 			'onboarding.notifications.line' => 'Connection status, announcements, subscription endings and app updates.',
 			'onboarding.notifications.next' => 'Android asks you to allow notifications next.',
 			'onboarding.notifications.dontAskAgain' => 'Don\'t ask again',
 			'linkWarning.title' => 'Open this link?',
-			'linkWarning.line' => 'Not a Glitch VPN link. Open at your own risk.',
+			'linkWarning.line' => 'Not a Glitch link. Open at your own risk.',
 			'linkWarning.open' => 'Open',
-			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',
+			'appUpdate.title' => ({required Object version}) => 'Glitch ${version}',
 			'appUpdate.installed' => 'Installed',
 			'appUpdate.securityNote' => 'This version fixes a security issue.',
 			'appUpdate.later' => 'Later',
@@ -4971,11 +4971,11 @@ extension on Translations {
 			'appUpdate.failed.refused' => 'Android didn\'t install the update.',
 			'appUpdate.tryAgain' => 'Try again',
 			'appUpdate.openRelease' => 'Open release',
-			'appUpdate.allow.title' => 'Allow installs from Glitch VPN',
+			'appUpdate.allow.title' => 'Allow installs from Glitch',
 			'appUpdate.allow.line' => 'Android asks once. Turn on Allow from this source, then come back.',
 			'appUpdate.openSettings' => 'Open settings',
 			'appUpdate.tvAllow.line' => 'Android installs updates only from apps you allow.',
-			'appUpdate.tvAllow.steps' => 'Open settings, turn on Glitch VPN, then press Back.',
+			'appUpdate.tvAllow.steps' => 'Open settings, turn on Glitch, then press Back.',
 			'appUpdate.tvAllow.where' => 'If settings do not open',
 			'appUpdate.tvAllow.path' => 'Settings › Device Preferences › Security & restrictions › Unknown sources',
 			_ => null,

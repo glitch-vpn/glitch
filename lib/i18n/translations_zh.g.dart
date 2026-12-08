@@ -667,8 +667,8 @@ class _Translations$tray$zh extends Translations$tray$en {
 	@override String get connect => '连接';
 	@override String get disconnect => '断开';
 	@override String get showWindow => '显示窗口';
-	@override String get quit => '退出 Glitch VPN';
-	@override String tooltip({required Object status}) => 'Glitch VPN\n${status}';
+	@override String get quit => '退出 Glitch';
+	@override String tooltip({required Object status}) => 'Glitch\n${status}';
 	@override late final _Translations$tray$firstClose$zh firstClose = _Translations$tray$firstClose$zh._(_root);
 }
 
@@ -679,7 +679,7 @@ class _Translations$notification$zh extends Translations$notification$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Glitch VPN';
+	@override String get title => 'Glitch';
 	@override String get channel => 'VPN 状态';
 	@override String get connecting => '正在连接…';
 	@override String get connected => '已连接';
@@ -803,8 +803,8 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String get sendToTv => '发送到电视';
 	@override String get receiveFromTv => '从电视接收';
 	@override String get sendToAnotherDevice => '发送到其他设备';
-	@override String get chooseSendToTv => '在另一台设备上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码';
-	@override String get chooseReceiveFromTv => '在另一台设备上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码';
+	@override String get chooseSendToTv => '在另一台设备上的 Glitch 中选择“发送到电视”，然后输入地址和代码';
+	@override String get chooseReceiveFromTv => '在另一台设备上的 Glitch 中选择“从电视接收”，然后输入地址和代码';
 	@override String get scanWithCamera => '用手机相机扫描';
 	@override String get sameNetwork => '两台设备在同一网络';
 	@override String get address => '地址';
@@ -878,7 +878,7 @@ class _Translations$linkWarning$zh extends Translations$linkWarning$en {
 
 	// Translations
 	@override String get title => '打开此链接？';
-	@override String get line => '这不是 Glitch VPN 的链接。打开风险自负。';
+	@override String get line => '这不是 Glitch 的链接。打开风险自负。';
 	@override String get open => '打开';
 }
 
@@ -889,7 +889,7 @@ class _Translations$appUpdate$zh extends Translations$appUpdate$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required Object version}) => 'Glitch VPN ${version}';
+	@override String title({required Object version}) => 'Glitch ${version}';
 	@override String get installed => '已安装';
 	@override String get securityNote => '此版本修复了一个安全漏洞。';
 	@override String get later => '稍后';
@@ -968,7 +968,7 @@ class _Translations$home$exit$zh extends Translations$home$exit$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '退出 Glitch VPN？';
+	@override String get title => '退出 Glitch？';
 	@override String get body => 'VPN 保持开启。';
 	@override String get verb => '退出';
 }
@@ -1477,7 +1477,7 @@ class _Translations$settings$mimic$zh extends Translations$settings$mimic$en {
 	@override String get description => '更改应用名称和图标';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
-	@override String get glitch => 'Glitch VPN';
+	@override String get glitch => 'Glitch';
 	@override late final _Translations$settings$mimic$confirm$zh confirm = _Translations$settings$mimic$confirm$zh._(_root);
 }
 
@@ -1820,11 +1820,11 @@ class _Translations$onboarding$vpnDisclosure$zh extends Translations$onboarding$
 
 	// Translations
 	@override String get title => 'VPN 连接';
-	@override String get line => 'Glitch VPN 通过 Android 的 VPN 服务连接。';
+	@override String get line => 'Glitch 通过 Android 的 VPN 服务连接。';
 	@override String get routeTitle => '流量通过所选服务器';
 	@override String get routeDescription => '具体哪些流量，由路由规则决定。';
 	@override String get telemetryTitle => '无遥测';
-	@override String get telemetryDescription => 'Glitch VPN 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。';
+	@override String get telemetryDescription => 'Glitch 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。';
 	@override String get next => '接下来 Android 会请求你允许连接。';
 }
 
@@ -1872,7 +1872,7 @@ class _Translations$appUpdate$allow$zh extends Translations$appUpdate$allow$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '允许从 Glitch VPN 安装';
+	@override String get title => '允许从 Glitch 安装';
 	@override String get line => 'Android 只会询问一次。打开“允许来自此来源的应用”后返回即可。';
 }
 
@@ -1884,7 +1884,7 @@ class _Translations$appUpdate$tvAllow$zh extends Translations$appUpdate$tvAllow$
 
 	// Translations
 	@override String get line => 'Android 只会安装来自已允许应用的更新。';
-	@override String get steps => '打开设置，开启 Glitch VPN，然后按“返回”键。';
+	@override String get steps => '打开设置，开启 Glitch，然后按“返回”键。';
 	@override String get where => '如果设置未打开';
 	@override String get path => '设置 › 设备偏好设置 › 安全性和限制 › 未知来源';
 }
@@ -2348,7 +2348,7 @@ class _Translations$notificationCentre$kind$version$zh extends Translations$noti
 
 	// Translations
 	@override String get title => '新版本';
-	@override String text({required Object version}) => 'Glitch VPN ${version} 已推出';
+	@override String text({required Object version}) => 'Glitch ${version} 已推出';
 }
 
 // Path: notificationCentre.kind.security
@@ -2359,7 +2359,7 @@ class _Translations$notificationCentre$kind$security$zh extends Translations$not
 
 	// Translations
 	@override String get title => '安全更新';
-	@override String text({required Object version}) => 'Glitch VPN ${version} 修复了一个安全漏洞';
+	@override String text({required Object version}) => 'Glitch ${version} 修复了一个安全漏洞';
 }
 
 // Path: notificationCentre.kind.ending
@@ -2537,7 +2537,7 @@ extension on TranslationsZh {
 			'record.engine' => '引擎',
 			'record.copyJson' => '复制 JSON',
 			'record.notReported' => ({required Object engine}) => '${engine} 未提供',
-			'home.exit.title' => '退出 Glitch VPN？',
+			'home.exit.title' => '退出 Glitch？',
 			'home.exit.body' => 'VPN 保持开启。',
 			'home.exit.verb' => '退出',
 			'home.balancer' => '负载均衡',
@@ -2951,7 +2951,7 @@ extension on TranslationsZh {
 			'settings.mimic.description' => '更改应用名称和图标',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
-			'settings.mimic.glitch' => 'Glitch VPN',
+			'settings.mimic.glitch' => 'Glitch',
 			'settings.mimic.confirm.title' => ({required Object identity}) => '切换为 ${identity}？',
 			_ => null,
 		} ?? switch (path) {
@@ -3065,11 +3065,11 @@ extension on TranslationsZh {
 			'tray.connect' => '连接',
 			'tray.disconnect' => '断开',
 			'tray.showWindow' => '显示窗口',
-			'tray.quit' => '退出 Glitch VPN',
-			'tray.tooltip' => ({required Object status}) => 'Glitch VPN\n${status}',
+			'tray.quit' => '退出 Glitch',
+			'tray.tooltip' => ({required Object status}) => 'Glitch\n${status}',
 			'tray.firstClose.title' => '仍在托盘中运行',
 			'tray.firstClose.body' => '要退出，请使用托盘图标的菜单。',
-			'notification.title' => 'Glitch VPN',
+			'notification.title' => 'Glitch',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',
 			'notification.connected' => '已连接',
@@ -3099,9 +3099,9 @@ extension on TranslationsZh {
 			'notificationCentre.group.today' => '今天',
 			'notificationCentre.group.thisWeek' => '本周',
 			'notificationCentre.kind.version.title' => '新版本',
-			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch VPN ${version} 已推出',
+			'notificationCentre.kind.version.text' => ({required Object version}) => 'Glitch ${version} 已推出',
 			'notificationCentre.kind.security.title' => '安全更新',
-			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch VPN ${version} 修复了一个安全漏洞',
+			'notificationCentre.kind.security.text' => ({required Object version}) => 'Glitch ${version} 修复了一个安全漏洞',
 			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '此订阅将在 ${n} 天后（${date}）到期', ), 
 			'notificationCentre.kind.refused.text' => '无法更新订阅',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
@@ -3178,8 +3178,8 @@ extension on TranslationsZh {
 			'deviceLink.sendToTv' => '发送到电视',
 			'deviceLink.receiveFromTv' => '从电视接收',
 			'deviceLink.sendToAnotherDevice' => '发送到其他设备',
-			'deviceLink.chooseSendToTv' => '在另一台设备上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码',
-			'deviceLink.chooseReceiveFromTv' => '在另一台设备上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码',
+			'deviceLink.chooseSendToTv' => '在另一台设备上的 Glitch 中选择“发送到电视”，然后输入地址和代码',
+			'deviceLink.chooseReceiveFromTv' => '在另一台设备上的 Glitch 中选择“从电视接收”，然后输入地址和代码',
 			'deviceLink.scanWithCamera' => '用手机相机扫描',
 			'deviceLink.sameNetwork' => '两台设备在同一网络',
 			'deviceLink.address' => '地址',
@@ -3227,20 +3227,20 @@ extension on TranslationsZh {
 			'onboarding.mode.advanced' => '高级',
 			'onboarding.otherWays' => '其他方式',
 			'onboarding.vpnDisclosure.title' => 'VPN 连接',
-			'onboarding.vpnDisclosure.line' => 'Glitch VPN 通过 Android 的 VPN 服务连接。',
+			'onboarding.vpnDisclosure.line' => 'Glitch 通过 Android 的 VPN 服务连接。',
 			'onboarding.vpnDisclosure.routeTitle' => '流量通过所选服务器',
 			'onboarding.vpnDisclosure.routeDescription' => '具体哪些流量，由路由规则决定。',
 			'onboarding.vpnDisclosure.telemetryTitle' => '无遥测',
-			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch VPN 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。',
+			'onboarding.vpnDisclosure.telemetryDescription' => 'Glitch 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。',
 			'onboarding.vpnDisclosure.next' => '接下来 Android 会请求你允许连接。',
 			'onboarding.notifications.title' => '通知',
 			'onboarding.notifications.line' => '连接状态、公告、订阅到期和应用更新。',
 			'onboarding.notifications.next' => '接下来 Android 会请求你允许通知。',
 			'onboarding.notifications.dontAskAgain' => '不再询问',
 			'linkWarning.title' => '打开此链接？',
-			'linkWarning.line' => '这不是 Glitch VPN 的链接。打开风险自负。',
+			'linkWarning.line' => '这不是 Glitch 的链接。打开风险自负。',
 			'linkWarning.open' => '打开',
-			'appUpdate.title' => ({required Object version}) => 'Glitch VPN ${version}',
+			'appUpdate.title' => ({required Object version}) => 'Glitch ${version}',
 			'appUpdate.installed' => '已安装',
 			'appUpdate.securityNote' => '此版本修复了一个安全漏洞。',
 			'appUpdate.later' => '稍后',
@@ -3258,11 +3258,11 @@ extension on TranslationsZh {
 			'appUpdate.failed.refused' => 'Android 未安装此更新。',
 			'appUpdate.tryAgain' => '重试',
 			'appUpdate.openRelease' => '打开发布页',
-			'appUpdate.allow.title' => '允许从 Glitch VPN 安装',
+			'appUpdate.allow.title' => '允许从 Glitch 安装',
 			'appUpdate.allow.line' => 'Android 只会询问一次。打开“允许来自此来源的应用”后返回即可。',
 			'appUpdate.openSettings' => '打开设置',
 			'appUpdate.tvAllow.line' => 'Android 只会安装来自已允许应用的更新。',
-			'appUpdate.tvAllow.steps' => '打开设置，开启 Glitch VPN，然后按“返回”键。',
+			'appUpdate.tvAllow.steps' => '打开设置，开启 Glitch，然后按“返回”键。',
 			'appUpdate.tvAllow.where' => '如果设置未打开',
 			'appUpdate.tvAllow.path' => '设置 › 设备偏好设置 › 安全性和限制 › 未知来源',
 			_ => null,

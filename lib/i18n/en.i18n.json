@@ -131,7 +131,7 @@
   },
   "home": {
     "exit": {
-      "title": "Exit Glitch VPN?",
+      "title": "Exit Glitch?",
       "body": "The VPN stays on.",
       "verb": "Exit"
     },
@@ -736,7 +736,7 @@
       "description": "Changes the app's name and icon",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN",
+      "glitch": "Glitch",
       "confirm": {
         "title": "Switch to $identity?",
         "body": "The app closes. The VPN stays on.",
@@ -895,15 +895,15 @@
     "connect": "Connect",
     "disconnect": "Disconnect",
     "showWindow": "Show window",
-    "quit": "Quit Glitch VPN",
-    "tooltip": "Glitch VPN\n$status",
+    "quit": "Quit Glitch",
+    "tooltip": "Glitch\n$status",
     "firstClose": {
       "title": "Still running in the tray",
       "body": "To quit, use the tray icon's menu."
     }
   },
   "notification": {
-    "title": "Glitch VPN",
+    "title": "Glitch",
     "channel": "VPN status",
     "connecting": "Connecting…",
     "connected": "Connected",
@@ -946,11 +946,11 @@
     "kind": {
       "version": {
         "title": "New version",
-        "text": "Glitch VPN $version is available"
+        "text": "Glitch $version is available"
       },
       "security": {
         "title": "Security update",
-        "text": "Glitch VPN $version fixes a security issue"
+        "text": "Glitch $version fixes a security issue"
       },
       "ending": {
         "text": {
@@ -1067,8 +1067,8 @@
     "sendToTv": "Send to TV",
     "receiveFromTv": "Receive from TV",
     "sendToAnotherDevice": "Send to another device",
-    "chooseSendToTv": "In Glitch VPN on the other device, choose Send to TV and enter the address and code",
-    "chooseReceiveFromTv": "In Glitch VPN on the other device, choose Receive from TV and enter the address and code",
+    "chooseSendToTv": "In Glitch on the other device, choose Send to TV and enter the address and code",
+    "chooseReceiveFromTv": "In Glitch on the other device, choose Receive from TV and enter the address and code",
     "scanWithCamera": "Scan with your phone's camera",
     "sameNetwork": "Same network on both devices",
     "address": "Address",
@@ -1133,11 +1133,11 @@
     "otherWays": "Other ways",
     "vpnDisclosure": {
       "title": "VPN connection",
-      "line": "Glitch VPN connects through Android's VPN service.",
+      "line": "Glitch connects through Android's VPN service.",
       "routeTitle": "Traffic goes through the server you chose",
       "routeDescription": "Your routing rules decide which traffic.",
       "telemetryTitle": "No telemetry",
-      "telemetryDescription": "Glitch VPN reports nothing about you. Whoever runs the server sees the traffic it carries.",
+      "telemetryDescription": "Glitch reports nothing about you. Whoever runs the server sees the traffic it carries.",
       "next": "Android asks you to allow the connection next."
     },
     "notifications": {
@@ -1149,11 +1149,11 @@
   },
   "linkWarning": {
     "title": "Open this link?",
-    "line": "Not a Glitch VPN link. Open at your own risk.",
+    "line": "Not a Glitch link. Open at your own risk.",
     "open": "Open"
   },
   "appUpdate": {
-    "title": "Glitch VPN $version",
+    "title": "Glitch $version",
     "installed": "Installed",
     "securityNote": "This version fixes a security issue.",
     "later": "Later",
@@ -1176,13 +1176,13 @@
     "tryAgain": "Try again",
     "openRelease": "Open release",
     "allow": {
-      "title": "Allow installs from Glitch VPN",
+      "title": "Allow installs from Glitch",
       "line": "Android asks once. Turn on Allow from this source, then come back."
     },
     "openSettings": "Open settings",
     "tvAllow": {
       "line": "Android installs updates only from apps you allow.",
-      "steps": "Open settings, turn on Glitch VPN, then press Back.",
+      "steps": "Open settings, turn on Glitch, then press Back.",
       "where": "If settings do not open",
       "path": "Settings › Device Preferences › Security & restrictions › Unknown sources"
     }

@@ -129,7 +129,7 @@
   },
   "home": {
     "exit": {
-      "title": "Glitch VPN'den çıkılsın mı?",
+      "title": "Glitch'ten çıkılsın mı?",
       "body": "VPN açık kalır.",
       "verb": "Çık"
     },
@@ -726,7 +726,7 @@
       "description": "Uygulamanın adını ve simgesini değiştirir",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN",
+      "glitch": "Glitch",
       "confirm": {
         "title": "Şuna geçilsin mi: $identity?",
         "body": "Uygulama kapanır. VPN açık kalır.",
@@ -881,15 +881,15 @@
     "connect": "Bağlan",
     "disconnect": "Kes",
     "showWindow": "Pencereyi göster",
-    "quit": "Glitch VPN'den çık",
-    "tooltip": "Glitch VPN\n$status",
+    "quit": "Glitch'ten çık",
+    "tooltip": "Glitch\n$status",
     "firstClose": {
       "title": "Tepside çalışmaya devam ediyor",
       "body": "Çıkmak için tepsi simgesinin menüsünü kullanın."
     }
   },
   "notification": {
-    "title": "Glitch VPN",
+    "title": "Glitch",
     "channel": "VPN durumu",
     "connecting": "Bağlanıyor…",
     "connected": "Bağlandı",
@@ -931,11 +931,11 @@
     "kind": {
       "version": {
         "title": "Yeni sürüm",
-        "text": "Glitch VPN $version sürümü kullanıma hazır"
+        "text": "Glitch $version sürümü kullanıma hazır"
       },
       "security": {
         "title": "Güvenlik güncellemesi",
-        "text": "Glitch VPN $version bir güvenlik açığını kapatıyor"
+        "text": "Glitch $version bir güvenlik açığını kapatıyor"
       },
       "ending": {
         "text": {
@@ -1050,8 +1050,8 @@
     "sendToTv": "TV'ye gönder",
     "receiveFromTv": "TV'den al",
     "sendToAnotherDevice": "Başka cihaza gönder",
-    "chooseSendToTv": "Diğer cihazdaki Glitch VPN'de “TV'ye gönder” seçin, ardından adresi ve kodu girin",
-    "chooseReceiveFromTv": "Diğer cihazdaki Glitch VPN'de “TV'den al” seçin, ardından adresi ve kodu girin",
+    "chooseSendToTv": "Diğer cihazdaki Glitch'te “TV'ye gönder” seçin, ardından adresi ve kodu girin",
+    "chooseReceiveFromTv": "Diğer cihazdaki Glitch'te “TV'den al” seçin, ardından adresi ve kodu girin",
     "scanWithCamera": "Telefonunuzun kamerasıyla tarayın",
     "sameNetwork": "İki cihaz da aynı ağda",
     "address": "Adres",
@@ -1114,11 +1114,11 @@
     "otherWays": "Diğer yollar",
     "vpnDisclosure": {
       "title": "VPN bağlantısı",
-      "line": "Glitch VPN, Android'in VPN hizmeti üzerinden bağlanır.",
+      "line": "Glitch, Android'in VPN hizmeti üzerinden bağlanır.",
       "routeTitle": "Trafik seçilen sunucu üzerinden geçer",
       "routeDescription": "Hangi trafiğin geçeceğine yönlendirme kuralları karar verir.",
       "telemetryTitle": "Telemetri yok",
-      "telemetryDescription": "Glitch VPN hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.",
+      "telemetryDescription": "Glitch hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.",
       "next": "Ardından Android bağlantıya izin vermenizi isteyecek."
     },
     "notifications": {
@@ -1130,11 +1130,11 @@
   },
   "linkWarning": {
     "title": "Bu bağlantı açılsın mı?",
-    "line": "Bu bir Glitch VPN bağlantısı değil. Kendi sorumluluğunuzda açın.",
+    "line": "Bu bir Glitch bağlantısı değil. Kendi sorumluluğunuzda açın.",
     "open": "Aç"
   },
   "appUpdate": {
-    "title": "Glitch VPN $version",
+    "title": "Glitch $version",
     "installed": "Yüklü",
     "securityNote": "Bu sürüm bir güvenlik açığını kapatıyor.",
     "later": "Sonra",
@@ -1157,13 +1157,13 @@
     "tryAgain": "Yeniden dene",
     "openRelease": "Sürümü aç",
     "allow": {
-      "title": "Glitch VPN'den yüklemeye izin ver",
+      "title": "Glitch'ten yüklemeye izin ver",
       "line": "Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün."
     },
     "openSettings": "Ayarları aç",
     "tvAllow": {
       "line": "Android yalnızca izin verdiğiniz uygulamalardan güncelleme yükler.",
-      "steps": "Ayarları açın, Glitch VPN'i etkinleştirin ve Geri'ye basın.",
+      "steps": "Ayarları açın, Glitch'i etkinleştirin ve Geri'ye basın.",
       "where": "Ayarlar açılmıyorsa",
       "path": "Ayarlar › Cihaz Tercihleri › Güvenlik ve kısıtlamalar › Bilinmeyen kaynaklar"
     }
