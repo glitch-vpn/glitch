@@ -31,32 +31,29 @@ SystemStartReadiness ready({
 );
 
 void main() {
-  test('both lines need every permission a phone can read', () {
-    final granted = ready();
-
-    expect(granted.startRestoresTunnel, isTrue);
-    expect(granted.everyStartConnects, isTrue);
-    expect(ready(startWithSystem: false).startRestoresTunnel, isFalse);
-    expect(ready(connectOnLaunch: false).everyStartConnects, isFalse);
-    expect(ready(vpnConsent: null).startRestoresTunnel, isFalse);
-    expect(ready(vpnConsent: false).startRestoresTunnel, isFalse);
-    expect(ready(battery: null).startRestoresTunnel, isFalse);
+  test('a system start connects with both switches and every permission', () {
+    expect(ready().connectsOnSystemStart, isTrue);
+    expect(ready(startWithSystem: false).connectsOnSystemStart, isFalse);
+    expect(ready(connectOnLaunch: false).connectsOnSystemStart, isFalse);
+    expect(ready(vpnConsent: null).connectsOnSystemStart, isFalse);
+    expect(ready(vpnConsent: false).connectsOnSystemStart, isFalse);
+    expect(ready(battery: null).connectsOnSystemStart, isFalse);
     expect(
-      ready(battery: VpnBatteryState.optimized).startRestoresTunnel,
+      ready(battery: VpnBatteryState.optimized).connectsOnSystemStart,
       isFalse,
     );
-    expect(ready(notifications: null).startRestoresTunnel, isFalse);
-    expect(ready(notifications: false).startRestoresTunnel, isFalse);
+    expect(ready(notifications: null).connectsOnSystemStart, isFalse);
+    expect(ready(notifications: false).connectsOnSystemStart, isFalse);
     expect(
-      ready(xiaomiAutostart: XiaomiAutostart.off).startRestoresTunnel,
+      ready(xiaomiAutostart: XiaomiAutostart.off).connectsOnSystemStart,
       isFalse,
     );
     expect(
-      ready(xiaomiAutostart: XiaomiAutostart.unknown).startRestoresTunnel,
+      ready(xiaomiAutostart: XiaomiAutostart.unknown).connectsOnSystemStart,
       isFalse,
     );
     expect(
-      ready(xiaomiAutostart: XiaomiAutostart.on).startRestoresTunnel,
+      ready(xiaomiAutostart: XiaomiAutostart.on).connectsOnSystemStart,
       isTrue,
     );
   });
@@ -64,10 +61,9 @@ void main() {
   test('a television asks only for the VPN consent', () {
     final granted = ready(television: true, battery: null, notifications: null);
 
-    expect(granted.startRestoresTunnel, isTrue);
-    expect(granted.everyStartConnects, isTrue);
+    expect(granted.connectsOnSystemStart, isTrue);
     expect(
-      ready(television: true, vpnConsent: null).startRestoresTunnel,
+      ready(television: true, vpnConsent: null).connectsOnSystemStart,
       isFalse,
     );
   });
@@ -101,8 +97,7 @@ void main() {
       final readiness =
           container.read(systemStartReadinessProvider).requireValue;
 
-      expect(readiness.startRestoresTunnel, isTrue);
-      expect(readiness.everyStartConnects, isTrue);
+      expect(readiness.connectsOnSystemStart, isTrue);
     },
   );
 }

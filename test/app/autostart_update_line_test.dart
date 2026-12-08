@@ -31,18 +31,8 @@ import '../support/pump_screen.dart';
 
 final _words = AppLocale.en.buildSync();
 
-const _ready = SystemStartReadiness(
-  startRestoresTunnel: true,
-  everyStartConnects: true,
-);
-const _restoresOnly = SystemStartReadiness(
-  startRestoresTunnel: true,
-  everyStartConnects: false,
-);
-const _notReady = SystemStartReadiness(
-  startRestoresTunnel: false,
-  everyStartConnects: false,
-);
+const _ready = SystemStartReadiness(connectsOnSystemStart: true);
+const _notReady = SystemStartReadiness(connectsOnSystemStart: false);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -139,7 +129,7 @@ void main() {
       tester,
       mode: ShellMode.mobile,
       vpnConnected: false,
-      readiness: _restoresOnly,
+      readiness: _notReady,
     );
 
     expect(find.text('none'), findsOneWidget);

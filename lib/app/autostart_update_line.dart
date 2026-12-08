@@ -39,8 +39,8 @@ void openAutostartSettingFromUpdate(BuildContext context, WidgetRef ref) {
 
 /// The install step's line over the buttons (GM4–GM7, TV160, TV161).
 ///
-/// Nothing when the tunnel is down and a start would not connect. On the
-/// desktop the window does not say what a system start will do.
+/// Nothing when the tunnel is down and a system start would not connect. On
+/// the desktop the window does not say what a system start will do.
 Widget? autostartInstallStatus(
   BuildContext context,
   WidgetRef ref, {
@@ -55,13 +55,12 @@ Widget? autostartInstallStatus(
     return vpnConnected ? Text(words.disconnects, style: muted) : null;
   }
 
-  final restores = readiness?.startRestoresTunnel ?? false;
-  final everyStart = readiness?.everyStartConnects ?? false;
+  final connects = readiness?.connectsOnSystemStart ?? false;
   if (!vpnConnected) {
-    if (!everyStart) return null;
+    if (!connects) return null;
     return Text(words.connectsAfterInstall, style: muted);
   }
-  if (restores) return Text(words.disconnects, style: muted);
+  if (connects) return Text(words.disconnects, style: muted);
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,

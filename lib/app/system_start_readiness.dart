@@ -11,19 +11,13 @@ import 'television.dart';
 
 part 'system_start_readiness.g.dart';
 
-/// What the update window says about a start that comes back by itself.
+/// Whether a boot or a replaced package connects.
 class SystemStartReadiness {
-  const SystemStartReadiness({
-    required this.startRestoresTunnel,
-    required this.everyStartConnects,
-  });
+  const SystemStartReadiness({required this.connectsOnSystemStart});
 
-  /// Start automatically is on and every permission this platform asks is
-  /// granted.
-  final bool startRestoresTunnel;
-
-  /// Both switches are on and every permission is granted.
-  final bool everyStartConnects;
+  /// Start automatically and Connect on launch are on, and every permission
+  /// this platform asks is granted.
+  final bool connectsOnSystemStart;
 }
 
 /// The readiness the update window draws.
@@ -56,8 +50,7 @@ SystemStartReadiness readinessFor({
     television: television,
   );
   return SystemStartReadiness(
-    startRestoresTunnel: startWithSystem && granted,
-    everyStartConnects: startWithSystem && connectOnLaunch && granted,
+    connectsOnSystemStart: startWithSystem && connectOnLaunch && granted,
   );
 }
 

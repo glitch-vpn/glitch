@@ -63,14 +63,8 @@ ReleaseManifest _release() => ReleaseManifest(
   notes: _notes,
 );
 
-const _ready = SystemStartReadiness(
-  startRestoresTunnel: true,
-  everyStartConnects: true,
-);
-const _notReady = SystemStartReadiness(
-  startRestoresTunnel: false,
-  everyStartConnects: false,
-);
+const _ready = SystemStartReadiness(connectsOnSystemStart: true);
+const _notReady = SystemStartReadiness(connectsOnSystemStart: false);
 
 class _NoopSelfUpdatePlatform implements SelfUpdatePlatform {
   @override

@@ -213,10 +213,8 @@ void main() {
           // The install step draws the reconnect line. A start that is not
           // ready draws a different one.
           systemStartReadinessProvider.overrideWith(
-            (ref) async => const SystemStartReadiness(
-              startRestoresTunnel: true,
-              everyStartConnects: true,
-            ),
+            (ref) async =>
+                const SystemStartReadiness(connectsOnSystemStart: true),
           ),
         ],
       );
