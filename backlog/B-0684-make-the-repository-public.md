@@ -149,7 +149,7 @@ Incy subscription URL with its token. Also a second AmneziaWG address, home path
   are made up or redacted (AGENTS.md).
 - **`docs/happ/` goes from the tree and the history**: Happ's own pages, under a licence nobody checked. Weighed: right;
   another project's docs cannot be republished without one.
-- **The sample server «Amsterdam 1» and the design's IPs 198.51.100.43 and 198.51.100.61 become placeholders**, in the
+- **A sample server's name and two IPs in the design's samples, possibly real, become placeholders**, in the
   code, the design and the goldens before the rewrite, and in the history by it. Weighed: right; they may be real, and a
   placeholder costs nothing.
 - **Before force-pushing the core's tags, its `release.yml` is turned off**: it runs on every `v*` tag and would rebuild
