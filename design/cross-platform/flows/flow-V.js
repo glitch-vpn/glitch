@@ -1,6 +1,6 @@
 // Area: settings | Cross-platform app — flow V, app updates («Обновления приложения», B-0149): the step rules, the frame
-// labels and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows; the strings are
-// the page's documentation, in Russian.
+// labels and the rows of frames the views draw for it. The views read it from XP.flows; the strings are
+// the design's documentation, in Russian.
 
 const updateSteps = [
   { n: '1', name: 'Окно «новая версия»', rule: 'K47, VM1, VM2, VS1, VB1, TV140. Ежедневная проверка (release.json выпуска, не чаще раза в сутки, решение человека 2026-12-03) нашла версию новее — окно показывается один раз на версию, когда приложение на экране; пункт центра K46 создаётся прочитанным и держит Update. Диалог F13, вид «новость со ссылкой наружу»: заголовок — версия, Installed, заметки выпуска на языке приложения, строка куда ведёт Update; Later и Update — обе F1 secondary. Установка из Play — Update открывает страницу в Play и узнаёт только о версии, которую Play уже раздаёт; установщик Windows — страницу выпуска на GitHub; сборка GitHub на Android скачивает выпуск сама (шаг 7).' },

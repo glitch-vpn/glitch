@@ -5,25 +5,26 @@ description: The Glitch design system as built in design/ — tokens, geometry, 
 
 # Glitch design system
 
-The app's one system (Android phone, tablet and TV, Windows). The app's screens are on
-`design/Cross-platform app.dc.html` and use the UI-kit as is; the browser extension's screens live in its own
-repository, on a snapshot of the UI-kit. Figma is no longer updated.
+The app's one system (Android phone, tablet and TV, Windows). The app's screens are in
+`design/cross-platform/` and use the UI-kit as is; both are drawn in the design's views (`design/index.html`). The
+browser extension's screens live in its own repository, on a snapshot of the UI-kit. Figma is no longer updated.
 
 ## Sources
 
 In order of authority:
 
-1. `design/UI-kit - Design System.dc.html` and `design/ui-kit/` — the system: token blocks and keyframes
-   in the page's `<style>`, `renderVals()` (`kit`, the F cards' ids and labels; `palette`, `types`,
-   `typeNotes`, `iconSet`), S1 palette, S2 typography / geometry / icons, S3 one screen in four themes;
-   each F card is drawn by its file in `design/ui-kit/` (listed under «Components F1–F20»).
+1. `design/tokens.css` and `design/ui-kit/` — the system: token blocks and keyframes in `design/tokens.css`,
+   `ui-kit/registry.json` (the sections' and F cards' ids and labels), S1 palette (`palette.jsx`), S2
+   typography / geometry / icons (`type.jsx` with `types`, `typeNotes` and `iconSet`, `geometry.jsx`,
+   `geometry-platforms.jsx`), S3 one screen in four themes (`themes.jsx`); each F card is drawn by its file in
+   `design/ui-kit/` (listed under «Components F1–F20»).
 2. `design/cross-platform/system/F*.jsx` — replicas of the UI-kit components the app frames use (F1
    buttons, link and loader, F2 fields with `breakAtTokens` and the config editor, F3 toggler, checkbox and
    radio, F4 connect-btn (with its focus ring), F5 bottom navigation (`size`, `focus`, `labelFollowsFocus`), select-server-btn and the content warning, F6 sheet, F8
    toast, F12 drawer (`touch`), F13 dialog (`focus`), F18 menu, F19 settings group, F20 camera view with `QrScanner` and `QrScanSheet`, and the K8 ping).
    Where a replica and its card disagree, the card wins.
    The file and line of every replica, card, frame and flow step: `docs/map/design-index.md`.
-3. `design/Cross-platform app.dc.html` — the app-only components (K-cards) and the flows.
+3. `design/cross-platform/` — the app-only components (K-cards, listed in its `registry.json`) and the flows.
 4. `design/README.md` — project overview and the one-system rules.
    `design/logo-stills.html` is the still wordmark's picker (K40), linked from the start page.
 
@@ -362,7 +363,7 @@ Rules:
 - **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
   element gets `data-missing`: the gap shows on the page without breaking it. Such a name is a vector
   still to draw.
-- **The set** is `GLYPHS` in `design/glitch-icons.js` (122 names, which the UI-kit page's `iconSet`, the S2
+- **The set** is `GLYPHS` in `design/glitch-icons.js` (122 names, which `iconSet` in `design/ui-kit/type.jsx`, the S2
   grid, lists too); check a name in
   `GLYPHS` before using it. `star_outline` is the outline star for a server that is not a
   favourite, beside the filled `star` (K33, K36). `wifi_tethering` is the Wi-Fi hotspot's glyph: the rail's item, the

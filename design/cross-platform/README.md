@@ -1,8 +1,8 @@
-# Cross-platform app — the page's files
+# Cross-platform app — the design's files
 
-Everything `design/Cross-platform app.dc.html` draws: the app's own cards (K1 and up), the flows' frames and
-their steps, for the phone, the desktop, the tablet and Android TV. The UI-kit's components it reuses are
-replicas in `system/F<n>-*.jsx`, one file per kit card; the kit itself is `design/UI-kit - Design System.dc.html`.
+The app's own cards (K1 and up), the flows' frames and their steps, for the phone, the desktop, the tablet and
+Android TV, as the views in `design/index.html` draw them. The UI-kit's components they reuse are replicas in
+`system/F<n>-*.jsx`, one file per kit card; the kit itself is `design/ui-kit/`, drawn in the views' «UI-kit» area.
 
 To find a card, a frame or a component, search `docs/map/design-index.md` by its id (`**K33**`, `**TV19**`) or
 its name (`TvServerRow`) and open the file and line it names. Never read the index whole.
@@ -11,16 +11,17 @@ its name (`TvServerRow`) and open the file and line it names. Never read the ind
 
 A person looks at the design through `python -I tool/design/serve.py`, at the address it prints: `design/index.html`,
 the design's start. It lists the areas — home and shell, add configuration, servers, settings, info and the Inspector,
-diagnostics and the device link, notifications and the hotspot, the TV, the tablet, all K-cards — each with a line on
+diagnostics and the device link, notifications and the hotspot, the TV, the tablet, the first run, the UI-kit, all
+K-cards — each with a line on
 what it holds and its cards and frames by id, and opens one area at a time as a view of its own.
 
 - **One page, views by address.** `location.hash` chooses: empty is the start, an area's id (`#tv`) its view, and any
   card's, frame's, step's or section's id (`#K34`, `#TV19`, `#T-3`, `#tv-row-2`) the view that holds it, scrolled to
   it with the focus ring round it. An id that belongs to another area reloads the page into that area's view.
-- **Every area has a view**, including `#cards` with all K-cards. An area listed without one would
-  send the reader to this full page at the same id (`Cross-platform app.dc.html#NS1`), which scrolls to it once it
-  has drawn it. The full page stays: the views read its token block and its K-cards' labels, the
-  render and index tools draw from it, and the start view links it for the whole canvas at once.
+- **Every area has a view**, including `#cards` with all K-cards and `#kit` with the UI-kit's sections S1–S3 and
+  cards F1–F20. No page draws every card at once: the views read the token block from `design/tokens.css` and the
+  cards' labels from `registry.json` here and in `design/ui-kit/`, and the render, probe and index tools read the
+  same.
 - **In a view**: the side menu lists its cards, its flow's steps and its rows of frames, and marks the one being
   read; the search (`/` or Ctrl+K) takes an id or a few words of a title — `TV19`, `K34`, «Send to TV» — over every
   area, and Enter opens the first result; the theme switch sets all four themes, the scale switch draws frames at 50,
@@ -32,26 +33,27 @@ what it holds and its cards and frames by id, and opens one area at a time as a 
 - **The view's files**: `views/model.js` (the areas read with the flows, the addresses, the search, the loading),
   `views/menu.jsx` (the side menu, built from the kit's replicas: the F2 search, F18 item heights, the list row's fills,
   F1 secondary, the K14 swatches and segmented control, and the status's chips) and `views/viewer.jsx` (the start
-  view, an area's view, the page). They never draw a card or a frame themselves: those come from `XpSpec` and `XpScreen`, as on this page.
+  view, an area's view, the page). They never draw a card or a frame themselves: those come from `XpSpec`,
+  `XpScreen` and the kit's `UiKitCard`.
 
 A new area gets its view in the same change. Add its description and row selectors to `views/areas.js`, declare
 its id in the files' first lines, then run `python -I tool/design/design_index.py`. Open the view, check each
 frame for render errors (`[data-render-error]`) or «ещё не собран», and compare a sample with `tool/design/shot.ps1`.
 
-## How the page is assembled
+## How the files load
 
-- The page holds the token block (the colours in four themes, the geometry) and `renderVals()`, which lists the
-  K-cards by id and label and reads each flow from `XP.flows`.
-- Two `<x-import>` lists, one for the cards (`XpSpec`) and one for the frames (`XpScreen`), name the same files
-  in the same order. Each file runs in a scope of its own, in the list's order, and publishes what other files
-  use with `Object.assign(window, { … })` at its end. A new file goes into both lists, after the files it reads
-  from at load time.
+- `registry.json` lists the K-cards by id and label (`cards`), in the order they stand on the full list, and every
+  script (`scripts`), as paths under `design/`, in the order they load. The token block (the colours in four themes,
+  the geometry) is `design/tokens.css`.
+- Each file runs in a scope of its own, in the registry's order, and publishes what other files use with
+  `Object.assign(window, { … })` at its end. A new file goes into `scripts`, after the files it reads from at load
+  time; a new card goes into `cards` with its label.
 - `base.jsx` comes first: the `XP` registry, `Icon`, the type scale `T`, the card helpers (`Spec`, `SpecGrid`,
   `Specimen`, `SpecRules`) and `rulesFrom()`. Then the flows, the UI-kit's replicas (`system/F1-buttons.jsx` to `system/F8-notifications.jsx`), the cards and the frames.
 - A card registers itself as `XP.specs.K<n>`, a frame as `XP.screens.<id>`, a flow as `XP.flows.<id>`; a flow's
-  part adds to it (`XP.flows.N.steps.push(…)`, `XP.flows.T.rows.push(…)`), so it comes after the flow in the lists,
-  and the order of the parts is the order of the steps and rows on the page.
-- `tool/design/xp-preview.html` renders one card or frame from the `XpScreen` list, and `tool/design/shot.ps1`
+  part adds to it (`XP.flows.N.steps.push(…)`, `XP.flows.T.rows.push(…)`), so it comes after the flow in the list,
+  and the order of the parts is the order of the steps and rows in the view.
+- `tool/design/xp-preview.html` renders one card or frame on the registry's scripts, and `tool/design/shot.ps1`
   screenshots it (`tool/design/README.md`).
 
 ## Folders
@@ -65,7 +67,7 @@ frame for render errors (`[data-render-error]`) or «ещё не собран»,
 | `data/` | Sample names, addresses and configs several files share, as plain `.js` |
 | `art/` | The mascot's and the providers' artwork |
 
-One file stays at the folder's root: `base.jsx`, the registry and the card helpers every file runs on.
+Two files stay at the folder's root: `base.jsx`, the `XP` registry and the card helpers every file runs on, and `registry.json`, the cards and scripts.
 
 ## How files are named
 
@@ -164,8 +166,8 @@ cards. A replica mirrors its kit card (`design/ui-kit/`): a variant goes into bo
 | `system/F6-F12-F13-containers.jsx` | F6, F12, F13: the containers' heading and fade, `Sheet`, `RightDrawer`, `Dialog` |
 | `system/F8-notifications.jsx` | F8: `Toast`, `ToastStack`, `InboxCard`, `PushToast` |
 
-Each file runs in a scope of its own, so what another file reads it publishes at its end; the UI-kit page loads the
-same files before its own cards, since some of its specimens are drawn by these replicas.
+Each file runs in a scope of its own, so what another file reads it publishes at its end; the UI-kit's registry
+loads the same files before its own cards, since some of its specimens are drawn by these replicas.
 
 ## Android TV
 

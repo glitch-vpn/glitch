@@ -2,13 +2,14 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# Probes a Cross-platform page from disk: frame and card ids, missing icons, separator glyphs and
-# sideways scrollers inside the S, N, I, D, H (hotspot), L (Home with Play), V (app updates), W (the tray), T (TV) and B (tablet, TB)
-# flows. Prints one JSON line.
-#   python tool/design/probe_page.py ["design/Cross-platform app.dc.html"]
+# Probes the design's views from disk, one area at a time: the cards and frames each view draws, the icons the font
+# lacks (data-missing) in any card or frame, separator glyphs and sideways scrollers inside the frames, and any card or
+# frame that failed to draw. Prints one JSON line; an area's entry lists only what it found.
+#   python -I tool/design/probe_page.py [area ...]
 
 import html
 import io
+import json
 import os
 import re
 import sys
@@ -20,25 +21,82 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import chrome  # noqa: E402
 
-page = sys.argv[1] if len(sys.argv) > 1 else os.path.join(chrome.DESIGN, 'Cross-platform app.dc.html')
-src = io.open(page, encoding='utf-8').read()
-src = chrome.with_base(src, os.path.dirname(os.path.abspath(page)))
-js = r"""setTimeout(function(){
-var ids=[].slice.call(document.querySelectorAll('[id]')).map(function(e){return e.id}).filter(function(i){return /^(A[SPM]|S[SPM]|N[SPM]|U[SPM]|I[SPM]|D[SPM]|H[SP]|L[MSB]|O[MSB]|V[MSB]|WS|R[MSP]|TV|TB)\d+$|^K\d+$/.test(i)});
-var bad=[],over=[];
-ids.forEach(function(id){if(!/^[SNUIDHTLVWR]/.test(id))return;var f=document.getElementById(id);
-f.querySelectorAll('*').forEach(function(el){if(el.children.length===0&&/[•·|]/.test(el.textContent))bad.push(id+': '+el.textContent.trim().slice(0,40));
-var cs=getComputedStyle(el);if(el.scrollWidth>el.clientWidth+1&&(cs.overflowX==='auto'||cs.overflowX==='scroll'))over.push(id);});});
-document.title=JSON.stringify({count:ids.length,ids:ids.join(' '),missing:[].slice.call(document.querySelectorAll("[data-missing]")).map(function(e){var f=e.closest("[id]");return (f?f.id:"?")+":"+e.getAttribute("name")}),separators:bad.slice(0,12),separatorCount:bad.length,sideways:over.slice(0,12)});
-},16000);"""
-src = src.replace('</body>', '<script>' + js + '</script>\n</body>', 1)
-probe = os.path.join(tempfile.gettempdir(), 'glitch-probe-' + uuid.uuid4().hex + '.html')
-io.open(probe, 'w', encoding='utf-8').write(src)
-try:
-    result = chrome.run_headless(['--window-size=1600,1000', '--virtual-time-budget=25000', '--dump-dom',
-                                  chrome.file_url(probe)], timeout=300)
-finally:
-    os.remove(probe)
-match = re.search(r'<title>(.*?)</title>', result.stdout.decode('utf-8', 'replace'), re.S)
-sys.stdout.reconfigure(encoding='utf-8')
-print(html.unescape(match.group(1)) if match else 'no title')
+VIEWS = os.path.join(chrome.DESIGN, 'index.html')
+AREA_ID = re.compile(r"^ {4}id: '([a-z][a-z0-9-]*)',\r?$", re.M)
+
+# A view draws a frame once it nears the screen, which headless Chrome under virtual time does not report as the
+# pane scrolls; the probe tells every frame it is in sight, so all of them draw.
+IN_SIGHT = r"""<script>
+window.IntersectionObserver = function (report) {
+  this.observe = function (target) { setTimeout(function () { report([{ isIntersecting: true, target: target }]); }, 0); };
+  this.disconnect = function () {};
+  this.unobserve = function () {};
+};
+</script>"""
+# The probe reads the view once its frames have drawn; Chrome's virtual time runs past that.
+PROBE_AFTER_MS = 25000
+VIRTUAL_TIME_MS = PROBE_AFTER_MS + 12000
+PROBE = r"""<script>
+setTimeout(function () {
+  var frames = [].slice.call(document.querySelectorAll('[data-frame]'));
+  var cards = [].slice.call(document.querySelectorAll('[id]')).filter(function (node) { return /^[KSF]\d+$/.test(node.id); });
+  var separators = [], sideways = [];
+  frames.forEach(function (frame) {
+    var id = frame.getAttribute('data-frame');
+    frame.querySelectorAll('*').forEach(function (element) {
+      if (element.children.length === 0 && /[•·|]/.test(element.textContent)) separators.push(id + ': ' + element.textContent.trim().slice(0, 40));
+      var style = getComputedStyle(element);
+      if (element.scrollWidth > element.clientWidth + 1 && (style.overflowX === 'auto' || style.overflowX === 'scroll')) sideways.push(id);
+    });
+  });
+  var missing = [].slice.call(document.querySelectorAll('[data-missing]')).map(function (icon) {
+    var holder = icon.closest('[data-frame],[id]');
+    return (holder ? (holder.getAttribute('data-frame') || holder.id) : '?') + ':' + icon.getAttribute('name');
+  });
+  var failed = [].slice.call(document.querySelectorAll('[data-render-error]')).map(function (node) { return node.textContent.slice(0, 120); });
+  if (!document.getElementById('view')) failed.push('view: ' + document.getElementById('root').textContent.slice(0, 300));
+  document.title = JSON.stringify({
+    frames: frames.length,
+    undrawn: frames.filter(function (frame) { return !frame.firstElementChild; }).map(function (frame) { return frame.getAttribute('data-frame'); }),
+    cards: cards.length, missing: Array.from(new Set(missing)), separators: separators.slice(0, 12), separatorCount: separators.length,
+    sideways: Array.from(new Set(sideways)).slice(0, 12), failed: failed,
+  });
+}, %d);
+</script>"""
+
+
+def area_ids():
+    return AREA_ID.findall(io.open(os.path.join(chrome.DESIGN, 'views', 'areas.js'), encoding='utf-8').read())
+
+
+def probe(area):
+    source = io.open(VIEWS, encoding='utf-8').read()
+    source = chrome.with_base(source, chrome.DESIGN)
+    source = source.replace('</head>', IN_SIGHT + '\n</head>', 1).replace('</body>', PROBE % PROBE_AFTER_MS + '\n</body>', 1)
+    page = os.path.join(tempfile.gettempdir(), 'glitch-probe-' + uuid.uuid4().hex + '.html')
+    io.open(page, 'w', encoding='utf-8').write(source)
+    try:
+        result = chrome.run_headless(['--window-size=1600,1000', '--virtual-time-budget=%d' % VIRTUAL_TIME_MS, '--dump-dom',
+                                      chrome.file_url(page) + '?theme=dark&zoom=1#' + area], timeout=600)
+    finally:
+        os.remove(page)
+    match = re.search(r'<title>(\{.*?\})</title>', result.stdout.decode('utf-8', 'replace'), re.S)
+    return json.loads(html.unescape(match.group(1))) if match else {'failed': ['no result: the view did not finish']}
+
+
+def main():
+    areas = sys.argv[1:] or area_ids()
+    report = {}
+    clean = True
+    for area in areas:
+        found = probe(area)
+        problems = {key: value for key, value in found.items()
+                    if key in ('undrawn', 'missing', 'separators', 'sideways', 'failed') and value}
+        clean = clean and not problems
+        report[area] = {'frames': found.get('frames', 0), 'cards': found.get('cards', 0), **problems}
+    sys.stdout.reconfigure(encoding='utf-8')
+    print(json.dumps({'clean': clean, 'areas': report}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,6 +1,6 @@
 // Area: servers | S-1…S-15 · Server selection, flow S's steps 1–15: Home before and after connecting, the provider and the server
 // choice, Share, the user's own servers, Auto's left-out servers, the proxy mode and its address.
-// The strings are the page's documentation, in Russian.
+// The strings are the design's documentation, in Russian.
 
 XP.flows.S.steps.push(
   { n: '1', name: 'Главная, не подключено', rule: 'Маскот F4 в покое, под ним статус K9: «Not connected» и пустая строка места — местоположения пользователя приложение не знает, а строка держит высоту, и подключение ничего ниже не сдвигает. select-server-btn F5 — выбранный сервер: флаг, имя «Amsterdam 1» над vpn_lock 12 и «Example VPN», справа в своём слоте пинг K8 (1200 — danger). В advanced на месте кнопки таблица K12: Auto и группы провайдеров в порядке добавления, Drexel под курсором (hover surface на bg); детали K5 — серая точка, «Not connected», прочерки.' },

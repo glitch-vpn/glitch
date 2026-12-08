@@ -6,25 +6,24 @@ live in the extension's repository. Compared with that project as it was first d
 
 | File | Change |
 |---|---|
-| `UI-kit - Design System.dc.html` | Figma colour tokens; component colours from Figma; F1 `secondary-icon`, F2 `config`; intro covers both products |
-| `Cross-platform app.dc.html` | rebuilt page |
-| `cross-platform/` | new folder the page loads |
-| `ui-kit/` | new folder: the UI-kit page's F cards, one file each |
+| `tokens.css` | the token block the UI-kit page held, with Figma colour tokens, and every page's keyframes |
+| `cross-platform/` | new folder: the app's cards, flows and frames, and their registry |
+| `ui-kit/` | new folder: the UI-kit's sections S1–S3 and F cards, one file each, and their registry; component colours from Figma; F1 `secondary-icon`, F2 `config` |
 | `glitch-art.js` | instances re-read their colour token when a `data-theme` changes |
 | `glitch-icons.js`, `assets/fonts/glitch-icons/` | new: `<glitch-icon>` on the app's own icon font |
-| `index.html`, `views/` | new: the design's start — the app's areas, a view of each, the search and links by address (`#TV19`); `cross-platform/README.md`, *Looking at it* |
-| `logo-stills.html` | new: the still wordmark's picker (K40) — every step of the logo's glitch as a still, the frames that read best, and the numbers the app draws the chosen one from; linked from the start, opened through `tool/design/serve.py` |
+| `index.html`, `views/` | new: the design's start — the app's areas and the UI-kit, a view of each, the search and links by address (`#TV19`); `cross-platform/README.md`, *Looking at it* |
+| `logo-stills.html` | new: the still wordmark's picker (K40) — every step of the logo's glitch as a still, the frames that read best, and the numbers the app draws the chosen one from; linked from the start |
 
 ## One system
 
-- **"UI-kit - Design System" is the app's design system**; the extension's repository keeps a
-  snapshot of it. It owns component structure, sizes, typography and icons. These pages are the
-  source of truth; Figma is no longer updated.
+- **The UI-kit is the app's design system**; the extension's repository keeps a snapshot of it.
+  It owns component structure, sizes, typography and icons. These pages are the source of truth;
+  Figma is no longer updated.
 - **Colours** use the `GlitchTheme` token names and values taken from Figma (`--surface2`,
-  `--accent-green`, `--brand-blue`…, four themes). Both pages share one token block. The
-  light themes' `--overlay` deliberately dims, unlike Figma's white veil.
-- **Product pages hold only what is unique to their platform.** "Cross-platform app" has the app's
-  own components (K1–K38) and its screens. A component the UI-kit already has is used there, not
+  `--accent-green`, `--brand-blue`…, four themes), in the one token block every page loads,
+  `tokens.css`. The light themes' `--overlay` deliberately dims, unlike Figma's white veil.
+- **The app's design holds only what is unique to the app.** `cross-platform/` has the app's own
+  components (K1 and up) and its screens. A component the UI-kit already has is used there, not
   redrawn.
 - **One geometry scale on every page** (UI-kit S2 «Геометрия»):
   - spacing 4/8/12/16/24/32/48;
@@ -70,26 +69,27 @@ live in the extension's repository. Compared with that project as it was first d
   as CSS masks in Figma colours, with `<glitch-art art="dog">` when connected. The logo is
   `<glitch-art art="logo">`.
 - **Animation follows the "Glitch: пауза / live" pill** that `glitch-art.js` mounts in the corner.
-  On "Cross-platform app" it also freezes the CSS loaders (`html.xp-paused`).
+  In the views it also freezes the CSS loaders (`html.xp-paused`).
 
 ## UI-kit
 
-- **The page** (`UI-kit - Design System.dc.html`) holds the token block and keyframes, the sections S1–S3,
-  and the list of F cards (`kit`: each card's id and label) in `renderVals()`.
+- **The registry** (`ui-kit/registry.json`) lists the sections S1–S3 and the F cards (`cards`: each card's id
+  and label) and the scripts they load, in order (`scripts`); the views' «UI-kit» area (`index.html#kit`) draws
+  them. The token block and the keyframes are `tokens.css`.
 - **The cards** are React components in `ui-kit/*.jsx`, one per card, each registered as
-  `UIKIT.cards.F<n>` and drawn whole — its box, specimens and rules. `base.jsx` holds the registry and
-  `UiKitCard`, which the page renders through `<x-import>`; `grid.jsx` draws the cells of the state-grid
-  cards F1–F5 and F7. F6 and F12–F20 are written by `tool/design/cards/apply.py` in the app repository:
-  change the generator there, not the file.
+  `UIKIT.cards.F<n>` (a section as `UIKIT.cards.S<n>`) and drawn whole — its box, specimens and rules.
+  `base.jsx` holds `UIKIT` and `UiKitCard`, which the views render; `grid.jsx` draws the cells of the
+  state-grid cards F1–F5 and F7. F6 and F12–F20 are written by `tool/design/cards/apply.py` in the app
+  repository: change the generator there, not the file.
 
 ## Cross-platform app
 
-### How the page is built
+### How the files are built
 
-- **The page** (`Cross-platform app.dc.html`) holds the document: table of contents, section
-  notes, the list of component cards (`kit`) and of flows (`flows`, each with its steps and one row
-  of frames per platform). All of it lives in `renderVals()`, and the theme is the `theme` prop in
-  Tweaks.
+- **The registry** (`cross-platform/registry.json`) lists the component cards (`cards`, each with its id and
+  label) and every script in its load order (`scripts`). Each flow, with its steps and one row of frames per
+  platform, is `cross-platform/flows/flow-<id>.js`. The views draw them in their areas
+  (`cross-platform/README.md`, *Looking at it*), with the theme switch in the side menu.
 - **The visuals** are React components in `cross-platform/*.jsx`, loaded in this order:
   - `base.jsx`: icon glyph, app text styles, spec-card helpers, the card and frame registry.
   - `system/F1-buttons.jsx` to `system/F8-notifications.jsx`: the UI-kit components the app screens use, one file
@@ -97,8 +97,8 @@ live in the extension's repository. Compared with that project as it was first d
     the config editor, F3 toggler, checkbox and radio, F4 connect-btn, F5 bottom navigation, select-server-btn, the
     content warning and the K8 ping that select-server-btn shows, F18 menu, F19 settings group (`SettingsGroup`,
     `SettingsGroupRow`, `SettingsGroupValueRow` and `SettingsGroupFactsRow`), F20 camera view (`CameraView`), F6
-    sheet, F12 drawer and F13 dialog, and F8 toast and inbox card. They mirror the UI-kit page, so a change to one
-    goes into the other.
+    sheet, F12 drawer and F13 dialog, and F8 toast and inbox card. They mirror the UI-kit's cards, so a change to
+    one goes into the other.
   - `system/shell-layout.jsx` and `cards/K1-window-header.jsx` to `cards/K5-advanced-table.jsx`: the boxes and homes
     every frame stands on, the window header, rail, empty state, status bar and advanced table (K1–K5).
   - `cards/K6-supported-formats.jsx`, `cards/K7-add-stepper.jsx`: supported formats and the add-config stepper (K6–K7),
@@ -128,15 +128,16 @@ live in the extension's repository. Compared with that project as it was first d
     prefixes are A, S, N, I, D and U, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is
     Settings on the phone.
 - **Card and frame registry.** A component card is `XP.specs.K<n> = () => …`, and a frame is
-  `XP.screens.<id> = () => …`. The page renders them through `<x-import>` of `XpSpec` / `XpScreen`
-  by id. Files publish their components on `window`.
+  `XP.screens.<id> = () => …`. The views render them through `XpSpec` / `XpScreen` by id. Files
+  publish their components on `window`.
 - **iOS status-bar art** (`cross-platform/art/`) is single-colour SVG, used as a CSS mask and painted
   with theme tokens.
 
 ### Adding the next flow
 
-1. Add its frames to `flows` in `renderVals()`.
-2. Add one `screens-<flow>.jsx` and append it to every `from="…"` list on the page.
+1. Add its steps and rows of frames in `cross-platform/flows/flow-<id>.js`, and its rows to an area in
+   `views/areas.js`.
+2. Add its frames in `cross-platform/screens/`, and every new file to `scripts` in `cross-platform/registry.json`.
 3. For each component on those screens, check the UI-kit first. If it is there, use its
    replica in `cross-platform/system/F<n>-*.jsx`. If only a variant is missing, add the variant to the UI-kit card and the
    replica together. Only a component unique to the app becomes a K card.

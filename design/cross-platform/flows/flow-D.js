@@ -1,6 +1,6 @@
 // Area: link | Cross-platform app — flow D, Diagnostics for support («Диагностика для поддержки»): the step rules, the
-// frame labels and the rows of frames the page draws for it. The page's renderVals() reads it from
-// XP.flows; the strings are the page's documentation, in Russian.
+// frame labels and the rows of frames the views draw for it. The views read it from
+// XP.flows; the strings are the design's documentation, in Russian.
 
 const supportSteps = [
   { n: '0', name: 'Вход', rule: 'Settings › About › Support: под версиями K20 строка «Support» с F1 secondary «Collect diagnostics» — на simple и advanced в колонке 400 (NS7, NP7), на телефоне — секция ABOUT в конце главной настроек (K20; под шторкой DM1). Прогон запускает только пользователь: сам он не начинается никогда. Кнопка открывает мастер «Diagnostics» — дровер F12 на desktop, шторку F6 без × на телефоне; индикатор шагов — как у Add rule, три полосы.' },

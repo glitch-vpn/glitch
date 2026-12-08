@@ -15,7 +15,7 @@ SIZES = (16, 20, 24, 32)
 STATES = ("disconnected", "connecting", "connected", "error")
 SAMPLES = 8
 # K49-tray.jsx uses fg, accent-{blue,green,pink}-fg, warning-mark and danger-fg
-# from the dark and light-neutral token blocks of Cross-platform app.dc.html.
+# from the dark and light-neutral token blocks of design/tokens.css.
 PALETTES = {
     "dark": ("fefef1", "27c8f7", "54fb43", "fa5bb0", "ffc43d", "ff5699"),
     "light": ("1c1c1c", "0e6093", "20693c", "b60354", "97700d", "b81e5a"),

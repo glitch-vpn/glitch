@@ -19,13 +19,13 @@ digest, rather than the pages.
   the UI-kit they link to (the person, 2026-12-08). The pages are looked at locally,
   through `python -I tool/design/serve.py` (`tool/design/README.md`), which opens on `design/index.html`, the design's
   start (*The views a person looks at*, below).
-- **One system.** «UI-kit - Design System» is the app's design system: it owns structure, sizes,
-  type, icons and the colour tokens, in four themes. A product page — «Cross-platform app» — holds
-  only what is unique to its platform, and a shared
-  component redrawn on a product page is a bug. A variant the kit lacks is added to its card and to
+- **One system.** The UI-kit (`design/ui-kit/`, the start view's «UI-kit» area) is the app's design system: it
+  owns structure, sizes, type, icons and the colour tokens, in four themes. The app's design
+  (`design/cross-platform/`) holds only what is unique to the app, and a shared
+  component redrawn there is a bug. A variant the kit lacks is added to its card and to
   its replica in `design/cross-platform/system/F<n>-*.jsx` together.
-- The pages' colours are CSS variables named as the `GlitchTheme` tokens; which way the tokens flow:
-  AGENTS.md, *One number lives in one place*. Icons on the pages are drawn from the app's own font
+- The pages' colours are CSS variables named as the `GlitchTheme` tokens, in one token block, `design/tokens.css`,
+  which every page loads; which way the tokens flow: AGENTS.md, *One number lives in one place*. Icons on the pages are drawn from the app's own font
   (`design/glitch-icons.js`, built from `assets/icons_src/`).
 - The pages' annotations and rule text are in Russian and are documentation. The product copy the
   app's frames draw is English, quoted from `lib/i18n/en.i18n.json`.
@@ -92,15 +92,15 @@ digest, rather than the pages.
   `design/ui-kit/`: change the card's generator and run it, never the card's file, which the next run
   overwrites. A generated file's first line names its generator, in the words of `GENERATED_BY` in
   `tool/design/cards/jsx.py`; the design index reads that line to say which cards are generated.
-- A page holds its text and data in `renderVals()`; visuals are JSX registered as `XP.specs.K<n>`,
-  `XP.screens.<id>` and, on the UI-kit, `UIKIT.cards.F<n>`, and rendered through `<x-import>`. The
-  UI-kit page keeps only the F card list there, each card's id and label; a card's whole frame — its
-  box, specimens and rules — is its file's. The Cross-platform page keeps only the K card list there:
-  each flow's steps, labels and rows of frames are in `design/cross-platform/flows/flow-<id>.js`, which
-  registers it as `XP.flows.<id>`, and `renderVals()` reads them once the x-imports have loaded. A large flow's
-  steps or rows are in parts beside it that load after it and add to it (`flow-N-steps-1-12.js`, `flow-T-link.js`).
-- Every file an `<x-import>` lists runs in a scope of its own, in the list's order: a name another file
-  uses is published on `window`, and a new file goes into every `from` list on the page, after what it
+- Visuals are JSX registered as `XP.specs.K<n>`, `XP.screens.<id>` and, in the UI-kit, `UIKIT.cards.F<n>` and
+  `UIKIT.cards.S<n>` (the system's sections: palette, type with geometry and icons, the themes), and the views draw
+  them. Each folder's `registry.json` is its list: `cards`, each card's id and label in order, and `scripts`, every
+  script in the order it loads, as paths under `design/`. A UI-kit card's whole frame — its box, specimens and
+  rules — is its file's. Each flow's steps, labels and rows of frames are in
+  `design/cross-platform/flows/flow-<id>.js`, which registers it as `XP.flows.<id>`. A large flow's steps or rows
+  are in parts beside it that load after it and add to it (`flow-N-steps-1-12.js`, `flow-T-link.js`).
+- Every file a registry lists runs in a scope of its own, in the list's order: a name another file
+  uses is published on `window`, and a new file goes into its registry's `scripts`, after what it
   needs. What several settings cards share is `system/settings-shared.jsx`, loaded before them; what the
   UI-kit's grid cards share is `UIKIT.grid`, from `ui-kit/grid.jsx`.
 - Pages render for a check straight from disk: headless Chrome with `--allow-file-access-from-files`
@@ -131,8 +131,8 @@ their way from there (the person, 2026-11-25).
 - **A size limit**: a file over about 600 lines or 30 KB is cut further on the same principle — K33 is the page
   and its specimens (`K33-tv-home.jsx`) beside the shelf, the servers and the open provider (`K33-tv-home-shelf.jsx`,
   `-servers.jsx`, `-provider.jsx`).
-- **Navigation.** `design/cross-platform/README.md` names what lives where, how the page is assembled and how files
-  are named. Each script's first line names its area, ids and title. The generated index points at the files.
+- **Navigation.** `design/cross-platform/README.md` names what lives where, how the views load the files and how
+  files are named. Each script's first line names its area, ids and title. The generated index points at the files.
 - **Cutting changes nothing on screen.** Every frame and card a cut file draws is rendered before and after, in
   dark and a light theme, and the two match pixel for pixel; `probe_page.py` stays clean; the index is
   regenerated in the same commit.
@@ -140,7 +140,7 @@ their way from there (the person, 2026-11-25).
   mascot's art: on RGBA, Pillow's `getbbox()` reads the alpha channel alone and calls opaque renders of any colour equal.
 - The UI-kit's replicas are one file per kit card, `system/F<n>-<slug>.jsx`, named as the kit's own file in
   `design/ui-kit/` (`system/F3-toggles.jsx`); the containers F6, F12 and F13, which share a heading and a fade, are one.
-- `base.jsx`, the registry, stays at the folder's root; every other file is in a folder above.
+- `base.jsx` (the `XP` registry) and `registry.json` (the cards and scripts) stay at the folder's root; every other file is in a folder above.
 
 ### The views a person looks at
 
@@ -153,21 +153,25 @@ one view per area, a start view listing the areas, and in every view a side menu
   another area, a link pasted from a review — and the search spans all areas; a view still runs only its own files,
   since moving to another area reloads the page. Rejected: a file per area, whose links would have to know the file
   and whose token block and loader would be copied into each.
-- **Nothing written twice.** The views read the token block and the K-cards' labels from `Cross-platform app.dc.html`
-  and the flows from `flows/`, and draw cards and frames through `XpSpec` and `XpScreen` as the full page does.
-  `design/views/areas.js` describes each area and picks its flow rows. The index generator discovers each area's cards
-  and script dependencies in `design/cross-platform/` and writes `design/views/index.json`. How the next
-  area gets one: `design/cross-platform/README.md`, *Looking at it*.
-- **The full page** supplies the token block and labels. The generator uses its script order to break ties between
-  independent files. The tools render from it, and the start view links it. It scrolls to the id in its address
-  once it has drawn it.
+- **Nothing written twice.** The views take the token block from `design/tokens.css`, the cards' labels from the
+  registries (`cross-platform/registry.json`, `ui-kit/registry.json`) and the flows from `flows/`, and draw cards and
+  frames through `XpSpec`, `XpScreen` and the kit's `UiKitCard`. `design/views/areas.js` describes each area and
+  picks its flow rows; the UI-kit's area (`kit`) draws the kit's registry, its sections S1–S3 and its cards F1–F20, in
+  two groups. The index generator discovers each app area's cards and script dependencies in `design/cross-platform/`
+  and writes `design/views/index.json`, breaking ties between independent files by the app registry's order. How
+  the next area gets one: `design/cross-platform/README.md`, *Looking at it*.
+- **No page assembles every card.** The pages that drew every card on one sheet for Claude Design — «Cross-platform
+  app» and «UI-kit - Design System» — are gone (B-0686): the views reach every card and frame by address, and the
+  tools render and probe the views. Rejected: keeping them beside the views, which kept two structures and left the
+  system's cards the only ones a search or an address could not reach.
 - **The menu speaks the design's language**: the kit's replicas (F2 search, F18 item height, list row fills, F1, K14
-  swatches and segmented control, the settings' chip for the status) on the theme's tokens, the canvas `surface2`, the menu `surface`. Rejected: keeping
-  the full page's beige canvas, which stays light in every theme and is none of the tokens.
-- **A frame renders as on the full page**: in a sample compared pixel for pixel with `xp-preview.html` through
-  `shot.ps1`, the frames differ only in the anti-aliasing of a few rounded corners (at most 8 of 255) and in what moves
-  — the glitching wordmark and mascot, a loader. A card's height is rounded up to a whole pixel, so the cards and frames
-  below it stand on whole pixels too.
+  swatches and segmented control, the settings' chip for the status) on the theme's tokens, the canvas `surface2`, the menu `surface`. Rejected: a
+  beige canvas, which stays light in every theme and is none of the tokens. A UI-kit card's caption that stood on
+  that canvas (S3's theme names) takes `muted-fg` in the view's theme.
+- **A frame renders as alone**: in a sample compared pixel for pixel with `xp-preview.html` through `shot.ps1`, the
+  frames differ only in the anti-aliasing of a few rounded corners (at most 8 of 255) and in what moves — the glitching
+  wordmark and mascot, a loader. A card's height is rounded up to a whole pixel, so the cards and frames below it
+  stand on whole pixels too.
 - The view scrolls in its own pane beside the menu, not the window: the Playwright MCP's browser runs at the screen's
   fractional scale (1.1 here), and its screenshot of a scrolled window lands offset by a tenth of the scroll — blank
   far down a long page.
@@ -179,11 +183,13 @@ one view per area, a start view listing the areas, and in every view a side menu
 - `design/README.md` — what the copy holds and the one-system rules.
 - `design/index.html` and `design/views/` — the start view and the area's views. `areas.js` describes the areas
   and picks their rows. The generated `index.json` lists their scripts and frame goldens.
-- `design/UI-kit - Design System.dc.html` and `design/ui-kit/` — the system: the token block and the
-  keyframes, `renderVals()` with the F card list, S1 palette, S2 type, geometry and icons; each F card in
-  a file of its own, on `base.jsx` (the registry): F1–F5 and F7 as cells `grid.jsx` draws, F8–F11 written
-  by hand, F6 and F12–F20 built by `tool/design/cards/` (`apply.py`).
-- `design/Cross-platform app.dc.html` and `design/cross-platform/` — the app: `base.jsx`, the kit's replicas in
+- `design/tokens.css` — the token block, the colours in four themes and the geometry, and the keyframes; every page
+  loads it, and `tool/design/cards/apply.py` writes its `ct-` keyframes.
+- `design/ui-kit/` — the system: `registry.json` with the cards' ids, labels and scripts; S1 palette
+  (`palette.jsx`), S2 type, geometry and icons (`type.jsx`, `geometry.jsx`, `geometry-platforms.jsx`), S3 one screen
+  in four themes (`themes.jsx`); each F card in a file of its own, on `base.jsx`: F1–F5 and F7 as cells `grid.jsx`
+  draws, F8–F11 written by hand, F6 and F12–F20 built by `tool/design/cards/` (`apply.py`).
+- `design/cross-platform/` — the app: `registry.json` with the K-cards' ids, labels and every script, `base.jsx`, the kit's replicas in
   `system/F1-buttons.jsx` to `system/F8-notifications.jsx`, the shell's cards in `cards/K1-window-header.jsx` to `cards/K5-advanced-table.jsx` on
   `system/shell-layout.jsx`, adding's in `cards/K6-supported-formats.jsx` and `cards/K7-add-stepper.jsx`, the servers' in
   `cards/K8-ping-protocol.jsx` to `cards/K12-servers-table.jsx` and `cards/K29-share-server.jsx` on
@@ -196,13 +202,12 @@ one view per area, a start view listing the areas, and in every view a side menu
   `cards/K38-device-link.jsx`, the notification centre's in `cards/K30-notifications.jsx`, the Wi-Fi hotspot's in
   `cards/K37-hotspot-page.jsx` and `cards/K37-hotspot.jsx`; and the tablet's in `cards/K36-tablet.jsx` with its
   stage and pages beside it (K36); the frames in `screens/`; each flow's text in `flows/flow-<id>.js` and its parts. What lives where, and
-  how the page is assembled: `design/cross-platform/README.md`. Android TV (flow T,
+  how the views load it: `design/cross-platform/README.md`. Android TV (flow T,
   frames `TV*`, K32–K35) is those files and `screens/T-tv-*.jsx`: a TV stage is the desktop scope of the tokens at
   1.25 on a 960 × 540 dp canvas, so the other cards' components stand on it as they are.
 - `design/glitch-icons.js`, `design/glitch-art.js` — the icon font and the mascot on the pages.
 - `design/logo-stills.html` — Reduce motion's still wordmark picker (K40): a grid of readable frames of the logo's
-  glitch and a scrubber over every step, with the numbers of the chosen step; it reads the token block over HTTP, so
-  it opens through `serve.py`.
+  glitch and a scrubber over every step, with the numbers of the chosen step.
 - `docs/map/design-index.md` — where each card, frame, component and flow step is drawn, written by
   `tool/design/design_index.py`; search it by id, never read it whole.
 - `.claude/skills/glitch-design-system/SKILL.md`, `.claude/agents/design-system-sync.md`.

@@ -1,5 +1,5 @@
 // Area: servers | S-25 · Server selection, flow S's step 25: Home while the core calls the link down under a running session
-// (K9 Reconnecting, B-0630) — the mascot and Power Comet in connecting's look, running and still. The strings are the page's
+// (K9 Reconnecting, B-0630) — the mascot and Power Comet in connecting's look, running and still. The strings are the design's
 // documentation, in Russian.
 
 XP.flows.S.steps.push(

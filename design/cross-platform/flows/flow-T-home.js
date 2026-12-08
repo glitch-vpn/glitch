@@ -1,6 +1,6 @@
 // Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127 · Android TV, the shell and Home, and Home in Reduce motion: flow T's rows of frames and
 // their labels, drawn by screens/T-tv-home.jsx.
-// The strings are the page's documentation, in Russian.
+// The strings are the design's documentation, in Russian.
 
 const labels = {
   1: 'Home, не подключено — D-pad: старт на маскоте (кольцо strong-muted по визору в поясе bg и hover F4: рамка переливается, подпись мигает glitch при приходе фокуса); → полка; ↑ навигация над маскотом; ↓ сервер в силе; OK подключает; Back — диалог выхода',

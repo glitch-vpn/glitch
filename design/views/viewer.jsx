@@ -3,14 +3,14 @@
 //
 // One page, one view at a time, chosen by location.hash: empty is the start view, an area's id (#tv) its view, and
 // a card's, frame's or section's id (#K34, #TV19, #tv-row-2) the view that holds it, scrolled to it. A hash that
-// leads to another area reloads the page, so a view runs only its own files; an area with no view yet sends the
-// address on to the full page. The token block is the full page's, read from it, so a colour lives in one place.
+// leads to another area reloads the page, so a view runs only its own files. The token block is design/tokens.css,
+// which index.html loads, so a colour lives in one place.
 
 const { useState, useEffect, useRef } = React;
 const {
-  PAGE_URL, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, STATUS_KEY, ZOOMS, STATUS_FILTERS, stored, fetchText, runFile, runFiles,
-  readCardStatuses, readPage, buildModel, hrefOf, routeOf, idRuns, statusPasses, useHover, overline, IdChip, StatusChip,
-  RenderGuard, Side,
+  REGISTRY, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, STATUS_KEY, ZOOMS, STATUS_FILTERS, stored, fetchText, runFile, runFiles,
+  readCardStatuses, labelsOf, cardGroups, buildModel, hrefOf, routeOf, idRuns, statusPasses, useHover, overline, IdChip,
+  StatusChip, RenderGuard, Side,
 } = window.DesignViews;
 
 // ── The start view ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -55,7 +55,7 @@ function StartView({ model }) {
         <span style={overline()}>Glitch</span>
         <h1 style={{ ...T.display, margin: 0 }}>Дизайн приложения</h1>
         <p style={{ ...T.body, color: 'var(--strong-muted)', margin: 0 }}>
-          Приложение для Android, Windows, Android TV и планшета по разделам: в каждом его карточки K и кадры флоу. Кадр или карточку находит поиск слева — по id или названию, клавиша «/»; адрес с id, как …#TV19, открывает раздел сразу на нём.
+          Приложение для Android, Windows, Android TV и планшета по разделам: в каждом его карточки K и кадры флоу, в разделе UI-kit — система и её карточки F. Кадр или карточку находит поиск слева — по id или названию, клавиша «/»; адрес с id, как …#TV19, открывает раздел сразу на нём.
         </p>
       </header>
       <Section id="areas" title="Разделы" line="Что в каждом разделе и его карточки и кадры по id.">
@@ -97,7 +97,7 @@ function Section({ id, title, line, meta, children }) {
   );
 }
 
-// A card's or frame's id, its status and its title, as on the full page.
+// A card's or frame's id, its status and its title.
 function ItemTitle({ id, label, width, status, setFilter }) {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, maxWidth: width }}>
@@ -109,10 +109,13 @@ function ItemTitle({ id, label, width, status, setFilter }) {
 }
 
 const TARGET_RING = { outline: '2px solid var(--focus)', outlineOffset: 4 };
+// The face the UI-kit's cards were drawn on, which their text and line boxes inherit where a card sets none.
+const KIT_FONT = 'system-ui,sans-serif';
 
 // A card's height is rounded up to a whole pixel: its rules wrap to a fractional height, and every card and frame
-// below it would otherwise stand between pixels and draw its edges unlike the full page.
-function Card({ card, theme, zoom, target, status, setFilter }) {
+// below it would otherwise stand between pixels and draw its edges blurred. A K-card stands in the
+// card box; a UI-kit card draws its own box, so it stands bare.
+function Card({ card, kit, theme, zoom, target, status, setFilter }) {
   const body = useRef(null);
   const [height, setHeight] = useState(null);
   useEffect(() => {
@@ -125,11 +128,19 @@ function Card({ card, theme, zoom, target, status, setFilter }) {
       <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
         <ItemTitle id={card.id} label={card.label} width={960} status={status} setFilter={setFilter} />
         <div style={{ maxWidth: '100%', overflowX: 'auto', padding: 6, margin: -6 }}>
-          <div style={{ zoom: +zoom, borderRadius: 10, boxShadow: '0 0 0 1px var(--border)', background: 'var(--surface)', padding: '22px 24px', ...(target ? TARGET_RING : null) }}>
-            <RenderGuard id={card.id}>
-              <XpSpec spec={card.id} theme={theme} />
-            </RenderGuard>
-          </div>
+          {kit ? (
+            <div data-card-body={card.id} style={{ zoom: +zoom, width: 'max-content', fontFamily: KIT_FONT, ...(target ? TARGET_RING : null) }}>
+              <RenderGuard id={card.id}>
+                <UiKitCard card={card.id} theme={theme} />
+              </RenderGuard>
+            </div>
+          ) : (
+            <div style={{ zoom: +zoom, borderRadius: 10, boxShadow: '0 0 0 1px var(--border)', background: 'var(--surface)', padding: '22px 24px', ...(target ? TARGET_RING : null) }}>
+              <RenderGuard id={card.id}>
+                <XpSpec spec={card.id} theme={theme} />
+              </RenderGuard>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -196,7 +207,8 @@ function Frame({ frame, row, theme, zoom, target, status, setFilter, goldens }) 
 // status, so they stand only when nothing is filtered.
 function AreaView({ area, theme, zoom, target, statuses, goldens, filter, setFilter }) {
   const shown = (id) => statusPasses(filter, statuses[id]);
-  const cards = area.cards.filter((card) => shown(card.id));
+  const groups = cardGroups(area).map((group) => ({ ...group, cards: group.cards.filter((card) => shown(card.id)) }));
+  const cards = groups.flatMap((group) => group.cards);
   const rows = area.rows.map((entry) => ({ entry, frames: entry.row.frames.filter((frame) => shown(frame.id)) })).filter(({ frames }) => frames.length);
   const runs = idRuns([...area.cards.map((card) => card.id), ...area.frames.map((frame) => frame.id)]);
   return (
@@ -211,15 +223,15 @@ function AreaView({ area, theme, zoom, target, statuses, goldens, filter, setFil
           ))}
         </div>
       </header>
-      {cards.length > 0 && (
-        <Section id={`${area.id}-cards`} title="Карточки" line={area.view.cardsLine}>
+      {groups.filter((group) => group.cards.length).map((group) => (
+        <Section key={group.id} id={group.id} title={group.title} line={group.line}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
-            {cards.map((card) => (
-              <Card key={card.id} card={card} theme={theme} zoom={zoom} target={target === card.id} status={statuses[card.id]} setFilter={setFilter} />
+            {group.cards.map((card) => (
+              <Card key={card.id} card={card} kit={area.kit} theme={theme} zoom={zoom} target={target === card.id} status={statuses[card.id]} setFilter={setFilter} />
             ))}
           </div>
         </Section>
-      )}
+      ))}
       {!cards.length && !rows.length && (
         <p style={{ ...T.body, color: 'var(--muted-fg)', margin: 0 }}>В разделе нет карточек и кадров с этим статусом.</p>
       )}
@@ -302,7 +314,8 @@ function shownUnder(filter, id, model) {
   const passes = (itemId) => statusPasses(filter, model.statuses[itemId]);
   if (entry.kind === 'card' || entry.kind === 'frame') return passes(id);
   if (entry.kind === 'row') return entry.area.rows.some((row) => row.id === id && row.row.frames.some((frame) => passes(frame.id)));
-  if (id === `${entry.area.id}-cards`) return entry.area.cards.some((card) => passes(card.id));
+  const group = cardGroups(entry.area).find((item) => item.id === id);
+  if (group) return group.cards.some((card) => passes(card.id));
   return false;
 }
 
@@ -383,7 +396,7 @@ function scrollToTarget(id) {
   setTimeout(stop, 4000);
 }
 
-// The Glitch pause/live pill from glitch-art.js also freezes the frames' CSS animations, as on the full page.
+// The Glitch pause/live pill from glitch-art.js also freezes the frames' CSS animations.
 function followPause() {
   const sync = () => document.documentElement.classList.toggle('xp-paused', !window.GlitchArt || window.GlitchArt.paused);
   document.addEventListener('click', (event) => event.target.closest && event.target.closest('[data-glitch-pause]') && setTimeout(sync, 0), true);
@@ -395,18 +408,21 @@ async function boot() {
   // The address decides where a view opens; a reload must not put back the scroll it had before.
   history.scrollRestoration = 'manual';
   try {
-    const [pageText, areasText, indexText] = await Promise.all([
-      fetchText(PAGE_URL), fetchText('views/areas.js'), fetchText('views/index.json'),
+    const [appText, kitText, areasText, indexText] = await Promise.all([
+      fetchText(REGISTRY.app), fetchText(REGISTRY.kit), fetchText('views/areas.js'), fetchText('views/index.json'),
     ]);
-    const page = readPage(pageText);
+    const app = JSON.parse(appText);
+    const kit = JSON.parse(kitText);
     const index = JSON.parse(indexText);
-    document.getElementById('tokens').textContent = page.css;
     runFile('views/areas.js', areasText);
     await runFiles(index.foundation);
     const areaCards = Object.fromEntries(Object.entries(index.areas).map(([id, area]) => [id, area.cards]));
-    const model = buildModel(page.labels, areaCards, index.goldens);
+    window.DESIGN_AREAS.filter((area) => area.kit).forEach((area) => (areaCards[area.id] = kit.cards.map((card) => card.id)));
+    const model = buildModel(labelsOf(app, kit), areaCards, index.goldens);
     const route = routeOf(location.hash, model);
     await runFiles(index.areas[route.area?.id]?.files || index.menu);
+    // The UI-kit's view runs the kit's scripts after the menu's: the app's replicas its cards draw with, then its cards.
+    if (route.area?.kit) await runFiles(kit.scripts, './');
     if (route.area) await readCardStatuses(model, route.area.cards);
     await Promise.all(['400 16px Tektur', '500 16px Tektur', '400 16px "Fira Sans"', '500 16px "Fira Sans"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '16px "Glitch Icons"'].map((font) => document.fonts.load(font)));
     const query = new URLSearchParams(location.search);

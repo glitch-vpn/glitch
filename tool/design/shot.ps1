@@ -6,7 +6,7 @@
 # screen through xp-preview.html, which reads design/ beside it.
 #   shot.ps1 -Query "spec=K3&theme=dark" -Out k3-dark.png [-Width 1400] [-Height 900]
 #   shot.ps1 -Query "screen=AS1&w=900&h=730&r=16" -Out as1.png -Width 960 -Height 790
-#   shot.ps1 -Page "UI-kit - Design System.dc.html" -Out uikit.png -Width 1700 -Height 2400
+#   shot.ps1 -Page index.html -Query "theme=dark&zoom=1#F12" -Out f12.png -Width 1700 -Height 2400
 # -Scrollbars keeps scrollbars visible, to catch stray overflow. -Scale 2 renders at 2x for layout
 # review. The shot lands in -OutDir, or in glitch-design-shots under the system's temp folder.
 param(

@@ -1,7 +1,7 @@
 // Area: tv | T · Android TV («Android TV»): flow T's head and steps. Its rows of frames, with their labels, are in
 // flow-T-home.js, -servers.js, -link.js, -settings.js and -inspector.js, which load after this file and add to
-// `rows`; every frame's label ends with its D-pad order. The page's renderVals() reads it from XP.flows;
-// the strings are the page's documentation, in Russian.
+// `rows`; every frame's label ends with its D-pad order. The views read it from XP.flows;
+// the strings are the design's documentation, in Russian.
 
 const tvSteps = [
   { n: '1', name: 'Оболочка и фокус', rule: 'K32. Холст 960 × 540 dp, безопасная зона 48 / 27; сцена — десктопный охват ×1.25. Сетка: lead 244 слева — логотип, под ним навигация F5 и под ней маскот, все на одной оси; main справа с верха безопасной зоны. Фокус — кольцо F1 толщиной 3, всегда снаружи, с отступом элемента между кольцом и текстом; у маскота — по форме визора, в поясе bg (F4). Back на Home спрашивает. Экран ниже страницы держит в полосе кнопку назад с именем страницы (на месте логотипа) и заголовок (в начале main).' },

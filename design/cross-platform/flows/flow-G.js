@@ -1,5 +1,5 @@
 // Area: settings | Cross-platform app — flow G, Start automatically («Автозапуск», B-0672): the step rules, the frame labels
-// and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows; the strings are the page's
+// and the rows of frames the views draw for it. The views read it from XP.flows; the strings are the design's
 // documentation, in Russian.
 
 const autostartSteps = [

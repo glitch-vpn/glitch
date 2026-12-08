@@ -1,5 +1,5 @@
 // Area: tv | TV104, TV105 · Android TV, the focus at the main column's edges (K32, B-0592): flow T's row of the edge frames and
-// their labels, drawn by screens/T-tv-focus.jsx. The strings are the page's documentation, in Russian.
+// their labels, drawn by screens/T-tv-focus.jsx. The strings are the design's documentation, in Russian.
 
 const labels = {
   104: 'Фокус у левого края main — десять подписок, D-pad на Auto, первой плитке: кольцо 2 вплотную, плитка выросла до 1.04 и вышла в зазор к lead на 5.4 из 6 запаса ряда — кольцо целое. Под полкой пул Auto, как в TV13. D-pad: ← маскот; → Favourites; ↓ строка Auto',

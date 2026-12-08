@@ -2,9 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# Writes the generated UI-kit cards: each card's jsx file in design/ui-kit/ beside the page, and
-# the generated ct- keyframes into the page's <style>. Idempotent: a second run changes nothing.
-#   python tool/design/cards/apply.py <page> F6 F12 F13 F14 F15 F16 F17 F18 F19 F20
+# Writes the generated UI-kit cards: each card's jsx file in design/ui-kit/, and the generated ct-
+# keyframes into design/tokens.css. Idempotent: a second run changes nothing.
+#   python tool/design/cards/apply.py F6 F12 F13 F14 F15 F16 F17 F18 F19 F20
 
 import importlib
 import os
@@ -13,7 +13,9 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import chrome  # noqa: E402
 import jsx  # noqa: E402
 import keyframes  # noqa: E402
 
@@ -30,10 +32,11 @@ FILES = {
     'F20': 'camera.jsx',
 }
 
-if len(sys.argv) < 3:
-    raise SystemExit('usage: apply.py <page> <card id>...')
-PAGE = sys.argv[1]
-CARDS = sys.argv[2:]
+TOKENS = os.path.join(chrome.DESIGN, 'tokens.css')
+
+if len(sys.argv) < 2:
+    raise SystemExit('usage: apply.py <card id>...')
+CARDS = sys.argv[1:]
 unknown = [card_id for card_id in CARDS if card_id not in FILES]
 if unknown:
     raise SystemExit(f'no generator for {unknown}; the generated cards are {list(FILES)}')
@@ -47,17 +50,16 @@ def write(path, text):
     return changed
 
 
-# The page's generated keyframes: every ct- rule, after the hand-written nt-d-banner.
+# The generated keyframes: every ct- rule, after the hand-written nt-d-banner.
 KEYS_MARK = '@keyframes nt-d-banner{'
-page = open(PAGE, encoding='utf-8').read()
-page = re.sub(r'(?m)^@keyframes ct-[dtn]-[^\n]*\n', '', page)
-mark = page.index(KEYS_MARK)
-after_mark = page.index('\n', mark) + 1
-page = page[:after_mark] + keyframes.CSS.strip('\n') + '\n' + page[after_mark:]
-print('page', 'written' if write(PAGE, page) else 'unchanged')
+tokens = open(TOKENS, encoding='utf-8').read()
+tokens = re.sub(r'(?m)^@keyframes ct-[dtn]-[^\n]*\n', '', tokens)
+mark = tokens.index(KEYS_MARK)
+after_mark = tokens.index('\n', mark) + 1
+tokens = tokens[:after_mark] + keyframes.CSS.strip('\n') + '\n' + tokens[after_mark:]
+print('tokens.css', 'written' if write(TOKENS, tokens) else 'unchanged')
 
-folder = os.path.join(os.path.dirname(os.path.abspath(PAGE)), 'ui-kit')
-os.makedirs(folder, exist_ok=True)
+folder = os.path.join(chrome.DESIGN, 'ui-kit')
 for card_id in CARDS:
     module = importlib.import_module(card_id.lower())
     text = jsx.card_file(card_id, jsx.to_jsx(module.build(), 2), f'{card_id.lower()}.py')

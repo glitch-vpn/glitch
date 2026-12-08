@@ -1,6 +1,6 @@
 // Area: notify | Cross-platform app — flow H, the Wi-Fi hotspot («Точка доступа Wi-Fi», B-0486, Windows only): the step rules, the
-// frame labels and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows; the
-// strings are the page's documentation, in Russian.
+// frame labels and the rows of frames the views draw for it. The views read it from XP.flows; the
+// strings are the design's documentation, in Russian.
 
 const hotspotSteps = [
   { n: '1', name: 'Работает, устройства в сети', rule: 'K37. Переключатель «Wi-Fi hotspot» в Settings › Connection включён (NS14), VPN подключён — туннель поднят, и всё, что подключилось к точке доступа Windows, идёт через него. В rail перед Settings — пункт wifi_tethering, он открывает экран. Колонка 640: блок точки доступа — «Wi-Fi hotspot» и «Running» второй строкой в accent-green-fg, в конце строки F1 secondary «Share Wi-Fi»; под ней сеть одной строкой-сводкой F19 — Network name, Password («********»), Band (Auto, 2.4 GHz, 5 GHz), подпись и значение в строке на факт, справа один ›, полей на экране нет; третьей строкой — переключатель «Block connections without VPN», включён; через 24 DEVICES «3 of 8» — устройства в сети с адресом и MAC и «Block» в конце строки, заблокированное Galaxy-S21 — последним, «Blocked» и «Unblock». В HS1 «Block» у PS5-0A3C под курсором; в HP1 выбран 5 GHz, строка сети под курсором.' },

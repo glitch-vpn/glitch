@@ -4,8 +4,8 @@
 
 const { useState, useEffect, useRef, useMemo } = React;
 const {
-  SIDE_WIDTH, ZOOMS, RESULTS_LIMIT, KIND_NAME, STATUS_FILTERS, STATUS_NAME, shortLabel, hrefOf, search, idRuns,
-  statusKind, statusPasses,
+  SIDE_WIDTH, ZOOMS, RESULTS_LIMIT, KIND_NAME, STATUS_FILTERS, STATUS_NAME, shortLabel, cardGroups, hrefOf, search,
+  idRuns, statusKind, statusPasses,
 } = window.DesignViews;
 
 // ── Small parts ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -300,14 +300,18 @@ function AreaMenu({ area, current, statuses, filter, setFilter }) {
   });
   STATUS_FILTERS.forEach((option) => (counts[option.id] = counts[option.id] || 0));
   const shown = (id) => statusPasses(filter, statuses[id]);
-  const cards = area.cards.filter((card) => shown(card.id));
+  const groups = cardGroups(area).map((group) => ({ ...group, cards: group.cards.filter((card) => shown(card.id)) }));
   return (
     <React.Fragment>
       <NavGroupTitle>Статус</NavGroupTitle>
       <StatusFilter counts={counts} filter={filter} setFilter={setFilter} />
-      {cards.length > 0 && <NavGroupTitle>Карточки</NavGroupTitle>}
-      {cards.map((card) => (
-        <NavRow key={card.id} href={'#' + card.id} id={card.id} label={shortLabel(card.label)} title={card.label} current={current === card.id} />
+      {groups.filter((group) => group.cards.length).map((group) => (
+        <React.Fragment key={group.id}>
+          <NavGroupTitle>{shortLabel(group.title)}</NavGroupTitle>
+          {group.cards.map((card) => (
+            <NavRow key={card.id} href={'#' + card.id} id={card.id} label={shortLabel(card.label)} title={card.label} current={current === card.id} />
+          ))}
+        </React.Fragment>
       ))}
       {filter === 'all' && area.flows.map((flow) => (
         <React.Fragment key={flow.id}>

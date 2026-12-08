@@ -1,6 +1,6 @@
-// Area: settings | N · Settings («Настройки»): flow N's head, the frame labels and the rows of frames the page draws for it. Its
+// Area: settings | N · Settings («Настройки»): flow N's head, the frame labels and the rows of frames the views draw for it. Its
 // steps are in flow-N-steps-1-12.js, -13-43.js and -44-74.js, which load after this file and add to `steps`.
-// The page's renderVals() reads it from XP.flows; the strings are the page's documentation, in Russian.
+// The views read it from XP.flows; the strings are the design's documentation, in Russian.
 
 const settingsLabels = {
   44: 'Language',

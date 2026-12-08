@@ -1,7 +1,7 @@
 // Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75 · Android TV, the provider and the server on Home, the
 // options and delete, a subscription's details: flow T's rows of frames and their labels, drawn by
 // screens/T-tv-servers.jsx.
-// The strings are the page's documentation, in Russian.
+// The strings are the design's documentation, in Russian.
 
 const labels = {
   8: 'Плитка Example VPN — D-pad: ←→ по полке, серверы под ней меняются сразу; за ключевой линией ряд едет под фокусом (Auto срезан слева); ↓ или OK — на Auto, ещё ↓ — в список; ↑ навигация в lead; ← с первой плитки — маскот. Вход: с маскота по → или Back из любого места списка; выход: Back — маскот.',

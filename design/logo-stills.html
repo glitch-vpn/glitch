@@ -1,8 +1,8 @@
 <!doctype html>
 <!-- The still wordmark's picker (K40, B-0579): every step of the GLITCH wordmark's own glitch (seed 3, the top bar's
-     logo) as a still, a grid of the frames that read best, and a scrubber over all of them. Opened through
-     tool/design/serve.py, since it reads the token block from Cross-platform app.dc.html. The still itself is
-     glitch-art's `frame`; the numbers the app draws it from come from GlitchArt.effectState. -->
+     logo) as a still, a grid of the frames that read best, and a scrubber over all of them, on the token block of
+     tokens.css. The still itself is glitch-art's `frame`; the numbers the app draws it from come from
+     GlitchArt.effectState. -->
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -10,7 +10,7 @@
 <title>Неподвижный логотип</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500&amp;family=Fira+Sans:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<style id="tokens"></style>
+<link rel="stylesheet" href="tokens.css">
 <style>
 html, body { margin: 0; background: var(--surface2); color: var(--fg); font: 400 14px/20px 'Fira Sans', sans-serif; }
 * { box-sizing: border-box; }
@@ -116,14 +116,8 @@ kbd { font: 400 12px/16px 'JetBrains Mono', monospace; background: var(--surface
   </aside>
 </div>
 <script>
-// The token block is the Cross-platform page's, read as the views read it (views/model.js, readPage); the stills read
-// their plate's --fg when they connect, so the page is built once it is in.
-fetch(encodeURI('Cross-platform app.dc.html'), { cache: 'no-store' })
-  .then((response) => response.text())
-  .then((page) => {
-    document.getElementById('tokens').textContent = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/html,body\{[^}]*\}/, '').replace(/a(:hover)?\{color:[^}]*\}/g, '');
-    start();
-  });
+// The stills read their plate's --fg when they connect, so the page is built once the token block has loaded.
+window.addEventListener('load', start);
 
 function start() {
   // The top bar's logo (K1 LogoText): seed 3 at a height of 16.4 in a 40 box. Slice shifts are logical px at that size.

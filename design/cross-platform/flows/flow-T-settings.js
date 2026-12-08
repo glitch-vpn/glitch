@@ -1,6 +1,6 @@
 // Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108, TV119, TV120 · Android TV, Settings, the
 // diagnostics and Info: flow T's row of frames and their labels, drawn by screens/T-tv-settings.jsx.
-// The strings are the page's documentation, in Russian.
+// The strings are the design's documentation, in Russian.
 
 const labels = {
   23: 'Settings, Interface — простой список без блоков: Language и App theme со значением и ›, Reduce motion — переключатель. D-pad: ↑↓ строки; OK (или →) на Language — выбор на месте (TV24), на App theme — тоже (TV106); OK на Reduce motion переключает; ← разделы; ↑ с первой строки — навигация в lead',

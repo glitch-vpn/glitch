@@ -1,4 +1,5 @@
-// Each area's name, description and rows in the design views. The index supplies its cards and scripts.
+// Each area's name, description and rows in the design views. The index supplies its cards and scripts; the UI-kit's
+// area (kit) takes its cards and scripts from ui-kit/registry.json, in the groups its view names by id prefix.
 // Row selectors can match with or without words in a flow row's name, then add a title or prefix.
 
 window.DESIGN_AREAS = [
@@ -103,9 +104,22 @@ window.DESIGN_AREAS = [
     },
   },
   {
+    id: 'kit',
+    name: 'UI-kit',
+    line: 'Система приложения: токены в четырёх темах, типографика, геометрия, иконки и карточки F1–F20.',
+    kit: true,
+    rows: [],
+    view: {
+      groups: [
+        { prefix: 'S', title: 'Дизайн-система — токены, типографика, геометрия', line: 'Токены — коллекция GlitchTheme из Figma, 4 темы; имена в коде совпадают с Figma. Роли и вёрстка одинаковы во всех темах; меняются только значения. brand-* (лого, рамка визора маскота, лоадер маскота) не зависят от темы; accent-* (aberration кнопок, hairline визора, статусы) подстраиваются под тему.' },
+        { prefix: 'F', title: 'UI-кит — компоненты, состояния, поведение', line: 'Каждый компонент — все типы и состояния из Figma (calm, hover, pressed, loading, disabled) плюс focus для клавиатуры. Под таблицами — правила поведения.' },
+      ],
+    },
+  },
+  {
     id: 'cards',
     name: 'Все K-карточки',
-    line: 'Компоненты приложения с состояниями и правилами. Общие компоненты — на странице UI-kit.',
+    line: 'Компоненты приложения с состояниями и правилами. Общие компоненты — в разделе UI-kit.',
     rows: [],
     view: {
       cardsLine: 'K-карточки по порядку, с образцами и правилами под каждой.',
@@ -115,8 +129,6 @@ window.DESIGN_AREAS = [
 
 // The other pages, listed on the start view.
 window.DESIGN_PAGES = [
-  { href: 'Cross-platform app.dc.html', name: 'Cross-platform app, целиком', line: 'Все карточки и кадры приложения на одном холсте, как до разбиения на разделы.' },
-  { href: 'UI-kit - Design System.dc.html', name: 'UI-kit', line: 'Система для приложения и расширения: токены в четырёх темах, типографика, геометрия, иконки и карточки F1–F20.' },
   { href: 'logo-stills.html', name: 'Неподвижный логотип', line: 'Выбор кадра глитча для режима «Меньше анимации» (K40): сетка читаемых кадров и ползунок по всем шагам.' },
   { href: 'explorations/index.html', name: 'Исследования', line: 'Живые варианты, из которых выбирал человек: выбранный отмечен, остальные можно сыграть для будущей карточки.' },
 ];

@@ -1,6 +1,6 @@
 // Area: onboarding | Cross-platform app — flow O, the first run and the permission screens («Первый запуск и
-// разрешения», B-0611): the step rules, the frame labels and the frames the page draws for it. The page's
-// renderVals() reads it from XP.flows; the strings are the page's documentation, in Russian.
+// разрешения», B-0611): the step rules, the frame labels and the frames the views draw for it. The views
+// read it from XP.flows; the strings are the design's documentation, in Russian.
 
 const onboardingSteps = [
   { n: '1', name: 'Когда и сколько раз', rule: 'K44. При первом запуске, до Home. Не больше трёх шагов, каждый пропускается; показ один раз — когда пройден последний шаг или пропущен; если приложение закрыли посреди, при следующем запуске шаги начинаются снова с первого. Тема (следует системе) и разрешения в шаги не входят: каждое разрешение спрашивается там, где оно нужно (K45).' },

@@ -22,10 +22,11 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
 
 ## Sources, in order of authority
 
-1. **`design/UI-kit - Design System.dc.html`** and **`design/ui-kit/`** — the system itself.
-   - The token blocks in the page's `<style>`: `:root` and the `[data-theme=…]` rules.
-   - `renderVals()`: the `kit` array, each F card's id and label.
-   - The S1 and S2 sections: palette, geometry, typography, icons, the missing-icon list, and
+1. **`design/tokens.css`** and **`design/ui-kit/`** — the system itself.
+   - The token blocks in `design/tokens.css`: `:root` and the `[data-theme=…]` rules.
+   - `design/ui-kit/registry.json`: `cards`, each section's and F card's id and label.
+   - The S1 and S2 sections (`ui-kit/palette.jsx`, `ui-kit/type.jsx`, `ui-kit/geometry.jsx`,
+     `ui-kit/geometry-platforms.jsx`): palette, geometry, typography, icons, the missing-icon list, and
      the «Разделители» rule.
    - The F cards, one `UIKIT.cards.F<n>` each in `design/ui-kit/`: F1–F5 and F7 as their cells and
      `rules: [{ t, items }]` (drawn by `grid.jsx`), the others as JSX with their anatomy callouts,
@@ -33,7 +34,7 @@ skill's, and a new icon vector the `icons-sync` skill's — report either as due
 2. **`design/cross-platform/system/F*.jsx`** — the replicas of UI-kit components that the app frames
    use. Their header comments state sizes and states. Where a replica and its card disagree,
    the card wins; report it.
-3. **`design/Cross-platform app.dc.html`** — the `kit` list (K-cards): the app-only components,
+3. **`design/cross-platform/registry.json`** — the `cards` list (K-cards): the app-only components,
    indexed by id and label. Each card is drawn in `design/cross-platform/cards/K<n>-*.jsx` (a card too
    large for one file in parts beside it, `cards/K16-routing-*.jsx`), and each flow's steps and frames are in
    `design/cross-platform/flows/flow-<id>.js`.

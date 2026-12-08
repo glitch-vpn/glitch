@@ -1,5 +1,5 @@
 // Area: servers | S-27 · Server selection, flow S's step 27: Connect taking the pointer, a press and the focus while it
-// connects, on every look, and a tap there stopping the attempt (K9, B-0610). The strings are the page's
+// connects, on every look, and a tap there stopping the attempt (K9, B-0610). The strings are the design's
 // documentation, in Russian.
 
 XP.flows.S.steps.push(

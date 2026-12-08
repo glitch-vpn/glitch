@@ -1,6 +1,6 @@
 // Area: settings | Cross-platform app — flow R, the app's own traffic («Собственный трафик приложения», B-0460): the step
-// rules, the frame labels and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows;
-// the strings are the page's documentation, in Russian.
+// rules, the frame labels and the rows of frames the views draw for it. The views read it from XP.flows;
+// the strings are the design's documentation, in Russian.
 
 const ownTrafficSteps = [
   { n: '1', name: 'Строка', rule: 'K50, RM1, RS1, RP1, TV148. «Download updates» стала «App\'s own traffic» и стоит в обеих глубинах: телефон — последней в CONNECTION, desktop simple — своим блоком под режимом подключения, advanced — последней в блоке подключения, TV — последней в Connection. Значение второй строкой, на desktop и TV описание третьей.' },

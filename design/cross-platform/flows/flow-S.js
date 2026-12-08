@@ -1,6 +1,6 @@
-// Area: servers | S · Server selection («Выбор сервера»): flow S's head, the frame labels and the rows of frames the page draws
+// Area: servers | S · Server selection («Выбор сервера»): flow S's head, the frame labels and the rows of frames the views draw
 // for it. Its steps are in flow-S-steps-choice.js, flow-S-steps-favourites.js, flow-S-steps-reduce-motion.js, flow-S-steps-reconnecting.js, flow-S-steps-comet-motion.js and flow-S-steps-connect-stops.js, which load after this file and
-// add to `steps`. The page's renderVals() reads it from XP.flows; the strings are the page's documentation, in Russian.
+// add to `steps`. The views read it from XP.flows; the strings are the design's documentation, in Russian.
 
 const serverLabels = { 16: 'Избранное', 17: 'Опции сервера', 18: 'Пинг одного сервера', 19: 'Снята последняя звезда', 20: 'Избранного нет', 21: 'Auto избранного', 22: 'Сервер из избранного', 12: 'Главная, режим Proxy', 15: 'Главная, режим Proxy, адрес открыт', 13: 'Чип режима', 14: 'Чип режима, меню', 9: 'Главная, запуск', 10: 'Свои серверы, замер пинга', 11: 'Свой сервер, переименование', 1: 'Главная, не подключено', 2: 'Главная, подключено', 6: 'Главная, свой сервер, не подключено', 7: 'Главная, свой сервер, подключено', 3: 'Выбор провайдера', 4: 'Выбор сервера', 5: 'Share своего сервера', 8: 'Auto, исключённые серверы' };
 const frames = (prefix, stepNumbers, names) => stepNumbers.map((n) => ({ id: prefix + n, label: names[n] }));

@@ -1,4 +1,4 @@
-// F11 — notifications: their motion, on the gl- and nt- keyframes in the page's <style>.
+// F11 — notifications: their motion, on the gl- and nt- keyframes in design/tokens.css.
 
 UIKIT.cards.F11 = () => (
   <div style={{ width: 1120, borderRadius: 12, boxShadow: '0 0 0 1px var(--border)', background: 'var(--surface)', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, color: 'var(--fg)', fontFamily: "'Tektur',sans-serif" }}>

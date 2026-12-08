@@ -4,7 +4,7 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
 
 ## App components (K-cards)
 
-App-only components on `design/Cross-platform app.dc.html`, registered as `XP.specs.K<n>`. Shared
+App-only components in `design/cross-platform/` (listed in its `registry.json`), registered as `XP.specs.K<n>`. Shared
 components come from the UI-kit through their replicas in `design/cross-platform/system/`; a K-card exists only for what the
 UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), U (Notifications), I (Connection
 info), D (Diagnostics for support), H (Wi-Fi hotspot), L (Home with Play), then S simple / P advanced / M mobile, then the step — AS1, NM3. The
@@ -144,7 +144,7 @@ Frames live in `design/cross-platform/screens/` (`A-*`, `I-*`, `D-*`, `S-*`, `N-
 `T-*`, the tablet's `B-tablet-layout.jsx` and `N-tablet-settings.jsx`, Home with Play's `L-play-home.jsx`), as `XP.screens.<id>`. A missing variant of a
 UI-kit component goes into its card and its replica together.
 
-**Flows** (`XP.flows.<id>` in `design/cross-platform/flows/flow-<id>.js`, read by the page's `renderVals()`):
+**Flows** (`XP.flows.<id>` in `design/cross-platform/flows/flow-<id>.js`, read by the views):
 
 | prefix | flow | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
-// Area: add | A · Add Config («Добавление конфига»): flow A's head, the frame labels and the rows of frames the page draws for
+// Area: add | A · Add Config («Добавление конфига»): flow A's head, the frame labels and the rows of frames the views draw for
 // it. Its steps are in flow-A-steps-add.js, -links.js and -tv.js, which load after this file and add to `steps`.
-// The page's renderVals() reads it from XP.flows; the strings are the page's documentation, in Russian.
+// The views read it from XP.flows; the strings are the design's documentation, in Russian.
 
 const labels = {
   0: 'Нет серверов', 1: 'Шаг 1 · пустое поле', 2: 'Шаг 2.1 · вставлен конфиг', 3: 'Шаг 2.2 · вставлена подписка',

@@ -1,5 +1,5 @@
 // Area: servers | S-24 · Server selection, flow S's step 24: Home in Reduce motion (K40, B-0579, B-0618), the still wordmark
-// and the mascot standing still; Power Comet's frames with the still wordmark beside them. The strings are the page's
+// and the mascot standing still; Power Comet's frames with the still wordmark beside them. The strings are the design's
 // documentation, in Russian.
 
 XP.flows.S.steps.push(

@@ -1,6 +1,6 @@
 // Area: add | A · Add Config, flow A's steps from the empty home through the stepper to closing without adding, and
 // the «Scan QR code» sheet with what a read leads to.
-// The strings are the page's documentation, in Russian.
+// The strings are the design's documentation, in Russian.
 
 XP.flows.A.steps.push(
   { n: '0', name: 'Нет серверов', rule: 'Первый запуск или все провайдеры удалены. Маскот приглушён до 60% и не нажимается: подключаться не к чему. Пустое состояние (K3) предлагает один вход — Add configuration. Подписки нет, поэтому на desktop simple нет и статус-бара: тело занимает всю высоту.' },

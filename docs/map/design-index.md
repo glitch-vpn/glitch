@@ -4,18 +4,20 @@ tool/design/design_index.py; never edited by hand. -->
 
 # Design index
 
-Generated from `design/ui-kit/`, `design/cross-platform/` and their pages, «UI-kit - Design System.dc.html»
-and «Cross-platform app.dc.html», by `python -I tool/design/design_index.py`. Rerun after changes to
-design files or golden tags. Line numbers are 1-based. A component's users are the cards and frames that reach it,
-directly or through other components. Each card and frame ends in its status: `proposal`, `approved` with the
-person's date and the card that records it, `built` with its golden, or `unmarked`; only approved and built bind
-the code (`docs/map/design.md`, *Status*).
+Generated from `design/ui-kit/` and `design/cross-platform/` with the registry in each, `registry.json`,
+by `python -I tool/design/design_index.py`. Rerun after changes to design files or golden tags. Line numbers
+are 1-based. A component's users are the cards and frames that reach it, directly or through other components.
+Each card and frame ends in its status: `proposal`, `approved` with the person's date and the card that records
+it, `built` with its golden, or `unmarked`; only approved and built bind the code (`docs/map/design.md`, *Status*).
 
 ## UI-kit cards
 
-In the page's order. A card a generator writes names it: change that generator in `tool/design/cards/`
-and run `apply.py`, never the card's file.
+In the registry's order: the system's sections S, then the cards F. A card a generator writes names it: change
+that generator in `tool/design/cards/` and run `apply.py`, never the card's file.
 
+- **S1** `design/ui-kit/palette.jsx:41` — Палитра — роли × 4 темы
+- **S2** `design/ui-kit/type.jsx:32` — Типографика, геометрия, иконки, переносы
+- **S3** `design/ui-kit/themes.jsx:11` — Один экран в четырёх темах — главная, подключено
 - **F1** `design/ui-kit/buttons.jsx:58` — Кнопки — 7 типов × 6 состояний, «скопировано», compact, размеры десктопа; icon-btn ghost и tonal
 - **F2** `design/ui-kit/fields.jsx:84` — Поля ввода — 5 типов × 7 состояний, search десктопа и compact; config переносится по токенам и растёт с содержимым, редактор конфига нумерует строки и подсвечивает INI, YAML и JSON, в одну строку — только короткое значение, которое влезает целиком
 - **F3** `design/ui-kit/toggles.jsx:23` — Тоглер, чекбокс и радио
@@ -1706,6 +1708,10 @@ and run `apply.py`, never the card's file.
 - `AutostartUpdateLine` :150 — used by K51, GM4, GM5, GM7, TV160
 - `AutostartUpdateWindow` :164 — The window at its Install step, Android's installer dismissed, as Install opens it again. — used by K51, GM4, GM5, GM7
 - `autostartColumn` :171 — used by K51
+
+### `design/cross-platform/cards/K52-repository-banner-motion.js`
+
+- `RepoBannerMotion` :246 — used by K52
 
 ### `design/cross-platform/cards/K52-repository-banner.jsx`
 

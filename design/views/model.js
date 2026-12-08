@@ -1,10 +1,11 @@
-// Views · the model of the design's views: the areas read with the flows and the K-cards' labels, the addresses
+// Views · the model of the design's views: the areas read with the flows and the cards' labels, the addresses
 // they answer to, the search over them, and how a view loads its files. Plain JavaScript, run before views/menu.jsx
 // and views/viewer.jsx, which read it from window.DesignViews.
 
-const PAGE = 'Cross-platform app.dc.html';
-const PAGE_URL = encodeURI(PAGE);
 const SOURCE = './cross-platform/';
+// The cards' registries: each card's id and label, and the scripts in the order they load. The app's K-cards are
+// drawn by XP.specs, the UI-kit's sections and F-cards by UIKIT.cards.
+const REGISTRY = { app: 'cross-platform/registry.json', kit: 'ui-kit/registry.json' };
 const SIDE_WIDTH = 280;
 const THEME_KEY = 'glitch-design-theme';
 const ZOOM_KEY = 'glitch-design-zoom';
@@ -94,7 +95,7 @@ async function fetchText(path) {
 const cardFiles = {};
 const registeredCards = () => Object.keys((window.XP && window.XP.specs) || {});
 
-// Each file runs in a scope of its own and publishes on window what others read, as the full page runs them.
+// Each file runs in a scope of its own and publishes on window what others read, in the order its list names it.
 function runFile(path, source) {
   const code = path.endsWith('.jsx') ? Babel.transform(source, { filename: path, presets: ['react', 'typescript'] }).code : source;
   const before = new Set(registeredCards());
@@ -102,9 +103,17 @@ function runFile(path, source) {
   registeredCards().forEach((id) => before.has(id) || (cardFiles[id] = path));
 }
 
-async function runFiles(paths) {
-  const sources = await Promise.all(paths.map((path) => fetchText(SOURCE + path)));
-  paths.forEach((path, index) => runFile(path, sources[index]));
+// The scripts run so far, by their path under design/, so a file two lists name runs once.
+const ranFiles = new Set();
+
+async function runFiles(paths, base = SOURCE) {
+  const underDesign = (path) => (base + path).replace(/^\.\//, '');
+  const fresh = paths.filter((path) => !ranFiles.has(underDesign(path)));
+  const sources = await Promise.all(fresh.map((path) => fetchText(base + path)));
+  fresh.forEach((path, index) => {
+    ranFiles.add(underDesign(path));
+    runFile(path, sources[index]);
+  });
 }
 
 // The statuses of the cards a view has run, read from their rules into model.statuses.
@@ -120,12 +129,7 @@ async function readCardStatuses(model, cards) {
   }));
 }
 
-function readPage(page) {
-  const css = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/html,body\{[^}]*\}/, '').replace(/a(:hover)?\{color:[^}]*\}/g, '');
-  const labels = {};
-  for (const match of page.matchAll(/\{ id: '(K\d+)', label: '((?:[^'\\]|\\.)*)'/g)) labels[match[1]] = match[2].replace(/\\'/g, "'");
-  return { css, labels };
-}
+const labelsOf = (...registries) => Object.fromEntries(registries.flatMap((registry) => registry.cards.map((card) => [card.id, card.label])));
 
 // ── The model: areas, their sections and the search's entries ──────────────────────────────────────────────────
 
@@ -133,6 +137,18 @@ const wordsIn = (name, words) => [].concat(words).some((word) => name.includes(w
 const rowPicked = (pick, name) => (pick.with ? wordsIn(name, pick.with) : true) && (pick.without ? !wordsIn(name, pick.without) : true);
 const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const shortLabel = (label) => capitalized(label.split(' — ')[0].replace(/^Android TV: /, ''));
+
+// The headed groups a view's cards stand in: one, «Карточки», unless the area names its groups by the cards' id
+// prefix, as the UI-kit does its system's sections (S) and its components (F).
+function cardGroups(area) {
+  if (!area.view.groups) return [{ id: `${area.id}-cards`, title: 'Карточки', line: area.view.cardsLine, cards: area.cards }];
+  return area.view.groups.map((group) => ({
+    id: `${area.id}-cards-${group.prefix}`,
+    title: group.title,
+    line: group.line,
+    cards: area.cards.filter((card) => new RegExp(`^${group.prefix}\\d+$`).test(card.id)),
+  }));
+}
 
 function buildModel(labels, areaCards, goldens = {}) {
   const flows = (window.XP && window.XP.flows) || {};
@@ -174,7 +190,7 @@ function buildModel(labels, areaCards, goldens = {}) {
     area.rows.forEach((entry) => add({ id: entry.id, title: entry.title, text: entry.row.note, kind: 'row', area }));
     area.frames.forEach((frame) => add({ id: frame.id, title: frame.label, kind: 'frame', area }));
     // The headings of a view's cards and steps are addresses too, though the search does not list them.
-    [`${area.id}-cards`, ...area.flows.map((flow) => `${area.id}-steps-${flow.id}`)].forEach((id) => {
+    [...cardGroups(area).map((group) => group.id), ...area.flows.map((flow) => `${area.id}-steps-${flow.id}`)].forEach((id) => {
       byId[id] = byId[id] || { id, title: id, kind: 'section', area };
     });
   }
@@ -231,8 +247,8 @@ function idRuns(ids) {
 }
 
 window.DesignViews = {
-  PAGE, PAGE_URL, SOURCE, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, STATUS_KEY, ZOOMS, RESULTS_LIMIT, KIND_RANK, KIND_NAME,
+  SOURCE, REGISTRY, SIDE_WIDTH, THEME_KEY, ZOOM_KEY, STATUS_KEY, ZOOMS, RESULTS_LIMIT, KIND_RANK, KIND_NAME,
   STATUS_FILTERS, STATUS_NAME, stored, parseStatus, statusOfRules, statusKind, statusPasses, fetchText, runFile,
-  runFiles, readCardStatuses, readPage, wordsIn, rowPicked, capitalized, shortLabel, buildModel, hrefOf,
+  runFiles, readCardStatuses, labelsOf, wordsIn, rowPicked, capitalized, shortLabel, cardGroups, buildModel, hrefOf,
   routeOf, search, idRuns,
 };

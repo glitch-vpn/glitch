@@ -15,22 +15,22 @@ design index and nothing in `lib/` or `test/`.
    one: a review is the brief, point by point.
 2. `design/README.md` (what the design pages hold, and the one-system rules) and
    `design/AGENTS.md`.
-3. `docs/map/design.md`, all of it: where the pages live, how a page is built (`renderVals()`,
-   `XP.screens`, `XP.specs`, `XP.flows`, `<x-import>` lists), and the tools that render a frame.
+3. `docs/map/design.md`, all of it: where the pages live, how the design is built (`registry.json`,
+   `XP.screens`, `XP.specs`, `XP.flows`, `UIKIT.cards`, the views), and the tools that render a frame.
 4. The `glitch-design-system` skill: its core, then only the `areas/` files the task touches (the table in the core). Tokens, components, containers, motion, copy, and its «Review
    rules».
 5. `docs/map/design-index.md`, before drawing anything, for the component you are about to draw: Grep it by the id (`**TV19**`) or the component's name and read only the lines found, never the whole file.
 
 ## What already exists
 
-- **One design system.** `design/UI-kit - Design System.dc.html` with `design/ui-kit/` is the system for
-  the app and the browser extension alike. It owns structure, sizes, type, icons and the colour tokens in
-  four themes, and holds the F cards (F1–F20: buttons, inputs, rows, chips, focus states and so on). A
-  product page holds only what is its platform's own.
-- **The app's page.** `design/Cross-platform app.dc.html` with `design/cross-platform/` holds the K cards
-  (K1 and up), the flows (A, S, N, U, I, D, T…) and their frames. `system/F*.jsx` there hold the replicas
-  of the kit's components that the app's frames use.
-- **Tokens.** They are the CSS variables of the kit page's token block, named as the app's `GlitchTheme`
+- **One design system.** `design/ui-kit/` is the app's system (the browser extension keeps a snapshot in
+  its own repository), drawn in the views' «UI-kit» area (`design/index.html#kit`). It owns structure, sizes,
+  type, icons and the colour tokens in four themes, and holds the F cards (F1–F20: buttons, inputs, rows,
+  chips, focus states and so on). The app's design holds only what is the app's own.
+- **The app's design.** `design/cross-platform/` holds the K cards (K1 and up), the flows (A, S, N, U, I, D,
+  T…) and their frames; its `registry.json` lists the cards and the scripts, as `design/ui-kit/registry.json`
+  does the kit's. `system/F*.jsx` there hold the replicas of the kit's components that the app's frames use.
+- **Tokens.** They are the CSS variables of the token block, `design/tokens.css`, named as the app's `GlitchTheme`
   tokens. Never invent a colour or a size: take a token, and if the kit lacks one, add it to the kit and
   say so in the report, since `tokens-sync` carries it into the code.
 - **Icons.** They come from the app's own font (`design/glitch-icons.js`, built from

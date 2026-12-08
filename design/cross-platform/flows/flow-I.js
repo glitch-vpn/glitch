@@ -1,6 +1,6 @@
 // Area: info | Cross-platform app — flow I, Connection info («Сведения о подключении»): the step rules, the frame labels
-// and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows; the strings
-// are the page's documentation, in Russian.
+// and the rows of frames the views draw for it. The views read it from XP.flows; the strings
+// are the design's documentation, in Russian.
 
 const infoSteps = [
   { n: '1', name: 'Сведения о подключении', rule: 'Полоса K22 высотой 40 под шапкой окна, во всю ширину тела: флаг, «Amsterdam 1» и «Netherlands», таймер сессии, «IPv4» и «IPv6» — каждый свой слот с подписью label-s muted-fg перед значением, протокол K8 «vless xhttp», скачано и отдано с иконками 12, у правого края статус label-s «Connected» в accent-green. Слоты через 24, без вертикальных линий и знаков-разделителей. На телефоне экран Info — карточка подключения K22: заголовок «Connected» и строки «подпись — значение» по 24 без зебры, карточка не сворачивается; ниже через 24 блок F19 из двух строк-переходов «Logs» и «Routing Inspector» (›). Без подключения значения «-», без выбранного сервера — «Server not selected»; адрес, которого ядро не сообщило, — фраза connectionInfo.address под своей подписью.' },

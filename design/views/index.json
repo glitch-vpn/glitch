@@ -118,6 +118,7 @@
         "cards/K43-home-style.jsx",
         "cards/K49-tray.jsx",
         "screens/W-desktop-tray.jsx",
+        "cards/K52-repository-banner-motion.js",
         "cards/K52-repository-banner.jsx"
       ]
     },
@@ -816,6 +817,34 @@
         "screens/O-tv-first-run.jsx"
       ]
     },
+    "kit": {
+      "cards": [],
+      "files": [
+        "system/F1-buttons.jsx",
+        "system/F2-fields.jsx",
+        "system/F5-cards.jsx",
+        "system/F18-menu.jsx",
+        "system/F19-settings-group.jsx",
+        "cards/K5-advanced-table.jsx",
+        "data/servers-samples.js",
+        "system/servers-shared.jsx",
+        "cards/K8-ping-protocol.jsx",
+        "cards/K9-mascot-status.jsx",
+        "cards/K11-server-choice.jsx",
+        "system/settings-shared.jsx",
+        "cards/K13-settings-page.jsx",
+        "cards/K14-interface-appearance.jsx",
+        "cards/K14-interface.jsx",
+        "cards/K21-phone-routing.jsx",
+        "screens/S-desktop-servers.jsx",
+        "system/tv-stage.jsx",
+        "data/tv-samples.js",
+        "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-servers.jsx",
+        "cards/K42-play-home.jsx",
+        "cards/K43-home-style.jsx"
+      ]
+    },
     "cards": {
       "cards": [
         "K1",
@@ -972,6 +1001,7 @@
         "cards/K49-tray.jsx",
         "cards/K50-own-traffic.jsx",
         "cards/K51-autostart.jsx",
+        "cards/K52-repository-banner-motion.js",
         "cards/K52-repository-banner.jsx"
       ]
     }

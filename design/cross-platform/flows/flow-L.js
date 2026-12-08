@@ -1,6 +1,6 @@
 // Area: servers | Cross-platform app — flow L, Home with Play («Главная с Play», approved 2026-12-01 B-0605): the step
-// rules, the frame labels and the frames the page draws for it. The page's renderVals() reads it from XP.flows; the
-// strings are the page's documentation, in Russian.
+// rules, the frame labels and the frames the views draw for it. The views read it from XP.flows; the
+// strings are the design's documentation, in Russian.
 
 const playSteps = [
   { n: '1', name: 'Play в нижней панели', rule: 'K42. Круглая кнопка 56 рядом с пилюлей F5, через 12, обе по центру вместе, на каждой вкладке. Знак — действие: play_arrow подключает и повторяет, stop заканчивает сессию (человек, q47); контур — состояние, как у «Орбиты» K40, и знак всегда его цвета: синий play на нейтральном кольце в покое, жёлтые при подключении, отключении и переподключении, зелёные при подключённом, danger с разрывом после ошибки. Вид — «Линза»: заливка тоном линзы маскота (q52). Тап по Stop при подключении отменяет попытку (q53; поведение — B-0610). Без серверов и до первого статуса ядра — 0.4, не нажимается. Ничего в кнопке не движется ни в каком режиме. Все состояния и скринридер — в разделе Play/Stop карточки K42.' },

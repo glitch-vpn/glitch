@@ -4,7 +4,8 @@
 
 # Screenshots cards of a design page side by side, cloned out of the page in one theme.
 #   python tool/design/cardshot.py <page> <id>[,<id>...] <theme> <out.png> <width> <height> [--scale 2] [--out-dir <folder>]
-# <page> is a path, or a page name inside design/. <out.png> lands in --out-dir, or in
+# <page> is a path, or a page name inside design/, with the address after # that opens the view holding the cards
+# ("index.html#kit" for the UI-kit's, "index.html#cards" for every K-card). <out.png> lands in --out-dir, or in
 # glitch-design-shots under the system's temp folder.
 
 import argparse
@@ -30,7 +31,8 @@ parser.add_argument('--scale', type=int, default=1)
 parser.add_argument('--out-dir')
 arguments = parser.parse_args()
 
-page = arguments.page if os.path.isfile(arguments.page) else os.path.join(chrome.DESIGN, arguments.page)
+page, _, address = arguments.page.partition('#')
+page = page if os.path.isfile(page) else os.path.join(chrome.DESIGN, page)
 src = io.open(page, encoding='utf-8').read()
 src = chrome.with_base(src, os.path.dirname(os.path.abspath(page)))
 js = ("setTimeout(function(){var T='%s';var ids='%s'.split(',');var w=document.createElement('div');"
@@ -47,7 +49,8 @@ if os.path.exists(target):
 try:
     chrome.run_headless(['--hide-scrollbars', '--window-size=%d,%d' % (arguments.width, arguments.height),
                          '--force-device-scale-factor=%d' % arguments.scale,
-                         '--virtual-time-budget=20000', '--screenshot=' + target, chrome.file_url(probe)], timeout=240)
+                         '--virtual-time-budget=20000', '--screenshot=' + target,
+                         chrome.file_url(probe) + ('#' + address if address else '')], timeout=240)
 finally:
     os.remove(probe)
 print('saved' if os.path.exists(target) else 'FAILED', target)

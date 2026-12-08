@@ -1,6 +1,6 @@
 // Area: shell | Cross-platform app — flow W, the window and the tray on Windows («Окно и трей», B-0147, approved 2026-12-05, q113): the step
-// rules, the frame labels and the rows of frames the page draws for it. The page's renderVals() reads it from XP.flows;
-// the strings are the page's documentation, in Russian.
+// rules, the frame labels and the rows of frames the views draw for it. The views read it from XP.flows;
+// the strings are the design's documentation, in Russian.
 
 const traySteps = [
   { n: '1', name: 'Переключатели в Settings', rule: 'K49. Settings › General на desktop, simple и advanced: отдельный блок после вида приложения — «Minimize to tray on close» (download), включён по умолчанию, и «Launch at sign-in» (power_settings_new), выключен; тоглеры F3, без описаний (NS22, страница прокручена к последним блокам, курсор над вторым). Запуск с системой стартует приложение в трей, без окна, и само оно не подключается. Строки — черновики до копирайтера.' },

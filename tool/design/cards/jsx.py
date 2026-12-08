@@ -2,10 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# Turns a card's markup into JSX that renders the same DOM as the page's template engine
-# (support.js) renders that markup: a style string becomes the object its cssToObj makes,
-# a text node of whitespace with no space in it is dropped, every other text node is kept
-# exactly. One element per line, so a card reads and diffs line by line.
+# Turns a card's markup into JSX: a style string becomes an object of its declarations, a text node
+# of whitespace with no space in it is dropped, every other text node is kept exactly. One element
+# per line, so a card reads and diffs line by line.
 
 import html.parser
 import re
@@ -96,7 +95,8 @@ def camel(name):
 
 
 def style_object(css):
-    """The object support.js's cssToObj makes of a style string, as a JS literal."""
+    """A style string as the object of its declarations, as a JS literal: custom properties keep their name, the
+    others are camel-cased."""
     entries = {}
     for declaration in css.split(';'):
         colon = declaration.find(':')
@@ -135,7 +135,7 @@ def plain(text):
 
 
 def kept(child):
-    """support.js drops a whitespace-only text node with no space in it."""
+    """A whitespace-only text node with no space in it is dropped."""
     return not isinstance(child, str) or child.strip() or ' ' in child
 
 

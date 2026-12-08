@@ -27,13 +27,13 @@ import chrome  # noqa: E402
 import jsx  # noqa: E402
 
 SOURCE = os.path.join(chrome.DESIGN, 'cross-platform')
-PAGE = os.path.join(chrome.DESIGN, 'Cross-platform app.dc.html')
 UIKIT_SOURCE = os.path.join(chrome.DESIGN, 'ui-kit')
-UIKIT_PAGE = os.path.join(chrome.DESIGN, 'UI-kit - Design System.dc.html')
+# The registries: each card's id and label, and the scripts in their load order, as paths under design/.
+APP_REGISTRY = os.path.join(SOURCE, 'registry.json')
+UIKIT_REGISTRY = os.path.join(UIKIT_SOURCE, 'registry.json')
 INDEX = os.path.join(chrome.REPO, 'docs', 'map', 'design-index.md')
 VIEWS = os.path.join(chrome.DESIGN, 'views')
 VIEW_INDEX = os.path.join(VIEWS, 'index.json')
-PAGE_IMPORTS = re.compile(r'(component-from-global-scope="Xp(?:Screen|Spec)" from=")([^"]+)(")')
 AREA_HEADER = re.compile(r'^// Area: ([a-z][a-z0-9-]*) \| ')
 GOLDEN_TESTS = Path(chrome.REPO) / 'test' / 'golden'
 GOLDEN_TAG = re.compile(r'// Design golden: ([A-Z]{2}\d+) (goldens/[A-Za-z0-9_]+)')
@@ -42,13 +42,15 @@ DOC_LENGTH = 160
 
 TOP_LEVEL = re.compile(r'^(?:function\s+([A-Za-z_$][\w$]*)|(?:const|let|var|class)\s+([A-Za-z_$][\w$]*)|XP\.specs\.(\w+)\s*=|XP\.screens\.(\w+)\s*=|Object\.assign\()')
 SCREEN_ENTRY = re.compile(r'^  ([A-Z]{2}\d+):')
+# A name a file builds inside a closure and publishes as one object (`window.RepoBannerMotion = { … }`).
+PUBLISHED = re.compile(r'^\s+window\.([A-Za-z_$][\w$]*)\s*=')
 ARROW = re.compile(r'^const [A-Za-z_$][\w$]* = (?:async )?(?:\((?:[^()]|\([^()]*\))*\)|[A-Za-z_$][\w$]*) =>', re.S)
 IDENTIFIER = re.compile(r'(?<![\w$.])[A-Za-z_$][\w$]*')
 OBJECT_KEY = re.compile(r'([{,]\s*)[A-Za-z_$][\w$]*(\s*:)')
 ATTRIBUTE = re.compile(r'(\s)[A-Za-z_$][\w$-]*(=["{])')
 STRING = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"")
 CARD_ID = re.compile(r'K\d+')
-UIKIT_CARD = re.compile(r'^UIKIT\.cards\.(F\d+) =')
+UIKIT_CARD = re.compile(r'^UIKIT\.cards\.([SF]\d+) =')
 GENERATED = re.compile(re.escape(jsx.GENERATED_BY) + r'(\w+\.py)')
 RULES_FROM = re.compile(r"rulesFrom\('([^']+)'\)")
 # A card's or a frame's status (design/cross-platform/README.md, *Status*); views/model.js reads the same grammar.
@@ -68,12 +70,15 @@ def read(path):
     return io.open(path, encoding='utf-8').read().replace('\r\n', '\n')
 
 
+def registry(path):
+    return json.loads(read(path))
+
+
 def design_files():
-    """Every design script, in the full page's order, with additions found on disk."""
+    """Every design script, in the registry's order, with additions found on disk."""
     found = {os.path.join(folder, name) for folder, _, names in os.walk(SOURCE)
              for name in names if name.endswith(('.jsx', '.js'))}
-    prior = PAGE_IMPORTS.search(read(PAGE)).group(2).split()
-    paths = [os.path.normpath(os.path.join(chrome.DESIGN, path)) for path in prior]
+    paths = [os.path.normpath(os.path.join(chrome.DESIGN, path)) for path in registry(APP_REGISTRY)['scripts']]
     return list(dict.fromkeys(path for path in paths if path in found)) + sorted(found.difference(paths), key=relative)
 
 
@@ -152,6 +157,10 @@ def definitions_of(path):
                 in_screens = False
                 starts.append(('block', None, number))
             continue
+        published = PUBLISHED.match(line)
+        if published:
+            starts.append(('published', published.group(1), number))
+            continue
         match = TOP_LEVEL.match(line)
         if not match:
             continue
@@ -172,6 +181,9 @@ def definitions_of(path):
         body = '\n'.join(lines[line:end])
         if kind == 'value' and ARROW.match(body):
             kind = 'function'
+        # What a closure publishes is reached as a whole: its file loads with it, and its names inside stay its own.
+        if kind == 'published':
+            kind, body = 'function', ''
         definitions.append({'kind': kind, 'name': name, 'line': line + 1, 'body': body,
                             'doc': doc_line(lines, line), 'file': path})
     return definitions
@@ -187,15 +199,17 @@ def window_exports(path):
     return names
 
 
-def card_labels(page, letter):
-    """The labels of a page's kit list, by card id; a card's entry may carry more fields after its label."""
-    pattern = r"\{ id: '(%s\d+)', label: '((?:[^'\\]|\\.)*)'" % letter
-    return {match.group(1): match.group(2).replace("\\'", "'") for match in re.finditer(pattern, read(page))}
+def card_labels(path):
+    """The labels of a registry's cards, by card id, in the registry's order."""
+    return {card['id']: card['label'] for card in registry(path)['cards']}
 
 
 def uikit_cards():
-    """The UI-kit's cards in the page's order, as (id, file, line, label, generator or None)."""
-    labels = card_labels(UIKIT_PAGE, 'F')
+    """The UI-kit's sections and cards in the registry's order, as (id, file, line, label, generator or None)."""
+    missing = [path for path in registry(UIKIT_REGISTRY)['scripts'] if not os.path.isfile(os.path.join(chrome.DESIGN, path))]
+    if missing:
+        raise SystemExit(relative(UIKIT_REGISTRY) + ' names scripts that are not there: ' + ', '.join(missing))
+    labels = card_labels(UIKIT_REGISTRY)
     drawn = {}
     for name in sorted(os.listdir(UIKIT_SOURCE)):
         if not name.endswith('.jsx'):
@@ -376,7 +390,7 @@ def main():
         file_areas[path] = match.group(1)
     definitions = [definition for path in scripts for definition in definitions_of(path)]
     exported = {path: window_exports(path) for path in scripts}
-    labels = card_labels(PAGE, 'K')
+    labels = card_labels(APP_REGISTRY)
     area_cards = {}
     for definition in sorted((item for item in definitions if item['kind'] == 'card'),
                              key=lambda item: card_number(item['name'])):
@@ -486,29 +500,28 @@ def main():
         '',
         '# Design index',
         '',
-        'Generated from `design/ui-kit/`, `design/cross-platform/` and their pages, «UI-kit - Design System.dc.html»',
-        'and «Cross-platform app.dc.html», by `python -I tool/design/design_index.py`. Rerun after changes to',
-        'design files or golden tags. Line numbers are 1-based. A component\'s users are the cards and frames that reach it,',
-        'directly or through other components. Each card and frame ends in its status: `proposal`, `approved` with the',
-        'person\'s date and the card that records it, `built` with its golden, or `unmarked`; only approved and built bind',
-        'the code (`docs/map/design.md`, *Status*).',
+        'Generated from `design/ui-kit/` and `design/cross-platform/` with the registry in each, `registry.json`,',
+        'by `python -I tool/design/design_index.py`. Rerun after changes to design files or golden tags. Line numbers',
+        'are 1-based. A component\'s users are the cards and frames that reach it, directly or through other components.',
+        'Each card and frame ends in its status: `proposal`, `approved` with the person\'s date and the card that records',
+        'it, `built` with its golden, or `unmarked`; only approved and built bind the code (`docs/map/design.md`, *Status*).',
         '',
         '## UI-kit cards',
         '',
-        'In the page\'s order. A card a generator writes names it: change that generator in `tool/design/cards/`',
-        'and run `apply.py`, never the card\'s file.',
+        'In the registry\'s order: the system\'s sections S, then the cards F. A card a generator writes names it: change',
+        'that generator in `tool/design/cards/` and run `apply.py`, never the card\'s file.',
         '',
     ]
     for card_id, path, line, label, generator in uikit_cards():
         where = '`%s:%d`' % (relative(path), line) if path else '(no `UIKIT.cards` entry draws it)'
         written = '; written by `tool/design/cards/%s`' % generator if generator else ''
-        out.append('- **%s** %s — %s%s' % (card_id, where, label or 'not in the page\'s kit list', written))
+        out.append('- **%s** %s — %s%s' % (card_id, where, label or 'not in the registry', written))
     out += ['', '## Cards', '']
     cards = sorted((definition for definition in definitions if definition['kind'] == 'card'),
                    key=lambda card: card_number(card['name']))
     for card in cards:
         rules = ''.join('; rules `%s`' % name for name in rules_files(card))
-        out.append('- **%s** %s — %s%s; %s' % (card['name'], place(card), labels.get(card['name'], 'not in the page\'s kit list'),
+        out.append('- **%s** %s — %s%s; %s' % (card['name'], place(card), labels.get(card['name'], 'not in the registry'),
                                                rules, card_status(card)))
     out += ['', '## Frames', '']
     screens = sorted((definition for definition in definitions if definition['kind'] == 'screen'),

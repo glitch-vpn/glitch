@@ -1,6 +1,6 @@
 // Area: settings | N-13…N-43 · Settings, flow N's steps 13–43: the phone's settings and Routing screens, Geo files, a group's menu,
 // delete and New group, What applies, the http profile, Download updates on both, the phone's rules and Add rule.
-// The strings are the page's documentation, in Russian.
+// The strings are the design's documentation, in Russian.
 
 XP.flows.N.steps.push(
   { n: '13', name: 'Телефон: интерфейс', rule: 'Главная настроек — одна прокручиваемая страница без вкладок; каждая секция — overline и под ней через 12 один блок, группа настроек F19; блоки через 24. Заголовок Settings в роли display, INTERFACE одним блоком: Mode с текущим режимом второй строкой под подписью и ›, открывающий шторку F6 с режимами (шаг 52; на телефоне меняет глубину Routing и строки CONNECTION), Language с языком второй строкой под подписью и ›, открывающий шторку F6 (шаг 44), App theme (образцы 40, кольцо только у выбранного), Interface scale и Mimic to app (кольцо только у выбранной плитки) — высокие строки того же блока; между масштабом и Mimic — строка Reduce motion с тумблером F3 (K40, выключен, если кадр не показывает режим). Навигация — F5, активны настройки.' },

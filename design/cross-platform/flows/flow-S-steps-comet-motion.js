@@ -1,5 +1,5 @@
 // Area: servers | S-26 · Server selection, flow S's step 26: Power Comet's comet outside Reduce motion (K40, B-0620) — it
-// runs round the contour while connecting and reconnecting and closes its lap on Connected. The strings are the page's
+// runs round the contour while connecting and reconnecting and closes its lap on Connected. The strings are the design's
 // documentation, in Russian.
 
 XP.flows.S.steps.push(

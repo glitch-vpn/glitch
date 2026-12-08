@@ -1,6 +1,6 @@
 // Area: tv | TV76–TV80 · Android TV, the Routing Inspector's recording: flow T's row of frames and their labels, drawn by
 // screens/T-tv-inspector.jsx.
-// The strings are the page's documentation, in Russian.
+// The strings are the design's documentation, in Russian.
 
 const labels = {
   76: 'Routing Inspector до первой записи (B-0577) — Start recording уже у конца строки вкладок, как в TV78, список — шапка и «Nothing recorded»; вкладки и Send выключены. D-pad: фокус на Start recording в строке вкладок (единственная остановка); ↑ — «Info» в полосе; Back — Info',

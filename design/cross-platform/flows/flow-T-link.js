@@ -1,6 +1,6 @@
 // Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV157 · Android TV, the device link and adding a config without a
 // keyboard: flow T's row of frames and their labels, drawn by screens/T-tv-link.jsx.
-// The strings are the page's documentation, in Russian.
+// The strings are the design's documentation, in Russian.
 
 const labels = {
   18: 'Добавить конфиг (плитка «+» или пустой Home) — D-pad: ↑↓ Receive from phone or computer / Import from file / Type a link; OK открывает; ↑ с первой строки — «Home» в полосе; Back — Home, фокус на «+»',

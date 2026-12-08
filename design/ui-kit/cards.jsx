@@ -4,7 +4,7 @@
 
 const { NL, cell, card, GridCard } = UIKIT.grid;
 
-// The bottom navigation's tabs with [active] lit; the page's tabs() draws the same bar for S3.
+// The bottom navigation's tabs with [active] lit; ui-kit/themes.jsx's tabs() draws the same bar for S3.
 // [focus] is the item the keyboard or the D-pad holds: the F1 ring, its label shown, surface2 when it is not the active one.
 // [labelFollowsFocus] names one item at a time: the focused one while there is focus, else the active one.
 // [dot] is the item with the unread dot (approved 2026-12-04, B-0651: Settings on the TV, K46).

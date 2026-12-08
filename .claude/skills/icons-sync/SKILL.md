@@ -51,7 +51,7 @@ stand in a lookalike from the font.
 4. **Carry the font to the design pages.** They draw the same font from their own copy: copy the rebuilt
    `GlitchIcons.otf` over `design/assets/fonts/glitch-icons/GlitchIcons.otf`, and set every codepoint in
    `design/glitch-icons.js`'s `GLYPHS` to the one in `lib/core/theme/glitch_icons.g.dart`, adding the new
-   name, and add the name to the UI-kit page's `iconSet` (the S2 grid) with its count. The generator
+   name, and add the name to `iconSet` in `design/ui-kit/type.jsx` (the S2 grid) with its count. The generator
    numbers glyphs alphabetically, so a new glyph moves each later one by one, and a map left behind draws
    the wrong icon without a warning. Render a page that uses a glyph after the new one and look.
 5. **Map the role.** Add the glyph's `AppIcons` entry in `lib/core/ui/app_icons.dart`; how roles and

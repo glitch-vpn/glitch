@@ -1,6 +1,7 @@
-// UI-kit — what the card files share. A card is UIKIT.cards.F<n> = () => …, its whole frame: the
-// box with its width and the specimens and rules in it. The page lists the cards with their labels
-// in renderVals() and renders each through <x-import> of UiKitCard; every file publishes on window.
+// UI-kit — what the card files share. A card is UIKIT.cards.F<n> (or S<n>, a section of the system) = () => …,
+// its whole frame: the box with its width and the specimens and rules in it. ui-kit/registry.json lists the cards
+// with their labels and the scripts in their order; the views render each through UiKitCard; every file
+// publishes on window.
 
 const UIKIT = window.UIKIT || (window.UIKIT = { cards: {} });
 
