@@ -105,6 +105,10 @@ plain words, a VPN client, and stops. No slogan, no claim that sets it against o
 of platforms, which grow (the person, 2026-12-08). It names what the client does — the protocols it reads, not the
 engines that carry them, which are the core's and differ by platform; the engines appear only where a licence
 asks (the person, 2026-12-08).
+Which features such text names is the person's choice: an inventory of what the code does reads padded, and what
+every client of this kind has (QR import, themes, an automatic server) hides the few things a reader looks for.
+Phrase what they name as labels and terms the reader knows («Remnawave subscriptions»), not as a run of
+same-shaped sentences with explaining tails (the person, 2026-12-08).
 
 What is written to the person, and every brief for an agent, is short and plain too: cut to the
 instruction, drop the mechanism unless a reader would do the wrong thing without it.

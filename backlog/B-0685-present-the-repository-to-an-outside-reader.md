@@ -95,3 +95,10 @@ page, and its link goes into the README and the issue templates.
   once say there is a choice. The screenshots specimen stays a proposal until the person answers q153.
 - **The screenshots block is approved** (q153): SM33, LS2 and TV89, one Home a device. Weighed: right; it shows the three
   Homes the app has as people will see them.
+
+## Decision, 2026-12-08 (the person, the README's features)
+- **The person names the features; the README carries no section until they do.** Two drafts listed what the code does,
+  as same-shaped sentences and then as labels, and the person rejected both as padded and as reading like a model's
+  text; «Supports Remnawave subscriptions» is the kind of line they want. Clash YAML is out until a walk confirms it,
+  and xray JSON is not built (B-0178). Weighed: right; a reader looks for the few things that set a client's reach —
+  the panels it reads, the protocols — and an inventory buries them. The rule is in AGENTS.md, *How copy reads*.
