@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// The same name is `CHANNEL` in `HandDisconnectPlugin`.
@@ -11,8 +12,9 @@ const handDisconnectChannel = MethodChannel(
 
 /// Whether the user disconnected in this process. Android keeps it in the
 /// process, so a new isolate reads what an earlier one wrote. Where the
-/// channel is absent the copy in this isolate is the process, and a new
-/// process starts clear.
+/// channel cannot be asked — another platform, a host that does not answer,
+/// or a binding that is not up — the copy in this isolate is the process, and
+/// a new process starts clear.
 class HandDisconnectMemory {
   var value = false;
 
@@ -23,21 +25,20 @@ class HandDisconnectMemory {
 
   Future<void> write(bool disconnected) async {
     value = disconnected;
-    try {
-      await handDisconnectChannel.invokeMethod<void>('write', disconnected);
-    } on MissingPluginException {
-      // This isolate's [value] is the process.
-    } on PlatformException {
-      // A write the host does not answer leaves this isolate's copy.
-    }
+    await _invoke<void>('write', disconnected);
   }
 
-  Future<bool?> _read() async {
+  Future<bool?> _read() => _invoke<bool>('read');
+
+  /// Null when no host can answer. This isolate's [value] then stands.
+  Future<T?> _invoke<T>(String method, [Object? arguments]) async {
     try {
-      return await handDisconnectChannel.invokeMethod<bool>('read');
+      return await handDisconnectChannel.invokeMethod<T>(method, arguments);
     } on MissingPluginException {
       return null;
     } on PlatformException {
+      return null;
+    } on FlutterError {
       return null;
     }
   }
