@@ -1,5 +1,5 @@
 {
-  "format": "glitch-vpn-diagnostics",
+  "format": "glitch-diagnostics",
   "version": 1,
   "createdAt": "2026-11-13T09:30:05.000Z",
   "app": "0.4.2",

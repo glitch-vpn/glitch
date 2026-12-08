@@ -181,7 +181,7 @@ void main() {
         checkAddresses: const [],
       ),
     );
-    expect(report.fileName, 'glitch-vpn-diagnostics-20261112-220203.json');
+    expect(report.fileName, 'glitch-diagnostics-20261112-220203.json');
     expect(_decode(report).containsKey('core'), isFalse);
   });
 
@@ -195,7 +195,7 @@ void main() {
       _context,
     );
     final text = utf8.decode(report.bytes);
-    expect(text, contains('\n  "format": "glitch-vpn-diagnostics"'));
+    expect(text, contains('\n  "format": "glitch-diagnostics"'));
     expect(text, contains('Франкфурт'));
     expect(report.bytes.length, greaterThan(text.length));
   });

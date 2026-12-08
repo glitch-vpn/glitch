@@ -777,7 +777,7 @@ Areas: `docs/map/areas/vpn.yaml`.
 - `lib/data/vpn/diagnostics.dart` — the types of a diagnostics run (`DiagnosticsProgress`,
   `ServerCheck`, `DiagnosticFailure`, `DiagnosticsRun`, `DiagnosticsStarter`).
 - `lib/data/vpn/diagnostics_report.dart` — `DiagnosticsReport.of`: a run as the JSON file the user saves,
-  format `glitch-vpn-diagnostics`, `version: 1`. Servers are name, protocol, host and port only, every
+  format `glitch-diagnostics`, `version: 1`. Servers are name, protocol, host and port only, every
   check address is `scheme://host:port`, log lines are `SharedLogLine`s.
 - `lib/data/vpn/diagnostics_run.dart` — `startDiagnostics`, the run itself: per server the ping, the engine
   (`sessionEngine` over the server alone; none is `notCarried`), `openRelay` on it (`RelaysNotInBuild` is

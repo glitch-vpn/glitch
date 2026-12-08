@@ -97,7 +97,7 @@ void main() {
       expect(received.report.bytes, body);
       expect(
         received.report.fileName,
-        'glitch-vpn-diagnostics-20261113-093005.json',
+        'glitch-diagnostics-20261113-093005.json',
       );
     });
 

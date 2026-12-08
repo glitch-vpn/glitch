@@ -9,7 +9,7 @@ import 'diagnostics.dart';
 import 'engine_support.dart';
 import 'routing_plan.dart';
 
-const _formatName = 'glitch-vpn-diagnostics';
+const _formatName = 'glitch-diagnostics';
 const _formatVersion = 1;
 
 /// Whether [decoded] says it is a report in the format this class writes.
@@ -86,7 +86,7 @@ final class DiagnosticsReport {
         '${created.year.toString().padLeft(4, '0')}${two(created.month)}${two(created.day)}';
     final time =
         '${two(created.hour)}${two(created.minute)}${two(created.second)}';
-    return 'glitch-vpn-diagnostics-$date-$time.json';
+    return 'glitch-diagnostics-$date-$time.json';
   }
 
   Uint8List get bytes => Uint8List.fromList(
