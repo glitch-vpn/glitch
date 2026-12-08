@@ -100,11 +100,11 @@ void main() {
       answerAndroidListing(const [
         AndroidAppInfo(
           packageName: 'io.github.glitchvpn.glitch',
-          appName: 'Glitch VPN',
+          appName: 'Glitch',
         ),
         AndroidAppInfo(
           packageName: 'io.github.glitchvpn.glitch.debug',
-          appName: 'Glitch VPN',
+          appName: 'Glitch',
         ),
         AndroidAppInfo(
           packageName: 'org.telegram.messenger',
@@ -277,13 +277,13 @@ void main() {
       when(() => core.listInstalledApps()).thenAnswer(
         (_) async => const [
           InstalledApp(
-            name: 'Glitch VPN',
-            path: r'C:\Program Files\Glitch VPN\glitch_vpn.exe',
+            name: 'Glitch',
+            path: r'C:\Program Files\Glitch\glitch_vpn.exe',
             process: 'glitch_vpn.exe',
           ),
           InstalledApp(
-            name: 'Glitch VPN',
-            path: r'C:\Program Files\Glitch VPN\Glitch.exe',
+            name: 'Glitch',
+            path: r'C:\Program Files\Glitch\Glitch.exe',
             process: 'Glitch.exe',
           ),
           InstalledApp(

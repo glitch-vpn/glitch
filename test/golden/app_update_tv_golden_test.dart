@@ -138,7 +138,7 @@ void main() {
   goldenFrames(
     file: 'app_update_tv',
     name: 'tv144',
-    label: 'allow installs from Glitch VPN',
+    label: 'allow installs from Glitch',
     pump:
         (tester, variant) => openSelfUpdate(
           tester,
@@ -215,13 +215,13 @@ void main() {
   ) async {
     await underAndroid(() async {
       await openWindow(tester, ThemeVariant.dark, _release());
-      expect(find.text('Glitch VPN 1.4.0'), findsWidgets);
+      expect(find.text('Glitch 1.4.0'), findsWidgets);
       expect(focusedSpot(), 'tv update');
 
       await pressKeys(tester, [_right, _select]);
       await settleTv(tester);
 
-      expect(find.text('Glitch VPN 1.4.0'), findsNothing);
+      expect(find.text('Glitch 1.4.0'), findsNothing);
     });
   });
 }

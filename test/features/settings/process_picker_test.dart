@@ -63,7 +63,7 @@ void main() {
       apps: withoutOwnBuilds(const [
         PickableApp(
           value: 'glitch.exe',
-          label: 'Glitch VPN',
+          label: 'Glitch',
           subtitle: null,
           iconKey: 'glitch.exe',
         ),
@@ -157,12 +157,12 @@ void main() {
             ...windowsRunningProcesses,
             const RunningProcess(
               exeName: 'glitch.exe',
-              path: r'C:\Program Files\Glitch VPN\glitch.exe',
-              description: 'Glitch VPN',
+              path: r'C:\Program Files\Glitch\glitch.exe',
+              description: 'Glitch',
             ),
             const RunningProcess(
               exeName: 'glitch_vpn.exe',
-              path: r'C:\Program Files\Glitch VPN\glitch_vpn.exe',
+              path: r'C:\Program Files\Glitch\glitch_vpn.exe',
             ),
           ],
         );
@@ -171,7 +171,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Google Chrome'), findsOneWidget);
-        expect(find.text('Glitch VPN'), findsNothing);
+        expect(find.text('Glitch'), findsNothing);
         expect(find.text('glitch_vpn.exe'), findsNothing);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.windows),

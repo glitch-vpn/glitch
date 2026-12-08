@@ -106,7 +106,7 @@ void main() {
         }.entries) {
       testWidgets('update window ${shell.key} ${variant.key}', (tester) async {
         await pumpWindow(tester, shell.value, variant.value, _release());
-        expect(find.text('Glitch VPN 1.4.0'), findsOneWidget);
+        expect(find.text('Glitch 1.4.0'), findsOneWidget);
         expect(find.text('Opens Google Play.'), findsOneWidget);
         await expectWindow(
           tester,
@@ -161,14 +161,14 @@ void main() {
     await pumpWindow(tester, ShellMode.mobile, ThemeVariant.dark, _release());
     await tester.tapAt(const Offset(195, 40));
     await tester.pumpAndSettle();
-    expect(find.text('Glitch VPN 1.4.0'), findsNothing);
+    expect(find.text('Glitch 1.4.0'), findsNothing);
   });
 
   testWidgets('Later closes the window', (tester) async {
     await pumpWindow(tester, ShellMode.mobile, ThemeVariant.dark, _release());
     await tester.tap(find.text('Later'));
     await tester.pumpAndSettle();
-    expect(find.text('Glitch VPN 1.4.0'), findsNothing);
+    expect(find.text('Glitch 1.4.0'), findsNothing);
   });
 
   group('GitHub self-update window', () {

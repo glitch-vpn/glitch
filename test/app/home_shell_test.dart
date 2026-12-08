@@ -258,7 +258,7 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.byType(SelfUpdateDialog), findsOneWidget);
-      expect(find.text('Glitch VPN 1.4.0'), findsOneWidget);
+      expect(find.text('Glitch 1.4.0'), findsOneWidget);
       expect(find.text('Faster reconnect on Wi-Fi.'), findsOneWidget);
     },
   );
@@ -409,7 +409,7 @@ void main() {
         await tester.tap(find.text('Update'));
         await pumpFrames(tester);
 
-        expect(find.text('Glitch VPN 1.4.0'), findsOneWidget);
+        expect(find.text('Glitch 1.4.0'), findsOneWidget);
         expect(find.text('Opens the release on GitHub.'), findsOneWidget);
 
         await tester.tap(find.text('Update').last);
