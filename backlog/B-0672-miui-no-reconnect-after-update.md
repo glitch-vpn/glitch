@@ -4,7 +4,7 @@ Domain: platform
 Kind: defect
 Weight: gets in the way
 Found: 2026-12-06, the walk `AF-02/self-update-reconnect` on the Redmi Note 10 Pro (MIUI V140), B-0149
-Related: B-0149, B-0151, B-0659, B-0474, B-0148
+Related: B-0688, B-0149, B-0151, B-0659, B-0474, B-0148
 
 ## What happens
 The self-update downloads, checks and installs the newer APK, and Android replaces the package; the tunnel drops with
