@@ -178,3 +178,20 @@ goes through the plugin's `glitchVpnCoreBackgroundDisconnect`, which disconnects
 the fact stays set and the next boot restores a tunnel the user turned off. The plugin keeps the disconnect handler's
 callback handle as it keeps the system start's, and the background entrypoint calls it, falling back to a plain
 disconnect when there is none (plugin 0.2.47); the app registers a top-level handler.
+
+## Done
+Merged 2026-12-08. The plugin part shipped as glitch_vpn_core 0.2.46 (system starts, consent and battery reads) and
+0.2.47 (the disconnect handler run headless). The app's step A (the facts, the system-start entry, the readiness) is
+`f2ee4a625` and the commits before it; step B (Settings › Connection on the phone, the tablet and the TV, the update
+window's lines) is `fb1080ba0`..`710dbf39a`. B-0474 closes with it. Not yet walked on a device: autostart after a
+reboot and after an in-app update, on the Pixel and on MIUI.
+
+## Cost
+Step B only; the plugin's and step A's runs were not measured on this card.
+- Builder, round 1: `domain-dev` brief, Grok 4.7 high through Cursor, about 58 minutes; tokens not reported by Cursor.
+- Review: `domain-reviewer`, Gemini 4 Neon High through agy, 452k tokens, 8 minutes; 9 findings, 5 blocking, all
+  confirmed at the source.
+- Builder, round 2: Grok 4.7 high through Cursor, about 55 minutes, four commits, 42 goldens redrawn and read.
+- Re-check: the same Gemini conversation, about 90k tokens; approved, with two notes the coordinator fixed itself.
+- Merge: the first run failed on the phone Settings tab-order test, whose frame no longer held the taller page; fixed
+  in the test and merged on the second run (two full suites, about 25 minutes each).

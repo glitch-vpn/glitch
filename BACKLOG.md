@@ -7,7 +7,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0672 with B-0474: copy merged, the code card written; the plugin part next (receivers, start reasons), then the app. The phone.
+- **home** — B-0672 with B-0474 merged; their walk after a reboot and an update is next (the Pixel and MIUI), then B-0684 with B-0685 and B-0686. The phone.
 - **core** — B-0179 with B-0458 next. B-0682 (the network change and each reset in the log) after B-0681 and B-0604.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
@@ -24,7 +24,6 @@ Streams:
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
-  - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it
   - [B-0475](backlog/B-0475-android-quick-actions.md) `platform` `vpn` `app-ui` `copy` `design` Android's quick actions connect and disconnect without opening the app
   - [B-0147](backlog/B-0147-what-closing-window-does-trays-menu.md) `platform` `design` What closing the window does, and the tray's menu
   - [B-0042](backlog/B-0042-tray-autostart-update-check.md) `platform` `release` The tray, autostart and the update check are not built
@@ -168,6 +167,7 @@ Streams:
 
 ## Done
 
+- [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it — with B-0672
 - [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update — 710dbf39
 - [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card — 2ea88ecb
 - [B-0681](backlog/B-0681-logs-copy-cut-share-hangs.md) `app-ui` `platform` Logs' Copy hands over about 115 lines, and Share of a full buffer hangs the app (the person) — 1ad66929
