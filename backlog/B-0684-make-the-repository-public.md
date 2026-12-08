@@ -119,3 +119,15 @@ Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum che
   is common in open source. The GitHub profile's Name field must not hold the name either.
 - **The copyright lines say «The Glitch VPN Authors»** in place of the name (q146). Weighed: right; Go, Chromium and
   Flutter write it so, the line need not change when others contribute, and the history says who wrote what.
+
+## Decision, 2026-12-08 (the person, how work merges once public)
+- **GitHub flow, not a merge script.** Once the repository is public, a task's branch reaches `main` through a pull
+  request: CI on the PR (the tests on Linux, the goldens on Windows, and a job that runs the analyzer and the areas
+  check on each of its commits), `main` protected with those checks required and no force-push, merged with «Rebase and
+  merge» so history stays linear with the commits as written; a merge queue when PRs run in parallel. `merge_task`
+  becomes the local check before a PR (rebase, per-commit analyze, generators) and opens it; the card moves to Done in
+  a commit of the PR. Until the flip the local merge stays. Agents push task branches and open PRs in this repository;
+  `main` moves only by a merged PR (the person, 2026-12-08, approving the flow).
+  Weighed: right; it is how open repositories work and what outside contributors already do, so agents and contributors
+  share one path, and GitHub's required checks and merge queue do what the script's lock and test step did here. The
+  check-branch mode first planned would have rebuilt a pull request by hand.
