@@ -19,7 +19,6 @@ areas:
       - test/app/system_start_test.dart
       - test/app/ui_launch_test.dart
       - test/app/notification_disconnect_test.dart
-      - test/app/tunnel_left_up_test.dart
       - test/app/start_with_system_test.dart
       - test/app/system_start_readiness_test.dart
       - test/data/vpn/autostart_permissions_test.dart
@@ -40,7 +39,7 @@ areas:
       - test/support/fake_vpn_service.dart
     tests:
       - flutter test test/data/vpn/vpn_service_test.dart test/data/vpn/tls_fingerprint_choices_test.dart test/data/vpn/system_kill_switch_test.dart test/data/vpn/system_consents_test.dart test/data/vpn/session_records_test.dart test/data/vpn/proxy_names_test.dart test/data/vpn_stored_records_test.dart test/data/vpn/record_redaction_test.dart test/app/app_container_test.dart
-      - flutter test test/app/system_start_test.dart test/app/ui_launch_test.dart test/app/notification_disconnect_test.dart test/app/tunnel_left_up_test.dart test/app/start_with_system_test.dart test/app/system_start_readiness_test.dart test/data/vpn/autostart_permissions_test.dart
+      - flutter test test/app/system_start_test.dart test/app/ui_launch_test.dart test/app/notification_disconnect_test.dart test/app/start_with_system_test.dart test/app/system_start_readiness_test.dart test/data/vpn/autostart_permissions_test.dart
     checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-02/disconnect, AF-02/reattach]
     checklists: [UC-03, UC-07]
     risk: high

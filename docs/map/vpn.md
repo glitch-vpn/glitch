@@ -113,11 +113,8 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   session — always-on, a restart after the process died, boot, or a replaced package — on the running
   UI's container when the isolate has one (`adoptUiContainer`, so the home shows the connection and the
   database opens once), and on a container of its own in a fresh isolate when no UI is up. Always-on and
-  a sticky restart connect. Boot and a replaced package connect when Connect on launch is on, or when a
-  tunnel was left up (`app_settings.tunnel_left_up`, set when a connect is asked for and cleared only by
-  Disconnect in the app or the notification, or by Quit). A connect that fails and Windows ending the
-  session leave it set. Android ending the VPN is the same `onDisconnectPressed` as the notification,
-  so that path clears it too. None of them connects with no saved server, over a tunnel
+  a sticky restart connect. Boot and a replaced package connect when Connect on launch is on.
+  None of them connects with no saved server, over a tunnel
   already up, or — for boot, update and Connect on launch — after the user disconnected in this process
   (`disconnectedByHand`, process memory in `packages/hand_disconnect`; a new activity in the same process
   still sees it, and a new process starts clear). Start

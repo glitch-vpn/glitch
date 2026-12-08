@@ -44,7 +44,6 @@ class AppPreferences {
     this.announcementsEnabled = true,
     this.startWithSystem = false,
     this.connectOnLaunch = false,
-    this.tunnelLeftUp = false,
     this.lastAppUpdateCheckAt,
     this.appUpdateShownVersion,
     this.connectLook,
@@ -93,9 +92,6 @@ class AppPreferences {
 
   /// Connect on launch. Off until the user turns it on.
   final bool connectOnLaunch;
-
-  /// A session was started and neither the user nor the app has stopped it.
-  final bool tunnelLeftUp;
 
   /// When the release was last reached; null before the first time.
   final DateTime? lastAppUpdateCheckAt;
@@ -217,9 +213,6 @@ class SettingsRepository {
 
   Future<Result<void, RepositoryFailure>> setConnectOnLaunch(bool enabled) =>
       _write(AppSettingsCompanion(connectOnLaunch: Value(enabled)));
-
-  Future<Result<void, RepositoryFailure>> setTunnelLeftUp(bool leftUp) =>
-      _write(AppSettingsCompanion(tunnelLeftUp: Value(leftUp)));
 
   Future<Result<void, RepositoryFailure>> setSelection(
     ServerSelection? selection,
@@ -522,7 +515,6 @@ class SettingsRepository {
       announcementsEnabled: row.announcementsEnabled,
       startWithSystem: row.startWithSystem,
       connectOnLaunch: row.connectOnLaunch,
-      tunnelLeftUp: row.tunnelLeftUp,
       lastAppUpdateCheckAt: row.lastAppUpdateCheckAt,
       appUpdateShownVersion: row.appUpdateShownVersion,
       connectLook: row.connectLook,

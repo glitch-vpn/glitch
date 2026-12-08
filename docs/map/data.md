@@ -640,10 +640,6 @@ connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `Activ
 that record and reads it back from the store at launch, once the core has replayed, and only if a
 tunnel is up; a refresh or a delete waits for that (`restored`), since asked earlier it would find
 no tunnel and drop the live row. The id list is that delete guard: a launch with no tunnel clears it.
-`app_settings.tunnel_left_up` is a different fact. `started` sets it when a connect is asked for.
-`stoppedByUser` (Disconnect in the app or the notification) and `stoppedByApp` (Quit) clear it. A
-connect that fails, a drop (`ended`), and Windows ending the session leave it set. Android ending the
-VPN is the same `onDisconnectPressed` as the notification, so that path clears it too.
 `disconnectedByHand` is the process's memory (`packages/hand_disconnect`), set only by
 `stoppedByUser`; a new process starts clear, and a new activity in the same process reads it because
 `main` runs again on the new engine. The delete guard
@@ -714,11 +710,11 @@ refresh added afterwards is not in the tunnel.
   it is off. With `announcements_enabled` off `watchVisible`, the listed count and `unpushed` treat every announcement
   as hidden, and a hidden notice is decided as not pushed; each provider's own `announce_enabled` is untouched, so on
   again the list is as the user left it.
-- Schema 47 adds `app_settings.start_with_system` and `connect_on_launch` (both default off) and
-  `tunnel_left_up` (default off). The first two are the Start automatically and Connect on launch
-  switches. The third is the fact that a session was left up, written by `ActiveConnection` and not by
-  those switches. `AppPreferences` and `SettingsRepository.setStartWithSystem`, `setConnectOnLaunch` and
-  `setTunnelLeftUp` hold them.
+- Schema 47 adds `app_settings.start_with_system` and `connect_on_launch` (both default off), the
+  Start automatically and Connect on launch switches. `AppPreferences` and
+  `SettingsRepository.setStartWithSystem` and `setConnectOnLaunch` hold them. Schema 48 drops
+  `tunnel_left_up`: a boot or a replaced package connects when Connect on launch is on
+  (`docs/map/vpn.md`, *The plugin is the only way in*).
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

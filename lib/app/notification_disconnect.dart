@@ -9,10 +9,9 @@ import '../features/home/application/home_notifier.dart';
 import 'app_container.dart';
 
 /// The notification's Disconnect, and Android revoking the VPN. The same stop
-/// as Home's: the fact that a tunnel was left up is cleared, and a later start
-/// in this process does not connect over it. The plugin keeps this function's
-/// handle and runs it when no isolate is up, on a container of that isolate's
-/// own when the interface has none.
+/// as Home's, so a later start in this process does not connect over it. The
+/// plugin keeps this function's handle and runs it when no isolate is up, on
+/// a container of that isolate's own when the interface has none.
 @pragma('vm:entry-point')
 Future<void> onNotificationDisconnect() {
   return withSystemStartContainer((container) async {

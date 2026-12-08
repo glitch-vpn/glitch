@@ -62,7 +62,7 @@ void main() {
   });
 
   test(
-    'the notification Disconnect clears the fact, and the next isolate does not connect',
+    'the notification Disconnect is by hand, and the next isolate does not connect',
     () async {
       final firstDb = AppDatabase.inMemory();
       final first = makeContainer(
@@ -71,10 +71,6 @@ void main() {
       );
       final active = first.read(activeConnectionProvider);
       await active.started(const [1]);
-      expect(
-        (await first.read(settingsRepositoryProvider).read()).tunnelLeftUp,
-        isTrue,
-      );
 
       adoptUiContainer(first);
       await GlitchVpnCore.registerDisconnectPressedHandler(
@@ -86,10 +82,6 @@ void main() {
 
       expect(stored, isTrue);
       expect(active.disconnectedByHand, isTrue);
-      expect(
-        (await first.read(settingsRepositoryProvider).read()).tunnelLeftUp,
-        isFalse,
-      );
 
       final secondDb = AppDatabase.inMemory();
       final second = makeContainer(
@@ -113,10 +105,9 @@ void main() {
     },
   );
 
-  test('a headless disconnect clears the fact', () async {
+  test('a headless disconnect is a disconnect by hand', () async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
-    await SettingsRepository(db).setTunnelLeftUp(true);
     headlessContainerForTesting =
         () async => ProviderContainer(
           overrides: [
@@ -150,7 +141,6 @@ void main() {
 
     expect(handles.single, isNotNull);
     expect(stored, isTrue);
-    expect((await SettingsRepository(db).read()).tunnelLeftUp, isFalse);
   });
 
   testWidgets('a delete with no disconnect channel still deletes', (

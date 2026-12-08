@@ -712,16 +712,13 @@ class VpnService {
     await _core.disconnect();
   }
 
-  /// Stops the tunnel because the user quit. The stored fact that a tunnel was
-  /// left up is cleared. Waits for the stop report, within the runner's
-  /// end-session budget.
+  /// Waits for the stop report, within the runner's end-session budget.
   Future<void> stopForQuit(Future<Result<void, ConnectFailure>> ready) {
     _quitting = true;
     return _stopForExit(ready);
   }
 
-  /// Stops the tunnel because Windows is ending the session. The stored fact
-  /// stays, so the next sign-in finds a tunnel that was left up.
+  /// Not a quit: [stoppingForQuit] stays false.
   Future<void> stopForEndSession(Future<Result<void, ConnectFailure>> ready) =>
       _stopForExit(ready);
 

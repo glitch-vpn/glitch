@@ -520,8 +520,7 @@ class ActiveConnection implements CarriedServers {
       if (_tunnelIsUp) {
         _record(stored);
       } else if (stored != null) {
-        // The id list is a delete guard and dies with the tunnel. Whether a
-        // tunnel was left up is a separate fact and stays for the next start.
+        // The id list is a delete guard and dies with the tunnel.
         await _remember(serverIds: null);
       }
     } on StoreFailure {
@@ -553,13 +552,12 @@ class ActiveConnection implements CarriedServers {
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
     unawaited(_hand.write(false));
-    return _remember(serverIds: serverIds, tunnelLeftUp: true);
+    return _remember(serverIds: serverIds);
   }
 
   /// The connect returned, so a reported drop is this session's own from here.
-  /// An `error` status means the tunnel did not stay up. The server-id guard
-  /// goes; the fact that a tunnel was left up stays, because the connect was
-  /// asked for.
+  /// An `error` status means the tunnel did not stay up, so the delete guard
+  /// goes.
   void settled() {
     _starting = false;
     switch (_service.status.status) {
@@ -573,23 +571,17 @@ class ActiveConnection implements CarriedServers {
     }
   }
 
-  /// The user asked to disconnect. The tunnel was not left up, and a later
-  /// start in this process does not connect over that choice.
+  /// The user asked to disconnect. A later start in this process does not
+  /// connect over that choice.
   void stoppedByUser() {
     _hand.value = true;
-    _finish(clearTunnelLeftUp: true, disconnectedByHand: true);
+    _finish(disconnectedByHand: true);
   }
 
-  /// The user quit the app. The tunnel was not left up.
-  void stoppedByApp() {
-    _finish(clearTunnelLeftUp: true);
-  }
-
-  /// The record of handed-over servers is cleared. The tunnel-left-up fact is
-  /// not: the connect was asked for and then did not stay up, or the process
-  /// ended without the user stopping it.
+  /// A disconnect the user asked for is [stoppedByUser], which also remembers
+  /// that choice for this process.
   void ended() {
-    _finish(clearTunnelLeftUp: false);
+    _finish();
   }
 
   void dropped() {
@@ -597,32 +589,23 @@ class ActiveConnection implements CarriedServers {
     ended();
   }
 
-  void _finish({required bool clearTunnelLeftUp, bool? disconnectedByHand}) {
+  void _finish({bool? disconnectedByHand}) {
     _recordedThisProcess = true;
     _record(null);
     _starting = false;
     unawaited(
-      _remember(
-        serverIds: null,
-        tunnelLeftUp: clearTunnelLeftUp ? false : null,
-        disconnectedByHand: disconnectedByHand,
-      ),
+      _remember(serverIds: null, disconnectedByHand: disconnectedByHand),
     );
   }
 
   /// Writes follow one another, so a clear never lands ahead of the record it
   /// meant to clear. A refused write loses only what a relaunch would read.
-  /// [tunnelLeftUp] null leaves that fact as it stands.
   Future<void> _remember({
     required List<int>? serverIds,
-    bool? tunnelLeftUp,
     bool? disconnectedByHand,
   }) =>
       _pending = _pending.then((_) async {
         await _settings.setConnectedServerIds(serverIds);
-        if (tunnelLeftUp != null) {
-          await _settings.setTunnelLeftUp(tunnelLeftUp);
-        }
         if (disconnectedByHand != null) {
           await _hand.write(disconnectedByHand);
         }

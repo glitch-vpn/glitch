@@ -34,6 +34,7 @@ import 'schema_versions.dart'
         Schema40,
         Schema43,
         Schema44,
+        Schema47,
         Schema5,
         Schema6;
 import 'tables.dart';
@@ -65,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 47;
+  static const latestSchemaVersion = 48;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -632,7 +633,14 @@ class AppDatabase extends _$AppDatabase {
         await _step('upgrade-to-47', () async {
           await _addColumnOnce(m, appSettings, appSettings.startWithSystem);
           await _addColumnOnce(m, appSettings, appSettings.connectOnLaunch);
-          await _addColumnOnce(m, appSettings, appSettings.tunnelLeftUp);
+          final settingsAtV47 = Schema47(database: this).appSettings;
+          await _addColumnOnce(m, settingsAtV47, settingsAtV47.tunnelLeftUp);
+        });
+      }
+      if (from < 48) {
+        await _step('upgrade-to-48', () async {
+          final settingsAtV47 = Schema47(database: this).appSettings;
+          await _dropColumnOnce(m, settingsAtV47, settingsAtV47.tunnelLeftUp);
         });
       }
       if (from < 31) {

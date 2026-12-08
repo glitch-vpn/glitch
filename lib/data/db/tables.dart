@@ -371,15 +371,10 @@ class AppSettings extends Table {
   BoolColumn get startWithSystem =>
       boolean().withDefault(const Constant(false))();
 
-  /// Connects when the interface starts, and when a boot or a replaced
-  /// package starts the tunnel.
+  /// Connects when the interface starts, including a boot or a replaced
+  /// package.
   BoolColumn get connectOnLaunch =>
       boolean().withDefault(const Constant(false))();
-
-  /// Set when a session starts and cleared when the user or the app stops it.
-  /// A process that ends leaves it set, so a later boot or update finds the
-  /// tunnel was still up.
-  BoolColumn get tunnelLeftUp => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

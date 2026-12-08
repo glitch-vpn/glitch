@@ -67,6 +67,7 @@ import 'schema/schema_v43.dart';
 import 'schema/schema_v44.dart';
 import 'schema/schema_v45.dart';
 import 'schema/schema_v46.dart';
+import 'schema/schema_v47.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3027,8 +3028,8 @@ void main() {
     });
   });
 
-  group('v47 adds the start switches and the tunnel that was left up', () {
-    test('leaves both switches off and no tunnel left up', () async {
+  group('v47 adds the start switches', () {
+    test('leaves both switches off', () async {
       final schema = await verifier.schemaAt(46);
       final old = DatabaseAtV46(schema.newConnection());
       await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
@@ -3041,7 +3042,6 @@ void main() {
 
       expect(settings.startWithSystem, isFalse);
       expect(settings.connectOnLaunch, isFalse);
-      expect(settings.tunnelLeftUp, isFalse);
     });
 
     test('opens a database a killed run left with the columns added', () async {
@@ -3073,7 +3073,64 @@ void main() {
 
       expect(settings.startWithSystem, isTrue);
       expect(settings.connectOnLaunch, isFalse);
-      expect(settings.tunnelLeftUp, isTrue);
     });
+  });
+
+  group('v48 drops the record of a tunnel left up', () {
+    Future<List<String>> columnNames(AppDatabase db) async {
+      final columns =
+          await db
+              .customSelect(
+                "SELECT name FROM pragma_table_info('app_settings')",
+              )
+              .get();
+      return [for (final column in columns) column.read<String>('name')];
+    }
+
+    test('drops the column and keeps the switches', () async {
+      final schema = await verifier.schemaAt(47);
+      final old = DatabaseAtV47(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings '
+        '(id, start_with_system, connect_on_launch, tunnel_left_up) '
+        'VALUES (0, 1, 0, 1)',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.startWithSystem, isTrue);
+      expect(settings.connectOnLaunch, isFalse);
+      expect(await columnNames(db), isNot(contains('tunnel_left_up')));
+    });
+
+    test(
+      'opens a database a killed run already dropped the column from',
+      () async {
+        final schema = await verifier.schemaAt(47);
+        final old = DatabaseAtV47(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO app_settings '
+          '(id, start_with_system, connect_on_launch, tunnel_left_up) '
+          'VALUES (0, 0, 1, 1)',
+        );
+        await old.customStatement(
+          'ALTER TABLE app_settings DROP COLUMN tunnel_left_up',
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+        final settings = await db.select(db.appSettings).getSingle();
+
+        expect(settings.startWithSystem, isFalse);
+        expect(settings.connectOnLaunch, isTrue);
+        expect(await columnNames(db), isNot(contains('tunnel_left_up')));
+      },
+    );
   });
 }
