@@ -109,7 +109,22 @@ void main() {
 
     test('a boot does not connect when Connect on launch is off', () async {
       await seedServer();
-      await container.read(settingsRepositoryProvider).setStartWithSystem(true);
+      final settings = container.read(settingsRepositoryProvider);
+      await settings.setStartWithSystem(true);
+      final serverId = (await db.select(db.servers).get()).single.id;
+      final active = container.read(activeConnectionProvider);
+      await active.restored;
+      await active.started([serverId]);
+
+      final rebooted =
+          FakeVpnService()
+            ..reportedStatus = VpnStatusUpdate.now(VpnStatus.disconnected);
+      adoptUiContainer(
+        makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(rebooted)],
+        ),
+      );
 
       expect(await connectFor(VpnSystemStart.boot), 0);
       expect(await connectFor(VpnSystemStart.update), 0);
