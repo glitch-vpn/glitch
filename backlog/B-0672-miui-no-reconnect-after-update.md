@@ -166,3 +166,15 @@ properties, not by the maker alone.
 Weighed: the reviewer found the notification's Disconnect handled as a drop, so a tunnel the user turned off came
 back at the next boot, and one failed boot connect clearing the restore for good; Android's own Always-on keeps trying
 until the user turns it off, which is the expectation this switch inherits.
+
+## Decision, 2026-12-08 (step A's second round)
+Corrected: Android revoking the VPN (`onRevoke`) clears «a tunnel was left up» like Disconnect does. It comes when the
+user disconnects in Android's VPN settings, starts another VPN app or withdraws the consent — each the user's choice —
+and the plugin reports it as the notification's Disconnect, so the app need not tell them apart.
+Weighed: the 2026-12-07 decision kept the fact on a revoke; a boot restore after another app took the VPN would fail on
+the consent anyway, and after a disconnect from Android's settings it would bring back a tunnel the user turned off.
+Found by the builder: when no Dart isolate is running (the app closed, the service up), the notification's Disconnect
+goes through the plugin's `glitchVpnCoreBackgroundDisconnect`, which disconnects without calling the app's handler, so
+the fact stays set and the next boot restores a tunnel the user turned off. The plugin keeps the disconnect handler's
+callback handle as it keeps the system start's, and the background entrypoint calls it, falling back to a plain
+disconnect when there is none (plugin 0.2.47); the app registers a top-level handler.
