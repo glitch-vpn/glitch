@@ -117,3 +117,5 @@ Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum che
   address is a second personal Gmail (the person, 2026-12-08, q145). What the copyright lines say instead is q146.
   Weighed: right; a real name beside a noreply address identifies the author as well as the address did, and a handle
   is common in open source. The GitHub profile's Name field must not hold the name either.
+- **The copyright lines say «The Glitch VPN Authors»** in place of the name (q146). Weighed: right; Go, Chromium and
+  Flutter write it so, the line need not change when others contribute, and the history says who wrote what.

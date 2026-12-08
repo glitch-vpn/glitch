@@ -46,3 +46,12 @@ page, and its link goes into the README and the issue templates.
   says so, no more. The logo reads best as in C; B's desktop window is too round and presses on its content; the
   mascot is never drawn without its mask. Weighed: right; the rule now stands in AGENTS.md, *How copy reads*, and
   `docs/map/design.md`, *The mascot*. The coordinator passed the taglines on unweighed and recommended one.
+
+## Decision, 2026-12-08 (the person, q147–q148, round 2)
+- **The README banner and the social preview are variant 2: the wordmark beside the masked mascot, with «VPN client»
+  under the wordmark.** The dog is idle, not connecting, and its visor is empty: no word, no loader bars. The wordmark is
+  the very frame of variant 1 in every image; round 2 drew variant 3 with another, which the coordinator passed on
+  unnoticed. Variants 1 and 3 go, and with 3 the `allowance` it added to K4's status bar.
+  Weighed: right; the idle dog is the mascot at rest, the bars show an action the banner does not lead to, and a word
+  turns the banner into a button. An empty visor is a form the app never draws, so it is allowed in brand images only
+  (`docs/map/design.md`, *The mascot*).

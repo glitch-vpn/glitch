@@ -33,6 +33,8 @@ digest, rather than the pages.
 
 - **The mascot is always drawn with its mask** (the visor, F4), wherever it appears: a frame, a banner, a store
   image. The bare dog is not a form of it (the person, 2026-12-08).
+- **In a brand image — the README banner, a link's preview — the mascot is idle with an empty visor**: no word, no
+  loader. The app never draws the empty visor; a frame shows the visor's own states (the person, 2026-12-08).
 
 ### Status
 
