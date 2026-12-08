@@ -4,7 +4,7 @@ Domain: repo, release
 Kind: decision
 Weight: gets in the way
 Found: 2026-12-08, the person (free CI for public repositories; «до v1 можем сделать паблик»)
-Related: B-0647, B-0014, B-0158, B-0159, B-0685
+Related: B-0647, B-0014, B-0158, B-0159, B-0685, B-0686
 
 ## What happens
 The app's repository is private. GitHub Actions on a private repository has a monthly quota (2,000 minutes, Windows
@@ -92,3 +92,21 @@ Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum che
 - **Cloud builders are allowed once the repository is public**; QA on the devices and anything holding keys stays on
   this machine. Weighed: right; the rule's reason was the repository's privacy, memory on this machine is the binding
   limit, and neither `backlog/private/` nor `AGENTS.local.md` is in git, so a cloud agent never sees them.
+
+## Decision, 2026-12-08 (the person, q138)
+- **The browser extension's pages leave the repository and its history**: «Extension New», «Extension Old», «Extension
+  Store Banners», «Extension Promo Video», `promo-video.jsx` and what only they use. They are copied to the extension's
+  own repository, `../chromext`, before the rewrite removes them by path (B-0686). Weighed: right; they are the screens
+  of another, commercial product (Premium, Trial, Sign in), not this client's sources, and the archived `glitch-client`
+  keeps them too. The shared UI-kit stays.
+- **The public repositories' commits move to the noreply address too**: libglitchcore (433 commits under the personal
+  address), glitch_vpn_core_plugin (151), the tun2socks and sing-tun forks (only the person's own commits; upstream's
+  keep their hashes) and docs. In the same freeze as the app's rewrite: each rewritten with `--mailmap`, every tag
+  re-pointed at its rewritten commit (the trees are checked equal tag by tag), each release moved to its tag with its
+  assets and their sha256 unchanged, a fork's Go versions tagged anew (the Go proxy keeps the old ones under the old
+  names), the pin chain core → plugin → app redone, CI green, then force-pushed at the person's word. From then on every
+  repository's `user.email` is the noreply address (the person, 2026-12-08).
+  Weighed: right while no one has forked or starred them (0 and 0), since the cost only grows once the app is public.
+  It hides the address from `git log` and the commit pages but does not take it back: GitHub's public event feed has
+  carried it since each repository went public, and archives of that feed keep it. GitHub's «Block command line pushes
+  that expose my email» keeps it from coming back.
