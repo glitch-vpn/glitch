@@ -71,3 +71,13 @@ page, and its link goes into the README and the issue templates.
   (made-up config links glitching into the wordmark, or traffic's path), the brand's glitch as texture, and no banner
   at all (icon, name, badges and a strip of screenshots, as Hiddify and v2rayNG do). The mascot appears in one at most.
   Weighed: right; the brief, not the designer, narrowed the search.
+
+## Decision, 2026-12-08 (the person, q151, round 5)
+- **The banner is angle 3: made-up config links running behind the wordmark, the screenshots in a block of their own
+  below it.** Changes for the finished banner: a livelier stretch of the wordmark's glitch (the recorded one is dull);
+  the slices must not stop at the plate behind the wordmark; the plate becomes an overlay across the whole banner with
+  the same moving links under it. The screenshots block draws each screen in its device's frame with space between
+  them, and the app icon is drawn from its vector at size, not scaled up. The made-up provider is «Example VPN», as the
+  links use `example.net`. Angle 5 stays the fallback; angles 2 and 4 go.
+  Weighed: right on each point; a plate that cuts the glitch reads as a fault, a full overlay lets the links cross the
+  whole banner while keeping the wordmark legible, and three screens without frames or space read as one image.
