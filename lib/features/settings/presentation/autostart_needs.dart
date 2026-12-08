@@ -30,7 +30,12 @@ class ShownPermission<T> {
 
   static ShownPermission<T> from<T>(AsyncValue<T?> read) {
     if (read.isLoading && !read.hasValue) {
-      return const ShownPermission(value: null, pending: true, failed: false);
+      // A read that failed and runs again stays failed until it answers.
+      return ShownPermission(
+        value: null,
+        pending: !read.hasError,
+        failed: read.hasError,
+      );
     }
     if (read.isLoading) {
       return ShownPermission(value: read.value, pending: false, failed: false);

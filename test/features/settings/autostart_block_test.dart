@@ -383,6 +383,33 @@ void main() {
     expect(find.text(_labels.settings.autostart.unreadable), findsNothing);
   });
 
+  testWidgets('a failed read that runs again stays unreadable', (tester) async {
+    final step = NotifierProvider<_ReadStep, int>(_ReadStep.new);
+    final pending = Completer<bool?>();
+    addTearDown(() {
+      if (!pending.isCompleted) pending.complete(true);
+    });
+    await pumpBlock(
+      tester,
+      start: true,
+      vpnRead: vpnConsentProvider.overrideWith((ref) {
+        if (ref.watch(step) == 0) {
+          return Future<bool?>.error(StateError('unread'));
+        }
+        return pending.future;
+      }),
+    );
+    expect(find.text(_labels.settings.autostart.unreadable), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AutostartBlock)),
+    );
+    container.read(step.notifier).fail();
+    await tester.pump();
+
+    expect(find.text(_labels.settings.autostart.unreadable), findsOneWidget);
+  });
+
   testWidgets('the first read draws no permission row yet', (tester) async {
     final pending = Completer<bool?>();
     addTearDown(() => pending.complete(null));
