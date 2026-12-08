@@ -48,7 +48,7 @@ void main() {
 
     test('unwraps an incy import deep link', () {
       const address =
-          'https://panel.example.com/api/v1/incy/server_clients/01234567';
+          'https://api.example.net/api/v1/incy/server_clients/0000a1dd';
       expect(
         importedLinkFrom('incy://import/$address'),
         isA<ImportedSubscription>().having((i) => i.url, 'url', address),

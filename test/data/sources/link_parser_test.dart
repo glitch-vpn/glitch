@@ -32,13 +32,13 @@ proxies:
 ''';
 
 const _vlessReality =
-    'vless://$_uuid@mirror-static.example.com:443'
-    '?type=tcp&security=reality&encryption=none&sni=mirror.example.com&fp=chrome'
+    'vless://$_uuid@mirror-static.example.net:443'
+    '?type=tcp&security=reality&encryption=none&sni=mirror.example.net&fp=chrome'
     '&pbk=0123456789abcdefghijklmnopqrstuvwxyzABCDEFG&sid=0123456789abcdef'
-    '&flow=xtls-rprx-vision#%F0%9F%87%B3%F0%9F%87%B1%20server-b';
+    '&flow=xtls-rprx-vision#%F0%9F%87%B3%F0%9F%87%B1%20sample';
 
 const _vlessXhttp =
-    'vless://$_uuid@mirror-xhttp.example.com:443'
+    'vless://$_uuid@mirror-xhttp.example.net:443'
     '?type=xhttp&security=reality&encryption=none&fp=chrome#Amsterdam 1';
 
 void main() {
@@ -99,10 +99,10 @@ void main() {
       final server = parsedServer(_vlessReality);
 
       expect(server.protocol, ServerProtocol.vless);
-      expect(server.host, 'mirror-static.example.com');
+      expect(server.host, 'mirror-static.example.net');
       expect(server.port, 443);
       expect(server.transport, 'tcp');
-      expect(server.name, 'server-b');
+      expect(server.name, 'sample');
       expect(server.countryCode, 'nl');
       expect(server.badgeLabel, 'vless • tcp');
       expect(server.rawLink, _vlessReality);
