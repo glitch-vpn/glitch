@@ -253,14 +253,14 @@ class VpnService {
   VpnEngine? _sessionEngineChoice;
   bool _unavailable = false;
   bool _initialized = false;
-  bool _quitting = false;
+  bool _stoppingOnPurpose = false;
   bool _endingWindowsSession = false;
 
-  /// A quit is stopping the session, which is distinct from the process dying
-  /// and from Windows ending the session.
-  bool get stoppingForQuit => _quitting;
+  /// Quit and Windows ending the session. A killed process does not set this,
+  /// so a disconnect during the handshake ends the recorded session.
+  bool get stoppingOnPurpose => _stoppingOnPurpose;
 
-  bool get _refusesConnect => _quitting || _endingWindowsSession;
+  bool get _refusesConnect => _stoppingOnPurpose || _endingWindowsSession;
 
   /// Bumped when the user disconnects, so a connect still waiting on verdicts
   /// does not start the tunnel after the stop has returned.
@@ -714,13 +714,13 @@ class VpnService {
 
   /// Waits for the stop report, within the runner's end-session budget.
   Future<void> stopForQuit(Future<Result<void, ConnectFailure>> ready) {
-    _quitting = true;
+    _stoppingOnPurpose = true;
     return _stopForExit(ready);
   }
 
-  /// Not a quit: [stoppingForQuit] stays false.
+  /// Windows ending the session stops the app on purpose, as Quit does.
   Future<void> stopForEndSession(Future<Result<void, ConnectFailure>> ready) =>
-      _stopForExit(ready);
+      stopForQuit(ready);
 
   Future<void> _stopForExit(Future<Result<void, ConnectFailure>> ready) async {
     _endingWindowsSession = true;

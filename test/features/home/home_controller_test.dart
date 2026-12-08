@@ -1304,6 +1304,28 @@ void main() {
     expect(container.read(activeConnectionProvider).disconnectedByHand, isTrue);
   });
 
+  test('a session end mid-handshake leaves no connected ids', () async {
+    vpn.reportsSteps = true;
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await controller().selectServer(server.id);
+    final handshake = vpn.connectGate = Completer<void>();
+    final subscription = container.listen(connectionPhaseProvider, (_, _) {});
+    addTearDown(subscription.close);
+
+    final connect = controller().connect();
+    await pumpEventQueue();
+    expect(container.read(connectionPhaseProvider), ConnectionPhase.connecting);
+    expect(await settings().readConnectedServerIds(), [server.id]);
+
+    await vpn.stopForEndSession(Future.value(const Ok(null)));
+    handshake.complete();
+    await connect;
+    await pumpEventQueue();
+
+    expect(await settings().readConnectedServerIds(), isNull);
+  });
+
   test('a balancer whose group is gone reports nothing selected', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final providerId = (await db.select(db.servers).get()).single.providerId;

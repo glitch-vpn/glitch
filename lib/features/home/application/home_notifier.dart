@@ -278,9 +278,10 @@ class HomeController extends _$HomeController {
     switch (update.status) {
       case VpnStatus.disconnected || VpnStatus.error:
         final active = ref.read(activeConnectionProvider);
-        // A quit stops the session even during the handshake, where a drop is
-        // the previous tunnel the core tears down and is left alone.
-        if (ref.read(vpnServiceProvider).stoppingForQuit) {
+        // The app stopping on purpose ends the session even during the
+        // handshake, where a drop is the previous tunnel the core tears down
+        // and is left alone.
+        if (ref.read(vpnServiceProvider).stoppingOnPurpose) {
           active.ended();
         } else {
           active.dropped();
