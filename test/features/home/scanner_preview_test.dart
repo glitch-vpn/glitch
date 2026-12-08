@@ -6,7 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/features/home/presentation/scanner_preview.dart';
+import 'package:glitch/features/home/presentation/scanner_preview.dart';
 
 const _description = CameraDescription(
   name: '0',

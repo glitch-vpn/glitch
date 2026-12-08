@@ -5,16 +5,16 @@
 import 'dart:ui' show CheckedState;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/glitch_select.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
-import 'package:glitch_vpn/core/ui/standard_choice_row.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/glitch_select.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/features/settings/presentation/settings_screen.dart';
+import 'package:glitch/core/ui/standard_choice_row.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 import '../../support/settings_host.dart';

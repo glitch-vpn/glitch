@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch/glitch_effect_state.dart';
+import 'package:glitch/core/ui/glitch/glitch_effect_state.dart';
 
 List<double> _capture(int seed) {
   final state = GlitchEffectState(config: GlitchEffectConfig.mascot, seed: seed)

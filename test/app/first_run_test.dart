@@ -5,14 +5,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/features/home/application/config_receiver.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/link_confirm.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/home/application/config_receiver.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/link_confirm.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
 import '../support/fake_listening_link.dart';

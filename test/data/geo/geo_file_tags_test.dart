@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
+import 'package:glitch/data/geo/geo_file_tags.dart';
 
 void main() {
   group('geoNamespaceOf', () {

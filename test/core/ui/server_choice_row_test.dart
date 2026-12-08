@@ -6,10 +6,10 @@ import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/choice_rows.dart';
-import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/choice_rows.dart';
+import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
 
 import '../../support/pump_screen.dart';
 

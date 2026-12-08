@@ -4,7 +4,7 @@
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/tv_shell.dart';
+import 'package:glitch/app/shell/tv_shell.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';

@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/database_key.dart';
-import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch/data/db/database_key.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../support/console.dart';

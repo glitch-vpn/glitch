@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/record_redaction.dart';
+import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 

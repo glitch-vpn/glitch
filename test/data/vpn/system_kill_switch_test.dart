@@ -4,7 +4,7 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/system_kill_switch.dart';
+import 'package:glitch/data/vpn/system_kill_switch.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnAlwaysOn;
 
 void main() {

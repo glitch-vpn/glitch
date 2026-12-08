@@ -6,13 +6,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/vpn/vpn_service.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';

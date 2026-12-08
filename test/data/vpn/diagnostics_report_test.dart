@@ -6,11 +6,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics_report.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
-import 'package:glitch_vpn/data/vpn/record_redaction.dart';
-import 'package:glitch_vpn/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/diagnostics.dart';
+import 'package:glitch/data/vpn/diagnostics_report.dart';
+import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/data/vpn/record_redaction.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 

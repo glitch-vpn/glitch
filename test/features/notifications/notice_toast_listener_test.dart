@@ -5,12 +5,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/features/notifications/application/notice_centre.dart';
-import 'package:glitch_vpn/features/notifications/presentation/notice_toast_listener.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/features/notifications/application/notice_centre.dart';
+import 'package:glitch/features/notifications/presentation/notice_toast_listener.dart';
 
 import '../../support/fake_notice_push_texts.dart';
 import '../../support/fixtures.dart';

@@ -7,9 +7,9 @@ import 'dart:ui' show CheckedState;
 import 'package:flutter/material.dart' show TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_field.dart';
-import 'package:glitch_vpn/data/net/check_addresses.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/data/net/check_addresses.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/diagnostics_run.dart';
 import '../../../support/fake_diagnostics_run.dart';

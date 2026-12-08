@@ -6,17 +6,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
-import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
-import 'package:glitch_vpn/features/home/application/auto_left_out.dart';
-import 'package:glitch_vpn/features/home/presentation/left_out_line.dart';
-import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/data/vpn/link_verdicts.dart';
+import 'package:glitch/features/home/application/auto_left_out.dart';
+import 'package:glitch/features/home/presentation/left_out_line.dart';
+import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/fake_vpn_service.dart';

@@ -2,9 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 

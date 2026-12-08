@@ -4,9 +4,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_colors.dart';
-import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch/core/theme/glitch_colors.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
 
 /// F1's focus ring, as `GlitchFocusRing` draws it around a control and inside
 /// one: a box with a ring-wide border in `focus`. Only

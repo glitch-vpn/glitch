@@ -6,8 +6,8 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// A plain SQLite build makes `PRAGMA key` a silent no-op, so losing the

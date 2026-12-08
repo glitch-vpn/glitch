@@ -4,11 +4,11 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_surface.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_surface.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_rows.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_view.dart';
+import 'package:glitch/features/connection_info/presentation/logs_view.dart';
 
 import '../../support/connection_info_fixtures.dart';
 import '../../support/fake_vpn_service.dart';

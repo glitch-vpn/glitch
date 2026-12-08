@@ -7,16 +7,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
-import 'package:glitch_vpn/core/ui/tv_more_below.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/badges/ping_badge.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/tv_more_below.dart';
+import 'package:glitch/features/home/presentation/tv/tv_server_list.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
-import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 
 // K33, TV73-TV75. A golden shows how the list looks, not where a ping stands
 // in either state.

@@ -8,10 +8,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_motion.dart';
-import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/connect_looks/power_comet_look.dart';
-import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch/core/theme/glitch_motion.dart';
+import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/connect_looks/power_comet_look.dart';
+import 'package:glitch/data/live_session.dart';
 
 import '../../support/pump_screen.dart';
 

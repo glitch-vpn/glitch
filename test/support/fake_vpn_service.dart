@@ -11,19 +11,19 @@ import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
-import 'package:glitch_vpn/core/l10n/notification_texts.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart'
+import 'package:glitch/core/l10n/notification_texts.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
-import 'package:glitch_vpn/data/repositories/rule_repository.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
-import 'package:glitch_vpn/data/vpn/routing_plan.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/data/vpn/server_relay.dart';
-import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/vpn/link_verdicts.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/data/vpn/server_relay.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 
 import 'link_verdicts.dart';
 

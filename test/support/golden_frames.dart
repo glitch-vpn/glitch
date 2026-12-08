@@ -4,7 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
 
 import 'pump_screen.dart';
 import 'tv_harness.dart';

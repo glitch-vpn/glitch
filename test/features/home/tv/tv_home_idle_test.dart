@@ -5,8 +5,8 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/tv_running_text.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/core/ui/tv_running_text.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';

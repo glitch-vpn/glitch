@@ -5,13 +5,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
-import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
-import 'package:glitch_vpn/features/settings/presentation/app_picker_panel.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/data/vpn/installed_apps_source.dart';
+import 'package:glitch/features/settings/application/app_picker_controller.dart';
+import 'package:glitch/features/settings/presentation/app_picker_panel.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/fixed_app_picker.dart';
 import '../support/panel_host.dart';

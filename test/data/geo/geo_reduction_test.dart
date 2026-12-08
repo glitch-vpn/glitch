@@ -7,9 +7,9 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/geo/geo_dat.dart';
-import 'package:glitch_vpn/data/geo/geo_reduction.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_dat.dart';
+import 'package:glitch/data/geo/geo_reduction.dart';
 import 'package:path/path.dart' as p;
 
 import '../../support/geo_dat_fixtures.dart';

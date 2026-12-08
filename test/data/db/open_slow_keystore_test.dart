@@ -7,8 +7,8 @@ import 'dart:io';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/database_key.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/database_key.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 

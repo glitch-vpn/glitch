@@ -5,9 +5,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/slang_notice_push_texts.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch/app/slang_notice_push_texts.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
 
 void main() {
   setUpAll(() => GlobalMaterialLocalizations.delegate.load(const Locale('en')));

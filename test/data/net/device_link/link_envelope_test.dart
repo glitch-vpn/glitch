@@ -5,7 +5,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
+import 'package:glitch/data/net/device_link/link_envelope.dart';
 
 void main() {
   test('each kind reads back with the body as it was written', () {

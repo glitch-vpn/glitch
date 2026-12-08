@@ -7,11 +7,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
-import 'package:glitch_vpn/features/home/application/config_receiver.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/device_link/link_direction.dart';
+import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/net/device_link/link_listener.dart';
+import 'package:glitch/features/home/application/config_receiver.dart';
 
 /// A listener that opens no socket: a test settles it as a peer would.
 class FakeListeningLink<Outcome extends Object>

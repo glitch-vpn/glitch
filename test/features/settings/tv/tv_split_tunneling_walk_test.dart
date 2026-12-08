@@ -9,13 +9,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart' show showDialog;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/features/settings/presentation/app_choice_row.dart';
-import 'package:glitch_vpn/features/settings/presentation/tv/tv_split_tunneling_screen.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/features/settings/presentation/app_choice_row.dart';
+import 'package:glitch/features/settings/presentation/tv/tv_split_tunneling_screen.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
-import 'package:glitch_vpn/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
+import 'package:glitch/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
 
 import '../../../support/fixtures.dart' show routingRule;
 import '../../../support/pump_screen.dart';

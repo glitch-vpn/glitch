@@ -9,8 +9,8 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/updates/app_update_downloader.dart';
-import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:glitch/data/updates/app_update_downloader.dart';
+import 'package:glitch/data/updates/release_manifest.dart';
 import 'package:path/path.dart' as p;
 
 void main() {

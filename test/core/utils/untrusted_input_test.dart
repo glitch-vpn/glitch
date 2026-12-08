@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/utils/untrusted_input.dart';
+import 'package:glitch/core/utils/untrusted_input.dart';
 
 void main() {
   group('an address the app would dial', () {

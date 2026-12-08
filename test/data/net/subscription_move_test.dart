@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/utils/untrusted_input.dart';
-import 'package:glitch_vpn/data/net/address_policy.dart';
-import 'package:glitch_vpn/data/net/subscription_move.dart';
+import 'package:glitch/core/utils/untrusted_input.dart';
+import 'package:glitch/data/net/address_policy.dart';
+import 'package:glitch/data/net/subscription_move.dart';
 
 // What a provider's `new-url` or `new-domain` comes to before the user is asked:
 // judged against the stored address and the fetch that named it, and offered at

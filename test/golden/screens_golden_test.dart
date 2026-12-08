@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/gallery/fake_screens.dart';
+import 'package:glitch/gallery/fake_screens.dart';
 
 import '../support/pump_screen.dart';
 

@@ -6,10 +6,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
-import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
-import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/vpn/installed_apps_source.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart';
+import 'package:glitch/features/settings/application/app_picker_controller.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:mocktail/mocktail.dart';
 

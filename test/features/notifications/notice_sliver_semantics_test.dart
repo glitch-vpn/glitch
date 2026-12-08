@@ -7,13 +7,13 @@ import 'dart:ui' show Tristate;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/features/notifications/application/notice_centre.dart';
-import 'package:glitch_vpn/features/notifications/application/notices.dart';
-import 'package:glitch_vpn/features/notifications/presentation/notice_list.dart';
-import 'package:glitch_vpn/features/notifications/presentation/tv_notice_history.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/notifications/application/notice_centre.dart';
+import 'package:glitch/features/notifications/application/notices.dart';
+import 'package:glitch/features/notifications/presentation/notice_list.dart';
+import 'package:glitch/features/notifications/presentation/tv_notice_history.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 

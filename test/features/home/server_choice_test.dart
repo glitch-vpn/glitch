@@ -4,9 +4,9 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/server_display_name.dart';
-import 'package:glitch_vpn/data/server_choice.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/server_display_name.dart';
+import 'package:glitch/data/server_choice.dart';
 
 import '../../support/fixtures.dart';
 

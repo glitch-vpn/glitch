@@ -6,17 +6,17 @@ import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter/painting.dart' show Offset, Size;
 import 'package:flutter/rendering.dart' show RenderBox;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/data_providers.dart' show configGroupsProvider;
-import 'package:glitch_vpn/data/repositories/config_repository.dart'
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/data_providers.dart' show configGroupsProvider;
+import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
-import 'package:glitch_vpn/data/repositories/route_target.dart';
-import 'package:glitch_vpn/features/settings/application/routing_notifier.dart'
+import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/features/settings/application/routing_notifier.dart'
     show RoutingRuleView;
-import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
-import 'package:glitch_vpn/features/settings/presentation/routing_rules_section.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart';
+import 'package:glitch/features/settings/presentation/routing_rules_section.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../support/advanced_routing_host.dart';

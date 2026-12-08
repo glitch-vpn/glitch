@@ -6,12 +6,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/utils/untrusted_input.dart';
-import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
-import 'package:glitch_vpn/data/net/device_link/link_invitation.dart';
-import 'package:glitch_vpn/data/sources/incoming_link.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/server_share_link.dart';
+import 'package:glitch/core/utils/untrusted_input.dart';
+import 'package:glitch/data/net/device_link/link_direction.dart';
+import 'package:glitch/data/net/device_link/link_invitation.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/sources/server_share_link.dart';
 
 import '../../support/base64_text.dart';
 import '../../support/vmess_json_link.dart';

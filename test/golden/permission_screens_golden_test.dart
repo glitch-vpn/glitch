@@ -4,8 +4,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/features/home/presentation/permission_flow.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/features/home/presentation/permission_flow.dart';
 
 import '../support/pump_screen.dart';
 import '../support/tablet_harness.dart';

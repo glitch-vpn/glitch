@@ -4,15 +4,15 @@
 
 import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/widgets.dart';
-import 'package:glitch_vpn/core/layout/tv_layout.dart';
+import 'package:glitch/core/layout/tv_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
-import 'package:glitch_vpn/core/ui/tv_more_below.dart';
-import 'package:glitch_vpn/core/ui/tv_lazy_list.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/tv_more_below.dart';
+import 'package:glitch/core/ui/tv_lazy_list.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/features/connection_info/presentation/logs_view.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../../support/fake_vpn_service.dart';

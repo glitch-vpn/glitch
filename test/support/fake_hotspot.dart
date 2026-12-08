@@ -4,10 +4,10 @@
 
 import 'dart:convert';
 
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/repositories/hotspot_repository.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/repositories/hotspot_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch_vpn_core/vpn_hotspot_channel.dart';
 
 /// The platform side of the plugin's hotspot channel, answering as Windows does.

@@ -4,10 +4,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_header.dart';
+import 'package:glitch/app/shell/glitch_top_bar.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_container_header.dart';
 
 import '../../support/pump_screen.dart';
 

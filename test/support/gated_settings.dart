@@ -5,7 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 
 /// Holds the read of the connect's record until [open], which is the window
 /// between a relaunch and the answer of the store: what asks for the live

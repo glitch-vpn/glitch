@@ -6,15 +6,15 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart'
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/features/home/presentation/tv/tv_shelf.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/home_harness.dart' show CountingRefresh;
 import '../support/golden_frames.dart';

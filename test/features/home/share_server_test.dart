@@ -5,14 +5,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/app_icons.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/core/ui/text_sharer.dart';
-import 'package:glitch_vpn/features/home/presentation/share_server.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/app_icons.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_qr_code.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/core/ui/text_sharer.dart';
+import 'package:glitch/features/home/presentation/share_server.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';

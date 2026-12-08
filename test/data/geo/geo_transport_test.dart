@@ -8,8 +8,8 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/geo/geo_transport.dart';
-import 'package:glitch_vpn/data/net/update_routes.dart';
+import 'package:glitch/data/geo/geo_transport.dart';
+import 'package:glitch/data/net/update_routes.dart';
 import 'package:path/path.dart' as p;
 
 const _smallCap = 4096;

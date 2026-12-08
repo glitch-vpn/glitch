@@ -6,8 +6,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/net/response_policy.dart';
-import 'package:glitch_vpn/data/net/subscription_client.dart';
+import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/subscription_client.dart';
 
 import '../../support/fake_transport.dart';
 

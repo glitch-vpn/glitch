@@ -6,16 +6,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/data/net/device_link/link_client.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/data/sources/incoming_link.dart';
-import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
-import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
-import 'package:glitch_vpn/features/home/application/send_to_tv_flow.dart';
-import 'package:glitch_vpn/features/home/presentation/qr_scan_view.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/data/net/device_link/link_client.dart';
+import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/features/home/application/qr_scan_flow.dart';
+import 'package:glitch/features/home/application/qr_scanner.dart';
+import 'package:glitch/features/home/application/send_to_tv_flow.dart';
+import 'package:glitch/features/home/presentation/qr_scan_view.dart';
 
 import '../support/fake_qr_scanner.dart';
 import '../support/panel_host.dart';

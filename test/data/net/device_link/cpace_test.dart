@@ -5,7 +5,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/net/device_link/cpace.dart';
+import 'package:glitch/data/net/device_link/cpace.dart';
 
 Uint8List _hex(String text) {
   final clean = text.replaceAll(RegExp(r'\s'), '');

@@ -3,10 +3,10 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/foundation.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/db/tables.dart' show HotspotBandChoice;
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/tables.dart' show HotspotBandChoice;
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/vpn/hotspot_service.dart';
 
 /// The hotspot service as a screen sees it: what it reports is [snapshot]'s
 /// value, and what it is asked to do is written to [calls]. It reports no

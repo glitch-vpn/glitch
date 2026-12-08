@@ -7,9 +7,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
-import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
-import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/theme/glitch_icons.g.dart';
+import 'package:glitch/core/ui/app_icons.dart';
 
 import '../../support/captured_pixels.dart';
 import '../../support/pump_screen.dart';

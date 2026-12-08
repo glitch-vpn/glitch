@@ -6,16 +6,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/sources/routing_link_import.dart';
-import 'package:glitch_vpn/data/sources/rule_content.dart';
-import 'package:glitch_vpn/features/settings/application/routing_import_flow.dart';
-import 'package:glitch_vpn/features/settings/presentation/routing_import_panel.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/sources/routing_link_import.dart';
+import 'package:glitch/data/sources/rule_content.dart';
+import 'package:glitch/features/settings/application/routing_import_flow.dart';
+import 'package:glitch/features/settings/presentation/routing_import_panel.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';

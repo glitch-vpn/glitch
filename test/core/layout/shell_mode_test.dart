@@ -4,8 +4,8 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
 
 void main() {
   test('each shell carries the frame the design draws it at', () {

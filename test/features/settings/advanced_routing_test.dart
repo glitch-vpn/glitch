@@ -4,33 +4,33 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
-import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
-import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
-import 'package:glitch_vpn/core/ui/glitch_checkbox.dart';
-import 'package:glitch_vpn/core/ui/glitch_select.dart';
-import 'package:glitch_vpn/core/ui/glitch_radio.dart';
-import 'package:glitch_vpn/core/ui/glitch_surface.dart';
-import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
-import 'package:glitch_vpn/core/utils/picked_text_file.dart';
-import 'package:glitch_vpn/data/db/app_database.dart'
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_dialog.dart';
+import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/theme/glitch_icons.g.dart';
+import 'package:glitch/core/ui/glitch_checkbox.dart';
+import 'package:glitch/core/ui/glitch_select.dart';
+import 'package:glitch/core/ui/glitch_radio.dart';
+import 'package:glitch/core/ui/glitch_surface.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
+import 'package:glitch/core/utils/picked_text_file.dart';
+import 'package:glitch/data/db/app_database.dart'
     show manualProviderDefaultName;
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart' show EngineMode;
-import 'package:glitch_vpn/data/vpn/vpn_service.dart'
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
+import 'package:glitch/data/vpn/vpn_service.dart'
     show ConnectFailure, NothingSelected;
-import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
-import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
-import 'package:glitch_vpn/features/settings/presentation/applies_to.dart';
-import 'package:glitch_vpn/features/settings/presentation/routing_rules_section.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/features/settings/application/routing_notifier.dart';
+import 'package:glitch/features/settings/application/routing_reconnect.dart';
+import 'package:glitch/features/settings/presentation/applies_to.dart';
+import 'package:glitch/features/settings/presentation/routing_rules_section.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/advanced_routing_host.dart';

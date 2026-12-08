@@ -4,7 +4,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
 
 /// The rect the overlay ring of a control in a scroll view is cut to, in screen
 /// space.

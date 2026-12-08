@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_add_config.dart';
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/features/home/presentation/tv/tv_add_config.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/home_harness.dart';

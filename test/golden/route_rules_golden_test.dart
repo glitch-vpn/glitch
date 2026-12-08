@@ -4,14 +4,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/route_target_line.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/features/settings/presentation/routing_settings_body.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/route_target_line.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/features/settings/presentation/routing_settings_body.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/advanced_routing_host.dart';
 import '../support/pump_screen.dart';

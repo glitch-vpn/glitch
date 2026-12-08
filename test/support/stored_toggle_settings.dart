@@ -4,9 +4,9 @@
 
 import 'dart:async';
 
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 
 import 'fixtures.dart';
 

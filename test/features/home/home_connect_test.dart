@@ -4,14 +4,14 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/connect_look_provider.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/connect_looks/mascot_look.dart';
-import 'package:glitch_vpn/core/ui/connect_looks/power_comet_look.dart';
-import 'package:glitch_vpn/data/db/tables.dart' show ConnectLookChoice;
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/features/home/presentation/home_connect.dart';
+import 'package:glitch/app/connect_look_provider.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/connect_looks/mascot_look.dart';
+import 'package:glitch/core/ui/connect_looks/power_comet_look.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/features/home/presentation/home_connect.dart';
 
 import '../../support/pump_screen.dart';
 import '../../support/recording_connect_look.dart';

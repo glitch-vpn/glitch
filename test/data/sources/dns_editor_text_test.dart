@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/dns_editor_text.dart';
+import 'package:glitch/data/sources/dns_editor_text.dart';
 
 void main() {
   group('dnsResolvers', () {

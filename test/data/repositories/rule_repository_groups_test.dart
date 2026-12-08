@@ -3,12 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/net/address_policy.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/rule_repository.dart';
-import 'package:glitch_vpn/data/sources/routing_profile.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/address_policy.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/sources/routing_profile.dart';
 
 import '../../support/results.dart';
 

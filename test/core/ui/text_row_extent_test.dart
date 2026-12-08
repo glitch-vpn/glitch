@@ -4,9 +4,9 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_typography.dart';
-import 'package:glitch_vpn/core/ui/measure_line_width.dart';
-import 'package:glitch_vpn/core/ui/text_row_extent.dart';
+import 'package:glitch/core/theme/glitch_typography.dart';
+import 'package:glitch/core/ui/measure_line_width.dart';
+import 'package:glitch/core/ui/text_row_extent.dart';
 
 import '../../support/pump_screen.dart';
 

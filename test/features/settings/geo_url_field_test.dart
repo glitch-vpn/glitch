@@ -4,12 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/ui/glitch_field.dart';
-import 'package:glitch_vpn/data/db/tables.dart' show GeoTagKind;
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
-import 'package:glitch_vpn/features/settings/presentation/geo_settings_section.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/data/db/tables.dart' show GeoTagKind;
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch/features/settings/presentation/geo_settings_section.dart';
 
 import '../../support/pump_screen.dart';
 

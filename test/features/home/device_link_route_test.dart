@@ -4,11 +4,11 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/link_form.dart';
-import 'package:glitch_vpn/data/net/device_link/link_client.dart';
-import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
-import 'package:glitch_vpn/data/net/device_link/link_invitation.dart';
-import 'package:glitch_vpn/features/home/application/device_link_steps.dart';
+import 'package:glitch/core/ui/link_form.dart';
+import 'package:glitch/data/net/device_link/link_client.dart';
+import 'package:glitch/data/net/device_link/link_direction.dart';
+import 'package:glitch/data/net/device_link/link_invitation.dart';
+import 'package:glitch/features/home/application/device_link_steps.dart';
 
 class _Step extends ChangeNotifier implements DeviceLinkStep {
   _Step(this.direction, {required this.isUntouched});

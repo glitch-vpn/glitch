@@ -4,8 +4,8 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/diagnostics_run.dart';
 import '../../../support/fake_diagnostics_run.dart';

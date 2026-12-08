@@ -7,8 +7,8 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/utils/picked_text_file.dart';
-import 'package:glitch_vpn/core/utils/platform_channels.dart';
+import 'package:glitch/core/utils/picked_text_file.dart';
+import 'package:glitch/core/utils/platform_channels.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

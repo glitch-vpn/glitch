@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:glitch_vpn/core/ui/tv_more_below.dart';
+import 'package:glitch/core/ui/tv_more_below.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
@@ -13,26 +13,26 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/app/shell/tv_shell.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/layout/tv_layout.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/tv_running_text.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/data/repositories/active_connection.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/application/subscription_status.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_home.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/app/shell/tv_shell.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/layout/tv_layout.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/tv_running_text.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/subscription_status.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/features/home/presentation/tv/tv_home.dart';
 
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -42,7 +42,7 @@ import 'focused_menu_item.dart';
 import 'home_harness.dart';
 import 'pump_screen.dart';
 import 'seed_servers.dart';
-import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 
 /// The moment K33's sample is drawn at, so a deadline reads the same on every
 /// run.

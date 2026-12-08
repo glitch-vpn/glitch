@@ -4,9 +4,9 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/sources/rule_values.dart';
-import 'package:glitch_vpn/features/settings/application/rule_draft_controller.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/sources/rule_values.dart';
+import 'package:glitch/features/settings/application/rule_draft_controller.dart';
 
 import '../../support/fixtures.dart';
 

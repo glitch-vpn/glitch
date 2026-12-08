@@ -8,10 +8,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/external_input_hold.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_motion.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/external_input_hold.dart';
+import 'package:glitch/core/ui/glitch_container_motion.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 
 import '../../support/pump_screen.dart';
 

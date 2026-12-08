@@ -4,7 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/following_list.dart';
+import 'package:glitch/features/connection_info/presentation/following_list.dart';
 
 import '../../support/pump_screen.dart';
 

@@ -7,10 +7,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/launcher_identity.dart';
-import 'package:glitch_vpn/core/ui/glitch_settings_group.dart';
-import 'package:glitch_vpn/features/settings/presentation/settings_mimic.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/launcher_identity.dart';
+import 'package:glitch/core/ui/glitch_settings_group.dart';
+import 'package:glitch/features/settings/presentation/settings_mimic.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 import '../../support/semantics_expectations.dart';

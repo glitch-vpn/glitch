@@ -4,11 +4,11 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';

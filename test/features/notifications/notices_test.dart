@@ -4,11 +4,11 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/features/notifications/application/notices.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/features/notifications/application/notices.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';

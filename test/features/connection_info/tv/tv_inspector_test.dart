@@ -5,12 +5,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/widgets.dart';
-import 'package:glitch_vpn/core/layout/tv_layout.dart';
+import 'package:glitch/core/layout/tv_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
-import 'package:glitch_vpn/core/ui/tv_more_below.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/tv_more_below.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_rows.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/ring_clip.dart';

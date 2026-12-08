@@ -8,16 +8,16 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
-import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
-import 'package:glitch_vpn/data/geo/geo_transport.dart';
-import 'package:glitch_vpn/data/net/update_routes.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_blob_store.dart';
+import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/geo/geo_transport.dart';
+import 'package:glitch/data/net/update_routes.dart';
 
-import 'package:glitch_vpn/data/repositories/geo_repository.dart';
+import 'package:glitch/data/repositories/geo_repository.dart';
 
-import 'package:glitch_vpn/data/sources/rule_content.dart';
+import 'package:glitch/data/sources/rule_content.dart';
 
 import '../../support/geo_dat_fixtures.dart';
 import '../../support/geo_stack.dart';

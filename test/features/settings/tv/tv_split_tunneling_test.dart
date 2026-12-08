@@ -6,10 +6,10 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/features/settings/presentation/app_choice_row.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/settings/presentation/app_choice_row.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';

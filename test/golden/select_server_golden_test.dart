@@ -4,19 +4,19 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/glitch_shell.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/core/format/deadline.dart';
-import 'package:glitch_vpn/core/format/subscription_usage.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/connect_looks/mascot_look.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/core/ui/connection_status.dart';
-import 'package:glitch_vpn/core/ui/select_server_button.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
-import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
-import 'package:glitch_vpn/features/home/presentation/phone_home_layout.dart';
+import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/core/format/deadline.dart';
+import 'package:glitch/core/format/subscription_usage.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/connect_looks/mascot_look.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/core/ui/connection_status.dart';
+import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch/core/ui/subscription_status_bar.dart';
+import 'package:glitch/features/home/presentation/phone_home_layout.dart';
 
 import '../support/pump_screen.dart';
 

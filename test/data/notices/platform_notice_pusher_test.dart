@@ -4,10 +4,10 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/notices/platform_notice_pusher.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/notices/platform_notice_pusher.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
 
 import '../../support/fake_notice_push_texts.dart';
 import '../../support/results.dart';

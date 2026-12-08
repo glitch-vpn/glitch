@@ -4,15 +4,15 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/geo/geo_defaults.dart';
-import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
-import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
-import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
-import 'package:glitch_vpn/data/net/update_routes.dart';
-import 'package:glitch_vpn/data/repositories/geo_repository.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_defaults.dart';
+import 'package:glitch/data/geo/geo_fetch_result.dart';
+import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/net/update_routes.dart';
+import 'package:glitch/data/repositories/geo_repository.dart';
 
 import '../../support/geo_dat_fixtures.dart';
 import '../../support/geo_stack.dart';

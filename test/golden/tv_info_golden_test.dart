@@ -4,8 +4,8 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/time/clock.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../support/inspector_host.dart';

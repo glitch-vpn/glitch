@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/widgets.dart';
-import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
-import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch/core/ui/config_editor/config_editing_controller.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
 
 /// The config editor holding a value it only reads: numbered, coloured and
 /// foldable, without a message line.

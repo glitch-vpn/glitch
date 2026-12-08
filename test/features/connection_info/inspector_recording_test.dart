@@ -8,11 +8,11 @@ import 'dart:ui' show AppExitResponse, AppLifecycleState;
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/time/clock.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/vpn/record_redaction.dart';
-import 'package:glitch_vpn/data/vpn/vpn_service.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
+import 'package:glitch/core/time/clock.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/vpn/record_redaction.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';

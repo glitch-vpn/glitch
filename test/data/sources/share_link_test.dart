@@ -5,13 +5,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/config_blob.dart';
-import 'package:glitch_vpn/data/sources/import_link.dart';
-import 'package:glitch_vpn/data/sources/link_parser.dart';
-import 'package:glitch_vpn/data/sources/parse_failure.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/share_link_server.dart';
-import 'package:glitch_vpn/data/sources/subscription_body.dart';
+import 'package:glitch/data/sources/config_blob.dart';
+import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/data/sources/link_parser.dart';
+import 'package:glitch/data/sources/parse_failure.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/sources/share_link_server.dart';
+import 'package:glitch/data/sources/subscription_body.dart';
 
 import '../../support/base64_text.dart';
 import '../../support/fixtures.dart';

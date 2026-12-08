@@ -6,12 +6,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_colors.dart';
-import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
-import 'package:glitch_vpn/core/theme/glitch_theme.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/theme/glitch_typography.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch/core/theme/glitch_colors.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/theme/glitch_theme.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/theme/glitch_typography.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
 
 double _channel(double value) =>
     value <= 0.03928

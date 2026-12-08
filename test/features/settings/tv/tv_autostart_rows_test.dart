@@ -8,12 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/vpn/autostart_permissions.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/fake_system_consents.dart';
 import '../../../support/fixtures.dart';

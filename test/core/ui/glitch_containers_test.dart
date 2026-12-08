@@ -8,16 +8,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
-import 'package:glitch_vpn/core/ui/glitch_field.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
-import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
-import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_dialog.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/glitch_drawer.dart';
+import 'package:glitch/core/ui/glitch_sheet.dart';
 
 import '../../support/pump_screen.dart';
 

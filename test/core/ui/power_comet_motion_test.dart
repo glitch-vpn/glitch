@@ -5,8 +5,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_motion.dart';
-import 'package:glitch_vpn/core/ui/connect_looks/power_comet_motion.dart';
+import 'package:glitch/core/theme/glitch_motion.dart';
+import 'package:glitch/core/ui/connect_looks/power_comet_motion.dart';
 
 void main() {
   group('the lap', () {

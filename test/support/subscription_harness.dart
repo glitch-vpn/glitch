@@ -3,18 +3,18 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
-import 'package:glitch_vpn/data/net/subscription_client.dart';
-import 'package:glitch_vpn/data/net/subscription_move.dart';
-import 'package:glitch_vpn/data/net/subscription_refresher.dart';
-import 'package:glitch_vpn/data/repositories/active_connection.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/rule_repository.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/net/subscription_client.dart';
+import 'package:glitch/data/net/subscription_move.dart';
+import 'package:glitch/data/net/subscription_refresher.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
 
 import 'fake_vpn_service.dart';
 import 'results.dart';

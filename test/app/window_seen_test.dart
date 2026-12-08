@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/window_seen.dart';
+import 'package:glitch/app/window_seen.dart';
 
 /// Counts the frames a ticker under it asks for, which stop while its
 /// [TickerMode] is off.

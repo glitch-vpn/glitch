@@ -4,14 +4,14 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/updates/app_update.dart';
-import 'package:glitch_vpn/data/updates/app_update_checker.dart';
-import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/updates/app_update_checker.dart';
+import 'package:glitch/data/updates/release_manifest.dart';
 
 class _FakeChecker implements AppUpdateChecker {
   UpdateCheckResult daily = const UpdateCheckSkipped();

@@ -5,26 +5,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/choice_rows.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/layout/tablet_layout.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/features/home/presentation/tablet/tablet_home.dart';
-import 'package:glitch_vpn/features/home/presentation/tablet/tablet_country_column.dart';
-import 'package:glitch_vpn/features/home/presentation/open_provider_tile.dart';
-import 'package:glitch_vpn/features/home/presentation/tablet/tablet_shelf.dart';
-import 'package:glitch_vpn/features/home/presentation/pool_pane_head.dart';
+import 'package:glitch/core/ui/choice_rows.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/layout/tablet_layout.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/features/home/presentation/tablet/tablet_home.dart';
+import 'package:glitch/features/home/presentation/tablet/tablet_country_column.dart';
+import 'package:glitch/features/home/presentation/open_provider_tile.dart';
+import 'package:glitch/features/home/presentation/tablet/tablet_shelf.dart';
+import 'package:glitch/features/home/presentation/pool_pane_head.dart';
 
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/home_harness.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/seed_servers.dart';
 import '../../../support/tablet_harness.dart';
 import '../../../support/tv_harness.dart';
-import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 
 // K36: what a finger does on the tablet's Home, where the television has a
 // focus. A golden shows none of it.

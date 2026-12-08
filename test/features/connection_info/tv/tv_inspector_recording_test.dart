@@ -5,12 +5,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/time/clock.dart';
-import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/recording_status.dart';
+import 'package:glitch/core/time/clock.dart';
+import 'package:glitch/core/ui/glitch_segmented.dart';
+import 'package:glitch/features/connection_info/application/inspector_controller.dart';
+import 'package:glitch/features/connection_info/application/inspector_recording.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_rows.dart';
+import 'package:glitch/features/connection_info/presentation/recording_status.dart';
 
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/inspector_host.dart';

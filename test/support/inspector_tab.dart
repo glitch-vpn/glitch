@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/info_toolbar.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_toolbar.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
+import 'package:glitch/features/connection_info/presentation/info_toolbar.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_toolbar.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 /// The advanced Info's Routing Inspector tab as the page builds it: the toolbar

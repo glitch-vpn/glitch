@@ -4,8 +4,8 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/container_regions.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch/core/layout/container_regions.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 
 const _frameKey = Key('frame');
 

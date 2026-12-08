@@ -7,9 +7,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/net/check_client.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/data/vpn/server_relay.dart';
+import 'package:glitch/data/net/check_client.dart';
+import 'package:glitch/data/vpn/diagnostics.dart';
+import 'package:glitch/data/vpn/server_relay.dart';
 
 /// A SOCKS5 listener on loopback standing in for a relay. Every target it is
 /// asked for is written to [requested]; it answers [replyCode] when that is

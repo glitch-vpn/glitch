@@ -4,10 +4,10 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/core/ui/select_server_button.dart';
-import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/features/home/presentation/add_config_panel.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import 'pump_screen.dart';
 

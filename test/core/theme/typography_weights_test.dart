@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_typography.dart';
+import 'package:glitch/core/theme/glitch_typography.dart';
 
 import '../../support/pump_screen.dart';
 

@@ -5,8 +5,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/utils/platform_channels.dart';
-import 'package:glitch_vpn/features/home/application/config_file_picker.dart';
+import 'package:glitch/core/utils/platform_channels.dart';
+import 'package:glitch/features/home/application/config_file_picker.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

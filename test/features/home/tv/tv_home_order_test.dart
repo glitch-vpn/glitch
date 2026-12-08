@@ -7,11 +7,11 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/home_harness.dart';

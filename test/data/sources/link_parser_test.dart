@@ -6,10 +6,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/config_blob.dart';
-import 'package:glitch_vpn/data/sources/link_parser.dart';
-import 'package:glitch_vpn/data/sources/parse_failure.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch/data/sources/config_blob.dart';
+import 'package:glitch/data/sources/link_parser.dart';
+import 'package:glitch/data/sources/parse_failure.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/vmess_json_link.dart';

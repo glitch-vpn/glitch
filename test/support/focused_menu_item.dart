@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/widgets.dart';
-import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch/core/ui/glitch_options_menu.dart';
 
 /// The label of the menu item that holds the focus, or null where the focus is
 /// not on one.

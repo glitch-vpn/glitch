@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/net/address_policy.dart';
+import 'package:glitch/data/net/address_policy.dart';
 
 Uri _http([String host = 'a.example.com']) => Uri.parse('http://$host/sub');
 

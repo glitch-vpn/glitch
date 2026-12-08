@@ -5,8 +5,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/routing_delivery.dart';
-import 'package:glitch_vpn/data/sources/routing_profile.dart';
+import 'package:glitch/data/sources/routing_delivery.dart';
+import 'package:glitch/data/sources/routing_profile.dart';
 
 import '../../support/results.dart';
 import '../../support/routing_fixtures.dart';

@@ -2,8 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:glitch_vpn/data/notices/notice_push_texts.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
+import 'package:glitch/data/notices/notice_push_texts.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
 
 /// Push texts that name a notice by its provider and say its stored text.
 class FakeNoticePushTexts implements NoticePushTexts {

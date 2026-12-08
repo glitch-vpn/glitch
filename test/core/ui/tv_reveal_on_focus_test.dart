@@ -4,7 +4,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/tv_settings_rows.dart';
+import 'package:glitch/core/ui/tv_settings_rows.dart';
 
 void main() {
   testWidgets('a reveal still waiting when its widget goes does not throw', (

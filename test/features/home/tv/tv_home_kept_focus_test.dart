@@ -6,11 +6,11 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/pool_pane_head.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/features/home/presentation/pool_pane_head.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';

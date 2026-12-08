@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
+import 'package:glitch/features/settings/application/routing_notifier.dart';
 
 /// A [RoutingController] stood in with a fixed state, so a test reads its
 /// delivered groups without opening the encrypted store the real controller

@@ -11,8 +11,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/geo/geo_dat.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_dat.dart';
 
 import '../../support/geo_dat_fixtures.dart';
 

@@ -8,17 +8,17 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
-import 'package:glitch_vpn/core/ui/link_warning.dart';
-import 'package:glitch_vpn/core/ui/notice_text.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/core/ui/link_warning.dart';
+import 'package:glitch/core/ui/notice_text.dart';
 
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/features/notifications/application/notices.dart';
-import 'package:glitch_vpn/features/notifications/presentation/notice_card.dart';
-import 'package:glitch_vpn/features/notifications/presentation/notice_toast.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/notifications/application/notices.dart';
+import 'package:glitch/features/notifications/presentation/notice_card.dart';
+import 'package:glitch/features/notifications/presentation/notice_toast.dart';
 
 import '../support/pump_screen.dart';
 

@@ -3,15 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:glitch_vpn/core/ui/chevron_text_button.dart';
-import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_checkbox.dart';
-import 'package:glitch_vpn/core/ui/glitch_field.dart';
-import 'package:glitch_vpn/core/ui/glitch_surface.dart';
-import 'package:glitch_vpn/core/ui/glitch_tap_target.dart';
-import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
-import 'package:glitch_vpn/core/ui/select_server_button.dart';
+import 'package:glitch/core/ui/chevron_text_button.dart';
+import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_checkbox.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/core/ui/glitch_surface.dart';
+import 'package:glitch/core/ui/glitch_tap_target.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
+import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 
 /// What Marionette needs to know about the app's own controls: which widgets

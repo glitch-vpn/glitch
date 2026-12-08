@@ -5,13 +5,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_main.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_links.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/features/connection_info/application/connection_info.dart';
+import 'package:glitch/features/connection_info/presentation/tv/tv_info_main.dart';
+import 'package:glitch/features/connection_info/presentation/tv/tv_info_links.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 

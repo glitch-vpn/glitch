@@ -5,10 +5,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/sending_listener_opener.dart';
+import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_sending_listener.dart';

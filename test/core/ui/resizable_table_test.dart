@@ -5,15 +5,15 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
-import 'package:glitch_vpn/core/ui/glitch_table_head.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
-import 'package:glitch_vpn/core/ui/resizable_table.dart';
-import 'package:glitch_vpn/core/ui/table_column_layout.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/repositories/table_column_widths.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/ui/glitch_table_head.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_rows.dart';
+import 'package:glitch/core/ui/resizable_table.dart';
+import 'package:glitch/core/ui/table_column_layout.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/table_column_widths.dart';
 
 import '../../support/pump_screen.dart';
 

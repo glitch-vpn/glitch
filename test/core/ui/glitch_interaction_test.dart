@@ -5,9 +5,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_interaction.dart';
-import 'package:glitch_vpn/core/ui/glitch_surface.dart';
-import 'package:glitch_vpn/core/ui/glitch_tap_target.dart';
+import 'package:glitch/core/ui/glitch_interaction.dart';
+import 'package:glitch/core/ui/glitch_surface.dart';
+import 'package:glitch/core/ui/glitch_tap_target.dart';
 
 import '../../support/pump_screen.dart';
 

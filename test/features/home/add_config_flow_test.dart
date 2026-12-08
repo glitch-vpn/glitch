@@ -5,14 +5,14 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/sources/import_link.dart';
-import 'package:glitch_vpn/data/sources/incoming_link.dart';
-import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
-import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/features/home/application/add_config_flow.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/qr_scan_flow.dart';
+import 'package:glitch/features/home/application/qr_scanner.dart';
 
 import '../../support/base64_text.dart';
 import '../../support/fake_qr_scanner.dart';

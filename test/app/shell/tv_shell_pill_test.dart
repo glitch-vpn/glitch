@@ -5,8 +5,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/home_harness.dart';

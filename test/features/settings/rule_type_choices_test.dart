@@ -6,14 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/selectable_button_semantics.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
-import 'package:glitch_vpn/features/settings/presentation/rule_type_choices.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/selectable_button_semantics.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/settings/presentation/rule_labels.dart';
+import 'package:glitch/features/settings/presentation/rule_type_choices.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 

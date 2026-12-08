@@ -5,11 +5,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:glitch_vpn/data/net/check_client.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart'
+import 'package:glitch/data/net/check_client.dart';
+import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/features/diagnostics/application/diagnostics_starter.dart'
+import 'package:glitch/data/vpn/diagnostics.dart';
+import 'package:glitch/features/diagnostics/application/diagnostics_starter.dart'
     show diagnosticsStarterProvider;
 
 /// Starts each run as a [FakeDiagnosticsRun] holding [initial]'s state for the

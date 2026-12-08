@@ -2,12 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/sources/import_link.dart';
-import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
-import 'package:glitch_vpn/features/home/application/config_sender.dart';
-import 'package:glitch_vpn/features/home/application/qr_scan_flow.dart';
-import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/features/home/application/add_config_flow.dart';
+import 'package:glitch/features/home/application/config_sender.dart';
+import 'package:glitch/features/home/application/qr_scan_flow.dart';
+import 'package:glitch/features/home/application/qr_scanner.dart';
 
 /// Reads the text the way the stepper's own reader does for these inputs,
 /// without the worker isolate, which the test clock never completes.

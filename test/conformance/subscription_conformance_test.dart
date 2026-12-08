@@ -21,11 +21,11 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/net/refresh_scheduler.dart';
-import 'package:glitch_vpn/data/net/response_policy.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/refresh_scheduler.dart';
+import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 
 import '../support/console.dart';
 import '../support/fake_transport.dart';

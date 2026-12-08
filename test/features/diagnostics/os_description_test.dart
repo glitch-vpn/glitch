@@ -6,7 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/features/diagnostics/application/os_description.dart';
+import 'package:glitch/features/diagnostics/application/os_description.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -6,11 +6,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/connect_look.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/connect_look.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 import '../../support/recording_connect_look.dart';

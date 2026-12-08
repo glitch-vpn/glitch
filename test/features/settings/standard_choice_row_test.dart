@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/standard_choice_row.dart';
+import 'package:glitch/core/ui/standard_choice_row.dart';
 
 import '../../support/pump_screen.dart';
 

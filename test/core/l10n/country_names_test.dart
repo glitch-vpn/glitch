@@ -4,7 +4,7 @@
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/l10n/country_names.dart';
+import 'package:glitch/core/l10n/country_names.dart';
 
 void main() {
   test('names a country in each of the six languages', () {

@@ -28,8 +28,8 @@
 //   can show; the code reads none (`mintHwid`).
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 
 import '../support/results.dart';
 import '../support/scripted_server.dart';

@@ -10,11 +10,11 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/net/device_link/link_channel.dart';
-import 'package:glitch_vpn/data/net/device_link/link_client.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/device_link/link_channel.dart';
+import 'package:glitch/data/net/device_link/link_client.dart';
+import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/net/device_link/link_listener.dart';
 
 import '../../../support/link_addresses.dart';
 import '../../../support/results.dart';

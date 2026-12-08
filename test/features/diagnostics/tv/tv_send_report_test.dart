@@ -6,12 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
-import 'package:glitch_vpn/core/ui/sending_listener_opener.dart';
-import 'package:glitch_vpn/core/utils/isolated_name.dart';
-import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
-import 'package:glitch_vpn/features/diagnostics/application/diagnostics_controller.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/glitch_qr_code.dart';
+import 'package:glitch/core/ui/sending_listener_opener.dart';
+import 'package:glitch/core/utils/isolated_name.dart';
+import 'package:glitch/data/net/device_link/link_envelope.dart';
+import 'package:glitch/features/diagnostics/application/diagnostics_controller.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/diagnostics_run.dart';
 import '../../../support/fake_sending_listener.dart';

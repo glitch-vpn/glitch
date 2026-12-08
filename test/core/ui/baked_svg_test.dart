@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/baked_svg.dart';
+import 'package:glitch/core/ui/baked_svg.dart';
 
 import '../../support/captured_pixels.dart';
 import '../../support/settle_raster.dart';

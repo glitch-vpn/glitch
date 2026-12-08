@@ -16,22 +16,22 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/net/address_policy.dart';
-import 'package:glitch_vpn/data/net/refresh_scheduler.dart';
-import 'package:glitch_vpn/data/net/subscription_move.dart';
-import 'package:glitch_vpn/data/net/subscription_refresher.dart';
-import 'package:glitch_vpn/data/repositories/active_connection.dart'
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/address_policy.dart';
+import 'package:glitch/data/net/refresh_scheduler.dart';
+import 'package:glitch/data/net/subscription_move.dart';
+import 'package:glitch/data/net/subscription_refresher.dart';
+import 'package:glitch/data/repositories/active_connection.dart'
     show asPoolLink;
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/rule_repository.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/sources/parse_failure.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/subscription_body.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/sources/parse_failure.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/sources/subscription_body.dart';
+import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../support/fake_transport.dart';

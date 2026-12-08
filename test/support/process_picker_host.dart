@@ -6,16 +6,16 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
-import 'package:glitch_vpn/data/vpn/running_processes.dart';
-import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
-import 'package:glitch_vpn/features/settings/application/executable_file.dart';
-import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
-import 'package:glitch_vpn/features/settings/presentation/split_tunneling_panel.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/vpn/installed_apps_source.dart';
+import 'package:glitch/data/vpn/running_processes.dart';
+import 'package:glitch/features/settings/application/app_picker_controller.dart';
+import 'package:glitch/features/settings/application/executable_file.dart';
+import 'package:glitch/features/settings/application/routing_notifier.dart';
+import 'package:glitch/features/settings/presentation/split_tunneling_panel.dart';
 
 import 'advanced_routing_host.dart';
 import 'fixed_app_picker.dart';

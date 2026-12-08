@@ -9,15 +9,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderContainer, ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/active_connection.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/table_column_widths.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/table_column_widths.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/features/home/presentation/advanced_home.dart';
 
 import 'fake_vpn_service.dart';
 import 'home_harness.dart';

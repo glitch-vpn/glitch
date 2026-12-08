@@ -4,7 +4,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/keyboard_settle_guard.dart';
+import 'package:glitch/core/ui/keyboard_settle_guard.dart';
 
 Future<void> _pump(WidgetTester tester, double inset, VoidCallback onTap) =>
     tester.pumpWidget(

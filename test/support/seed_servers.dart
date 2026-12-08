@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart' show Value;
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart' show ServerProtocol;
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/sources/parsed_server.dart' show ServerProtocol;
 
 import 'fixtures.dart' show xrayCarriedLink;
 

@@ -7,11 +7,11 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/self_update_flow.dart';
-import 'package:glitch_vpn/data/updates/app_update.dart';
-import 'package:glitch_vpn/data/updates/app_update_downloader.dart';
-import 'package:glitch_vpn/data/updates/release_manifest.dart';
-import 'package:glitch_vpn/data/updates/self_update_platform.dart';
+import 'package:glitch/app/self_update_flow.dart';
+import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/updates/app_update_downloader.dart';
+import 'package:glitch/data/updates/release_manifest.dart';
+import 'package:glitch/data/updates/self_update_platform.dart';
 
 class _FakeSelfUpdatePlatform implements SelfUpdatePlatform {
   List<String> abis = const ['arm64-v8a'];

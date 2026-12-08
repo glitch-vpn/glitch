@@ -6,8 +6,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/server_relay.dart';
-import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch/data/vpn/server_relay.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../support/results.dart';

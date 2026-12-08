@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/payload_limit.dart';
+import 'package:glitch/data/sources/payload_limit.dart';
 
 int _length(String text) => text.length;
 

@@ -11,26 +11,26 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/connect_look_provider.dart';
-import 'package:glitch_vpn/app/reduce_motion.dart';
-import 'package:glitch_vpn/app/route_observer.dart';
-import 'package:glitch_vpn/app/shell/tv_key_map.dart';
-import 'package:glitch_vpn/app/window_shell.dart';
-import 'package:glitch_vpn/core/l10n/plural_resolvers.dart';
-import 'package:glitch_vpn/core/layout/container_regions.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/glitch_theme.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/country_flag.dart';
-import 'package:glitch_vpn/core/ui/external_input_hold.dart';
-import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/data/db/tables.dart' show ConnectLookChoice;
-import 'package:glitch_vpn/data/data_providers.dart'
+import 'package:glitch/app/connect_look_provider.dart';
+import 'package:glitch/app/reduce_motion.dart';
+import 'package:glitch/app/route_observer.dart';
+import 'package:glitch/app/shell/tv_key_map.dart';
+import 'package:glitch/app/window_shell.dart';
+import 'package:glitch/core/l10n/plural_resolvers.dart';
+import 'package:glitch/core/layout/container_regions.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_theme.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/country_flag.dart';
+import 'package:glitch/core/ui/external_input_hold.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
+import 'package:glitch/data/data_providers.dart'
     show appVersionProvider, hotspotServiceProvider;
-import 'package:glitch_vpn/data/updates/app_update.dart'
+import 'package:glitch/data/updates/app_update.dart'
     show AppUpdate, AppUpdateView, appUpdateProvider, appUpdateViewProvider;
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import 'fake_hotspot_service.dart';
 

@@ -5,12 +5,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/side_rail.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_field.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/features/home/presentation/servers_table.dart';
+import 'package:glitch/app/shell/side_rail.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/home/presentation/servers_table.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';

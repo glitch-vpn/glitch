@@ -4,15 +4,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/glitch_shell.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/core/format/subscription_usage.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
+import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/core/format/subscription_usage.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/subscription_status_bar.dart';
+import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/features/connection_info/application/connection_info.dart';
+import 'package:glitch/features/connection_info/presentation/connection_info_page.dart';
 
 import '../support/connection_info_fixtures.dart';
 import '../support/fake_vpn_service.dart';

@@ -5,10 +5,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_surface.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_surface.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
 
 import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';

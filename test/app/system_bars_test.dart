@@ -5,11 +5,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/glitch_shell.dart';
-import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/app/system_bars.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/app/shell/glitch_top_bar.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/app/system_bars.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 
 import '../support/pump_screen.dart';
 

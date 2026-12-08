@@ -5,12 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/layout/tv_layout.dart';
-import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
-import 'package:glitch_vpn/features/settings/presentation/tv/tv_settings_screen.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/layout/tv_layout.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/features/settings/presentation/tv/tv_settings_screen.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';

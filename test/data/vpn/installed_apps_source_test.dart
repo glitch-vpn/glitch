@@ -4,8 +4,8 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
-import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
+import 'package:glitch/data/vpn/installed_apps_source.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:mocktail/mocktail.dart';
 

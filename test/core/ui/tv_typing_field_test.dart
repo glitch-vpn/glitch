@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/keyboard_forcer.dart';
-import 'package:glitch_vpn/core/ui/tv_focus.dart';
-import 'package:glitch_vpn/core/ui/tv_typing_field.dart';
+import 'package:glitch/core/ui/keyboard_forcer.dart';
+import 'package:glitch/core/ui/tv_focus.dart';
+import 'package:glitch/core/ui/tv_typing_field.dart';
 
 void main() {
   late List<LogicalKeyboardKey> seenAbove;

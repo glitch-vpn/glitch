@@ -558,7 +558,7 @@ Checklists
         ..write('lib/core/ui/blocks.dart', 'class Blocks {}\n')
         ..write(
           'lib/features/settings/page.dart',
-          "import 'package:glitch_vpn/core/ui/blocks.dart';\n"
+          "import 'package:glitch/core/ui/blocks.dart';\n"
               "part 'page_parts.dart';\n"
               'final label = context.t.settings.reduceMotion.description;\n',
         )
@@ -573,8 +573,8 @@ Checklists
         )
         ..write(
           'lib/features/home/home.dart',
-          "import 'package:glitch_vpn/features/info/info.dart'\n"
-              "    if (dart.library.io) 'package:glitch_vpn/features/home/home_io.dart';\n",
+          "import 'package:glitch/features/info/info.dart'\n"
+              "    if (dart.library.io) 'package:glitch/features/home/home_io.dart';\n",
         )
         ..write('lib/features/home/home_io.dart', 'final b = 1;\n')
         ..write(
@@ -583,15 +583,15 @@ Checklists
         )
         ..write(
           'test/golden/about_golden_test.dart',
-          "import 'package:glitch_vpn/features/info/info.dart';\n",
+          "import 'package:glitch/features/info/info.dart';\n",
         )
         ..write(
           'test/golden/home_golden_test.dart',
-          "import 'package:glitch_vpn/features/home/home.dart';\n",
+          "import 'package:glitch/features/home/home.dart';\n",
         )
         ..write(
           'test/features/standalone_test.dart',
-          "import 'package:glitch_vpn/features/standalone.dart';\n",
+          "import 'package:glitch/features/standalone.dart';\n",
         )
         ..write(
           'test/features/settings_screen_test.dart',

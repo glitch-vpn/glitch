@@ -6,12 +6,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/clash_document.dart';
-import 'package:glitch_vpn/data/sources/flexible_base64.dart';
-import 'package:glitch_vpn/data/sources/parse_failure.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/subscription_body.dart';
-import 'package:glitch_vpn/data/sources/vmess_link.dart';
+import 'package:glitch/data/sources/clash_document.dart';
+import 'package:glitch/data/sources/flexible_base64.dart';
+import 'package:glitch/data/sources/parse_failure.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/sources/subscription_body.dart';
+import 'package:glitch/data/sources/vmess_link.dart';
 
 const _uuid = '00000000-0000-4000-8000-000000000000';
 

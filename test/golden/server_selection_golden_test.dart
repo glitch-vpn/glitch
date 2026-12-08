@@ -5,15 +5,15 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';

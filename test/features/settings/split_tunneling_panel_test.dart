@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/features/settings/application/split_tunneling_controller.dart';
-import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/settings/application/split_tunneling_controller.dart';
+import 'package:glitch/data/vpn/installed_apps_source.dart';
 
 import '../../support/fixtures.dart' show routingRule;
 import '../../support/pump_screen.dart';

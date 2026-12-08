@@ -5,12 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/features/connection_info/application/logs_controller.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/info_toolbar.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/features/connection_info/application/logs_controller.dart';
+import 'package:glitch/features/connection_info/presentation/info_toolbar.dart';
+import 'package:glitch/features/connection_info/presentation/logs_view.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../support/connection_info_fixtures.dart';

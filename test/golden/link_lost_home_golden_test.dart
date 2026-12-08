@@ -3,11 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/app/shell/glitch_shell.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/db/tables.dart' show ConnectLookChoice;
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
+import 'package:glitch/data/repositories/server_selection.dart';
 
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';

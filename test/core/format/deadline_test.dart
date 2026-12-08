@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/format/deadline.dart';
-import 'package:glitch_vpn/core/format/subscription_usage.dart';
+import 'package:glitch/core/format/deadline.dart';
+import 'package:glitch/core/format/subscription_usage.dart';
 
 /// Local, so the output does not depend on the machine's zone. The UTC group
 /// below is the one that crosses zones on purpose.

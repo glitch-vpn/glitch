@@ -9,26 +9,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/reduce_motion.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/features/settings/application/standard_routing.dart'
+import 'package:glitch/app/reduce_motion.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/features/settings/application/standard_routing.dart'
     show StandardProjection, dnsServersStored;
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/theme/glitch_colors.dart';
-import 'package:glitch_vpn/core/ui/tv_more_below.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/sources/dns_editor_text.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart'
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/theme/glitch_colors.dart';
+import 'package:glitch/core/ui/tv_more_below.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/sources/dns_editor_text.dart';
+import 'package:glitch/data/vpn/engine_support.dart'
     show EngineMode, tlsFingerprintChoices;
-import 'package:glitch_vpn/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
-import 'package:glitch_vpn/features/licences/data/component_licences.dart';
-import 'package:glitch_vpn/features/settings/application/announcement_switches.dart';
-import 'package:glitch_vpn/core/ui/tv_choice_level.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
+import 'package:glitch/features/licences/data/component_licences.dart';
+import 'package:glitch/features/settings/application/announcement_switches.dart';
+import 'package:glitch/core/ui/tv_choice_level.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/licence_registry.dart';
 import '../../../support/tv_held_arrow.dart';

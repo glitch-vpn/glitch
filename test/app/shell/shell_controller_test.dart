@@ -4,11 +4,11 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_controller.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch/app/shell/shell_controller.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 
 import '../../support/provider_container.dart';
 

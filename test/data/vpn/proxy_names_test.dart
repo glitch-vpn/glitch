@@ -5,7 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
+import 'package:glitch/data/vpn/session_records.dart';
 
 typedef _Link = ({String name, String rawLink});
 

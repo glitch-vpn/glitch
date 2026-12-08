@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
-import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch/features/settings/application/standard_routing.dart';
 
 import 'fixtures.dart';
 import 'geo_settings_host.dart';

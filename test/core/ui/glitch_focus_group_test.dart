@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_focus_group.dart';
+import 'package:glitch/core/ui/glitch_focus_group.dart';
 
 /// Two columns of two controls, side by side. Flutter's reading order reads a
 /// row of the screen at a time, so without a group Tab goes across to the other

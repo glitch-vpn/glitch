@@ -5,9 +5,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/app_exit.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
+import 'package:glitch/app/app_exit.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 
 import '../support/fake_vpn_service.dart';
 

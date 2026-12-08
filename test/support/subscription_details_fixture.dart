@@ -4,7 +4,7 @@
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:glitch_vpn/features/home/application/subscription_details.dart';
+import 'package:glitch/features/home/application/subscription_details.dart';
 
 import 'fixtures.dart';
 

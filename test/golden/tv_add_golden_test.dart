@@ -5,12 +5,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/utils/picked_text_file.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/data/sources/incoming_link.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/send_to_tv_step.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/utils/picked_text_file.dart';
+import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/send_to_tv_step.dart';
 
 import '../support/base64_text.dart';
 import '../support/fake_listening_link.dart';

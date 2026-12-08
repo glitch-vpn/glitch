@@ -5,12 +5,12 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/rule_repository.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/vpn/routing_plan.dart';
-import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../support/fixtures.dart';

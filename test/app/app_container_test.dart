@@ -4,8 +4,8 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/app_container.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch/app/app_container.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 void main() {

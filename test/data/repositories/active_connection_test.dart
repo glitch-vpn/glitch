@@ -6,16 +6,16 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/active_connection.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/sources/link_parser.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
-import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
-import 'package:glitch_vpn/data/vpn/routing_plan.dart'
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/sources/link_parser.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/data/vpn/link_verdicts.dart';
+import 'package:glitch/data/vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';

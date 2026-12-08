@@ -5,14 +5,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/connection_status.dart';
-import 'package:glitch_vpn/core/ui/select_server_button.dart';
-import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/application/subscription_status.dart';
-import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
+import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/connection_status.dart';
+import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/core/ui/subscription_status_bar.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/subscription_status.dart';
+import 'package:glitch/features/home/presentation/home_screen.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';

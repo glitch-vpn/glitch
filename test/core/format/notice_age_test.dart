@@ -5,8 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/format/notice_age.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/format/notice_age.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 void main() {
   setUpAll(() => GlobalMaterialLocalizations.delegate.load(const Locale('en')));

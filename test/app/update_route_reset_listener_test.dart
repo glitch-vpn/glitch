@@ -6,12 +6,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/update_route_reset_listener.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/repositories/update_route_resetter.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/update_route_reset_listener.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/repositories/update_route_resetter.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/pump_screen.dart';
 

@@ -4,10 +4,10 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_share_server.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/features/home/presentation/tv/tv_share_server.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/fixtures.dart';
 import '../support/golden_frames.dart';

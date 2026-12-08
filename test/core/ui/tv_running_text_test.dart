@@ -5,10 +5,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_motion.dart';
-import 'package:glitch_vpn/core/theme/glitch_theme.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/tv_running_text.dart';
+import 'package:glitch/core/theme/glitch_motion.dart';
+import 'package:glitch/core/theme/glitch_theme.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/tv_running_text.dart';
 
 import '../../support/tv_harness.dart';
 

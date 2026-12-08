@@ -5,13 +5,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/vpn/record_redaction.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/vpn/record_redaction.dart';
+import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/features/connection_info/application/inspector_controller.dart';
+import 'package:glitch/features/connection_info/application/inspector_recording.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_view.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../../support/fake_vpn_service.dart';

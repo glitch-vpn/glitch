@@ -6,8 +6,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/link_form.dart';
-import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
+import 'package:glitch/core/ui/link_form.dart';
+import 'package:glitch/data/net/device_link/link_direction.dart';
 
 import '../../support/pump_screen.dart';
 

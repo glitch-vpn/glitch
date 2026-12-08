@@ -7,13 +7,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/reduce_motion.dart';
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart'
+import 'package:glitch/app/reduce_motion.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/settings_repository.dart'
     show AppPreferences;
-import 'package:glitch_vpn/features/settings/presentation/reduce_motion_row.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/features/settings/presentation/reduce_motion_row.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';

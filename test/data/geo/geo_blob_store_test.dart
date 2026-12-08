@@ -7,7 +7,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
+import 'package:glitch/data/geo/geo_blob_store.dart';
 import 'package:path/path.dart' as p;
 
 void main() {

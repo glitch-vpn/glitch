@@ -5,7 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/subscription_metadata.dart';
+import 'package:glitch/data/sources/subscription_metadata.dart';
 
 /// The response of `docs/providers/subscription.md`, header for header.
 const _documentedHeaders = {

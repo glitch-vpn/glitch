@@ -6,14 +6,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/net/check_addresses.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
-import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_panel.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/net/check_addresses.dart';
+import 'package:glitch/data/vpn/diagnostics.dart';
+import 'package:glitch/features/diagnostics/application/report_files.dart';
+import 'package:glitch/features/diagnostics/presentation/diagnostics_panel.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 
 import '../support/diagnostics_run.dart';

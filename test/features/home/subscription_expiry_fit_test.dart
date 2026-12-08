@@ -5,14 +5,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/format/deadline.dart';
-import 'package:glitch_vpn/core/format/subscription_usage.dart';
-import 'package:glitch_vpn/core/l10n/subscription_text.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
-import 'package:glitch_vpn/core/ui/subscriptions_footer.dart';
-import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/format/deadline.dart';
+import 'package:glitch/core/format/subscription_usage.dart';
+import 'package:glitch/core/l10n/subscription_text.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/subscription_status_bar.dart';
+import 'package:glitch/core/ui/subscriptions_footer.dart';
+import 'package:glitch/features/home/presentation/advanced_home.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';

@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/autostart_permissions.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 const _notifications = MethodChannel('io.github.glitchvpn/notifications');

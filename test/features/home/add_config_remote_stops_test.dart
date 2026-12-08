@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
-import 'package:glitch_vpn/features/home/presentation/add_config_stepper.dart';
+import 'package:glitch/features/home/application/add_config_flow.dart';
+import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 
 import '../../support/fake_remote_controls.dart';
 import '../../support/pump_screen.dart';

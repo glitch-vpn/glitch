@@ -5,7 +5,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/features/home/application/camera_qr_scanner.dart';
+import 'package:glitch/features/home/application/camera_qr_scanner.dart';
 import 'package:zxing2/qrcode.dart';
 
 const _link =

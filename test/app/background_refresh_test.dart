@@ -5,16 +5,16 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/background_refresh.dart';
-import 'package:glitch_vpn/core/utils/platform_channels.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/net/response_policy.dart';
-import 'package:glitch_vpn/data/net/subscription_client.dart';
-import 'package:glitch_vpn/data/updates/app_update.dart';
-import 'package:glitch_vpn/data/updates/app_update_checker.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/background_refresh.dart';
+import 'package:glitch/core/utils/platform_channels.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/subscription_client.dart';
+import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/updates/app_update_checker.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 

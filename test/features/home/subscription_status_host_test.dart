@@ -4,21 +4,21 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
-import 'package:glitch_vpn/core/ui/traffic_bar.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/active_connection.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/application/subscription_status.dart';
-import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/subscription_status_bar.dart';
+import 'package:glitch/core/ui/traffic_bar.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/subscription_status.dart';
+import 'package:glitch/features/home/presentation/home_screen.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/copy_button.dart';

@@ -5,12 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/play_button.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/features/home/presentation/provider_servers.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/play_button.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/features/home/presentation/provider_servers.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/focus_ring.dart';
 import '../support/golden_frames.dart';

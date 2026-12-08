@@ -4,10 +4,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/selectable_button_semantics.dart';
-import 'package:glitch_vpn/core/ui/thumbnails/home_style_thumbnail.dart';
-import 'package:glitch_vpn/core/ui/thumbnails/thumbnail_tile.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch/core/ui/selectable_button_semantics.dart';
+import 'package:glitch/core/ui/thumbnails/home_style_thumbnail.dart';
+import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
+import 'package:glitch/data/db/tables.dart';
 
 import '../../../support/pump_screen.dart';
 

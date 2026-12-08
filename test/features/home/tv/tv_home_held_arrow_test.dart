@@ -4,8 +4,8 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/tv_layout.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/core/layout/tv_layout.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';

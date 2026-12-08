@@ -3,12 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/hotspot_destination.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/shell/hotspot_destination.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/vpn/hotspot_service.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../support/fake_hotspot_service.dart';

@@ -4,12 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_button_look.dart';
-import 'package:glitch_vpn/core/time/clock.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/recording_status.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/glitch_button_look.dart';
+import 'package:glitch/core/time/clock.dart';
+import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/features/connection_info/application/inspector_recording.dart';
+import 'package:glitch/features/connection_info/presentation/recording_status.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/inspector_host.dart';
 import '../../support/pump_screen.dart';

@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch/data/db/app_database.dart';
 
 const _timeout = Duration(seconds: 15);
 

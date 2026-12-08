@@ -4,13 +4,13 @@
 
 import 'dart:io';
 
-import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
-import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
-import 'package:glitch_vpn/data/net/background_download_gate.dart';
-import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
-import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
-import 'package:glitch_vpn/data/geo/geo_transport.dart';
-import 'package:glitch_vpn/data/repositories/geo_repository.dart';
+import 'package:glitch/data/geo/geo_blob_store.dart';
+import 'package:glitch/data/geo/geo_fetcher.dart';
+import 'package:glitch/data/net/background_download_gate.dart';
+import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/geo/geo_transport.dart';
+import 'package:glitch/data/repositories/geo_repository.dart';
 
 import 'subscription_harness.dart';
 

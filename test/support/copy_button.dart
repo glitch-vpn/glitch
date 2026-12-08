@@ -4,7 +4,7 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
 
 /// The icon button whose accessible name is [label].
 Finder findIconButton(String label) => find.byWidgetPredicate(

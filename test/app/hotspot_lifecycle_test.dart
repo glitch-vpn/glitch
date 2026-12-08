@@ -6,11 +6,11 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/hotspot_lifecycle.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/hotspot_repository.dart';
-import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
+import 'package:glitch/app/hotspot_lifecycle.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/hotspot_repository.dart';
+import 'package:glitch/data/vpn/hotspot_service.dart';
 import 'package:glitch_vpn_core/vpn_hotspot_channel.dart';
 
 import '../support/fake_hotspot.dart';

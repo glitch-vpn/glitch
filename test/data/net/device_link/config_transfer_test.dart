@@ -3,12 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/net/device_link/config_transfer.dart';
-import 'package:glitch_vpn/data/sources/config_blob.dart';
-import 'package:glitch_vpn/data/sources/import_link.dart';
-import 'package:glitch_vpn/data/sources/incoming_link.dart';
-import 'package:glitch_vpn/data/sources/link_parser.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch/data/net/device_link/config_transfer.dart';
+import 'package:glitch/data/sources/config_blob.dart';
+import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/data/sources/link_parser.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
 
 const _file =
     '[Interface]\r\nAddress = 10.8.0.2/32\r\n'

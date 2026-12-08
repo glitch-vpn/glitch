@@ -4,12 +4,12 @@
 
 import 'package:flutter/painting.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/connect_button.dart';
-import 'package:glitch_vpn/core/ui/connect_look.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/connect_look.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/pump_screen.dart';

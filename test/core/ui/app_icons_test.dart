@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
-import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch/core/theme/glitch_icons.g.dart';
+import 'package:glitch/core/ui/app_icons.dart';
 
 void main() {
   const icons = AppIcons();

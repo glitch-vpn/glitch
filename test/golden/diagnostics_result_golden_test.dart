@@ -4,12 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
-import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_panel.dart';
-import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_result.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/data/vpn/diagnostics.dart';
+import 'package:glitch/features/diagnostics/application/report_files.dart';
+import 'package:glitch/features/diagnostics/presentation/diagnostics_panel.dart';
+import 'package:glitch/features/diagnostics/presentation/diagnostics_result.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/panel_host.dart';

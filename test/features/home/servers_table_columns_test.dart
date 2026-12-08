@@ -6,12 +6,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/badges/protocol_line.dart';
-import 'package:glitch_vpn/data/repositories/table_column_widths.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/features/home/presentation/servers_table.dart';
-import 'package:glitch_vpn/features/home/presentation/table_columns.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/badges/protocol_line.dart';
+import 'package:glitch/data/repositories/table_column_widths.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/features/home/presentation/servers_table.dart';
+import 'package:glitch/features/home/presentation/table_columns.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/pump_screen.dart';

@@ -8,9 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/reduce_motion.dart';
-import 'package:glitch_vpn/core/utils/platform_channels.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch/app/reduce_motion.dart';
+import 'package:glitch/core/utils/platform_channels.dart';
+import 'package:glitch/data/data_providers.dart';
 
 import '../support/fixtures.dart' as fixtures;
 import '../support/host_says.dart';

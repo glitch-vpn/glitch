@@ -4,8 +4,8 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/connection_summary_card.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/features/connection_info/presentation/connection_summary_card.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';

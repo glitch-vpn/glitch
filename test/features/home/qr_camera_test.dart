@@ -5,8 +5,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/features/home/application/qr_camera.dart';
-import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
+import 'package:glitch/features/home/application/qr_camera.dart';
+import 'package:glitch/features/home/application/qr_scanner.dart';
 
 import '../../support/fake_qr_scanner.dart';
 

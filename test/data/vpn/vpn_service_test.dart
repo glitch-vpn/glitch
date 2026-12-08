@@ -8,23 +8,23 @@ import 'dart:convert';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/net/check_addresses.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart'
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/check_addresses.dart';
+import 'package:glitch/data/repositories/settings_repository.dart'
     show AppPreferences;
-import 'package:glitch_vpn/data/repositories/config_repository.dart'
+import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
-import 'package:glitch_vpn/data/repositories/route_target.dart';
-import 'package:glitch_vpn/data/repositories/rule_repository.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
-import 'package:glitch_vpn/data/vpn/link_verdicts.dart' show linkCheckTimeout;
-import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
-import 'package:glitch_vpn/data/vpn/routing_plan.dart';
-import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/data/vpn/link_verdicts.dart' show linkCheckTimeout;
+import 'package:glitch/data/vpn/installed_apps_source.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
+import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';

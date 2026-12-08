@@ -6,7 +6,7 @@ import 'package:flutter/gestures.dart'
     show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import '../../support/fake_vpn_service.dart';

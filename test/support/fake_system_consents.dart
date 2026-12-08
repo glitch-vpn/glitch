@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:glitch_vpn/data/vpn/system_consents.dart';
+import 'package:glitch/data/vpn/system_consents.dart';
 
 /// Android's consents with fixed answers, counting what the app asked of the
 /// system.

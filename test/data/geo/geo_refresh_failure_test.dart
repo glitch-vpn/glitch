@@ -3,13 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
-import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
-import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
-import 'package:glitch_vpn/data/net/response_policy.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/store_failure.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/geo/geo_fetch_result.dart';
+import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/geo/geo_refresh_failure.dart';
+import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 
 void main() {
   group('reducing a refresh result', () {

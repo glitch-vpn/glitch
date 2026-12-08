@@ -4,13 +4,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/glitch_shell.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/db/tables.dart' show HotspotBandChoice;
-import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/db/tables.dart' show HotspotBandChoice;
+import 'package:glitch/data/vpn/hotspot_service.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/hotspot_host.dart';
 import '../support/pump_screen.dart';

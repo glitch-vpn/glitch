@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/format/subscription_usage.dart';
+import 'package:glitch/core/format/subscription_usage.dart';
 
 void main() {
   group('the tone of an allowance', () {

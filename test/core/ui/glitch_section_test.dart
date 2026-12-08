@@ -4,7 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_section.dart';
+import 'package:glitch/core/ui/glitch_section.dart';
 
 import '../../support/pump_screen.dart';
 

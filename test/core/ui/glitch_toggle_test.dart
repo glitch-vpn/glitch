@@ -4,11 +4,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_colors.dart';
-import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
-import 'package:glitch_vpn/core/theme/glitch_motion.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
+import 'package:glitch/core/theme/glitch_colors.dart';
+import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/theme/glitch_motion.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
 
 import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';

@@ -4,9 +4,9 @@
 
 import 'dart:typed_data';
 
-import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
-import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
-import 'package:glitch_vpn/features/settings/application/process_picker_controller.dart';
+import 'package:glitch/data/vpn/installed_apps_source.dart';
+import 'package:glitch/features/settings/application/app_picker_controller.dart';
+import 'package:glitch/features/settings/application/process_picker_controller.dart';
 
 /// Rows fixed by the test. Search narrows a ready list and does not ask the
 /// installed-apps source, which would replace them with the host's own.

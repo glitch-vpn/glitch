@@ -6,14 +6,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/receive_from_tv/receive_from_tv_panel.dart';
-import 'package:glitch_vpn/app/receive_from_tv/receiving_link_opener.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
-import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/app/receive_from_tv/receive_from_tv_panel.dart';
+import 'package:glitch/app/receive_from_tv/receiving_link_opener.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/net/device_link/link_envelope.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/features/diagnostics/application/report_files.dart';
+import 'package:glitch/features/home/application/qr_scanner.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_link_opener.dart';

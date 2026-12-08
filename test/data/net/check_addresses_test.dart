@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/net/check_addresses.dart';
+import 'package:glitch/data/net/check_addresses.dart';
 
 void main() {
   group('the default check addresses', () {

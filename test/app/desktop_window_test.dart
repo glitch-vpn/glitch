@@ -5,8 +5,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/desktop_window.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch/app/desktop_window.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 
 /// The client area `window_manager` gives the bounds at [ratio], in physical
 /// pixels: it truncates logical × ratio for the size, truncates the minimum to

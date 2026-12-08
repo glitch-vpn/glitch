@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/widgets.dart';
-import 'package:glitch_vpn/core/ui/connect_look.dart';
+import 'package:glitch/core/ui/connect_look.dart';
 
 /// A look that draws one box and keeps the last state it was given: all a new
 /// look needs for Connect's behaviour to work round it.

@@ -5,14 +5,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/layout/tv_layout.dart';
-import 'package:glitch_vpn/core/ui/glitch_dialog_card.dart';
-import 'package:glitch_vpn/core/ui/keyboard_forcer.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/remote_controls.dart';
-import 'package:glitch_vpn/core/ui/tv_typing_overlay.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/layout/tv_layout.dart';
+import 'package:glitch/core/ui/glitch_dialog_card.dart';
+import 'package:glitch/core/ui/keyboard_forcer.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/remote_controls.dart';
+import 'package:glitch/core/ui/tv_typing_overlay.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 

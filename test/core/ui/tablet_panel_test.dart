@@ -6,13 +6,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/app/shell/tablet_shell.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
-import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/app/shell/tablet_shell.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/core/ui/glitch_drawer.dart';
+import 'package:glitch/core/ui/glitch_sheet.dart';
 
 import '../../support/pump_screen.dart';
 import '../../support/tablet_harness.dart';

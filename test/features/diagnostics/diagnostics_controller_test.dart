@@ -6,9 +6,9 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/features/diagnostics/application/diagnostics_controller.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/features/diagnostics/application/diagnostics_controller.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 
 import '../../support/diagnostics_run.dart';

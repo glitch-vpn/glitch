@@ -5,8 +5,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/launcher_disguise.dart';
-import 'package:glitch_vpn/core/launcher_identity.dart';
+import 'package:glitch/app/launcher_disguise.dart';
+import 'package:glitch/core/launcher_identity.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

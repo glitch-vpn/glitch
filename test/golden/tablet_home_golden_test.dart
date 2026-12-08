@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';

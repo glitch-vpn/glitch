@@ -167,7 +167,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   more than one period plus its flex ahead of the current time, scheduling replaces the work to recover from a
   clock rollback. Schedule and cancel requests finish in order. A run asks the activity's engine, while `MainActivity`
   has one attached (`BackgroundRefresh.attachedEngine`), to `runDue` on its own database connection; with none,
-  or when its Dart has no handler yet, it starts a headless `FlutterEngine` at `package:glitch_vpn/app/background_refresh.dart`
+  or when its Dart has no handler yet, it starts a headless `FlutterEngine` at `package:glitch/app/background_refresh.dart`
   `onBackgroundRefresh`, waits for `done` (nine minutes at most) and destroys it, then tells an attached interface
   `refreshed`, which marks every table updated since another connection's write reaches no stream. The headless
   container never touches the core: `initialize()` would reset the inspector, register the status port again and

@@ -7,14 +7,14 @@ import 'dart:collection';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/tv_focus.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+import 'package:glitch/core/ui/tv_focus.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/features/home/presentation/tv/tv_server_list.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
-import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 
 // A step of the D-pad inside a long list rebuilds the rows it moves between and
 // nothing else of the list: the cost of a step does not follow the list's size.

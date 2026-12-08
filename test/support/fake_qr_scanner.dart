@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:camera/camera.dart';
-import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
+import 'package:glitch/features/home/application/qr_scanner.dart';
 
 /// A scanner the test drives: each [start] answers the next of [starts] (the
 /// last one again once they run out), and [scan] hands a text to the reader.

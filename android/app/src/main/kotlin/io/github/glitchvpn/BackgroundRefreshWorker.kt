@@ -117,7 +117,7 @@ class BackgroundRefreshWorker(context: Context, params: WorkerParameters) : Coro
             engine.dartExecutor.executeDartEntrypoint(
                 DartExecutor.DartEntrypoint(
                     loader.findAppBundlePath(),
-                    "package:glitch_vpn/app/background_refresh.dart",
+                    "package:glitch/app/background_refresh.dart",
                     "onBackgroundRefresh",
                 )
             )

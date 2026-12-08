@@ -4,15 +4,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_colors.dart';
-import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/config_editor/budgeted_column.dart';
-import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
-import 'package:glitch_vpn/core/ui/config_editor/config_editor_body.dart';
-import 'package:glitch_vpn/core/ui/config_editor/config_syntax.dart';
-import 'package:glitch_vpn/core/ui/glitch_field.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/theme/glitch_colors.dart';
+import 'package:glitch/core/theme/glitch_icons.g.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/config_editor/budgeted_column.dart';
+import 'package:glitch/core/ui/config_editor/config_editing_controller.dart';
+import 'package:glitch/core/ui/config_editor/config_editor_body.dart';
+import 'package:glitch/core/ui/config_editor/config_syntax.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 import '../../support/read_only_config_editor.dart';

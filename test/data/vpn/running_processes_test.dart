@@ -5,7 +5,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/vpn/running_processes.dart';
+import 'package:glitch/data/vpn/running_processes.dart';
 
 void main() {
   test('names are sorted by the shown name, ignoring case', () {

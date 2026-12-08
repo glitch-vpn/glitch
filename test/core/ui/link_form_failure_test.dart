@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/link_form.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch/core/ui/link_form.dart';
+import 'package:glitch/data/net/device_link/link_failure.dart';
 
 void main() {
   group('what a link failure reads as on the form', () {

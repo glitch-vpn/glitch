@@ -7,23 +7,23 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart' show RoutingRule;
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/route_target.dart';
-import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
-import 'package:glitch_vpn/data/vpn/routing_rules_service.dart'
+import 'package:glitch/core/result.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart' show RoutingRule;
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/data/vpn/installed_apps_source.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
-import 'package:glitch_vpn/data/vpn/vpn_service.dart' show ConnectFailure;
-import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
-import 'package:glitch_vpn/features/settings/application/standard_routing.dart'
+import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
+import 'package:glitch/features/settings/application/routing_notifier.dart';
+import 'package:glitch/features/settings/application/standard_routing.dart'
     show StandardProjection;
-import 'package:glitch_vpn/features/settings/presentation/app_choice_row.dart';
-import 'package:glitch_vpn/core/ui/standard_choice_row.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/features/settings/presentation/app_choice_row.dart';
+import 'package:glitch/core/ui/standard_choice_row.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show GlitchVpnCore;
 import 'package:mocktail/mocktail.dart';
 

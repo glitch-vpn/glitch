@@ -5,19 +5,19 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/home_hero.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/features/home/presentation/home_hero.dart';
+import 'package:glitch/features/home/presentation/tv/tv_server_list.dart';
 
-import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/features/home/presentation/tv/tv_shelf.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
-import 'package:glitch_vpn/features/home/presentation/country_server_list.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 
 // K33 and TV14: Favourites is a group like a provider. Its Auto is pinned under
 // its head and chosen with OK, and a server chosen from its list leaves the

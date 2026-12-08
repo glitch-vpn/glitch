@@ -4,10 +4,10 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/features/settings/presentation/kill_switch_row.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/features/settings/presentation/kill_switch_row.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_system_kill_switch.dart';
 import '../../support/pump_screen.dart';

@@ -4,11 +4,11 @@
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/rule_repository.dart';
-import 'package:glitch_vpn/features/settings/application/add_rule_flow.dart';
-import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/features/settings/application/add_rule_flow.dart';
+import 'package:glitch/features/settings/application/standard_routing.dart';
 
 import '../../support/fixtures.dart';
 

@@ -4,10 +4,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/settings/application/routing_notifier.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_routing_host.dart';
 import '../../support/process_picker_host.dart';

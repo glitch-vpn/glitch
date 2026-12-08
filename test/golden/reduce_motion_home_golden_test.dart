@@ -3,17 +3,17 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/connect_look_provider.dart';
-import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/app/shell/glitch_shell.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/db/tables.dart' show ConnectLookChoice;
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/data/repositories/active_connection.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch/app/connect_look_provider.dart';
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';

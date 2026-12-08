@@ -5,13 +5,13 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/features/home/presentation/share_server.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/features/home/presentation/share_server.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/copy_button.dart';
 import '../support/fake_vpn_service.dart';

@@ -4,11 +4,11 @@
 
 import 'dart:typed_data';
 
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics_report.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
-import 'package:glitch_vpn/data/vpn/routing_plan.dart';
-import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+import 'package:glitch/data/vpn/diagnostics.dart';
+import 'package:glitch/data/vpn/diagnostics_report.dart';
+import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 /// The cities a made-up run names its servers after, in turn.

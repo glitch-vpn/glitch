@@ -7,7 +7,7 @@ import 'dart:io';
 
 const _sourceFolders = ['lib', 'test'];
 
-const _packageUriPrefix = 'package:glitch_vpn/';
+const _packageUriPrefix = 'package:glitch/';
 
 /// The translations of a locale and the generated code reading them: no file
 /// of it is where a screen reads a key.

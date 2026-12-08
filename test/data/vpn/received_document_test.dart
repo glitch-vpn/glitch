@@ -6,13 +6,13 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/utils/untrusted_input.dart'
+import 'package:glitch/core/utils/untrusted_input.dart'
     show holdsUnsafeCharacter, maximumDisplayedText, maximumDocumentLine;
-import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/data/vpn/received_document.dart';
-import 'package:glitch_vpn/data/vpn/record_redaction.dart';
-import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch/data/net/device_link/link_envelope.dart';
+import 'package:glitch/data/vpn/diagnostics.dart';
+import 'package:glitch/data/vpn/received_document.dart';
+import 'package:glitch/data/vpn/record_redaction.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 

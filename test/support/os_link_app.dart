@@ -4,17 +4,17 @@
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/home_shell.dart';
-import 'package:glitch_vpn/app/os_link_listener.dart';
-import 'package:glitch_vpn/app/os_link_source.dart';
-import 'package:glitch_vpn/app/receive_from_tv/receiving_link_opener.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/net/device_link/link_client.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/sources/incoming_link.dart';
-import 'package:glitch_vpn/features/home/application/config_sender.dart';
-import 'package:glitch_vpn/features/home/application/qr_scanner.dart';
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/os_link_listener.dart';
+import 'package:glitch/app/os_link_source.dart';
+import 'package:glitch/app/receive_from_tv/receiving_link_opener.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/net/device_link/link_client.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/features/home/application/config_sender.dart';
+import 'package:glitch/features/home/application/qr_scanner.dart';
 
 import 'fake_link_opener.dart';
 import 'fake_os_link_source.dart';

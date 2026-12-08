@@ -6,10 +6,10 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/features/licences/data/component_licences.dart';
-import 'package:glitch_vpn/features/licences/data/licence_catalogue.dart';
-import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/features/licences/data/component_licences.dart';
+import 'package:glitch/features/licences/data/licence_catalogue.dart';
+import 'package:glitch/features/settings/presentation/rule_labels.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, coreGoModuleNoticesAsset;
 

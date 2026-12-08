@@ -4,14 +4,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
-import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
-import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
-import 'package:glitch_vpn/features/settings/presentation/applies_to.dart';
-import 'package:glitch_vpn/features/settings/presentation/geo_settings_section.dart';
-import 'package:glitch_vpn/features/settings/presentation/group_dns_section.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_drawer.dart';
+import 'package:glitch/core/ui/glitch_sheet.dart';
+import 'package:glitch/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch/features/settings/presentation/applies_to.dart';
+import 'package:glitch/features/settings/presentation/geo_settings_section.dart';
+import 'package:glitch/features/settings/presentation/group_dns_section.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_routing_host.dart';
 import '../../support/pump_screen.dart';

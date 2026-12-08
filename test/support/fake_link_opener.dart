@@ -4,9 +4,9 @@
 
 import 'dart:async';
 
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/net/device_link/link_client.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/device_link/link_client.dart';
+import 'package:glitch/data/net/device_link/link_failure.dart';
 
 import 'fake_receiving_link.dart';
 import 'fake_sending_link.dart';

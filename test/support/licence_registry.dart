@@ -5,9 +5,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/features/licences/application/licence_catalogue_provider.dart';
-import 'package:glitch_vpn/features/licences/data/component_licences.dart';
-import 'package:glitch_vpn/features/licences/data/licence_catalogue.dart';
+import 'package:glitch/features/licences/application/licence_catalogue_provider.dart';
+import 'package:glitch/features/licences/data/component_licences.dart';
+import 'package:glitch/features/licences/data/licence_catalogue.dart';
 
 const _bsd = '''
 Copyright 2013 The Dart project authors. All rights reserved.

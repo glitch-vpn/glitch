@@ -6,9 +6,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:glitch_vpn/data/net/response_policy.dart';
-import 'package:glitch_vpn/data/net/subscription_client.dart';
-import 'package:glitch_vpn/data/net/update_routes.dart';
+import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/subscription_client.dart';
+import 'package:glitch/data/net/update_routes.dart';
 
 typedef FetchCall =
     ({

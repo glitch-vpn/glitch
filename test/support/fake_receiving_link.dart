@@ -6,10 +6,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/net/device_link/link_client.dart';
-import 'package:glitch_vpn/data/net/device_link/link_envelope.dart';
-import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/device_link/link_client.dart';
+import 'package:glitch/data/net/device_link/link_envelope.dart';
+import 'package:glitch/data/net/device_link/link_failure.dart';
 
 import 'fake_peer_name.dart';
 

@@ -5,8 +5,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/import_link.dart';
-import 'package:glitch_vpn/data/sources/payload_limit.dart';
+import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/data/sources/payload_limit.dart';
 
 String _base64(String value) => base64.encode(utf8.encode(value));
 

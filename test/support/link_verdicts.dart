@@ -4,7 +4,7 @@
 
 import 'dart:convert';
 
-import 'package:glitch_vpn/data/vpn/link_verdicts.dart';
+import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 String _wireOf(LinkCheckCode code) => switch (code) {

@@ -4,12 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/bottom_bar.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
-import 'package:glitch_vpn/features/connection_info/application/inspector_recording.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart'
+import 'package:glitch/app/shell/bottom_bar.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_segmented.dart';
+import 'package:glitch/features/connection_info/application/inspector_controller.dart';
+import 'package:glitch/features/connection_info/application/inspector_recording.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_view.dart'
     show PhoneInspectorScreen;
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 

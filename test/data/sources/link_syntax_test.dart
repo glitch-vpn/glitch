@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/link_syntax.dart';
+import 'package:glitch/data/sources/link_syntax.dart';
 
 /// What Go's `unicode.IsSpace` takes.
 const _goSpace = <int>{

@@ -4,9 +4,9 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/launcher_identity.dart';
-import 'package:glitch_vpn/core/ui/glitch_settings_group.dart';
-import 'package:glitch_vpn/features/settings/presentation/settings_mimic.dart';
+import 'package:glitch/core/launcher_identity.dart';
+import 'package:glitch/core/ui/glitch_settings_group.dart';
+import 'package:glitch/features/settings/presentation/settings_mimic.dart';
 
 import '../support/pump_screen.dart';
 

@@ -5,8 +5,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
-import 'package:glitch_vpn/data/net/device_link/link_invitation.dart';
+import 'package:glitch/data/net/device_link/link_direction.dart';
+import 'package:glitch/data/net/device_link/link_invitation.dart';
 
 void main() {
   group('the QR and the typed address', () {

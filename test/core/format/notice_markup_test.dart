@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/format/notice_markup.dart';
+import 'package:glitch/core/format/notice_markup.dart';
 
 void main() {
   group('parseNoticeMarkup', () {

@@ -5,8 +5,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/l10n/plural_resolvers.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/l10n/plural_resolvers.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 void main() {
   test('russian counts the servers in all three of its forms', () async {

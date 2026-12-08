@@ -8,10 +8,10 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 
 import 'pump_screen.dart';
 

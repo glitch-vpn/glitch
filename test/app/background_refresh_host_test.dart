@@ -4,12 +4,12 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/background_refresh_host.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/notice_pusher.dart';
-import 'package:glitch_vpn/data/updates/app_update.dart';
-import 'package:glitch_vpn/data/updates/app_update_checker.dart';
+import 'package:glitch/app/background_refresh_host.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/notice_pusher.dart';
+import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/updates/app_update_checker.dart';
 
 final _refOf = Provider<Ref>((ref) => ref);
 

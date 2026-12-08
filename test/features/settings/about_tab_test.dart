@@ -6,15 +6,15 @@ import 'package:flutter/material.dart' show SingleChildScrollView;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/data/repositories/config_repository.dart'
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
-import 'package:glitch_vpn/features/settings/presentation/about_tab.dart';
-import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
-import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/features/settings/presentation/about_tab.dart';
+import 'package:glitch/features/settings/presentation/rule_labels.dart';
+import 'package:glitch/features/settings/presentation/settings_screen.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show CoreVersions, VpnEngine;
 

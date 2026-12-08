@@ -5,9 +5,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/tv_lazy_list.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
+import 'package:glitch/core/ui/tv_lazy_list.dart';
+import 'package:glitch/features/connection_info/presentation/inspector_rows.dart';
+import 'package:glitch/features/connection_info/presentation/logs_view.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../../support/inspector_host.dart';

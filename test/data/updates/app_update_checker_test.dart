@@ -5,13 +5,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/updates/app_update.dart' show releasePageUrl;
-import 'package:glitch_vpn/data/updates/app_update_checker.dart';
-import 'package:glitch_vpn/data/updates/release_manifest.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/updates/app_update.dart' show releasePageUrl;
+import 'package:glitch/data/updates/app_update_checker.dart';
+import 'package:glitch/data/updates/release_manifest.dart';
 
 import '../../support/stored_notices.dart';
 

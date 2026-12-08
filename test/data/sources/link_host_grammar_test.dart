@@ -3,8 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/link_parser.dart';
-import 'package:glitch_vpn/data/sources/link_syntax.dart';
+import 'package:glitch/data/sources/link_parser.dart';
+import 'package:glitch/data/sources/link_syntax.dart';
 
 // The tables are what Go 1.24's `url.Parse` answered for each link: every
 // ASCII character and every `%00`–`%FF` escape in the host of

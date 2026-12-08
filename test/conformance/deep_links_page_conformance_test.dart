@@ -25,10 +25,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/data/sources/config_blob.dart';
-import 'package:glitch_vpn/data/sources/import_link.dart';
-import 'package:glitch_vpn/data/sources/routing_delivery.dart';
-import 'package:glitch_vpn/data/sources/routing_link_import.dart';
+import 'package:glitch/data/sources/config_blob.dart';
+import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/data/sources/routing_delivery.dart';
+import 'package:glitch/data/sources/routing_link_import.dart';
 
 import '../support/results.dart';
 import '../support/subscription_harness.dart';

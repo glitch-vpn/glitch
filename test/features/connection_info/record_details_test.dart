@@ -6,9 +6,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/data/vpn/record_redaction.dart';
-import 'package:glitch_vpn/features/connection_info/presentation/record_details.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/vpn/record_redaction.dart';
+import 'package:glitch/features/connection_info/presentation/record_details.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../support/copy_button.dart';

@@ -4,9 +4,9 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/core/ui/glitch_table_head.dart';
-import 'package:glitch_vpn/core/ui/measure_line_width.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/glitch_table_head.dart';
+import 'package:glitch/core/ui/measure_line_width.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/overflow_collector.dart';

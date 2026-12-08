@@ -5,22 +5,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/app/shell/tablet_shell.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
-import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_group.dart'
+import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/app/shell/tablet_shell.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/features/connection_info/application/connection_info.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_group.dart'
     show ProviderGroupKey;
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/features/home/presentation/tablet/tablet_home.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/features/home/presentation/tablet/tablet_home.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import 'connection_info_fixtures.dart';
 import 'fake_system_kill_switch.dart';

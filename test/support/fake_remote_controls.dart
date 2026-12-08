@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/widgets.dart';
-import 'package:glitch_vpn/core/ui/remote_controls.dart';
+import 'package:glitch/core/ui/remote_controls.dart';
 
 /// One stop a shared widget asked a [FakeRemoteControls] for.
 /// [enabled] is what the widget passed, null when it left it to [onSelect].

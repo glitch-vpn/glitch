@@ -4,11 +4,11 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
-import 'package:glitch_vpn/data/net/server_relay_routes.dart';
-import 'package:glitch_vpn/data/net/update_route.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart';
-import 'package:glitch_vpn/data/vpn/server_relay.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/server_relay_routes.dart';
+import 'package:glitch/data/net/update_route.dart';
+import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/data/vpn/server_relay.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../support/fake_vpn_service.dart';

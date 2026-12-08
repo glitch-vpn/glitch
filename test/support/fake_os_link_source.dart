@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:glitch_vpn/app/os_link_source.dart';
+import 'package:glitch/app/os_link_source.dart';
 
 /// The links the platform hands the app: the one it started with, and the
 /// ones a test pushes through [controller].

@@ -5,8 +5,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/app/reduce_motion.dart';
-import 'package:glitch_vpn/app/shell/glitch_wordmark.dart';
+import 'package:glitch/app/reduce_motion.dart';
+import 'package:glitch/app/shell/glitch_wordmark.dart';
 
 import '../../support/pump_screen.dart';
 import '../../support/settle_raster.dart';

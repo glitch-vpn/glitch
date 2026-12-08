@@ -3,19 +3,19 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/l10n/failure_text.dart';
-import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
-import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/store_failure.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/sources/routing_link_import.dart';
-import 'package:glitch_vpn/data/sources/routing_profile.dart';
-import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/data/vpn/record_redaction.dart';
-import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/data/vpn/vpn_service.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/core/l10n/failure_text.dart';
+import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/geo/geo_refresh_failure.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/sources/routing_link_import.dart';
+import 'package:glitch/data/sources/routing_profile.dart';
+import 'package:glitch/data/vpn/diagnostics.dart';
+import 'package:glitch/data/vpn/record_redaction.dart';
+import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 const _failures = <ConnectFailure>[

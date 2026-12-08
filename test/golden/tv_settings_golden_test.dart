@@ -4,14 +4,14 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
-import 'package:glitch_vpn/data/repositories/notice_repository.dart';
-import 'package:glitch_vpn/features/notifications/application/notices.dart';
-import 'package:glitch_vpn/features/settings/application/announcement_switches.dart';
-import 'package:glitch_vpn/features/settings/application/standard_routing.dart'
+import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/features/notifications/application/notices.dart';
+import 'package:glitch/features/settings/application/announcement_switches.dart';
+import 'package:glitch/features/settings/application/standard_routing.dart'
     show dnsServersStored;
-import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_diagnostics_run.dart';
