@@ -7,10 +7,11 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0688 (only «Connect on launch» connects at a system start), then the reboot and update walk on the Pixel and MIUI; then B-0684 with B-0685 and B-0686. The phone.
+- **home** — B-0688 merged; its reboot and update walk on the Redmi (MIUI) and the stick; B-0689 (the name Glitch), then B-0684 with B-0685 and B-0686. The phone.
 - **core** — B-0179 with B-0458 next. B-0682 (the network change and each reset in the log) after B-0681 and B-0604.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
+- [B-0689](backlog/B-0689-the-client-is-called-glitch.md) `copy` `app-ui` `platform` `release` `design` `repo` The client is called Glitch, not Glitch VPN (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
