@@ -178,7 +178,6 @@ void main() {
           'trojan tls httpupgrade',
           'vless tcp',
           'vless reality tcp',
-          'Example VPN',
           'unencrypted',
         ]) {
           expect(
@@ -191,6 +190,16 @@ void main() {
             reason: text,
           );
         }
+        // At 320 the provider name is cut. The phone width shows it whole.
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.text('Example VPN', findRichText: true),
+              )
+              .didExceedMaxLines,
+          width == narrowPhoneWidth,
+          reason: 'Example VPN',
+        );
         await expectLater(
           find.byKey(frameKey),
           matchesGoldenFile(
