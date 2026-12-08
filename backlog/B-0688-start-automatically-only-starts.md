@@ -54,5 +54,5 @@ On the Redmi (MIUI 14, Android 13), by the coordinator over adb, the PIN typed a
 
 On the TV stick (Android TV 10), by `qa` with Marionette, no unlock: the rows read as TV158 and TV159; both on, the VPN
 off: the receiver at boot +33 s, the tunnel at +68 s; «Connect on launch» off, the VPN on: declined at +58 s, no VPN.
-MIUI's extra steps are B-0690. The stick's AmneziaWG server carried no traffic that day on any connect, the boot's
-untested; a server or network matter, not this change's.
+MIUI's extra steps are B-0690. The stick's AmneziaWG server carried no traffic that day on any connect: the server had changed its
+address, and the devices hold the old config.
