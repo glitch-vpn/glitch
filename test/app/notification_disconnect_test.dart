@@ -9,14 +9,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/app_container.dart';
 import 'package:glitch_vpn/app/notification_disconnect.dart';
 import 'package:glitch_vpn/app/ui_launch.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/provider_container.dart';
+import '../support/seed_servers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -95,6 +101,26 @@ void main() {
       expect(second.read(activeConnectionProvider).disconnectedByHand, isTrue);
     },
   );
+
+  testWidgets('a delete with no disconnect channel still deletes', (
+    tester,
+  ) async {
+    messenger.setMockMethodCallHandler(handDisconnectChannel, null);
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    final repository = ConfigRepository(
+      db,
+      ActiveConnection(FakeVpnService(), SettingsRepository(db)),
+    );
+    final added = await seedServers(db, 1, const [('Office', null)]);
+
+    final deleting = repository.deleteServer(added.single.id);
+    // This binding never answers the channel. 300 ms is past the host wait.
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(await deleting, isA<Ok<SavedServer, RepositoryFailure>>());
+    expect(await db.select(db.servers).get(), isEmpty);
+  });
 
   test('a read that finishes after the write keeps the write', () async {
     final gate = Completer<bool>();
