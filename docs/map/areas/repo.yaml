@@ -74,9 +74,10 @@ areas:
     checklists: []
 
   - id: repo/meta
-    what: The repository's own files — readme, git and analyzer settings, the test runner, Flutter's metadata
+    what: The repository's own files — readme and its images, contributing and security notes, git and analyzer settings, the test runner, Flutter's metadata
     paths:
       - README.md
+      - docs/assets/**
       - .gitignore
       - .metadata
       - .keep
