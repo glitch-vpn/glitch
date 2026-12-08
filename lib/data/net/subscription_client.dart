@@ -95,8 +95,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
        _totalTimeout = totalTimeout,
        _maximumBodyBytes = maximumBodyBytes,
        _clients = RoutedHttpClient(
-         userAgent:
-             'GlitchVPN/$version (${platform ?? Platform.operatingSystem})',
+         userAgent: clientUserAgent(version, platform: platform),
          connectionTimeout: stallTimeout,
        );
 

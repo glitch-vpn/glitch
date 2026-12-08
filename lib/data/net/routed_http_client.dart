@@ -7,6 +7,11 @@ import 'dart:io';
 import 'socks5_connector.dart';
 import 'update_route.dart';
 
+/// The User-Agent every download sends: the client's name, its version and the
+/// system. Providers' panels choose a subscription's format by it.
+String clientUserAgent(String version, {String? platform}) =>
+    'Glitch/$version (${platform ?? Platform.operatingSystem})';
+
 /// A download was asked for under a route that names no way to dial.
 class UpdateRouteUnusable implements Exception {
   const UpdateRouteUnusable();

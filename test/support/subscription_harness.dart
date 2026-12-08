@@ -31,7 +31,7 @@ class SubscriptionHarness {
 
   static const version = '9.9.9';
   static const platform = 'testos';
-  static const userAgent = 'GlitchVPN/$version ($platform)';
+  static const userAgent = 'Glitch/$version ($platform)';
 
   late AppDatabase db;
   late SubscriptionRepository subscriptions;

@@ -100,8 +100,7 @@ class GeoTransport {
        _totalTimeout = totalTimeout,
        _maximumBytes = maximumBytes,
        _clients = RoutedHttpClient(
-         userAgent:
-             'GlitchVPN/$version (${platform ?? Platform.operatingSystem})',
+         userAgent: clientUserAgent(version, platform: platform),
          connectionTimeout: stallTimeout,
        );
 

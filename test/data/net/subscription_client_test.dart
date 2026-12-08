@@ -119,7 +119,7 @@ void main() {
 
       await transport().getForUser(urlOf(server));
 
-      expect(sent['user-agent'], ['GlitchVPN/9.9.9 (testos)']);
+      expect(sent['user-agent'], ['Glitch/9.9.9 (testos)']);
     });
 
     test('takes the platform from the host when none is given', () async {
@@ -135,7 +135,7 @@ void main() {
       ).getForUser(urlOf(server));
 
       expect(sent['user-agent'], [
-        'GlitchVPN/1.2.3 (${Platform.operatingSystem})',
+        'Glitch/1.2.3 (${Platform.operatingSystem})',
       ]);
     });
 
@@ -316,7 +316,7 @@ void main() {
 
       await transport().getForUser(urlOf(server), hwid: 'a-b-c');
 
-      expect(sent['user-agent'], ['GlitchVPN/9.9.9 (testos)']);
+      expect(sent['user-agent'], ['Glitch/9.9.9 (testos)']);
       expect(sent['x-hwid'], ['a-b-c']);
     });
 
