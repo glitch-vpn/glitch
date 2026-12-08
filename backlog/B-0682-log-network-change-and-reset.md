@@ -30,3 +30,23 @@ to a provider is usually at Info — sing-box logs its default-interface change 
 The person agreed: one line at Info when the network beneath changes and one per reset with its reason; the detail
 (Android's network ids, the deferred reset and its cancellations, the schedule's internals) at Debug.
 Weighed: in Notes above — the Info lines are rare and are what a «the connection dropped» report needs.
+
+## Card
+Goal: Info › Logs shows one Info line when the network beneath the tunnel changes, naming its transport (Wi-Fi, mobile
+data, Ethernet, none), and one Info line for each reset of the core's server connections with its reason (the network
+changed; the link read down, with the schedule's next step). Android's network ids, a deferred reset and its
+cancellation are Debug. No SSID, address or operator name anywhere.
+Out of scope: the app's screens (the lines arrive through the existing log stream); Windows, unless its core already
+resets on a route change, in which case that reset logs its reason too.
+Domains: core (`libglitchcore`) — `resetNow` logs its reason, and one export the Android service calls with the new
+network's transport, which logs the change and resets; plugin (`glitch_vpn_core_plugin`) — `DefaultNetworkFollow` calls
+that export instead of `nativeEngineResetConnections`, and its Debug detail reaches the log through the core, since the
+Kotlin side writes no line of its own.
+Contract: the new JNI export (Android only, kept out of ffigen like the reset it replaces). `nativeEngineResetConnections`
+goes if nothing else calls it.
+Design: none. Copy: the log lines are the core's English.
+Flows: a walk on the Pixel or the Redmi switching Wi-Fi and mobile data, the log read after.
+Done when: the core's gate (`go test -p 4 ./...`, `go vet`, gofmt) with tests for each reason and the export; the plugin's
+Kotlin tests for the transport mapping and the call; CI green; two reviewers on two other models; the core tagged and
+released, the plugin released on it, the app's pin raised.
+Base: libglitchcore `origin/main` f0d718a, glitch_vpn_core_plugin `origin/main` 8e8a9e5 (0.2.47).
