@@ -11,7 +11,6 @@ Streams:
 - **core** — B-0179 with B-0458 next. B-0682 (the network change and each reset in the log) after B-0681 and B-0604.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
-- [B-0688](backlog/B-0688-start-automatically-only-starts.md) `platform` `data` `app-ui` «Start automatically» starts the app; only «Connect on launch» connects (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
@@ -168,6 +167,7 @@ Streams:
 
 ## Done
 
+- [B-0688](backlog/B-0688-start-automatically-only-starts.md) `platform` `data` `app-ui` «Start automatically» starts the app; only «Connect on launch» connects (the person) — 28363065
 - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it — with B-0672
 - [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update — 710dbf39
 - [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card — 2ea88ecb
