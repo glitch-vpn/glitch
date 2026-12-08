@@ -27,7 +27,7 @@ import 'receive_from_tv/receiving_link_opener.dart';
 /// Where the app opens what it is handed to read: a link the OS delivers, and
 /// what the «Scan QR code» sheet reads, which it serves through [QrScanHost].
 /// Both go through the same reader and `openIncomingLink`, and what is shown is
-/// shown before anything is stored. Only `glitchvpn://` is answered from the OS;
+/// shown before anything is stored. Only `glitch://` is answered from the OS;
 /// `happ://` and `incy://` stay paste-only. A link arriving while the add
 /// stepper is idle shows its confirmation there, not in a second stepper. A TV's
 /// code opens at once when it was scanned and waits for Connect when it came

@@ -28,7 +28,7 @@ class SupportedFormats extends StatelessWidget {
   static const docsHost = 'glitch-vpn.github.io/docs';
   static const docsUrl = 'https://$docsHost';
 
-  static const _deepLinks = ['incy://', 'happ://', 'glitchvpn://'];
+  static const _deepLinks = ['incy://', 'happ://', 'glitch://'];
   static const _serverLinks = ['vless://', 'hysteria2://', 'awg://'];
   static const _configFiles = ['[Interface] …', '{ "outbound" }'];
 

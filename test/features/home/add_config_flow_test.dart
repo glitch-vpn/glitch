@@ -123,9 +123,9 @@ void main() {
 
   group('a link from outside', () {
     const subscriptionLink =
-        'glitchvpn://import/https://sub.example.invalid/api/token123';
+        'glitch://import/https://sub.example.invalid/api/token123';
     const serverLink =
-        'glitchvpn://import/vless://00000000-0000-4000-8000-000000000000'
+        'glitch://import/vless://00000000-0000-4000-8000-000000000000'
         '@ams1.example.invalid:443?type=tcp&security=tls&fp=chrome#Amsterdam';
 
     final fetchedUrls = <String>[];
@@ -290,7 +290,7 @@ void main() {
 
     IncomingConfigs servers() =>
         incomingLinkFrom(
-              'glitchvpn://import/${base64Text('vless://u@a.example.invalid:443#A\nvless://u@b.example.invalid:443#B')}',
+              'glitch://import/${base64Text('vless://u@a.example.invalid:443#A\nvless://u@b.example.invalid:443#B')}',
             )
             as IncomingConfigs;
 
@@ -433,7 +433,7 @@ void main() {
       final flow = flowFor(null);
       const profile = '{"proxy":["example.org"]}';
 
-      flow.input.text = 'glitchvpn://routing/add/${base64Text(profile)}';
+      flow.input.text = 'glitch://routing/add/${base64Text(profile)}';
       await tester.pump();
 
       expect(routed, [profile]);

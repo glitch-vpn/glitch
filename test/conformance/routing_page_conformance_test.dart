@@ -258,7 +258,7 @@ void main() {
     fetchResponse(
       200,
       body: _vless,
-      headers: {'routing': 'glitchvpn://autorouting/add/$address'},
+      headers: {'routing': 'glitch://autorouting/add/$address'},
     ),
     fetchResponse(200, body: profile ?? _profile()),
   ]);
@@ -321,7 +321,7 @@ void main() {
       final profile = _profile(direct: ['carried.example']);
       for (final carrier in [
         routingProfile(profile),
-        'glitchvpn://routing/add/${routingProfile(profile)}',
+        'glitch://routing/add/${routingProfile(profile)}',
       ]) {
         final id = await harness.create(
           harness.server.url('/${carrier.hashCode}'),
@@ -349,7 +349,7 @@ void main() {
     test('a line in the subscription body carries the link form', () async {
       final id = await harness.create();
       final link =
-          'glitchvpn://routing/add/'
+          'glitch://routing/add/'
           '${routingProfile(_profile(direct: ['body.example']))}';
       await serve(id, '# routing: $link\n$_vless');
 
@@ -366,7 +366,7 @@ void main() {
       for (final carrier in [
         json,
         routingProfile(json),
-        'glitchvpn://routing/add/${routingProfile(json)}',
+        'glitch://routing/add/${routingProfile(json)}',
       ]) {
         await serve(id, '#routing: $carrier\n$_vless');
         expect(rulesOf(await groupOf(id)), {
@@ -385,7 +385,7 @@ void main() {
     test(
       'a deep link the user opens attaches nothing to a subscription',
       () async {
-        final link = 'glitchvpn://routing/add/${routingProfile(_profile())}';
+        final link = 'glitch://routing/add/${routingProfile(_profile())}';
 
         expect(await readImportedLink(link), isA<ImportedRoutingProfile>());
         expect(await harness.rules.loadGroups(), hasLength(1));
@@ -526,7 +526,7 @@ void main() {
       profiles.script(
         ScriptedResponse.text(200, _profile(direct: ['fetched.example'])),
       );
-      await deliver(id, 'glitchvpn://autorouting/add/$address');
+      await deliver(id, 'glitch://autorouting/add/$address');
 
       expect(profiles.requests, hasLength(1));
       expect(rulesOf(await groupOf(id)), {
@@ -536,7 +536,7 @@ void main() {
       profiles.script(
         ScriptedResponse.text(200, _profile(direct: ['second.example'])),
       );
-      await deliver(id, 'glitchvpn://autorouting/add/$address');
+      await deliver(id, 'glitch://autorouting/add/$address');
       expect(profiles.requests, hasLength(2));
       expect(rulesOf(await groupOf(id)), {
         (RuleKind.domain, 'second.example', RuleOutcome.direct),
@@ -571,7 +571,7 @@ void main() {
     test('an http subscription may name an http address', () async {
       final (id, profiles) = await subscriptionNaming();
       profiles.script(ScriptedResponse.text(200, _profile()));
-      await deliver(id, 'glitchvpn://autorouting/add/${profiles.url()}');
+      await deliver(id, 'glitch://autorouting/add/${profiles.url()}');
 
       expect(profiles.requests, hasLength(1));
       expect(await groupOf(id), isNotNull);
@@ -585,10 +585,10 @@ void main() {
       profiles.script(
         ScriptedResponse.text(
           200,
-          'glitchvpn://autorouting/add/${next.url('/second')}',
+          'glitch://autorouting/add/${next.url('/second')}',
         ),
       );
-      await deliver(id, 'glitchvpn://autorouting/add/${profiles.url()}');
+      await deliver(id, 'glitch://autorouting/add/${profiles.url()}');
 
       expect(profiles.requests, hasLength(1));
       expect(next.requests, isEmpty);
@@ -610,7 +610,7 @@ void main() {
         'freely', () async {
       final (id, profiles) = await subscriptionNaming();
       profiles.script(ScriptedResponse.text(200, _profile()));
-      await deliver(id, 'glitchvpn://autorouting/add/${profiles.url()}');
+      await deliver(id, 'glitch://autorouting/add/${profiles.url()}');
 
       expect(profiles.url().host, '127.0.0.1');
       expect(await groupOf(id), isNotNull);
@@ -651,7 +651,7 @@ void main() {
           200,
           _vless,
           headers: {
-            'routing': 'glitchvpn://autorouting/add/$address',
+            'routing': 'glitch://autorouting/add/$address',
             'etag': '"v1"',
           },
         ),
@@ -679,7 +679,7 @@ void main() {
     test('withdraw on the subscription response itself', () async {
       final (id, profiles) = await subscriptionNaming();
       profiles.script(ScriptedResponse.text(200, _profile()));
-      await deliver(id, 'glitchvpn://autorouting/add/${profiles.url()}');
+      await deliver(id, 'glitch://autorouting/add/${profiles.url()}');
       expect((await groupOf(id))!.rules, isNotEmpty);
 
       await serve(id, _vless, headers: const {'routing': 'off'});
@@ -692,12 +692,12 @@ void main() {
         'standing', () async {
       final (id, profiles) = await subscriptionNaming();
       profiles.script(ScriptedResponse.text(200, _profile()));
-      await deliver(id, 'glitchvpn://autorouting/add/${profiles.url()}');
+      await deliver(id, 'glitch://autorouting/add/${profiles.url()}');
       final before = rulesOf(await groupOf(id));
       expect(before, isNotEmpty);
 
       profiles.script(ScriptedResponse.text(200, 'off'));
-      await deliver(id, 'glitchvpn://autorouting/add/${profiles.url()}');
+      await deliver(id, 'glitch://autorouting/add/${profiles.url()}');
 
       expect(rulesOf(await groupOf(id)), before);
     });
@@ -1981,14 +1981,14 @@ void main() {
       );
       expect(
         routingDeliveryFrom(
-          'glitchvpn://routing/add/${routingProfile(_profile())}',
+          'glitch://routing/add/${routingProfile(_profile())}',
         ),
         isA<RoutingProfileDelivered>(),
       );
       expect(routingDeliveryFrom('off'), isA<RoutingWithdrawn>());
       expect(
         routingDeliveryFrom(
-          'glitchvpn://autorouting/add/https://example.com/rules.json',
+          'glitch://autorouting/add/https://example.com/rules.json',
         ),
         isA<RoutingProfileAt>().having(
           (at) => at.url,

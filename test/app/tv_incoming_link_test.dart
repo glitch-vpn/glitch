@@ -35,10 +35,10 @@ final _labels = _t.addConfig;
 const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=tcp&security=none#Amsterdam%201';
-final _serverLink = 'glitchvpn://import/${base64Text(_vless)}';
-final _serverListLink = 'glitchvpn://import/${base64Text(tvReceivedServers)}';
+final _serverLink = 'glitch://import/${base64Text(_vless)}';
+final _serverListLink = 'glitch://import/${base64Text(tvReceivedServers)}';
 final _subscriptionLink =
-    'glitchvpn://import/${base64Text('https://sub.example.invalid/api/token123')}';
+    'glitch://import/${base64Text('https://sub.example.invalid/api/token123')}';
 const _typedServer =
     'vless://11111111-2222-3333-4444-555555555555@a.example.net:443#Mine';
 const _typed = 'https://sub.example.net/api/v1/client/subscribe?token=ab12';
@@ -142,7 +142,7 @@ void main() {
     reduceMotion(tester);
     await app.pump(tester, ShellMode.television);
 
-    await app.deliver(tester, 'glitchvpn://import/bm90YWxpbms');
+    await app.deliver(tester, 'glitch://import/bm90YWxpbms');
     // The countdown restarts after the first frame, which starts its clock.
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(seconds: 1));

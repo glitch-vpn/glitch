@@ -1147,7 +1147,7 @@ void main() {
         fetchResponse(
           200,
           body: oneServerLink,
-          headers: {'routing': 'glitchvpn://routing/add/$nativeRoutingBase64'},
+          headers: {'routing': 'glitch://routing/add/$nativeRoutingBase64'},
         ),
       ]).refresh(id);
 

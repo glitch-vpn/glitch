@@ -598,7 +598,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('vless://'), findsOneWidget);
-    expect(find.text('glitchvpn://'), findsOneWidget);
+    expect(find.text('glitch://'), findsOneWidget);
     expect(
       find.text(_labels.formats.docs(host: 'glitch-vpn.github.io/docs')),
       findsOneWidget,

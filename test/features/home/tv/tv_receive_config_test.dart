@@ -35,7 +35,7 @@ final _t = AppLocale.en.translations;
 
 /// A routing link, which the routing import takes and the flow does not add.
 final _routingLink =
-    'glitchvpn://routing/add/'
+    'glitch://routing/add/'
     '${base64.encode(utf8.encode(jsonEncode({
       'proxy': ['example.org'],
     })))}';
@@ -76,7 +76,7 @@ void main() {
       final code = tester.widget<GlitchQrCode>(find.byType(GlitchQrCode));
       expect(
         code.data,
-        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X',
+        'glitch://link/to-listener/192.168.1.24:41873/K7QM2X',
       );
       // Nothing but the way up takes the D-pad.
       expect(focusedSpot(), tvScreenBackLabel);

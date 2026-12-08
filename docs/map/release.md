@@ -79,8 +79,8 @@ Output names carry it: `app-github-debug.apk`, `app-<abi>-github-release.apk`,
 ### The installer
 
 `installer/inno/glitch_vpn.iss` installs for everyone, with an administrator: the app, and the
-`GlitchVpnCore` service running as LocalSystem. It registers `glitchvpn://` for the user who installs
-(`HKCU\Software\Classes\glitchvpn`). The service binary comes from the Windows build folder, which
+`GlitchVpnCore` service running as LocalSystem. It registers `glitch://` for the user who installs
+(`HKCU\Software\Classes\glitch`). The service binary comes from the Windows build folder, which
 `[Files]` takes whole.
 
 The service's home, `%ProgramData%\GlitchVpnCore`, is created by the installer with its descriptor

@@ -36,7 +36,7 @@ final _t = AppLocale.en.translations;
 
 /// A routing link, which the routing import takes and the flow does not add.
 final _routingLink =
-    'glitchvpn://routing/add/'
+    'glitch://routing/add/'
     '${base64.encode(utf8.encode(jsonEncode({
       'proxy': ['example.org'],
     })))}';
@@ -750,10 +750,10 @@ void main() {
 
   group('a link from outside', () {
     final subscriptionLink = incomingImportFrom(
-      'glitchvpn://import/${base64Text(tvAddedLink)}',
+      'glitch://import/${base64Text(tvAddedLink)}',
     );
     final serverLink = incomingImportFrom(
-      'glitchvpn://import/${base64Text(tvAddedServer)}',
+      'glitch://import/${base64Text(tvAddedServer)}',
     );
 
     testWidgets('OK on Add (TV85) adds the subscription', (tester) async {
@@ -801,7 +801,7 @@ void main() {
                 )
                 .toString();
         final long = incomingImportFrom(
-          'glitchvpn://import/${base64Text(blob)}',
+          'glitch://import/${base64Text(blob)}',
         );
         await pumpTvAdd(tester, incoming: long);
         await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);

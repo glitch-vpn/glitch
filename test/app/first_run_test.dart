@@ -188,7 +188,7 @@ void main() {
       await pumpFirstRun(
         tester,
         links: FakeOsLinkSource(
-          'glitchvpn://import/${base64Text('https://sub.example.invalid/token')}',
+          'glitch://import/${base64Text('https://sub.example.invalid/token')}',
         ),
       );
       await pumpFrames(tester, frames: 12);

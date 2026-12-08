@@ -29,7 +29,7 @@ please rebrand it first:
 - Replace everything under `assets/`. This one is not a request — those files are not licensed to you.
 - Change the Android application id and the Windows product name, so your build installs alongside
   ours instead of over it.
-- Change the `glitchvpn://` URL scheme. Two applications claiming one scheme means whichever installed
+- Change the `glitch://` URL scheme. Two applications claiming one scheme means whichever installed
   last wins, and a user's links stop going where they expect.
 - Do not describe the result as endorsed by, affiliated with or supported by this project.
 

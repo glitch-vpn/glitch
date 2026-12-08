@@ -27,7 +27,7 @@ void main() {
   group('a subscription link', () {
     test('is read plain and shows its scheme and host masked', () {
       final link = _read(
-        'glitchvpn://import/https://sub.example.invalid/api/token123',
+        'glitch://import/https://sub.example.invalid/api/token123',
       );
 
       expect(link, isA<IncomingSubscription>());
@@ -42,7 +42,7 @@ void main() {
 
     test('is read percent-encoded', () {
       final link = _read(
-        'glitchvpn://add/https%3A%2F%2Fsub.example.invalid%3A8443%2Fx%3Fk%3D1',
+        'glitch://add/https%3A%2F%2Fsub.example.invalid%3A8443%2Fx%3Fk%3D1',
       );
 
       final subscription = link as IncomingSubscription;
@@ -57,7 +57,7 @@ void main() {
       final payload = base64Text('https://sub.example.invalid/t');
 
       for (final written in [payload, payload.replaceAll('=', '%3D')]) {
-        final link = _read('glitchvpn://import/$written');
+        final link = _read('glitch://import/$written');
         expect(
           (link as IncomingSubscription).url,
           'https://sub.example.invalid/t',
@@ -67,7 +67,7 @@ void main() {
 
     test('never shows userinfo in its masked address', () {
       final link = _read(
-        'glitchvpn://import/https://user:secret@sub.example.invalid/t',
+        'glitch://import/https://user:secret@sub.example.invalid/t',
       );
 
       final masked = (link as IncomingSubscription).maskedAddress;
@@ -78,7 +78,7 @@ void main() {
     test('warns insecure for any http address and local for a local https '
         'one', () {
       SubscriptionAddressWarning? warning(String address) =>
-          (_read('glitchvpn://import/$address') as IncomingSubscription)
+          (_read('glitch://import/$address') as IncomingSubscription)
               .warning;
 
       expect(warning('https://sub.example.invalid/t'), isNull);
@@ -101,7 +101,7 @@ void main() {
     });
 
     test('keeps an IPv6 host in brackets', () {
-      final link = _read('glitchvpn://import/https://[2001:db8::1]:8443/t');
+      final link = _read('glitch://import/https://[2001:db8::1]:8443/t');
 
       expect(
         (link as IncomingSubscription).maskedAddress,
@@ -112,7 +112,7 @@ void main() {
 
   group('a one-server link', () {
     test('describes the server from the link and keeps the link apart', () {
-      final link = _read('glitchvpn://import/${base64Text(_vless)}');
+      final link = _read('glitch://import/${base64Text(_vless)}');
 
       expect(link, isA<IncomingServer>());
       final server = link as IncomingServer;
@@ -132,7 +132,7 @@ void main() {
           'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:8443'
           '?type=tcp#x';
       final server =
-          _read('glitchvpn://import/${base64Text(bare)}') as IncomingServer;
+          _read('glitch://import/${base64Text(bare)}') as IncomingServer;
 
       expect(server.server.security, isNull);
       expect(server.details.serverName, isNull);
@@ -144,7 +144,7 @@ void main() {
       const link =
           'trojan://pw@[2001:db8::2]:8443?security=tls&sni=a.example.invalid#v6';
       final server =
-          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+          _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
       expect(server.details.address, '[2001:db8::2]:8443');
     });
@@ -159,7 +159,7 @@ void main() {
         ].join('.');
         final link = 'trojan://pw@$host:65535#%E2%80%8B';
         final server =
-            _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+            _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
         expect(server.details.address, '$host:65535');
         expect(server.details.name, server.details.address);
@@ -172,7 +172,7 @@ void main() {
           '?type=ws&path=${Uri.encodeQueryComponent('/a\nb\u202ec')}'
           '#${Uri.encodeComponent('Line\none\u202e')}';
       final server =
-          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+          _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
       expect(server.details.name, 'Line one');
       expect(server.details.path, '/a bc');
@@ -183,7 +183,7 @@ void main() {
           'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
           '?type=tcp#${Uri.encodeComponent('Ams\u200bter\u202edam')}';
       final server =
-          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+          _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
       expect(server.details.name, 'Amsterdam');
     });
@@ -193,7 +193,7 @@ void main() {
           'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
           '?type=tcp#${Uri.encodeComponent('\u200b\u202e')}';
       final server =
-          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+          _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
       expect(server.details.name, 'h.example.invalid:443');
     });
@@ -203,7 +203,7 @@ void main() {
           'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
           '?type=${'x' * 5000}%E2%80%AE#n';
       final server =
-          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+          _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
       expect(
         server.details.transport!.length,
@@ -217,7 +217,7 @@ void main() {
           'vless://00000000-0000-4000-8000-000000000000@h.example.invalid:443'
           '?type=ws&path=/${'a' * 5000}#n';
       final server =
-          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+          _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
       expect(
         server.details.path!.length,
@@ -239,7 +239,7 @@ void main() {
         'fp': 'firefox',
       });
       final server =
-          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+          _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
       expect(server.server.security, 'tls');
       expect(server.details.path, '/ws');
@@ -250,7 +250,7 @@ void main() {
       final link =
           'ss://${base64Text('aes-128-gcm:pw')}@s.example.invalid:8388#ss';
       final server =
-          _read('glitchvpn://import/${base64Text(link)}') as IncomingServer;
+          _read('glitch://import/${base64Text(link)}') as IncomingServer;
 
       expect(server.details.setsFingerprint, isFalse);
     });
@@ -260,7 +260,7 @@ void main() {
           '$_vless\ntrojan://example-password@ams2.example.invalid:443'
           '?type=ws#Amsterdam%202';
 
-      final link = _read('glitchvpn://import/${base64Text(blob)}');
+      final link = _read('glitch://import/${base64Text(blob)}');
 
       final configs = link as IncomingConfigs;
       expect(configs.blob, blob);
@@ -272,7 +272,7 @@ void main() {
       expect(configs.servers.last.transport, 'ws');
 
       final single =
-          _read('glitchvpn://import/${base64Text(blob.split('\n').last)}')
+          _read('glitch://import/${base64Text(blob.split('\n').last)}')
               as IncomingServer;
       expect(single.details.transport, configs.servers.last.transport);
     });
@@ -281,7 +281,7 @@ void main() {
   group('a routing link', () {
     test('hands its profile on as JSON', () {
       final link = _read(
-        'glitchvpn://routing/add/${base64Text('{"Name":"x"}')}',
+        'glitch://routing/add/${base64Text('{"Name":"x"}')}',
       );
 
       expect((link as IncomingRoutingProfile).json, '{"Name":"x"}');
@@ -290,14 +290,14 @@ void main() {
     test('is read percent-encoded', () {
       final payload = Uri.encodeComponent(base64Text('{"Name":"y"}'));
 
-      final link = _read('glitchvpn://routing/add/$payload');
+      final link = _read('glitch://routing/add/$payload');
 
       expect((link as IncomingRoutingProfile).json, '{"Name":"y"}');
     });
 
     test('is refused for autorouting', () {
       final link = _read(
-        'glitchvpn://autorouting/https://example.invalid/profile.json',
+        'glitch://autorouting/https://example.invalid/profile.json',
       );
 
       expect(link, isA<IncomingRefused>());
@@ -323,19 +323,19 @@ void main() {
     });
 
     test('a public address still reaches the client to refuse', () {
-      final link = _read('glitchvpn://link/to-listener/8.8.8.8:41873/K7QM2X');
+      final link = _read('glitch://link/to-listener/8.8.8.8:41873/K7QM2X');
       expect(link, isA<IncomingDeviceLink>());
     });
 
     test('a malformed one is refused', () {
       for (final text in [
-        'glitchvpn://link/',
-        'glitchvpn://link/to-listener/192.168.1.24:41873',
-        'glitchvpn://link/to-listener/192.168.01.24:41873/K7QM2X',
-        'glitchvpn://link/to-listener/192.168.1.24:0/K7QM2X',
-        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2',
-        'glitchvpn://link/sideways/192.168.1.24:41873/K7QM2X',
-        'glitchvpn://link/to-listener/[::1]:41873/K7QM2X',
+        'glitch://link/',
+        'glitch://link/to-listener/192.168.1.24:41873',
+        'glitch://link/to-listener/192.168.01.24:41873/K7QM2X',
+        'glitch://link/to-listener/192.168.1.24:0/K7QM2X',
+        'glitch://link/to-listener/192.168.1.24:41873/K7QM2',
+        'glitch://link/sideways/192.168.1.24:41873/K7QM2X',
+        'glitch://link/to-listener/[::1]:41873/K7QM2X',
         'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X',
       ]) {
         expect(_read(text), isA<IncomingRefused>(), reason: text);
@@ -344,7 +344,7 @@ void main() {
 
     test('is read on a worker', () async {
       final link = await readIncomingLink(
-        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X',
+        'glitch://link/to-listener/192.168.1.24:41873/K7QM2X',
       );
       expect(link, isA<IncomingDeviceLink>());
     });
@@ -394,11 +394,11 @@ void main() {
   group('a link with a line break', () {
     test('is refused', () {
       for (final text in [
-        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X\n$_vless',
-        'glitchvpn://anything\n$_vless',
-        'glitchvpn://import/\n$_vless',
-        'glitchvpn://import/$_vless\r\n$_vless',
-        'glitchvpn://add/https://sub.example.invalid/t\nhttps://b.invalid/t',
+        'glitch://link/to-listener/192.168.1.24:41873/K7QM2X\n$_vless',
+        'glitch://anything\n$_vless',
+        'glitch://import/\n$_vless',
+        'glitch://import/$_vless\r\n$_vless',
+        'glitch://add/https://sub.example.invalid/t\nhttps://b.invalid/t',
       ]) {
         expect(_read(text), isA<IncomingRefused>(), reason: text);
       }
@@ -407,7 +407,7 @@ void main() {
 
   group('a refused link', () {
     test('names a crypt link as encrypted', () {
-      final link = _read('glitchvpn://crypt2/abcdef');
+      final link = _read('glitch://crypt2/abcdef');
 
       expect((link as IncomingRefused).reason, IncomingRefusal.encrypted);
     });
@@ -418,13 +418,13 @@ void main() {
       'glitch://import/https://sub.example.invalid/t',
       '://import/https://sub.example.invalid/t',
       'https://sub.example.invalid/t',
-      'glitchvpn://',
-      'glitchvpn://import/',
-      'glitchvpn://import/not-a-payload',
-      'glitchvpn://import/file:///etc/passwd',
-      'glitchvpn://import/javascript:alert(1)',
-      'glitchvpn://import/https://a.invalid/ b',
-      'glitchvpn://unknown/abc',
+      'glitch://',
+      'glitch://import/',
+      'glitch://import/not-a-payload',
+      'glitch://import/file:///etc/passwd',
+      'glitch://import/javascript:alert(1)',
+      'glitch://import/https://a.invalid/ b',
+      'glitch://unknown/abc',
     ]) {
       test('reads $value as refused', () {
         expect(_read(value), isA<IncomingRefused>());
@@ -433,7 +433,7 @@ void main() {
 
     test('refuses a link over the length the platforms allow', () async {
       final link =
-          'glitchvpn://import/https://sub.example.invalid/${'a' * maximumIncomingLinkLength}';
+          'glitch://import/https://sub.example.invalid/${'a' * maximumIncomingLinkLength}';
 
       expect(await readIncomingLink(link), isA<IncomingRefused>());
       expect(_read(link), isA<IncomingRefused>());
@@ -441,7 +441,7 @@ void main() {
 
     test('reads on a worker what it can read', () async {
       final link = await readIncomingLink(
-        'glitchvpn://import/https://sub.example.invalid/t',
+        'glitch://import/https://sub.example.invalid/t',
       );
 
       expect(link, isA<IncomingSubscription>());
@@ -523,7 +523,7 @@ void main() {
     test('a link in the own scheme is not read as a device link', () {
       expect(
         scannedImportFrom(
-          'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X',
+          'glitch://link/to-listener/192.168.1.24:41873/K7QM2X',
         ),
         isNot(isA<IncomingDeviceLink>()),
       );

@@ -157,7 +157,7 @@ components and the containers, and this file does not repeat them.
   `LinkPeer` from `LinkedTv` through the flows, so no screen draws a name without its host. A TV that sent no name
   keeps an empty `LinkPeer.name`, and `linkPeerName` draws it as `deviceLink.tvName` («TV»: AM31, DM11), so the host
   reads once, under it.
-- A device link from outside (`IncomingDeviceLink`, `glitchvpn://link/<direction>/<address>/<code>`) fills a step
+- A device link from outside (`IncomingDeviceLink`, `glitch://link/<direction>/<address>/<code>`) fills a step
   and connects nothing: `to-listener` opens Send to TV and `from-listener` opens Receive from TV, with the address
   and code in the fields and the scanner closed (`LinkFormController.fill`), until the person taps Connect. The television ignores it: it is always the listener and has no Send to TV.
   `OsLinkListener` asks `routeDeviceLink` (`features/home/application/device_link_steps.dart`) over
@@ -547,7 +547,7 @@ components and the containers, and this file does not repeat them.
 - Simple keeps a one-line `bottom-status-bar`, and none is drawn without a subscription; advanced
   replaces it with inline tables and panels. Logs and the Routing Inspector are on the Info destination
   on every shell.
-- A link from outside (`glitchvpn://`, through `OsLinkListener`; a device link is *Receive from TV*'s) opens the add stepper on its
+- A link from outside (`glitch://`, through `OsLinkListener`; a device link is *Receive from TV*'s) opens the add stepper on its
   confirmation (`AddConfigStep.linkConfirm`; AM10, AS8, AM16, AS14, `link_confirm.dart`): a
   subscription as its address masked past the host with show and copy, one server as Server and
   Connection blocks. It stores and fetches nothing before Add; Add on a subscription continues into

@@ -170,7 +170,7 @@ void main() {
 
       final confirmation =
           (incomingLinkFrom(
-                    'glitchvpn://import/https://spellbox.io:18765/sub/token',
+                    'glitch://import/https://spellbox.io:18765/sub/token',
                   )
                   as IncomingSubscription)
               .maskedAddress;

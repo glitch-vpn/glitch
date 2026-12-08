@@ -7,22 +7,22 @@ import 'package:glitch/data/sources/deep_link_schemes.dart';
 
 void main() {
   group('ownSchemeLinkFrom', () {
-    test('keeps a glitchvpn link, trimmed and in any case', () {
+    test('keeps a glitch link, trimmed and in any case', () {
       expect(
-        ownSchemeLinkFrom('  glitchvpn://import/abc\n'),
-        'glitchvpn://import/abc',
+        ownSchemeLinkFrom('  glitch://import/abc\n'),
+        'glitch://import/abc',
       );
-      expect(ownSchemeLinkFrom('GlitchVPN://add/abc'), 'GlitchVPN://add/abc');
+      expect(ownSchemeLinkFrom('Glitch://add/abc'), 'Glitch://add/abc');
     });
 
     test('refuses every other scheme and a bare separator', () {
       for (final value in [
         'happ://add/abc',
         'incy://import/abc',
-        'glitch://import/abc',
+        'glitchvpn://import/abc',
         '://import/abc',
         'https://sub.example.invalid/x',
-        'glitchvpn:import/abc',
+        'glitch:import/abc',
         '',
         null,
       ]) {

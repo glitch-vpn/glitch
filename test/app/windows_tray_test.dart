@@ -88,7 +88,7 @@ void main() {
     expect(startsInWindowsTray(['--tray']), isTrue);
     expect(startsInWindowsTray(['--tray', '--glitch-admin-elevated']), isFalse);
     expect(startsInWindowsTray(['--glitch-admin-elevated']), isFalse);
-    expect(startsInWindowsTray(['--tray', 'glitchvpn://example']), isFalse);
+    expect(startsInWindowsTray(['--tray', 'glitch://example']), isFalse);
   });
 
   for (final (phase, icon, status, action, enabled) in [

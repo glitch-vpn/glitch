@@ -84,7 +84,7 @@ Rank findings by what they actually cost the user:
 - Subscription bodies: base64 and Clash YAML from an arbitrary URL. Check for unbounded
   allocation, no size cap, no timeout, YAML features enabling arbitrary object construction,
   and parsers that throw past their own error boundary and kill unrelated providers.
-- Deep links (`glitchvpn://`, `happ://`, `incy://`) are input from **any other app on the
+- Deep links (`glitch://`, `happ://`, `incy://`) are input from **any other app on the
   device**. Adding a provider or mutating routing rules from a deep link without explicit
   user confirmation is a privilege escalation — an attacker app silently repoints the user's
   VPN. The confirmation shows the decoded target, never the raw link: a base64 payload is

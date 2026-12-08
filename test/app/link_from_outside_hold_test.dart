@@ -26,11 +26,11 @@ import '../support/send_to_tv_options.dart';
 
 final _labels = AppLocale.en.translations;
 const _scannedToListener =
-    'glitchvpn://link/to-listener/192.168.1.50:40000/ABCDEF';
+    'glitch://link/to-listener/192.168.1.50:40000/ABCDEF';
 const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=tcp&security=none#Amsterdam%201';
-final _serverLink = 'glitchvpn://import/${base64Text(_vless)}';
+final _serverLink = 'glitch://import/${base64Text(_vless)}';
 
 /// A swapped step's own crossfade and height change, then the guard.
 final _stepAndGuard =

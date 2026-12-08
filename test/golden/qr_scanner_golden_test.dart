@@ -37,7 +37,7 @@ import '../support/pump_screen.dart';
 // Design golden: AM34 goldens/qr_scanner_am34_mobile
 enum _Frame { am8, am32, am33, am27, am28, am9, am19, am34 }
 
-const _toListener = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
+const _toListener = 'glitch://link/to-listener/192.168.1.24:41873/K7QM2X';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -62,7 +62,7 @@ void main() {
         final scanHost = QrScanHost();
         scanHost.read =
             (text) async =>
-                text.startsWith('glitchvpn://')
+                text.startsWith('glitch://')
                     ? incomingLinkFrom(text)
                     : scannedImportFrom(text);
         scanHost.open = (link, {required connectNow}) async {

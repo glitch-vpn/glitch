@@ -51,13 +51,13 @@ final _labels = _translations.addConfig;
 final _confirm = _translations.linkConfirm;
 
 const _subscription = 'https://sub.example.invalid/api/token123';
-final _subscriptionLink = 'glitchvpn://import/${base64Text(_subscription)}';
+final _subscriptionLink = 'glitch://import/${base64Text(_subscription)}';
 
 const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=xhttp&security=reality&sni=sni.example.invalid&path=%2Fxhttp'
     '&fp=chrome&pbk=FAKEKEY#Amsterdam%201';
-final _serverLink = 'glitchvpn://import/${base64Text(_vless)}';
+final _serverLink = 'glitch://import/${base64Text(_vless)}';
 
 const _trojan =
     'trojan://secretpw@ams3.example.invalid:8443?security=tls#Trojan%20three';
@@ -68,10 +68,10 @@ final _serversBlob = [
       .replaceAll('Amsterdam%201', 'Amsterdam%202'),
   _trojan,
 ].join(String.fromCharCode(10));
-final _serversLink = 'glitchvpn://import/${base64Text(_serversBlob)}';
+final _serversLink = 'glitch://import/${base64Text(_serversBlob)}';
 
 final _routingLink =
-    'glitchvpn://routing/add/${base64Text(jsonEncode({
+    'glitch://routing/add/${base64Text(jsonEncode({
       'proxy': ['example.org'],
     }))}';
 
@@ -149,7 +149,7 @@ void main() {
       expect(find.text(_labels.title), findsOneWidget);
       expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
       expect(find.textContaining('token123'), findsNothing);
-      expect(find.textContaining('glitchvpn://'), findsNothing);
+      expect(find.textContaining('glitch://'), findsNothing);
       expect(find.byType(TextField), findsNothing);
       expect(await _subscriptionGroups(tester), 0);
     });
@@ -171,7 +171,7 @@ void main() {
         'goes on', (tester) async {
       await _pump(
         tester,
-        FakeOsLinkSource('glitchvpn://import/http://sub.example.invalid/t'),
+        FakeOsLinkSource('glitch://import/http://sub.example.invalid/t'),
       );
       await pumpFrames(tester);
 
@@ -244,7 +244,7 @@ void main() {
       expect(find.text('chrome'), findsOneWidget);
       expect(find.textContaining('FAKEKEY'), findsNothing);
       expect(find.textContaining('00000000-0000'), findsNothing);
-      expect(find.textContaining('glitchvpn://'), findsNothing);
+      expect(find.textContaining('glitch://'), findsNothing);
       expect(await _storedServers(tester), 0);
     });
 
@@ -256,7 +256,7 @@ void main() {
           '?type=${'x' * 5000}%E2%80%AE#Amsterdam%201';
       await _pump(
         tester,
-        FakeOsLinkSource('glitchvpn://import/${base64Text(link)}'),
+        FakeOsLinkSource('glitch://import/${base64Text(link)}'),
       );
       await pumpFrames(tester);
 
@@ -450,7 +450,7 @@ void main() {
       final source = FakeOsLinkSource();
       await _pump(tester, source);
 
-      source.controller.add('glitchvpn://import/not-a-payload');
+      source.controller.add('glitch://import/not-a-payload');
       await pumpFrames(tester);
 
       expect(
@@ -464,7 +464,7 @@ void main() {
       final source = FakeOsLinkSource();
       await _pump(tester, source);
 
-      source.controller.add('glitchvpn://crypt2/abcdef');
+      source.controller.add('glitch://crypt2/abcdef');
       await pumpFrames(tester);
 
       expect(find.text(_labels.cryptUnsupported), findsOneWidget);
@@ -501,9 +501,9 @@ void main() {
   });
 
   group('a device link', () {
-    const toListener = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
+    const toListener = 'glitch://link/to-listener/192.168.1.24:41873/K7QM2X';
     const fromListener =
-        'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X';
+        'glitch://link/from-listener/192.168.1.24:41873/K7QM2X';
     const address = '192.168.1.24:41873';
 
     late FakeLinkOpener<SendingLink> sending;

@@ -32,10 +32,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   A review flagged it as a permission Play polices, where the plugin's narrower `<queries>` for
   MAIN/LAUNCHER would do; it stays because the listing already carries it and was accepted with it,
   and the list it reads never leaves the device. Accepted; do not reopen it.
-- The manifest registers `glitchvpn://` as BROWSABLE, so any app can launch the scheme. `MainActivity`
+- The manifest registers `glitch://` as BROWSABLE, so any app can launch the scheme. `MainActivity`
   hands the launch intent and each new one to Dart over the channel `io.github.glitchvpn/links`; the
   listener (`lib/app/os_link_listener.dart`) is the one way a link from outside gets in: it keeps
-  `glitchvpn://` only, reads the link (`readIncomingLink`, `docs/map/data.md`, *A link from outside*)
+  `glitch://` only, reads the link (`readIncomingLink`, `docs/map/data.md`, *A link from outside*)
   and opens the add stepper on its confirmation, or the routing import for a routing profile, or
   toasts a link that carries nothing importable. It never adds anything by itself. The channel is
   our own rather than `app_links`: no dependency, no licence to check, and the Windows runner needs
@@ -196,7 +196,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   (`notificationsChannel` in `lib/data/vpn/system_consents.dart`). Autostart reads it through that
   declaration.
 - **Self-update lives in the `github` flavour only** (`android/app/src/github/AndroidManifest.xml`,
-  `android/app/src/github/kotlin/io/github/glitchvpn/SelfUpdate.kt`, with a no-op stub in
+  `android/app/src/github/kotlin/io/github/glitchvpn/glitch/SelfUpdate.kt`, with a no-op stub in
   `android/app/src/play/`). The `github` flavour alone declares `REQUEST_INSTALL_PACKAGES`; the `play`
   flavour does not (Google Play's policy). Over `io.github.glitchvpn/self_update` (`selfUpdateChannel`),
   Kotlin answers `supportedAbis`, `canRequestPackageInstalls`, opens `ACTION_MANAGE_UNKNOWN_APP_SOURCES`
@@ -245,7 +245,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   empty part, never over a control. A double click there does nothing, since maximising is a resize
   (B-0033). `test/app/shell/glitch_shell_test.dart` holds where the area lies; that the window moves,
   only a live run shows.
-- A `glitchvpn://` link reaches the app as its first non-switch argument. The first instance answers
+- A `glitch://` link reaches the app as its first non-switch argument. The first instance answers
   it to Dart (`takeInitialLink`, same channel as Android); a second instance sends it to the running
   window as `WM_COPYDATA` before it exits, and the window lets that message through UIPI so an
   elevated window hears an unelevated shell. The installers register the scheme under `HKA` / `HKMU`
@@ -345,7 +345,7 @@ Areas: `docs/map/areas/platform.yaml`.
 ### Talks to
 
 - vpn — the plugin carries `VpnService` and the Windows service.
-- release — the installer registers `glitchvpn://` and installs the service; the manifest's
+- release — the installer registers `glitch://` and installs the service; the manifest's
   `applicationId` `io.github.glitchvpn.glitch` is the store's.
 - app-ui — the window's frames come from the shell mode.
 

@@ -13,7 +13,7 @@ bool isOneServerLink(String serverLink) =>
     parseConfigBlob(serverLink).servers.length == 1;
 
 /// The link a phone's camera opens into Add configuration for one server:
-/// `glitchvpn://import/<base64url of the server's own link>`, the form
+/// `glitch://import/<base64url of the server's own link>`, the form
 /// `incomingLinkFrom` reads as an `IncomingServer`. The server's link, key
 /// included, travels whole, so whoever sees the code holds the server.
 ///

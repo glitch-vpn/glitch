@@ -43,9 +43,9 @@ import '../support/send_to_tv_options.dart';
 
 final _translations = AppLocale.en.translations;
 
-const _toListener = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
+const _toListener = 'glitch://link/to-listener/192.168.1.24:41873/K7QM2X';
 const _fromListener =
-    'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X';
+    'glitch://link/from-listener/192.168.1.24:41873/K7QM2X';
 const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=xhttp&security=reality&sni=sni.example.invalid&path=%2Fxhttp'
@@ -473,7 +473,7 @@ void main() {
       await tester.pump();
       await openScanner(tester);
 
-      await _deliver(tester, 'glitchvpn://import/${base64Text(_subscription)}');
+      await _deliver(tester, 'glitch://import/${base64Text(_subscription)}');
 
       expect(find.text('https://sub.example.invalid/********'), findsNothing);
       expect(find.text(_translations.scanner.title), findsOneWidget);

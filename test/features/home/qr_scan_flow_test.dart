@@ -27,15 +27,15 @@ import '../../support/fake_receiving_link.dart';
 import '../../support/fake_sending_link.dart';
 import '../../support/scan_flow.dart';
 
-const _toListener = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
+const _toListener = 'glitch://link/to-listener/192.168.1.24:41873/K7QM2X';
 const _fromListener =
-    'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X';
+    'glitch://link/from-listener/192.168.1.24:41873/K7QM2X';
 const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=xhttp&security=reality&sni=sni.example.invalid#Amsterdam';
 const _subscription = 'https://sub.example.invalid/api/token123';
 final _routingLink =
-    'glitchvpn://routing/add/${base64.encode(utf8.encode(jsonEncode({
+    'glitch://routing/add/${base64.encode(utf8.encode(jsonEncode({
       'proxy': ['example.org'],
     })))}';
 
@@ -130,7 +130,7 @@ void main() {
       'a link in the app\'s own scheme is read as one from outside',
       () async {
         await open();
-        await scan.scan('glitchvpn://import/$_vless');
+        await scan.scan('glitch://import/$_vless');
 
         expect(scan.opened.single, isA<IncomingServer>());
       },

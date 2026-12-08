@@ -24,9 +24,9 @@ import 'fixtures.dart';
 import 'home_harness.dart';
 import 'pump_screen.dart';
 
-const toListenerLink = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
+const toListenerLink = 'glitch://link/to-listener/192.168.1.24:41873/K7QM2X';
 const fromListenerLink =
-    'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X';
+    'glitch://link/from-listener/192.168.1.24:41873/K7QM2X';
 
 /// The home shell under an `OsLinkListener`, with the seams a link from
 /// outside and a TV's link reach: the source it delivers through, the openers

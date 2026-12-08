@@ -100,13 +100,13 @@ Name: "{group}\{#MyAppName}";       Filename: "{app}\{#MyAppExeName}"
 Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 ; ============================================================================
-; [Registry] — glitchvpn:// deep-link protocol handler
+; [Registry] — glitch:// deep-link protocol handler
 ; ============================================================================
 [Registry]
-Root: HKA; Subkey: "Software\Classes\glitchvpn";                       ValueType: string; ValueData: "URL:Glitch VPN Protocol"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Classes\glitchvpn";                       ValueName: "URL Protocol"; ValueType: string; ValueData: ""
-Root: HKA; Subkey: "Software\Classes\glitchvpn\DefaultIcon";           ValueType: string; ValueData: "{app}\{#MyAppExeName},0"
-Root: HKA; Subkey: "Software\Classes\glitchvpn\shell\open\command";    ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\glitch";                       ValueType: string; ValueData: "URL:Glitch Protocol"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\glitch";                       ValueName: "URL Protocol"; ValueType: string; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\glitch\DefaultIcon";           ValueType: string; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKA; Subkey: "Software\Classes\glitch\shell\open\command";    ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
 ; ============================================================================
 ; [Code] — service management + MSI-to-Inno migration

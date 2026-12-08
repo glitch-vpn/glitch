@@ -71,7 +71,7 @@ and ends in a payload or a typed `LinkFailure`; the QR's text and the typed addr
 device link*). It needs the LAN outside the tunnel (`docs/map/vpn.md`, *The device link depends on
 `localNetworksDirect`*).
 
-**The deep-link scheme** — platform, release ↔ data. `glitchvpn://` is registered by
+**The deep-link scheme** — platform, release ↔ data. `glitch://` is registered by
 `android/app/src/main/AndroidManifest.xml` and by `installer/inno/glitch_vpn.iss`, and read by
 `lib/data/sources/deep_link_schemes.dart` and `import_link.dart`.
 

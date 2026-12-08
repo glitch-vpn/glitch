@@ -47,9 +47,9 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   run only relinks; when a build stops on missing `windows/flutter/ephemeral/cpp_client_wrapper`
   sources, `flutter pub get` and that build put them back. The
   installed `glitch_vpn.exe` is closed first, by the person, so two apps do not hold the TUN.
-  A `glitchvpn://` link reaches the debug run only by starting its `glitch.exe` again with the link as
+  A `glitch://` link reaches the debug run only by starting its `glitch.exe` again with the link as
   the argument (`build/windows/x64/runner/Debug/glitch.exe <link>`): the new process hands it to the
-  running window and exits. `start glitchvpn://…` goes to whatever the scheme is registered to, here the
+  running window and exits. `start glitch://…` goes to whatever the scheme is registered to, here the
   installed app.
 - Android: `flutter build apk --debug -t tool/qa/main_marionette.dart` (it rewrites the plugin
   registrants too: `git checkout windows/flutter` after), then `adb install -r`, then

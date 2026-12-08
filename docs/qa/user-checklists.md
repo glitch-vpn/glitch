@@ -59,7 +59,7 @@ No item here has been walked yet.
 ### UC-04 Install, update and remove on Windows
 
 - **Run after changes in:** release, platform
-- **Steps:** Run the installer as an administrator; open a `glitchvpn://` link from a browser; install
+- **Steps:** Run the installer as an administrator; open a `glitch://` link from a browser; install
   a newer build over it; uninstall from Settings → Apps.
 - **Look for:** the `GlitchVpnCore` service is running after the install and gone after the removal;
   the link opens the app; the update keeps the configs; nothing of the app is left in Program Files.
@@ -72,7 +72,7 @@ No item here has been walked yet.
   switch off, and check sign-in on an installation without the Windows service. On that installation,
   restore the sign-in window, connect and accept UAC. Close the elevated window to the tray, then
   run the same executable from a non-administrator shell, once without arguments and once with a
-  `glitchvpn://import/aHR0cHM6Ly9leGFtcGxlLmludmFsaWQvc3Vi` link. Hide the window again between
+  `glitch://import/aHR0cHM6Ly9leGFtcGxlLmludmFsaWQvc3Vi` link. Hide the window again between
   the two launches and dismiss the import confirmation without adding the subscription.
 - **Look for:** closing to the tray keeps the tunnel up and shows a notice only once; quitting
   stops the tunnel. With Launch at sign-in enabled, the app opens in the tray with no window, no

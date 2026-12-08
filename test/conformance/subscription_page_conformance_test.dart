@@ -588,7 +588,7 @@ rules:
         for (final carrier in [
           _providerProfile,
           routingProfile(_providerProfile),
-          'glitchvpn://routing/add/${routingProfile(_providerProfile)}',
+          'glitch://routing/add/${routingProfile(_providerProfile)}',
         ]) {
           final id = await harness.create(harness.server.url('/routing'));
           await serve(id, _vless, headers: {'routing': carrier});

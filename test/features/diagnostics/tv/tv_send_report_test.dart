@@ -72,7 +72,7 @@ void main() {
       expect(find.text(_t.shareSheet.hideAppNames), findsNothing);
       expect(
         tester.widget<GlitchQrCode>(find.byType(GlitchQrCode)).data,
-        'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X',
+        'glitch://link/from-listener/192.168.1.24:41873/K7QM2X',
       );
       expect(focusedSpot(), tvScreenBackLabel);
       expect(sender.asked, 0);

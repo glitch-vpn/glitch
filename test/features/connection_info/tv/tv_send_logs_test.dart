@@ -87,7 +87,7 @@ void main() {
       final code = tester.widget<GlitchQrCode>(find.byType(GlitchQrCode));
       expect(
         code.data,
-        'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X',
+        'glitch://link/from-listener/192.168.1.24:41873/K7QM2X',
       );
       expect(focusedSpot(), _t.shareSheet.hideAppNames);
       expect(sender.asked, 0);

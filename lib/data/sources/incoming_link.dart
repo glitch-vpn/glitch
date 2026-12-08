@@ -23,7 +23,7 @@ const maximumIncomingLinkLength = 64 * 1024;
 /// What stands after the host of a subscription address shown masked.
 const subscriptionAddressMask = '********';
 
-/// What a `glitchvpn://` link the OS handed over turns out to ask for, read as
+/// What a `glitch://` link the OS handed over turns out to ask for, read as
 /// what it carries and never as what it says: nothing in it is stored, fetched
 /// or drawn raw before the user has seen it described.
 sealed class IncomingLink {

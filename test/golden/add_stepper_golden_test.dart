@@ -270,22 +270,22 @@ Future<void> _drive(
 /// AS14 (one server), with made-up addresses.
 final _incomingSubscription =
     incomingLinkFrom(
-          'glitchvpn://import/https://spellbox.io/sub/8f3ac91e2b7dasdpja',
+          'glitch://import/https://spellbox.io/sub/8f3ac91e2b7dasdpja',
         )
         as IncomingImport;
 final _incomingInsecure =
     incomingLinkFrom(
-          'glitchvpn://import/http://spellbox.io/sub/8f3ac91e2b7dasdpja',
+          'glitch://import/http://spellbox.io/sub/8f3ac91e2b7dasdpja',
         )
         as IncomingImport;
 final _incomingLocal =
     incomingLinkFrom(
-          'glitchvpn://import/https://192.168.1.1/sub/8f3ac91e2b7dasdpja',
+          'glitch://import/https://192.168.1.1/sub/8f3ac91e2b7dasdpja',
         )
         as IncomingImport;
 final _incomingServer =
     incomingLinkFrom(
-          'glitchvpn://import/vless://00000000-0000-4000-8000-000000000000'
+          'glitch://import/vless://00000000-0000-4000-8000-000000000000'
           '@ams1.spellbox.io:443?type=xhttp&security=reality'
           '&sni=www.microsoft.com&path=%2Fxhttp&fp=chrome&pbk=FAKEKEY'
           '#Amsterdam%201',

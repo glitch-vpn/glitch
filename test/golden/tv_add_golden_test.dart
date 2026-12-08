@@ -175,7 +175,7 @@ void main() {
     'a subscription link from outside',
     (tester, receiver) async {},
     incoming: incomingImportFrom(
-      'glitchvpn://import/${base64Text(tvAddedLink)}',
+      'glitch://import/${base64Text(tvAddedLink)}',
     ),
   );
 
@@ -186,7 +186,7 @@ void main() {
     'a server link from outside',
     (tester, receiver) async {},
     incoming: incomingImportFrom(
-      'glitchvpn://import/${base64Text(_serverWithPath)}',
+      'glitch://import/${base64Text(_serverWithPath)}',
     ),
   );
 

@@ -35,7 +35,7 @@ import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
 
 /**
- * Hands the `glitchvpn://` link an intent carries to Dart: once for the launch, then per new intent.
+ * Hands the `glitch://` link an intent carries to Dart: once for the launch, then per new intent.
  * Answers the QR scanner's two questions the camera plugin cannot: whether the system would still show
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
  * a limit, which a background download waits on when the user asked it to. Says whether the system shows

@@ -863,7 +863,7 @@ class FakeProviderServer {
       case 'autorouting':
         headers['profile-title'] = 'Fake Routing';
         headers['routing'] =
-            'glitchvpn://autorouting/add/$origin/routing/profile';
+            'glitch://autorouting/add/$origin/routing/profile';
       case 'routing-inline':
         headers['profile-title'] = 'Fake Inline Routing';
         headers['routing'] = base64.encode(
@@ -1038,7 +1038,7 @@ class FakeProviderServer {
           headers['routing-enable'] = '1';
         case 'autorouting':
           headers['routing'] =
-              'glitchvpn://autorouting/add/$origin/routing/profile';
+              'glitch://autorouting/add/$origin/routing/profile';
         case 'off':
           headers['routing'] = 'off';
         case 'disable':

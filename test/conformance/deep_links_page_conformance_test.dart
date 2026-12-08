@@ -14,7 +14,7 @@
 //   offers accept and cancel. It is the interface's (B-0114). What the data
 //   layer owes it is held here: reading a link stores nothing, and a link has
 //   no field that could skip the sheet.
-// - That the operating system routes `glitchvpn://` and a bare protocol link to
+// - That the operating system routes `glitch://` and a bare protocol link to
 //   the client: the Android manifest and the Windows installer (B-0150).
 // - Scanning a QR code from the add sheet: the camera. What the scan returns is
 //   text, which reaches the same reader as a paste, held here.
@@ -81,10 +81,10 @@ void main() {
       final before = await stored();
 
       for (final link in [
-        'glitchvpn://add/$_subscription',
-        'glitchvpn://import/$_vless',
-        'glitchvpn://import/${_base64(_conf)}',
-        'glitchvpn://routing/add/${_base64('{"name":"n","direct":["a.example"]}')}',
+        'glitch://add/$_subscription',
+        'glitch://import/$_vless',
+        'glitch://import/${_base64(_conf)}',
+        'glitch://routing/add/${_base64('{"name":"n","direct":["a.example"]}')}',
         _vless,
         _subscription,
       ]) {
@@ -99,10 +99,10 @@ void main() {
       final before = await stored();
 
       for (final link in [
-        'glitchvpn://add/$_subscription&confirm=false',
-        'glitchvpn://import/$_vless?silent=1&autoconnect=1',
-        'glitchvpn://add/$_subscription?confirm=0&skip=1',
-        'glitchvpn://routing/add/${_base64('{"name":"n","direct":["a.example"]}')}?confirm=false',
+        'glitch://add/$_subscription&confirm=false',
+        'glitch://import/$_vless?silent=1&autoconnect=1',
+        'glitch://add/$_subscription?confirm=0&skip=1',
+        'glitch://routing/add/${_base64('{"name":"n","direct":["a.example"]}')}?confirm=false',
       ]) {
         final read = await readImportedLink(link);
         // Whatever is read is a value for the sheet to show; the types hold
@@ -116,7 +116,7 @@ void main() {
     test('a profile from a routing link is read without a write, and becomes '
         'a group of its own only when it is named', () async {
       final read = await readImportedLink(
-        'glitchvpn://routing/add/'
+        'glitch://routing/add/'
         '${_base64('{"name":"n","direct":["a.example"]}')}',
       );
       final json = (read as ImportedRoutingProfile).json;
@@ -142,9 +142,9 @@ void main() {
   });
 
   group('The three link forms', () {
-    test('glitchvpn://add/<url> adds a subscription by URL', () async {
+    test('glitch://add/<url> adds a subscription by URL', () async {
       expect(
-        await readImportedLink('glitchvpn://add/$_subscription'),
+        await readImportedLink('glitch://add/$_subscription'),
         isA<ImportedSubscription>().having(
           (read) => read.url,
           'url',
@@ -161,16 +161,16 @@ void main() {
         'javascript:alert(1)',
       ]) {
         expect(
-          await readImportedLink('glitchvpn://add/$address'),
+          await readImportedLink('glitch://add/$address'),
           isNot(isA<ImportedSubscription>()),
           reason: address,
         );
       }
     });
 
-    test('glitchvpn://import/<data> detects a subscription URL', () async {
+    test('glitch://import/<data> detects a subscription URL', () async {
       expect(
-        await readImportedLink('glitchvpn://import/$_subscription'),
+        await readImportedLink('glitch://import/$_subscription'),
         isA<ImportedSubscription>().having(
           (read) => read.url,
           'url',
@@ -179,25 +179,25 @@ void main() {
       );
     });
 
-    test('glitchvpn://import/<data> detects one link', () async {
-      final read = await readImportedLink('glitchvpn://import/$_vless');
+    test('glitch://import/<data> detects one link', () async {
+      final read = await readImportedLink('glitch://import/$_vless');
 
       expect(read, isA<ImportedConfigs>());
       expect(_serversIn(read), 1);
     });
 
-    test('glitchvpn://import/<data> detects several links', () async {
+    test('glitch://import/<data> detects several links', () async {
       final read = await readImportedLink(
-        'glitchvpn://import/${Uri.encodeComponent('$_vless\n$_trojan')}',
+        'glitch://import/${Uri.encodeComponent('$_vless\n$_trojan')}',
       );
 
       expect(read, isA<ImportedConfigs>());
       expect(_serversIn(read), 2);
     });
 
-    test('glitchvpn://import/<data> detects a raw .conf', () async {
+    test('glitch://import/<data> detects a raw .conf', () async {
       final read = await readImportedLink(
-        'glitchvpn://import/${Uri.encodeComponent(_conf)}',
+        'glitch://import/${Uri.encodeComponent(_conf)}',
       );
 
       expect(read, isA<ImportedConfigs>());
@@ -205,11 +205,11 @@ void main() {
     });
 
     test(
-      'glitchvpn://routing/add/<base64> attaches a routing profile',
+      'glitch://routing/add/<base64> attaches a routing profile',
       () async {
         const profile = '{"name":"n","direct":["a.example"]}';
         final read = await readImportedLink(
-          'glitchvpn://routing/add/${_base64(profile)}',
+          'glitch://routing/add/${_base64(profile)}',
         );
 
         expect(
@@ -226,20 +226,20 @@ void main() {
     test('the page\'s three examples', () async {
       expect(
         await readImportedLink(
-          'glitchvpn://add/https://sub.example.com/abc123token',
+          'glitch://add/https://sub.example.com/abc123token',
         ),
         isA<ImportedSubscription>(),
       );
       expect(
         await readImportedLink(
-          'glitchvpn://import/vless://uuid@server.example.com:443'
+          'glitch://import/vless://uuid@server.example.com:443'
           '?security=reality&sni=example.com#🇩🇪 Germany',
         ),
         isA<ImportedConfigs>(),
       );
       expect(
         await readImportedLink(
-          'glitchvpn://routing/add/eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiZXhhbXBsZSJ9',
+          'glitch://routing/add/eyJ2ZXJzaW9uIjoxLCJuYW1lIjoiZXhhbXBsZSJ9',
         ),
         isA<ImportedRoutingProfile>().having(
           (link) => link.json,
@@ -258,7 +258,7 @@ void main() {
         _base64(_subscription),
       ]) {
         expect(
-          await readImportedLink('glitchvpn://import/$data'),
+          await readImportedLink('glitch://import/$data'),
           isA<ImportedSubscription>().having(
             (read) => read.url,
             'url',
@@ -271,7 +271,7 @@ void main() {
 
     test('one link, percent-encoded or base64', () async {
       for (final data in [Uri.encodeComponent(_vless), _base64(_vless)]) {
-        final read = await readImportedLink('glitchvpn://import/$data');
+        final read = await readImportedLink('glitch://import/$data');
 
         expect(read, isA<ImportedConfigs>(), reason: data);
         expect(_serversIn(read), 1, reason: data);
@@ -283,7 +283,7 @@ void main() {
         Uri.encodeComponent('$_vless\n$_trojan'),
         _base64('$_vless\n$_trojan'),
       ]) {
-        final read = await readImportedLink('glitchvpn://import/$data');
+        final read = await readImportedLink('glitch://import/$data');
 
         expect(_serversIn(read), 2, reason: data);
       }
@@ -292,7 +292,7 @@ void main() {
     test('base64 a raw .conf: a multi-line INI survives as base64, and as a '
         'percent-encoded link', () async {
       for (final data in [_base64(_conf), Uri.encodeComponent(_conf)]) {
-        final read = await readImportedLink('glitchvpn://import/$data');
+        final read = await readImportedLink('glitch://import/$data');
 
         expect(_serversIn(read), 1, reason: data);
       }
@@ -305,7 +305,7 @@ void main() {
         Uri.encodeComponent(_base64(profile)),
       ]) {
         expect(
-          await readImportedLink('glitchvpn://routing/add/$data'),
+          await readImportedLink('glitch://routing/add/$data'),
           isA<ImportedRoutingProfile>().having(
             (link) => link.json,
             'json',
@@ -351,20 +351,20 @@ void main() {
         'disconnect/now',
         'toggle/1',
       ]) {
-        final read = await readImportedLink('glitchvpn://$action');
+        final read = await readImportedLink('glitch://$action');
 
         expect(read, isNot(isA<ImportedSubscription>()), reason: action);
         expect(read, isNot(isA<ImportedRoutingProfile>()), reason: action);
         expect(_serversIn(read), 0, reason: action);
-        expect(routingDeliveryFrom('glitchvpn://$action'), isNull);
+        expect(routingDeliveryFrom('glitch://$action'), isNull);
       }
     });
 
     test('no link names a subscription to carry the traffic', () async {
       for (final link in [
-        'glitchvpn://select/$_subscription',
-        'glitchvpn://use/$_subscription',
-        'glitchvpn://connect?server=1',
+        'glitch://select/$_subscription',
+        'glitch://use/$_subscription',
+        'glitch://connect?server=1',
       ]) {
         final read = await readImportedLink(link);
 
@@ -378,11 +378,11 @@ void main() {
     test('an obfuscated payload is recognised only to say the client cannot '
         'import it', () async {
       for (final link in [
-        'glitchvpn://crypt2/AAAA',
+        'glitch://crypt2/AAAA',
         'happ://crypt2/AAAABBBB',
         'happ://crypt3/AAAABBBB',
         'incy://crypt1/AAAABBBB',
-        'glitchvpn://crypt2',
+        'glitch://crypt2',
       ]) {
         expect(
           await readImportedLink(link),
@@ -392,14 +392,14 @@ void main() {
       }
     });
 
-    test('a plain https subscription URL and a glitchvpn://add/ link are the '
+    test('a plain https subscription URL and a glitch://add/ link are the '
         'forms that import', () async {
       expect(
         await readImportedLink(_subscription),
         isA<ImportedSubscription>(),
       );
       expect(
-        await readImportedLink('glitchvpn://add/$_subscription'),
+        await readImportedLink('glitch://add/$_subscription'),
         isA<ImportedSubscription>(),
       );
     });
@@ -409,9 +409,9 @@ void main() {
     test('what a scan returns reaches the same reader as a paste: every form '
         'above', () async {
       for (final scanned in [
-        'glitchvpn://add/$_subscription',
-        'glitchvpn://import/$_vless',
-        'glitchvpn://routing/add/${_base64('{"name":"n","direct":["a.example"]}')}',
+        'glitch://add/$_subscription',
+        'glitch://import/$_vless',
+        'glitch://routing/add/${_base64('{"name":"n","direct":["a.example"]}')}',
         _vless,
         _subscription,
       ]) {

@@ -83,7 +83,7 @@ void main() {
       expect(focusedSpot(), _t.shareSheet.hideAppNames);
       expect(
         tester.widget<GlitchQrCode>(find.byType(GlitchQrCode)).data,
-        'glitchvpn://link/from-listener/192.168.1.24:41873/K7QM2X',
+        'glitch://link/from-listener/192.168.1.24:41873/K7QM2X',
       );
       expect(sender.asked, 0);
     });

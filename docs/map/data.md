@@ -54,14 +54,14 @@ A provider is a source of servers, and every server came from one:
    plain SOCKS or HTTP proxy and VLESS links with neither a recognized TLS layer nor a non-empty
    `encryption` option other than `none`. For stored links, the core's link check determines what
    each engine can carry. See [Engine selection](vpn.md#choosing-an-engine).
-4. **Deep links**: the app's own `glitchvpn://`, which the Android manifest and the Windows installer
+4. **Deep links**: the app's own `glitch://`, which the Android manifest and the Windows installer
    register, plus imports of `happ://` and `incy://`.
 
 A provider may ship its own routing rules and its own `geoip.dat` / `geosite.dat` addresses with the
 subscription: one profile per subscription, which any later one replaces whatever its `name`, labelled with that
 `name` (the provider's own name when the profile has none).
 They appear under «Providers rules» as a group the user can switch off, move and edit, apart from the
-user's own rules; the next update puts the provider's rules back. A `glitchvpn://routing/add/` link belongs to no subscription: its rules, geo
+user's own rules; the next update puts the provider's rules back. A `glitch://routing/add/` link belongs to no subscription: its rules, geo
 addresses, resolvers and domain strategy become a group of the user's own, named by them in a drawer,
 because a link bound to a subscription could pass any page's rules off as the provider's. A profile with no rules is accepted when it carries DNS or a domain strategy, and applies those: the
 group then holds no rule. Geo addresses count only alongside rules, since no rule would read the file. A profile that carries nothing, once every resolver and any domain strategy the engine does not list are dropped, is refused and the group stands: a provider takes its group
@@ -343,12 +343,12 @@ app's own `newVersion`.
 ### A link from outside
 
 `incomingLinkFrom` (`incoming_link.dart`, read on a worker by `readIncomingLink`) is what the OS
-listener turns a `glitchvpn://` link into: `IncomingSubscription` (the address, and the same masked
+listener turns a `glitch://` link into: `IncomingSubscription` (the address, and the same masked
 past its host, never with userinfo), `IncomingServer` (the parsed server and the fields its link sets,
 each cleaned for display; a name empty after that is the address), `IncomingConfigs` (the payload for Add and the
-parsed servers in payload order, used by the TV's confirmation), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitchvpn://link/…`, the invitation of a device link, read as written: printable ASCII only, no trimming or case folding beyond ASCII), or `IncomingRefused` (unreadable, encrypted). A link over
+parsed servers in payload order, used by the TV's confirmation), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitch://link/…`, the invitation of a device link, read as written: printable ASCII only, no trimming or case folding beyond ASCII), or `IncomingRefused` (unreadable, encrypted). A link over
 `maximumIncomingLinkLength` (64 KiB), one holding a CR or LF, another scheme, a payload with no server that reads, and
-`autorouting/` are refused. `serverShareLink` (or `serverShareLinkOrNull`, null for what it throws on) writes one server's link (several, a subscription address or nothing is an `ArgumentError`) as `glitchvpn://import/<base64url>`, the form it reads back as `IncomingServer`. `linkWithFingerprint` sets or
+`autorouting/` are refused. `serverShareLink` (or `serverShareLinkOrNull`, null for what it throws on) writes one server's link (several, a subscription address or nothing is an `ArgumentError`) as `glitch://import/<base64url>`, the form it reads back as `IncomingServer`. `linkWithFingerprint` sets or
 drops a link's `fp` as text, so everything else of the link stays as it came.
 
 `readReceivedConfig` uses the same classification for a device transfer, under the config payload limit rather
@@ -356,7 +356,7 @@ than the OS link limit. It retains the imported config text separately from the 
 
 ### A routing link
 
-`glitchvpn://routing/add/<base64>` is untrusted input from outside the app, and its profile passes every
+`glitch://routing/add/<base64>` is untrusted input from outside the app, and its profile passes every
 check a provider's does, from the same code. `readImportedLink` peels it with routing delivery's own
 peeler (`routing/add/` and `routing/onadd/`, whitespace and percent-encoding tolerated) into
 `ImportedRoutingProfile`; `readRoutingLink` reads the parsed profile into a `RoutingLinkImport` on a
@@ -850,7 +850,7 @@ The link opens as soon as the code is read, names both ends, and only then moves
   from it, shows them decoded, with the peer's name beside the address and never instead of it, and nothing
   connects until the person taps.
 - **One read and one write** for what the screens exchange: `link_invitation.dart` holds the QR's text
-  (`glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X`: direction, address, port and code, a link a phone's
+  (`glitch://link/to-listener/192.168.1.24:41873/K7QM2X`: direction, address, port and code, a link a phone's
   camera opens in the app, read by `incomingLinkFrom` as `IncomingDeviceLink`; the address rule is the client's, applied when the link is used) and the typed
   address (`192.168.1.24:41873`). The address is matched as four plain numbers and rebuilt from them, since
   `InternetAddress.tryParse` stops at a NUL and its `address` keeps the rest, which would reach the screen.

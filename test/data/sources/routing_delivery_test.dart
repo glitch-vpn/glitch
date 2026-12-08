@@ -48,8 +48,8 @@ void main() {
       expect(_json(json), json);
     });
 
-    test('peels a glitchvpn routing/add link', () {
-      final json = _json('glitchvpn://routing/add/$nativeRoutingBase64');
+    test('peels a glitch routing/add link', () {
+      final json = _json('glitch://routing/add/$nativeRoutingBase64');
       expect(valueOf(parseRoutingProfile(json!)).name, 'example-rules');
     });
 
@@ -86,7 +86,7 @@ void main() {
 
     test('a non-routing deep link carries nothing', () {
       expect(
-        routingDeliveryFrom('glitchvpn://add/https://sub.example.com/token'),
+        routingDeliveryFrom('glitch://add/https://sub.example.com/token'),
         isNull,
       );
       expect(routingDeliveryFrom('vless://uuid@host.example.com:443'), isNull);

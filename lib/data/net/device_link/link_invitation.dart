@@ -18,7 +18,7 @@ typedef LinkEndpoint = ({InternetAddress address, int port});
 const _invitationPrefix = '$ownDeepLinkScheme://link/';
 
 /// The text of a QR a phone's camera opens in the app:
-/// `glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X`. The `link/` path
+/// `glitch://link/to-listener/192.168.1.24:41873/K7QM2X`. The `link/` path
 /// tells it from a config's link, and the direction lets the phone refuse a
 /// code scanned in the wrong flow before it connects. An address is IPv4, so
 /// it holds no colon but the port's; [code] is the six symbols, not the display

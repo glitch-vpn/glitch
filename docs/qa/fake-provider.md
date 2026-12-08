@@ -92,7 +92,7 @@ WorkManager deems the periodic work due.
 | `/sub/interval` | `profile-update-interval: 6` |
 | `/sub/cached` | Sends `ETag` and `Last-Modified`; answers `304 Not Modified` on matching validators and rotates them when `/control` mutates state |
 | `/sub/redirect` | `302 Found` with `Location: /sub/plain` |
-| `/sub/routing`, `/sub/autorouting` | `routing: glitchvpn://autorouting/add/.../routing/profile` (`/routing/profile` and `/routing/legacy` serve the JSON) |
+| `/sub/routing`, `/sub/autorouting` | `routing: glitch://autorouting/add/.../routing/profile` (`/routing/profile` and `/routing/legacy` serve the JSON) |
 | `/sub/routing-inline` | Inline base64 native routing profile in `routing` with `routing-enable: 1` |
 | `/sub/routing-off` | Withdraws provider routing (`routing: off`) |
 | `/sub/routing-disable` | Withdraws provider routing (`routing-enable: 0`) |
