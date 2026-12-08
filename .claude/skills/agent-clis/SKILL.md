@@ -1,6 +1,6 @@
 ---
 name: agent-clis
-description: Running a Glitch VPN role in another agent's CLI — Codex, Antigravity (agy) or Cursor — instead of Claude Code — picking the tool and model from AGENTS.local.md, writing the brief, each tool's command line and the traps that end a run with no answer, Codex's commit plan, what to do when a tool's limit runs out part-way, and never waiting for a reset. Load it before launching a builder or a reviewer in Codex, agy or Cursor, and when one of their runs fails or stalls.
+description: Running a Glitch role in another agent's CLI — Codex, Antigravity (agy) or Cursor — instead of Claude Code — picking the tool and model from AGENTS.local.md, writing the brief, each tool's command line and the traps that end a run with no answer, Codex's commit plan, what to do when a tool's limit runs out part-way, and never waiting for a reset. Load it before launching a builder or a reviewer in Codex, agy or Cursor, and when one of their runs fails or stalls.
 ---
 
 # Roles in other agents' CLIs

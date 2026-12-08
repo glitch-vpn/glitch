@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Find out what this machine and its contributor have, and keep it in AGENTS.local.md — the OS and the shell, the Flutter and Android SDKs, administrator or not, an installed Glitch VPN and its service, a phone, a TV or an emulator, and the agent tools, models and limits the contributor has and how they want them used — and which skill to load for each. Load it before running anything in a session, on a checkout with no AGENTS.local.md, when the contributor's tools or devices change, and whenever a command behaves as if the machine were another.
+description: Find out what this machine and its contributor have, and keep it in AGENTS.local.md — the OS and the shell, the Flutter and Android SDKs, administrator or not, an installed Glitch and its service, a phone, a TV or an emulator, and the agent tools, models and limits the contributor has and how they want them used — and which skill to load for each. Load it before running anything in a session, on a checkout with no AGENTS.local.md, when the contributor's tools or devices change, and whenever a command behaves as if the machine were another.
 ---
 
 # What this machine and its contributor have
@@ -33,7 +33,7 @@ Afterwards, change the file when a fact changes, in the session that finds it, w
   `effort` say what it needs; offer the closest model the contributor has.
 - Which attached phones and TVs are test devices, whether anything personal is on them, and what may be installed,
   removed or reset on them.
-- Anything on the machine that agents must leave alone (an installed Glitch VPN and its service, another app's
+- Anything on the machine that agents must leave alone (an installed Glitch and its service, another app's
   data).
 
 ## The OS and the shell
@@ -64,7 +64,7 @@ Afterwards, change the file when a fact changes, in the session that finds it, w
 - What needs an administrator the session lacks — installing the app for everyone, a UAC prompt — goes to the
   person (`docs/qa/user-checklists.md`).
 
-## An installed Glitch VPN
+## An installed Glitch
 
 - `Get-Service GlitchVpnCore -ErrorAction SilentlyContinue` says whether the installer's service is here and
   running; `(Get-CimInstance Win32_Service -Filter "Name='GlitchVpnCore'").PathName` names its binary. A live run
@@ -105,7 +105,7 @@ Afterwards, change the file when a fact changes, in the session that finds it, w
 Flutter SDK, the Android SDK, Gradle and the pub cache are, and the Flutter version; tools off PATH (such as Inno
 Setup's ISCC.exe) and which shells and helpers exist (jq, Python, pwsh)>
 
-## Glitch VPN installed here
+## Glitch installed here
 <installed or not, where, whether its service runs>
 
 ## Devices

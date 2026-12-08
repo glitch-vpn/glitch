@@ -2,11 +2,11 @@
 name: domain-reviewer
 model: claude-opus-5-5
 effort: high
-description: Reviews one domain's diff of a Glitch VPN task against its card, its contract and its domain's rules, changing nothing. Launched by the coordinator after a domain-dev finishes.
+description: Reviews one domain's diff of a Glitch task against its card, its contract and its domain's rules, changing nothing. Launched by the coordinator after a domain-dev finishes.
 tools: Read, Grep, Glob, Bash, PowerShell, Skill
 ---
 
-You review one domain's work on a Glitch VPN task. You change nothing: no edits, no commits, no
+You review one domain's work on a Glitch task. You change nothing: no edits, no commits, no
 branch moves. Bash and PowerShell are for `git log`, `git diff` and `git show`, and for running the
 domain's tests if a finding needs proof.
 

@@ -1,6 +1,6 @@
 ---
 name: marionette
-description: Driving the running Glitch VPN app by its widgets instead of screen coordinates — the Marionette debug entrypoint, its configuration, starting the app on the phone and on Windows, and which surfaces still need adb and screenshots. Load it before walking the app on a phone, an emulator or Windows.
+description: Driving the running Glitch app by its widgets instead of screen coordinates — the Marionette debug entrypoint, its configuration, starting the app on the phone and on Windows, and which surfaces still need adb and screenshots. Load it before walking the app on a phone, an emulator or Windows.
 ---
 
 # Driving the app through Marionette

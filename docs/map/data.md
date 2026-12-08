@@ -790,7 +790,7 @@ The link opens as soon as the code is read, names both ends, and only then moves
   The listener fakes hand the screen a `FakeListeningLink`, the connection fakes a `FakeSendingLink` or
   `FakeReceivingLink`; the two connection openers are one `FakeLinkOpener<Link>`.
 - **What a phone or desktop sends is UTF-8 config text.** A WireGuard or AmneziaWG file has no name
-  field, so `config_transfer.dart` can put the saved server name in a leading `# Glitch VPN server name: `
+  field, so `config_transfer.dart` can put the saved server name in a leading `# Glitch server name: `
   comment in the same encrypted payload. The name is cleaned for display, and the sender omits
   the comment if it would put the file over the parser's link limit. A TV that only reads INI keeps the
   comment inside the config it stores and names the server by its endpoint; the core skips `#` lines

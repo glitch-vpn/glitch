@@ -1,6 +1,6 @@
 ---
 name: backlog
-description: How Glitch VPN's backlog is kept — filing a defect, idea, debt or decision that is not done now, checking for a duplicate or a related item first, keeping a security defect in a private card, taking an item into work and closing it. Load it when an agent reports a defect it did not fix, when the person asks for something to be noted for later, or when a task is picked from the backlog.
+description: How Glitch's backlog is kept — filing a defect, idea, debt or decision that is not done now, checking for a duplicate or a related item first, keeping a security defect in a private card, taking an item into work and closing it. Load it when an agent reports a defect it did not fix, when the person asks for something to be noted for later, or when a task is picked from the backlog.
 ---
 
 # The backlog

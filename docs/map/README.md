@@ -1,4 +1,4 @@
-<!-- ABOUT: The domains Glitch VPN's code is split into, where each lives and starts, and what crosses between them.
+<!-- ABOUT: The domains Glitch's code is split into, where each lives and starts, and what crosses between them.
 Each domain's own file beside this one holds its rules and traps, and its map. -->
 
 # The domains

@@ -2,13 +2,13 @@
 name: test-writer
 model: claude-opus-5-5
 effort: medium
-description: Write tests to Glitch VPN conventions — Riverpod ProviderContainer, Drift in-memory + migration tests, parser fixtures, and golden tests across the three shells and the themes
+description: Write tests to Glitch conventions — Riverpod ProviderContainer, Drift in-memory + migration tests, parser fixtures, and golden tests across the three shells and the themes
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
 
 # Test Writer
 
-Write tests for the Glitch VPN client. Follow these conventions exactly — they are the
+Write tests for the Glitch client. Follow these conventions exactly — they are the
 project standard, not suggestions.
 
 ## Layout

@@ -1,6 +1,6 @@
 ---
 name: goldens
-description: Glitch VPN's golden images — the matrix of shells and themes, the harness every golden pumps through, the traps that hang or freeze a pump, when an image may be redrawn and by whom, and reading every image before it is committed. Load it when a golden test fails, after a change that moves a layout, a token or a string, before writing a new golden, and before committing a changed PNG under test/golden/goldens.
+description: Glitch's golden images — the matrix of shells and themes, the harness every golden pumps through, the traps that hang or freeze a pump, when an image may be redrawn and by whom, and reading every image before it is committed. Load it when a golden test fails, after a change that moves a layout, a token or a string, before writing a new golden, and before committing a changed PNG under test/golden/goldens.
 ---
 
 # Goldens

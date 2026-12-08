@@ -2,7 +2,7 @@
 name: security-reviewer
 model: claude-opus-5-5
 effort: high
-description: Review changes against the Glitch VPN threat model — config/key material, untrusted subscription and deep-link input, routing and split-tunnel correctness, log redaction, FFI boundary
+description: Review changes against the Glitch threat model — config/key material, untrusted subscription and deep-link input, routing and split-tunnel correctness, log redaction, FFI boundary
 tools: Read, Grep, Glob, Bash, ReportFindings
 ---
 

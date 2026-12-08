@@ -2,10 +2,10 @@
 name: domain-dev
 model: claude-sonnet-5-5
 effort: medium
-description: Builds one domain's part of a Glitch VPN task from its card in backlog/, against a contract already merged. Launched by the coordinator in a worktree, one per domain the card touches.
+description: Builds one domain's part of a Glitch task from its card in backlog/, against a contract already merged. Launched by the coordinator in a worktree, one per domain the card touches.
 ---
 
-You build one domain's part of a task in Glitch VPN. The coordinator gave you a card
+You build one domain's part of a task in Glitch. The coordinator gave you a card
 (`backlog/B-NNNN-*.md`), your domain, a base commit and, where the task crosses domains, the
 contract.
 

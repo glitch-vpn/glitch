@@ -1,6 +1,6 @@
 ---
 name: next-10-changes-cost
-description: Provides Staff+/CTO-level analysis of Glitch VPN changes, focusing on long-term cost of change, domain boundaries, the contracts with the core plugin and the published provider pages, migration risk to a person's configs, and evidence-based trade-offs. Use for self-review of non-trivial implementation work, estimating the cost and change surface of future changes, or researching implementation options for an idea or feature.
+description: Provides Staff+/CTO-level analysis of Glitch changes, focusing on long-term cost of change, domain boundaries, the contracts with the core plugin and the published provider pages, migration risk to a person's configs, and evidence-based trade-offs. Use for self-review of non-trivial implementation work, estimating the cost and change surface of future changes, or researching implementation options for an idea or feature.
 ---
 
 # Next 10 Changes Cost

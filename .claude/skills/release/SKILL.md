@@ -1,6 +1,6 @@
 ---
 name: release
-description: Prepare a Glitch VPN release — the version, the release notes, the checks, a local build of each artefact — and tag it when the person asks. Load it when a release is being cut or its artefacts checked.
+description: Prepare a Glitch release — the version, the release notes, the checks, a local build of each artefact — and tag it when the person asks. Load it when a release is being cut or its artefacts checked.
 ---
 
 # Release

@@ -1,6 +1,6 @@
 ---
 name: task
-description: How the coordinating session runs any piece of work on Glitch VPN — a feature, a fix, a change asked for by the person or taken from the backlog. Load it before planning or launching agents for a task, and whenever unsure what the next step of a task is.
+description: How the coordinating session runs any piece of work on Glitch — a feature, a fix, a change asked for by the person or taken from the backlog. Load it before planning or launching agents for a task, and whenever unsure what the next step of a task is.
 ---
 
 # Running a task

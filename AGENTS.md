@@ -3,7 +3,7 @@
 This file guides every coding agent that works in this repository. Claude Code reads it through
 `CLAUDE.md`; Codex and Antigravity read it as it stands.
 
-Glitch VPN is an open-source, local-first VPN client in the style of Happ, v2rayNG and Hiddify. There
+Glitch is an open-source, local-first VPN client in the style of Happ, v2rayNG and Hiddify. There
 is no backend, no account, no payments and no device registry: every server the app knows came from a
 subscription link or a config the user pasted. It runs on Android and Windows; Linux and macOS join
 after v1 (B-0190, B-0189) and iOS is a plausible later target, so no shared layer assumes any one

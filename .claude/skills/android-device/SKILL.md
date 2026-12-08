@@ -1,6 +1,6 @@
 ---
 name: android-device
-description: Installing, running and checking Glitch VPN on an Android phone or emulator over adb — the package ids, why flutter test -d and a clear lose the configs, screenshots, the VPN consent dialog, reading what the tunnel does, the emulator's ABI, and a section per vendor ROM for what it refuses (MIUI first). Load it before installing on, driving or measuring a phone or an emulator.
+description: Installing, running and checking Glitch on an Android phone or emulator over adb — the package ids, why flutter test -d and a clear lose the configs, screenshots, the VPN consent dialog, reading what the tunnel does, the emulator's ABI, and a section per vendor ROM for what it refuses (MIUI first). Load it before installing on, driving or measuring a phone or an emulator.
 ---
 
 # A phone or an emulator on adb

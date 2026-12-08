@@ -1,4 +1,4 @@
-<!-- ABOUT: What an agent checks of Glitch VPN through the product itself, alone on a developer's machine, after a
+<!-- ABOUT: What an agent checks of Glitch through the product itself, alone on a developer's machine, after a
 task merges. Each flow names its domains and needs, a setup, and sections that each show one part of the product. -->
 
 # Agent flows
@@ -51,7 +51,7 @@ named ones before walking Setup: one that needs another's work says so.
   adds a real subscription of its own, and never prints a config link, a key or a subscription address
   into its report. For subscription walks, use the local fake provider (`docs/qa/fake-provider.md`).
 - Leave the machine as found: disconnect what the flow connected, stop what it started, by its id, and
-  touch nothing it did not start — the installed Glitch VPN and its service included.
+  touch nothing it did not start — the installed Glitch and its service included.
 
 ## AF-01 The Windows app, from this commit
 
@@ -244,7 +244,7 @@ an older version and a newer version (bumped `versionCode` and `versionName`).
    and start the update to the newer APK through the app's update window (granting «Install unknown apps»
    if prompted and confirming Android's installer). Do not reopen the app after the install finishes.
 2. Wait 15 s (about 40 s on a TV, where the first start alone takes about 15 s) and check `adb shell dumpsys connectivity` and logcat.
-3. Enable «Always-on VPN» for Glitch VPN in Android's VPN settings, confirm it is connected, and repeat
+3. Enable «Always-on VPN» for Glitch in Android's VPN settings, confirm it is connected, and repeat
    the in-app update to a newer `versionCode` without reopening the app; check `dumpsys connectivity` and
    logcat after 15 s. Disable always-on VPN afterwards.
 

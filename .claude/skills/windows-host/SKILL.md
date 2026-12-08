@@ -1,6 +1,6 @@
 ---
 name: windows-host
-description: Working on Glitch VPN from a shell on Windows — Git Bash rewriting arguments, cmd eating characters on the way to dart and flutter, backslashes through quoting layers, CRLF, text outside the console's code page, accounts named by SID, building from one path only, the native-library lock between test runs, window sizes under DPI scaling, and the installed service. Load it before running anything on a Windows machine, and when a command there fails or does something other than it says.
+description: Working on Glitch from a shell on Windows — Git Bash rewriting arguments, cmd eating characters on the way to dart and flutter, backslashes through quoting layers, CRLF, text outside the console's code page, accounts named by SID, building from one path only, the native-library lock between test runs, window sizes under DPI scaling, and the installed service. Load it before running anything on a Windows machine, and when a command there fails or does something other than it says.
 ---
 
 # Working from a shell on Windows
@@ -87,7 +87,7 @@ at once is capped in `dart_test.yaml` (`docs/map/app-ui.md`, *Tests*).
 - `flutter run -d windows` builds and launches the app here. `flutter build windows --debug` writes
   `build\windows\x64\runner\Debug\glitch.exe` for a separate launch;
   running it is part of the work (AGENTS.md, *Environment*).
-- An installed Glitch VPN runs the `GlitchVpnCore` service from startup (`AGENTS.local.md` says
+- An installed Glitch runs the `GlitchVpnCore` service from startup (`AGENTS.local.md` says
   whether this machine has one). Look before starting anything —
   `Get-Process glitch -ErrorAction SilentlyContinue`, `Get-Service GlitchVpnCore` — and never stop,
   restart or reconfigure a service you did not start.

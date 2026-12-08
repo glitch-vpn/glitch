@@ -1,4 +1,4 @@
-<!-- ABOUT: What only a person can check of Glitch VPN: real networks, real providers, administrators, the store
+<!-- ABOUT: What only a person can check of Glitch: real networks, real providers, administrators, the store
 and taste. Each item names the domains that call for it, the steps a person follows and what to look for. -->
 
 # User checklists
@@ -51,7 +51,7 @@ No item here has been walked yet.
 ### UC-03 Elevation on a machine without the service
 
 - **Run after changes in:** platform, vpn
-- **Steps:** On a Windows account with no Glitch VPN service installed, start the app and connect.
+- **Steps:** On a Windows account with no Glitch service installed, start the app and connect.
   Accept the UAC prompt.
 - **Look for:** one prompt; the elevated app comes up and connects; the first process leaves without
   an error message.
