@@ -45,14 +45,13 @@ Future<void> runOneAutomaticConnect(Future<void> Function() connect) async {
 }
 
 /// Whether [reason] should connect. Always-on and a sticky restart connect
-/// as the system's own VPN starts. Boot and a replaced package connect when
-/// Connect on launch is on, or when a tunnel was left up. Nothing connects
+/// as the system's own VPN starts, whatever the switches say. Boot and a
+/// replaced package connect when Connect on launch is on. Nothing connects
 /// with no server, over a tunnel already up, or — for boot and update — after
 /// the user disconnected in this process.
 bool systemStartConnects({
   required VpnSystemStart reason,
   required bool connectOnLaunch,
-  required bool tunnelLeftUp,
   required bool hasServer,
   required bool tunnelAlreadyUp,
   required bool disconnectedByHand,
@@ -63,7 +62,7 @@ bool systemStartConnects({
       return true;
     case VpnSystemStart.boot || VpnSystemStart.update:
       if (disconnectedByHand) return false;
-      return connectOnLaunch || tunnelLeftUp;
+      return connectOnLaunch;
   }
 }
 
@@ -133,7 +132,6 @@ Future<void> _onVpnSystemStart(
     if (!systemStartConnects(
       reason: start,
       connectOnLaunch: preferences.connectOnLaunch,
-      tunnelLeftUp: preferences.tunnelLeftUp,
       hasServer: hasServer,
       tunnelAlreadyUp: tunnelUp,
       disconnectedByHand: disconnectedByHand,

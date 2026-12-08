@@ -23,14 +23,13 @@ void main() {
     () {
       for (final reason in VpnSystemStart.values) {
         for (final connectOnLaunch in [false, true]) {
-          for (final tunnelLeftUp in [false, true]) {
+          for (final startWithSystem in [false, true]) {
             for (final hasServer in [false, true]) {
               for (final tunnelAlreadyUp in [false, true]) {
                 for (final disconnectedByHand in [false, true]) {
                   final connects = systemStartConnects(
                     reason: reason,
                     connectOnLaunch: connectOnLaunch,
-                    tunnelLeftUp: tunnelLeftUp,
                     hasServer: hasServer,
                     tunnelAlreadyUp: tunnelAlreadyUp,
                     disconnectedByHand: disconnectedByHand,
@@ -41,16 +40,14 @@ void main() {
                   final expected =
                       hasServer &&
                       !tunnelAlreadyUp &&
-                      (sticky ||
-                          (!disconnectedByHand &&
-                              (connectOnLaunch || tunnelLeftUp)));
+                      (sticky || (!disconnectedByHand && connectOnLaunch));
                   expect(
                     connects,
                     expected,
                     reason:
-                        '$reason launch=$connectOnLaunch left=$tunnelLeftUp '
-                        'server=$hasServer up=$tunnelAlreadyUp '
-                        'hand=$disconnectedByHand',
+                        '$reason launch=$connectOnLaunch '
+                        'start=$startWithSystem server=$hasServer '
+                        'up=$tunnelAlreadyUp hand=$disconnectedByHand',
                   );
                 }
               }
@@ -110,14 +107,13 @@ void main() {
       expect(await connectFor(VpnSystemStart.alwaysOn), 0);
     });
 
-    test(
-      'declines a boot when neither switch nor a left tunnel asks for it',
-      () async {
-        await seedServer();
+    test('a boot does not connect when Connect on launch is off', () async {
+      await seedServer();
+      await container.read(settingsRepositoryProvider).setStartWithSystem(true);
 
-        expect(await connectFor(VpnSystemStart.boot), 0);
-      },
-    );
+      expect(await connectFor(VpnSystemStart.boot), 0);
+      expect(await connectFor(VpnSystemStart.update), 0);
+    });
 
     test('connects a boot when Connect on launch is on', () async {
       await seedServer();
@@ -126,9 +122,9 @@ void main() {
       expect(await connectFor(VpnSystemStart.boot), 1);
     });
 
-    test('connects an update when a tunnel was left up', () async {
+    test('connects an update when Connect on launch is on', () async {
       await seedServer();
-      await container.read(settingsRepositoryProvider).setTunnelLeftUp(true);
+      await container.read(settingsRepositoryProvider).setConnectOnLaunch(true);
 
       expect(await connectFor(VpnSystemStart.update), 1);
     });
@@ -163,14 +159,20 @@ void main() {
 
     test('Start automatically does not change the decision', () async {
       await seedServer();
-      await container.read(settingsRepositoryProvider).setTunnelLeftUp(true);
       final settings = container.read(settingsRepositoryProvider);
+      await settings.setConnectOnLaunch(true);
 
       await settings.setStartWithSystem(false);
       expect(await connectFor(VpnSystemStart.boot), 1);
 
       await settings.setStartWithSystem(true);
-      expect(await connectFor(VpnSystemStart.boot), 1);
+      expect(await connectFor(VpnSystemStart.update), 1);
+    });
+
+    test('a sticky restart connects with both switches off', () async {
+      await seedServer();
+
+      expect(await connectFor(VpnSystemStart.restart), 1);
     });
 
     test('declines when the core does not start', () async {
