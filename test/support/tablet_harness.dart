@@ -17,6 +17,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart'
     show ProviderGroupKey;
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/tablet/tablet_home.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -131,6 +132,14 @@ Future<FakeVpnService> pumpTabletPage(
   ShellDestination destination,
   Widget page, {
   List<Override> extraOverrides = const [],
+
+  /// Applied after the page's own preferences, so a frame can replace them.
+  /// A provider the page already overrides cannot be named here again.
+  List<Override> overPage = const [],
+
+  /// The preferences the page draws. The page's own otherwise, with this
+  /// variant's theme.
+  AppPreferences? storedPreferences,
   AppLocale locale = AppLocale.en,
   Size? size,
   bool keyboard = false,
@@ -160,12 +169,14 @@ Future<FakeVpnService> pumpTabletPage(
       subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
       preferencesProvider.overrideWith(
         (ref) => Stream.value(
-          preferences(
-            themeMode: variant.mode,
-            lightPalette: LightPalette.neutral,
-          ),
+          storedPreferences ??
+              preferences(
+                themeMode: variant.mode,
+                lightPalette: LightPalette.neutral,
+              ),
         ),
       ),
+      ...overPage,
     ],
     // The system setting `reduceMotion(tester)` set above stands, so the
     // provider is left alone.

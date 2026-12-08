@@ -26,7 +26,10 @@ import 'package:glitch_vpn/features/settings/application/geo_settings_controller
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/application/settings_section.dart';
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
+import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/app/shell/tablet_shell.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
+import 'package:glitch_vpn/features/settings/presentation/tablet_settings.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnBatteryState, VpnEngine;
 
@@ -38,6 +41,7 @@ import '../support/fixtures.dart';
 import '../support/geo_settings_host.dart';
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
+import '../support/tablet_harness.dart';
 import '../support/routing_fixtures.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_settings_harness.dart';
@@ -98,25 +102,33 @@ List<Override> _settingsOverrides(
   bool? notifications = true,
   XiaomiAutostart? xiaomi,
   bool found = false,
+
+  /// The tablet page already overrides the kill switch, the subscription list,
+  /// the preferences and the group list. Naming them again is refused.
+  bool tabletPage = false,
 }) => [
   shellModeProvider.overrideWithValue(shell),
   deviceShellProvider.overrideWithValue(shell),
-  systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(false)),
+  if (!tabletPage)
+    systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(false)),
   systemConsentsProvider.overrideWithValue(
     FakeSystemConsents(offersStatusNotification: false),
   ),
-  subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
-  configGroupsProvider.overrideWith((ref) => Stream.value(sampleProviders())),
-  preferencesProvider.overrideWith(
-    (ref) => Stream.value(
-      preferences(
-        themeMode: variant.mode,
-        lightPalette: LightPalette.neutral,
-        startWithSystem: start,
-        connectOnLaunch: launch,
+  if (!tabletPage)
+    subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+  if (!tabletPage)
+    configGroupsProvider.overrideWith((ref) => Stream.value(sampleProviders())),
+  if (!tabletPage)
+    preferencesProvider.overrideWith(
+      (ref) => Stream.value(
+        preferences(
+          themeMode: variant.mode,
+          lightPalette: LightPalette.neutral,
+          startWithSystem: start,
+          connectOnLaunch: launch,
+        ),
       ),
     ),
-  ),
   routingControllerProvider.overrideWith(
     () => StaticRoutingController(
       RoutingState(
@@ -178,6 +190,38 @@ void main() {
     bool found = false,
     String anchor = 'CONNECTION',
   }) async {
+    if (mode == ShellMode.tablet) {
+      await pumpTabletPage(
+        tester,
+        variant,
+        ShellDestination.settings,
+        const TabletPage(
+          lead: TabletSettingsSections(),
+          main: TabletSettingsDetail(),
+        ),
+        storedPreferences: preferences(
+          themeMode: variant.mode,
+          lightPalette: LightPalette.neutral,
+          startWithSystem: start,
+          connectOnLaunch: launch,
+        ),
+        overPage: _settingsOverrides(
+          variant,
+          mode,
+          start: start,
+          launch: launch,
+          vpn: vpn,
+          battery: battery,
+          notifications: notifications,
+          xiaomi: xiaomi,
+          found: found,
+          tabletPage: true,
+        ),
+      );
+      await tester.ensureVisible(find.text(anchor));
+      await pumpFrames(tester);
+      return;
+    }
     await pumpScreen(
       tester,
       framed(const SettingsScreen()),
