@@ -79,7 +79,7 @@ Headless agy refuses any command its user settings do not allow, and a refusal e
 `--settings` replaces those settings instead of adding to them, so leave it out. The brief lists the commands the role
 may run, one per call: a compound command (`;`, `&&`, a pipe) matches no rule, and a command holding `<`, `>`, `$` or a
 backtick is refused too — inside quotes as well, so a `go test -run "A|B"` that joins two tests ends the run; the brief
-asks for one test name per `-run`. Dart is full of `<` and `>`, so the brief tells the agent to search code with its own file
+asks for one test name per `-run`. The git rules match the subcommand right after `git`, so `git -C <path> diff` is refused while `git diff` in the working directory passes; a reviewer of another repository's branch gets the diff written to a file in its scratch folder and reads it with its file tools (8 Dec 2026). Dart is full of `<` and `>`, so the brief tells the agent to search code with its own file
 tools, never `git grep` or a shell search. A commit message goes with `-m` flags, since agy writes only inside the
 directories its settings name.
 
