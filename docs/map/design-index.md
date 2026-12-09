@@ -15,29 +15,29 @@ it, `built` with its golden, or `unmarked`; only approved and built bind the cod
 In the registry's order: the system's sections S, then the cards F. A card a generator writes names it: change
 that generator in `tool/design/cards/` and run `apply.py`, never the card's file.
 
-- **S1** `design/ui-kit/palette.jsx:41` — Палитра — роли × 4 темы
-- **S2** `design/ui-kit/type.jsx:32` — Типографика, геометрия, иконки, переносы
-- **S3** `design/ui-kit/themes.jsx:11` — Один экран в четырёх темах — главная, подключено
-- **F1** `design/ui-kit/buttons.jsx:58` — Кнопки — 7 типов × 6 состояний, «скопировано», compact, размеры десктопа; icon-btn ghost и tonal
-- **F2** `design/ui-kit/fields.jsx:84` — Поля ввода — 5 типов × 7 состояний, search десктопа и compact; config переносится по токенам и растёт с содержимым, редактор конфига нумерует строки и подсвечивает INI, YAML и JSON, в одну строку — только короткое значение, которое влезает целиком
-- **F3** `design/ui-kit/toggles.jsx:23` — Тоглер, чекбокс и радио
-- **F16** `design/ui-kit/toggler-motion.jsx:4` — Тоглер — анимация; written by `tool/design/cards/f16.py`
-- **F4** `design/ui-kit/connect-button.jsx:25` — connect-btn — маскот из кода расширения
-- **F5** `design/ui-kit/cards.jsx:33` — Карточки, строки списка, навигация, сообщения
-- **F17** `design/ui-kit/bottom-nav-motion.jsx:4` — Нижнее меню — анимация; written by `tool/design/cards/f17.py`
-- **F6** `design/ui-kit/sheet.jsx:4` — Sheet — анатомия, виды, ограничения; written by `tool/design/cards/f6.py`
-- **F7** `design/ui-kit/long-names.jsx:14` — Длинные имена — устройство и сервер
-- **F8** `design/ui-kit/notification-components.jsx:3` — Уведомления — компоненты
-- **F9** `design/ui-kit/notification-placement.jsx:3` — Уведомления — положение и стек
-- **F10** `design/ui-kit/notification-behaviour.jsx:3` — Уведомления — интеракции и поведение
-- **F11** `design/ui-kit/notification-motion.jsx:3` — Уведомления — анимации
-- **F12** `design/ui-kit/drawer.jsx:4` — Drawer — правая панель на десктопе приложения: анатомия, виды, ограничения; written by `tool/design/cards/f12.py`
-- **F13** `design/ui-kit/dialog.jsx:4` — Dialog — анатомия, виды, ограничения; written by `tool/design/cards/f13.py`
-- **F14** `design/ui-kit/container-motion.jsx:4` — Контейнеры — анимации; written by `tool/design/cards/f14.py`
-- **F15** `design/ui-kit/code-field.jsx:4` — Поле кода — авторизация и 2FA; written by `tool/design/cards/f15.py`
-- **F18** `design/ui-kit/menu.jsx:4` — Меню ⋮ — анатомия, виды, ограничения; written by `tool/design/cards/f18.py`
-- **F19** `design/ui-kit/settings-group.jsx:4` — Группа настроек — блок секции, строки, высокая строка, строка-значение, строка-сводка, состояния; written by `tool/design/cards/f19.py`
-- **F20** `design/ui-kit/camera.jsx:4` — Камера — шторка «Scan QR code»: изображение, рамка наведения, строка сообщения, нет доступа; written by `tool/design/cards/f20.py`
+- **S1** `design/ui-kit/palette.jsx:41` — Palette — roles × 4 themes
+- **S2** `design/ui-kit/type.jsx:32` — Type, geometry, icons, wrapping
+- **S3** `design/ui-kit/themes.jsx:11` — One screen in four themes — home, connected
+- **F1** `design/ui-kit/buttons.jsx:58` — Buttons — 7 types × 6 states, “copied”, compact, desktop sizes; icon-btn ghost and tonal
+- **F2** `design/ui-kit/fields.jsx:84` — Fields — 5 types × 7 states, desktop search and compact; config wraps on tokens and grows with its content, the config editor numbers lines and highlights INI, YAML and JSON, one line — only a short value that fits whole
+- **F3** `design/ui-kit/toggles.jsx:23` — Toggler, checkbox and radio
+- **F16** `design/ui-kit/toggler-motion.jsx:4` — Toggler — motion; written by `tool/design/cards/f16.py`
+- **F4** `design/ui-kit/connect-button.jsx:25` — connect-btn — the mascot from the extension's code
+- **F5** `design/ui-kit/cards.jsx:33` — Cards, list rows, navigation, messages
+- **F17** `design/ui-kit/bottom-nav-motion.jsx:4` — Bottom nav — motion; written by `tool/design/cards/f17.py`
+- **F6** `design/ui-kit/sheet.jsx:4` — Sheet — anatomy, kinds, limits; written by `tool/design/cards/f6.py`
+- **F7** `design/ui-kit/long-names.jsx:14` — Long names — device and server
+- **F8** `design/ui-kit/notification-components.jsx:3` — Notifications — components
+- **F9** `design/ui-kit/notification-placement.jsx:3` — Notifications — placement and stack
+- **F10** `design/ui-kit/notification-behaviour.jsx:3` — Notifications — interactions and behaviour
+- **F11** `design/ui-kit/notification-motion.jsx:3` — Notifications — motion
+- **F12** `design/ui-kit/drawer.jsx:4` — Drawer — the app desktop's right panel: anatomy, kinds, limits; written by `tool/design/cards/f12.py`
+- **F13** `design/ui-kit/dialog.jsx:4` — Dialog — anatomy, kinds, limits; written by `tool/design/cards/f13.py`
+- **F14** `design/ui-kit/container-motion.jsx:4` — Containers — motion; written by `tool/design/cards/f14.py`
+- **F15** `design/ui-kit/code-field.jsx:4` — Code field — sign-in and 2FA; written by `tool/design/cards/f15.py`
+- **F18** `design/ui-kit/menu.jsx:4` — Menu ⋮ — anatomy, kinds, limits; written by `tool/design/cards/f18.py`
+- **F19** `design/ui-kit/settings-group.jsx:4` — Settings group — section block, rows, tall row, value row, summary row, states; written by `tool/design/cards/f19.py`
+- **F20** `design/ui-kit/camera.jsx:4` — Camera — “Scan QR code” sheet: image, aim frame, message line, no access; written by `tool/design/cards/f20.py`
 
 ## Cards
 

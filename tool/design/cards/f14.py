@@ -146,16 +146,16 @@ def t_reduced():
 
 
 ROWS = [
-    ('sheet · вход', 'translateY 100% → 0, скрим opacity 0 → 1', '300ms', 'ease-out', 'открыли шторку', 'F6'),
-    ('sheet · выход', 'translateY → 100%, скрим → 0', '200ms', 'ease-in', '×, скрим, Esc', 'новое'),
-    ('sheet · свайп', 'идёт за пальцем 1:1; отпустили дальше 30% или быстрый флик → выход, иначе назад', 'назад 200ms', 'ease-out', 'драг за ручку', 'F6 + новое'),
-    ('sheet · шаг', 'контент — crossfade по opacity, высота плавно к новому контенту', '200ms', 'ease-out', 'следующий шаг степпера', 'новое'),
-    ('drawer · вход', 'translateX 100% → 0, скрим 0 → 1', '200ms', 'cubic-bezier(.32,.72,0,1)', 'открыли drawer', 'расширение: PANEL_MOTION_MS = 200'),
-    ('drawer · выход', 'translateX → 100%, скрим → 0', '200ms', 'cubic-bezier(.32,.72,0,1)', '×, Esc, клик по скриму', 'расширение: PANEL_MOTION_MS = 200'),
-    ('диалог · вход', 'скрим opacity 0 → 1, карточка scale .96 → 1 + opacity', '200ms', 'ease-out', 'деструктивное действие; поверх sheet или drawer — так же', 'F11 баннер · BANNER_MOTION_MS = 200'),
-    ('диалог · выход', 'скрим → 0, карточка opacity → 0', '150ms', 'ease-in', '«Отмена», глагол, Esc', 'новое'),
-    ('скрим', 'только opacity, без blur', 'как контейнер', 'как контейнер', 'любой sheet, drawer, диалог', 'blur дорогой по CPU'),
-    ('reduced motion', 'любой сдвиг и scale становится opacity', '150ms', '—', 'prefers-reduced-motion', 'F11'),
+    ('sheet · in', 'translateY 100% → 0, scrim opacity 0 → 1', '300ms', 'ease-out', 'the sheet opened', 'F6'),
+    ('sheet · out', 'translateY → 100%, scrim → 0', '200ms', 'ease-in', '×, scrim, Esc', 'new'),
+    ('sheet · swipe', 'follows the finger 1:1; release past 30% or a fast flick → out, else back', 'back 200ms', 'ease-out', 'drag on the handle', 'F6 + new'),
+    ('sheet · step', 'content crossfades by opacity, height eases to the new content', '200ms', 'ease-out', 'the stepper’s next step', 'new'),
+    ('drawer · in', 'translateX 100% → 0, scrim 0 → 1', '200ms', 'cubic-bezier(.32,.72,0,1)', 'the drawer opened', 'extension: PANEL_MOTION_MS = 200'),
+    ('drawer · out', 'translateX → 100%, scrim → 0', '200ms', 'cubic-bezier(.32,.72,0,1)', '×, Esc, a click on the scrim', 'extension: PANEL_MOTION_MS = 200'),
+    ('dialog · in', 'scrim opacity 0 → 1, card scale .96 → 1 + opacity', '200ms', 'ease-out', 'a destructive action; the same over a sheet or a drawer', 'F11 banner · BANNER_MOTION_MS = 200'),
+    ('dialog · out', 'scrim → 0, card opacity → 0', '150ms', 'ease-in', 'Cancel, the verb, Esc', 'new'),
+    ('scrim', 'opacity only, no blur', 'as the container', 'as the container', 'any sheet, drawer, dialog', 'blur is costly on the CPU'),
+    ('reduced motion', 'any shift and any scale becomes opacity', '150ms', '—', 'prefers-reduced-motion', 'F11'),
 ]
 
 
@@ -163,7 +163,7 @@ def timing_table():
     hcell = (f'padding:8px 8px 8px 0;border-bottom:1px solid var(--surface3);font:500 12px/16px {TEK};letter-spacing:0.08em;'
              f'color:var(--muted-fg);text-transform:uppercase;padding-top:16px;')
     cell = 'padding:8px 8px 8px 0;border-bottom:1px solid var(--surface3);'
-    out = ''.join(f'<span style="{hcell}">{h}</span>' for h in ('элемент', 'что меняется', 'время', 'кривая', 'когда', 'источник'))
+    out = ''.join(f'<span style="{hcell}">{h}</span>' for h in ('element', 'what changes', 'time', 'curve', 'when', 'source'))
     for element, what, time, curve, when, source in ROWS:
         out += (f'<span style="{cell}font:400 12px/16px {MONO};color:var(--fg);">{element}</span>'
                 f'<span style="{cell}font:400 12px/16px {FIRA};color:var(--strong-muted);">{what}</span>'
@@ -177,20 +177,20 @@ def timing_table():
 
 def build():
     tiles = ''.join([
-        tile('sheet · открытие / закрытие', t_sheet()),
-        tile('sheet · свайп вниз', t_swipe()),
-        tile('sheet · смена шага', t_step()),
+        tile('sheet · open / close', t_sheet()),
+        tile('sheet · swipe down', t_swipe()),
+        tile('sheet · step change', t_step()),
         tile('drawer · 200 / 200ms', t_drawer()),
-        tile('диалог поверх drawer', t_dialog_over_drawer()),
-        tile('диалог · открытие / закрытие', t_dialog()),
-        tile('скрим · только opacity', t_scrim()),
-        tile('reduced motion · только opacity', t_reduced()),
+        tile('dialog over a drawer', t_dialog_over_drawer()),
+        tile('dialog · open / close', t_dialog()),
+        tile('scrim · opacity only', t_scrim()),
+        tile('reduced motion · opacity only', t_reduced()),
     ])
     grid = f'<div style="display:grid;grid-template-columns:repeat(4,240px);gap:16px 24px;">{tiles}</div>'
     body = grid + '\n' + timing_table() + '\n' + notes([
-        ('Демо', 'Петли идут по кругу, чтобы движение было видно. В продукте каждое движение — один проход по событию. '
-                 'Пилюля «Glitch: пауза» эти CSS-петли не останавливает — так же, как петли F11.'),
-        ('Новое', 'Источник «новое» — движения, которых нет ни в F6, ни в F11: выход шторки, свайп, смена шага, выход диалога.'),
-        ('Скрим', 'Плоский overlay, меняется только opacity. Blur нет нигде — ни в скриме, ни в контейнерах.'),
+        ('Demo', 'The loops run in a circle so the motion stays visible. In the product each motion is one pass on an event. '
+                 'The “Glitch: pause” pill does not stop these CSS loops — the same as the F11 loops.'),
+        ('New', 'A source of “new” is motion that is in neither F6 nor F11: the sheet leaving, the swipe, the step change, the dialog leaving.'),
+        ('Scrim', 'A flat overlay; only opacity changes. There is no blur anywhere — not on the scrim, not on the containers.'),
     ])
     return card(1120, body)

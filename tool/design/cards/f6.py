@@ -9,7 +9,7 @@ PANEL = 'background:var(--surface);box-shadow:inset 0 0 0 1px var(--border),inse
 
 
 def nav_pill():
-    tabs = [('home', True, 'Главная'), ('hard_drive', False, ''), ('settings', False, ''), ('account_circle', False, '')]
+    tabs = [('home', True, 'Home'), ('hard_drive', False, ''), ('settings', False, ''), ('account_circle', False, '')]
     items = ''
     for name, active, label in tabs:
         if active:
@@ -47,61 +47,61 @@ def anatomy():
         f'<div style="width:48px;height:4px;border-radius:999px;background:var(--divider);opacity:0.8;align-self:center;flex-shrink:0;"></div>'
         f'<div style="min-height:32px;display:flex;align-items:center;gap:8px;flex-shrink:0;">'
         f'<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{glyph("timer_off", 16, "var(--warning-mark)")}</div>'
-        f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);">Пробный период закончился</span>{icon_btn()}</div>'
+        f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);">Free trial has ended</span>{icon_btn()}</div>'
         f'<div style="flex:1;min-height:0;position:relative;overflow:hidden;">'
         f'<div style="display:flex;flex-direction:column;gap:8px;">'
-        f'<span style="font:400 14px/20px {FIRA};color:var(--muted-fg);">Оформите подписку, чтобы продолжить пользоваться премиум-функциями: все серверы, белый список, до 5 устройств.</span>'
+        f'<span style="font:400 14px/20px {FIRA};color:var(--muted-fg);">Subscribe to keep the premium features: every server, a whitelist, up to 5 devices.</span>'
         f'{rows}</div>'
         f'<div style="position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(to top,var(--surface),transparent);"></div></div>'
-        f'{primary("Смотреть тарифные планы")}'
+        f'{primary("View plans")}'
         f'</div>')
     frame = (f'<div style="position:absolute;left:32px;top:24px;width:360px;height:600px;border-radius:16px;overflow:hidden;'
              f'background:var(--bg);box-shadow:0 0 0 1px var(--border);">{popup_home()}'
              f'<div style="position:absolute;inset:0;{SCRIM}"></div>{sheet}</div>')
     zones = zone(45, 166, 334, 38) + zone(45, 210, 334, 349) + zone(45, 565, 334, 46)
     marks = callouts([
-        (328, 54, 44, 'scrim', 'overlay, плоский, без blur · нижняя навигация уходит под него'),
-        (236, 154, 92, 'handle', '48×4 · радиус full · divider 80% · 8 от верха, по центру'),
-        (212, 176, 140, 'title', 'title 16/24 · fg · переносится, до 2 строк, не обрезается'),
-        (376, 185, 186, 'close', 'F1 ghost icon-btn 32 · close · без заливки и кольца · в браузере и на десктопе всегда, на телефоне нет'),
-        (379, 204, 236, 'header', 'min-height 32 · иконка 16 в боксе 32, цвет по смыслу'),
-        (392, 290, 296, 'panel', 'surface · радиус 24 сверху · ring 1 border + inset 1 divider сверху · без тени · padding 8 16 16 · gap 12 · max 80%: 480 из 600'),
-        (379, 384, 396, 'body', 'по контенту; больше max — скролл внутри, шапка на месте, снизу fade 36 в surface'),
-        (379, 588, 588, 'footer', 'действия — последнее в контенте; при скролле закреплены внизу · ширина = внутренняя ширина панели'),
+        (328, 54, 44, 'scrim', 'overlay, flat, no blur · bottom nav goes under it'),
+        (236, 154, 92, 'handle', '48×4 · radius full · divider 80% · 8 from the top, centred'),
+        (212, 176, 140, 'title', 'title 16/24 · fg · wraps, up to 2 lines, never cut'),
+        (376, 185, 186, 'close', 'F1 ghost icon-btn 32 · close · no fill or ring · browser and desktop always, phone never'),
+        (379, 204, 236, 'header', 'min-height 32 · icon 16 in a 32 box, color by role'),
+        (392, 290, 296, 'panel', 'surface · radius 24 on top · ring 1 border + inset 1 divider on top · no shadow · padding 8 16 16 · gap 12 · max 80%: 480 of 600'),
+        (379, 384, 396, 'body', 'by content; past max, scroll inside, header stays, fade 36 to surface below'),
+        (379, 588, 588, 'footer', 'actions last in content; pinned below while scrolling · width = panel inner width'),
     ], 440, 264, 648)
     stage = (f'<div style="position:relative;width:720px;height:648px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{frame}{zones}{marks}</div>')
-    return section('Анатомия · Extension New C3, попап 360 × 600', stage)
+    return section('Anatomy · Extension New C3, popup 360 × 600', stage)
 
 
 def constraints():
     table = ctable([
-        ('when', ['Всё, кроме подтверждений: чтение, форма, выбор, шаги. Деструктивное действие или подтверждение ухода из приложения → диалог (F13, нейтральный вариант).']),
-        ('height', ['По контенту. Максимум 80% экрана: попап 480 из 600, телефон 675 из 844.']),
-        ('width', ['Во всю ширину колонки приложения: 360 в попапе, 390 на телефоне. Панель не шире 500.']),
-        ('title', ['Переносится, до 2 строк, никогда не обрезается.',
-                   f'Попап 360, шапка с иконкой и ×, заголовок 248 = 360 − 2 × 16 − иконка 40 − × 40: {budget_text(248)}.',
-                   f'Телефон 390, шапка с иконкой без ×, заголовок 318 = 390 − 2 × 16 − иконка 40: {budget_text(318)}.',
-                   'Локализованные заголовки подбираются под бюджет.']),
-        ('close', ['Тап по скриму, Esc, свайп вниз за ручку больше 30% высоты.',
-                   '× — по платформе: в браузере и на десктопе шторка всегда с ×, поэтому попап расширения его держит. На телефоне × нет — свайп, back или скрим. Мобильный UI, запущенный на десктопе, тоже получает ×.']),
-        ('exit', ['Закрытие после полезной незавершённой работы — ссылка вставлена и проверена, серверы получены, «Add» не нажат — любым способом открывает F13 «Прервать добавление?». Без такой работы шторка закрывается сразу.']),
-        ('stacking', ['Одна шторка за раз; новая заменяет текущую.',
-                      'Степпер меняет контент внутри той же шторки; высота анимируется.',
-                      'Шаг вглубь (провайдер → его серверы, Cross-platform K11) тоже меняет контент той же шторки: перед заголовком встаёт ← — F1 icon-btn arrow_back, как в F12, на месте иконки, если она была; ← возвращает прежний контент.',
-                      'Поверх шторки может открыться диалог (F13); шторка остаётся под его скримом.']),
-        ('focus', ['На первое поле, иначе на главную кнопку. Tab не выходит за шторку.']),
-        ('motion', ['См. F14.']),
+        ('when', ['Everything but confirmations: reading, a form, a choice, steps. A destructive action, or confirming that you are leaving the app, → dialog (F13, the neutral kind).']),
+        ('height', ['By content. At most 80% of the screen: popup 480 of 600, phone 675 of 844.']),
+        ('width', ['The full width of the app column: 360 in the popup, 390 on the phone. The panel is never wider than 500.']),
+        ('title', ['Wraps, up to 2 lines, never cut.',
+                   f'Popup 360, header with an icon and ×, title 248 = 360 − 2 × 16 − icon 40 − × 40: {budget_text(248)}.',
+                   f'Phone 390, header with an icon and no ×, title 318 = 390 − 2 × 16 − icon 40: {budget_text(318)}.',
+                   'Localized titles are written to the budget.']),
+        ('close', ['A tap on the scrim, Esc, a swipe down on the handle past 30% of the height.',
+                   '× follows the platform: in the browser and on desktop a sheet always has ×, so the extension popup keeps it. The phone has no × — swipe, back, or the scrim. Mobile UI running on desktop gets × too.']),
+        ('exit', ['Closing after useful unfinished work — the link is in and checked, the servers are in, “Add” was not pressed — opens F13 “Stop adding?” whichever way it closes. With no such work the sheet closes at once.']),
+        ('stacking', ['One sheet at a time; a new one replaces the current one.',
+                      'A stepper changes the content inside the same sheet; the height animates.',
+                      'A step inward (a provider → its servers, Cross-platform K11) also changes that sheet’s content: ← goes in front of the title — an F1 icon-btn arrow_back, as in F12, in the icon’s place when there was one; ← brings the previous content back.',
+                      'A dialog (F13) can open over the sheet; the sheet stays under its scrim.']),
+        ('focus', ['On the first field, otherwise on the primary button. Tab does not leave the sheet.']),
+        ('motion', ['See F14.']),
     ])
-    platforms = ptable(['где', 'ширина', 'максимум', '×'], [
-        ['попап 360×600', '360', '480 (80%)', 'есть'],
-        ['мобильное 390×844', '390', '675 (80%)', 'нет'],
-        ['десктоп 744 / 1180', 'шторки нет → drawer (F12)', '—', '—'],
-        ['планшет, альбомный', 'шторки нет → drawer (F12) touch', '—', '—'],
-        ['планшет, портрет', '500, по центру экрана', '80%', 'нет'],
+    platforms = ptable(['where', 'width', 'max', '×'], [
+        ['popup 360×600', '360', '480 (80%)', 'yes'],
+        ['phone 390×844', '390', '675 (80%)', 'no'],
+        ['desktop 744 / 1180', 'no sheet → drawer (F12)', '—', '—'],
+        ['tablet, landscape', 'no sheet → drawer (F12) touch', '—', '—'],
+        ['tablet, portrait', '500, centred on the screen', '80%', 'no'],
     ], '152px minmax(0,1fr) 96px 56px')
     return (f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px;">'
-            f'{section("Ограничения", table)}{section("Платформы", platforms)}</div>')
+            f'{section("Limits", table)}{section("Platforms", platforms)}</div>')
 
 
 def thumb(sheet_h, inner, phone=False):
@@ -170,20 +170,20 @@ def kinds():
                    + f'<div style="display:flex;gap:4px;justify-content:center;">{stars}</div>{store}'
                    + f'<div style="display:flex;justify-content:center;">{bar("40%", 5, "var(--muted-fg)")}</div>')
     grid = (f'<div style="display:flex;justify-content:space-between;">'
-            + kind(info, 'Инфо / промо', 'Extension New C1, C2, C3, C4')
-            + kind(choice, 'Выбор', 'Extension New D6 · тема')
-            + kind(form, 'Форма', 'Extension New D5 · отключение 2FA')
-            + kind(stepper, 'Степпер · телефон, без ×', 'Cross-platform AM1–AM6')
-            + kind(review, 'Отзыв', 'Extension New C5 · звёзды и магазины')
+            + kind(info, 'Info / promo', 'Extension New C1, C2, C3, C4')
+            + kind(choice, 'Choice', 'Extension New D6 · theme')
+            + kind(form, 'Form', 'Extension New D5 · turn off 2FA')
+            + kind(stepper, 'Stepper · phone, no ×', 'Cross-platform AM1–AM6')
+            + kind(review, 'Review', 'Extension New C5 · stars and stores')
             + '</div>')
-    return section('Виды', grid)
+    return section('Kinds', grid)
 
 
 def build():
     top = f'<div style="display:flex;gap:32px;align-items:flex-start;">{anatomy()}{constraints()}</div>'
     titles = title_band([
-        ('попап 360 · шторка с иконкой и ×', 360, 16, '24px 24px 0 0', ('icon', 'timer_off'), True, 'Пробный период закончился — оформите подписку'),
-        ('телефон 390 · шторка с иконкой без ×', 390, 16, '24px 24px 0 0', ('icon', 'vpn_lock'), False, 'Подписка добавлена: серверы появятся в списке после обновления'),
+        ('popup 360 · sheet with an icon and ×', 360, 16, '24px 24px 0 0', ('icon', 'timer_off'), True, 'Free trial ended — subscribe to keep Glitch'),
+        ('phone 390 · sheet with an icon, no ×', 390, 16, '24px 24px 0 0', ('icon', 'vpn_lock'), False, 'Subscription added: servers show in the list after Update'),
     ])
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>')

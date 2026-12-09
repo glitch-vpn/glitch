@@ -66,37 +66,37 @@ def anatomy():
     frame = (f'<div style="position:absolute;left:24px;top:24px;width:432px;height:280px;box-sizing:border-box;padding:16px;border-radius:8px;'
              f'background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);display:flex;flex-direction:column;gap:8px;">{body}</div>{menu}')
     marks = callouts([
-        (68, 68, 40, 'anchor', 'more_vert 16 в боксе 32 · пока меню открыто — muted-fg'),
-        (60, 86, 100, 'отступ 4', 'под якорем, левым краем по якорю'),
-        (212, 100, 168, 'panel', 'surface2 · ring 1 border · радиус 12 · padding 4 · без тени · 160–280, по содержимому'),
-        (206, 116, 248, 'item 48', 'телефон 48 · десктоп 32 · padding 0 12 · радиус 8 · иконка 16, gap 12 · label 14/20'),
-        (206, 164, 312, 'hover', 'surface3 · pressed — border · focus — кольцо F1'),
-        (206, 308, 376, 'destructive', 'всегда последний · иконка и подпись danger · открывает F13'),
+        (68, 68, 40, 'anchor', 'more_vert 16 in a 32 box · muted-fg while open'),
+        (60, 86, 100, 'gap 4', 'under the anchor, left edge on the anchor'),
+        (212, 100, 168, 'panel', 'surface2 · ring 1 border · radius 12 · padding 4 · no shadow · 160–280, by content'),
+        (206, 116, 248, 'item 48', 'phone 48 · desktop 32 · padding 0 12 · radius 8 · icon 16, gap 12 · label 14/20'),
+        (206, 164, 312, 'hover', 'surface3 · pressed — border · focus — F1 ring'),
+        (206, 308, 376, 'destructive', 'always last · icon and label in danger · opens F13'),
     ], 488, 216, 456)
     stage = (f'<div style="position:relative;width:720px;height:456px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{frame}{marks}</div>')
-    return section('Анатомия · опции провайдера, K10 «Выбор провайдера», телефон', stage)
+    return section('Anatomy · provider options, K10 “Choose a provider”, phone', stage)
 
 
 def constraints():
-    return section('Ограничения', ctable([
-        ('when', ['Действия над строкой, к которой привязан ⋮: провайдер, свои конфиги, сервер, устройство расширения.',
-                  'У сервера то же меню открывают долгое нажатие на строку (телефон, планшет) и правый клик (десктоп): тогда панель встаёт под строкой, правым краем по её кнопкам.']),
-        ('anchor', ['Глиф more_vert 16 в боксе 32. Пока меню открыто, глиф muted-fg.']),
-        ('place', ['Под якорем, в 4 от него, левым краем по якорю.',
-                   'Нет места снизу — вверх, в 4 над якорем. Пересекло бы правый край контейнера — правым краем по якорю.']),
-        ('panel', ['surface2, кольцо 1px border, радиус 12, padding 4. Без тени: тень только у нав-пилюли и тостов.',
-                   'Ширина по содержимому, от 160 до 280.']),
-        ('item', ['48 на телефоне, 32 на десктопе. padding 0 12, радиус 8. Иконка 16, gap 12, подпись label 14/20.',
-                  'hover — surface3, pressed — border, focus — кольцо F1 (2px focus = strong-muted, offset 2).']),
-        ('destructive', ['Всегда последний. Иконка и подпись danger.',
-                         'Открывает диалог F13: из самого меню ничего не удаляется.']),
-        ('choice', ['Панель открытого селекта K14 (язык, отпечаток TLS): у текущего пункта справа check 16 accent-green.',
+    return section('Limits', ctable([
+        ('when', ['Actions for the row the ⋮ belongs to: a provider, your own configs, a server, an extension device.',
+                  'A server opens the same menu on a long press of the row (phone, tablet) and on a right click (desktop): the panel then sits under the row, its right edge on the row’s buttons.']),
+        ('anchor', ['The more_vert glyph, 16, in a box of 32. While the menu is open the glyph is muted-fg.']),
+        ('place', ['Under the anchor, 4 away from it, left edge on the anchor.',
+                   'No room below — it goes up, 4 above the anchor. If it would cross the container’s right edge, its right edge sits on the anchor.']),
+        ('panel', ['surface2, a 1px border ring, radius 12, padding 4. No shadow: a shadow belongs only to the nav pill and to toasts.',
+                   'Width follows the content, from 160 to 280.']),
+        ('item', ['48 on the phone, 32 on desktop. padding 0 12, radius 8. Icon 16, gap 12, label 14/20.',
+                  'hover — surface3, pressed — border, focus — the F1 ring (2px focus = strong-muted, offset 2).']),
+        ('destructive', ['Always last. Icon and label in danger.',
+                         'It opens dialog F13: the menu itself deletes nothing.']),
+        ('choice', ['The panel of an open K14 select (language, TLS fingerprint): the current item has a check 16 accent-green on the right.',
                     ]),
-        ('close', ['Выбор пункта, клик снаружи, Esc.']),
-        ('keys', ['Стрелки двигают фокус, Enter выбирает.']),
-        ('motion', ['Появление: opacity и scale .96 → 1 от угла якоря, 150ms ease-out.',
-                    'Скрытие: opacity, 100ms ease-in. Источник — новое.']),
+        ('close', ['Choosing an item, a click outside, Esc.']),
+        ('keys', ['The arrows move focus, Enter chooses.']),
+        ('motion', ['In: opacity and scale .96 → 1 from the anchor’s corner, 150ms ease-out.',
+                    'Out: opacity, 100ms ease-in. The source is new.']),
     ], key_width=88))
 
 
@@ -107,9 +107,9 @@ def state_row(platform, height):
         ('calm', at('account_circle', 'Account')),
         ('hover · surface3', at('account_circle', 'Account', 'hover')),
         ('pressed · border', at('account_circle', 'Account', 'pressed')),
-        ('focus · кольцо F1', at('account_circle', 'Account', 'focus')),
+        ('focus · F1 ring', at('account_circle', 'Account', 'focus')),
         ('destructive · danger', at('delete_forever', 'Delete', destructive=True)),
-        ('choice · текущая', at(None, 'Least ping', checked=True)),
+        ('choice · current', at(None, 'Least ping', checked=True)),
     ]
     cells = ''.join(
         f'<div style="display:flex;flex-direction:column;gap:8px;width:176px;">'
@@ -122,8 +122,8 @@ def state_row(platform, height):
 
 
 def states():
-    rows = state_row('телефон', 48) + state_row('десктоп', DESK_MENU_ITEM)
-    return section('Пункт · состояния, 1 : 1', f'<div style="display:flex;flex-direction:column;gap:24px;">{rows}</div>')
+    rows = state_row('phone', 48) + state_row('desktop', DESK_MENU_ITEM)
+    return section('Item · states, 1 : 1', f'<div style="display:flex;flex-direction:column;gap:24px;">{rows}</div>')
 
 
 def place_thumb(caption, up=False, end=False):
@@ -143,11 +143,11 @@ def place_thumb(caption, up=False, end=False):
 
 
 def placement():
-    thumbs = (place_thumb('по умолчанию · вниз, левым краем')
-              + place_thumb('нет места снизу · вверх', up=True)
-              + place_thumb('у правого края · правым краем', end=True)
-              + place_thumb('угол · вверх и правым краем', up=True, end=True))
-    return section('Положение · контейнер, масштаб 0.5', f'<div style="display:flex;gap:24px;flex-wrap:wrap;">{thumbs}</div>')
+    thumbs = (place_thumb('default · down, by the left edge')
+              + place_thumb('no room below · up', up=True)
+              + place_thumb('at the right edge · by the right edge', end=True)
+              + place_thumb('a corner · up, by the right edge', up=True, end=True))
+    return section('Placement · the container, scale 0.5', f'<div style="display:flex;gap:24px;flex-wrap:wrap;">{thumbs}</div>')
 
 
 def kind_thumb(items, height):
@@ -164,14 +164,14 @@ def kinds():
     provider = kind_thumb([item(i, l) for i, l in PROVIDER_ITEMS] + [item('delete_forever', 'Delete', destructive=True)], KIND_HEIGHT)
     my_config = kind_thumb([item('pencil', 'Rename'), item('share', 'Share')], KIND_HEIGHT)
     server = kind_thumb([item('star_outline', 'Add to favourites'), item('pulse', 'Check ping'), item('pencil', 'Rename'), item('share', 'Share'), item('send', 'Send to TV'), item('delete_forever', 'Delete', destructive=True)], KIND_HEIGHT)
-    device = kind_thumb([item('delete_forever', 'Удалить', destructive=True)], KIND_HEIGHT)
+    device = kind_thumb([item('delete_forever', 'Delete', destructive=True)], KIND_HEIGHT)
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
-            + kind(provider, 'Опции провайдера · приложение', 'Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку, Details и Send to TV — всегда', 260)
-            + kind(my_config, 'Опции своих конфигов · приложение', 'Cross-platform K10 · строка My own servers', 260)
-            + kind(server, 'Опции сервера · приложение', 'Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename, Share, Send to TV и Delete (последним) — только у своего', 260)
-            + kind(device, 'Опции устройства · расширение', 'Extension New «Мои устройства» · Удалить → E3b', 260)
+            + kind(provider, 'Provider options · the app', 'Cross-platform K10, K12 · Account and Support only when the subscription gave a link; Details and Send to TV always', 260)
+            + kind(my_config, 'Options for your own configs · the app', 'Cross-platform K10 · the My own servers row', 260)
+            + kind(server, 'Server options · the app', 'Cross-platform K11, K12, K36 · Add to favourites, Remove from favourites and Check ping on every server; Rename, Share, Send to TV and Delete (last) only on your own', 260)
+            + kind(device, 'Device options · the extension', 'Extension New “My devices” · Delete → E3b', 260)
             + '</div>')
-    return section('Виды', grid)
+    return section('Kinds', grid)
 
 
 def build():

@@ -60,28 +60,28 @@ def anatomy():
     # The header spans y 40–72; the camera x 40–398, y 84–442; the framing square x 99–339, y 143–383; the
     # message line y 450–466.
     marks = callouts([
-        (200, 56, 48, 'шапка', 'шторка F6 без × · qr_scan и «Scan QR code»; из формы — ← на месте иконки'),
-        (397, 110, 128, 'камера', 'квадрат во всю колонку · радиус 12 · кольцо border · фон bg'),
-        (338, 200, 216, 'рамка наведения', f'{FRAMING} · кольцо 1px accent-blue · радиус 12 · по центру'),
-        (290, 458, 440, 'строка', f'через {MESSAGE_GAP} · body-s по центру · зарезервирована · «{NOT_GLITCH}» в danger-fg'),
+        (200, 56, 48, 'header', 'F6 sheet, no × · qr_scan and “Scan QR code”; from a form, ← in the icon’s place'),
+        (397, 110, 128, 'camera', 'a square across the column · radius 12 · border ring · bg fill'),
+        (338, 200, 216, 'framing', f'{FRAMING} · 1px accent-blue ring · radius 12 · centred'),
+        (290, 458, 440, 'line', f'gap {MESSAGE_GAP} · body-s centred · reserved · “{NOT_GLITCH}” in danger-fg'),
     ], 440, 296, 520)
     stage = (f'<div style="position:relative;width:760px;height:520px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{column}{marks}</div>')
-    return section('Анатомия · шторка «Scan QR code», Cross-platform AM8, AM32', stage)
+    return section('Anatomy · the “Scan QR code” sheet, Cross-platform AM8, AM32', stage)
 
 
 def constraints():
-    return section('Ограничения', ctable([
-        ('when', ['Только телефон. Один сканер на всё, что телефон читает: шторка F6 без × «Scan QR code» (иконка qr_scan). Её открывают QR верхней панели (K1, AM8), а QR рядом с Paste в K7 и ссылка «Scan QR code» в Send to TV и Receive from TV — шагом глубже, с ← обратно (AM34). На desktop и в расширении сканера нет.']),
-        ('view', ['Квадрат во всю колонку шторки (358), радиус 12, кольцо 1px border, фон bg; изображение камеры заполняет квадрат.']),
-        ('framing', [f'Рамка наведения {FRAMING} по центру: кольцо 1px accent-blue, радиус 12. Поверх изображения больше ничего не рисуется.']),
-        ('message', [f'Через {MESSAGE_GAP} под камерой одна строка body-s по центру, всегда зарезервирована: пустая, пока камера читает. Код, который не принадлежит приложению, — «{NOT_GLITCH}» в danger-fg, камера читает дальше (AM32); строка уходит с кодом приложения и с закрытием шторки. Зарезервирована, чтобы шторка не прыгала, когда камера видит чужие QR подряд.']),
-        ('read', ['Прочитанное идёт через тот же разбор, что ссылка извне, и шторку сменяет контейнер назначения: конфиг или подписка — подтверждение K7 (AM10, AM16; сырой конфиг — шаг 2.1 или 2.2), код ТВ — Send to TV или Receive from TV со связью (AM25, DM7), профиль маршрутизации — импорт (AM11).',
-                  'Футера и кнопок нет: сканер ничего не хранит и не отправляет, у каждого места назначения своя кнопка.']),
-        ('in place', ['Что прочитанное вызвало, встаёт на место камеры, разложенное как denied: открытие связи с ТВ и её сбой с F1 secondary «Scan again», который возвращает камеру (K38: AM33, AM27, AM28). Квадрат держит размер — шторка не двигается.']),
-        ('denied', ['Без доступа к камере изображения нет: как пустое состояние K3 — qr_scan 32 muted-fg, через 12 «Camera access is off» body strong-muted, через 24 F1 secondary «Allow access».',
-                    '«Allow access» запрашивает доступ снова; доступ, запрещённый навсегда, — открывает системные настройки приложения той же кнопкой (AM9).']),
-        ('unavailable', ['Камеры нет или её держит другое приложение: то же, что denied, без «Allow access» — qr_scan 32 muted-fg и через 12 «Camera is unavailable» body strong-muted (AM19). Выход — свайп, «назад», скрим, а из формы — ←.']),
+    return section('Limits', ctable([
+        ('when', ['Phone only. One scanner for everything the phone reads: an F6 sheet with no ×, “Scan QR code” (icon qr_scan). The top-bar QR opens it (K1, AM8), and the QR beside Paste in K7 and the “Scan QR code” link in Send to TV and Receive from TV open it one step deeper, with ← back (AM34). Desktop and the extension have no scanner.']),
+        ('view', ['A square across the sheet’s column (358), radius 12, a 1px border ring, bg fill; the camera image fills the square.']),
+        ('framing', [f'A framing square of {FRAMING}, centred: a 1px accent-blue ring, radius 12. Nothing else is drawn over the image.']),
+        ('message', [f'Gap {MESSAGE_GAP} under the camera, one body-s line, centred, always reserved: empty while the camera is reading. A code that is not the app’s is “{NOT_GLITCH}” in danger-fg, and the camera keeps reading (AM32); the line leaves with an app code and when the sheet closes. It stays reserved so the sheet does not jump when the camera sees other QR codes in a row.']),
+        ('read', ['What was read goes through the same parse as a link from outside, and the destination’s container replaces the sheet: a config or a subscription is confirmation K7 (AM10, AM16; a raw config is step 2.1 or 2.2), a TV code is Send to TV or Receive from TV with the link up (AM25, DM7), a routing profile is import (AM11).',
+                  'There is no footer and there are no buttons: the scanner stores nothing and sends nothing, and each destination has its own button.']),
+        ('in place', ['What the read caused takes the camera’s place, laid out like denied: opening the link with the TV, and its failure, with an F1 secondary “Scan again” that brings the camera back (K38: AM33, AM27, AM28). The square keeps its size — the sheet does not move.']),
+        ('denied', ['With no camera access there is no image: like the empty state K3 — qr_scan 32 muted-fg, then 12 to “Camera access is off” in body strong-muted, then 24 to an F1 secondary “Allow access”.',
+                    '“Allow access” asks for access again; access denied for good opens system settings for the app with the same button (AM9).']),
+        ('unavailable', ['There is no camera, or another app holds it: the same as denied, without “Allow access” — qr_scan 32 muted-fg and, 12 below, “Camera is unavailable” in body strong-muted (AM19). The way out is a swipe, back, the scrim, and ← from a form.']),
     ], key_width=88))
 
 
@@ -90,22 +90,22 @@ def states():
         f'<div style="display:flex;flex-direction:column;gap:8px;">{sheet(state, text)}'
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
         for state, text, name in [
-            ('scanning', '', 'scanning · рамка наведения, AM8'),
-            ('scanning', NOT_GLITCH, 'не код приложения · камера читает, AM32'),
-            ('read', '', 'на месте камеры · сбой после скана, AM27'),
-            ('denied', '', 'denied · нет доступа к камере, AM9'),
-            ('unavailable', '', 'unavailable · камеры нет или она занята, AM19'),
+            ('scanning', '', 'scanning · framing, AM8'),
+            ('scanning', NOT_GLITCH, 'not an app code · the camera keeps reading, AM32'),
+            ('read', '', 'in the camera’s place · a failure after the scan, AM27'),
+            ('denied', '', 'denied · no camera access, AM9'),
+            ('unavailable', '', 'unavailable · no camera, or it is busy, AM19'),
         ])
-    return section('Состояния · 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">{cells}</div>')
+    return section('States · 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">{cells}</div>')
 
 
 def build():
     top = f'<div style="display:flex;gap:32px;align-items:flex-start;">{anatomy()}<div style="flex:1;min-width:0;">{constraints()}</div></div>'
     rules = notes([
-        ('Одна камера', 'QR сам говорит, что он такое: одна шторка читает всё и ведёт туда, куда ведёт код, — как системная камера по ссылке. Отвергнуто: камера в каждом потоке — три камеры для одного кода и отказ коду «не того» потока.'),
-        ('Без кнопок', 'Под камерой только строка сообщения. Ввод руками — в самих местах назначения: поле K7, поля Address и Code. Отвергнуто: «Enter manually» и Paste под камерой — сканер с верхней панели не знает, что вводить.'),
-        ('Без доступа', 'Вместо изображения — пустое состояние с «Allow access»: оно спрашивает доступ снова, а после отказа навсегда ведёт в системные настройки. Камера недоступна — то же без кнопки.'),
-        ('Где', 'Только телефон. Компоненты — CameraView (children — то, что на месте камеры), QrScanner и QrScanSheet в design/cross-platform/system/F20-camera.jsx.'),
+        ('One camera', 'The QR itself says what it is: one sheet reads everything and goes where the code leads, as the system camera does with a link. Rejected: a camera in each flow — three cameras for one code, and a refusal of a code from the wrong flow.'),
+        ('No buttons', 'Under the camera, only the message line. Typing by hand lives in the destinations: the K7 field, and the Address and Code fields. Rejected: “Enter manually” and Paste under the camera — the scanner opened from the top bar does not know what to type.'),
+        ('No access', 'Instead of an image, an empty state with “Allow access”: it asks for access again, and after a permanent refusal it opens system settings. A camera that is unavailable is the same state, with no button.'),
+        ('Where', 'Phone only. The components are CameraView (children are what stands in the camera’s place), QrScanner and QrScanSheet in design/cross-platform/system/F20-camera.jsx.'),
     ])
     body = top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>' + rules
     return card(1240, body)

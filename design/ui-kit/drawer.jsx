@@ -6,7 +6,7 @@ UIKIT.cards.F12 = () => (
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24, flexShrink: '0' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Анатомия · Cross-platform AS2, окно simple 744 × 730, масштаб 0.5</span>
+          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Anatomy · Cross-platform AS2, simple window 744 × 730, scale 0.5</span>
           <div style={{ position: 'relative', width: 698, height: 552, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', flexShrink: '0' }}>
             <div style={{ position: 'absolute', left: 24, top: 24, width: 372, height: 365 }}>
               <div style={{ width: 744, height: 730, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
@@ -122,12 +122,12 @@ UIKIT.cards.F12 = () => (
               <circle cx="391" cy="379" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
             </svg>
             <div style={{ position: 'absolute', left: 428, top: 8, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>хром окна</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>top-bar 40 и rail 56 — вне скрима · drawer во всю высоту: от top-bar до status bar</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>window chrome</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>top-bar 40 and rail 56 — outside the scrim · drawer full height: top-bar to status bar</span>
             </div>
             <div style={{ position: 'absolute', left: 428, top: 84, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>panel</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>536, фиксированная · surface · слева 1 border · без радиуса и тени · padding 12 16</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>536, fixed · surface · 1 border on the left · no radius, no shadow · padding 12 16</span>
             </div>
             <div style={{ position: 'absolute', left: 428, top: 160, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>close</span>
@@ -135,28 +135,28 @@ UIKIT.cards.F12 = () => (
             </div>
             <div style={{ position: 'absolute', left: 428, top: 204, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>header</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>от 48 · title 16/24 слева, до 2 строк · ← arrow_back в заменённом контенте</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>from 48 · title 16/24 on the left, up to 2 lines · ← arrow_back in replaced content</span>
             </div>
             <div style={{ position: 'absolute', left: 428, top: 280, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>body</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>заполняет остаток, скролл внутри · скроллбар тонкий: на hover и при скролле</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>fills the rest, scrolls inside · thin scrollbar: on hover and while scrolling</span>
             </div>
             <div style={{ position: 'absolute', left: 428, top: 356, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>scrim</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>overlay, плоский, без blur · 152 = 744 − 56 − 536 · главная под ним, сдвинута влево</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>overlay, flat, no blur · 152 = 744 − 56 − 536 · Home under it, shifted left</span>
             </div>
             <div style={{ position: 'absolute', left: 428, top: 432, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>footer</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>только при действиях кроме закрытия; в степпере — secondary во всю ширину внизу тела</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>only for actions other than close; in a stepper, full-width secondary at the foot</span>
             </div>
             <div style={{ position: 'absolute', left: 428, top: 508, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>status bar</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>bottom-status-bar — вне скрима</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>bottom-status-bar — not in scrim</span>
             </div>
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Тот же drawer в advanced · Cross-platform AP2, окно 1180 × 730, масштаб 0.4</span>
+          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>The same drawer in advanced · Cross-platform AP2, window 1180 × 730, scale 0.4</span>
           <div style={{ position: 'relative', width: 776, height: 340, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', flexShrink: '0' }}>
             <div style={{ position: 'absolute', left: 24, top: 24, width: 472, height: 292 }}>
               <div style={{ width: 1180, height: 730, transform: 'scale(0.4)', transformOrigin: '0 0' }}>
@@ -356,73 +356,73 @@ UIKIT.cards.F12 = () => (
             </svg>
             <div style={{ position: 'absolute', left: 528, top: 36, width: 236, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>header</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>тот же: title 16 слева, close 28 справа</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>the same: title 16 on the left, close 28 on the right</span>
             </div>
             <div style={{ position: 'absolute', left: 528, top: 96, width: 236, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>drawer</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>тот же drawer 536 · бокс — тело справа от rail: left 56, top 0, right 0, bottom 0</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>the same drawer 536 · box is the body right of the rail: left 56, top 0, right 0, bottom 0</span>
             </div>
             <div style={{ position: 'absolute', left: 528, top: 172, width: 236, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>скрим над таблицей</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>overlay над таблицей серверов · клик по нему закрывает</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>scrim over table</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>overlay over the server table · a click on it closes</span>
             </div>
             <div style={{ position: 'absolute', left: 528, top: 232, width: 236, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>после Done</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>drawer закрывается — возвращается главная advanced</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>after Done</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>the drawer closes — back to the advanced Home</span>
             </div>
           </div>
         </div>
       </div>
       <div style={{ flex: '1', minWidth: 0 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Ограничения</span>
+          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Limits</span>
           <div style={{ display: 'grid', gridTemplateColumns: '80px minmax(0,1fr)', borderBottom: '1px solid var(--border)' }}>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>when</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Всё, что на телефоне делает шторка (F6): чтение, форма, выбор, шаги. Деструктивное → диалог (F13).</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Everything the phone does with a sheet (F6): reading, a form, a choice, steps. Destructive → dialog (F13).</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>width</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>536, максимум по ширине доступной области — с окном не растёт. В окне simple 744 скриму остаётся 152; главная не сужается — сдвигается влево вместе с дровером, что не уместилось, лежит под панелью. Центр уведомлений K30 использует этот дровер и на телефоне: ширина min(536, ширина области), в кадре 390 — во всю ширину.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>536, the maximum width of the available area — it does not grow with the window. In the simple window 744 the scrim keeps 152; Home does not narrow — it shifts left with the drawer, and what does not fit lies under the panel. Notification centre K30 uses this drawer on the phone too: width min(536, the area’s width), and in the 390 frame it is full width.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>title</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Переносится, до 2 строк, никогда не обрезается; шапка от 48 — две строки по 24.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Заголовок 468 = 536 − 2 × 16 − (× 28 + зазор 8): до 48 символов в строке, до 2 строк — 96 на заголовок.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>С ← в заменённом контенте 432 = 468 − (← 28 + зазор 8): до 44 символов в строке, до 2 строк — 88 на заголовок.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Локализованные заголовки подбираются под бюджет.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Wraps, up to 2 lines, never cut; the header is from 48 — two lines of 24.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Title 468 = 536 − 2 × 16 − (× 28 + gap 8): up to 48 characters a line, up to 2 lines — 96 for the title.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>With ← in replaced content 432 = 468 − (← 28 + gap 8): up to 44 characters a line, up to 2 lines — 88 for the title.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Localized titles are written to the budget.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>close</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>×, Esc, клик по скриму. × и ← — ghost icon-btn 28: без заливки до hover, без кольца.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>После полезной незавершённой работы — ссылка вставлена и проверена, серверы получены, «Add» не нажат — любое закрытие открывает F13 «Прервать добавление?». Без такой работы drawer закрывается сразу.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>×, Esc, a click on the scrim. × and ← are ghost icon-btn 28: no fill until hover, no ring.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>After useful unfinished work — the link is in and checked, the servers are in, “Add” was not pressed — any close opens F13 “Stop adding?”. With no such work the drawer closes at once.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>back</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>В заменённом контенте ← возвращает к предыдущему. Кнопку «Отмена» не добавляем.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>In replaced content ← returns to the previous step. Do not add a Cancel button.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>stacking</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Drawer никогда не открывает другой drawer.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Поверх может открыться диалог (F13); drawer остаётся под его скримом.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Хром окна — top-bar, rail, status bar — вне скрима drawer.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A drawer never opens another drawer.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A dialog (F13) can open over it; the drawer stays under its scrim.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>The window chrome — top-bar, rail, status bar — sits outside the drawer’s scrim.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>body</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Скроллится внутри; скроллбар тонкий, виден на hover и при скролле. Шапка и футер на месте.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Scrolls inside; the scrollbar is thin, visible on hover and while scrolling. The header and the footer stay put.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>touch</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Планшет в альбомной ориентации (ширина от 840 и высота от 480, Cross-platform K36): drawer заменяет каждую шторку F6 — в мобильном охвате токенов: контролы 40, ← и × — icon-btn 32 с зоной 48, строки 48. Ширина 536, от статус-бара системы до низа экрана; закрытие — ×, тап по скриму, системный back.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A tablet in landscape (width from 840 and height from 480, Cross-platform K36): the drawer replaces every F6 sheet — on the mobile token reach: controls 40, ← and × are icon-btn 32 with a 48 hit area, rows 48. Width 536, from the system status bar to the bottom of the screen; close with ×, a tap on the scrim, or system back.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>advanced</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Тот же drawer, отдельного вида нет: выезжает поверх тела справа от rail, скрим — над таблицей серверов. Бокс — тело справа от rail во всю высоту: left 56, top 0, right 0, bottom 0.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>После Done drawer закрывается, и возвращается главная advanced.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>The same drawer, no separate kind: it slides over the body to the right of the rail, and the scrim covers the server table. The box is the body to the right of the rail, full height: left 56, top 0, right 0, bottom 0.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>After Done the drawer closes and the advanced Home returns.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>motion</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>См. F14.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>See F14.</span>
             </div>
           </div>
         </div>
@@ -430,34 +430,34 @@ UIKIT.cards.F12 = () => (
     </div>
     <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Платформы</span>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Platforms</span>
         <div style={{ display: 'grid', gridTemplateColumns: '208px repeat(5,minmax(0,1fr))', borderBottom: '1px solid var(--border)' }}>
           <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }} />
-          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>попап расширения 360×600</span>
-          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>мобильное 390×844</span>
-          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>десктоп simple 744×730</span>
-          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>десктоп advanced 1180×730</span>
-          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>планшет, альбомный 1280×800</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>чтение, форма, шаги</span>
+          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>extension popup 360×600</span>
+          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>phone 390×844</span>
+          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>desktop simple 744×730</span>
+          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>desktop advanced 1180×730</span>
+          <span style={{ padding: '0 12px 8px 0', font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>tablet, landscape 1280×800</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>reading, form, steps</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>sheet (F6)</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>sheet (F6)</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>drawer (F12)</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>drawer (F12)</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>drawer (F12) · touch</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>выбор и меню</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>choice and menu</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>sheet (F6)</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>sheet (F6)</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>по контенту: dropdown или drawer</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>по контенту: dropdown или drawer</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>drawer (F12) · touch; меню ⋮ и долгого нажатия — F18</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>деструктивное действие или уход из приложения</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>by content: dropdown or drawer</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>by content: dropdown or drawer</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>drawer (F12) · touch; ⋮ and long-press menus — F18</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>a destructive action or leaving the app</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>dialog (F13)</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>dialog (F13)</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>dialog (F13) · top-bar вне скрима</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>dialog (F13) · top-bar вне скрима</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>dialog (F13) · top-bar outside the scrim</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>dialog (F13) · top-bar outside the scrim</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>dialog (F13), 358</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>промо при открытии</span>
-          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>баннер (вид F13, G9)</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>promo on open</span>
+          <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>banner (the F13 kind, G9)</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>—</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>—</span>
           <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>—</span>
@@ -467,38 +467,38 @@ UIKIT.cards.F12 = () => (
     </div>
     <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Заголовок — перенос и бюджет символов</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Заголовок переносится, до 2 строк, и никогда не обрезается. Бюджет = ширина заголовка ÷ средняя ширина знака Tektur 400 16, вниз до кратного 4. Средняя — замер пяти русских и пяти английских заголовков с пробелами: общая ширина ÷ число знаков, 9.26 px у кириллицы против 8.10 у латиницы, поэтому счёт по кириллице. Локализованные заголовки подбираются под бюджет — перефразируем строку, кегль не уменьшаем.</span>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Title — wrap and character budget</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>The title wraps, up to 2 lines, and is never cut. The budget is the title width ÷ the average advance of Tektur 400 16, floored to a multiple of 4. The average is a measurement of five Russian titles and five English ones, spaces included: total width ÷ glyph count, 9.26 px for Cyrillic against 8.10 for Latin, so the count uses Cyrillic. Localized titles are written to the budget — rephrase the line, do not shrink the type size.</span>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <div style={{ width: 536, display: 'flex', flexDirection: 'column', gap: 8, flexShrink: '0' }}>
             <div style={{ width: 536, borderRadius: 0, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: 8, flexShrink: '0' }}>
-              <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)', padding: '4px 0' }}>Добавить конфигурацию из ссылки подписки, файла конфигурации или QR-кода с другого устройства</span>
+              <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)', padding: '4px 0' }}>Add a configuration from a subscription link, a file, or a QR code on another device</span>
               <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                 <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
               </div>
             </div>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>drawer 536 · × · заголовок 468</span>
-            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>до 48 символов в строке, до 2 строк — 96 на заголовок. Пример — 93 знака, 2 строки.</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>drawer 536 · × · title 468</span>
+            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>up to 48 characters a line, up to 2 lines — 96 for the title. Specimen — 84 characters, 2 lines.</span>
           </div>
           <div style={{ width: 536, display: 'flex', flexDirection: 'column', gap: 8, flexShrink: '0' }}>
             <div style={{ width: 536, borderRadius: 0, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: 8, flexShrink: '0' }}>
               <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                 <glitch-icon name="arrow_back" size="16" style={{ color: 'var(--fg)' }} />
               </div>
-              <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)', padding: '4px 0' }}>Добавить конфигурацию из ссылки подписки, файла или QR-кода с другого устройства</span>
+              <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)', padding: '4px 0' }}>Add a configuration from a subscription link, a file or a QR code on another device</span>
               <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                 <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
               </div>
             </div>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>drawer 536 · ← и × · заголовок 432</span>
-            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>до 44 символов в строке, до 2 строк — 88 на заголовок. Пример — 80 знаков, 2 строки.</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>drawer 536 · ← and × · title 432</span>
+            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>up to 44 characters a line, up to 2 lines — 88 for the title. Specimen — 83 characters, 2 lines.</span>
           </div>
         </div>
       </div>
     </div>
     <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Виды</span>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Kinds</span>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
             <div style={{ position: 'relative', width: 240, height: 196, borderRadius: 8, overflow: 'hidden', background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)' }}>
@@ -549,7 +549,7 @@ UIKIT.cards.F12 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Форма / степпер</span>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Form / stepper</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform AS1–AS5</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
@@ -606,7 +606,7 @@ UIKIT.cards.F12 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Инфо / чтение</span>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Info / reading</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform AS6 · Subscription added</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
@@ -665,7 +665,7 @@ UIKIT.cards.F12 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Заменённый контент · ← назад</span>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Replaced content · ← back</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform SS4, SS5, AS12</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
@@ -721,8 +721,8 @@ UIKIT.cards.F12 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Тот же drawer в advanced</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform AP1–AP6 · скрим над таблицей</span>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>The same drawer in advanced</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform AP1–AP6 · scrim over the table</span>
           </div>
         </div>
       </div>

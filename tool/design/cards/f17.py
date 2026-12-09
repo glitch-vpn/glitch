@@ -12,7 +12,7 @@ CENTER_X, CENTER_Y = TILE_W // 2, 96
 NAV_TILE = f'position:relative;width:{TILE_W}px;height:{TILE_H}px;border-radius:8px;background:var(--bg);overflow:hidden;'
 GRID = f'display:grid;grid-template-columns:repeat(2,{TILE_W}px);gap:16px 24px;'
 CURVE = 'cubic-bezier(.32,.72,0,1)'
-SPRING_NAME = 'пружина ζ 0.6 · ω 16'
+SPRING_NAME = 'spring ζ 0.6 · ω 16'
 LABEL = "font:500 12px/16px 'Tektur',sans-serif;white-space:nowrap;flex-shrink:0;"
 ROW = 'height:56px;display:flex;gap:12px;padding:8px;align-items:center;width:max-content;'
 BAR = ('position:absolute;left:0;top:-28px;transform:translateX(-50%);width:max-content;height:56px;border-radius:999px;'
@@ -130,7 +130,7 @@ def widest(after, before):
 
 
 def frames():
-    """One pass of tile b, Главная → Настройки, at five of its sampled instants."""
+    """One pass of tile b, Home → Settings, at five of its sampled instants."""
     fmt = lambda v: num(v, 1)
     at = lambda t: f'+{round((t - PASS_START) * 1000)}ms'
     near_a, near_b = narrowest(*PASS.CLOSE), narrowest(PASS.LEAD[1], PASS.OPEN[0] + SPRING_PEAK)
@@ -138,11 +138,11 @@ def frames():
     rest, circle_a, flow, circle_b, peak = (sampled(t) for t in (PASS_START, near_a, flow_t, near_b, peak_t))
     edges = lambda s: f'L {fmt(s[2])} R {fmt(s[3])} · H {fmt(s[4])}'
     return ''.join([
-        frame(*rest, f'покой · пилюля A · {edges(rest)}'),
-        frame(*circle_a, f'круг на иконке A · самый узкий, {at(near_a)} · {edges(circle_a)}'),
-        frame(*flow, f'перетекание · капля длиннее всего · {at(flow_t)} · {edges(flow)}'),
-        frame(*circle_b, f'круг на иконке B · самый узкий, {at(near_b)} · {edges(circle_b)}'),
-        frame(*peak, f'пилюля B · перелёт пружины · {at(peak_t)} · {edges(peak)}'),
+        frame(*rest, f'rest · pill A · {edges(rest)}'),
+        frame(*circle_a, f'circle on icon A · narrowest, {at(near_a)} · {edges(circle_a)}'),
+        frame(*flow, f'flow · the drop is longest · {at(flow_t)} · {edges(flow)}'),
+        frame(*circle_b, f'circle on icon B · narrowest, {at(near_b)} · {edges(circle_b)}'),
+        frame(*peak, f'pill B · spring overshoot · {at(peak_t)} · {edges(peak)}'),
     ])
 
 
@@ -152,28 +152,28 @@ def tile(caption, scene):
 
 
 ROWS = [
-    ('подпись A', 'opacity 1 → 0', '0–100ms', 'ease-out', 'тап по вкладке B', 'новое'),
-    ('раскладка', 'ширины A и B меняются одновременно: A от активной до 48, B от 48 до активной; пока капля течёт, раскладка '
-     'стоит — освобождается только слот подписи A; панель меняется только на разницу подписей', '300–600ms', CURVE,
-     'капля дошла до B', 'новое'),
-    ('пилюля → круг', 'индикатор смыкается в круг 40×40 на иконке A, слот подписи A пустеет', '0–150ms', CURVE,
-     'тап по вкладке B', 'новое'),
-    ('передний край', 'от края круга A до того же края круга B', '60–300ms', CURVE, 'через 60ms после тапа', 'новое'),
-    ('задний край', 'от края круга A до края круга B; отстаёт на 60ms — это и даёт перетекание', '120–360ms', CURVE,
-     'через 120ms после тапа', 'новое'),
-    ('перешеек', 'капля тонеет, пока растянута: H = 40 − 8·min(1, s/40), s — растяжение сверх круга (R − L − 40 на перетекании); '
-     '40 в покое, 32 при растяжении от 40, по центру', '—', '—', 'пока передний край впереди', 'новое'),
-    ('круг → пилюля', 'индикатор раскрывается из круга B к краям вкладки B и следит за ней, пока она растёт и сдвигается: '
-     'края = lerp(круг, пилюля, p) на живой раскладке; на перелёте пружины индикатор на миг шире вкладки, подпись остаётся внутри',
+    ('label A', 'opacity 1 → 0', '0–100ms', 'ease-out', 'a tap on tab B', 'new'),
+    ('layout', 'the widths of A and B change together: A from active down to 48, B from 48 up to active; while the drop flows, the layout '
+     'holds — only label A’s slot is freed; the bar changes only by the difference of the labels', '300–600ms', CURVE,
+     'the drop has reached B', 'new'),
+    ('pill → circle', 'the indicator closes into a 40×40 circle on icon A, and label A’s slot empties', '0–150ms', CURVE,
+     'a tap on tab B', 'new'),
+    ('leading edge', 'from the edge of circle A to the same edge of circle B', '60–300ms', CURVE, '60ms after the tap', 'new'),
+    ('trailing edge', 'from the edge of circle A to the edge of circle B; it lags by 60ms — that lag is the flow', '120–360ms', CURVE,
+     '120ms after the tap', 'new'),
+    ('neck', 'the drop thins while it is stretched: H = 40 − 8·min(1, s/40), where s is the stretch past the circle (R − L − 40 during the flow); '
+     '40 at rest, 32 once the stretch reaches 40, centred', '—', '—', 'while the leading edge is ahead', 'new'),
+    ('circle → pill', 'the indicator opens from circle B out to the edges of tab B and follows the tab as it grows and shifts: '
+     'the edges are lerp(circle, pill, p) on the live layout; on the spring overshoot the indicator is briefly wider than the tab, and the label stays inside',
      '300–≈670ms', SPRING_NAME,
-     'после перетекания', 'новое'),
-    ('подпись B', 'opacity 0 → 1', '320–470ms', 'ease-out', 'пока раскрывается пилюля', 'новое'),
-    ('цвет иконки', 'под индикатором иконка bg, вне его fg, граница точно по индикатору; капля под средней вкладкой '
-     'инвертирует её иконку на ходу', '—', '—', 'всегда', 'новое'),
-    ('панель', 'ширина — сумма вкладок, панель по центру: двигаются оба её края', '—', '—', 'всегда', 'новое'),
-    ('прерывание', 'новый тап перенацеливает от текущих L / R / H и раскладки', '—', '—', 'тап посреди анимации', 'новое'),
-    ('reduced motion', 'без перетекания и перешейка: старая пилюля гаснет, новая проявляется, подписи crossfade, ширины прыгают',
-     '150ms', 'ease-out', 'prefers-reduced-motion', 'новое'),
+     'after the flow', 'new'),
+    ('label B', 'opacity 0 → 1', '320–470ms', 'ease-out', 'while the pill opens', 'new'),
+    ('icon color', 'under the indicator the icon is bg, outside it the icon is fg, and the boundary sits exactly on the indicator; a drop under the middle tab '
+     'inverts that icon as it passes', '—', '—', 'always', 'new'),
+    ('bar', 'the width is the sum of the tabs, and the bar is centred: both of its edges move', '—', '—', 'always', 'new'),
+    ('interrupt', 'a new tap retargets from the current L, R, H and layout', '—', '—', 'a tap mid-animation', 'new'),
+    ('reduced motion', 'no flow and no neck: the old pill fades out, the new one fades in, the labels crossfade, and the widths jump',
+     '150ms', 'ease-out', 'prefers-reduced-motion', 'new'),
 ]
 
 
@@ -181,7 +181,7 @@ def timing_table():
     hcell = (f'padding:8px 8px 8px 0;border-bottom:1px solid var(--surface3);font:500 12px/16px {TEK};letter-spacing:0.08em;'
              f'color:var(--muted-fg);text-transform:uppercase;padding-top:16px;')
     cell = 'padding:8px 8px 8px 0;border-bottom:1px solid var(--surface3);'
-    out = ''.join(f'<span style="{hcell}">{h}</span>' for h in ('элемент', 'что меняется', 'время', 'кривая', 'когда', 'источник'))
+    out = ''.join(f'<span style="{hcell}">{h}</span>' for h in ('element', 'what changes', 'time', 'curve', 'when', 'source'))
     for element, what, time, curve, when, source in ROWS:
         out += (f'<span style="{cell}font:400 12px/16px {MONO};color:var(--fg);">{element}</span>'
                 f'<span style="{cell}font:400 12px/16px {FIRA};color:var(--strong-muted);">{what}</span>'
@@ -195,20 +195,20 @@ def timing_table():
 
 def build():
     tiles = ''.join([
-        tile('соседняя вкладка', t_flow('a')),
-        tile('через вкладку', t_flow('b')),
-        tile('reduced motion · только opacity', t_reduced()),
+        tile('the next tab', t_flow('a')),
+        tile('across a tab', t_flow('b')),
+        tile('reduced motion · opacity only', t_reduced()),
     ])
     body = (f'<div style="{GRID}">{tiles}</div>\n'
-            + section('Анатомия · ×2 · Главная → Настройки', f'<div style="{GRID}">{frames()}</div>') + '\n'
+            + section('Anatomy · ×2 · Home → Settings', f'<div style="{GRID}">{frames()}</div>') + '\n'
             + timing_table() + '\n' + notes([
-                ('Демо', 'Петли идут по кругу, чтобы движение было видно. Пилюля «Glitch: пауза» эти CSS-петли не останавливает.'),
-                ('Модель', 'Один индикатор: два края и высота. В продукте экран переключается в момент тапа — '
-                           'анимация лишь показывает, куда вы перешли. Ширины A и B меняются одновременно, поэтому панель '
-                           'не «дышит»: она меняется только на разницу подписей. Капля течёт к неподвижной цели, '
-                           'а раскладка садится вместе с раскрытием.'),
-                ('Реализация', 'Flutter: один AnimationController на перетекание, SpringSimulation(SpringDescription(mass: 1, '
-                               'stiffness: 256, damping: 19.2)) на раскрытие, ClipRRect для инвертированных иконок. '
-                               'Расширение — то же в CSS/JS.'),
+                ('Demo', 'The loops run in a circle so the motion stays visible. The “Glitch: pause” pill does not stop these CSS loops.'),
+                ('Model', 'One indicator: two edges and a height. In the product the screen switches at the tap — '
+                           'the animation only shows where you went. The widths of A and B change together, so the bar '
+                           'does not breathe: it changes only by the difference of the labels. The drop flows toward a still target, '
+                           'and the layout settles as the pill opens.'),
+                ('Implementation', 'Flutter: one AnimationController for the flow, SpringSimulation(SpringDescription(mass: 1, '
+                               'stiffness: 256, damping: 19.2)) for the opening, ClipRRect for the inverted icons. '
+                               'The extension does the same in CSS and JS.'),
             ]))
     return card(1440, body)

@@ -137,42 +137,42 @@ def anatomy():
     # Content starts at 40, 40: overline 40–56, block 68–280 (Mode 48, Language 56, App theme 12+24+12+48+12),
     # overline 304–320, block 332–444 (two 56 rows). The block spans x 40–398.
     marks = callouts([
-        (112, 48, 40, 'overline секции', 'до блока 12 · блоки через 24'),
-        (397, 72, 96, 'блок', 'заливка surface · без кольца · радиус 12, на десктопе 8'),
-        (392, 92, 152, 'строка 48', 'от 48 · padding 8 12 · иконка 16 · gap 12 · row-title Fira Sans 500 14 · справа контрол или шеврон'),
-        (392, 144, 232, 'hover · значение', 'выбранное значение — второй строкой под подписью · surface2 · pressed surface3'),
-        (392, 172, 304, 'линия', '1px border, от левого края на 12'),
-        (392, 208, 368, 'высокая строка', 'padding 12 · строка подписи 24 · контрол через 12'),
-        (392, 360, 464, 'строка 56', 'вторая строка body-s muted-fg или danger · текст переносится, не обрезается'),
+        (112, 48, 40, 'section overline', '12 above the block · blocks 24 apart'),
+        (397, 72, 96, 'block', 'surface fill · no ring · radius 12, 8 on desktop'),
+        (392, 92, 152, 'row 48', 'from 48 · padding 8 12 · icon 16 · gap 12 · row-title Fira Sans 500 14 · control or chevron on the right'),
+        (392, 144, 232, 'hover · value', 'the chosen value is a second line under the label · surface2 · pressed surface3'),
+        (392, 172, 304, 'line', '1px border, inset 12 from the left edge'),
+        (392, 208, 368, 'tall row', 'padding 12 · label line 24 · control 12 below'),
+        (392, 360, 464, 'row 56', 'second line body-s muted-fg or danger · text wraps, never cut'),
     ], 440, 296, 576)
     stage = (f'<div style="position:relative;width:760px;height:576px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{column}{marks}</div>')
-    return section('Анатомия · секции INTERFACE и CONNECTION телефона, Cross-platform NM1', stage)
+    return section('Anatomy · the phone’s INTERFACE and CONNECTION sections, Cross-platform NM1', stage)
 
 
 def constraints():
-    return section('Ограничения', ctable([
-        ('when', ['Сведения группируются в секции с заголовком — overline над одним блоком, до блока 12, блоки через 24 — в попапе, на телефоне и на desktop. Вкладки настроек desktop (simple и advanced) рисуют каждую секцию одним блоком в колонке вкладки (NS, NP), строки по 40 (density desktop); блоки стоят и в дровере desktop, см. «desktop».']),
-        ('block', ['Заливка surface без кольца и тени: один признак на контейнер — заливка или кольцо, никогда оба. Радиус 12 на телефоне и в попапе, 8 на десктопе (--round-card).']),
-        ('row', ['От 48, со второй строкой от 56 (на десктопе 40 и 48, padding 4 12); padding 8 12, gap 12. Иконка 16, подпись row-title — Fira Sans 500 14/20 (Tektur — у кнопок, вкладок и заголовков); через 4 под ней вторая строка body-s: выбранное значение muted-fg или описание muted-fg (danger у опасности).',
-                 'Справа одно из: контрол (тоглер F3, чекбокс, сегменты 32 — на десктопе 28, F1 compact) или шеврон 12 muted-fg у правого отступа — по центру строки. Значение справа не стоит: оно второй строкой, и подпись держит всю ширину.']),
-        ('wrap', ['Подпись, значение и описание переносятся по словам и никогда не обрезаются многоточием: каждая следующая строка подписи растит строку на 20, второй строки — на 16, padding сверху и снизу остаётся 8.',
-                  'Многоточие — только у имени сервера, провайдера, устройства или приложения в строке списка (F7), не у текста настроек.']),
-        ('density', ['В попапе строки от 40, на телефоне от 48; со второй строкой — от 48 и 56; padding 4 12 в попапе, 8 12 на телефоне. Остальное одинаково.']),
-        ('trail', ['› — переход на свой экран, ⌄ — раскрывается на месте, ⌃ — раскрыто, ↗ — уводит из приложения: в браузер или в системные настройки (Kill switch, NM2, NM33). Шеврона влево нет.']),
-        ('line', ['1px border между строками, от левого края на 12 — padding строки, до правого края.']),
-        ('tall', ['Крупный контрол — темы, масштаб, Mimic, раскрытый список языков — высокая строка того же блока: padding 12, строка подписи 24, контрол через 12 под ней во всю ширину строки.']),
-        ('states', ['hover — surface2, pressed — surface3, только у строки, что ведёт или действует (переход, тоглер — по всей строке).',
-                    'focus — кольцо F1 2px focus (strong-muted) внутрь строки (offset −2). disabled — 0.4, без hover.',
-                    'found — строка, к которой привело действие из другого места (Settings в тосте, K50): заливка accent-bg-blue, 2 с после прихода, затем тает за 400 мс в calm; касание или наведение снимают её сразу. Не surface3 — то pressed и выбранная строка, читается как залипшее нажатие; не кольцо — то фокус клавиатуры; не жёлтый — строка не ошибка. На TV своего вида нет: туда приходит фокус пульта (proposal B-0460).']),
-        ('destructive', ['Иконка и подпись danger («Выйти»). Последняя строка блока; открывает диалог F13.']),
-        ('card', ['Отдельная карточка — только у вещи со своим содержимым и состоянием, никогда у одной настройки.']),
-        ('desktop', ['В дровере desktop — детали подписки, подтверждение ссылки, Share — те же блоки, что на телефоне: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14, AS14, SS5).']),
-        ('value', ['Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16, переносится;',
-                   'через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку.',
-                   'Действия (ghost icon-btn через 8: показать, копировать, поделиться; 32 на телефоне, 28 на десктопе) — в правом конце строки подписи, над значением: строка подписи берёт их высоту, подпись по её центру, padding сверху 8 — зона касания 48 доходит до края строки. Значение под ней занимает всю ширину строки.']),
-        ('facts', ['Строка-сводка — несколько фактов одной вещи под одним входом, когда они меняются вместе в одной панели (сеть точки доступа K37: имя, пароль, диапазон). padding 12; строка на факт: подпись label-s muted-fg в колонке по самой длинной подписи, через 16 значение body 14/20 fg (код — code 14/20), строки через 4; значение переносится в своей колонке, не обрезается.',
-                   'Справа один шеврон 12 muted-fg по центру строки; вся строка — одна цель: hover surface2, pressed surface3, focus — кольцо внутрь. Своей подписи у строки нет: её называют подписи фактов, имя панели — для экранного диктора. Отсутствующий факт — нет и его строки.']),
+    return section('Limits', ctable([
+        ('when', ['Facts are grouped into sections with a heading — an overline over one block, 12 above the block, blocks 24 apart — in the popup, on the phone and on desktop. Desktop settings tabs (simple and advanced) draw each section as one block in the tab’s column (NS, NP), rows of 40 (desktop density); the blocks also sit in the desktop drawer, see “desktop”.']),
+        ('block', ['A surface fill, no ring and no shadow: one cue per container — a fill or a ring, never both. Radius 12 on the phone and in the popup, 8 on desktop (--round-card).']),
+        ('row', ['From 48, and from 56 with a second line (40 and 48 on desktop, padding 4 12); padding 8 12, gap 12. Icon 16, and the label is row-title — Fira Sans 500 14/20 (Tektur is for buttons, tabs and headings); 4 under it, a second line in body-s: the chosen value in muted-fg, or a description in muted-fg (danger when the row is a danger).',
+                 'On the right, one of: a control (toggler F3, a checkbox, segments of 32 — 28 on desktop, F1 compact) or a chevron 12 in muted-fg at the right inset, on the row’s centre. The value does not sit on the right: it is the second line, and the label keeps the full width.']),
+        ('wrap', ['The label, the value and the description wrap on words and are never cut with an ellipsis: each further line of the label grows the row by 20, of the second line by 16, and the padding above and below stays 8.',
+                  'An ellipsis is only for the name of a server, a provider, a device or an app in a list row (F7), never for settings text.']),
+        ('density', ['In the popup, rows are from 40; on the phone, from 48. With a second line, from 48 and 56. Padding is 4 12 in the popup and 8 12 on the phone. The rest is the same.']),
+        ('trail', ['› goes to its own screen, ⌄ expands in place, ⌃ is expanded, ↗ leaves the app: to the browser or to system settings (Kill switch, NM2, NM33). There is no chevron pointing left.']),
+        ('line', ['A 1px border between rows, 12 in from the left edge — the row padding — out to the right edge.']),
+        ('tall', ['A large control — themes, scale, Mimic, an open language list — is a tall row of the same block: padding 12, a label line of 24, and the control 12 below it across the full width of the row.']),
+        ('states', ['hover is surface2, pressed is surface3, and only on a row that navigates or acts (a link, a toggler — the whole row).',
+                    'focus is an F1 ring, 2px focus (strong-muted), inside the row (offset −2). disabled is 0.4, with no hover.',
+                    'found is the row an action elsewhere led to (Settings in the toast, K50): an accent-bg-blue fill, held 2s after arrival, then fading over 400 ms into calm; a touch or a hover clears it at once. Not surface3 — that is pressed, and the selected row, and it reads as a stuck press. Not a ring — that is keyboard focus. Not yellow — the row is not an error. TV has no kind of its own: the remote’s focus arrives there (proposal B-0460).']),
+        ('destructive', ['The icon and the label are danger (“Exit”). It is the last row of the block, and it opens dialog F13.']),
+        ('card', ['A separate card is only for a thing with its own content and state, never for one setting.']),
+        ('desktop', ['In the desktop drawer — subscription details, confirming a link, Share — the same blocks as on the phone: one content, and only the container changes (Cross-platform AS10, AS12, AP10, AM12, AM14, AS14, SS5).']),
+        ('value', ['A value row is a fact read off a thing (an address, a resolver), or a setting whose control runs across the row. padding 12; the label is label-s muted-fg on a line of 16, and it wraps;',
+                   '4 below, the value in its own role — an address in code-s fg, wrapping, never cut; or 8 below, a control of 32 across the row.',
+                   'Actions (ghost icon-btn, 8 apart: show, Copy, share; 32 on the phone, 28 on desktop) sit at the right end of the label line, above the value. The label line takes their height, the label sits on its centre, and the padding on top is 8, so the 48 hit area reaches the edge of the row. The value under it takes the full width of the row.']),
+        ('facts', ['A summary row is several facts of one thing under one entry, when they change together in one panel (the hotspot network, K37: name, password, band). padding 12; one line per fact: the label in label-s muted-fg, in a column as wide as the longest label, then 16 to the value in body 14/20 fg (a code in code 14/20), lines 4 apart. The value wraps in its own column and is not cut.',
+                   'On the right, one chevron 12 in muted-fg, on the centre of the row. The whole row is one target: hover surface2, pressed surface3, focus a ring inside. The row has no label of its own: the fact labels name it, and the panel name is for the screen reader. A fact that is absent has no line.']),
     ], key_width=88))
 
 
@@ -181,18 +181,18 @@ def states():
         ('calm', row('Language', 'language', value='English', trail='collapsed')),
         ('hover · surface2', row('Language', 'language', value='English', trail='collapsed', state='hover')),
         ('pressed · surface3', row('Language', 'language', value='English', trail='collapsed', state='pressed')),
-        ('focus · кольцо F1 внутрь', row('Language', 'language', value='English', trail='collapsed', state='focus')),
+        ('focus · F1 ring inward', row('Language', 'language', value='English', trail='collapsed', state='focus')),
         ('disabled · 0.4', row('Language', 'language', value='English', trail='collapsed', state='disabled')),
-        ('found · accent-bg-blue, тает', row('Language', 'language', value='English', trail='collapsed', state='found')),
-        ('destructive · danger', row('Выйти', 'logout', danger=True)),
-        ('попап · 40', row('Мои устройства', 'devices', trail='link', popup=True)),
-        ('попап · с описанием 48', row('Тема', 'dark_mode', 'Dark', trail='link', popup=True)),
+        ('found · accent-bg-blue, Settings in the toast, fades', row('Language', 'language', value='English', trail='collapsed', state='found')),
+        ('destructive · danger', row('Exit', 'logout', danger=True)),
+        ('popup · 40', row('My devices', 'devices', trail='link', popup=True)),
+        ('popup · with a description, 48', row('Theme', 'dark_mode', 'Dark', trail='link', popup=True)),
     ]
     cells = ''.join(
         f'<div style="display:flex;flex-direction:column;gap:8px;width:264px;">{group([html], 264)}'
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
         for name, html in specimens)
-    return section('Строка · состояния, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;{STAGE}">{cells}</div>')
+    return section('Row · states, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;{STAGE}">{cells}</div>')
 
 
 def wraps():
@@ -220,9 +220,9 @@ def wraps():
     cells = ''.join(
         f'<div style="display:flex;flex-direction:column;gap:8px;width:{PHONE}px;">{html}'
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
-        for name, html in [('en · CONNECTION телефона', english), ('ru · те же строки: описание переносится, значение под подписью', russian),
-                           ('подпись в две строки и описание в две: строка 96', long)])
-    return section('Перенос · строки 358, текст не обрезается', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
+        for name, html in [('en · the phone’s CONNECTION', english), ('ru · the same rows: the description wraps, the value sits under the label', russian),
+                           ('a two-line label and a two-line description: row 96', long)])
+    return section('Wrap · rows 358, text is never cut', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
 
 
 def values():
@@ -232,8 +232,8 @@ def values():
     cells = ''.join(
         f'<div style="display:flex;flex-direction:column;gap:8px;width:{PHONE}px;">{html}'
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
-        for name, html in [('адрес показан · действия в строке подписи, значение во всю ширину', address), ('факты · значение под подписью', profile), ('контрол во всю строку · через 8', setting)])
-    return section('Строка-значение · детали подписки, Cross-platform AS12, AM12, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
+        for name, html in [('address shown · actions on the label line, value full width', address), ('facts · the value under the label', profile), ('control across the row · 8 below', setting)])
+    return section('Value row · subscription details, Cross-platform AS12, AM12, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
 
 
 def facts():
@@ -243,9 +243,9 @@ def facts():
     cells = ''.join(
         f'<div style="display:flex;flex-direction:column;gap:8px;width:{PHONE}px;">{group([html])}'
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
-        for name, html in [('три факта · calm', facts_row(network)), ('hover · surface2 на всю строку', facts_row(network, state='hover')),
-                           ('один диапазон — строки Band нет · имя у предела 32 байт', facts_row(long_name)), ('ru · колонка подписей по самой длинной', facts_row(russian))])
-    return section('Строка-сводка · сеть точки доступа, Cross-platform K37, HS1, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
+        for name, html in [('three facts · calm', facts_row(network)), ('hover · surface2 across the row', facts_row(network, state='hover')),
+                           ('one band — no Band row · the name at the 32-byte limit', facts_row(long_name)), ('ru · the label column follows the longest', facts_row(russian))])
+    return section('Summary row · hotspot network, Cross-platform K37, HS1, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
 
 
 def thumb(inner, width=PHONE, height=None):
@@ -262,14 +262,14 @@ def kinds():
         row('Disable IPv6', 'globe_2_question', 'Prevents IPv6 leaks', control=toggle()),
     ]) + '<div style="height:24px;"></div>' + group([row('Routing', 'route', trail='link')]), height=THUMB_H)
     popup = thumb(group([
-        row('Мои устройства', 'devices', trail='link', popup=True),
-        row('Управление подпиской', 'cart', trail='external', popup=True),
-        row('Поддержка', 'help_center', trail='link', popup=True),
-        row('Выйти', 'logout', danger=True, popup=True),
+        row('My devices', 'devices', trail='link', popup=True),
+        row('Manage subscription', 'cart', trail='external', popup=True),
+        row('Support', 'help_center', trail='link', popup=True),
+        row('Exit', 'logout', danger=True, popup=True),
     ], 328), 328, THUMB_H)
     code_card = (f'<div style="width:328px;box-sizing:border-box;border-radius:12px;background:var(--surface);'
                  f'padding:12px;display:flex;flex-direction:column;gap:12px;"><div style="display:flex;justify-content:space-between;align-items:center;">'
-                 f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);">Код авторизации</span>{icon_btn("copy")}</div>'
+                 f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);">Authorization code</span>{icon_btn("copy")}</div>'
                  f'<span style="font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">**** **** **** ****</span></div>')
     own = thumb(code_card, 328, THUMB_H)
     desk = thumb(overline('Subscription') + '<div style="height:12px;"></div>' + group([
@@ -278,19 +278,19 @@ def kinds():
         value_row('Interval', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True, height=DESK_SEGMENT)),
     ], DRAWER_BODY, radius=DESK_ROUND_CARD), DRAWER_BODY, THUMB_H)
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
-            + kind(phone, 'Настройки телефона · приложение', 'Cross-platform NM1, NM2, экран Routing (NM3, NM6–NM8), Info (IM1)', 260)
-            + kind(popup, 'Профиль и настройки · расширение', 'Extension New E1, E4, D2, D3, D4', 260)
-            + kind(own, 'Не блок · своя карточка', 'код авторизации E1, сводка подписки K11, Geo files K17, группа правил K16, карточка подключения K22', 260)
-            + kind(desk, 'Дровер desktop · приложение', 'Cross-platform AS12, AP10 детали подписки, AS14 подтверждение ссылки, SS5 Share', 260)
+            + kind(phone, 'Phone Settings · the app', 'Cross-platform NM1, NM2, the Routing screen (NM3, NM6–NM8), Info (IM1)', 260)
+            + kind(popup, 'Profile and settings · the extension', 'Extension New E1, E4, D2, D3, D4', 260)
+            + kind(own, 'Not a block · its own card', 'authorization code E1, subscription summary K11, Geo files K17, rule group K16, connection card K22', 260)
+            + kind(desk, 'Desktop drawer · the app', 'Cross-platform AS12, AP10 subscription details, AS14 link confirmation, SS5 Share', 260)
             + '</div>')
-    return section('Виды', grid)
+    return section('Kinds', grid)
 
 
 def build():
     top = f'<div style="display:flex;gap:32px;align-items:flex-start;">{anatomy()}<div style="flex:1;min-width:0;">{constraints()}</div></div>'
     rules = notes([
-        ('Группа', 'Пункты одной секции делят один блок — заливку surface без кольца; overline секции стоит над ним, блоки — через 24. В попапе строки 40, на телефоне 48. Строки внутри разделены линией border от отступа строки, а не промежутком. Подпись строки — Fira Sans 500 14.'),
-        ('Своя карточка', 'Отдельная карточка — только для вещи со своим содержимым и состоянием, никогда для одной настройки. Например: код авторизации в E1, сводка подписки, Geo files с загрузкой, группа правил.'),
+        ('Group', 'The items of one section share one block — a surface fill with no ring; the section overline stands above it, and the blocks are 24 apart. In the popup the rows are 40, on the phone 48. Rows inside are separated by a border line from the row inset, not by a gap. The row label is Fira Sans 500 14.'),
+        ('Its own card', 'A separate card is only for a thing with its own content and state, never for one setting. For example: the authorization code in E1, a subscription summary, Geo files with a download, a rule group.'),
     ])
     body = (top
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>'

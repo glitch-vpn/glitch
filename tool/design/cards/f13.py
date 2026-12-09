@@ -19,44 +19,44 @@ def devices_screen():
             f'<div style="position:absolute;left:16px;right:16px;top:64px;display:flex;flex-direction:column;gap:8px;">{cards}</div>{nav_pill()}')
 
 
-E3B = ('delete_forever', 'Удалить устройство?', 'Устройство выйдет из аккаунта, его слот освободится.', 'Отмена', 'Удалить')
+E3B = ('delete_forever', 'Delete device?', 'The device leaves the account and its slot is freed.', 'Cancel', 'Delete')
 EXIT = ('playlist_remove', 'Stop adding?',
         'Nothing will be saved.', 'Cancel', 'Stop')
 DISGUISE = ('visibility_off', 'Switch to Fast Weather?', 'The app closes. The VPN stays on.', 'Cancel', 'Switch')
 
 
 def anatomy():
-    dialog = dialog_card(*E3B, scope=('smartphone', 'Телефон мамы', 'Samsung Galaxy S24 Ultra Enterprise Edition, Android 14'))
+    dialog = dialog_card(*E3B, scope=('smartphone', 'Mom’s phone', 'Samsung Galaxy S24 Ultra Enterprise Edition, Android 14'))
     frame = (f'<div style="position:absolute;left:32px;top:24px;width:360px;height:600px;border-radius:16px;overflow:hidden;'
              f'background:var(--bg);box-shadow:0 0 0 1px var(--border);">{devices_screen()}'
              f'<div style="position:absolute;inset:0;{SCRIM}display:flex;align-items:center;justify-content:center;padding:16px;">{dialog}</div></div>')
     marks = callouts([
-        (332, 84, 60, 'scrim', 'overlay, плоский, без blur · тап ничего не делает'),
-        (376, 168, 132, 'card', 'по центру · радиус 16 · surface · ring 1 border · без тени · padding 24 · gap 16 · ширина колонки − 16 с каждой стороны'),
-        (112, 196, 204, 'icon', 'бокс 40 r8 · глиф 24 · деструктив: accent-bg-pink + accent-pink · нейтральный: surface2 + fg'),
-        (240, 248, 256, 'title', 'title 16/24 · вопрос с глаголом · до 2 строк, не обрезается'),
-        (362, 286, 304, 'body', 'body 14/20 · muted-fg · последствие, никогда не «Вы уверены?»'),
-        (364, 360, 360, 'scope', 'необязательно · имя fg в одну строку, ниже модель muted-fg до 2 строк · иконка 16 · bg, ring border, радиус 12, padding 12'),
-        (364, 440, 428, 'actions', 'две F1 равной ширины, gap 12 · «Отмена» слева, глагол справа (danger; у нейтрального — primary)'),
-        (137, 462, 492, 'focus', 'на «Отмена»: Enter нажимает Отмену · Tab и стрелки заперты в диалоге'),
+        (332, 84, 60, 'scrim', 'overlay, flat, no blur · a tap does nothing'),
+        (376, 168, 132, 'card', 'centred · radius 16 · surface · ring 1 border · no shadow · padding 24 · gap 16 · column width − 16 each side'),
+        (112, 196, 204, 'icon', 'box 40 r8 · glyph 24 · destructive: accent-bg-pink + accent-pink · neutral: surface2 + fg'),
+        (240, 248, 256, 'title', 'title 16/24 · a question with a verb · up to 2 lines, never cut'),
+        (362, 286, 304, 'body', 'body 14/20 · muted-fg · the consequence, never “Are you sure?”'),
+        (364, 360, 360, 'scope', 'optional · name in fg, one line; model below in muted-fg, up to 2 lines · icon 16 · bg, ring border, radius 12, padding 12'),
+        (364, 440, 428, 'actions', 'two equal F1 buttons, gap 12 · Cancel on the left, the verb on the right (danger; neutral uses primary)'),
+        (137, 462, 492, 'focus', 'on Cancel: Enter presses Cancel · Tab and arrows stay in dialog'),
     ], 440, 264, 648)
     stage = (f'<div style="position:relative;width:720px;height:648px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{frame}{marks}</div>')
-    return section('Анатомия · Extension New E3b, попап 360 × 600', stage)
+    return section('Anatomy · Extension New E3b, popup 360 × 600', stage)
 
 
 def desktop():
     dialog = dialog_card(*EXIT, width='400px', button_height=DESK_CONTROL)
     window = scaled(simple_window(dialog=dialog, subscription=True), SIMPLE_WINDOW, 730, 0.5, 24, 24)
     marks = callouts([
-        (340, 34, 36, 'top-bar вне скрима', 'add и уведомления заблокированы — 0.4 · кнопки окна живые'),
-        (370, 120, 104, 'drawer под скримом', 'F12 после полезной работы · остаётся открытым'),
-        (310, 214, 176, 'dialog 400', 'по центру области под top-bar · при любой ширине окна'),
-        (48, 300, 260, 'скрим', 'overlay, плоский · rail, тело, status bar и drawer — под ним'),
+        (340, 34, 36, 'top-bar outside scrim', 'add and notices blocked — 0.4 · window buttons stay live'),
+        (370, 120, 104, 'drawer under scrim', 'F12 after useful work · stays open'),
+        (310, 214, 176, 'dialog 400', 'centred in the area under the top-bar · at any window width'),
+        (48, 300, 260, 'scrim', 'overlay, flat · rail, body, status bar and drawer — under it'),
     ], 428, 200, 416)
     stage = (f'<div style="position:relative;width:642px;height:416px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{window}{marks}</div>')
-    return section('Десктоп · Cross-platform AS7, окно simple 744 × 730, масштаб 0.5', stage)
+    return section('Desktop · Cross-platform AS7, simple window 744 × 730, scale 0.5', stage)
 
 
 def exit_specimen():
@@ -65,7 +65,7 @@ def exit_specimen():
              f'display:flex;align-items:center;justify-content:center;">'
              f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{dialog}</div>'
              f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 400</span></div>')
-    return section('Прервать добавление? · выход после полезной работы', stage)
+    return section('Stop adding? · dismiss after useful work', stage)
 
 
 def neutral_specimen():
@@ -74,7 +74,7 @@ def neutral_specimen():
              f'display:flex;align-items:center;justify-content:center;">'
              f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{dialog}</div>'
              f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 358</span></div>')
-    return section('Нейтральное подтверждение · Cross-platform NM35, смена облика', stage)
+    return section('Neutral confirmation · Cross-platform NM35, change of look', stage)
 
 
 # The app's news with a way out of it: a newer version (Cross-platform K47, B-0149). Its notes are the release's own,
@@ -108,46 +108,46 @@ def release_specimen():
              f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{plain}</div>'
              f'<div style="position:relative;">{security}</div>'
              f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 358</span></div>')
-    return section('Новость со ссылкой наружу · Cross-platform K47, новая версия и исправление безопасности · approved 2026-12-04 B-0149', stage)
+    return section('News with an outbound link · Cross-platform K47, a new version and a security fix · approved 2026-12-04 B-0149', stage)
 
 
 def constraints():
     table = ctable([
-        ('when', ['Деструктивное: необратимое действие или потеря сделанной работы — иконка accent-pink на accent-bg-pink, глагол — кнопка danger.',
-                  'Нейтральное подтверждение: действие не разрушает, но его последствие пользователь принимает заранее — смена облика закрывает приложение (NM35). Иконка без цвета — fg на surface2, глагол — F1 primary. Остальное как у деструктивного.',
-                  'Новость приложения со ссылкой наружу (approved 2026-12-04 B-0149, Cross-platform K47): пришла новая версия. Иконка download — fg на surface2; исправление безопасности — тон warning: shield_lock в warning-mark на accent-bg-yellow и предупреждение F5 первым в содержимом. Заголовок — что пришло, не вопрос («Glitch VPN 1.4.0»); под ним установленная версия, заметки выпуска до 400 знаков и строка, куда ведёт глагол (body-s muted-fg). Глагол Update — F1 secondary, открывает Google Play или страницу выпуска: не тяжелее «Later», primary не берётся (B-0654). Сборка GitHub на Android (approved 2026-12-04 B-0149) скачивает выпуск сама: строка над кнопками — место состояния: во время загрузки полоса K17 с мегабайтами, «Later» становится «Cancel», глагол disabled до конца; сбой — строка в danger-fg и Try again.',
-                  'Всё остальное — sheet (F6) или drawer (F12).']),
-        ('title', ['Вопрос с глаголом: «Выйти из аккаунта?», «Удалить устройство?», «Прервать добавление?».',
-                   'Тело называет последствие — никогда не «Вы уверены?».',
-                   'Переносится, до 2 строк, никогда не обрезается.',
-                   f'Диалог в попапе, заголовок 280 = 328 − 2 × 24: {budget_text(280)}.',
-                   f'Диалог на телефоне, заголовок 310 = 358 − 2 × 24: {budget_text(310)}.',
-                   f'Диалог на десктопе, заголовок 352 = 400 − 2 × 24: {budget_text(352)}.',
-                   'Локализованные заголовки подбираются под бюджет.']),
-        ('exit', ['Закрытие sheet или drawer — ×, Esc, скрим, свайп — после полезной незавершённой работы (ссылка вставлена и проверена, серверы получены, «Add» не нажат) открывает «Прервать добавление?». Без такой работы закрытие мгновенное.',
-                  'EN: «Stop adding?» · «Nothing will be saved.» · Cancel · Stop (danger).']),
-        ('address', ['Ссылка наружу (approved 2026-12-04 B-0651, Cross-platform K48): нейтральный «Open this link?» перед открытием ссылки из текста провайдера — иконка arrow_outward; scope — хост своей строкой, row-title fg, переносится по точкам и не обрезается, под ним полный адрес code-s strong-muted.',
-                     'На всех оболочках адрес переносится по токенам — 1 строка, 2, дальше 2.5 строки с прокруткой вниз и ползунком 4 divider. Прокручивается адрес, не диалог.',
-                     'Open — F1 secondary, как Update новости: уводит из приложения и не тяжелее «Cancel». http — знак unencrypted K8 после хоста. TV — не диалог, а свой экран с QR (K48).']),
-        ('actions', ['Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС; глагол danger, у нейтрального — primary; глагол, уводящий из приложения (новость, ссылка наружу), — secondary. Без третьей кнопки и без ×.']),
-        ('dismiss', ['«Отмена», Esc, системный back. Тап по скриму ничего не делает.']),
-        ('focus', ['На «Отмена»: Enter нажимает «Отмену». Tab и стрелки заперты в диалоге.']),
-        ('size', ['Попап и телефон: ширина колонки минус 16 с каждой стороны.',
-                  'Десктоп: 400 при любой ширине окна. Top-bar окна — вне скрима: add и уведомления disabled 0.4, кнопки окна живые. Rail, тело, status bar и открытый drawer — под скримом.',
-                  'Высота по контенту, без внутреннего скролла. Не помещается — значит, это не диалог. Заметки новой версии поэтому держатся бюджета 400 знаков.']),
-        ('look', ['Скрим — плоский overlay, без blur. У карточки нет тени: хватает кольца.']),
-        ('stacking', ['Диалог никогда не открывается поверх диалога. Поверх sheet или drawer — можно.']),
-        ('after', ['Фокус возвращается на элемент, который открыл диалог.']),
-        ('motion', ['См. F14.']),
+        ('when', ['Destructive: an irreversible action, or losing work already done — icon accent-pink on accent-bg-pink, the verb is a danger button.',
+                  'Neutral confirmation: the action does not destroy anything, but the person accepts the consequence first — changing the look closes the app (NM35). The icon has no color — fg on surface2, the verb is F1 primary. The rest matches the destructive kind.',
+                  'App news with an outbound link (approved 2026-12-04 B-0149, Cross-platform K47): a new version has arrived. Icon download — fg on surface2; a security fix uses the warning tone: shield_lock in warning-mark on accent-bg-yellow, and an F5 warning first in the content. The title is what arrived, not a question (“Glitch VPN 1.4.0”); under it the installed version, release notes up to 400 characters, and a line saying where the verb goes (body-s muted-fg). The verb Update is F1 secondary and opens Google Play or the release page: no heavier than “Later”, primary is not used (B-0654). A GitHub build on Android (approved 2026-12-04 B-0149) downloads the release itself: the line above the buttons is the state: while loading, a K17 bar with megabytes, “Later” becomes “Cancel”, and the verb stays disabled until the end; a failure is that line in danger-fg and Try again.',
+                  'Everything else is a sheet (F6) or a drawer (F12).']),
+        ('title', ['A question with a verb: “Sign out?”, “Delete device?”, “Stop adding?”.',
+                   'The body names the consequence — never “Are you sure?”.',
+                   'Wraps, up to 2 lines, never cut.',
+                   f'Dialog in the popup, title 280 = 328 − 2 × 24: {budget_text(280)}.',
+                   f'Dialog on the phone, title 310 = 358 − 2 × 24: {budget_text(310)}.',
+                   f'Dialog on desktop, title 352 = 400 − 2 × 24: {budget_text(352)}.',
+                   'Localized titles are written to the budget.']),
+        ('exit', ['Closing a sheet or a drawer — ×, Esc, the scrim, a swipe — after useful unfinished work (the link is in and checked, the servers are in, “Add” was not pressed) opens “Stop adding?”. With no such work the close is instant.',
+                  'EN: “Stop adding?” · “Nothing will be saved.” · Cancel · Stop (danger).']),
+        ('address', ['An outbound link (approved 2026-12-04 B-0651, Cross-platform K48): a neutral “Open this link?” before opening a link from a provider’s text — icon arrow_outward; the scope is the host on its own line, row-title fg, wrapping on the dots and never cut, with the full address in code-s strong-muted under it.',
+                     'On every shell the address wraps by token — 1 line, 2, then 2.5 lines with a scroll downward and a 4 divider thumb. The address scrolls, not the dialog.',
+                     'Open is F1 secondary, like Update on the news: it leaves the app and is no heavier than “Cancel”. http — the unencrypted mark K8 after the host. TV is not a dialog: its own screen with a QR (K48).']),
+        ('actions', ['Two buttons of equal width: “Cancel” on the left, the verb on the right — on every OS; the verb is danger, and on a neutral dialog it is primary; a verb that leaves the app (news, an outbound link) is secondary. No third button and no ×.']),
+        ('dismiss', ['“Cancel”, Esc, system back. A tap on the scrim does nothing.']),
+        ('focus', ['On “Cancel”: Enter presses Cancel. Tab and the arrows stay inside the dialog.']),
+        ('size', ['Popup and phone: the column width minus 16 on each side.',
+                  'Desktop: 400 at any window width. The window top-bar sits outside the scrim: add and notices are disabled at 0.4, the window buttons stay live. The rail, the body, the status bar and an open drawer sit under the scrim.',
+                  'Height follows the content, with no inner scroll. If it does not fit, it is not a dialog. The notes of a new version therefore stay inside a budget of 400 characters.']),
+        ('look', ['The scrim is a flat overlay, with no blur. The card has no shadow: the ring is enough.']),
+        ('stacking', ['A dialog never opens over a dialog. Over a sheet or a drawer, it can.']),
+        ('after', ['Focus returns to the element that opened the dialog.']),
+        ('motion', ['See F14.']),
     ], key_width=80)
-    platforms = ptable(['где', 'ширина', 'по центру'], [
-        ['попап 360×600', '328 = 360 − 2 × 16', 'попапа'],
-        ['мобильное 390×844', '358 = 390 − 2 × 16', 'экрана'],
-        ['десктоп 744 / 1180', '400', 'области под top-bar'],
-        ['планшет, обе ориентации', '358, как на телефоне', 'экрана'],
+    platforms = ptable(['where', 'width', 'centred in'], [
+        ['popup 360×600', '328 = 360 − 2 × 16', 'the popup'],
+        ['phone 390×844', '358 = 390 − 2 × 16', 'the screen'],
+        ['desktop 744 / 1180', '400', 'the area under the top-bar'],
+        ['tablet, both orientations', '358, as on the phone', 'the screen'],
     ], '152px minmax(0,1fr) 136px')
     return (f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px;">'
-            f'{section("Ограничения", table)}{section("Платформы", platforms)}</div>')
+            f'{section("Limits", table)}{section("Platforms", platforms)}</div>')
 
 
 def mini_dialog(icon_name, scope=False, width=196, neutral=False):
@@ -208,22 +208,22 @@ def kinds():
     banner = thumb(thumb_home(), banner_card)
     neutral = thumb(thumb_home(), mini_dialog('visibility_off', neutral=True))
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
-            + kind(e2, 'Деструктивный', 'Extension New E2 · выход', 224)
-            + kind(e3b, 'Деструктивный + scope', 'Extension New E3b · удаление устройства', 224)
-            + kind(exit_kind, 'Выход после полезной работы', 'Cross-platform AS7 (drawer), AM7 (шторка) · «Stop adding?»', 224)
-            + kind(neutral, 'Нейтральное подтверждение', 'Cross-platform NM35 · смена облика · иконка без цвета, глагол primary', 224)
-            + kind(banner, 'Баннер · промо — исключение', 'Extension New G9 · × tonal icon-btn 32 в углу — подложка поверх картинки, Esc и клик по скриму · картинка сверху · без тени', 224)
+            + kind(e2, 'Destructive', 'Extension New E2 · sign out', 224)
+            + kind(e3b, 'Destructive + scope', 'Extension New E3b · delete a device', 224)
+            + kind(exit_kind, 'Dismiss after useful work', 'Cross-platform AS7 (drawer), AM7 (sheet) · “Stop adding?”', 224)
+            + kind(neutral, 'Neutral confirmation', 'Cross-platform NM35 · change of look · icon with no color, verb primary', 224)
+            + kind(banner, 'Banner · promo, the exception', 'Extension New G9 · × tonal icon-btn 32 in the corner — a plate over the picture, Esc and a click on the scrim · picture on top · no shadow', 224)
             + '</div>')
-    return section('Виды', grid)
+    return section('Kinds', grid)
 
 
 def build():
     top = f'<div style="display:flex;gap:32px;align-items:flex-start;">{anatomy()}{constraints()}</div>'
     mid = f'<div style="display:flex;gap:24px;align-items:flex-start;">{desktop()}{exit_specimen()}</div>'
     titles = title_band([
-        ('диалог в попапе 328', 328, 24, '16px', None, False, 'Удалить устройство «Телефон мамы» из этого аккаунта?'),
-        ('диалог на телефоне 358', 358, 24, '16px', None, False, 'Удалить подписку «Spellbox Premium» вместе с её серверами?'),
-        ('диалог на десктопе 400', 400, 24, '16px', None, False, 'Закрыть без добавления подписки и всех её проверенных серверов?'),
+        ('dialog in the popup, 328', 328, 24, '16px', None, False, 'Delete the device “Mom’s phone” from this account now?'),
+        ('dialog on the phone, 358', 358, 24, '16px', None, False, 'Delete the “Spellbox Premium” subscription and all its servers?'),
+        ('dialog on desktop, 400', 400, 24, '16px', None, False, 'Close without adding the subscription and the servers it checked?'),
     ])
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{mid}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{neutral_specimen()}</div>'

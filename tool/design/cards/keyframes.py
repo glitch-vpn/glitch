@@ -228,7 +228,7 @@ NAV_EASE = bezier(0.32, 0.72, 0, 1, steps=16)
 NAV_EASE_OUT = bezier(0, 0, 0.58, 1, steps=16)
 NAV_TABS = ('home', 'servers', 'settings', 'profile')
 NAV_ICONS = {'home': 'home', 'servers': 'hard_drive', 'settings': 'settings', 'profile': 'account_circle'}
-NAV_TEXT = {'home': 'Главная', 'servers': 'Серверы', 'settings': 'Настройки', 'profile': 'Профиль'}
+NAV_TEXT = {'home': 'Home', 'servers': 'Servers', 'settings': 'Settings', 'profile': 'Profile'}
 NAV_LABEL_WIDTH = {'home': 50.03125, 'servers': 53.171875, 'settings': 66.125, 'profile': 54.6875}
 NAV_PAD, NAV_GAP, NAV_ICON_ITEM, NAV_BAR_H, NAV_CIRCLE = 8, 12, 48, 56, 40
 

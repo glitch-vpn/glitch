@@ -199,12 +199,11 @@ def title_budget(width):
 
 def budget_text(width):
     n = title_budget(width)
-    return f'до {n} символов в строке, до 2 строк — {2 * n} на заголовок'
+    return f'up to {n} characters a line, up to 2 lines — {2 * n} for the title'
 
 
 def chars(n):
-    tail = 'знак' if n % 10 == 1 and n % 100 != 11 else 'знака' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'знаков'
-    return f'{n} {tail}'
+    return f'{n} character' if n == 1 else f'{n} characters'
 
 
 HEADER_GAP = 8  # between a container header's title and its icon-btns
@@ -228,10 +227,10 @@ def title_band(rows, button_size=32):
                   f'padding:12px {padding}px;display:flex;align-items:flex-start;gap:{HEADER_GAP}px;flex-shrink:0;">{lead_html}'
                   f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);padding:4px 0;">{title}</span>{close_html}</div>')
         items += (f'<div style="width:{panel_width}px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">{header}'
-                  f'<span style="font:400 12px/16px {MONO};color:var(--fg);">{name} · заголовок {title_width}</span>'
-                  f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);">{budget_text(title_width)}. Пример — {chars(len(title))}, 2 строки.</span></div>')
-    note = (f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);">Заголовок переносится, до 2 строк, и никогда не обрезается. '
-            f'Бюджет = ширина заголовка ÷ средняя ширина знака Tektur 400 16, вниз до кратного 4. Средняя — замер пяти русских и пяти английских заголовков '
-            f'с пробелами: общая ширина ÷ число знаков, 9.26 px у кириллицы против 8.10 у латиницы, поэтому счёт по кириллице. Локализованные заголовки подбираются под бюджет — перефразируем строку, кегль не уменьшаем.</span>')
-    return section('Заголовок — перенос и бюджет символов',
+                  f'<span style="font:400 12px/16px {MONO};color:var(--fg);">{name} · title {title_width}</span>'
+                  f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);">{budget_text(title_width)}. Specimen — {chars(len(title))}, 2 lines.</span></div>')
+    note = (f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);">The title wraps, up to 2 lines, and is never cut. '
+            f'The budget is the title width ÷ the average advance of Tektur 400 16, floored to a multiple of 4. The average is a measurement of five Russian titles and five English ones, '
+            f'spaces included: total width ÷ glyph count, 9.26 px for Cyrillic against 8.10 for Latin, so the count uses Cyrillic. Localized titles are written to the budget — rephrase the line, do not shrink the type size.</span>')
+    return section('Title — wrap and character budget',
                    note + f'<div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">{items}</div>')
