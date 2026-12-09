@@ -1539,6 +1539,7 @@ class _Translations$settings$about$tr extends Translations$settings$about$en {
 	@override String get core => 'Çekirdek';
 	@override String get support => 'Destek';
 	@override String get collectDiagnostics => 'Tanılama topla';
+	@override String get telegramGroup => 'Telegram grubu';
 	@override late final _Translations$settings$about$licences$tr licences = _Translations$settings$about$licences$tr._(_root);
 	@override late final _Translations$settings$about$update$tr update = _Translations$settings$about$update$tr._(_root);
 }
@@ -3008,6 +3009,7 @@ extension on TranslationsTr {
 			'settings.about.core' => 'Çekirdek',
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
+			'settings.about.telegramGroup' => 'Telegram grubu',
 			'settings.about.licences.title' => 'Açık kaynak lisansları',
 			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',

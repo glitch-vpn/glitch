@@ -761,6 +761,7 @@
       "core": "内核",
       "support": "支持",
       "collectDiagnostics": "收集诊断信息",
+      "telegramGroup": "Telegram 群组",
       "licences": {
         "title": "开源许可",
         "backLabel": "许可",

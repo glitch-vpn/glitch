@@ -1556,6 +1556,7 @@ class _Translations$settings$about$es extends Translations$settings$about$en {
 	@override String get core => 'Núcleo';
 	@override String get support => 'Soporte';
 	@override String get collectDiagnostics => 'Recopilar diagnóstico';
+	@override String get telegramGroup => 'Grupo de Telegram';
 	@override late final _Translations$settings$about$licences$es licences = _Translations$settings$about$licences$es._(_root);
 	@override late final _Translations$settings$about$update$es update = _Translations$settings$about$update$es._(_root);
 }
@@ -3028,6 +3029,7 @@ extension on TranslationsEs {
 			'settings.about.core' => 'Núcleo',
 			'settings.about.support' => 'Soporte',
 			'settings.about.collectDiagnostics' => 'Recopilar diagnóstico',
+			'settings.about.telegramGroup' => 'Grupo de Telegram',
 			'settings.about.licences.title' => 'Licencias de código abierto',
 			'settings.about.licences.backLabel' => 'Licencias',
 			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',

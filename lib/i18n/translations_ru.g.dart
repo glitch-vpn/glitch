@@ -1610,6 +1610,7 @@ class _Translations$settings$about$ru extends Translations$settings$about$en {
 	@override String get core => 'Ядро';
 	@override String get support => 'Поддержка';
 	@override String get collectDiagnostics => 'Собрать диагностику';
+	@override String get telegramGroup => 'Группа в Telegram';
 	@override late final _Translations$settings$about$licences$ru licences = _Translations$settings$about$licences$ru._(_root);
 	@override late final _Translations$settings$about$update$ru update = _Translations$settings$about$update$ru._(_root);
 }
@@ -3091,6 +3092,7 @@ extension on TranslationsRu {
 			'settings.about.core' => 'Ядро',
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
+			'settings.about.telegramGroup' => 'Группа в Telegram',
 			'settings.about.licences.title' => 'Лицензии открытого ПО',
 			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
