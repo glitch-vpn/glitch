@@ -23,7 +23,8 @@
     "continue": "Continue",
     "notNow": "Not now",
     "scanWithPhone": "Scan with your phone's camera",
-    "close": "Close"
+    "close": "Close",
+    "show": "Show"
   },
   "connect": {
     "connect": "CONNECT",
@@ -157,7 +158,8 @@
     "status": {
       "notConnected": "Not connected",
       "collecting": "Collecting information"
-    }
+    },
+    "killSwitchHolds": "Internet blocked by kill switch"
   },
   "addConfig": {
     "title": "Add configuration",
@@ -803,7 +805,18 @@
       "title": "Kill switch",
       "description": "Set in Android VPN settings",
       "on": "On",
-      "off": "Off"
+      "off": "Off",
+      "windowsDescription": "No internet while the VPN is off",
+      "unavailable": "The VPN service isn't running",
+      "confirm": {
+        "title": "Turn on kill switch?",
+        "body": "Apps reach the internet only through the VPN, even after you disconnect or restart. @:appName also launches at sign-in. If the app doesn't open, search the Start menu for Kill switch.",
+        "action": "Turn on"
+      },
+      "launchOff": {
+        "title": "Kill switch stays on after a restart"
+      },
+      "connectFirst": "Kill switch is on. Connect first."
     },
     "notifications": {
       "announcementsOn": "$on of $total on",

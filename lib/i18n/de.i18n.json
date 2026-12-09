@@ -23,7 +23,8 @@
     "continue": "Weiter",
     "notNow": "Nicht jetzt",
     "scanWithPhone": "Mit der Handykamera scannen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "show": "Anzeigen"
   },
   "connect": {
     "connect": "VERBINDEN",
@@ -157,7 +158,8 @@
     "status": {
       "notConnected": "Nicht verbunden",
       "collecting": "Informationen werden gesammelt"
-    }
+    },
+    "killSwitchHolds": "Kill Switch blockiert das Internet"
   },
   "addConfig": {
     "title": "Konfiguration hinzufügen",
@@ -803,7 +805,18 @@
       "title": "Kill Switch",
       "description": "In den Android-VPN-Einstellungen festgelegt",
       "on": "An",
-      "off": "Aus"
+      "off": "Aus",
+      "windowsDescription": "Kein Internet, solange das VPN aus ist",
+      "unavailable": "Der VPN-Dienst läuft nicht",
+      "confirm": {
+        "title": "Kill Switch aktivieren?",
+        "body": "Apps erreichen das Internet nur über das VPN, auch nach dem Trennen oder Neustart. @:appName startet außerdem bei der Anmeldung. Falls die App sich nicht öffnet, im Startmenü nach Kill Switch suchen.",
+        "action": "Aktivieren"
+      },
+      "launchOff": {
+        "title": "Kill Switch bleibt nach einem Neustart aktiv"
+      },
+      "connectFirst": "Kill Switch ist aktiv. Zuerst verbinden."
     },
     "notifications": {
       "announcementsOn": "$on von $total an",

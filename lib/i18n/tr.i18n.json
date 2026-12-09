@@ -23,7 +23,8 @@
     "continue": "Devam",
     "notNow": "Şimdi değil",
     "scanWithPhone": "Telefonunuzun kamerasıyla tarayın",
-    "close": "Kapat"
+    "close": "Kapat",
+    "show": "Göster"
   },
   "connect": {
     "connect": "BAĞLAN",
@@ -155,7 +156,8 @@
     "status": {
       "notConnected": "Bağlı değil",
       "collecting": "Bilgi toplanıyor"
-    }
+    },
+    "killSwitchHolds": "Kill switch interneti engelliyor"
   },
   "addConfig": {
     "title": "Yapılandırma ekle",
@@ -792,7 +794,18 @@
       "title": "Kill switch",
       "description": "Android VPN ayarlarında belirlenir",
       "on": "Açık",
-      "off": "Kapalı"
+      "off": "Kapalı",
+      "windowsDescription": "VPN kapalıyken internet yok",
+      "unavailable": "VPN hizmeti çalışmıyor",
+      "confirm": {
+        "title": "Kill switch açılsın mı?",
+        "body": "Uygulamalar, bağlantıyı kestiğinizde veya yeniden başlattığınızda bile internete yalnızca VPN üzerinden erişir. @:appName oturum açınca da başlar. Uygulama açılmazsa Başlat menüsünde Kill switch arayın.",
+        "action": "Aç"
+      },
+      "launchOff": {
+        "title": "Kill switch yeniden başlatmadan sonra da açık kalır"
+      },
+      "connectFirst": "Kill switch açık. Önce bağlanın."
     },
     "notifications": {
       "announcementsOn": "$on / $total açık",

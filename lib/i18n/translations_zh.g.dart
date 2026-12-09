@@ -121,6 +121,7 @@ class _Translations$common$zh extends Translations$common$en {
 	@override String get notNow => '以后再说';
 	@override String get scanWithPhone => '用手机相机扫描';
 	@override String get close => '关闭';
+	@override String get show => '显示';
 }
 
 // Path: connect
@@ -277,6 +278,7 @@ class _Translations$home$zh extends Translations$home$en {
 	@override String get rename => '重命名';
 	@override late final _Translations$home$deleteServer$zh deleteServer = _Translations$home$deleteServer$zh._(_root);
 	@override late final _Translations$home$status$zh status = _Translations$home$status$zh._(_root);
+	@override String get killSwitchHolds => '断网保护已阻止联网';
 }
 
 // Path: addConfig
@@ -1554,6 +1556,11 @@ class _Translations$settings$killSwitch$zh extends Translations$settings$killSwi
 	@override String get description => '在 Android VPN 设置中设置';
 	@override String get on => '开启';
 	@override String get off => '关闭';
+	@override String get windowsDescription => 'VPN 关闭时无法上网';
+	@override String get unavailable => 'VPN 服务未运行';
+	@override late final _Translations$settings$killSwitch$confirm$zh confirm = _Translations$settings$killSwitch$confirm$zh._(_root);
+	@override late final _Translations$settings$killSwitch$launchOff$zh launchOff = _Translations$settings$killSwitch$launchOff$zh._(_root);
+	@override String get connectFirst => '断网保护已开启，请先连接。';
 }
 
 // Path: settings.notifications
@@ -2371,6 +2378,28 @@ class _Translations$settings$about$update$zh extends Translations$settings$about
 	@override String get off => '自动检查已关闭';
 }
 
+// Path: settings.killSwitch.confirm
+class _Translations$settings$killSwitch$confirm$zh extends Translations$settings$killSwitch$confirm$en {
+	_Translations$settings$killSwitch$confirm$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '开启断网保护？';
+	@override String get body => '即使断开连接或重启，应用也只能通过 VPN 访问互联网。${_root.appName} 也会在登录时启动。如果应用没有打开，请在“开始”菜单中搜索“断网保护”。';
+	@override String get action => '开启';
+}
+
+// Path: settings.killSwitch.launchOff
+class _Translations$settings$killSwitch$launchOff$zh extends Translations$settings$killSwitch$launchOff$en {
+	_Translations$settings$killSwitch$launchOff$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '重启后断网保护仍保持开启';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$zh extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -2494,6 +2523,7 @@ extension on TranslationsZh {
 			'common.notNow' => '以后再说',
 			'common.scanWithPhone' => '用手机相机扫描',
 			'common.close' => '关闭',
+			'common.show' => '显示',
 			'connect.connect' => '连接',
 			'connect.disconnect' => '断开',
 			'connect.error' => '重试',
@@ -2586,6 +2616,7 @@ extension on TranslationsZh {
 			'home.deleteServer.undo' => '撤销',
 			'home.status.notConnected' => '未连接',
 			'home.status.collecting' => '正在收集信息',
+			'home.killSwitchHolds' => '断网保护已阻止联网',
 			'addConfig.title' => '添加配置',
 			'addConfig.titleShort' => '添加配置',
 			'addConfig.submit' => '添加',
@@ -2982,10 +3013,10 @@ extension on TranslationsZh {
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
 			'settings.tab.about' => '关于',
-			'settings.aboutSection' => '关于',
-			'settings.engine.title' => '引擎',
 			_ => null,
 		} ?? switch (path) {
+			'settings.aboutSection' => '关于',
+			'settings.engine.title' => '引擎',
 			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',
 			'settings.mimic.title' => '伪装成其他应用',
@@ -3031,6 +3062,13 @@ extension on TranslationsZh {
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
 			'settings.killSwitch.off' => '关闭',
+			'settings.killSwitch.windowsDescription' => 'VPN 关闭时无法上网',
+			'settings.killSwitch.unavailable' => 'VPN 服务未运行',
+			'settings.killSwitch.confirm.title' => '开启断网保护？',
+			'settings.killSwitch.confirm.body' => '即使断开连接或重启，应用也只能通过 VPN 访问互联网。${_root.appName} 也会在登录时启动。如果应用没有打开，请在“开始”菜单中搜索“断网保护”。',
+			'settings.killSwitch.confirm.action' => '开启',
+			'settings.killSwitch.launchOff.title' => '重启后断网保护仍保持开启',
+			'settings.killSwitch.connectFirst' => '断网保护已开启，请先连接。',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '已开启 ${on} / ${total}',
 			'settings.notifications.off' => '关闭',
 			'settings.notifications.systemSection' => '系统通知',

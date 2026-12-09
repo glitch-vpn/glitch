@@ -121,6 +121,7 @@ class _Translations$common$de extends Translations$common$en {
 	@override String get notNow => 'Nicht jetzt';
 	@override String get scanWithPhone => 'Mit der Handykamera scannen';
 	@override String get close => 'Schließen';
+	@override String get show => 'Anzeigen';
 }
 
 // Path: connect
@@ -278,6 +279,7 @@ class _Translations$home$de extends Translations$home$en {
 	@override String get rename => 'Umbenennen';
 	@override late final _Translations$home$deleteServer$de deleteServer = _Translations$home$deleteServer$de._(_root);
 	@override late final _Translations$home$status$de status = _Translations$home$status$de._(_root);
+	@override String get killSwitchHolds => 'Kill Switch blockiert das Internet';
 }
 
 // Path: addConfig
@@ -1572,6 +1574,11 @@ class _Translations$settings$killSwitch$de extends Translations$settings$killSwi
 	@override String get description => 'In den Android-VPN-Einstellungen festgelegt';
 	@override String get on => 'An';
 	@override String get off => 'Aus';
+	@override String get windowsDescription => 'Kein Internet, solange das VPN aus ist';
+	@override String get unavailable => 'Der VPN-Dienst läuft nicht';
+	@override late final _Translations$settings$killSwitch$confirm$de confirm = _Translations$settings$killSwitch$confirm$de._(_root);
+	@override late final _Translations$settings$killSwitch$launchOff$de launchOff = _Translations$settings$killSwitch$launchOff$de._(_root);
+	@override String get connectFirst => 'Kill Switch ist aktiv. Zuerst verbinden.';
 }
 
 // Path: settings.notifications
@@ -2391,6 +2398,28 @@ class _Translations$settings$about$update$de extends Translations$settings$about
 	@override String get off => 'Automatische Prüfung aus';
 }
 
+// Path: settings.killSwitch.confirm
+class _Translations$settings$killSwitch$confirm$de extends Translations$settings$killSwitch$confirm$en {
+	_Translations$settings$killSwitch$confirm$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill Switch aktivieren?';
+	@override String get body => 'Apps erreichen das Internet nur über das VPN, auch nach dem Trennen oder Neustart. ${_root.appName} startet außerdem bei der Anmeldung. Falls die App sich nicht öffnet, im Startmenü nach Kill Switch suchen.';
+	@override String get action => 'Aktivieren';
+}
+
+// Path: settings.killSwitch.launchOff
+class _Translations$settings$killSwitch$launchOff$de extends Translations$settings$killSwitch$launchOff$en {
+	_Translations$settings$killSwitch$launchOff$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill Switch bleibt nach einem Neustart aktiv';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$de extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -2515,6 +2544,7 @@ extension on TranslationsDe {
 			'common.notNow' => 'Nicht jetzt',
 			'common.scanWithPhone' => 'Mit der Handykamera scannen',
 			'common.close' => 'Schließen',
+			'common.show' => 'Anzeigen',
 			'connect.connect' => 'VERBINDEN',
 			'connect.disconnect' => 'TRENNEN',
 			'connect.error' => 'WIEDERHOLEN',
@@ -2607,6 +2637,7 @@ extension on TranslationsDe {
 			'home.deleteServer.undo' => 'Rückgängig',
 			'home.status.notConnected' => 'Nicht verbunden',
 			'home.status.collecting' => 'Informationen werden gesammelt',
+			'home.killSwitchHolds' => 'Kill Switch blockiert das Internet',
 			'addConfig.title' => 'Konfiguration hinzufügen',
 			'addConfig.titleShort' => 'Hinzufügen',
 			'addConfig.submit' => 'Hinzufügen',
@@ -3003,10 +3034,10 @@ extension on TranslationsDe {
 			'settings.tab.general' => 'Allgemein',
 			'settings.tab.connection' => 'Verbindung',
 			'settings.tab.about' => 'Über',
-			'settings.aboutSection' => 'Über',
-			'settings.engine.title' => 'Engine',
 			_ => null,
 		} ?? switch (path) {
+			'settings.aboutSection' => 'Über',
+			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Nicht in diesem Build',
 			'settings.mimic.title' => 'Als App tarnen',
@@ -3052,6 +3083,13 @@ extension on TranslationsDe {
 			'settings.killSwitch.description' => 'In den Android-VPN-Einstellungen festgelegt',
 			'settings.killSwitch.on' => 'An',
 			'settings.killSwitch.off' => 'Aus',
+			'settings.killSwitch.windowsDescription' => 'Kein Internet, solange das VPN aus ist',
+			'settings.killSwitch.unavailable' => 'Der VPN-Dienst läuft nicht',
+			'settings.killSwitch.confirm.title' => 'Kill Switch aktivieren?',
+			'settings.killSwitch.confirm.body' => 'Apps erreichen das Internet nur über das VPN, auch nach dem Trennen oder Neustart. ${_root.appName} startet außerdem bei der Anmeldung. Falls die App sich nicht öffnet, im Startmenü nach Kill Switch suchen.',
+			'settings.killSwitch.confirm.action' => 'Aktivieren',
+			'settings.killSwitch.launchOff.title' => 'Kill Switch bleibt nach einem Neustart aktiv',
+			'settings.killSwitch.connectFirst' => 'Kill Switch ist aktiv. Zuerst verbinden.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} von ${total} an',
 			'settings.notifications.off' => 'Aus',
 			'settings.notifications.systemSection' => 'Systembenachrichtigungen',

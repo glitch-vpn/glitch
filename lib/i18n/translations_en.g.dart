@@ -167,6 +167,9 @@ class Translations$common$en {
 
 	/// en: 'Close'
 	String get close => 'Close';
+
+	/// en: 'Show'
+	String get show => 'Show';
 }
 
 // Path: connect
@@ -458,6 +461,9 @@ class Translations$home$en {
 
 	late final Translations$home$deleteServer$en deleteServer = Translations$home$deleteServer$en.internal(_root);
 	late final Translations$home$status$en status = Translations$home$status$en.internal(_root);
+
+	/// en: 'Internet blocked by kill switch'
+	String get killSwitchHolds => 'Internet blocked by kill switch';
 }
 
 // Path: addConfig
@@ -2717,6 +2723,18 @@ class Translations$settings$killSwitch$en {
 
 	/// en: 'Off'
 	String get off => 'Off';
+
+	/// en: 'No internet while the VPN is off'
+	String get windowsDescription => 'No internet while the VPN is off';
+
+	/// en: 'The VPN service isn't running'
+	String get unavailable => 'The VPN service isn\'t running';
+
+	late final Translations$settings$killSwitch$confirm$en confirm = Translations$settings$killSwitch$confirm$en.internal(_root);
+	late final Translations$settings$killSwitch$launchOff$en launchOff = Translations$settings$killSwitch$launchOff$en.internal(_root);
+
+	/// en: 'Kill switch is on. Connect first.'
+	String get connectFirst => 'Kill switch is on. Connect first.';
 }
 
 // Path: settings.notifications
@@ -4066,6 +4084,36 @@ class Translations$settings$about$update$en {
 	String get off => 'Automatic checks off';
 }
 
+// Path: settings.killSwitch.confirm
+class Translations$settings$killSwitch$confirm$en {
+	Translations$settings$killSwitch$confirm$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Turn on kill switch?'
+	String get title => 'Turn on kill switch?';
+
+	/// en: 'Apps reach the internet only through the VPN, even after you disconnect or restart. Glitch also launches at sign-in. If the app doesn't open, search the Start menu for Kill switch.'
+	String get body => 'Apps reach the internet only through the VPN, even after you disconnect or restart. ${_root.appName} also launches at sign-in. If the app doesn\'t open, search the Start menu for Kill switch.';
+
+	/// en: 'Turn on'
+	String get action => 'Turn on';
+}
+
+// Path: settings.killSwitch.launchOff
+class Translations$settings$killSwitch$launchOff$en {
+	Translations$settings$killSwitch$launchOff$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Kill switch stays on after a restart'
+	String get title => 'Kill switch stays on after a restart';
+}
+
 // Path: notificationCentre.kind.version
 class Translations$notificationCentre$kind$version$en {
 	Translations$notificationCentre$kind$version$en.internal(this._root);
@@ -4228,6 +4276,7 @@ extension on Translations {
 			'common.notNow' => 'Not now',
 			'common.scanWithPhone' => 'Scan with your phone\'s camera',
 			'common.close' => 'Close',
+			'common.show' => 'Show',
 			'connect.connect' => 'CONNECT',
 			'connect.disconnect' => 'DISCONNECT',
 			'connect.error' => 'RETRY',
@@ -4320,6 +4369,7 @@ extension on Translations {
 			'home.deleteServer.undo' => 'Undo',
 			'home.status.notConnected' => 'Not connected',
 			'home.status.collecting' => 'Collecting information',
+			'home.killSwitchHolds' => 'Internet blocked by kill switch',
 			'addConfig.title' => 'Add configuration',
 			'addConfig.titleShort' => 'Add configuration',
 			'addConfig.submit' => 'Add',
@@ -4716,10 +4766,10 @@ extension on Translations {
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
 			'settings.tab.about' => 'About',
-			'settings.aboutSection' => 'About',
-			'settings.engine.title' => 'Engine',
 			_ => null,
 		} ?? switch (path) {
+			'settings.aboutSection' => 'About',
+			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',
 			'settings.mimic.title' => 'Disguise as app',
@@ -4765,6 +4815,13 @@ extension on Translations {
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
 			'settings.killSwitch.off' => 'Off',
+			'settings.killSwitch.windowsDescription' => 'No internet while the VPN is off',
+			'settings.killSwitch.unavailable' => 'The VPN service isn\'t running',
+			'settings.killSwitch.confirm.title' => 'Turn on kill switch?',
+			'settings.killSwitch.confirm.body' => 'Apps reach the internet only through the VPN, even after you disconnect or restart. ${_root.appName} also launches at sign-in. If the app doesn\'t open, search the Start menu for Kill switch.',
+			'settings.killSwitch.confirm.action' => 'Turn on',
+			'settings.killSwitch.launchOff.title' => 'Kill switch stays on after a restart',
+			'settings.killSwitch.connectFirst' => 'Kill switch is on. Connect first.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} of ${total} on',
 			'settings.notifications.off' => 'Off',
 			'settings.notifications.systemSection' => 'System notifications',

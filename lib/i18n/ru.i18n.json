@@ -23,7 +23,8 @@
     "continue": "Продолжить",
     "notNow": "Не сейчас",
     "scanWithPhone": "Наведите камеру телефона",
-    "close": "Закрыть"
+    "close": "Закрыть",
+    "show": "Показать"
   },
   "connect": {
     "connect": "ПОДКЛЮЧИТЬ",
@@ -163,7 +164,8 @@
     "status": {
       "notConnected": "Не подключено",
       "collecting": "Сбор информации"
-    }
+    },
+    "killSwitchHolds": "Kill switch блокирует интернет"
   },
   "addConfig": {
     "title": "Добавление конфигурации",
@@ -839,7 +841,18 @@
       "title": "Kill switch",
       "description": "Включается в настройках VPN Android",
       "on": "Вкл",
-      "off": "Выкл"
+      "off": "Выкл",
+      "windowsDescription": "Нет интернета, пока VPN выключен",
+      "unavailable": "Служба VPN не запущена",
+      "confirm": {
+        "title": "Включить kill switch?",
+        "body": "Приложения выходят в интернет только через VPN, даже после отключения или перезагрузки. @:appName также запускается при входе в систему. Если приложение не открылось, найдите в меню «Пуск» Kill switch.",
+        "action": "Включить"
+      },
+      "launchOff": {
+        "title": "Kill switch останется включён после перезапуска"
+      },
+      "connectFirst": "Kill switch включён. Сначала подключитесь."
     },
     "notifications": {
       "announcementsOn": "$on из $total включено",
