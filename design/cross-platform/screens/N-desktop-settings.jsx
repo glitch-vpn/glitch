@@ -1,5 +1,5 @@
-// Area: settings | NS1–NS25, NP1–NP39 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
-// dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
+// Area: settings | NS1–NS29, NP1–NP42 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch and Wi-Fi sign-in, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
 Object.assign(XP.screens, {
@@ -396,6 +396,78 @@ Object.assign(XP.screens, {
     <SettingsWindow advanced tab="connection">
       <SettingsPage>
         <ConnectionTab advanced killSwitch={{ on: true }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+});
+
+// Launch at sign-in turned off while the kill switch is on (K15, the person's q157; B-0186, a proposal): the toast over
+// General, then where its Show leads — Connection with the switch's row found (F19), simple and advanced.
+const WithLaunchToast = ({ children }) => (
+  <div style={FILL}>
+    {children}
+    <div style={DESKTOP_TOAST_BOX}>
+      <Toast {...KILL_SWITCH_TOASTS.launch} />
+    </div>
+  </div>
+);
+
+Object.assign(XP.screens, {
+  NS26: ({ theme }) => (
+    <WithLaunchToast>
+      <SettingsWindow tab="general">
+        <SettingsPage scrolled={0}>
+          <GeneralTab rows={<><DesktopGeneralStyled theme={theme} /><WindowSwitches start={false} hover="start" /></>} />
+        </SettingsPage>
+      </SettingsWindow>
+    </WithLaunchToast>
+  ),
+  NS27: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab killSwitch={{ on: true, state: 'found' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP40: ({ theme }) => (
+    <WithLaunchToast>
+      <SettingsWindow advanced tab="general">
+        <SettingsPage scrolled={0}>
+          <GeneralTab rows={<><DesktopGeneralStyled theme={theme} mode="advanced" style="table" look="comet" /><WindowSwitches start={false} hover="start" /></>} />
+        </SettingsPage>
+      </SettingsWindow>
+    </WithLaunchToast>
+  ),
+  NP41: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced killSwitch={{ on: true, state: 'found' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+});
+
+// Wi-Fi sign-in, option A (K15, the person's q158; B-0186, a proposal): the row under the kill switch while it is on — at
+// rest with the pointer on Start, and open with the time left and End now; advanced's connection block, open.
+Object.assign(XP.screens, {
+  NS28: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab killSwitch={{ on: true, wifiSignIn: { hover: true } }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS29: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab killSwitch={{ on: true, wifiSignIn: { left: '1:42', hover: true } }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP42: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced killSwitch={{ on: true, wifiSignIn: { left: '1:42' } }} />
       </SettingsPage>
     </SettingsWindow>
   ),

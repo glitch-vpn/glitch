@@ -30,8 +30,8 @@ const EDIT_CONFIG_FRAMES = {
 const editConfigFrames = (prefix) => EDIT_CONFIG_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-09 B-0691' }));
 // The kill switch holding traffic (flow S step 29, K15, B-0186), a proposal.
 const KILL_SWITCH_FRAMES = {
-  SS: [[36, 'Home, not connected, the kill switch holds: «Internet blocked by kill switch» in the empty name line'], [37, 'Home, error, the kill switch holds: the line under the server'], [38, 'A refresh asked for while not connected: toast «Kill switch is on. Connect first.»']],
-  SP: [[28, 'Home, not connected, the kill switch holds: the line 16 after the state in the details']],
+  SS: [[36, 'Home, not connected, the kill switch holds: «Internet blocked by kill switch» in the empty name line'], [37, 'Home, error, the kill switch holds: the line under the server'], [38, 'A refresh asked for while not connected: toast «Kill switch is on. Connect first.»'], [39, 'Wi-Fi sign-in open (both options): «Wi-Fi sign-in open for 1:42» in the empty name line'], [40, 'Wi-Fi sign-in, option B: the link «Sign in to Wi-Fi» after Home’s line'], [41, 'Wi-Fi sign-in open, option B: the time left and the link «End now»']],
+  SP: [[28, 'Home, not connected, the kill switch holds: the line 16 after the state in the details'], [29, 'Wi-Fi sign-in open (both options): the line in the details']],
   SM: [[54, 'Home, not connected after a session that saw Android’s lockdown: the line in the empty name line']],
 };
 const killSwitchFrames = (prefix) => KILL_SWITCH_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'proposal B-0186' }));
