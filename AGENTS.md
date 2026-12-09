@@ -231,7 +231,8 @@ goldens cannot see it.
 When the work is finished and green, commit it — split into commits that each say one thing — without
 stopping to ask. Leaving it uncommitted is work left undone and a tree at risk. A commit covers this
 repository and this task's paths: never a sibling repository, never a file someone left untracked on
-purpose. Never push unless asked.
+purpose. A task's branch is pushed to open or update its pull request; `main` moves only when a pull request
+merges, and nothing else is pushed unless the person asks.
 
 ## Before every commit
 
@@ -248,7 +249,7 @@ Then the format, the analyzer, and the tests of the areas the commit touches. A 
 (`.claude/hooks/format_dart.sh`) formats every Dart file a Claude Code agent writes, an agent of another
 tool runs `dart format` on the files it wrote, and `dart format lib test tool` covers the rest. `flutter analyze` is clean. `dart run tool/areas.dart --files <changed files>` lists
 the tests to run (`docs/map/areas/README.md`), and `dart run tool/areas.dart --check` passes: a file the
-commit adds sits in an area. The whole suite runs once, when the coordinator merges a task (the `task`
+commit adds sits in an area. The whole suite and the goldens run in CI, on the pull request's head (the `task`
 skill). Never bypass a hook or signing.
 
 ## What a commit message says
@@ -260,8 +261,10 @@ ticket numbers, no summary of the diff — the diff is in the commit. End with t
 session was given.
 
 Split by what changed, not by what file it was in: a defect and the clean-up it turned up are two
-commits. A task's branch comes off `oss` and merges back into `oss`; `main` stays untouched until the
-cut-over.
+commits. A task's branch comes off `main` and reaches it through a pull request. The pull request's title starts
+with its card's id in brackets — `[B-0691] Edit the config of a server the user added` — so the card and the pull
+request find each other; the commits carry no id (the person, 2026-12-09). It merges once CI is green
+(`docs/map/release.md`).
 
 ## Commands
 
