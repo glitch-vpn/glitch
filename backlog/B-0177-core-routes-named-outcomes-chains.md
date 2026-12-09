@@ -20,7 +20,7 @@ Tiers gain named outcomes (`proxy:<group>`), and the core builds one outbound or
 is xray's `dialerProxy` and mihomo's `dialer-proxy`. The plugin's routing types carry both, and its
 example app shows them.
 
-## Plan, 2026-10-28 (read at core aa2a213, plugin 9526225, app schema v20)
+## Plan, 2026-10-28 (read at core 2b3f5b6, plugin 5d236bf, app schema v20)
 
 Contract. The app stores targets by id, the core never sees names: a user's server by `servers.id` (A2
 makes a provider's rename keep the id: match by exact `rawLink`, then by the link without its name part

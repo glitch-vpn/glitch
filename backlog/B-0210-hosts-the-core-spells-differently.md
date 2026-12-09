@@ -23,7 +23,7 @@ misread is the core's: it lands in `libglitchcore` and comes back as a new plugi
 
 ## Done
 
-c8f3cd55, 65c5575c, 9a55ff07, fbfc3843: a saved host takes the core's spelling (`hostInCoreSpelling`:
+116ba483, 3c477c40, fdcd219c, fd7f060f: a saved host takes the core's spelling (`hostInCoreSpelling`:
 escapes decoded, brackets off, punycode as written) for every scheme the core reads as a URL, and the
 live match puts only the saved side in it, so older rows match too. A link whose host escapes an ASCII
 byte (other than `%25`) is refused, as Go's `url.Parse` refuses it; a legacy base64 ss payload's host is

@@ -23,7 +23,7 @@ The test that panics on every base (B-0493) has to be fixed or skipped first, or
 
 ## Done
 
-2026-11-23, on the fork's `glitch` (fa997b6..5b36ace, pushed): `.github/workflows/glitch.yml` runs the
+2026-11-23, on the fork's `glitch` (f15cd42..99c67e3, pushed): `.github/workflows/glitch.yml` runs the
 fork's tests on push and pull request to `glitch` on the platforms the core builds (Linux amd64, Windows
 amd64, Android arm64, arm and amd64) and golangci-lint v2.15.0 (pinned) on what the fork added after
 upstream's `v0.4.28` (`--new-from-rev`); B-0493's test is skipped with a pointer, and the `winipcfg`

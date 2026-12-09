@@ -40,4 +40,4 @@ Base: oss at the commit that added this section.
 
 ## Done
 
-9f5f5fd to c5d66fc, integrated with B-0060 (eb6c6f8 to b932f9f), goldens f570354's successor. Reviewed by a domain reviewer each, findings fixed before the merge; the goldens of every screen they moved were read before commit.
+50048e2 to 2a9ee9f, integrated with B-0060 (eb6c6f8 to ddac283), goldens b0b29ba's successor. Reviewed by a domain reviewer each, findings fixed before the merge; the goldens of every screen they moved were read before commit.

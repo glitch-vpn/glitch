@@ -19,5 +19,5 @@ The investigation's notes propose detecting and replacing only stranded work, le
 (the session scratchpad's `b0659-run-now/scheduling-findings.md`). A user moving the clock back by hours is rare.
 
 ## Done, 2026-12-05
-1150214d: scheduling replaces periodic work whose next run stands later than one period plus the flex, and keeps a
+7c0d8ca0: scheduling replaces periodic work whose next run stands later than one period plus the flex, and keeps a
 healthy schedule; a failed read keeps the schedule. Built by Cursor (GPT-6.2 Sol), reviewed by Gemini.

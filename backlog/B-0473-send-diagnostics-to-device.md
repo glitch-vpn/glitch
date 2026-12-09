@@ -50,7 +50,7 @@ Flows: none yet; the person reviews the pages.
 Done when: `python -I tool/design/design_index.py` is rerun and committed; each new frame renders from
 disk with the `tool/design/` screenshot tool and has been looked at; the `design-system-sync` digest is
 not touched.
-Base: oss at 1bb217d1.
+Base: oss at 942ad064.
 
 ## The protocol, researched 2026-11-18
 
@@ -89,7 +89,7 @@ Read from the code and the docs; nothing was run live.
 
 ## Design drawn, 2026-11-18
 
-designer, 70cacf0f and da91ced0: K38 (the link on the phone and the desktop, `kit-link.jsx`), with K7,
+designer, ee22e4f7 and 6a012ab7: K38 (the link on the phone and the desktop, `kit-link.jsx`), with K7,
 K20, K31 and K34 changed. Flow A, Send to TV: AS21–AS26, AP16, AM24–AM29. Flow D, Receive from TV:
 DS6–DS8, DP4, DM6–DM9. Drawn as the designer recommends, for the person's review:
 1. Receive from TV is a row of its own under Support in Settings › About, on every shell: the only place
@@ -112,7 +112,7 @@ The person, 2026-11-18: the code is 6 characters.
 - When TV29 lands: whether Back from a TV report never sent asks «Discard the report?», as the phone's
   does (slice 9 of B-0469 leaves without asking while there is nowhere to send it).
 
-2026-11-18, the second round (designer, 1c78559b and 4d12ef47): the code is six characters, drawn as
+2026-11-18, the second round (designer, a50d8435 and 87a2409d): the code is six characters, drawn as
 `K7Q-M2X` (30 bits; case and the hyphen ignored), on TV19, TV29, TV33 and K34, and on the desktop's
 code field (AS21–AS26, AM29, DS6). The phone's scrolled settings frames take their cut from a
 section's own rows, so About's new row moves none of them; NM2 shows CONNECTION and no longer all of
@@ -219,7 +219,7 @@ Decided by the coordinator, for the next round:
 
 ## Part 1 merged, 2026-11-19
 
-fab5c39a..2f830068 on oss: the link is a connection. The TV calls `LinkListener.receive` or `send`
+fab5c39a..960be704 on oss: the link is a connection. The TV calls `LinkListener.receive` or `send`
 (with `code`, `closesAt`, `peerNames` and an `outcome` naming the peer; `outgoing` is asked only when a
 proven peer wants it); the phone or desktop calls `openLinkToSend` or `openLinkToReceive`, whose
 connection has `peerName`, one `send` or `receive`, `close()` and `listenerEnded`. Names travel
@@ -275,11 +275,11 @@ Done when: the reader refuses what it refused before (the NUL case, leading zero
 still reaches the client's own refusal) and the incoming path refuses the device link over its cap or
 malformed; a round trip of each form; `flutter analyze` clean; the area's tests pass; `--check`
 passes; a security-reviewer before it merges (a link from outside).
-Base: oss at 8e31a0b4.
+Base: oss at c6e41484.
 
 ## Part 2a merged, 2026-11-19
 
-46f6fb26..21a284bf: the device link's code is `glitchvpn://link/<to-listener|from-listener>/<ip>:<port>/<code>`,
+46f6fb26..e7b3f5d4: the device link's code is `glitchvpn://link/<to-listener|from-listener>/<ip>:<port>/<code>`,
 read strictly (printable ASCII only, matched whole against an ASCII pattern, then range-checked) and,
 from outside, as `IncomingDeviceLink` on the same worker under the same cap; any link with a line break
 is refused. An own server's share is `glitchvpn://import/<base64url of its link>` (`serverShareLink`, one
@@ -381,7 +381,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## Part 2b-i merged, 2026-11-23
 
-3aa203b3..985fa103: TV18's first row, «Receive from phone or computer», opens TV19.
+3aa203b3..a4b1b5f6: TV18's first row, «Receive from phone or computer», opens TV19.
 - **Listening.** `TvLinkScreen` (`lib/core/ui/tv_link_screen.dart`) holds a `ListeningLink` (the
   interface beside `LinkListener`) through `configReceiverOpenerProvider`. It shows the
   `glitchvpn://link/to-listener/…` code under «Scan with your phone's camera», the address, the
@@ -415,7 +415,7 @@ The whole suite passed (6175).
 
 ## Part 3a-i merged, 2026-11-23
 
-5deb51b4..5c287333. While step 1 of Add configuration's field is empty, the phone and both desktop
+0023c6fd..656c7e6b. While step 1 of Add configuration's field is empty, the phone and both desktop
 shells offer «Send to TV». It opens a step with Address, Code and Connect, which stays disabled until
 both read.
 - **The link.** It opens before a config is chosen.
@@ -452,7 +452,7 @@ the whole suite passed (6239).
 
 ## Walked live, phone to stick, 2026-11-23
 
-qa, oss 5c287333, `io.github.glitchvpn.debug` on both. The stick's own Wi-Fi was failing, so it ran on
+qa, oss 656c7e6b, `io.github.glitchvpn.debug` on both. The stick's own Wi-Fi was failing, so it ran on
 the phone's hotspot. Passed:
 - the phone sent a made-up own server and the stick showed it at TV21; Add stored it, and Back stored
   nothing;
@@ -500,7 +500,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## Part 1b merged, 2026-11-23
 
-eb686147..66eb632d: the device link's crypto runs through `Isolate.run`, and only the transcript build
+dccd8240..42bd98c6: the device link's crypto runs through `Isolate.run`, and only the transcript build
 and the sockets stay on the main isolate.
 - **What moved.** The generator, the share, the shared key, the tags and the frames.
 - **The seam.** `LinkComputation` in `link_isolate.dart` is `@visibleForTesting` at the public entry
@@ -529,7 +529,7 @@ through the runner). Further tests count sessions left unwiped after a deadline 
 
 ## Part 1b walked on the stick, 2026-11-23
 
-qa, oss 66eb632d, debug builds on the phone and the stick, both on home-wifi (a weak link: the phone's
+qa, oss 42bd98c6, debug builds on the phone and the stick, both on home-wifi (a weak link: the phone's
 ping to the stick 260–420 ms).
 - **The freeze is gone.** Through every handshake, wrong code or right, the stick's countdown kept
   ticking and Marionette's polls answered with no gap over about 1 s (polls 0.45–0.95 s apart). One gap
@@ -614,7 +614,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## Parts 2b-ii and 3b merged, 2026-11-24
 
-5c959773..dfca8321, 52 commits, brought in as one integration branch after a shared fix round.
+62e9ea56..453a6e0b, 52 commits, brought in as one integration branch after a shared fix round.
 - **The TV sends.** Send on a diagnostics result (TV28), on Logs and on the Inspector opens TV29 in the
   sending direction: the QR, the address, the code, the computer's line and the countdown. What leaves is
   what the phone's own Save or Share writes, fixed at the moment Send is pressed, and only to a peer that
@@ -655,7 +655,7 @@ The whole suite passed (6603). Every commit passes analyze and the areas check.
 
 ## Walked live, TV to phone and computer, 2026-11-24
 
-qa (Opus, medium), oss dfca8321, `io.github.glitchvpn.debug` on the phone and the stick, the Windows app
+qa (Opus, medium), oss 453a6e0b, `io.github.glitchvpn.debug` on the phone and the stick, the Windows app
 from `tool/qa/main_marionette.dart`, all on the home Wi-Fi. Passed:
 - **the report:** TV29 to the phone's «Receiving from example-pc», then «Diagnostics report / From
   example-pc» with Save and Share and no support link; TV30 «Sent to Redmi Note 10 Pro». The discard
@@ -726,7 +726,7 @@ Base: oss at the commit this card lands on.
 
 ## Part 3a-ii run A merged: the camera, 2026-11-24
 
-727b38b8..0e6abb42. Send to TV and Receive from TV open on F20's camera on the phone (AM24, DM6), with
+68a6d078..6ea7eceb. Send to TV and Receive from TV open on F20's camera on the phone (AM24, DM6), with
 «Enter address and code» to the fields; the desktop keeps the fields.
 - **A scan** goes through `readLinkInvitation`, fills the same `LinkFormController` that typing fills, and
   connects (`LinkScanFlow`). A code of the other direction keeps the camera on with
@@ -769,7 +769,7 @@ The whole suite passed (6637). Every commit passes analyze and the areas check.
 
 ## Part 3a-ii run B merged: links from outside, 2026-11-24
 
-0bb952e0..9e78f631, which makes part 3a-ii complete in code.
+19417a5a..ab0a4058, which makes part 3a-ii complete in code.
 - **The address rule (B-0540).** The client refuses this device's own interface addresses, under the
   connection deadline.
 - **A link from outside.** `glitchvpn://link/<direction>/<ip>:<port>/<code>` opens Send to TV or Receive
@@ -808,7 +808,7 @@ by the domain reviewer.
 
 ## Part 3a-ii walked live, 2026-11-24
 
-qa (Opus, medium), oss aff1140d, `io.github.glitchvpn.debug` on the phone and the stick, the Windows app
+qa (Opus, medium), oss c0a70dcf, `io.github.glitchvpn.debug` on the phone and the stick, the Windows app
 from `tool/qa/main_marionette.dart`. Every step passed:
 - **The phone's own addresses:** `NetworkInterface.list` works on Android 13 (MIUI). Every valid link
   reached the stick, and a link naming the phone's own 192.168.1.13 read «TV not reached» in 1.6 s with
@@ -834,7 +834,7 @@ the wrong-direction line after a scan, and the camera's first permission prompt.
 
 ## Design drawn and approved, 2026-11-24
 
-382c5c09, 440ab876 (designer, Opus, 338k tokens, 73 calls, 10 minutes). Approved by the person:
+3591b045, 20795079 (designer, Opus, 338k tokens, 73 calls, 10 minutes). Approved by the person:
 - **TV69 and TV70, a TV with no network (B-0551):** TV22's card in the QR's place with `wifi_off`, «No
   network connection» and «Connect the TV to Wi-Fi or Ethernet» (RU «Нет подключения к сети»,
   «Подключите ТВ к Wi-Fi или Ethernet»), New code focused. `wifi_off` is not in the icon font yet.
@@ -852,7 +852,7 @@ the wrong-direction line after a scan, and the camera's first permission prompt.
   title «Send to another device» (RU «Отправить на другое устройство»), beside the receiving title
   «Получить с другого устройства». The short title fits at 1280×720, which closes B-0552 without a
   design round. TV18's row «Receive from phone or computer» stays.
-- **A TV that sends no name reads «TV»** (AM31, DM11, a313bb9e..63791b74), with its host under it once.
+- **A TV that sends no name reads «TV»** (AM31, DM11, 705e5f1b..20179b73), with its host under it once.
 - **The pages say «Same network on both devices»** everywhere.
 - **The wrong-direction line is redrawn** (AM30, DM10): the person wants a link button under the camera
   that goes to the right screen, «Go to …» (RU «Перейти в …»), not only a line saying what to choose.
@@ -900,7 +900,7 @@ split by a login outage, about 60 minutes), approved by the person:
 
 ## The one QR scanner merged, 2026-11-24
 
-744c745d..ca11b83f, in two runs.
+fb34bf40..82ba58ed, in two runs.
 - **S1, the sheet.** The top bar's QR and K7's QR beside Paste open one «Scan QR code» sheet (AM8, AM34).
   What it reads goes through the one router `openIncomingLink` (`lib/app/incoming_link_router.dart`)
   that links from outside use, with one difference carried as `connectNow`: a scanned TV code connects
@@ -939,7 +939,7 @@ The whole suite passed (6754). Every commit passes analyze and the areas check.
 
 ## The scanner walked live, 2026-11-24
 
-qa (Opus, medium), oss 9a102214, the phone and Windows, the stick for its codes. Every step passed:
+qa (Opus, medium), oss 0d1a1140, the phone and Windows, the stick for its codes. Every step passed:
 - the top bar's QR opens «Scan QR code» with the camera live and no buttons; K7's QR opens it a step
   deeper with ←, and stays, disabled, while a subscription fetches;
 - Send to TV and Receive from TV open on empty fields with focus in Address and «Scan QR code» at the

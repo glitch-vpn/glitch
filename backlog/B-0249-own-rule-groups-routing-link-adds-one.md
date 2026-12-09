@@ -60,7 +60,7 @@ Base: oss tip.
 
 ## Done
 
-8c23ffc..ddcbef0: own rule groups (schema v16 `rule_groups.is_default`), a routing link becomes a named
+2e4d1f0..23186e6: own rule groups (schema v16 `rule_groups.is_default`), a routing link becomes a named
 group through «Import routing profile» (AS9/AP8/AM11), the routing card lists every own group with
 Rename, Delete and the switch; the merge plan is gone. The security review's findings are fixed: the
 default group, when included, always sets DNS and the domain strategy (a linked group's apply only above
@@ -72,4 +72,4 @@ title waits on the person's copy (т34); the Name field keeps its autofocus (F6)
 
 Approved (т34): the delete dialog of a group of the user's own reads «Delete rule group?» / «Удалить
 группу правил?», verb «Delete» / «Удалить», the group's name as its scope, no body.
-Built in aebe1af (`settings.routing.deleteGroupTitle`, six locales).
+Built in 1fc7853 (`settings.routing.deleteGroupTitle`, six locales).

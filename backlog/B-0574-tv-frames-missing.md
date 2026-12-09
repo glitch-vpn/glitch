@@ -43,7 +43,7 @@ Flows: none (design only).
 Done when: `python -I tool/design/design_index.py` clean; `python -I tool/design/probe_page.py` clean;
 TV84, TV85, TV86 and K32 rendered at 2× in dark and light-neutral via `tool/design/shot.ps1` and
 visually verified.
-Base: oss at a843f4e6.
+Base: oss at 7485c38c.
 
 ## Design drawn and approved, 2026-11-27
 
@@ -88,7 +88,7 @@ code alignment is tracked in B-0591:
 
 ## Done
 
-40dd25c9: TV84 (step 4), TV85 and TV86 (an outside subscription or server link's confirmation), the
+0054de57: TV84 (step 4), TV85 and TV86 (an outside subscription or server link's confirmation), the
 name running under Connect in K32 and K33, K33's long-OK menu 8 from the row's right edge; the index
 and the TV digest follow. The person confirmed the approval of TV84–TV86 (2026-11-27) on 2026-11-30.
 The probe reads 444 cards and frames clean. The code that does not yet match is B-0591.

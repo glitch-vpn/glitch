@@ -8,7 +8,7 @@ Related: B-0527
 
 ## What happens
 
-`lib/features/home/presentation/home_screen.dart:163-178` and `lib/features/home/presentation/tv/tv_hero.dart:125-137` (copied in a3fe7050) each choose the status line's words for the tunnel's phase.
+`lib/features/home/presentation/home_screen.dart:163-178` and `lib/features/home/presentation/tv/tv_hero.dart:125-137` (copied in d8dc9e98) each choose the status line's words for the tunnel's phase.
 
 ## What should happen
 

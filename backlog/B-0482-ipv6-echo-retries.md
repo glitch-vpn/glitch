@@ -27,8 +27,8 @@ dial fails at once with `network is unreachable`. Taken into B-0481's core round
 
 ## Done
 
-Core v0.2.22 (19a7cc5): an echo or a probe through a pinned exit dials it directly, once per address the
+Core v0.2.22 (8cd6af1): an echo or a probe through a pinned exit dials it directly, once per address the
 name resolves to, instead of through mihomo's tunnel handler, which redialled a failed outbound ten
-times. A test reproduces the burst. Walked on the phone at 04fe533e: each round resolved the echo hosts
+times. A test reproduces the burst. Walked on the phone at 08ebd785: each round resolved the echo hosts
 once, with one AAAA query asked again after a 5 s silence. The pinned dials are not logged, so the count
 of dials is checked by the test, not on the device.

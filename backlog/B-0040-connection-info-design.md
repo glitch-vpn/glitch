@@ -36,7 +36,7 @@ Copy: the frames quote `lib/i18n/en.i18n.json`; new text follows the copy rule.
 Flows: none.
 Done when: the flow is on the page with its K cards, every frame and card checked at 2× in dark and
 light-neutral against the layout rules, `probe_page.py` clean, the digest re-synced.
-Base: oss at a1501b6
+Base: oss at d746aa3
 
 ## Done
 

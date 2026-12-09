@@ -37,7 +37,7 @@ override needs no package, and the gutter has to follow the wrapped layout of ea
 
 ## Done
 
-1deffe2d (the sheet's bottom fade kept in step with its scroll), 5ed930b4 (`GlitchField.configEditor` and
-`GlitchConfigPreview` in `lib/core/ui/`), c82cacfb (the add stepper's field). Folding is B-0403. A
+2d21bcfd (the sheet's bottom fade kept in step with its scroll), 9cd33d3c (`GlitchField.configEditor` and
+`GlitchConfigPreview` in `lib/core/ui/`), 99b1a5fd (the add stepper's field). Folding is B-0403. A
 whole-field edit at 64 KB costs about 140 ms in a debug test on the desktop (highlighting alone about
 2 ms); not measured in release or on the phone.

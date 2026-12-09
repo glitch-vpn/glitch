@@ -8,7 +8,7 @@ Related: B-0534
 
 ## What happens
 
-On the phone (oss 5726b0d3, the core v0.2.33, plugin v0.2.35), changing the server while connected shows Home's «ПОДКЛЮЧИТЬ / Не подключено» for about 0.4 s before «Подключение» and «Подключено» (4 of 4, xray and mihomo); then «Подключено» shows the previous session's timer (11–29 s) for about a second before it restarts at 1 s; a fresh connect also shows the last session's timer for about a second.
+On the phone (oss c4fc616d, the core v0.2.33, plugin v0.2.35), changing the server while connected shows Home's «ПОДКЛЮЧИТЬ / Не подключено» for about 0.4 s before «Подключение» and «Подключено» (4 of 4, xray and mihomo); then «Подключено» shows the previous session's timer (11–29 s) for about a second before it restarts at 1 s; a fresh connect also shows the last session's timer for about a second.
 
 ## What should happen
 
@@ -18,7 +18,7 @@ A server change reads as a reconnect: no «Not connected» between the two sessi
 
 B-0534's fix (the core reporting Disconnected only for a stop no later start overtook) may remove the flash: check after it lands. The timer is the app's own: where the elapsed time is kept between sessions. Not compared with an older build. Screenshots: the walk's scratch (switch1.png, switch2.png).
 
-2026-11-23, walked again on the phone with the core v0.2.34 through the plugin v0.2.36 (oss 719f118e),
+2026-11-23, walked again on the phone with the core v0.2.34 through the plugin v0.2.36 (oss 2bd74c39),
 from screen recordings read frame by frame:
 - **The flash stays.** Every server change went Disconnecting, Not connected, Connecting, Connected.
   «Не подключено» with ПОДКЛЮЧИТЬ showed for 0.13–0.27 s on mihomo (5 of 5) and 0.12–0.22 s on xray
@@ -63,12 +63,12 @@ Done when:
   style-reviewer run;
 - a separate reviewer for the plugin's diff (a public repository), then its release as a new ref and
   the app's pin.
-Base: oss at the commit that adds this card (the brief names it); the plugin at `origin/main` (fb86da1,
+Base: oss at the commit that adds this card (the brief names it); the plugin at `origin/main` (9737282,
 v0.2.36).
 
 ## Done
 
-2026-11-23. The app: a server change is one move from the pick on (e6a47f30..baf4bee9).
+2026-11-23. The app: a server change is one move from the pick on (c07e9796..294b0967).
 - `SessionMove` (`lib/data/live_session.dart`) is the one owner of a move in flight. It counts the moves
   and the user's cancels, and `sessionMovingProvider` is the one reading of it.
 - While a move is on, `connectionPhase` reads the core's Disconnecting and Disconnected as Connecting.
@@ -77,7 +77,7 @@ v0.2.36).
   does not start its new session.
 
 The plugin v0.2.37 resets a session's stats with its server and IP channels and emits the zeroed figures,
-so the timer starts at zero (c8d0df0).
+so the timer starts at zero (605f81c).
 
 Walked on the phone, from screen recordings read frame by frame, built against the plugin's branch:
 - every server change read Connected → Подключение (0.3–0.8 s) → Подключено 0s, 15 of 15 on mihomo

@@ -47,17 +47,17 @@ fake clock where the probe allows, and on the phone with `svc wifi disable` on a
 server); after the fix the core calls the link down within about 10–15 s of the cut and up again as
 quickly when it returns, with no false «down» on a slow but working link; the core's gate passes; a local
 Android build is walked on the phone (`LIBGLITCHCORE_LOCAL`), and the release chain is the coordinator's.
-Base: libglitchcore main at fa02395 (v0.2.36)
+Base: libglitchcore main at 94d9ebd (v0.2.36)
 
 ## Done
-libglitchcore v0.2.37 (5fc9b01 … 91a3fbd, with B-0488's 91479e9 … 4502894): the liveness probe decides by
+libglitchcore v0.2.37 (8485391 … a1f5fc3, with B-0488's d0bc441 … ed6d5ea): the liveness probe decides by
 the tunnel's own traffic — bytes the main exit answers with prove the link, a flow that sent and heard
 nothing for the silence window is probed at once, an idle tunnel on the idle interval, two failures call
 it down; the probe's own bytes and traffic routed direct, blocked or to another server count for nothing
 (a counting dispatcher on xray, `carriedByExit` on mihomo); probes keep a 5 s floor and back off, two in
 flight at most; every timing is an `EngineStart` option (timeout 8, quick 2, idle 30, silence 3, stall 3);
 `lookupRetransmitting` pauses between failures. glitch_vpn_core_plugin v0.2.40 carries the options; the
-app pins it (60698a858). Walked on the phone with the release: Home reads «Переподключение» 5.3–8.9 s after
+app pins it (13e2cbe79). Walked on the phone with the release: Home reads «Переподключение» 5.3–8.9 s after
 a cut under traffic (about 15 s idle), «Подключено» 4.7–7.3 s after Wi-Fi returns; it began at 49 s.
 
 ## Cost

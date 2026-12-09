@@ -21,4 +21,4 @@ logger routed into the one sink); the payload keeps its shape.
 
 ## Done
 
-core main 7a7ff3c: Every engine's line goes through one `emitLog` with the engine's own level; AmneziaWG's device logger reaches the sink, rate-limited. Reviewed per commit by the core's own safety and style reviewers.
+core main eedcec6: Every engine's line goes through one `emitLog` with the engine's own level; AmneziaWG's device logger reaches the sink, rate-limited. Reviewed per commit by the core's own safety and style reviewers.

@@ -15,7 +15,7 @@ Design: existing K16 and rule frames, or K30 and flow U as applicable; the perso
 Copy: existing labels; copy review owns changes.
 Flows: determine using tool/areas.dart.
 Done when: design and code agree, relevant tests and analyze pass, changed goldens are viewed, and the staged diff passes style review.
-Base: oss at 90ca1e30.
+Base: oss at ff5065e4.
 
 ## Verified, 2026-11-06
 The complete suite passed: 3828 tests, one skipped. Flutter analysis and the areas check passed. Changed screenshots were opened in both themes. On d3c7fce1, the new subscription imported nine servers and connected; notification drawer opened and closed; each launcher identity had one enabled entry, launched the app, and Easy Cam persisted after a cold restart. The original Glitch identity was restored.

@@ -26,4 +26,4 @@ The person's report, 2026-11-14.
 
 ## Done
 
-f1b67233: the simple shell's body follows the drawer's progress, so the connect and server buttons slide with it. Walked on the M9 walk at d653cd77 (phone and Windows, 2026-11-14) with animations slowed tenfold, frame by frame.
+b8ccf5c4: the simple shell's body follows the drawer's progress, so the connect and server buttons slide with it. Walked on the M9 walk at d2ca2b6a (phone and Windows, 2026-11-14) with animations slowed tenfold, frame by frame.

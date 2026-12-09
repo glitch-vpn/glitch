@@ -42,10 +42,10 @@ Flows: the flow sections `dart run tool/areas.dart --files <changed files>` name
 Done when: no « · » joins product text in those two places; tests show both toasts' messages one part
 per line; `flutter analyze` clean, areas `--check` and the area tests pass; any golden that moved is
 redrawn and looked at.
-Base: oss at 0082d7ae1
+Base: oss at c0f9c97e0
 
 ## Done
-bd037bf8b — both toasts join their parts with a line break; every part reads as a line of its own in
+a437f6b52 — both toasts join their parts with a line break; every part reads as a line of its own in
 the six locales, so no string changed.
 
 ## Cost

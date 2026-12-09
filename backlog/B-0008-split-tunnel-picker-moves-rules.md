@@ -38,7 +38,7 @@ The exe browse is not on the pages; it waits for the person's word.
 
 ## Cost of the part landed
 
-`09b12b2`: the search keeps its rows.
+`e0a4da9`: the search keeps its rows.
 
 | Role | Model | Effort | Tokens | Tool calls | Minutes | Blocking findings |
 |---|---|---|---|---|---|---|
@@ -59,4 +59,4 @@ Design: K18, NP5 and the phone's group screen; the pages win.
 Copy: merged (`settings.routing.chooseApps`, `chooseProcesses`, `splitTunneling`).
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: adding several apps writes one rule each, removing one removes its rule; drawn on each shell and the phone, goldens looked at; analyze clean; areas' tests green.
-Base: oss at 5ff14be8
+Base: oss at 5d0bf71b

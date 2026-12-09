@@ -10,7 +10,7 @@ Related: B-0014, B-0469
 ## What happens
 
 The core is built for `arm64-v8a` and `x86_64` only, so release builds leave every other ABI out
-(1f09a65c). A phone that runs a 32-bit Android cannot install the app. That covers Android Go, many
+(ae9e8929). A phone that runs a 32-bit Android cannot install the app. That covers Android Go, many
 cheap phones and TV boxes, often with a 64-bit CPU. v2rayNG and Hiddify ship for it.
 
 ## What should happen
@@ -34,7 +34,7 @@ the test device: the walk watches the engine's memory as well as the tunnel.
 
 ## Walked on the stick, 2026-11-16
 
-qa (Opus), a debug build with the locally built armv7 core (cd87733, unstripped, 71 MB):
+qa (Opus), a debug build with the locally built armv7 core (07db38a, unstripped, 71 MB):
 - The library loads, and both engines start. Each opens a TUN that Android reports connected, and each
   dials. There was no `dlopen` error, `SIGBUS` or panic.
 - The debug app's memory with a tunnel up: about 257–287 MB PSS, peak RSS 286 MB. Our process was never
@@ -45,11 +45,11 @@ qa (Opus), a debug build with the locally built armv7 core (cd87733, unstripped,
 
 ## Released, 2026-11-16
 
-- Core v0.2.20 (cd87733, reviewed separately, CI green) ships `armeabi-v7a` (71 MB).
-- Plugin v0.2.22, app pin 0de27163.
-- 663f30b8: the release builds `android-arm`, `-arm64` and `-x64`, with one APK per ABI. The app's own ABI
+- Core v0.2.20 (07db38a, reviewed separately, CI green) ships `armeabi-v7a` (71 MB).
+- Plugin v0.2.22, app pin 6b4ad7d5.
+- a338fa44: the release builds `android-arm`, `-arm64` and `-x64`, with one APK per ABI. The app's own ABI
   split block, which turned Flutter's split off, is gone.
-- b1fc5f15: the Gradle heap is cut to 4 GB, so the private repository's 7 GB runner
+- e71e3fe8: the Gradle heap is cut to 4 GB, so the private repository's 7 GB runner
   holds the build.
 
 Test tag `v0.0.0-ci.6` built three APKs of about 40 MB each, the installer and the sums; the release and

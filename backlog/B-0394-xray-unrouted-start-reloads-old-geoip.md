@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-13, M8's walk on the phone (diagnostics run on oss 58f28c7a, core v0.2.17)
+Found: 2026-11-13, M8's walk on the phone (diagnostics run on oss bcc7eeb4, core v0.2.17)
 Related: B-0074
 Lands in: libglitchcore
 

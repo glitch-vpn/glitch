@@ -18,7 +18,7 @@ One source of the unit names, the slang keys, for the notification and every siz
 
 ## Done
 
-927e25a..b63c0d5 (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.
+6ca9b01..583056e (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.
 ## Evidence
 
 2026-11-26, B-0586's walk on the stick: durations too — Info and Home read «33s» and «2m 56s» in Russian, with Latin units.

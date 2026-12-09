@@ -153,7 +153,7 @@ Contract: schema v25 and `lib/data/vpn/routing_plan.dart`, as above. Step 1 land
 Design: none for this half. Copy: none.
 Flows: from `dart run tool/areas.dart --files <changed>`; a live walk on the phone on both engines by the coordinator.
 Done when: each step's tests pass (`flutter test test/data test/conformance`), `flutter analyze` clean, the migration validated to 25, docs/map updated, a security review with the measurements above.
-Base: oss at 66bfe71c
+Base: oss at aa3ee3e1
 
 ## Decision, 2026-11-11
 

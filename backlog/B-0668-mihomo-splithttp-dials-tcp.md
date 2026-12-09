@@ -31,5 +31,5 @@ B-0224, done on xray.
 In libglitchcore v0.2.41 with B-0667: `splithttp` is xhttp on mihomo, as on xray. Reaches the app with B-0669's pin.
 
 ## Done
-In the app with B-0669's pin (plugin v0.2.43 over core v0.2.42, oss `c9e033f69`, 2026-12-07). Built with B-0667; its
+In the app with B-0669's pin (plugin v0.2.43 over core v0.2.42, oss `e8fbf88db`, 2026-12-07). Built with B-0667; its
 cost is that card's.

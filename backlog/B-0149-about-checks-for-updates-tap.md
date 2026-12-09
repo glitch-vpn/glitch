@@ -100,7 +100,7 @@ The GitHub flavour's self-update (download, SHA-256, `PackageInstaller`, the rec
 `size` in `release.json`; built by Antigravity, reviewed by Claude, security sound) is in its last round: both
 centres' Update open the window rather than a page. The walk `AF-02/self-update-reconnect` needs a release on the
 repository to download from, so it waits for the first release (a test release will do).
-Later the same evening the self-update merged (5dea36745): both centres' Update open the window, for the newest
+Later the same evening the self-update merged (8fead692c): both centres' Update open the window, for the newest
 known version only, and the self-update installs exactly that version; the receiver reads and clears the reconnect
 flag itself and the worker retries a failed connect twice. Left: the walk `AF-02/self-update-reconnect`, which
 waits for a release to download from.
@@ -122,5 +122,5 @@ is the person's to check (B-0673). The walk's TV wait is now about 40 s.
 
 ## Done
 Built and merged on 4 Dec 2026 (the daily check, K47 over Home and on the TV, About's row, the background job's check,
-the GitHub flavour's self-update: `5dea36745` and before) and walked on 6 Dec 2026 as above. What the walk found is filed
+the GitHub flavour's self-update: `8fead692c` and before) and walked on 6 Dec 2026 as above. What the walk found is filed
 on its own: B-0672 (MIUI keeps the VPN down after an update) and B-0673 (the TV's silent minutes before the installer).

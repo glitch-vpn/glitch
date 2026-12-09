@@ -63,10 +63,10 @@ Done on oss: `_attachProfile` (`subscription_refresher.dart`) surfaces a refused
 
 ## 2026-10-27
 
-Done on oss: 38m (d9c390eb, only 301, 302, 307 and 308 are followed, on the subscription and the geo
-transport), 38o (1d32fd24, a document with any of the native keys is read as native, so an unknown
-PascalCase key no longer empties the group), 38p (4fb6d4d8: the page now names four forms for the body
-line, as the app reads; the test follows the page), 38l (5bcbe0da, test only). 38h stands (an empty
+Done on oss: 38m (4f787aa8, only 301, 302, 307 and 308 are followed, on the subscription and the geo
+transport), 38o (dbd20f60, a document with any of the native keys is read as native, so an unknown
+PascalCase key no longer empties the group), 38p (6a372350: the page now names four forms for the body
+line, as the app reads; the test follows the page), 38l (377ba70b, test only). 38h stands (an empty
 profile is refused; withdrawal is `off` or `routing-enable`). Left: 38n in work (the page says a missing
 tag reaches the engine as nothing; today the whole slice is dropped), 38f (`per-app-proxy-list`, size
 M), 38g (show the profile's `name` on the group, with B-0026).
@@ -76,14 +76,14 @@ M), 38g (show the profile's `name` on the group, with B-0026).
 The pinned core fails the start on a well-formed geo code the file lacks (mihomo's rule parse loads the
 matcher, xray's router build loads the code; B-0218 covers only a malformed code). So the app slices
 each file to the tags it holds and, at session assembly, drops every rule whose tag the sliced file
-lacks — beside the dropping of a stored keyword that reads as another matcher (644e769) — so the core
+lacks — beside the dropping of a stored keyword that reads as another matcher (c4100ae) — so the core
 never receives it; the routing screen keeps marking it (38j). Only the rule goes, never the geo set; an
 unparseable file still fails. `an unsound slice names the file that lacks the tag` and `a slice that
 re-reads to the wrong tag set blocks activation` in `geo_pipeline_test.dart` change with it.
 
 ## 38n, done 2026-10-27
 
-5f51b3c5..113857da: each geo file is sliced to the tags it holds, a rule whose tag its own group's file
+ae183bde..e76c4632: each geo file is sliced to the tags it holds, a rule whose tag its own group's file
 lacks is dropped before the core sees it, and a connect whose user geo rules have no files is refused.
 Walked on d3c7fce1 (xray): a user's `reject geosite:category-ads-all` refuses its domains, a rule naming
 a missing tag drops only itself, and an install over an older build rebuilds the slice (AF-03). mihomo
@@ -100,7 +100,7 @@ removes those rules from the group. Android only; on Windows the list is kept an
 
 ## 38f, done 2026-10-28
 
-44f0659c..6bebbdf5: `per-app-proxy-mode: bypass` with `per-app-proxy-list` puts the listed apps as
+defacc0b..e35fe2a6: `per-app-proxy-mode: bypass` with `per-app-proxy-list` puts the listed apps as
 `app:` direct rules, marked (schema v20), in the provider's group; Android only; bounded (500 apps, a
 package name of 255, the whole list `providerAppListTextLimit`) and read in linear time; a dropped entry
 is named; a group switched off or a failed write keeps the old validators so the list is read again.
@@ -120,9 +120,9 @@ Base: oss at the commit the launch names
 
 ## Audit, 2026-11-05
 
-Every data line was already fixed before this card was taken again: 38f 6bebbdf5, 38j (checked on
-arrival, schema v12), 38k (`RefreshRefusals`, named on the status line), 38l kept by design, 38m d9c390eb,
-38n 5f51b3c5 and 113857da, 38o 1d32fd24, 38p 4fb6d4d8 (the test follows the corrected page); the
+Every data line was already fixed before this card was taken again: 38f e35fe2a6, 38j (checked on
+arrival, schema v12), 38k (`RefreshRefusals`, named on the status line), 38l kept by design, 38m 4f787aa8,
+38n ae183bde and e76c4632, 38o dbd20f60, 38p 6a372350 (the test follows the corrected page); the
 conformance suites pass (1414). Left: 38g's label — the provider group shows its profile's `name`
 (B-0026, decided) — lands with B-0341's group rows; 38h and the page corrections wait for the
 pre-release: `subscription.md`'s «Not stored» for `fallback-url` becomes «never replaces the
@@ -134,7 +134,7 @@ replacement key (B-0199); `profile-update-interval`'s range is stated or left op
 
 On d3c7fce1 the provider's group is labelled by its profile's name (`glitch-ru-direct`), as
 `RuleGroupWithRules.label` takes `group.name` first. Its scope line read that name as the servers' owner;
-fixed in `9ff8c69b`, it now reads «Серверы Glitch VPN». 38g's app half is done; what is left
+fixed in `400f25b6`, it now reads «Серверы Glitch VPN». 38g's app half is done; what is left
 here is the published pages.
 
 ## Evidence, 2026-12-08 (B-0689, the rename)

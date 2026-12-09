@@ -26,4 +26,4 @@ Design: F12 (sheet/drawer) on the UI-kit; the pages win.
 Copy: none.
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: a test pumps a panel with 1,000 rows and finds only the visible ones built, and one scroll position; existing panel goldens unchanged (or the moved ones listed); `flutter analyze` clean; areas' tests green.
-Base: oss at a4f07317
+Base: oss at 91f22ce6

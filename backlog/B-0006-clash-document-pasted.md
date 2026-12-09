@@ -29,7 +29,7 @@ is acceptable, but B-0028's nested-YAML cost now applies to a paste as well.
 
 ## Done
 
-`3e1672b`, `0611b41`: the reader moved verbatim into `clash_document.dart`, and `config_blob.dart` decides which reader a pasted blob goes to, so no import cycle is left in `lib/data/sources/`. An AmneziaWG paste still parses as AmneziaWG.
+`545e1ca`, `c33103f`: the reader moved verbatim into `clash_document.dart`, and `config_blob.dart` decides which reader a pasted blob goes to, so no import cycle is left in `lib/data/sources/`. An AmneziaWG paste still parses as AmneziaWG.
 
 ## Cost
 

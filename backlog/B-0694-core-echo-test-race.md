@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-12-09, the coordinator, the core's CI on main at 0e1580a (B-0682), run 48255882402
+Found: 2026-12-09, the coordinator, the core's CI on main at c4ebead (B-0682), run 48255882402
 Related: B-0682
 
 ## What happens

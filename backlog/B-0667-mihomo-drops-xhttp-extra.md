@@ -40,13 +40,13 @@ than write a second one. A link whose `extra` holds a field mihomo cannot carry 
 VLESS link with `type=splithttp` is xhttp on mihomo, as on xray (or refused there if mihomo's converter cannot carry it).
 `extra` is decoded once, as `internal/xrayconfig` does (`parseXHTTPExtra`), with the same refusals (`env:` values, a
 `downloadSettings` without an address or port).
-Repository: libglitchcore, branch `b0667-mihomo-xhttp` in `F:/projects/Glitch-VPN/libglitchcore-wt-b0667`, off main 5eef1d7.
+Repository: libglitchcore, branch `b0667-mihomo-xhttp` in `F:/projects/Glitch-VPN/libglitchcore-wt-b0667`, off main 3624e22.
 Done when: tests per mapped field, per refused field, splithttp, and links without `extra` unchanged; the core's gate
 passes; two reviewers on other models find nothing blocking; then the chain (release, plugin, app pin; the app's
 `mihomoCarries` follows until B-0669 replaces it).
 
 ## Core landed, 2026-12-06
-libglitchcore `b6c8473` on main, released as v0.2.41, after two rounds (GPT in Cursor) and reviews by Claude and Gemini
+libglitchcore `ee0f109` on main, released as v0.2.41, after two rounds (GPT in Cursor) and reviews by Claude and Gemini
 that measured each field on xray and mihomo. On mihomo a VLESS xhttp link now carries its `extra` with the meaning xray
 gives it (upload headers, padding, placement, POST sizes, XMUX; a download leg with its own address, transport, TLS or
 REALITY identity, fingerprint, XMUX and keep-alive), and a field mihomo cannot carry with that meaning refuses the link on
@@ -57,7 +57,7 @@ HTTP/3 hop resolves through the previous hop; a VLESS REALITY link without its p
 these refusals by hand.
 
 ## Done
-In the app with B-0669's pin (plugin v0.2.43 over core v0.2.42, oss `c9e033f69`, 2026-12-07); the app's copy of the
+In the app with B-0669's pin (plugin v0.2.43 over core v0.2.42, oss `e8fbf88db`, 2026-12-07); the app's copy of the
 mihomo rules went with B-0669, so the core's refusals are the app's.
 
 ## Cost

@@ -3,7 +3,7 @@
 Domain: app-ui, platform
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-25, the measurement of the focused mascot's frame cycle on the Mi TV Stick, oss at ee227359
+Found: 2026-11-25, the measurement of the focused mascot's frame cycle on the Mi TV Stick, oss at 7b01bb47
 Related: B-0575, B-0576, B-0567, B-0536, B-0298, B-0469, B-0579
 
 ## What happens
@@ -81,7 +81,7 @@ now, beside B-0579's power button.
 
 ## Done
 
-Not reproduced at b508fd07 (2026-11-30, a profile build on the stick, Impeller GLES, VM timeline
+Not reproduced at cf84078c (2026-11-30, a profile build on the stick, Impeller GLES, VM timeline
 polled for 8 to 24 s per case). Home with servers and the mascot's frame cycle playing ran at 60 fps
 with a raster of 16.5 ms, one vsync; the 33.2 ms of 2026-11-25 did not come back, and why it was
 there then is not known. A spinner turning on that page kept 60 fps, and a D-pad press waited 32 to

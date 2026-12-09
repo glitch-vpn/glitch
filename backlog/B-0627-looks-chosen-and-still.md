@@ -29,7 +29,7 @@ goldens for the still frames and every golden that moved, looked at; `flutter an
 Base: oss at the merge of B-0624
 
 ## Done
-5ca990c32 … 75a3a5a22 — `ConnectLookState.still`: every look draws a still variant, and no ticker runs
+5ca990c32 … 3ebec9a63 — `ConnectLookState.still`: every look draws a still variant, and no ticker runs
 at rest; the mascot holds F4's `MASCOT_STILL` frame when connected, its loader's bars stand at full
 height, and hover and the TV's focus hold the label's glitch shadow. `connectLookProvider` picks by
 `connectLookChoiceProvider`; `OrbitLook` is `PowerCometLook`. Reduce motion's line reads the approved

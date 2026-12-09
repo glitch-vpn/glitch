@@ -3,7 +3,7 @@
 Domain: platform, app-ui
 Kind: defect
 Weight: blocks a release
-Found: 2026-11-11, the person, on d3c7fce1 (debug build at oss ~e95bc245)
+Found: 2026-11-11, the person, on d3c7fce1 (debug build at oss ~803e2795)
 Related: B-0378, B-0032, B-0377
 
 ## What happens

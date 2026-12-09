@@ -46,5 +46,5 @@ repeats it. An update over an install of the proprietary layout leaves `glitch_v
 
 ## Done, 2026-11-16
 
-With B-0014 (82238cf0): the script takes the service from the build folder with no `/D` defines, and
+With B-0014 (24d49e4b): the script takes the service from the build folder with no `/D` defines, and
 the WiX template is gone. The install is walked elevated in M12 (UC-04).

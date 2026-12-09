@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-14, the M9 walk at 379b6def
+Found: 2026-11-14, the M9 walk at 56f14be9
 Related: B-0434, B-0401
 
 ## What happens
@@ -37,10 +37,10 @@ the shells' minimum widths.
 
 ## Done
 
-8160d9a6..adbab5f1 and ee699839..b4035140: the provider toggle ends at its column's inset; the Priority row,
+4a102676..32dfafa6 and f28d7778..fb93863c: the provider toggle ends at its column's inset; the Priority row,
 Standard's toolbar and the provider row's tag wrap rather than cut; the settings tab strip falls to icons
 alone with tooltips when its labels do not fit; `GlitchSegmented` gives segments their natural width when
 they fit; one `measureLineWidth` for every layout that chooses by fit; a guard test pumps the settings
 pages, the tab strips and the drawer-narrowed body in six locales. The 28 px overflow was Standard's
-toolbar beside the drawer, found live and fixed. Walked at b4035140 on Windows: no overflow anywhere; the
+toolbar beside the drawer, found live and fixed. Walked at fb93863c on Windows: no overflow anywhere; the
 segments still cut beside the drawer in three locales went to B-0451 for a decision.

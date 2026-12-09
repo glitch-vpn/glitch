@@ -22,7 +22,7 @@ confirmation; the stored value stays as it came.
 
 ## Done
 
-d60992f5..8ef57fad: `clampedForDisplay` drops every Cf code point and turns controls into spaces;
+fc795feb..7b4dfcaa: `clampedForDisplay` drops every Cf code point and turns controls into spaces;
 `displayedText` (one display cut, `maximumDisplayedText`) draws every server and provider name, the
 live node line, the status bar's provider and the link-from-outside confirmation; a name that clamps to
 empty falls back to `hostAndPort`, one formatter that brackets IPv6 everywhere; search matches the stored

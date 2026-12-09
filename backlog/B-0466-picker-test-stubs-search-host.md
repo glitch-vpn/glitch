@@ -33,7 +33,7 @@ Design: none.
 Copy: none.
 Flows: none. Nothing on a screen moves.
 Done when: the picker tests pass three runs in a row, `flutter analyze` is clean, `dart run tool/areas.dart --check` passes.
-Base: oss at fdd95efa
+Base: oss at f7c0e5a4
 
 ## Done, 2026-11-20
 

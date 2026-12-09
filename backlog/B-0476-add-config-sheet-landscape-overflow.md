@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: cosmetic
-Found: 2026-11-16, the phone walk of B-0155 (qa), d3c7fce1 in landscape, oss 3a615459
+Found: 2026-11-16, the phone walk of B-0155 (qa), d3c7fce1 in landscape, oss 17e1fcc0
 Related: none
 
 ## What happens

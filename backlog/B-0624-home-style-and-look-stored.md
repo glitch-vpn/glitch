@@ -34,10 +34,10 @@ run what it did not generate*); tests for the defaults, the setters, the TV's de
 non-desktop shell; every reader of `playHome` moved to `homeStyle == list` in the same change, so the
 app behaves as today; `flutter analyze` clean; areas `--check` and the area tests pass;
 `docs/map/data.md` names the two settings.
-Base: oss at 76cf34e49
+Base: oss at 24efe595f
 
 ## Done
-aa016266e, 1da4dcdc2, 1f5e0de2b — schema 41: `app_settings.home_style` (Button by default) in place of
+7b181ada6, 3dad58971, b3aed72b8 — schema 41: `app_settings.home_style` (Button by default) in place of
 `play_home`, and `connect_look` (null: Power Comet on the TV, Glitch Dog elsewhere);
 `homeStyleProvider` reads a stored Table as Button off the desktop; `connectLookChoiceProvider` beside
 `connectLookProvider`. Home with Play's gate and its Settings row read «is it List»; nothing else draws

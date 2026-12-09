@@ -25,4 +25,4 @@ K3: the dimmed mascot and one way to add, with no status bar (AS0, AP0, AM0).
 
 ## Done
 
-633249b: K3 empty state, the dimmed mascot and one primary «Add configuration», no status bar; `no_servers_card.dart` deleted.
+25c3407: K3 empty state, the dimmed mascot and one primary «Add configuration», no status bar; `no_servers_card.dart` deleted.

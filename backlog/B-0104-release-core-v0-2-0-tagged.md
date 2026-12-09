@@ -28,7 +28,7 @@ plugin's example app (xray, mihomo, awg: connect, traffic, DNS, IPv6, disconnect
 path moved to in-process bridges (the local-listener fix) and has only unit and proxy-mode smoke tests.
 Windows TUN needs the person's elevation.
 
-Walk 1, 2026-10-21, core 1955346: `make build` succeeded (the GHCR builder image was refused, so make
+Walk 1, 2026-10-21, core 84fbf51: `make build` succeeded (the GHCR builder image was refused, so make
 built it; the working-tree Dockerfile is CRLF, so the local tag differs from the LF sha12). xray TUN
 passed: traffic through the server, DNS, the VPN network, disconnect, no core listener. IPv6 failed
 through that server (probably no IPv6 exit, not proven). mihomo failed to start and left the tunnel up
@@ -40,7 +40,7 @@ through that server (probably no IPv6 exit, not proven). mihomo failed to start 
 1. B-0234 (a failed mihomo start leaves the TUN up) merged on core main (7ae31b8).
 2. `make build` on 7ae31b8 succeeded (all FFI targets built in `build_output/ffi`); walk TUN on the phone again (xray, mihomo; awg if a server offers it) once the device is connected.
 3. Tag the core `v0.2.0`; let `release.yml` publish `libglitchcore-v0.2.0.zip`.
-4. `p3/catch-up` (dfe3fb3..18262de: mihomo's home on Android, the contract catch-up, the
+4. `p3/catch-up` (2b58901..18262de: mihomo's home on Android, the contract catch-up, the
    notification counter and units) is merged on plugin main; bump `libglitchcore_version: v0.2.0` with its `libglitchcore_sha256`,
    push to plugin main, and tag the plugin.
 5. The app pins that tag (B-0087).

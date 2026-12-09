@@ -105,14 +105,14 @@ Base: oss after the copywriter's merge.
 
 ## Done
 
-Copy: 4f210b44, c4aaf531 (the recording's keys in six locales; the Inspector's rows are routes).
-Design: 69a6a7b7, 779e853e, dd209f8f (K24 recording, IM10–IM14, IP8–IP11, TV76–TV80), f6f2c6d8 (the
-toolbar spans the Info body; the short line, IP12, IP13), 2aa5b640 (Share and Send take the rows the
-tab and the search show). Code, oss c0160091..f3476453: the recording kept for the session with its
+Copy: 87a6886a, f240186e (the recording's keys in six locales; the Inspector's rows are routes).
+Design: b454b31f, 90402e9d, d98d4018 (K24 recording, IM10–IM14, IP8–IP11, TV76–TV80), e95689bd (the
+toolbar spans the Info body; the short line, IP12, IP13), 1f675032 (Share and Send take the rows the
+tab and the search show). Code, oss c0160091..79b41026: the recording kept for the session with its
 five-minute clock and its exit (`InspectorRecording`, `clockProvider`, `appExitProvider`), the phone,
 the advanced desktop and the TV, `FollowingList` for every Inspector and Logs list (held while the
 D-pad stands on a row), one m:ss formatter, digits grouped by the locale, the toolbar across the Info
-body with its short line; 775bcb83, ↓ from the TV's Send to the recording button.
+body with its short line; 5150e79d, ↓ from the TV's Send to the recording button.
 
 Checked: every commit analyzed and passed the areas check; the whole suite at the merge (6989 tests;
 the four TV80 images redrawn for the running wordmark); four reviews, five blocking findings, all

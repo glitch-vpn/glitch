@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-12-02, the B-0620 walk on the phone (Redmi Note 10 Pro, profile build of f76add8df)
+Found: 2026-12-02, the B-0620 walk on the phone (Redmi Note 10 Pro, profile build of 6cf186eda)
 Related: B-0636, B-0620
 
 ## What happens
@@ -52,7 +52,7 @@ time per frame (p50/p90), what is repainted and rebuilt each frame, the number o
 the process's CPU idle on Home with motion on, disconnected, Glitch Dog and Power Comet; the goldens pass
 unredrawn (the look does not change); `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run`
 passes.
-Base: oss at 76a64a023
+Base: oss at a88064a76
 
 ## Decisions
 q84 (2026-12-03): freezing the logo's drift between bursts is a visible change; the person asked to see it on the phone before choosing.

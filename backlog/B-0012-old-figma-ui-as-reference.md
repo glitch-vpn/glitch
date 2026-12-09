@@ -35,4 +35,4 @@ The width-named golden images it deleted belong to `HEAD` until B-0009 lands.
 The whole uncommitted tree is the branch `wip/old-figma-ui` (`1cac97e`), checked file for file
 against the working copy before anything landed. Two units built from it wait on branches of their
 own: `parked/B-0004-last-use` and `parked/B-0007-slot-formats`. The person cleaned the main
-checkout back to `oss` the same day, and the landed units fast-forwarded onto it (`001f838`).
+checkout back to `oss` the same day, and the landed units fast-forwarded onto it (`ec5c94e`).

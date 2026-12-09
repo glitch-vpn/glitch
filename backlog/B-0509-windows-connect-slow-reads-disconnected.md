@@ -3,7 +3,7 @@
 Domain: vpn, app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-18, the person, debug build of 6e804fc5 run elevated (the core in-process; the installed
+Found: 2026-11-18, the person, debug build of 93ef26c6 run elevated (the core in-process; the installed
 GlitchVpnCore service was stopped)
 Related: B-0503, B-0486, B-0502
 
@@ -39,7 +39,7 @@ hotspot's work on the connecting event; how the home maps the statuses to the bu
 
 The mid-connect Disconnected comes from a connect made while a stop is still running. The plugin's
 `disconnect()` emits `disconnecting`, tells the core to stop and returns; the core stops in a goroutine
-(`internal/core/engine_session.go:186-203` at b6b50e9: the tun2socks stop and the xray close, each waited
+(`internal/core/engine_session.go:186-203` at 02b4465: the tun2socks stop and the xray close, each waited
 on up to 5 s, then the adapter's close) and emits 505 only at the end. A `connect()` in between found
 `disconnecting`, forced `disconnected` and went on (`lib/glitch_vpn_core.dart` ~1198 at v0.2.29); the old
 stop's 505 then arrived during the new connect, and `_onCoreEvent` emitted it as `disconnected` with no
@@ -52,7 +52,7 @@ adapter's close), the wait for the new interface (`configureTunV3`, up to 50 × 
 pre-resolve of each server host one after another (up to 3 s each). A disconnect: the two 5 s waits and
 the adapter's close. None of these was timed.
 
-Fixed in the plugin (006739f): a connect waits up to 15 s for a stop in progress to report its end before
+Fixed in the plugin (0ecad92): a connect waits up to 15 s for a stop in progress to report its end before
 it starts, and forces the cleanup as before only when no report comes. An app-side wait for the same was
 built and dropped, since the plugin owns the status.
 
@@ -61,7 +61,7 @@ Still open: the slowness, which needs timings from a live run — the core log's
 events' times; and whether the hotspot's sharing changes at connecting add to it (repeat with its switch
 off). Proposed for the core: tag 505 with the session it ends, so a late one can never end a newer session.
 
-## Timings, 2026-11-18 (the person, oss a0ad8a16, plugin v0.2.30)
+## Timings, 2026-11-18 (the person, oss a903b569, plugin v0.2.30)
 
 A connect takes about 5 seconds and a disconnect about 3, by the person's count. Whether the hotspot was
 on is being asked: with it on, the core moves Windows' sharing to the tunnel and back on each of them.
@@ -96,7 +96,7 @@ decision, since the hotspot reads the adapter's presence.
 In the tun2socks layer only (not shipped by default): a stop's `cleanupTun` waits 50 × 200 ms for an
 adapter `engine.Stop` already removed (`tun_windows_config.go:56-78`, `:340`).
 
-## Timings from the core's Info log, 2026-11-18 (the person, xray over VLESS/XHTTP, oss a1f7e78c)
+## Timings from the core's Info log, 2026-11-18 (the person, xray over VLESS/XHTTP, oss 28ad9398)
 
 A stop, a start and a stop, from the log screen's Share:
 - Stop 1: `stopStats` 29.441 → `sing-tun stack stopped` 32.032 (2.59 s, the TUN close) → `Core stopped`
@@ -121,8 +121,8 @@ stop in the core, then a decision on keeping the adapter between sessions.
 
 ## Released, 2026-11-18: timing inside the TUN layer
 
-sing-tun fork v0.4.28-glitch.7 (3b25390), core v0.2.30 (a9c9f76), plugin v0.2.32 (601184b), app pin
-55887387, with Logs keeping 2000 lines (a17244e9). At Info the log now has `[tun] <step> in <N>ms` for the
+sing-tun fork v0.4.28-glitch.7 (2523615), core v0.2.30 (d298a3b), plugin v0.2.32 (36309b3), app pin
+93f945cc, with Logs keeping 2000 lines (ad5ffa13). At Info the log now has `[tun] <step> in <N>ms` for the
 server lookup, the adapter gate, the Wintun create (or open) and session start, each part of `configure()`,
 the stack's start; on a stop the stack's close, the UDP flows, each part of `NativeTun.Close` and xray's
 close; mihomo's ApplyConfig and teardown; and Wintun's own messages as `[tun] wintun HH:MM:SS.mmm: …`.
@@ -170,12 +170,12 @@ session per connect on the same adapter for xray and mihomo; the person's timed 
 TUN layer and a stop's close each in tens of milliseconds, the adapter disconnected and without addresses
 or routes after a stop, the hotspot sharing and blocking as before, and quitting the app removing the
 adapter where the app owns it.
-Base: core origin/main a9c9f76 (v0.2.30), fork v0.4.28-glitch.7, app oss at the commit that adds this card.
+Base: core origin/main d298a3b (v0.2.30), fork v0.4.28-glitch.7, app oss at the commit that adds this card.
 
 ## Released, 2026-11-18: the kept adapter
 
-sing-tun fork v0.4.28-glitch.8 (74b848d), core v0.2.31 (a6a24d0), plugin v0.2.33 (2c3059b), app pin
-71ddfd16. The core keeps «GlitchVPN» for its process (the service, or an elevated in-process core),
+sing-tun fork v0.4.28-glitch.8 (bfc7839), core v0.2.31 (99f62b9), plugin v0.2.33 (3e64cad), app pin
+f12a7a3c. The core keeps «GlitchVPN» for its process (the service, or an elevated in-process core),
 created in the background at init; sessions start on the creating handle (no open by name); a stop clears
 the routes and addresses the session set (NetMgmt routes, manual addresses) and its DNS; a name another
 process holds fails the connect before either engine builds, with the reason in the status; a lost
@@ -195,18 +195,18 @@ of the session's, `224.0.0.0/3 via 198.18.0.2, NetMgmt, metric 0` (the last part
 route): the fork's clear skipped NetMgmt routes whose destination is multicast, and 224.0.0.0/3 starts
 there. Windows' own routes on the idle adapter are all Local (255.255.255.255/32, 224.0.0.0/4,
 169.254.0.0/16 and an APIPA /32, ff00::/8, fe80::/64). No leak: the route sat on a disconnected adapter.
-Fixed in the fork (14b956d): the protocol alone decides.
+Fixed in the fork (b3654a4): the protocol alone decides.
 
 ## Done, 2026-11-18
 
-The person's walk on a local build (core e9d20ca with fork glitch.9, linked through
+The person's walk on a local build (core a335362 with fork glitch.9, linked through
 `LIBGLITCHCORE_LOCAL`): four xray cycles and three mihomo cycles in a row, every connect through. The
 TUN layer's start took 26-82 ms on xray (from 2.8-5.7 s) and mihomo's whole `ApplyConfig` 104-253 ms; a
 stop took 8-83 ms on xray (from 0.1-2.9 s) and 32-55 ms on mihomo. After a stop the adapter holds only
 Windows' own routes (Protocol Local) and addresses (WellKnown). The hotspot shares and blocks as before;
 quitting the app removes «GlitchVPN». The mid-connect Disconnected was fixed in plugin v0.2.30.
 
-Released as sing-tun fork v0.4.28-glitch.9, core v0.2.32 (e9d20ca), plugin v0.2.34 and the app's pin.
+Released as sing-tun fork v0.4.28-glitch.9, core v0.2.32 (a335362), plugin v0.2.34 and the app's pin.
 Found along the way and filed: B-0504 (reopened), B-0505, B-0513, B-0514.
 
 ## Cost

@@ -37,7 +37,7 @@ where it deviated; sharing the Settings section waits for B-0593's rebuilt TV Se
 
 ## Done
 
-18d4a8a7..84462ded (twelve commits). The shell chooses the tablet from 840×480 on a touch device and
+03c41770..2c0d0bfb (twelve commits). The shell chooses the tablet from 840×480 on a touch device and
 switches live without losing the open tile, the choice or the Settings section; Home is the TV's page
 at touch density, Settings and Info are a list and its detail, and every container is the F12 drawer
 under the status bar and over the keyboard. `isDesktop` is split into `isWide` and `isDesktopScope`

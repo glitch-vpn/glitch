@@ -33,9 +33,9 @@ The person, 2026-11-15: dark `danger-fg` is #FF5699 (the same hue as `danger`, l
 
 ## Done
 
-03cfb0ad..a99ea598: the light themes have a text shade per accent (`accent-blue-fg`, `accent-green-fg`,
+03cfb0ad..cc91de1e: the light themes have a text shade per accent (`accent-blue-fg`, `accent-green-fg`,
 `accent-pink-fg`), `danger-fg` (dark #FF5699, the person's choice), `warning-mark` for warning rings and
 marks, darker light `muted-fg`; `divider` no longer draws text; K4 is no longer faded; `tokens_test.dart`
-holds every shade in all four themes; §2.7 states the two-token rule. Walked at a99ea598 in all four themes
+holds every shade in all four themes; §2.7 states the two-token rule. Walked at cc91de1e in all four themes
 on the phone and Windows with measured ratios (5.8-6.8:1 for text in the light themes). The grey «Not
 connected» dot is 2.2-2.5:1 in the light themes; its word carries the meaning, so it stays.

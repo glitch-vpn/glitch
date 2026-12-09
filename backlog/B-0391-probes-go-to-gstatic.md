@@ -27,7 +27,7 @@ the setting and its default. The core and the plugin take the address where they
 
 ## Done
 
-03b423b9, 37db33ec, 43189bda: `app_settings.probe_address` (schema 33), passed on every `connect` and
+2816b59d, d1c752b8, 4f43261f: `app_settings.probe_address` (schema 33), passed on every `connect` and
 `measurePings`; the core's liveness probe and a balancer's health check take it through `connect(probeUrl:)`
 (libglitchcore `engine.go:113`, `xray.go:173,243,330`, `engine_mihomo.go:372,406`), a ping through
 `measurePings(probeUrl:)` (`pinger.go:34,160`); the gstatic defaults no longer run. K15's row on the desktop

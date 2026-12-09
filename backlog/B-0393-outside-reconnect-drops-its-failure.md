@@ -37,5 +37,5 @@ outside callers.
 
 ## Done
 
-The rebased 78e5c5df: the routing reconnect returns its result, and a failure shows the home's own error
+The rebased 83f70955: the routing reconnect returns its result, and a failure shows the home's own error
 toast with `failure_text.dart`'s words wherever the user is.

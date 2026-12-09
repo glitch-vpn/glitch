@@ -76,4 +76,4 @@ through `Shared*`.
 
 ## Done, 2026-11-13
 
-Walked on d3c7fce1 at 8896b4b5 and 33f915a9: the connection card, Logs (live level, Clear, newest first), the Routing Inspector with sniffed domains (core v0.2.16, plugin v0.2.17), record details, Copy JSON and Share read back with no server host or name, exit or device address, or link; the inspector off on every way out; pushed screens own the status bar. Security review three rounds on the redactor and one on the share paths. Not walked: FakeIp domain naming on the phone (covered by the core's live test), Windows (AF-01/inspector desktop).
+Walked on d3c7fce1 at 56d917d6 and 271a3564: the connection card, Logs (live level, Clear, newest first), the Routing Inspector with sniffed domains (core v0.2.16, plugin v0.2.17), record details, Copy JSON and Share read back with no server host or name, exit or device address, or link; the inspector off on every way out; pushed screens own the status bar. Security review three rounds on the redactor and one on the share paths. Not walked: FakeIp domain naming on the phone (covered by the core's live test), Windows (AF-01/inspector desktop).

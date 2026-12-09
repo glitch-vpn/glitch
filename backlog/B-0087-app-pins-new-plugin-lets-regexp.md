@@ -56,8 +56,8 @@ file green, with a test that a `{2,5}` regexp blocks what it names; `flutter bui
 `flutter build windows --debug` succeed and download the v0.2.0 core; the debug app on the phone
 connects through the live subscription on xray and on mihomo and disconnects cleanly, and the
 notification counts in the locale's units; delete `hold/b0220-regexp-comma` after.
-Base: oss at 39868b0
+Base: oss at 4497269
 
 ## Done
 
-c500809, 3e00212, d194de3, fa4e512: the app pins plugin v0.2.0 (core v0.2.0) and follows its contract: connect codes, `PING_FAILED`, `VpnLog`, `routingTiers`, the notification texts with units, `disableIPv6` for awg, the system-start handler, skip-verify and unmapped transports kept off xray, the notification permission asked before a connect (a refusal is not reported by the plugin, so the tunnel connects without the notification); a regexp may hold a comma, and a space beside it has its own reason. Walked on the phone on xray: traffic, DNS, IPv6 exit, the counter in RU and EN units, ping, the regexp rule. mihomo not walked: the app has no engine control yet (B-0059).
+07c2977, 76994b7, d2f6768, b4fff14: the app pins plugin v0.2.0 (core v0.2.0) and follows its contract: connect codes, `PING_FAILED`, `VpnLog`, `routingTiers`, the notification texts with units, `disableIPv6` for awg, the system-start handler, skip-verify and unmapped transports kept off xray, the notification permission asked before a connect (a refusal is not reported by the plugin, so the tunnel connects without the notification); a regexp may hold a comma, and a space beside it has its own reason. Walked on the phone on xray: traffic, DNS, IPv6 exit, the counter in RU and EN units, ping, the regexp rule. mihomo not walked: the app has no engine control yet (B-0059).

@@ -27,7 +27,7 @@ Format a copy of `HEAD` and a copy of the working tree in the scratchpad and dif
 
 ## Done
 
-`8e0ed41`: 22 files formatted, nothing else. The 13 the card named match the uncommitted versions byte for byte.
+`eaef322`: 22 files formatted, nothing else. The 13 the card named match the uncommitted versions byte for byte.
 
 ## Cost
 

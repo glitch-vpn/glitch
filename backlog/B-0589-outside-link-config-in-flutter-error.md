@@ -10,7 +10,7 @@ Related: B-0517, B-0473
 
 Every `glitchvpn://import/<link>` intent logs «Could not find a generator for route
 RouteSettings("/<base64 of the config>")» on Flutter's error stream, on the stick and the phone, on oss
-f4c18537 and on the barrier branch. Flutter's default deep linking on Android pushes the intent's URI
+bc545578 and on the barrier branch. Flutter's default deep linking on Android pushes the intent's URI
 path into the Navigator as a route; no route matches, and the error text carries the path — the config
 link, keys included. `FlutterError` reaches logcat in release builds too, so a config the user opened
 from another app lands in the system log, against the rule that no config, key or link is logged.
@@ -37,7 +37,7 @@ Windows `glitchvpn:` handler and any other route the app takes from outside for 
 
 ## Done
 
-5a00d6d1: `flutter_deeplinking_enabled=false` on `.MainActivity` and on each launcher
+a17af6a1: `flutter_deeplinking_enabled=false` on `.MainActivity` and on each launcher
 `<activity-alias>` (the engine reads the switch from the component the activity was started as, so a
 launch from the icon goes through an alias). Cause cited from the engine on this machine:
 `FlutterActivityAndFragmentDelegate.java` (`maybeGetInitialRouteFromIntent`, `onNewIntent` →

@@ -27,4 +27,4 @@ The person, 2026-11-14: keep the top tabs for General, Connection and About, red
 
 ## Done
 
-110d9630..379b6def: the desktop settings pages are grouped surfaces in one left 640 column in both shells, controls 12 inside the surface, one hover colour; the tabs are K14's segmented control (`GlitchSegmented.tabs`) 12 below the header, the Info tabs too; Standard Routing's DNS choices are one group. Walked on the M9 walk at 379b6def (phone and Windows, 2026-11-14).
+110d9630..56f14be9: the desktop settings pages are grouped surfaces in one left 640 column in both shells, controls 12 inside the surface, one hover colour; the tabs are K14's segmented control (`GlitchSegmented.tabs`) 12 below the header, the Info tabs too; Standard Routing's DNS choices are one group. Walked on the M9 walk at 56f14be9 (phone and Windows, 2026-11-14).

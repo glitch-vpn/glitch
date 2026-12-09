@@ -19,10 +19,10 @@ K21, every frame that draws `RuleTypeChoices`), then the code.
 
 ## Done
 
-f8e26fe4 marks the chosen rule type in picked green (fill, ring and text, `GlitchPicked`, the pages' `PICKED`) in
-its own box so the ring is not cut; 3c8a840b, a0cd1fe0 and 3a9d7f23 give the sheet's and the drawer's body room
+9cd54f82 marks the chosen rule type in picked green (fill, ring and text, `GlitchPicked`, the pages' `PICKED`) in
+its own box so the ring is not cut; 52ff8e9a, b528283c and 3e982921 give the sheet's and the drawer's body room
 for a focused field's ring on every side through one `GlitchFocusRing.roomForSlivers`, the sheet out of the
 gaps round its body, the drawer over its header's and footer's padding, and keep the sheet's fade at 36 over
-the content; ca2620b6 writes the rule Action «server» as a product word in six locales; 46dd4ada and
-797341fb carry it into the F6 replica and the digest; 7bc720ae and dbe797f9 redraw the goldens. The
+the content; 7f2ae8d7 writes the rule Action «server» as a product word in six locales; 81e5a2c9 and
+5f1eb140 carry it into the F6 replica and the digest; e2f218f4 and 2cd75470 redraw the goldens. The
 redrawn sheet and drawer goldens differ from the base by a row of edge pixels where a ring used to be cut.

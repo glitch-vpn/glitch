@@ -38,7 +38,7 @@ Flow U step 5, US3–US7, TV109–TV113 and F8.
 
 ## Done
 
-cfb32873, 64ad19ed, 19b86ef7. On the desktop and the TV a toast wraps from 328 up to 512 (420 on the TV)
+582ee09d, 5fc20135, d76c47ba. On the desktop and the TV a toast wraps from 328 up to 512 (420 on the TV)
 and up to six lines, one line 40 and 20 for each further one; on the TV every toast stands at the foot of
 the safe area, one at a time, a toast with no action has no × and waits behind one with an action, and
 Back closes only a toast with an action; the desktop's and the TV's timeout grows by 2 s a line. Goldens

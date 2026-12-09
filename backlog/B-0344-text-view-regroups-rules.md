@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-05, the Windows walk of B-0331 (qa), oss at 2ba7c063
+Found: 2026-11-05, the Windows walk of B-0331 (qa), oss at 91d41393
 Related: B-0341
 Milestone: B-0401 (M9)
 
@@ -32,6 +32,6 @@ cause.
 
 ## Done
 
-46daec4d and 34430b56: K16's text view is one editor per group, a line per rule `<outbound> <matcher>` in list
+99f2e8b7 and 0a74da1e: K16's text view is one editor per group, a line per rule `<outbound> <matcher>` in list
 order, Cancel and Save; Save matches the written lines against the stored rules so an untouched rule keeps its
 row and place, `route` rules are never touched, and a malformed line writes nothing.

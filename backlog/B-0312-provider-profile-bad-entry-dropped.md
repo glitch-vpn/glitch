@@ -24,7 +24,7 @@ Design: none
 Copy: none
 Flows: from `dart run tool/areas.dart --files <changed>`
 Done when: tests for a profile with one bad rule, one bad geo address and one bad resolver each keep the rest; areas' tests, `flutter analyze` clean; docs/map/data.md says the new rule
-Base: oss at 3a0677f4
+Base: oss at 14ef9f86
 
 ## Decisions, 2026-11-05
 
@@ -36,7 +36,7 @@ as the provider's mistake (2026-11-05).
 
 ## Done
 
-2363920e (schema v22, `rule_groups.dropped_entry_count`), 32e74154, 63c00819, 6e9b359d, d67bebe3. A
+963c220e (schema v22, `rule_groups.dropped_entry_count`), 04f4cd5b, e3ed922d, e5875fa4, 75aa6d57. A
 provider's profile keeps its good entries; a bad one is dropped and counted with the group. A bad geo
 address is dropped alone and its rules read the default geo files. The count is not shown yet
 (B-0340/B-0341). The published pages are rewritten at the pre-release. Whole suite green (3229).

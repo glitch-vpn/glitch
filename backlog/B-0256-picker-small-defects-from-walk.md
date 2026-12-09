@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-10-26, the phone walk of M5 (oss 9db0702, d3c7fce1)
+Found: 2026-10-26, the phone walk of M5 (oss ebcaef5, d3c7fce1)
 Related: B-0117, B-0116
 
 ## What happens
@@ -21,7 +21,7 @@ flag slot under Auto shows what F5 draws for a balancer (the globe-lock glyph or
 
 ## Done
 
-1fcc2f5: K10 and K11 open with the search at rest; a tap on a sheet while the keyboard inset moves (and
+ac768e4: K10 and K11 open with the search at rest; a tap on a sheet while the keyboard inset moves (and
 300 ms after) is absorbed (`KeyboardSettleGuard`); under a balancer the select-server button shows
 `vpn_lock` in the flag slot. The tap-through was not reproduced; the phone walk checks it. The slot for
 a server without a country is B-0263.

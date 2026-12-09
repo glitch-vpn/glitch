@@ -39,22 +39,22 @@ the NIC, so a SYN arriving in between opened an endpoint `stack.Wait` then waite
 retransmits (~127 s) while holding `_engineMu`; the core's stop gave up at 5 s, the next start held
 `coreMutex` waiting on `_engineMu`, and the notification's traffic read waited on `coreMutex` on the
 main thread. Branches `fix/no-core-call-on-main-thread`:
-- tun2socks 0a24de8 (remove the NIC before aborting endpoints), ad1d359 (logger read under its lock);
-- libglitchcore 796738b (traffic read without `coreMutex`, xray and awg), 7b0de5c (a stop cancels the
-  liveness probe in flight), rebased on 8e10f7d;
-- plugin a0c87c5 (the notification's traffic read on a background thread, a busy tick skipped).
+- tun2socks d53a7bf (remove the NIC before aborting endpoints), 852fbd7 (logger read under its lock);
+- libglitchcore a1a016e (traffic read without `coreMutex`, xray and awg), e3bdf4d (a stop cancels the
+  liveness probe in flight), rebased on d1db084;
+- plugin ec8df30 (the notification's traffic read on a background thread, a busy tick skipped).
 57 fast cycles with heavy traffic on d3c7fce1: every stop ≤ 0.1 s, no ANR. Not run on Windows (the
 fork's shutdown order on wintun needs elevation). A microsecond window remains in the fork: a forwarder
 handler past its route lookup can still register an endpoint after the abort pass.
 
 Left to do: review of the three branches, then the fork's tag v2.7.3, the core's `replace` bump, core
-v0.2.3 (with 2fe0446..8e10f7d), the plugin's pin and the app's.
+v0.2.3 (with 12bf9b5..d1db084), the plugin's pin and the app's.
 
 2026-10-27, after three more reviews: the core also counts starts in flight, passes a stop's generation
 so it leaves a newer instance, replaces an ended session's instance instead of reusing it, gives xray,
 awg and mihomo one `engineSession` shape, ends a stale start's loops unless a later start owns them, and
-copies the TUN fd in the FFI call (796738b..a9a8262, on tun2socks v2.7.3). The plugin starts the engine
-off the UI isolate (b8fb208); B-0272's reads are lock-free (d8b56d1). Phone: 57 sessions, stops ≤ 0.04 s,
+copies the TUN fd in the FFI call (a1a016e..d0c4594, on tun2socks v2.7.3). The plugin starts the engine
+off the UI isolate (6176075); B-0272's reads are lock-free (cdceb3a). Phone: 57 sessions, stops ≤ 0.04 s,
 traffic through the tunnel after every connect, no ANR. Not walked: mihomo (no server for it) and awg
 (no config). Still owed: a permanent gated test that orders a stop between a start's unlock and its
 tail (the review's scratch gate).

@@ -39,7 +39,7 @@ the device had was put back afterwards.
 - `dumpsys activity` for the task: `mBounds=Rect(0, 0 - 1080, 2400)`, `letterBoxed=false`. The window is
   the whole screen. Marionette lists the home's connect button 325 wide from x 10 on a 392 dp screen, so
   the app lays out in the narrower width: the inset is not a drawing on top of a full-width layout.
-- `AndroidManifest.xml` declares the three `activity-alias` entries from `8ba746ce` over `.MainActivity`;
+- `AndroidManifest.xml` declares the three `activity-alias` entries from `e6714192` over `.MainActivity`;
   the release build has none.
 
 - 2026-11-06, `dumpsys activity top`, the app's own view hierarchy: through `Camera` the decor's
@@ -68,11 +68,11 @@ Design: none.
 Copy: none.
 Flows: AF-02/install, then the walk of this card's own cold starts; UC-02 for the person.
 Done when: a cold start through each of `MainActivity` and the three aliases on d3c7fce1 shows the top bar's first non-black pixel at 0 px in a 1080-px screenshot, and `dumpsys activity top` shows the Flutter view at `0,0-1080,2270`; `flutter build apk --debug`, `flutter test test/app/launcher_disguise_test.dart`, `dart run tool/areas.dart --check`.
-Base: oss at da516bbf.
+Base: oss at ae31d7bb.
 
 ## Done, 2026-11-06
 
-Commit 58d515ee: each of the three `activity-alias` entries carries `MainActivity`'s `NormalTheme`
+Commit 5875e0d6: each of the three `activity-alias` entries carries `MainActivity`'s `NormalTheme`
 `<meta-data>`, and `docs/map/platform.md` names the trap.
 
 Verified on d3c7fce1 (MIUI V140), `app.glitch.vpn.debug`, a cold start each time: `MainActivity`,

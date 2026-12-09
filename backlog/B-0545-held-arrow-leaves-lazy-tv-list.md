@@ -60,7 +60,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## Merged, 2026-11-24
 
-3468fc97..46fcfca9.
+6e930675..6365b85a.
 - **The walk.** `TvLazyWalk` (`lib/core/ui/tv_lazy_list.dart`) walks every lazy TV list by the item's
   identity. A press moves a heading; the focus follows once the row is laid out, read from the render
   object. `TvLazyAnchor` holds the focus while the list catches up and is out of the semantics tree. One
@@ -84,7 +84,7 @@ reviewer's 123 probes pass. The whole suite passed (6400).
 
 ## Walked on the stick, 2026-11-24
 
-qa, oss 7ccd5a48. Passed:
+qa, oss 509fd5b8. Passed:
 - held ↓ (3–8 s) and held ↑ from the middle end on a row in view with its ring whole: split
   tunnelling 8 of 8, Licences 6 of 6;
 - ← to the lead and → back returns to the row last stood on, 6 of 6;
@@ -102,7 +102,7 @@ Logs held only 2–3 lines without a connection, so it was not walked.
 
 ## The top edge fixed, 2026-11-24
 
-dc1e14b4: the walk counts itself on the first row only with no move pending, the first row focused and
+6483a6e8: the walk counts itself on the first row only with no move pending, the first row focused and
 laid out, and the scroll view at its top. ↑ leaves the list only then. A first row reached scrolls the
 view to its top, so what stands above it comes into view. Tests with a header above row 0 failed first
 (the header hidden; a ↑ before the first row was scrolled to left the list). The device's held-↑ leave
@@ -111,7 +111,7 @@ was not reproduced in a widget test as such; a walk confirms it. The whole suite
 
 ## The top edge walked on the stick, 2026-11-24
 
-qa, oss 054b83ce. Split tunnelling with «Hide system apps» off, 12 of 12: every held ↑ left for the way
+qa, oss a7cef6fd. Split tunnelling with «Hide system apps» off, 12 of 12: every held ↑ left for the way
 back with the first row and «Choose apps» in view, in the first frame on the way back, and the next entry
 landed on the first row. Licences, 6 of 6 that reached the top: the GPL note, the link and «App / Glitch
 VPN» in view. Seen in passing: during a fast held ↑ a moving row's ring is clipped by the list's top edge

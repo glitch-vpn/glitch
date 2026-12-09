@@ -30,6 +30,6 @@ the `…`, the chevrons in the gutter) — `docs/map/app-ui.md` says where the f
 
 ## Done
 
-b4cf7bfb, 969a47b3, 142a3cef: fold ranges ported from the replica; a folded value is drawn by a read-only
+f93cd887, 01e7f5de, 8895ab2e: fold ranges ported from the replica; a folded value is drawn by a read-only
 projection while the field is unfocused, and focus or an edit drops every fold, so nothing typed is ever
 hidden or altered; the preview folds the same way.

@@ -25,6 +25,6 @@ real Tab presses and record the order.
 
 ## Done
 
-f7c89696, f6e408b0, 9466420a: `GlitchFocusGroup` and the shell's ordered policy (top bar, rail, page, status
+141561c0, b39befb9, c1049ac1: `GlitchFocusGroup` and the shell's ordered policy (top bar, rail, page, status
 bar; the phone's bar after the page); sections, settings groups and cards are groups; the advanced home's
 table and details, the routing columns and the Info columns traverse group by group.

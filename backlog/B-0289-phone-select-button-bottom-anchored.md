@@ -24,7 +24,7 @@ disconnected, with and without a subscription), then the app, with goldens for a
 
 ## Done
 
-7c7eb04d, 62f024e8: the pages hang SM1/SM2's select column from the body's bottom, 10 above the nav, and
+03ba2fc4, f62b9774: the pages hang SM1/SM2's select column from the body's bottom, 10 above the nav, and
 draw the status bar only with a subscription (new SM6, SM7 for the user's own server); the app's
 `PhoneHomeLayout` matches them — the button's bottom at 714 without a bar, 674 with one and the bar under
 it at 682–714 — asserted by `phone_home_layout_test.dart` and four phone goldens in two themes. The button

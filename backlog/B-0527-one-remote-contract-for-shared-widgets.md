@@ -30,7 +30,7 @@ the device link's screens) builds on it.
 
 ## Done
 
-2026-11-23, 6acf2ba3..05de255b: `RemoteControls` (`lib/core/ui/remote_controls.dart`: `stop` with its label,
+2026-11-23, 6acf2ba3..574de875: `RemoteControls` (`lib/core/ui/remote_controls.dart`: `stop` with its label,
 radius, builder, select, enabled, focus and key passthrough; `type` with its label, value and commit; the
 `RemoteTyping*` outcomes) is the one contract a shared widget takes, null off the TV; `TvRemoteControls`
 supplies it on the TV. Diagnostics, Check addresses, the add-config stepper and panel, and the left-out

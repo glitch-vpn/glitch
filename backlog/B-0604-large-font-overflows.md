@@ -25,7 +25,7 @@ TB25 golden pumped at 1.6 in Russian.
 
 ## Evidence
 2026-12-07, the person on a Pixel 9 (Android 17, `font_scale` 1.15, one step above the default, density 420): every row of
-Info › Logs overflows by 4.0 on the bottom, the message line cut under the stripe, in a debug build of oss `603a0c875`.
+Info › Logs overflows by 4.0 on the bottom, the message line cut under the stripe, in a debug build of oss `063f793e8`.
 The phone's row is a fixed 48 (`_PhoneLogRow.height`, `logs_view.dart:531`) handed to the list as its row height, so
 any scale above 1.0 overflows; a common setting meets it, not only the large ones, which makes it more than cosmetic.
 The desktop row (`LogRow.height`) and the Inspector's rows are built the same way and are to be checked with it.
@@ -47,10 +47,10 @@ Flows: from `dart run tool/areas.dart --files` on the changed paths.
 Done when: widget tests pump each list at ×1.0, ×1.15, ×1.3, ×1.6 and ×2.0 on the phone and the desktop shells and
 find no overflow (the overflow collector the settings tests use); the goldens at ×1.0 do not move; `flutter analyze`
 clean; areas `--check`.
-Base: oss at `dad812b9e`.
+Base: oss at `f66bd50af`.
 
 ## Done
-`ac9d7ae5e..2ea88ecb2` on oss, merged 2026-12-07. A row's fixed extent is its design height at ×1.0 plus what its
+`ec9ef8e8b..39d04cefa` on oss, merged 2026-12-07. A row's fixed extent is its design height at ×1.0 plus what its
 text lines grow by, measured as the engine paints them (`textRowExtent`, `lineHeightOf` in `lib/core/ui/`), in whole
 logical pixels at every device pixel ratio; the row owns its `RowText`, which the list takes. Info › Logs (phone,
 desktop, TV), the Routing Inspector, `GlitchTableHead` (the servers table too) and the K22 card grow with the system's

@@ -37,6 +37,6 @@ give it. Compare with the AS6 frame and the kit's F-button states before changin
 
 ## Done
 
-3568635c. Every secondary button, not Done alone: its four-colour hover outline was four offset shadows
+e76f7634. Every secondary button, not Done alone: its four-colour hover outline was four offset shadows
 behind the box, and while the fill faded in over 200 ms they showed through it as a magenta block. The
 outline is now painted only past the box's edge and fades on its own (`GlitchButtonLook.outline`).

@@ -36,4 +36,4 @@ Milestone: B-0070 (M4)
 
 ## Done
 
-Both rounds are on the pages and in the design digest (97f32ac0, 81838603).
+Both rounds are on the pages and in the design digest (f5717006, 6e072dbb).

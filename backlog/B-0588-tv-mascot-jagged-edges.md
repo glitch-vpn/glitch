@@ -61,12 +61,12 @@ Flows: AF-01/shells; seen on the stick and the phone.
 Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the whole suite with every golden
 the mascot moves redrawn and looked at by sampling each suite; the design's renders of F4 and K9
 without the strokes.
-Base: oss at c9e263ae.
+Base: oss at ce9a4dba.
 
 ## Done
 
-22052f8a (the app draws the dog and the visor without outside strokes; `BakedSvg` lost `grow` and its
-dilate), f4c18537 (196 goldens, every changed pixel inside the mascot's box), b3326262 (the pages:
+c065426f (the app draws the dog and the visor without outside strokes; `BakedSvg` lost `grow` and its
+dilate), bc545578 (196 goldens, every changed pixel inside the mascot's box), 00b2c8e3 (the pages:
 F4's replica, the UI-kit's F4 and its specimens, the K32 rules, the digest; `--mascot-connected-ring`
 gone). The whole suite passed (7015). Seen by the person on the stick and the phone in the experiment
 build; the merged build not yet installed on them. Open: the extension's pages (`Extension New`, `Old`,

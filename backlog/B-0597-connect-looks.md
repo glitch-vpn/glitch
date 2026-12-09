@@ -56,7 +56,7 @@ Base: oss at the tip after B-0579 part 4 merges.
 
 ## Done
 
-67c011de, ccb4375c, 0cd4dd57, 9c5f225a. `ConnectButton` is the one control and owns Connect's behaviour
+48e76841, d3e28c8a, bacd4d27, 30f5ee2e. `ConnectButton` is the one control and owns Connect's behaviour
 and the repaint boundary its look sits in; `ConnectLook` is the open look type, given the phase, the
 control's state and its resolved layout; `MascotLook` and `OrbitLook` live in `lib/core/ui/connect_looks/`;
 `connectLookProvider` (`lib/app/connect_look_provider.dart`) picks the Orbit under Reduce motion and the

@@ -89,10 +89,10 @@ B-0339's field (line numbers, highlighting) is the one B-0399's preview reuses: 
 
 ## Done
 
-M9 closed 2026-11-14 at oss b4035140. Every card above is Done but B-0451 (a decision, filed from the last
+M9 closed 2026-11-14 at oss fb93863c. Every card above is Done but B-0451 (a decision, filed from the last
 walk). The whole suite is green there: `flutter analyze` clean, 4287 unit and widget tests, 716 goldens in
 batches, `areas --check`. Each merge that moved a screen was walked on the phone and on Windows before the
-next card was taken (the rule since dd13136b); plugin v0.2.19 shipped through review, CI and its tag.
+next card was taken (the rule since eb7aa24a); plugin v0.2.19 shipped through review, CI and its tag.
 
 ## Cost
 
@@ -106,7 +106,7 @@ Agents since the B-0430 merge, as their notifications gave them (tokens, tool ca
 - Reviewers (Opus): style reviews of B-0429, B-0426, B-0432, B-0445+pack, B-0434, B-0438, B-0441, B-0436,
   B-0448 — 65k-100k and 6-15 calls each, 1-2 minutes; blocking findings 2, 1, 2, 4, 4, 3, 4, 3, 3. The
   plugin's separate reviewer 87k/34/5, none blocking.
-- QA (Opus, medium): the cumulative phone walk 241k/172/49 and Windows walk 317k/181/23; d653cd77 330k/219/37;
-  379b6def 284k/174/28; 63e117b8 202k/112/19; 6d2b408a 173k/89/18; b4035140 183k/86/12.
+- QA (Opus, medium): the cumulative phone walk 241k/172/49 and Windows walk 317k/181/23; d2ca2b6a 330k/219/37;
+  56f14be9 284k/174/28; 0523553d 202k/112/19; 370fe28f 173k/89/18; fb93863c 183k/86/12.
 - The first Windows walk typed into the person's own window through SendKeys; the rule against it is in
-  windows-host since 0138fafd.
+  windows-host since 25f221ee.

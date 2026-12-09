@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-18, the review of the fork's TUN timing (glitch-vpn/sing-tun c305220, B-0509)
+Found: 2026-11-18, the review of the fork's TUN timing (glitch-vpn/sing-tun eb2b428, B-0509)
 Related: B-0509
 
 ## What happens
@@ -29,4 +29,4 @@ finalizer on an adapter over a stand-in DLL and check the argument.
 ## Notes
 
 Also seen in the same review: the fork's `TestMipsWindowsReadFailureExitsReadLoop` panics with a nil
-dereference in `mipstack.(*Stack).SetRXChecksumOffload`, at c305220 and at its parent alike.
+dereference in `mipstack.(*Stack).SetRXChecksumOffload`, at eb2b428 and at its parent alike.

@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-10-28, the independent review of core `fix/m2-routing-edges` (8c9ac8e), measured
+Found: 2026-10-28, the independent review of core `fix/m2-routing-edges` (3083888), measured
 Related: B-0309
 Milestone: B-0068 (M2)
 Lands in: libglitchcore, then the plugin, then this app

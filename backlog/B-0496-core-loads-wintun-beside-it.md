@@ -48,7 +48,7 @@ Runs:
 Flows: the person's elevated Windows walk: connect on both engines, the adapter comes up, disconnect.
 Done when: the fork's and the core's gates and CI green; `go version -m` of the Windows DLL shows no
 `golang.zx2c4.com/wintun`; the release zip carries `wintun.dll` beside the DLL; the elevated walk passes.
-Base: the fork at b3b8311 (v0.4.28-glitch.5), the core at 6686b87 (v0.2.24).
+Base: the fork at c495fba (v0.4.28-glitch.5), the core at e670ebc (v0.2.24).
 
 ## Amended, 2026-11-17
 
@@ -62,13 +62,13 @@ gVisor on Windows and never calls the binding.
 
 ## Released, 2026-11-17
 
-Fork v0.4.28-glitch.6 (fe049e1): `internal/wintun` loads `wintun.dll` from the directory of the module
+Fork v0.4.28-glitch.6 (e184033): `internal/wintun` loads `wintun.dll` from the directory of the module
 that holds the code, by full path (`LoadLibraryEx` with `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
 LOAD_LIBRARY_SEARCH_SYSTEM32`); the embedded copies and `memmod` are gone; tests with a loadable decoy in the
-working directory and on PATH, and one beside the module. Core v0.2.25 (f2cc040): `golang.zx2c4.com/wintun`
+working directory and on PATH, and one beside the module. Core v0.2.25 (ea80649): `golang.zx2c4.com/wintun`
 replaced by `third_party/wintun` (a refusing stub in the main variant, WireGuard's binding under
 `with_tun2socks`, listed with its licence), a CI guard holding the stub's file list; xray's inbounds tagged
-`tun` and, in proxy mode, `socks` (B-0497). Plugin v0.2.27 (06ae637), app pin f6859c2d. The review
+`tun` and, in proxy mode, `socks` (B-0497). Plugin v0.2.27 (852df7a), app pin 18cdac59. The review
 (Opus) planted `wintun.dll` and its dependencies in the working directory, on PATH and beside the host
 executable: none was loaded. CI green on every composition.
 
@@ -77,7 +77,7 @@ executable: none was loaded. CI green on every composition.
 
 ## Done, 2026-11-17
 
-Walked by the person, elevated, on a debug build of app f6859c2d with core v0.2.25 (fork v0.4.28-glitch.6,
+Walked by the person, elevated, on a debug build of app 18cdac59 with core v0.2.25 (fork v0.4.28-glitch.6,
 `wintun.dll` beside `libglitchcore.dll`): Windows' network profile log shows the tunnel connected on xray five
 times and on mihomo once between 22:06 and 22:09; after disconnect no Glitch adapter was left and the Wi-Fi
 had internet. The Routing Inspector named xray's inbound `tun` (B-0497). The walk showed the engines bring up differently named adapters: B-0503.

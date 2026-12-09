@@ -3,7 +3,7 @@
 Domain: data
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-19, the fourth security pass on B-0473 part 1 (`lib/data/net/device_link/`, 2f830068)
+Found: 2026-11-19, the fourth security pass on B-0473 part 1 (`lib/data/net/device_link/`, 960be704)
 Related: B-0473
 
 ## What happens
@@ -34,7 +34,7 @@ address `Ok` at 584 ms, three at 1784 ms, eight `LinkPeerNotReached` at 3005 ms)
 
 The fourth security pass, 2026-11-19; nothing escapes, and the three-try limit holds.
 
-2026-11-24, the QA walk of B-0473 at oss dfca8321: a mistyped port at the TV's address, refused at once,
+2026-11-24, the QA walk of B-0473 at oss 453a6e0b: a mistyped port at the TV's address, refused at once,
 reads «Code expired. Press New code on the TV» after 1.5 s, which sends someone who mistyped the port to
 the TV. A code that expired during the phone's handshake read «Connection lost. Try again».
 
@@ -45,7 +45,7 @@ queue no longer than the client waits (16 × 3 s is 48 s against 30 s) and leave
 
 ## Done
 
-496aa705, 36bfe19a. The TV's listener runs up to four handshakes at once and bounds the operating
+bcc914f8, 0b7f7884. The TV's listener runs up to four handshakes at once and bounds the operating
 system's accept queue so that what waits ahead of a newcomer fits in the phone's 30 s; what follows a
 verified tag still takes a turn, so the three-try limit holds, and a connection that times out waiting
 for its turn has its key wiped. A host stalling from more addresses than the bound can still keep the

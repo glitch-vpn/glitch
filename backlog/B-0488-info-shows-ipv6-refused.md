@@ -33,7 +33,7 @@ without IPv6 (one sealed case beside `ExternalAddressFailed`), set in `ExternalA
 `VpnExternalIp.ipv6Verdict` is `VpnIpv6Verdict.absent` and no IPv6 is reported; `failure_text.dart` and
 Info's row read it; one string `connectionInfo.address.absent` in six locales, written by the copywriter
 (the person approves EN and RU).
-Contract: glitch_vpn_core v0.2.40's `VpnExternalIp.ipv6Verdict` (pinned, 60698a858).
+Contract: glitch_vpn_core v0.2.40's `VpnExternalIp.ipv6Verdict` (pinned, 13e2cbe79).
 Design: Info's IPv6 row as drawn (K22); no new frame.
 Copy: one string, the copywriter's first: «Not available» / «Недоступно» (the person, q78, 2026-12-03).
 Flows: the flow sections `dart run tool/areas.dart --files <changed files>` names.
@@ -43,7 +43,7 @@ text in each; `flutter analyze` clean; areas `--check` and the named tests outsi
 Base: oss at the commit this card lands on
 
 ## Done
-bfe342ec8 (copy, six locales), 8510413db — `ExternalAddressAbsent` beside `ExternalAddressFailed`, set when the core's verdict is absent and no IPv6 is reported; Info's IPv6 row reads «Not available» / «Недоступно».
+4f58f88c6 (copy, six locales), f635a9966 — `ExternalAddressAbsent` beside `ExternalAddressFailed`, set when the core's verdict is absent and no IPv6 is reported; Info's IPv6 row reads «Not available» / «Недоступно».
 
 ## Cost
 - copywriter, Sonnet: 73k tokens, 16 tool calls, 2 min.

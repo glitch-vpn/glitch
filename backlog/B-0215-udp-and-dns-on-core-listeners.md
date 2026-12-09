@@ -38,7 +38,7 @@ built (`engine_mihomo.go:388`, `xray.go:422`), not when the session started; pas
 
 ## Done
 
-core main 4a6d49f to 1955346 (2026-10-21): in TUN mode tun2socks hands every flow to the engine in
+core main 9be58fc to 84fbf51 (2026-10-21): in TUN mode tun2socks hands every flow to the engine in
 process (`inprocess://engine`), so the engines open no local listener at all and no DNS listener; every
 bridge flow and the core's own dials refuse once their session's start was superseded; proxy mode with
 credentials carries TCP only on both engines. Reproduced each gap first; core-safety reviewed twice.

@@ -26,4 +26,4 @@ The person's report, 2026-11-14.
 
 ## Done
 
-434b3ca6, cc13b4b8: every control a click acts on shows the hand through `glitchClickCursor`, a disabled one the arrow, buttons included. Walked on the M9 walk at d653cd77 (phone and Windows, 2026-11-14) through the app's own mouse tracker over seventeen kinds of control.
+36ed8743, ff473734: every control a click acts on shows the hand through `glitchClickCursor`, a disabled one the arrow, buttons included. Walked on the M9 walk at d2ca2b6a (phone and Windows, 2026-11-14) through the app's own mouse tracker over seventeen kinds of control.

@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: debt
 Weight: gets in the way
-Found: 2026-12-06, libglitchcore CI run 47646676225 on `a31e23a` (job "xray-only (no_mihomo), tun2socks"),
+Found: 2026-12-06, libglitchcore CI run 47646676225 on `bd2c329` (job "xray-only (no_mihomo), tun2socks"),
 `internal/core/xray_sniff_access_test.go:69`
 Related: B-0460
 
@@ -23,4 +23,4 @@ on a loaded machine.
 CI log: `xray_sniff_access_test.go:69: fake-IP flow: access message "from DNS accepted udp:127.0.0.1:1 [dns-direct >> proxy]" does not name the domain`.
 
 ## Notes
-The test predates Core B (`5b53dca`, `dd3b26a`); Core B did not change it.
+The test predates Core B (`bfafd1b`, `06c8872`); Core B did not change it.

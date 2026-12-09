@@ -17,7 +17,7 @@ It runs in seconds, like its neighbours.
 
 ## Evidence
 
-2026-11-26: alone on this machine the file took 4 min 56 s at oss ebf9fd7a and 5 min 33 s on B-0577's run 1; an agent's run beside two other agents gave up on it after about 15 minutes as a hang.
+2026-11-26: alone on this machine the file took 4 min 56 s at oss ed9b8cb6 and 5 min 33 s on B-0577's run 1; an agent's run beside two other agents gave up on it after about 15 minutes as a hang.
 
 ## Notes
 

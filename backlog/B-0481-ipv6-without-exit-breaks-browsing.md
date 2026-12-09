@@ -100,10 +100,10 @@ removed, and the echo bound to the session. Back with the same agent.
 
 ## Done
 
-Core v0.2.21 and v0.2.22, plugin v0.2.23 and v0.2.24, app pins 2026-11-16 and 04fe533e. Through an exit
+Core v0.2.21 and v0.2.22, plugin v0.2.23 and v0.2.24, app pins 2026-11-16 and 08ebd785. Through an exit
 without IPv6 an IPv6 connection is refused before its handshake; until the exit's first verdict it is
 dropped unanswered, so an app falls back to IPv4 and nothing opens and then breaks. Walked on the phone
-at 04fe533e (qa):
+at 08ebd785 (qa):
 - five fresh connects on awg, with link-up at +10 to +17 s, held every IPv6 attempt (8 to 15 dropped)
   and refused each one after the verdict in 6–14 ms;
 - none was accepted and then broken;

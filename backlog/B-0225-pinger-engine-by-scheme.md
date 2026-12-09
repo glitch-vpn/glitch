@@ -18,7 +18,7 @@ skip-verification) reports a ping error though it would connect on mihomo.
 
 The pinger picks the engine the link would connect on.
 
-2026-10-26: on libglitchcore main (2fe0446, eef5a54, 8e10f7d), three security reviews; released with the next core tag.
+2026-10-26: on libglitchcore main (12bf9b5, 6965c4a, d1db084), three security reviews; released with the next core tag.
 
 ## Done
 

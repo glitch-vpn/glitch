@@ -45,7 +45,7 @@ and applying the rows the user kept. The OS listener is B-0150, the drawer B-011
 
 ## Done (data half)
 
-7ecaf04 to 711a1e0: a `glitchvpn://` payload is read as written, percent-decoded, or base64; a
+3cdd710 to 9a6dbc6: a `glitchvpn://` payload is read as written, percent-decoded, or base64; a
 `routing/add` link reads as `ImportedRoutingProfile` through `routingDeliveryFrom`. `planRoutingMerge`
 (on a worker, under the 8 MB cap) compares the link's rules, geo addresses, resolvers and domain
 strategy with the user's own group and settings, every conflict starting on the link's side;

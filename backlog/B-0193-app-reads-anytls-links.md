@@ -24,4 +24,4 @@ subscription carrying AnyTLS imports it.
 
 ## Done
 
-cfddf94, cddbb48, 0d3c1a2, 4f803f2: the parser reads `vmess://` (both forms), `tuic://` and `anytls://` and Clash proxies of those types as the core v0.2.0 reads them (first value of an exact-case query key, Go-style trim, decimal ports, a well-formed authority); vmess runs on xray or mihomo, tuic and anytls on mihomo; what xray refuses stays off it under auto. Security- and style-reviewed. Not walked live: no server of these protocols at hand.
+ab1bfaa, 42bb1a5, 1946506, 9bc1412: the parser reads `vmess://` (both forms), `tuic://` and `anytls://` and Clash proxies of those types as the core v0.2.0 reads them (first value of an exact-case query key, Go-style trim, decimal ports, a well-formed authority); vmess runs on xray or mihomo, tuic and anytls on mihomo; what xray refuses stays off it under auto. Security- and style-reviewed. Not walked live: no server of these protocols at hand.

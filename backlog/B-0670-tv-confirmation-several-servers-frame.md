@@ -22,7 +22,7 @@ Rare: K38 sends one config at a time; several servers arrive only when one confi
 
 ## Drawn and approved, 2026-12-06
 TV155 (seven servers arrived: the count on top, each server's name, protocol and address, no secret; Add in focus adds
-them all) and TV156 (the D-pad on the last row, the count pinned), merged as proposals in `f23c40db5`; the person
+them all) and TV156 (the D-pad on the last row, the count pinned), merged as proposals in `014bdda09`; the person
 approved them on 6 Dec 2026 (q122). Next: the code follows them in the shared confirmation.
 
 ## Card
@@ -37,10 +37,10 @@ Copy: none new.
 Done when: a test pumps several servers and walks the D-pad to the last row and checks no secret is in the tree; goldens for
 TV155 and TV156, looked at; `flutter analyze` clean; areas `--check` and the named tests pass;
 `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
-Base: oss at 4baeccef3
+Base: oss at c1dbe2457
 
 ## Done
-`8dd52f317..88a8f45e4` (five commits), merged with the whole suite and the goldens. When what arrives on the TV holds
+`b47960432..751113db1` (five commits), merged with the whole suite and the goldens. When what arrives on the TV holds
 several servers, the confirmation lists them as TV155/TV156 draw: the count pinned, each server's name, protocol line and
 address, each row a stop for the D-pad, the fade while more rows follow, Add adding all; no secret on screen or in the
 accessibility tree. On the way the protocol line got one rule from the parser: a Trojan link's transport now shows as

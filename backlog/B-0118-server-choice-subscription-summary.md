@@ -28,4 +28,4 @@ K11: the usage bar, limit, expiry and refill (B-0007's K11 forms), Account, Supp
 
 ## Done
 
-927e25a..b63c0d5 (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.
+6ca9b01..583056e (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.

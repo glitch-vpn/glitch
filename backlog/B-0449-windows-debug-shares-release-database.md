@@ -26,7 +26,7 @@ release.
 
 ## Evidence
 
-The walk at 63e117b8 noted `glitch.db` written at schema 35 after that commit; the installed app is from
+The walk at 0523553d noted `glitch.db` written at schema 35 after that commit; the installed app is from
 5 Nov 2026.
 
 ## Notes

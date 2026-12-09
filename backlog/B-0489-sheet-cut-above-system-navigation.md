@@ -39,7 +39,7 @@ Walk it on the phone, in gesture and three-button navigation.
 
 ## Done
 
-d1e60698, e9452dd3, ae6ac9f3. The app draws edge-to-edge on Android with a transparent navigation bar
+477f27ca, 214b0420, d502999c. The app draws edge-to-edge on Android with a transparent navigation bar
 whose icons follow the surface, so a sheet's surface runs to the screen's edge; the sheet's border runs
 along its top and sides only. Walked on the phone in gesture and three-button navigation: the sheet
 reaches the edge, Home's bottom bar and column and the pushed screens stay above the inset. Not walked:

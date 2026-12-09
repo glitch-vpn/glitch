@@ -32,7 +32,7 @@ Out of scope: Advanced routing (B-0126, parallel); named outcomes.
 Domains: app-ui (new Standard routing files under `lib/features/settings/presentation/`), reading `routing_plan.dart` and the B-0341 repository API; `setStandardDns` for the DNS choice.
 Contract: as B-0126's; Standard's Priority is `reorderGroups` with the default group first or last.
 Design: K16 (Standard), K19 (DNS server in Standard), frames NS2–NS6, NM3–NM6; the pages win.
-Copy: merged (86d51c74 `settings.routing.mode.*`, `.list.*`, `.wizard.*`, `.dns.*`).
+Copy: merged (adc7f7a1 `settings.routing.mode.*`, `.list.*`, `.wizard.*`, `.dns.*`).
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: the frames drawn on each shell and the phone, goldens in four themes each looked at; tests that Standard leaves rules it cannot show untouched and that the wizard writes each kind; analyze clean; areas' tests green.
-Base: oss at f6c47334
+Base: oss at c81ac506

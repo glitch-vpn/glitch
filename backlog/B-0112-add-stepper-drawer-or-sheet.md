@@ -53,7 +53,7 @@ primary button, no status bar). Containers: `lib/core/ui/glitch_drawer.dart` (de
 Step 2.1 (raw configs) adds on Add and closes with the existing outcome toast. Step 2.3 keeps Add enabled
 with `addConfig.insecureLink` as the field message. The Supported-formats link opens
 `glitch-vpn.github.io/docs` in the browser on tap only.
-Copy: merged in f752ffa and 16a1531 — `home.empty.*`, `addConfig.*` (`formats.*`, `facts.*`, `exit.*`,
+Copy: merged in 5088d32 and ed0edb8 — `home.empty.*`, `addConfig.*` (`formats.*`, `facts.*`, `exit.*`,
 `addedTitle`, `fieldPlaceholder`, `insecureLink`, `fetching`, `subscriptionKind`, `valid`, `done`),
 reused `addConfig.title`, `addConfig.submit`, `configImport.malformedLink`, `accessibility.paste`,
 `accessibility.close`. The old dialog's keys nothing reads afterwards are deleted in all six locales.
@@ -61,11 +61,11 @@ Flows: `dart run tool/areas.dart --files <changed files>` names them.
 Done when: `flutter analyze` clean; the area tests green; widget tests drive steps 1→2.2→3→4, 2.1, 2.3
 and the exit dialog (cancel keeps the link, close discards it); goldens for AS0, AS1, AS3, AS5, AS6,
 AS7, AM0, AM1, AM3, AM6, AM7 drawn and read; `dart run tool/areas.dart --check` passes.
-Base: oss at 16a1531
+Base: oss at ed0edb8
 
 ## Done
 
-7d55331..18eaaee: the stepper in an F12 drawer and an F6 sheet, steps 1 to 4 with the http warning and the summary read off the stored subscription after the first fetch is awaited; the old dialog and its strings are deleted. Not walked live yet; goldens drawn for AS0, AS1, AS3-AS7, AM0-AM7.
+e68f87c..31fa36c: the stepper in an F12 drawer and an F6 sheet, steps 1 to 4 with the http warning and the summary read off the stored subscription after the first fetch is awaited; the old dialog and its strings are deleted. Not walked live yet; goldens drawn for AS0, AS1, AS3-AS7, AM0-AM7.
 
 ## Cost
 

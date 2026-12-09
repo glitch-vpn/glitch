@@ -18,6 +18,6 @@ decides a selected look that survives hover).
 
 ## Done
 
-Built as K12 draws it since d0882675: hover `surface`, pressed `surface2`, selected `surface3` unchanged under
+Built as K12 draws it since 0cfb61ef: hover `surface`, pressed `surface2`, selected `surface3` unchanged under
 the pointer (a test holds it, 4e69830f). In the dark theme `surface` (#1C1C1C) and `surface3` (#2D2D2D) sit close
 on black — a stronger selected look is the design's decision, asked of the person.

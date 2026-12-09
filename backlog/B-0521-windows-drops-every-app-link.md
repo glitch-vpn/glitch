@@ -11,7 +11,7 @@ Related: B-0473
 The Windows runner registers the link channel as `app.glitch.vpn/links`
 (`windows/runner/flutter_window.cpp:33`, named so in `flutter_window.h:39`), while Dart listens on
 `io.github.glitchvpn/links` (`lib/app/os_link_source.dart:31`). Since the package id moved
-(e57938e7) neither the link Windows starts the app with nor a second instance's link reaches Dart: a
+(da445e67) neither the link Windows starts the app with nor a second instance's link reaches Dart: a
 subscription link from a browser, a routing link and the device link all do nothing on Windows.
 
 ## What should happen
@@ -32,6 +32,6 @@ The runner registers `io.github.glitchvpn/links`, and the three copies (the runn
 `MainActivity.kt`) name each other. The Windows debug build compiles; not yet walked live with a link
 opened from outside, which the next Windows walk takes.
 
-2026-11-23, walked on Windows (oss 5726b0d3): the debug app started with a made-up `glitchvpn://import/…`
+2026-11-23, walked on Windows (oss c4fc616d): the debug app started with a made-up `glitchvpn://import/…`
 link opened Add configuration with that server; a second launch with the same link while it ran handed it
 to the running window.

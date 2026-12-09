@@ -39,7 +39,7 @@ for every TV screen.
 
 ## Decided, 2026-11-26
 
-a53f0410 (K32's rule on a long band title, «Длинный заголовок полосы»): the title starts at the main column's edge in the kit's
+c2fbf378 (K32's rule on a long band title, «Длинный заголовок полосы»): the title starts at the main column's edge in the kit's
 `display`; a name from data wraps to a second line in the same place, and only the second line ends in
 an ellipsis. The cut on the stick came from the code drawing `display` at 24/32 semibold where the kit
 has 20/28 medium (B-0586); in the kit's role every shipped title fits one line. The code is built with
@@ -47,5 +47,5 @@ B-0586.
 
 ## Done
 
-a53f0410 (the rule in K32), 20a5a6c7 (the band's title wraps to two lines, with B-0586's `display` at
+c2fbf378 (the rule in K32), ca1d77c7 (the band's title wraps to two lines, with B-0586's `display` at
 the kit's 20/28 medium, which alone makes TV36's Russian title fit one line). Not yet seen on the stick.

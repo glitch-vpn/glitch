@@ -18,4 +18,4 @@ still detected from the flag. K9's location line shows the server's name (the pe
 
 ## Done
 
-855e085, 575a95d: the flag and the delimiter after it are taken off a server's name; a refresh rewrites a kept subscription row's name and country, so stored names heal; the user's own rows are never touched.
+62ea90c, 5afeacb: the flag and the delimiter after it are taken off a server's name; a refresh rewrites a kept subscription row's name and country, so stored names heal; the user's own rows are never touched.

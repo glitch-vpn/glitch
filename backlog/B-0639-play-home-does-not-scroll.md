@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-12-03, the person, on the phone (`app.glitch.vpn.debug`, a debug build of f76add8df)
+Found: 2026-12-03, the person, on the phone (`app.glitch.vpn.debug`, a debug build of 6cf186eda)
 Related: B-0605
 
 ## What happens
@@ -34,10 +34,10 @@ Done when: a widget test drags the list with a touch pointer, lets time pass (pi
 updates) and finds it still scrolled (it fails before the fix), the same with a mouse wheel on the desktop
 layout; named tests pass; `flutter analyze` clean;
 `tool/merge_task.dart <branch> --dry-run` passes.
-Base: oss at 5495363f0
+Base: oss at 7ae444bab
 
 ## Done
-bc9a3740d — the country strip brought the marked country into view with `Scrollable.ensureVisible`, which scrolls every ancestor, so Home's own list went back to the top; the strip now scrolls only itself. A test drags the list and lets the updates run.
+178f96e93 — the country strip brought the marked country into view with `Scrollable.ensureVisible`, which scrolls every ancestor, so Home's own list went back to the top; the strip now scrolls only itself. A test drags the list and lets the updates run.
 
 ## Cost
 - fullstack, Sonnet: 133k tokens, 65 tool calls, 30 min; no review findings.

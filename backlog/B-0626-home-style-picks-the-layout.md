@@ -26,7 +26,7 @@ clean; areas `--check` and the area tests pass; `docs/map/app-ui.md` and `data.m
 Base: oss at the merge of B-0625
 
 ## Done
-5d86e0390 … 9527168e3 — `shellModeProvider` takes the desktop's Table shell from Home style, not from the
+3ef2e02cb … b8bcdaf59 — `shellModeProvider` takes the desktop's Table shell from Home style, not from the
 usage mode; one `deviceShellProvider` (TV, else a desktop window, else mobile) feeds both it and
 `homeStyleProvider`; Info is on both desktop shells; the window's size, the empty Home and Home with
 Play's gate follow the shell; the Settings page and the advanced rows follow the usage mode. Goldens that

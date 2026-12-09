@@ -43,12 +43,12 @@ first, then an unreadable one; a test that fails without the fix; `flutter analy
 `--check` and the area tests pass; on the stick, a made-up well-formed link opens the add and an
 unreadable one shows its refusal toast (seen through Marionette's screenshots). The made-up server it
 adds is deleted after.
-Base: oss at 0082d7ae1
+Base: oss at c0f9c97e0
 
 ## Done
-The cause was B-0612, already fixed on the base (97a6025ed): with system animations off, a toast's
+The cause was B-0612, already fixed on the base (12396eb7f): with system animations off, a toast's
 countdown ran at about 5 % of its time, so every timed toast left at once. The stick's walk had
-animations off. cc7dd3708 and 599f69361 add the TV's tests with animations off, which fail without that
+animations off. 3664d3426 and 3e26af5ab add the TV's tests with animations off, which fail without that
 fix. On the stick, before and after, at animation scale 0 and 1: a well-formed link opens the add, an
 unreadable one shows its refusal, and an add already in the group says «Уже в группе: 1».
 

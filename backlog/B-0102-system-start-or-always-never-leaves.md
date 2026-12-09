@@ -22,4 +22,4 @@ reports always-on and lockdown to the app.
 
 ## Done
 
-plugin main 1c6f2d4: A system or always-on start hands off to an app handler (headless if no UI) or stops; measured with always-on and lockdown on the phone. Reviewed per commit with the plugin's own style and contract reviewers. The app follows on the pin (B-0087).
+plugin main 54962de: A system or always-on start hands off to an app handler (headless if no UI) or stops; measured with always-on and lockdown on the phone. Reviewed per commit with the plugin's own style and contract reviewers. The app follows on the pin (B-0087).

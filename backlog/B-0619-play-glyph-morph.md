@@ -33,7 +33,7 @@ Copy: none.
 Flows: none yet.
 Done when: K42 states the rule as the person gave it, the morph is drawn with its numbers, the digest
 says the same, and the design index is regenerated.
-Base: oss at a2fc84de5
+Base: oss at 9290eeddb
 
 ## Decisions
 The person, 2026-12-03, q83: the morph takes 200 ms on `GlitchMotion.stateCurve`; colours follow; the error's break fades in; under Reduce motion the glyph changes at once.
@@ -56,7 +56,7 @@ passes.
 Base: oss at the commit this card lands on
 
 ## Done
-23ee3f6e5 (design), 76daf1940, ca1e4b07e — Play's glyph is painted from K42's points and morphs between play and stop over 200 ms on `stateCurve`, its colours following and the error's break fading in; still under Reduce motion; the painters repaint through `repaint:` with no rebuild a frame. 66 Play goldens moved by under a pixel.
+92be94e9a (design), ad7ad14ce, 00188a8ea — Play's glyph is painted from K42's points and morphs between play and stop over 200 ms on `stateCurve`, its colours following and the error's break fading in; still under Reduce motion; the painters repaint through `repaint:` with no rebuild a frame. 66 Play goldens moved by under a pixel.
 
 ## Cost
 - fullstack, Sonnet: 174k tokens, 97 tool calls, 31 min; style review 4 divergent and 4 notes, all fixed.

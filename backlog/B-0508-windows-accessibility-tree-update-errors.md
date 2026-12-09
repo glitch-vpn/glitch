@@ -3,7 +3,7 @@
 Domain: app-ui, platform
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-18, the person's elevated walk of B-0486, debug build of 6e804fc5
+Found: 2026-11-18, the person's elevated walk of B-0486, debug build of 93ef26c6
 Related: B-0486
 
 ## What happens
@@ -31,7 +31,7 @@ machine had one (the person's machine, 2026-11-18).
 Seven of the lines above before «Warning: Failed to respond to a message. This is a memory leak.» and
 «Lost connection to device.» at quit.
 
-2026-11-18, later: the same error with ids 158, 196, 198, 200 on oss a1f7e78c (the person's run).
+2026-11-18, later: the same error with ids 158, 196, 198, 200 on oss 28ad9398 (the person's run).
 
 Upstream, the message is a generic symptom of an update holding an orphan node; the reported triggers are
 adjacent Tooltips or two OverlayPortal anchors merged into one semantics config (flutter/flutter#182444,

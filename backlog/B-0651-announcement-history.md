@@ -178,7 +178,7 @@ No HTML, no images, no autolinks beyond the markdown link syntax. Links in the a
 The person approved the third round (q103): K46 and its frames on branch `worktree-agent-a572b2af3a26877ff`. The simple markdown and guarded links (above) are drawn in the next round.
 
 ## Cards (code), 2026-12-04
-The contract is merged (d9de5f0c8: `notices`, `NoticeRepository`, schema 44, `NoticePusher` and `CarriedServers`
+The contract is merged (61cacbca5: `notices`, `NoticeRepository`, schema 44, `NoticePusher` and `CarriedServers`
 interfaces). The design is approved (K46, flow U). Build order:
 - (a) data — the ending check on every scheduler tick and after `applySuccess` (`recordEnding` with its
   `Result`); `applyFailure` carries the status code and the response's text so a definitive refusal records
@@ -220,7 +220,7 @@ not the primary, and the title a question («Open this link?»).
 K48 is drawn on branch `b0651-links` (ee58d4896): the rationale's miniature already shows the app's notices
 without the closing full stop (q106); K46's frames still show it, and the code follows q106 — a later design
 pass brings K46 in line.
-Part (a) merged at 7fae86a8b with the refined threshold rule (a threshold fires only if it falls later than
+Part (a) merged at 86e691bda with the refined threshold rule (a threshold fires only if it falls later than
 when the expiry was first seen plus the subscription's refresh interval).
 
 ## Decisions in the build, 2026-12-04 (the coordinator)

@@ -22,6 +22,6 @@ names of the first bullet are not wanted: q35.)
 
 ## Done
 
-9c21221..a9cd173: the idle, connecting and error dogs drawn in their fills with the `border` outline
+477aafe..1d4c8c0: the idle, connecting and error dogs drawn in their fills with the `border` outline
 through one widget, as F4 and `CONNECT_LOOK` draw them; the phone's extra connect button is gone. K9
 keeps the server's name (q35). Not walked live.

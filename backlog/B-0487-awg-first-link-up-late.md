@@ -37,7 +37,7 @@ IPv6 stayed held throughout, as B-0481 now does.
 
 ## Done
 
-libglitchcore dc225d6 and 224aef5, released as v0.2.35; plugin v0.2.38; the app pins it. The liveness
+libglitchcore f80a376 and 9ee86f1, released as v0.2.35; plugin v0.2.38; the app pins it. The liveness
 probe's first lookup goes through one resolver kept across probes; a lookup lost before the handshake is
 sent again after 500 ms, doubling, through a fresh resolver whose connection is closed when its attempt
 ends (mihomo's resolver joins a repeated question to the lost one, so the same resolver would never send

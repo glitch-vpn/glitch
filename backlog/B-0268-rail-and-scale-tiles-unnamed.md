@@ -11,7 +11,7 @@ Milestone: B-0072 (M6)
 
 A side rail item names itself only through a `Tooltip` and carries no `selected` state, and the four
 interface-scale tiles in Settings are unlabelled gesture detectors: a screen reader reads them as
-nothing, and a QA driver can reach them only by position. The bottom bar was given names in bb2345a.
+nothing, and a QA driver can reach them only by position. The bottom bar was given names in 82ea23f.
 
 ## What should happen
 

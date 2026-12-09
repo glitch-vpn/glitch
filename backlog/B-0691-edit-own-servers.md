@@ -54,7 +54,7 @@ Flows: AF for adding a config and the servers list, named when the UI run is car
 Done when: `flutter test test/data/repositories/config_repository_test.dart` passes with new cases for every result,
 the kept and the cleared columns, a WireGuard or AmneziaWG config and a link; `flutter analyze` is clean;
 `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
-Base: oss at 0a599b2c0.
+Base: oss at 192a075e8.
 Decided by the coordinator, 2026-12-09: the name stays the user's on an edit. Weighed: renaming is its own action here,
 and a config's own name (a link's fragment, a WireGuard file's name) would silently undo a rename; clients that edit
 raw config (NekoBox) keep the name in a field apart from the config too.

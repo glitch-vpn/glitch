@@ -21,7 +21,7 @@ The stick: Home › a long subscription › arrow down to its last server.
 ## Design drawn, waiting on the person, 2026-11-24
 
 Branch `worktree-agent-a50484c62157b0f40` (worktree under `.claude/worktrees/`), unmerged, commits
-636703b0, d04a7169, 50e16405 on oss 3d0e970e (designer, Opus, about 397k tokens, 99 calls, 20 minutes).
+636703b0, d04a7169, 50e16405 on oss 98e8fabd (designer, Opus, about 397k tokens, 99 calls, 20 minutes).
 TV73: without the focus the rows keep only the ★ slot and every ping stands at the list's right edge;
 TV74: back in the list, every row opens its ping-button slot at once, pings unmoved; TV75: the bottom
 fade goes when the last row is in view, so a focused last row stands whole. K33 holds the rule and the
@@ -31,7 +31,7 @@ D-pad, Auto without a trailing slot, row padding 12; `TvMoreBelow` only short of
 
 ## Approved, 2026-11-24 (the person)
 
-TV73, TV74 and TV75 approved and merged (2b67f1d0..4b07ec7f). The code waits until after the pause.
+TV73, TV74 and TV75 approved and merged (b34469b0..70976d9a). The code waits until after the pause.
 
 ## Done
 

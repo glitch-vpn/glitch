@@ -27,7 +27,7 @@ address beside the name for a link from outside (`docs/map/data.md`).
 
 ## Done
 
-0bb952e0, merged with B-0473 part 3a-ii. `openLinkToSend` and `openLinkToReceive` refuse an address
+19417a5a, merged with B-0473 part 3a-ii. `openLinkToSend` and `openLinkToReceive` refuse an address
 that is one of this device's interfaces (`listOwnAddresses()`, `link_address.dart`, through
 `NetworkInterface.list` with loopback and link-local), as they refuse loopback. A list that fails or
 does not answer within the connection deadline refuses too, as `LinkPeerNotReached`.

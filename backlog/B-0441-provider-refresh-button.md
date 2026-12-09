@@ -27,4 +27,4 @@ The person, 2026-11-14: a refresh icon button in each provider's group header �
 
 ## Done
 
-86610c1f..229a5531: a refresh button in each provider's group header (turning while it runs), «Update all» and «Ping all» at the head of the server list (the desktop toolbar beside the search; the phone's and the simple shell's panel header), pull-to-refresh on the phone, a toast when a single refresh cannot fetch; every label-less icon button carries its label as tooltip. Walked at 63e117b8 on the phone and Windows, the failed fetch made by turning the phone's network off.
+86610c1f..28ce9a91: a refresh button in each provider's group header (turning while it runs), «Update all» and «Ping all» at the head of the server list (the desktop toolbar beside the search; the phone's and the simple shell's panel header), pull-to-refresh on the phone, a toast when a single refresh cannot fetch; every label-less icon button carries its label as tooltip. Walked at 0523553d on the phone and Windows, the failed fetch made by turning the phone's network off.

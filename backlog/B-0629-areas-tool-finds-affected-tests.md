@@ -38,7 +38,7 @@ Done when: tests show that a change to `lib/features/settings/presentation/setti
 unchanged key names nothing beyond the parity test; the run stays fast (say how long on this repo);
 `flutter analyze` clean; `dart run tool/areas.dart --check` passes; the README says how the tests are
 found.
-Base: oss at efb23e6b9
+Base: oss at fd38955fa
 
 ## Done
 8301616 (rebased) — `tool/areas_reach.dart` scans the import, export and part lines of `lib/` and `test/`

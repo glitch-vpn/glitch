@@ -43,4 +43,4 @@ Design: K20, NS7, NP7; the pages win.
 Copy: merged (`settings.about.*`). The widget draws an absent version's dash; delete `about.versionUnknown` if nothing else reads it.
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: drawn on each shell and the phone, goldens in four themes looked at; a test with versions missing; analyze clean; areas' tests green.
-Base: oss at f6c47334
+Base: oss at c81ac506

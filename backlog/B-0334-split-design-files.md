@@ -25,4 +25,4 @@ pages list the files they import). `docs/map/design.md`, the `glitch-design-syst
 
 ## Done
 
-Pass 1: c98521f4, 7be349ca (settings split by card, flow texts in `flow-*.js`, the design index). Pass 2: 54ab30a2 (UI-kit cards as jsx in `design/ui-kit/`). 312 + 108 screenshots pixel-identical before and after.
+Pass 1: c0da5589, ff41034a (settings split by card, flow texts in `flow-*.js`, the design index). Pass 2: 0068110e (UI-kit cards as jsx in `design/ui-kit/`). 312 + 108 screenshots pixel-identical before and after.

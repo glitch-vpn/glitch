@@ -31,6 +31,6 @@ the person with B-0115's copy.
 
 ## Done
 
-44e84ba9: the five Russian plurals take a `zero` («0 серверов»), and the two phrases that carried a
+29d9937b: the five Russian plurals take a `zero` («0 серверов»), and the two phrases that carried a
 provider's name in a case read «Поиск: $provider» and «$strategy: $provider»; the other locales keep the
 name in the nominative already. Tests in `plural_resolvers_test.dart`.

@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: debt
 Weight: cosmetic
-Found: 2026-11-30, B-0578's measurement on the Mi TV Stick, oss at bb5a21ca
+Found: 2026-11-30, B-0578's measurement on the Mi TV Stick, oss at 1de8f2fe
 Related: B-0579, B-0578
 
 ## What happens

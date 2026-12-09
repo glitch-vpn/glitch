@@ -64,14 +64,14 @@ Done when: the core's gate (gofmt, vet, `go test` of the compositions CI runs) p
 trace parse, the `XX`/`T1` cases, the fallback after a trace failure, and the IPv6 decision unchanged; the
 plugin's tests pass; a Windows build of the core on a local link (`LIBGLITCHCORE_LOCAL`) is walked
 connected, showing the exit's country in the event; then the release chain; then the app part's tests.
-Base: libglitchcore main at 224aef5 (v0.2.35), plugin main at 6087f2f (v0.2.38), oss at d75d806f3
+Base: libglitchcore main at 9ee86f1 (v0.2.35), plugin main at 93d2923 (v0.2.38), oss at 2fa2c549b
 
 ## Done
-libglitchcore v0.2.36 (1ef443f, fa02395): the echo asks Cloudflare's trace by address and reads the
+libglitchcore v0.2.36 (82c3479, 94d9ebd): the echo asks Cloudflare's trace by address and reads the
 exit's address and country, with ipify only when the trace does not answer; the IPv6 decision keeps its
-meaning. glitch_vpn_core_plugin v0.2.39 (6f700c9, aaa6edc, 2243f12): `VpnExternalIp` carries the country
-per family, two upper-case letters or null; the echo address parameters are gone. The app: a07cfe6d6
-pins v0.2.39 and names the trace in CLAUDE.md's hard rule; 7d7f468d0 stores the echo's country on the
+meaning. glitch_vpn_core_plugin v0.2.39 (5dfa8bb, 5ebb0bd, ce92f54): `VpnExternalIp` carries the country
+per family, two upper-case letters or null; the echo address parameters are gone. The app: 3d7c8e133
+pins v0.2.39 and names the trace in CLAUDE.md's hard rule; d3e5be423 stores the echo's country on the
 carrying saved server whose own link names none, on every answer, and keeps it across a refresh whose
 name brings no flag. Walked on the phone with a local core build: the flagless AmneziaWG server took
 the Netherlands from its exit, kept it across a reconnect, and a flagged provider server kept its flag.

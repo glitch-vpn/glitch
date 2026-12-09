@@ -3,7 +3,7 @@
 Domain: app-ui, vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-12-03, the B-0610/B-0619 walk on the phone (debug build of d4d002e89)
+Found: 2026-12-03, the B-0610/B-0619 walk on the phone (debug build of 9b11706b5)
 Related: B-0619, B-0610, B-0638
 
 ## What happens

@@ -28,12 +28,12 @@ Design: server rows and the table (K8, K12, SS4, SP1), the server's details, and
 Copy: none (English placeholders only).
 Flows: none.
 Done when: the frames render from disk and are checked against the «Review rules»; the index regenerated and committed; a list of the new or changed frame ids.
-Base: oss at a4f07317
+Base: oss at 91f22ce6
 
 ## Drawn, 2026-11-05
 
-1a6b0051 (K8 `UnencryptedMark` in `ProtocolLine`; K11, K12 specimens; SS4, SM4, SP1 through the shared
-samples; the table shows the glyph with the word in its tooltip) and 37e8113d (K17's built-in address as
+afbe9853 (K8 `UnencryptedMark` in `ProtocolLine`; K11, K12 specimens; SS4, SM4, SP1 through the shared
+samples; the table shows the glyph with the word in its tooltip) and a1c6c4d2 (K17's built-in address as
 a placeholder, B-0027). Decided by the coordinator: an `https://` proxy is encrypted, reads `https` and
 takes no mark, so the app tells the schemes apart instead of printing `http` for both. Left for the UI
 task: K5's details and the K4 bar's Details write the protocol by hand and do not draw the mark; F2's
@@ -49,4 +49,4 @@ Design: K8, K11, K12, SS4, SM4, SP1, K5; the pages win.
 Copy: merged (`serverSelection.unencrypted`).
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: drawn where the frames show it, goldens moved looked at; a test per scheme; analyze clean; areas' tests green.
-Base: oss at f6c47334
+Base: oss at c81ac506

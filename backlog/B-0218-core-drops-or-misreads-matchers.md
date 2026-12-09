@@ -22,9 +22,9 @@ reads as a `domain:` matcher. Read in the code, not tested.
 
 2026-10-26: core d44dbbd (branch, not yet tagged) refuses these at validation; the app refuses a keyword
 that reads as another matcher in `isWellFormedMatcher` and drops a stored one at session assembly
-(644e769), so the tag breaks no connect. Closes with the core tag.
+(c4100ae), so the tag breaks no connect. Closes with the core tag.
 
-2026-10-26: on libglitchcore main (2fe0446, eef5a54, 8e10f7d), three security reviews; released with the next core tag.
+2026-10-26: on libglitchcore main (12bf9b5, 6965c4a, d1db084), three security reviews; released with the next core tag.
 
 ## Done
 

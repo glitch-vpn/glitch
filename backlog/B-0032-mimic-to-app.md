@@ -32,7 +32,7 @@ Design: K14 MimicRow and design/assets/images/mimic/*.svg.
 Copy: existing identity names and reviewed disguise label in six locales.
 Flows: settings interface and Android launcher, from areas.
 Done when: existing configs survive install/update and identity changes; one launcher entry remains; each identity launches the app; code and platform tests, analyze and golden checks pass; device walk performed.
-Base: oss at 90ca1e30.
+Base: oss at ff5065e4.
 
 ## Verified, 2026-11-06
 The complete suite passed: 3828 tests, one skipped. Flutter analysis and the areas check passed. Changed screenshots were opened in both themes. On d3c7fce1, the new subscription imported nine servers and connected; notification drawer opened and closed; each launcher identity had one enabled entry, launched the app, and Easy Cam persisted after a cold restart. The original Glitch identity was restored.

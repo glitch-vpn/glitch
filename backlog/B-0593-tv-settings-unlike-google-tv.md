@@ -35,7 +35,7 @@ panel (option 1) is rejected.
 
 ## Done
 
-678fe3a3, with its loose ends settled in the tablet merge (619e9351). The TV's Settings are a full-screen
+ea696ecb, with its loose ends settled in the tablet merge (a47839f2). The TV's Settings are a full-screen
 section whose main column is a plain list; a choice opens in place, → acts as OK on a › row inside a
 Settings list only, and ← and Back return to the opening row. Connection mode and Proxy (TV42, TV43,
 TV108) are built with B-0030, which brings the setting. Walked on the stick. The whole suite passed at

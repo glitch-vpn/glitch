@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: blocks a release
-Found: 2026-10-21, the TUN walk on the phone before the core tag (core 1955346)
+Found: 2026-10-21, the TUN walk on the phone before the core tag (core 84fbf51)
 Related: B-0227, B-0102, B-0104
 Milestone: B-0068 (M2)
 Size: S
@@ -31,9 +31,9 @@ and `dumpsys connectivity` still shows the VPN network on tun0.
 
 ## Done
 
-core 78b3115: `mihomoStart` closes its duplicated TUN fd by a deferred call cleared once `ApplyConfig`
+core 2c4bab4: `mihomoStart` closes its duplicated TUN fd by a deferred call cleared once `ApplyConfig`
 takes it, and `TestMihomoStart_FailedStartClosesTunDup` fails without the fix and passes with it.
-core 954ae45: `platformAwgStart` has the same shape, the hand-off being the moment
+core f35cc6f: `platformAwgStart` has the same shape, the hand-off being the moment
 `CreateUnmonitoredTUNFromFD` wraps the fd in an `os.File`; before it, a close here closed a number the
 file's finalizer closed again. Vetted with the NDK, not run on a device. The tun2socks bridge has no
 synchronous error after its dup on Android; what can fail there is B-0235.

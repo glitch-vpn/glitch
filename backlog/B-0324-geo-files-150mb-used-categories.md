@@ -66,18 +66,18 @@ CONNECTION block, which both depths show.
 
 ## Data part merged, 2026-11-05
 
-oss through c06a1caa (schema v24): the cut to the rules' categories, the 150 MB streamed download with
+oss through b874b972 (schema v24): the cut to the rules' categories, the 150 MB streamed download with
 backpressure, settling on start and rule changes, a waiting code refusing a block or proxy rule, the watch
 path's origin check, reviewed twice. Left: the phone's «Wi-Fi only» toggle (CONNECTION, off by default) and its
 copy; a live walk on both engines with a real large file; B-0352 (the card's progress).
 
 ## Done, 2026-11-10
 
-The data part is `c06a1caa` and before (schema v24); the phone's «Background downloads on Wi-Fi only»
-toggle, off by default, is in CONNECTION with its gate on background geo downloads (`3d6f53ab`,
-`a3465c1e`, `de15d933`); the card's progress for any download of its address is B-0352 (`3f4fc26a`).
+The data part is `b874b972` and before (schema v24); the phone's «Background downloads on Wi-Fi only»
+toggle, off by default, is in CONNECTION with its gate on background geo downloads (`cea468d5`,
+`0e19ddff`, `4dacbfaa`); the card's progress for any download of its address is B-0352 (`44a533f6`).
 
-Walked on d3c7fce1 (debug build at `6bc71cc4`): the user's Geosite address set to a public 82.5 MB file was
+Walked on d3c7fce1 (debug build at `b7674d6e`): the user's Geosite address set to a public 82.5 MB file was
 downloaded in the background at once and held as 4.75 MB, only `category-ru` and `category-ads-all`, which
 the group's rules read, with no copy of the original left on disk. Connected on xray (vless xhttp) and on
 mihomo (an AmneziaWG server of the user's own), the session's geo version carried the cut file, and on each

@@ -31,5 +31,5 @@ advanced desktop keeps its table on screen and is not named. The test above chan
 
 ## Done
 
-The rebased 6977a496: Connect with servers saved and none chosen opens the server selection (sheet on the
+The rebased c2b4e299: Connect with servers saved and none chosen opens the server selection (sheet on the
 phone, drawer on the desktop); with no servers it opens the add flow as before.

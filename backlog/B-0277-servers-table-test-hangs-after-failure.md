@@ -19,7 +19,7 @@ Every test in the file disposes what it starts (pumps out its timers or tears do
 
 ## Not reproduced
 
-2026-10-27 on oss 54c0691b: a forced `expect(1, 2)` at the start, the end and in the middle of each test
+2026-10-27 on oss d77b4319: a forced `expect(1, 2)` at the start, the end and in the middle of each test
 (an open dialog, an Undo toast, a details tap), a pending one-hour timer and an interface scale that
 pushes the menu off the frame each report one failure and the file finishes in seconds. The hang seen in
 B-0201 likely came from that branch's own code mid-change (a real timer or a layout exception), not

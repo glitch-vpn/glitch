@@ -25,7 +25,7 @@ https; any http address, local or not, keeps `addConfig.insecureLink`.
 
 ## Done
 
-d0ce9342, cb58cf91: `SubscriptionAddressWarning` (`untrusted_input.dart`) decides the line for a link from
+fd6c90c8, 68d9c786: `SubscriptionAddressWarning` (`untrusted_input.dart`) decides the line for a link from
 outside and a pasted address alike: any http address «insecure http link», a local address over https
 «link to a local address», the yellow ring with either and Add still available. Goldens AS17/AM20 and
 AS4/AM4 in the local case. A stored subscription's summary badge stays http-only: it says insecure, and a

@@ -24,7 +24,7 @@ the drawer leaves.
 
 ## Done
 
-e332b02..3451b01: while a drawer is open the simple desktop lays its body out in the strip the drawer
+96b499f..6d862b2: while a drawer is open the simple desktop lays its body out in the strip the drawer
 leaves, and the empty home hides its button there (AS1-AS7). The advanced home stays whole, as AP1
 draws it. Every drawer reports itself through `ContainerRegions`, read by one `ContainerOpenBuilder`.
 Not walked live.

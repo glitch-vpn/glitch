@@ -17,4 +17,4 @@ The chosen segment is marked selected in semantics, in every `GlitchSegmented`.
 
 ## Done
 
-The rebased 3f241d3a: every segmented control marks its chosen segment `selected` in semantics.
+The rebased d7277045: every segmented control marks its chosen segment `selected` in semantics.

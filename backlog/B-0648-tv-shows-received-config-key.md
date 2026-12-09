@@ -26,7 +26,7 @@ Stick, receive from the phone a config with a private key; on the accept screen 
 ## Drawn and approved, 2026-12-06
 The designer drew TV152 (an AmneziaWG config: the Server block, name, protocol, address), TV153 (a server link: TV86's
 Server block, no UUID or password) and TV154 (a subscription: TV85's masked address), following TV85/TV86 (B-0574),
-merged as proposals in `f58d14543`. The person approved them on 6 Dec 2026 (q117, «Утвердить TV152–TV154»), and
+merged as proposals in `3217bedf4`. The person approved them on 6 Dec 2026 (q117, «Утвердить TV152–TV154»), and
 decided that a link typed on the TV itself (TV20) keeps TV21's editor (q118, «Оставить редактор для набранной»): the
 summary is for what arrives from outside. The frames are marked approved on the pages.
 
@@ -45,10 +45,10 @@ Done when: a received AWG config, server link and subscription each open the con
 each, and assert no key, UUID or password text is in the tree); a typed link still opens the editor; goldens for
 TV152–TV154 drawn and looked at; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden`
 pass; `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
-Base: oss at 7d4c040ef
+Base: oss at 5047fd011
 
 ## Done
-`42960e0a4` and the four commits before it, merged with the whole suite and the goldens. A config that arrives on the TV
+`331bbc252` and the four commits before it, merged with the whole suite and the goldens. A config that arrives on the TV
 by Send to TV opens TV152–TV154: its server's name, protocol and address, or a masked subscription; no raw text, key,
 UUID or password on screen or in the accessibility tree; Add stores the config as received. A config file is sent with
 the server's saved name in a leading comment that an older TV keeps and the core skips. A link typed on the TV keeps

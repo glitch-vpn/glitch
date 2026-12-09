@@ -49,18 +49,18 @@ Flows: a walk on the Pixel or the Redmi switching Wi-Fi and mobile data, the log
 Done when: the core's gate (`go test -p 4 ./...`, `go vet`, gofmt) with tests for each reason and the export; the plugin's
 Kotlin tests for the transport mapping and the call; CI green; two reviewers on two other models; the core tagged and
 released, the plugin released on it, the app's pin raised.
-Base: libglitchcore `origin/main` f0d718a, glitch_vpn_core_plugin `origin/main` 8e8a9e5 (0.2.47).
+Base: libglitchcore `origin/main` 4a58287, glitch_vpn_core_plugin `origin/main` f48258b (0.2.47).
 
 ## Done
-- Core v0.2.44: `bbc8d82` logs why each server-connection reset ran, `0e1580a` logs the transport of the network beneath
+- Core v0.2.44: `b06e382` logs why each server-connection reset ran, `c4ebead` logs the transport of the network beneath
   the tunnel through `glitchEngineUnderlyingNetwork` (Android, outside ffigen), and never resets on a lost network.
-- Plugin v0.2.48: `7d6005d` calls it from `DefaultNetworkFollow` with the transport mapped from `NetworkCapabilities`,
-  reports a change whose reset a server switch cancelled, reads the capabilities inside a `try`; `43c3e23` builds on
+- Plugin v0.2.48: `967597f` calls it from `DefaultNetworkFollow` with the transport mapped from `NetworkCapabilities`,
+  reports a change whose reset a server switch cancelled, reads the capabilities inside a `try`; `fdf73e5` builds on
   core v0.2.44. The old reset export is gone from the core, the plugin and ffigen.
 - App: the pin raised to v0.2.48, `docs/map/vpn.md` says which lines the log carries.
 - Verified: the core's internal suite and smoke suite, the plugin's Kotlin unit tests, analyzer and tests, CI green on
   both (the core's after a rerun of one job, a race between two older tests, B-0694).
-- Walked on the Pixel 9 (the Redmi has no SIM), 2026-12-09, a debug build of oss `ce8746635` installed over
+- Walked on the Pixel 9 (the Redmi has no SIM), 2026-12-09, a debug build of oss `4dbb361db` installed over
   `io.github.glitchvpn.debug`, connected to a VLESS Reality gRPC server, log level Debug. Wi-Fi off at 12:22:42: Info
   «network beneath the tunnel: none» (43.461) with no reset, Debug «deferred reset, network id …» naming the mobile
   network (43.588), Info «network beneath the tunnel: mobile data» and «reset server connections: the network

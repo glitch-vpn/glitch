@@ -42,7 +42,7 @@ work now, so walks test it regardless of the schedule; then read the 16-hour sch
 Android. No prompt to the user before a failure is shown with the worker actually running.
 
 ## Done, 2026-12-05 — not a defect
-With the debug trigger (`RUN_BACKGROUND_REFRESH`, 2f6248ecd) running the worker as one-time work, walk 5 saw it run
+With the debug trigger (`RUN_BACKGROUND_REFRESH`, 84d948f53) running the worker as one-time work, walk 5 saw it run
 and post on the phone in the background (MIUI woke the process for the broadcast and hibernated it after the
 worker's SUCCESS), on the phone with the VPN connected, and on the stick. The earlier failure was the forced-job
 walk never reaching the worker. The 16-hour schedule came from work enqueued under a clock that had been moved

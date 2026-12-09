@@ -9,7 +9,7 @@ Related: B-0339, B-0333, B-0287, B-0341
 ## What happens
 
 The pages moved in several rounds that the app has not followed. Measured against the digest
-(`.claude/skills/glitch-design-system/SKILL.md`, resynced at f791ffdf):
+(`.claude/skills/glitch-design-system/SKILL.md`, resynced at 7ecdd30b):
 
 - `lib/core/theme` has no `--syntax-*` colours and no home for the per-platform metrics block
   (`--control`, `--control-compact`, `--control-pad[-compact]`, `--icon-btn[-dense|-tonal|-hit]`,
@@ -44,7 +44,7 @@ Goal: The app's theme and shared widgets match the pages after the density and c
 Out of scope: the routing and DNS screens' structure (B-0341); the config editor (B-0339); screens' own layouts beyond what a shared widget changes.
 Domains: app-ui — `lib/core/theme` (tokens-sync: the `--syntax-*` colours, a home for the per-platform metrics block — `--control`, `--control-compact`, `--control-pad[-compact]`, `--icon-btn[-dense|-tonal|-hit]`, `--segment`, `--search[-compact]`, `--win-header`, `--rail[-item]`, `--tab-strip`, `--tab` — with the desktop overrides) and `lib/core/ui` (the toggler F3 36×20 and its F16 motion, neutral field rings F2, the selected row `SELECTED_ROW`, Radio, BtnLink F1, the one-line toast F8, `ListEditButton` and the dense ×, rows and menus on the desktop's 32 grid, heights read from the metrics instead of literals)
 Contract: the new theme tokens in `lib/core/theme`, landed first
-Design: the UI-kit cards F1–F20 and the K cards they feed; the digest `.claude/skills/glitch-design-system/SKILL.md` (resynced f791ffdf and after); the pages win where they disagree
+Design: the UI-kit cards F1–F20 and the K cards they feed; the digest `.claude/skills/glitch-design-system/SKILL.md` (resynced 7ecdd30b and after); the pages win where they disagree
 Copy: none
 Flows: from `dart run tool/areas.dart --files <changed>`
 Done when: `tokens_test` resolves every token in four themes; the areas' tests; the goldens redrawn once by the coordinator after the merge and read in both themes
@@ -52,8 +52,8 @@ Base: oss at the commit the launch names
 
 ## Shared widgets merged, 2026-11-05
 
-Tokens 02f3c701; fields 53ca7f3a, 1ab57080; toggler, checkbox, radio 6f981a6f; bottom navigation F17
-5440be58; buttons, segmented, link fd858f97; rows, groups, menus, toast, list edit bd2f63e1.
+Tokens 37bf0f12; fields 64b469b0, d7710e81; toggler, checkbox, radio 0445b07e; bottom navigation F17
+97211669; buttons, segmented, link 122de744; rows, groups, menus, toast, list edit d9b09046.
 
 Left for the integration pass, before the goldens:
 - the rows that own a toggle pass it `hovered`, `pressed`, `focused`, `enabled` (`settings_screen.dart`,
@@ -73,7 +73,7 @@ Left for the integration pass, before the goldens:
 
 ## Done
 
-oss 02f3c701 (tokens) through e7e00157 (the last goldens): the theme's syntax colours and per-platform metrics;
+oss 37bf0f12 (tokens) through 513c8d25 (the last goldens): the theme's syntax colours and per-platform metrics;
 the shared widgets (toggler F3/F16, checkbox, radio, fields, buttons, segmented with its plate, BtnLink, rows,
 menus, toast, list edit, the dense dismiss); the F17 bottom bar; the 56 rail, 40 window header; the row-title
 face; the screens' own selection and rings; the motion started from its first painted frame. Goldens redrawn

@@ -85,7 +85,7 @@ Flow T on the Cross-platform page holds:
 - frames TV1–TV27, among them Home in every state, the two-pane choice with a country jump rail, Ping
   all, refresh and its failure, an empty provider and the row menu.
 
-Commits cb865cab..b9362232, by domain-dev (Sonnet), with one round of fixes from the coordinator's read.
+Commits dedd478b..12b1d824, by domain-dev (Sonnet), with one round of fixes from the coordinator's read.
 The kit gained optional props only.
 
 Waiting on the person's review:
@@ -206,7 +206,7 @@ and the section is «Announcements», as the person approved in M9. Terms the co
 - the back label «Добавление»
 The button's error state reading RETRY on the pages but ERROR in the app is B-0479.
 
-2026-11-16, the third round (designer, 5a4f5081..6c692d24):
+2026-11-16, the third round (designer, fbaf5d35..fc2242a9):
 - the copywriter's wording is on the frames, and «Announcements» is used throughout;
 - the logo is centred and the navigation pill stands under it on the mascot's axis, with one label at a
   time (F5 `labelFollowsFocus`). The lead is 244 and the mascot D 128, which gains one server row on Home
@@ -248,7 +248,7 @@ Done when:
 - `flutter analyze` is clean, and the platform tests that `tool/areas.dart` names pass;
 - a debug build installed on the stick (`26919800005961273`) shows in the launcher and starts from it;
 - `pm dump` shows the leanback category, and the provider reads true on the stick and false on the phone.
-Base: oss at e147678a.
+Base: oss at de6680eb.
 
 ## Card (code, slice 2: the TV shell and Home)
 Goal: On Android TV the app opens in a TV shell built for a remote, and Home chooses a server and connects,
@@ -266,10 +266,10 @@ Domains: app-ui.
   list.
 - D-pad focus throughout, as K32 and K33 write it, with the Back chain: list → shelf → mascot → the exit
   dialog (TV7). The status states TV1–TV6.
-Contract: `isTelevisionProvider` (7d9f4f86); `favouriteServersProvider`, `isFavouriteServerProvider(id)`
-and `ConfigRepository.toggleServerFavourite(id)` (1a1dc183).
+Contract: `isTelevisionProvider` (f7df1e0d); `favouriteServersProvider`, `isFavouriteServerProvider(id)`
+and `ConfigRepository.toggleServerFavourite(id)` (0f2a90c8).
 Design: K32, K33 and the frames above, at 960×540 dp with the TV insets; the `glitch-design-system`
-skill's flow T section (e147678a). The pages win.
+skill's flow T section (de6680eb). The pages win.
 Copy: in, 53e8294f (`home.exit.*`, `serverSelection.favourites`, `serverSelection.update`, and the rest).
 Flows: on the TV stick, the new shell opens, connects through a server and walks the Back chain.
 Done when:
@@ -374,7 +374,7 @@ the test helpers and the nits.
 
 ## Slice 2 merged, 2026-11-17
 
-Merged into oss through ae6ac9f3 with the focus token, one focus ring for every surface, the visor's
+Merged into oss through d502999c with the focus token, one focus ring for every surface, the visor's
 hover on the TV's focus and under a pointer, named sizes, shared test helpers and the review's nits; the
 whole suite passed after the merge (the goldens the merges overlapped redrawn and measured). Next: qa on
 the stick for slice 2, then the next slices, one screen per run.
@@ -396,11 +396,11 @@ Flows: on the stick, from Home to Settings, Info and the add-config drawer and b
 Done when: widget tests that arrows reach every control of the desktop Settings, Info and add-config
 bodies shown on TV, and that Home's own handling is unchanged; `flutter analyze` clean; the tests
 `tool/areas.dart` names pass.
-Base: oss at 3df5125d.
+Base: oss at 1a2bd49d.
 
 ## Slice 3 merged, 2026-11-17
 
-4f9adb8b: `TvKeyMap` above the navigator maps the arrows to directional focus and OK to activate on the
+a2fc4b23: `TvKeyMap` above the navigator maps the arrows to directional focus and OK to activate on the
 TV, so every route, drawer, sheet and dialog takes the remote; a text field gives up ↑ and ↓ and keeps ←
 and → for its caret. On Flutter 3.44 the platform already maps the arrows on Android, so Settings and Info
 traversed without it in tests; the layer is what lets the D-pad leave a text field, which is where the
@@ -425,11 +425,11 @@ the report, not invented.
 Flows: on the stick, the pill to Settings, every section and sub-screen by arrows, Back to the pill.
 Done when: goldens of the eight frames in the four themes; widget tests of the D-pad order and the Back
 chain per K35; `flutter analyze` clean; the tests `tool/areas.dart` names pass; the style-reviewer run.
-Base: oss at c3022097.
+Base: oss at 5824b1b6.
 
 ## Slice 2 walked on the stick, 2026-11-17
 
-qa, build 4acc85fc, debug, armeabi-v7a. Passed:
+qa, build 32dd5816, debug, armeabi-v7a. Passed:
 - the first screen with the focus on the mascot: the `fg` ring reads with the VPN off, the frame cycles
   and the label glitches once;
 - the pill, the shelf, the head and the list moves, fast keys included;
@@ -475,7 +475,7 @@ Should fix:
 - the focus fill fades from transparent and flashes grey in the light themes;
 - the kit's settings group, sliver, divided row and block fill are copied for the TV;
 - the theme-to-palette mapping exists three times;
-- TV25 lacks its label and the apps count (strings now on oss, 1fcaa32a), and TV40 lacks the bottom fade.
+- TV25 lacks its label and the apps count (strings now on oss, f7b4f1d2), and TV40 lacks the bottom fade.
 
 Nits:
 - the main column stays empty if the groups stream fails at a cold start;
@@ -493,7 +493,7 @@ and K35 draws nothing for this).
 
 ## Slice 4 merged, 2026-11-17
 
-Merged into oss through c7710702 after two fix runs:
+Merged into oss through ebfdc368 after two fix runs:
 - the DNS double pop;
 - a screen's ↑/↓ in tree order;
 - ←/→ tested and serialised;
@@ -539,7 +539,7 @@ Flows: on the stick, the pill to Info, «Logs» by OK, the level by ←/→, the
 the pill.
 Done when: goldens of TV31 and TV32 in the four themes; widget tests of the D-pad order and the Back
 chain; `flutter analyze` clean; the tests `tool/areas.dart` names pass; the style-reviewer run.
-Base: oss at 9d4a1c51.
+Base: oss at 4977916a.
 
 ## Decided, 2026-11-17
 
@@ -552,29 +552,29 @@ Base: oss at 9d4a1c51.
   about 9 px for the message at 960x540.
 
 ## Card (code: the focus ring in strong-muted)
-Goal: Every focus ring, on every shell, draws in `strong-muted` as the pages now say (e2451495); the
+Goal: Every focus ring, on every shell, draws in `strong-muted` as the pages now say (07fed6a5); the
 mascot's ring keeps its `bg` band and its connected art stays `fg`.
 Out of scope: anything else in the theme.
 Domains: app-ui (the theme's `focus` token, `VisorFocusRing`'s art colour, the goldens with a ring).
 Contract: none.
-Design: `--focus: var(--strong-muted)` in all four themes; F4 and K32 in the digest (e4109438).
+Design: `--focus: var(--strong-muted)` in all four themes; F4 and K32 in the digest (42819e37).
 Copy: none.
 Flows: none; goldens.
 Done when: `GlitchColors.focus` reads the design's token as the `tokens-sync` skill carries it, with its
 comment saying what it is; the visor's connected art is `fg`; `docs/code-style.md`'s line on the
 mascot's ring says the art stays `fg`; every golden the change moves is redrawn and read (the `goldens`
 skill), in the themes its file draws; `flutter analyze` clean; the whole suite passes.
-Base: oss at e4109438.
+Base: oss at 42819e37.
 
 ## Slice 5 merged, 2026-11-17
 
-1f0e3f19: Info on the TV is TV31 (the Logs and Routing Inspector rows in the lead, K22's card in main) and
+9c4f9403: Info on the TV is TV31 (the Logs and Routing Inspector rows in the lead, K22's card in main) and
 TV32 (Logs under Info, the level as one focus stop, K23's rows at 32); `logs_view.dart`'s pieces are
 shared rather than copied. The arrows test that walked the shared page's tabs on the TV encoded the old
-page and was rewritten at the merge (97bcb5a8): the merge ran the slice's areas, not the whole suite,
+page and was rewritten at the merge (6121f807): the merge ran the slice's areas, not the whole suite,
 which then caught it. The whole suite passed after the next merge (5364, 1 skipped).
 
-Left for the next run, from the pages since (a32c7dda): TV32's table across the safe area with no
+Left for the next run, from the pages since (35379643): TV32's table across the safe area with no
 Component column; the Routing Inspector row opens TV36; TV44's toast.
 
 - Cost: fullstack (Sonnet), about 328k tokens, 80 tool calls, 20 minutes; the TV design round after it,
@@ -586,7 +586,7 @@ Out of scope: «Send» (B-0473); TV44's toast (its own run); search, which a TV 
 Domains: app-ui. `tv_logs_screen.dart` takes TV32's table across the safe area with no Component column;
 a `tv_inspector_screen.dart` beside it, opened from TV31's Routing Inspector row.
 Contract: none; the inspector's providers as they are (`inspector_view.dart`, `inspector_rows.dart`).
-Design: TV32 and TV36 (`design/cross-platform/screens-tv-settings.jsx`), K35, K24, digest e4109438 (K35
+Design: TV32 and TV36 (`design/cross-platform/screens-tv-settings.jsx`), K35, K24, digest 42819e37 (K35
 Info and Logs). TV32: the table spans the safe area as the band does; Time 88, Level 56, Message the
 rest; no Component column. TV36: `TvScreen` back «Info», title «Routing Inspector»; K24's outcome tabs
 (All | direct | proxy | reject) in the level's place, the screen opening with the focus on the tab in
@@ -598,11 +598,11 @@ read across the screen.
 Done when: goldens of TV32 and TV36 in the four themes; widget tests of the D-pad order, the tabs and the
 Back chain, and that leaving TV36 stops the inspector; `flutter analyze` clean; the tests
 `tool/areas.dart` names pass; the style-reviewer run.
-Base: oss at d2bcbc8b.
+Base: oss at 0ce27336.
 
 ## Slice 6 merged, 2026-11-17
 
-5593cf9f: TV32's table across the safe area without the Component column; TV36, the Routing Inspector
+89bcdb7d: TV32's table across the safe area without the Component column; TV36, the Routing Inspector
 under Info, its outcome tabs one focus stop stepped by ←/→, the inspector on while the screen is open
 and off when it is left or the app goes to the background; one `InspectorTable` body shared by the
 shells. 872 tests over the slice's areas, the goldens and the TV arrows passed.
@@ -618,7 +618,7 @@ it, `lib/features/settings/presentation/routing_changes.dart`).
 Contract: none.
 Design: TV44 (`design/cross-platform/screens-tv-settings.jsx`), F8 `remote` (`design/ui-kit/
 notification-components.jsx`, `system.jsx` `Toast({ remote })`), K35's toast rule and `TvToastLayer` /
-`TV_TOAST_BOX` in `kit-tv.jsx`; the digest e4109438 (F8 «TV toast», K35 «toast with an action»). The
+`TV_TOAST_BOX` in `kit-tv.jsx`; the digest 42819e37 (F8 «TV toast», K35 «toast with an action»). The
 desktop's one-line toast with its action in focus (the F1 ring), no × and no timer bar, padding 0 12;
 at the foot of the safe area on the main column's left edge, under the section's rows; no scrim; the
 arrows do not leave it. The pages win.
@@ -630,11 +630,11 @@ Done when: goldens of TV44 in the four themes; widget tests: the focus lands on 
 stay, OK reconnects, Back dismisses without reconnecting, the focus returns to the raising row, no timer
 ends it; `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the
 style-reviewer run.
-Base: oss at 5593cf9f.
+Base: oss at 89bcdb7d.
 
 ## Slice 7 merged, 2026-11-17
 
-8f0dabe0: on the TV a toast with an action is F8's `remote` toast (`GlitchToast.remote`): the focus on its
+a3f64edd: on the TV a toast with an action is F8's `remote` toast (`GlitchToast.remote`): the focus on its
 action at once, the arrows held, no × and no timer, at the foot of the safe area on the main column's
 edge; OK runs the action, Back closes it without popping the route under it (`GlitchToastHost`, above
 `MaterialApp`, answers Back first), and the focus returns to the row that raised it. Undo on the TV is a
@@ -648,7 +648,7 @@ non-focusable `Focus` that holds the arrows.
 
 ## Slices 5–7 walked on the stick, 2026-11-17
 
-qa, build 8f0dabe0 (debug, armeabi-v7a), remote keys only. Passed: Info with the focus on «Логи», Logs
+qa, build a3f64edd (debug, armeabi-v7a), remote keys only. Passed: Info with the focus on «Логи», Logs
 (the level by ←/→, the rows by ↓, across the screen with no Component column, no overflow), the Routing
 Inspector (the tabs by ←/→ filter the rows; reopened empty after it was closed), the Back chain; the
 Reconnect toast from the routing mode, the ads switch and the DNS server: the ring on «Переподключить»,
@@ -677,19 +677,19 @@ Out of scope: the toast's width (waits on the design), the Inspector's Rule colu
 Domains: app-ui.
 Contract: none.
 Design: K32's ring (2 clear, 3 wide on the TV, outside the row, never cut by a neighbour), K23 and K24
-rows at 32, F19 on the TV (the digest e4109438).
+rows at 32, F19 on the TV (the digest 42819e37).
 Copy: none.
 Flows: on the stick, ↓ through Logs and Inspector rows and Settings › Routing's rows: every ring whole;
 OK on Split tunnelling with «Мои серверы» opens it.
 Done when: goldens of a focused row mid-list on Logs, the Inspector and a settings block, read; a widget
 test that OK on Split tunnelling with own servers only opens it; `flutter analyze` clean; the tests
 `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
-Base: oss at 35fa2579.
+Base: oss at 059bbda1.
 
 ## Slice 8 merged, 2026-11-17
 
-4631397c: `TvFocusFrame` draws its ring in the overlay (`GlitchFocusRing.above`), so no later row paints
-over it and the row keeps its tight slot: every TV list's ring is whole and hugs its row. 8ff9bfd4: OK on
+0ccf0ce4: `TvFocusFrame` draws its ring in the overlay (`GlitchFocusRing.above`), so no later row paints
+over it and the row keeps its tight slot: every TV list's ring is whole and hugs its row. 71d74861: OK on
 Split tunnelling opens it on the TV whatever groups the session has (the autoDispose routing controller
 had no listener there, so a one-off read found nothing); `showSplitTunneling` takes the group's id.
 Not yet walked on the stick.
@@ -698,9 +698,9 @@ Not yet walked on the stick.
 
 ## Slice 8 walked, 2026-11-17
 
-qa, 2180c394 on the stick. Passed: Settings › Routing's rings whole, Split tunnelling opens with «Мои
+qa, 2c09f72a on the stick. Passed: Settings › Routing's rings whole, Split tunnelling opens with «Мои
 серверы». Failed: on Logs the ring's left and right sides are cut at the table's edges (the overlay ring
-is clipped to the scroll view's rect, `_ViewportClipper` in `keyboard_focus.dart`, from 4631397c; the
+is clipped to the scroll view's rect, `_ViewportClipper` in `keyboard_focus.dart`, from 0ccf0ce4; the
 committed `tv_info_tv32_row` and `tv36_row` goldens show it); the focused last visible row sits under the
 bottom fade. Both go to a fix run. Seen in passing: an awg session read connected with rx barely moving
 (ICMP is dropped by design; not looked into).
@@ -728,17 +728,17 @@ Back to About and to the pill.
 Done when: goldens of TV37, TV38 and TV28 in the four themes; widget tests of the D-pad order and the
 Back chain (the way up from the run stops it and shows the result); `flutter analyze` clean; the tests
 `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
-Base: oss at 1bb217d1.
+Base: oss at 942ad064.
 
 ## Slice 9 merged, 2026-11-18
 
-a87aa191..1480df4f: Settings › About › Collect diagnostics on the TV opens TV37, TV38 and TV28 on the
+a87aa191..4817a6e7: Settings › About › Collect diagnostics on the TV opens TV37, TV38 and TV28 on the
 phone's controller and steps; the steps take a `RemoteFocusTarget` and a `rowBuilder` from the TV
 screen instead of branching on the shell, which `docs/code-style.md` now says for every shared widget.
 `TvScreen` lets a band action hold the focus on opening (Stop). The run list keeps the server being
 checked in view from its first frame, on every shell (the phone's mixed-run goldens moved by two rows).
 TV28's band stays empty until Send exists (B-0473); Back from the result leaves without asking, which
-B-0473 revisits with TV29. Not yet walked on the stick, nor is 22b880ed.
+B-0473 revisits with TV29. Not yet walked on the stick, nor is adb77eb7.
 
 - Cost: fullstack (Sonnet), about 270k tokens, about 300 tool calls over three rounds, about 26 minutes;
   domain-reviewer (Opus, high), about 120k tokens, 38 tool calls, 5 minutes, no blocking findings and
@@ -761,7 +761,7 @@ K7. TV18: back «Home», title «Add configuration», the ways as F19 link rows,
 TV20: back «Add configuration», title «Type a link», the field holding the focus with the system
 keyboard over the lower half. TV21: back «Home», K7's step 2.2 without QR or paste, Add holding the
 ring. The pages win where they disagree.
-Copy: in (fc4e8a1c): `addConfig.tvTypeLink` «Type a link» / «Ввести ссылку» and
+Copy: in (6b2b2c96): `addConfig.tvTypeLink` «Type a link» / «Ввести ссылку» and
 `addConfig.tvFieldPlaceholder` «Config or subscription link» / «Конфиг или ссылка подписки», approved
 by the person. The other strings exist (`Add configuration`, `Import from file`, `Stop adding?`).
 Flows: on the stick, the add tile, Type a link, a link typed through the keyboard, Add, the server on
@@ -769,13 +769,13 @@ Home; the add tile, Back through «Stop adding?»; Import from file to the picke
 Done when: goldens of TV18, TV20 and TV21 in the four themes; widget tests of the D-pad order and the
 Back chain, «Stop adding?» included; `flutter analyze` clean; the tests `tool/areas.dart` names pass,
 `tv_arrows_test.dart` too; the style-reviewer run.
-Base: oss at fc4e8a1c or later.
+Base: oss at 6b2b2c96 or later.
 
 ## Slice 9 walked, 2026-11-18
 
-qa, 9efe2d58 on the stick, remote keys only. Passed: TV37 opens on the picked provider, ↓ to Check
+qa, 508a4e51 on the stick, remote keys only. Passed: TV37 opens on the picked provider, ↓ to Check
 addresses and Run; Run to TV38 with Stop holding the ring; Stop and Back during the run lead to TV28;
-Back to About on «Собрать диагностику» and on to the pill. 22b880ed passed: on Logs and the Inspector
+Back to About on «Собрать диагностику» and on to the pill. adb77eb7 passed: on Logs and the Inspector
 every ring is whole at the table's sides and the focused row stays clear of the fade. Not walked: OK on
 another provider and the list following a checked server, the stick having one provider and one server.
 
@@ -786,7 +786,7 @@ Found:
 2. «Добавить адрес» takes the focus with ↓ without scrolling into view, and its ring is square, not
    K32's.
 3. The first row's ring on Logs and the Inspector loses its top stroke at the list's top edge.
-4. `logs_controller.g.dart` holds a stale hash that build_runner rewrites (a17244e9; no behaviour).
+4. `logs_controller.g.dart` holds a stale hash that build_runner rewrites (ad5ffa13; no behaviour).
 5. B-0515 and B-0516, filed.
 
 - Cost: qa (Opus, medium), about 230k tokens, 158 tool calls, 40 minutes.
@@ -814,7 +814,7 @@ Base: oss at the commit this run starts from.
 
 ## Slice 9a merged, 2026-11-18
 
-001eb7af..f496b6dc: on the TV a check address is a stop the D-pad passes without the keyboard; OK
+001eb7af..d689337b: on the TV a check address is a stop the D-pad passes without the keyboard; OK
 starts typing, ← and → move the caret, Done or Back ends it on the same row, a row just added starts
 typing, and a row the save drops hands the focus to the next one or to «Add address», which scrolls
 into view with K32's ring. The first row's ring is whole at the top of Logs, the Inspector and TV28.
@@ -827,7 +827,7 @@ walked on the stick, where the IME may take the first Back itself.
 
 ## Slice 10 merged, 2026-11-19
 
-abb2c72a..82e24847: the shelf's add tile and the empty Home's button open TV18 (Import from file,
+10e13594..606fd523: the shelf's add tile and the empty Home's button open TV18 (Import from file,
 Type a link); TV20 takes a typed link; a file or a typed link that reads opens TV21, K7's step 2.2
 with Add at its foot, and Back asks «Stop adding?»; a routing link goes to the routing import; a file
 that does not read, or is over the ceiling, opens TV20 with the paste's message. The flow, the
@@ -874,7 +874,7 @@ Base: oss at the commit the designer starts from.
 
 ## The typing overlay drawn, 2026-11-19
 
-designer, bd0c7c71: `TvTypingPanel` and `TvTypingOverlay` on K34 (an F13 card, 560 wide, over a scrim,
+designer, cfe03595: `TvTypingPanel` and `TvTypingOverlay` on K34 (an F13 card, 560 wide, over a scrim,
 centred in the upper half above the system keyboard, which is now drawn as the lower half); TV45 (a
 check address being typed over TV37), TV39 with «Custom» back, TV46 (Custom, empty), TV47 (Done on an
 address that does not read). For the person's review, as drawn: the panel is a card, not the bare
@@ -902,7 +902,7 @@ subscription are deleted with the remote.
 
 ## Slices 9a and 10 walked, 2026-11-19
 
-qa, 82e24847 on the stick (Gboard for TV). Passed: the D-pad passes every check address without the
+qa, 606fd523 on the stick (Gboard for TV). Passed: the D-pad passes every check address without the
 keyboard, with a ring on each stop; OK opens it; ← and → move the caret; Back (the IME takes the first)
 ends typing on the row; «Добавить адрес» scrolls into view with K32's ring and adds a row that starts
 typing; TV28's first ring whole; TV18 and TV20 open; a typed link reaches TV21 with Add at its foot;
@@ -944,7 +944,7 @@ Base: oss at the commit this run starts from.
 
 ## The overlay's second round drawn, 2026-11-19
 
-designer, 086ed127: TV48 (the first Back hides the keyboard; Cancel and Save under the field, the
+designer, 9ef41290: TV48 (the first Back hides the keyboard; Cancel and Save under the field, the
 focus on Save; a second Back or Cancel closes without writing), TV20 as the overlay over TV18 with a
 long link wrapping (the panel the safe area's width, growing upward to its top, the field scrolling
 inside to its end), TV49 (a file that does not read: the Import from file row's own message line in
@@ -967,7 +967,7 @@ cut through its glyphs, so the scroll shows.
 
 ## Deleting on the TV drawn, 2026-11-19
 
-designer, 00e2e13d and 4787734f: a visible ⋮ (F1 ghost icon button) after ★ and ping on an own server's
+designer, 6b5bb46e and 4ba0f24e: a visible ⋮ (F1 ghost icon button) after ★ and ping on an own server's
 row, and in the open tile's head after Update and Ping all, opens an F18 menu at it; a long OK and the
 Menu key open the same menu as a shortcut. Own server: Rename (K34's overlay), Share (TV58, a QR and
 the link), Delete; provider: Details, Rename, Delete. TV50–TV58: the ⋮, its menu, «Delete server?»
@@ -1027,7 +1027,7 @@ TV field does.
 
 ## Slice 9b merged, 2026-11-19
 
-c178ce02..d69ec06e: `TvTypingField` forces the keyboard on every focus gain and on OK
+1f5cc452..753ee516: `TvTypingField` forces the keyboard on every focus gain and on OK
 (`keyboardForcerProvider`, the `television` channel); the app stands its D-pad aside while a TV field
 types; a check address is a single-line url field with Done on every shell, committed once whatever
 reaches it; Import from file is hidden where nothing opens a document (`canOpenDocument` on the
@@ -1059,18 +1059,18 @@ row). The empty and invalid rules as K34 writes them. On the TV a config text (T
 link from outside opens) is a stop whose OK opens the overlay (slice 9b left it read-only). The pages
 win.
 Copy: existing — Cancel, Save, each field's label and messages, DNS Custom's strings;
-`addConfig.tvFileUnreadable` (678cfeb0).
+`addConfig.tvFileUnreadable` (98b710c6).
 Flows: on the stick, each field: OK opens the overlay on the keyboard, the remote types, Done writes;
 Back hides the keyboard, Save writes, Cancel or a second Back keeps the stored value; TV20 with a long
 link; TV39 Custom; TV21's config text.
 Done when: goldens of TV20, TV39 and TV45–TV49 in the four themes, read; widget tests of the open,
 Done, Back, Save, Cancel, empty and invalid paths and where the focus returns; `flutter analyze` clean;
 the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
-Base: oss at 8e31a0b4.
+Base: oss at c6e41484.
 
 ## Slice 11 reviewed, 2026-11-19
 
-fullstack built the overlay over two rounds (0296229b..ccf13b70) and walked it on the stick: the host
+fullstack built the overlay over two rounds (3aa69617..ccf13b70) and walked it on the stick: the host
 takes the first Back before Gboard for TV (which floats, reports no inset and consumes Back), hides
 the keyboard and tells Dart, so Cancel and Save appear; TV20 scrolls a long link to its end; TV39's
 Custom works. The review (Opus, xhigh) found one blocking defect — on TV21, opening the config text and
@@ -1208,7 +1208,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## Split tunnelling and a subscription's Details drawn, 2026-11-23
 
-designer, 0114fb59: TV60–TV65.
+designer, 26e22afc: TV60–TV65.
 - Split tunnelling (TV60–TV62) is a screen under Settings with two columns: «Hide system apps» (a
   checkbox, on, not remembered) in the lead, and the apps in one block under the routing mode's list
   title. Ticked apps come first, then by name, in an order fixed when the screen opens. OK ticks a row
@@ -1229,7 +1229,7 @@ designer, 0114fb59: TV60–TV65.
 
 ## Slice 13 merged, 2026-11-23
 
-c568613c..90cfd77f: `TvRunningText` (`lib/core/ui/tv_running_text.dart`) runs a focused name that does not
+f44a601e..a2976130: `TvRunningText` (`lib/core/ui/tv_running_text.dart`) runs a focused name that does not
 fit, with K32's numbers in `TvRunningTextMotion`:
 - after 1 s at 30 design px/s, scaled with the TV;
 - 1.5 s at the end, back in 300 ms on the shared curve;
@@ -1249,7 +1249,7 @@ wiring points, and hard-coding any of the three to true or false fails them. The
 
 ## Slice 12 merged, 2026-11-23
 
-b0a46c0f..90f48f1b: a long OK (or the Menu key) on an own server's row opens F18 at the row with Rename,
+b0a46c0f..81d1103e: a long OK (or the Menu key) on an own server's row opens F18 at the row with Rename,
 Share and Delete (`ownServerMenu`, which shares its items with `serverMenu`).
 - **OK.** `TvLongPress` (`tv_focus.dart`) reads a held OK as one press. Every row of the server list
   chooses on the release, as Android's views do. A press is cancelled when the focus moves. `TvKeyMap`
@@ -1282,7 +1282,7 @@ Not walked on the stick yet.
 
 ## Slices 12 and 13 walked, 2026-11-23
 
-qa, oss bc8e7fd2 on the stick, with a made-up own server (deleted after). Passed:
+qa, oss 4b2b1f4a on the stick, with a made-up own server (deleted after). Passed:
 - a long OK opens the menu at the row on Rename; OK held 3 s through a virtual remote (about 50 repeats)
   opens nothing more;
 - a short OK chooses; the Menu key opens the menu; Back closes it onto the row;
@@ -1302,7 +1302,7 @@ setting does, and how to hold a remote key.
 
 ## The digest synced, 2026-11-23
 
-design-system-sync, 8b71e27a: the `glitch-design-system` digest runs to TV65. It covers K32's running
+design-system-sync, 43114083: the `glitch-design-system` digest runs to TV65. It covers K32's running
 name, K33's options, delete and Details, K34's typing overlay, K35's split tunnelling, and Delete in an
 own server's menu on the phone (SM23).
 
@@ -1356,7 +1356,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## The rule type, the TV's TLS fingerprint and the link's lines drawn, 2026-11-23
 
-designer, 4aa18a83 and 4af56e0a.
+designer, 211e315b and 18847ce3.
 - **Split tunnelling (TV60, TV61, TV67, TV68).** The apps run by name, with none lifted, under «Choose
   apps». The lead holds «Hide system apps» and, under it, «Rule type» as two choice rows («Bypass VPN»,
   «Through VPN»). ↑↓ walk them without changing anything, and OK picks. The screen opens on the list
@@ -1473,7 +1473,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## Slice 15 merged, 2026-11-24
 
-fd5ab73a..422a3a06: Settings › Routing › Split tunneling opens its own screen on the TV
+8e6aa4a4..0681197b: Settings › Routing › Split tunneling opens its own screen on the TV
 (`tv_split_tunneling_screen.dart`) in place of the phone's list.
 - **The lead** holds «Hide system apps» (on, not remembered) and the rule type as `TvChoiceRow`s: the
   DNS screen's row, moved out, as K16's one-line TV row is. ↑↓ walk the rule type without changing it,
@@ -1527,7 +1527,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## Slice 14 merged, 2026-11-24
 
-019a1447..f2ab51c6.
+019a1447..7aaf44eb.
 - **The menu.** A long OK (or the Menu key) on a subscription's tile opens F18 under it, with Details and
   Delete (`providerMenu` leaves out an item with no callback). The row and the tile open their menus
   through one widget, `TvLongOkMenu`.
@@ -1550,7 +1550,7 @@ The phone's and desktop's provider menus were measured unchanged. The whole suit
 
 ## Slice 16 merged, 2026-11-24
 
-c72c6afd..d3be1248: the TV's Settings gain Connection, after Interface, holding one TLS fingerprint row
+c72c6afd..ef2c2f2b: the TV's Settings gain Connection, after Interface, holding one TLS fingerprint row
 (the mode and Proxy rows wait for B-0030).
 - **The choice screen.** Its OK opens `TvTlsFingerprintScreen`. That screen and Language share one
   choice-list screen, `TvChoiceListScreen<T>`, as the pages' `TvMenuChoices` is.
@@ -1564,7 +1564,7 @@ The whole suite passed (6337).
 
 ## Slices 13–16 walked on the stick, 2026-11-24
 
-qa, oss adee2b8f, with a made-up subscription served from this machine through `adb reverse` (three
+qa, oss fdacc409, with a made-up subscription served from this machine through `adb reverse` (three
 servers in a documentation range, long names).
 - **Passed:**
   - slice 14:
@@ -1593,7 +1593,7 @@ servers in a documentation range, long names).
 
 ## The walk's fixes walked again, 2026-11-24
 
-qa, oss 71f4b493, on the stick.
+qa, oss 86da2532, on the stick.
 - **Passed:**
   - Update comes back into view after scrolling, with its ring whole;
   - the app list is in name order (80 names, Latin before Cyrillic);

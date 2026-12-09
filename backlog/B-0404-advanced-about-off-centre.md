@@ -27,5 +27,5 @@ advanced frame for the column before changing anything.
 
 ## Done
 
-0d545e59: every advanced settings tab took the 792 column, left-aligned; K20 and NP7 draw About in the
+933d52d5: every advanced settings tab took the 792 column, left-aligned; K20 and NP7 draw About in the
 default 640 column, centred, in both windows.

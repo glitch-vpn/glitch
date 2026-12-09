@@ -39,7 +39,7 @@ eight characters, and a band of Auto, 2.4 GHz or 5 GHz where the adapter has it.
 
 ## Design, 2026-11-16
 
-Drawn by a designer (Opus) in dce1c789 and 1c44f1c7, with the glyph in d213966f: K37 (the hotspot card,
+Drawn by a designer (Opus) in 052be6e0 and 9bd72316, with the glyph in 2412939e: K37 (the hotspot card,
 with its rules and the rejected options in Russian), flow H (HS1–HS5, HP1), NS14, NS15 and NP36, the
 rail's hotspot item in K2 and the switch row in K15; NS12 and NP35 show the switch locked in the proxy
 modes. The switch is the last row of the connection mode block; the rail item shows while it is on in VPN
@@ -55,7 +55,7 @@ mode; the screen is a settings page with the state row, name, password and band,
 
 ## Redrawn after the review, 2026-11-16
 
-0611b6ec: the network as value rows with ›, one «Wi-Fi network» drawer with Save for all three, and «Share
+c221a44a: the network as value rows with ›, one «Wi-Fi network» drawer with Save for all three, and «Share
 Wi-Fi» as the screen's primary at the end of the state row, opening a drawer with the QR code and the
 copyable name and password (HS1–HS7, HP1, HP2).
 
@@ -265,7 +265,7 @@ and the timeout back), quit and start again. The client's HTTPS failures through
 in mirrored mode (phase 4) are judged first, with WSL's mirrored mode off, before the core is suspected.
 Done when: each repository's gate and CI green, released and pinned; the app's analyzer, the areas' tests
 and the whole suite at the merge; the goldens of the frames read; the walk passes.
-Base: the core at B-0503's release; the plugin at 06ae637; oss at 9ab15a47.
+Base: the core at B-0503's release; the plugin at 852df7a; oss at 5f706e97.
 
 ## Contract, fixed 2026-11-17
 
@@ -289,8 +289,8 @@ or unblock a client.
 
 ## Progress, 2026-11-17
 
-- Copy: 40 keys under `hotspot.*` in six locales (90e818f7); `common.save` serves the network drawer.
-- Plugin, first round (branch `b0486-hotspot`, dfdddde, c12b381, cb0353d, on 06ae637): the WinRT lifecycle,
+- Copy: 40 keys under `hotspot.*` in six locales (8e1bbeda); `common.save` serves the network drawer.
+- Plugin, first round (branch `b0486-hotspot`, dfdddde, c12b381, cb0353d, on 852df7a): the WinRT lifecycle,
   the timeout, the user's configuration saved DPAPI-encrypted under `%LOCALAPPDATA%` and put back on stop,
   `VpnHotspotChannel` with `sharingSink` as the bridge's seam, the example and a wiki page. Live, unelevated,
   three cycles: start in about 0.3 s, the user's configuration and the timeout back after each stop, a
@@ -348,7 +348,7 @@ it), so the core no longer trusts it:
 
 ## Progress, 2026-11-18: the core's run
 
-The core's main at 9884dbb (on v0.2.26): `PrepareHotspot`, `SetHotspotSharing`, event 600, the service's
+The core's main at 483298f (on v0.2.26): `PrepareHotspot`, `SetHotspotSharing`, event 600, the service's
 pipe commands, the order driven from the controller's own lifecycle events. Three review rounds, two
 reviewers each (domain and security), probed over the fake OS with a leak checker and mutations:
 - round 1: three ways clients left by the Wi-Fi while the VPN was up, the Wi-Fi shared before the tunnel was
@@ -391,18 +391,18 @@ adapter's operational state while a hotspot runs; the per-client block's effect.
 
 ## Progress, 2026-11-18: the core and the plugin released
 
-- Core v0.2.27 (2d61b33): the hotspot's sharing; v0.2.28 (b6b50e9): `restartOn` gone from event 600, and
+- Core v0.2.27 (d2de7a3): the hotspot's sharing; v0.2.28 (02b4465): `restartOn` gone from event 600, and
   event 508 `[service] Reattached` on every re-subscription of the core's client after the first. On the way,
   CI showed a fd-count test failing after the hotspot's tests changed timing: the test before it left sockets
-  and a splice pipe to close late, at 7a53bcd too on two CPUs (fixed in 2d61b33; B-0505 holds the rest).
-- Plugin v0.2.29 (da62488, on core v0.2.28): WinRT lifecycle, configuration, clients and timeout, the user's
+  and a splice pipe to close late, at f827812 too on two CPUs (fixed in d2de7a3; B-0505 holds the rest).
+- Plugin v0.2.29 (3a9af0e, on core v0.2.28): WinRT lifecycle, configuration, clients and timeout, the user's
   settings saved DPAPI-encrypted and put back, `VpnHotspotChannel` with the bridge to the core: `on` follows
   WinRT strictly, the state is resent on `initialize`, a reclaim, every engine «connecting» and event 508, a
   state the core has not taken is retried, a core that never takes `on: true` stops the hotspot after three
   polls, event 600 with `none` and an error stops it, blocked devices keep their last address unless Windows
   leased it on. Two review rounds (one blocking finding in the first: `on: false` sent on every reconfigure
   while the hotspot ran); the last small fixes were read by the coordinator.
-- App pin 835fef65. Live, unelevated: start, stop and the user's settings back, a hotspot left by an exited
+- App pin 411d24d1. Live, unelevated: start, stop and the user's settings back, a hotspot left by an exited
   process adopted, and the core's «cannot block» failure stopping the hotspot end to end. Never run elevated.
 
 - Cost: plugin domain-dev (Sonnet) about 406k tokens by its last count, 180 calls, 55 minutes over six
@@ -433,7 +433,7 @@ UI (after both merge): K37, HS1–HS7, HP1, HP2, NS14, NS15, NP36, the rail item
 
 ## Progress, 2026-11-18: the app
 
-On oss at bdfa525a: the settings in the database (schema 38: the switch, the block on by default, name,
+On oss at b6a33442: the settings in the database (schema 38: the switch, the block on by default, name,
 passphrase, band, the blocked devices), `HotspotService` the only reader of the plugin's channel, the
 providers, the lifecycle (started after the core loads with the switch on; quitting stops only a hotspot of
 ours, the user's own Mobile hotspot stays), and the screens: K37, HS1–HS7, HP1, HP2, the switch row
@@ -450,7 +450,7 @@ holds a blocked device that left.
 
 Waits on: the fixes below, then the person's walk of quitting and of the block of one device (step 8).
 
-## Walk, 2026-11-18: the person, elevated, debug build of 6e804fc5
+## Walk, 2026-11-18: the person, elevated, debug build of 93ef26c6
 
 What held: the hotspot stops when the app quits and comes back when it starts, and the user's own Mobile
 hotspot settings come back; the rest works as decided, in the person's words.
@@ -479,7 +479,7 @@ What did not:
   rounds; its review (Opus, high) 322k, 54 calls, 7 minutes, none blocking; golden reader (Sonnet) 185k, 93
   calls, 3 minutes. Copywriters (Sonnet, medium) 77k and 80k, 61 calls, 6 minutes.
 
-## Second walk, 2026-11-18: the person, elevated, oss a0ad8a16 with plugin v0.2.30
+## Second walk, 2026-11-18: the person, elevated, oss a903b569 with plugin v0.2.30
 
 - Blocking a connected device does not work: the phone keeps its internet after Block. Under diagnosis.
 - Quitting with the hotspot on takes 5 to 8 seconds, and the window stays on screen the whole time, so
@@ -500,7 +500,7 @@ The probe, one filter at a time for 45 s with the tunnel down and the phone ping
 with the phone as the remote address dropped nothing; `IPFORWARD_V4` with the phone as the destination
 dropped every ping while it stood and the phone stayed on Wi-Fi; `INBOUND_MAC_FRAME_ETHERNET` by the
 phone's MAC cut it off Wi-Fi altogether; the native MAC layer refused the condition. The core now blocks
-by destination (libglitchcore ba735d7, 982b51c). What a blocked device sends that needs no answer still
+by destination (libglitchcore 61c88ba, bd8274c). What a blocked device sends that needs no answer still
 leaves, and it still reaches the PC's own DNS proxy; blocking those is a decision for later, not this fix.
 B-0510: a device given a blocked device's old address.
 
@@ -517,9 +517,9 @@ B-0510: a device given a blocked device's old address.
 
 ## Released, 2026-11-18: the block by MAC, a clean quit, a connect behind a stop
 
-- Plugin v0.2.30 (e51d3df): the app quits while a hotspot call runs (the mutex is never destroyed; a late
+- Plugin v0.2.30 (abc7132): the app quits while a hotspot call runs (the mutex is never destroyed; a late
   worker drops its result), and a connect waits for a stop in progress to report its end (B-0509).
-- Core v0.2.29 (427a3aa) and plugin v0.2.31 (8e613b9): the per-device block by MAC on the hotspot's
+- Core v0.2.29 (8c7673f) and plugin v0.2.31 (90db87a): the per-device block by MAC on the hotspot's
   adapter, held on the last known adapter while the list fails; the forward-layer filter is gone. Two
   rounds of review; the probe's measurement is the evidence, the core's own filter has not been seen live.
 - The app (oss 60603032 and before): the pin, the window hidden first on a quit with the hotspot not off,
@@ -536,8 +536,8 @@ a phone's internet; quitting with the hotspot on takes the window away at once. 
 the hotspot stops with the app and comes back with it, the user's own Mobile hotspot settings return, and
 the rest works as decided. A blocked phone that tries to join still shows in the device list (B-0507).
 
-Commits: core 7a53bcd … b6b50e9, ba735d7, 982b51c, 2f6a23f, df089fb, 427a3aa (v0.2.26–v0.2.29); plugin
-153040a … da62488, 1d8a8b9 … e51d3df, 0495af7 … 8e613b9 (v0.2.28–v0.2.31); the app's runs on oss up to
+Commits: core f827812 … 02b4465, 61c88ba, bd8274c, a27021e, ac530c3, 8c7673f (v0.2.26–v0.2.29); plugin
+67f6413 … 3a9af0e, b4a10e1 … abc7132, 70013b8 … 90db87a (v0.2.28–v0.2.31); the app's runs on oss up to
 60603032. Left for later: B-0505 to B-0511.
 
 ## Cost, 2026-11-18 after the first walk

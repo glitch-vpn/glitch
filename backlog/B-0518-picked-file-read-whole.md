@@ -34,7 +34,7 @@ method, or another package whose licence is checked first), or a change to the p
 
 ## Done
 
-8e15f3ee, 9cfd9118. On Android the app picks through its own `openDocument` on the documents channel:
+bd5303e1, a8401821. On Android the app picks through its own `openDocument` on the documents channel:
 only a `content` URI from another app, refused over the limit by its reported size, otherwise read to
 the limit plus one with a 15 s silence timeout and a 60 s deadline; on Windows the file is opened once
 and read to the limit plus one. Walked on the phone: a 315 MB file refused with no crash, a small profile

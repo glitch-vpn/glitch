@@ -105,11 +105,11 @@ Simple mode («Простой режим») and renamed by the person (q33, belo
 
 ## The second round of frames, 2026-11-30
 
-- **The still wordmark.** `design/logo-stills.html` (77d70961) steps the wordmark's own glitch and
+- **The still wordmark.** `design/logo-stills.html` (5f06ee7d) steps the wordmark's own glitch and
   lets the person scrub it and pick a frame by eye. The person named step 2201 the best one, and K40
-  holds it (16a150fc): one `LOGO_STILL` record with four slices and no colour split. K40 stays a
+  holds it (e2df5600): one `LOGO_STILL` record with four slices and no colour split. K40 stays a
   proposal until the whole look is approved.
-- **The power button.** K41 (e52c9d85) draws six looks side by side in the four states on the phone,
+- **The power button.** K41 (50cf38bd) draws six looks side by side in the four states on the phone,
   the TV and the desktop: Prism, Orbit, Slice, Visor, Screen, Signal. None asks for a frame at rest;
   each uses F1's three-bar loader. Looks A–E need a bare power glyph (`power_settings_new`) through
   icons-sync; Signal uses the font's `power_settings_circle`. Open with the person: which look, and
@@ -157,8 +157,8 @@ Simple mode («Простой режим») and renamed by the person (q33, belo
 
 ## Progress, 2026-11-30
 
-- Parts 1–3 are on oss: the copy (16b203d9, renamed in 3c87541c), the decision (8ff09809, c1d58b95,
-  5d428c12), the toggle (d35a21f1) and the still wordmark (19b42b7d). Walked: on the stick Reduce motion
+- Parts 1–3 are on oss: the copy (216df927, renamed in e00b44e7), the decision (9444ad12, 09a56b2f,
+  0b08cdc4), the toggle (d807ff8f) and the still wordmark (423a116f). Walked: on the stick Reduce motion
   is on by itself and the wordmark holds still, with the toggle left untouched so its choice stays unset
   for the final walk; on Windows it is off by default and the toggle switches the wordmark live both
   ways. The phone was not walked.
@@ -177,10 +177,10 @@ Simple mode («Простой режим») and renamed by the person (q33, belo
 
 ## Progress, later on 2026-11-30
 
-- Part 4 is on oss: the bare power glyph (7cde213b), the Orbit power button (63c6194c), Connect on
-  every Home under Reduce motion (15d6282e) and its golden tags (8fff1fb2); the comet turns smoothly
+- Part 4 is on oss: the bare power glyph (b6f2790e), the Orbit power button (8c81024a), Connect on
+  every Home under Reduce motion (74640f5d) and its golden tags (be9f6aef); the comet turns smoothly
   in a layer that repaints nothing. The system's animations turn Reduce motion on by itself too
-  (59873a62); what Windows and Android report for that flag is checked in the final walk. The whole
+  (c304124d); what Windows and Android report for that flag is checked in the final walk. The whole
   suite passed at the merge (7167 tests).
 - B-0578's measurement found the stick at 60 fps with one comet on Home; the 33 ms frames did not
   come back, and the comet is drawn as one shaded arc, the cheap shape. The person chose to stay on
@@ -190,10 +190,10 @@ Simple mode («Простой режим») and renamed by the person (q33, belo
 
 ## Done
 
-On oss: the copy (16b203d9, 3c87541c), the decision and its system-animations trigger (8ff09809, c1d58b95,
-5d428c12, 59873a62, and on Windows 515c122e, b51e8c21, 843a0de6, since Flutter's Windows embedder ignores
-the «Animation effects» switch), the toggle (d35a21f1), the still wordmark (19b42b7d), the power button
-(7cde213b, 63c6194c, 15d6282e, 8fff1fb2), and Connect as one control with interchangeable looks (B-0597).
+On oss: the copy (216df927, e00b44e7), the decision and its system-animations trigger (9444ad12, 09a56b2f,
+0b08cdc4, c304124d, and on Windows 84a4dc34, 6635dd35, d092a8c2, since Flutter's Windows embedder ignores
+the «Animation effects» switch), the toggle (d807ff8f), the still wordmark (423a116f), the power button
+(b6f2790e, 8c81024a, 74640f5d, be9f6aef), and Connect as one control with interchangeable looks (B-0597).
 The whole suite passed at each merge, last at 7181 tests.
 
 Walked at b025d24d (the same code as oss but for a regenerated doc comment): on the stick Reduce motion

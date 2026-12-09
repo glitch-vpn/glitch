@@ -36,7 +36,7 @@ The translation is mechanical and large; it splits by folder (`cards/`, `screens
 on a cheaper model, and the person reads the result in English from then on.
 
 ## Progress, 2026-12-09
-Parts 1 and 2 are merged (`e1deae341`, `37f1e386c`, with the placeholders of B-0684 in `feee27ca7`).
+Parts 1 and 2 are merged (`df93dbe7c`, `988369387`, with the placeholders of B-0684 in `88d0bcd98`).
 - The extension's four pages, their scripts, covers, `support.js`, `glitch-art.js`, `glitch-icons.js`, `assets/` and a
   snapshot of the UI-kit page are copied into `../chromext/design/`, uncommitted there for the person. Every page there
   opened in headless Chrome with nothing missing; the snapshot's link to «Cross-platform app» goes nowhere there.
@@ -53,12 +53,12 @@ Parts 1 and 2 are merged (`e1deae341`, `37f1e386c`, with the placeholders of B-0
 Left: part 3, the translation, split by folder.
 
 ## Progress, 2026-12-09 (part 3)
-The K cards (`6593e13d1`, `ab5efd6d5`) and the UI-kit with its generators (`6e22f56aa`, `ad8febaae`) are English, each
+The K cards (`91ff7d882`, `40365b28d`) and the UI-kit with its generators (`93dae7d90`, `f3c9a9c9f`) are English, each
 rendered before and after in dark and light neutral with only words differing (Grok 4.7 high through Cursor, one run
 per folder). The flows, views and READMEs are in work. The explorations and the design-system skill's quotes follow
 after B-0684's move, in the new repository (the person, 2026-12-09).
 
 Part 3, 2026-12-09: the flows, the screens, the data, the system pages, `design/views/`, the start view and the READMEs
-in English (`3e19d0011`…`7212fad0c`), with `docs/map/design.md` and AGENTS.md no longer keeping a Russian rule for the
+in English (`6a88ba37c`…`1c5f78d08`), with `docs/map/design.md` and AGENTS.md no longer keeping a Russian rule for the
 pages. Cyrillic left on purpose: frames that draw the Russian locale and their measurements. Left: `design/explorations/`
 and the `glitch-design-system` skill's quotes, after the move.

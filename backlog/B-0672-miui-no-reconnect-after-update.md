@@ -56,7 +56,7 @@ Design: Settings › Connection on the phone and tablet (K15), the TV's Connecti
 permission, VM16 and the update window's other platforms; new frames as proposals for the person.
 Copy: the switch, its one-line description if it needs one, each permission's name and state, the update window's two
 lines — by the copywriter after the frames.
-Base: oss at 0de7e5003
+Base: oss at 147b9ac16
 
 2026-12-07, the person: the same block also holds B-0474's «Connect on launch» switch, so what the app does by itself
 is in one place. The design card grows by that switch (off by default, no permission rows of its own, B-0474's rules
@@ -128,7 +128,7 @@ at every start. MIUI's Autostart is read through the hidden app op 10008 (unknow
 MIUI's own page; notifications reuse `io.github.glitchvpn/notifications`. The github flavour's
 `PackageReplacedReceiver`, its WorkManager worker, the `reconnect_after_update` preference and
 `post_update_reconnect.dart` go: the plugin's receiver replaces them (delete rather than deprecate).
-Design: K51 (GM1–GM7, GB1) and TV158–TV161, approved 2026-12-07 with q127's change. Copy: merged at `4479661b0` (q128);
+Design: K51 (GM1–GM7, GB1) and TV158–TV161, approved 2026-12-07 with q127's change. Copy: merged at `2a88ad373` (q128);
 «Connect on launch» has no description.
 Flows: from `dart run tool/areas.dart --files` on the changed paths; AF-02 `self-update-reconnect` walked on the phone
 with MIUI's Autostart on and off, a reboot walk on the phone and on the stick.
@@ -182,8 +182,8 @@ disconnect when there is none (plugin 0.2.47); the app registers a top-level han
 ## Done
 Merged 2026-12-08. The plugin part shipped as glitch_vpn_core 0.2.46 (system starts, consent and battery reads) and
 0.2.47 (the disconnect handler run headless). The app's step A (the facts, the system-start entry, the readiness) is
-`f2ee4a625` and the commits before it; step B (Settings › Connection on the phone, the tablet and the TV, the update
-window's lines) is `fb1080ba0`..`710dbf39a`. B-0474 closes with it. Not yet walked on a device: autostart after a
+`374050fa9` and the commits before it; step B (Settings › Connection on the phone, the tablet and the TV, the update
+window's lines) is `c9a990851`..`c7ba053d5`. B-0474 closes with it. Not yet walked on a device: autostart after a
 reboot and after an in-app update, on the Pixel and on MIUI.
 
 ## Cost

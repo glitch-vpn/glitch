@@ -35,10 +35,10 @@ Done when: at the simple window's width a log opens in the drawer and closes by 
 it); the Table window still opens the column; goldens for the Logs tab with a log open in the simple window, drawn
 and looked at; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass;
 `dart run tool/merge_task.dart <branch> --dry-run` passes.
-Base: oss at ad659a2f4
+Base: oss at 28dea3298
 
 ## Done
-`25bb8c386..511bcb7b1` (three commits), merged with the whole suite and the goldens. In the simple window a log's
+`011e0fb05..434c964ce` (three commits), merged with the whole suite and the goldens. In the simple window a log's
 details open in the F12 drawer, as a connection's do; on the tablet a log's and a connection's open in the drawer too
 (K36: TB14, TB24, TB25), which they had not; the phone keeps its sheet and the Table window its column. The record
 panel picks its container through `showGlitchPanel(mode:)`, and one getter, `showsRecordDetailsInline`, decides where

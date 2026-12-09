@@ -20,5 +20,5 @@ link is refused on mihomo with a reason; a test builds the config through mihomo
 
 ## Done
 
-Core v0.2.6 (36aa416, e0ca47a): Trojan REALITY runs on mihomo as `reality-opts` over tcp/raw and grpc,
+Core v0.2.6 (74b00be, 7d060cc): Trojan REALITY runs on mihomo as `reality-opts` over tcp/raw and grpc,
 refused without a public key, with `spx`, or over another transport; the app's mirror matches.

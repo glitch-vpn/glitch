@@ -23,7 +23,7 @@ fix lands upstream in gVisor), and a test counts the process's fds across cycles
 2026-10-27, the awg walk on d3c7fce1 (core v0.2.4): one `anon_inode:[eventfd]` per session on awg too
 (12 → 32 after 20 sessions, 50 after 38) and on xray (50 → 55 over 5); awg does not use gVisor's fdbased,
 so the gVisor stopfd may not be the only cause — the plugin's engine start through `Isolate.run`
-(b8fb208), amneziawg-go's device, or the service are candidates. Count per engine before and after
+(6176075), amneziawg-go's device, or the service are candidates. Count per engine before and after
 each, on the phone.
 
 ## Cause, 2026-10-27
@@ -40,7 +40,7 @@ is traced the same way.
 ## xray, done 2026-10-28
 
 tun2socks v2.7.4 closes each inbound dispatcher's stop eventfd; core v0.2.5 and plugin v0.2.5 take it,
-and the app pins it (85f24710). On d3c7fce1, eleven connect/disconnect cycles on the Glitch VPN pool
+and the app pins it (9f40d411). On d3c7fce1, eleven connect/disconnect cycles on the Glitch VPN pool
 (vless, xray): 10 eventfds idle, 11 while connected, back to 10 after every disconnect. Left: the awg rise
 seen on 2026-10-27, which does not go through gVisor — trace an awg session with strace
 (`eventfd2`) the same way.
@@ -64,6 +64,6 @@ addresses through it, not mainly for the `packages.xml` block the core's comment
 ## Done
 
 Core v0.2.6 takes `glitch-vpn/sing-tun` v0.4.28-glitch.1, which closes the gVisor stack's stop eventfd
-on close; plugin v0.2.6; app 9d30ab6e. On d3c7fce1: ten cycles on an awg config under Auto (mihomo) and
+on close; plugin v0.2.6; app f3f7d280. On d3c7fce1: ten cycles on an awg config under Auto (mihomo) and
 five on the Glitch VPN pool (xray) — 10 idle, 11 while connected, 10 after every disconnect. The pinned
 awg engine (amneziawg-go) makes no eventfd by reading; not measured, since the app has no control to pin it.

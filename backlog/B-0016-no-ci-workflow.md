@@ -42,18 +42,18 @@ Done when:
   `workflow_dispatch`, and fails on a diff left by `build_runner` or `slang`;
 - goldens run on a Windows runner (the person's decision D-4); the rest may run on Linux;
 - the coordinator pushes `oss` and the run is green. A red run comes back to the builder with its log.
-Base: oss at 328b5dd0
+Base: oss at a1cbc35f
 
 ## Done, 2026-11-16
 
-`ci.yml` (d9b127a2, with the action pins in 72c058ee and the zone in 4d9b0bd5) runs green on GitHub on
-every push to `oss` and on PR #3. Slang no longer stamps a build time (e50b791d), so the generators'
+`ci.yml` (53e942ff, with the action pins in a4ad40ee and the zone in 89cbde54) runs green on GitHub on
+every push to `oss` and on PR #3. Slang no longer stamps a build time (a1cc77f6), so the generators'
 check holds. Making the tests hold on any host:
 - a Clash document nested past 4096 levels is refused on every host, not only where the stack overflows
-  (9224c41d);
-- the Windows picker stub keeps its rows on Linux (4565d7ac);
-- the goldens run in the zone they are drawn in (0fdd2f9a, 4d9b0bd5);
-- the geo cut's speed bound leaves room for a loaded runner (cfbf57b9).
+  (2b4d857c);
+- the Windows picker stub keeps its rows on Linux (381cb604);
+- the goldens run in the zone they are drawn in (cb73fc40, 89cbde54);
+- the geo cut's speed bound leaves room for a loaded runner (db9b5789).
 
 Filed: B-0466.
 

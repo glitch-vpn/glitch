@@ -51,10 +51,10 @@ Done when: tests show tickers off while hidden or minimised and on after show or
 pass; `flutter analyze` clean; `tool/merge_task.dart <branch> --dry-run` passes; walked on Windows: hidden
 to the tray and minimised, the process's CPU falls to near idle and the frame timeline shows no frames;
 shown again, the window draws the current state at once (connected, a recording's clock, the logo moving).
-Base: oss at bcdf53aa0
+Base: oss at f79cd5a76
 
 ## Done
-eb926fd5d — `windowSeenProvider` (window_manager's hide, show, minimize and restore, and the lifecycle where a platform reports hidden) drives one `TickerMode` at the app's root; the recording's clock redraws on return. The Windows embedder reports no lifecycle change on hide and only `inactive` on minimise. Debug run on Windows: hidden 241 → 0 frames a second, minimised 117 → 0, CPU to zero; shown again it draws at once.
+962f7ca21 — `windowSeenProvider` (window_manager's hide, show, minimize and restore, and the lifecycle where a platform reports hidden) drives one `TickerMode` at the app's root; the recording's clock redraws on return. The Windows embedder reports no lifecycle change on hide and only `inactive` on minimise. Debug run on Windows: hidden 241 → 0 frames a second, minimised 117 → 0, CPU to zero; shown again it draws at once.
 
 ## Cost
 - fullstack, Sonnet: 151k tokens, 90 tool calls, 35 min; the coordinator read the diff.

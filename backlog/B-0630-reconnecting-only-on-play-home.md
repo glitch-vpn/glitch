@@ -52,7 +52,7 @@ tests outside `test/golden` pass; walked on the phone with Wi-Fi cut under a con
 Base: oss at the golden pass's merge
 
 ## Done
-c39268307, d7129573b — while `linkLostProvider` holds, K9 says «Reconnecting» with the server's name and
+c39268307, 2c0b60ee4 — while `linkLostProvider` holds, K9 says «Reconnecting» with the server's name and
 the timer held, Glitch Dog and Power Comet draw their connecting look (`ConnectLookState.reconnecting`,
 `drawnPhase`; the control keeps the real phase, so a tap disconnects), K4 and K5 hold their values muted,
 and the TV's hero and live row and the tablet follow; 48 goldens for SM35–38, SS27–30, SP22–25,

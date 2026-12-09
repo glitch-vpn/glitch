@@ -34,7 +34,7 @@ setting (B-0021).
 
 ## Done
 
-`37b930a`, `805bfe1`: `availableEnginesProvider` in the data layer, `engineFor` in `selectEngine` (equal to the old choice in all 4096 cases the review ran), and `desktopAdvanced`. The core versions and `setEngineMode` had no caller and went to B-0058 and B-0059; `splitTunnelKindFor` stayed out for the same reason.
+`6b208ab`, `e0b62fd`: `availableEnginesProvider` in the data layer, `engineFor` in `selectEngine` (equal to the old choice in all 4096 cases the review ran), and `desktopAdvanced`. The core versions and `setEngineMode` had no caller and went to B-0058 and B-0059; `splitTunnelKindFor` stayed out for the same reason.
 
 ## Cost
 

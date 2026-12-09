@@ -32,7 +32,7 @@ Unhandled Exception: … scroll_activity.dart: Failed assertion: line 705 pos 15
 
 ## Notes
 
-The zero duration came in with aee40d2b. Callers: TV86's Server block (`tv_add_config.dart`), the
+The zero duration came in with a8b1c371. Callers: TV86's Server block (`tv_add_config.dart`), the
 licences screen (TV41) and `tv_share_server.dart`.
 
 ## Card
@@ -52,7 +52,7 @@ Base: oss at the tip.
 
 ## Done
 
-4d62f1cc: with the system's animations off, `tvScrollOnArrows` jumps to the next half viewport; with
+e9fa37cf: with the system's animations off, `tvScrollOnArrows` jumps to the next half viewport; with
 them on it animates as before. Two widget tests in `test/core/ui/tv_focus_test.dart` press ↓ on a long
 block with animations off and on; the first fails on the old code with the assertion. The whole suite
 passed at the merge (7058 tests).

@@ -44,7 +44,7 @@ Design: none
 Copy: none
 Flows: none. The message is a failed build, not a screen.
 Done when: `gradlew help` from the real checkout succeeds; the same command from the junction fails and names the real checkout; `flutter analyze` is clean. Do not run the app.
-Base: oss at db0e2b634b83fdf0d5cdfd3c50bf90a9e64aaa7a
+Base: oss at 92b7d92416826755fe7ebb50482849812d5d1d26
 
 ## Done
 

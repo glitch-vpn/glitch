@@ -29,4 +29,4 @@ A subscription with `ETag` and a `routing: glitchvpn://autorouting/add/<url>` he
 
 ## Done
 
-ca2f92d: a 304 refresh reads the kept autorouting address, within the switched-off and validator rules. Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.
+4846845: a 304 refresh reads the kept autorouting address, within the switched-off and validator rules. Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.

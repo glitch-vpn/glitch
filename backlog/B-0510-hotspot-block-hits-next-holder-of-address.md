@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-18, the review of the core's per-device block (libglitchcore ba735d7)
+Found: 2026-11-18, the review of the core's per-device block (libglitchcore 61c88ba)
 Related: B-0486, B-0507
 
 ## What happens
@@ -13,7 +13,7 @@ now holds that address (`vpn_hotspot_channel.dart:820-827` at plugin v0.2.30). I
 only on its next 3 s poll, and only once WinRT reports that device's address. ICS may lease the address
 to another device first, and that device then has no internet until the plugin drops the block.
 
-The core's block drops what is forwarded to the address, which has worked since ba735d7; before that it
+The core's block drops what is forwarded to the address, which has worked since 61c88ba; before that it
 matched nothing, so this had no effect.
 
 ## What should happen

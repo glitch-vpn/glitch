@@ -14,7 +14,7 @@ Related: B-0572, B-0574
   the code.
 - **The views rely on a list kept by hand.** Which files each area's view loads is a list in
   `design/views/areas.js` (`view.files`). It drifts from the files: the TV view drew nothing for
-  TV76–TV80 until the Inspector's recording files were added to it by hand (593a46e7).
+  TV76–TV80 until the Inspector's recording files were added to it by hand (bddc38f2).
 - **The app and the frame live apart.** Whether the app draws a frame as the pages do is seen only by
   opening a golden PNG beside a render of the frame.
 
@@ -88,19 +88,19 @@ Base: oss at the tip when each part starts.
 
 ## Part 1 done, 2026-11-26
 
-08ad4cf3 (one status grammar read by the views and the index: `proposal [B-NNNN]`, `approved
+52db87f2 (one status grammar read by the views and the index: `proposal [B-NNNN]`, `approved
 YYYY-MM-DD B-NNNN`, `built <golden>`; a card's in its `.rules.md` head, a frame's in its flow entry;
 chips in the views, a status filter in the side menu, the rule in `docs/map/design.md` *Status*),
-8909f69b (113 marks, each citing the card that records the person's approval or the open review:
+88546940 (113 marks, each citing the card that records the person's approval or the open review:
 TV1–TV31, TV33, TV20, TV45–TV59, TV69–TV80, the device link's and scanner's frames, IM10–IM14, IP8–IP11;
 K36 and TB1–TB17 as proposals; nothing built). The designer's definition marks new frames as proposals.
 
 ## Done
 
-- `3f19ab95` generates the view script lists from first-line area headers, flow rows and component
+- `bba0b943` generates the view script lists from first-line area headers, flow rows and component
   dependencies. The browser rendered 399 frame entries across all ten areas. `compare.py` found
   no pixel differences for TV76 and IM10.
-- `07fb7c19` links 298 frame ids to 594 app PNGs. The generated status is built for those frames,
+- `8bc69fee` links 298 frame ids to 594 app PNGs. The generated status is built for those frames,
   and the flow entries retain their approval records. AP11 and AP12 have dark captures only.
   The viewer labels missing captures and opens each available PNG at full size on click.
 

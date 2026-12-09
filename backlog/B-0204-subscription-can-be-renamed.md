@@ -26,4 +26,4 @@ fails; its `skip:` names this card.
 
 ## Done
 
-7328140: The repository refuses to rename a subscription (`ProviderIsManaged`) and the menu offers Rename only on the user's own configs.
+897f5bc: The repository refuses to rename a subscription (`ProviderIsManaged`) and the menu offers Rename only on the user's own configs.

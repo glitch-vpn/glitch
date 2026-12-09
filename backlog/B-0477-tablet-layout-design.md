@@ -28,7 +28,7 @@ after the TV's open points, as its own flow on the Cross-platform page.
 ## Design drawn, 2026-11-16
 
 Flow B «Планшет», frames TB1–TB17, and card K36 (`kit-tablet.jsx`, `screens-tablet.jsx`), by the designer
-in 1f083326 and 4b1b067f.
+in 1c1be69c and cbf7ae60.
 - The tablet layout takes a window at least 840 wide and 480 high. A phone on its side, portrait and a
   split screen keep the phone shell, with portrait in a centred column of at most 500.
 - It runs at phone density with 48 dp targets and no focus rings. TV's Home parts take a density prop.
@@ -46,8 +46,8 @@ Approved as drawn (q41): flow B, TB1–TB17 and K36, with TB20–TB23 for Reduce
 
 ## Done
 
-Approved 2026-12-01 and built by B-0478; TB24 and TB25 (the Inspector tab) added 2df9bb42, the section
-order made the TV's in da1f9a5e.
+Approved 2026-12-01 and built by B-0478; TB24 and TB25 (the Inspector tab) added b3781dcb, the section
+order made the TV's in 3030872e.
 
 ## Cost
 

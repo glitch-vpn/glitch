@@ -41,7 +41,7 @@ Each child card says what to take from the working tree and what it needs fixed 
 
 ## Done
 
-2026-10-20, fast-forwarded onto `oss` at `001f838`.
+2026-10-20, fast-forwarded onto `oss` at `ec5c94e`.
 - **Landed:** B-0002, B-0003, B-0005, B-0006, B-0009, B-0010 and B-0011, and B-0036 with B-0009.
 - **Landed in part:** B-0007 (the byte figure) and B-0008 (the search keeps its rows).
 - **Parked on branches:** B-0004 and the rest of B-0007, until the screens that draw them.

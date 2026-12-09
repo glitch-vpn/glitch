@@ -20,4 +20,4 @@ stays unsupported. The published pages say so.
 
 ## Done
 
-b86f1b15, 0b2546af on oss. The provider page says so (docs repo). Android whitelist safety waits on B-0328.
+02b94ff5, 63472a9f on oss. The provider page says so (docs repo). Android whitelist safety waits on B-0328.

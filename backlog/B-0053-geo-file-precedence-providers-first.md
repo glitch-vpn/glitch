@@ -36,4 +36,4 @@ have drawn the answer on the provider's group, is withdrawn: the answer is silen
 
 ## Done
 
-9c4e4f7: `GeoPipeline.buildAssets` slices each file a session's included groups name to its own tags and `geoMerge` merges the slices of each half in group order into one `geoip.dat` and one `geosite.dat`, with earlier slices winning on a shared tag.
+905c4eb: `GeoPipeline.buildAssets` slices each file a session's included groups name to its own tags and `geoMerge` merges the slices of each half in group order into one `geoip.dat` and one `geosite.dat`, with earlier slices winning on a shared tag.

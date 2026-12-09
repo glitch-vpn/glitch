@@ -59,7 +59,7 @@ Decided by the coordinator, open to the person's objection (2026-12-06): a new e
 a connect waits for the answer, and no fallback copy is kept.
 
 ## Review, round 2 (2026-12-07)
-Both reviewers approved the core's round 2 (bc20bc2). One contract point for the plugin and the app: `laterHop` is
+Both reviewers approved the core's round 2 (409d645). One contract point for the plugin and the app: `laterHop` is
 decided apart from `carried`, so a verdict can refuse a link for the pool (`carried: false`) and still say
 `laterHop: true` — a named hop keeps the link's own fingerprint where the pool applies the request's. The app's policy
 reads the two separately. Round 3 makes a raw INI answer `protocol` on xray (it said `malformed`), aligns the core's
@@ -102,9 +102,9 @@ costs a user their connection.
 
 
 ## Done
-Core: libglitchcore v0.2.42 (`0d648ea`), the `CheckLinks` export with its case file, checked against the full start
-build. Plugin: glitch_vpn_core_plugin v0.2.43 (`43c43bf`), `GlitchVpnCore.checkLinks` and `LinkEngineVerdict.tryFromMap`.
-App: `c9e033f69..9eed42f86` on oss, merged 2026-12-07. The app asks the core per link and engine; `xrayCarries`,
+Core: libglitchcore v0.2.42 (`5306b57`), the `CheckLinks` export with its case file, checked against the full start
+build. Plugin: glitch_vpn_core_plugin v0.2.43 (`514e8ad`), `GlitchVpnCore.checkLinks` and `LinkEngineVerdict.tryFromMap`.
+App: `e8fbf88db..040360902` on oss, merged 2026-12-07. The app asks the core per link and engine; `xrayCarries`,
 `mihomoCarries` and `xray_xhttp_extra.dart` are gone; a connect waits for the check (15 s at most) and a refused check is
 an error; a rule's mark stays while verdicts reload. The first merge stopped on the settings tests, which hung for ten
 minutes: the verdict source keeps the stored groups' drift query alive past the tree, and the test hosts now stand in for

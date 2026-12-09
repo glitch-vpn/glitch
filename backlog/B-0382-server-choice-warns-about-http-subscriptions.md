@@ -28,7 +28,7 @@ Settings › Connection › Download updates › Through a server, with one subs
 
 ## Evidence
 
-The implementation exists at `94a5c149` and was taken back by `51dd728e`, since it was built before the
+The implementation exists at `5e0cc07b` and was taken back by `ecbc12ee`, since it was built before the
 frame: `settings.updates.serverInsecure` in six locales, a bare `accent-yellow` `body-s` `Text` under
 `_UpdatesServerButton` in `updates_panel.dart` shown while `subscriptionsProvider` holds an `insecure`
 subscription, three widget tests, and the lines in `docs/map/app-ui.md` and `data.md`. A reverted
@@ -50,4 +50,4 @@ The person: the line says nothing the user can act on. A subscription over http 
 is read (K11's http subscription line, subscription.insecure, and «insecure http link» at import), and
 the exposure through a chosen server is the one the http address has on any path, a plain connection read by
 whoever carries it. The panel is Advanced, used with understanding. Nothing was drawn and nothing is built;
-the implementation stays in 94a5c149, taken back by 51dd728e.
+the implementation stays in 5e0cc07b, taken back by ecbc12ee.

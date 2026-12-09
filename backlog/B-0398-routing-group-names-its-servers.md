@@ -50,7 +50,7 @@ a one-time copy: the new group is the user's and does not follow the provider's 
 
 ## Done
 
-39527ac3..2ac3eae2 on oss: `rule_group_scopes` and the `scoped_to_server_groups` flag (schema 34, the provider's
+39527ac3..d2ca0f29 on oss: `rule_group_scopes` and the `scoped_to_server_groups` flag (schema 34, the provider's
 all-servers switch dropped); `groupsInForce` reads a user's set on every session, Standard included; deleting a
 provider leaves its sets by cascade and an empty set applies nowhere; «Copy rules from another group» is a
 one-time copy of the rules; K16/K21's «Applies to» with the locked field and the checkboxes, each tap a toggle.

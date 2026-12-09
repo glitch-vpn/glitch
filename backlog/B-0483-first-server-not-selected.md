@@ -19,7 +19,7 @@ does.
 
 ## Done
 
-ccc1c8e0. `ConfigRepository.selectionInputChanges` fires after a server is added or restored as well as
+c011828c. `ConfigRepository.selectionInputChanges` fires after a server is added or restored as well as
 after the store moves the selection, and `HomeController` settles Auto across every provider once the
 stored selection has been read and any server exists, again when the chosen server or provider goes,
 and before Connect. Tests reproduce the defect on the unfixed code: the first server added selects

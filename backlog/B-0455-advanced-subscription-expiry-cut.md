@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: cosmetic
-Found: 2026-11-15, the B-0410 walk at a99ea598 (`w-dark-home.png` in the session scratchpad's `B-0410-qa/shots/`)
+Found: 2026-11-15, the B-0410 walk at cc91de1e (`w-dark-home.png` in the session scratchpad's `B-0410-qa/shots/`)
 Related: B-0410
 
 ## What happens
@@ -29,4 +29,4 @@ Probably older than B-0410; a fixed slot width likely.
 
 ## Done
 
-c9479aba..4e011395: the advanced footer's status column is as wide as its widest word (96 at least) and the provider name gives way; the phone's line keeps the word and lets the bar give way; the simple bar lets the name give way; a fit test covers the longest words in six locales at the three shells. Walked at 4e011395 on Windows: «expires on 10.2027» whole in English, Russian and German in the advanced panel and the simple bar. Other status words, a long name and the phone line need a subscription that sends them; the person's data has one with an expiry only.
+893161ca..d231b7ae: the advanced footer's status column is as wide as its widest word (96 at least) and the provider name gives way; the phone's line keeps the word and lets the bar give way; the simple bar lets the name give way; a fit test covers the longest words in six locales at the three shells. Walked at d231b7ae on Windows: «expires on 10.2027» whole in English, Russian and German in the advanced panel and the simple bar. Other status words, a long name and the phone line need a subscription that sends them; the person's data has one with an expiry only.

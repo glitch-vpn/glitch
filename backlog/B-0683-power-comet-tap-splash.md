@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: cosmetic
-Found: 2026-12-07, the person, on a Pixel 9 (Android 17), debug build of oss `dad812b9e`
+Found: 2026-12-07, the person, on a Pixel 9 (Android 17), debug build of oss `f66bd50af`
 Related: B-0620, B-0618
 
 ## What happens

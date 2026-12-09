@@ -23,7 +23,7 @@ to CLAUDE.md sections were repointed to the domain files on 2026-10-20 and stay 
 
 ## Done
 
-`1e9e581`: each rule written only with a landed example cited:
+`3880049`: each rule written only with a landed example cited:
 - §2.6, `ShellMode.frame`;
 - §3.5, the scope above `MaterialApp`, read by screens, with a kit widget taking the variant as a
   parameter;

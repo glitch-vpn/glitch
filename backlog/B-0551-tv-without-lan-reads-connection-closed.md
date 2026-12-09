@@ -3,7 +3,7 @@
 Domain: app-ui, design, copy
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-23, the walk of B-0473 phone to stick; again 2026-11-24 at oss dfca8321
+Found: 2026-11-23, the walk of B-0473 phone to stick; again 2026-11-24 at oss 453a6e0b
 Related: B-0473
 
 ## What happens

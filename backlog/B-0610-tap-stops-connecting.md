@@ -77,7 +77,7 @@ the phone and the stick (connect, tap or OK before it connects: it stops; no tun
 Base: oss at the commit this card lands on
 
 ## Done
-d02eaddb3 (design), dd0409b87 (copy), dbc228068, d4d002e89 — Connect takes a press while it connects on every look and hands it to `pressConnect`, which stops the attempt; only disconnecting takes no press; a screen reader hears «Cancel connection»; OK on the TV stops through the same button and Back is unchanged. A stop mid-handshake clears the recorded connection and a late return does not restore it (tested against a fake core that abandons a start).
+eb9539ab1 (design), f45eb2493 (copy), 77cb8e62a, 9b11706b5 — Connect takes a press while it connects on every look and hands it to `pressConnect`, which stops the attempt; only disconnecting takes no press; a screen reader hears «Cancel connection»; OK on the TV stops through the same button and Back is unchanged. A stop mid-handshake clears the recorded connection and a late return does not restore it (tested against a fake core that abandons a start).
 
 ## Cost
 - designer, Opus: two rounds (the states and the answers), 317k and 211k tokens.
@@ -85,4 +85,4 @@ d02eaddb3 (design), dd0409b87 (copy), dbc228068, d4d002e89 — Connect takes a p
 - fullstack, Sonnet: 176k tokens, 76 tool calls, 31 min; no review findings (the coordinator read the 20-line code diff).
 
 ## Walked
-2026-12-03, phone and stick: a tap (OK on the TV) while connecting stops the attempt on Glitch Dog, Power Comet and Play, no VPN left up; Back on the TV opens the exit dialog and the connect carries on. The dialog lacked «The VPN stays on.» while connecting, against TV127: 7caeb6437.
+2026-12-03, phone and stick: a tap (OK on the TV) while connecting stops the attempt on Glitch Dog, Power Comet and Play, no VPN left up; Back on the TV opens the exit dialog and the connect carries on. The dialog lacked «The VPN stays on.» while connecting, against TV127: f64122970.

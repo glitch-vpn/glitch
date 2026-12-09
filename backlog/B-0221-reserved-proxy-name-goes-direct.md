@@ -31,7 +31,7 @@ counting relay; `GLOBAL` is a Selector whose `Now()` is DIRECT.
 
 ## Done
 
-libglitchcore main e418544 (2026-10-21): mihomo's reserved names (DIRECT, REJECT, REJECT-DROP,
+libglitchcore main 4ced626 (2026-10-21): mihomo's reserved names (DIRECT, REJECT, REJECT-DROP,
 COMPATIBLE, PASS, PASS-RULE, GLOBAL, from `config.parseProxies` in the pinned mihomo) and the balancer's
 group tag are taken before any link is named; a unit test reads the names from mihomo itself and a smoke
 test proves traffic reaches the server for each. The app gets it with the core release (B-0104) and the

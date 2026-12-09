@@ -3,7 +3,7 @@
 Domain: vpn, platform
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-05, the B-0246 spike, read from libglitchcore main b642655 (not verified)
+Found: 2026-11-05, the B-0246 spike, read from libglitchcore main f5b74b8 (not verified)
 Related: B-0246
 
 ## What happens

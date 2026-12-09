@@ -28,7 +28,7 @@ The simple shell's rail has two items: it has no Info destination.
 
 ## Done
 
-eb6c6f8 (with the shared components' integration, b932f9f): the rail is 76 of icons with a tooltip beside each, items 56 with a 24 icon and a 1px right edge (K2); the simple shell has home and settings; the open state, its toggle and their goldens are gone. K2 still draws a 140 `sidebar-opened` variant on the pages: the card wins, and the pages go back to the design.
+eb6c6f8 (with the shared components' integration, ddac283): the rail is 76 of icons with a tooltip beside each, items 56 with a 24 icon and a 1px right edge (K2); the simple shell has home and settings; the open state, its toggle and their goldens are gone. K2 still draws a 140 `sidebar-opened` variant on the pages: the card wins, and the pages go back to the design.
 
 ## Done
 

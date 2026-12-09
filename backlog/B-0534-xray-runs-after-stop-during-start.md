@@ -33,14 +33,14 @@ start counts as running from its request to its goroutine's return. A stop that 
 start still waited for it found nothing to close and reported Disconnected, and the start then saw its
 generation ended and returned. In that window a caller told «disconnected» read the engine as running.
 The engine session now tracks its starts in flight by the generation they began under, and a stop
-reports Disconnected only once the starts it ended have returned (ce123b4). If a later start owns an
+reports Disconnected only once the starts it ended have returned (0d37675). If a later start owns an
 engine by then, the stop says nothing and that start reports for it; otherwise Disconnected goes out
-under the core's lock, so no Connected gets in front of it (e87345a). The same review found three more
+under the core's lock, so no Connected gets in front of it (464212a). The same review found three more
 orderings, all fixed in v0.2.34:
-- a sink registered during a start was replayed «Connected» for an engine with no instance (015cefb);
+- a sink registered during a start was replayed «Connected» for an engine with no instance (2fa693c);
 - a start announced Connecting before it counted itself, so a stop settling in the gap reported
-  Disconnected after it (c491a0a);
-- a replay landed on an engine still starting instead of the one up (e1b2102).
+  Disconnected after it (6529e34);
+- a replay landed on an engine still starting instead of the one up (74e4735).
 
 Before the fix, with 8 processes, the smoke test failed 4 of 960 runs on the xray-only composition and
 10 of 960 on the full one. The core's CI passed on its first run after it. The plugin changed only its

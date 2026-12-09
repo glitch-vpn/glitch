@@ -26,6 +26,6 @@ proxy: `tls` without `reality-opts`.
 Fixed with B-0667.
 
 ## Done
-libglitchcore v0.2.41 (`b6c8473`): a VLESS REALITY link without its public key is refused on both engines with its
-reason. In the app with B-0669's pin (plugin v0.2.43 over core v0.2.42, oss `c9e033f69`, 2026-12-07). Its cost is
+libglitchcore v0.2.41 (`ee0f109`): a VLESS REALITY link without its public key is refused on both engines with its
+reason. In the app with B-0669's pin (plugin v0.2.43 over core v0.2.42, oss `e8fbf88db`, 2026-12-07). Its cost is
 B-0667's.

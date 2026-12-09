@@ -49,7 +49,7 @@ regenerated; `flutter analyze` clean; areas `--check` and the named tests outsid
 Base: oss at the merge of B-0627
 
 ## Done
-ab07eca02 … 70708787a — on a touch shell App theme (choice rows with swatches), Interface scale («Aa» rows,
+ab07eca02 … 0fe9cf6a9 — on a touch shell App theme (choice rows with swatches), Interface scale («Aa» rows,
 written after the sheet has gone) and Mimic to app (its tiles, a confirm over the sheet) open in sheets; on
 the desktop Home style and Connect button stand inline and the drawers are gone, and Interface scale is a
 select that writes after its list closes; on the TV Connect button chooses in place (TV119, TV120). NM58,

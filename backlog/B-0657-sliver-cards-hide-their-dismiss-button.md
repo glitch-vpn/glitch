@@ -27,7 +27,7 @@ The centre's fix and its semantics test are on the B-0651 (d) centre branch (`no
 Not checked beyond the centre. A shared fix in `GlitchFocusGroup` (or the card component) would be the one place.
 
 ## Done, 2026-12-05
-0be80ca5: `GlitchInboxCard` is its own semantics boundary on the phone and the desktop (Dismiss, the action and Unread
+70f0f8b5: `GlitchInboxCard` is its own semantics boundary on the phone and the desktop (Dismiss, the action and Unread
 stay separate nodes), and on the TV the focused row reads the card's text while the action stays its own control; the
 notification centre and the TV history were the only sliver lists holding such cards. Built by Cursor's Grok (three
 rounds), reviewed by Gemini.

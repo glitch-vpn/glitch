@@ -18,4 +18,4 @@ Every icon-only button names its action, from a string in the six locales (the c
 
 ## Done
 
-189c253, a334f1d: `GlitchButton.icon` and `GlitchButton.secondaryIcon` take a required `semanticLabel` from `accessibility.*`, and `icon_button_semantics_test.dart` checks every icon-only button on the top bar, the container header and the empty list.
+9049caf, 41058a5: `GlitchButton.icon` and `GlitchButton.secondaryIcon` take a required `semanticLabel` from `accessibility.*`, and `icon_button_semantics_test.dart` checks every icon-only button on the top bar, the container header and the empty list.

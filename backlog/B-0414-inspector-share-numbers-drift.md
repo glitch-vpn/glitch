@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-14, M9's walk on the phone (oss 3f58f518)
+Found: 2026-11-14, M9's walk on the phone (oss 64454d3d)
 Related: B-0399, B-0339
 Milestone: B-0401 (M9)
 

@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-18, the B-0504 run (libglitchcore 18c9b2d)
+Found: 2026-11-18, the B-0504 run (libglitchcore 74b16b1)
 Related: B-0504, B-0505
 
 ## What happens
@@ -45,11 +45,11 @@ core only reads it through mihomo's config apply.
 
 2026-11-18: the race between mihomo's log level and its lookups is gone. The core sets mihomo's
 level to silent once, in `init()` of `internal/core/engine_mihomo.go`, and never writes it again;
-`silenceMihomoPrinter` went (libglitchcore 47fc769, with tests pinning the silent printer and the log
-bridge's own lines in 8cf8a4e, reviewed). mihomo's own `ApplyConfig` still writes the same level on
+`silenceMihomoPrinter` went (libglitchcore 331fe08, with tests pinning the silent printer and the log
+bridge's own lines in 5b41274, reviewed). mihomo's own `ApplyConfig` still writes the same level on
 every apply, so the write remains, but with an unchanged value. The level gates only mihomo's printer:
 every event still reaches the core's log bridge. A `-race -count=50 -cpu 1,2,4 -shuffle=on` loop over
-the mihomo tests ran clean, and CI on 8cf8a4e passed. It ships with the next core release.
+the mihomo tests ran clean, and CI on 5b41274 passed. It ships with the next core release.
 
 Still open: `emitLog` against its writer, and the tests that fail when repeated with `-count=N`.
 

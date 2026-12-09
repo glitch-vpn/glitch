@@ -20,4 +20,4 @@ refresh) (SP1, SP2). Whether a fold survives a restart is B-0050's answer.
 
 ## Done
 
-18d6e94-equivalent on oss 3b0684a..c6da8a6: the advanced home draws K12's servers table (groups by last use, servers by ping, the Automatic chip on groups of two or more, F18 menus shared with the picker, Update) and K5's details column (copy through the F1 icon button's copied state); a fold is stored per group (`providers.folded`, schema v13). Goldens advanced_home_{idle,connected}_{dark,light}. Not walked live. Follow-ups: B-0250, B-0253.
+18d6e94-equivalent on oss 56ae74e..ca60070: the advanced home draws K12's servers table (groups by last use, servers by ping, the Automatic chip on groups of two or more, F18 menus shared with the picker, Update) and K5's details column (copy through the F1 icon button's copied state); a fold is stored per group (`providers.folded`, schema v13). Goldens advanced_home_{idle,connected}_{dark,light}. Not walked live. Follow-ups: B-0250, B-0253.

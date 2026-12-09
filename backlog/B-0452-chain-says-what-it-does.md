@@ -36,4 +36,4 @@ The person approved both strings, 2026-11-14.
 
 ## Done
 
-bb2dd42e, 4ce8c025, ec1a318b: Route to's chain line says traffic goes through each server in order and exits at the last; a chain the engine cannot carry reads «Chain not supported by $engine»; the pages carry both. Walked at ec1a318b on the phone and Windows, 2026-11-15. The leftover `app.glitch.vpn.debug` bypass rule on the phone was deleted as the person asked.
+294fa134, 98aa1855, fee2838a: Route to's chain line says traffic goes through each server in order and exits at the last; a chain the engine cannot carry reads «Chain not supported by $engine»; the pages carry both. Walked at fee2838a on the phone and Windows, 2026-11-15. The leftover `app.glitch.vpn.debug` bypass rule on the phone was deleted as the person asked.

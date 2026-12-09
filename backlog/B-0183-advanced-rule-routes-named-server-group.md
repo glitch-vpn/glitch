@@ -27,4 +27,4 @@ Design: K16, K21, K24, K25; NP20–NP23, NM29–NM32, NP12/NM14 (Route to sectio
 Copy: merged (`settings.routing.route.*`, `settings.routing.ruleOutcome.route`, `settings.routing.namedInTable`).
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: tests that a named server, a group and a chain reach `VpnRouting` as the core expects on each engine, a missing target goes as block and is marked, an older core refuses nothing silently; migration validated to 29; drawn on each shell and the phone, goldens looked at; analyze clean; areas' tests green; a walk on d3c7fce1 routing one site to a named server and seeing it exit there.
-Base: oss at 5ff14be8
+Base: oss at 5d0bf71b

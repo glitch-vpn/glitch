@@ -99,7 +99,7 @@ Design: K15, NP15–NP17, NM17–NM22 exist on `design/cross-platform/screens-se
 Copy: merged (`settings.updates.*`); a missing string is reported, not written.
 Flows: from `dart run tool/areas.dart --files <changed>`; a Windows walk with a tunnel up (UC-03 needs elevation, so the person's session), and AF-02 on d3c7fce1 with the tunnel up.
 Done when: in the core, `CGO_ENABLED=0 go test -tags=with_gvisor ./internal/...`, the `no_xray` and `no_mihomo` matrix, the integration smoke with a subtest that a client without the login is refused and one with it fetches through a loopback proxy server, `go vet` of the root package; in the plugin, `flutter analyze` and `flutter test` with the example app exercising the call; in the app, tests with a fake relay for each route, migration validated to v30, goldens looked at; on d3c7fce1 and on Windows a download through a server with a tunnel up reaches the provider and the home shows no connection; a loopback scan during the relay shows one listener that refuses an anonymous client; the relay is opened with no session, with a tunnel up and with a proxy-mode session up (`connect(proxyPort:)` from the plugin's example), and in each the phone's `dumpsys connectivity` and the Windows adapter list show no interface or VPN network the relay made; a `connect`, a `disconnect` and a proxy-mode start during an open relay leave its download finishing.
-Base: oss at b12066f9.
+Base: oss at 96b70335.
 
 ## Simple mode, 2026-11-06
 
@@ -125,8 +125,8 @@ Goal: «Through a server» in Download updates works as K15, NP15–NP17 and NM1
 mode falls back to Auto through the owner's servers when a direct download is not available.
 Out of scope: the Windows walk with a tunnel up (B-0380); a proxy mode; any change to the core or the
 plugin.
-Domains: vpn (done: `VpnService.openRelay`, `ServerRelay`, `RelayFailure`, commit `9f0565f3`), data, app-ui.
-Base: oss at `9f0565f3` (data); app-ui builds on the merged data.
+Domains: vpn (done: `VpnService.openRelay`, `ServerRelay`, `RelayFailure`, commit `e61ec52f`), data, app-ui.
+Base: oss at `e61ec52f` (data); app-ui builds on the merged data.
 Copy: merged (`settings.updates.server`, `providerReset` with `$provider`, `ownReset`); a missing string is
 reported, not written.
 
@@ -207,7 +207,7 @@ fallback arrive; a kill of the app with a relay open leaves nothing listening.
 
 Released, by the coordinating session, on the person's word: libglitchcore `v0.2.15` (CI green on five jobs,
 release built), glitch_vpn_core_plugin `v0.2.16` (CI green, bindings regenerated from the released header
-and identical to the local ones), and this app's pin on `v0.2.16` (`9dd5cafd`), walked on d3c7fce1: a debug
+and identical to the local ones), and this app's pin on `v0.2.16` (`90a40394`), walked on d3c7fce1: a debug
 build over the last kept the configs, the server sheet pinged the provider at 25 ms, a connect through Auto
 reached `tun0` and disconnecting removed it.
 
@@ -226,12 +226,12 @@ reached `tun0` and disconnecting removed it.
   relay opens, carries a GET through a SOCKS server on xray, refuses a wrong login, closes, ignores a second
   close; the example app itself was not run (it relaunches elevated).
 - Reviewed by separate agents in each repository against that repository's own reviewer roles; their
-  findings are fixed. The core's commits are `7aee1ad`, `0838141` and `5a1fd41`, the plugin's `77a8001`,
-  `a1be12c` and `9a8ec9a`.
+  findings are fixed. The core's commits are `ecfa994`, `166a994` and `9b21e54`, the plugin's `c1a33d3`,
+  `17174f8` and `3d8d01b`.
 
 ## Done, 2026-11-09
 
-The app part is on `oss`, `9f0565f3` to `d0de13ca`: `VpnService.openRelay`, schema v30 and the stored
+The app part is on `oss`, `e61ec52f` to `86754e68`: `VpnService.openRelay`, schema v30 and the stored
 server, `ServerRelayRoutes`, the owner's pool and Simple mode's fallback, the resets in the writers'
 transactions, the third row, the server picker and NM19–NM22 with their goldens. `docs/map/vpn.md`,
 `data.md` and `app-ui.md` say what it now does.

@@ -25,7 +25,7 @@ Design: K13/K14 entry rows; NS8 and NP18 use F12 (536 wide, 504 body); NM27 uses
 Copy: none; reuse Language and the six existing native language names.
 Flows: Settings flow N, General and phone Interface; no runtime app flows.
 Done when: The page renders all three language-selection frames without errors; screenshots show the existing containers and six choices; the design index is regenerated and area coverage is checked.
-Base: oss at 08d88247c8b659fd273ade8029d284a8f0b707e3
+Base: oss at 47e97cc766fc4f0e7b53dad938ab9ee3e5fab17e
 
 ## Done
 

@@ -28,4 +28,4 @@ dependency bot in M10 keeps it there.
 
 ## Done
 
-core main a601712: mihomo v1.19.32, wireguard pinned to the gVisor stack, TUN processors as before, easytier and zerotier left out of release builds; CI vets the release tags (fd051be). The app follows with the pin (B-0087, B-0220).
+core main 18b9cfc: mihomo v1.19.32, wireguard pinned to the gVisor stack, TUN processors as before, easytier and zerotier left out of release builds; CI vets the release tags (f533794). The app follows with the pin (B-0087, B-0220).

@@ -36,7 +36,7 @@ is also the connected state itself, at rest, outside Reduce motion.
 
 The person chose the connected idle (q77, 2026-12-02): «Орбита», noting «Объединил бы орбиту и сбой» — the
 slow green orbit with the rare brand glitch over it.
-The design is approved and merged (599e38b4a); the variants not taken play in
+The design is approved and merged (f0f31d812); the variants not taken play in
 `design/explorations/B-0620-power-comet-connected-arrival.html` and `-connected-idle.html`.
 
 ## Card
@@ -62,7 +62,7 @@ pass; `dart run tool/merge_task.dart <branch> --dry-run` passes; the frame cost 
 Base: oss at the commit this card lands on
 
 ## Done
-b2e47f779, dcccfa316 — `PowerCometLook` runs the comet while connecting and reconnecting, arrives with
+965786ac9, 56083ff87 — `PowerCometLook` runs the comet while connecting and reconnecting, arrives with
 Импульс, and while connected orbits slowly with the brand glitch over the button every 6–9 s; nothing
 runs under Reduce motion; the numbers are `GlitchMotion` tokens; the orbit ticks on a 33 ms timer, below
 vsync. The glitch is painted in the look from the design's steps, not through `GlitchAnimator`, which

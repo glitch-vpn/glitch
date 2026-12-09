@@ -58,13 +58,13 @@ Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum che
 - Weight: 1.07 GiB packed (B-0647).
 
 ## Decision, 2026-12-08 (the person, q129–q137)
-- **A new repository, `glitch-vpn/glitch`, whose history starts at oss's first commit.** `230dc9eb0` (2 Aug 2026,
+- **A new repository, `glitch-vpn/glitch`, whose history starts at oss's first commit.** `f91f18438` (2 Aug 2026,
   the commit that deleted the old client's obfuscated secrets) becomes the root: the 169 commits of the proprietary
   client before it go, the 3,550 after it stay with their dates and messages. Every hash changes; filter-repo rewrites
   the ones in commit messages, and one last commit maps the ones the cards and docs cite.
   Weighed: right. GitHub keeps unreachable commits and pull-request refs inside a repository, readable by hash and
   not removable by its owner, so a rewrite inside `glitch-client` would not remove the old client's keys, and those
-  cannot be rotated (the Play Store client is out of the person's hands). All 3,550 commits descend from `230dc9eb0`
+  cannot be rotated (the Play Store client is out of the person's hands). All 3,550 commits descend from `f91f18438`
   with no merge, and its tree (512 files) holds no key, address or key-like string.
 - **Every author and committer becomes the person's GitHub noreply address** (`--mailmap`), and this checkout's
   `user.email` is set to it. Weighed: right; the personal address would be public for good, and the rewrite changes
@@ -140,7 +140,7 @@ Run on this machine, read-only, over every branch: gitleaks 8.30.1 (checksum che
 
 ## Decision, 2026-12-08 (the person, on the rewrite's dry run)
 The dry run (`scratchpad/rewrite/`, scripts for the app and the public repositories, proved on mirror clones) found what
-the audit missed. Corrected: the tree of `230dc9eb0` is not clean — `link_parser_test.dart` held a real provider VLESS
+the audit missed. Corrected: the tree of `f91f18438` is not clean — `link_parser_test.dart` held a real provider VLESS
 config (a client UUID, hosts and a Reality key, on the person's own API, no longer live), and `import_link_test.dart` an
 Incy subscription URL with its token. Also a second AmneziaWG address, home paths in two cards, the PC's name, and
 `android/app/glitch_vpn.lnk` holding a home path, the machine's name and a Windows SID.

@@ -27,4 +27,4 @@ for UDP, retrying on the pair's collision only), and the tests no longer flake.
 
 ## Done
 
-core main 74a5b75: The test harness and the one Windows test pick ports through `internal/loopbackport`, which a UDP exclusion block cannot exhaust; the core itself no longer picks a port since the in-process bridges. Reviewed with the core's style and safety briefs.
+core main 2c8d8e9: The test harness and the one Windows test pick ports through `internal/loopbackport`, which a UDP exclusion block cannot exhaust; the core itself no longer picks a port since the in-process bridges. Reviewed with the core's style and safety briefs.

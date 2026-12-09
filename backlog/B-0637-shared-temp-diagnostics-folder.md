@@ -52,7 +52,7 @@ reaches a target).
 Base: oss at the commit this card lands on
 
 ## Done
-8059eff77 — shared reports live under `getApplicationCacheDirectory()/diagnostics`, the app's own folder on every platform (on Windows `%LOCALAPPDATA%\<company>\<product>`); a folder that cannot be emptied is left. Walked on Windows: `%TEMP%\diagnostics` kept its file through a start and a share.
+69a4a452e — shared reports live under `getApplicationCacheDirectory()/diagnostics`, the app's own folder on every platform (on Windows `%LOCALAPPDATA%\<company>\<product>`); a folder that cannot be emptied is left. Walked on Windows: `%TEMP%\diagnostics` kept its file through a start and a share.
 
 ## Cost
 - fullstack, Sonnet: 122k tokens, 40 tool calls, 10 min; no review findings.

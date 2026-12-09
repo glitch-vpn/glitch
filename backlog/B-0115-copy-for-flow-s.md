@@ -26,4 +26,4 @@ Design: flow S frames SS*, SP*, SM* and the cards K5, K8, K9, K11, K12 on «Cros
 Copy: as above. The person has handed this run of milestones over: the draft goes in as written, and the EN/RU list is kept for their next review.
 Flows: none.
 Done when: `dart run slang` leaves the tree unchanged after the commit; `flutter analyze` clean; the goldens the strings move are listed (not redrawn); the EN/RU table is in the report.
-Base: oss at aff1bd4f
+Base: oss at 17cce4e9

@@ -22,10 +22,10 @@ The core splits host and port at the last colon and honours brackets (`net.Split
 
 ## Done in the core, 2026-10-28 (unreleased)
 
-libglitchcore 7cac7a1 (local main, not pushed): `serverinfo`, the xray and the mihomo builders split a
+libglitchcore fa5d69d (local main, not pushed): `serverinfo`, the xray and the mihomo builders split a
 legacy payload's host and port with `net.SplitHostPort`; tests with the IPv6 and an IPv4 payload. Comes
 to the app with the next core and plugin release.
 
 ## Done
 
-Released in core v0.2.5, plugin v0.2.5; the app pins it (85f24710).
+Released in core v0.2.5, plugin v0.2.5; the app pins it (9f40d411).

@@ -21,5 +21,5 @@ through `Isolate.run` (as the pick and the ping do) or read a state the core pub
 
 ## Done
 
-Core v0.2.3 (d8b56d1) answers which engine runs without its lock; plugin v0.2.3 (b8fb208) starts the
+Core v0.2.3 (cdceb3a) answers which engine runs without its lock; plugin v0.2.3 (6176075) starts the
 engine through `Isolate.run`.

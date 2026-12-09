@@ -19,10 +19,10 @@ the tabs), then the code. The outcome words are the engine's (kept as the field 
 
 ## Done
 
-b3845538 adds `inspector.noConnections` in six locales; 34084ad7 filters the records by outcome (`InspectorFilter`:
+d007b4d2 adds `inspector.noConnections` in six locales; 9e61bfc3 filters the records by outcome (`InspectorFilter`:
 All, direct, proxy, reject; All through the rules filter's key, the engine words as it writes them), with the
 empty line under the kept head, Share handing over what the tab and search show, and the tab back at All on
-reopen; 360e3270 writes All capitalised on the pages. In review, 95180d9d holds both Info toolbars' controls to
-one `infoToolbarControlHeight` (the logs and the inspector each had their own 32), and 66652ff3 makes the
+reopen; e213824b writes All capitalised on the pages. In review, 7a49860d holds both Info toolbars' controls to
+one `infoToolbarControlHeight` (the logs and the inspector each had their own 32), and 2db703f6 makes the
 pages' `outcomeOf` leave the core's plumbing (dns-out, exitecho) under All only, as the app already did,
 drawn strong-muted.

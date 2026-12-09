@@ -9,7 +9,7 @@ Related: B-0575, B-0578, B-0579
 ## What happens
 
 B-0575 stopped the GLITCH wordmark in the TV's lead column on every TV (`GlitchAnimator` with
-`animate: false` in `lib/app/shell/tv_lead_head.dart`; `<LogoText still />` in K32, 975ade5e), on the
+`animate: false` in `lib/app/shell/tv_lead_head.dart`; `<LogoText still />` in K32, c4231985), on the
 reading that it cost the stick a frame. B-0578 found that the cost is the stick's whole-page raster,
 not the wordmark's drawing. The person, 2026-11-25: stopping it everywhere was a mistake; it runs again
 on every TV now, and B-0579 decides later where it stands still.
@@ -31,7 +31,7 @@ Domains: app-ui — `tv_lead_head.dart` lets its `GlitchAnimator` run and its co
 is the top bar's wordmark and seed; design — K32's `TvLeadHead` draws `<LogoText />`, and the `still`
 option of `LogoText` in `design/cross-platform/kit-shell.jsx` goes, having no other user.
 Contract: none — the same `GlitchAnimator` the top bar runs.
-Design: K32 (`design/cross-platform/cards/K32-tv-shell.jsx`), as it was before 975ade5e; then
+Design: K32 (`design/cross-platform/cards/K32-tv-shell.jsx`), as it was before c4231985; then
 `python -I tool/design/design_index.py`.
 Copy: none.
 Flows: AF-01/shells, AF-02/connect (walked later with the TV fixes).
@@ -40,19 +40,19 @@ Done when: `flutter analyze` clean; `dart run tool/areas.dart --check` passes; t
 `test/features/home/tv/tv_home_idle_test.dart` pins what is true now (the wordmark asks for frames at
 rest, a running name waits on its timers between slides), not the old contract; goldens that moved are
 looked at and redrawn only where the wordmark moved them.
-Base: oss at 782d333a.
+Base: oss at 147db029.
 
 ## Done
 
-9a1e52f4 (K32 draws `<LogoText />`; `LogoText` lost its `still` option; the K32 rules and the design
+fc85a7b3 (K32 draws `<LogoText />`; `LogoText` lost its `still` option; the K32 rules and the design
 skill's TV area say the mascot's cycle is the only motion of the focus at rest, not the only motion),
-3fa207b6 (`tv_lead_head.dart`'s `GlitchAnimator` runs; `docs/map/app-ui.md` says the wordmark animates
+125c9584 (`tv_lead_head.dart`'s `GlitchAnimator` runs; `docs/map/app-ui.md` says the wordmark animates
 on every home; `tv_home_idle_test.dart` pins one ticker at rest for the wordmark, a second for the
 focused mascot's cycle, and none added by a running name while it waits, with its precondition
-checked), ebf9fd7a (112 TV goldens, 28 subjects in four themes, changed only inside the wordmark's
+checked), ed9b8cb6 (112 TV goldens, 28 subjects in four themes, changed only inside the wordmark's
 line: the review's pixel diff of all 112 found every changed pixel in x 138–266, y 36–67; three runs
 drew the same frames). Every commit analyzed and passed the areas check; the whole suite passed at
-ebf9fd7a (6878 tests). Not walked on the stick yet: it goes with the TV fixes' walk.
+ed9b8cb6 (6878 tests). Not walked on the stick yet: it goes with the TV fixes' walk.
 
 ## Cost
 

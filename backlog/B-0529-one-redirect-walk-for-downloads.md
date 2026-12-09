@@ -8,7 +8,7 @@ Related: B-0527
 
 ## What happens
 
-`lib/data/net/subscription_client.dart:98-103, 130-231, 234-264, 284-290` and `lib/data/geo/geo_transport.dart:103-108, 204-325, 333-370, 414-419` each carry the redirect loop (`routeMayCarry` per hop, `redirectTarget` against the origin, five hops, draining under the stall timeout), a capped body read with stall and total deadlines, the error-to-`TransportFailure` switch and the User-Agent. Six commits changed both the same way (a9b09648, d9c390eb, e7b6bf3e, 18fe0dad, 33259cdb, c44593ac); one reached geo only: d055d5bb sends the stored ETag and Last-Modified to every hop, while the subscription still sends them on the first hop only, its comment arguing the opposite.
+`lib/data/net/subscription_client.dart:98-103, 130-231, 234-264, 284-290` and `lib/data/geo/geo_transport.dart:103-108, 204-325, 333-370, 414-419` each carry the redirect loop (`routeMayCarry` per hop, `redirectTarget` against the origin, five hops, draining under the stall timeout), a capped body read with stall and total deadlines, the error-to-`TransportFailure` switch and the User-Agent. Six commits changed both the same way (3c5b6062, 4f787aa8, 53b6073a, 1b659b56, 20533d2d, 77ccfea7); one reached geo only: 578f1ae4 sends the stored ETag and Last-Modified to every hop, while the subscription still sends them on the first hop only, its comment arguing the opposite.
 
 ## What should happen
 

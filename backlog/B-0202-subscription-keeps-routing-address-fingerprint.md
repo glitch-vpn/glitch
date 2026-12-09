@@ -43,4 +43,4 @@ Base: oss at the commit that added this section.
 
 ## Done
 
-Schema v10 (02d5428): the subscription keeps the last autorouting address, a provider its own fingerprint, and the settings the ids a connect handed the core; the connect passes the provider's fingerprint where the engine lists it (871199a). Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.
+Schema v10 (d916975): the subscription keeps the last autorouting address, a provider its own fingerprint, and the settings the ids a connect handed the core; the connect passes the provider's fingerprint where the engine lists it (e3e78cd). Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.

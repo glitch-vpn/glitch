@@ -26,8 +26,8 @@ Phone: remove a rule (Undo), or trigger a failure with a long message such as `n
 
 ## Evidence
 
-- `bd2f63e1` and `c9d6ea13` (2026-11-05) drew F8's toast on one line with the action and the dense × at
-  the right; `df732850` (2026-10-21) had the action under the text. `docs/map/design.md` makes the pages
+- `d9b09046` and `b68bc3b9` (2026-11-05) drew F8's toast on one line with the action and the dense × at
+  the right; `3d90b9ad` (2026-10-21) had the action under the text. `docs/map/design.md` makes the pages
   the drawing, and the pages' F8 now says «one line» and «at the right the action … and after it the ×»,
   so this goes back to design first.
 - `GlitchToast`: the message is `Text(maxLines: 1, softWrap: false, overflow: ellipsis)` in a

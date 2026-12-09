@@ -3,7 +3,7 @@
 Domain: repo
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-24, the QA walks of B-0473 (parts 2b-ii and 3b at dfca8321, part 3a-ii at aff1140d)
+Found: 2026-11-24, the QA walks of B-0473 (parts 2b-ii and 3b at 453a6e0b, part 3a-ii at c0a70dcf)
 Related: none
 
 ## What happens

@@ -26,4 +26,4 @@ The person's report, 2026-11-14.
 
 ## Done
 
-dc1e0e89, 6d2b408a: the header's logo is drawn at K1's size, 20 from the left and centred in the bar, on the desktop and the phone; 277 goldens moved inside the logo's box only. Walked at 6d2b408a on the phone and Windows, measured.
+dc5a6ff4, 370fe28f: the header's logo is drawn at K1's size, 20 from the left and centred in the bar, on the desktop and the phone; 277 goldens moved inside the logo's box only. Walked at 370fe28f on the phone and Windows, measured.

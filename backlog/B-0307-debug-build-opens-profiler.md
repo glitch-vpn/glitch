@@ -26,5 +26,5 @@ Out of scope: the core's own `maybeStartPprof`.
 Domains: vpn (the plugin, `glitch-vpn/glitch_vpn_core_plugin`).
 Contract: the plugin reads a `--dart-define=GLITCH_PPROF_ADDR=<host:port>` and sets the variable only when it is given; its README says how.
 Design: none. Copy: none. Flows: none.
-Done when: in the plugin, `flutter analyze` and `flutter test` green, the README updated, a commit on a branch in the plugin's checkout off `main` 333d5db; not pushed (the coordinator reviews, pushes and tags).
-Base: plugin main at 333d5db
+Done when: in the plugin, `flutter analyze` and `flutter test` green, the README updated, a commit on a branch in the plugin's checkout off `main` 86f9941; not pushed (the coordinator reviews, pushes and tags).
+Base: plugin main at 86f9941

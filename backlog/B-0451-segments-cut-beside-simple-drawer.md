@@ -3,7 +3,7 @@
 Domain: app-ui, design
 Kind: defect
 Weight: cosmetic
-Found: 2026-11-14, the B-0448 walk at b4035140
+Found: 2026-11-14, the B-0448 walk at fb93863c
 Related: B-0448, B-0442
 
 ## What happens
@@ -52,4 +52,4 @@ Base: oss at the brief
 
 ## Done
 
-036b6b04: in the simple shell the drawer strip narrows only the home; every other page stays whole under the drawer. Walked at ec1a318b on the phone and Windows, 2026-11-15.
+67978128: in the simple shell the drawer strip narrows only the home; every other page stays whole under the drawer. Walked at fee2838a on the phone and Windows, 2026-11-15.

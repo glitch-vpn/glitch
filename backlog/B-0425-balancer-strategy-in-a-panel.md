@@ -21,6 +21,6 @@ strategies as choice rows (each with its one-line description if the pages give 
 
 ## Done
 
-ba2a1dae: each engine's strategy row opens a drawer or sheet with the strategies as choice rows, a pick applying at
-once; the dropdown and the phone's open-in-place row are gone. cf4fc391 (the F18/F19 generators), d717a6ea (flow N:
-one pair of Mode descriptions), 29641388 (the digest), 631ad9e4 (a stale doc).
+5f09d6a7: each engine's strategy row opens a drawer or sheet with the strategies as choice rows, a pick applying at
+once; the dropdown and the phone's open-in-place row are gone. be29ec34 (the F18/F19 generators), 61876a2d (flow N:
+one pair of Mode descriptions), cfa3037a (the digest), 9e6bf559 (a stale doc).

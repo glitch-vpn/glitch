@@ -39,7 +39,7 @@ Base: oss at the commit that added the public cards' sections.
 
 ## Done
 
-edf0d4e to c14cc5d. The refresh skipped a switched-off group's carrier only after the first round; two
+1490841 to a54d0ae. The refresh skipped a switched-off group's carrier only after the first round; two
 reviews then found that the skipped response's validators made a re-enabled group keep stale rules
 behind a 304, and that a group switched off during the fetch still took the profile. The switch is now
 read inside the write's transaction, a set-aside carrier keeps the stored validators, and a store that

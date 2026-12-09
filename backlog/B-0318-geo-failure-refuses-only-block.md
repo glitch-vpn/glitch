@@ -22,4 +22,4 @@ file is missing refuses the connect; only a user's `direct` rule is left out and
 
 ## Done
 
-fd479c71 on oss. The marks are drawn by B-0021.
+7055e45c on oss. The marks are drawn by B-0021.

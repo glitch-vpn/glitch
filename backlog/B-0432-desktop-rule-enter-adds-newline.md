@@ -9,7 +9,7 @@ Related: B-0401, B-0427
 ## What happens
 
 Settings › Routing on the advanced desktop: the always-open input row has no Add control and adds on
-Enter (`onSubmitted`). Its value field is a `GlitchFieldType.config`, multi-line since 2b1a070b (to show a
+Enter (`onSubmitted`). Its value field is a `GlitchFieldType.config`, multi-line since 36b50db9 (to show a
 long value whole), so a real Enter or Ctrl+Enter from a hardware keyboard inserts a newline and nothing
 is added — for every type and every action, Server included. Rules can be added on the desktop only
 through the Text editor, or by editing an existing row. The tests drive
@@ -50,4 +50,4 @@ Base: oss at the coordinator's brief
 
 ## Done
 
-ba42c214..b55cd873: the desktop adds and edits a rule in a drawer holding the phone's form, the input row deleted; a value never holds a line break and Enter adds on the desktop; `showRouteTo` deleted. Walked on the M9 walk at d653cd77 (phone and Windows, 2026-11-14): each Action, Server through Route to, by app, edit, delete, Enter, Server without a target. The process step's list sitting in half the drawer went to B-0447.
+7caeda6a..af6bf773: the desktop adds and edits a rule in a drawer holding the phone's form, the input row deleted; a value never holds a line break and Enter adds on the desktop; `showRouteTo` deleted. Walked on the M9 walk at d2ca2b6a (phone and Windows, 2026-11-14): each Action, Server through Route to, by app, edit, delete, Enter, Server without a target. The process step's list sitting in half the drawer went to B-0447.

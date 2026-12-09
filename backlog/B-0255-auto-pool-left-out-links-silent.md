@@ -27,7 +27,7 @@ listing the left-out servers (flag, name, K8 protocol line). Copy approved (т55
 
 ## Done
 
-784920e9, 4ef83e4d, 20f44247: under Auto across all providers, the picker (drawer, sheet) and the advanced
+dcbfa0bf, 4ef1df98, 989bd82a: under Auto across all providers, the picker (drawer, sheet) and the advanced
 table draw «N servers left out» under the Auto row, collapsed, opening to the left-out servers; no line
 when the pool's engine carries every link. The set is the connect's own (`connectPoolFor` then
 `narrowToEngine`, over the build's engines), and the Auto caption names the strategy of that same engine.

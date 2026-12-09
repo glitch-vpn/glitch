@@ -3,7 +3,7 @@
 Domain: data
 Kind: defect
 Weight: blocks a release
-Found: 2026-11-16, the TV stick walk of B-0468 (qa), oss c821fd57, a fresh install of `io.github.glitchvpn.debug`
+Found: 2026-11-16, the TV stick walk of B-0468 (qa), oss 5b0276c3, a fresh install of `io.github.glitchvpn.debug`
 Related: B-0468, B-0469
 
 ## What happens
@@ -27,7 +27,7 @@ Fresh install on the stick (Android TV 10, 1 GB), start, add a config.
 
 ## Done, 2026-11-16
 
-b81e3c5e: the key read waits `databaseKeyReadTimeout`, 60 s, because drift's `LazyDatabase` keeps a failed
+80ad0bc3: the key read waits `databaseKeyReadTimeout`, 60 s, because drift's `LazyDatabase` keeps a failed
 open for the life of the process. A channel that never answers still ends in `DatabaseKeyUnavailable`.
 A fake keystore answering after 15 s reproduced the failure first, under `fakeAsync`. `test/data/db` passes
 149 tests. Read from the code, a failed save is not silent: configs show «N could not be saved» and

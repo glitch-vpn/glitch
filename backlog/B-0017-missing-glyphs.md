@@ -52,11 +52,11 @@ Flows: none; UC-01 and UC-02 only if a golden moves.
 Done when: `ls assets/icons_src/<name>.svg` finds all 23; `flutter analyze` is clean; `flutter test
 test/core/ui/icon_ink_test.dart test/core/ui/app_icons_test.dart test/core/theme test/golden` passes
 with no golden redrawn; `dart run tool/areas.dart --check` passes.
-Base: oss at 62d3fcf
+Base: oss at 6ef88ce
 
 ## Done
 
-`5128d9a` — the 23 vectors, Material Symbols Rounded filled, proved against nine glyphs the set already
+`040f498` — the 23 vectors, Material Symbols Rounded filled, proved against nine glyphs the set already
 had; the font and `glitch_icons.g.dart` rebuilt; `NOTICE` counts the 117 files and names the 23.
 Verified on the merged commit: `flutter analyze` clean, the whole suite passing (1249), no golden
 redrawn, the 23 measured by a throwaway copy of the ink test (B-0055), and `probe_page.py` finding

@@ -3,7 +3,7 @@
 Domain: app-ui, platform
 Kind: defect
 Weight: blocks a release
-Found: 2026-12-07, the person, walking B-0678 on a Pixel 9 (Android 17), debug build of `603a0c875`
+Found: 2026-12-07, the person, walking B-0678 on a Pixel 9 (Android 17), debug build of `063f793e8`
 Related: B-0073, B-0140, B-0399, B-0678
 
 ## What happens
@@ -55,13 +55,13 @@ Flows: from `dart run tool/areas.dart --files` on the changed paths.
 Done when: tests that Share writes every visible line to the file through the redactor and hands the file over, that
 Copy keeps the newest lines under the limit, and that neither runs the join on the UI thread for a full buffer; the
 area tests and `flutter analyze` pass; the cut's cause is named with its evidence.
-Base: oss at `2bdc3046a`.
+Base: oss at `68c87c5d1`.
 Weighed (the coordinator on Copy): a clipboard is for a few lines, not a 2000-line log — Share as a file carries the
 whole one; keeping the newest lines is right because a log is read from its end, and Copy saying nothing new avoids a
 string for a corner case, since Share is where a whole log goes.
 
 ## Done
-`a6ff28d8c..1ad669294` on oss, merged 2026-12-07. Info › Logs and the Routing Inspector hand a share over as a UTF-8
+`6389a53db..5c0abc7a7` on oss, merged 2026-12-07. Info › Logs and the Routing Inspector hand a share over as a UTF-8
 `.txt` file (`glitch-logs-<UTC>.txt`, `glitch-routes-<UTC>.txt`) through `lib/core/utils/share_cache.dart`, which
 the diagnostics report uses too; every line is redacted on the way, as before. Copy keeps the newest whole lines
 within 64 KB of UTF-8 (`clipboardCopyByteLimit`) and stays off when the newest line alone does not fit. A full buffer

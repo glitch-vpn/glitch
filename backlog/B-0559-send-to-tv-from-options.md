@@ -32,7 +32,7 @@ Builds on B-0473's Send to TV step (AM24, AM25) and the one QR scanner. Design f
 
 ## Design drawn and approved, 2026-11-24
 
-731c757b..8cdd905d (designer, Opus, about 385k tokens, 123 calls, 14 minutes), approved by the person:
+4b85ae90..3c9e87f9 (designer, Opus, about 385k tokens, 123 calls, 14 minutes), approved by the person:
 - **Where:** an own server's menu reads Rename, Share, Send to TV, Delete (SM23, SS16, SP13); a
   subscription's reads Account, Support, Details, Send to TV, Delete (AM13, AS11, AP9). F18's provider
   and server kinds carry it, and the tablet's shared menu picks it up.
@@ -60,7 +60,7 @@ television's menus are unchanged; the tablet's take `onSendToTv` when B-0478 bui
 
 ## Merged, 2026-11-24
 
-c75628c3..e4daf369. The whole suite passed (6812); every commit passes analyze and the areas check.
+3c617e8d..fe8253a8. The whole suite passed (6812); every commit passes analyze and the areas check.
 - **Reviews:**
   - domain-reviewer (Opus, high): one blocking (the options' step was invisible to the one router, because the
     scan wrapper was a second mechanism; a camera link from outside lost the chosen config), with

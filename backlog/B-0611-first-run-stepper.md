@@ -59,7 +59,7 @@ Copy: drafted on the frames; the copywriter writes the locales with the code.
 Flows: none yet.
 Done when: the frames exist with their rules, marked proposals; a live page if the stepper moves; the design
 index regenerated; renders for the questions page.
-Base: oss at 7c3c9cfe6
+Base: oss at 77a84e505
 
 ## Decisions, 2026-12-03
 - q85: the stepper as drawn (its own page, three steps, the 200 ms crossfade of K7).
@@ -117,7 +117,7 @@ by the coordinator.
 Base: oss at the commit this card lands on
 
 ## Merged and walked, 2026-12-04
-Merged at 166055af4 (10 commits: the permission screens, the stepper, one plate mark and tablet column, a
+Merged at 3b88e53af (10 commits: the permission screens, the stepper, one plate mark and tablet column, a
 declined consent ending the connect). Walked on the phone with a fresh package (`io.github.glitchvpn.firstrun.debug`):
 the disclosure, Not now and Back, a declined dialog with no second one, the rationale's schedule and «Don't ask
 again», the Settings row — passed. Open:
@@ -130,7 +130,7 @@ again», the Settings row — passed. Open:
   installed there).
 
 ## Done
-e34ba6120 (the contract), a43c762eb (copy), 166055af4 batch (the permission screens, the stepper, one mark and column, a declined consent ending the connect), 304613dbd (Skip on a fresh database), 29a2422fc and fa676ddf9 (the TV disclosure's D-pad and rounded facts). Walked on the phone and the stick with fresh packages: the stepper, Skip, an import-link launch, the disclosure with Not now, Back and a declined dialog, the rationale's schedule, the Settings row. The rationale's text is rewritten with B-0651's copy (notifications now carry more than the status).
+7f1570db6 (the contract), 8bafe8825 (copy), 3b88e53af batch (the permission screens, the stepper, one mark and column, a declined consent ending the connect), bdab58fbe (Skip on a fresh database), 82702b7b3 and d3ab92463 (the TV disclosure's D-pad and rounded facts). Walked on the phone and the stick with fresh packages: the stepper, Skip, an import-link launch, the disclosure with Not now, Back and a declined dialog, the rationale's schedule, the Settings row. The rationale's text is rewritten with B-0651's copy (notifications now carry more than the status).
 
 ## Cost
 - designer, Opus: three rounds (stepper and permissions; answers; copy fix).

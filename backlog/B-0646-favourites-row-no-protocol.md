@@ -31,10 +31,10 @@ Flows: the sections `dart run tool/areas.dart --files <changed files>` names.
 Done when: a widget test shows a Favourites row with its protocol (it fails before the fix) on the phone and
 the desktop list; goldens that move redrawn and read; `flutter analyze` clean; `tool/merge_task.dart <branch>
 --dry-run --goldens` passes.
-Base: oss at 7c3c9cfe6
+Base: oss at 77a84e505
 
 ## Done
-88cfcf457 (design: K11, K33, K42's search rows), c91391bfd, 7c658c71b — the design had put the provider in the protocol line's place; the person wanted both. A Favourites row (and the all-servers search) reads the provider, 8 px, then the protocol line; the provider gives way to an ellipsis, the protocol stays whole. Phone, desktop list and TV; the table keeps its protocol column.
+28be0fe00 (design: K11, K33, K42's search rows), 74ccc0aff, 5dade0312 — the design had put the provider in the protocol line's place; the person wanted both. A Favourites row (and the all-servers search) reads the provider, 8 px, then the protocol line; the provider gives way to an ellipsis, the protocol stays whole. Phone, desktop list and TV; the table keeps its protocol column.
 
 ## Cost
 - fullstack, Sonnet: 132k tokens, 75 tool calls, 27 min.

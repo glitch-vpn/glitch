@@ -34,7 +34,7 @@ TLS-отпечаток» — «Interval» replaces the pages' «Refresh» (q44);
 
 ## Done
 
-4b9a90b..1c54fc0: a subscription's details (AS12, AP10, AM14) from the provider menu's «Details» and
+806c46a..aabd885: a subscription's details (AS12, AP10, AM14) from the provider menu's «Details» and
 under step 4 (without Servers): the address masked past the host, read from the store only to show or
 copy; Servers; Updated with refresh now (gone from the menu and K11's summary, which gains the server
 count); Interval (`setRefreshInterval`); the routing profile and its resolvers; the provider's TLS

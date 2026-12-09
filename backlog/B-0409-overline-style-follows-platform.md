@@ -20,7 +20,7 @@ platform's own text theme changes nothing: the same pixels on Android, Windows a
 
 ## How to see it
 
-Diff `left_out_advanced_dark.png` before and after fa1daeb1.
+Diff `left_out_advanced_dark.png` before and after 75d31f22.
 
 ## Notes
 
@@ -30,4 +30,4 @@ Find which property (letter spacing, height, font features, the fallback family)
 
 Not a defect. No token style takes anything from the platform: every role resolves to the same style and
 box under Android, Windows and iOS (15ed56e0 holds it with a test per role). `left_out_advanced_*` were
-stale since f2b2360d upper-cased the table head and were redrawn by fa1daeb1 for another reason.
+stale since 92790567 upper-cased the table head and were redrawn by 75d31f22 for another reason.

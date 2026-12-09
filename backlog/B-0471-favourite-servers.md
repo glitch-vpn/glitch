@@ -41,11 +41,11 @@ Done when:
 - migration tests from the previous version;
 - tests that a favourite survives a refresh that keeps the server, and goes with a refresh that drops it;
 - `flutter analyze` is clean, and the data tests that `tool/areas.dart` names pass.
-Base: oss at e147678a.
+Base: oss at de6680eb.
 
 ## Phone and desktop drawn, 2026-11-17
 
-f4d3313f..69f0ef04, with B-0472's «Check ping»:
+892f2f7d..51a05fa7, with B-0472's «Check ping»:
 - F1's two-position icon button (☆/★) and F18's «Server options» menu;
 - K10–K12 with the Favourites group after Auto;
 - flow S steps 16–20: SS9–SS13, SP1 and SP7–SP10, SM14–SM18.
@@ -79,7 +79,7 @@ press; unstarring the last favourite keeps the row until the list is left; «No 
 group, inert. K12: server column 208, an actions cell of 64 (★ 24, gap 8, ⋮ 32), 648 in all, rename
 span 536; ★ and ⋮ show under the pointer and in focus, a favourite's ★ at rest; the Favourites group has
 no reset, chip or ⋮, its `pulse` is Ping all. «Check ping» loads the 3-bar loader in the row's ping slot
-without re-sorting. Flow S steps 16–20 (SS9–SS13, SP1, SP7–SP10, SM14–SM18). The digest is a39af1d7;
+without re-sorting. Flow S steps 16–20 (SS9–SS13, SP1, SP7–SP10, SM14–SM18). The digest is 6f3eac8a;
 the pages win where they disagree.
 Copy: visible labels for the menu's three items; the `accessibility.*` keys stay the ★'s screen-reader
 labels.
@@ -90,10 +90,10 @@ on the phone the same by tap and long press.
 Done when: goldens of the frames each run draws in the four themes; widget tests of starring from the
 row and the menu, the last unstar, «No favourites» and one-server ping; `flutter analyze` clean; the tests
 `tool/areas.dart` names pass; the style-reviewer run.
-Base: oss at a39af1d7.
+Base: oss at 6f3eac8a.
 
 For the design: «Check ping» names one server's ping in the menu and Ping all in K12's provider group
-tooltip, while Favourites' group says «Ping all» (the digest sync, a39af1d7).
+tooltip, while Favourites' group says «Ping all» (the digest sync, 6f3eac8a).
 
 ## Decided, 2026-11-17
 
@@ -101,14 +101,14 @@ The person: on the phone, own servers' rows carry no ⋮; their options open by 
 provider's servers' do, so SM10's caption is not cut. The desktop keeps its ⋮. The pages change first;
 the phone run builds on them.
 
-For the design (the digest sync, e4109438): K11's rule on a choice that is not Home (Route to, K16)
+For the design (the digest sync, 42819e37): K11's rule on a choice that is not Home (Route to, K16)
 still gives an own server «⋮ с опциями своих конфигов», and the comment above `ROW_ACTION_GAP` still
 speaks of the Auto row's empty slot; F18 for a server lists Rename and Share, while the app keeps Delete
 last in an own server's menu.
 
 ## Desktop merged, 2026-11-17
 
-96d893fc: F1's two-position icon button (`GlitchButton.toggle`, the TV's ★ uses it), F18's server menu
+fc7d539b: F1's two-position icon button (`GlitchButton.toggle`, the TV's ★ uses it), F18's server menu
 (`serverMenu`: the favourite in words, Check ping, an own server's Rename, Share and Delete) opened by ⋮
 or a right click, and K12's actions cell, one-server ping in the row's slot without re-sorting, and the
 Favourites group after Auto. One-server ping is shared with the TV (`measureServerPing`). The whole suite
@@ -127,7 +127,7 @@ takes about three minutes.
 
 ## Phone merged, 2026-11-17
 
-35fa2579: K10's Favourites row after Auto and its list (favourites of every provider by ping, «Ping all»,
+059bbda1: K10's Favourites row after Auto and its list (favourites of every provider by ping, «Ping all»,
 an unstarred row kept until the list is left), K11's rows with the ★ alone and every server's options by
 a long press, Check ping in the row's slot; the simple desktop's drawer keeps the desktop's row (★ and ⋮
 under the pointer and in focus, options by ⋮ or a right click), from one `ServerRowActions` the K12 table
@@ -144,7 +144,7 @@ the TV's ★ passing its glyph pair itself; `GlitchSurface.held`, the `Favourite
 
 ## Walked on the phone and Windows, 2026-11-17
 
-qa, 8b212812: the phone (MIUI, the old package with its configs) and Windows unelevated, simple and
+qa, 0ce6fef1: the phone (MIUI, the old package with its configs) and Windows unelevated, simple and
 advanced. Passed: the Favourites row or group after Auto and «No favourites»; star and unstar from a row
 and from the menu; the last unstar keeps the rows until the list is left; Ping all; the options by a long
 press (phone) and by ⋮ and a right click (Windows), own servers with Rename, Share and Delete; neither
@@ -164,7 +164,7 @@ Failed, for a fix run:
 
 ## Fixes walked, 2026-11-17
 
-qa, 2180c394: on the phone Check ping holds the order (76 ms crossing two neighbours, the row stayed),
+qa, 2c09f72a: on the phone Check ping holds the order (76 ms crossing two neighbours, the row stayed),
 and a long-press menu on the last row stays above the navigation bar; on Windows the K12 ⋮ opens under
 the row with its right edge on the ⋮. Passed.
 
@@ -223,7 +223,7 @@ into it. This replaces the source/collection split above.
 
 ## Favourites' Auto drawn, 2026-11-17
 
-8ed339c2..cc52454f: K10's Favourites row is selectable and selected while its Auto is the choice; the
+21bb405b..d8c11c81: K10's Favourites row is selectable and selected while its Auto is the choice; the
 opened list starts with «Least ping across Favourites»; K12's Favourites head carries the Automatic chip
 (the table chooses a group's Auto by its chip); the TV and the tablet pin Auto under the Favourites head;
 flow S step 21 (SS14, SP11, SM19, SM20). Home under it reads as under a provider's Auto: the node the core
@@ -253,7 +253,7 @@ Contract: the existing mechanism is the provider's group (`ProviderWithServers`,
 - The session's pool for a group's Auto is its members' links, as for a provider and for Auto across all.
 - One provider replaces `configGroupsProvider`'s and `favouriteServersProvider`'s separate views for the
   UI: the groups in order (Auto across all is not a group), Favourites after it.
-Design: flow S steps 16–21, K10–K12, K33, K36 (digest after the sync of cc52454f).
+Design: flow S steps 16–21, K10–K12, K33, K36 (digest after the sync of d8c11c81).
 Copy: none.
 Flows: the UI run walks them.
 Done when: the contract with tests (a group's members, Favourites' references following the marks and a
@@ -261,7 +261,7 @@ refresh, the choice of Favourites' Auto stored and restored, the session's pool 
 members); a schema step only if the choice's storage needs one, with migration tests; every existing
 caller of `SelectedBalancer` and `ProviderWithServers` compiles on the contract (the UI may still read its
 old views until the UI run); `flutter analyze` clean; the data and vpn tests `tool/areas.dart` names pass.
-Base: oss at cc52454f.
+Base: oss at d8c11c81.
 Then: the UI run moves every surface onto `ServerGroup` and deletes `FavouritesChoiceBody`, the group
 head's flags, `FavouritesPing` and the separate held order and ping.
 
@@ -277,7 +277,7 @@ The person, on the designer's four decisions:
 
 ## Contract merged, 2026-11-17
 
-bf1dae6d: `ServerGroup` (`lib/data/repositories/server_group.dart`) with `GroupKey` (a provider's id or
+41779fdc: `ServerGroup` (`lib/data/repositories/server_group.dart`) with `GroupKey` (a provider's id or
 Favourites), `ServerGroupKind` (subscription, user, Favourites) and its parameters, members that are a
 group's own servers or references (`OwnMember`, `ReferencedMember`, read through `ReferenceMembership`);
 `serverGroupsProvider` lists Favourites first, always, then the providers' groups. The choice:
@@ -296,10 +296,10 @@ Goal: Every shell reads groups from `serverGroupsProvider`, Favourites has its A
 and a server picked from Favourites keeps Favourites highlighted.
 Out of scope: user-made groups (B-0501).
 Domains: app-ui.
-Contract: `ServerGroup` and the choice as merged (bf1dae6d). A body, a head, a ping and a held order
+Contract: `ServerGroup` and the choice as merged (41779fdc). A body, a head, a ping and a held order
 serve every group; what differs is the group's parameters (`hasSubscription`, `namesOwnerOnRows`,
 `isRenamable`, `isOfferedAsRouteTarget`). No second path for Favourites.
-Design: flow S steps 16–22 (SS9–SS15, SP1–SP12, SM14–SM22), K10–K12, K33, K36; the digest at f34362f2.
+Design: flow S steps 16–22 (SS9–SS15, SP1–SP12, SM14–SM22), K10–K12, K33, K36; the digest at 7c96fdf0.
 Copy: none expected.
 Runs, one per surface:
 1. The phone and the desktop drawer (the shared choice bodies, K10, K11): one group body for a
@@ -314,11 +314,11 @@ Flows: on the phone and Windows, choose Favourites' Auto, connect, see Home; pic
 Favourites and see Favourites highlighted; unstar while connected; on the stick the same with the remote.
 Done when: per run, the frames' goldens in the themes their files draw, read; widget tests of the choice
 and the highlight; `flutter analyze` clean; the areas' tests; the style-reviewer run.
-Base: oss at bf1dae6d.
+Base: oss at 41779fdc.
 
 ## UI run 1 merged, 2026-11-17
 
-7fe39b93: one `ServerChoiceBody(group:)` for a provider and Favourites (`FavouritesChoiceBody` gone); one
+c4d01f68: one `ServerChoiceBody(group:)` for a provider and Favourites (`FavouritesChoiceBody` gone); one
 ping path, `HomeController.measureGroupPings(GroupKey)` with `HomeState.pinging` keyed by group; one Auto
 row; Favourites' Auto chosen by `selectGroupAuto(GroupKey)`, with its left-out line; the row and the
 server marked only in the list the pick came from; Home under Favourites' Auto; what applies reads any
@@ -331,9 +331,9 @@ skipped). Left for runs 2 and 3: `selectBalancer(int)` and `HomeState.selectedBa
 
 ## UI runs 2 and 3 merged, 2026-11-17
 
-dc5a6601: the K12 table draws every group with one `_GroupTable` and `_ServerRow`; Favourites' head
+e9e1a8ff: the K12 table draws every group with one `_GroupTable` and `_ServerRow`; Favourites' head
 carries the Automatic chip (SP11), a line picked in Favourites is selected only there (SP12); one rank
-step (`HeldServerOrder.rankedMembers`) for the table and the panel. 3e17bc95: the TV's shelf tiles are the
+step (`HeldServerOrder.rankedMembers`) for the table and the panel. 28807752: the TV's shelf tiles are the
 groups (keyed by `GroupKey`), one list for any group, Favourites' Auto pinned under its head (TV14),
 Favourites ranked by ping. The whole suite passed after both (5574, 1 skipped).
 
@@ -358,14 +358,14 @@ Done when:
 - one rule for the left-out line under a group's Auto on every shell (flow S step 21: the same line as
   under Auto across all, shown when that group's Auto is the choice and its pool is narrowed);
 - the tests and goldens that move, read; `flutter analyze` clean; the areas' tests; the style-reviewer.
-Base: oss at dc5a6601.
+Base: oss at e9e1a8ff.
 
 ## Last paths merged and walked, 2026-11-17
 
-3b8b28d8: `selectBalancer(int)`, `HomeState.selectedBalancerProviderId`, `providersByLastUseProvider`,
+5064cc1b: `selectBalancer(int)`, `HomeState.selectedBalancerProviderId`, `providersByLastUseProvider`,
 `favouriteServersProvider` and `isFavouriteServerProvider` gone; every home surface reads
 `serverGroupsProvider` (the last-use order a parameter of it); the TV hero names «Favourites» under its
-Auto; one rule for the left-out line. c969c6a4: three generated files brought in line. The whole suite
+Auto; one rule for the left-out line. 29c1addb: three generated files brought in line. The whole suite
 passed (5577, 1 skipped).
 
 qa on Windows (unelevated), the phone and the stick: passed — Favourites first with its count, its Auto
@@ -388,8 +388,8 @@ Auto — the pages draw no such state.
 A server is a favourite on every platform, from its row in one step, and Favourites is a group like any
 other: first after Auto, its list by ping, Ping all in one run, its Auto, a held order, the choice — one
 `ServerGroup` with own and referenced members, one body, head, ping and held order on every shell.
-Commits: f4d3313f..69f0ef04 (design), 96d893fc (desktop), 35fa2579 (phone), 2180c394 (fixes), bf1dae6d
-(the group contract), 7fe39b93, dc5a6601, 3e17bc95, 3b8b28d8 (the UI on groups), c969c6a4, 644631de. The
+Commits: 892f2f7d..51a05fa7 (design), fc7d539b (desktop), 059bbda1 (phone), 2c09f72a (fixes), 41779fdc
+(the group contract), c4d01f68, e9e1a8ff, 28807752, 5064cc1b (the UI on groups), 29c1addb, 421135bf. The
 whole suite passed at the end (5580, 1 skipped); walked on Windows, the phone and the stick.
 
 Open after it: B-0501 (the user's own groups, after the release); for the design, the opened Favourites

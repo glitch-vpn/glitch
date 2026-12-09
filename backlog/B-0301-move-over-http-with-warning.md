@@ -28,7 +28,7 @@ under it, Move available; shown when the stored address or the host that answere
 
 ## Done
 
-110208bf, f4a38374, b928c111: `judgeMove` offers a move over http too, flagged `arrivedOverHttp`, which
+b8e56755, d7eb691f, cf05b7bb: `judgeMove` offers a move over http too, flagged `arrivedOverHttp`, which
 only changes the panel (AS20, AP15, AM23: the ADDRESS block ringed yellow and «offered over an insecure
 http link»); every rule, the re-judge on apply and the local-address refusal stay, and no rule reads the
 flag. With a refused or local target the http line takes the one slot. Probed over loopback http and

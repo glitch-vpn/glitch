@@ -35,5 +35,5 @@ The ping and server-row goldens move. Look at each in a light theme.
 
 ## Done
 
-The ping half already matched K8 on oss; cd20ff30 removes the filled protocol badge nothing drew, and
-d0ae9f37 colours the protocol line by transport family as B-0195 decided and K8 now draws.
+The ping half already matched K8 on oss; d66fff14 removes the filled protocol badge nothing drew, and
+79203c98 colours the protocol line by transport family as B-0195 decided and K8 now draws.

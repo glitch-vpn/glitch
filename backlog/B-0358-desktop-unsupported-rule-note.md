@@ -18,6 +18,6 @@ The row says which engine ignores it, in the copy's words, on every shell (K16's
 
 ## Done
 
-The rebased 6b0b16f9: `ruleSupportProvider` reports the engine each rule was judged on, and a rule the
+The rebased 9f5129dd: `ruleSupportProvider` reports the engine each rule was judged on, and a rule the
 engine does not carry says `Not supported by <engine>` on every shell; Android's own note stays for its
 case. A route rule whose target the engine cannot carry now says so too, Android included.

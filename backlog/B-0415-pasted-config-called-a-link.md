@@ -18,5 +18,5 @@ error.
 
 ## Done
 
-83cff673: the add field says «unsupported format» (`addConfig.unsupportedFormat`, six locales) for a paste that is
+20b06d29: the add field says «unsupported format» (`addConfig.unsupportedFormat`, six locales) for a paste that is
 neither a link nor a config the app reads; `malformedLink` stays for a link that is malformed.

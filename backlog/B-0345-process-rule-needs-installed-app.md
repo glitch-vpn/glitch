@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: idea
 Weight: gets in the way
-Found: 2026-11-05, the Windows walk of B-0331 (qa), oss at 2ba7c063
+Found: 2026-11-05, the Windows walk of B-0331 (qa), oss at 91d41393
 Related: B-0341
 Milestone: B-0401 (M9)
 

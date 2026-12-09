@@ -21,4 +21,4 @@ rule.
 
 ## Done
 
-core main b1cc774: mihomo's inspector rows carry the inbound, and rejected connections arrive as `rejected` with the rule. Reviewed per commit by the core's own safety and style reviewers.
+core main 274be2a: mihomo's inspector rows carry the inbound, and rejected connections arrive as `rejected` with the rule. Reviewed per commit by the core's own safety and style reviewers.

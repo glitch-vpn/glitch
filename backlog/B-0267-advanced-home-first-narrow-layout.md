@@ -29,7 +29,7 @@ first layout reports nothing; a widget test holds a 380-wide window.
 
 ## Reopened, 2026-11-18
 
-The person's elevated run of the debug build at 6e804fc5 logged, at startup, «A RenderFlex overflowed by
+The person's elevated run of the debug build at 93ef26c6 logged, at startup, «A RenderFlex overflowed by
 126 pixels on the right» in the advanced footer's heading row (`subscriptions_footer.dart:87`, laid out
 104 wide) and another of 19 px. The cause is in the order of things: the window opens at the simple frame
 (744 wide, `main.dart` → `showDesktopWindow(ShellMode.desktopBeforeSettings)`); when the stored shell
@@ -59,7 +59,7 @@ Base: oss at the commit that files this.
 ## Done, 2026-11-18 (again)
 
 The tree draws `drawnShellModeProvider` (`lib/app/window_sizer.dart`): growing, the larger shell waits
-for the window's resize to land; shrinking, the smaller one is drawn at once (a8bb8d3c, with four tests in
+for the window's resize to land; shrinking, the smaller one is drawn at once (216b95b4, with four tests in
 `test/app/window_sizer_test.dart`). The person's elevated run in the advanced shell: the startup overflow
 lines are gone from the console. Cost: shared with B-0486's shell fix, one fullstack (Sonnet) 110k tokens,
 46 calls, 9 minutes.

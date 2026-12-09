@@ -32,7 +32,7 @@ it can be held; the `play_home_*` goldens redrawn and read; `flutter analyze` cl
 Base: oss at the commit this card lands on
 
 ## Done
-7b67a8a18 (the buttons centred on the name, on the phone, the tablet and the desktop), 05dcda90a (the chevron at the system's chevron size, 12, on K42 and in code).
+8fb7bf1ee (the buttons centred on the name, on the phone, the tablet and the desktop), e10e6a445 (the chevron at the system's chevron size, 12, on K42 and in code).
 
 ## Cost
 - fullstack, Sonnet: 155k tokens, 104 tool calls, 14 min.

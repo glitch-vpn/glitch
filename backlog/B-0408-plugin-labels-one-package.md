@@ -27,6 +27,6 @@ A plugin release and a pin bump; the app's per-package cache stays.
 
 2026-11-23: the plugin's `appsLabel(packages)` (v0.2.35, on the core's v0.2.33) labels only the packages
 asked for; `appsListing(query:)` keeps its meaning. The app pins v0.2.35 and `InstalledAppsSource.label`
-makes one `appsLabel` call (9054f049..5726b0d3); the `appsInstalled` pre-check and the listing scan went.
+makes one `appsLabel` call (d1844ab5..c4fc616d); the `appsInstalled` pre-check and the listing scan went.
 The plugin's work was begun by another agent, reviewed (fix first: it had built a hidden mode instead of
 the card's call), rebuilt to the card. The plugin's CI does not run its Kotlin tests (B-0523).

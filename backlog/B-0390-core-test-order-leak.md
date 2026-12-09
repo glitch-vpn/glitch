@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: debt
 Weight: gets in the way
-Found: 2026-11-11, the xray log-level fix (libglitchcore e0f78f2..76081fe)
+Found: 2026-11-11, the xray log-level fix (libglitchcore 6a6d616..29c1486)
 Related: B-0392
 Lands in: libglitchcore
 
@@ -20,6 +20,6 @@ reset or removed.
 
 2026-11-15, the B-0459 agent: xray-core keeps one process-global system dialer (`transport/internet` DNS client and outbound manager), so a dial left retrying its lookup after an instance closes resolves through the next test's instance (a spurious `proxy:0.0.0.0` UDP associate seen in `TestXraySniffing_LocalNetworksStayDirect`); and smoke `TestSmoke_XrayStopDuringStartEndsTheSession` failed once at 0.00s on a full run and passed alone and on the rerun.
 
-2026-11-15, core 087cc2d: the `no_mihomo` unit matrix printed 4 FAIL lines once, while both mingw vets
+2026-11-15, core 96e32be: the `no_mihomo` unit matrix printed 4 FAIL lines once, while both mingw vets
 compiled alongside it; four reruns, run alone, were clean. Which test failed was not kept — capture
 `--- FAIL` lines the next time.

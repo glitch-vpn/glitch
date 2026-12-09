@@ -11,7 +11,7 @@ Milestone: B-0401 (M9)
 
 The heads of the inspector (`inspector_rows.dart`), the logs (`logs_view.dart`), the diagnostics run
 (`diagnostics_run_step.dart`) and the servers table (`servers_table.dart`) each upper-case their own text,
-where the section captions go through one widget (`GlitchSectionTitle`, 07584315).
+where the section captions go through one widget (`GlitchSectionTitle`, 134a3c80).
 
 ## What should happen
 

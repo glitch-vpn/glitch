@@ -11,7 +11,7 @@ Size: S
 ## What happens
 
 With an emptied address the settings card draws the built-in address and offers to fetch it again.
-The connect path resolves the same empty field to the same default (`0bb26ec`), so the two agree, but
+The connect path resolves the same empty field to the same default (`8d435e2`), so the two agree, but
 the card reads as if the provider had set an address when it is the fallback.
 
 ## What should happen

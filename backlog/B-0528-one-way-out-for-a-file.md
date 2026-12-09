@@ -8,7 +8,7 @@ Related: B-0527
 
 ## What happens
 
-`lib/features/diagnostics/application/report_files.dart:27-104` (`ReportFiles`, `clearSharedReports`) and `lib/features/settings/application/profile_files.dart:23-53` (`ProfileFiles.save`) each write a document out through `file_selector` and `share_plus`. They have drifted: 58e9e7f1 stopped a shared report leaving its copy in the cache (`share_plus` never deletes what it writes from `XFile.fromData`), but `ProfileFiles.save` still shares `XFile.fromData` on the phone, so every exported routing group stays in the cache; and on Android a report can be saved through the document picker while a profile can only be shared. The incoming side is already one helper (`pickTextFile`).
+`lib/features/diagnostics/application/report_files.dart:27-104` (`ReportFiles`, `clearSharedReports`) and `lib/features/settings/application/profile_files.dart:23-53` (`ProfileFiles.save`) each write a document out through `file_selector` and `share_plus`. They have drifted: 9a2e7173 stopped a shared report leaving its copy in the cache (`share_plus` never deletes what it writes from `XFile.fromData`), but `ProfileFiles.save` still shares `XFile.fromData` on the phone, so every exported routing group stays in the cache; and on Android a report can be saved through the document picker while a profile can only be shared. The incoming side is already one helper (`pickTextFile`).
 
 ## What should happen
 

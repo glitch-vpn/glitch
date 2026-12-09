@@ -80,7 +80,7 @@ result step (B-0146). W3 — goldens, maps, a walk on the phone and Windows, the
 against a real Debug run's raw log; the check client; every probe only to the user's list; the documents
 channel; refusals of the user's own session never hidden).
 
-## Status, 2026-11-13 (oss e6538d74)
+## Status, 2026-11-13 (oss abac8f57)
 
 Built and merged: the check addresses (schema 32, the design's six defaults, at most 10), the run
 (`diagnostics_run.dart`), the check client, the report (`diagnostics_report.dart`, version 1), Save and
@@ -97,7 +97,7 @@ on the desktop.
 
 Waiting on the person: how a run reaches a server. A run takes the user's VPN down and brings up a full
 session per server; on Windows without the service or elevation each server's connect raises UAC, and
-accepting it relaunches the app elevated and loses the run (walk of c21a4498). The alternative keeps the
+accepting it relaunches the app elevated and loses the run (walk of 8499b75f). The alternative keeps the
 user's VPN up and checks each server through a relay only — no TUN, no elevation, no traffic of other apps
 through the server under test, no restore — at the cost of not testing the tunnel's own start.
 
@@ -114,18 +114,18 @@ design goes back without it.
 
 ## Done
 
-oss dfb2d819..f1737a93, with libglitchcore v0.2.17 (1e4b825, the core's own tag in `GetCoreVersions`) and
-glitch_vpn_core_plugin v0.2.18 (a6ba872, `CoreVersions.core`). The check addresses: 4e974612, 161f202c,
-65e261db, c21a4498. The run, the check client and the report: 67727b29, ce96b414, 5d73d19d, d6c245d4,
-then relay-only in 4a0a394e..01da3c69 and 08f8e1d6. The steps, the panel and the Support row: 08b3fe18,
-49ed362c, c744aa3f, 7fa8c6f9, 64e061f3, 6a4be9a8, c7430e1d..847cf108. The security review's fixes:
-aab03fe7..549c9b43, 5f5ed6a7..dc6b40f2, 129070b7. The clean-up after the style review: a60f305c..7a04e030.
-Esc in a container whose content swaps: f1737a93; Windows named by build: 55167595.
-The pages and the digest brought to the build: ed0eeedd, e94e0bbc, bfd12973; the phone's result list
-scrolls with the sheet as DM4 draws it: 574f99ec.
+oss fff1fd5c..a53a78e3, with libglitchcore v0.2.17 (3997f67, the core's own tag in `GetCoreVersions`) and
+glitch_vpn_core_plugin v0.2.18 (e3c745c, `CoreVersions.core`). The check addresses: 1e19c84e, 827ec75d,
+f307bd41, 8499b75f. The run, the check client and the report: 7d710ff7, 8d06dcc0, 37eb6762, b90d485d,
+then relay-only in 3ab3d03e..8e8fa0c9 and 4a91fd46. The steps, the panel and the Support row: 7bec27bd,
+7b011e39, 4f4f00e3, 2b8c5c4f, 9d0b55eb, 1ec1edf3, ac2f65c5..eaea5f3f. The security review's fixes:
+9ee00728..f14bba2e, 56a011a9..f4a22b7c, ccdd1bde. The clean-up after the style review: 8ebea6ec..700dd34f.
+Esc in a container whose content swaps: a53a78e3; Windows named by build: e1d70f88.
+The pages and the digest brought to the build: e8886ab9, e064219d, c4ed752e; the phone's result list
+scrolls with the sheet as DM4 draws it: 3d165fa7.
 
 Verified: the whole suite (4458 passed, 1 skipped), analyze, the areas check, slang unchanged. Walked on the
-phone (relay-only, oss 01da3c69): 21 servers of a real subscription in about 80 s with the VPN connected
+phone (relay-only, oss 8e8fa0c9): 21 servers of a real subscription in about 80 s with the VPN connected
 throughout (141 samples, one network) and with it off, Stop in 1.5 s, Save, a report with no link, key,
 foreign host or path. Walked on Windows unelevated: no UAC, 21 servers in about 65 s, × and Stop, Save,
 the window's × mid-run quits in 0.3 s. Not walked: Esc after Run on a real Windows build (widget tests

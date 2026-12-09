@@ -3,7 +3,7 @@
 Domain: data
 Kind: defect (security)
 Weight: cosmetic
-Found: 2026-11-24, the security review of B-0473 part 3a-ii (run B, 24aab8ff..49e2d7dc)
+Found: 2026-11-24, the security review of B-0473 part 3a-ii (run B, d22a71d3..49e2d7dc)
 Related: B-0540, B-0473
 
 ## What happens

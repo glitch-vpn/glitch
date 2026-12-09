@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: cosmetic
-Found: 2026-12-03, the person, on the phone (`app.glitch.vpn.debug`, a debug build of f76add8df)
+Found: 2026-12-03, the person, on the phone (`app.glitch.vpn.debug`, a debug build of 6cf186eda)
 Related: B-0628
 
 ## What happens
@@ -31,10 +31,10 @@ Flows: the sections `dart run tool/areas.dart --files <changed files>` names.
 Done when: `settings_connect_button_mobile_*` and the inline thumbnails' goldens match K43 (the cause and the
 measurements in the report); the goldens that move are redrawn and read; named tests pass; `flutter analyze`
 clean; `tool/merge_task.dart <branch> --dry-run --goldens` passes.
-Base: oss at 5495363f0
+Base: oss at 7ae444bab
 
 ## Done
-3d03d1cc5, 9724b7539 — the visor was stretched across a box meant for the design's full-canvas art (1.2 dog widths, the nose hidden); the frame and lens now sit as K43's rectangles. The TV's choice list showed a clipped corner of the thumbnail and now draws it whole at 28. The coordinator redrew the announcement switches goldens the change moved.
+9022b74ab, 14a0a6614 — the visor was stretched across a box meant for the design's full-canvas art (1.2 dog widths, the nose hidden); the frame and lens now sit as K43's rectangles. The TV's choice list showed a clipped corner of the thumbnail and now draws it whole at 28. The coordinator redrew the announcement switches goldens the change moved.
 
 ## Cost
 - fullstack, Sonnet: 160k tokens, 60 tool calls, 9 min; the coordinator redrew 4 goldens.

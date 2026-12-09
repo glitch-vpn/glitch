@@ -24,11 +24,11 @@ Design: none
 Copy: none
 Flows: from `dart run tool/areas.dart --files <changed>`
 Done when: tests for `0.0.0.0/0` and `::/0` direct from a header and from `autorouting` over https refused; areas' tests, `flutter analyze` clean; docs/map/data.md updated
-Base: oss at 3a0677f4
+Base: oss at 14ef9f86
 
 ## Done
 
-70c7a33c, 6e9b359d, d67bebe3 (the wide-CIDR half). A provider's `direct` ip entries that name a
+7535c2fb, e5875fa4, 75aa6d57 (the wide-CIDR half). A provider's `direct` ip entries that name a
 whole address family — any `/0`, or blocks whose union with unrouted space covers the family — and a
 negated `geoip:` in `direct` are dropped on any transport; IPv4-mapped IPv6 literals are dropped from a
 provider's `ip` rules. What a text check cannot stop is named in `docs/map/data.md`. The http profile

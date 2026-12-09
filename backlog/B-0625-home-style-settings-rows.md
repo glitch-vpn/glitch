@@ -18,7 +18,7 @@ Domains: app-ui — Settings › Interface and General on the phone, the desktop
 surface2) and the thumbnails of each Home and each look, drawn from tokens as K43 draws them, with
 `--mascot-thumbnail-dog` carried into `lib/core/theme/` by the tokens-sync skill first. copy — delete
 `settings.playHome.*` and `settings.mode.*` in all six locales once nothing reads them; the new keys are
-merged (35bee6e4d).
+merged (dcc5e49ef).
 Contract: B-0624 — `homeStyleProvider`, `connectLookChoiceProvider`, `SettingsRepository.setHomeStyle` /
 `setConnectLook`, `AppPreferences.desktopAdvanced` with its setter for the switch. Table is offered on
 the desktop only; the Connect button row shows under Button and Table and hides under List.

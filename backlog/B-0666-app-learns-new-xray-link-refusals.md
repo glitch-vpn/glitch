@@ -23,7 +23,7 @@ A subscription with two VLESS xhttp servers, one with `extra={"downloadSettings"
 the provider on xray.
 
 ## Evidence
-`docs/map/vpn.md`, the paragraph on what xray refuses; libglitchcore commits `e5d0d55`, `ab42bc8`, `5fda65a`.
+`docs/map/vpn.md`, the paragraph on what xray refuses; libglitchcore commits `6d2200b`, `b10595f`, `c454948`.
 
 ## Notes
 Before v0.2.39 the first link crashed the core on its first dial, and an `extra` that was not JSON was dropped
@@ -49,10 +49,10 @@ Done when: a test per rule and per engine, with the core's own cases (a raw `+`,
 `extra`, `downloadSettings` with each field missing, `env:` at each place xray expands it, and ordinary links unchanged);
 `narrowToEngine` leaves such a link out of an xray pool in a test; `flutter analyze` clean; areas `--check` and the
 named tests outside `test/golden` pass; `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
-Base: oss at f58d14543
+Base: oss at 3217bedf4
 
 ## Done
-`d2dadcbed..4d979f444` (five commits), merged with the whole suite. The app reads a link's query as the core's shared
+`d2dadcbed..bf603b756` (five commits), merged with the whole suite. The app reads a link's query as the core's shared
 reader does and refuses on xray what core v0.2.39 refuses there: an xhttp `extra` that is not JSON (a doubly encoded one
 read), a `downloadSettings` without an address, a port or an xhttp transport or with a mistyped field (`finalmask`'s
 `quicParams` typed as xray's struct), an `env:` value where xray expands it, and JSON nested past Go's 10000 levels. A

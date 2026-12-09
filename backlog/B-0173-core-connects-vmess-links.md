@@ -24,4 +24,4 @@ Decided by the person on 2026-10-20: VMess is in v1. It is cheap.
 
 ## Done
 
-core main 24aa62e: VMess (v2rayN JSON and the URI form) on xray and mihomo through one parser, `internal/vmesslink`; smoke-tested over TCP and WebSocket on both engines. A malformed link errors as «<protocol>: malformed link» (`internal/sharelink`). The app reads the links with B-0184/B-0191/B-0193 after the pin.
+core main cb44926: VMess (v2rayN JSON and the URI form) on xray and mihomo through one parser, `internal/vmesslink`; smoke-tested over TCP and WebSocket on both engines. A malformed link errors as «<protocol>: malformed link» (`internal/sharelink`). The app reads the links with B-0184/B-0191/B-0193 after the pin.

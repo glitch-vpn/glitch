@@ -21,5 +21,5 @@ saw a hard-edged shadow under a toast too — or the harness's status bar area.
 
 ## Done
 
-03a85c89 and 27c191d9: the app drew F8 right; `flutter_test` sets `debugDisableShadows`, so every golden drew
+aa7d0dcc and e6470ab9: the app drew F8 right; `flutter_test` sets `debugDisableShadows`, so every golden drew
 shadows as hard slabs, grey on the light page. `pumpScreen` now turns blurred shadows on; 32 goldens redrawn.

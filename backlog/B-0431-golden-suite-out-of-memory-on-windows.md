@@ -50,11 +50,11 @@ Design: none
 Copy: none
 Flows: none
 Done when: `flutter test test/golden` exits 0 with no PNG changed, and the peak memory is recorded.
-Base: oss at db0e2b634
+Base: oss at 92b7d9241
 
 ## Done, 2026-11-20
 
-Windows runs four test files at once (`dart_test.yaml`, 49e3c0b7). The runner's default is half the processors, ten on this machine. A golden tester holds about 250 MB and the compiler about 750 MB; images are not kept from one comparison to the next.
+Windows runs four test files at once (`dart_test.yaml`, 56d8c6cc). The runner's default is half the processors, ten on this machine. A golden tester holds about 250 MB and the compiler about 750 MB; images are not kept from one comparison to the next.
 
 Before the cap, `flutter test test/golden` passed: 972 tests, peak 3561 MB private across the test processes, 10 testers, none left afterwards, no PNG changed. Commit charge free during that run stayed above 9 GB. The same command had crashed on 2026-11-14, when less room was free, and the suite was then run in batches of about eight files.
 

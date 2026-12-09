@@ -35,4 +35,4 @@ check upstream before sizing.
 
 ## Done
 
-core main 97a2a2a: amneziawg-go v3: the nine 3.x keys on the awg engine and on mihomo (version 3), the header key normalised to 32 bytes, timings range-checked on both engines, control characters refused, keepalives padded with S4. `<c>` in I1-I5 is refused by v3: a question for the person. Reviewed (style and core safety in one pass), findings fixed before the push.
+core main 8243aa5: amneziawg-go v3: the nine 3.x keys on the awg engine and on mihomo (version 3), the header key normalised to 32 bytes, timings range-checked on both engines, control characters refused, keepalives padded with S4. `<c>` in I1-I5 is refused by v3: a question for the person. Reviewed (style and core safety in one pass), findings fixed before the push.

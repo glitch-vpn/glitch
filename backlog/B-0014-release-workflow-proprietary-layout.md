@@ -64,21 +64,21 @@ Done when:
   the coordinator then deletes;
 - the installer is reviewed as high-risk (a LocalSystem service). It is not installed on this machine,
   since that needs the person's elevation.
-Base: oss at 328b5dd0
+Base: oss at a1cbc35f
 
 ## Done, 2026-11-16
 
 The release workflow and the installer:
-- fd1d24a9 rewrites `release.yml`, with the `tools/release.dart` uploader gone;
-- 82238cf0 is the installer: the service from the build folder, and a home made fresh with its
+- 51b198e9 rewrites `release.yml`, with the `tools/release.dart` uploader gone;
+- 24d49e4b is the installer: the service from the build folder, and a home made fresh with its
   descriptor on every install;
-- 1405751f drops the uploader's dependencies;
-- 72c058ee pins the actions.
+- 8819e8c2 drops the uploader's dependencies;
+- a4ad40ee pins the actions.
 
 Three fixes found on GitHub:
-- 6b534c43 frees the runner's disk;
-- ba1e775a strips Flutter's libraries, so the bundle passes Flutter's check;
-- 1f09a65c builds for the core's two ABIs only.
+- 8a7c0bdd frees the runner's disk;
+- 0ac6cb9d strips Flutter's libraries, so the bundle passes Flutter's check;
+- ae9e8929 builds for the core's two ABIs only.
 
 Test tags `v0.0.0-ci.1` to `ci.4` ran on the private repository. `ci.4` built the APK (79 MB), the
 installer (48 MB) and SHA256SUMS into a draft pre-release, and nothing reached Play. Every test release

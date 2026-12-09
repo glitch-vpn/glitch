@@ -22,4 +22,4 @@ The CSV keys go (delete rather than deprecate), and the core refuses such a comm
 
 ## Done
 
-core main e05f76e: legacy rule keys refused at start; a comma that would split a mihomo rule line refused in `routing.Profile.Validate`; a process name with a comma goes out as an anchored PROCESS-NAME-REGEX. The app follows with the pin (B-0087, B-0220).
+core main ae65ee1: legacy rule keys refused at start; a comma that would split a mihomo rule line refused in `routing.Profile.Validate`; a process name with a comma goes out as an anchored PROCESS-NAME-REGEX. The app follows with the pin (B-0087, B-0220).

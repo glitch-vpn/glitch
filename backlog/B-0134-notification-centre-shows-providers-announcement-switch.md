@@ -28,4 +28,4 @@ Design: K1, K30, F8 (`InboxCard`), flow U frames; the pages win.
 Copy: merged (`notificationCentre.*`, `settings.notificationsSection`).
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: drawn on each shell and the phone, goldens in four themes looked at; tests for unread → read on close, the switch hiding a provider's announcement, a 300-character announcement kept; analyze clean; areas' tests green.
-Base: oss at f6c47334
+Base: oss at c81ac506

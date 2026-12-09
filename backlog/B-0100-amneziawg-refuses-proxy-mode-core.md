@@ -20,4 +20,4 @@ The plugin refuses `proxyPort` for awg, but the core ignores it and still makes 
 
 ## Done
 
-core main c6fcdf8: `HandleAwgStart` refuses a start carrying `proxyPort`, naming it, without touching a live session. Reviewed (style and core safety in one pass), findings fixed before the push.
+core main c6a607e: `HandleAwgStart` refuses a start carrying `proxyPort`, naming it, without touching a live session. Reviewed (style and core safety in one pass), findings fixed before the push.

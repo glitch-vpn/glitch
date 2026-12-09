@@ -34,7 +34,7 @@ The window's size is the shell's frame (`desktop_window.dart` reads it); the gol
 
 ## Measured
 
-2026-11-14 (209c100c, 21686c61): the narrowest width at which every simple screen holds in six locales is
+2026-11-14 (56cc7c92, b6883b6f): the narrowest width at which every simple screen holds in six locales is
 886-889, bound by the home under the open servers drawer (the body is W - 56 - 364; the select-server
 button's title is cut in German below it, in five locales below 870). Settings hold at 700. The frame stays
 900; `test/app/simple_window_width_test.dart` guards it. A narrower window needs the home under the drawer
@@ -48,4 +48,4 @@ narrows to what the other screens need (settings' 640 column whole).
 
 ## Done
 
-a457d780..55fcb352: the simple home slides under the servers drawer without shrinking; the simple window is 744 (the person's choice), guarded by `simple_window_width_test.dart` in six locales; the simple frames of Advanced routing, a page the simple window never shows, are no longer drawn. Walked at 55fcb352 on Windows: 744 x 730 at launch and after a mode round-trip, its minimum holding, every simple screen whole in English and German, no overflow.
+aa9fe996..c3c1831a: the simple home slides under the servers drawer without shrinking; the simple window is 744 (the person's choice), guarded by `simple_window_width_test.dart` in six locales; the simple frames of Advanced routing, a page the simple window never shows, are no longer drawn. Walked at c3c1831a on Windows: 744 x 730 at launch and after a mode round-trip, its minimum holding, every simple screen whole in English and German, no overflow.

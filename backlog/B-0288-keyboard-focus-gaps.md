@@ -24,7 +24,7 @@ signal where it covers app-wide facts.
 
 ## Done
 
-b22f03d1: every control Tab reaches draws its ring after the keyboard only — `GlitchSurface` carries the ring
+11f543b2: every control Tab reaches draws its ring after the keyboard only — `GlitchSurface` carries the ring
 (inside, outside on the rail toggle and the bottom bar, none where a control draws its own),
 `GlitchTapTarget` replaces the `GestureDetector`s Tab never reached (checkbox rows, the routing group
 toggle, rule rows, the scale stops, the table's group heads, the formats toggle), the rail, window

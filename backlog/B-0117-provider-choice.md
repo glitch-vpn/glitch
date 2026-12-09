@@ -47,14 +47,14 @@ usage bar, limit, expiry and refill forms of B-0007, Account, Support, refresh, 
 the payment-required and rejected lines); frames SS3, SS4, SM3, SM4 in design/cross-platform/
 screens-server-selection.jsx. Containers: lib/core/ui/glitch_drawer.dart, glitch_sheet.dart,
 glitch_dialog.dart.
-Copy: merged in 70764e5 (`serverSelection.*`, `ping.*`, `subscription.*`, `duration.*`); reuse, write
+Copy: merged in 2df8653 (`serverSelection.*`, `ping.*`, `subscription.*`, `duration.*`); reuse, write
 none.
 Flows: `dart run tool/areas.dart --files <changed files>` names them.
 Done when: `flutter analyze` clean; the area tests green; widget tests for picking a provider, then a
 server, search, Auto, the Delete dialog; goldens for SS3, SS4, SM3, SM4 drawn and read against the
 frames in both themes; the parked branches deleted after landing; `dart run tool/areas.dart --check`.
-Base: oss at 7bf1579
+Base: oss at 9bf503b
 
 ## Done
 
-927e25a..b63c0d5 (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.
+6ca9b01..583056e (flow S provider and server choice, B-0117): see the commits named on the board. Goldens server_selection_* in every shell, read against SS3/SS4/SM3/SM4. Not walked live.

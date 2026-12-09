@@ -41,6 +41,6 @@ longer rests on Always-on VPN alone; the notes above about phones are superseded
 
 
 ## Done
-Built with B-0672 and merged 2026-12-08 (`fb1080ba0`..`710dbf39a`): «Connect on launch» and «Start automatically» in
+Built with B-0672 and merged 2026-12-08 (`c9a990851`..`c7ba053d5`): «Connect on launch» and «Start automatically» in
 Settings › Connection, the boot and update starts, and the restore of a tunnel left up. B-0672's `## Done` and
 `## Cost` hold the rest.

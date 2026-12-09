@@ -18,4 +18,4 @@ provider.
 
 ## Done
 
-a6c97e9, 213e25c: a refresh that removes the selected server moves the stored selection to the provider's Auto in the same transaction; `ConfigRepository.selectionMoves` tells the home controller, so a background refresh moves the home state too.
+79062d2, db66948: a refresh that removes the selected server moves the stored selection to the provider's Auto in the same transaction; `ConfigRepository.selectionMoves` tells the home controller, so a background refresh moves the home state too.

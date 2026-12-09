@@ -77,7 +77,7 @@ coordinator changes it, pushes and tags it, and keeps it level with upstream's n
 
 ## Plan, 2026-10-21
 
-Read against core `f72ffc6` and plugin `5db996b`. Lanes run in git worktrees of each repository
+Read against core `4cd4f64` and plugin `dbad2a6`. Lanes run in git worktrees of each repository
 (`<repo>-wt/<lane>`), one branch per lane; the coordinator reviews, merges to `main` and pushes.
 
 - Core lanes. A: B-0088 (core half) → B-0196 → B-0174 → B-0175 → B-0173. B: B-0092 → B-0093 → B-0094 →
@@ -113,7 +113,7 @@ The person: take M2, security first, agents on Fable. B-0065, B-0343 and B-0346 
 
 ## Done, 2026-11-16
 
-Core v0.2.18 and v0.2.19, plugin v0.2.20 and v0.2.21, app pins 29648054 and 4d865584. The security pass
+Core v0.2.18 and v0.2.19, plugin v0.2.20 and v0.2.21, app pins d2f79879 and aa4a202d. The security pass
 came first: a regression walk of the cards already fixed, an audit of the core and the plugin for the same
 classes, and fixes for what it found. Each fix was reviewed by a separate agent before its push, and the
 core's commit messages say what is true now. Names resolve through the tunnel on both engines and in

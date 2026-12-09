@@ -3,7 +3,7 @@
 Domain: app-ui, copy
 Kind: defect
 Weight: cosmetic
-Found: 2026-11-18, qa on the TV stick (B-0469 slice 9), oss 9efe2d58
+Found: 2026-11-18, qa on the TV stick (B-0469 slice 9), oss 508a4e51
 Related: B-0469
 
 ## What happens

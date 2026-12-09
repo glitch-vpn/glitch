@@ -19,5 +19,5 @@ groups list's second line and «What applies» take it the same way.
 
 ## Done
 
-The rebased c66808fb: routing names a server group through `providerDisplayName`, as the home does — the stored
+The rebased fecdfd2c: routing names a server group through `providerDisplayName`, as the home does — the stored
 name unless it is the seeded default, which reads translated.

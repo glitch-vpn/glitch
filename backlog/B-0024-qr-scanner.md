@@ -40,7 +40,7 @@ goes through the paste's parsers and says what a paste says (q47). No hint text 
 
 ## Done
 
-c2012f5..c7a8d64: the top bar's scan control opens the camera in the add stepper on the phone (`camera`
+14f57c8..8e01b55: the top bar's scan control opens the camera in the add stepper on the phone (`camera`
 with `zxing2`, both BSD, no ML Kit, no network code; `mobile_scanner` removed); «Enter manually»,
 «Camera access is off» with «Allow access» (asking again, then the system settings once refused for
 good), «Camera is unavailable» without it; a read code goes through the paste's parsers. The manifest

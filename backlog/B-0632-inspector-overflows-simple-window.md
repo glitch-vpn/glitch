@@ -42,7 +42,7 @@ Domains: app-ui — `lib/features/connection_info/presentation/` (`inspector_row
 `record_details.dart`, the strip): the Inspector moved onto B-0634's `ResizableTable` /
 `TableColumnLayout` / `GlitchTableHead` with `StoredTable.inspector`; its own `InspectorColumns` and
 head go (one mechanism).
-Contract: B-0634 (merged f0c3ac717): ids host, source, inbound, outbound, rule; K24's least widths (Host,
+Contract: B-0634 (merged 5add2beed): ids host, source, inbound, outbound, rule; K24's least widths (Host,
 Source, Rule 120; Inbound 64; Outbound 80) and Outbound's 160 default; the rest-taking column is Rule on
 Mihomo and Host on Xray.
 Design: K22, K24, K25 (approved B-0632); frames IS1, IS2 and the Table window's IP3, IP5, IP6, IP8–IP13. The
@@ -53,10 +53,10 @@ Done when: no overflow at 688 with a connection open (a test pumps it); the draw
 resize and their widths come back after a relaunch; goldens for IS1 and IS2 and the IP frames the edges
 moved, looked at; `flutter analyze` clean; areas `--check` and the named tests outside `test/golden` pass;
 `dart run tool/merge_task.dart <branch> --dry-run` passes.
-Base: oss at f0c3ac717
+Base: oss at 5add2beed
 
 ## Done
-a1b765836, d2f18d9ad (with two before them) — the Routing Inspector draws through the shared table
+80d106eed, 36957d5f6 (with two before them) — the Routing Inspector draws through the shared table
 (`ResizableTable`, `StoredTable.inspector`); in the simple window it keeps Time, Net, Host, Outbound and
 Rule and opens a connection in the F12 drawer; the strip runs in two lines below 1000 design px; columns
 give way in K24's order (`TableColumn.giveWayRank`). Goldens IS1, IS2 and the moved IP frames drawn; twelve

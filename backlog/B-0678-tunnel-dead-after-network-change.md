@@ -112,7 +112,7 @@ removes the interface's address and its sockets fail at once, while in the field
 moves to cellular, and the socket on the still-connected, dead Wi-Fi dies silently. That direction is checked on the
 person's phone. The emulator is first walked on the current build, without the fix, before the walk counts as a check.
 
-2026-12-07, walked on the emulator (`Pixel_8_API_33`, oss 71287cff5, no fix; xray VLESS gRPC server on the host):
+2026-12-07, walked on the emulator (`Pixel_8_API_33`, oss a1ad78db5, no fix; xray VLESS gRPC server on the host):
 neither direction reproduced. Mobile data → Wi-Fi: cellular stayed up as a background network, and the old gRPC
 socket failed loudly on its first write (`connection reset by peer`), then xray redialled within about 2 s; idle, the
 core's own liveness probe hit the same reset 15 s after the switch and traffic was back about 3 s later. Wi-Fi →
@@ -136,12 +136,12 @@ outbound is a server (anything but Direct, Reject, Pass, Compatible or DNS), so 
 server is down; teardown still closes every flow.
 
 
-2026-12-07, the plugin and the pin: plugin v0.2.44 (`dc79f83`) follows the default network; built in Cursor (Grok),
+2026-12-07, the plugin and the pin: plugin v0.2.44 (`6c5e530`) follows the default network; built in Cursor (Grok),
 reviewed by Claude and Gemini, who found the revoke racing the main thread (Android calls `onRevoke` on a binder
-thread), a stale report reaching the next tunnel, and a pending reset surviving a second start; fixed in `616bffc` and
-`dc79f83`, both rechecked APPROVE. The app pins it at `39a954e0f`, the domain notes at `603a0c875`.
+thread), a stale report reaching the next tunnel, and a pending reset surviving a second start; fixed in `53b432c` and
+`6c5e530`, both rechecked APPROVE. The app pins it at `02ec75070`, the domain notes at `063f793e8`.
 
-2026-12-07, the person's walk on a Pixel 9 (Android 17, debug build of `603a0c875`): the tunnel came back by itself
+2026-12-07, the person's walk on a Pixel 9 (Android 17, debug build of `063f793e8`): the tunnel came back by itself
 on both transports. XHTTP: rx stood still for about 3 s, the old connection ended with `connection reset by peer`,
 new dials followed and rx moved again about 3–4 s after the break; `linkUp` stayed true throughout. gRPC: «slower»
 by the person's account; the pasted log ends at the break (`software caused connection abort` on every stream at
@@ -156,20 +156,20 @@ VPN as its own underlying network (`underlying{[172]}`). Wi-Fi → LTE recovered
 of a network that goes away (Android's log: Wi-Fi lost 17:33:02.37, traffic back by 17:33:04); LTE → Wi-Fi left the gRPC
 connection silent on the still-connected LTE (Wi-Fi joined 17:33:14.30, rx frozen 17:33:15–30) until the core's
 liveness reset it 15 s later. The backoff suspected above was not it: after each reset gRPC redialled within a second.
-The fix (plugin `8375fbe`): the best network that is not a VPN (`registerBestMatchingNetworkCallback` from Android 12,
+The fix (plugin `b3ce63e`): the best network that is not a VPN (`registerBestMatchingNetworkCallback` from Android 12,
 `requestNetwork` on 9–11 with `CHANGE_NETWORK_STATE`). Walked on the same phone with a trial build (the app at oss and
-the plugin at `8375fbe` through a path override): the request reads LISTEN_FOR_BEST under Wi-Fi, the VPN's underlying
+the plugin at `b3ce63e` through a path override): the request reads LISTEN_FOR_BEST under Wi-Fi, the VPN's underlying
 network follows Wi-Fi (178, then 180 after Wi-Fi came back), and a per-second HTTP check through the tunnel lost one
 request at Wi-Fi off (18:09:50) and one at Wi-Fi on (18:10:19). The person confirmed it on the phone.
 
 ## Done
-Core: libglitchcore v0.2.43 (`f0d718a`) — the reset of the engine's server connections (xray: the managed dialer's
+Core: libglitchcore v0.2.43 (`4a58287`) — the reset of the engine's server connections (xray: the managed dialer's
 sockets; mihomo: the session's config parsed again and applied in place, server flows closed) and the liveness that
 calls it when the link reads down, at once and after 10 s, 30 s and 60 s, cleared after 60 s up; a JNI export for the
-same reset. Plugin: v0.2.44 (`dc79f83`) and v0.2.45 (`c29c214`) — the service follows the best network that is not a
+same reset. Plugin: v0.2.44 (`6c5e530`) and v0.2.45 (`530db60`) — the service follows the best network that is not a
 VPN while it holds a tunnel, names it as the VPN's underlying network, and resets about 1 s after it changes. App: pins
-at `39a954e0f` and `f7d95e275`, the domain notes at `603a0c875` and `5056b9b2c`, the phone skill's checks at
-`5056b9b2c`. Walked on the person's Pixel 9: a return to Wi-Fi from mobile data costs one request, Wi-Fi to mobile data
+at `02ec75070` and `38cd2533a`, the domain notes at `063f793e8` and `cc50d05a6`, the phone skill's checks at
+`cc50d05a6`. Walked on the person's Pixel 9: a return to Wi-Fi from mobile data costs one request, Wi-Fi to mobile data
 one; the person confirmed it.
 Known limits, not built: QUIC transports (hysteria2, TUIC, xhttp over h3) have no recovery test of their own; Android
 7–8.1 keep `registerDefaultNetworkCallback`, inferred to name the network beneath there and not walked; a work profile's

@@ -48,7 +48,7 @@ table); the schema step with its drift_dev artefacts and migration test; `flutte
 Base: oss after B-0632's design merges
 
 ## Done
-5ce3a1ffa (rebased), f0c3ac717 — `lib/core/ui/table_column_layout.dart` (`TableColumn`, `.rest`, `.fixed`,
+5ce3a1ffa (rebased), 5add2beed — `lib/core/ui/table_column_layout.dart` (`TableColumn`, `.rest`, `.fixed`,
 `TableColumnLayout`), `glitch_table_head.dart` (the head with K5's `ColumnHandle` on each resizable
 edge) and `resizable_table.dart` (`ResizableTable`, live drag, write on release, reset on double click);
 widths stored per `StoredTable { servers, inspector }` through `SettingsRepository`, schema 42 adding the

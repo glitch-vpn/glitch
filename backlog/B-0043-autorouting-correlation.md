@@ -28,6 +28,6 @@ out of `private/`, when B-0201 merges.
 
 ## Done
 
-4f582722 (B-0201): a subscription's details show the `autorouting` address the provider's last response
+5ad66694 (B-0201): a subscription's details show the `autorouting` address the provider's last response
 named, beside the subscription's own address, so the user can see where the app connects on the
 provider's word.

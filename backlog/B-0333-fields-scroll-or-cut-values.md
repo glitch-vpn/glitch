@@ -70,4 +70,4 @@ Design: F2 (its *Ширина и перенос* rule), K17; the pages win.
 Copy: none.
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: a long address, resolver and proxy value wrap rather than scroll or cut in every field the rule names; goldens moved looked at; analyze clean; areas' tests green.
-Base: oss at 5ff14be8
+Base: oss at 5d0bf71b

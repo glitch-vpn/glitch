@@ -20,7 +20,7 @@ The stick: connect, open some sites in TV Bro, then Info › Routing Inspector.
 
 ## Cause, 2026-11-25
 
-Measured on the stick at oss d82dd9a7 (32-bit debug build, the Glitch VPN subscription over xray). The
+Measured on the stick at oss c4993da9 (32-bit debug build, the Glitch VPN subscription over xray). The
 Inspector works: with its screen open, requests made while the app stays in front list at once
 (`example.com:80 … tun proxy-0`). It is empty in the person's flow because `InspectorController` turns
 the core's inspector off on `onHide` and on again on `onShow`, and does not seed from `recentConnections`

@@ -31,7 +31,7 @@ confirmation title as its exception.
 
 ## Done
 
-5b984007 and the pages: F12's card names SS4, SS5 and AS12 for replaced content, F19 says the desktop
+7080a8f3 and the pages: F12's card names SS4, SS5 and AS12 for replaced content, F19 says the desktop
 tabs draw rows without a block, K12's rule reads «URL test across all providers», flow S's steps 6 and
 7 carry rules, the README lists `CameraView`, `app-input` and `SettingsGroupValueRow`, every page
 declares the same `--spacing-*` and `--round-*`, and the Copy rule (the design-system skill) names a

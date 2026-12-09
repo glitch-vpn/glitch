@@ -37,7 +37,7 @@ Base: oss at the commit that added this section.
 
 ## Done
 
-bbadb7f, dc5ee4c, 5ce8e8e. The live server is the row at the core's index in `connectPoolFor`, the one
+07e98d0, 0312dd2, 9a26019. The live server is the row at the core's index in `connectPoolFor`, the one
 list the connect hands the core; a link whose host has capitals now matches its own row. The pool is
 rebuilt from the stored order rather than recorded at connect, so a reorder under a live tunnel can
 still misname one of two links on an endpoint: B-0209, with B-0210 and B-0211 found beside it.

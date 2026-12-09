@@ -39,7 +39,7 @@ The rules this carries are in `docs/map/app-ui.md`, *The shells*, and `docs/map/
 
 ## Done
 
-`cc80f33`, `771c070`, `8ccbbf5`, `36d2ed2`: `ShellMode` from the stored setting; the window at its shell's frame with its own controls and a drag area over the empty bar; close quits; resizes queued and recovering from a failure; the golden matrix by shell. Launched on Windows at scale 1.5, the client is 900×730 before the setting arrives.
+`fface62`, `d4dfd79`, `2af2653`, `5f9d3f7`: `ShellMode` from the stored setting; the window at its shell's frame with its own controls and a drag area over the empty bar; close quits; resizes queued and recovering from a failure; the golden matrix by shell. Launched on Windows at scale 1.5, the client is 900×730 before the setting arrives.
 
 ## Cost
 

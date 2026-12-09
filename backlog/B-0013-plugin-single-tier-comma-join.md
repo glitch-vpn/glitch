@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: debt
 Weight: gets in the way
-Found: 2026-08-11, the M5 security review; still present in the pinned plugin `5db996b` on 2026-10-20
+Found: 2026-08-11, the M5 security review; still present in the pinned plugin `dbad2a6` on 2026-10-20
 Milestone: B-0068 (M2)
 Size: S
 Lands in: glitch_vpn_core_plugin, then a new ref here
@@ -34,4 +34,4 @@ drops its comma refusal in B-0087.
 
 ## Done
 
-In `glitch_vpn_core_plugin` main, 2026-10-21 (d438d5a to 7310b8f, lane P1); the app follows when it pins the plugin (B-0087).
+In `glitch_vpn_core_plugin` main, 2026-10-21 (b944af1 to 1f3e719, lane P1); the app follows when it pins the plugin (B-0087).

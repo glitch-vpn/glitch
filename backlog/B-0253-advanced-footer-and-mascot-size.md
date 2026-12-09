@@ -20,4 +20,4 @@ The footer as SP1/SP2 draw it, and `ConnectButton` sized by its slot, with the g
 
 ## Done
 
-da0bea4, ab35d80, a0f74e6: `ConnectButton.mascotWidth` (the advanced home passes 151.9); the subscriptions footer under the details column (running low first, three rows, «$n more», «nothing running low» for the hidden ones, Manage all opening the provider choice), sharing `SubscriptionInfo` and `ChevronTextButton` with the K4 bar. Open for the design: the K4 bar greys calm figures while the footer paints them in the bar's tone, as the pages draw each.
+839ecbd, d0186e2, f85e6d1: `ConnectButton.mascotWidth` (the advanced home passes 151.9); the subscriptions footer under the details column (running low first, three rows, «$n more», «nothing running low» for the hidden ones, Manage all opening the provider choice), sharing `SubscriptionInfo` and `ChevronTextButton` with the K4 bar. Open for the design: the K4 bar greys calm figures while the footer paints them in the bar's tone, as the pages draw each.

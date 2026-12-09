@@ -50,7 +50,7 @@ Flows: the elevated Windows walk: connect on xray, switch live to a mihomo serve
 adapter «GlitchVPN» with one GUID throughout, Windows names one network.
 Done when: the core's gate and CI green on every composition; released, the plugin and the app pins bumped;
 the walk passes.
-Base: the core at f2cc040 (v0.2.25).
+Base: the core at ea80649 (v0.2.25).
 
 ## Decided, 2026-11-17 (the person)
 
@@ -59,12 +59,12 @@ once the review and CI pass, and the card waits on that walk.
 
 ## Released, 2026-11-18
 
-Core v0.2.26 (7a53bcd): one constant names the desktop adapter «GlitchVPN» for xray's TUN, mihomo's TUN and
+Core v0.2.26 (f827812): one constant names the desktop adapter «GlitchVPN» for xray's TUN, mihomo's TUN and
 the tun2socks bridge; sing-tun's `TunnelType` is «Glitch VPN» in every composition (set after mihomo's
 `init`); the bridge's Wintun takes the same name-derived GUID; and `desktopAdapterGate` holds a start that
 creates the adapter until the previous one's close has returned, since a stop gives up waiting after five
 seconds while the close carries on. A start is already refused while the other engine's stop runs; the
-gate covers the late close. Plugin v0.2.28 (153040a), app pin cf4b4b47. CI's race job failed once on a test
+gate covers the late close. Plugin v0.2.28 (67f6413), app pin f28ee3d7. CI's race job failed once on a test
 B-0503 did not touch (B-0504) and passed on the rerun.
 
 Waits on: the person's walk with the hotspot's (connect on xray, switch live to a mihomo server and back,

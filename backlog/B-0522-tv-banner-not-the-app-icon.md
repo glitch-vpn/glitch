@@ -31,6 +31,6 @@ The stick's launcher with the debug build installed; then switch the launcher id
 
 ## Done
 
-2700e2a2 drew each alias's banner from its own mimic SVG on that icon's background colour, with no
-text, through `tool/android/tv_banners.py`. B-0548 (1473d319) made those banners vectors, so they stay
+e2ab5bb9 drew each alias's banner from its own mimic SVG on that icon's background colour, with no
+text, through `tool/android/tv_banners.py`. B-0548 (65ca9b84) made those banners vectors, so they stay
 sharp at the launcher's tile size.

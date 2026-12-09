@@ -19,4 +19,4 @@ Every string flow A shows, the English and the Russian approved by the person, i
 
 ## Done
 
-f752ffa, 16a1531: every string of AS0-AS7, AP0-AP6, AM0-AM7 in six locales, sentence case; the English and the Russian wait for the person on the next call.
+5088d32, ed0edb8: every string of AS0-AS7, AP0-AP6, AM0-AM7 in six locales, sentence case; the English and the Russian wait for the person on the next call.

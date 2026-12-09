@@ -38,4 +38,4 @@ Design: K15, NP15–NP17, NM17–NM22; the pages win. Read B-0315's and B-0324's
 Copy: merged (`settings.updates.*`, `settings.backgroundWifiOnly`).
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: each choice routes a refresh and a geo download as named (tests with a fake transport); a background download waits for Wi-Fi only when the toggle is on, a user-started one never waits; migration validated to 27; drawn on each shell and the phone, goldens looked at; analyze clean; areas' tests green; a walk on d3c7fce1 with the tunnel up for «Directly» and «Through a server».
-Base: oss at 83e42d76
+Base: oss at c30cdc7c

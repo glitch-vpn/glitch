@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: blocks a release
-Found: 2026-12-07, the review of B-0669's core part (Claude), measured at libglitchcore v0.2.41 (`b6c8473`)
+Found: 2026-12-07, the review of B-0669's core part (Claude), measured at libglitchcore v0.2.41 (`ee0f109`)
 Related: B-0669, B-0667, B-0460
 
 ## What happens
@@ -15,11 +15,11 @@ download leg through the chain looks the key up exactly, while the engine decode
 Every leg of a later hop goes through the previous hop, whatever the key's spelling.
 
 ## Evidence
-`review-claude-1.md` in the session scratchpad's `b0669/`, a NOTE, measured at `b6c8473` and at the branch head.
+`review-claude-1.md` in the session scratchpad's `b0669/`, a NOTE, measured at `ee0f109` and at the branch head.
 
 ## Notes
 Fixed with B-0669's core part.
 
 ## Done
-libglitchcore v0.2.42 (`0d648ea`): the download leg of a later hop goes through the previous hop whatever the key's
-letter case. In the app with B-0669's pin (plugin v0.2.43, oss `c9e033f69`, 2026-12-07). Its cost is B-0669's.
+libglitchcore v0.2.42 (`5306b57`): the download leg of a later hop goes through the previous hop whatever the key's
+letter case. In the app with B-0669's pin (plugin v0.2.43, oss `e8fbf88db`, 2026-12-07). Its cost is B-0669's.

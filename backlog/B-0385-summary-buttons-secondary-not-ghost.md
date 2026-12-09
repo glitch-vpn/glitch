@@ -19,4 +19,4 @@ The summary's actions are ghost icon buttons, as K11 draws them.
 
 ## Done
 
-2812e5b2: the summary used ringed `secondaryIcon` buttons 12 apart; K11 draws ghost `IconBtn`s 16 apart.
+0164b202: the summary used ringed `secondaryIcon` buttons 12 apart; K11 draws ghost `IconBtn`s 16 apart.

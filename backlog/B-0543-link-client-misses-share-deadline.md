@@ -21,14 +21,14 @@ cold worker never spends the listener's two seconds.
 
 ## Notes
 
-Part 1 had the same order (the walk checked `eb686147^`); part 1b may make a miss more likely while a
+Part 1 had the same order (the walk checked `dccd8240^`); part 1b may make a miss more likely while a
 worker is cold. Working out the generator and the share needs only the code, which the client has before
 it connects. The protocol and its messages do not change. A security review goes with the fix, as with
 any change in the folder.
 
 ## Done
 
-2026-11-24, 218c0abc..56ea5ed2: the client works out its generator and public share before it opens the
+2026-11-24, f89f5fd1..d7dd8e1c: the client works out its generator and public share before it opens the
 connection, so its share leaves at once. The precompute counts against `connectionDeadline`, and a fresh
 scalar is drawn per Connect. The scalar is held across the connect in a `_PreparedShare` that is wiped on
 every path out, and the generator is wiped as soon as the share exists. A late step stops before drawing

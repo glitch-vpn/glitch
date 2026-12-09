@@ -24,4 +24,4 @@ Which isolate the screens call these from was not checked.
 
 ## Done
 
-ae269d4: A paste and a link's payload are parsed on a worker under the body's 8 MB cap (`payload_limit.dart`).
+bf6fc46: A paste and a link's payload are parsed on a worker under the body's 8 MB cap (`payload_limit.dart`).

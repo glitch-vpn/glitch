@@ -28,10 +28,10 @@ Flows: the flow sections `dart run tool/areas.dart --files <changed files>` name
 Done when: a test at 300 dp shows the traffic and not the expiry when both do not fit, and both when they
 do; `flutter analyze` clean; areas `--check` and the area tests pass; the narrow-phone goldens that moved
 are redrawn and looked at.
-Base: oss at 599f69361
+Base: oss at 3e26af5ab
 
 ## Done
-3c5df038e — the phone's head ran its facts in the name's column, 124 wide at 300, so the traffic did
+d932f9715 — the phone's head ran its facts in the name's column, 124 wide at 300, so the traffic did
 not fit and the expiry stood alone; the facts now run under the buttons across the head's width, as
 K42 draws them. At 300 the traffic shows and the expiry gives way; from 360 both show; the portrait
 tablet, which shares the head, shows its expiry and update time whole. 36 goldens redrawn.

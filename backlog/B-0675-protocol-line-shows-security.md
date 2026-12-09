@@ -22,7 +22,7 @@ none); the line's length on the narrowest phone and in the desktop table; what t
 TLS layer (ss, hysteria2, tuic, wg, awg).
 
 ## First proposal rejected, 2026-12-06 (q123)
-K8 «protocol security transport» with the transport cut when the line is short (`834c19a23`, `1d3eaf354`, `97ec5f45a`):
+K8 «protocol security transport» with the transport cut when the line is short (`6187ec426`, `451c53ab2`, `f8f61b07f`):
 the person rejected it as drawn — on the 320 phone the line and the row's name are cut, and on the TV with the country
 column open even the protocol is. Kept: the security on the line, graphically distinct from the transport, no glyph
 separator; the unencrypted mark on VLESS with no TLS and no VLESS encryption. New constraint: nothing on the line is
@@ -37,7 +37,7 @@ text block's whole width (K11, K33); the advanced table's Protocol column 160; K
 column. The limit they accepted with it: an unencrypted VLESS over xhttp or httpupgrade with the mark does not fit on
 the TV with the country column open (httpupgrade not on the 320 phone either), and there the transport yields while
 the mark stays whole. The mark's Russian «без шифрования» (97) and German «unverschlüsselt» (85) do not fit the TV with the country column open (78), so the copywriter shortens them.
-Frames: K8, K11, K12, K33, TV157 (`6e88f7dcd`), marked approved in `design/cross-platform/cards/K8-ping-protocol.rules.md`.
+Frames: K8, K11, K12, K33, TV157 (`8c8556008`), marked approved in `design/cross-platform/cards/K8-ping-protocol.rules.md`.
 
 ## The mark's word, 2026-12-07 (q125)
 The person chose «не защищено» for the Russian mark (76.7 px in `body-s`, inside the TV's 78), the browser's own words
@@ -71,11 +71,11 @@ Done when: unit tests for the security read (vless reality, tls, none with and w
 trojan default and reality; a protocol with no word); goldens for K11 at 320 and 390, K12, K33 with the country column
 open and collapsed, F19, each looked at; `flutter analyze` clean; areas `--check` and the named tests pass;
 `dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
-Base: oss at dac971a39
+Base: oss at 4ffaabb9d
 
 ## Done
-Merged into oss at 97c8e9dd7 (2026-12-07): `294eedbd1`, `b79ccc121`, `b2232b42c`, `b26e93895`, `08b041107`,
-`d8a384c16`, `97c8e9dd7`. The line reads «protocol security transport» on every surface the card lists, the ping sits in
+Merged into oss at 2ab367f9e (2026-12-07): `70a1c962d`, `969a4e6a9`, `9d664960a`, `1fa93ea23`, `16177f170`,
+`4a7471519`, `2ab367f9e`. The line reads «protocol security transport» on every surface the card lists, the ping sits in
 the name row on K11, K36, K42 and K33 and stays in its column in every row state, the advanced table's Protocol column
 is 160, plain VLESS (no TLS or REALITY, no VLESS encryption) carries the mark, `reality` is read for VLESS and Trojan
 only, and K7's Security row is gone. The mark reads «не защищено» in Russian and «ungesichert» in German. The

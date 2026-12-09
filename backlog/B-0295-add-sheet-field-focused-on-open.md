@@ -22,7 +22,7 @@ the field when the stepper opens, so typing or pasting goes straight in.
 
 ## Done
 
-c7b8df3d, ba4116aa, f308934d: `GlitchField` sits inside `GlitchKeyboardFocus`, so its accent border and
+1b9db8e5, 0db25c0c, 792eafd1: `GlitchField` sits inside `GlitchKeyboardFocus`, so its accent border and
 ring show only after keyboard navigation; focus still starts in the field when a container opens. No
 other control drew a focus look outside the rule. Walked on Windows (open with +, click, Shift-Tab,
 click) and on d3c7fce1 (open, tap in the field, tap in the picker's search): no ring except after Tab.

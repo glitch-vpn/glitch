@@ -19,4 +19,4 @@ A provider's resolver is held to the subscription's transport as its other addre
 
 ## Done
 
-0554e4f: `resolverTransportAllowed` refuses an `http://` resolver named by an `https` subscription, and `_allowedResolvers` drops it from `dns.servers` and `dns.directServers`.
+9046ba9: `resolverTransportAllowed` refuses an `http://` resolver named by an `https` subscription, and `_allowedResolvers` drops it from `dns.servers` and `dns.directServers`.

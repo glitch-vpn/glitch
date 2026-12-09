@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: debt
 Weight: gets in the way
-Found: 2026-12-06, the core gate on B-0667's branch (`b6c8473`), `go test -race -p 2 -tags=with_gvisor ./internal/...`
+Found: 2026-12-06, the core gate on B-0667's branch (`ee0f109`), `go test -race -p 2 -tags=with_gvisor ./internal/...`
 Related: B-0665
 
 ## What happens

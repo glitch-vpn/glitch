@@ -26,4 +26,4 @@ The person's report, 2026-11-14.
 
 ## Done
 
-d0bce40f..9fdccd8c: a group's Applies to, Geo files and DNS are rows with their value that open a sheet on the phone and a drawer on the desktop; Domain Strategy is segments on both; one lookup of a group by id. Walked on the M9 walk at 379b6def (phone and Windows, 2026-11-14).
+d0bce40f..60c6d7a8: a group's Applies to, Geo files and DNS are rows with their value that open a sheet on the phone and a drawer on the desktop; Domain Strategy is segments on both; one lookup of a group by id. Walked on the M9 walk at 56f14be9 (phone and Windows, 2026-11-14).

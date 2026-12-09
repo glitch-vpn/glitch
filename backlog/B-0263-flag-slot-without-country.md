@@ -30,5 +30,5 @@ Drawn on 2026-10-26: `Flag` in `kit-servers.jsx` holds the slot with `public` (1
 
 ## Done
 
-6a0b0e4: a server without a country draws `public` in `muted-fg` in its flag slot (12 in rows, 16 in
+38b991e: a server without a country draws `public` in `muted-fg` in its flag slot (12 in rows, 16 in
 F5), the slot keeping its width; F5 with no server draws it too. Not walked live.

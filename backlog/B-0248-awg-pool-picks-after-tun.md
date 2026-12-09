@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-10-21, B-0229; the cause read on 2026-10-26 (plugin 1f8f2c0, core 6a72e27)
+Found: 2026-10-21, B-0229; the cause read on 2026-10-26 (plugin 7ad5f67, core 7396008)
 Related: B-0229
 Milestone: B-0068 (M2)
 Lands in: libglitchcore, then glitch_vpn_core_plugin, then this app
@@ -27,9 +27,9 @@ exports applies).
 
 ## Done
 
-Core v0.2.2 (6ef48fa) exports `AwgPick`: the start request in, `{index, addresses, peersCarryV6}` out
+Core v0.2.2 (19c5da9) exports `AwgPick`: the start request in, `{index, addresses, peersCarryV6}` out
 (the link, with its key, stays in the core); addresses are only those a TUN can carry, and a link left
-with none is refused. Start takes `awgPicked` and does not probe again. Plugin v0.2.2 (2eee4e4) holds a
+with none is refused. Start takes `awgPicked` and does not probe again. Plugin v0.2.2 (7153b49) holds a
 TUN with the default addresses while the pick probes, so a reconnect never runs outside the tunnel,
 then re-establishes it with the pick's addresses; a failure at either step tears the tunnel down, on
 the Dart and the Kotlin side. Two security reviews; core smoke suite green. Not connected live with an

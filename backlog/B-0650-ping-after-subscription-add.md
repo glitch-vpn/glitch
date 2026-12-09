@@ -33,7 +33,7 @@ before), and one whose fetch fails sees no ping; named tests pass; `flutter anal
 Base: oss at the commit this card lands on
 
 ## Done
-270891cf7 — an added subscription whose first fetch brings servers starts the same after-add measure a pasted config gets, on every way in. The first merge failed on an ungenerated `home_notifier.g.dart` (a private method changed in an `@riverpod` class); CLAUDE.md's generator table now says any line of the class counts.
+79e9d069d — an added subscription whose first fetch brings servers starts the same after-add measure a pasted config gets, on every way in. The first merge failed on an ungenerated `home_notifier.g.dart` (a private method changed in an `@riverpod` class); CLAUDE.md's generator table now says any line of the class counts.
 
 ## Cost
 - fullstack, Sonnet: 78k tokens, 7 tool calls, 1 min; the coordinator regenerated and re-merged.

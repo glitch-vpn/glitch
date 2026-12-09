@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-16, the phone walk of core v0.2.19 (qa), d3c7fce1, oss 4d865584
+Found: 2026-11-16, the phone walk of core v0.2.19 (qa), d3c7fce1, oss aa4a202d
 Related: B-0464, B-0460
 
 ## What happens

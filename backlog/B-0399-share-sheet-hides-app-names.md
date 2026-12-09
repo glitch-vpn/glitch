@@ -38,7 +38,7 @@ whether a record's Copy JSON (K25) goes through the same sheet or stays a direct
 
 ## Done
 
-1197dc8f (the redactor keeps app names when its caller asks; every other redaction acts either way), 9601f4cb
-and 3af5b17a (K31 over Logs and the Routing Inspector: the switch off at every opening, the preview in
-`GlitchConfigPreview`, Copy and Share of exactly the preview), 9650c51c (the editor's three-line floor
+aa6459b0 (the redactor keeps app names when its caller asks; every other redaction acts either way), 3134cb80
+and 8dc1d7b7 (K31 over Logs and the Routing Inspector: the switch off at every opening, the preview in
+`GlitchConfigPreview`, Copy and Share of exactly the preview), 1d01ca58 (the editor's three-line floor
 named once). A record's Copy JSON (K25) is unchanged: whether it goes through the sheet is open.

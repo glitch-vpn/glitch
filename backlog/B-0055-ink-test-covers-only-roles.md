@@ -26,4 +26,4 @@ The generated class has no list of its glyphs. The test can read the names from
 
 ## Done
 
-dabc189: `icon_ink_test.dart` reads every codepoint from `GlitchIcons`, checks the count against `assets/icons_src/*.svg`, and measures each glyph's em-box fill.
+f11aaf9: `icon_ink_test.dart` reads every codepoint from `GlitchIcons`, checks the count against `assets/icons_src/*.svg`, and measures each glyph's em-box fill.

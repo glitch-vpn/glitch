@@ -19,4 +19,4 @@ The golden opens the phone's Routing screen and draws it.
 ## Done
 
 Already true on oss when M9 took it: the goldens draw the Routing screen (`settings_routing_screen_mobile_*`,
-last touched in be66789d, 07b9c672, a8e41233).
+last touched in 82721a47, 02599ded, 5633c686).

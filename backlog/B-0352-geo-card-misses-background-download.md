@@ -29,11 +29,11 @@ Design: none; the card's bar (determinate with a total, indeterminate without) i
 Copy: none.
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: a pipeline test where a second `refreshSource` on the same address waits and its listener sees the first transfer's bytes; a controller test where a background refresh of the address moves the card's `download` and clears it at the end, and one where the card opens mid-download; `flutter analyze` clean; the areas' tests pass; `dart run tool/areas.dart --check`.
-Base: oss at 38dfa839.
+Base: oss at fc46eb20.
 
 ## Done, 2026-11-10
 
-`3f4fc26a`: `GeoPipeline.watchTransfer(url)` carries the bytes of whatever `refreshSource` runs on an
+`44a533f6`: `GeoPipeline.watchTransfer(url)` carries the bytes of whatever `refreshSource` runs on an
 address and clears them when it ends, a throw included; `GeoSettingsController` follows it for its two
 addresses, so the card draws a background download, one running when it opened, and its own. `onProgress`
 left `refreshSource`, since the channel replaces it.

@@ -3,7 +3,7 @@
 Domain: vpn, app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-15, the DNS walk at 3d479944 on the phone (d3c7fce1), seen once
+Found: 2026-11-15, the DNS walk at fe6b2a42 on the phone (d3c7fce1), seen once
 Related: B-0413, B-0411
 
 ## What happens
@@ -25,8 +25,8 @@ connect — note which server the session uses.
 
 The walk's report.
 
-2026-11-20: A fake-service test passes on both the walk's app commit (`3d479944`) and the
-`oss` base (`db0e2b63`). It selects Auto across providers with a VLESS and an AmneziaWG
+2026-11-20: A fake-service test passes on both the walk's app commit (`fe6b2a42`) and the
+`oss` base (`92b7d924`). It selects Auto across providers with a VLESS and an AmneziaWG
 server, starts a fake Xray session with only the VLESS link, disconnects, and returns Engine to
 Auto. Home and the stored selection still hold Auto, and the next request contains both links.
 The engine setting writes only the engine mode, and Home narrows the pool for each session.

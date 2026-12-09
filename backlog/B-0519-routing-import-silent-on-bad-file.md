@@ -26,7 +26,7 @@ Carry `PickedUnreadable` through `ProfileFiles.pick` to the screen; the words ex
 
 ## Done
 
-`ProfileFiles.pick` returns the sealed pick. New group from file refuses a file that does not read with the same words as a paste that is no profile, and a closed picker stays quiet. b75ae81f4c2f67d3f7b2ab67d0f2cc107eb12fd3.
+`ProfileFiles.pick` returns the sealed pick. New group from file refuses a file that does not read with the same words as a paste that is no profile, and a closed picker stays quiet. cb27d3948cfa4759567a0e62c617c994c8bd2b00.
 
 ## Cost
 

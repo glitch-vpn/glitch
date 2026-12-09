@@ -11,7 +11,7 @@ Milestone: B-0401 (M9)
 On the phone, the rule form (`showRuleForm`) opened Route to and the app picker as second panels; the app
 keeps one sheet or drawer at a time (`_pushPanel`), so opening one closed the form and disposed its draft, and
 the pick went into the disposed draft: the rule was never added. Not a regression of M9 — the nested call came
-with da3eb7ee.
+with 7b837773.
 
 ## What should happen
 
@@ -19,5 +19,5 @@ Route to and the app picker are steps inside the rule form's own sheet; back ret
 
 ## Done
 
-7e01e3f4 (Route to as `RouteToFlow`, a step of the sheet) and 877c15ee (the app picker as `appPickerContent`),
+e51bc50a (Route to as `RouteToFlow`, a step of the sheet) and 846f60e8 (the app picker as `appPickerContent`),
 each with a test that failed first. No other panel opens a panel from inside its content.

@@ -29,4 +29,4 @@ Design: the home frames as they are.
 Copy: none.
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: the raster time per idle frame measured before and after on d3c7fce1 (profile build, DevTools timeline or `flutter run --profile` with frame timings), the cause named with evidence, the fix keeping the goldens unchanged or the moved ones looked at.
-Base: oss at 83e42d76
+Base: oss at c30cdc7c

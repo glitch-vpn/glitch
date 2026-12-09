@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-14, M9's second walk on Windows (oss 94bdc848)
+Found: 2026-11-14, M9's second walk on Windows (oss 7e96cd84)
 Related: B-0399
 Milestone: B-0401 (M9)
 
@@ -20,5 +20,5 @@ With nothing to share, Copy and Share are disabled (or Share is not offered), an
 
 ## Done
 
-The rebased 98bdd493: Copy and Share are disabled while the preview is empty; the sharer takes an empty text
+The rebased c5b1883b: Copy and Share are disabled while the preview is empty; the sharer takes an empty text
 without calling SharePlus.

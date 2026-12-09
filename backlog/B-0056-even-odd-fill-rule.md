@@ -27,4 +27,4 @@ read its output.
 
 ## Done
 
-37bc24e: `notifications_unread.svg` and `telegram.svg` fill by the non-zero rule, and the rebuilt `GlitchIcons.otf` builds without warnings.
+4868107: `notifications_unread.svg` and `telegram.svg` fill by the non-zero rule, and the rebuilt `GlitchIcons.otf` builds without warnings.

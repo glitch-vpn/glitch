@@ -172,29 +172,29 @@ Streams:
 
 - [B-0682](backlog/B-0682-log-network-change-and-reset.md) `vpn` `platform` The log says when the network beneath the tunnel changes and when the core resets its connections (the person)
 - [B-0693](backlog/B-0693-f19-generator-and-card-disagree.md) `design` The F19 generator and its card disagree on the toast's action
-- [B-0689](backlog/B-0689-the-client-is-called-glitch.md) `copy` `app-ui` `platform` `release` `design` `repo` The client is called Glitch, not Glitch VPN (the person) — f13373c4
-- [B-0688](backlog/B-0688-start-automatically-only-starts.md) `platform` `data` `app-ui` «Start automatically» starts the app; only «Connect on launch» connects (the person) — 28363065
+- [B-0689](backlog/B-0689-the-client-is-called-glitch.md) `copy` `app-ui` `platform` `release` `design` `repo` The client is called Glitch, not Glitch VPN (the person) — 1d891f5e
+- [B-0688](backlog/B-0688-start-automatically-only-starts.md) `platform` `data` `app-ui` «Start automatically» starts the app; only «Connect on launch» connects (the person) — d6aede35
 - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it — with B-0672
-- [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update — 710dbf39
-- [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card — 2ea88ecb
-- [B-0681](backlog/B-0681-logs-copy-cut-share-hangs.md) `app-ui` `platform` Logs' Copy hands over about 115 lines, and Share of a full buffer hangs the app (the person) — 1ad66929
-- [B-0678](backlog/B-0678-tunnel-dead-after-network-change.md) `vpn` `platform` The tunnel stays dead for minutes after the phone changes networks (the person) — f7d95e27
-- [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app asks the core which engine carries a link, instead of keeping a copy of its rules — 9eed42f8
+- [B-0672](backlog/B-0672-miui-no-reconnect-after-update.md) `platform` On MIUI the VPN does not come back after an in-app update — c7ba053d
+- [B-0604](backlog/B-0604-large-font-overflows.md) `app-ui` A large system font overflows the log row and the connection card — 39d04cef
+- [B-0681](backlog/B-0681-logs-copy-cut-share-hangs.md) `app-ui` `platform` Logs' Copy hands over about 115 lines, and Share of a full buffer hangs the app (the person) — 5c0abc7a
+- [B-0678](backlog/B-0678-tunnel-dead-after-network-change.md) `vpn` `platform` The tunnel stays dead for minutes after the phone changes networks (the person) — 38cd2533
+- [B-0669](backlog/B-0669-engine-checks-one-case-file.md) `vpn` The app asks the core which engine carries a link, instead of keeping a copy of its rules — 04036090
 - [B-0667](backlog/B-0667-mihomo-drops-xhttp-extra.md) `vpn` On mihomo a VLESS xhttp link runs without its extra
- — c9e033f6
+ — e8fbf88d
 - [B-0668](backlog/B-0668-mihomo-splithttp-dials-tcp.md) `vpn` A VLESS link with type splithttp dials plain TCP on mihomo
- — c9e033f6
-- [B-0674](backlog/B-0674-mihomo-reality-without-key-sends-uuid.md) `vpn` On mihomo a VLESS REALITY link without its public key sends the UUID to the camouflage site — c9e033f6
-- [B-0677](backlog/B-0677-later-hop-download-leg-direct.md) `vpn` A later chain hop's xhttp download leg can leave from the device — c9e033f6
-- [B-0675](backlog/B-0675-protocol-line-shows-security.md) `app-ui` `data` `copy` The protocol line shows the link's security, not only its transport (the person) — 97c8e9dd
-- [B-0670](backlog/B-0670-tv-confirmation-several-servers-frame.md) `design` `app-ui` The TV's confirmation has no frame for a transfer holding several servers — 88a8f45e
+ — e8fbf88d
+- [B-0674](backlog/B-0674-mihomo-reality-without-key-sends-uuid.md) `vpn` On mihomo a VLESS REALITY link without its public key sends the UUID to the camouflage site — e8fbf88d
+- [B-0677](backlog/B-0677-later-hop-download-leg-direct.md) `vpn` A later chain hop's xhttp download leg can leave from the device — e8fbf88d
+- [B-0675](backlog/B-0675-protocol-line-shows-security.md) `app-ui` `data` `copy` The protocol line shows the link's security, not only its transport (the person) — 2ab367f9
+- [B-0670](backlog/B-0670-tv-confirmation-several-servers-frame.md) `design` `app-ui` The TV's confirmation has no frame for a transfer holding several servers — 751113db
 - [B-0662](backlog/B-0662-update-xray-core-and-mihomo.md) `vpn` Update xray-core and mihomo in the core
 - [B-0649](backlog/B-0649-subscriptions-over-time.md) `data` `vpn` `app-ui` `platform` `release` M13: Subscriptions live over time — refresh, ping, announcements, updates (the person)
   - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` The app tells the user a new version is out, on every install
 - [B-0648](backlog/B-0648-tv-shows-received-config-key.md) `app-ui` The TV's accept screen showed a received config's private key
-- [B-0666](backlog/B-0666-app-learns-new-xray-link-refusals.md) `vpn` The app does not know three links core v0.2.39 refuses on xray — 4d979f44
+- [B-0666](backlog/B-0666-app-learns-new-xray-link-refusals.md) `vpn` The app does not know three links core v0.2.39 refuses on xray — bf603b75
 - [B-0555](backlog/B-0555-link-reaches-local-vm-addresses.md) `data` A device link can reach a virtual machine's address on this computer — closed without a change
-- [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window — 511bcb7b
+- [B-0635](backlog/B-0635-logs-details-drawer-simple-window.md) `design` `app-ui` Info's Logs open a log's details in a column in the simple window — 434c964c
 - [B-0664](backlog/B-0664-link-address-read-from-environment.md) `vpn` A link can make the core dial a value from the machine's environment
 - [B-0657](backlog/B-0657-sliver-cards-hide-their-dismiss-button.md) `app-ui` A screen reader may not reach a card's dismiss button in a sliver list
 - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
@@ -205,66 +205,66 @@ Streams:
 - [B-0659](backlog/B-0659-miui-freezes-background-refresh.md) `platform` On MIUI the background refresh's process is frozen before it fetches
 - [B-0655](backlog/B-0655-play-home-provider-head-alignment.md) `app-ui` On the phone's Home with Play the provider's name and its chevron sit off the icon buttons (the person)
 - [B-0611](backlog/B-0611-first-run-stepper.md) `design` `app-ui` `copy` `data` A short first-run stepper
-  - [B-0650](backlog/B-0650-ping-after-subscription-add.md) `app-ui` `data` A subscription just added is pinged without a tap — 270891cf
-- [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` A server that never answers reads Connected — d3ac06e7
-- [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person) — 7c658c71
+  - [B-0650](backlog/B-0650-ping-after-subscription-add.md) `app-ui` `data` A subscription just added is pinged without a tap — 79e9d069
+- [B-0642](backlog/B-0642-stick-awg-carries-nothing.md) `vpn` `platform` A server that never answers reads Connected — 29e647fa
+- [B-0646](backlog/B-0646-favourites-row-no-protocol.md) `app-ui` Favourites' rows show no protocol (the person) — 5dade031
 - [B-0643](backlog/B-0643-no-frame-after-connect-tap.md) `app-ui` `vpn` After a tap on Connect the app draws no frame for about 200 ms — closed: debug only
 - [B-0623](backlog/B-0623-tv-head-facts-in-name-column.md) `app-ui` The TV's provider head keeps its facts in the name's column — closed: not a defect, K33 draws it so
-- [B-0644](backlog/B-0644-desktop-renders-while-hidden.md) `platform` `app-ui` The desktop app keeps drawing while its window is hidden or minimised (the person) — eb926fd5
+- [B-0644](backlog/B-0644-desktop-renders-while-hidden.md) `platform` `app-ui` The desktop app keeps drawing while its window is hidden or minimised (the person) — 962f7ca2
 - [B-0638](backlog/B-0638-header-logo-redraws-every-frame.md) `app-ui` With motion on, the app redraws at 60 frames a second while nothing changes — closed by the person: not the logo, B-0644
 - [B-0610](backlog/B-0610-tap-stops-connecting.md) `design` `app-ui` `vpn` A tap on Connect while it connects stops the attempt
 - [B-0619](backlog/B-0619-play-glyph-morph.md) `design` `app-ui` Play turns its glyph from play to stop with a short morph (the person)
-- [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info says when the exit has no IPv6 — 8510413d
+- [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info says when the exit has no IPv6 — f635a996
 - [B-0639](backlog/B-0639-play-home-does-not-scroll.md) `app-ui` Home with Play throws the list back to the top while it is scrolled (the person)
 - [B-0640](backlog/B-0640-look-sheet-mascot-thumbnail-off.md) `app-ui` The mascot's thumbnail in the Connect button sheet is out of proportion (the person)
 - [B-0641](backlog/B-0641-comet-two-tails.md) `app-ui` Power Comet's connected orbit sometimes draws two tails (the person)
 - [B-0637](backlog/B-0637-shared-temp-diagnostics-folder.md) `app-ui` `platform` On the desktop the app empties a `diagnostics` folder in the system's shared temp
-- [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it — f433a23a
-- [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost — v0.2.37, 60698a85
-- [B-0632](backlog/B-0632-inspector-overflows-simple-window.md) `design` `app-ui` The Routing Inspector overflows in the simple desktop window — d2f18d9a
-- [B-0620](backlog/B-0620-power-comet-motion.md) `design` `app-ui` Power Comet's comet turns again, and finishes its lap before Connected — dcccfa31
-- [B-0634](backlog/B-0634-one-table-widget.md) `app-ui` `data` One table widget for every table of the app — f0c3ac71
-- [B-0630](backlog/B-0630-reconnecting-only-on-play-home.md) `design` `app-ui` «Reconnecting» shows only on Home with Play — d7129573
-- [B-0631](backlog/B-0631-merge-task-script.md) `repo` One command checks and merges a task's branch — 4ccd5a70
-- [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — e34d9e4d
-- [B-0626](backlog/B-0626-home-style-picks-the-layout.md) `app-ui` Home's style, not the usage mode, picks Home's layout — 9527168e
-- [B-0628](backlog/B-0628-phone-settings-choices-in-sheets.md) `design` `app-ui` On the phone, App theme, Interface scale and Mimic to app open in a sheet — 70708787
-- [B-0627](backlog/B-0627-looks-chosen-and-still.md) `app-ui` `copy` The connect button's look is the user's choice, and Reduce motion stills it — 75a3a5a2
+- [B-0621](backlog/B-0621-tv-focus-stuck-on-add-tile.md) `app-ui` After an add on the TV, focus sits on the add tile and Down does not leave it — c51d2e0f
+- [B-0616](backlog/B-0616-core-slow-to-call-link-lost.md) `vpn` The core takes about a minute to call a link lost — v0.2.37, 13e2cbe7
+- [B-0632](backlog/B-0632-inspector-overflows-simple-window.md) `design` `app-ui` The Routing Inspector overflows in the simple desktop window — 36957d5f
+- [B-0620](backlog/B-0620-power-comet-motion.md) `design` `app-ui` Power Comet's comet turns again, and finishes its lap before Connected — 56083ff8
+- [B-0634](backlog/B-0634-one-table-widget.md) `app-ui` `data` One table widget for every table of the app — 5add2bee
+- [B-0630](backlog/B-0630-reconnecting-only-on-play-home.md) `design` `app-ui` «Reconnecting» shows only on Home with Play — 2c0b60ee
+- [B-0631](backlog/B-0631-merge-task-script.md) `repo` One command checks and merges a task's branch — 711472f9
+- [B-0618](backlog/B-0618-reduce-motion-stills-mascot.md) `design` `app-ui` `data` `copy` Home's style and its connect button are settings of their own, and Reduce motion only stills — 44f15e35
+- [B-0626](backlog/B-0626-home-style-picks-the-layout.md) `app-ui` Home's style, not the usage mode, picks Home's layout — b8bcdaf5
+- [B-0628](backlog/B-0628-phone-settings-choices-in-sheets.md) `design` `app-ui` On the phone, App theme, Interface scale and Mimic to app open in a sheet — 0fe9cf6a
+- [B-0627](backlog/B-0627-looks-chosen-and-still.md) `app-ui` `copy` The connect button's look is the user's choice, and Reduce motion stills it — 3ebec9a6
 - [B-0629](backlog/B-0629-areas-tool-finds-affected-tests.md) `repo` The areas tool names every test a change can move
 - [B-0625](backlog/B-0625-home-style-settings-rows.md) `app-ui` `copy` Settings chooses Home's style and the connect button's look in a sheet or a drawer — phone and desktop
-- [B-0624](backlog/B-0624-home-style-and-look-stored.md) `data` Home's style and the connect button's look are stored choices — 1f5e0de2
-- [B-0617](backlog/B-0617-country-from-exit-address.md) `data` `vpn` A server with no flag in its name learns its country from the exit's address — 7d7f468d
-- [B-0622](backlog/B-0622-narrow-provider-head-shows-traffic.md) `app-ui` On a narrow phone the provider's head on Home with Play shows the expiry, not the traffic — 3c5df038
-- [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing — cc7dd370, 599f6936
-- [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group — cc7dd370, 599f6936
-- [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot — bd037bf8
+- [B-0624](backlog/B-0624-home-style-and-look-stored.md) `data` Home's style and the connect button's look are stored choices — b3aed72b
+- [B-0617](backlog/B-0617-country-from-exit-address.md) `data` `vpn` A server with no flag in its name learns its country from the exit's address — d3e5be42
+- [B-0622](backlog/B-0622-narrow-provider-head-shows-traffic.md) `app-ui` On a narrow phone the provider's head on Home with Play shows the expiry, not the traffic — d932f971
+- [B-0613](backlog/B-0613-tv-link-from-outside-does-nothing.md) `app-ui` `platform` A glitchvpn:// link sent to the stick shows nothing — 3664d342, 3e26af5a
+- [B-0614](backlog/B-0614-tv-no-already-in-group-toast.md) `app-ui` `copy` The TV says nothing when an added server is already in the group — 3664d342, 3e26af5a
+- [B-0609](backlog/B-0609-toast-parts-joined-by-dot.md) `copy` `app-ui` Two toasts join their parts with a middle dot — a437f6b5
 - [B-0615](backlog/B-0615-core-reports-link-lost.md) `vpn` The core does not say when the link drops and comes back — in B-0605, no core change
-- [B-0605](backlog/B-0605-play-home.md) `design` `app-ui` `copy` `data` A Home without the mascot: Play in the bottom bar, the server list on the page — beside the milestones (the person) — 69bfd697
+- [B-0605](backlog/B-0605-play-home.md) `design` `app-ui` `copy` `data` A Home without the mascot: Play in the bottom bar, the server list on the page — beside the milestones (the person) — fd1826bf
 - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start — core v0.2.35
-- [B-0612](backlog/B-0612-toast-timer-cut-when-animations-off.md) `app-ui` A toast leaves at once when the system turns animations off — 97a6025e
+- [B-0612](backlog/B-0612-toast-timer-cut-when-animations-off.md) `app-ui` A toast leaves at once when the system turns animations off — 12396eb7
 - [B-0524](backlog/B-0524-fork-follows-upstream-sing-tun.md) `vpn` The sing-tun fork has not taken upstream's changes since v0.4.28 — core v0.2.34
-- [B-0608](backlog/B-0608-toast-cut-on-one-line.md) `design` `app-ui` A toast's text is cut on one line on the TV and the desktop — 19b86ef7
+- [B-0608](backlog/B-0608-toast-cut-on-one-line.md) `design` `app-ui` A toast's text is cut on one line on the TV and the desktop — d76c47ba
 - [B-0607](backlog/B-0607-tv-reduce-motion-write-fails.md) `data` `app-ui` Reduce motion cannot be turned off on the stick: the write fails — no code change
-- [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's — c9c21eb4
-- [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout — 84462ded
-- [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's — 678fe3a3
-- [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet — fc4430d1
-- [B-0520](backlog/B-0520-device-link-starved-or-mislabelled.md) `data` The device link can be held back by a host with many addresses, and some failures read «Code expired» — 36bfe19a
-- [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow — fbb1eafc
-- [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error — 39ef98f5
-- [B-0601](backlog/B-0601-theme-swatches-spread.md) `design` `app-ui` On the phone the app theme's swatches are spread across the row — e90cc5d7
-- [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked — 9cfd9118
-- [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV — 31de51c2
+- [B-0592](backlog/B-0592-tv-focus-closer-to-google-tv.md) `design` `app-ui` The TV's focus mark reads unlike Google TV's — 5210aa3a
+- [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout — 2c0d0bfb
+- [B-0593](backlog/B-0593-tv-settings-unlike-google-tv.md) `design` `app-ui` The TV's Settings stand out from Google TV's — ea696ecb
+- [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet — 675292d2
+- [B-0520](backlog/B-0520-device-link-starved-or-mislabelled.md) `data` The device link can be held back by a host with many addresses, and some failures read «Code expired» — 0b7f7884
+- [B-0599](backlog/B-0599-plain-orbit.md) `design` `app-ui` The Reduce motion power button drops its comet, its gradient ring and its glow — b8a71742
+- [B-0595](backlog/B-0595-advanced-details-read-not-connected.md) `design` `app-ui` The advanced Home's details read «Not connected» while connecting and on an error — bd597ab0
+- [B-0601](backlog/B-0601-theme-swatches-spread.md) `design` `app-ui` On the phone the app theme's swatches are spread across the row — e8989280
+- [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked — a8401821
+- [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV — 1f0f169b
 - [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — removed
-- [B-0600](backlog/B-0600-status-bar-not-top-bar-colour.md) `app-ui` On the phone the status bar's strip is the page's black, not the top bar's colour — cbe4799b
+- [B-0600](backlog/B-0600-status-bar-not-top-bar-colour.md) `app-ui` On the phone the status bar's strip is the page's black, not the top bar's colour — 7bdb84ee
 - [B-0598](backlog/B-0598-connected-with-no-network.md) `vpn` The TV stick reads «Подключено» with no network under it — expected
-- [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` Reduce motion: a still wordmark and a power button, on by itself on weak hardware — 843a0de6
-- [B-0597](backlog/B-0597-connect-looks.md) `app-ui` Connect is one control with interchangeable looks, so a seasonal mascot is one new look — 9c5f225a
+- [B-0579](backlog/B-0579-tv-plain-power-button.md) `app-ui` `design` `data` `copy` `platform` Reduce motion: a still wordmark and a power button, on by itself on weak hardware — d092a8c2
+- [B-0597](backlog/B-0597-connect-looks.md) `app-ui` Connect is one control with interchangeable looks, so a seasonal mascot is one new look — 30f5ee2e
 - [B-0578](backlog/B-0578-stick-whole-page-raster.md) `app-ui` `platform` Every frame on the TV stick costs a whole-page raster of about 33 ms — not reproduced
-- [B-0594](backlog/B-0594-tv-scroll-assert-with-animations-off.md) `app-ui` With the system's animations off, the TV's arrow scrolling stops on a debug assertion — 4d62f1cc
-- [B-0591](backlog/B-0591-tv-step4-and-link-confirm-off-design.md) `app-ui` The TV's add step 4 and outside-link confirmation are not built as TV84–TV86 draw them — ed1df832, 12c52bc1
-- [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for TV behaviours the app has — 40dd25c9
-- [B-0587](backlog/B-0587-tv-shelf-tile-names-cut-russian.md) `app-ui` `design` The TV shelf's tiles cut short Russian names until focused — 76cb22af, 2ac46468, 0a126432
+- [B-0594](backlog/B-0594-tv-scroll-assert-with-animations-off.md) `app-ui` With the system's animations off, the TV's arrow scrolling stops on a debug assertion — e9fa37cf
+- [B-0591](backlog/B-0591-tv-step4-and-link-confirm-off-design.md) `app-ui` The TV's add step 4 and outside-link confirmation are not built as TV84–TV86 draw them — 70ac4b8d, 93d86861
+- [B-0574](backlog/B-0574-tv-frames-missing.md) `design` The pages lack frames for TV behaviours the app has — 0054de57
+- [B-0587](backlog/B-0587-tv-shelf-tile-names-cut-russian.md) `app-ui` `design` The TV shelf's tiles cut short Russian names until focused — 8ed26518, 8180cc24, c8db4654
 - [B-0582](backlog/B-0582-design-status-and-code-beside-frames.md) `design` `repo` The design shows frame status and app goldens, and finds its view scripts
 - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
 - [B-0589](backlog/B-0589-outside-link-config-in-flutter-error.md) `app-ui` `platform` An outside config link ended up whole in a Flutter error, and so in the log
@@ -438,9 +438,9 @@ Streams:
 
 - [B-0381](backlog/B-0381-my-proxy-marks-local-answers-as-local.md) `data` A download through «my proxy» is judged as if it came from the user's own network
 
-- [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core — libglitchcore v0.2.15, glitch_vpn_core_plugin v0.2.16, d0de13ca
+- [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core — libglitchcore v0.2.15, glitch_vpn_core_plugin v0.2.16, 86754e68
 
-- [B-0377](backlog/B-0377-launcher-alias-insets-the-app.md) `platform` Opened from a disguise's launcher entry, the app is inset 24 dp on every edge — 58d515ee
+- [B-0377](backlog/B-0377-launcher-alias-insets-the-app.md) `platform` Opened from a disguise's launcher entry, the app is inset 24 dp on every edge — 5875e0d6
 
 - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
 
@@ -522,8 +522,8 @@ Streams:
 - [B-0217](backlog/B-0217-xray-liveness-follows-tiers.md) `vpn` xray's liveness probe follows the routing tiers
 - [B-0226](backlog/B-0226-log-pipeline-edges.md) `vpn` The core's log pipeline has a few edges left after its rework
 - [B-0228](backlog/B-0228-mihomo-tun-no-aaaa.md) `vpn` mihomo's TUN never answers AAAA
-- [B-0305](backlog/B-0305-mirror-misses-mihomo-cert-checks.md) `vpn` The engine mirror does not know mihomo's certificate checks — 71d373e6
-- [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so — 784920e9..20f44247
+- [B-0305](backlog/B-0305-mirror-misses-mihomo-cert-checks.md) `vpn` The engine mirror does not know mihomo's certificate checks — 794c99c9
+- [B-0255](backlog/B-0255-auto-pool-left-out-links-silent.md) `app-ui` `copy` Auto across all providers leaves out the links its engine cannot carry without saying so — dcbfa0bf..989bd82a
 - [B-0229](backlog/B-0229-plugin-android-small-edges.md) `vpn` `platform` The plugin's Android service has small edges
 - [B-0276](backlog/B-0276-eventfd-leak-per-connect.md) `vpn` Each xray or mihomo connect leaves one eventfd open
 - [B-0271](backlog/B-0271-trojan-transport-dropped-on-mihomo.md) `vpn` A Trojan link's h2 transport or HTTP header is dropped when it runs on mihomo
@@ -536,10 +536,10 @@ Streams:
 - [B-0195](backlog/B-0195-protocols-told-apart-without-colour-each.md) `design` Protocols are told apart without a colour each
 - [B-0301](backlog/B-0301-move-over-http-with-warning.md) `data` `app-ui` `copy` `design` A move that arrived over http is offered with a warning
 - [B-0299](backlog/B-0299-settings-tab-past-lazy-edge.md) `app-ui` Tab cannot reach the settings below the list's build edge
-- [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label — a572e8d5..8a2b30b9
+- [B-0284](backlog/B-0284-masks-disagree-and-unlabelled-menus.md) `app-ui` The details and the confirmation mask an address differently, and the ⋮ menus have no label — e5259e39..d8ceb56d
 - [B-0288](backlog/B-0288-keyboard-focus-gaps.md) `app-ui` Several controls show no focus ring when reached by the keyboard
-- [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing — b9f4a8d3..bd1d8920
+- [B-0023](backlog/B-0023-subscription-move.md) `data` `app-ui` A provider's `new-url` and `new-domain` are read and acted on by nothing — f5c5b2e1..72804756
 - [B-0296](backlog/B-0296-links-the-core-refuses-still-saved.md) `data` Some links the core refuses are still saved
 - [B-0282](backlog/B-0282-local-address-warning-says-http.md) `app-ui` `copy` A subscription at a local https address is warned about as an «insecure http link»
 - [B-0294](backlog/B-0294-untrusted-names-keep-invisible-characters.md) `app-ui` `data` A server's name and a link's host keep invisible and control characters on screen
-- [B-0283](backlog/B-0283-russian-zero-servers.md) `copy` Russian says «0 сервера» for an empty group, and a provider's name is not declined — 44e84ba9
+- [B-0283](backlog/B-0283-russian-zero-servers.md) `copy` Russian says «0 сервера» for an empty group, and a provider's name is not declined — 29d9937b

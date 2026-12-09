@@ -8,7 +8,7 @@ Related: B-0527
 
 ## What happens
 
-`lib/core/ui/subscription_status_bar.dart:252-259, 288-311`, `lib/features/home/presentation/subscription_summary.dart:180-199` and `lib/features/home/presentation/tv/tv_pane_head.dart:153-172` each draw K4's bar and figures. Only `SubscriptionInfo` follows K4 for a nearly spent allowance (`warning-fg`, b53a0d81); the summary and the TV head colour the figures by «exhausted» alone. The design digest names both as K4's.
+`lib/core/ui/subscription_status_bar.dart:252-259, 288-311`, `lib/features/home/presentation/subscription_summary.dart:180-199` and `lib/features/home/presentation/tv/tv_pane_head.dart:153-172` each draw K4's bar and figures. Only `SubscriptionInfo` follows K4 for a nearly spent allowance (`warning-fg`, 0f75e0c2); the summary and the TV head colour the figures by «exhausted» alone. The design digest names both as K4's.
 
 ## What should happen
 

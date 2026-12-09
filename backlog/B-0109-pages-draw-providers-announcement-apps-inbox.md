@@ -29,4 +29,4 @@ Design: F8 is the inbox card on the UI-kit; the frames go on «Cross-platform ap
 Copy: none (English placeholders only).
 Flows: none.
 Done when: the new frames render from disk (`tool/design/README.md`), each checked against the design-system skill's «Review rules»; `python -I tool/design/design_index.py` run and the index committed; a short list of the new frame ids and the budget for B-0325.
-Base: oss at aff1bd4f
+Base: oss at 17cce4e9

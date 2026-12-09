@@ -27,4 +27,4 @@ leave outside the tunnel.
 
 ## Done
 
-5885fba, 26da2dc: a provider's resolvers lose any `#…` fragment where provider DNS is assembled (`routing_rules_service.dart`), stored rows included; an entry that was only a fragment is dropped; the user's own keep theirs. Read by the coordinator (about 40 lines).
+70c4c3c, 6cd8f20: a provider's resolvers lose any `#…` fragment where provider DNS is assembled (`routing_rules_service.dart`), stored rows included; an entry that was only a fragment is dropped; the user's own keep theirs. Read by the coordinator (about 40 lines).

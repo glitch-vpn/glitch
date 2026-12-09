@@ -34,13 +34,13 @@ its 2 gap. The person: the edge crops on the proposal (×1.06 and ×1.1, shown a
 happen in the app — goldens with the focus on the first and the last tile at the column's edges show
 the ring whole, and the stick is walked.
 
-The design is final in d053875a: B is the stage's default, so every TV frame draws it, and TV104 and
+The design is final in 90edcebf: B is the stage's default, so every TV frame draws it, and TV104 and
 TV105 show the first and the last shelf tile focused at the column's edges, ring whole. The mascot's
 visor ring is 2 as well, so the TV has one focus width (the person confirmed, 2026-12-01).
 
 ## Done
 
-c08ab7b5, c9c21eb4. On the TV the focus ring lies flush on the element, 2 wide (2.5 dp), and the shelf's
+80aec336, 5210aa3a. On the TV the focus ring lies flush on the element, 2 wide (2.5 dp), and the shelf's
 tiles, Add with them, grow to 1.04 over the state's duration on the shared curve, not under Reduce motion;
 the power button and the visor keep their 2 gap. TV104 and TV105 are goldens with the ring whole at both
 ends of the shelf; 352 TV goldens were redrawn. Walked on the stick: every ring flush and whole on the

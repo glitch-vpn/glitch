@@ -25,7 +25,7 @@ the entry row, the grouped list (the app, the core and its engines, the fonts an
 packages), one licence's text, on desktop, phone, tablet and TV, and a one-line note that the
 distributed app is a GPL-3.0 combined work, with a link to its source.
 
-2026-11-16: drawn in 84bffc16 (NS10, NS11, NM44–NM46, TV40, TV41, TB18; K20). The person allowed the
+2026-11-16: drawn in b9351ee7 (NS10, NS11, NM44–NM46, TV40, TV41, TB18; K20). The person allowed the
 «Source code» link to `github.com/glitch-vpn/glitch-client` at the version's tag, and CLAUDE.md names it
 beside the docs address. On TV the address is written out, since there is no browser. To confirm in code:
 - the core's own licence;
@@ -51,7 +51,7 @@ Flows: About on Windows and on the phone.
 Done when: goldens of NS10, NS11 and NM44–NM46 in the four themes; a test that every engine shipped on a
 platform has its licence in the registry; `flutter analyze` clean and the tests `tool/areas.dart` names
 pass; the source link opens the tag of the running version in the browser on an explicit tap only.
-Base: oss at e47a2615.
+Base: oss at e651a2fb.
 
 ## Built, 2026-11-16
 
@@ -80,7 +80,7 @@ Open:
 
 ## Done
 
-a4a4632c..90cdb91a. About ends in «Open-source licences», opening the drawer on the desktop and the
+5e5384b8..7c1c302d. About ends in «Open-source licences», opening the drawer on the desktop and the
 sheet on the phone. The list holds:
 - the GPL-3.0 line with «Source code» at the running version's tag, opened on a tap only;
 - the app, the core and its engines (with `sing`), the fonts and icons, and the Flutter packages;

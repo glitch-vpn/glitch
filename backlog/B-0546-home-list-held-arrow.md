@@ -47,7 +47,7 @@ Base: oss at the commit that adds this card (the brief names it).
 
 ## Done
 
-2026-11-24, b72bf827..d384fccf.
+2026-11-24, 88f50ea5..ea3c1b32.
 - **Home's server list does not lose the focus:** 300 servers with 8 countries or one, held ↓ and ↑ at
   1–40 repeats per frame and all before the first frame. Its focus lives in `TvFocusHub`, one node per
   spot that outlives its row, and `_go` scrolls to a fixed-height row's offset before it focuses, so it

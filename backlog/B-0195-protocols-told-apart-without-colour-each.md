@@ -30,6 +30,6 @@ carries the protocol.
 
 ## Done
 
-d0ae9f37 and the pages: K8's `PROTOCOL_COLOR` and the app's `protocolAccent` colour by transport family —
+79203c98 and the pages: K8's `PROTOCOL_COLOR` and the app's `protocolAccent` colour by transport family —
 vless, vmess, trojan, anytls `accent-blue`; hysteria2, tuic `accent-green`; wg, awg `accent-yellow`; ss
 `strong-muted` (`muted-fg` is the transport word's). Six advanced-home goldens redrawn.

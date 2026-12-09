@@ -21,7 +21,7 @@ regenerated, and the core's gate, smoke suite and CI matrix green. Then the usua
 `go list -m -json github.com/xtls/xray-core@main` for xray-core's main.
 
 ## Evidence
-go.mod lines 11 and 16 on libglitchcore main (98dee25).
+go.mod lines 11 and 16 on libglitchcore main (64df37d).
 
 ## Notes
 Take it after B-0460's Core B lands on main and before its Core C (mihomo), so Core C builds on the new mihomo.
@@ -35,13 +35,13 @@ Goal: xray-core at its latest main commit (no tag after v1.260327.0) and mihomo 
 changelogs name carried by `internal/xrayconfig` and `internal/mihomoconfig` with a test, the third-party notices
 regenerated (`make notices` or its `go run ./tools/gonotices …` line), and the core's gate and CI matrix green.
 Out of scope: mihomo's xhttp `extra` (B-0667, next, on the new mihomo); B-0460's Core C.
-Repository: libglitchcore, branch `b0662-engines` in `F:/projects/Glitch-VPN/libglitchcore-wt-b0662`, off main c792ce0.
+Repository: libglitchcore, branch `b0662-engines` in `F:/projects/Glitch-VPN/libglitchcore-wt-b0662`, off main 17f5db6.
 Done when: `go mod tidy` leaves no diff; the notices check passes; the coordinator's gate passes (every tag set, the
 smoke suite, `service integration`, `-race`, root cgo vet, gofmt); two reviewers on other models find nothing blocking;
 then the chain: push main, CI, tag, plugin pin, app pin.
 
 ## Core landed, 2026-12-06
-libglitchcore `5eef1d7` on main, released as v0.2.40 (xray-core main of 30 Nov 2026, mihomo v1.19.34), after two rounds
+libglitchcore `3624e22` on main, released as v0.2.40 (xray-core main of 30 Nov 2026, mihomo v1.19.34), after two rounds
 (GPT in Cursor) and reviews by Claude and Gemini; plugin v0.2.42 builds against it. What the engines changed and the
 core now carries: flat outbound settings; xray's native `multiplex` on VLESS and VMess only (Trojan, Shadowsocks, SOCKS
 and HTTP no longer multiplex; UDP/443 is still refused when mux is asked for); freedom's `firewall` for the block and
@@ -60,7 +60,7 @@ test-nets, 198.18/15, 192.0.0/24, 192.88.99/24, multicast, `::` and `ff00::` ref
 cases; `flutter analyze` clean; areas `--check` and the named tests pass; a walk of `AF-02/connect` on xray after the merge.
 
 ## Done
-Core v0.2.40 (`5eef1d7`), plugin v0.2.42, the app's pin and its address rule (`b8b86bab9..3169f19f7`), merged with the
+Core v0.2.40 (`3624e22`), plugin v0.2.42, the app's pin and its address rule (`da02ed57a..522af183e`), merged with the
 whole suite. Walked on 6 Dec 2026 on the phone with xray: VLESS over xhttp and over gRPC connected and carried traffic
 with no config error in the core's log («Xray 26.11.9 started»), a reconnect started cleanly, Auto on the provider
 balanced across 24 servers with every outbound alive, and a disconnect left nothing behind; About read core v0.2.40,

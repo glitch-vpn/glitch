@@ -35,7 +35,7 @@ Base: oss at the commit that added this section.
 
 ## Done
 
-9ef43fb. The defect the card measured was the smaller one: past about 5000 levels `loadYaml` overflowed
+a352c99. The defect the card measured was the smaller one: past about 5000 levels `loadYaml` overflowed
 the stack, and `StackOverflowError` escaped the parser's `on YamlException`. The overflow is caught and
 refused as a malformed document; below it reading costs tens of milliseconds on the worker. A 129-line
 shape scanner was built first and replaced, because any place it read YAML differently would have

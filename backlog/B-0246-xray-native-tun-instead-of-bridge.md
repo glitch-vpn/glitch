@@ -133,10 +133,10 @@ base) is the reference, not the base.
 ## Run 1, 2026-11-17
 
 `b0246/one-tun-per-variant` from v0.2.22, unpushed:
-- 0fc0f14..79b5250: tun2socks is the `with_tun2socks` variant for both engines; in the main variant
+- 01c0325..c788d58: tun2socks is the `with_tun2socks` variant for both engines; in the main variant
   mihomo runs its own TUN on Windows too, and process rules lead its rules blocks-first; CI builds both
   variants.
-- 9ea21ef..e925943 fix what native mihomo on Windows lost against the bridge:
+- 1772e7d..cc22414 fix what native mihomo on Windows lost against the bridge:
   - a process-direct app's address blocks meet its named flows, the name looked up at the direct
     resolver and refused when it fails or any address is blocked;
   - the Windows adapter takes sing-tun's strict route, so port 53 on any other interface is closed to
@@ -161,7 +161,7 @@ For the elevated Windows walk (M12):
 
 ## Run 2, 2026-11-17
 
-dd3b26a..ec02e78 on the same branch: xray runs on sing-tun's gVisor stack in the main variant, which
+06c8872..8a3338e on the same branch: xray runs on sing-tun's gVisor stack in the main variant, which
 links no tun2socks on any target. In the main full Windows binary sing-tun's `internal/wintun` is the
 one binding that creates an adapter; `golang.zx2c4.com/wintun` is linked through xray-core's tun,
 wireguard and masque proxies, which the core never configures, and `wintun.dll` is not loaded after an
@@ -204,7 +204,7 @@ For the person: the main Windows binary links two Wintun bindings, while one dri
 
 ## Fixed after the review and released, 2026-11-17
 
-Core (on main through 3821b97, tagged v0.2.23):
+Core (on main through 27bfcb1, tagged v0.2.23):
 - a UDP flow gets its own bounded queue, so a stalled one holds no other (measured on the phone, arm and
   arm64);
 - `DIRECT-CHECKED` dials and sends only to the addresses the blocks checked, TCP and UDP alike;
@@ -241,7 +241,7 @@ relay's test).
 
 ## Walked on the phone and the stick, 2026-11-17
 
-qa, the app at 8d3a7461 (plugin v0.2.25, core v0.2.23), debug builds with the Marionette entrypoint.
+qa, the app at 7c2735e1 (plugin v0.2.25, core v0.2.23), debug builds with the Marionette entrypoint.
 
 Phone (arm64, MIUI), xray («Германия | server-a») and mihomo (the awg server), all passed:
 - connect in 1.0–1.4 s on both, Info with an IPv4 and an IPv6 exit, no exception in logcat;
@@ -270,7 +270,7 @@ Not walked: AF-01, the elevated Windows walk, which is the person's (M12).
 
 ## Walked on Windows, elevated, 2026-11-17
 
-qa, the app at f4108779 (core v0.2.23, the 65.29 MB main-variant DLL), started elevated by the person;
+qa, the app at c63aaa06 (core v0.2.23, the 65.29 MB main-variant DLL), started elevated by the person;
 xray and mihomo through «Германия | server-a» (vless xhttp), the engine chosen in Settings. All passed:
 - connect in about 1 s on both; disconnect leaves no adapter, and the routes go back from 121 (xray) or
   93 (mihomo) to 54; the debug build ran a core of its own, and the installed service stayed stopped;
@@ -298,6 +298,6 @@ for a process rule). Two Wintun bindings in one binary, the last «Done when» l
 ## Done
 
 Both engines run on one TUN layer, the fork's sing-tun, in the main variant; the tun2socks bridge is the
-other variant. Released as core v0.2.23, plugin v0.2.25, app pin 8d3a7461; walked on the phone, the stick
+other variant. Released as core v0.2.23, plugin v0.2.25, app pin 7c2735e1; walked on the phone, the stick
 and Windows elevated. Open after it: B-0491 (TV Bro on the stick), B-0496 (Wintun from the file beside
 the core).

@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: gets in the way
-Found: 2026-12-02, the B-0613 walk on the stick, base a2fc84de5
+Found: 2026-12-02, the B-0613 walk on the stick, base 9290eeddb
 Related: B-0469
 
 ## What happens
@@ -40,4 +40,4 @@ Done when: a widget test reproduces the stuck Down before the fix and passes aft
 `dart run tool/areas.dart --files <changed files>` names pass; `tool/merge_task.dart <branch> --dry-run`
 passes; walked on the stick (the add tile › Type a link › a made-up well-formed link › Add › Down), the
 added entry removed after.
-Base: oss at f76add8df
+Base: oss at 6cf186eda

@@ -25,4 +25,4 @@ Walk it on the phone before building.
 
 ## Done
 
-plugin main e77b6fb: IPv6 travels through the Android tunnel on xray, mihomo and awg unless disabled; measured `curl -6` 204 on the phone. Reviewed per commit with the plugin's own style and contract reviewers. The app follows on the pin (B-0087).
+plugin main d7c1269: IPv6 travels through the Android tunnel on xray, mihomo and awg unless disabled; measured `curl -6` 204 on the phone. Reviewed per commit with the plugin's own style and contract reviewers. The app follows on the pin (B-0087).

@@ -3,7 +3,7 @@
 Domain: vpn, platform
 Kind: defect
 Weight: blocks a release (until shown not to come from the core)
-Found: 2026-11-17, qa walking B-0246 on core v0.2.23 (app 8d3a7461)
+Found: 2026-11-17, qa walking B-0246 on core v0.2.23 (app 7c2735e1)
 Related: B-0246, B-0481, B-0468, B-0469
 
 ## What happens
@@ -16,7 +16,7 @@ TV Bro opens HTTPS pages through the tunnel, as it did on core v0.2.22 in the sl
 *Slice 2 walked on the stick*: «TV Bro loads wikipedia and example.com»).
 
 ## How to see it
-Stick 26919800005961273 (Android TV 10, armeabi-v7a), the debug build of 8d3a7461 with the Marionette
+Stick 26919800005961273 (Android TV 10, armeabi-v7a), the debug build of 7c2735e1 with the Marionette
 entrypoint. Connect the awg server, open any https address in TV Bro.
 
 ## Evidence
@@ -43,7 +43,7 @@ failing at the time is not ruled out either. Needs the stick back on a network.
 
 ## Not reproduced, 2026-11-17
 
-qa, the same build (8d3a7461, core v0.2.23) on the stick after its cold start, mihomo through the awg
+qa, the same build (7c2735e1, core v0.2.23) on the stick after its cold start, mihomo through the awg
 exit, log level Debug, about 22 minutes over two sessions:
 - VPN off: TV Bro loads wikipedia, example.com and youtube over native IPv6 (wlan0 now has a global
   address).

@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: debt
 Weight: gets in the way
-Found: 2026-10-26, the person asked; core go.mod at 6e53a1f
+Found: 2026-10-26, the person asked; core go.mod at 384818f
 Related: B-0196, B-0223
 Milestone: B-0068 (M2)
 Lands in: libglitchcore, then glitch_vpn_core_plugin (new ref), then this app
@@ -22,4 +22,4 @@ tests and the smoke suite green, a TUN walk on the phone, then a core tag and th
 
 ## Done
 
-core b9215e4, 7f10075, 1bf79c1, 0e9b5e8, fe503f2, 6a72e27 (v0.2.1); plugin 0c9f4ab (v0.2.1); app bcba640, 77734b5. mihomo v1.19.33 and xray-core v26.10.21 on Go 1.27.3; the core refuses on xray a VLESS link with neither TLS nor REALITY to a public address, a Shadowsocks method outside the AEAD and 2022 list and a VMess cipher none or zero, and the app keeps such links off xray under auto; SIP002 Shadowsocks links read on xray; xray compositions are GPL-free now and CI guards it; xray's built-in root CAs are kept (a server on a private CA pins with pcs); the Android link passes -checklinkname=0 for anet, as xray's releases do. Walked on the phone: the plugin example on xray and mihomo (tcp and xhttp, IPv4 and IPv6, quick cycles), and the app on xray.
+core 4854bd4, 44429a9, 3afff45, 7792e5d, dc23e48, 7396008 (v0.2.1); plugin b614f21 (v0.2.1); app 1844b6f, 41a93b9. mihomo v1.19.33 and xray-core v26.10.21 on Go 1.27.3; the core refuses on xray a VLESS link with neither TLS nor REALITY to a public address, a Shadowsocks method outside the AEAD and 2022 list and a VMess cipher none or zero, and the app keeps such links off xray under auto; SIP002 Shadowsocks links read on xray; xray compositions are GPL-free now and CI guards it; xray's built-in root CAs are kept (a server on a private CA pins with pcs); the Android link passes -checklinkname=0 for anet, as xray's releases do. Walked on the phone: the plugin example on xray and mihomo (tcp and xhttp, IPv4 and IPv6, quick cycles), and the app on xray.

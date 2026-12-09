@@ -3,7 +3,7 @@
 Domain: vpn, app-ui
 Kind: defect
 Weight: blocks a release
-Found: 2026-11-05, the B-0152 walk on d3c7fce1 (debug build at oss 1b15fc3a + the always-on fix)
+Found: 2026-11-05, the B-0152 walk on d3c7fce1 (debug build at oss 73f956a8 + the always-on fix)
 Related: B-0255, B-0152
 
 ## What happens

@@ -59,11 +59,11 @@ Flows: AF-01/shells; walked on the stick with `adb shell am start -a android.int
 Done when: `flutter analyze` clean; `dart run tool/areas.dart --check`; the tests the areas tool lists;
 a test for each: an outside link with no flow open lands on TV21 with Add focused; one arriving while
 TV18–TV21 are open with typed text does not silently replace it; a security review (deep-link input).
-Base: oss at 639b1c85.
+Base: oss at c9f45f35.
 
 ## Walked, 2026-11-26: an early OK still adds
 
-Merged at 5d54c3cc (security-reviewed twice, domain-reviewed, the whole suite green at 7016). The walk on
+Merged at 8110a02d (security-reviewed twice, domain-reviewed, the whole suite green at 7016). The walk on
 the stick (debug build): TV21 opens on the link's confirmation, a subscription shows show and copy, an
 untouched TV18 goes on to TV21, a link during typing leaves the typed text, a link over TV21 changes
 nothing. One failure: `am start … glitchvpn://import/<made-up>` then `input keyevent DPAD_CENTER` 0.15–
@@ -75,13 +75,13 @@ on it.
 
 ## Done
 
-Merged: 109f519a..5d54c3cc (the TV opens an outside link at TV21; an open TV flow takes it only from
+Merged: e40f5ecb..8110a02d (the TV opens an outside link at TV21; an open TV flow takes it only from
 TV18 and only when not in use; a field holding text is never replaced by an outside link, on the phone
-too; a scan the person started replaces), be2cc86e (the input hold ends only after a round trip to the
+too; a scan the person started replaces), f1b604b7 (the input hold ends only after a round trip to the
 platform, so an input delivered before the screen showed is dispatched while still held, with a 2 s
 bound). Security-reviewed three times, domain-reviewed once; a rejected attempt (timestamps) is
 recorded above in the reviews' terms: Android stamps keys in milliseconds read as microseconds. The
-whole suite passed at be2cc86e's parent run (7018).
+whole suite passed at f1b604b7's parent run (7018).
 
 Walked on the stick and the phone: TV21 on a server and a subscription, an untouched TV18, typing,
 receiving and TV21 itself left alone, a normal OK adding, the D-pad and Back alive, early taps on the

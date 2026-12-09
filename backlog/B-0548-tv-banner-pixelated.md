@@ -4,7 +4,7 @@ Domain: platform
 Kind: defect
 Weight: gets in the way
 Found: 2026-11-24, the person, on the Mi TV Stick (Android TV Home, `com.google.android.tvlauncher`)
-Related: B-0522 (each alias's banner drawn from its icon, made by 2700e2a2), B-0469
+Related: B-0522 (each alias's banner drawn from its icon, made by e2ab5bb9), B-0469
 
 ## What happens
 
@@ -45,11 +45,11 @@ Done when:
 - `flutter build apk --debug` builds;
 - the tile is sharp on the stick, and the same with focus on it;
 - `flutter analyze` and `dart run tool/areas.dart --check` are clean.
-Base: oss at dd81b4af
+Base: oss at 3fb14cef
 
 ## Done
 
-1473d319. Each launcher alias's `android:banner` is a layer list of its icon's background colour and
+65ca9b84. Each launcher alias's `android:banner` is a layer list of its icon's background colour and
 a `_pictogram` VectorDrawable written by `tool/android/tv_banners.py` from the same mimic SVG. The SVG's
 two drop shadows are offset copies painted beneath the pictogram, and the script refuses any SVG
 element or filter step it cannot express. The three PNGs are deleted.

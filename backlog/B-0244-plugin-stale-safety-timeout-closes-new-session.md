@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: defect
 Weight: blocks a release
-Found: 2026-10-26, the TUN walk on core 6e53a1f with plugin v0.2.0 (`GlitchVpnService.kt`)
+Found: 2026-10-26, the TUN walk on core 384818f with plugin v0.2.0 (`GlitchVpnService.kt`)
 Related: B-0229, B-0234
 Milestone: B-0068 (M2)
 Lands in: glitch_vpn_core_plugin, then this app
@@ -38,4 +38,4 @@ on finalize, closes it.
 
 ## Done
 
-plugin 0474114: a `SessionGeneration` counter begun by every start and ended by finalize; the disconnect safety timeout and the system-start no-tunnel stop act only for the session that posted them, finalize removes the pending timeout and clears `disconnecting`. Walked on the phone: connect, disconnect, connect within 4 s, no safety timeout in the new session, the second disconnect stops the service and its notification. The app follows with the plugin tag of B-0243.
+plugin 1c70271: a `SessionGeneration` counter begun by every start and ended by finalize; the disconnect safety timeout and the system-start no-tunnel stop act only for the session that posted them, finalize removes the pending timeout and clears `disconnecting`. Walked on the phone: connect, disconnect, connect within 4 s, no safety timeout in the new session, the second disconnect stops the service and its notification. The app follows with the plugin tag of B-0243.

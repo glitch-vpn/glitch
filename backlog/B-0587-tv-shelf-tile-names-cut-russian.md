@@ -45,7 +45,7 @@ Flows: none (design review).
 Done when: The proposed frames and card are linked for review, are marked `proposal B-0587`, and
 render in dark and light. Confirm the built-in shelf labels fit in every locale, and the TV action
 icons stay outside Auto's selection and focus outline.
-Base: oss at 65d87228.
+Base: oss at aa871c2f.
 
 ## Initial shelf proposal
 
@@ -96,8 +96,8 @@ live walk of TV Home. Walk AF-01/shells with an extra check of simple and advanc
 
 ## Done
 
-`02ae530d`, `b4e40b88` and `eb67de49` record the shelf proposal, the compact Auto design and approval.
-`76cb22af` implements the approved controls and adds TV81–TV83 captures in four themes. The catalog
+`07516166`, `3d24691f` and `3f9c00de` record the shelf proposal, the compact Auto design and approval.
+`8ed26518` implements the approved controls and adds TV81–TV83 captures in four themes. The catalog
 links the dark and light captures. The design server returned all twelve PNGs, and the catalog
 generator reproduced the checked-in index. The locale test measured shelf labels in all six locales.
 Reviewed 204 new and updated goldens.
@@ -121,7 +121,7 @@ PNGs. The runner did not report per-agent token counts, tool calls or durations.
 
 ## Center the TV action glyphs
 
-`2ac46468` carries the button's layout constraints through the focus ring to its content. The
+`8180cc24` carries the button's layout constraints through the focus ring to its content. The
 refresh and ping glyphs and their focus rings share a center in TV81–TV83. The D-pad regression
 test measures each focused glyph and ring against the action's bounds. The changes in 84 goldens
 are confined to the two glyphs.
@@ -139,9 +139,9 @@ rebuilt the index and `probe_page.py` reported all 441 cards and frames clean.
 
 ## Independent review, 2026-11-30
 
-The coordinator's own review of 76cb22af and 2ac46468 found no blocking defect; the whole suite on oss
-passed (7035). Its follow-ups merged: 37ebea32 (the docs, the digest, the design's flows and K14/K32
-rules no longer describe the removed Auto strategy caption), ce78c97c (`TvSpot.inPane`,
-`TvLayout.stripTabMaxWidth`, the unused `onPickAuto` gone), 8fb5919a (TV82 and TV83 goldens on the
+The coordinator's own review of 8ed26518 and 8180cc24 found no blocking defect; the whole suite on oss
+passed (7035). Its follow-ups merged: 8fc764b4 (the docs, the digest, the design's flows and K14/K32
+rules no longer describe the removed Auto strategy caption), 4b259aa8 (`TvSpot.inPane`,
+`TvLayout.stripTabMaxWidth`, the unused `onPickAuto` gone), 3a81416e (TV82 and TV83 goldens on the
 Russian shelf as the frames draw them; TV35's pump lands on its tile). The whole suite passed again
 (7035).

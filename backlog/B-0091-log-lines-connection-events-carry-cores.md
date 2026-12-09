@@ -22,4 +22,4 @@ dedupe; `VpnConnEvent.at` is the core's `ts`.
 
 ## Done
 
-In `glitch_vpn_core_plugin` main, 2026-10-21 (d438d5a to 7310b8f, lane P1); the app follows when it pins the plugin (B-0087).
+In `glitch_vpn_core_plugin` main, 2026-10-21 (b944af1 to 1f3e719, lane P1); the app follows when it pins the plugin (B-0087).

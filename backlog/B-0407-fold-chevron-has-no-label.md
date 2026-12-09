@@ -23,5 +23,5 @@ a tooltip on the desktop.
 
 ## Done
 
-The rebased 2a1fce13: the chevron is a button labelled «Fold»/«Unfold» with the same tooltip; only the line
+The rebased ab4915a6: the chevron is a button labelled «Fold»/«Unfold» with the same tooltip; only the line
 numbers stay out of semantics.

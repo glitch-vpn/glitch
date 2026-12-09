@@ -34,4 +34,4 @@ boolean, not a counter (`ffi_helpers.go:3-7`). The commit message names xray's d
 
 ## Done
 
-core main f3c68dc: xray's access log runs only for the inspector, all three detour forms read, the service's inspector command applied, and events during an FFI call deferred in order in a capped queue. Reviewed per commit by the core's own safety and style reviewers.
+core main ea0b386: xray's access log runs only for the inspector, all three detour forms read, the service's inspector command applied, and events during an FFI call deferred in order in a capped queue. Reviewed per commit by the core's own safety and style reviewers.

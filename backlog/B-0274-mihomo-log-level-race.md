@@ -3,7 +3,7 @@
 Domain: vpn
 Kind: debt
 Weight: cosmetic
-Found: 2026-10-27, B-0270's `-race` run (it fails the same way on d96c003)
+Found: 2026-10-27, B-0270's `-race` run (it fails the same way on be8b9ac)
 Milestone: B-0068 (M2)
 Lands in: libglitchcore
 
@@ -23,7 +23,7 @@ same on main and on a branch — `TestMihomoBridge_CarriesTCPAndUDP`, `…_Answe
 `log.go` and `executor.go`) and `TestXrayStart_ReplacesTheInstanceOfAStoppedSession` (xray, not yet
 looked at). CI runs without `-race`, so none of them gate a release today.
 
-## Core side, 2026-10-28 (a82357e, unreleased)
+## Core side, 2026-10-28 (bcc3249, unreleased)
 
 `go test -race ./internal/...` passes whole and runs in CI. The xray test's race was the test's own
 hook rewritten under a leftover stop goroutine (hooks now installed once). The mihomo races are inside
@@ -32,13 +32,13 @@ the auth and IP-filter prefixes) under its own lock while its goroutines read th
 core-side happens-before can fix that. The seven tests that run a live mihomo skip under `-race`
 (`internal/core/race_test.go` says why), so the core's mihomo bridge and session code has no race
 coverage. Left: report the races upstream to MetaCubeX/mihomo.
-The review of a82357e measured the racing globals as multi-word (slice headers, an interface), so a torn
+The review of bcc3249 measured the racing globals as multi-word (slice headers, an interface), so a torn
 read can panic a mihomo goroutine at a stop or reconnect; the comment in `race_test.go` must not call
 them tolerated, and the report upstream should ask for `atomic.Pointer`.
 
 ## Done in the core
 
-Core v0.2.6 (a82357e, 4dc0e4e): `go test -race ./internal/...` passes and runs in CI; the five tests
+Core v0.2.6 (bcc3249, 525048d): `go test -race ./internal/...` passes and runs in CI; the five tests
 that apply a mihomo config twice skip under `-race` for mihomo's own races. Left: report those races to
 MetaCubeX/mihomo (`atomic.Pointer` for the globals `ApplyConfig` writes).
 

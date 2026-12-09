@@ -75,8 +75,8 @@ The Settings row has a title alone: the title already says the server choice cha
 
 ## Done
 
-Design 056ef962 to dacfa1e8; the stored choice, the copy and the phone c4fe58a6d; the desktop's Standard window
-and the tablet in portrait b3d1a2652; the pointer row's right click 69bfd697. Settings › Interface (General on
+Design aca91c37 to 7f958504; the stored choice, the copy and the phone 465d61015; the desktop's Standard window
+and the tablet in portrait 5352ee7ef; the pointer row's right click fd1826bf. Settings › Interface (General on
 the desktop) holds «Server list on Home» wherever it applies: the phone, an upright phone-shell tablet and
 the desktop's Standard window; never Advanced, the TV or the tablet's shell. Home is then the provider in
 its head with «Choose a provider» and the search across every server, the search inside the provider, Auto,

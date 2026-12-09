@@ -22,6 +22,6 @@ is refused on mihomo with a reason, rather than run as something else.
 
 ## Done
 
-Core v0.2.6 (512dd10): mihomo carries a Trojan link over tcp/raw, ws, httpupgrade and grpc, and refuses h2,
+Core v0.2.6 (d4057e3): mihomo carries a Trojan link over tcp/raw, ws, httpupgrade and grpc, and refuses h2,
 an HTTP tcp header, xhttp, kcp, quic and any other transport rather than running another one; plugin
-v0.2.6; the app pins it (9d30ab6e) and its mirror (`mihomoCarries`, e86a2afa) keeps such links off mihomo.
+v0.2.6; the app pins it (f3f7d280) and its mirror (`mihomoCarries`, 7213cb76) keeps such links off mihomo.

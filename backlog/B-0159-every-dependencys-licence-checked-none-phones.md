@@ -49,7 +49,7 @@ Flows: none; About › Open-source licences on the phone and Windows, read by th
 Done when: the core's CI green with the stale check; the plugin and the app pinned to it; the licences
 list shows the Go modules' entry; `flutter analyze` clean; the licences tests pass; the audit table on
 the card with nothing unexplained.
-Base: core main at 3821b97 (v0.2.23); app oss at 58848a8b.
+Base: core main at 27bfcb1 (v0.2.23); app oss at 05247759.
 
 ## Decided, 2026-11-17
 
@@ -61,14 +61,14 @@ working, as OpenVPN 2.6 itself refuses compression by default since VORACLE.
 
 ## Core and plugin released, 2026-11-17
 
-Core v0.2.24 (main 6686b87): `make notices` writes `THIRD_PARTY_GO_MODULES.txt`, every Go module the
+Core v0.2.24 (main e670ebc): `make notices` writes `THIRD_PARTY_GO_MODULES.txt`, every Go module the
 release binaries link (142, the union of the android arm64/armv7/x86_64, linux, Windows DLL and
 service builds, from the Makefile's own tags) with every licence its files name and their full texts;
 an unrecognised licence file fails the run; CI fails when the file is stale; the release zip carries it.
 `github.com/rasky/go-lzo` is replaced by the core's own stub (`third_party/nolzo`): an OpenVPN server
 without compression works as before (the uncompressed marker never reaches the stub), one that sends a
 compressed packet ends its link. A guard and CI refuse the upstream module.
-Plugin v0.2.26 (fc534ce): the file as a package asset, `coreGoModuleNoticesAsset` names its key, CI
+Plugin v0.2.26 (6f5176d): the file as a package asset, `coreGoModuleNoticesAsset` names its key, CI
 compares it with the pinned release.
 Reviews: three rounds on the core (Opus), one on the plugin; the module set matched four real target
 builds each time.
@@ -92,7 +92,7 @@ its text from `assets/licenses/` (the main variant does not link it); `docs/map/
 domain file say where the notices come from; the audit table (package, version, licence, traffic of its
 own: none / what) for every `pubspec.lock` entry, with anything unexplained raised; `flutter analyze`
 clean; the licences tests pass; the goldens that move redrawn and read.
-Base: oss at bffc4f5e.
+Base: oss at 072f81a1.
 
 ## Audit, 2026-11-17
 
@@ -149,9 +149,9 @@ Unexplained, raised for the person or the coordinator:
 
 ## App merged, 2026-11-17
 
-a05734a1: the app pinned to plugin v0.2.26; the core's group lists the Go modules the core links, read
+f510c474: the app pinned to plugin v0.2.26; the core's group lists the Go modules the core links, read
 from the plugin's asset; tun2socks and its text gone; every other core entry checked against the
-notices. 30020149: the row's name is a slang key («Модули Go»), the other component names stay literal;
+notices. 37b5bb5a: the row's name is a slang key («Модули Go»), the other component names stay literal;
 the native SQLite3 Multiple Ciphers library (2.3.6 on SQLite 3.53.3, fetched by the `sqlite3` hook) is
 listed with its own MIT text and its bundled notices (AEGIS, miniz, SHA-2, MD5, Argon2, and the public
 domain parts), in the packages' group.

@@ -25,4 +25,4 @@ fail; their `skip:` names this card.
 
 ## Done
 
-dea6fac: I1-I5 alone mark a .conf as AmneziaWG; the conformance skips are gone.
+5590fac: I1-I5 alone mark a .conf as AmneziaWG; the conformance skips are gone.

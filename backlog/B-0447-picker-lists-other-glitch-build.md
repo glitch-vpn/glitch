@@ -3,7 +3,7 @@
 Domain: app-ui, platform
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-14, the M9 walk at d653cd77
+Found: 2026-11-14, the M9 walk at d2ca2b6a
 Related: B-0445, B-0444, B-0432
 
 ## What happens
@@ -43,6 +43,6 @@ filter belongs in the app over what the plugin returns, in one place for both li
 
 ## Done
 
-ceaed9c8..be4a303b: no build of the app is listed in any picker on either platform or tab, a held rule still shows; the rule drawer's process step fills the drawer. Walked on the M9 walk at 379b6def (phone and Windows, 2026-11-14).
+38adc9e2..c7088ab0: no build of the app is listed in any picker on either platform or tab, a held rule still shows; the rule drawer's process step fills the drawer. Walked on the M9 walk at 56f14be9 (phone and Windows, 2026-11-14).
 
 The person, 2026-11-14: the process picker's typed entry («Use glitch.exe») stays: it is a deliberate entry.

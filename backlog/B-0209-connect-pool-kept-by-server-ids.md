@@ -41,4 +41,4 @@ the core spells them. `active_connection_test.dart` holds the path to that behav
 
 ## Done
 
-1e1dc8d: the live server resolves the core's index to a recorded id; a record with no tunnel behind it after the replay is dropped. A host the core spells differently still shows under the core's name until B-0210. Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.
+2e755b7: the live server resolves the core's index to a recorded id; a record with no tunnel behind it after the replay is dropped. A host the core spells differently still shows under the core's name until B-0210. Two reviews (domain, security) found the stale record; fixed before the merge. Not yet walked live on the phone.

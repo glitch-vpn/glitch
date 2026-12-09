@@ -26,4 +26,4 @@ mihomo, which still takes skip-verification. The app's engine choice follows (`e
 
 ## Done
 
-core main 0e7afa6: On xray a VLESS or Trojan link that skips certificate checks is refused, naming `pcs`; the pin is honoured on VLESS and Trojan; mihomo carries skip-verification, pins and names on VLESS and Trojan (637c09b). Reviewed with the core's style and safety briefs.
+core main b90f1d4: On xray a VLESS or Trojan link that skips certificate checks is refused, naming `pcs`; the pin is honoured on VLESS and Trojan; mihomo carries skip-verification, pins and names on VLESS and Trojan (92cc981). Reviewed with the core's style and safety briefs.

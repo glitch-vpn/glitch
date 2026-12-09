@@ -3,7 +3,7 @@
 Domain: vpn, platform
 Kind: defect
 Weight: blocks a release
-Found: 2026-12-03, the TV walk on the stick (`io.github.glitchvpn.debug`, a debug build of 76a64a023)
+Found: 2026-12-03, the TV walk on the stick (`io.github.glitchvpn.debug`, a debug build of a88064a76)
 Related: B-0468, B-0469, B-0616
 
 ## What happens
@@ -35,7 +35,7 @@ traffic (the liveness probe should have called the link lost).
 The stick's AmneziaWG server is most likely 192.0.2.225, which the person deleted long ago; the live one is 192.0.2.42:585 (on the phone). That explains no traffic. It leaves the question of the card: the app held Connected on a server that does not answer, where the traffic-based liveness (B-0616) should call the link lost. Check that on the dead server before replacing it.
 
 ## Measured on the stick, 2026-12-03
-`io.github.glitchvpn.debug` at d4d002e89, My servers › `192.0.2.225:585` (awg), a server that no longer exists.
+`io.github.glitchvpn.debug` at 9b11706b5, My servers › `192.0.2.225:585` (awg), a server that no longer exists.
 Connected at 21:51:53 and held Подключено for 5 minutes, checked every 10 s: 0 B down and 0 B up, Info's
 IPv4 and IPv6 «Ещё не получен». At 1m50s `ping -c 20 1.1.1.1` (100 % loss) put packets into the tun, and the
 upload counter still read 0 B; Подключено to the end. The idle probe (30 s idle, then two failures) should have
@@ -79,7 +79,7 @@ Done when: a test shows a session whose first conclusive `linkUp` is false reads
 Base: oss at the commit this card lands on
 
 ## Done
-d3ac06e76 — a link the core reports down reads Reconnecting whether or not it was ever up; a null `linkUp` before the first conclusive probe still reads Connected. Walked on the phone with a made-up awg config to 192.0.2.10: Подключено at 2 s, Переподключение by 21 s. The stick still holds the dead 192.0.2.225 server in My servers; the person replaces it with the live config.
+29e647fac — a link the core reports down reads Reconnecting whether or not it was ever up; a null `linkUp` before the first conclusive probe still reads Connected. Walked on the phone with a made-up awg config to 192.0.2.10: Подключено at 2 s, Переподключение by 21 s. The stick still holds the dead 192.0.2.225 server in My servers; the person replaces it with the live config.
 
 ## Cost
 - qa, Opus: two walks (stick 123k, phone 140k).

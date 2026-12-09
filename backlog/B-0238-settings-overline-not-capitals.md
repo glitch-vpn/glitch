@@ -18,5 +18,5 @@ overline, Settings' included, draws through one place that applies it.
 
 ## Done
 
-Already true on oss before M9: 07584315 draws every section caption through `GlitchSectionTitle`, which
+Already true on oss before M9: 134a3c80 draws every section caption through `GlitchSectionTitle`, which
 upper-cases it (`test/core/ui/glitch_section_test.dart`).

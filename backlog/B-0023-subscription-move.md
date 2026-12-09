@@ -44,7 +44,7 @@ AS19, AP14, AM22.
 
 ## Done
 
-b9f4a8d3..bd1d8920: a provider's `new-url`/`new-domain` is judged, offered in «New subscription address»
+f5c5b2e1..72804756: a provider's `new-url`/`new-domain` is judged, offered in «New subscription address»
 (AS18, AP13, AM21; the refusal AS19, AP14, AM22) and stored only on Move. A move is offered only when the
 stored address and the host that answered are both https; the target meets the link host grammar and
 the fetch's `NamingSource` (a local target only when origin and hops stayed on the user's network), is

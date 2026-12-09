@@ -74,13 +74,13 @@ of the mascot» today) — after the design.
 Flows: none yet.
 Done when: the frames exist on the pages with ids, K40's and K14's rules say what is now true, and the
 design index is regenerated.
-Base: oss at d7deb24d9
+Base: oss at 943fd3726
 
 ## Done
 The children carry it: B-0624 (the stored choices), B-0625 (the Settings rows), B-0626 (Home's layout by
 style, Info on both desktop shells), B-0627 (the look chosen and stilled), B-0628 (sheets on touch shells,
 inline tiles and a scale select on the desktop, the TV's in-place choice). The batch's golden pass
-redrew 223 images across 29 suites (ce42d421f, e34d9e4da); every golden passes on `oss`. Found on the
+redrew 223 images across 29 suites (25fad9b8b, 44f15e356); every golden passes on `oss`. Found on the
 way: B-0632 (the Inspector overflows the simple window), B-0633 (Chinese tofu in the Language goldens).
 B-0630's build (every Home's «Reconnecting») follows as a card of its own.
 

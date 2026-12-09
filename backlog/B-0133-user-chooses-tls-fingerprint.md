@@ -32,4 +32,4 @@ Design: K15, NP19, NM28; the pages win.
 Copy: merged (`settings.tlsFingerprint.*`).
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: drawn on each shell and the phone; a test that the chosen fingerprint reaches the core's links on each engine and «From the server» leaves them; migration validated to 26; analyze clean; areas' tests green.
-Base: oss at f6c47334
+Base: oss at c81ac506

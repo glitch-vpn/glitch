@@ -3,7 +3,7 @@
 Domain: app-ui
 Kind: defect
 Weight: cosmetic
-Found: 2026-11-24, the QA walk of B-0473's one QR scanner at oss 9a102214
+Found: 2026-11-24, the QA walk of B-0473's one QR scanner at oss 0d1a1140
 Related: B-0473
 
 ## What happens

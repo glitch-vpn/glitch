@@ -3,7 +3,7 @@
 Domain: app-ui, design
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-05, the read of every golden redrawn after B-0340's shared widgets (oss 574d9633)
+Found: 2026-11-05, the read of every golden redrawn after B-0340's shared widgets (oss 676f4726)
 Related: B-0340, B-0333, B-0341
 Milestone: B-0401 (M9)
 
@@ -48,9 +48,9 @@ visible edge (`am10`, `as8`, `subscription_move_*`) — the pages draw it the sa
 
 ## Done
 
-e8433d46 (supported formats a plain `bg` fill), fa1daeb1 (the routing import summary a `surface2` fill; a
-desktop golden pumps on the Windows platform, so no touch handle), e438f80d (app picker rows as K18's app
-row), 8c9413a1 (the gallery's duplicate empty-home and add-config scenes removed; the add-stepper goldens
-pin those frames), 6a82c79c (a row's divider no longer paints over its focus ring). K11's buttons were B-0385;
+312203f6 (supported formats a plain `bg` fill), 75d31f22 (the routing import summary a `surface2` fill; a
+desktop golden pumps on the Windows platform, so no touch handle), 20f76b82 (app picker rows as K18's app
+row), 26d93d70 (the gallery's duplicate empty-home and add-config scenes removed; the add-stepper goldens
+pin those frames), c1c43cc2 (a row's divider no longer paints over its focus ring). K11's buttons were B-0385;
 the drawer's hard cut above Done is the design's (F12 has no fade); the F19 `surface` on `surface` question
 is left open.

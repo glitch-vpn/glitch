@@ -10,9 +10,9 @@ Size: S
 
 ## What happens
 
-A refresh rewrites a kept server's name and country (575a95d), but only when the response carries a
+A refresh rewrites a kept server's name and country (5afeacb), but only when the response carries a
 body (`subscription_refresher.dart`, `ApplyBody`). A provider that sends an `ETag` answers the stored
-validator with 304, so the servers are never re-read: names stored before 855e085 keep their leading
+validator with 304, so the servers are never re-read: names stored before 62ea90c keep their leading
 «| » for as long as the provider's list does not change, while «Updated» moves on.
 
 ## What should happen
@@ -22,10 +22,10 @@ refresh of each fetches the whole body and rewrites the kept rows. A migration t
 
 ## How to see it
 
-The phone: a subscription added before 855e085 whose provider sends an `ETag`; refresh in K11; the
+The phone: a subscription added before 62ea90c whose provider sends an `ETag`; refresh in K11; the
 names still start with «| ».
 
 ## Done
 
-4b223a2: schema v17 clears every subscription's stored `etag` and `last_modified`, so the next refresh
+b62e5b3: schema v17 clears every subscription's stored `etag` and `last_modified`, so the next refresh
 of each fetches the body and rewrites the kept rows' names; geo files keep their validators.

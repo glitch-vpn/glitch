@@ -22,7 +22,7 @@ stored, on by default. `announce-url` and the banner keys stay ignored.
 
 ## Notes
 
-Decided by the person on 2026-10-20: a provider's announcement is shown (commit 5dacac9 wrote the rule
+Decided by the person on 2026-10-20: a provider's announcement is shown (commit ca730cb wrote the rule
 into `docs/map/data.md`).
 
 ## Done

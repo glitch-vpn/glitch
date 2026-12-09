@@ -23,15 +23,15 @@ Desktop: add a subscription with enough servers that the last step overflows the
 
 ## Evidence
 
-The drawer's scrollbar was moved into its side gutter in M8 (d4d2884a, `GlitchDrawer`), which would make a
+The drawer's scrollbar was moved into its side gutter in M8 (0e1f9b63, `GlitchDrawer`), which would make a
 second, inner scrollbar visible beside it where before they overlapped.
 
 ## Notes
 
-Find which build the person saw it on before blaming d4d2884a. Suspect the stepper's step body keeps a
+Find which build the person saw it on before blaming 0e1f9b63. Suspect the stepper's step body keeps a
 scroll view of its own inside the drawer's.
 
 ## Done
 
-7bbb7f3b. The step held no scroller; the desktop's default scroll behaviour added a bar of its own to the
+2ff150cb. The step held no scroller; the desktop's default scroll behaviour added a bar of its own to the
 drawer's scroll view beside the one `GlitchDrawer` draws. The drawer's view opts out of the default bar.

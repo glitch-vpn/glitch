@@ -31,6 +31,6 @@ carries ICMP, so nothing is sent on.
 ## Done
 
 sing-tun fork v0.4.28-glitch.2 (a declined echo is dropped in every stack), tun2socks fork v2.7.5 (ICMPv6 reaches
-the handler), core v0.2.13 (the bridge's dropper set before every start), app pin 1082c22b..3dbaf5e1. Walked on
+the handler), core v0.2.13 (the bridge's dropper set before every start), app pin b1cbeaea..8efbe9b2. Walked on
 the phone on mihomo: 1.1.1.1, 192.0.2.1 and an IPv6 echo get no reply, no ICMP socket of the app's uid. Not
 walked: an xray session and Windows.

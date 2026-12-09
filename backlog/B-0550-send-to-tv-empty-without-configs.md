@@ -3,7 +3,7 @@
 Domain: app-ui, design, copy
 Kind: defect
 Weight: gets in the way
-Found: 2026-11-24, the QA walk of B-0473 at oss dfca8321 (`lib/features/home/presentation/send_to_tv_step.dart`)
+Found: 2026-11-24, the QA walk of B-0473 at oss 453a6e0b (`lib/features/home/presentation/send_to_tv_step.dart`)
 Related: B-0473
 
 ## What happens

@@ -506,7 +506,7 @@ packages:
     description:
       path: "."
       ref: "v0.2.48"
-      resolved-ref: "43c3e2367f4dec58c2cb541f4b54a33b76e5b3ec"
+      resolved-ref: fdf73e55b3e05660e1396a61ecb844b6d92fbd65
       url: "https://github.com/glitch-vpn/glitch_vpn_core_plugin.git"
     source: git
     version: "0.2.48"

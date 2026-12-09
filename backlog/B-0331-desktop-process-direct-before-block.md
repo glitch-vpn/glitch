@@ -28,12 +28,12 @@ Design: none
 Copy: none
 Flows: none (the coordinator walks a process rule on Windows after the pin bump)
 Done when: the core's own gate passes (its Makefile / CI commands); a bridge test shows a `process:` direct app to a blocked site is refused and to an unblocked one dialled direct, on xray and on mihomo
-Base: libglitchcore main at ae2b4cb
+Base: libglitchcore main at 1c1f002
 
 ## Done
 
-Core v0.2.11 (libglitchcore 0fc7585, a3b4322), plugin v0.2.11 (b1f4181), app pin 1082c22b, docs
-eeea7a92. A process-direct flow enters the engine and meets every block, by name and by address; the app
+Core v0.2.11 (libglitchcore f313817, 211849e), plugin v0.2.11 (fa1bece), app pin b1cbeaea, docs
+99517d83. A process-direct flow enters the engine and meets every block, by name and by address; the app
 keeps its own resolver. Walked on Windows (elevated debug run, mihomo, the AWG test server): `curl.exe`
 sent direct by `process:` was refused at a site blocked by name and at an address blocked by CIDR, reached
 an unblocked site directly (exit IP the direct one), while PowerShell's traffic went through the tunnel.

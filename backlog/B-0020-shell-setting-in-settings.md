@@ -26,5 +26,5 @@ depths. The top bar has no mode control.
 
 It lands with B-0059 as K14's General tab: Mode, Engine, Language, Theme, Interface scale.
 
-2026-11-05, the B-0340 walk: `SettingsRepository.setDesktopAdvanced` has no caller in `lib/` (since 805bfe14,
-cc80f33b), so a user cannot reach the simple desktop shell at all.
+2026-11-05, the B-0340 walk: `SettingsRepository.setDesktopAdvanced` has no caller in `lib/` (since e0b62fd6,
+fface621), so a user cannot reach the simple desktop shell at all.

@@ -79,7 +79,7 @@ for both the DNS path and the dial. Decided from q108–q116:
   the same disclosed exception, not a fallback to direct.
 
 ## Core A landed, 2026-12-05
-libglitchcore main at 98dee25 (13 commits, behind the disabled `ownTrafficV1` capability): the policy, the first
+libglitchcore main at 64df37d (13 commits, behind the disabled `ownTrafficV1` capability): the policy, the first
 hop's bootstrap rule, the per-generation cache, the authenticated relay and the path-unavailable result. Built by
 Codex (four rounds), reviewed by Gemini and Claude (through agy, then Cursor); the core's gate passed outside the
 sandbox. Clear before the capability is enabled (Core B/C or the plugin): `activePolicy` stays set if a lent server
@@ -111,7 +111,7 @@ Left for the platform step: on Windows the app's `OwnTrafficCommand` never reach
 service's engines use is never the app's until that IPC lands.
 
 ## Core B landed, 2026-12-06
-Pushed to libglitchcore `main` at `a31e23a` after eight rounds (builders Gemini, then GPT in Codex and Cursor;
+Pushed to libglitchcore `main` at `bd2c329` after eight rounds (builders Gemini, then GPT in Codex and Cursor;
 reviewers Claude, Grok, GPT and Gemini, two or three a round, each on a model other than the builder's), the core's
 gate with `go test -race` added, and CI.
 
