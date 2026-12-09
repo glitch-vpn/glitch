@@ -4,7 +4,7 @@ Domain: platform
 Kind: debt
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
-Related: none
+Related: none, B-0697
 Milestone: B-0075 (M11)
 Depends on: B-0042
 Size: S
@@ -27,3 +27,5 @@ waits for its stop (also on Windows shutdown and sign-out), launch at sign-in wi
 two switches in Settings › General merged at 7570d72d (Cursor's GPT-6.2 Sol, three rounds of Gemini review). Left:
 the live walk (UC-05: tray clicks, the notice, sign-in, UAC on a machine without the service) and the core's own
 stop when the app's pipe closes (libglitchcore).
+
+The walk runs in the Windows virtual machine of B-0697, never on the host.
