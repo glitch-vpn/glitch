@@ -38,12 +38,12 @@ function AreaBlock({ area, model }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <a href={areaHref} style={{ ...T.title, color: 'var(--fg)' }}>{area.name}</a>
         <a href={areaHref} {...hoverOn} style={{ flexShrink: 0 }}>
-          <BtnLink label="Открыть" state={hover ? 'hover' : 'calm'} />
+          <BtnLink label="Open" state={hover ? 'hover' : 'calm'} />
         </a>
       </div>
       <p style={{ ...T.body, color: 'var(--strong-muted)', margin: 0 }}>{area.line}</p>
-      <IdLine caption="Карточки" runs={idRuns(area.cards.map((card) => card.id))} hrefFor={hrefFor} />
-      <IdLine caption="Кадры" runs={idRuns(area.frames.map((frame) => frame.id))} hrefFor={hrefFor} />
+      <IdLine caption="Cards" runs={idRuns(area.cards.map((card) => card.id))} hrefFor={hrefFor} />
+      <IdLine caption="Frames" runs={idRuns(area.frames.map((frame) => frame.id))} hrefFor={hrefFor} />
     </div>
   );
 }
@@ -53,19 +53,19 @@ function StartView({ model }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
       <header style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 760 }}>
         <span style={overline()}>Glitch</span>
-        <h1 style={{ ...T.display, margin: 0 }}>Дизайн приложения</h1>
+        <h1 style={{ ...T.display, margin: 0 }}>App design</h1>
         <p style={{ ...T.body, color: 'var(--strong-muted)', margin: 0 }}>
-          Приложение для Android, Windows, Android TV и планшета по разделам: в каждом его карточки K и кадры флоу, в разделе UI-kit — система и её карточки F. Кадр или карточку находит поиск слева — по id или названию, клавиша «/»; адрес с id, как …#TV19, открывает раздел сразу на нём.
+          Android, Windows, Android TV and a tablet, by area. Each area holds its K cards and its flow’s frames; the UI-kit holds the system and its F cards. Search on the left finds a frame or a card by id or name — press / — and an address such as …#TV19 opens that area on it.
         </p>
       </header>
-      <Section id="areas" title="Разделы" line="Что в каждом разделе и его карточки и кадры по id.">
+      <Section id="areas" title="Areas" line="What each area holds, and its cards and frames by id.">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: 16, maxWidth: 1400 }}>
           {model.areas.map((area) => (
             <AreaBlock key={area.id} area={area} model={model} />
           ))}
         </div>
       </Section>
-      <Section id="pages" title="Другие страницы" line="Страницы дизайна, которые пока открываются целиком.">
+      <Section id="pages" title="Other pages" line="Design pages that still open whole.">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: 16, maxWidth: 1400 }}>
           {window.DESIGN_PAGES.map((page) => (
             <a key={page.href} href={encodeURI(page.href)} style={{ background: 'var(--surface)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 8, color: 'var(--fg)' }}>
@@ -101,7 +101,7 @@ function Section({ id, title, line, meta, children }) {
 function ItemTitle({ id, label, width, status, setFilter }) {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, maxWidth: width }}>
-      <IdChip id={id} href={'#' + id} title={'Ссылка на ' + id} plate="var(--surface3)" />
+      <IdChip id={id} href={'#' + id} title={'Link to ' + id} plate="var(--surface3)" />
       <StatusChip status={status} setFilter={setFilter} />
       <span style={{ ...T.bodyS, color: 'var(--strong-muted)', paddingTop: 4 }}>{label}</span>
     </div>
@@ -149,21 +149,21 @@ function Card({ card, kit, theme, zoom, target, status, setFilter }) {
 
 function FrameGoldens({ id, images, aspectRatio }) {
   const caption = { ...T.bodyS, color: 'var(--muted-fg)' };
-  if (!images) return <div style={caption}>Нет эталонного снимка</div>;
+  if (!images) return <div style={caption}>No golden</div>;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-      {Object.entries({ dark: 'Тёмная тема', light: 'Светлая тема' }).map(([theme, label]) => {
+      {Object.entries({ dark: 'Dark theme', light: 'Light theme' }).map(([theme, label]) => {
         const image = images[theme];
         const url = image && (location.protocol === 'file:' ? '../' + image : 'goldens/' + image.split('/').pop());
         return (
           <figure key={theme} style={{ margin: 0 }}>
             {url && (
               <a href={url} target="_blank" rel="noopener">
-                <img src={url} alt={`Приложение, ${id}, ${label.toLowerCase()}`} loading="lazy" decoding="async"
+                <img src={url} alt={`App, ${id}, ${label.toLowerCase()}`} loading="lazy" decoding="async"
                   style={{ display: 'block', width: '100%', aspectRatio, objectFit: 'contain', borderRadius: 'var(--round-card)' }} />
               </a>
             )}
-            <figcaption style={{ ...caption, marginTop: url ? 4 : 0 }}>{url ? label : `${label}: нет эталонного снимка`}</figcaption>
+            <figcaption style={{ ...caption, marginTop: url ? 4 : 0 }}>{url ? label : `${label}: no golden`}</figcaption>
           </figure>
         );
       })}
@@ -214,7 +214,7 @@ function AreaView({ area, theme, zoom, target, statuses, goldens, filter, setFil
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 64 }}>
       <header id={area.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 760 }}>
-        <span style={overline()}>Раздел</span>
+        <span style={overline()}>Area</span>
         <h1 style={{ ...T.display, margin: 0 }}>{area.name}</h1>
         <p style={{ ...T.body, color: 'var(--strong-muted)', margin: 0 }}>{area.line}</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, paddingTop: 4 }}>
@@ -233,10 +233,10 @@ function AreaView({ area, theme, zoom, target, statuses, goldens, filter, setFil
         </Section>
       ))}
       {!cards.length && !rows.length && (
-        <p style={{ ...T.body, color: 'var(--muted-fg)', margin: 0 }}>В разделе нет карточек и кадров с этим статусом.</p>
+        <p style={{ ...T.body, color: 'var(--muted-fg)', margin: 0 }}>This area has no cards or frames of this status.</p>
       )}
       {filter === 'all' && area.flows.map((flow) => (
-        <Section key={flow.id} id={`${area.id}-steps-${flow.id}`} title={`Шаги флоу ${flow.id}, ${flow.name}`} line={area.view.stepsLine}>
+        <Section key={flow.id} id={`${area.id}-steps-${flow.id}`} title={`Flow ${flow.id} steps, ${flow.name}`} line={area.view.stepsLine}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px 24px', maxWidth: 1400 }}>
             {area.steps.filter((step) => step.flow === flow).map(({ id, step }) => (
               <div key={id} id={id} style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 12, boxShadow: 'inset 0 1px 0 var(--surface3)', ...(target === id ? TARGET_RING : null) }}>
@@ -259,7 +259,7 @@ function AreaView({ area, theme, zoom, target, statuses, goldens, filter, setFil
           meta={
             <span style={{ display: 'flex', gap: 12, paddingTop: 4 }}>
               <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{entry.row.size}</span>
-              <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>флоу {entry.flow.id}, кадров: {entry.row.frames.length}</span>
+              <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>flow {entry.flow.id}, frames: {entry.row.frames.length}</span>
             </span>
           }
         >
@@ -358,7 +358,7 @@ function App({ model, start }) {
   }, [model, area]);
 
   useEffect(() => {
-    document.title = area ? `${area.name} · дизайн Glitch` : 'Дизайн Glitch';
+    document.title = area ? `${area.name} · Glitch design` : 'Glitch design';
     if (start.route.target) document.fonts.ready.then(() => scrollToTarget(start.route.target));
   }, []);
 

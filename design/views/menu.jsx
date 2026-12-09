@@ -31,9 +31,9 @@ function IdChip({ id, label = id, href, title, plate = 'var(--surface2)' }) {
 const STATUS_TONE = { proposal: 'var(--warning-fg)', approved: 'var(--accent-green-fg)', built: 'var(--accent-blue-fg)' };
 
 function statusTitle(status) {
-  if (status.kind === 'approved') return `Одобрено человеком ${status.date}, записано в ${status.card}`;
-  if (status.kind === 'proposal') return 'Предложение: нарисовано, чтобы человек посмотрел; код по нему не строят' + (status.card ? `, ${status.card}` : '');
-  return `В коде, эталонный снимок ${status.golden}`;
+  if (status.kind === 'approved') return `Approved by the person ${status.date}, recorded in ${status.card}`;
+  if (status.kind === 'proposal') return 'Proposal: drawn for the person to look at; no code is built from it' + (status.card ? `, ${status.card}` : '');
+  return `In the code, golden ${status.golden}`;
 }
 
 // A card's or a frame's status as a chip of the desktop's size, 24: the word in its tone, an approval's date or a
@@ -107,8 +107,8 @@ function SearchBox({ query, setQuery, onKeyDown, inputRef }) {
         ref={inputRef}
         className="dv-search"
         value={query}
-        placeholder="TV19, K34 или название"
-        aria-label="Поиск по id и названию"
+        placeholder="TV19, K34 or a name"
+        aria-label="Search by id and name"
         spellCheck={false}
         onChange={(event) => setQuery(event.target.value)}
         onKeyDown={onKeyDown}
@@ -117,7 +117,7 @@ function SearchBox({ query, setQuery, onKeyDown, inputRef }) {
         style={{ flex: 1, minWidth: 0, border: 0, outline: 0, padding: 0, margin: 0, background: 'transparent', color: 'var(--fg)', ...FIELD_TEXT.text }}
       />
       {query && (
-        <span role="button" aria-label="Очистить" title="Очистить" onMouseDown={(event) => event.preventDefault()} onClick={() => setQuery('')} style={{ display: 'flex', margin: '0 -4px', cursor: 'pointer' }}>
+        <span role="button" aria-label="Clear" title="Clear" onMouseDown={(event) => event.preventDefault()} onClick={() => setQuery('')} style={{ display: 'flex', margin: '0 -4px', cursor: 'pointer' }}>
           <IconBtn icon="close" dense glyph={12} />
         </span>
       )}
@@ -210,13 +210,13 @@ function Side({ model, area, current, theme, setTheme, zoom, setZoom, filter, se
   return (
     <aside data-platform="desktop" style={{ position: 'fixed', left: 0, top: 0, bottom: 0, width: SIDE_WIDTH, display: 'flex', flexDirection: 'column', background: 'var(--surface)', boxShadow: 'inset -1px 0 0 var(--surface3)', zIndex: 2 }}>
       <div style={{ padding: '16px 16px 8px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <a href="#" title="Все разделы" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 32 }}>
+        <a href="#" title="All areas" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 32 }}>
           <glitch-art key={theme} art="logo" seed="3" height="16.4" animate="false" />
-          <span style={overline()}>Дизайн</span>
+          <span style={overline()}>Design</span>
         </a>
         {area && (
           <a href="#" {...backHoverOn}>
-            <BtnSecondary label="Все разделы" icon="arrow_back" state={backHover ? 'hover' : 'calm'} block />
+            <BtnSecondary label="All areas" icon="arrow_back" state={backHover ? 'hover' : 'calm'} block />
           </a>
         )}
         <SearchBox query={query} setQuery={setQuery} onKeyDown={onKeyDown} inputRef={inputRef} />
@@ -233,11 +233,11 @@ function Side({ model, area, current, theme, setTheme, zoom, setZoom, filter, se
       <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: 'inset 0 1px 0 var(--surface3)' }}>
         {area && (
           <React.Fragment>
-            <span style={overline()}>Масштаб кадров</span>
+            <span style={overline()}>Frame scale</span>
             <ZoomSwitch zoom={zoom} setZoom={setZoom} />
           </React.Fragment>
         )}
-        <span style={overline()}>Тема</span>
+        <span style={overline()}>Theme</span>
         <ThemeSwitch theme={theme} setTheme={setTheme} />
       </div>
     </aside>
@@ -245,10 +245,10 @@ function Side({ model, area, current, theme, setTheme, zoom, setZoom, filter, se
 }
 
 function SearchResults({ results, picked, area, open }) {
-  if (!results.length) return <div style={{ ...T.body, color: 'var(--muted-fg)', padding: '16px 12px' }}>Ничего не нашлось</div>;
+  if (!results.length) return <div style={{ ...T.body, color: 'var(--muted-fg)', padding: '16px 12px' }}>Nothing found</div>;
   return (
     <React.Fragment>
-      <NavGroupTitle>Найдено{results.length === RESULTS_LIMIT ? ', первые ' + RESULTS_LIMIT : ': ' + results.length}</NavGroupTitle>
+      <NavGroupTitle>Found{results.length === RESULTS_LIMIT ? ', first ' + RESULTS_LIMIT : ': ' + results.length}</NavGroupTitle>
       {results.map((entry, index) => {
         const where = entry.area === area ? KIND_NAME[entry.kind] : `${KIND_NAME[entry.kind]}, ${entry.area.name}`;
         return (
@@ -274,7 +274,7 @@ function SearchResults({ results, picked, area, open }) {
 function StartMenu({ model }) {
   return (
     <React.Fragment>
-      <NavGroupTitle>Разделы</NavGroupTitle>
+      <NavGroupTitle>Areas</NavGroupTitle>
       {model.areas.map((area) => (
         <NavRow
           key={area.id}
@@ -283,7 +283,7 @@ function StartMenu({ model }) {
           trailing={<Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />}
         />
       ))}
-      <NavGroupTitle>Страницы</NavGroupTitle>
+      <NavGroupTitle>Pages</NavGroupTitle>
       {window.DESIGN_PAGES.map((page) => (
         <NavRow key={page.href} href={encodeURI(page.href)} label={page.name} title={page.line} trailing={<Icon name="arrow_outward" size={12} color="var(--muted-fg)" />} />
       ))}
@@ -303,7 +303,7 @@ function AreaMenu({ area, current, statuses, filter, setFilter }) {
   const groups = cardGroups(area).map((group) => ({ ...group, cards: group.cards.filter((card) => shown(card.id)) }));
   return (
     <React.Fragment>
-      <NavGroupTitle>Статус</NavGroupTitle>
+      <NavGroupTitle>Status</NavGroupTitle>
       <StatusFilter counts={counts} filter={filter} setFilter={setFilter} />
       {groups.filter((group) => group.cards.length).map((group) => (
         <React.Fragment key={group.id}>
@@ -315,13 +315,13 @@ function AreaMenu({ area, current, statuses, filter, setFilter }) {
       ))}
       {filter === 'all' && area.flows.map((flow) => (
         <React.Fragment key={flow.id}>
-          <NavGroupTitle>Шаги флоу {flow.id}</NavGroupTitle>
+          <NavGroupTitle>Flow {flow.id} steps</NavGroupTitle>
           {area.steps.filter((step) => step.flow === flow).map(({ id, step }) => (
             <NavRow key={id} href={'#' + id} id={step.n} label={step.name} current={current === id} />
           ))}
         </React.Fragment>
       ))}
-      {area.rows.some((entry) => entry.row.frames.some((frame) => shown(frame.id))) && <NavGroupTitle>Кадры</NavGroupTitle>}
+      {area.rows.some((entry) => entry.row.frames.some((frame) => shown(frame.id))) && <NavGroupTitle>Frames</NavGroupTitle>}
       {area.rows.map((entry) => {
         const runs = idRuns(entry.row.frames.filter((frame) => shown(frame.id)).map((frame) => frame.id));
         if (!runs.length) return null;

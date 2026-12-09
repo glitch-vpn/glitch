@@ -88,7 +88,7 @@ function Specimen({ caption, children, gap = 8 }) {
   );
 }
 
-// rules: [{ t: 'Заголовок', items: ['…'] }]
+// rules: [{ t: 'Heading', items: ['…'] }]
 // The rules take the width the specimens give the card (at least 640) instead of widening it:
 // unwrapped paragraphs would otherwise make the card as wide as its longest sentence.
 function SpecRules({ rules, columns = rules.length }) {
@@ -136,7 +136,7 @@ function rulesFrom(file) {
 function Missing({ what }) {
   return (
     <div style={{ padding: 16, font: "400 12px/1.4 'JetBrains Mono', monospace", color: 'var(--danger-fg)' }}>
-      {what} — ещё не собран
+      {what} — not built yet
     </div>
   );
 }

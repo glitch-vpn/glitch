@@ -17,7 +17,7 @@ const ZOOMS = [
 ];
 const RESULTS_LIMIT = 80;
 const KIND_RANK = { card: 0, area: 1, step: 2, row: 3, frame: 4 };
-const KIND_NAME = { card: 'карточка', area: 'раздел', step: 'шаг', row: 'ряд кадров', frame: 'кадр' };
+const KIND_NAME = { card: 'card', area: 'area', step: 'step', row: 'frame row', frame: 'frame' };
 
 // ── Status ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -30,11 +30,11 @@ const STATUS_GRAMMAR = {
   built: /^built (\S.*)$/,
 };
 const STATUS_FILTERS = [
-  { id: 'all', label: 'все' },
-  { id: 'proposal', label: 'предложение' },
-  { id: 'approved', label: 'одобрено' },
-  { id: 'built', label: 'в коде' },
-  { id: 'none', label: 'без статуса' },
+  { id: 'all', label: 'All' },
+  { id: 'proposal', label: 'Proposal' },
+  { id: 'approved', label: 'Approved' },
+  { id: 'built', label: 'Built' },
+  { id: 'none', label: 'Unmarked' },
 ];
 const STATUS_NAME = Object.fromEntries(STATUS_FILTERS.map((filter) => [filter.id, filter.label]));
 
@@ -138,10 +138,10 @@ const rowPicked = (pick, name) => (pick.with ? wordsIn(name, pick.with) : true) 
 const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const shortLabel = (label) => capitalized(label.split(' — ')[0].replace(/^Android TV: /, ''));
 
-// The headed groups a view's cards stand in: one, «Карточки», unless the area names its groups by the cards' id
+// The headed groups a view's cards stand in: one, Cards, unless the area names its groups by the cards' id
 // prefix, as the UI-kit does its system's sections (S) and its components (F).
 function cardGroups(area) {
-  if (!area.view.groups) return [{ id: `${area.id}-cards`, title: 'Карточки', line: area.view.cardsLine, cards: area.cards }];
+  if (!area.view.groups) return [{ id: `${area.id}-cards`, title: 'Cards', line: area.view.cardsLine, cards: area.cards }];
   return area.view.groups.map((group) => ({
     id: `${area.id}-cards-${group.prefix}`,
     title: group.title,

@@ -309,8 +309,8 @@
     if (!btn) return;
     btn.querySelector('[data-dot]').style.background = paused ? 'rgb(129,129,129)' : 'rgb(84,251,67)';
     btn.querySelector('[data-dot]').style.boxShadow = paused ? 'none' : '0 0 8px rgba(84,251,67,0.7)';
-    btn.querySelector('[data-label]').textContent = paused ? 'Glitch: пауза' : 'Glitch: live';
-    btn.title = paused ? 'Запустить все glitch-рендеры' : 'Поставить все glitch-рендеры на паузу';
+    btn.querySelector('[data-label]').textContent = paused ? 'Glitch: pause' : 'Glitch: live';
+    btn.title = paused ? 'Play every glitch render' : 'Pause every glitch render';
     btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
   }
   function mountBtn() {
