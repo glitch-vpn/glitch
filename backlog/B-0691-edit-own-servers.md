@@ -58,3 +58,24 @@ Base: oss at 192a075e8.
 Decided by the coordinator, 2026-12-09: the name stays the user's on an edit. Weighed: renaming is its own action here,
 and a config's own name (a link's fragment, a WireGuard file's name) would silently undo a rename; clients that edit
 raw config (NekoBox) keep the name in a field apart from the config too.
+
+## Decision, 2026-12-09 (the person, the design and the copy)
+The design on the pages (`proposal B-0691`): «Edit config» after Rename in an own server's menu on the phone (SM23),
+the desktop (SS16, SP13), the tablet (TB34) and the TV (TV51); the add flow's editor opened filled (SM47–SM53,
+SS33–SS35, SP26–SP27, TB35), each refusal under the field as the add flow does, a save that closes with no toast as
+Rename does, and «Applies on next connection» with «Reconnect» when the server edited is the one connected. The TV has
+no editor: it waits for the new config from a phone or a computer through Send to TV and confirms it without showing
+the text (TV162–TV164).
+Weighed: right; the config holds the server's keys, which a TV would show to the room (TV152 avoids that for Share),
+and sixteen lines are not typed with a remote; TV clients of this kind do not edit a config on the screen, and Send to
+TV already carries a config to it.
+The strings, approved: `serverSelection.serverMenu.editConfig` and `editConfig.title` «Edit config» / «Изменить
+конфиг»; `editConfig.severalServers` «$n servers found, keep one» / «Найдено серверов: $n, оставьте один»;
+`editConfig.duplicate` «Already in @:serverSelection.myOwnServers» / «Уже в «@:serverSelection.myOwnServers»»;
+`editConfig.discard.title` «Discard changes?» / «Отбросить изменения?», `.body` «The server keeps its config.» /
+«Сервер сохранит прежний конфиг.», `.verb` «Discard» / «Отбросить». Reused: `common.save`, `common.cancel`, the add
+flow's Paste, `addConfig.unsupportedFormat`, `settings.routing.appliesOnNextConnection` and `.reconnect`,
+`deviceLink.chooseSendToTv`, `deviceLink.sameNetwork`.
+Weighed: right; «конфиг» is the word the add field already uses and «Изменить» is `common.edit`; «Отбросить» says the
+edits are dropped where «Удалить» would read as the server deleted; the duplicate line links the group's name, so a
+rename of the group is one line.
