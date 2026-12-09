@@ -27,3 +27,10 @@ TV165 is a read-only row with the address and no focus. The label is «Telegram 
 Weighed: right; it is a group people talk in, not a read-only channel, and clients of this kind show their community in
 About; the TV row follows how About's other links read there, so the remote never stops on it. What it changes: AGENTS.md's
 hard rule names the address beside the two documentation addresses it allows.
+
+## Done
+Pull request #7: About's last block holds «Telegram group» over «Open-source licences» on the phone, the desktop and
+the tablet, opening `https://t.me/glitch_vpn_client` through the system as «Source code» does; the TV writes the
+address out in a row the remote does not stop on. The label is in six locales, and AGENTS.md's hard rule names the
+address. The About goldens and the phone Settings goldens the row lengthens were redrawn and looked at. Not walked on
+a device yet.
