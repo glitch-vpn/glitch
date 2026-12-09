@@ -1,4 +1,4 @@
-// Area: servers | SM1–SM23, SM27–SM46 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
+// Area: servers | SM1–SM23, SM27–SM46, SM54 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
 // choose-server (K11) with ←. SM5 shares a server of the user's own (K29), replacing My own servers' list with ←.
 // Favourites and one server's ping (B-0471, B-0472): SM14–SM22; Favourites' Auto is the choice in SM19 and SM20,
 // a server picked from the favourites keeps Favourites selected in SM21 and SM22. The home is
@@ -67,6 +67,8 @@ const cometMoment = ({ state, pose }) => (
 Object.assign(XP.screens, {
 
   SM1: () => <MobileServerHome />,
+  // SM54: not connected after a session that saw Android's lockdown: K9's kill switch line (K15, B-0186, a proposal).
+  SM54: () => <MobileServerHome killSwitch />,
   SM2: () => <MobileServerHome state="connected" />,
   SM3: () => <MobileServerHome sheet={<ProviderSheet />} />,
   SM4: () => <MobileServerHome sheet={<ServerSheet />} />,

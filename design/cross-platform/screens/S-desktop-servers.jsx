@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS16, SS19–SS32, SP1–SP25 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS16, SS19–SS32, SS36–SS38, SP1–SP25, SP28 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -149,4 +149,27 @@ Object.assign(XP.screens, {
 Object.assign(window, {
   REDUCE_MOTION_SELECTION,
   cometStill,
+});
+
+// The kill switch holds traffic (K15, B-0186, a proposal): Windows' block stands with no tunnel up, so Home says why nothing
+// reaches the internet — K9's line not connected and after an error, the K5 details' in advanced — and a refresh the user
+// asks for while not connected answers with a toast.
+const WithHeldToast = ({ children }) => (
+  <div style={FILL}>
+    {children}
+    <div style={DESKTOP_TOAST_BOX}>
+      <Toast tone={KILL_SWITCH_TOASTS.held.tone} title={KILL_SWITCH_TOASTS.held.title} />
+    </div>
+  </div>
+);
+
+Object.assign(XP.screens, {
+  SS36: () => <SimpleServerHome killSwitch />,
+  SS37: () => <SimpleServerHome state="error" selection={SELECTION.disconnected} killSwitch />,
+  SS38: () => (
+    <WithHeldToast>
+      <SimpleServerHome killSwitch />
+    </WithHeldToast>
+  ),
+  SP28: () => <AdvancedServerHome killSwitch />,
 });

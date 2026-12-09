@@ -1,4 +1,5 @@
 # K15 · Connection — rules under the card
+Status: proposal B-0186
 
 ## Connection mode (B-0030, DRAFT)
 
@@ -126,10 +127,11 @@
   «Off» — and ↗ 12 (arrow_outward). The row leaves the app. There is no toggle: Android can hold traffic with no
   VPN only through its own Always-on VPN with Block connections without VPN, and the person turns those on.
   The app cannot. A press on the whole row opens the system VPN settings (Settings.ACTION_VPN_SETTINGS). The state
-  is what the service learns from the system (Android 10 and above: the always-on VPN and the block). «On» — both
-  are on, otherwise «Off». While the block is on, the system itself keeps the service running, so a stopped
-  service means «Off». On Android 9 and below the state cannot be read — there is no value, and the row has only
-  the description and ↗. Back from the system settings, the row shows the new state.
+  is what the service learns from the system (Android 10 and above: the always-on VPN and the block), and Android
+  answers only while the app's tunnel is up. Connected: «On» — both are on, otherwise «Off». Not connected, and on
+  Android 9 and below, there is no value, and the row has only the description and ↗ (NM62): «Off» would be a guess
+  (the coordinator, 2026-11-11, B-0379, as built). Rejected: the system's secure settings, which throw
+  SecurityException for an app from Android 12. Back from the system settings, a connected row shows the new state.
 - The icons: block, person_alert, globe_2_question, phone_cancel. The toggle and the checkbox are the F3 replicas
   in system/F3-toggles.jsx. The switch is the whole row, and the row has F19's hover and pressed.
 
@@ -180,3 +182,63 @@
   after the sheet closes, or on the next update.
 - Standard has no row: updates always go through Auto across the person's servers. On Windows the same setting —
   the Connection tab, a drawer (Desktop).
+
+## Kill switch (B-0186, a proposal)
+
+- What it is in this client: no traffic leaves outside the tunnel while the switch holds. On Windows the service holds
+  it in WFP for the whole PC, from the moment the switch is on until it is off — through Disconnect, Quit, a failed
+  engine, a service update and a restart; only the switch, the Start menu's repair item or the uninstaller release it
+  (B-0179, the person's q121). On Android it is the system's Always-on VPN with «Block connections without VPN», which
+  only the user turns on (above, Phone). The words are drafts until the copywriter; «Kill switch» is the field's term.
+- Windows: an F3 toggle row «Kill switch» (block), applied at once in both directions, connected or not, with no
+  Reconnect. It is the first row of the connection block — the phone's place: in simple that block holds it alone, 24
+  under the mode's block, with the line «No internet while the VPN is off» (NS24); in advanced it stands over Share
+  HWID with no line, the term says it («Advanced words») (NP39). Rejected: a row of the mode's block beside the
+  hotspot — that block says how traffic goes, this one what happens when the tunnel is down; a block of its own in
+  advanced — the phone keeps it in CONNECTION, and one place on every shell is easier to find; advanced only — it is
+  the client's main safety setting, which clients of this kind put in their first settings.
+- Turning it on asks once (NS25): a neutral F13 dialog, block on surface2, «Turn on kill switch?», «Apps reach the
+  internet only through the VPN, even after you disconnect or restart. If the app does not open, search the Start menu
+  for Kill switch.», Cancel and Turn on (F1 primary). The Start menu's item is «Turn off Glitch kill switch», so a search
+  for «kill switch» finds it. Why a dialog: the person asked that the app name the way out when the switch is turned on
+  (q121, point 5), and the switch takes the internet from every app after the next Disconnect or restart. Rejected: a
+  standing line under the row (noise once read, and an instruction for an emergency belongs to the moment it is
+  learned); a toast (gone before the instruction is read); an OK-only notice (the user learns the consequence and
+  cannot step back). Turning it off asks nothing: it gives the internet back.
+- Windows, the service not running: the toggle locked off at 0.4, «The VPN service is not running» as its line, as
+  the hotspot's locked row writes its reason. The app's own Windows traffic under the block — a refresh, a ping, a
+  check — goes through the service and the tunnel; not connected, a request the user asked for gets the F8 warning
+  toast «Kill switch is on. Connect first.», with no action (SS38), and what the app does on its own waits silently
+  (q121, point 4). Rejected: a Connect action on the toast — it would not finish the refresh it interrupted, and
+  Connect is one tap away. A Wi-Fi asking to sign in gets a toast with no timer, «Turn off kill switch to sign in to
+  this Wi-Fi», «Open settings» opening Connection with the row in focus (point 7) — drawn on the card only, since
+  detecting the sign-in page needs a probe outside the tunnel that the person has not approved yet.
+- Windows, local networks: they stay reachable under the block — the printer, the router's page, the device link —
+  as the routing already keeps them off the tunnel (localNetworksDirect), so there is no row for them. Rejected: an
+  «Allow local network» row, as some clients have — a second switch for a choice the app makes once elsewhere. In
+  Proxy and System proxy an app that does not use the proxy has no internet while the switch is on; hotspot guests
+  are not seen by the block and follow the hotspot's own «Block connections without VPN» (K37).
+- Home while it holds (flow S, step 29): with no tunnel up — not connected, or after an error — «Internet blocked by
+  kill switch», block 12 and body-s in strong-muted, takes the first empty line under K9's status: not connected the
+  empty name line (SS36, SM54), after an error a 16 line of its own under the server on the desktop (SS37) and the
+  traffic line on the phone, the tablet and the TV; in advanced 16 after the state in the K5 details, wrapping under it in a longer language (SP28). Nothing
+  moves: the line stands where K9 keeps room, except the desktop's error. Rejected: warning-fg (yellow is connecting on
+  Home, and the setting doing its job is not a fault); a ContentWarning card (a second focal point beside Connect); a
+  link to the setting (it invites turning protection off, and Connect, the screen's one action, ends the state); the
+  line while Connecting or Reconnecting (the loader already says traffic waits).
+- When Home knows it holds: on Windows always — the service reports the block (event 601) — so the line stands after a
+  restart too, with the app opened on a PC that has no internet. On Android only after a session that saw lockdown,
+  until the app leaves the foreground: back from the background it cannot know whether the user turned lockdown off in
+  the system's settings, and draws nothing, as the row draws no value. Rejected: keeping the line across launches from
+  the last session (a guess, the same reason the row shows no value).
+- The notification: Windows posts none — the tray icon already turns to not connected or error, and its tooltip and
+  menu carry the line as a greyed second item under the status (the card's specimen; K49). Rejected: a Windows
+  notification when the block starts holding (each Disconnect the user makes would tell them what they just did); a
+  fifth tray icon (K49's four are approved, and another mark does not read at 16). Android: the app's tunnel
+  notification lives only while the service runs and reads as it does while reconnecting; after a Disconnect the
+  service stops and the app posts nothing — with lockdown on, Android posts its own always-on notice (recalled, to see
+  on a device). Rejected: an app notification after Disconnect (a second notice of the state the user just chose). The
+  TV has no row (K35: a stick has no VPN settings to open); the same Android code draws its Home line.
+- The frames are opt-in (killSwitch on ConnectionTab, the homes, K9, K5, K33's hero and K49's menu and tooltip): the
+  Connection frames drawn before (NS12–NS15, NP2 and the rest) stay as they are until the person approves the row,
+  then it joins them.

@@ -17,7 +17,9 @@ const TV_HERO = {
   error: { status: 'Error', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true },
 };
 
-function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false }) {
+// `killSwitch`: the kill switch holds traffic (K15, B-0186, a proposal): not connected or after an error its line takes the
+// empty traffic line.
+function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false, killSwitch = false }) {
   const tone = state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)';
   return (
     <div style={{ width, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
@@ -50,6 +52,7 @@ function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = T
             </span>
           </>
         )}
+        {killSwitch && (state === 'disconnected' || state === 'error') && <KillSwitchNote />}
       </span>
     </div>
   );

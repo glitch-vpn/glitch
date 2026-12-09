@@ -1,5 +1,5 @@
-// Area: settings | NS1–NS23, NP1–NP38 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
-// dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the
+// Area: settings | NS1–NS25, NP1–NP39 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
 Object.assign(XP.screens, {
@@ -372,6 +372,30 @@ Object.assign(XP.screens, {
     <SettingsWindow advanced tab="connection">
       <SettingsPage>
         <ConnectionTab advanced hotspot={{ unavailable: 'policy' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+
+  // The kill switch on Windows (K15, B-0186, a proposal): in simple the connection block with it alone, under the mode's;
+  // in advanced the connection block's first row. Turning it on asks once; it applies at once, connected or not.
+  NS24: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab killSwitch={{ state: 'hover' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS25: () => (
+    <SettingsWindow tab="connection" dialog={<KillSwitchOnDialog />}>
+      <SettingsPage>
+        <ConnectionTab killSwitch={{}} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP39: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced killSwitch={{ on: true }} />
       </SettingsPage>
     </SettingsWindow>
   ),
