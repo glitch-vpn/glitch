@@ -149,8 +149,11 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   submodule and not editable from here; a change it needs lands in `glitch-vpn/libglitchcore`,
   `glitch-vpn/glitch_vpn_core_plugin` or the `glitch-vpn/tun2socks` fork and comes back as a new ref. The
   coordinating session does that chain itself, without asking: it reviews the change (with a separate
-  reviewer, since these repositories are public), runs the repository's own gate, pushes `main`, waits
-  for green CI, tags the release, and bumps the pin in the next repository down. Its
+  reviewer, since these repositories are public), runs the repository's own gate, pushes `main` and waits
+  for green CI. It tags a release and bumps the pin in the next repository down only once the change has
+  passed a walk on a local build of the app (`LIBGLITCHCORE_LOCAL`, a `pubspec_overrides.yaml`; the `task`
+  skill, §8a), on a device or in the virtual machine of B-0697; changes that wait for a walk gather on
+  `main` and leave in one release, never a tag per change (the person, 2026-12-09). Its
   `lib/src/bindings_generated.dart` is ffigen output and is never edited.
 - **Delete rather than deprecate.** No compatibility shims, no parallel old and new paths, no dead code
   kept "until later": what is superseded goes in the same change.
