@@ -215,6 +215,16 @@ String? editConfigRefusalText(
   ServerConfigDuplicate() => translations.editConfig.duplicate,
 };
 
+/// The tunnel is carrying [serverId], so a saved edit of it applies on the
+/// next connection.
+bool tunnelCarriesServer(LiveConnection? live, int serverId) => switch (live) {
+  LiveSavedServer(:final server) => server.id == serverId,
+  LiveUnsavedServer() ||
+  LiveBalancedPool() ||
+  LiveUnreported() ||
+  null => false,
+};
+
 /// The stored ping is the previous endpoint's. A new host or port is measured
 /// again; the write has cleared the old one. A run that does not answer leaves
 /// the row unmeasured.
@@ -305,8 +315,7 @@ class _SaveButton extends ConsumerWidget {
     final home = ref.read(homeControllerProvider.notifier);
     final reconnect = home.reconnect;
     final live = ref.read(liveConnectionProvider);
-    final tunnelRunsHere =
-        live is LiveSavedServer && live.server.id == session.server.id;
+    final tunnelRunsHere = tunnelCarriesServer(live, session.server.id);
     final repository = ref.read(configRepositoryProvider);
 
     session.beginSave();

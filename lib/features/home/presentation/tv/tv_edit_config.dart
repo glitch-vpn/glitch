@@ -25,7 +25,6 @@ import '../../../../data/data_providers.dart';
 import '../../../../data/db/app_database.dart';
 import '../../../../data/live_session.dart';
 import '../../../../data/net/device_link/link_listener.dart';
-import '../../../../data/repositories/active_connection.dart';
 import '../../../../data/repositories/config_repository.dart';
 import '../../../../data/server_display_name.dart';
 import '../../../../data/sources/incoming_link.dart';
@@ -120,8 +119,7 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
     final home = ref.read(homeControllerProvider.notifier);
     final reconnect = home.reconnect;
     final live = ref.read(liveConnectionProvider);
-    final connectedHere =
-        live is LiveSavedServer && live.server.id == widget.server.id;
+    final connectedHere = tunnelCarriesServer(live, widget.server.id);
     final repository = ref.read(configRepositoryProvider);
 
     setState(() => _saving = true);
