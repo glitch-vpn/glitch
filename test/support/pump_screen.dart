@@ -27,7 +27,8 @@ import 'package:glitch/core/ui/external_input_hold.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
 import 'package:glitch/data/data_providers.dart'
-    show appVersionProvider, hotspotServiceProvider;
+    show appDatabaseProvider, appVersionProvider, hotspotServiceProvider;
+import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/updates/app_update.dart'
     show AppUpdate, AppUpdateView, appUpdateProvider, appUpdateViewProvider;
 import 'package:glitch/i18n/translations.g.dart';
@@ -266,6 +267,15 @@ Future<void> pumpScreen(
     _BlurredShadows(
       child: ProviderScope(
         overrides: [
+          // Logs reads the automatic-start table. A screen that names no
+          // database gets an empty one, so that read does not open the
+          // encrypted file.
+          if (!_overrides(overrides, appDatabaseProvider))
+            appDatabaseProvider.overrideWith((ref) {
+              final database = AppDatabase.inMemory();
+              ref.onDispose(database.close);
+              return database;
+            }),
           appVersionProvider.overrideWithValue(appVersion),
           if (reduceMotion case final look?)
             reduceMotionProvider.overrideWithValue(look),
@@ -462,6 +472,13 @@ class _WindowedApp extends StatelessWidget {
     ),
     null => builder(mode),
   };
+}
+
+bool _overrides(List<Override> overrides, Object provider) {
+  for (final override in overrides) {
+    if (override.origin == provider) return true;
+  }
+  return false;
 }
 
 /// Pins Connect to [choice] whatever the shell's default.

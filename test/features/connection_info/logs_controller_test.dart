@@ -4,13 +4,17 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/features/connection_info/application/logs_controller.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
+import '../../support/provider_container.dart';
 
 VpnLog _line(String message, {String component = 'proxy'}) => VpnLog(
   at: DateTime.utc(2026, 11, 11, 12, 47, 4),
@@ -20,14 +24,20 @@ VpnLog _line(String message, {String component = 'proxy'}) => VpnLog(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeVpnService service;
+  late AppDatabase db;
   late ProviderContainer container;
 
-  ProviderContainer build() {
-    final container = ProviderContainer(
-      overrides: [vpnServiceProvider.overrideWithValue(service)],
+  ProviderContainer build({DateTime Function()? clock}) {
+    final container = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(service),
+        if (clock != null) clockProvider.overrideWithValue(clock),
+      ],
     );
-    addTearDown(container.dispose);
     // The controller is autoDispose: something listens, as the view does.
     container.listen(logsControllerProvider, (_, _) {});
     return container;
@@ -39,6 +49,8 @@ void main() {
 
   setUp(() {
     service = FakeVpnService();
+    db = AppDatabase.inMemory();
+    addTearDown(db.close);
   });
 
   test('starts from the lines the plugin holds and takes new ones', () async {
@@ -169,7 +181,10 @@ void main() {
     final raw = _line('fetch https://sub.provider.example/list failed');
     service.loggedLines.add(raw);
     final local = ProviderContainer(
-      overrides: [vpnServiceProvider.overrideWithValue(service)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        vpnServiceProvider.overrideWithValue(service),
+      ],
     );
     local.listen(logsControllerProvider, (_, _) {});
     final snapshot =
@@ -183,5 +198,84 @@ void main() {
       snapshot(hideAppNames: true),
       isNot(contains('sub.provider.example')),
     );
+  });
+
+  test('an automatic start shows at Off, merged by time', () async {
+    final moment = DateTime.utc(2026, 12, 8, 21, 36);
+    service.loggedLines.add(
+      VpnLog(
+        at: moment.add(const Duration(seconds: 2)),
+        level: VpnLogLevel.error,
+        component: 'proxy',
+        message: 'core line',
+      ),
+    );
+    container = build(clock: () => moment);
+    await container
+        .read(automaticStartRepositoryProvider)
+        .recordConnected(AutomaticStartTrigger.boot);
+    await pumpEventQueue();
+
+    expect(state().level, LogLevelChoice.off);
+    expect(
+      [for (final line in state().visible) line.message],
+      ['connected by itself: boot', 'core line'],
+    );
+    expect(state().visible.first.level, VpnLogLevel.info);
+    expect(
+      state().visible.first.component,
+      LogsController.automaticStartComponent,
+    );
+  });
+
+  test('a record at or before Clear stays hidden', () async {
+    var moment = DateTime.utc(2026, 12, 8, 21, 36);
+    service.loggedLines.add(
+      VpnLog(
+        at: moment,
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: 'before',
+      ),
+    );
+    container = build(clock: () => moment);
+    moment = moment.add(const Duration(seconds: 1));
+    await container
+        .read(automaticStartRepositoryProvider)
+        .recordConnected(AutomaticStartTrigger.alwaysOn);
+    await pumpEventQueue();
+
+    controller().clear();
+    container.invalidate(logsControllerProvider);
+    await pumpEventQueue();
+    expect(state().visible, isEmpty);
+
+    moment = moment.add(const Duration(seconds: 1));
+    await container
+        .read(automaticStartRepositoryProvider)
+        .recordDeclined(AutomaticStartTrigger.serviceRestart, 'no server');
+    await pumpEventQueue();
+    expect(
+      [for (final line in state().visible) line.message],
+      ['did not connect by itself (service restart): no server'],
+    );
+  });
+
+  test('Share carries an automatic start through the redactor', () async {
+    final moment = DateTime.utc(2026, 12, 8, 21, 36);
+    container = build(clock: () => moment);
+    await container
+        .read(automaticStartRepositoryProvider)
+        .recordConnected(AutomaticStartTrigger.connectOnLaunch);
+    await pumpEventQueue();
+
+    final line = state().visible.single;
+    final text = controller().textToShare(hideAppNames: true);
+
+    expect(
+      text,
+      shareText([service.recordRedactor.log(line, hideAppNames: true)]),
+    );
+    expect(text, contains('connected by itself: connect on launch'));
   });
 }
