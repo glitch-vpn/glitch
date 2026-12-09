@@ -15,9 +15,10 @@ areas:
     risk: high
 
   - id: release/issue-templates
-    what: The issue forms on GitHub
+    what: The issue forms and the pull request template on GitHub
     paths:
       - .github/ISSUE_TEMPLATE/**
+      - .github/pull_request_template.md
     tests: []
     checks: []
     checklists: []
