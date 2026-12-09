@@ -8,30 +8,33 @@ part of 'logs_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The newest line Clear emptied the list of, held for the session so that
+/// The last line Clear emptied the list of, held for the session so that
 /// leaving Logs and opening it again does not seed the lines back from the
 /// plugin's ring. A line is the same instance in the ring and on the stream,
 /// so the ring is cut after it by identity. An automatic start is not in the
-/// ring: when Clear's newest line is one, lines from that moment and earlier
-/// stay hidden by time.
+/// ring. [newestClearedAt] hides one at or before the newest time Clear
+/// removed: the core's lines stay in arrival order, so the last line is not
+/// that time.
 
 @ProviderFor(LogsClearedMark)
 final logsClearedMarkProvider = LogsClearedMarkProvider._();
 
-/// The newest line Clear emptied the list of, held for the session so that
+/// The last line Clear emptied the list of, held for the session so that
 /// leaving Logs and opening it again does not seed the lines back from the
 /// plugin's ring. A line is the same instance in the ring and on the stream,
 /// so the ring is cut after it by identity. An automatic start is not in the
-/// ring: when Clear's newest line is one, lines from that moment and earlier
-/// stay hidden by time.
+/// ring. [newestClearedAt] hides one at or before the newest time Clear
+/// removed: the core's lines stay in arrival order, so the last line is not
+/// that time.
 final class LogsClearedMarkProvider
     extends $NotifierProvider<LogsClearedMark, VpnLog?> {
-  /// The newest line Clear emptied the list of, held for the session so that
+  /// The last line Clear emptied the list of, held for the session so that
   /// leaving Logs and opening it again does not seed the lines back from the
   /// plugin's ring. A line is the same instance in the ring and on the stream,
   /// so the ring is cut after it by identity. An automatic start is not in the
-  /// ring: when Clear's newest line is one, lines from that moment and earlier
-  /// stay hidden by time.
+  /// ring. [newestClearedAt] hides one at or before the newest time Clear
+  /// removed: the core's lines stay in arrival order, so the last line is not
+  /// that time.
   LogsClearedMarkProvider._()
     : super(
         from: null,
@@ -59,14 +62,15 @@ final class LogsClearedMarkProvider
   }
 }
 
-String _$logsClearedMarkHash() => r'7dc074ccb228f49f5c5d1bb3cfe8dca3ec67404c';
+String _$logsClearedMarkHash() => r'6450b72fad82e472df8835137d68d17a07f223b7';
 
-/// The newest line Clear emptied the list of, held for the session so that
+/// The last line Clear emptied the list of, held for the session so that
 /// leaving Logs and opening it again does not seed the lines back from the
 /// plugin's ring. A line is the same instance in the ring and on the stream,
 /// so the ring is cut after it by identity. An automatic start is not in the
-/// ring: when Clear's newest line is one, lines from that moment and earlier
-/// stay hidden by time.
+/// ring. [newestClearedAt] hides one at or before the newest time Clear
+/// removed: the core's lines stay in arrival order, so the last line is not
+/// that time.
 
 abstract class _$LogsClearedMark extends $Notifier<VpnLog?> {
   VpnLog? build();
@@ -118,7 +122,7 @@ final class LogsControllerProvider
   }
 }
 
-String _$logsControllerHash() => r'bc7c4b181df7cc4628533404ba5e156b8540a4e7';
+String _$logsControllerHash() => r'e2b68eb06ff8de8eddc902c075fa7a71bf6512b7';
 
 abstract class _$LogsController extends $Notifier<LogsState> {
   LogsState build();

@@ -65,22 +65,31 @@ class LogsState {
       LogsState(buffer: buffer, held: held, level: level, query: query);
 }
 
-/// The newest line Clear emptied the list of, held for the session so that
+/// The last line Clear emptied the list of, held for the session so that
 /// leaving Logs and opening it again does not seed the lines back from the
 /// plugin's ring. A line is the same instance in the ring and on the stream,
 /// so the ring is cut after it by identity. An automatic start is not in the
-/// ring: when Clear's newest line is one, lines from that moment and earlier
-/// stay hidden by time.
+/// ring. [newestClearedAt] hides one at or before the newest time Clear
+/// removed: the core's lines stay in arrival order, so the last line is not
+/// that time.
 @Riverpod(keepAlive: true)
 class LogsClearedMark extends _$LogsClearedMark {
   var _markIsAutomaticStart = false;
+  DateTime? _newestClearedAt;
 
   @override
   VpnLog? build() => null;
 
-  void mark(VpnLog newest, {bool automaticStart = false}) {
+  DateTime? get newestClearedAt => _newestClearedAt;
+
+  void mark(
+    VpnLog last, {
+    required DateTime newestClearedAt,
+    bool automaticStart = false,
+  }) {
     _markIsAutomaticStart = automaticStart;
-    state = newest;
+    _newestClearedAt = newestClearedAt;
+    state = last;
   }
 
   /// What of [ring] came after the cleared line.
@@ -90,9 +99,10 @@ class LogsClearedMark extends _$LogsClearedMark {
     final index = ring.lastIndexWhere((line) => identical(line, mark));
     if (index >= 0) return ring.sublist(index + 1);
     if (!_markIsAutomaticStart) return ring;
+    final newest = _newestClearedAt ?? mark.at;
     return [
       for (final line in ring)
-        if (line.at.isAfter(mark.at)) line,
+        if (line.at.isAfter(newest)) line,
     ];
   }
 }
@@ -155,10 +165,13 @@ class LogsController extends _$LogsController {
       LogsState(buffer: buffer, level: ref.read(vpnServiceProvider).logLevel);
 
   List<VpnLog> _merged() {
-    final mark = ref.read(logsClearedMarkProvider);
+    final newestClearedAt =
+        ref.read(logsClearedMarkProvider.notifier).newestClearedAt;
     final startLines = <VpnLog>[];
     for (final start in _starts) {
-      if (mark != null && !start.at.isAfter(mark.at)) continue;
+      if (newestClearedAt != null && !start.at.isAfter(newestClearedAt)) {
+        continue;
+      }
       startLines.add(_line(start));
     }
     _startLines = Set.of(startLines);
@@ -210,10 +223,18 @@ class LogsController extends _$LogsController {
   /// Empties the list with no dialog.
   void clear() {
     if (state.buffer.isNotEmpty) {
-      final newest = state.buffer.last;
+      final last = state.buffer.last;
+      var newestClearedAt = last.at;
+      for (final line in state.buffer) {
+        if (line.at.isAfter(newestClearedAt)) newestClearedAt = line.at;
+      }
       ref
           .read(logsClearedMarkProvider.notifier)
-          .mark(newest, automaticStart: _startLines.contains(newest));
+          .mark(
+            last,
+            newestClearedAt: newestClearedAt,
+            automaticStart: _startLines.contains(last),
+          );
     }
     _coreLines = const [];
     state = LogsState(
