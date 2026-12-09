@@ -478,7 +478,7 @@ components and the containers, and this file does not repeat them.
   (`AddConfigFlow.isInUse`). `confirmIncoming` itself refuses a field that holds text, as `fillIncomingServers` does, for the phone's stepper
   too, unless it takes `replacing`: a scan the person started replaces what the field held, a link from outside never
   does, since any app or web page can send one (B-0517).
-- **An own server's options on the television** (TV50 to TV54, TV58): a long OK, or the remote's Menu key
+- **An own server's options on the television** (TV50 to TV54, TV58, TV162 to TV164): a long OK, or the remote's Menu key
   (`tvMenuKey`: Android's `KEYCODE_MENU` arrives as `LogicalKeyboardKey.contextMenu`, by Flutter's
   `kAndroidToLogicalKey`), on a row whose owner is the user's own provider opens F18 at the row, with no ⋮.
   OK chooses on the release on every row of the server list, as Android's views take the D-pad centre:
@@ -503,6 +503,13 @@ components and the containers, and this file does not repeat them.
   reading stop (`tvScrollOnArrows`, as TV41); Delete is `deleteServer(...,
   undoable: false)`, which leaves out the toast, and lands the ring on the row that took the deleted one's place in
   the list's flat order, the row above after the last, and where nothing is left on what `_keepFocus` falls back to.
+  Edit config stands between Rename and Share. It opens `pushTvEditConfig` (`tv_edit_config.dart`): the screen is
+  `TvLinkScreen`, the listener an add uses, naming the server it replaces. One server opens a confirmation with the
+  user's name and the new address and none of the text (TV163). Save calls `replaceServerConfig` with the blob and
+  file name an add would store. Replaced returns to the row, and the connected server raises the
+  applies-on-next-connection toast with Reconnect. A text that cannot replace the server leaves the code up with
+  the editor's line under the steps (TV164), and the screen listens again. Back from the code returns; Back from
+  the confirmation asks to discard.
 
 - **A subscription's tile on the television** (TV55 to TV57, TV63 to TV65): a long OK or the Menu key on the tile
   of a provider whose kind is a subscription opens F18 under the tile with its left edge on it

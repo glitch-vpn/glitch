@@ -56,10 +56,9 @@ import '../server_actions.dart'
         measureServerPing,
         providerMenu,
         toggleServerFavourite;
+import 'tv_edit_config.dart';
 import 'tv_focus_hub.dart';
-
 import 'tv_server_list.dart';
-
 import 'tv_share_server.dart';
 import 'tv_shelf.dart';
 import 'tv_subscription_details.dart';
@@ -976,6 +975,14 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (mounted) _returnFocus();
   }
 
+  /// Edit config waits for a new config from another device. The television
+  /// draws none of the text: a room can see the screen.
+  Future<void> _editServerConfig(SavedServer server) async {
+    _landing = TvSpot(TvZone.server, server.id);
+    await pushTvEditConfig(context, ref, server);
+    if (mounted) _returnFocus();
+  }
+
   Future<void> _shareServer(SavedServer server) async {
     _landing = TvSpot(TvZone.server, server.id);
     await pushTvShareServer(context, server);
@@ -1470,6 +1477,7 @@ class _ListArea extends ConsumerWidget {
       },
       longOk: state._longOk,
       onRename: (server) => unawaited(state._renameServer(server)),
+      onEditConfig: (server) => unawaited(state._editServerConfig(server)),
       onShare: (server) => unawaited(state._shareServer(server)),
       onDelete: (server) => unawaited(state._deleteServer(server)),
       onMenuChanged: state._menuChanged,

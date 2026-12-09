@@ -197,10 +197,12 @@ Future<bool> _confirmDiscard(BuildContext context) {
   );
 }
 
-String? _refusalText(
+/// The line an edit shows when [result] cannot replace the server, or null
+/// when the text replaced it or nothing has been saved.
+String? editConfigRefusalText(
   Translations translations,
-  ReplaceServerConfigResult? refusal,
-) => switch (refusal) {
+  ReplaceServerConfigResult? result,
+) => switch (result) {
   null || ServerConfigReplaced() => null,
   ServerConfigUnreadable() => translations.addConfig.unsupportedFormat,
   ServerConfigSeveral(:final count) => translations.editConfig.severalServers(
@@ -218,7 +220,7 @@ class _EditConfigBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final message = _refusalText(context.t, session.refusal);
+    final message = editConfigRefusalText(context.t, session.refusal);
     final fillSheet = !context.shellMode.isWide;
     final buttonHeight = GlitchMetrics(density: metrics.density).control;
     final minHeight =

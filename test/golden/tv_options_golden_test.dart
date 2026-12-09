@@ -66,6 +66,7 @@ void main() {
     await pressKeys(tester, [
       LogicalKeyboardKey.arrowDown,
       LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
     ]);
   });
 

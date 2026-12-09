@@ -66,13 +66,16 @@ class FakeListeningLink<Outcome extends Object>
 /// instead when one is set, and a gate that holds the opening until a test
 /// releases it.
 class FakeConfigReceiver {
-  FakeConfigReceiver({this.remaining = const Duration(minutes: 2)});
+  FakeConfigReceiver({
+    this.remaining = const Duration(minutes: 2),
+    List<String>? codes,
+  }) : _codes = codes ?? const ['K7QM2X', 'P3R9TV'];
 
   final Duration remaining;
+  final List<String> _codes;
   final opened = <FakeListeningLink<LinkReceived>>[];
   LinkFailure? failToOpen;
   Completer<void>? opening;
-  static const _codes = ['K7QM2X', 'P3R9TV'];
 
   ConfigReceiverOpener get opener => () async {
     await opening?.future;
