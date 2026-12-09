@@ -38,7 +38,7 @@ what it holds and its cards and frames by id, and opens one area at a time as a 
 
 A new area gets its view in the same change. Add its description and row selectors to `views/areas.js`, declare
 its id in the files' first lines, then run `python -I tool/design/design_index.py`. Open the view, check each
-frame for render errors (`[data-render-error]`) or «ещё не собран», and compare a sample with `tool/design/shot.ps1`.
+frame for render errors (`[data-render-error]`) or “not built yet”, and compare a sample with `tool/design/shot.ps1`.
 
 ## How the files load
 
@@ -100,12 +100,12 @@ which takes:
 
 ```
 # K34 · Android TV, the device link — the rules under the card      ← the title line, not shown
-## Одна связь в обе стороны                                          ← a column's heading
-- Первое правило колонки, одной строкой или в несколько,             ← an item
-  продолженной строкой с отступом в два пробела.                     ← the item goes on
+## One link, both ways                                                ← a column's heading
+- The first rule of the column, on one line or several,              ← an item
+  continued on a line indented by two spaces.                        ← the item goes on
 ```
 
-The rules are in Russian, as all the page's annotations; the product copy in the frames is English.
+The rules are in English, as the rest of the pages; the product copy in the frames is English.
 
 ## Status
 
@@ -126,10 +126,10 @@ Every card and frame can carry one status, which says whether it binds the code 
   to a frame makes it `built` in the view and index. The flow keeps any recorded approval and its date.
 - **No status is unmarked**, and so is a status that does not read: neither is ever read as approved. Nothing is
   marked approved that the person did not approve on a card.
-- **Where it shows.** Each card and frame of a view carries a chip with its status beside its id: `предложение`,
-  `одобрено` with the date, `в коде`; a click on it shows only that status. Unmarked draws nothing: most ids are
+- **Where it shows.** Each card and frame of a view carries a chip with its status beside its id: `proposal`,
+  `approved` with the date, `built`; a click on it shows only that status. Unmarked draws nothing: most ids are
   unmarked, and a mark on each would be noise, while approval always draws its chip, so a missing chip never reads
-  as approved. The side menu's «Статус» filters the view — все, предложение, одобрено, в коде, без статуса — with
+  as approved. The side menu's Status filters the view — All, Proposal, Approved, Built, Unmarked — with
   the count of each; a filtered view hides the flows' steps, which carry no status, and an address to an id the
   filter hides clears it. The index (`docs/map/design-index.md`) ends each card's and frame's line in its status, or
   `unmarked`, and stops on a status that does not read.

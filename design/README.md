@@ -25,7 +25,7 @@ live in the extension's repository. Compared with that project as it was first d
 - **The app's design holds only what is unique to the app.** `cross-platform/` has the app's own
   components (K1 and up) and its screens. A component the UI-kit already has is used there, not
   redrawn.
-- **One geometry scale on every page** (UI-kit S2 «Геометрия»):
+- **One geometry scale on every page** (UI-kit S2 Geometry):
   - spacing 4/8/12/16/24/32/48;
   - radius 4/8/12/16/24/full, by element class;
   - control heights 24/32/40/48/56;
@@ -45,7 +45,7 @@ live in the extension's repository. Compared with that project as it was first d
   and for a checked value, fg on hover; focused is the fg ring plus the 2px focus outline. Only a warning (yellow) and an error (red) give it a hue. The words go on a line under
   the field. That line is
   always reserved, so a message appearing never moves the content below.
-- **No separator glyphs in product UI** (UI-kit S2 «Разделители»): no «•», «·», «|» or « — »
+- **No separator glyphs in product UI** (UI-kit S2 Separators): no «•», «·», «|» or « — »
   between data; different data take different slots, parts of one value differ by colour or
   weight, and a phrase is written in words.
 - **Focus is one colour.** Every keyboard and D-pad ring — F1's, the visor's (F4), the sheet's, drawer's,
@@ -68,7 +68,7 @@ live in the extension's repository. Compared with that project as it was first d
 - **The mascot is one component everywhere.** It is built from `dog.svg` and the `vr_headset` visor
   as CSS masks in Figma colours, with `<glitch-art art="dog">` when connected. The logo is
   `<glitch-art art="logo">`.
-- **Animation follows the "Glitch: пауза / live" pill** that `glitch-art.js` mounts in the corner.
+- **Animation follows the "Glitch: pause / live" pill** that `glitch-art.js` mounts in the corner.
   In the views it also freezes the CSS loaders (`html.xp-paused`).
 
 ## UI-kit
