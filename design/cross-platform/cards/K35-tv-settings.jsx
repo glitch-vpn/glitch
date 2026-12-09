@@ -345,19 +345,18 @@ function TvNotificationsBody({ focus = null, providers = ANNOUNCEMENT_SWITCHES }
   );
 }
 
-// About: the versions to read, with no copy buttons (nothing to paste them into) and no focus, then Collect diagnostics,
-// which opens the wizard's screens, and the licences' row (K20), which opens their screen under Settings
-// (TvLicencesList).
-// `update`: K47's app update row, first in the list (approved 2026-12-04, B-0149). `community`: the Telegram group's
-// address to read, after the versions (K20's CommunityAddressRow; B-0687, a proposal).
-function TvAboutBody({ focus = null, update, community = false }) {
+// About: the versions to read, with no copy buttons (nothing to paste them into) and no focus, then the Telegram
+// group's address to read (K20's CommunityAddressRow, B-0687), then Collect diagnostics, which opens the wizard's
+// screens, and the licences' row (K20), which opens their screen under Settings (TvLicencesList).
+// `update`: K47's app update row, first in the list (approved 2026-12-04, B-0149).
+function TvAboutBody({ focus = null, update }) {
   return (
     <TvList>
       {update}
       {VERSIONS.map((v) => (
         <VersionRow key={v.name} {...v} copyable={false} />
       ))}
-      {community && <CommunityAddressRow />}
+      <CommunityAddressRow />
       <TvListRow on={focus === 'diagnostics'}>{tvRow({ icon: 'support_agent', label: 'Collect diagnostics', trail: 'link' })}</TvListRow>
       <TvListRow on={focus === 'licences'}>{tvRow({ icon: 'description', label: 'Open-source licences', trail: 'link' })}</TvListRow>
     </TvList>

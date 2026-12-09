@@ -301,16 +301,16 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
 
-  // The Telegram group (K20, B-0687, a proposal): About's last block holds «Telegram group» ↗ over Open-source
-  // licences ›; NS23 simple, NP38 advanced, the same tab.
+  // The Telegram group (K20, B-0687): About's last block holds «Telegram group» ↗ over Open-source licences ›;
+  // NS23 simple, NP38 advanced, the same tab.
   NS23: () => (
     <SettingsWindow tab="about">
-      <AboutPage community />
+      <AboutPage />
     </SettingsWindow>
   ),
   NP38: () => (
     <SettingsWindow advanced tab="about">
-      <AboutPage community />
+      <AboutPage />
     </SettingsWindow>
   ),
 

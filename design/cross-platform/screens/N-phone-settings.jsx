@@ -38,9 +38,9 @@ Object.assign(XP.screens, {
   NM44: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet />} />,
   NM45: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet scrolledTo="flutter" />} />,
   NM46: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet open="Mihomo" />} />,
-  // NM61 the Telegram group (K20, B-0687, a proposal): ABOUT's last block, «Telegram group» ↗ over Open-source licences ›;
+  // NM61 the Telegram group (K20, B-0687): ABOUT's last block, «Telegram group» ↗ over Open-source licences ›;
   // the page scrolled to ABOUT's overline, so the block clears the bottom navigation.
-  NM61: () => <MobileSettings section="About" community />,
+  NM61: () => <MobileSettings section="About" />,
   NM33: () => <MobileSettings section="Connection" advanced killSwitch />,
   NM3: () => <PhoneRouting />,
   NM4: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" />} />,
