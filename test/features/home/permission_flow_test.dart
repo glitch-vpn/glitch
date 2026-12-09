@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/permission_screen.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
@@ -19,6 +20,7 @@ import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_system_consents.dart';
+import '../../support/fake_system_kill_switch.dart';
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 
@@ -48,11 +50,14 @@ class _Host {
     this.tester, {
     required this.consents,
     Result<void, ConnectFailure> result = const Ok(null),
+    FakeSystemKillSwitch? killSwitch,
   }) : db = inMemoryStore(),
-       _result = result;
+       _result = result,
+       killSwitch = killSwitch ?? FakeSystemKillSwitch(null);
 
   final WidgetTester tester;
   final FakeSystemConsents consents;
+  final FakeSystemKillSwitch killSwitch;
   final AppDatabase db;
   final Result<void, ConnectFailure> _result;
   Result<void, ConnectFailure>? lastResult;
@@ -60,7 +65,7 @@ class _Host {
   late final ProviderContainer container;
   late WidgetRef ref;
 
-  Future<void> pump() async {
+  Future<void> pump({ShellMode mode = ShellMode.mobile}) async {
     _RecordingHome.connects = 0;
     await pumpScreen(
       tester,
@@ -80,9 +85,11 @@ class _Host {
           );
         },
       ),
+      mode: mode,
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         systemConsentsProvider.overrideWithValue(consents),
+        systemKillSwitchProvider.overrideWithValue(killSwitch),
         homeControllerProvider.overrideWith(() => _RecordingHome(_result)),
       ],
       // The route's fade runs on live tickers, and the frames are bounded.
@@ -180,6 +187,14 @@ void main() {
       'a declined system dialog ends there and shows it again next time',
       (tester) async {
         final consents = FakeSystemConsents(vpnConsentAnswer: false);
+        consents.onVpnConsent = () async {
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.inactive,
+          );
+          tester.binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.resumed,
+          );
+        };
         final host = _Host(tester, consents: consents);
         await host.pump();
         await host.connect();
@@ -188,11 +203,65 @@ void main() {
         expect(consents.vpnConsentsRequested, 1);
         expect(_RecordingHome.connects, 0);
         expect(await host.consentGranted(), isFalse);
+        expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
 
         await host.connect();
         expect(host.disclosure, findsOneWidget);
       },
     );
+
+    testWidgets(
+      'a consent closed before it is drawn names the other always-on app',
+      (tester) async {
+        final consents = FakeSystemConsents(vpnConsentAnswer: false);
+        final host = _Host(tester, consents: consents);
+        await host.pump();
+        await host.connect();
+        await _tapLabel(tester, _labels.common.kContinue);
+
+        expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
+        await tester.tap(find.text(_labels.vpnConsent.vpnSettings));
+        await pumpFrames(tester);
+        expect(host.killSwitch.settingsOpened, 1);
+        expect(_RecordingHome.connects, 0);
+        expect(await host.consentGranted(), isFalse);
+      },
+    );
+
+    testWidgets('a television has no VPN settings page to offer', (
+      tester,
+    ) async {
+      final consents = FakeSystemConsents(vpnConsentAnswer: false);
+      final host = _Host(tester, consents: consents);
+      await host.pump(mode: ShellMode.television);
+      await host.connect();
+      await _tapLabel(tester, _labels.common.kContinue);
+
+      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
+      expect(host.killSwitch.settingsOpened, 0);
+    });
+
+    testWidgets('a later connect Android closes the same way says so', (
+      tester,
+    ) async {
+      final host = _Host(
+        tester,
+        consents: FakeSystemConsents(),
+        result: const Err(VpnPermissionDenied()),
+      );
+      await host.pump();
+      await tester.runAsync(
+        () =>
+            host.container
+                .read(settingsRepositoryProvider)
+                .markVpnConsentGranted(),
+      );
+      await host.connect();
+
+      expect(host.disclosure, findsNothing);
+      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
+      expect(_RecordingHome.connects, 1);
+    });
 
     testWidgets('a connect that fails after the dialog keeps the grant', (
       tester,

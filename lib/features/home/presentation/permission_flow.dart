@@ -11,6 +11,7 @@ import '../../../core/format/units.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/permission_screen.dart';
 import '../../../data/data_providers.dart';
@@ -18,6 +19,7 @@ import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/permission_schedule.dart';
+import 'consent_window.dart';
 
 /// K45's VPN disclosure, OM6, OB3 and TV129: a screen of its own right before
 /// Android's consent. True only for Continue; Not now and Back leave it false.
@@ -85,10 +87,40 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   if (!context.mounted) return null;
   if (due) {
     if (!await showVpnDisclosure(context)) return null;
-    if (!await consents.requestVpnConsent()) return null;
+    if (!context.mounted) return null;
+    final consent = await watchConsentWindow(consents.requestVpnConsent);
+    if (!consent.value) {
+      if (!consent.windowLeft && context.mounted) {
+        showAlwaysOnElsewhere(context, ref);
+      }
+      return null;
+    }
     await settings.markVpnConsentGranted();
   }
-  return ref.read(homeControllerProvider.notifier).connect();
+  if (!context.mounted) return null;
+  final connected = await watchConsentWindow(
+    ref.read(homeControllerProvider.notifier).connect,
+  );
+  if (connected.value case Err(
+    :final failure,
+  ) when failure is VpnPermissionDenied && !connected.windowLeft) {
+    if (context.mounted) showAlwaysOnElsewhere(context, ref);
+  }
+  return connected.value;
+}
+
+/// OM14. A Cancel leaves the window, so it shows nothing. A television has no
+/// VPN settings page to open.
+void showAlwaysOnElsewhere(BuildContext context, WidgetRef ref) {
+  if (!context.mounted || context.shellMode.isTelevision) return;
+  if (!ref.read(systemConsentsProvider).asksVpnConsent) return;
+  final labels = context.t.vpnConsent;
+  GlitchToastMessenger.maybeOf(context)?.show(
+    type: GlitchToastType.warning,
+    title: labels.alwaysOnElsewhere,
+    actionLabel: labels.vpnSettings,
+    onAction: () => ref.read(systemKillSwitchProvider).openSettings(),
+  );
 }
 
 /// K45's notifications' rationale, OM10 and OM12, at the first Connected; what
