@@ -154,3 +154,15 @@ Incy subscription URL with its token. Also a second AmneziaWG address, home path
   placeholder costs nothing.
 - **Before force-pushing the core's tags, its `release.yml` is turned off**: it runs on every `v*` tag and would rebuild
   the release assets, changing the sha256 the plugin pins.
+
+## Decision, 2026-12-09 (the person, the move)
+- **`glitch-vpn/glitch` is created private and the rewritten history pushed** once the design's cards and UI-kit are in
+  English and no agent runs. Weighed: right; gitleaks and CI are checked on a copy nobody else sees, and visibility stays
+  the person's separate word.
+- **The public repositories are force-pushed in the same freeze**, confirmed after the trade was set out again: only
+  identities and copyright lines change, every hash moves, the core's tags and 46 releases are re-pointed with their
+  assets unchanged, and the core's `release.yml` is off while its tags move. Weighed: right; 0 forks and 0 stars make
+  now the cheapest moment, though GitHub's public event feed already carried the address, so the gain is `git log` and
+  the commit pages, not the address itself.
+- **The explorations and the design-system skill's quotes are translated after the move**, in the new repository and
+  before the flip. Weighed: right; the rewrite does not depend on the pages' text, and no open branch has to cross it.

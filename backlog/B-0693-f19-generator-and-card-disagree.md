@@ -13,3 +13,6 @@ in the card it writes, `design/ui-kit/settings-group.jsx:190`. Running `apply.py
 
 ## What should happen
 One wording in both, the one the toast in K50 actually shows, and the generator the source of it.
+
+## Done
+The generator and the card both say «Settings», as K50 and flow R do (`ad8febaae`, B-0686's UI-kit translation).

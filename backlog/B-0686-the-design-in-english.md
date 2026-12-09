@@ -51,3 +51,9 @@ Parts 1 and 2 are merged (`e1deae341`, `37f1e386c`, with the placeholders of B-0
 - Found: B-0693 (the F19 generator and its card disagree).
 
 Left: part 3, the translation, split by folder.
+
+## Progress, 2026-12-09 (part 3)
+The K cards (`6593e13d1`, `ab5efd6d5`) and the UI-kit with its generators (`6e22f56aa`, `ad8febaae`) are English, each
+rendered before and after in dark and light neutral with only words differing (Grok 4.7 high through Cursor, one run
+per folder). The flows, views and READMEs are in work. The explorations and the design-system skill's quotes follow
+after B-0684's move, in the new repository (the person, 2026-12-09).

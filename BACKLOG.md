@@ -74,7 +74,6 @@ Streams:
 ## Later
 
 - [B-0694](backlog/B-0694-core-echo-test-race.md) `vpn` A core test races a lookup left running by the test before it
-- [B-0693](backlog/B-0693-f19-generator-and-card-disagree.md) `design` The F19 generator and its card disagree on the toast's action
 - [B-0690](backlog/B-0690-miui-grant-paths-take-a-step-more.md) `platform` `app-ui` On MIUI, the battery and Autostart rows take a step more than they show
 - [B-0683](backlog/B-0683-power-comet-tap-splash.md) `app-ui` A tap on the Power Comet connect button draws a Material splash (the person)
 - [B-0680](backlog/B-0680-core-answers-chain-first-hop.md) `vpn` The core says whether a link can open a chain, not only whether it can follow in one
@@ -172,6 +171,7 @@ Streams:
 
 ## Done
 
+- [B-0693](backlog/B-0693-f19-generator-and-card-disagree.md) `design` The F19 generator and its card disagree on the toast's action
 - [B-0689](backlog/B-0689-the-client-is-called-glitch.md) `copy` `app-ui` `platform` `release` `design` `repo` The client is called Glitch, not Glitch VPN (the person) — f13373c4
 - [B-0688](backlog/B-0688-start-automatically-only-starts.md) `platform` `data` `app-ui` «Start automatically» starts the app; only «Connect on launch» connects (the person) — 28363065
 - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it — with B-0672
