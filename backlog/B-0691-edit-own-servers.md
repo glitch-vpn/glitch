@@ -27,3 +27,34 @@ the config's keys, as the add flow already does.
 Before v1, right after the repository opens (B-0684): «это прям то за что нас будут ругать после релиза».
 Weighed: right; people who add their own servers run their own WireGuard or AmneziaWG, whose addresses and keys change
 often, and delete-and-add-again on every change is the first complaint a release would collect.
+
+## Card
+Goal: A server the user added by hand can have its config edited, and keeps its place: its id, name, Favourites mark,
+sort position and everything that points at it.
+Out of scope: editing a subscription's server (the next update would overwrite it); a form per protocol; renaming,
+which `ConfigRepository.renameServer` already does.
+Domains: data first — the contract below, built and merged alone. Then design (the entry point in the server's menu or
+details on the phone, the desktop, the tablet and the TV, and the editor opened filled), copy, and app-ui, each a run of
+its own on the merged contract.
+Contract: `ConfigRepository.replaceServerConfig(int serverId, String text, {String? wireguardConfigName})`, the add
+path's mechanism with an update instead of an insert. It reads `text` with `readConfigBlob` as `addConfigs` does, and
+returns a sealed result with structured fields and no words: replaced (the updated `SavedServer`), unreadable (the
+parse failures), several (the count, when the text holds more than one server), duplicate (another server of the same
+group already holds that `rawLink`), or a `RepositoryFailure` (`ServerMissing`, `ServerIsManaged` for a server whose
+provider is not `ProviderKind.manual`, a store failure). On replaced, one update of the row writes `rawLink`,
+`protocol`, `transport`, `host`, `port` and `countryCode`; it keeps `id`, `providerId`, `name` (the user's, renamed or
+not), `sortIndex`, `addedAt` and `favourite`, and clears `lastPingMs`, `lastPingAt` and `alive` when the host or the
+port changed. A replaced server that is the selection announces the move as the add path does
+(`_announcingMoves`), so a connected tunnel can say the change applies on the next connection.
+Design: none for the contract; the design run comes after B-0686's flow translation merges, which holds the servers
+screens.
+Copy: none for the contract; the UI run's strings go through the copywriter (the action, the editor's title and Save,
+each result's words).
+Flows: AF for adding a config and the servers list, named when the UI run is carded.
+Done when: `flutter test test/data/repositories/config_repository_test.dart` passes with new cases for every result,
+the kept and the cleared columns, a WireGuard or AmneziaWG config and a link; `flutter analyze` is clean;
+`dart run tool/merge_task.dart <branch> --dry-run --no-tests` passes.
+Base: oss at 0a599b2c0.
+Decided by the coordinator, 2026-12-09: the name stays the user's on an edit. Weighed: renaming is its own action here,
+and a config's own name (a link's fragment, a WireGuard file's name) would silently undo a rename; clients that edit
+raw config (NekoBox) keep the name in a field apart from the config too.
