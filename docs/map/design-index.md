@@ -55,7 +55,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K12** `design/cross-platform/cards/K12-servers-table.jsx:214` — Advanced server table — rows, groups, the Automatic chip; rules `design/cross-platform/cards/K12-servers-table.rules.md`; unmarked
 - **K13** `design/cross-platform/cards/K13-settings-page.jsx:74` — Settings page — tabs, desktop setting rows, the phone’s settings group (F19); rules `design/cross-platform/cards/K13-settings-page.rules.md`; unmarked
 - **K14** `design/cross-platform/cards/K14-interface.jsx:302` — Interface — mode, engine and balancer strategies, language, theme, scale, Mimic to app; rules `design/cross-platform/cards/K14-interface.rules.md`; approved 2026-12-02 B-0628
-- **K15** `design/cross-platform/cards/K15-connection.jsx:106` — Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or a sheet) on desktop and phone, Download updates (direct, own proxy, the server) in the sheet and the drawer; on the phone Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only; rules `design/cross-platform/cards/K15-connection.rules.md`; proposal B-0186
+- **K15** `design/cross-platform/cards/K15-connection.jsx:106` — Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or a sheet) on desktop and phone, Download updates (direct, own proxy, the server) in the sheet and the drawer; on the phone Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only; rules `design/cross-platform/cards/K15-connection.rules.md`; approved 2026-12-09 B-0186
 - **K16** `design/cross-platform/cards/K16-routing.jsx:5` — Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, a toast; Advanced: Catch All and FakeIp above the groups, the groups as one list with where they apply, a group header with ⋮, Applies to, New group, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawers, the copy; an outcome is a server, a group, a chain, or the Route to choice; rules `design/cross-platform/cards/K16-routing.rules.md`; unmarked
 - **K17** `design/cross-platform/cards/K17-geo-files.jsx:112` — Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel; rules `design/cross-platform/cards/K17-geo-files.rules.md`; unmarked
 - **K18** `design/cross-platform/cards/K18-split-tunneling.jsx:162` — Split tunneling — the rule’s kind, an app row, running processes on Windows, a typed name and a file, the drawer and the sheet; rules `design/cross-platform/cards/K18-split-tunneling.rules.md`; unmarked
@@ -207,9 +207,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SS33** `design/cross-platform/screens/S-desktop-edit-config.jsx:27` — S Server selection · Desktop · simple · Edit config from an own server's options: K7's editor in the drawer with ←, the Endpoint typed over, Save on; approved 2026-12-09 B-0691
 - **SS34** `design/cross-platform/screens/S-desktop-edit-config.jsx:28` — S Server selection · Desktop · simple · Edit config: a bare address saved — unsupported format under the field; approved 2026-12-09 B-0691
 - **SS35** `design/cross-platform/screens/S-desktop-edit-config.jsx:29` — S Server selection · Desktop · simple · Edit config saved on the connected server: the drawer closed, toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
-- **SS36** `design/cross-platform/screens/S-desktop-servers.jsx:167` — S Server selection · Desktop · simple · Home, not connected, the kill switch holds: «Internet blocked by kill switch» in the empty name line; proposal B-0186
-- **SS37** `design/cross-platform/screens/S-desktop-servers.jsx:168` — S Server selection · Desktop · simple · Home, error, the kill switch holds: the line under the server; proposal B-0186
-- **SS38** `design/cross-platform/screens/S-desktop-servers.jsx:169` — S Server selection · Desktop · simple · A refresh asked for while not connected: toast «Kill switch is on. Connect first.»; proposal B-0186
+- **SS36** `design/cross-platform/screens/S-desktop-servers.jsx:167` — S Server selection · Desktop · simple · Home, not connected, the kill switch holds: «Internet blocked by kill switch» in the empty name line; approved 2026-12-09 B-0186
+- **SS37** `design/cross-platform/screens/S-desktop-servers.jsx:168` — S Server selection · Desktop · simple · Home, error, the kill switch holds: the line under the server; approved 2026-12-09 B-0186
+- **SS38** `design/cross-platform/screens/S-desktop-servers.jsx:169` — S Server selection · Desktop · simple · A refresh asked for while not connected: toast «Kill switch is on. Connect first.»; approved 2026-12-09 B-0186
 - **SP1** `design/cross-platform/screens/S-desktop-servers.jsx:88` — S Server selection · Desktop · advanced · Home, not connected; built test/golden/goldens/advanced_home_favourites_dark.png
 - **SP2** `design/cross-platform/screens/S-desktop-servers.jsx:89` — S Server selection · Desktop · advanced · Home, connected; built test/golden/goldens/advanced_home_connected_dark.png
 - **SP14** `design/cross-platform/screens/S-desktop-servers.jsx:117` — S Server selection · Desktop · advanced · Power Comet and Reduce motion, Home, not connected; built test/golden/goldens/reduce_motion_home_advanced_disconnected_dark.png
@@ -237,7 +237,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SP13** `design/cross-platform/screens/S-desktop-servers.jsx:102` — S Server selection · Desktop · advanced · An own server's options: Send to TV after Share; built test/golden/goldens/advanced_home_options_own_dark.png
 - **SP26** `design/cross-platform/screens/S-desktop-edit-config.jsx:34` — S Server selection · Desktop · advanced · Edit config from an own server's ⋮ in the table: K7's editor in a drawer of its own, Save on; approved 2026-12-09 B-0691
 - **SP27** `design/cross-platform/screens/S-desktop-edit-config.jsx:35` — S Server selection · Desktop · advanced · Edit config saved on the connected server: toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
-- **SP28** `design/cross-platform/screens/S-desktop-servers.jsx:174` — S Server selection · Desktop · advanced · Home, not connected, the kill switch holds: the line 16 after the state in the details; proposal B-0186
+- **SP28** `design/cross-platform/screens/S-desktop-servers.jsx:174` — S Server selection · Desktop · advanced · Home, not connected, the kill switch holds: the line 16 after the state in the details; approved 2026-12-09 B-0186
 - **SM9** `design/cross-platform/screens/S-phone-servers.jsx:79` — S Server selection · Mobile · Home, launch; unmarked
 - **SM1** `design/cross-platform/screens/S-phone-servers.jsx:69` — S Server selection · Mobile · Home, not connected; built test/golden/goldens/home_select_server_mobile_dark.png
 - **SM2** `design/cross-platform/screens/S-phone-servers.jsx:72` — S Server selection · Mobile · Home, connected; built test/golden/goldens/home_select_server_mobile_connected_subscription_dark.png
@@ -291,7 +291,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SM51** `design/cross-platform/screens/S-phone-edit-config.jsx:40` — S Server selection · Mobile · Edit config: another own server's link saved — Already in My own servers; approved 2026-12-09 B-0691
 - **SM52** `design/cross-platform/screens/S-phone-edit-config.jsx:41` — S Server selection · Mobile · Edit config saved on the connected server: the sheet closed, toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
 - **SM53** `design/cross-platform/screens/S-phone-edit-config.jsx:42` — S Server selection · Mobile · Edit config closed with a change not saved: F13 «Discard changes?»; approved 2026-12-09 B-0691
-- **SM54** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Server selection · Mobile · Home, not connected after a session that saw Android’s lockdown: the line in the empty name line; proposal B-0186
+- **SM54** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Server selection · Mobile · Home, not connected after a session that saw Android’s lockdown: the line in the empty name line; approved 2026-12-09 B-0186
 - **NS1** `design/cross-platform/screens/N-desktop-settings.jsx:83` — N Settings · Desktop · simple · General; unmarked
 - **NS16** `design/cross-platform/screens/N-desktop-settings.jsx:32` — N Settings · Desktop · simple · Interface, Reduce motion on (Reduce motion, K40); built test/golden/goldens/settings_reduce_motion_simple_dark.png
 - **NS17** `design/cross-platform/screens/N-desktop-settings.jsx:46` — N Settings · Desktop · simple · Interface per K43 — Advanced settings off in its own block, Home style thumbnails in place (Button selected, the pointer over Table) and Connect button (Glitch Dog), Interface scale is a select; built test/golden/goldens/settings_simple_dark.png
@@ -312,10 +312,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:340` — N Settings · Desktop · simple · Proxy panel; unmarked
 - **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:357` — N Settings · Desktop · simple · Wi-Fi hotspot; built test/golden/goldens/hotspot_switch_on_simple_dark.png
 - **NS15** `design/cross-platform/screens/N-desktop-settings.jsx:364` — N Settings · Desktop · simple · Wi-Fi hotspot unavailable; built test/golden/goldens/hotspot_switch_unavailable_noAdapter_simple_dark.png
-- **NS24** `design/cross-platform/screens/N-desktop-settings.jsx:381` — N Settings · Desktop · simple · Kill switch — the connection block under the mode’s holds it alone, off, the pointer on the row; proposal B-0186
-- **NS25** `design/cross-platform/screens/N-desktop-settings.jsx:388` — N Settings · Desktop · simple · Kill switch — turning it on: the neutral dialog over Connection, Cancel and Turn on; proposal B-0186
-- **NS26** `design/cross-platform/screens/N-desktop-settings.jsx:416` — N Settings · Desktop · simple · Kill switch — Launch at sign-in turned off while it is on: toast «Kill switch stays on after a restart» with Show over General; proposal B-0186
-- **NS27** `design/cross-platform/screens/N-desktop-settings.jsx:425` — N Settings · Desktop · simple · Kill switch — after Show: Connection, the focus on the switch’s row (F19 focus); proposal B-0186
+- **NS24** `design/cross-platform/screens/N-desktop-settings.jsx:381` — N Settings · Desktop · simple · Kill switch — the connection block under the mode’s holds it alone, off, the pointer on the row; approved 2026-12-09 B-0186
+- **NS25** `design/cross-platform/screens/N-desktop-settings.jsx:388` — N Settings · Desktop · simple · Kill switch — turning it on: the neutral dialog over Connection, Cancel and Turn on; approved 2026-12-09 B-0186
+- **NS26** `design/cross-platform/screens/N-desktop-settings.jsx:416` — N Settings · Desktop · simple · Kill switch — Launch at sign-in turned off while it is on: toast «Kill switch stays on after a restart» with Show over General; approved 2026-12-09 B-0186
+- **NS27** `design/cross-platform/screens/N-desktop-settings.jsx:425` — N Settings · Desktop · simple · Kill switch — after Show: Connection, the focus on the switch’s row (F19 focus); approved 2026-12-09 B-0186
 - **NS23** `design/cross-platform/screens/N-desktop-settings.jsx:306` — N Settings · Desktop · simple · About, the Telegram group; approved 2026-12-09 B-0687
 - **NP37** `design/cross-platform/screens/N-desktop-settings.jsx:67` — N Settings · Desktop · advanced · Interface per K43 — Advanced settings on, Engine and the strategies under it, Home style thumbnails in place (Table) and Connect button (Power Comet), Interface scale is a select; built test/golden/goldens/settings_advanced_dark.png
 - **NP1** `design/cross-platform/screens/N-desktop-settings.jsx:130` — N Settings · Desktop · advanced · General; unmarked
@@ -354,9 +354,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NP31** `design/cross-platform/screens/N-desktop-settings.jsx:288` — N Settings · Desktop · advanced · Routing, Add rule; unmarked
 - **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:293` — N Settings · Desktop · advanced · Routing, Edit rule; unmarked
 - **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:298` — N Settings · Desktop · advanced · About; built test/golden/goldens/about_advanced_dark.png
-- **NP39** `design/cross-platform/screens/N-desktop-settings.jsx:395` — N Settings · Desktop · advanced · Kill switch — on, the connection block’s first row, no line under the label; proposal B-0186
-- **NP40** `design/cross-platform/screens/N-desktop-settings.jsx:432` — N Settings · Desktop · advanced · Kill switch — Launch at sign-in turned off while it is on: the toast with Show over General; proposal B-0186
-- **NP41** `design/cross-platform/screens/N-desktop-settings.jsx:441` — N Settings · Desktop · advanced · Kill switch — after Show: Connection, the focus on the switch’s row; proposal B-0186
+- **NP39** `design/cross-platform/screens/N-desktop-settings.jsx:395` — N Settings · Desktop · advanced · Kill switch — on, the connection block’s first row, no line under the label; approved 2026-12-09 B-0186
+- **NP40** `design/cross-platform/screens/N-desktop-settings.jsx:432` — N Settings · Desktop · advanced · Kill switch — Launch at sign-in turned off while it is on: the toast with Show over General; approved 2026-12-09 B-0186
+- **NP41** `design/cross-platform/screens/N-desktop-settings.jsx:441` — N Settings · Desktop · advanced · Kill switch — after Show: Connection, the focus on the switch’s row; approved 2026-12-09 B-0186
 - **NP38** `design/cross-platform/screens/N-desktop-settings.jsx:311` — N Settings · Desktop · advanced · About, the Telegram group; approved 2026-12-09 B-0687
 - **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Settings · Mobile · Interface; unmarked
 - **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Settings · Mobile · Interface, Reduce motion on (Reduce motion, K40); built test/golden/goldens/settings_reduce_motion_mobile_dark.png
@@ -418,7 +418,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NM49** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Proxy panel; unmarked
 - **NM48** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Turning Auth off; unmarked
 - **NM50** `design/cross-platform/screens/N-phone-settings.jsx:89` — N Settings · Mobile · Android: block without VPN; unmarked
-- **NM62** `design/cross-platform/screens/N-phone-settings.jsx:91` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings; proposal B-0186
+- **NM62** `design/cross-platform/screens/N-phone-settings.jsx:91` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings; approved 2026-12-09 B-0186
 - **NM61** `design/cross-platform/screens/N-phone-settings.jsx:43` — N Settings · Mobile · About, the Telegram group; approved 2026-12-09 B-0687
 - **TV42** `design/cross-platform/screens/N-tv-settings.jsx:15` — N Settings · Android TV · Settings › Connection, Proxy — a plain list: Connection mode with a value and ›, Proxy, TLS fingerprint (a shared setting, in any mode, no per-provider choice; the person’s decision 2026-11-23). D-pad: on the Proxy row, OK opens the Proxy screen (TV43); ↑ — Connection mode, OK — the choice in place (TV108); ↓ — TLS fingerprint, OK — the choice in place (TV66); ← — the Connection section in the lead; approved 2026-12-01 B-0593
 - **TV43** `design/cross-platform/screens/N-tv-settings.jsx:22` — N Settings · Android TV · Proxy, a screen under Settings — D-pad: on Wi-Fi in LISTEN ON, OK selects; ↑↓ along the column’s rows, ← into the left column on Auth; port, login and password are read-only, the password has «New password»; Back and «Settings» — the Proxy row; unmarked
@@ -782,11 +782,11 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **RM2** `design/cross-platform/screens/R-own-traffic.jsx:11` — R The app's own traffic · Phone · Sheet, Standard — Through a server, the exception under the server; approved 2026-12-05 B-0460
 - **RM3** `design/cross-platform/screens/R-own-traffic.jsx:12` — R The app's own traffic · Phone · Sheet, Advanced — three options, Through a server; approved 2026-12-05 B-0460
 - **RM4** `design/cross-platform/screens/R-own-traffic.jsx:13` — R The app's own traffic · Phone · A toast over Home — the server for the app's own traffic does not answer, Settings; approved 2026-12-05 B-0460
-- **RM5** `design/cross-platform/screens/R-own-traffic.jsx:19` — R The app's own traffic · Phone · After Settings in the toast — Settings on CONNECTION, the focus on the row (F19 focus); approved 2026-12-05 B-0460
+- **RM5** `design/cross-platform/screens/R-own-traffic.jsx:19` — R The app's own traffic · Phone · After Settings in the toast — Settings on CONNECTION, the focus on the row (F19 focus); approved 2026-12-09 B-0186
 - **RS1** `design/cross-platform/screens/R-own-traffic.jsx:34` — R The app's own traffic · Desktop · simple · Settings › Connection, simple — the row in its own block under the mode; approved 2026-12-05 B-0460
 - **RS2** `design/cross-platform/screens/R-own-traffic.jsx:35` — R The app's own traffic · Desktop · simple · Drawer, Standard — Through a server, the exception under the server; approved 2026-12-05 B-0460
 - **RS3** `design/cross-platform/screens/R-own-traffic.jsx:36` — R The app's own traffic · Desktop · simple · A toast over Home — it does not answer, Settings; approved 2026-12-05 B-0460
-- **RS4** `design/cross-platform/screens/R-own-traffic.jsx:44` — R The app's own traffic · Desktop · simple · After Settings in the toast — Settings › Connection, the focus on the row; approved 2026-12-05 B-0460
+- **RS4** `design/cross-platform/screens/R-own-traffic.jsx:44` — R The app's own traffic · Desktop · simple · After Settings in the toast — Settings › Connection, the focus on the row; approved 2026-12-09 B-0186
 - **RP1** `design/cross-platform/screens/R-own-traffic.jsx:45` — R The app's own traffic · Desktop · advanced · Settings › Connection, advanced — the row last, and its drawer, three options; approved 2026-12-05 B-0460
 - **TV148** `design/cross-platform/screens/R-own-traffic.jsx:57` — R The app's own traffic · Android TV · TV — Settings › Connection, the row last, the D-pad on it; Settings in the toast leads here too; approved 2026-12-05 B-0460
 - **TV149** `design/cross-platform/screens/R-own-traffic.jsx:63` — R The app's own traffic · Android TV · TV — the choice in place: Direct and Through a server with a pool, the exception under the options; approved 2026-12-05 B-0460
@@ -1350,7 +1350,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K33-tv-home.jsx`
 
-- `TvHeroStatus` :22 — `killSwitch`: the kill switch holds traffic (K15, B-0186, a proposal): not connected or after an error its line takes the empty traffic line. — used by K9, K15, K32, K33, K40, K52, TV133, TV1, TV2, TV3, TV4, TV5 and 74 more (6 cards, 80 frames)
+- `TvHeroStatus` :22 — `killSwitch`: the kill switch holds traffic (K15, B-0186): not connected or after an error its line takes the empty traffic line. — used by K9, K15, K32, K33, K40, K52, TV133, TV1, TV2, TV3, TV4, TV5 and 74 more (6 cards, 80 frames)
 - `TvHero` :63 — On a tablet the logo and the navigation are the band's and the hero is the mascot and its status alone (`head` false); the mascot is the phone's D 217, its s… — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88 and 70 more (2 cards, 80 frames)
 - `TvHome` :85 — Home is one page: the hero at the left under the logo and the navigation, at the right the shelf of tiles from the top of the safe area, and the open tile's… — used by K52, TV133, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV87, TV88, TV89 and 42 more (1 cards, 53 frames)
 - `tvMainCell` :103 — The main column's specimens stand on the page's bg, as on the TV, so the shelf's fades meet their own colour. — used by K33
@@ -1711,7 +1711,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TrayMenuItem` :103 — used by K15, K49, WS1, WS2
 - `TrayMenuSeparator` :123 — used by K15, K49, WS1, WS2
 - `TrayMenu` :128 — Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32 before the label, Segoe UI 12. — used by K15, K49, WS1, WS2
-- `TrayTooltip` :144 — The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186, a proposal). — used by K15, K49, WS3
+- `TrayTooltip` :144 — The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186). — used by K15, K49, WS3
 - `TrayFirstCloseNotice` :158 — used by K49, WS4
 - `OtherTrayIcon` :174 — Another app's icon in the tray: a neutral plate, so the eye goes to ours. — used by WS1, WS2, WS3, WS4
 - `TraySlot` :178 — A slot of the tray: 24 × 40, a `surface2` plate under the pointer or while its menu is open. — used by WS1, WS2, WS3, WS4
@@ -1935,7 +1935,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `OwnServersDrawer` :56 — SS16: My own servers in the simple drawer, a server's ⋮ open: Send to TV after Share (B-0559). — used by SS16
 - `ShareDrawer` :62 — used by SS5, SP3
 - `cometStill` :110 — used by SS19, SS20, SS21, SS22, SS30, SP14, SP15, SP16, SP17, SP25, SM27, SM28 and 3 more (0 cards, 15 frames)
-- `WithHeldToast` :157 — The kill switch holds traffic (K15, B-0186, a proposal): Windows' block stands with no tunnel up, so Home says why nothing reaches the internet — K9's line n… — used by SS38
+- `WithHeldToast` :157 — The kill switch holds traffic (K15, B-0186): Windows' block stands with no tunnel up, so Home says why nothing reaches the internet — K9's line not connected… — used by SS38
 
 ### `design/cross-platform/screens/S-phone-edit-config.jsx`
 

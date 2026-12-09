@@ -17,7 +17,7 @@ const SELECT_BUTTON_WIDTH = 361;
 // Connect (K40) the stack is shorter than the mascot's and stands in the body's centre, so the window is not half empty.
 // connectHover: the pointer on Connect. dialog: an F13 dialog under the header, the header's app buttons blocked (K47's window).
 // allowance: the subscription K4's row names, where the frame's sample is not the bar's own (K52).
-// killSwitch: the kill switch holds traffic, K9 carries its line (K15, B-0186, a proposal); on the phone and in advanced too.
+// killSwitch: the kill switch holds traffic, K9 carries its line (K15, B-0186); on the phone and in advanced too.
 function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance, killSwitch = false }) {
   const comet = useConnectLook() === 'comet';
   return (

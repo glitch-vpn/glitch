@@ -67,7 +67,7 @@ const cometMoment = ({ state, pose }) => (
 Object.assign(XP.screens, {
 
   SM1: () => <MobileServerHome />,
-  // SM54: not connected after a session that saw Android's lockdown: K9's kill switch line (K15, B-0186, a proposal).
+  // SM54: not connected after a session that saw Android's lockdown: K9's kill switch line (K15, B-0186).
   SM54: () => <MobileServerHome killSwitch />,
   SM2: () => <MobileServerHome state="connected" />,
   SM3: () => <MobileServerHome sheet={<ProviderSheet />} />,

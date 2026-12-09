@@ -28,13 +28,13 @@ const EDIT_CONFIG_FRAMES = {
   SM: [[47, 'Edit config from an own server\'s options: K7\'s editor filled with its config in the sheet with ←, Save off'], [48, 'Edit config: the Endpoint typed over, Save on'], [49, 'Edit config: a bare address saved — unsupported format under the field'], [50, 'Edit config: three links saved — 3 servers found, keep one'], [51, 'Edit config: another own server\'s link saved — Already in My own servers'], [52, 'Edit config saved on the connected server: the sheet closed, toast «Applies on next connection» with Reconnect'], [53, 'Edit config closed with a change not saved: F13 «Discard changes?»']],
 };
 const editConfigFrames = (prefix) => EDIT_CONFIG_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-09 B-0691' }));
-// The kill switch holding traffic (flow S step 29, K15, B-0186), a proposal.
+// The kill switch holding traffic (flow S step 29, K15, B-0186), approved 2026-12-09 (q159).
 const KILL_SWITCH_FRAMES = {
   SS: [[36, 'Home, not connected, the kill switch holds: «Internet blocked by kill switch» in the empty name line'], [37, 'Home, error, the kill switch holds: the line under the server'], [38, 'A refresh asked for while not connected: toast «Kill switch is on. Connect first.»']],
   SP: [[28, 'Home, not connected, the kill switch holds: the line 16 after the state in the details']],
   SM: [[54, 'Home, not connected after a session that saw Android’s lockdown: the line in the empty name line']],
 };
-const killSwitchFrames = (prefix) => KILL_SWITCH_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'proposal B-0186' }));
+const killSwitchFrames = (prefix) => KILL_SWITCH_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-09 B-0186' }));
 const serverSelection = {
   id: 'S',
   name: 'Server selection',

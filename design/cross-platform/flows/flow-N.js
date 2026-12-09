@@ -27,8 +27,8 @@ const reduceMotionFrame = (id) => ({ id, label: 'Interface, Reduce motion on (Re
 const sheetChoiceFrame = (id, label) => ({ id, label: 'Interface per K43 — ' + label, status: 'approved 2026-12-02 B-0628' });
 // About with the Telegram group's row (K20), approved 2026-12-09.
 const communityFrame = (id) => ({ id, label: settingsLabels[75], status: 'approved 2026-12-09 B-0687' });
-// The kill switch (K15, B-0186), a proposal: Windows' row, the dialog that turns it on, and the phone's row not connected.
-const killSwitchFrame = (id, label) => ({ id, label: 'Kill switch — ' + label, status: 'proposal B-0186' });
+// The kill switch (K15, B-0186), approved 2026-12-09 (q159): Windows' row, the dialog that turns it on, and the phone's row not connected.
+const killSwitchFrame = (id, label) => ({ id, label: 'Kill switch — ' + label, status: 'approved 2026-12-09 B-0186' });
 const settings = {
   id: 'N',
   name: 'Settings',
