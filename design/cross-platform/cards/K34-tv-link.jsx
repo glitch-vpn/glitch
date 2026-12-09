@@ -155,7 +155,7 @@ const TV_KEYBOARD = TV_CANVAS.height / TV_SCALE / 2;
 function TvSystemKeyboard() {
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TV_KEYBOARD, background: 'var(--surface2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', ...SPEC_CAPTION }}>
-      системная клавиатура Android TV, нижняя половина экрана
+      Android TV system keyboard, lower half of the screen
     </div>
   );
 }
@@ -244,31 +244,31 @@ XP.specs.K34 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={['связь с устройством · TV']}
+        columns={['device link · TV']}
         labelWidth={130}
         align="start"
         rows={[
-          tvLinkCell('код · ждёт', <TvLinkCode />, 280),
-          tvLinkCell('код · закрыт', <TvLinkClosed />, 280),
-          tvLinkCell('код · нет сети', <TvLinkClosed {...TV_NO_NETWORK} />, 280),
-          tvLinkCell('код · приём', <TvLinkCode peer="Pixel 8" />, 280),
-          tvLinkCell('что уходит', <div style={{ width: 300 }}><TvPayload icon="support_agent" name="Diagnostics report" facts="28 of 30 servers answering" /></div>, 330),
-          { label: 'способы добавить', cells: [<TvZoom width={420}><div style={{ padding: 8 }}><TvAddWays focus="phone" /></div></TvZoom>] },
+          tvLinkCell('code waits', <TvLinkCode />, 280),
+          tvLinkCell('closed', <TvLinkClosed />, 280),
+          tvLinkCell('code · offline', <TvLinkClosed {...TV_NO_NETWORK} />, 280),
+          tvLinkCell('receiving', <TvLinkCode peer="Pixel 8" />, 280),
+          tvLinkCell('payload', <div style={{ width: 300 }}><TvPayload icon="support_agent" name="Diagnostics report" facts="28 of 30 servers answering" /></div>, 330),
+          { label: 'ways to add', cells: [<TvZoom width={420}><div style={{ padding: 8 }}><TvAddWays focus="phone" /></div></TvZoom>] },
         ]}
       />
     </div>
     <SpecRules columns={4} rules={rulesFrom('cards/K34-tv-link.rules.md')} />
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={['оверлей набора · TV, панель 560 (700 dp) на клавиатуре; ссылка — во всю безопасную зону']}
+        columns={['typing overlay · TV, panel 560 (700 dp) on the keyboard; a link — the full safe area']}
         labelWidth={130}
         align="start"
         rows={[
-          { label: 'набор', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} /></div></TvZoom>] },
-          { label: 'пусто', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_DNS_LABEL} value="" placeholder="1.1.1.1" message={DNS_FORMATS} /></div></TvZoom>] },
-          { label: 'неверно · Done или Save', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_CHECK_ADDRESS_LABEL} state="error" value={INVALID_CHECK_ADDRESS.url} message={INVALID_CHECK_ADDRESS.message} /></div></TvZoom>] },
-          { label: 'первый Back · клавиатура спрятана', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel keyboard={false} state="filled" label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} /></div></TvZoom>] },
-          { label: 'ссылка · строки', cells: [<TvZoom width={TV_TYPING_WIDE + 16}><div style={{ padding: 8 }}><TvTypingPanel width={TV_TYPING_WIDE} label={TV_LINK_LABEL} value={TV_TYPED} /></div></TvZoom>] },
+          { label: 'entry', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} /></div></TvZoom>] },
+          { label: 'empty', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_DNS_LABEL} value="" placeholder="1.1.1.1" message={DNS_FORMATS} /></div></TvZoom>] },
+          { label: 'invalid · Done or Save', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_CHECK_ADDRESS_LABEL} state="error" value={INVALID_CHECK_ADDRESS.url} message={INVALID_CHECK_ADDRESS.message} /></div></TvZoom>] },
+          { label: 'first Back · keyboard hidden', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel keyboard={false} state="filled" label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} /></div></TvZoom>] },
+          { label: 'link · lines', cells: [<TvZoom width={TV_TYPING_WIDE + 16}><div style={{ padding: 8 }}><TvTypingPanel width={TV_TYPING_WIDE} label={TV_LINK_LABEL} value={TV_TYPED} /></div></TvZoom>] },
         ]}
       />
     </div>

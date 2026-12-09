@@ -1,151 +1,163 @@
 # K33 · Android TV Home — the rules under the card: the page, the tiles, the list
 
-## Home — одна страница
+## Home, one page
 
-- Слева hero: логотип и навигация (K32), маскот D 140 и под ним то, что он подключит или подключил: статус (слова K9,
-  таймер зелёным при подключении), имя сервера в headline с флагом (длинное бежит, пока D-pad на маскоте, K32),
-  провайдер (vpn_lock 12 перед ним, если сервер выбрал Auto, как пишет select-server-btn), трафик. В hero нажимается
-  только маскот. Кнопки «Change» нет: выбор делается справа, на той же странице.
-- Справа с верха безопасной зоны полка плиток и под ней открытая плитка: голова и её серверы — в покое Auto и два
-  сервера целиком. Пустой половины нет: справа всегда список. Фокус при открытии — на маскоте; ↓ с маскота — на сервер
-  в силе (выбранная строка открытой плитки), → — на полку.
-- Отвергнуто: отдельный экран выбора — лишний клик и Back; бенто из плиток разного размера — у провайдеров нет
-  картинок, и большая плитка ничего не добавляет к имени и пингу; плитки для серверов — ★ и пинг в плитке D-pad
-  достаёт хуже, чем в строке, а 300 серверов плитками — это прокрутка в два измерения.
+- On the left, the hero: logo and navigation (K32), mascot D 140, and under it what it will connect or has
+  connected: the status (K9's words, the timer in green while connected), the server name in headline with a
+  flag (a long one runs while the D-pad is on the mascot, K32), the provider (vpn_lock 12 before it when Auto
+  chose the server, as select-server-btn writes it), the traffic. In the hero only the mascot presses. No
+  «Change» button: the choice is made on the right, on the same page.
+- On the right, from the top of the safe area, the shelf and under it the open tile: the head and its servers
+  — at rest, Auto and two servers whole. No empty half: the right is always a list. Focus on open is on the
+  mascot; ↓ from the mascot to the server in force (the open tile's selected row), → to the shelf.
+- Rejected: a choice screen of its own — an extra press and a Back; a bento of tiles in mixed sizes —
+  providers have no pictures, and a large tile adds nothing to the name and the ping; tiles for servers — ★
+  and ping in a tile are harder for the D-pad than in a row, and 300 servers as tiles scroll in two axes.
 
-## Плитки
+## Tiles
 
-- Полка — провайдеры как категории канального приложения: Auto по всем провайдерам, Favourites, провайдеры по
-  последнему использованию, в конце «+» (Add configuration, K34). Плитка 172 × 72, карточка: заливка surface, радиус
-  12, поля 12 по бокам и 8 сверху и снизу; имя row-title (встроенные имена Auto, Favourites и My own servers не
-  бегут), под ним мета K10 в цвете K4 (подпись Auto может переноситься на вторую строку) и лучший пинг справа. Полка
-  уходит за край экрана в затухание: срезанная плитка показывает, что есть ещё; под полкой бегунок (см. «Много
-  подписок»).
-- Плитка, на которой стоит D-pad, открывает свои серверы ниже сразу, без OK: полка — вкладки списка. ←→ по полке, ↓ —
-  в список (на строку в силе, иначе на первую), OK = ↓. Состояния: покой surface; фокус surface2, кольцо вплотную и рост до 1.04 (K32); открыта
-  (фокус ушёл в её список) surface3; провайдер выбора в силе — check 16 в конце имени.
-- Auto по всем провайдерам открывает одну строку Auto и под ней строку «N servers left out» (K10, раскрывается OK).
-  Favourites — плоский список избранного всех провайдеров, второй строкой — провайдер, затем протокол K8 (K11, B-0646;
-  уступает провайдер), без столбца стран; у избранного
-  есть Auto по его серверам с кнопкой общего пинга справа (TV14, TV81). Пока он выбран, у плитки
-  Favourites — check, как у провайдера выбора в силе; так же, пока выбран сервер, выбранный в списке избранного: выбор
-  помнит, откуда сделан, и check не переходит на плитку провайдера этого сервера (решение человека, 2026-11-17:
-  подсвечивать то, что человек не выбирал, — плохой UX; flow S, шаг 22). Пустое избранное — одна строка «No
-  favourites» body muted, без иллюстрации.
+- The shelf is providers as a channel app's categories: Auto across every provider, Favourites, providers by
+  last use, «+» at the end (Add configuration, K34). Tile 172 × 72, a card: surface fill, radius 12, padding
+  12 on the sides and 8 top and bottom; the name in row-title (built-in names Auto, Favourites and My own
+  servers do not run), under it K10's meta in K4's colour (Auto's caption may wrap to a second line) and the
+  best ping at the right. The shelf runs off the screen into a fade: a clipped tile shows there is more; a
+  thumb under the shelf (see Many subscriptions).
+- The tile the D-pad stands on opens its servers below at once, no OK: the shelf is the list's tabs. ←→ along
+  the shelf, ↓ into the list (the row in force, else the first), OK = ↓. States: rest, surface; focus,
+  surface2, the ring flush and growth to 1.04 (K32); open (focus has left into its list), surface3; the
+  provider of the choice in force — check 16 at the end of the name.
+- Auto across every provider opens one Auto row and under it «N servers left out» (K10, opens on OK).
+  Favourites is a flat list of every provider's favourites, the provider on the second line, then the K8
+  protocol (K11, B-0646; the provider yields), no country column; Favourites has Auto over its servers, with
+  Ping all at the right (TV14, TV81). While that Auto is chosen, the Favourites tile has a check, as the
+  provider of the choice in force does; the same while a server chosen in the favourites list is the
+  selection: the choice remembers where it was made, and the check does not move to that server's provider
+  tile (the person's decision, 2026-11-17: highlighting what the person did not choose is bad UX; flow S,
+  step 22). Empty favourites — one row «No favourites», body muted, no picture.
 
-## Много подписок (TV34, TV35)
+## Many subscriptions (TV34, TV35)
 
-- Выбрано: одна полка полноразмерных плиток, сколько бы их ни было. За ключевой линией — полторы плитки от левого края
-  — фокус стоит на месте, а ряд едет под ним: глаз не гоняется за кольцом, и с обеих сторон фокуса видна срезанная
-  плитка; у концов ряд останавливается, и фокус доходит до края. Справа плитки уходят за безопасную зону до края
-  экрана, слева срезанная плитка уходит в затухание. Под полкой бегунок — тонкий бегунок F2 на боку: 4, divider, на
-  дорожке surface2 шириной колонки: длина полки и место вида в ней сразу, без слов и перевода. Рисуется, только когда
-  полка длиннее колонки.
-- Быстро: порядок по последнему использованию держит нужные впереди — провайдер выбора в силе третья плитка, давно не
-  нужный — в конце. Удержание → прогоняет ряд автоповтором пульта, а серверы под полкой ждут, пока D-pad постоит 300
-  мс: проходимая плитка ничего не открывает и не грузит. Ряд помнит место: ушёл фокус в список или на маскота — полка
-  стоит, где была (TV17).
-- Длинное имя: на плитке — одна строка с многоточием (F7), а в фокусе оно бежит (K32, «Длинное имя»); целиком — в
-  голове под полкой, на всю ширину до двух строк; многоточие
-  только за второй строкой (TV35).
-- Отвергнуто: второй ряд плиток — у списка уходит 84 высоты (в покое под головой остались бы Auto и один сервер вместо
-  двух), а ↓ с первого ряда попадает во второй, а не в серверы; мелкие плитки с одним именем — пропадает мета K10
-  («traffic ended», срок), которая и отличает плитку, длинному имени места меньше, а 4 видимых вместо 3 при десяти
-  подписках ничего не решают; плитка «More» — редкий провайдер прячется за экраном и Back, хотя порядок по
-  использованию и так держит частых впереди; счётчик «4 of 10» — слова и цифры, которые надо прочесть и перевести,
-  бегунок говорит то же сразу.
+- Chosen: one shelf of full-size tiles, however many. Past the key line — a tile and a half from the left
+  edge — focus stays and the row moves under it: the eye does not chase the ring, and a clipped tile shows
+  on both sides of the focus; at the ends the row stops and focus reaches the edge. On the right, tiles run
+  past the safe area to the screen edge; on the left a clipped tile fades out. Under the shelf, a thumb — a
+  thin F2 thumb on its side: 4, divider, on a surface2 track the width of the column: shelf length and the
+  view's place in it, at once, no words and no translation. Drawn only when the shelf is longer than the
+  column.
+- Fast: last-use order keeps what is needed in front — the provider of the choice in force is the third
+  tile, one long unused is at the end. Holding → runs the row on the remote's repeat, and the servers under
+  the shelf wait until the D-pad has stood 300 ms: a tile passed over opens nothing and loads nothing. The
+  row remembers its place: focus leaves into the list or onto the mascot — the shelf stays (TV17).
+- A long name: on a tile, one line with an ellipsis (F7), and in focus it runs (K32, A long name); in full,
+  in the head under the shelf, across the width, up to two lines; an ellipsis only past the second (TV35).
+- Rejected: a second row of tiles — the list loses 84 of height (at rest, Auto and one server under the head
+  instead of two), and ↓ from the first row lands in the second, not the servers; small tiles with only a
+  name — K10's meta goes («traffic ended», the term), which is what sets a tile apart, a long name has less
+  room, and 4 visible instead of 3 among ten subscriptions decides nothing; a «More» tile — a rare provider
+  hides behind a screen and Back, though use order already keeps frequent ones in front; a «4 of 10» counter
+  — words and digits to read and to translate; the thumb says the same at once.
 
-## Голова, строка, избранное и пинг
+## Head, row, favourite and ping
 
-- Голова открытой плитки занимает всю ширину: имя в title и под ним факты слотами через 24, без разделителей.
-  Под головой — однострочный Auto и справа от него отдельные F1 icon-btn обновления и общего пинга (TV81–TV83).
-  У общего пула действие «Update all», у Favourites и своих серверов — только «Ping all». Пустая подписка
-  показывает кнопку обновления над пустым состоянием (TV17). Во время загрузки индикатор занимает место
-  иконки, кольцо фокуса остаётся на кнопке (TV15).
-- Строка сервера — строка K11 48: флаг, имя над протоколом K8, две F1 ghost icon-btn — ★ избранное и pulse — пинг
-  этого сервера (B-0471, B-0472) — и пинг в конце строки, у правого края списка (B-0565, правило «Список без фокуса»).
-  В покое их слоты пусты, только у избранного стоит ★ fg; строка под D-pad показывает обе кнопки в fg. Значок ★ и есть
-  состояние: не избранный — контурная star_outline, избранный — залитая star; цвет его не несёт. → со строки — на ★,
-  ещё → — на пинг; OK на строке выбирает сервер (при поднятом туннеле — переподключает), OK на ★ — в избранное и
-  обратно, сразу, без тоста; OK на пинге — лоадер в кнопке, число в слоте пинга обновится.
-- Контур и заливка, а не цвет: с трёх метров «тот же star в muted-fg» не отличить от неактивной кнопки, а контур
-  против заливки читается и без цвета (решение человека; глиф star_outline в шрифте рядом со star). OK на ★ меняет
-  контур на заливку и обратно, сразу.
+- The open tile's head takes the full width: the name in title, facts under it in slots 24 apart, no
+  dividers. Under the head, a one-line Auto and, to its right, separate F1 icon-btns for Update and Ping all
+  (TV81–TV83). A shared pool's action is «Update all»; Favourites and one's own servers have only «Ping
+  all». An empty subscription shows Update over the empty state (TV17). While loading, the indicator takes
+  the icon's place and the focus ring stays on the button (TV15).
+- A server row is a K11 row of 48: flag, name over the K8 protocol, two F1 ghost icon-btns — ★ for favourite
+  and pulse for this server's ping (B-0471, B-0472) — and the ping at the row's end, the list's right edge
+  (B-0565, the rule A list without focus). At rest the slots are empty; only a favourite shows ★ in fg; the
+  row under the D-pad shows both buttons in fg. The ★ glyph is the state: not a favourite, outline
+  star_outline; a favourite, a filled star; colour does not carry it. → from the row onto ★, → again onto
+  ping; OK on the row chooses the server (tunnel up — reconnects), OK on ★ toggles the favourite at once, no
+  toast; OK on ping — a loader in the button, and the number in the ping slot updates.
+- Outline against fill, not colour: from three metres the same star in muted-fg cannot be told from an
+  inactive button, and outline against fill reads with no colour (the person's decision; star_outline in the
+  font beside star). OK on ★ swaps outline for fill and back, at once.
 
-## Список без фокуса и конец списка (B-0565, B-0564; ревью человека 2026-11-24)
+## A list without focus, and the end (B-0565, B-0564; the person's review, 2026-11-24)
 
-- Было: когда D-pad уходил из серверов (на маскота, навигацию, полку, голову, Auto или страну), столбец стран
-  разворачивался и строки сужались слева, а справа у каждой строки стояли пустые слоты двух кнопок, ★ и пинга, — 72
-  пустых у края списка, под Auto и Ping all, читалось как дыра, будто список обрезан (человек: «в списке серверов
-  видна дыра с правого края»).
-- Выбрано: на TV пинг стоит в конце строки, у правого края, в любом состоянии, а кнопки ★ и пинг — перед ним; пинги
-  строк и правый край кнопок пула держат край списка. Пока список
-  держит D-pad (строка, её ★ или пинг, открытое меню строки), у каждой строки оба слота кнопок: ★ стоят одной
-  колонкой, пока D-pad идёт по строкам, у строки в фокусе обе кнопки. Пока не держит — слот кнопки пинга уходит,
-  остаётся слот ★ (залитая ★ у избранного), ширину берут имена (TV73, TV74).
-- Перестройка одна на весь список, вместе со сворачиванием столбца стран и на его кривой (200ms; при reduced motion —
-  скачком), и пинги в ней не двигаются: движется только левая часть строки и ★ избранного, на ширину слота. Столбец
-  стран, как и был, развёрнут без фокуса в серверах — страны в покое читаются по именам. Планшет (K36) не меняется:
-  его кнопки стоят всегда, пустого слота нет, и пинг остаётся перед ними.
-- Отвергнуто: прежний порядок «пинг, ★, кнопка пинга» с одним слотом ★ в покое — у не-избранных строк у края всё равно
-  пусто 36, та же дыра, только меньше; кнопки только у строки в фокусе, без слотов у остальных — пинг строки в фокусе
-  прыгал бы на ширину кнопок при каждом шаге D-pad; столбец стран не разворачивать, когда фокус уходит, — дыру справа
-  это не закрывает, а страны в покое теряют имена; порядок «★, пинг, кнопка пинга» — кнопка пинга оторвана от числа,
-  которое обновляет.
-- Конец списка: нижнее затухание говорит, что ниже ещё строки, поэтому стоит, только пока они есть, и гаснет (opacity
-  150ms, как скрим F14; при reduced motion — сразу), когда последняя строка входит в вид, и возвращается, когда список
-  уходит от конца. Выше конца список держит строку в фокусе на 36 над затуханием; в конце последняя строка стоит на
-  нижнем крае области, под ней FOCUS_ROOM, кольцо целое (TV75). Так же у списка, который помещается целиком: затухания
-  нет.
-- Отвергнуто для конца: пустое место высотой затухания после последней строки, в которое список доезжает, — затухание
-  легло бы на пустоту и говорило бы «ниже ещё», где ничего нет, а конец каждого списка терял бы строку; затухание
-  короче у конца — строка в фокусе всё равно под пеленой.
+- It was: when the D-pad left the servers (mascot, navigation, shelf, head, Auto or a country), the country
+  column unfolded and the rows narrowed on the left, and every row kept two empty button slots on the right,
+  ★ and ping — 72 empty at the list's edge, under Auto and Ping all. It read as a hole, as if the list were
+  cut (the person: "a hole shows at the right edge of the server list").
+- Chosen: on TV the ping stands at the end of the row, at the right edge, in every state, and the ★ and ping
+  buttons stand before it; the rows' pings and the right edge of the pool's buttons hold the list's edge.
+  While the list holds the D-pad (a row, its ★ or ping, the row's menu), every row has both button slots:
+  the ★s in one column as the D-pad moves down the rows, both buttons on the focused row. While it does not,
+  the ping button's slot goes, the ★ slot stays (a filled ★ on a favourite), and names take the width (TV73,
+  TV74).
+- One reflow for the whole list, with the country column folding, on its curve (200 ms; under reduced motion,
+  a snap), and the pings do not move: only the left of the row and a favourite's ★ move, by one slot. The
+  country column, as before, stays open when focus is not in the servers — countries at rest are read by
+  name. The tablet (K36) is unchanged: its buttons are always there, no empty slot, and the ping stays in
+  front of them.
+- Rejected: the old order ping, ★, ping button, with one ★ slot at rest — rows that are not favourites are
+  still empty 36 at the edge, the same hole, smaller; buttons only on the focused row, no slots on the rest
+  — the focused row's ping would jump by the buttons' width at every D-pad step; leaving the country column
+  folded when focus leaves — that does not close the hole, and countries at rest lose their names; the order
+  ★, ping, ping button — the ping button is pulled off the number it updates.
+- End of the list: a bottom fade says more rows are below, so it stands only while they are, and fades
+  (opacity 150 ms, as an F14 scrim; under reduced motion, at once) when the last row enters the view, and
+  returns when the list leaves the end. Above the end the focused row is held 36 clear of the fade; at the
+  end the last row sits on the area's bottom edge, FOCUS_ROOM under it, the ring whole (TV75). A list that
+  fits has no fade.
+- Rejected for the end: empty space the height of the fade after the last row, for the list to scroll into —
+  the fade would sit on nothing and say more below, and every list would lose a row at its end; a shorter
+  fade near the end — the focused row would still sit under the veil.
 
-## Длинный список, выбрано и подключено
+## A long list, chosen and connected
 
-- Подписка из сотен серверов разбита по странам; страны и серверы — по лучшему пингу. Слева от серверов столбец стран:
-  флаг и имя — читается с дивана (коды ISO — нет). ↑↓ по столбцу сразу листают список к стране, → входит в неё на
-  первом сервере, ← из списка — на страну в виде. Страна в виде — surface3, её имя fg; остальные strong-muted. В самом
-  списке у страны тихая голова (overline и число), не фокусируется; голова страны в виде держится у верха списка, пока
-  её строки едут под ней. CH± — следующая страна. Провайдер в одной стране — без столбца.
-- Auto провайдера (ревью человека: «Auto по всему провайдеру пропал»). Выбрано: строка Auto закреплена под головой
-  над столбцом стран и серверами и не листается со списком. Auto занимает одну строку с пингом (K39).
-  D-pad: ↓ с полки — Auto; ←→ между Auto и кнопками; ↓ входит в список; ↑ возвращает из начала списка к Auto.
-  ↑ с Auto или кнопки возвращает фокус на открытую плитку. Auto по стране не делается: такого
-  пула в модели нет (K10–K12 — один Auto на провайдера), лучший сервер страны и так её первая строка (список по
-  пингу), а Auto в каждой стране — лишняя остановка D-pad на страну и пул на каждую страну в ядре. Отвергнуто: Auto
-  первой строкой списка, как было, — у верха он стоит рядом с первой страной столбца и читается как её Auto, а со
-  страной в виде уезжает вверх и пропадает; Auto первым пунктом столбца стран («все страны») — столбец листает, а Auto
-  выбирает, один столбец стал бы делать два разных дела, и в свёрнутом столбце это был бы ещё один значок без имени;
-  Auto только над колонкой серверов — снова встаёт рядом с первой страной.
-- Столбец сворачивается (ревью человека). Пока D-pad в серверах (строка, её ★ или пинг), столбец стран складывается до
-  флагов: 40 вместо 148, строки серверов берут отданную ширину (имена и протокол не режутся). Флаги стоят на своих
-  местах, имена гаснут: ширина 200 мс на общей кривой, имена opacity 100 мс; при reduced motion ширина прыгает, имена
-  — crossfade 150 мс. Какой флаг какая страна: страна в виде остаётся под surface3 и у верха списка её голова
-  («NETHERLANDS 38») — флаг и имя стоят рядом; на остальные флаги сначала ← — столбец разворачивается с кольцом на
-  стране в виде (TV12). Развёрнут столбец всё остальное время: D-pad в столбце, на голове, на Auto, на полке, на
-  маскоте (TV8, TV12, TV15, TV16). Отвергнуто: столбец пропадает целиком — в глубине списка не видно, где ты и что
-  слева есть куда вернуться; коды стран («NL») в свёрнутом — с дивана не читаются (см. выше); развёрнутый столбец
-  поверх строк, как боковое меню Leanback, — он закрыл бы флаги и имена серверов ровно тогда, когда ↑↓ по странам
-  листает список и на него смотрят. Планшет (K36) не сворачивает: у пальца нет фокуса, а столбец, сужающийся под
-  прокруткой, уводил бы страны из-под следующего тапа; закреплённый Auto провайдера у планшета тот же (TB3).
-- Ping all (и Play/Pause) меряет все серверы плитки: лоадер в кнопке, у ещё не измеренных — лоадер в слоте пинга.
-  Список не пересортировывается ни во время, ни после: строка под фокусом не уезжает. Update — лоадер в кнопке,
-  «Updating…» в строке фактов; ошибка — постоянное предупреждение F5 под головой, фокус остаётся на Update: в
-  ошибке нечего нажать, и тост без действия ушёл бы, пока человек ищет его глазами. Тост с действием на TV забирает
-  фокус и стоит до OK или Back (K35, TV44). У пустого провайдера фокус на иконке обновления над пустым состоянием K3.
-- Где я в длинном списке. Выбрано: полка не исчезает, а сворачивается в полосу имён (TvShelfStrip): 32, вкладка — имя
-  плитки (у Auto и Favourites их значок), открытая — surface3 и fg, остальные — surface и strong-muted; полоса уходит
-  к краю экрана в затухание, как полка. Глубоко в списке видно, какая плитка открыта и среди каких, и что вверху есть
-  куда вернуться. Своего фокуса у полосы нет: ↑ с головы на неё попадает, и она разворачивается в полку с кольцом на
-  открытой плитке (TV8); Back из любого места списка делает то же. Цена — одна строка в глубине списка: под полосой
-  закреплённый Auto и три сервера вместо четырёх; в покое (полка развёрнута) ничего не меняется (TV9, TV12, TV14,
-  TV15, TV16).
-- Отвергнуто: компактная липкая голова с «‹ Example VPN», на которую встаёт фокус, — голова и так стоит над списком и
-  пишет имя целиком, а кнопка «к полке» — лишняя остановка D-pad между списком и полкой и говорит только «вверх», не
-  «среди чего»; полка, что уезжает целиком (как было), — человек в глубине списка не видит, откуда пришёл, и читает
-  состояние Home как отдельный экран без выхода; полка во весь рост всегда — ещё 52 высоты, то есть строка, и в
-  глубине списка; подпись «↑ Providers» внизу — не фокусируется и говорит о кнопке пульта.
-- Три знака: кольцо — фокус; surface3 — выбор, который запустится (как выбранная строка везде; check — только на
-  плитке, откуда он выбран: его провайдера или Favourites); зелёная точка и «Connected» на месте второй строки — узел,
-  через который идёт туннель (его протокол — в Info). Под Auto выбран Auto, подключён Amsterdam 1 — видны оба.
+- A subscription of hundreds of servers is split by country; countries and servers, by best ping. Left of
+  the servers, a country column: flag and name — readable from the couch (ISO codes are not). ↑↓ on the
+  column scroll the list to that country at once, → enters it on the first server, ← from the list returns
+  to the country in view. The country in view is surface3, its name fg; the rest strong-muted. In the list a
+  country has a quiet head (overline and count), not focusable; the head of the country in view stays at the
+  top while its rows move under it. CH± is the next country. A provider in one country has no column.
+- A provider's Auto (the person's review: "Auto for the whole provider is gone"). Chosen: the Auto row is
+  pinned under the head, above the country column and the servers, and does not scroll with the list. Auto
+  is one row with a ping (K39). D-pad: ↓ from the shelf is Auto; ←→ between Auto and the buttons; ↓ enters
+  the list; ↑ from the top of the list returns to Auto. ↑ from Auto or a button returns focus to the open
+  tile. No Auto per country: the model has no such pool (K10–K12, one Auto per provider), a country's best
+  server is already its first row (the list is by ping), and an Auto in every country is an extra D-pad stop
+  per country and a pool per country in the core. Rejected: Auto as the list's first row, as it was — at the
+  top it sits by the column's first country and reads as that country's Auto, and it scrolls away with the
+  country in view; Auto as the first item of the country column ("all countries") — the column scrolls and
+  Auto chooses, one column doing two things, and folded it would be one more glyph with no name; Auto only
+  above the server column — again beside the first country.
+- The column folds (the person's review). While the D-pad is in the servers (a row, its ★ or ping), the
+  country column folds to flags: 40 instead of 148, and server rows take the width back (names and protocol
+  are not cut). Flags stay put, names fade: width 200 ms on the shared curve, names at opacity 100 ms; under
+  reduced motion the width jumps and names crossfade over 150 ms. Which flag is which: the country in view
+  stays on surface3, and its head at the top of the list («NETHERLANDS 38») puts flag and name side by side;
+  ← on the other flags unfolds the column, ring on the country in view (TV12). Unfolded the rest of the
+  time: D-pad in the column, on the head, on Auto, on the shelf, on the mascot (TV8, TV12, TV15, TV16).
+  Rejected: the column gone entirely — deep in the list you cannot see where you are, or that the left is a
+  way back; country codes («NL») when folded — they do not read from the couch (above); an open column over
+  the rows, like a Leanback side menu — it would cover flags and names just as ↑↓ on countries is scrolling
+  the list. The tablet (K36) does not fold: a finger has no focus, and a column narrowing under a scroll
+  would pull a country out from under the next tap; its pinned provider Auto is the same (TB3).
+- Ping all (and Play/Pause) measures every server on the tile: a loader in the button, and a loader in the
+  ping slot of those not yet measured. The list does not re-sort during or after: the row under focus stays.
+  Update is a loader in the button and «Updating…» in the facts row; an error is a standing F5 warning under
+  the head, focus stays on Update: an error has nothing to press, and a toast with no action would leave
+  while the person looks for it. A toast with an action on TV takes focus and stands until OK or Back (K35,
+  TV44). An empty provider puts focus on the Update icon over the K3 empty state.
+- Where you are in a long list. Chosen: the shelf does not vanish; it folds into a name strip (TvShelfStrip):
+  32 high, a tab is the tile's name (Auto and Favourites keep their glyph), the open one surface3 and fg, the
+  rest surface and strong-muted; the strip runs to the screen edge into a fade, as the shelf does. Deep in
+  the list you see which tile is open, among which, and that the top is a way back. The strip has no focus
+  of its own: ↑ from the head lands on it and it unfolds to the shelf, ring on the open tile (TV8); Back
+  from anywhere in the list does the same. The cost is one row, deep in the list: under the strip, pinned
+  Auto and three servers instead of four; at rest (shelf open) nothing changes (TV9, TV12, TV14, TV15,
+  TV16).
+- Rejected: a compact sticky head «‹ Example VPN» that takes focus — the head already stands over the list
+  and writes the name in full, and a button back to the shelf is an extra D-pad stop that says only up, not
+  among what; a shelf that leaves entirely (as it was) — deep in the list the person cannot see where they
+  came from, and Home reads as a screen of its own with no way out; the shelf at full height always —
+  another 52, a row, and deep in the list; a caption «↑ Providers» at the bottom — it takes no focus and
+  names a remote key.
+- Three signs: the ring is focus; surface3 is the choice that will start (as a selected row everywhere; the
+  check only on the tile it was chosen from, its provider or Favourites); a green dot and «Connected» in the
+  second line's place — the node the tunnel goes through (its protocol is in Info). Auto chosen, Amsterdam 1
+  connected — both show.

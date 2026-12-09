@@ -1,71 +1,35 @@
-# K45 · Экраны разрешений — правила под карточкой
+# K45 · The permission screens — the rules under the card
 Status: approved 2026-12-03 B-0611
 
-## Раскрытие VPN
+## The VPN disclosure
 
-- Правило Google Play о VpnService (человек, 2026-12-03): заметное раскрытие внутри приложения — свой экран, не
-  вместе с другими раскрытиями; зачем приложению служба VPN и как оно её использует; согласие явным действием (Back и
-  Home — не согласие); для проверки — видео до 90 с, где оно показано.
-- Когда (q87, 2026-12-03): при первом нажатии Connect, до системного диалога VpnService.prepare (OM9) — телефон,
-  планшет, TV. На desktop такого согласия нет. Не шаг первого запуска (K44): спрашивается там, где нужно.
-- Что говорит — только за приложение (q87): Glitch — клиент, а не провайдер. У провайдеров есть аккаунты, и их
-  серверы видят трафик, который несут, поэтому ни «ничего не собирается», ни «нет аккаунта». Строка: приложение
-  подключается через службу VPN Android. Два факта: трафик идёт через выбранный пользователем сервер, как велят
-  правила маршрутизации; приложение ничего о пользователе не сообщает — телеметрии нет, а что видит сервер, решает
-  провайдер. Под фактами — что дальше: «Android asks you to allow the connection next.»
-- Вид — экран настроек, а не разговор: значок vpn_lock 32 на плашке 56 accent-bg-blue (синий Connect в покое),
-  заголовок display, одна строка, два факта строками F19 со значками route и shield_lock, строка «что дальше» в
-  body-s muted-fg; Continue и Not now внизу во всю ширину.
-- Continue — единственное согласие, ведёт в системный диалог. После OK раскрытие больше не показывается; Cancel в
-  диалоге Android — Home без подключения, следующий Connect покажет раскрытие снова. Если VPN отозван в настройках
-  Android (другой VPN занял место), раскрытие снова встаёт перед следующим диалогом.
+- Google Play's rule on VpnService (the person, 2026-12-03): a prominent disclosure inside the app — a screen of its own, not together with other disclosures; why the app needs the VPN service and how it uses it; consent by an explicit action (Back and Home are not consent); for review, a video of up to 90 s where it is shown.
+- When (q87, 2026-12-03): on the first press of Connect, before the system's VpnService.prepare dialog (OM9) — phone, tablet, TV. The desktop has no such consent. Not a step of the first run (K44): it is asked where it is needed.
+- What it says is only for the app (q87): Glitch is a client, not a provider. Providers have accounts, and their servers see the traffic they carry, so neither «nothing is collected» nor «no account». The line: the app connects through Android's VPN service. Two facts: traffic goes through the server the user chose, as the routing rules say; the app reports nothing about the user — there is no telemetry, and what the server sees is the provider's to decide. Under the facts, what comes next: «Android asks you to allow the connection next.»
+- The look is a settings screen, not a conversation: the vpn_lock glyph at 32 on a 56 plate of accent-bg-blue (Connect's idle blue), a display title, one line, two facts as F19 rows with the glyphs route and shield_lock, a «what next» line in body-s muted-fg; Continue and Not now at the bottom, full width.
+- Continue is the only consent, and it leads to the system's dialog. After OK the disclosure is not shown again; Cancel in Android's dialog is Home with no connection, and the next Connect shows the disclosure again. If the VPN is revoked in Android's settings (another VPN took the place), the disclosure stands again before the next dialog.
 
-## Выбор и отвергнутое
+## The choice, and what was rejected
 
-- Свой экран с фактами строками (OM6, OB3, TV129) — q87: это и есть «screen of its own», и читатель берёт по строке
-  на факт.
-- Отвергнуто: шторка F6 над Home — рецензент Google может счесть шторку над Home не отдельным экраном, риск отказа в
-  публикации ради одного жеста; одним абзацем — абзац пролистывают, а строки читают. Шторка живьём:
-  design/explorations/B-0611-first-run.html.
-- Выход — Not now (secondary во всю ширину под Continue): возврат на Home, ничего не спрошено; Back и Home системы —
-  то же. Отвергнуто: Cancel (читается как отмена подключения, которой ещё не было); только Back без кнопки (Google
-  требует заметный выход, не только жест); × в углу (экран не контейнер).
-- TV: экран, открытый с Home (полоса K32, Back к Home), содержимое в главной колонке, фокус на Continue.
-- Появление: экран проявляется 200 ms ease-out, как шаг K44.
+- A screen of its own with the facts as rows (OM6, OB3, TV129) — q87: that is the «screen of its own», and a reader takes a row per fact.
+- Rejected: an F6 sheet over Home — a Google reviewer may not count a sheet over Home as a separate screen, a risk of a store refusal for the sake of one gesture; one paragraph — a paragraph is skipped, rows are read. The sheet live: design/explorations/B-0611-first-run.html.
+- The way out is Not now (secondary, full width, under Continue): back to Home, nothing asked; the system's Back and Home are the same. Rejected: Cancel (it reads as cancelling a connection that has not started); Back alone, with no button (Google requires a prominent way out, not only a gesture); × in the corner (the screen is not a container).
+- TV: a screen opened from Home (K32's band, Back to Home), the content in the main column, the focus on Continue.
+- Appearing: the screen fades in over 200 ms ease-out, as a step of K44.
 
-## Уведомления
+## Notifications
 
-- О чём приложение уведомляет (одобрено 2026-12-04, B-0651) — статус туннеля и уведомления K46: объявления
-  провайдеров, подписка, которая кончается и кончилась, обновление приложения. Слова копирайтера: заголовок
-  Notifications, строка «Connection status, announcements, subscription endings and app updates.» (OM10, OM12, OB4).
-- Когда есть что сказать (q88) — при первом Connected, когда уведомление появилось бы: статус — первое, что
-  приложение покажет в шторке. Отвергнуто: вместе с раскрытием VPN (Google требует раскрытие отдельно), до
-  подключения (ещё не о чем уведомлять), шагом первого запуска (q55).
-- Экран того же вида, что раскрытие VPN (q88), — одна форма для обоих экранов разрешений: значок notifications на
-  плашке, заголовок, строка, шторка в миниатюре — она объясняет лучше фразы, — строка «что дальше», Continue и Not now
-  внизу. Continue — запрос Android 13+ (OM11); Not now закрывает. Планшет — тот же экран в колонке 480 (OB4).
-  Отвергнуто: шторка F6 над Home и дровер на планшете (две формы для двух экранов разрешений). На TV не
-  спрашивается: шторки уведомлений нет. На Android до 13 разрешения нет — и объяснения нет.
-- Миниатюра — статус (значок, Connected, трафик вниз и вверх в своих слотах, Disconnect) и под ним группа уведомлений
-  приложения свёрнутой, как в шторке K46 (UM10): число 3 и по строке на вид — объявление провайдера, срок подписки,
-  новая версия. Два образца показывают четыре вида, о которых говорит строка. Отвергнуто: четыре уведомления
-  по одному — экран вырастает так, что кнопки уходят вниз на маленьком телефоне; только статус — образец говорил бы
-  одно, а строка другое; одно уведомление, сменяющее виды по кругу, — движение на экране разрешения, где человек
-  решает, и его не проверить кадром; прежний заголовок Connection status — уведомления больше не только о статусе.
+- What the app notifies about (approved 2026-12-04, B-0651) — the tunnel's status and K46's notices: providers' announcements, a subscription about to end and one that has ended, an app update. The copywriter's words: the title Notifications, the line «Connection status, announcements, subscription endings and app updates.» (OM10, OM12, OB4).
+- When there is something to say (q88) — at the first Connected, when a notification would have appeared: the status is the first thing the app would show in the shade. Rejected: together with the VPN disclosure (Google requires the disclosure on its own), before connecting (there is nothing to notify about yet), as a step of the first run (q55).
+- A screen of the same look as the VPN disclosure (q88) — one shape for both permission screens: the notifications glyph on the plate, the title, the line, the shade in miniature — it explains better than a sentence — the «what next» line, Continue and Not now at the bottom. Continue is the Android 13+ request (OM11); Not now closes. The tablet is the same screen in a 480 column (OB4). Rejected: an F6 sheet over Home and a drawer on the tablet (two shapes for two permission screens). It is not asked on TV: there is no notification shade. On Android before 13 there is no permission, and no explanation.
+- The miniature is the status (the glyph, Connected, traffic down and up in their own slots, Disconnect) and under it the app's group of notices collapsed, as in K46's shade (UM10): the count 3 and a line per kind — a provider's announcement, a subscription ending, a new version. Two samples show the four kinds the line names. Rejected: four notifications one by one — the screen grows so the buttons leave the bottom of a small phone; the status only — the sample would say one thing and the line another; one notification cycling the kinds — motion on a permission screen, where the person decides, and a frame cannot check it; the former title Connection status — the notices are no longer only about the status.
 
-## После отказа
+## After a refusal
 
-- Ещё раз — один раз (q88): при первом Connected следующей сессии, тот же экран, выход Don't ask again (OM12). Android
-  даёт спросить ещё раз после первого отказа, а второй отказ закрывает запрос навсегда; Don't ask again называет это
-  честно. Дальше приложение само не спрашивает.
-- Остаётся строка Status notification первой в Settings › Connection (OM13): значение — что держит Android (On или
-  Off), ↗ открывает настройки уведомлений приложения в Android — разрешение принадлежит системе, и после второго
-  отказа другого пути нет. Отвергнуто: переключатель в строке (приложение не может его включить само); строка только
-  при Off (настройка, которая то есть, то нет); напоминание на Home (Home — для подключения).
+- Once more — once (q88): at the first Connected of the next session, the same screen, the way out Don't ask again (OM12). Android allows one more ask after the first refusal, and a second refusal closes the request for good; Don't ask again names that honestly. After that the app does not ask on its own.
+- The row Status notification stays, first in Settings › Connection (OM13): the value is what Android holds (On or Off), ↗ opens the app's notification settings in Android — the permission belongs to the system, and after the second refusal there is no other way. Rejected: a switch on the row (the app cannot turn it on itself); the row only when Off (a setting that is there and then not); a reminder on Home (Home is for connecting).
 
-## Системные диалоги
+## The system's dialogs
 
-- Диалоги Android — хром системы, как статус-бар iOS: их геометрия (радиус 28, отступ 24) и слова, нарисованы на
-  токенах темы, чтобы кадр читался в каждой теме. Слова — Android 10–15 (Connection request) и 13+ (Allow Glitch
-  to send you notifications?).
-- Слова на экранах приложения — черновики на английском; локали пишет копирайтер.
+- Android's dialogs are the system's chrome, like the iOS status bar: their geometry (radius 28, padding 24) and words, drawn on the theme's tokens so the frame reads in each theme. The words are Android 10–15 (Connection request) and 13+ (Allow Glitch to send you notifications?).
+- The words on the app's screens are drafts in English; the copywriter writes the locales.

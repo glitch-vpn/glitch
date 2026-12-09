@@ -1,105 +1,46 @@
-# K43 · Стиль главной и кнопка подключения — правила под карточкой
+# K43 · Home style and the connect button — the rules under the card
 Status: approved 2026-12-02 B-0628
 
-## Что это и когда
+## What it is, and when
 
-- Решение человека (2026-12-02, B-0618): какую главную открывает приложение — своя настройка «Стиль главной», а какой
-  вид у кнопки подключения — своя настройка «Кнопка подключения». Режим «Меньше анимации» (K40) ни то, ни другое не
-  выбирает: он только останавливает логотип, кнопку (маскот и комету одинаково) и прочее.
-- Home style: Button — большая кнопка подключения, серверы и провайдеры в шторке или дровере; List — серверы на самой
-  главной, кнопка подключения в нижней панели (Play, K42); Table — таблица серверов advanced с кнопкой в правой
-  колонке (K5, K12), только на desktop. Слова — черновики (человек: «Кнопка / Список / Таблица»), их подтвердит
-  копирайтер.
-- Connect button: Glitch Dog (маскот F4) и Power Comet (K40). Список растёт: потом добавятся сезонные виды и виды для
-  фана. По умолчанию — Glitch Dog, на TV — Power Comet.
-- Строки Home style и Connect button заменяют переключатель «Server list on Home» (K42): List и есть та главная.
-- Режим использования только открывает продвинутые настройки на всех вкладках и раскладку больше не выбирает
-  (человек: «Advanced по факту не настройка интерфейса, а глобально режим использования»). Это переключатель
-  Advanced settings, а не строка с двумя значениями (человек, q67, 2026-12-02): режим — да или нет. Строка под
-  подписью — черновик «Routing, DNS and connection in full», слова подтвердит копирайтер.
-- Пользователей ещё нет (ничего не выпущено), поэтому перехода со старых настроек нет.
+- The person's decision (2026-12-02, B-0618): which Home the app opens is its own setting, Home style, and which look the connect button has is its own setting, Connect button. Reduce motion (K40) chooses neither: it only stops the wordmark, the button (the mascot and the comet alike) and the rest.
+- Home style: Button — a large connect button, servers and providers in a sheet or a drawer; List — servers on Home itself, the connect button in the bottom bar (Play, K42); Table — the advanced server table with the button in the right column (K5, K12), on the desktop only. The words are drafts (the person: «Button / List / Table»); the copywriter confirms them.
+- Connect button: Glitch Dog (the F4 mascot) and Power Comet (K40). The list grows: seasonal looks and looks for fun come later. The default is Glitch Dog, and on TV it is Power Comet.
+- The Home style and Connect button rows replace the «Server list on Home» switch (K42): List is that Home.
+- The usage mode only opens advanced settings on every tab and no longer chooses a layout (the person: «Advanced is not really an interface setting, it is a usage mode, globally»). It is the Advanced settings switch, not a row with two values (the person, q67, 2026-12-02): the mode is yes or no. The line under the label is the draft «Routing, DNS and connection in full»; the copywriter confirms the words.
+- There are no users yet (nothing has shipped), so there is no move from the old settings.
 
-## Строка и шторка
+## The row and the sheet
 
-- Решает ввод, а не ширина (человек, 2026-12-02, B-0628): «На экранах мобильных устройств такие вещи нужно скролить
-  пальцем и создаётся впечатление огромной простыни. На десктопе же это по факту краткие вещи, на них проще кликнуть
-  сразу, чем вызывать дровер, и пролистать экран дешевле мышкой, чем скролл пальцем. Немного другой подход у настроек,
-  где много опций: тут проще дровер и на десктопе, и на мобиле (например, Язык или Балансер).» Правило ревью «A
-  setting's own controls» уточнено этими словами.
-- Телефон и планшет (касание): Home style и Connect button — строки со значением, как Language (K14): иконка, подпись,
-  под ней выбор в силе (body-s muted-fg) и › 12. Нажатие открывает миниатюры в шторке F6 без × (NM54, NM55); заголовок —
-  имя настройки, тело — одни плитки, без футера и вложенной карточки. Выбор сразу применяет и закрывает шторку, выбор
-  текущего просто закрывает; свайп вниз, Back или скрим закрывают без изменения. Ревью человека, q68, 2026-12-02:
-  «Смена должна быть в дровере/шите, это же пол экрана занимает».
-- Desktop (мышь): плитки стоят на месте, в высокой строке под подписью — 12 под строкой подписи, от левого края колонки
-  (NS17, NS18, NP37). Клик по плитке сразу применяет. Дроверы Home style и Connect button (бывшие NS19, NS20) удалены.
-- На desktop плитки стоят на месте, только пока помещаются в один ряд строки (человек, 2026-12-02). Список, который
-  перерастает ряд, — например, виды Connect button, когда добавятся сезонные, — открывается из строки со значением в
-  дровер F12 и на desktop, как Language. Сейчас все плитки в ряд помещаются: три у Home style, две у Connect button.
-- В строке телефона миниатюры нет — только слово, как у Language. Отвергнуто: маленькая миниатюра справа от значения
-  (в 24–32 px схема главной теряет блоки, а пёс становится пятном — по той же причине здесь отвергнуты уменьшенные
-  кадры; строка с ней выше соседних и выбивается из группы); плитки в строке телефона, как в первом раунде (занимали
-  пол-экрана, их приходилось листать пальцем); дровер на desktop, как во втором раунде (короткий выбор кликнуть на месте
-  дешевле, чем открывать контейнер).
-- Плитки — общие с Mimic to app (PickerTile, K14): стоят от левого края колонки, по 96. Отвергнуто: растянуть плитки на
-  ширину шторки (ширина плитки зависела бы от числа видов, а список растёт) и центрировать ряд (уходит с края колонки).
+- Input decides, not width (the person, 2026-12-02, B-0628): «On a phone these have to be scrolled with a finger, and it feels like one long page. On the desktop they are short, and it is easier to click them in place than to open a drawer, and scrolling the screen is cheaper with a mouse than with a finger. Settings with many options are a different case: a drawer is easier there, on the desktop and on a phone (Language, or the balancer).» The review rule «A setting's own controls» is qualified by those words.
+- Phone and tablet (touch): Home style and Connect button are rows with a value, like Language (K14): a glyph, the label, under it the choice in force (body-s muted-fg) and › 12. A press opens the thumbnails in an F6 sheet with no × (NM54, NM55); the title is the setting's name, the body is the tiles alone, with no footer and no nested card. A choice applies at once and closes the sheet; choosing the current one only closes it; a swipe down, Back or the scrim closes it with no change. The person's review, q68, 2026-12-02: «The change belongs in a drawer or a sheet, it takes half the screen.»
+- Desktop (a mouse): the tiles stand in place, in a tall row under the label — 12 under the label's row, from the column's left edge (NS17, NS18, NP37). A click on a tile applies at once. The Home style and Connect button drawers (the former NS19, NS20) are gone.
+- On the desktop the tiles stand in place only while they fit one row of the line (the person, 2026-12-02). A list that outgrows the row — Connect button's looks, once seasonal ones are added — opens from a row with a value into an F12 drawer on the desktop too, like Language. For now every tile fits the row: three for Home style, two for Connect button.
+- The phone's row has no thumbnail — only the word, as Language does. Rejected: a small thumbnail to the right of the value (at 24–32 px the Home's scheme loses its blocks, and the dog becomes a blot — the same reason reduced frames are rejected here; the row grows taller than its neighbours and breaks out of the group); tiles in the phone's row, as in the first round (they took half the screen and had to be scrolled with a finger); a drawer on the desktop, as in the second round (a short choice is cheaper to click in place than to open a container).
+- The tiles are shared with Mimic to app (PickerTile, K14): they stand from the column's left edge, 96 each. Rejected: stretching the tiles to the sheet's width (a tile's width would depend on how many looks there are, and the list grows) and centring the row (it leaves the column's edge).
 
-## Миниатюры
+## Thumbnails
 
-- Одобрено 2026-12-02 (B-0618, q70) с шторкой и дровером; B-0628 возвращает desktop к плиткам на месте — предложение.
-- Стиль выбирается миниатюрами главных, а не списком слов (человек, 2026-12-02): ряд маленьких превью — в шторке на
-  телефоне, на месте на desktop; тап или клик выбирает. Плитка — как у Mimic to app (K14): 96 в ширину, поля 8, радиус 8, картинка над названием label-s; в покое
-  без заливки, под курсором surface2, выбранная — кольцо picked (accent-green-fg); название остаётся fg, как у плиток Mimic.
-- Миниатюра — схема главной, а не уменьшенный кадр: экран bg в кольце border, в нём блоки surface3 и только то, что
-  отличает одну главную от другой; кнопка подключения — синяя, как маскот и комета в покое (accent-bg-blue в кольце
-  accent-blue-fg), Play — точка accent-blue-fg. Телефон — экран 44 × 88 (пропорция 390 × 844), desktop — окно 80 × 56
-  с полосой rail слева.
-- Отвергнуто: уменьшенные кадры главной (в 80 px строки серверов и текст превращаются в шум, а маскот — в пятно);
-  список с описанием каждой главной (человек просил миниатюры); сегменты Button | List | Table (в строке телефона не
-  помещаются, а слова без картинки не говорят, чем главные отличаются).
+- Approved 2026-12-02 (B-0618, q70) with the sheet and the drawer; B-0628 puts the desktop back to tiles in place — a proposal.
+- The style is chosen by thumbnails of the Homes, not by a list of words (the person, 2026-12-02): a row of small previews — in the sheet on the phone, in place on the desktop; a tap or a click chooses. A tile is as Mimic to app's (K14): 96 wide, padding 8, radius 8, the picture above a label-s name; at rest no fill, under the pointer surface2, the chosen one a picked ring (accent-green-fg); the name stays fg, as Mimic's tiles do.
+- A thumbnail is a scheme of Home, not a reduced frame: a bg screen in a border ring, and in it surface3 blocks and only what sets one Home apart from another; the connect button is blue, as the mascot and the comet at rest (accent-bg-blue in an accent-blue-fg ring), Play is an accent-blue-fg dot. The phone is a 44 × 88 screen (the 390 × 844 proportion), the desktop a window of 80 × 56 with the rail's strip on the left.
+- Rejected: reduced frames of Home (at 80 px the server rows and the text turn to noise, and the mascot to a blot); a list describing each Home (the person asked for thumbnails); segments Button | List | Table (they do not fit the phone's row, and words without a picture do not say how the Homes differ).
 
-## Кнопка подключения
+## The connect button
 
-- Тоже миниатюрами, теми же плитками: каждый вид в покое на плашке 56 из bg в кольце border, как экраны миниатюр главной, — маскот D 40 без слова (визор 1.2 D, линза accent-bg-blue), комета — дорожка border вокруг знака 16 accent-blue-fg (около 45 %, как у настоящей кнопки). Выбрано так, а не списком
-  строк: вид кнопки — картинка, и сравнить их можно только глазами; плитки одного размера для любого вида, поэтому
-  список растёт без новой разметки — переносится на следующие строки (в шторке телефона по три в ряд), а шторка
-  прокручивается, когда тело выше её; на desktop, перерастя ряд, список уходит в дровер (раздел «Строка и шторка»).
-- Пёс в миниатюре — производная --mascot-thumbnail-dog (divider в тёмной, brand-blue в светлых), рамка визора —
-  accent-blue-fg (в тёмной это тот же brand-blue). В 40 px полосы пса шириной в пиксель и сливаются с плашкой, а в
-  полный рост его держат размер и толстая рамка: в светлых бледно-голубой пёс на белом почти пропадал, а в тёмной
-  accent-bg-blue на чёрном читался тусклым пятном (ревью человека, 2026-12-02 и q68). divider в тёмной — серый пёс,
-  около 5:1 к bg, и его полосы читаются, как у пса в покое в полный рост; рамка и линза остаются синими и сильнее пса,
-  того же тона, что знак кометы рядом. Так миниатюра читается на bg во всех четырёх темах. Отвергнуто для тёмной:
-  border (почти не светлее accent-bg-blue, пёс так же тусклый); muted-fg (пёс ярче рамки, и визор теряется); смесь
-  голубого с серым (новый цвет, а не токен). Отвергнуто раньше: плашка surface2 или surface3 под псом (бледно-голубой на
-  сером той же яркости пропадает так же); brand-blue для пса и рамки (рамка сливается с псом); accent-blue-fg для пса
-  (в тёмной это brand-blue — пёс ярче рамки и уже не тот вид, что в покое); обводка силуэта (у маски её нет).
-- Строка видна при Button и Table: у обеих главных большая кнопка подключения (у Table — в правой колонке, над
-  деталями K5). При List строки нет: кнопка подключения там — Play в нижней панели (человек подтвердил 2026-12-02).
-  Отвергнуто: строка всегда, при List выключенная на 0.4 (настройка, которая ничего не меняет, и объяснять её —
-  лишняя строка текста).
+- Thumbnails too, the same tiles: each look at rest on a plate of 56, bg in a border ring, as the Homes' thumbnail screens — the mascot at D 40 with no word (the visor 1.2 D, the lens accent-bg-blue), the comet a border track around a glyph of 16 in accent-blue-fg (about 45%, as on the real button). Chosen this way, not as a list of rows: a button's look is a picture, and they can be compared only by eye; tiles of one size for any look, so the list grows with no new layout — it wraps onto the next lines (three in a row in the phone's sheet), and the sheet scrolls when the body is taller than it; on the desktop, once the row is outgrown, the list goes into a drawer (the section «The row and the sheet»).
+- The dog in the thumbnail is the derived --mascot-thumbnail-dog (divider in the dark theme, brand-blue in the light ones), the visor's frame is accent-blue-fg (in the dark theme that is the same brand-blue). At 40 px the dog's stripes are a pixel wide and merge with the plate, while at full size its size and a thick frame hold it: in the light themes a pale blue dog on white nearly vanished, and in the dark theme accent-bg-blue on black read as a dull blot (the person's review, 2026-12-02 and q68). divider in the dark theme is a grey dog, about 5:1 against bg, and its stripes read, as the dog's do at rest at full size; the frame and the lens stay blue and stronger than the dog, the same tone as the comet's glyph beside it. So the thumbnail reads on bg in all four themes. Rejected for the dark theme: border (barely lighter than accent-bg-blue, the dog just as dull); muted-fg (the dog brighter than the frame, and the visor is lost); a mix of blue and grey (a new colour, not a token). Rejected earlier: a surface2 or surface3 plate under the dog (pale blue on grey of the same brightness vanishes the same way); brand-blue for the dog and the frame (the frame merges with the dog); accent-blue-fg for the dog (in the dark theme that is brand-blue — the dog brighter than the frame, and no longer the look it has at rest); a stroke around the silhouette (the mask has none).
+- The row shows for Button and Table: both Homes have a large connect button (Table's is in the right column, above K5's details). For List there is no row: the connect button there is Play in the bottom bar (the person confirmed, 2026-12-02). Rejected: the row always, dimmed to 0.4 for List (a setting that changes nothing, and explaining it is an extra line of text).
 
-## Где стоят строки
+## Where the rows stand
 
-- Телефон (и планшет, у которого блоки телефона): первой — группа General с одним переключателем Advanced settings; затем
-  Interface: Home style, Connect button (если видна), Language, App theme, Interface scale, Reduce motion, Mimic to
-  app — все, кроме переключателя Reduce motion, строки со значением со своей шторкой (App theme, Interface scale и
-  Mimic to app — K14, B-0628). NM52, NM53; шторки NM54, NM55, NM56, NM57, NM59.
-- Desktop, вкладка General: первый блок — Advanced settings и строки, которые он открывает (Engine и стратегии
-  балансировщика, когда включён); второй — плитки Home style и Connect button на месте; третий — Language, App theme,
-  Interface scale (выпадающий список, K14, B-0628), Reduce motion; ниже уведомления провайдеров, как были. NS17, NS18,
-  NP37; список масштаба открыт — NS21.
-- TV: строки Home style нет — главная TV одна (полка). Connect button — строка со значением, OK открывает выбор на
-  месте, у каждого вида миниатюра; по умолчанию Power Comet. TV119, TV120. Advanced settings на TV нет, как и раньше.
-- Advanced settings — первым и отдельно, потому что открывает настройки на всех вкладках, а не меняет вид. Отвергнуто: в
-  группе Interface (это не настройка интерфейса — человек); отдельная вкладка (одна строка на вкладке); в конце
-  страницы, как «Дополнительно» в системных настройках (он решает, что видно выше, и должен стоять до этого).
-- Что меняют на самих главных Table под Standard и List под Advanced, и вкладка Info на desktop в обоих режимах —
-  следующий раунд (экраны).
+- Phone (and the tablet, which has the phone's blocks): first, a General group with the one Advanced settings switch; then Interface: Home style, Connect button (when it shows), Language, App theme, Interface scale, Reduce motion, Mimic to app — every one of them, except the Reduce motion switch, a row with a value and a sheet of its own (App theme, Interface scale and Mimic to app are K14, B-0628). NM52, NM53; the sheets NM54, NM55, NM56, NM57, NM59.
+- Desktop, the General tab: the first block is Advanced settings and the rows it opens (Engine and the balancer's strategies, when it is on); the second is the Home style and Connect button tiles in place; the third is Language, App theme, Interface scale (a dropdown, K14, B-0628), Reduce motion; below, the providers' announcements, as they were. NS17, NS18, NP37; the scale's list open is NS21.
+- TV: there is no Home style row — TV has one Home (the shelf). Connect button is a row with a value, OK opens the choice in place, each look with a thumbnail; the default is Power Comet. TV119, TV120. There are no Advanced settings on TV, as before.
+- Advanced settings stands first and on its own, because it opens settings on every tab and does not change the look. Rejected: in the Interface group (it is not an interface setting — the person); a tab of its own (one row on a tab); at the end of the page, as «Advanced» in a system's settings (it decides what is visible above it, so it has to stand before that).
+- What changes on the Table Home under Standard and the List Home under Advanced, and the Info tab on the desktop in both modes, is the next round (the screens).
 
-## Вопросы
+## Questions
 
-- Названия Home style, Connect button, Advanced settings, вариантов и строки под Advanced settings — черновики до
-  копирайтера.
-- На TV миниатюра вида в выборе на месте мала (28): слово несёт выбор, картинка — подсказка. Если видов станет много,
-  на TV стоит дать те же плитки, что на телефоне и desktop.
+- The names Home style, Connect button, Advanced settings, the options and the line under Advanced settings are drafts until the copywriter.
+- On TV a look's thumbnail in the in-place choice is small (28): the word carries the choice, the picture is a hint. Once there are many looks, TV should have the same tiles as the phone and the desktop.

@@ -1,182 +1,82 @@
-# K42 · Главная с Play — правила под карточкой
+# K42 · Home with Play — the rules under the card
 Status: approved 2026-12-01 B-0605
 
-## Что это и когда
+## What it is, and when
 
-- Другая главная для тех, кто пришёл из Happ и INCY (B-0605, человек, 2026-12-01): Play в нижней панели, состояние и
-  выбранный сервер вверху страницы, список серверов на самой странице. Маскота (или «Орбиты» K40) и кнопки выбора
-  сервера нет. Включается строкой в Settings › Interface (K14, LM10, LS3); выключено по умолчанию — главная с маскотом
-  остаётся главной приложения. Где её предложить впервые — в стартовом степпере (B-0611).
-- Одобрено 2026-12-01 (q54): способ 1 — на телефоне провайдер выбирается в голове через шторку (q44, C), на desktop
-  провайдеры деревом (q45, A), поиск как нарисован (q49), кнопка в виде «Линза» во всех состояниях (q52), строка
-  сервера телефона только со ★ (q43), строка в Settings и состояние вверху как нарисованы.
-- Оболочки: одобрены телефон (LM1–LM11, LM14, LM15, LM20–LM25), desktop Standard (LS1–LS4, LS8–LS11) и планшет в
-  портрете (LB1, во всю ширину после q57; страны столбцом — q60, 2026-12-01).
-  Планшет в альбомной ориентации уже показывает список на главной (K36), Advanced на desktop — таблицу (K12): там строки
-  нет.
-- Карточка только приложения, не вариант F5 в UI-kit: у расширения нет нижней панели. Если человек решит иначе, кнопка
-  переходит в карточку F5 и её реплику.
+- Another Home, for people who came from Happ and INCY (B-0605, the person, 2026-12-01): Play in the bottom bar, the state and the chosen server at the top of the page, the server list on the page itself. No mascot (and no K40 Orbit) and no button for choosing a server. It is turned on by a row in Settings › Interface (K14, LM10, LS3); off by default — the Home with the mascot stays the app's Home. Where to offer it the first time is the first-run stepper (B-0611).
+- Approved 2026-12-01 (q54): way 1 — on the phone the provider is chosen in the head, through a sheet (q44, C); on the desktop the providers are a tree (q45, A); the search is as drawn (q49); the button is the Lens look in every state (q52); the phone's server row carries only the ★ (q43); the Settings row and the state at the top are as drawn.
+- The shells: the phone is approved (LM1–LM11, LM14, LM15, LM20–LM25), desktop Standard (LS1–LS4, LS8–LS11) and the tablet in portrait (LB1, the full width after q57; the countries as a column — q60, 2026-12-01). The tablet in landscape already shows the list on Home (K36), and Advanced on the desktop shows the table (K12): there is no row there.
+- The card is the app's alone, not an F5 variant in the UI kit: the extension has no bottom bar. If the person decides otherwise, the button moves into the F5 card and into its replica.
 
-## Кнопка Play
+## The Play button
 
-- Кнопка Play/Stop — её состояния, вид «Линза», курсор, нажатие, фокус, disabled, скринридер и где она стоит — в своих
-  правилах, K42-play-button.rules.md, и в их разделе карточки. Здесь — панель и страница вокруг неё.
-- Тап по Stop при подключении отменяет попытку (человек, q53); то же делает Connect маскота и «Орбиты». Поведение —
-  своя карточка, B-0610.
+- The Play/Stop button — its states, the Lens look, the pointer, the press, the focus, disabled, the screen reader, and where it stands — lives in its own rules, K42-play-button.rules.md, and in their section of the card. Here: the bar, and the page around it.
+- A tap on Stop while connecting cancels the attempt (the person, q53); the mascot's Connect does the same, and so does Orbit's. The behaviour is its own card, B-0610.
 
-## Меньше анимации и что движется
+## Reduce motion, and what moves
 
-- В кнопке ничего не движется ни в каком состоянии и ни в каком режиме: подключение — жёлтый контур и знак, без лоадера,
-  без вращения, без пульса. Под Меньше анимации (K40) Play тот же (LM11); меняется только логотип в шапке — неподвижный.
-- На странице движутся только: прокрутка под пальцем, переход пилюли между вкладками (F17) и лоадеры F1 в Update, Ping all
-  и пинге строки — они и в режиме остаются плавными, как решено в K40. Точки «Collecting information» в режиме стоят (K9).
+- Nothing in the button moves, in any state and in any mode: connecting is a yellow contour and the glyph, with no loader, no spin and no pulse. Under Reduce motion (K40) Play is the same (LM11); the only thing that changes is the wordmark in the header — it stands still.
+- On the page, only these move: the scroll under a finger, the pill's passage between tabs (F17), and the F1 loaders in Update, in Ping all and in a row's ping — they stay smooth inside the mode too, as K40 decided. The dots of «Collecting information» stand still in the mode (K9).
 
-## Нижняя панель
+## The bottom bar
 
-- Пилюля F5 и Play через 12, по центру вместе, в контейнере 120 телефона. Play стоит на каждой вкладке: ряд не
-  перестраивается при переходе между Home, Info и Settings (меняется только ширина активного пункта, как и без Play), а
-  подключиться можно и из Settings после смены настройки (LM10). Отвергнуто: Play только на Home (пилюля прыгала бы между
-  вкладками на полкнопки или на месте кнопки зияла бы дыра).
-- Узкий экран начинается там, где пилюля, 12 и кнопка не влезают между полями 16. Приложение меряет пилюлю: её ширину
-  задают язык и масштаб шрифта. По-английски при 100 % ряду нужно 310, по-турецки («Ana sayfa») 336, по-русски 328: на
-  телефоне 360 и шире кнопка парит только при крупном масштабе шрифта; на 320 — в длинных языках; при самом крупном
-  размере экрана телефона 360 (≈ 300) — всегда (LM9, LM25).
-- На узком экране пилюля стоит по центру одна, Play — над страницей у правого края: 16 от края экрана и 16 над верхом
-  пилюли (эскиз человека). Он ложится на правый край строки под собой — там её ★ (LM9), — поэтому список кончается
-  отступом 120 + 72: последнюю строку можно вывести из-под панели и кнопки. Отвергнуто: постоянная точка перелома по
-  ширине (360) — в крупном шрифте ряд не влез бы и выше неё, а в коротком языке кнопка парила бы зря; уменьшенная кнопка
-  48 рядом с пилюлей (ниже высоты пилюли — две разные высоты в одном ряду).
-- Desktop Standard нижней панели не имеет — навигация в rail. Play стоит в начале блока статуса, слева от двух строк
-  (LS1): главный элемент страницы наверху, как кнопка Play в шапке плейлиста. Отвергнуто: Play в rail (там пункты
-  навигации 40, квадратные, без слов, и круг 56 не встаёт в rail 56); плавающий Play внизу справа (закрывал бы ★ и пинг
-  последних строк — ровно там, куда идёт курсор).
+- The F5 pill and Play, 12 apart, centred together, inside the phone's container of 120. Play stands on every tab: the row does not rebuild on the way between Home, Info and Settings (only the active item's width changes, as it does without Play), and a connection can be started from Settings after a setting has changed (LM10). Rejected: Play on Home only (the pill would jump by half a button between the tabs, or a hole would sit where the button had been).
+- A narrow screen begins where the pill, the 12 and the button no longer fit between the margins of 16. The app measures the pill: its width is set by the language and by the font scale. In English at 100% the row needs 310, in Turkish («Ana sayfa») 336, in Russian 328: on a phone of 360 and wider the button floats only at a large font scale; on 320, in the long languages; at the largest type on a phone screen of 360 (≈ 300), always (LM9, LM25).
+- On a narrow screen the pill stands centred on its own, and Play floats over the page at the right edge: 16 from the screen's edge and 16 above the pill's top (the person's sketch). It lands on the right end of the row beneath it — that row's ★ (LM9) — so the list ends with an inset of 120 + 72: the last row can be brought out from under the bar and the button. Rejected: a fixed break by width (360) — at a large font the row would not fit above it either, and in a short language the button would float for nothing; a button reduced to 48 beside the pill (under the pill's height, that is two heights in one row).
+- Desktop Standard has no bottom bar — the navigation is in the rail. Play stands at the start of the status block, to the left of the two lines (LS1): the page's main control at the top, as Play sits in a playlist's header. Rejected: Play in the rail (the navigation items there are 40, square, with no words, and a circle of 56 does not fit a rail of 56); a floating Play at the bottom right (it would cover the ★ and the ping of the last rows — exactly where the pointer goes).
 
-## Состояние вверху страницы
+## The state at the top of the page
 
-- Под шапкой, 12 сверху и снизу, поля 16: строка статуса K9 (body-s; Error — danger-fg; при подключённом — время сессии
-  code-s в зелёном, справа трафик ↓ ↑ code-s strong-muted) и под ней выбранный сервер — флаг 24 × 16 и имя в headline,
-  одна строка с многоточием (F7). Под 340 трафик уходит из строки статуса — он упёрся бы в поле; он есть в Info (LM25).
-- В отличие от K9 имя стоит в каждом состоянии, и в покое: кнопки выбора сервера нет, а Play должен говорить, к чему
-  подключит. Под Auto до того, как ядро назовёт узел, на месте флага vpn_lock 16 и пул «Balancing across 30 servers».
-- Блок — часть страницы на bg, не карточка: выбор уже отмечен выбранной строкой списка (surface3). Блок стоит, когда
-  список прокручивается.
-- Desktop: Play слева, время сессии — в полосе K4 внизу, как в K9 на desktop; трафик не пишется (он в Info).
-- Без серверов блока нет: назвать нечего; пустое состояние K3 стоит в центре (LM6).
+- Under the header, 12 above and 12 below, margins of 16: the K9 status line (body-s; Error in danger-fg; when connected, the session's time in code-s and in green, and on the right the traffic ↓ ↑ in code-s strong-muted) and, under it, the chosen server — a flag of 24 × 16 and the name in headline, one line with an ellipsis (F7). Under 340 the traffic leaves the status line — it would run into the margin; it is there in Info (LM25).
+- Unlike K9, the name stands in every state, rest included: there is no button for choosing a server, and Play has to say what it will connect to. Under Auto, until the core names the node, a vpn_lock of 16 stands where the flag would, and the pool reads «Balancing across 30 servers».
+- The block is part of the page, on bg, not a card: the choice is already marked by the selected row of the list (surface3). The block stays put while the list scrolls.
+- Desktop: Play on the left, the session's time in the K4 band at the bottom, as in K9 on the desktop; the traffic is not written (it is in Info).
+- With no servers there is no block: there is nothing to name; the K3 empty state stands in the centre (LM6).
 
-## Список на телефоне
+## The list on the phone
 
-- Часть «серверы» Home TV (K33) в узкой колонке, без полки. Держится от 300 до 412.
-- Провайдер — в голове (q44, C; LM1, LM14, LM15): имя открытого провайдера со стрелкой keyboard_arrow_down — одна
-  кнопка, тап открывает шторку F6 «Choose a provider» со строками выбора K10 (радио, мета под именем: трафик, срок,
-  кончился); тап по строке показывает провайдера на странице и закрывает шторку. Имя в голове — до двух строк, в шторке —
-  на всю ширину: не срезано ни при какой ширине и длине. Порядок в шторке как на TV: Auto, Favourites, провайдеры по
-  последнему использованию. Цена — два касания вместо одного; провайдера меняют редко (человек). Отвергнуто: строки K10
-  со шевроном (шеврон говорит «серверы откроются здесь», а здесь они открываются на странице) и с ⋮ (повторяет ⋮ головы).
-  Стрелка в голове — размера шеврона системы (12, как у select и раскрывающихся строк), а не 16: при 16 она крупнее
-  glyph'ов Update и Ping (человек, 2026-12-04).
-- Голова: имя (до двух строк), Update, Ping all и ⋮ — значками 32 через 16, как действия шапки телефона: две
-  подписанные кнопки и ⋮ оставили бы имени при 358 меньше 60. Факты: трафик и срок; «Updated at» при 358 был бы срезан
-  — об обновлении говорит лоадер в кнопке; под 340 уходит и срок. Под головой, через 12, — поиск внутри провайдера
-  («Поиск»).
-- Auto провайдера — под поиском, как на TV и планшете; одна строка, без подписи стратегии (K39).
-- Столбец стран (200 на планшете) при 358 оставил бы серверам 142 — имя сервера получило бы около 10 знаков. Поэтому
-  столбец повёрнут в полосу вкладок над серверами (CountryStrip): флаг и имя страны в body, 32, через 8, страна в виде
-  — surface3 и fg, остальные surface и strong-muted — язык полосы имён TV. Тап прокручивает список к стране, прокрутка
-  переносит отметку. Это единственное отступление от частей K33.
-- Строки серверов на телефоне — строка K36 без pulse: 56, флаг, имя над протоколом и ★ — ghost 32 в зоне 48; пинг
-  одного сервера — в меню F18 долгого нажатия, как в шторке K11 (LM8; человек, q43: «только ★»). Имени остаётся 214
-  при 390, 184 при 360, 124 при 300 (длинные имена — с многоточием).
-- Глубоко в списке голова, поиск и Auto уходят вверх, под статусом стоит только полоса стран, под ней затухание 16
-  (LM7): выбор назван в блоке состояния, полоса говорит, где в списке человек. Отвергнуто: закреплять и голову с именем
-  провайдера (ещё 40 над списком, а провайдер назван в выбранной строке и в шторке).
+- The servers part of TV Home (K33), in a narrow column, with no shelf. It holds from 300 to 412.
+- The provider is in the head (q44, C; LM1, LM14, LM15): the open provider's name, with a keyboard_arrow_down — one button, and a tap opens the F6 sheet «Choose a provider», with K10's choice rows (a radio, and meta under the name: the traffic, the expiry, ended); a tap on a row shows that provider on the page and closes the sheet. The name in the head runs to two lines; in the sheet it runs the full width: it is cut at no width and at no length. The order in the sheet is as on TV: Auto, Favourites, then the providers by last use. The price is two taps instead of one; a provider is changed rarely (the person). Rejected: K10 rows with a chevron (a chevron says the servers will open here, and here they open on the page) and with a ⋮ (it repeats the head's ⋮). The arrow in the head is the size of the system's chevron (12, as on a select and on a row that expands), not 16: at 16 it is larger than the glyphs of Update and Ping (the person, 2026-12-04).
+- The head: the name (up to two lines), Update, Ping all and ⋮ — glyphs of 32, 16 apart, like the actions in the phone's header: two labelled buttons and a ⋮ would leave the name less than 60 at 358. The facts: the traffic and the expiry; «Updated at» at 358 would be cut — the loader in the button is what says an update is running; under 340 the expiry goes too. Under the head, 12 down, a search inside the provider («Search»).
+- A provider's Auto sits under the search, as on TV and on the tablet; one row, with no line for the strategy (K39).
+- A column of countries (200 on the tablet) would, at 358, leave the servers 142 — a server's name would get about 10 characters. So the column turns into a strip of tabs above the servers (CountryStrip): the flag and the country's name in body, at 32, 8 apart; the country in view is surface3 and fg, the rest are surface and strong-muted — the language of the TV's strip of names. A tap scrolls the list to that country, and scrolling moves the mark. This is the only departure from the parts of K33.
+- A server's row on the phone is the K36 row without the pulse: 56, the flag, the name over the protocol, and the ★ — a ghost of 32 inside a zone of 48; one server's ping lives in the F18 menu of a long press, as in the K11 sheet (LM8; the person, q43: «the ★ only»). The name keeps 214 at 390, 184 at 360 and 124 at 300 (a long name takes an ellipsis).
+- Deep in the list, the head, the search and Auto leave upward, and under the status only the country strip stands, with a fade of 16 under it (LM7): the choice is named in the state block, and the strip says where in the list the person is. Rejected: pinning the head, and the provider's name with it (another 40 above the list, and the provider is already named on the selected row and in the sheet).
 
-## Desktop Standard и планшет
+## Desktop Standard, and the tablet
 
-- Desktop Standard 744 × 730: шапка окна и rail как есть, страница в 24 от rail и края; полоса K4 внизу, как в Standard.
-- Провайдеры деревом в левой колонке (q45, A; LS1, LS4): колонка 176 держит поиск по всем серверам и под ним
-  провайдеров, под открытым — его страны, на один уровень внутрь, как папки почтового клиента. Строка провайдера —
-  строка списка desktop 40: в слоте 16 раскрытие (keyboard_arrow_down у открытого, arrow_forward_ios 12 у закрытых) или
-  знак Auto и Favourites, у которых стран нет; имя row-title, fg у открытого, strong-muted у остальных; ✓ выбора в
-  конце. Страны — строки столбца K33 (32, через 4), флаг на линии имён провайдеров, страна в виде — surface3. ↑↓ идут по
-  всей колонке, → — в серверы; курсор — surface2. Все провайдеры на виду и в один клик, и ничего не растёт поперёк
-  страницы.
-- Справа — части K33 с плотностью пульта под мышью (pointer): голова с ⋮, Auto с Update и Ping all рядом, серверы;
-  им остаётся 448. Курсор подсвечивает строку, как фокус на TV: surface2, ★ и пинг видны (LS2); в покое только
-  заполненная ★ избранного.
-- Планшет в портрете 800 × 1280 (LB1; одобрено 2026-12-01, q60) — во всю ширину, не в колонке 500 телефона (человек, q57:
-  «уж больно большие отступы слева и справа»). Поля — 24 планшета (K36: у портрета своих полей не было, только колонка),
-  страница 752, плотность касания K36. Сверху вниз: статус K42 в полях 24; голова провайдера — имя со стрелкой открывает
-  шторку провайдеров, как на телефоне (шторка F6 до 500 по центру, как всё телефонное в портрете K36), все факты
-  (трафик, срок, «Updated at») и Update и Ping all словами, как в альбомной ориентации, ⋮; через 12 поиск внутри
-  провайдера; Auto во всю ширину; под ним страны столбцом 200 рядом с серверами 536, как в альбомной ориентации и на TV.
-  Строка — строка K36: ★ и pulse. Голова, поиск и Auto стоят, столбец и список прокручиваются каждый сам, как в
-  альбомной ориентации; ряды уходят под панель с Play по центру, как на телефоне.
-- Почему столбец, а не полоса телефона: в 752 полоса оставляет строке всю ширину, и между именем
-  сервера и пингом встаёт ≈ 480 пустоты — глаз теряет строку; столбец превращает эту ширину в оглавление стран на виду,
-  страна в один тап без прокрутки полосы, а серверам остаётся 536 — полтора телефона. Форма та же, что в альбомной
-  ориентации и на TV: поворот планшета меняет только полку и героя, не список. Отвергнуто: полоса стран телефона над
-  серверами во все 752 (рисовалась для сравнения, человек выбрал столбец, q60) — по причине выше; дерево провайдеров desktop (колонка 176 и ещё столбец стран — серверам около 340, а провайдер в голове
-  уже одобрен для пальца); колонка 500 по центру — отвергнута человеком (q57).
+- Desktop Standard, 744 × 730: the window's header and the rail as they are, the page at 24 from the rail and from the edge; the K4 band at the bottom, as in Standard.
+- The providers as a tree, in the left column (q45, A; LS1, LS4): a column of 176 holds a search across every server, and under it the providers; under an open one, its countries, one level in, like the folders of a mail client. A provider's row is a desktop list row of 40: the slot of 16 holds the disclosure (keyboard_arrow_down on the open one, arrow_forward_ios at 12 on a closed one) or the glyph of Auto and of Favourites, which have no countries; the name is row-title, fg on the open one and strong-muted on the rest; the choice's ✓ is at the end. The countries are the rows of K33's column (32, 4 apart), the flag on the line of the providers' names, and the country in view is surface3. ↑ and ↓ run the whole column, → goes into the servers; the pointer is surface2. Every provider is in view, and one click away, and nothing grows across the page.
+- On the right, the parts of K33 at a pointer's density: a head with a ⋮, Auto with Update and Ping all beside it, and the servers; 448 is left for them. The pointer lights a row, as focus does on TV: surface2, and the ★ and the ping show (LS2); at rest, only a favourite's filled ★.
+- The tablet in portrait, 800 × 1280 (LB1; approved 2026-12-01, q60), takes the full width, not the phone's column of 500 (the person, q57: «the margins on the left and the right are far too big»). The margins are the tablet's 24 (K36: portrait had no margins of its own, only the column), the page is 752, and the density is the touch of K36. From the top: the K42 status, in margins of 24; the provider's head — the name with an arrow opens the providers' sheet, as on the phone (an F6 sheet up to 500, centred, like everything of the phone's in K36's portrait), every fact (the traffic, the expiry, «Updated at»), Update and Ping all as words, as in landscape, and the ⋮; then 12, and a search inside the provider; Auto at the full width; under it the countries in a column of 200 beside the servers at 536, as in landscape and on TV. The row is K36's row: the ★ and the pulse. The head, the search and Auto stay put, and the column and the list each scroll on their own, as in landscape; the rows run under the bar, with Play centred, as on the phone.
+- Why a column, and not the phone's strip: at 752 a strip leaves a row the full width, and about 480 of empty space falls between the server's name and the ping — the eye loses the row; a column turns that width into a table of contents of the countries, in view, a country in one tap and with no strip to scroll, and the servers keep 536 — a phone and a half. The form is the same as in landscape and on TV: turning the tablet changes the shelf and the hero, not the list. Rejected: the phone's country strip above the servers, across the whole 752 (it was drawn for the comparison, and the person chose the column, q60) — for the reason above; the desktop's tree of providers (a column of 176 plus another column of countries leaves the servers about 340, and a provider in the head is already approved for a finger); a column of 500, centred — the person rejected it (q57).
 
-## Строка в Settings
+## The row in Settings
 
-- Переключатель F3 в Interface после Reduce motion, на телефоне, планшете и в Standard на desktop (LM10, LS3); в Advanced
-  строки нет — там список серверов уже в таблице. Значок rows_view.
-- Слово — заглушка, его напишет копирайтер: «Server list on Home». В lib/i18n его нет. Описания у строки нет (человек,
-  q61): заголовок уже говорит, что меняется; «Connect from the bottom bar» отвергнуто.
-- Отвергнуто: сегменты «Mascot / List» (при Меньше анимации на главной не маскот, а «Орбита», и слово было бы неверным);
-  выбор в шторке (два значения, переключатель их и называет).
-- Предложение B-0618 (2026-12-02): переключатель уступает место настройке Home style (K43) — Button / List / Table
-  миниатюрами, где List и есть эта главная. Причина, по которой сегменты отвергли, отпала: «Меньше анимации» больше
-  не ставит «Орбиту» вместо маскота (K40), а вид кнопки выбирает своя строка Connect button. Кадры LM10 и LS3 со
-  старым переключателем остаются, пока человек не одобрит K43.
+- An F3 switch in Interface, after Reduce motion, on the phone, on the tablet and in Standard on the desktop (LM10, LS3); Advanced has no row — the server list is already the table there. The glyph is rows_view.
+- The word is a stand-in; the copywriter will write it: «Server list on Home». It is not in lib/i18n. The row has no description (the person, q61): the title already says what changes; «Connect from the bottom bar» was rejected.
+- Rejected: the segments «Mascot / List» (under Reduce motion the Home is not the mascot, it is Orbit, so the word would be wrong); a choice in a sheet (there are two values, and the switch already names them).
+- A proposal, B-0618 (2026-12-02): the switch gives its place to the Home style setting (K43) — Button / List / Table as thumbnails, and List is this Home. The reason the segments were rejected has gone: Reduce motion no longer puts Orbit in the mascot's place (K40), and the button's look is chosen by its own row, Connect button. The frames LM10 and LS3 keep the old switch until the person approves K43.
 
-## Поиск (q49)
+## Search (q49)
 
-- Человек попросил поиск серверов: страница Home TV, из которой собран список, поиска не имеет. Шторки телефона уже
-  ищут: K10 — по всем серверам, K11 — внутри провайдера. Поиск взят оттуда, F2 search и его размеры; нового компонента
-  нет.
-- Телефон (LM14, LM20, LM21): под головой провайдера, через 12, — поиск F2 40 «Search in Example VPN», только внутри
-  открытого провайдера, как в K11. Поиск по другим провайдерам из-под головы одного — неверно (человек): поле под
-  именем провайдера говорит, что ищет в нём.
-- Пока в поле текст, Auto и полоса стран уступают место результатам — как в K11: плоский список строк K11 (флаг, имя над
-  протоколом, ★) по пингу. Auto — не совпадение с запросом, а в коротком списке полосе стран нечего пересекать.
-  Отвергнуто: оставить полосу стран над результатами (вкладки стран, из которых видна одна-две, — шум над тремя
-  строками); заголовки стран в результатах (K11 их не ставит, флаг у строки называет страну).
-- Поиск по всем серверам на телефоне — поиск K10 вверху шторки провайдеров (LM15, LM22), через 12 над строками, как в
-  K10. Пока в нём текст, провайдеры уступают место результатам: заголовки стран (overline и число, K33) и строки, где второй
-  строкой — имя провайдера, затем протокол, как в Favourites (K11, B-0646). Тап по результату выбирает сервер, показывает его провайдера на
-  странице и закрывает шторку.
-- Desktop (LS4, LS8, LS9): поиск F2 32 вверху колонки провайдеров, через 12 над деревом, по всем серверам. Ctrl+F
-  ставит в него каретку, Esc очищает и возвращает серверы открытого провайдера. Пока в поле текст, результаты встают на
-  место головы и серверов справа — те же заголовки стран и строки с провайдером, что в шторке телефона; ветка стран
-  открытого провайдера в дереве сворачивается: результаты — не его. Клик по провайдеру в дереве очищает поиск и
-  открывает провайдера. Курсор над результатом — ★ и пинг, как в списке.
-- Плейсхолдер на desktop — «Search all servers», а не «Search by name, protocol or country» K10: в колонке 176 тот
-  срезался бы на «protocol», а «all servers» говорит то, чего не видно из места, — что поле ищет не в открытом
-  провайдере. Отвергнуто: шире колонка (серверы потеряли бы ширину) и поле над обеими колонками (оно отделило бы дерево
-  от статуса и говорило бы о странице, а не о провайдерах).
-- Ничего не найдено (LM21, LS9): заголовок K3 «No servers found» без текста и кнопки, посередине места результатов, как
-  пустой провайдер на TV. Отвергнуто на телефоне: кнопка «искать во всех провайдерах» в пустом состоянии — второй путь к
-  поиску шторки.
-- Клавиатура на кадрах телефона опущена (после Done): страницы клавиатуру телефона не рисуют. Слова — черновики до
-  копирайтера («Search all servers», «No servers found»); «Search in $provider» и «Search by name, protocol or country»
-  уже есть в lib/i18n.
+- The person asked for a search of the servers: the TV Home the list is built from has none. The phone's sheets already search: K10 across every server, K11 inside one provider. The search is taken from there, an F2 search at its own sizes; there is no new component.
+- The phone (LM14, LM20, LM21): under the provider's head, 12 down, an F2 search of 40, «Search in Example VPN», and only inside the open provider, as in K11. Searching the other providers from under the one head is wrong (the person): a field under a provider's name says that it searches in that provider.
+- While the field holds text, Auto and the country strip give their place to the results — as in K11: a flat list of K11 rows (the flag, the name over the protocol, the ★), ordered by ping. Auto is not a match for the query, and a short list leaves the country strip nothing to span. Rejected: keeping the country strip above the results (tabs of countries, one or two of them in view, are noise above three rows); headings for the countries in the results (K11 does not set them; a row's flag names the country).
+- A search across every server on the phone is K10's search, at the top of the providers' sheet (LM15, LM22), 12 above the rows, as in K10. While it holds text, the providers give their place to the results: headings for the countries (an overline and a count, K33) and rows whose second line is the provider's name, then the protocol, as in Favourites (K11, B-0646). A tap on a result chooses the server, shows its provider on the page and closes the sheet.
+- The desktop (LS4, LS8, LS9): an F2 search of 32 at the top of the providers' column, 12 above the tree, across every server. Ctrl+F puts the caret there, and Esc clears it and brings back the open provider's servers. While the field holds text, the results take the place of the head and of the servers on the right — the same country headings and the same rows with a provider as in the phone's sheet; the open provider's branch of countries, in the tree, collapses: the results are not that provider's. A click on a provider in the tree clears the search and opens that provider. The pointer over a result shows the ★ and the ping, as in the list.
+- The placeholder on the desktop is «Search all servers», not K10's «Search by name, protocol or country»: in a column of 176 that one would be cut at «protocol», and «all servers» says the thing the place does not show — that the field is not searching inside the open provider. Rejected: a wider column (the servers would lose width) and a field above both columns (it would split the tree off from the status, and it would speak of the page rather than of the providers).
+- Nothing found (LM21, LS9): K3's title «No servers found», with no text and no button, in the middle of the results' place, as an empty provider on TV. Rejected on the phone: a button to search every provider, in the empty state — a second way into the sheet's search.
+- The keyboard is down on the phone's frames (after Done): the pages do not draw the phone's keyboard. The words are drafts until the copywriter («Search all servers», «No servers found»); «Search in $provider» and «Search by name, protocol or country» are already in lib/i18n.
 
-## Отвергнуто при одобрении (q44–q54)
+## Rejected at approval (q44–q54)
 
-- Способ 2, группы «как у Happ и INCY» (q46): лента сворачиваемых карточек провайдеров без полосы стран — в длинной
-  подписке к стране не прыгнуть, открытые группы отодвигают нижние, а форма главной расходится с TV и планшетом.
-- Полка TV на телефоне, как нарисована сначала: край экрана и затухание резали имена плиток («SecureN…», «avourites»;
-  человек, q42).
-- Полка из целых плиток (q44, A; был LM12): длинное имя всё равно с многоточием, и полка держит самый плотный слой
-  страницы.
-- Имена провайдеров вкладками с переносом на телефоне (q44, B; был LM13): с каждой подпиской на строку больше, и на
-  странице две полосы одного вида — провайдеры и страны.
-- Имя в голове открывает меню F18 на desktop (q45, B; был LS5): провайдеры за кликом, а мыши список на виду удобнее.
-- Имена вкладками с переносом на desktop (q45, C; был LS6): строки над головой растут с каждой подпиской.
-- Полка TV на desktop, как нарисована сначала: прокрутка вбок плоха под мышью и клавиатурой (человек, q42).
-- Вид кнопки A «Орбита» (q52): bg внутри контура — на 56 линия 2 px тонка, и покой, подключённый и ошибка различаются
-  только ею и знаком; «Линза» читается заливкой сразу.
-- Третий столбец провайдеров слева от столбца стран на desktop: серверам осталось бы около 300, имени сервера — около
-  180; полка, листающая страницы стрелками по краям: та же прокрутка вбок, только кнопками.
+- Way 2, groups «as in Happ and INCY» (q46): a run of provider cards that collapse, and no country strip — in a long subscription there is no jump to a country, an open group pushes the ones below it down, and Home's form parts company with TV and with the tablet.
+- The TV shelf on the phone, as it was first drawn: the screen's edge and the fade cut the tiles' names («SecureN…», «avourites»; the person, q42).
+- A shelf of whole tiles (q44, A; it was LM12): a long name still takes an ellipsis, and the shelf holds the densest layer of the page.
+- The providers' names as tabs that wrap, on the phone (q44, B; it was LM13): every subscription adds a line, and the page gets two strips of the one kind — the providers, and the countries.
+- The name in the head opens an F18 menu on the desktop (q45, B; it was LS5): the providers sit behind a click, and with a mouse the list in view is the more convenient.
+- The names as tabs that wrap, on the desktop (q45, C; it was LS6): the lines above the head grow with every subscription.
+- The TV shelf on the desktop, as it was first drawn: scrolling sideways is a poor fit for a mouse and for a keyboard (the person, q42).
+- The button's look A, Orbit (q52): bg inside the contour — at 56 a line of 2 px is thin, and rest, connected and error are told apart only by that line and by the glyph; Lens is read from its fill, at once.
+- A third column, of providers, to the left of the countries' column on the desktop: the servers would keep about 300, and a server's name about 180; a shelf that turns its pages with arrows at the edges is that same sideways scroll, only with buttons.

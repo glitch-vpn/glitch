@@ -349,15 +349,15 @@ function PhoneCell({ width = 390, children }) {
 XP.specs.K42 = () => (
   <Spec>
     <PlayButtonSpecimens />
-    <span style={SPEC_HEAD}>Нижняя панель — пилюля F5 и Play рядом, по центру вместе; на узком экране Play над панелью у правого края</span>
+    <span style={SPEC_HEAD}>Bottom bar — F5 pill and Play centred as a pair; on a narrow screen Play above the bar at the right</span>
     <div style={{ display: 'flex', gap: 24, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-      <PlayBarSpecimen width={390} play="disconnected" caption="390 · не подключено" />
-      <PlayBarSpecimen width={390} play="connected" caption="390 · подключено" />
-      <PlayBarSpecimen width={300} height={192} play="disconnected" narrow caption="300 · узкий: ряд не влезает между полями 16" />
+      <PlayBarSpecimen width={390} play="disconnected" caption="390 · not connected" />
+      <PlayBarSpecimen width={390} play="connected" caption="390 · connected" />
+      <PlayBarSpecimen width={300} height={192} play="disconnected" narrow caption="300 · narrow: row cannot fit the 16 pads" />
     </div>
-    <span style={SPEC_HEAD}>Состояние и выбранный сервер вверху страницы — под шапкой, во всех состояниях с именем</span>
+    <span style={SPEC_HEAD}>State and chosen server at the top — under the header, in every named state</span>
     <SpecGrid
-      columns={['телефон · 390']}
+      columns={['phone · 390']}
       labelWidth={128}
       gap="12px 24px"
       rows={[
@@ -365,21 +365,21 @@ XP.specs.K42 = () => (
         { label: 'idle', cells: [<PhoneCell><PlayStatusHead state="disconnected" /></PhoneCell>] },
         { label: 'connecting', cells: [<PhoneCell><PlayStatusHead state="connecting" /></PhoneCell>] },
         { label: 'connected', cells: [<PhoneCell><PlayStatusHead state="connected" /></PhoneCell>] },
-        { label: 'Auto, узел ещё не назван', cells: [<PhoneCell><PlayStatusHead state="connecting" balancing /></PhoneCell>] },
+        { label: 'Auto, node not named yet', cells: [<PhoneCell><PlayStatusHead state="connecting" balancing /></PhoneCell>] },
         { label: 'error', cells: [<PhoneCell><PlayStatusHead state="error" /></PhoneCell>] },
       ]}
     />
-    <span style={SPEC_HEAD}>Desktop Standard — Play слева от двух строк, таймер в полосе K4</span>
+    <span style={SPEC_HEAD}>Desktop Standard — Play left of two lines, timer in K4 strip</span>
     {playCell(<div style={{ width: 640 }}><PlayStatusHead layout="desktop" state="connected" play={{ state: 'connected' }} /></div>, 'desktop', '16px 24px')}
-    <span style={SPEC_HEAD}>Страны строкой — столбец стран TV, повёрнутый для колонки телефона</span>
+    <span style={SPEC_HEAD}>Countries in a row — TV country column turned for the phone</span>
     <PhoneCell>
       <div style={{ padding: '12px 16px' }}>
         <CountryStrip />
       </div>
     </PhoneCell>
-    <span style={SPEC_HEAD}>Провайдер на телефоне — имя в голове со стрелкой открывает шторку «Choose a provider», под головой поиск внутри провайдера (q44, C) — LM1, LM14, LM15</span>
+    <span style={SPEC_HEAD}>Phone provider — name in the head with an arrow opens F6 sheet «Choose a provider»; under it, search in that provider (q44, C) — LM1, LM14, LM15</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="голова · шторка закрыта">
+      <Specimen caption="head · sheet closed">
         <PhoneCell width={360}>
           <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <TvPaneHead name={<ProviderPickName />} options facts={<span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>12.5 / 20 GB</span>} />
@@ -387,7 +387,7 @@ XP.specs.K42 = () => (
           </div>
         </PhoneCell>
       </Specimen>
-      <Specimen caption="голова · шторка открыта">
+      <Specimen caption="head · sheet open">
         <PhoneCell width={360}>
           <div style={{ padding: 16 }}>
             <TvPaneHead name={<ProviderPickName open />} options facts={<span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>12.5 / 20 GB</span>} />
@@ -395,8 +395,8 @@ XP.specs.K42 = () => (
         </PhoneCell>
       </Specimen>
     </div>
-    <span style={SPEC_HEAD}>Провайдеры на desktop — дерево в левой колонке, страны открытого под ним, поиск по всем серверам вверху (q45, A) — LS1, LS4, LS8</span>
-    <Specimen caption="курсор над SecureNet VPN">
+    <span style={SPEC_HEAD}>Desktop providers — tree in left column, countries of open one under it, search all servers up top (q45, A) — LS1, LS4, LS8</span>
+    <Specimen caption="cursor on SecureNet VPN">
       <PointerCell width={176}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
           <Field type="search" placeholder="Search all servers" style={{ width: 176 }} />
@@ -404,16 +404,16 @@ XP.specs.K42 = () => (
         </div>
       </PointerCell>
     </Specimen>
-    <span style={SPEC_HEAD}>Строка в Settings › Interface — слова-заглушки до копирайтера</span>
+    <span style={SPEC_HEAD}>Row in Settings › Interface — placeholder words until copy</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · выключено">
+      <Specimen caption="phone · off">
         <Stage width={390} padding={16}>
           <SettingsGroup>
             <PlayHomeRow />
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="телефон · включено">
+      <Specimen caption="phone · on">
         <Stage width={390} padding={16}>
           <SettingsGroup>
             <PlayHomeRow on />

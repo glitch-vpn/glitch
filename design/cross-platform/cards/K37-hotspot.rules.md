@@ -1,130 +1,151 @@
-# K37 · Точка доступа Wi-Fi (Windows) — правила под карточкой
+# K37 · Wi-Fi hotspot (Windows) — the rules under the card
 
-## Что это и где включается (B-0486, ЧЕРНОВИК)
+## What it is, and where it turns on (B-0486, DRAFT)
 
-- Только Windows, только desktop. Точка доступа — Windows Mobile Hotspot. Она работает, пока включён её переключатель,
-  что бы ни делал туннель (решение человека, 2026-11-16): смена сервера роняет туннель на миг, и Wi-Fi не должен падать
-  вместе с ним. Туннель поднят — трафик устройств идёт через него и маршрутизацию пользователя, как раньше. Туннеля нет
-  — решает переключатель «Block connections without VPN» на экране: включён (по умолчанию) — Wi-Fi остаётся, интернета
-  нет, трафик устройств сбрасывается; выключен — устройства выходят в интернет напрямую, без VPN.
-- Переключатель «Wi-Fi hotspot» (иконка wifi_tethering) — последняя строка блока режима подключения на вкладке
-  Connection, в simple и в advanced (K15, NS14): под строкой режима, а в режиме прокси — под строкой Proxy. Работает в
-  любом режиме: в Proxy и System proxy туннеля просто нет, и действует тот же переключатель блокировки (NS12, NP35 —
-  тоглер доступен). В строке только тоглер (правило «A setting’s own controls»): имя, пароль, блокировка и устройства —
-  на экране точки доступа. Описания нет: «Wi-Fi hotspot» — термин, а что он делится VPN, говорит место строки.
-- Где Windows точку доступа не даёт, тоглер так же заперт и выключен, причина — второй строкой, несколько слов: нет
-  адаптера Wi-Fi — «No Wi-Fi adapter» (NS15); по возможности тетеринга Windows — «Not supported by the Wi-Fi adapter»,
-  «Turned off by your organization» (групповая политика, NP36), «Not available in this edition of Windows». Причину
-  пишем всегда, как у запертого Auth (K15).
-- Отвергнуто: отдельный блок под блоком режима — блок из одной строки читается как отдельная настройка; строка в блоке
-  настроек подключения advanced — в simple её бы не было; строка со значением и › в дровер — у точки доступа свой экран
-  в навигации, второй вход в те же поля в списке не нужен (так решил человек). Отвергнуто прежнее: точка только при
-  подключённом VPN, запуск и остановка вместе с ним, переключатель заперт в режимах прокси «Only in VPN mode» — при
-  смене сервера Wi-Fi пропадал бы, и его приходилось бы поднимать снова из настроек.
+- Windows only, desktop only. The hotspot is Windows Mobile Hotspot. It runs while its switch is on, whatever
+  the tunnel does (the person's decision, 2026-11-16): a server change drops the tunnel for a moment, and the
+  Wi-Fi must not drop with it. Tunnel up — the devices' traffic goes through it and the user's routing, as
+  before. No tunnel — the «Block connections without VPN» switch on the screen decides: on (the default) — the
+  Wi-Fi stays, there is no internet, and the devices' traffic is dropped; off — the devices go out to the
+  internet directly, with no VPN.
+- The «Wi-Fi hotspot» switch (wifi_tethering) is the last row of the connection-mode block on the Connection
+  tab, in simple and in advanced (K15, NS14): under the mode row, and in proxy mode under the Proxy row. It
+  works in any mode: in Proxy and System proxy there is simply no tunnel, and the same block switch applies
+  (NS12, NP35 — the toggle is available). The row holds only the toggle (the rule «A setting's own controls»):
+  the name, the password, the block and the devices live on the hotspot screen. No description: «Wi-Fi
+  hotspot» is the term, and where the row sits says that it shares the VPN.
+- Where Windows will not give a hotspot, the toggle is locked and off the same way, and the reason is a second
+  line, a few words: no Wi-Fi adapter — «No Wi-Fi adapter» (NS15); by what Windows tethering allows — «Not
+  supported by the Wi-Fi adapter», «Turned off by your organization» (group policy, NP36), «Not available in
+  this edition of Windows». The reason is always written, as with Auth when it is locked (K15).
+- Rejected: its own block under the mode block — a block of one row reads as a separate setting; a row in the
+  advanced connection-settings block — simple would not have it; a row with a value and a › into a drawer —
+  the hotspot has its own screen in the navigation, and a second way into the same fields is not needed (so
+  the person decided). Also rejected, from before: the hotspot only while the VPN is connected, started and
+  stopped with it, the switch locked in the proxy modes as «Only in VPN mode» — a server change would drop the
+  Wi-Fi, and it would have to be started again from Settings.
 
-## Экран (HS1–HS7, HP1, HP2)
+## The screen (HS1–HS7, HP1, HP2)
 
-- Пока переключатель включён, в rail перед Settings — пункт wifi_tethering (K2), в simple и в advanced; он открывает
-  экран. Раскладка — страница настроек: колонка 640 у левого края, отступ 24, блоки F19 через 24; в simple внизу
-  статус-бар, как везде. Заголовка нет, как у Home и Info: место называет пункт rail.
-- Первый блок — сама точка доступа: строка состояния, затем сеть одной строкой-сводкой F19. Строка состояния — «Wi-Fi
-  hotspot» без значка: строки блока начинаются от одного края, а wifi_tethering уже несёт пункт rail (отвергнуто: значок
-  у каждой строки сети — у имени и диапазона нет своего глифа в шрифте, новый вектор ради выравнивания не нужен);
-  состояние второй строкой в своём цвете, как статус K22: «Running» (accent-green-fg: туннель поднят), «Running without
-  internet» (warning-fg: туннеля нет, блокировка включена, HS3), «Running without VPN» (warning-fg: туннеля нет,
-  блокировка выключена), «Starting…» (warning-fg), «Couldn’t start: Wi-Fi is off» (danger-fg). Без туннеля строка
-  состояния говорит, что получают устройства, а не что с VPN: что VPN отключён, видно на Home и в статус-баре, а здесь
-  важно, есть ли у гостей интернет и идёт ли он мимо VPN. Отвергнуто: «Running, VPN is off» — не говорит, что получают
-  устройства; «No internet: VPN is off» — пропадает, что точка работает; значок-предупреждение у состояния — у строки
-  F19 значок цвета подписи, тон несёт слово. Причины — из статуса тетеринга Windows: «Wi-Fi is off», «Wi-Fi adapter is
-  busy», «No Wi-Fi adapter», иначе сообщение, которое Windows даёт со статусом.
-- В конце строки состояния — одно действие состояния, F1 secondary 32 (--control) во всех состояниях: работает — с
-  туннелем или без — «Share Wi-Fi» с qr_code: сеть в эфире, войти в неё можно всегда; запускается — та же кнопка 0.4,
-  чтобы строка не менялась, когда сеть поднимется (секунды: после включения переключателя и после Save в панели сети);
-  не запустилась — «Retry», запускает снова.
-- Переключатель «Block connections without VPN» — третья строка блока, под сетью: F19 40, подпись и тоглер F3, нажатие
-  на всю строку переключает; включён по умолчанию. Включён — пока туннеля нет, устройства держат Wi-Fi без интернета;
-  выключен — выходят напрямую, без VPN; туннель поднят — ни на что не влияет. Тоглер разрешён в строке (правило «A
-  setting’s own controls»); описания нет — подпись говорит сама, а что получают устройства сейчас, пишет строка
-  состояния. Подпись — стандартный термин: так называется тот же переключатель Android для своего устройства (NM50).
-  Отвергнуто: «Kill switch» — в приложении это переключатель устройства (K15, Android), а здесь — гостей точки; строка в
-  Settings › Connection рядом с переключателем точки — у точки свой экран, и все её настройки на нём; выбор из трёх
-  (блокировать, напрямую, выключать точку) — выключать точку при падении туннеля и есть то, от чего отказались;
-  выключено по умолчанию — гость незаметно выйдет мимо VPN при первой же смене сервера.
-- Share Wi-Fi — secondary, не primary (второе ревью человека, 2026-11-16: primary на этом экране слишком громкий). Место
-  прежнее, в конце строки состояния: кнопка делится тем, что сейчас в эфире, и стоит там, где состояние это говорит;
-  слот действия теперь в каждом состоянии одного вида — secondary, как Retry, — и строка не меняет вес, когда точка
-  падает или поднимается. Фокус экрана — сам блок точки доступа: состояние в его цвете и сеть под ним; аберрации на
-  экране нет. Отвергнуто: secondary в конце строки-сводки сети — вся строка-сводка одна цель, кнопка в ней была бы целью
-  в цели; secondary во всю ширину под блоком — на странице настроек таких кнопок нет, и кнопка отрывается от состояния;
-  кнопка в шапке окна — там только ghost-кнопки окна, не действия экрана; QR прямо на экране — квадрат 240 и пароль
-  всегда на виду, в том числе при показе экрана; icon-btn qr_code без слова — действие не читается; Share Wi-Fi и при
-  запуске или ошибке — код вёл бы в сеть, которой нет в эфире.
-- Сеть — один вход, строка-сводка F19 (SettingsGroupFactsRow, второе ревью человека: три строки с тремя › в один дровер
-  читались тремя настройками). Строка на факт: подпись label-s muted-fg в колонке по самой длинной подписи, через 16
-  значение — Network name body 14/20 fg, Password «********» в code 14/20 (целиком пароль читают в Share Wi-Fi или в
-  панели), Band — слово диапазона; строки через 4, padding 12, справа один › по центру строки. Вся строка открывает
-  панель «Wi-Fi network» на этом же экране (HS6); hover surface2 на всю строку (HP1). С одним диапазоном строки Band
-  нет. Длинное имя (32 байта) переносится в своей колонке, не обрезается.
-- Почему сводка: имя, пароль и диапазон меняются вместе в одной панели, и вход у них один; значения не помещались в одну
-  вторую строку («a single Network row» отвергнут в прошлом раунде) — в сводке у каждого своя строка, а › один. Вариант
-  добавлен в карточку F19 и её реплику, на экране не перерисован. Отвергнуто: «Edit» (F1 secondary compact) на строке
-  overline над блоком значений — в системе «Edit» включает режим правки списка на месте (ListEditButton, «Edit / Done»),
-  здесь он открывал бы дровер — одно слово, два смысла; и блок фактов без своей цели не показывал бы hover; три
-  строки-значения F19 без › и одна строка «Change» под ними — четыре строки и лишний уровень; одна строка «Wi-Fi
-  network» со значениями через запятую второй строкой — пароль и диапазон в одну строку не встают, а разделитель-запятая
-  между разными данными запрещён (S2 «Разделители»); колонки «подпись над значением» в одной строке — длинное имя в
-  узкой колонке переносится на три строки, а в немецком подписи шире своих значений. Полей на экране нет (правило «A
-  setting’s own controls», 2026-11-16). Переключателя точки на экране тоже нет: выключить на экране значило бы убрать
-  экран из-под курсора, и у одной настройки было бы два контрола.
-- Отвергнуто прежде и остаётся отвергнутым: заголовок display «Wi-Fi hotspot» над блоком — повторяет пункт rail;
-  карточка SettingCard со статусом в шапке — второй уровень контейнеров; состояние подписью и значок в его цвете — у
-  строки F19 значок всегда цвета подписи.
+- While the switch is on, the rail shows a wifi_tethering item before Settings (K2), in simple and in
+  advanced; it opens the screen. The layout is a settings page: a column of 640 at the left, an inset of 24,
+  F19 blocks 24 apart; in simple, the status bar at the bottom, as everywhere. No title, as on Home and Info:
+  the rail item names the place.
+- The first block is the hotspot itself: a state row, then the network as one F19 facts row. The state row is
+  «Wi-Fi hotspot» with no icon: the block's rows start at one edge, and wifi_tethering already carries the
+  rail item (rejected: an icon on each network line — the name and the band have no glyph of their own in the
+  font, and a new vector just to line them up is not worth it); the state on a second line, in its own colour,
+  like a K22 status: «Running» (accent-green-fg: the tunnel is up), «Running without internet» (warning-fg: no
+  tunnel, the block is on, HS3), «Running without VPN» (warning-fg: no tunnel, the block is off),
+  «Starting…» (warning-fg), «Couldn’t start: Wi-Fi is off» (danger-fg). With no tunnel the state row says what
+  the devices get, not what the VPN is doing: that the VPN is off is on Home and in the status bar, and here
+  what matters is whether the guests have internet and whether it goes around the VPN. Rejected: «Running, VPN is
+  off» — it does not say what the devices get; «No internet: VPN is off» — it loses that the hotspot is
+  running; a warning icon on the state — an F19 row's icon takes the label's colour, and the word carries the
+  tone. The reasons come from Windows' tethering status: «Wi-Fi is off», «Wi-Fi adapter is busy», «No Wi-Fi
+  adapter», otherwise the message Windows gives with the status.
+- At the end of the state row, one action for that state, an F1 secondary 32 (--control), in every state:
+  running — with or without a tunnel — «Share Wi-Fi» with qr_code: the network is on the air, and it can be
+  joined at any time; starting — the same button at 0.4, so the row does not change when the network comes up
+  (a few seconds: after the switch goes on, and after Save in the network panel); it failed to start —
+  «Retry», which starts it again.
+- The «Block connections without VPN» switch is the block's third row, under the network: F19 at 40, a label
+  and an F3 toggle, and a press anywhere on the row switches it; on by default. On — while there is no tunnel
+  the devices keep the Wi-Fi with no internet; off — they go out directly, with no VPN; tunnel up — it changes
+  nothing. A toggle is allowed on the row (the rule «A setting's own controls»); no description — the label
+  says it, and what the devices are getting now is on the state row. The label is the standard term: it is
+  what Android calls the same switch for its own device (NM50). Rejected: «Kill switch» — in the app that is
+  the device's own switch (K15, Android), and here it is the hotspot's guests; a row in Settings › Connection
+  next to the hotspot switch — the hotspot has its own screen, and every setting of it is on that screen; a
+  choice of three (block, direct, turn the hotspot off) — turning the hotspot off when the tunnel drops is the
+  thing already refused; off by default — a guest would slip past the VPN, unnoticed, on the first server change.
+- Share Wi-Fi is secondary, not primary (the person's second review, 2026-11-16: a primary on this screen is
+  too loud). The place is unchanged, at the end of the state row: the button shares what is on the air now,
+  and it stands where the state says that; the action slot is now the same kind in every state — secondary,
+  like Retry — and the row does not change weight when the hotspot drops or comes up. The screen's emphasis is
+  the hotspot block itself: the state in its colour, and the network under it; no aberration on this screen.
+  Rejected: a secondary at the end of the network facts row — the whole facts row is one target, and a button
+  in it would be a target inside a target; a full-width secondary under the block — a settings page has no
+  such button, and it would break away from the state; a button in the window's header — only the window's
+  ghost buttons belong there, not a screen's action; the QR on the screen itself — a square of 240 and the
+  password always in view, including while the screen is being shown; an icon-btn qr_code with no word — the
+  action cannot be read; Share Wi-Fi during start or on an error too — the code would point at a network that
+  is not on the air.
+- The network is one entry, an F19 facts row (SettingsGroupFactsRow; the person's second review: three rows
+  with three › into one drawer read as three settings). One line per fact: the label in label-s muted-fg, in a
+  column as wide as the longest label, then 16, then the value — Network name in body 14/20 fg, Password
+  «********» in code 14/20 (the whole password is read in Share Wi-Fi or in the panel), Band as the band's
+  word; lines 4 apart, padding 12, one › on the right, at the centre of the row. The whole row opens the
+  «Wi-Fi network» panel on this same screen (HS6); hover is surface2 on the whole row (HP1). With a single
+  band there is no Band line. A long name (32 bytes) wraps in its own column and is not cut.
+- Why a facts row: the name, the password and the band change together in one panel, and they have one entry;
+  the values would not fit on a single second line («a single Network row» was rejected last round) — in the
+  facts row each has its own line, and there is one ›. The variant is added on the F19 card and on its
+  replica; it is not redrawn on the screen. Rejected: «Edit» (F1 secondary compact) on an overline above the
+  values — in the system «Edit» turns on editing a list in place (ListEditButton, «Edit / Done»), and here it
+  would open a drawer: one word, two meanings; and a facts block with no target of its own would not show a
+  hover; three F19 value rows with no › and one «Change» row under them — four rows and an extra level; one
+  «Wi-Fi network» row with the values separated by commas on the second line — the password and the band do
+  not fit on one line, and a comma between different data is forbidden (S2 «Separators»); columns of «label
+  above the value» on one row — a long name wraps to three lines in a narrow column, and in German the labels
+  are wider than their values. No fields on the screen (the rule «A setting's own controls», 2026-11-16). No
+  hotspot switch on the screen either: turning it off there would take the screen out from under the pointer,
+  and one setting would have two controls.
+- Rejected before, and it stays rejected: a display title «Wi-Fi hotspot» above the block — it repeats the
+  rail item; a SettingCard with the status in its header — a second level of container; the state as a label
+  with an icon in the state's colour — an F19 row's icon is always the label's colour.
 
-## Панель «Wi-Fi network» (HS6, HP2)
+## The «Wi-Fi network» panel (HS6, HP2)
 
-- Устроена как панель Proxy (ProxySettings, K15): дровер F12 справа над экраном точки доступа (×, Esc, скрим), один блок
-  F19. Network name — строка-значение, под подписью поле F2 app-input во всю строку со строкой сообщения; до 32 байт
-  UTF-8 (кириллица — 2 байта на букву), с 80 % — счётчик байт в строке сообщения, у предела — предупреждение F2, ввод не
-  принимается. Password — строка-значение, поле F2 в code одной строкой, скрыто «********», пока не нажат show; справа в
-  строке подписи visibility, reset (новый пароль в поле) и copy, копию подтверждает сама кнопка. WPA2, от 8 символов:
-  короче — ошибка «At least 8 characters» после потери фокуса; открытой сети нет. Band — сегменты K14 на плашке в конце
-  строки, только диапазоны адаптера.
-- Одна панель на один вход: строка-сводка сети открывает её с фокусом в Network name (HS6); HP2 — пароль уже правят,
-  фокус там. Отвергнуто: панель на каждый факт — имя и пароль, сменённые вместе, были бы двумя панелями и двумя
-  перезапусками.
-- Отличие от Proxy — футер: F1 secondary «Save» во всю ширину, 0.4, пока ничего не изменено и пока у значения ошибка.
-  Работающую точку Windows перезапускает при каждой записи имени, пароля или диапазона, и все устройства отваливаются;
-  Save пишет всё разом, один перезапуск: «Starting…» в строке состояния, устройства подключаются заново, а со сменой
-  пароля — только те, кому дали новый (Share Wi-Fi). Отвергнуто: запись при потере фокуса, как у Proxy, — смена имени и
-  затем пароля перезапустила бы точку дважды. Закрыть без Save (×, Esc, скрим) — правка не применяется, без диалога, как
-  у панели Ping address. Пароль генерируется при первом запуске: 12 строчных букв и цифр без похожих (0 o, 1 l) — его
-  вводят пультом. Имя по умолчанию — «Glitch» и четыре знака, чтобы два компьютера различались.
+- Built like the Proxy panel (ProxySettings, K15): an F12 drawer on the right, over the hotspot screen (×,
+  Esc, the scrim), one F19 block. Network name is a value row: under the label, an F2 app-input the full width
+  of the row, with a message line; up to 32 bytes of UTF-8 (Cyrillic is 2 bytes a letter), from 80% a byte
+  count on the message line, at the limit an F2 warning, and further input is not taken. Password is a value
+  row, an F2 field in code on one line, hidden as «********» until show is pressed; at the right of the label
+  row, visibility, reset (a new password into the field) and copy, and the button itself confirms the copy.
+  WPA2, from 8 characters: shorter, and the error «At least 8 characters» shows once focus leaves; no open
+  network. Band is K14 segments on a plate at the end of the row, and only the adapter's bands.
+- One panel for the one entry: the network facts row opens it with focus in Network name (HS6); HP2 is the
+  password already being edited, focus there. Rejected: a panel per fact — a name and a password changed
+  together would be two panels and two restarts.
+- Where it differs from Proxy is the footer: an F1 secondary «Save», full width, at 0.4 until something has
+  changed and while a value is in error. Windows restarts a running hotspot on every write of the name, the
+  password or the band, and every device drops; Save writes them all at once, one restart: «Starting…» on the
+  state row, the devices connect again, and after a password change only the ones that were given the new one
+  (Share Wi-Fi). Rejected: writing when focus leaves, as Proxy does — a new name and then a new password would
+  restart the hotspot twice. Close without Save (×, Esc, the scrim) and the edit is not applied, with no
+  dialog, as on the Ping address panel. The password is generated on the first start: 12 lowercase letters and
+  digits, with no lookalikes (0 o, 1 l) — it gets typed on a remote. The default name is «Glitch» and four
+  characters, so two computers can be told apart.
 
 ## Share Wi-Fi (HS7)
 
-- «Share Wi-Fi» открывает дровер F12 «Share Wi-Fi» над экраном (×, Esc, скрим; футера нет). Сверху — код K29 (QrCode):
-  240 по центру, тёмные модули на светлой подложке в каждой теме, тихая зона 20. В коде — стандартная строка входа в
-  сеть, которую читает камера телефона: WIFI:T:WPA;S:<имя>;P:<пароль>;; — символы \ ; , : " в имени и пароле
-  экранируются обратной косой.
-- Через 24 — один блок F19: строка-значение Network name — имя body fg; строка-значение Password — пароль целиком в code
-  14/20 fg (на шаг крупнее code-s: его читают с экрана и набирают пультом), с переносом, без обрезки. У каждой copy в
-  конце строки подписи, копию подтверждает сама кнопка (F1 «copied»), без тоста. Подписи к коду нет: квадрат QR говорит
-  сам за себя.
-- Код и пароль показываются только по нажатию и только пока дровер открыт; с экрана уходят камерой, копией или чужим
-  глазом — как ссылка K29. Прежний раунд QR отверг («не просили, телевизор не прочтёт»); человек просит его: телефон
-  гостя входит камерой, телевизор — по имени и паролю под кодом.
+- «Share Wi-Fi» opens an F12 drawer, «Share Wi-Fi», over the screen (×, Esc, the scrim; no footer). At the
+  top, a K29 code (QrCode): 240, centred, dark modules on a light ground in every theme, a quiet zone of 20.
+  The code holds the standard join string a phone camera reads: WIFI:T:WPA;S:<name>;P:<password>;; — the
+  characters \ ; , : " in the name and the password are escaped with a backslash.
+- 24 below, one F19 block: a Network name value row — the name in body fg; a Password value row — the whole
+  password in code 14/20 fg (one step above code-s: it is read off the screen and typed on a remote), wrapping,
+  never cut. Each has copy at the end of its label row, and the button itself confirms the copy (F1
+  «copied»), with no toast. No caption on the code: the QR square says what it is.
+- The code and the password show only on a press, and only while the drawer is open; they leave the screen by
+  a camera, a copy, or someone else's eye — as a K29 link does. The previous round rejected the QR («not
+  asked for; a TV will not read it»); the person wants it: a guest's phone joins by camera, a TV by the name
+  and password under the code.
 
-## Устройства
+## Devices
 
-- DEVICES — overline, в конце его строки «3 of 8» (body-s muted-fg): сколько в сети из 8, по счёту Windows —
-  заблокированное устройство в сети тоже занимает место. Строка устройства — F19 48: devices 16, имя хоста из аренды в
-  row-title («Unnamed device», если имени нет), второй строкой адрес и MAC в code-s двумя слотами через 8, без
-  разделителя; в конце F1 secondary compact «Block». Строка сама ничего не делает и не подсвечивается.
-- Отключить устройство Windows не умеет, поэтому блокировка своя: трафик устройства сбрасывается, оно остаётся в списке
-  после остальных — значок block, второй строкой «Blocked» и MAC — и «Unblock» возвращает его. Список блокировок
-  хранится: заблокированное устройство видно, даже когда его нет в сети, и снова сброшено, когда подключится.
-- Никого нет — одна строка «No devices connected» body muted-fg, без блока (HS2). Без туннеля устройства остаются в сети
-  и в списке со счётом, как обычно (HS3). Точка не в эфире (запускается, не запустилась) — устройств нет: стоят только
-  заблокированные, без счёта, а нет и их — секции нет (HS4, HS5). Отвергнуто: ⋮ с одним пунктом Block — меню из одного
-  пункта; иконка block без слова — у действия, которое отрезает устройство, должно быть имя.
+- DEVICES is an overline, and the end of its row reads «3 of 8» (body-s muted-fg): how many of the 8 are on
+  the network, by Windows' count — a blocked device on the network takes a place too. A device row is an F19
+  of 48: devices at 16, the host name from the lease in row-title («Unnamed device» when there is none), and
+  on the second line the address and the MAC in code-s, two slots 8 apart, no separator; at the end, an F1
+  secondary compact «Block». The row itself does nothing and does not highlight.
+- Windows cannot disconnect a device, so the block is ours: the device's traffic is dropped and it stays in
+  the list after the others — a block icon, and on the second line «Blocked» and the MAC — and «Unblock»
+  brings it back. The block list is kept: a blocked device stays visible even off the network, and is dropped
+  again when it connects.
+- Nobody there — one row, «No devices connected», body muted-fg, and no block (HS2). With no tunnel the
+  devices stay on the network and in the list, with the count, as usual (HS3). While the hotspot is not on
+  the air (starting, or it did not start) there are no devices: only blocked ones stand, with no count, and if
+  there are none of those either, the section is absent (HS4, HS5). Rejected: a ⋮ whose only item is Block —
+  a menu of one item; a block icon with no word — an action that cuts a device off has to have a name.

@@ -1,200 +1,220 @@
 # K32 · Android TV, the shell and the focus language — the rules under the card
 Status: approved 2026-12-03 B-0610
 
-## Масштаб и сетка
+## Scale and grid
 
-- У TV нет указателя и нет касания, поэтому сцена TV — десктопный охват токенов (--control 32, строка списка 48,
-  F19-строка 40), умноженный на 1.25 (TV_SCALE): тело 14 читается как 17.5 dp, строка 48 — 60 dp. Ни одного нового
-  размера: компоненты карточек стоят на экране как есть. Холст 960 × 540 dp; безопасная зона 48 dp по бокам и 27 dp
-  сверху и снизу — в ней весь контент, за её краем только скрим и срезанная плитка полки, которая уходит к краю
-  экрана, как ряд стримингового приложения (K33).
-- Каждая страница стоит на одной сетке: колонка lead 244 слева и колонка main справа, 24 между ними. В lead сверху
-  логотип и под ним навигация, оба по центру колонки — на оси маскота; под ними то, что у страницы своё: маскот на
-  Home, разделы в Settings, строки Logs и Routing Inspector в Info. Main начинается с верха безопасной зоны: полка,
-  строки раздела, карточка соединения. Навигация в одном месте на всех страницах; ← из main всегда попадает в lead.
-- Не показано и решает кодирование: Flutter на TV берёт devicePixelRatio системы (2.0 на 1080p, 1.33 у палки),
-  TV_SCALE — логическое увеличение поверх него.
+- TV has no pointer and no touch, so the stage is the desktop scope of the tokens (--control 32, list row 48,
+  F19 row 40) × 1.25 (TV_SCALE): body 14 reads as 17.5 dp, a 48 row as 60 dp. No new size: the cards'
+  components sit on screen as they are. Canvas 960 × 540 dp; safe area 48 dp on the sides and 27 dp top and
+  bottom — all content inside; past the edge only the scrim and a clipped shelf tile running to the screen
+  edge, like a streaming row (K33).
+- Every page stands on one grid: lead 244 on the left, main on the right, 24 between. In lead, the logo and
+  under it the navigation, both centred on the column — on the mascot's axis; under them, what the page
+  owns: the mascot on Home, sections in Settings, the Logs and Routing Inspector rows in Info. Main starts
+  at the top of the safe area: the shelf, a section's rows, the connection card. Navigation is in one place
+  on every page; ← from main always lands in lead.
+- Not drawn, and code settles it: Flutter on TV takes the system's devicePixelRatio (2.0 at 1080p, 1.33 on
+  the stick); TV_SCALE is a logical scale on top.
 
-## Фокус
+## Focus
 
-- Фокус на экране всегда один и никогда не пропадает: после любого действия он на живом элементе того же экрана
-  (закрыли экран — на элементе, который его открыл). Кольцо — кольцо F1 (токен focus, в каждой теме strong-muted)
-  толщиной --focus-width = 2, то есть 2.5 dp, вплотную к краю элемента и снаружи (offset 0): между кольцом и текстом —
-  собственный отступ строки или плитки, 12. Строка и плитка в фокусе ещё и поднимают заливку на ступень (surface2) —
-  фокус читается дважды и при тонком кольце (решение человека 2026-12-01, B-0592, вариант B).
-- Растёт только плитка полки (K33): в фокусе 1.04, 172 × 72 становится 179 × 75, поверх зазора — соседи не двигаются,
-  ряд не перестраивается. Масштаб приходит и уходит за 200 мс на общей кривой (cubic-bezier(.32,.72,0,1)) вместе с
-  кольцом; с Reduce motion (K40) и при выключенных системных анимациях (шкала 0) масштаба нет — кольцо и заливка сразу.
-  Строки, кнопки, сегменты, навигация и кнопка питания не растут: строка широкая (до 423 в main), 1.04 дало бы ей 8.5 с
-  каждой стороны, а строки разной ширины «дышат» по-разному.
-- Кольцо не срезается никогда: каждый прокручиваемый блок отступает на 6 (FOCUS_ROOM), и в него входят кольцо 2 и рост
-  плитки — 3.4 сбоку и 1.4 сверху и снизу, 5.4 из 6. Первая плитка у левого края main (TV104) выходит в зазор 24 к lead
-  на 5.4; последняя — плитка Add — у правого края main (TV105): клип ряда уходит к краю экрана, за безопасную зону.
-  Логи и Inspector сохраняют раскладку (человек, 2026-11-30): их строки не растут, меняется только кольцо, как везде.
-- Цвет кольца — strong-muted, нейтральный, а не accent-blue-fg (решение с человеком после ревью на палке, 16.11.2026):
-  на выключенном VPN синее кольцо лежало вокруг синей рамки визора (brand-blue) и фокус не читался — первое, что видит
-  человек, включив TV-приложение. Нейтральное кольцо отделено от всех четырёх рамок визора, от синей заливки активного
-  пункта навигации, от залитого сегмента и от primary, в тёмной и в светлых темах. strong-muted, а не fg — решение
-  человека (17.11.2026): кольцо на тон легче текста строки и плитки и не спорит с ним, а на surface2 строки в фокусе и
-  на surface3 открытой плитки оно не ниже 8:1 в каждой теме; в тёмной теме оно и так читается белым, как у Google TV;
-  у визора его держит пояс bg (ниже). Отвергнуто: синее кольцо с подложкой bg в зазоре (кольцо видно, но синее на синем
-  остаётся одним пятном с трёх метров); кольцо в цвете рамки текущего состояния (у каждого состояния свой фокус, а
-  зелёный и розовый уже значат «подключено» и «ошибка»).
-- Маскот: кольцо по форме визора (F4 focus), а не прямоугольник вокруг пса; визор и есть кнопка. У пульта нет hover,
-  поэтому фокус маскота на TV берёт поведение hover F4 вместе с кольцом: рамка переливается brand-blue → gold → pink →
-  green за 3s, пока фокус стоит на маскоте, а подпись даёт glitch-тень 0.3s в момент прихода фокуса. Перелив —
-  единственное движение фокуса на Home в покое, поэтому глаз находит фокус сразу, даже когда кольцо мелкое для комнаты.
-  Отвергнуто: glitch подписи по кругу (дёргающееся слово на экране, на который смотрят долго). На планшете (K36) фокуса
-  нет, у клавиатуры только кольцо.
-- Кольцо визора — той же толщины 2, что у всего TV, и стоит в поясе bg (F4): зазор 3 между рамкой и кольцом и полоса 2
-  снаружи закрашены bg поверх пса, кольцо в два тона, как фокус Windows. Пояс и есть его зазор, поэтому вплотную к рамке
-  оно не ложится. На подключённом псе тёмной темы живой арт — fg, а кольцо strong-muted — тон рядом (1.5:1), и без пояса
-  светлое кольцо сливается со светлыми полосами арта: на палке фокус там выдавал только перелив рамки (17.11.2026). Арт
-  остаётся fg и за кольцом не идёт (F4): он знак «подключено» на каждом экране, а не только под фокусом. Пояс тот же во
-  всех состояниях и темах и на десктопе с клавиатурой. Отвергнуто (подробно в F4): маска арта под кольцом — живой слой
-  тогда должен знать о фокусе; пояс только снаружи — во внутреннем зазоре остаются белые полосы; пояс только у
-  подключённого в тёмной теме — два вида одного кольца; кольцо визора толще остальных, 3, как было, — две толщины у
-  одного фокуса, а светлое на светлом сливается при любой толщине. Пояс только у маскота: кольцо F1 на строках, плитках
-  и кнопках стоит на поверхности контейнера, не на арте в fg.
-- Кнопка питания Reduce motion (K40): кольцо 2, но в 2 от круглого контура (--focus-offset-round), как визор в своём
-  поясе: вплотную кольцо focus ложится на цветной контур состояния и читается как его утолщение, а не как фокус.
-- Навигация: кольцо вокруг пункта, и пункт в фокусе называет себя (F5 focus). Кнопка, icon-btn и сегмент: кольцо F1
-  вплотную. Списки держат 8 между строками. Отвергнуто: кольцо по краю строки изнутри — оно прижимается к тексту.
+- One focus, always, and it never vanishes: after any action it sits on a live element of that screen (a
+  closed screen — on the element that opened it). The ring is F1's (token focus, strong-muted in every theme)
+  at --focus-width = 2, so 2.5 dp, flush outside the edge (offset 0): between the ring and the text, the row's
+  or tile's own padding, 12. A focused row or tile also lifts its fill one step (surface2) — focus reads twice,
+  thin ring included (the person's decision, 2026-12-01, B-0592, option B).
+- Only a shelf tile grows (K33): at focus 1.04, 172 × 72 becomes 179 × 75, over the gap — neighbours stay,
+  the row does not reflow. Scale comes and goes in 200 ms on the shared curve (cubic-bezier(.32,.72,0,1)) with
+  the ring; under Reduce motion (K40) and with system animations off (duration scale 0) there is no scale —
+  ring and fill snap. Rows, buttons, segments, navigation and the power button do not grow: a row is wide (up
+  to 423 in main), 1.04 would add 8.5 each side, and rows of unequal width would move by different amounts.
+- The ring is never clipped: every scroller insets by 6 (FOCUS_ROOM), which holds the ring of 2 and the tile's
+  growth — 3.4 at the side and 1.4 top and bottom, 5.4 of the 6. The first tile at main's left edge (TV104)
+  runs 5.4 into the gutter of 24 toward lead; the last, the Add tile, sits at main's right edge (TV105): the
+  row's clip runs on to the screen edge, past the safe area. Logs and the Inspector keep their layout (the
+  person, 2026-11-30): their rows do not grow, only the ring changes, as everywhere.
+- The ring is strong-muted, neutral, not accent-blue-fg (settled with the person after a review on the stick,
+  16.11.2026): with the VPN off a blue ring sat on the visor's blue frame (brand-blue) and focus did not read —
+  the first thing seen on opening the TV app. A neutral ring stands clear of all four visor frames, of the
+  active nav item's blue fill, of a filled segment and of primary, in the dark theme and the light ones.
+  strong-muted, not fg — the person's decision (17.11.2026): the ring is a step lighter than a row's and a
+  tile's text and does not argue with it, and on a focused row's surface2 and an open tile's surface3 it is
+  at least 8:1 in every theme; in the dark theme it already reads white, as on Google TV; the visor holds it
+  with a bg halo (below). Rejected: a blue ring with a bg backing in the gap (the ring shows, but blue on blue
+  stays one blot from three metres); a ring in the current frame's colour (each state its own focus, and green
+  and pink already mean connected and an error).
+- Mascot: the ring follows the visor (F4 focus), not a box round the dog; the visor is the button. A remote
+  has no hover, so the mascot's focus on TV takes F4's hover with the ring: the frame shifts brand-blue →
+  gold → pink → green over 3s while focus stays on the mascot, and the label gives a glitch shadow of 0.3s as
+  focus arrives. That shift is the only focus motion on Home at rest, so the eye finds focus at once, even when
+  the ring is small for the room. Rejected: the label glitching on a loop (a twitching word on a screen watched
+  for a long time). On the tablet (K36) there is no focus; a keyboard has only the ring.
+- The visor's ring is the same thickness 2 as the rest of TV, and stands in a bg halo (F4): the gap of 3
+  between frame and ring, and a band of 2 outside, are painted bg over the dog, the ring in two tones, as
+  Windows draws focus. The halo is its gap, so the ring does not lie flush on the frame. On the connected dog
+  of the dark theme the live art is fg and the ring is strong-muted, a step apart (1.5:1), and without the halo
+  a light ring merges with the art's light bands: on the stick, focus there showed only as the frame's shift
+  (17.11.2026). The art stays fg and does not run under the ring (F4): it is the connected sign on every
+  screen, not only under focus. The halo is the same in every state and theme, and on the desktop with a
+  keyboard. Rejected (in full in F4): masking the art under the ring — the live layer would have to know about
+  focus; a halo only outside — white bands remain in the inner gap; a halo only on the connected dog in the
+  dark theme — two looks for one ring; a visor ring thicker than the rest, 3, as it was — two thicknesses for
+  one focus, and light on light merges at any thickness. The halo is only the mascot's: F1's ring on rows,
+  tiles and buttons stands on the container's surface, not on fg art.
+- Reduce motion's power button (K40): ring 2, but 2 clear of the round contour (--focus-offset-round), as the
+  visor in its halo: flush, the focus ring lies on the state's coloured contour and reads as a thickening, not
+  as focus.
+- Navigation: a ring round the item, and a focused item names itself (F5 focus). A button, an icon-btn and a
+  segment: F1's ring flush. Lists keep 8 between rows. Rejected: a ring on the inside edge of a row — it
+  presses against the text.
 
-## Выбор фокуса (B-0592, 2026-12-01)
+## The focus choice (B-0592, 2026-12-01)
 
-- Человек (2026-11-30, Google TV на 55"): у Google TV элементы в покое без обводки, а в фокусе слегка растут и получают
-  белую обводку вплотную к краю; наше кольцо стояло в 2 от элемента толщиной 3 (3.75 dp) и читалось тяжелее. Сравнивали
-  на плитке, строке, кнопке и кнопке питания три оси: зазор (2 или 0), толщину (3 или 2) и масштаб (нет, только плитка,
-  всё). Человек выбрал B (2026-12-01, q39): вплотную, 2, растёт только плитка, 1.04; кнопка питания держит зазор 2.
-  Срезы краем колонки при ×1.06 и ×1.1 (на карточке) в приложении быть не должны — отсюда TV104 и TV105 с фокусом на
-  первой и последней плитке у краёв колонки, кольцо целое.
-- Отвергнуто: A, как было, — кольцо 3 в 2 от края, без масштаба: зазор при заливке surface2 читался вторым контуром,
-  а 3.75 dp тяжелее 3 dp обводки Google TV.
-- Отвергнуто: C, вплотную, 3, растёт всё в фокусе на 1.04 — строка во всю колонку выходит за клип 6 с обоих концов
-  (8.5 и кольцо 3 сбоку), кнопка в ряду наезжает на соседнюю, кольцо 3 вплотную на кнопке питания сливается с
-  контуром; рост каждого элемента на пути D-pad — постоянное движение на экране, который смотрят долго.
-- Отвергнуто: D, вплотную, 2, без масштаба — спокойнее, но главная разница с Google TV, которую заметил человек, рост
-  карточки в фокусе, не появляется; кольцо вплотную у кнопки питания — как в C.
-- Отвергнуто: масштаб 1.06 — 5.2 и кольцо 2, 7.2, не входят в клип 6 у края main, кольцо первой плитки срезано слева
-  (нужен был бы FOCUS_ROOM 8 во всех скроллерах), до соседа 4.8. Масштаб 1.1, как у карточки Material для TV, — 8.6 и
-  кольцо 2, 10.6: кольцо срезано, до соседа 1.4, плитки почти касаются; у Google TV карточки крупнее и зазоры шире.
-- Отвергнуто: заливка вместо кольца, как у строк настроек Google TV (светлая плашка, тёмный текст) — цвета пинга,
-  протокола и флага на светлой плашке теряют контраст, и строка в фокусе перестала бы быть той же строкой; белое кольцо
-  (fg) вместо focus — решено с человеком 2026-11-17; увеличение 1.05 при фокусе на всём, как в Leanback, — строки
-  разной ширины «дышат».
+- The person (2026-11-30, Google TV on a 55"): Google TV's elements rest with no stroke, and in focus grow a
+  little and take a white stroke flush to the edge; our ring stood 2 off the element at thickness 3 (3.75 dp)
+  and read heavier. Compared on a tile, a row, a button and the power button, three axes: gap (2 or 0),
+  thickness (3 or 2) and scale (none, tile only, everything). The person chose B (2026-12-01, q39): flush, 2,
+  only the tile grows, 1.04; the power button keeps a gap of 2. Clipping at a column's edge at ×1.06 and ×1.1
+  (on the card) must not happen in the app — hence TV104 and TV105, focus on the first and last tile at the
+  column's edges, the ring whole.
+- Rejected: A, as it was — ring 3 at 2 from the edge, no scale: the gap on a surface2 fill read as a second
+  contour, and 3.75 dp is heavier than Google TV's 3 dp stroke.
+- Rejected: C, flush, 3, everything in focus grows to 1.04 — a full-column row leaves the clip of 6 at both
+  ends (8.5 and a ring of 3 at the side), a button in a row overlaps its neighbour, a ring of 3 flush on the
+  power button merges with the contour; every element growing along a D-pad path is constant motion on a
+  screen watched for a long time.
+- Rejected: D, flush, 2, no scale — calmer, but the main difference from Google TV that the person noticed, a
+  card growing in focus, does not appear; a ring flush on the power button — as in C.
+- Rejected: scale 1.06 — 5.2 plus a ring of 2 is 7.2, which does not fit the clip of 6 at main's edge, so the
+  first tile's ring is clipped on the left (FOCUS_ROOM would have to be 8 in every scroller), 4.8 to the
+  neighbour. Scale 1.1, as a Material card for TV — 8.6 plus a ring of 2 is 10.6: the ring is clipped, 1.4 to
+  the neighbour, tiles nearly touch; Google TV's cards are larger and its gaps wider.
+- Rejected: a fill instead of a ring, as Google TV's settings rows (a light plate, dark text) — ping, protocol
+  and flag colours lose contrast on a light plate, and a focused row would stop being the same row; a white
+  ring (fg) instead of focus — settled with the person on 2026-11-17; a 1.05 grow on everything in focus, as
+  in Leanback — rows of unequal width move by different amounts.
 
-## Навигация
+## Navigation
 
-- Выбрано: таблетка F5 в колонке lead, по центру под логотипом и над маскотом — логотип, навигация и маскот стоят на
-  одной оси. Main не отдаёт навигации ничего: полка начинается с верха, и на Home в покое (TV1, TV4, TV8) под головой
-  видны Auto и два сервера целиком — было Auto и один, второй срезался. Навигация не уезжает со списком: она в другой
-  колонке.
-- В lead таблетка называет один пункт (F5 labelFollowsFocus): в покое — активный; пока D-pad в таблетке — тот, на
-  котором фокус, с кольцом, а активный держит синюю заливку и значок. Так таблетка не шире одной подписи: 164 +
-  подпись, самая длинная — «Настройки», около 230; lead 244 (было 200), main около 423. Две подписи сразу («Главная» и
-  «Настройки») дали бы около 280.
-- Таблетка ниже визора: F5 compact — 40 (50 dp), поле 4, пункт 32, значок 20, подпись label-s (15 dp); визор маскота D
-  140 — 59 (74 dp). Навигация не должна перевешивать главное действие, а таблетка 56 была выше визора. Высота, что она
-  отдала, вернулась маскоту: D 140 (было 128). Отвергнуто: таблетка 44 с полем 6 — кольцо пункта всё равно ложится на
-  её край, а она выше; пункт 28 со значком 16 — с трёх метров мелко.
-- D-pad: с маскота ↑ — на таблетку (активный пункт), ↓ с таблетки — на маскота; ←→ по пунктам; → с последнего пункта —
-  на полку (открытая плитка); ↑ с полки — на таблетку, как раньше ↑ с полки вело на навигацию над ней; ← с первой
-  плитки — на маскота. На Settings и Info ↑ с первого раздела или строки lead и с первой строки main — на таблетку. OK
-  или ↓ — на страницу.
-- Отвергнуто: (a) таблетка меньше на прежнем месте над main — пункт 40 и поле 8 часть F5, самая тесная таблетка 40
-  освобождает 16, а строке сервера нужно 56 (48 и 8 между строками): лишняя строка не встаёт, а логотип так и стоит не
-  на оси маскота; таблетка над main, как было, — 72 высоты у списка; рейка, что раскрывается в подписи, — лишняя
-  панель и скрим ради трёх пунктов; боковое меню Leanback — то же; три кнопки без подписей — с трёх метров значок без
-  слова не читается.
+- Chosen: an F5 pill in the lead column, centred under the logo and above the mascot — logo, navigation and
+  mascot on one axis. Main gives the navigation nothing: the shelf starts at the top, and on Home at rest
+  (TV1, TV4, TV8) Auto and two servers show whole under the head — it was Auto and one, the second clipped.
+  The navigation does not scroll away with the list: it is in the other column.
+- In lead the pill names one item (F5 labelFollowsFocus): at rest, the active one; while the D-pad is in the
+  pill, the one that holds focus, with the ring, and the active one keeps the blue fill and the glyph. So the
+  pill is no wider than one label: 164 plus the label, the longest «Настройки», about 230; lead 244 (was 200),
+  main about 423. Two labels at once («Главная» and «Настройки») would be about 280.
+- The pill sits under the visor: F5 compact — 40 (50 dp), padding 4, item 32, glyph 20, label label-s (15 dp);
+  the mascot's visor at D 140 is 59 (74 dp). Navigation must not outweigh the main action, and a pill of 56
+  stood taller than the visor. The height it gave back went to the mascot: D 140 (was 128). Rejected: a pill
+  of 44 with padding 6 — the item's ring still lands on its edge, and it is taller; an item of 28 with a glyph
+  of 16 — small from three metres.
+- D-pad: from the mascot ↑ to the pill (the active item), ↓ from the pill to the mascot; ←→ along the items;
+  → from the last item to the shelf (the open tile); ↑ from the shelf to the pill, as ↑ from the shelf used to
+  reach the navigation above it; ← from the first tile to the mascot. On Settings and Info, ↑ from the first
+  section or lead row and from the first main row goes to the pill. OK or ↓ enters the page.
+- Rejected: (a) a smaller pill in the old place above main — item 40 and padding 8 are part of F5, the tightest
+  pill of 40 frees 16, and a server row needs 56 (48 and 8 between rows): an extra row does not fit, and the
+  logo still misses the mascot's axis; the pill above main, as it was — 72 of height taken from the list; a
+  rail that expands into labels — an extra panel and a scrim for three items; a Leanback side menu — the same;
+  three buttons with no labels — from three metres a glyph without a word does not read.
 
-## Выход с экрана
+## Leaving a screen
 
-- Выбрано: кнопка назад в полосе экрана. Страницы (Home, Info, Settings) — вкладки навигации; всё, что открывается с
-  них (способы добавить, связь, логи, Inspector, Split tunneling и Proxy, шаги диагностики), — экран, кроме выбора настройки, что открывается на месте в своём разделе (K35), и его полоса держит
-  места страницы: где на странице логотип — кнопка назад, F1 secondary с arrow_back и именем страницы, куда ведёт Back
-  («Info», «Settings», «Home»), у левого края lead: под ней нет маскота, на чьей оси стоят логотип и навигация, и она
-  начинает строку, как содержимое под ней; в начале main — заголовок экрана в display; справа — действия экрана (Send,
-  Stop). Спускаясь на уровень, полоса меняет, что говорит, а не где: «где я» — заголовок, «как вверх» — слово на
-  кнопке. Полоса не уезжает со списком: больше ничто не говорит, где ты.
-- Пульт: экран открывается с фокусом на содержимом, не на кнопке назад; ↑ с верха содержимого — в полосу на кнопку
-  назад, → по действиям. OK на ней — то же, что Back пульта (и так же спрашивает «Stop adding?» или «Discard the
-  report?»). Своей Cancel у экранов связи нет: её место — кнопка назад, и когда на экране больше нечего выбрать, фокус
-  стоит на ней (TV19, TV29, TV30). Имя — короткое имя страницы, влезает в lead 244, около 20 знаков кириллицы:
-  копирайтер даёт короткую форму («Добавление» вместо «Добавить конфигурацию»).
-- Отвергнуто: хлебные крошки, где фокус встаёт на каждую крошку, — глубина TV не больше трёх, каждая крошка — лишняя
-  остановка D-pad по пути к содержимому, а «Settings › About › Diagnostics» не влезает по-немецки; навигация F5,
-  оставленная на экранах, — она отвечает «какая вкладка», а не «куда вверх»: на Logs активным был бы Info, выход
-  читался бы как переход по вкладке, и 56 высоты ушли бы у списка; одна icon-btn ← без слова — с трёх метров значок
-  без подписи не читается (то же, что у навигации); подсказка «Back» внизу экрана — не фокусируется и говорит о кнопке
-  пульта, которую человек и так не нашёл.
+- Chosen: a back button in the screen's band. Pages (Home, Info, Settings) are navigation tabs; everything
+  opened from them (ways to add, the link, logs, the Inspector, Split tunneling and Proxy, the diagnostics
+  steps) is a screen, except a setting's choice that opens in place in its section (K35), and its band keeps
+  the page's places: where a page has the logo — the back button, F1 secondary with arrow_back and the name of
+  the page Back leads to («Info», «Settings», «Home»), at the left edge of lead — no mascot under it, the axis
+  the logo and the navigation stand on — and it starts the row, as the content under it does; at the start of main
+  — the screen's title in display; at the right — the screen's actions (Send, Stop). Going down a level changes
+  what the band says, not where: where you are is the title, the way up is the word on the button. The band
+  does not scroll away: nothing else says where you are.
+- The remote: a screen opens with focus on its content, not the back button; ↑ from the top of the content
+  lands on the back button in the band, → along the actions. OK on it is what the remote's Back does (and asks
+  «Stop adding?» or «Discard the report?» the same way). Link screens have no Cancel of their own: its place is
+  the back button, and when nothing is left to choose, focus stands on it (TV19, TV29, TV30). The name is the
+  page's short name and fits in lead 244, about 20 Cyrillic characters: the copywriter gives a short form
+  («Добавление» instead of «Добавить конфигурацию»).
+- Rejected: breadcrumbs, focus on each crumb — TV is at most three deep, each crumb is an extra D-pad stop on
+  the way to the content, and «Settings › About › Diagnostics» does not fit in German; F5 navigation left on
+  screens — it answers which tab, not the way up: on Logs the active item would be Info, leaving would read as
+  a tab change, and 56 of height would leave the list; one icon-btn ← with no word — from three metres a glyph
+  without a label does not read (the same as the navigation); a «Back» hint at the bottom — it takes no focus
+  and names a remote key the person had already failed to find.
 
-## Длинный заголовок полосы (B-0583)
+## A long band title (B-0583)
 
-- Выбрано: заголовок экрана всегда начинается у края main — 383 на холсте 960 × 540, на оси содержимого экранов с
-  main (Language, DNS, лицензии) — в роли display набора, 20/28 500 (25 px на TV). Его место — от 383 до начала
-  действий минус 30: без действий 529, с Send 342 по-русски («Отправить», кнопка 157) и 375 по-немецки («Senden», 124).
-  Каждый заголовок приложения влезает в одну строку на всех шести языках. Замеры на 960 × 540: TV36 «Инспектор
-  маршрутов» 289 из 342, «Routing-Inspektor» 227 из 375, «Yönlendirme denetimi» 265, «Inspector de rutas» 234; без
-  действий самые длинные — «Отправить на другое устройство» 422 из 529 (с кнопкой назад «Инспектор маршрутов», 262,
-  когда отправляют из Inspector), «Получить с другого устройства» 402, «Von anderem Gerät empfangen» 385, «Раздельное
-  туннелирование» 372, «Recibir desde otro dispositivo» 364.
-- На палке «Инспектор маршрутов» резался не из-за полосы: код рисует display как Tektur 24/32 600, а не 20/28 500
-  набора, и при 30 px и 600 строка около 357 при месте 344. Это расхождение кода с набором (display и шрифт Tektur 500,
-  которого нет в ассетах приложения), его чинит tokens-sync, а не правило полосы.
-- Когда заголовок всё же длиннее места — имя из данных (провайдер на TV63, пакет лицензии на TV41) или строка, что
-  появится позже, — он переносится на вторую строку на том же месте. Две строки display — 2 × 28 = 56 — ровно высота
-  полосы: полоса не растёт, содержимое под ней не сдвигается, кнопка назад и действия стоят по центру полосы. Слово без
-  пробелов (имя пакета) рвётся на любом знаке. После второй строки — многоточие. Так же ведут себя голова открытой
-  плитки (K33) и заголовки шторки, дровера и диалога: две строки, потом обрез.
-- Отвергнуто: (a) заголовок сразу после кнопки назад — он уходит с края main, на экранах с main отрывается от
-  содержимого под ним, а его начало прыгает от экрана к экрану и от языка к языку вслед за словом на кнопке: полоса
-  перестаёт держать места страницы; 200 px, что это даёт, не нужны ни одной строке приложения. (b) ступень меньше для
-  длинного (title 16/24) — у одной роли два кегля, вес заголовка зависит от языка, а 20 dp с трёх метров мелко; в наборе
-  одна роль — один стиль. (c) многоточие в одну строку, как было, — заголовок отвечает «где я», обрезанный не отвечает.
-  (d) бегущая строка — на заголовке не бывает фокуса, а бег без фокуса — движение на экране, на который смотрят долго
-  (бег только под D-pad, «Длинное имя»). (e) ужать или убрать действия — F1 не режет свою подпись, а Send и Stop —
-  действия экрана.
+- Chosen: a screen title always starts at main's edge — 383 on the 960 × 540 canvas, on the axis of screens
+  with a main (Language, DNS, licences) — in the type's display role, 20/28 500 (25 px on TV). Its place is
+  from 383 to the actions, minus 30: no actions, 529; with Send, 342 in Russian («Отправить», a button of 157)
+  and 375 in German («Senden», 124). Every title the app ships fits one line in all six locales. Measured on
+  960 × 540: TV36 «Инспектор маршрутов» 289 of 342, «Routing-Inspektor» 227 of 375, «Yönlendirme denetimi»
+  265, «Inspector de rutas» 234; with no actions the longest are «Отправить на другое устройство» 422 of 529
+  (back button «Инспектор маршрутов», 262, when sending from the Inspector), «Получить с другого устройства»
+  402, «Von anderem Gerät empfangen» 385, «Раздельное туннелирование» 372, «Recibir desde otro dispositivo»
+  364.
+- On the stick «Инспектор маршрутов» was clipped for another reason: code draws display as Tektur 24/32 600,
+  not the type's 20/28 500, and at 30 px and 600 the line is about 357 in a place of 344. Code diverging from
+  the type (display, and a Tektur 500 the app's assets lack); tokens-sync fixes it, not a band rule.
+- When a title is still longer than its place — a name from data (a provider on TV63, a licence package on
+  TV41) or a string that appears later — it wraps to a second line in the same place. Two display lines are
+  2 × 28 = 56, the band's height exactly: the band does not grow, what is under it does not shift, the back
+  button and the actions stay centred on the band. A word with no spaces breaks at any character. Past the
+  second line, an ellipsis. The open tile's head (K33) and the titles of a sheet, a drawer and a dialog do
+  the same: two lines, then a cut.
+- Rejected: (a) the title right after the back button — it leaves main's edge, breaks from the content under
+  it on screens with a main, and its start jumps from screen to screen and language to language after the word
+  on the button: the band stops keeping the page's places; the 200 px this frees no string needs. (b) a smaller
+  step for a long one (title 16/24) — one role, two sizes, the title's weight depends on the language, and 20
+  dp is small from three metres; in the type, one role is one style. (c) an ellipsis on one line, as it was —
+  the title answers where you are, and a cut one does not. (d) a marquee — a title never holds focus, and a
+  run with no focus is motion on a screen watched for a long time (a run only under the D-pad, A long name).
+  (e) squeezing or dropping the actions — F1 does not cut its label, and Send and Stop are the screen's actions.
 
-## Back и пульт
+## Back and the remote
 
-- Back — на один уровень вверх, всегда. На Home цепочка одна: из списка, столбца стран и головы — на полку (полоса
-  разворачивается, фокус на открытой плитке, список снова с начала, TV8); с полки — на маскота; с маскота — диалог
-  выхода. Навигация в эту цепочку не входит: она выбирает страницу, а не уровень Home; Back с неё — на маскота. На
-  Settings и Info: из main — на раздел или строку в lead, оттуда — на навигацию, с неё — Home на маскота; с экрана —
-  туда, откуда открыли, с фокусом на том, что открыло; кнопка назад в полосе экрана делает то же. С маскота на Home
-  Back открывает F13 «Exit Glitch?»: Cancel (фокус по умолчанию) и Exit; тело «The VPN stays on.», когда туннель
-  поднят. Второй Back подряд — это Cancel.
-- OK — основное действие. Play/Pause — Ping all открытой плитки; CH+ и CH− (⏩ ⏪) — следующая и предыдущая страна. Что
-  делается со строкой часто, стоит в ней кнопками (★, пинг); остальное, что телефон делает со своим сервером и с
-  провайдером, — в меню, которое открывает долгий OK на строке или плитке, а где у пульта есть клавиша Menu — и она
-  (K33, «Опции и удаление»). Видимой ⋮ на TV нет. D-pad-порядок написан над каждым кадром.
-- Во время подключения (человек, 2026-12-03, q82, B-0610): OK на Connect останавливает попытку, на каждом виде (маскот,
-  Power Comet), как нажатие на телефоне и клик на desktop; фокус на маскоте играет hover F4 поверх лоадера, как в
-  каждом состоянии, слова в визоре нет (K9, TV3, TV115; Power Comet — TV88, TV126). Back — как всегда, на уровень
-  вверх: с маскота — диалог выхода (TV127), тело «The VPN stays on.», как при поднятом туннеле: попытка идёт дальше без
-  приложения и поднимет VPN. Прежнее правило «OK заблокирован, Back отменяет подключение» снято.
-- Почему не Back = отмена: у одной клавиши стало бы два смысла на одном элементе — по состоянию; человек, который
-  жмёт Back, чтобы выйти, отменил бы подключение, которого не хотел отменять, а второй Back открыл бы выход. Отмена —
-  действие, его клавиша — OK, как у каждого действия на TV; Back — навигация, «на уровень вверх, всегда» (выше).
-  Отвергнуто и тело диалога о подключении («Connecting continues.»): новая строка ради
-  секунд, а «The VPN stays on.» верно — VPN поднимется и останется.
+- Back goes up one level, always. On Home one chain: from the list, the country column and the head — to the
+  shelf (the strip unfolds, focus on the open tile, the list from the start again, TV8); from the shelf — to
+  the mascot; from the mascot — the exit dialog. Navigation is not in this chain: it picks a page, not a level
+  of Home; Back from it goes to the mascot. On Settings and Info: from main to the section or row in lead,
+  from there to the navigation, from there to Home on the mascot; from a screen — back where it opened, focus
+  on what opened it; the back button in the band does the same. From the mascot on Home, Back opens F13 «Exit
+  Glitch?»: Cancel (focus by default) and Exit; body «The VPN stays on.» when the tunnel is up. A second Back
+  in a row is Cancel.
+- OK is the main action. Play/Pause is Ping all on the open tile; CH+ and CH− (⏩ ⏪) are the next and previous
+  country. What a row is asked often sits in it as buttons (★, ping); the rest of what the phone does with its
+  server and a provider is a menu a long OK opens on the row or tile, and where the remote has a Menu key, that
+  too (K33, Options and delete). No visible ⋮ on TV. The D-pad order is written over every frame.
+- While connecting (the person, 2026-12-03, q82, B-0610): OK on Connect stops the attempt, on every look (the
+  mascot, Power Comet), as a press on the phone and a click on the desktop; focus on the mascot plays F4's
+  hover over the loader, as in every state, with no word in the visor (K9, TV3, TV115; Power Comet — TV88,
+  TV126). Back is as always, up one level: from the mascot, the exit dialog (TV127), body «The VPN stays on.»,
+  as with the tunnel up: the attempt goes on without the app and will bring the VPN up. The old rule, OK
+  blocked and Back cancels connecting, is gone.
+- Why Back is not cancel: one key would mean two things on one element, by state; the person pressing Back to
+  leave would cancel a connection they did not mean to, and a second Back would open the exit. Cancel is an
+  action, its key is OK, as for every action on TV; Back is navigation, up one level, always (above). Also
+  rejected, a dialog body about connecting («Connecting continues.»): a new line for a few seconds, and «The
+  VPN stays on.» is true — the VPN will come up and stay.
 
-## Длинное имя (ревью человека 2026-11-19)
+## A long name (the person's review, 2026-11-19)
 
-- Имя, которое строка или плитка режет многоточием, бежит, пока на нём стоит D-pad: через 1 с после прихода фокуса
-  текст едет влево со скоростью бегущей строки Android (TextView, 30 dp/с) до своего конца, стоит там 1.5 с,
-  возвращается к началу за 300 мс на общей кривой, ждёт 1 с и бежит снова — пока фокус не ушёл. Ушёл фокус — имя сразу
-  стоит в начале с многоточием. Пока имя бежит, многоточия нет: спрятанный край гаснет в заливку под ним на 12, с той
-  стороны, где текст скрыт. Имя, что помещается, и строки не в фокусе не движутся: у них многоточие (TV59).
-- Где: имя сервера в строке, имя сервера под маскотом на Home (пока D-pad на маскоте), имя плитки на полке, голова
-  открытой плитки. Голова пишет имя в две строки и режет только после второй; тогда бежит её вторая строка — остаток
-  имени одной строкой, — пока D-pad на кнопках пула справа от Auto (Update, Ping all), а первая стоит. Бежит одно имя на экране — то,
-  под которым D-pad: плитка в фокусе бежит, голова под ней стоит; пока D-pad на маскоте, бежит имя под ним, а на полке и
-  в списке имена стоят. Полоса имён (TvShelfStrip) не бежит: фокуса у неё нет. Системные анимации выключены (Remove
-  animations, масштаб длительности 0) — не бежит ничего: многоточие, как в покое.
-- Отвергнуто: бег сразу с фокусом — D-pad проходит по строкам, и каждая дёргалась бы на пути; бег туда и обратно с той
-  же скоростью — текст, едущий назад, не читается, а движения вдвое больше; кольцевой бег с зазором, как у TextView, —
-  начало и конец имени на экране разом, имя читается как два; возврат прыжком — глаз теряет начало; перенос имени на
-  вторую строку в фокусе — строка растёт и двигает список под D-pad; бег всех обрезанных имён в виде — экран бегущих
-  строк.
+- A name a row or tile cuts with an ellipsis runs while the D-pad stands on it: 1 s after focus arrives the
+  text moves left at Android's marquee speed (TextView, 30 dp/s) to its end, rests 1.5 s, returns to the start
+  in 300 ms on the shared curve, waits 1 s and runs again — until focus leaves. Focus leaves — the name snaps
+  to the start, with the ellipsis. While it runs there is no ellipsis: the hidden edge fades into the fill
+  under it over 12, on the side where text is hidden. A name that fits, and rows not in focus, do not move:
+  they keep the ellipsis (TV59).
+- Where: a server name in a row, the server name under the mascot on Home (while the D-pad is on the mascot),
+  a tile name on the shelf, the open tile's head. The head writes the name on two lines and cuts only past the
+  second; then its second line runs — the rest of the name as one line — while the D-pad is on the pool's
+  buttons to the right of Auto (Update, Ping all), and the first line stays. One name runs — the one under the
+  D-pad: a focused tile runs, the head under it stays; while the D-pad is on the mascot, the name under it
+  runs, and names on the shelf and in the list stay. The name strip (TvShelfStrip) does not run: it has no
+  focus. System animations off (Remove animations, duration scale 0) — nothing runs: an ellipsis, as at rest.
+- Rejected: running the moment focus arrives — the D-pad passes rows, and each would twitch on the way; a run
+  both ways at the same speed — text moving back does not read, and the motion doubles; a looped run with a
+  gap, as TextView does — start and end of the name on screen at once, so the name reads as two; a return by a
+  jump — the eye loses the start; wrapping the name onto a second line in focus — the row grows and shifts the
+  list under the D-pad; every cut name in view running — a screen of marquees.

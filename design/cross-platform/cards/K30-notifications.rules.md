@@ -1,45 +1,24 @@
-# K30 · Центр уведомлений — правила под карточкой
+# K30 · The notification centre — the rules under the card
 
-## Центр уведомлений
+## The notification centre
 
-- Открывается колокольчиком шапки (K1): на всех оболочках — правый дровер F12 «Notifications» с ×, на всю высоту
-  доступной области; ширина min(536, ширина области). На телефоне шириной 390 дровер занимает всю ширину экрана; общий
-  максимум — 536. Закрывается также системной кнопкой назад и нажатием на доступный скрим. Других путей нет; уведомлений
-  ОС, тостов и баннеров объявление не даёт — у текста провайдера одно место.
-- Тело — карточки F8 одна под другой через 12, новые сверху. Карточка на всю колонку контейнера: 358 на телефоне 390,
-  504 на desktop; отступы тела по 16, на узком экране колонка сужается. Пусто — одна строка «No notifications» (body
-  muted-fg), без иллюстрации.
-- Непрочитанное — заливка surface2, кольцо border и точка accent-pink 8 в кольце 12, как в F8: при открытии центра точки
-  пульсируют 2 раза (F11: кольцо scale 1 → 1.6, opacity .5 → .15, 0.9s), затем стоят; при reduced motion пульса нет.
-  Прочитанное — surface и кольцо surface3, слот точки остаётся. Центр читает всё, что показал, на самом устройстве, без
-  задержки: точки на карточках и на колокольчике гаснут, когда центр закрывается, — пока он открыт, видно, что пришло
-  нового. Пока есть непрочитанное, на колокольчике шапки точка (K1).
+- Opens from the header's bell (K1): on every shell, the right F12 drawer «Notifications» with ×, the full height of the available area; width min(536, the area's width). On a phone 390 wide the drawer takes the screen's whole width; the shared maximum is 536. It also closes on the system's Back and a press on the scrim that is there. No other way in; an announcement gives no OS notification, toast or banner — a provider's text has one place.
+- The body is F8 cards, one under another, 12 apart, newest on top. A card is the container's column wide: 358 on a phone 390, 504 on the desktop; body padding 16, and on a narrow screen the column narrows. Empty is one line «No notifications» (body muted-fg), with no illustration.
+- Unread is a surface2 fill, a border ring and an accent-pink dot of 8 in a ring of 12, as in F8: when the centre opens the dots pulse twice (F11: the ring scales 1 → 1.6, opacity .5 → .15, 0.9s), then hold; under reduced motion there is no pulse. Read is surface and a surface3 ring, and the dot's slot stays. The centre marks read everything it showed, on the device itself, with no delay: the dots on the cards and on the bell go out when the centre closes — while it is open, what just arrived stays visible. While anything is unread, the header's bell carries a dot (K1).
 
-## Объявление провайдера
+## A provider's announcement
 
-- Одна карточка на провайдера: заголовок — имя провайдера, как в списке K10, одной строкой с многоточием (F7); оно и
-  помечает текст как провайдерский — своих сообщений у приложения в центре нет. Тело — текст объявления, футер — время,
-  когда этот текст пришёл (code-s muted-fg: относительно до 7 дней, потом дата). Действия (cta) нет.
-- Текст простой, без разметки и без своих переводов строки: переносится по ширине целиком, без многоточия и без
-  прокрутки внутри карточки. Ссылка живая, только если ведёт на хост самой подписки, её support-url или
-  profile-web-page-url: размером текста, accent-blue, подчёркнута 1px с отступом 3, как ссылка F1, нажатие открывает
-  браузер. Любая другая ссылка — обычный текст тела.
-- Новый ответ подписки заменяет текст: изменившийся текст снова непрочитан и встаёт наверх, тот же — остаётся как был. ×
-  убирает карточку до следующего, другого текста. Удалена подписка — уходит и карточка.
+- One card per provider: the title is the provider's name, as in the K10 list, one line with an ellipsis (F7); that is also what marks the text as the provider's — the app has no messages of its own in the centre. The body is the announcement's text, the footer the time that text arrived (code-s muted-fg: relative for up to 7 days, then a date). There is no action (cta).
+- The text is plain, with no markup and no line breaks of its own: it wraps to the width in full, with no ellipsis and no scroll inside the card. A link is live only when it leads to the subscription's own host, its support-url or its profile-web-page-url: the text's size, accent-blue, underlined 1px with a gap of 3, as an F1 link, and a press opens the browser. Any other link is ordinary body text.
+- A new subscription answer replaces the text: changed text is unread again and moves to the top, the same text stays as it was. × removes the card until the next, different text. A deleted subscription takes its card with it.
 
-## Бюджет — 300 символов
+## The budget — 300 characters
 
-- Объявление длиннее 300 символов обрезается при чтении подписки. Карточка переносит текст целиком по доступной ширине:
-  кириллица и латиница на 300 символов — 7 строк в 334 телефона и 5 в 480 desktop.
-- Иероглифы шире: 300 знаков китайского — 14 строк телефона. Когда карточки не помещаются по высоте, прокручивается всё
-  тело дровера; внутри карточки прокрутки нет.
+- An announcement longer than 300 characters is cut when the subscription is read. The card wraps the text in full to the available width: Cyrillic and Latin at 300 characters are 7 lines in a phone's 334 and 5 in a desktop's 480.
+- Ideographs are wider: 300 Chinese characters are 14 lines on the phone. When the cards no longer fit the height, the drawer's whole body scrolls; a card does not scroll inside.
 
-## Переключатели в Настройках
+## Switches in Settings
 
-- Секция «Announcements» (settings.announcementsSection): строка на каждого провайдера с подпиской — имя провайдера и
-  тумблер F3, включён по умолчанию; своих серверов (My own servers) тут нет — объявлений у них не бывает. Нет подписок —
-  нет и секции.
-- Desktop: под строками General (NS1, NP1), через 24 — overline и строки 40 без зазора, тумблер у правого края колонки
-  контролов 360. Телефон: блок F19 сразу после INTERFACE, строки 48; нажатие по всей строке переключает.
-- Выключенный провайдер пропадает из центра и не зажигает точку колокольчика; включён снова — его текущее объявление
-  возвращается таким, каким было, прочитанным или нет.
+- The section «Announcements» (settings.announcementsSection): a row per provider with a subscription — the provider's name and an F3 toggle, on by default; servers of your own (My own servers) are not here — they never announce. No subscriptions, no section.
+- Desktop: under General's rows (NS1, NP1), 24 along — an overline and 40 rows with no gap, the toggle at the right edge of the 360 controls column. Phone: an F19 block straight after INTERFACE, 48 rows; a press anywhere on the row toggles.
+- A provider switched off leaves the centre and does not light the bell's dot; switched on again, its current announcement comes back as it was, read or not.

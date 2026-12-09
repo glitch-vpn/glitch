@@ -1,96 +1,36 @@
-# K48 · Простая разметка и ссылки в тексте уведомления — правила под карточкой
+# K48 · Simple markup, and the links in a notice's text — the rules under the card
 Status: approved 2026-12-04 B-0651
 
-## Разметка
+## The markup
 
-- Текст объявления провайдера понимает три вещи markdown: *курсив* (`*текст*` или `_текст_`), **полужирный**
-  (`**текст**` или `__текст__`) и ссылку `[текст](адрес)`. Больше ничего: ни HTML, ни картинок, ни заголовков и
-  списков, ни автоссылок — адрес, написанный просто текстом, остаётся текстом. Курсив и полужирный могут вкладываться
-  друг в друга и в текст ссылки. Незакрытая звёздочка или скобка — просто знак.
-- Полужирный — Fira Sans 500 в fg, на ступень ярче strong-muted текста: в семействе 400/500 одна толщина читается
-  слабо, цвет добавляет то, что провайдер хотел выделить. Курсив — настоящий Fira Sans Italic (400 и 500 для
-  полужирного курсива): синтетический наклон ломает формы букв. Шрифтам приложения нужны FiraSans-Italic и
-  FiraSans-MediumItalic (OFL, как остальные). Отвергнуто: полужирный только толщиной (500 рядом с 400 почти не
-  виден); курсив наклоном движка (кривые буквы на кириллице).
-- Ссылка — вид K30: размер текста, accent-blue-fg, подчёркнута 1 px с отступом 3. Ссылкой становится только https и
-  http. Любая другая схема — intent:, javascript:, tel:, file:, tg: — остаётся своим текстом, без адреса, без цвета и
-  не нажимается («our support» в UM20): текст пишет провайдер, и приложение открывает только то, что можно показать
-  адресом и предупредить. Отвергнуто: показывать сырую разметку `[our support](tg://…)` — шум, адрес не нужен там,
-  где ссылки нет; показывать адрес в скобках — схема, которую приложение не откроет, всё равно бесполезна.
-- Заменяет правило K30 и K46 «живая — только на хост подписки, support-url или profile-web-page-url»: теперь живая
-  любая https- и http-ссылка разметки, и каждая открывается через предупреждение (ниже). Отвергнуто: без
-  предупреждения для хоста подписки — его пишет тот же провайдер, приложение не ручается и за него; одно правило
-  проще объяснить.
-- Бюджет 300 знаков считается по сырому тексту, разметка входит (MARKDOWN_SAMPLE — 190 знаков). Текст длиннее
-  обрезается по слову до разбора разметки; оборванная разметка показывается как текст.
-- Push-тост в приложении (K46) и шторка Android показывают текст без ссылок (ниже): ссылка — своим текстом.
+- The text of a provider's announcement understands three things of markdown: *italic* (`*text*` or `_text_`), **bold** (`**text**` or `__text__`) and a link, `[text](address)`. Nothing more: no HTML, no pictures, no headings and no lists, and no link that writes itself — an address written as plain text stays text. Italic and bold may nest inside each other, and inside a link's text. A star or a bracket left unclosed is simply a character.
+- Bold is Fira Sans 500, in fg, one step brighter than the strong-muted of the text: in a family of 400 and 500, the one weight on its own reads weakly, and the colour adds what the provider meant to set apart. Italic is a real Fira Sans Italic (400, and 500 for a bold italic): a slant the engine synthesises breaks the shapes of the letters. The app's fonts need FiraSans-Italic and FiraSans-MediumItalic (OFL, like the rest). Rejected: bold by the weight alone (500 beside 400 is barely to be seen); italic by the engine's slant (the curves of the letters, in Cyrillic).
+- A link has K30's look: the size of the text, accent-blue-fg, underlined at 1 px with a gap of 3. Only https and http become a link. Any other scheme — intent:, javascript:, tel:, file:, tg: — stays as its own text, with no address, with no colour, and it cannot be pressed («our support», in UM20): the provider writes the text, and the app opens only what it can show as an address and warn about. Rejected: showing the raw markup, `[our support](tg://…)` — noise, and an address is not wanted where there is no link; showing the address in parentheses — a scheme the app will not open is useless anyway.
+- This replaces the rule of K30 and of K46, that a live link is only the subscription's host, a support-url or a profile-web-page-url: now any https or http link of the markup is live, and each one opens through the warning (below). Rejected: no warning for the subscription's host — the same provider writes it, and the app does not answer for that one either; the one rule is the easier to explain.
+- The budget of 300 characters is counted on the raw text, and the markup is included (MARKDOWN_SAMPLE is 190 characters). Text longer than that is cut at a word, before the markup is parsed; markup that was cut off is shown as text.
+- The push toast inside the app (K46), and Android's shade, show the text with no links (below): a link is shown as its own text.
 
-## Полный адрес до открытия
+## The whole address, before it opens
 
-- Пузырь адреса: тот же бокс, что scope предупреждения, — bg, кольцо border, радиус 12, без тени —, padding 8 12,
-  gap 4; bg отделяет его от карточки (surface или surface2), и адрес потом встретится в том же боксе. Отвергнуто:
-  панель F18 (surface2) — сливается с непрочитанной карточкой того же цвета. Внутри: хост своей
-  строкой в row-title fg, под ним весь адрес в code-s strong-muted. Оба переносятся по токенам (breakAtTokens) и
-  никогда не обрезаются: адрес провайдера — не больше 300 знаков, пузырь вмещает его целиком. Ширина — колонка текста
-  карточки. На телефоне и планшете — 8 над первой строкой ссылки, где палец его не закрывает (у верха области — 8 под
-  последней); на desktop и TV — 8 под последней строкой, как стоит подсказка. Пока виден, он закрывает строки рядом
-  со ссылкой: он временный, а их уже прочли. http — после хоста знак unencrypted K8. Длинное нажатие на ссылку,
-  выдающую себя за другой сайт, показывает, куда она ведёт на самом деле (UM21).
-- Телефон и планшет — долгое нажатие на ссылку (UM21): ссылка получает подложку surface3, радиус 4, на каждой своей
-  строке, пузырь появляется за 150 ms ease-out (как меню F18) и стоит, пока палец держит, и после — до следующего
-  касания где угодно; это касание только убирает пузырь. Вибрация длинного нажатия — системная. Обычное нажатие
-  открывает предупреждение сразу.
-- Почему пузырь (одобрено 2026-12-04): он стоит у самой ссылки и не уводит из текста; адрес — то, что
-  смотрят и отпускают. Отвергнуто: маленький лист F6 с адресом и действиями Open и Copy link — второй контейнер ради
-  того, что предупреждение и так покажет перед открытием, и новые слова; контекстное меню F18 — меню для действий, а
-  здесь нечего выбирать. Оба варианта живьём: design/explorations/B-0651-notice-links.html.
-- Desktop — указатель на ссылке (US14): курсор-рука, подчёркивание 2, пузырь через 500 ms покоя, как подсказка;
-  уходит, когда указатель ушёл с ссылки и пузыря. Фокус с клавиатуры (Tab) на ссылке — кольцо фокуса F1 вокруг её
-  строк и тот же пузырь сразу.
-- TV — фокус D-pad на ссылке (TV136): ссылки текста — свои остановки D-pad после карточки, по порядку чтения. ↓ с
-  карточки ведёт на её первую ссылку, ↓ дальше — на следующую ссылку, после последней — на следующую карточку; ↑ — в
-  обратном порядке. Кольцо фокуса — вокруг строк ссылки, радиус 4, вплотную, как все кольца TV; пузырь сразу под ней.
-  OK открывает предупреждение. Карточка без ссылок — одна остановка, как в K46. Отвергнуто: OK на карточке открывает
-  список её ссылок (ещё один экран); ← → по ссылкам внутри карточки (на TV ← → уже значат «в колонку разделов» и
-  «прокрутить»); ссылки чипами под текстом (текст на TV не тот, что на телефоне).
+- The address bubble is the same box as the warning's scope: bg, a border ring, a radius of 12, no shadow, padding 8 and 12, a gap of 4. The bg sets it off from the card (surface, or surface2), and the address will be met again later, in that same box. Rejected: an F18 panel (surface2) — it merges with an unread card of the same colour. Inside: the host on a line of its own, in row-title and fg, and under it the whole address, in code-s and strong-muted. Both of them wrap on the tokens (breakAtTokens), and neither is ever cut: a provider's address is no more than 300 characters, and the bubble holds the whole of it. The width is the column of the card's text. On the phone and on the tablet it sits 8 above the link's first line, where a finger does not cover it (at the top of the area, 8 under the last line); on the desktop and on TV, 8 under the last line, which is where a tooltip stands. While it is in view it covers the lines beside the link: it is there for a moment, and those lines have already been read. For http, K8's unencrypted mark follows the host. A long press on a link that is passing itself off as another site shows where it really leads (UM21).
+- On the phone and on the tablet, a long press on the link (UM21): the link takes a ground of surface3, at a radius of 4, on each of its lines; the bubble appears over 150 ms, ease-out (as an F18 menu does), and it stands while the finger holds, and after that until the next touch, anywhere; that touch only puts the bubble away. The vibration of a long press is the system's. An ordinary press opens the warning at once.
+- Why a bubble (approved 2026-12-04): it stands at the link itself, and it does not take you out of the text; an address is something to look at and then let go. Rejected: a small F6 sheet, with the address and with the actions Open and Copy link — a second container, for a thing the warning is going to show before the opening anyway, and new words besides; an F18 menu of context — a menu is for actions, and here there is nothing to choose. Both of those, live: design/explorations/B-0651-notice-links.html.
+- On the desktop, the pointer on the link (US14): the hand cursor, the underline at 2, and the bubble after 500 ms of rest, as a tooltip; it goes when the pointer has left the link and the bubble. Keyboard focus (Tab) on the link puts an F1 focus ring around its lines, and the same bubble, at once.
+- On TV, the D-pad's focus on the link (TV136): the links of the text are stops of the D-pad of their own, after the card, in the order of reading. ↓ from the card leads to its first link, ↓ again to the next link, and after the last link to the next card; ↑ goes back in the reverse order. The focus ring sits around the link's lines, at a radius of 4, tight to them, as every ring on TV is; the bubble is immediately under it. OK opens the warning. A card with no links is the one stop, as in K46. Rejected: OK on the card opening a list of its links (one more screen); ← and → moving across the links inside a card (on TV, ← and → already mean the column of sections, and scrolling); the links as chips under the text (the text on TV would no longer be the text on the phone).
 
-## Предупреждение
+## The warning
 
-- Одобрено 2026-12-04 (B-0651, q107): адрес везде как на desktop, обе кнопки обычные, заголовок вопросом.
-- Нажатие на ссылку (OK на TV) открывает предупреждение — нейтральный диалог F13 (UM22, UM23, US15, US16): значок
-  arrow_outward на surface2 — знак приложения для того, что уводит из него; заголовок Open this link?, строка «Not a
-  Glitch link. Open at your own risk.»; scope — хост своей строкой, row-title fg, и под ним полный адрес; Cancel и
-  Open. Back, Esc и Cancel закрывают; тап по скриму ничего не делает (F13). Open отдаёт адрес системному браузеру.
-- Обе кнопки — F1 secondary, на всех оболочках: Open уводит из приложения, как Update новой версии (K47, B-0654), и
-  не тяжелее Cancel. Отвергнуто: Open кнопкой primary с glitch-кольцом — главный акцент диалога на шаге, о котором
-  его и предупреждают.
-- Заголовок — вопрос с глаголом, Open this link?, как F13 просит у подтверждения; ключ копирайтера
-  `linkWarning.title` меняется с «External link». Отвергнуто: External link — метка, не говорит, что спрашивают.
-- Хост — своей строкой над адресом и переносится по точкам, не обрезаясь: адрес может прокручиваться, хост — нет.
-  Так `glitch-vpn.github.io.example-login.net` видно целиком до конца, даже когда видимая часть адреса кончается на
-  «glitch-vpn.github.io» (UM23). Отвергнуто: выделять только регистрируемый домен (example-login.net) — нужен список
-  публичных суффиксов в приложении и его обновление; хост целиком уже показывает, чем он кончается.
-- Адрес на всех оболочках — телефон, планшет, desktop, TV — переносится по токенам в code-s: одна строка, если
-  помещается; две, если две (UM22); длиннее — 2.5 строки (40), половина строки говорит, что есть ещё, прокрутка вниз
-  пальцем или колесом, ползунок 4 divider, как у F2 (UM23, US16). Прокручивается адрес, не диалог: высота диалога
-  остаётся по содержимому (F13). Отвергнуто: на телефоне одна строка с прокруткой вбок и затуханиями — середину
-  адреса видно только по кусочку, и прокрутка вбок внутри диалога неочевидна (человек, 2026-12-04); живьём в
-  design/explorations/B-0651-notice-links.html.
-- http — после хоста знак unencrypted K8: адрес откроется без шифрования. Открыть можно, как и https.
-- TV (TV137, TV138) — свой экран, а не диалог: QR и адрес не помещаются в диалог на 540. Полоса K32 — Notifications
-  и заголовок Open this link?; в колонке lead QR адреса, 200, и строка K34 «Scan with your phone's camera» —
-  открывают телефоном, поэтому вопрос и здесь; в основной колонке строка предупреждения, scope с адресом, как на
-  других оболочках, и одна кнопка Close — на многих TV нет браузера, и Open не дать. Фокус при открытии — на Close;
-  адрес длиннее 2.5 строк — своя остановка: ↑ с Close ставит на scope кольцо, ↑ ↓ прокручивают его на строку, ↓ с
-  конца адреса — обратно на Close (TV138); адрес короче — остановки нет. Close и Back возвращают на ссылку.
-  Отвергнуто: ← → по строке вбок — то, от чего ушли на телефоне; Close и Cancel рядом — две кнопки, делающие одно;
-  Open, если браузер есть, — приложение не знает заранее, откроет ли TV адрес.
+- Approved 2026-12-04 (B-0651, q107): the address is as on the desktop, on every shell; both buttons are ordinary; the title is a question.
+- A press on a link (OK, on TV) opens the warning, a neutral F13 dialog (UM22, UM23, US15, US16): the glyph arrow_outward, on surface2 — the app's mark for a thing that leads out of it; the title Open this link?, and the line «Not a Glitch link. Open at your own risk.»; the scope is the host on a line of its own, in row-title and fg, and under it the whole address; Cancel and Open. Back, Esc and Cancel close it; a tap on the scrim does nothing (F13). Open hands the address to the system's browser.
+- Both buttons are F1 secondary, on every shell: Open leads out of the app, as Update does for a new version (K47, B-0654), and it is no heavier than Cancel. Rejected: Open as a primary button, with the glitch ring — the dialog's main accent would sit on the very step it is there to warn about.
+- The title is a question, and it has a verb: Open this link?, as F13 asks of a confirmation. The copywriter's key, `linkWarning.title`, changes from «External link». Rejected: External link — that is a label, and it does not say what is being asked.
+- The host has a line of its own, above the address, and it wraps on the dots, and it is never cut: the address may scroll, the host does not. So `glitch-vpn.github.io.example-login.net` can be seen whole, to its end, even when the part of the address in view stops at «glitch-vpn.github.io» (UM23). Rejected: setting apart only the registrable domain (example-login.net) — that needs the list of public suffixes, in the app, and an update of it; the host, whole, already shows what it ends in.
+- The address, on every shell — the phone, the tablet, the desktop, TV — wraps on the tokens, in code-s: one line, when it fits; two, when it is two (UM22); longer than that, 2.5 lines (40), and the half line says there is more; it scrolls down, by a finger or by the wheel, with a thumb of 4 in divider, as on F2 (UM23, US16). What scrolls is the address, not the dialog: the dialog's height stays as its content sets it (F13). Rejected: on the phone, one line with a sideways scroll and with fades — the middle of the address can be seen only a piece at a time, and a sideways scroll inside a dialog is not an obvious one (the person, 2026-12-04). Live, in design/explorations/B-0651-notice-links.html.
+- For http, K8's unencrypted mark follows the host: the address will open with no encryption. It can still be opened, as an https one can.
+- On TV (TV137, TV138) it is a screen of its own, not a dialog: the QR and the address do not fit into a dialog at 540. The K32 band carries Notifications, and the title Open this link?; the lead column holds the address's QR, at 200, and K34's line «Scan with your phone's camera» — it is opened on the phone, which is why the question is asked here too; the main column holds the warning's line, the scope with the address, as on the other shells, and the one button, Close — many TVs have no browser, so Open cannot be offered. The focus, as it opens, is on Close; an address longer than 2.5 lines is a stop of its own: ↑ from Close puts the ring on the scope, ↑ and ↓ scroll it by a line, and ↓ from the end of the address returns to Close (TV138); a shorter address is not a stop. Close and Back return to the link. Rejected: ← and → moving along a line, sideways — the thing that was given up on the phone; Close and Cancel side by side — two buttons that do the one thing; Open, in the case a browser is there — the app cannot know in advance whether the TV will open the address.
 
-## Шторка Android и тост
+## Android's shade, and the toast
 
-- В шторке текст простой (UM24): полужирный и курсив остаются спанами (StyleSpan), ссылка — только своим текстом,
-  без цвета и адреса. Шторка не может ни предупредить, ни показать, куда ведёт ссылка; нажатие открывает центр, где
-  ссылка есть. Отвергнуто: адрес в скобках после текста — съедает строку свёрнутого уведомления и даёт скопировать
-  адрес мимо предупреждения; убрать и полужирный с курсивом — выделение провайдера пропадает зря.
-- Push-тост в приложении — так же: полужирный и курсив, ссылка своим текстом; нажатие открывает центр.
-- Публичная версия на заблокированном экране (VISIBILITY_PRIVATE, K46) — без текста, как была.
+- In the shade the text is plain (UM24): bold and italic remain as spans (StyleSpan), and a link is only its own text, with no colour and no address. The shade can neither warn, nor show where a link leads; a press opens the centre, which is where the link is. Rejected: the address in parentheses, after the text — it eats a line of the collapsed notification, and it lets the address be copied without the warning; dropping the bold and the italic as well — the provider's emphasis is lost for nothing.
+- The push toast inside the app is the same: bold and italic, and a link as its own text; a press opens the centre.
+- The public form, on the lock screen (VISIBILITY_PRIVATE, K46), has no text, as it had none before.

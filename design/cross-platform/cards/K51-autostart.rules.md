@@ -1,115 +1,53 @@
-# K51 · Автозапуск — правила под карточкой
+# K51 · Autostart — the rules under the card
 Status: approved 2026-12-07 B-0672
 
-## Что настройка решает
+## What the setting decides
 
-- Решение человека 2026-12-07 (B-0672, q126): автозапуск — настройка, выключена по умолчанию. Уточнено человеком
-  2026-12-07 (q127): «Start automatically» — приложение стартует, когда стартует система: при включении телефона,
-  планшета и TV (BOOT_COMPLETED), при входе в Windows (K49). Обновление в приложении (MY_PACKAGE_REPLACED) — такой же
-  запуск, но второстепенный: переключатель ему помогает, а окно обновления говорит об этом само. На телефоне
-  переключатель тоже запускает приложение при включении; Always-on VPN (строка Kill switch) остаётся системным путём
-  рядом, не вместо.
-- Телефон и планшет: собственный запуск приложения — после первой разблокировки, не при самом включении. Конфиги
-  лежат в зашифрованной базе, ключ которой хранилище ключей Android отдаёт только после первой разблокировки
-  (LOCKED_BOOT_COMPLETED приложению не поможет). TV блокировки не имеет и стартует при включении.
-- Always-on VPN Android тоже запускает приложение при загрузке и может держать трафик закрытым, пока туннель не
-  поднят («Block connections without VPN»). Где включено и то и другое, запуск один: кто пришёл первым, тот и
-  поднимает туннель, второй видит поднятый и ничего не делает — второго туннеля нет. Always-on живёт в строке Kill
-  switch (K15), под этим блоком: там его состояние и ↗ в настройки VPN Android.
-- Имя (черновик для копирайтера): «Start automatically». Отвергнуто: «Autostart» — так MIUI зовёт своё разрешение,
-  строка которого стоит под переключателем, и две строки с одним словом читались бы как одна настройка;
-  «Auto-reconnect» — читается как переподключение после обрыва сети, которое приложение делает и так (Reconnecting).
-- Описание одной строкой, одно на всех устройствах — запуск системой: «Starts with the device» (черновик; слова
-  копирайтера). Обновления не названы (q127). Не «when the device turns on»: на телефоне и планшете запуск ждёт
-  первой разблокировки, и буквальное «при включении» обещало бы то, чего нет. Отвергнуто: «Restores the VPN after app updates» — делало
-  второстепенный запуск главным; отдельные описания телефона и TV — запуск теперь один и тот же.
-- Иконка power_settings_new — та же, что у «Launch at sign-in» на Windows (K49): одно понятие, один знак.
+- The person's decision, 2026-12-07 (B-0672, q126): autostart is a setting, off by default. Clarified by the person on 2026-12-07 (q127): «Start automatically» — the app starts when the system starts: when the phone, the tablet and the TV turn on (BOOT_COMPLETED), and at Windows sign-in (K49). An in-app update (MY_PACKAGE_REPLACED) is the same kind of start, but secondary: the switch helps it, and the update window says so itself. On the phone the switch also starts the app at power-on; Always-on VPN (the Kill switch row) stays the system's path beside it, not in its place.
+- Phone and tablet: the app's own start is after the first unlock, not at the moment of power-on. Configs sit in an encrypted database, and Android's keystore gives up its key only after the first unlock (LOCKED_BOOT_COMPLETED would not help the app). A TV has no lock and starts at power-on.
+- Android's Always-on VPN also starts the app at boot and can keep traffic closed until the tunnel is up («Block connections without VPN»). Where both are on, there is one start: whoever arrives first brings the tunnel up, and the second sees it up and does nothing — there is no second tunnel. Always-on lives on the Kill switch row (K15), under this block: its state is there, and ↗ into Android's VPN settings.
+- The name (a draft for the copywriter): «Start automatically». Rejected: «Autostart» — that is what MIUI calls its own permission, and that permission's row stands under the switch, so two rows with one word would read as one setting; «Auto-reconnect» — it reads as reconnecting after the link drops, which the app already does (Reconnecting).
+- One description, the same on every device — a start by the system: «Starts with the device» (a draft; the copywriter's words). Updates are not named (q127). Not «when the device turns on»: on the phone and the tablet the start waits for the first unlock, and a literal «when it turns on» would promise what is not there. Rejected: «Restores the VPN after app updates» — it made the secondary start the main one; separate descriptions for the phone and the TV — the start is now the same.
+- The glyph power_settings_new — the same as «Launch at sign-in» on Windows (K49): one idea, one mark.
 
 ## Connect on launch
 
-- Человек, 2026-12-07 (через координатора): второй переключатель в том же блоке — подключаться при запуске
-  приложения (B-0474), при любом запуске. Выключен по умолчанию; разрешений не требует, строк под ним нет.
-- Что делают два переключателя, по тому, кто запустил приложение (человек, 2026-12-07; таблица и на карточке):
-  только Start automatically — запуск системой (включение устройства, на Windows вход: «Launch at sign-in» открывает
-  приложение в трее; обновление в приложении считается таким запуском) возвращает туннель, если он был поднят, иначе ничего; открыл пользователь — ничего.
-  Только Connect on launch — система приложение не запускает; открыл пользователь — подключает. Оба — подключают
-  при каждом запуске, системой и пользователем, даже если VPN до того был выключен: этого ждёт тот, кто включил оба.
-- Исключения во всех случаях: сервер не выбран; пользователь отключился сам в этом сеансе; туннель уже поднят.
-- Имя (черновик для копирайтера): «Connect on launch», как в B-0474; описание «Connects whenever the app starts» —
-  «whenever» включает и запуски системой, так что рядом с описанием Start automatically оба вместе читаются как
-  третья строка таблицы. Иконка play_arrow — запуск. Отвергнуто: без описания — тогда не видно, что с Start
-  automatically он подключает и при запуске системой; power_settings_new — у Start automatically; один
-  переключатель с тремя положениями — каждый из двух читается сам и включается без другого.
-- Порядок в блоке: Connect on launch первым, Start automatically и его разрешения под ним (GM1–GM3, GB1, TV158,
-  TV159). Отвергнуто: Connect on launch последним — строки разрешений встали бы между двумя переключателями и
-  читались бы как его.
-- Desktop (не нарисовано, предложение): в General сразу под «Launch at sign-in» (K49), строкой с переключателем.
-  «Launch at sign-in» — Start automatically Windows (открывает приложение в трее и возвращает туннель, если он был
-  поднят), вместе с Connect on launch — подключение при каждом входе в Windows.
+- The person, 2026-12-07 (through the coordinator): a second switch in the same block — connect when the app starts (B-0474), on any start. Off by default; it asks for no permission, and there are no rows under it.
+- What the two switches do, by who started the app (the person, 2026-12-07; the table is on the card too): Start automatically alone — a start by the system (the device turning on; on Windows, sign-in: «Launch at sign-in» opens the app in the tray; an in-app update counts as that start) brings the tunnel back if it was up, otherwise nothing; the user opened it — nothing. Connect on launch alone — the system does not start the app; the user opened it — it connects. Both — they connect on every start, by the system and by the user, even if the VPN was off before: that is what someone who turned both on is waiting for.
+- The exceptions, in every case: no server is chosen; the user disconnected themselves in this session; the tunnel is already up.
+- The name (a draft for the copywriter): «Connect on launch», as in B-0474; the description «Connects whenever the app starts» — «whenever» covers starts by the system too, so beside Start automatically's description the two together read as the table's third row. The glyph play_arrow means a start. Rejected: no description — then it is not clear that, with Start automatically, it also connects on a start by the system; power_settings_new — that belongs to Start automatically; one switch with three positions — each of the two reads on its own and turns on without the other.
+- Order in the block: Connect on launch first, then Start automatically and its permissions under it (GM1–GM3, GB1, TV158, TV159). Rejected: Connect on launch last — the permission rows would stand between the two switches and would read as belonging to it.
+- Desktop (not drawn, a proposal): in General, directly under «Launch at sign-in» (K49), as a row with a switch. «Launch at sign-in» is Start automatically on Windows (it opens the app in the tray and brings the tunnel back if it was up); together with Connect on launch, that is a connection at every Windows sign-in.
 
-## Где стоит
+## Where it stands
 
-- Телефон и планшет: свой блок F19 в CONNECTION, через 24 под блоком режима и над блоком подключения (Kill switch
-  первой строкой), в обеих глубинах (GM1, GB1). Свой блок, а не строка блока подключения: переключатель и то, что
-  ему нужно, — один объект, и раскрывшиеся под ним строки не смешиваются с HWID, Engine и прочими. Отвергнуто:
-  последней строкой CONNECTION — под Advanced-строками его не найти, а ссылка из окна обновления ведёт сюда; в
-  Interface — это не вид.
-- TV: строка простого списка Connection сразу после режима (TV158); OK переключает на месте (K35, «a switch toggles
-  in place»). Строки разрешений — с отступом 28 до подписи переключателя (TV159): в простом списке без блоков отступ
-  один говорит, чьи это строки. Отвергнуто: блок F19 на TV — K35 отказался от блоков на чёрном.
-- Desktop (не нарисовано, предложение): на Windows та же настройка — «Launch at sign-in» в General (K49, B-0148):
-  приложение стартует при входе и, если туннель был поднят, поднимает его; разрешений у Windows нет, строк под ним
-  нет, второго Start automatically не будет (Connect on launch — под ним, выше). Окно обновления на Windows открывает выпуск (VS1), строки о переподключении
-  у него нет, пока установщик не умеет запускать приложение после себя.
+- Phone and tablet: its own F19 block in CONNECTION, 24 under the mode's block and above the connection's block (Kill switch the first row), at both depths (GM1, GB1). Its own block, not a row of the connection's block: the switch and what it needs are one object, and the rows that open under it do not mix with HWID, Engine and the rest. Rejected: the last row of CONNECTION — under the Advanced rows it would not be found, and the link from the update window leads here; in Interface — this is not a look.
+- TV: a row of Connection's plain list, right after the mode (TV158); OK toggles it in place (K35, «a switch toggles in place»). The permission rows are indented 28, up to the switch's label (TV159): in a plain list with no blocks, the indent alone says whose rows they are. Rejected: an F19 block on TV — K35 refused blocks on black.
+- Desktop (not drawn, a proposal): on Windows the same setting is «Launch at sign-in» in General (K49, B-0148): the app starts at sign-in and, if the tunnel was up, brings it up; Windows has no permissions, there are no rows under it, and there will not be a second Start automatically (Connect on launch stands under it, as above). The update window on Windows opens the release (VS1), and it has no reconnect line until the installer can start the app after itself.
 
-## Что ему нужно и состояния
+## What it needs, and the states
 
-- Только пока переключатель включён: под ним по строке на то, что ему нужно, состояние читается из системы при
-  каждом возврате в приложение, как Kill switch (K15). Выключен — ни одной строки: выключенной настройке ничего не
-  нужно, а четыре жёлтые строки под выключенным переключателем пугали бы.
-- Телефон и планшет: VPN connection (VpnService.prepare: Allowed / Not allowed — согласие забрало другое VPN-
-  приложение), Battery usage (исключение из оптимизации: Unrestricted / Optimized — слова Android 12+), Notifications
-  (On / Off). На Xiaomi (MIUI, HyperOS) ещё Autostart — имя самой системы, его пользователь увидит на странице, куда
-  ведёт ↗: On / Off, а когда скрытая операция не читается — «Can't be checked».
-- TV: только VPN connection. Отвергнуто: Battery usage — TV всегда от сети, Doze на нём не включается, строка всегда
-  читала бы Unrestricted; Notifications — шторки у Android TV нет, служба VPN работает без видимого уведомления.
-  Открытый вопрос: показывать ли их на TV всё равно, ради одинакового списка.
-- Разрешено — факт в muted-fg, не цель: ни ↗, ни hover. Нет или не прочитать — warning-fg, и вся строка — путь к
-  выдаче, ↗ 12: VPN connection поднимает диалог Android, Battery usage — системный запрос исключения, Notifications —
-  страницу уведомлений приложения, Autostart — страницу MIUI (пути B-0151). Стрелка стоит ровно там, где есть что
-  сделать. На TV D-pad проходит разрешённую строку мимо, как строку для чтения (TV149), и встаёт на строки без
-  разрешения.
-- «Can't be checked» — тоже warning-fg: окно обновления считает непрочитанное неданным и скажет «Open the app to
-  reconnect», так что цвет в настройках говорит то же, что потом скажет окно. Отвергнуто: muted-fg — человек решит,
-  что всё в порядке, а окно скажет обратное.
-- Включение переключателя ничего не запрашивает само: строки показывают, чего нет, и каждая просит одно. Отвергнуто:
-  цепочка системных экранов при включении — три экрана подряд, со страницы MIUI приложение не вернуть само, человек
-  теряет, где он.
-- Сводной строки нет («2 of 4 allowed»): строки уже говорят это.
+- Only while the switch is on: under it, one row for each thing it needs, the state read from the system on every return to the app, as Kill switch (K15). Off — not one row: a setting that is off needs nothing, and four yellow rows under a switch that is off would alarm.
+- Phone and tablet: VPN connection (VpnService.prepare: Allowed / Not allowed — another VPN app took the consent), Battery usage (an exemption from optimisation: Unrestricted / Optimized — Android 12+'s words), Notifications (On / Off). On Xiaomi (MIUI, HyperOS) also Autostart — the system's own name, which the user will see on the page the ↗ opens: On / Off, and when the hidden operation cannot be read — «Can't be checked».
+- TV: VPN connection only. Rejected: Battery usage — a TV is always on mains power, Doze never turns on there, and the row would always read Unrestricted; Notifications — Android TV has no shade, and the VPN service runs with no notification in view. Open question: whether to show them on TV anyway, so the list is the same.
+- Allowed is a fact in muted-fg, not a goal: no ↗, no hover. Missing, or not readable — warning-fg, and the whole row is the way to grant it, ↗ 12: VPN connection raises Android's dialog, Battery usage the system's exemption request, Notifications the app's notification page, Autostart the MIUI page (the paths in B-0151). The arrow stands exactly where there is something to do. On TV the D-pad skips an allowed row, as a row that is there to be read (TV149), and lands on the rows that lack the permission.
+- «Can't be checked» is warning-fg too: the update window treats what it could not read as not granted and will say «Open the app to reconnect», so the colour in Settings says the same thing the window will say later. Rejected: muted-fg — the person would decide that everything is fine, and the window would say the opposite.
+- Turning the switch on asks for nothing by itself: the rows show what is missing, and each one asks for one thing. Rejected: a chain of system screens when it is turned on — three screens in a row, the app cannot bring itself back from MIUI's page, and the person loses where they are.
+- There is no summary row («2 of 4 allowed»): the rows already say that.
 
-## Окно обновления
+## The update window
 
-- Шаг Install при поднятом туннеле (K47, строка над кнопками). Включён и каждое разрешение платформы дано —
-  строка K47 «The VPN pauses during the install and reconnects by itself.» (GM4, TV161). Иначе — «The VPN stops
-  during the install. Open the app to reconnect.» и путь к настройке (GM5, TV160).
-- Шаг Install без туннеля: оба переключателя включены и всё дано — «The VPN connects by itself after the install.»
-  (GM7, третья строка таблицы); иначе строки нет, как в K47 — после установки туннель выключен, как и был.
-- Путь на телефоне и планшете — ссылка F1 с именем настройки: открывает Settings на CONNECTION, строка
-  переключателя — F19 found (GM6), как тост K50 ведёт к своей строке. Имя настройки, а не «Settings»: человек узнаёт
-  строку, к которой пришёл. Отвергнуто: третья кнопка — F13 держит два выхода; путь строкой — касание дешевле чтения.
-- На TV путь строкой code-s strong-muted под строкой, как путь в разрешении на установку (TV144): третья остановка
-  D-pad встала бы рядом с Install посреди обновления. Отвергнуто: кнопка Settings на TV.
-- Открытый вопрос: говорить ли то же уже на шаге offer, до загрузки, второй строкой под «Downloads 31 MB…» — тогда
-  человек узнаёт до решения обновиться; сейчас строка стоит там, где K47 уже говорит о переподключении (одобрено
-  B-0149), а установщик Android встаёт поверх окна.
+- The Install step while the tunnel is up (K47, the line above the buttons). The switch is on and every permission the platform needs is granted — K47's line «The VPN pauses during the install and reconnects by itself.» (GM4, TV161). Otherwise — «The VPN stops during the install. Open the app to reconnect.» and the way to the setting (GM5, TV160).
+- The Install step with no tunnel: both switches on and everything granted — «The VPN connects by itself after the install.» (GM7, the table's third row); otherwise there is no line, as in K47 — after the install the tunnel is off, as it was.
+- The way on the phone and the tablet is an F1 link carrying the setting's name: it opens Settings on CONNECTION, and the switch's row is F19 found (GM6), as K50's toast leads to its own row. The setting's name, not «Settings»: the person recognises the row they arrived at. Rejected: a third button — F13 holds two ways out; the way as a line — a tap costs less than reading.
+- On TV the way is a code-s strong-muted line under the row, as the path in the install permission (TV144): a third D-pad stop would stand beside Install in the middle of an update. Rejected: a Settings button on TV.
+- Open question: whether to say the same thing already on the offer step, before the download, as a second line under «Downloads 31 MB…» — then the person knows before deciding to update; for now the line stands where K47 already speaks of reconnecting (approved, B-0149), and Android's installer comes up over the window.
 
-## Слова (черновики для копирайтера)
+## The words (drafts for the copywriter)
 
 - Connect on launch; Connects whenever the app starts.
 - Start automatically; Starts with the device.
-- VPN connection — Allowed, Not allowed; Battery usage — Unrestricted, Optimized; Notifications — On, Off;
-  Autostart — On, Off, Can't be checked.
+- VPN connection — Allowed, Not allowed; Battery usage — Unrestricted, Optimized; Notifications — On, Off; Autostart — On, Off, Can't be checked.
 - The VPN stops during the install. Open the app to reconnect.; Settings › Connection › Start automatically.
 - The VPN connects by itself after the install.
-- Иконки: play_arrow, power_settings_new, vpn_lock, bolt (батареи в шрифте нет; bolt — энергия, отвергнут новый глиф ради одной
-  строки), notifications, smartphone.
+- Glyphs: play_arrow, power_settings_new, vpn_lock, bolt (the font has no battery; bolt is energy, and a new glyph was rejected for the sake of one row), notifications, smartphone.

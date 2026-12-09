@@ -8,10 +8,10 @@
 // the element, the offset round a round element, a focused tile's scale; `scaleAll` is the scale C put on every
 // focused element, drawn here by a wrapper, since only the tile reads a scale from the stage. B is the stage's own.
 const TV_FOCUS_LOOKS = {
-  flush: { label: 'B · вплотную, 2, плитка 1.04 — выбрано', look: TV_FOCUS_LOOK, scaleAll: 1 },
-  today: { label: 'A · было: 3 в 2 от края — отвергнуто', look: { width: 3, offset: 2, roundOffset: 2, tileScale: 1 }, scaleAll: 1 },
-  grow: { label: 'C · вплотную, 3, всё 1.04 — отвергнуто', look: { width: 3, offset: 0, roundOffset: 0, tileScale: 1.04 }, scaleAll: 1.04 },
-  thin: { label: 'D · вплотную, 2, без масштаба — отвергнуто', look: { width: 2, offset: 0, roundOffset: 0, tileScale: 1 }, scaleAll: 1 },
+  flush: { label: 'B · flush, 2, tile 1.04 — chosen', look: TV_FOCUS_LOOK, scaleAll: 1 },
+  today: { label: 'A · was: 3 at 2 from edge — rejected', look: { width: 3, offset: 2, roundOffset: 2, tileScale: 1 }, scaleAll: 1 },
+  grow: { label: 'C · flush, 3, all 1.04 — rejected', look: { width: 3, offset: 0, roundOffset: 0, tileScale: 1.04 }, scaleAll: 1.04 },
+  thin: { label: 'D · flush, 2, no scale — rejected', look: { width: 2, offset: 0, roundOffset: 0, tileScale: 1 }, scaleAll: 1 },
 };
 
 // A specimen stands on the TV's own background, so a tile at rest shows its surface fill.
@@ -110,7 +110,7 @@ function TvFocusEdge({ look, scale, caption }) {
 function TvFocusRowEdge() {
   const look = TV_FOCUS_LOOKS.grow.look;
   return (
-    <Specimen caption="C — отвергнуто: строка во всю колонку main (423) при 1.04 растёт на 8.5 с каждой стороны, с кольцом 3 — на 11.5; клип колонки (6) режет кольцо с обоих концов">
+    <Specimen caption="C — rejected: a full main row (423) at 1.04 grows 8.5 each side, with ring 3 — 11.5; column clip (6) cuts the ring both ends">
       <TvFocusLook.Provider value={look}>
         <TvZoom width={TV_MAIN + 48} style={TV_FOCUS_PLATE}>
           <div style={{ position: 'relative', padding: '16px 24px' }}>
@@ -162,16 +162,16 @@ function TvFocusRecord() {
   return (
     <>
       <SpecGrid
-        columns={['плитка · соседи в покое', 'строка списка', 'кнопка', 'кнопка питания · Reduce motion (K40)']}
+        columns={['tile · neighbours rest', 'list row', 'button', 'power button · Reduce motion (K40)']}
         labelWidth={150}
         rows={Object.keys(TV_FOCUS_LOOKS).map((option) => ({ label: TV_FOCUS_LOOKS[option].label, cells: TvFocusCells({ option }) }))}
       />
       <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <TvFocusEdge look={TV_FOCUS_LOOK} scale={1.04} caption="B, 1.04 — выбрано: первая плитка у края main выходит на 3.4 и кольцо 2, 5.4 — в клип 6 входит, кольцо целое (TV104); до соседа 6.6" />
-          <TvFocusEdgeEnd caption="B, 1.04 — выбрано: последняя плитка, Add, у правого края main (пунктир) — клип ряда уходит за него к краю экрана, кольцо целое (TV105)" />
-          <TvFocusEdge look={TV_FOCUS_LOOK} scale={1.06} caption="1.06 — отвергнуто: 5.2 и кольцо 2, 7.2 — клип 6 срезает кольцо слева (нужен FOCUS_ROOM 8); до соседа 4.8" />
-          <TvFocusEdge look={TV_FOCUS_LOOK} scale={1.1} caption="1.1, как у карточки Google TV — отвергнуто: 8.6 и кольцо 2, 10.6 — кольцо срезано, до соседа 1.4: плитки почти касаются" />
+          <TvFocusEdge look={TV_FOCUS_LOOK} scale={1.04} caption="B, 1.04 — chosen: first tile at the main edge sticks out 3.4 and ring 2, 5.4 — fits clip 6, ring intact (TV104); 6.6 to neighbour" />
+          <TvFocusEdgeEnd caption="B, 1.04 — chosen: last tile, Add, on main right edge (dashed) — row clip runs past it to the screen edge, ring intact (TV105)" />
+          <TvFocusEdge look={TV_FOCUS_LOOK} scale={1.06} caption="1.06 — rejected: 5.2 and ring 2, 7.2 — clip 6 cuts ring left (needs FOCUS_ROOM 8); 4.8 to next" />
+          <TvFocusEdge look={TV_FOCUS_LOOK} scale={1.1} caption="1.1, like a Google TV card — rejected: 8.6 and ring 2, 10.6 — ring cut, 1.4 to the next: tiles nearly touch" />
         </div>
         <TvFocusRowEdge />
       </div>

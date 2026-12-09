@@ -1,69 +1,77 @@
 # K34 · Android TV, the device link — the rules under the card: the typing overlay
 
-## Оверлей набора (решение человека, 2026-11-19)
+## The typing overlay (the person's decision, 2026-11-19)
 
-- Текстовое поле на TV набирается в оверлее, а не в своей строке: OK на строке-поле гасит экран scrim overlay (как под
-  F13) и ставит поле с его подписью над системной клавиатурой (TvSystemKeyboard, нижняя половина: её рисует система,
-  не приложение). Так везде, где на TV есть ввод: адрес проверки в диагностике (TV45, TV48), свой DNS-сервер (TV46,
-  TV47), ссылка или конфиг в добавлении (TV20).
-- Панель — карточка F13: surface, кольцо border, радиус 16, padding 24, без тени. Ширина 560 (700 dp): адрес примерно
-  до 55 знаков code 14 стоит одной строкой. Ссылка и конфиг (TV20) берут ширину безопасной зоны, 691 (864 dp), около
-  70 знаков в строке: это самое длинное, что набирают на TV, и чем шире строка, тем меньше строк над клавиатурой.
-  Заголовок — подпись поля в роли title (секция «Check addresses», экран «DNS server», «Config or subscription link»);
-  12 под ним поле F2 config в фокусе (кольцо fg и кольцо фокуса K32, каретка) со своей строкой сообщения: у DNS это
-  строка форматов K19.
-- Панель стоит на клавиатуре: её низ — в 16 над верхом клавиатуры, и она растёт вверх строками поля по 20 (ссылка,
-  вставленный конфиг переносятся по своим токенам, F2), до верха безопасной зоны и не дальше. Там поле уступает и
-  прокручивается внутри, как редактор конфига у предела контейнера, с тонким бегунком, и показывает свой конец — там
-  каретка (TV20). Так строка, которую набирают, стоит прямо над клавишами, а новая строка не сдвигает её. Было: панель
-  по центру верхней половины — растущая панель росла бы в обе стороны, и строка с кареткой ехала бы с каждой новой
-  строкой.
-- Строка под оверлеем держит сохранённое значение до Done или Save: панель — черновик, а не само значение. Кольца на
-  строке под scrim нет — фокус на экране один.
+- A text field on TV is typed in an overlay, not in its row: OK on a field row lays a scrim over the screen
+  (as under F13) and puts the field, with its caption, above the system keyboard (TvSystemKeyboard, the lower
+  half: the system draws it, not the app). So wherever TV takes input: a check address in diagnostics (TV45,
+  TV48), one's own DNS server (TV46, TV47), a link or a config while adding (TV20).
+- The panel is an F13 card: surface, a border ring, radius 16, padding 24, no shadow. Width 560 (700 dp): an
+  address of about 55 characters in code 14 stands on one line. A link or a config (TV20) takes the safe
+  area's width, 691 (864 dp), about 70 characters a line — the longest thing typed on TV, and a wider line
+  means fewer lines over the keyboard. The title is the field's caption in the title role (the section
+  «Check addresses», the screen «DNS server», «Config or subscription link»); 12 under it, the F2 field in
+  focus (the fg ring and K32's focus ring, the caret) with its message line. For DNS that line is K19's
+  formats.
+- The panel sits on the keyboard: its bottom is 16 above the keyboard, and it grows up by the field's lines
+  of 20 (a link or a pasted config wraps on its tokens, F2), to the top of the safe area and no further.
+  There the field gives way and scrolls inside, like a config editor at its container's limit, with a thin
+  thumb, and shows its end — where the caret is (TV20). The line being typed stays just over the keys, and a
+  new line does not shift it. It was a panel centred in the upper half: a growing panel would grow both ways,
+  and the line with the caret would move on every new line.
+- The row under the overlay keeps the saved value until Done or Save: the panel is a draft, not the value.
+  No ring on that row under the scrim — one focus on the screen.
 
-## Пульт: Done, Back, Cancel и Save
+## The remote: Done, Back, Cancel and Save
 
-- Пока клавиатура на экране, D-pad у неё (её клавиши — системные). Где D-pad доходит до поля (клавиатура без своей
-  сетки: приложение Google TV на телефоне, мост ImeBridge), ← и → двигают каретку на знак; ↑ и ↓ никуда не ведут. Done
-  клавиатуры записывает значение и закрывает оверлей, как и прежде.
-- Первый Back только прячет клавиатуру (его берёт IME Android TV), ничего не теряя: панель стоит с набранным, поле — в
-  спокойном виде заполненного (кольцо strong-muted, без каретки), и 12 под ним две кнопки F13: Cancel (F1 secondary)
-  слева и Save (F1 primary) справа, равной ширины, gap 12 (TV48). Фокус — на Save: человек набирал, чтобы сохранить, и
-  OK сразу делает то, ради чего набирал. Верх панели стоит на месте: ряд кнопок встаёт туда, где была клавиатура,
-  ничто выше не сдвигается.
-- D-pad без клавиатуры: ← → между Cancel и Save; ↑ с кнопок — поле, OK на поле возвращает клавиатуру (снова TV45,
-  кнопки уходят); ↓ с поля — Save. Save пишет, как Done. Cancel и второй Back закрывают оверлей без записи:
-  сохранённое значение остаётся, каким было; для ссылки в TV20 набранное не хранится — до Add ничего не пишется (K7).
-  Привычный Back, которым прячут клавиатуру, ничего не стирает, а отмена — явная.
-- После закрытия фокус — на строке, к которой поле принадлежит, с кольцом K32. Done или Save на Custom применяет выбор
-  и возвращает, как любой выбор TV39, на строку DNS server в Routing (с поднятым туннелем — тост TV44). Done или Save
-  на ссылке, что читается, ведёт к шагу 2.2 K7 (TV21).
-- Пусто и неверно — одинаково под Done и Save. Пусто: плейсхолдер поля в muted-fg (у ссылки его нет: заголовок уже
-  называет поле), каретка, строка сообщения. Done или Save на пустом адресе проверки убирает строку, как сохранение в
-  списке (фокус на следующую строку или «Add address»); на пустом Custom — убирает сохранённый свой адрес, как
-  пустое поле на телефоне, выбор остаётся прежним (человек, 2026-12-01, B-0525); на пустой ссылке — как Cancel. Неверно:
-  оверлей не закрывается — кольцо danger, сообщение поля в его строке («Only http and https addresses are supported»,
-  «Not a DNS server address», «This link could not be read»); после Save клавиатура возвращается сама, и панель такая
-  же, как после Done (TV47): следующее, что нужно, — исправить. Набор снимает ошибку (F2). Отвергнуто: фокус на Save
-  после отказа (второй OK повторит отказ); фокус на поле без клавиатуры (лишний OK до набора).
+- While the keyboard is up, the D-pad is with it (its keys are the system's). Where the D-pad can reach the
+  field (a keyboard with no grid of its own: the Google TV app on the phone, ImeBridge), ← and → move the
+  caret by one character; ↑ and ↓ go nowhere. The keyboard's Done writes the value and closes the overlay, as
+  before.
+- The first Back only hides the keyboard (Android TV's IME takes it) and loses nothing: the panel stays, with
+  what was typed; the field rests as filled (a strong-muted ring, no caret); 12 under it, two F13 buttons,
+  Cancel (F1 secondary) on the left and Save (F1 primary) on the right, equal width, gap 12 (TV48). Focus is
+  on Save: the person typed in order to save, and OK does that at once. The top of the panel stays: the
+  buttons take the keyboard's place, and nothing above moves.
+- D-pad, keyboard gone: ← → between Cancel and Save; ↑ from the buttons to the field, and OK on the field
+  brings the keyboard back (TV45 again; the buttons leave); ↓ from the field to Save. Save writes, as Done
+  does. Cancel, and a second Back, close the overlay and write nothing: the saved value stays as it was. A
+  link on TV20 is not stored — nothing is written before Add (K7). The Back one uses to hide a keyboard
+  erases nothing; cancelling is its own act.
+- After it closes, focus is on the row the field belongs to, with K32's ring. Done or Save on Custom applies
+  the choice and returns, as any choice on TV39, to the DNS server row in Routing (tunnel up — the TV44
+  toast). Done or Save on a link that can be read goes to K7 step 2.2 (TV21).
+- Empty and invalid behave the same under Done and under Save. Empty: the placeholder in muted-fg (a link
+  has none — the title already names the field), the caret, the message line. Done or Save on an empty check
+  address removes the row, as a save in the list does (focus moves to the next row, or to «Add address»); on
+  an empty Custom, it clears the saved address, as an empty field on the phone does, and the choice stays
+  (the person, 2026-12-01, B-0525); on an empty link, it is Cancel. Invalid: the overlay stays open — a
+  danger ring, and the field's message on its line («Only http and https addresses are supported», «Not a DNS
+  server address», «This link could not be read»). After Save the keyboard comes back on its own, and the
+  panel matches the one after Done (TV47): the next thing to do is correct it. Typing clears the error (F2).
+  Rejected: focus left on Save after a refusal (a second OK repeats it); focus on the field with no keyboard
+  (an extra OK before any typing).
 
-## Отвергнуто и TV20
+## Rejected, and TV20
 
-- Отвергнуто: набор в самой строке списка (так было) — клавиатура закрывает половину экрана, строка уходит под неё или
-  прыгает, и человек не видит, что набирает; локальная веб-страница с QR для набора с телефона — второй слушатель в
-  LAN рядом со связью K34, в открытом виде и со своей авторизацией (K34 уже отвергает http-страницу), а приложение
-  Google TV на телефоне и так печатает в поле, где фокус TV; поле прямо на scrim, без карточки — за ним сквозят строки
-  экрана, два слоя текста; кнопка Done в панели при клавиатуре — вторая остановка D-pad рядом с клавишей Done
-  клавиатуры, которая делает то же; Back как отмена — набор с пульта дорог, и одно нажатие клавиши, которой привыкли
-  прятать клавиатуру, стирало бы его; Back, что закрывает оверлей с набранным (было) — отменить набор было нечем.
-- Без клавиатуры отвергнуто: панель по центру всего экрана — поле уехало бы вниз на 135 dp, глаз теряет его; Cancel и
-  Save и при клавиатуре — D-pad у клавиатуры их не достаёт, а Done уже делает Save; фокус на Cancel — человек набирал
-  не для того, чтобы отменить.
-- TV20 (Type a link) — оверлей над TV18 (решение человека, 2026-11-19): «Type a link» на TV18 открывает его с подписью
-  «Config or subscription link»; Done — TV21, Back — как везде: первый прячет клавиатуру, второй возвращает к TV18 на
-  строку «Type a link». Экрана с одним полем больше нет: на уровень меньше, и набор на TV везде один.
-- Файл, что не прочёлся (TV49), раньше открывал TV20 с сообщением вставки. Теперь фокус возвращается на строку Import
-  from file, и сообщение — её вторая строка в danger-fg: «This file could not be read» (черновик для копирайтера).
-  Сообщение стоит там, где D-pad, у способа, который не сработал, — как строка сообщения у поля. Следующий OK на
-  строке или другой способ снимает его. Отвергнуто: предупреждение F5 под строками — оно жёлтое, а это ошибка, и стоит
-  под списком, вдали от строки в фокусе; тост — уходит сам, пока человек ищет, что не так.
+- Rejected: typing in the list row itself, as it was — the keyboard covers half the screen, the row slips
+  under it or jumps, and the person cannot see what they type; a local page with a QR, to type from the phone
+  — a second listener on the LAN beside the K34 link, in the open, with an authorisation of its own (K34
+  already rejects an http page), while the Google TV app on the phone already types into the focused field; a
+  field on the scrim, no card — the screen's rows show through, two layers of text; a Done button in the
+  panel while the keyboard is up — a second D-pad stop beside the keyboard's own Done, which does the same;
+  Back as cancel — typing from a remote costs, and one press of the key used to hide the keyboard would wipe
+  it; Back closing the overlay with the text still in it, as it was — there was then no way to cancel.
+- Keyboard down, also rejected: the panel centred on the whole screen — the field would drop 135 dp, and the
+  eye loses it; Cancel and Save while the keyboard is up as well — the D-pad is on the keyboard and cannot
+  reach them, and Done already saves; focus on Cancel — the person did not type in order to cancel.
+- TV20 (Type a link) is an overlay over TV18 (the person's decision, 2026-11-19): «Type a link» on TV18 opens
+  it, caption «Config or subscription link»; Done goes to TV21; Back is as everywhere — the first hides the
+  keyboard, the second returns to TV18 on the row «Type a link». There is no longer a screen that is only a
+  field: one level fewer, and typing on TV is the one overlay everywhere.
+- A file that could not be read (TV49) used to open TV20 with the paste message. Focus now returns to Import
+  from file, and the message is that row's second line, in danger-fg: «This file could not be read» (a draft
+  for the copywriter). It stands where the D-pad is, on the way that failed — as a field's message line. The
+  next OK on the row, or another way, clears it. Rejected: an F5 warning under the rows — it is yellow, and
+  this is an error, and it sits under the list, away from the focused row; a toast leaves on its own while
+  the person looks for what went wrong.

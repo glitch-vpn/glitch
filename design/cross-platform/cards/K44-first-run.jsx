@@ -249,18 +249,18 @@ const firstRunStage = (node, width = 390, platform) => (
 
 XP.specs.K44 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Три шага, каждый пропускается; телефон и планшет — содержимое шага в колонке 358, desktop — 560</span>
+    <span style={SPEC_HEAD}>Three steps, each can be skipped; phone and tablet — step body in a 358 column, desktop — 560</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="Add servers · ничего не добавлено — действие Skip">{firstRunStage(<FirstRunStep step="add" mascot={0} />)}</Specimen>
-      <Specimen caption="Add servers · добавлен Example VPN — действие Next">{firstRunStage(<FirstRunStep step="add" mascot={0} added={ADDED_SAMPLE} />)}</Specimen>
-      <Specimen caption="Home style · миниатюры K43 ×2, Button выбран">{firstRunStage(<FirstRunStep step="look" />)}</Specimen>
-      <Specimen caption="Settings mode · Standard выбран">{firstRunStage(<FirstRunStep step="mode" />)}</Specimen>
+      <Specimen caption="Add servers · nothing added — action Skip">{firstRunStage(<FirstRunStep step="add" mascot={0} />)}</Specimen>
+      <Specimen caption="Add servers · Example VPN added — action Next">{firstRunStage(<FirstRunStep step="add" mascot={0} added={ADDED_SAMPLE} />)}</Specimen>
+      <Specimen caption="Home style · K43 thumbs ×2, Button picked">{firstRunStage(<FirstRunStep step="look" />)}</Specimen>
+      <Specimen caption="Settings mode · Standard picked">{firstRunStage(<FirstRunStep step="mode" />)}</Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="desktop · Home style — три главные, миниатюры ×1.75, курсор над List">
+      <Specimen caption="desktop · Home style — three main, thumbs ×1.75, cursor on List">
         {firstRunStage(<FirstRunStep step="look" platform="desktop" lookHover="list" thumbScale={1.75} />, DESKTOP_FIRST_RUN_COLUMN + 32, 'desktop')}
       </Specimen>
-      <Specimen caption="desktop · Add servers — без камеры одна строка">
+      <Specimen caption="desktop · Add servers — no camera, one row">
         {firstRunStage(<FirstRunStep step="add" platform="desktop" mascot={0} />, DESKTOP_FIRST_RUN_COLUMN + 32, 'desktop')}
       </Specimen>
     </div>

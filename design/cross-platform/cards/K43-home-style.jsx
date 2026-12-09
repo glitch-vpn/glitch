@@ -267,21 +267,21 @@ const SheetBody = ({ children }) => (
 
 XP.specs.K43 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Телефон — строки со значением, как Language: выбор в силе под подписью, › в конце; нажатие открывает миниатюры в шторке F6 без ×</span>
+    <span style={SPEC_HEAD}>Phone — value rows, like Language: choice in force under the label, › at the end; tap opens thumbs in F6 sheet, no ×</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · Button, Glitch Dog (по умолчанию)">
+      <Specimen caption="phone · Button, Glitch Dog (default)">
         {themed('dark', <SettingsGroup><HomeStyleRow /><ConnectButtonRow /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="Home style · Button выбран (NM54)">{themed('dark', <HomeStyleSheet />, undefined, 300)}</Specimen>
-      <Specimen caption="Connect button · Glitch Dog выбран (NM55)">{themed('dark', <ConnectButtonSheet />, undefined, 300)}</Specimen>
+      <Specimen caption="Home style · Button picked (NM54)">{themed('dark', <HomeStyleSheet />, undefined, 300)}</Specimen>
+      <Specimen caption="Connect button · Glitch Dog picked (NM55)">{themed('dark', <ConnectButtonSheet />, undefined, 300)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Desktop — плитки на месте, под подписью высокой строки (человек, 2026-12-02): кликнуть сразу дешевле, чем открывать дровер; у Home style ещё Table</span>
+    <span style={SPEC_HEAD}>Desktop — tiles in place, under the tall row label (the person, 2026-12-02): a click beats opening F12 drawer; Home style also has Table</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="desktop · Table выбран, курсор над List; Power Comet (NP37)">
+      <Specimen caption="desktop · Table picked, cursor on List; Power Comet (NP37)">
         {themed('dark', <SettingsGroup><HomeStyleDesktopRow selected="table" hover="list" /><ConnectButtonDesktopRow selected="comet" /></SettingsGroup>, 'desktop')}
       </Specimen>
     </div>
-    <span style={SPEC_HEAD}>Четыре темы — миниатюры шторки на токенах каждой темы</span>
+    <span style={SPEC_HEAD}>Four themes — sheet thumbs on tokens per theme</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {THEME_IDS.map((theme) => (
         <Specimen key={theme} caption={`${theme} · Button, Power Comet`}>
@@ -294,10 +294,10 @@ XP.specs.K43 = () => (
         </Specimen>
       ))}
     </div>
-    <span style={SPEC_HEAD}>Advanced settings — переключатель первой группой (q67); только открывает продвинутые настройки, раскладку не выбирает</span>
+    <span style={SPEC_HEAD}>Advanced settings — a switch as the first group (q67); it only opens advanced settings, not a layout</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · выключен">{themed('dark', <PhoneGeneralGroup />)}</Specimen>
-      <Specimen caption="desktop · включён, под ним Engine и стратегии балансировщика">
+      <Specimen caption="phone · off">{themed('dark', <PhoneGeneralGroup />)}</Specimen>
+      <Specimen caption="desktop · on, Engine and balancer strategies under it">
         {themed('dark', (
           <SettingsGroup>
             <AdvancedSettingsRow density="desktop" on />

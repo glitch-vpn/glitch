@@ -327,17 +327,17 @@ const permissionSpecimen = (body, out) =>
 
 XP.specs.K45 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Раскрытие VPN — свой экран перед системным диалогом при первом Connect; Continue — единственное согласие, Not now — выход без согласия</span>
+    <span style={SPEC_HEAD}>VPN disclosure — its own screen before the system dialog on first Connect; Continue is the only consent, Not now leaves with none</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="содержимое экрана">{permissionSpecimen(<VpnDisclosureBody />, 'Not now')}</Specimen>
-      <Specimen caption="системный диалог Android — VpnService.prepare">{permissionStage(<AndroidVpnConsent />, 390, 420)}</Specimen>
+      <Specimen caption="screen contents">{permissionSpecimen(<VpnDisclosureBody />, 'Not now')}</Specimen>
+      <Specimen caption="system Android dialog — VpnService.prepare">{permissionStage(<AndroidVpnConsent />, 390, 420)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Уведомления — экран того же вида перед запросом Android при первом Connected; после отказа — один раз ещё и строка в Settings</span>
+    <span style={SPEC_HEAD}>Notifications — same-kind screen before the Android prompt on first Connected; after refusal — once more and Settings row</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="первый раз — Not now">{permissionSpecimen(<NotifyRationaleBody />, notifyWayOut(false))}</Specimen>
-      <Specimen caption="после отказа — Don't ask again">{permissionSpecimen(<NotifyRationaleBody />, notifyWayOut(true))}</Specimen>
-      <Specimen caption="системный запрос Android 13+">{permissionStage(<AndroidNotificationPrompt />, 390, 420)}</Specimen>
-      <Specimen caption="Settings › Connection · строка, что остаётся">{permissionStage(<StatusNotificationGroup />)}</Specimen>
+      <Specimen caption="first time — Not now">{permissionSpecimen(<NotifyRationaleBody />, notifyWayOut(false))}</Specimen>
+      <Specimen caption="on refusal — Don't ask again">{permissionSpecimen(<NotifyRationaleBody />, notifyWayOut(true))}</Specimen>
+      <Specimen caption="system prompt Android 13+">{permissionStage(<AndroidNotificationPrompt />, 390, 420)}</Specimen>
+      <Specimen caption="Settings › Connection · the row that stays">{permissionStage(<StatusNotificationGroup />)}</Specimen>
     </div>
     <SpecRules columns={3} rules={rulesFrom('cards/K45-permissions.rules.md')} />
   </Spec>

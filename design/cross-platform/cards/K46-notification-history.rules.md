@@ -1,213 +1,91 @@
-# K46 · Центр уведомлений с историей и уведомления приложения — правила под карточкой
+# K46 · The notification centre with history, and the app's notices — the rules under the card
 Status: approved 2026-12-04 B-0651
 
-## Что приходит в центр
+## What comes into the centre
 
-- Объявление провайдера (announce): заголовок — имя провайдера, без значка; текст его, время прихода. Контейнер,
-  колокольчик, бюджет 300 знаков и ссылки — как в K30.
-- Уведомления самого приложения — со значком 16 перед заголовком, в тоне факта: новая версия (download, strong-muted)
-  и исправление безопасности (shield_lock, warning-mark) — заголовок New version / Security update, текст «Glitch
-  1.4.0 is available.», действие Update; подписка кончается (avg_time) и кончилась (timer_off), обе danger-fg, как
-  срок под 4 дня в K4 и K10, — заголовок имя провайдера, действие Renew; не удалось обновить подписку (block,
-  danger-fg) — заголовок имя провайдера, без действия.
-- Почему значок: объявление провайдера никогда его не несёт, поэтому провайдер не может выдать свой текст за
-  уведомление приложения («New version, download here» с чужой ссылкой). Имя провайдера может совпасть с названием приложения
-  (провайдер «Glitch»), заголовок их не различает — различает значок. Отвергнуто: значок у каждого
-  пункта, и у объявлений (шум без нового смысла); подпись-оверлайн «From provider» (слова там, где хватает знака).
-- Статус туннеля в центр не попадает: это постоянное уведомление системы (K45), его место — шторка.
+- A provider's announcement (announce): the title is the provider's name, with no glyph; the text is the provider's, and the time it arrived. The container, the bell, the budget of 300 characters and the links are as in K30.
+- The app's own notices carry a glyph of 16 before the title, in the tone of a fact: a new version (download, strong-muted) and a security fix (shield_lock, warning-mark) — the title New version / Security update, the text «Glitch 1.4.0 is available.», the action Update; a subscription ending (avg_time) and one that has ended (timer_off), both in danger-fg, as an expiry under 4 days in K4 and K10 — the title is the provider's name, the action Renew; a subscription that failed to update (block, danger-fg) — the title is the provider's name, and there is no action.
+- Why the glyph: a provider's announcement never carries one, so a provider cannot pass its own text off as a notice from the app («New version, download here», with a link that is not ours). A provider's name can match the app's (a provider named «Glitch»), and the title does not tell them apart — the glyph does. Rejected: a glyph on every item, the announcements included (noise, and no new meaning); an overline «From provider» (words, where the mark is enough).
+- The tunnel's status never reaches the centre: it is the system's ongoing notification (K45), and its place is the shade.
 
-## Исправление безопасности
+## A security fix
 
-- Выделено не только значком: карточка — подложка accent-bg-yellow с кольцом warning-mark (как предупреждение в
-  контенте, F5) (UM7, UM13, UM16). Update — F1 secondary compact, та же кнопка, что у действий других пунктов: пункт уже
-  выделяет подложка, вторая метка не нужна. Так оно держится, прочитано оно или нет, пока версия не установлена:
-  прочтение не делает исправление менее нужным, а установка убирает пункт (версия — одна, заменяется новой, уходит
-  после установки). Тост — тот же значок и та же обычная кнопка Update; в шторке — со звуком (ниже, каналы).
-- Отвергнуто: Update главной кнопкой F1 primary — не вяжется с карточкой (q102), а сама главная кнопка — свой раунд
-  B-0654; закреплять сверху списка — ломает единый порядок по времени, а пункт и так не теряется: он один и
-  виден подложкой; красная подложка danger — исправление не авария, а срочное действие; выделение только у
-  непрочитанного — прочитанное, но не установленное исправление выглядело бы как обычная версия.
+- It is set apart by more than the glyph: the card has an accent-bg-yellow ground and a warning-mark ring (as a warning inside content, F5) (UM7, UM13, UM16). Update is F1 secondary compact, the same button the other items' actions use: the ground already sets the item apart, so a second mark is not needed. It stays that way whether or not it has been read, until the version is installed: reading it does not make the fix less needed, and installing removes the item (there is one version, a new one replaces it, and it goes after the install). The toast uses the same glyph and the same ordinary Update; in the shade it comes with sound (below, the channels).
+- Rejected: Update as an F1 primary button — it does not belong with the card (q102), and the primary button itself is its own round, B-0654; pinning it to the top of the list breaks the single order by time, and the item is not lost as it is: there is the one of them, and the ground shows it; a red danger ground — a fix is not an incident, it is an urgent action; the highlight only while it is unread — a fix that was read and not installed would look like an ordinary version.
 
-## Действия
+## The actions
 
-- Update — на уведомлении о версии: установка из Play открывает страницу приложения в Play, APK и установщик Windows —
-  страницу релиза (B-0149). Окно «новая версия» — карточка B-0149; пункт в центре остаётся, когда окно закрыто, и
-  уходит сам, когда эта версия или новее установлена.
-- Renew — на уведомлении о сроке: ведёт на сайт провайдера из заголовков подписки — profile-web-page-url, иначе
-  support-url. Нет ни того, ни другого — действия нет, только текст (VPN Cloud в UM7). Отвергнуто: Renew всегда, с
-  переходом в K10 (там нечем продлить), и support-url первым (часто это бот поддержки, а не оплата).
-- Ссылка в объявлении — только в тексте. Какая ссылка живая и как она открывается — K48 (proposal B-0651): любая https-
-  и http-ссылка разметки, через предупреждение; правило K30 «живая — на хост подписки, support-url или
-  profile-web-page-url» оно заменяет. Отвергнуто: кнопка Open под объявлением для первой живой ссылки — приложение не знает, что за ней, и подписало бы
-  её наугад; формат announce даёт текст, не ссылку с названием.
-- Слово Update в copy.md — обновление подписки. На уведомлении о версии оно однозначно в своём контексте; если
-  копирайтер решит иначе — Get update. Вопрос копирайтеру, не к данным.
+- Update, on a notice about a version: an install from Play opens the app's page in Play, and an APK or the Windows installer opens the release's page (B-0149). The «new version» window is B-0149's card; the item stays in the centre once the window is closed, and it leaves on its own once this version, or a newer one, is installed.
+- Renew, on a notice about the expiry: it leads to the provider's site, from the subscription's headers — profile-web-page-url, otherwise support-url. If there is neither, there is no action, only the text (VPN Cloud in UM7). Rejected: Renew in every case, with a jump into K10 (there is nothing there to renew with), and support-url first (it is often a support bot, not the payment).
+- A link in an announcement lives only in the text. Which link is live, and how it opens, is K48 (a proposal, B-0651): any https or http link of the markup, through the warning; it replaces K30's rule that a live link is only the subscription's host, support-url or profile-web-page-url. Rejected: an Open button under the announcement, for the first live link — the app does not know what is behind it, and would label it as a guess; announce gives text, not a link that has a name.
+- The word Update in copy.md means updating a subscription. On a notice about a version it is unambiguous in its own context; if the copywriter decides otherwise, it becomes Get update. That is a question for the copywriter, not for the data.
 
-## История
+## The history
 
-- Один плоский список, новые сверху, все виды вместе, под заголовками дат (UM5, US8): уведомления читают по времени —
-  что пришло. Новый
-  текст провайдера встаёт сверху непрочитанным, прежний остаётся ниже обычным прочитанным пунктом, без пометки
-  «заменено». Текст, который вернулся после замены или после того, как провайдер его убрал, — новый непрочитанный
-  пункт (q92); тот же текст, что стоит сейчас, — ничего.
-- Отвергнуто: группы по провайдеру (на живой странице) — новый пункт второго провайдера оказывается под старой историей первого или
-  группы прыгают местами, а уведомления приложения выпадают в свою группу; секции New / Earlier — непрочитанное и так
-  всегда сверху, точка уже говорит «новое». Фильтр по провайдеру взят, когда провайдеров стало двадцать (q102), —
-  выбором в голове, не чипами (ниже). Варианты живьём: design/explorations/B-0651-notification-centre.html.
-- Хранится 20 последних объявлений на провайдера, без срока давности; удалённая подписка уносит свои (q91).
-- Длинный текст — целиком, как в K30: 300 знаков — 7 строк телефона. Отвергнуто: 3 строки и More у прочитанных —
-  прячет слова провайдера и добавляет кнопку ради 80 px (в исследовании). Текст длиннее 300 обрезается при чтении
-  подписки по последнему слову до предела и кончается «…» — читатель видит, что текст не весь (UM7).
-- Имя провайдера длиннее строки — одна строка с многоточием (F7). Текст из одного слова — карточка своей высоты.
-- × убирает пункт насовсем. Clear all — в меню ⋮ головы центра (ниже, «Длинная история»), тост с Undo 5s.
-- Провайдер убрал announce — история не меняется: сказанное остаётся с датой, ничего не загорается. Отвергнуто:
-  убирать его последний текст (пропал бы, когда пользователь ещё не прочитал).
-- Прочтение — как в K30: всё показанное прочитано, когда центр закрывается. Выключенный провайдер — его пункты
-  скрыты, не удалены; удалена подписка — уходят её объявления и уведомления о ней.
+- One flat list, the newest on top, every kind together, under headings of the date (UM5, US8): a notice is read by the time it arrived. A provider's new text lands on top, unread; the previous one stays below, an ordinary read item, with no mark that it was replaced. Text that comes back after it was replaced, or after the provider took it away, is a new unread item (q92); the same text that is standing now changes nothing.
+- Rejected: groups by provider (on the live page) — the second provider's new item lands under the first provider's old history, or the groups trade places, and the app's notices fall out into a group of their own; the sections New / Earlier — what is unread is already always on top, and the dot already says it is new. A filter by provider was taken once the providers reached twenty (q102), as a choice in the head, not as chips (below). The variants, live: design/explorations/B-0651-notification-centre.html.
+- The last 20 announcements are kept, per provider, with no limit of age; a subscription that was deleted takes its own with it (q91).
+- A long text is shown whole, as in K30: 300 characters is 7 lines on the phone. Rejected: 3 lines and a More, on the items already read — it hides the provider's words and adds a button for the sake of 80 px (in the study). Text past 300 is cut, as the subscription is read, at the last word inside the limit, and it ends in «…» — the reader can see the text is not the whole of it (UM7).
+- A provider's name longer than the line is one line with an ellipsis (F7). A text of a single word is a card at its own height.
+- × removes an item for good. Clear all lives in the ⋮ menu of the centre's head (below, «A long history»), with a toast and Undo for 5 s.
+- A provider that took the announce away does not change the history: what was said stays, with its date, and nothing lights up. Rejected: removing that last text (it would vanish while the user had not yet read it).
+- Reading is as in K30: everything the centre showed is read when the centre closes. A provider that is switched off has its items hidden, not deleted; a subscription that is deleted loses its announcements and the notices about it.
 
-## Длинная история
+## A long history
 
-- 20 провайдеров по 20 объявлений и уведомления приложения — 400 с лишним пунктов (q102). Список ленивый:
-  дорисовывается при прокрутке, без Load more и страниц. Второй рычаг, если этого мало, — 10 на провайдера (q91).
-- Голова центра закреплена над списком (UM5, US8): слева фильтр по провайдеру — select K14, 200; справа Mark all as
-  read — ghost icon-btn mark_all_as_read, 0.4, когда непрочитанного нет, — и меню ⋮ F18: Notification settings и
-  Clear all последним (UM17). Mark all as read и Clear all действуют на то, что показывает фильтр.
-- Clear all — в меню: два нажатия вместо одного, последним пунктом меню, далеко от пунктов и их ×. Он необратим, хотя
-  ничего не спрашивает, поэтому его прячут, а не спрашивают: тост с Undo 5s остаётся, диалога нет. Пункт меню — не
-  danger: в F18 danger открывает диалог F13, а здесь отмена — Undo. Отвергнуто: тихая текстовая ссылка в конце списка —
-  у ленивого списка в 400 пунктов конца не достать; текстовая кнопка в голове рядом с Mark all as read — снова в одно
-  нажатие и рядом с частым действием; в шапке дровера рядом с × — легко задеть, шапка F12 держит одно действие.
-- Mark all as read — значок, а не подпись: «Alle als gelesen markieren» на 358 телефона отняло бы у фильтра место до
-  120; подпись — подсказка на desktop и долгое нажатие на Android. Отвергнуто: в меню рядом с Clear all — частое
-  действие уходило бы на второе нажатие. Читает всё сразу, и точки гаснут сразу, не дожидаясь закрытия центра.
-- Заголовки дат: Today, This week (шесть дней до сегодня), дальше по месяцу — November, October, для прошлого года с
-  годом (December 2025). Overline muted-fg на полосе цвета контейнера, закреплён под головой, пока его пункты едут под
-  ним, следующий его сменяет (UM6, US12, TV134); фокуса не берёт. Пункт держит своё время в подвале. Отвергнуто: один
-  Earlier на всё старше недели — в середине 400 пунктов он не говорит, где ты; заголовок на каждый день — 30 полос на
-  месяц ради пары пунктов в день.
-- Фильтр: All providers, затем провайдеры с пунктами в истории, по имени. Провайдер — его объявления и уведомления
-  о его подписке (срок, отказ); уведомления о версии — только в All providers (UM19). На телефоне выбор — лист Provider
-  (UM18), на desktop — выпадающий список select, после десяти провайдеров прокручивается внутри (US13): выбор внутри
-  дровера, второй дровер заменил бы список, который он фильтрует. Каждое открытие центра — снова All providers: забытый
-  фильтр не прячет новое. Отвергнуто: чипы провайдеров в ряд — двадцать не помещаются, а ряд с прокруткой вбок
-  прячет половину; поиск по тексту — найти провайдера, а не слово, проще выбором.
-- Ползунок прокрутки в кадрах — 4, divider, как у F2, на дорожке под головой: кадр рисует отрезок истории, ползунок
-  говорит, где он среди всех 412 (UM6 — середина).
+- Twenty providers, at 20 announcements each, plus the app's notices, is 400 items and more (q102). The list is lazy: it draws more as it is scrolled, with no Load more and no pages. The second lever, if that is not enough, is 10 per provider (q91).
+- The centre's head is pinned above the list (UM5, US8): on the left, a filter by provider, a K14 select of 200; on the right, Mark all as read — a ghost icon-btn, mark_all_as_read, at 0.4 when nothing is unread — and a ⋮ menu, F18, with Notification settings and with Clear all last (UM17). Mark all as read and Clear all act on what the filter is showing.
+- Clear all is in the menu: two presses instead of one, the last item of the menu, far from the items and from their ×. It cannot be taken back, and yet it asks nothing, so it is hidden rather than asked about: the toast with Undo for 5 s stays, and there is no dialog. The menu item is not danger: in F18, danger opens an F13 dialog, and here the way back is Undo. Rejected: a quiet text link at the end of the list — the end of a lazy list of 400 items cannot be reached; a text button in the head, beside Mark all as read — one press again, and next to an action that is used often; in the drawer's header, beside the × — easy to hit, and an F12 header holds one action.
+- Mark all as read is a glyph, not a label: «Alle als gelesen markieren» on a phone of 358 would take the filter's room down to 120; the label is the tooltip on the desktop and a long press on Android. Rejected: putting it in the menu beside Clear all — an action used often would cost a second press. It marks everything read at once, and the dots go out at once, without waiting for the centre to close.
+- The date headings: Today, This week (the six days before today), then by the month — November, October, and for last year with the year (December 2025). An overline in muted-fg, on a band of the container's colour, pinned under the head while its items travel under it; the next heading takes its place (UM6, US12, TV134). It takes no focus. An item keeps its own time in the footer. Rejected: a single Earlier for everything older than a week — in the middle of 400 items it does not say where you are; a heading on every day — 30 bands in a month, for a couple of items a day.
+- The filter: All providers, then the providers that have items in the history, by name. A provider means its announcements and the notices about its subscription (the expiry, a refusal); the notices about a version are only under All providers (UM19). On the phone the choice is a Provider sheet (UM18); on the desktop it is the select's dropdown, and past ten providers it scrolls inside itself (US13): the choice is inside the drawer, and a second drawer would replace the list it is filtering. Every time the centre opens it is All providers again: a filter left on does not hide what is new. Rejected: the providers as chips in a row — twenty of them do not fit, and a row that scrolls sideways hides half of them; a search of the text — finding a provider, rather than a word, is easier as a choice.
+- The scroll thumb in the frames is 4, in divider, as on F2, on the track under the head: a frame draws one stretch of the history, and the thumb says where that stretch sits among all 412 (UM6 is the middle).
 
-## Уведомления окончательны
+## A notice is final
 
-- Каждое уведомление — пункт истории, как объявление (q93): пришло — остаётся, пока его не убрали × или Clear all.
-  «Кончается» за 3 дня, «кончается» за день и «кончилась» — три отдельных пункта, каждый со своим временем; продление
-  их не убирает и не меняет (UM5: за день и за 3 дня рядом; UM6: срок SecureNet за ноябрь после продления).
-- Пороги: за 3 дня, за день и в момент окончания. Пропущено несколько порогов (телефон был выключен) — приходит только
-  самый срочный.
-- Текст называет дату, а не только «через сколько»: «This subscription ends in 3 days, on 4 December.», «This
-  subscription ends in a day, on 4 December.». Пункт не пересчитывается, поэтому «через 3 дня» сам по себе через неделю
-  лгал бы; дата верна всегда, а «через сколько» отсчитано от времени прихода, которое стоит в подвале. Отвергнуто:
-  только «in 3 days» — устаревает, пересчитывать его нельзя, пункт окончательный; только дата — теряется срочность в
-  шторке, где время прихода видно не сразу.
+- Every notice is an item of the history, as an announcement is (q93): once it has arrived it stays, until × or Clear all takes it away. «Ending» at 3 days, «ending» at a day and «ended» are three separate items, each with its own time; a renewal does not remove them and does not change them (UM5: a day and 3 days side by side; UM6: SecureNet's November expiry, after the renewal).
+- The thresholds: 3 days before, a day before, and the moment it ends. If several thresholds were missed (the phone was off), only the most urgent one arrives.
+- The text names the date, not only how long is left: «This subscription ends in 3 days, on 4 December.», «This subscription ends in a day, on 4 December.». An item is not counted again, so «in 3 days» on its own would be a lie a week later; the date is always true, and the «how long» is counted from the time it arrived, which stands in the footer. Rejected: only «in 3 days» — it goes stale, it cannot be counted again, and the item is final; the date alone — the urgency is lost in the shade, where the time of arrival is not seen at once.
 
-## Не удалось обновить подписку
+## A subscription could not be updated
 
-- Пункт для окончательного отказа сервера подписки (q94): 4xx, кроме 402, 408 и 429, — 410 тоже, он не значит
-  «кончилась». Заголовок — имя провайдера, значок block в danger-fg, текст «Couldn't update the subscription.»; под ним
-  приглушённо (body-s muted-fg) «HTTP 403» в code-s и, если сервер что-то ответил, его текст (UM13).
-- Текст ответа — простой текст: разметка не рисуется, переводы строк и пробелы свёрнуты в один пробел, до 200 знаков,
-  по последнему слову и с «…». Ответ с Content-Type text/html не показывается — только код: страница ошибки nginx
-  в виде тегов ничего не скажет. Пустой ответ — только код (SpeedyVPN, 410). Отвергнуто: вырезать теги из HTML —
-  разбор ради угла, а заголовок страницы обычно повторяет код.
-- Один пункт на подписку, пока она отказывает; успешное обновление заканчивает серию, следующий отказ — новый пункт.
-  Сеть, таймаут, 408, 429 и 5xx — ничего: это временно, повтор по расписанию.
-- 402 — не отказ, а «This subscription has ended.» с Renew, как уведомление «кончилась» (Northwind в UM13).
-- Действия нет. Отвергнуто: Update (повтор не поможет — отказ окончательный, а расписание повторит само); Renew
-  (403 и 410 не обязательно про оплату); Support на support-url — возможно позже, если провайдеры попросят.
+- An item for a final refusal from the subscription's server (q94): a 4xx, except 402, 408 and 429 — and 410 as well, since it does not mean the subscription has ended. The title is the provider's name, the glyph is block in danger-fg, the text is «Couldn't update the subscription.»; under it, dimmed (body-s, muted-fg), «HTTP 403» in code-s and, if the server answered with something, that text (UM13).
+- The answer's text is plain: the markup is not drawn, line breaks and runs of space fold into one space, up to 200 characters, cut at the last word, and with «…». An answer whose Content-Type is text/html is not shown — only the code: an nginx error page, as tags, says nothing. An empty answer is the code alone (SpeedyVPN, 410). Rejected: cutting the tags out of the HTML — parsing, for the sake of a corner case, and a page's title usually repeats the code.
+- One item per subscription, for as long as it keeps refusing; an update that succeeds ends the run, and the next refusal is a new item. The network, a timeout, 408, 429 and 5xx produce nothing: those are temporary, and the schedule tries again on its own.
+- A 402 is not a refusal. It is «This subscription has ended.», with Renew, like the notice that it has ended (Northwind in UM13).
+- There is no action. Rejected: Update (trying again will not help — the refusal is final, and the schedule tries again on its own); Renew (a 403 and a 410 are not necessarily about payment); Support, on the support-url — possibly later, if providers ask for it.
 
-## Пришло, пока приложение на экране
+## It arrived while the app is on screen
 
-- Не системное уведомление, а push-тост F8 (q99): та же форма, что в UI-kit, с заголовком, текстом и действием.
-  Заголовок и значок — как у пункта в центре; текст — текст пункта, до двух строк, дальше «…», ссылки простым текстом
-  (живые — в центре); действие — действие пункта (Renew, Update), обычная кнопка, у исправления безопасности тоже; у
-  объявления и отказа действия нет (UM15, UM16, US11, TV133).
-- Нажатие на тост открывает центр, пункт сверху; действие делает своё (сайт, Play) и закрывает тост; × и таймер
-  только закрывают тост. Тост ничего не читает: пункт остаётся непрочитанным и колокольчик с точкой, пока центр не
-  открыт — тост урезает текст и мог исчезнуть непрочитанным.
-- Время: 5s, на desktop и TV ещё 2s на каждую строку после первой (как тост приложения с действием, B-0608); под
-  указателем таймер стоит (push-тост F8 в hover). На телефоне — 5s при любом числе строк.
-- Где: телефон — место тостов приложения, 16 под строкой состояния, в стопке F8; desktop — под колокольчиком, 16 под
-  шапкой у правого края: указывает, куда ушёл пункт, и не встаёт на место тостов приложения по центру; TV — у низа
-  безопасной зоны (TvToastLayer), без × и без действия: тост не забирает D-pad у того, что человек делает, а точка
-  на Settings ведёт в центр.
-- Несколько уведомлений в одном обновлении — один тост «3 new notifications» с именами провайдеров в тексте;
-  нажатие — центр. Центр открыт — тоста нет, пункт встаёт сверху с пульсом точки. Системного уведомления в это время
-  нет (pushed_at ставится без показа).
-- Кромка тоста — warning-mark, как у push-тоста UI-kit (там accent-yellow; в светлых темах на surface он ниже 3:1, и
-  кромки тостов приложения уже берут warning-mark). Отвергнуто: тост приложения F8 «New announcement» с View —
-  текста провайдера не видно, и вид «внимание» говорит о проблеме, которой нет; только точка на колокольчике —
-  уведомление о сроке или исправлении безопасности легко пропустить, пока человек в приложении; кромка в тоне пункта
-  (danger у срока) — у push-тоста одна кромка, тон несёт значок.
+- Not a notification of the system, but an F8 push toast (q99): the same form as in the UI kit, with a title, a text and an action. The title and the glyph are as on the item in the centre; the text is the item's text, up to two lines and then «…», and the links are plain text (the live ones are in the centre); the action is the item's action (Renew, Update), an ordinary button, and the security fix's is ordinary too; an announcement and a refusal have no action (UM15, UM16, US11, TV133).
+- A press on the toast opens the centre, with the item at the top; the action does its own work (the site, Play) and closes the toast; the × and the timer only close the toast. The toast marks nothing as read: the item stays unread, and the bell keeps its dot, until the centre is opened — the toast cuts the text short, and it could vanish unread.
+- The time: 5 s, and on the desktop and on TV another 2 s for each line after the first (as an app toast that has an action, B-0608); under the pointer the timer stands still (the F8 push toast, on hover). On the phone it is 5 s however many lines there are.
+- Where: on the phone, the place of the app's toasts, 16 under the status line, in an F8 stack; on the desktop, under the bell, 16 under the header at the right edge — it points at where the item went, and it does not take the place of the app's toasts in the centre; on TV, at the bottom of the safe area (TvToastLayer), with no × and no action — the toast does not take the D-pad away from what the person is doing, and a dot on Settings leads into the centre.
+- Several notices in one update become one toast, «3 new notifications», with the providers' names in the text; a press opens the centre. If the centre is open there is no toast, and the item lands on top with its dot pulsing. There is no notification of the system at that moment (pushed_at is set, and nothing is shown).
+- The toast's edge is warning-mark, as on the UI kit's push toast (there it is accent-yellow; in the light themes, on surface, that falls under 3:1, and the edges of the app's toasts already take warning-mark). Rejected: an F8 app toast, «New announcement», with View — the provider's text cannot be seen, and a look of «attention» speaks of a problem that is not there; only the dot on the bell — a notice about an expiry, or about a security fix, is easy to miss while the person is in the app; an edge in the item's own tone (danger, for an expiry) — a push toast has the one edge, and the glyph carries the tone.
 
-## Настройки
+## Settings
 
-- Секция Notifications (UM9, US9, TV131): App updates и Subscription ending — переключатели, вкл. по умолчанию.
-  Переключатель приложения решает, создаётся ли пункт вообще (центр и система); канал Android — только всплывёт ли
-  он в системе. App updates — тот же переключатель, что проверка версий B-0149: проверка без показа результата —
-  пустой трафик. Отвергнуто: два (проверять и показывать).
-- Announcements — одна строка со значением «13 of 15 on» и ›; список провайдеров с переключателями открывается из
-  неё: на телефоне — лист F6 (UM14), на desktop — дровер F12 (US10), на TV — уровень на месте (TV132). Выбор по
-  правилу настроек (Review rules › Layout, «A setting's own controls»): настройка, которой нужен список или
-  несколько значений, открывается из строки в лист на телефоне и в дровер на desktop, строка показывает действующее
-  значение (q100). 10–20 провайдеров — список длиннее экрана, он прокручивается внутри листа и дровера.
-  Отвергнуто: экран своего уровня (MobileScreen) — правило оставляет экраны для своих функций, а список
-  переключателей одной настройки — это значения; оставить строки в Settings — 20 строк растягивают главную
-  настроек (q100).
-- В голове списка — All providers, переключатель над всем списком, своим блоком над строками провайдеров (q102; UM14,
-  US10, TV132). Выключен — молчат все провайдеры, строки стоят 0.4 и держат свои положения, D-pad их пропускает, строка
-  Announcements в Settings читает Off; включён — список такой, каким его оставили (13 of 15 on). Так устроен и
-  главный переключатель уведомлений приложения в самом Android. Отвергнуто: кнопка Turn all off / Turn all on,
-  которая переставляет каждый переключатель, — включив всё обратно, человек теряет свой выбор из 13 из 15; два
-  действия All on и All off — две кнопки ради одного переключателя.
-- Телефон: ниже секция System notifications — по строке на канал Android (VPN status, Announcements, Subscription
-  ending, App updates), значение — что решила система: Sound, Silent или Off, перечитывается при возврате в
-  приложение; ↗ открывает страницу канала в Android (q101). Своего переключателя звука нет: после создания канала его
-  звук меняет только пользователь. Строка VPN status заменяет строку K45 Status notification из Settings ›
-  Connection (OM13) — разрешение одно на все каналы, а уведомление статуса — один из каналов. Разрешение
-  POST_NOTIFICATIONS не дано — все строки читают Off, и ↗ ведёт в настройки уведомлений приложения.
-- Desktop: те же переключатели и Announcements ›, без System notifications.
+- A Notifications section (UM9, US9, TV131): App updates and Subscription ending, both switches, on by default. The app's own switch decides whether an item is created at all (in the centre and in the system); an Android channel decides only whether it pops up in the system. App updates is the same switch as the version check of B-0149: a check whose result is never shown is traffic for nothing. Rejected: two switches, one to check and one to show.
+- Announcements is one row, with the value «13 of 15 on» and a ›; the list of providers, with their switches, opens from it: on the phone an F6 sheet (UM14), on the desktop an F12 drawer (US10), on TV a level in place (TV132). The choice follows the settings rule (Review rules › Layout, «A setting's own controls»): a setting that needs a list, or several values, opens from its row into a sheet on the phone and into a drawer on the desktop, and the row shows the value in force (q100). Ten to twenty providers is a list longer than the screen, and it scrolls inside the sheet and inside the drawer. Rejected: a screen of its own level (MobileScreen) — the rule keeps a screen for a function of its own, and a list of one setting's switches is a set of values; leaving the rows in Settings — 20 rows stretch the home of Settings (q100).
+- At the head of the list, All providers: a switch over the whole list, in a block of its own above the providers' rows (q102; UM14, US10, TV132). Off, every provider is silent, the rows stand at 0.4 and keep the positions they had, the D-pad skips them, and the Announcements row in Settings reads Off; on, the list is as it was left (13 of 15 on). The main switch of the app's notifications, in Android itself, is built the same way. Rejected: a button, Turn all off / Turn all on, that moves every switch — turning them all back on, the person loses the choice they had made of 13 out of 15; two actions, All on and All off — two buttons, for the sake of one switch.
+- On the phone, below that, a section System notifications: one row for each Android channel (VPN status, Announcements, Subscription ending, App updates), and the value is what the system decided — Sound, Silent or Off, read again on every return to the app; the ↗ opens that channel's page in Android (q101). There is no sound switch of our own: once a channel has been created, only the user changes its sound. The VPN status row replaces K45's row Status notification, from Settings › Connection (OM13) — the permission is the one permission, for every channel, and the status notification is one channel of them. If POST_NOTIFICATIONS has not been granted, every row reads Off, and the ↗ leads to the app's notification settings.
+- On the desktop: the same switches, and Announcements ›, and no System notifications.
 
-## Каналы Android и шторка
+## Android's channels, and the shade
 
-- Четыре канала (q101, UM11): VPN status (плагина, низкая важность), Announcements и Subscription ending — создаются
-  беззвучными (низкая важность), App updates — со звуком (обычная). Обычная новая версия публикуется без звука
-  (setSilent), исправление безопасности — со звуком канала.
-- Когда: пункт создан, а приложения нет на экране (фоновое обновление B-0652, порог срока, ежедневная проверка
-  версии). На экране — push-тост (выше). Одно уведомление на пункт; прочтение в центре убирает его из шторки.
-- Уведомления приложения — одна группа со сводкой, из какого бы канала они ни были (UM10, UM12): свёрнутая — шапка
-  с числом и по строке на пункт (заголовок и начало текста), развёрнутая — каждый пункт отдельно, новый сверху,
-  развёрнут с действием. Статус туннеля в группу не входит: он постоянный и свой у плагина.
-- Пункт в шторке: заголовок — имя провайдера или New version / Security update, текст как в центре, целиком в
-  развёрнутом виде (BigTextStyle); действие Renew (если есть сайт) или Update. Нажатие открывает центр.
-- Отвергнуто: действие Open link у объявления (как и в центре); Dismiss — Android сам смахивает; канал на каждого
-  провайдера (каналы плодятся с подписками и остаются после удаления).
-- На TV шторки нет: только центр, как и решено в K45.
+- Four channels (q101, UM11): VPN status (the plugin's, low importance); Announcements and Subscription ending are created silent (low importance); App updates is created with sound (the default importance). An ordinary new version is posted silent (setSilent); a security fix is posted with the channel's sound.
+- When: the item has been created, and the app is not on the screen (a background update, B-0652; an expiry's threshold; the daily check for a version). On the screen, it is the push toast (above). One notification per item; reading it in the centre removes it from the shade.
+- The app's notices are one group, with a summary, whichever channel they came from (UM10, UM12): collapsed, a header with the count and one line per item (the title, and the start of the text); expanded, each item on its own, the newest on top, expanded with its action. The tunnel's status is not in the group: it is ongoing, and it belongs to the plugin.
+- An item in the shade: the title is the provider's name, or New version / Security update; the text is as in the centre, and whole when the item is expanded (BigTextStyle); the action is Renew (if there is a site) or Update. A press opens the centre.
+- Rejected: an action Open link on an announcement (as in the centre, too); Dismiss — Android itself swipes it away; a channel for each provider (the channels multiply with the subscriptions, and they remain after one is deleted).
+- On TV there is no shade: only the centre, as K45 already decided.
 
 ## Windows
 
-- Системных уведомлений Windows нет, пока нет трея (B-0042, M11, в v1). С треем по умолчанию включено только
-  уведомление об обновлении приложения, объявления и срок выключены: уведомления Windows раздражают (q96). Кадров
-  этого раунда для них нет.
+- There are no notifications of Windows until there is a tray (B-0042, M11, in v1). With the tray, only the notice of an app update is on by default; the announcements and the expiry are off: the notifications of Windows are an annoyance (q96). This round has no frames for them.
 
 ## TV
 
-- Центр — раздел Settings: Announcements переименован в Notifications (TV130). Голова — строки, как всё на TV:
-  Provider со значением › — фильтр, выбор открывается на месте (TV135); Mark all as read; Notification settings › —
-  переключатели на месте (TV131), Announcements › — уровнем ниже (TV132). Ниже карточки истории под заголовками дат,
-  D-pad по одной. Голова уезжает со списком, закреплён только заголовок даты: на 540 три закреплённые строки съели бы
-  треть колонки. До головы из глубины — Back: из любого места истории он возвращает на Provider вверху, второй Back —
-  в колонку разделов, как Back из списка серверов разворачивает полку (K33); CH± — к следующему или предыдущему
-  заголовку даты (TV134). Clear all — отдельной строкой в конце Notification settings (TV131): меню ⋮ на TV нет, а
-  уровнем ниже истории его не задеть, листая пункты. Колокольчика в TV нет, поэтому непрочитанное — точка на пункте Settings в навигации (видна с Home, F5 —
-  предложение) и у раздела Notifications.
-- Карточка на TV — без × (пульт до неё не достаёт, как у тоста TV), кольцо D-pad на её краю; OK выполняет действие.
-  Update остаётся (Play на TV открывается); Renew нет — на многих TV нет браузера, сайт провайдера открывают на
-  телефоне. Отвергнуто: QR сайта по OK (ещё один экран ради редкого случая); четвёртый пункт навигации с колокольчиком —
-  таблетка в колонке lead рассчитана на три пункта и одну подпись (242 из 244).
+- The centre is a section of Settings: Announcements is renamed Notifications (TV130). The head is rows, as everything on TV is: Provider, with its value and a ›, is the filter, and the choice opens in place (TV135); Mark all as read; Notification settings › opens the switches in place (TV131), and Announcements › is a level further down (TV132). Below that, the cards of the history under the date headings, and the D-pad moves one at a time. The head scrolls away with the list; only the date heading stays pinned: at 540, three pinned rows would eat a third of the column. Back, to the head, from deep in the list: from anywhere in the history it returns to Provider at the top, and a second Back goes to the column of sections, as Back from the server list unfolds the shelf (K33); CH± goes to the next date heading, or the previous one (TV134). Clear all is a row of its own, at the end of Notification settings (TV131): TV has no ⋮ menu, and a level below the history means it cannot be hit while paging through the items. TV has no bell, so what is unread is a dot on the Settings item of the navigation (visible from Home; F5, a proposal) and on the section Notifications.
+- A card on TV has no × (the remote cannot reach it, as with the TV's toast), and the D-pad's ring sits on the card's edge; OK runs the action. Update stays (Play does open on TV); there is no Renew — many TVs have no browser, and the provider's site is opened on the phone. Rejected: a QR of the site, on OK (one more screen, for a case that is rare); a fourth item of the navigation, with a bell — the pill in the lead column is sized for three items and for one label (242 out of 244).

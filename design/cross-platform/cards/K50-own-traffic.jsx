@@ -140,7 +140,7 @@ const TvOwnTrafficServers = ({ selected = 'Example VPN', focus = selected }) => 
 XP.specs.K50 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Строка · телефон, CONNECTION — значение второй строкой и ›; найдена (F19 found) — после Settings в тосте">
+      <Specimen caption="Row · phone, CONNECTION — value as second line and ›; found (F19 found) — after Settings in toast">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <SettingsGroup>
             <OwnTrafficRow route="direct" />
@@ -149,7 +149,7 @@ XP.specs.K50 = () => (
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="Строка · desktop и TV — значение, описание, ›; найдена">
+      <Specimen caption="Row · desktop and TV — value, description, ›; found">
         <Stage width={SETTINGS_COLUMN + 32} padding={16} style={{ '--round-card': '8px' }}>
           <div data-platform="desktop">
             <SettingsGroup>
@@ -161,17 +161,17 @@ XP.specs.K50 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="шторка · Standard — Direct и Through a server; под сервером исключение одной строкой">
+      <Specimen caption="Sheet · Standard — Direct and Through a server; one exception line under server">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 400, overflow: 'hidden' }}>
           <OwnTrafficSheet />
         </Stage>
       </Specimen>
-      <Specimen caption="шторка · Advanced — и свой прокси, как в Download updates">
+      <Specimen caption="Sheet · Advanced — own proxy too, as in Download updates">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 470, overflow: 'hidden' }}>
           <OwnTrafficSheet advanced />
         </Stage>
       </Specimen>
-      <Specimen caption="Тост F8 warning с Settings — путь не отвечает; телефон и desktop">
+      <Specimen caption="Toast F8 with Settings — path does not answer; phone, desktop">
         <Stage width={560} padding={16}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
             <Toast {...OWN_TRAFFIC_TOAST} width={PHONE_COLUMN} />

@@ -9,7 +9,7 @@ const PANEL_STAGE = { width: SET_DRAWER_BODY, display: 'flex', flexDirection: 'c
 
 XP.specs.K37 = () => (
   <Spec>
-    <Specimen caption="Переключатель в Settings › Connection · desktop (ЧЕРНОВИК) — последняя строка блока режима: VPN, выключен / VPN, включён / Proxy, включён — туннеля нет, решает блокировка на экране / нет адаптера / запрещено Windows">
+    <Specimen caption="Switch in Settings › Connection · desktop (DRAFT) — last row of the mode block: VPN, off / VPN, on / Proxy, on — no tunnel, the block on screen decides / no adapter / Windows forbids it">
       <Stage platform="desktop" width={SETTINGS_COLUMN * 2 + 56} padding={16}>
         <div style={{ display: 'grid', gridTemplateColumns: `${SETTINGS_COLUMN}px ${SETTINGS_COLUMN}px`, gap: 24, alignItems: 'start' }}>
           <ConnectionModeGroup platform="windows" density="desktop" />
@@ -21,7 +21,7 @@ XP.specs.K37 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Строка состояния и её действие — работает, VPN подключён: Share Wi-Fi / то же, Share Wi-Fi под курсором / работает, VPN отключён, блокировка включена / то же, блокировка выключена / запускается: Share Wi-Fi 0.4 / не запустилась: причина и Retry">
+      <Specimen caption="State row and its action — running, VPN connected: Share Wi-Fi / same, Share Wi-Fi on hover / running, VPN off, block on / same, block off / starting: Share Wi-Fi 0.4 / did not start: reason and Retry">
         <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
           <SettingsGroup>
             <HotspotStateRow state="running" />
@@ -33,7 +33,7 @@ XP.specs.K37 = () => (
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="Блок точки доступа на экране — состояние, сеть одной строкой-сводкой F19 с одним ›, переключатель блокировки: по умолчанию / 5 GHz, строка сети под курсором / VPN отключён, блокировка выключена, один диапазон — строки Band нет, имя у предела 32 байт">
+      <Specimen caption="Hotspot block on the screen — state, network one F19 summary row, one ›, block switch: default / 5 GHz, network row on hover / VPN off, block off, one band — no Band row, name at the 32-byte limit">
         <Stage platform="desktop" width={SETTINGS_COLUMN * 3 + 80} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock /></div>
@@ -43,7 +43,7 @@ XP.specs.K37 = () => (
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption={`Панель «Wi-Fi network» · тело дровера ${SET_DRAWER_BODY} и Save — фокус в Network name, имя изменено / имя у предела 32 байт, пароль короче 8: Save 0.4 / пароль показан и скопирован`}>
+    <Specimen caption={`Panel «Wi-Fi network» · drawer ${SET_DRAWER_BODY} and Save — focus in Network name, name edited / name at the 32-byte limit, password under 8: Save 0.4 / password shown and copied`}>
       <Stage platform="desktop" width={SET_DRAWER_BODY * 3 + 80} padding={16} style={SET_SURFACE}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           <div style={PANEL_STAGE}><HotspotNetworkSettings focus="name" name={HOTSPOT_NETWORK.edited} />{hotspotSave()}</div>
@@ -53,7 +53,7 @@ XP.specs.K37 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`Share Wi-Fi · тело дровера ${SET_DRAWER_BODY} — в коде ${wifiQrText(HOTSPOT_NETWORK.name, HOTSPOT_NETWORK.password)} для камеры телефона, под ним имя и пароль / пароль скопирован`}>
+      <Specimen caption={`Share Wi-Fi · drawer ${SET_DRAWER_BODY} — in code ${wifiQrText(HOTSPOT_NETWORK.name, HOTSPOT_NETWORK.password)} for a phone camera, under it name and password / password copied`}>
         <Stage platform="desktop" width={SET_DRAWER_BODY * 2 + 56} padding={16} style={SET_SURFACE}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: SET_DRAWER_BODY }}><HotspotShare /></div>
@@ -63,7 +63,7 @@ XP.specs.K37 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Устройства — три в сети и одно заблокированное, Block под курсором / в сети никого / не работает: только заблокированные, без счёта">
+      <Specimen caption="Devices — three on the network and one blocked, Block on hover / nobody on the network / not running: blocked only, no count">
         <Stage platform="desktop" width={SETTINGS_COLUMN * 3 + 80} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: SETTINGS_COLUMN }}><HotspotDevices hovered={1} /></div>

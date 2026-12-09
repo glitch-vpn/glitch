@@ -91,11 +91,11 @@ const dialogStage = (node, width, height, desktop = false) => (
 
 XP.specs.K48 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Простая разметка в тексте провайдера — курсив, полужирный, ссылка; ссылкой становится только https и http</span>
+    <span style={SPEC_HEAD}>Simple markup in provider text — italic, bold, link; only https and http become a link</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="курсив · полужирный · ссылка, текст которой не адрес">{linkStage(<NoticeCard item={LINK_HISTORY()[0]} />)}</Specimen>
-      <Specimen caption="ссылка выдаёт себя за другой сайт · tg: — просто текст «our support»">{linkStage(<NoticeCard item={LINK_HISTORY()[1]} />)}</Specimen>
-      <Specimen caption="что прислал провайдер — сырой текст с разметкой, 300 знаков считаются по нему">
+      <Specimen caption="italic · bold · link, text is not the address">{linkStage(<NoticeCard item={LINK_HISTORY()[0]} />)}</Specimen>
+      <Specimen caption="link poses as another site · tg: — plain text «our support»">{linkStage(<NoticeCard item={LINK_HISTORY()[1]} />)}</Specimen>
+      <Specimen caption="what the provider sent — raw marked-up text, 300 characters counted on it">
         {linkStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <span style={{ ...T.codeS, color: 'var(--strong-muted)', overflowWrap: 'anywhere' }}>{MARKDOWN_SAMPLE.raw}</span>
@@ -104,18 +104,18 @@ XP.specs.K48 = () => (
         )}
       </Specimen>
     </div>
-    <span style={SPEC_HEAD}>Полный адрес до открытия — долгое нажатие (телефон, планшет), указатель (desktop), фокус D-pad (TV)</span>
+    <span style={SPEC_HEAD}>Full address before open — long press (phone, tablet), pointer (desktop), D-pad focus (TV)</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · долгое нажатие — подложка на ссылке, пузырь над ней">
+      <Specimen caption="phone · long press — fill on the link, bubble above it">
         {linkStage(<div style={{ paddingTop: 72 }}><NoticeCard item={LINK_HISTORY(withLinkState(MARKDOWN_SAMPLE.parts, 'pressed'), LINK_ADDRESSES.status)[0]} /></div>)}
       </Specimen>
-      <Specimen caption="desktop · указатель на ссылке — подчёркивание 2, пузырь под ней через 500 ms">
+      <Specimen caption="desktop · pointer on the link — underline 2, bubble under it after 500 ms">
         {desktopStageFor(DRAWER_BODY + 32, <div style={{ paddingBottom: 72 }}><InboxCard title="SecureNet VPN" unread time="12 min ago" body={withLinkState(MARKDOWN_SAMPLE.parts, 'hover')} peek={{ ...LINK_ADDRESSES.status, below: true }} /></div>)}
       </Specimen>
-      <Specimen caption="http — знак unencrypted после хоста">{linkStage(<LinkPeek {...linkProps(LINK_ADDRESSES.plain)} />)}</Specimen>
+      <Specimen caption="http — unencrypted mark after host">{linkStage(<LinkPeek {...linkProps(LINK_ADDRESSES.plain)} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="TV · фокус D-pad на ссылке внутри пункта, пузырь под ней">
+      <Specimen caption="TV · D-pad focus on link in the item, bubble under it">
         <TvZoom width={TV_MAIN + 16}>
           <div style={{ padding: '8px 8px 96px' }}>
             <NoticeCard item={LINK_HISTORY(withLinkState(MARKDOWN_SAMPLE.parts, 'focus'), { ...LINK_ADDRESSES.status, below: true })[0]} remote />
@@ -123,20 +123,20 @@ XP.specs.K48 = () => (
         </TvZoom>
       </Specimen>
     </div>
-    <span style={SPEC_HEAD}>Предупреждение — нейтральный F13 «Open this link?»: хост своей строкой над полным адресом; Cancel и Open, обе обычные</span>
+    <span style={SPEC_HEAD}>Warning — neutral F13 «Open this link?»: host on its own line over the full address; Cancel and Open, both plain</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · помещается — одна строка">{dialogStage(<LinkWarning link={LINK_ADDRESSES.short} />, 390, 420)}</Specimen>
-      <Specimen caption="телефон · длиннее — 2.5 строки, прокрутка вниз, ползунок">{dialogStage(<LinkWarning link={LINK_ADDRESSES.lookalike} />, 390, 420)}</Specimen>
-      <Specimen caption="телефон · http — знак unencrypted после хоста">{dialogStage(<LinkWarning link={LINK_ADDRESSES.plain} />, 390, 420)}</Specimen>
+      <Specimen caption="phone · fits — one line">{dialogStage(<LinkWarning link={LINK_ADDRESSES.short} />, 390, 420)}</Specimen>
+      <Specimen caption="phone · longer — 2.5 lines, scroll down, scrollbar">{dialogStage(<LinkWarning link={LINK_ADDRESSES.lookalike} />, 390, 420)}</Specimen>
+      <Specimen caption="phone · http — unencrypted mark after host">{dialogStage(<LinkWarning link={LINK_ADDRESSES.plain} />, 390, 420)}</Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="desktop · помещается — одна строка">{dialogStage(<LinkWarning link={LINK_ADDRESSES.short} desktop />, 448, 360, true)}</Specimen>
-      <Specimen caption="desktop · две строки">{dialogStage(<LinkWarning link={LINK_ADDRESSES.twoLines} desktop />, 448, 360, true)}</Specimen>
-      <Specimen caption="desktop · длиннее — 2.5 строки, прокрутка вниз, ползунок">{dialogStage(<LinkWarning link={LINK_ADDRESSES.lookalike} desktop scroll={0.5} />, 448, 400, true)}</Specimen>
+      <Specimen caption="desktop · fits — one line">{dialogStage(<LinkWarning link={LINK_ADDRESSES.short} desktop />, 448, 360, true)}</Specimen>
+      <Specimen caption="desktop · two lines">{dialogStage(<LinkWarning link={LINK_ADDRESSES.twoLines} desktop />, 448, 360, true)}</Specimen>
+      <Specimen caption="desktop · longer — 2.5 lines, scroll down, scrollbar">{dialogStage(<LinkWarning link={LINK_ADDRESSES.lookalike} desktop scroll={0.5} />, 448, 400, true)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Шторка Android — текст простой: полужирный и курсив остаются, ссылка — только своим текстом</span>
+    <span style={SPEC_HEAD}>Android shade — plain text: bold and italic stay, a link is only its text</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="объявление с разметкой · развёрнуто">
+      <Specimen caption="marked-up announcement · expanded">
         {stageFor(390, <AndroidNotification title={SHADE_MARKDOWN.title} time={SHADE_MARKDOWN.time} text={<ShadeSpans parts={SHADE_MARKDOWN.parts} />} expanded />)}
       </Specimen>
     </div>

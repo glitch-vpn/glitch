@@ -1,99 +1,41 @@
-# K50 · Собственный трафик приложения — правила под карточкой
+# K50 · The app's own traffic — the rules under the card
 Status: approved 2026-12-05 B-0460
 
-## Что настройка решает
+## What the setting decides
 
-- Решение человека 2026-12-05 (B-0460, q108–q112): одна настройка для всего собственного трафика приложения —
-  подписки, профили маршрутизации, geo-файлы, ежедневная проверка выпуска и имена резолверов и серверов — и путь, по
-  которому он идёт: напрямую или через сервер. Имена разрешаются в ядре по этому же пути. Заменяет «Download updates»
-  (K15, B-0315): та же строка, та же шторка и дровер, шире смысл. Одобрено человеком 2026-12-05 (q115, q116): кадры
-  K15 «Download updates» (NM17–NM22, NP15–NP17) заменены K50 и флоу R и помечены так в флоу N.
-- Имя: «App's own traffic», по-русски «Трафик приложения» (человек, 2026-12-05; русское пишет копирайтер). Альтернатива — «App
-  connections» («Соединения приложения»): короче, но рядом со Split tunneling, где списки приложений, читается как
-  «соединения приложений» — чужих. Отвергнуто: «Service connections» из анализа — на Windows рядом стоит служба
-  GlitchVpnCore, «service» читается как она; «Download updates» шире не становится — имена серверов не загрузки;
-  «Updates and lookups» — «lookups» жаргон для Standard.
-- Описание одной строкой — «Subscriptions, geo files and server names» («Подписки, геофайлы и имена серверов»): то,
-  что пользователь узнаёт, названо по имени (человек, 2026-12-05); без строки не ясно, что такое «трафик
-  приложения». На desktop и TV третьей строкой строки, на телефоне первой строкой шторки (как было у Download
-  updates). Отвергнуто: «Updates and server name lookups» — «lookups» не слово пользователя; «…and the rest» — не
-  говорит ничего. Профили маршрутизации и проверка выпуска не названы: строка одна.
-- Иконка glitch_icon — знак самого приложения, как у его собственных уведомлений (K46). Отвергнуто: download — теперь
-  не только загрузки; dns — занята DNS-сервером в Routing.
+- The person's decision, 2026-12-05 (B-0460, q108–q112): one setting for the whole of the app's own traffic — the subscriptions, the routing profiles, the geo files, the daily check of a release, and the names of the resolvers and of the servers — and the path that traffic takes, direct or through a server. The names are resolved in the core, along that same path. It replaces «Download updates» (K15, B-0315): the same row, the same sheet and the same drawer, and a wider meaning. Approved by the person on 2026-12-05 (q115, q116): the frames of K15's «Download updates» (NM17–NM22, NP15–NP17) are replaced by K50 and by flow R, and marked as such in flow N.
+- The name: «App's own traffic», and in Russian «Трафик приложения» (the person, 2026-12-05; the copywriter writes the Russian). The alternative was «App connections» («Соединения приложения»): shorter, but beside Split tunneling, where the lists are lists of apps, it reads as the connections of apps — of other apps. Rejected: «Service connections», from the analysis — on Windows the service GlitchVpnCore stands next to it, and «service» reads as that service; «Download updates» does not become any wider — a server's name is not a download; «Updates and lookups» — «lookups» is jargon, for Standard.
+- The description is one line, «Subscriptions, geo files and server names» («Подписки, геофайлы и имена серверов»): what a user recognises is named as such (the person, 2026-12-05); without the line it is not clear what the app's traffic is. On the desktop and on TV it is the third line of the row; on the phone it is the first line of the sheet (as it was for Download updates). Rejected: «Updates and server name lookups» — «lookups» is not a user's word; «…and the rest» says nothing. The routing profiles and the check for a release are not named: there is the one line.
+- The glyph is glitch_icon, the mark of the app itself, as on the notices that are its own (K46). Rejected: download — it is no longer only the downloads; dns — that one is taken by the DNS server, in Routing.
 
-## Строка в обеих глубинах
+## The row, at both depths
 
-- Строка стоит и в Standard, и в Advanced — на телефоне последней в CONNECTION, на desktop simple отдельным блоком F19
-  через 24 под режимом подключения, в advanced последней строкой блока подключения, на TV последней в Connection.
-  Было: только Advanced, Standard ходил через Auto по всем серверам. Причина: тост «не отвечает» ведёт к строке, и
-  у пользователя Standard ей негде было бы быть; к тому же настройка теперь решает, куда уходят имена серверов, — это
-  приватность, а не тонкая настройка загрузок. Отвергнуто: оставить только в Advanced и открывать из тоста шторку
-  поверх Standard — настройка, которую видно только из тоста, не найти второй раз.
-- Варианты: Standard и TV — Direct и Through a server; Advanced (телефон и desktop) добавляет Through my proxy с
-  полем K15, как было. TV не набирает адрес прокси с пульта.
-- По умолчанию — Through a server, Auto (человек, 2026-12-05). Пока нет ни подписки, ни сервера, Auto идти не через
-  что, и трафик приложения идёт напрямую — иначе первую подписку не получить; как только сервер есть, действует Auto.
-  Сервер, выбранный явно, пропал или не отвечает — трафик ждёт, с тостом (ниже), на Direct не переходит. Строка в это
-  время показывает выбор как есть («Through a server»): прямой путь без серверов — не выбор пользователя, а отсутствие
-  того, через что идти.
-- Выбор применяется сразу, футера нет; под выбранным вариантом — то, что он держит, с отступом до подписи (40): сервер
-  кнопкой главной (K15, на desktop с «Change»), прокси полем F2. Кнопка сервера открывает выбор K10 и K11 в том же
-  контейнере, как в Download updates (NM20, NP17).
-- «Direct» на Windows — физическая сеть, привязанная к её интерфейсу, мимо маршрутов туннеля (решение 2026-12-05).
-  Слово то же, что на Android: разница — в коде, пользователю она не видна.
+- The row stands in Standard and in Advanced: on the phone, last in CONNECTION; on the desktop, in simple, as a block of its own, F19, 24 under the connection's mode; in advanced, the last row of the connection's block; on TV, last in Connection. It used to be Advanced only, and Standard went by Auto, across every server. The reason: the toast «does not answer» leads to this row, and a person on Standard would have had nowhere for the row to be; and the setting now decides where the servers' names go, which is a matter of privacy, not a fine setting of the downloads. Rejected: leaving it in Advanced only, and opening the sheet over Standard from the toast — a setting that can be seen only from a toast cannot be found a second time.
+- The choices: Standard and TV have Direct and Through a server; Advanced (the phone and the desktop) adds Through my proxy, with K15's field, as before. A TV does not type a proxy's address from the remote.
+- The default is Through a server, on Auto (the person, 2026-12-05). While there is neither a subscription nor a server, Auto has nothing to go through, and the app's traffic goes direct — otherwise the first subscription could not be fetched; the moment there is a server, Auto is what applies. A server that was chosen explicitly, and that has gone or does not answer, leaves the traffic waiting, with the toast (below), and it does not move over to Direct. While that lasts, the row shows the choice as it stands («Through a server»): a direct path, when there are no servers, is not the user's choice. It is the lack of anything to go through.
+- A choice applies at once, and there is no footer; under the choice that was made sits what that choice holds, indented as far as the label (40): the server, as the primary button (K15, and on the desktop with «Change»), and the proxy, as an F2 field. The server's button opens the choice of K10 and of K11, in the same container, as Download updates did (NM20, NP17).
+- «Direct» on Windows is the physical network, bound to its own interface, and it passes outside the tunnel's routing (the decision of 2026-12-05). The word is the same word as on Android: the difference is in the code, and a user does not see it.
 
-## Одно исключение — один раз
+## The one exception, said once
 
-- Имя первого сервера (или прокси) нельзя узнать через него самого: его ищет DNS пользователя (DoH или DoT по адресу,
-  напрямую), иначе DNS подписки, и только при системном DNS — резолвер устройства. Сказано один раз, под кнопкой
-  сервера, через 8, строкой body-s muted-fg: «The server's own name is looked up through your DNS» (ЧЕРНОВИК). Это
-  заметка в содержимом — без заливки, кольца и иконки: ничего не сломано. Видна, только пока выбран Through a server —
-  там, куда смотрит тот, кто выбирает сервер и задаётся вопросом, что идёт мимо него.
-- Отвергнуто: предупреждение F5 (жёлтое) — человек принял один раскрытый запрос как приемлемый, тревога была бы
-  неправдой; строка под всеми вариантами — при Direct ей не о чем говорить; называть конкретный DNS («через
-  Cloudflare») — DNS выбирается по группе правил, первой применимой, и строка врала бы на другой группе; строка у
-  прокси — адрес своего прокси почти всегда IP в своей сети, а одна строка на всю настройку читается лучше двух.
+- The name of the first server (or of the proxy) cannot be learned through that server itself: the user's DNS looks it up (DoH or DoT, by the address, and direct), or else the subscription's DNS, and only when the DNS is the system's does the device's resolver do it. It is said once, under the server's button, 8 below it, as a line of body-s in muted-fg: «The server's own name is looked up through your DNS» (a draft). The note sits in the content, with no fill, no ring and no glyph: nothing is broken. It is shown only while Through a server is the choice — which is where a person looks who is choosing a server and wondering what goes past it.
+- Rejected: an F5 warning, in yellow — the person accepted the one disclosed lookup as acceptable, and an alarm would not be the truth; a line under every choice — under Direct it would have nothing to say; naming one DNS in particular («through Cloudflare») — the DNS is chosen by the group of rules, the first group that applies, and the line would be a lie under another group; a line by the proxy — a proxy's own address is almost always an IP on its own network, and one line for the whole setting reads better than two.
 
-## Тост, когда путь не отвечает
+## The toast, when the path does not answer
 
-- Выбранный сервер или прокси не отвечает — собственный трафик ждёт, на Direct не переходит (решение 2026-12-05), и
-  поднимается тост F8 warning «The server for the app's own traffic does not answer» с действием «Settings»
-  (ЧЕРНОВИК). Один раз на эпизод: следующий — только после того, как путь ответил или выбор сменили. Без сети вовсе
-  тост не поднимается: виноват не сервер.
-- Warning, не error: ничего не потеряно, трафик ждёт и пойдёт сам, когда сервер ответит; error у приложения — для
-  несохранённой записи. Тот же тон, что у тостов сброса выбора Download updates.
-- Слова называют настройку, а не сервер. Отвергнуто: «Amsterdam 1 does not answer» — читается как поломка самого
-  VPN, к которому человек подключён, хотя туннель может идти через другой сервер; «Updates are waiting» — не говорит,
-  что делать.
-- Действие — «Settings»: называет, куда ведёт, как «Settings» у тостов Android о выключенной геолокации. Отвергнуто:
-  «Change» — на главной desktop рядом стоит Change кнопки сервера, и тост читался бы как смена сервера VPN; открыть
-  сразу шторку или дровер — человек решил вести к строке (ниже).
-- Место и вид — общие для тостов: телефон — сверху под строкой состояния (MOBILE_TOAST_BOX), 358, с × и таймером,
-  Settings — F1 secondary compact под текстом; desktop — 16 под шапкой окна, по центру, Settings в строке; TV — у низа
-  safe area в main, фокус сразу на Settings, без таймера и ×, до OK или Back (K35).
+- When the chosen server, or the proxy, does not answer, the app's own traffic waits, and it does not move over to Direct (the decision of 2026-12-05), and an F8 toast rises, a warning, «The server for the app's own traffic does not answer», with the action «Settings» (a draft). Once in an episode: the next one comes only after the path has answered, or after the choice has been changed. When there is no network at all, the toast does not rise: it is not the server's fault.
+- It is a warning, not an error: nothing has been lost, the traffic is waiting, and it will go on its own once the server answers; an error, in this app, is for a record that was not saved. The tone is the same as the toasts of Download updates when a choice is reset.
+- The words name the setting, not the server. Rejected: «Amsterdam 1 does not answer» — that reads as a failure of the VPN itself, the one the person is connected through, even though the tunnel may be going through another server; «Updates are waiting» — it does not say what to do.
+- The action is «Settings»: it names where it leads, as «Settings» does on Android's toasts about the location being off. Rejected: «Change» — on the desktop's Home, the server button's Change stands nearby, and the toast would read as a change of the VPN's server; opening the sheet or the drawer straight away — the person decided that it should lead to the row (below).
+- The place and the look are the ones every toast has: on the phone, at the top, under the status line (MOBILE_TOAST_BOX), at 358, with a × and a timer, and Settings as an F1 secondary compact under the text; on the desktop, 16 under the window's header, centred, with Settings in the line; on TV, at the bottom of the safe area, in main, the focus on Settings from the start, with no timer and no ×, until OK or Back (K35).
 
-## Строка, к которой привели
+## The row it leads to
 
-- Settings в тосте открывает настройки там, где строка: телефон — вкладка Settings, CONNECTION прокручена так, что строка видна
-  над навигацией; desktop — Settings › Connection; TV — Settings › Connection, фокус пульта на строке. Шторка и дровер
-  сами не открываются: человек решил «открыть настройку с подсвеченной строкой» — строка показывает и путь в силе, и
-  где его сменить в следующий раз.
-- Подсветка — состояние F19 found (добавлено в UI-kit F19 и реплику): заливка accent-bg-blue 2 с после прихода, затем
-  тает за 400 мс в calm; касание, наведение или прокрутка снимают её сразу. Так Android Settings отмечает строку,
-  найденную поиском. Отвергнуто: surface3 — это pressed и выбранная строка, читается как залипшее нажатие; кольцо — это
-  фокус клавиатуры; accent-bg-yellow — строка не ошибка, ошибка у сервера; мигание — шум.
-- TV: подсветки нет, приходит фокус (hover-заливка и плоское кольцо K32) — на TV это и есть «здесь», второй знак на
-  одной строке лишний. Back с неё — к разделу, как с любой строки.
+- Settings, on the toast, opens the settings at the row: on the phone, the Settings tab, with CONNECTION scrolled so the row is in view above the navigation; on the desktop, Settings › Connection; on TV, Settings › Connection, with the remote's focus on the row. The sheet and the drawer do not open on their own: the person decided to open the setting with the row lit — the row shows both the path that is in force and where to change it the next time.
+- The light is the state F19 found (added to F19 in the UI kit, and to the replica): a fill of accent-bg-blue for 2 s after the arrival, and then it fades, over 400 ms, into calm; a touch, a hover or a scroll takes it off at once. That is how Android's Settings marks a row that a search has found. Rejected: surface3 — that is pressed, and it is a selected row, so it reads as a press that stuck; a ring — that is the keyboard's focus; accent-bg-yellow — the row is not the error, the error is at the server; a blink — noise.
+- On TV there is no light of that kind: what arrives is the focus (the hover fill, and K32's flat ring) — on TV, that is «here», and a second mark on the one row is one too many. Back from it returns to the section, as it does from any row.
 
 ## TV
 
-- Строка в Connection последней, после TLS fingerprint: значение второй строкой, описание третьей, ›. OK открывает
-  выбор на месте (K35): Direct и Through a server; у Through a server второй строкой пул в силе («Example VPN Auto») и › в конце — OK ведёт дальше, а не
-  только выбирает; под
-  вариантами — строка исключения, на которой D-pad не останавливается.
-- OK на Direct применяет и возвращает на строку. OK на Through a server открывает следующий уровень на месте — пулы:
-  Auto всех провайдеров и Auto каждого провайдера, имя и второй строкой «Auto», без глифа в начале (один глиф
-  на каждой строке ничего не различает); OK применяет и возвращает на строку. Back —
-  уровнем выше без изменений. Отдельных серверов на TV нет: пул переживает пропавший сервер (тоста будет меньше), а
-  пульт не листает сто строк. Отвергнуто: кнопка сервера под вариантом, как на телефоне, — вторая остановка D-pad внутри
-  уровня выбора, которой у K35 нет.
+- The row is last in Connection, after TLS fingerprint: the value is the second line, the description the third, and a ›. OK opens the choice in place (K35): Direct, and Through a server; under Through a server, the pool in force is the second line («Example VPN Auto»), with a › at the end — OK leads further on, it does not only choose; under the choices sits the line of the exception, and the D-pad does not stop on it.
+- OK on Direct applies it and returns to the row. OK on Through a server opens the next level, in place — the pools: an Auto of every provider, and each provider's own Auto, the name, and «Auto» as the second line, with no glyph at the start (one glyph on every row would set nothing apart); OK applies it and returns to the row. Back goes up a level, and changes nothing. There are no single servers on TV: a pool outlives a server that has gone (and there will be fewer toasts), and a remote does not page through a hundred rows. Rejected: a button for the server, under the choice, as on the phone — a second stop of the D-pad inside the level of the choice, and K35 has no such stop.

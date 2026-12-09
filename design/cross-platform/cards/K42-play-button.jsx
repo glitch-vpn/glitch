@@ -274,14 +274,14 @@ function PlayStopGrid() {
 // The morph, step by step (B-0619): each change of state that moves the glyph or its colour, drawn every 40 ms
 // of PLAY_MORPH's 200, with how far the curve has gone at that moment.
 const PLAY_MORPHS = [
-  { from: 'disconnected', to: 'connecting', head: 'idle → connecting · тап Connect: play → stop, синий → жёлтый, контур входит' },
-  { from: 'connecting', to: 'connected', head: 'connecting → connected: знак стоит, жёлтый → зелёный' },
-  { from: 'connecting', to: 'disconnected', head: 'connecting → idle · тап во время подключения (B-0610): stop → play, контур уходит' },
-  { from: 'connected', to: 'disconnecting', head: 'connected → disconnecting · тап Stop: stop → play, зелёный → жёлтый' },
-  { from: 'disconnecting', to: 'disconnected', head: 'disconnecting → idle: знак стоит, контур уходит' },
-  { from: 'connecting', to: 'error', head: 'connecting → error: stop → play, разорванный контур danger входит наплывом' },
-  { from: 'error', to: 'connecting', head: 'error → connecting · Retry: play → stop, разрыв уходит наплывом, контур замыкается жёлтым' },
-  { from: 'connected', to: 'reconnecting', head: 'connected → reconnecting: знак стоит, зелёный → жёлтый' },
+  { from: 'disconnected', to: 'connecting', head: 'idle → connecting · tap Connect: play → stop, blue → yellow, contour in' },
+  { from: 'connecting', to: 'connected', head: 'connecting → connected: sign stays, yellow → green' },
+  { from: 'connecting', to: 'disconnected', head: 'connecting → idle · tap while connecting (B-0610): stop → play, contour out' },
+  { from: 'connected', to: 'disconnecting', head: 'connected → disconnecting · tap Stop: stop → play, green → yellow' },
+  { from: 'disconnecting', to: 'disconnected', head: 'disconnecting → idle: sign stays, contour out' },
+  { from: 'connecting', to: 'error', head: 'connecting → error: stop → play, broken danger contour dissolves in' },
+  { from: 'error', to: 'connecting', head: 'error → connecting · Retry: play → stop, break fades out, contour closes yellow' },
+  { from: 'connected', to: 'reconnecting', head: 'connected → reconnecting: sign stays, green → yellow' },
 ];
 const PLAY_MORPH_STEPS = [0, 40, 80, 120, 160, 200];
 
@@ -309,18 +309,18 @@ function PlaySpeechTable() {
   const cell = { font: "400 12px/16px 'Fira Sans', sans-serif", color: 'var(--strong-muted)' };
   const word = { font: "400 12px/16px 'JetBrains Mono', monospace", color: 'var(--fg)' };
   const rows = [
-    ['idle', 'Connect, button', 'Not connected', 'подключает к серверу из статуса'],
-    ['no servers', 'Connect, button, unavailable', 'нет строки', 'не нажимается; Add configuration в центре'],
-    ['before the first status', 'Connect, button, unavailable', 'Collecting information', 'не нажимается'],
-    ['connecting', 'Cancel connection, button', 'Connecting', 'отменяет подключение'],
-    ['connected', 'Disconnect, button', 'Connected', 'отключает'],
-    ['disconnecting', 'Disconnecting, button, unavailable', 'Disconnecting', 'не нажимается, обычно доли секунды'],
-    ['error', 'Retry, button', 'Error', 'повторяет к тому же серверу'],
-    ['reconnecting', 'Disconnect, button', 'Reconnecting', 'прекращает попытки и отключает'],
+    ['idle', 'Connect, button', 'Not connected', 'connects to the status server'],
+    ['no servers', 'Connect, button, unavailable', 'no line', 'not pressable; Add configuration centred'],
+    ['before the first status', 'Connect, button, unavailable', 'Collecting information', 'not pressable'],
+    ['connecting', 'Cancel connection, button', 'Connecting', 'cancels connecting'],
+    ['connected', 'Disconnect, button', 'Connected', 'stops it'],
+    ['disconnecting', 'Disconnecting, button, unavailable', 'Disconnecting', 'not pressable, often <1 s'],
+    ['error', 'Retry, button', 'Error', 'retries the same server'],
+    ['reconnecting', 'Disconnect, button', 'Reconnecting', 'stops retries and disconnects'],
   ];
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '176px 248px 184px 1fr', gap: '8px 24px', alignItems: 'baseline', maxWidth: 1000 }}>
-      {['состояние', 'кнопка (label, роль, доступность)', 'строка статуса (live)', 'тап'].map((h) => (
+      {['state', 'button (label, role, available)', 'status line (live)', 'tap'].map((h) => (
         <span key={h} style={SPEC_HEAD}>
           {h}
         </span>
@@ -366,11 +366,11 @@ function PlayPlacementGrid({ theme }) {
   );
   return (
     <SpecGrid
-      columns={['телефон 390 · рядом с пилюлей', 'узкий 300 · над панелью', 'desktop Standard · голова страницы']}
+      columns={['phone 390 · beside the pill', 'narrow 300 · above bar', 'desktop Standard · page head']}
       labelWidth={128}
       align="end"
       gap="16px 24px"
-      rows={PLACE_STATES.map((c) => ({ label: c.disabled ? 'no servers / до статуса' : c.head, cells: [bar(c, 390, false), bar(c, 300, true), head(c)] }))}
+      rows={PLACE_STATES.map((c) => ({ label: c.disabled ? 'no servers / pre-status' : c.head, cells: [bar(c, 390, false), bar(c, 300, true), head(c)] }))}
     />
   );
 }
@@ -378,20 +378,20 @@ function PlayPlacementGrid({ theme }) {
 function PlayButtonSpecimens() {
   return (
     <>
-      <span style={SPEC_HEAD}>Play/Stop, вид «Линза» — все состояния, четыре темы: знак говорит действие, контур, знак и линза одного тона говорят состояние; в покое ничего не движется</span>
+      <span style={SPEC_HEAD}>Play/Stop, «Lens» — all states, four themes: sign says the action; contour, sign and lens, one tone, say the state; at rest nothing moves</span>
       <PlayStateGrid />
-      <span style={SPEC_HEAD}>Курсор, нажатие, фокус клавиатуры и disabled — четыре темы</span>
+      <span style={SPEC_HEAD}>Cursor, press, keyboard focus and disabled — four themes</span>
       <PlayInteractionGrid />
-      <span style={SPEC_HEAD}>Подключение и переподключение берут курсор, нажатие и фокус — тап останавливает попытку (B-0610, одобрено 2026-12-03); метка — Cancel connection при подключении, Disconnect при переподключении</span>
+      <span style={SPEC_HEAD}>Connecting and reconnecting take cursor, press and focus — tap stops the try (B-0610, approved 2026-12-03); label — Cancel connection while connecting, Disconnect while reconnecting</span>
       <PlayStopGrid />
-      <span style={SPEC_HEAD}>Морф play ↔ stop вне «Меньше анимации» (B-0619, одобрено 2026-12-03): 200 ms, GlitchMotion.stateDuration, на stateCurve (ease); цвет знака, контура и линзы идёт за ним; разрыв ошибки — наплывом — Dark</span>
+      <span style={SPEC_HEAD}>Morph play ↔ stop outside Reduce motion (B-0619, approved 2026-12-03): 200 ms, GlitchMotion.stateDuration, on stateCurve (ease); sign, contour and lens colour follow it; error break — fade — Dark</span>
       <PlayMorphGrid theme="dark" />
-      <span style={SPEC_HEAD}>Морф — Light Neutral</span>
+      <span style={SPEC_HEAD}>Morph: Light Neutral</span>
       <PlayMorphGrid theme="light-neutral" />
-      <span style={SPEC_HEAD}>Морф под «Меньше анимации»: смена сразу, без промежуточных кадров</span>
+      <span style={SPEC_HEAD}>Morph on Reduce motion: instant change, no in-between frames</span>
       <ReduceMotionOn>
         <SpecGrid
-          columns={['0 ms', '1 ms и дальше']}
+          columns={['0 ms', '1 ms and on']}
           labelWidth={248}
           gap="8px 16px"
           rows={PLAY_MORPHS.slice(0, 3).map((m) => ({
@@ -404,7 +404,7 @@ function PlayButtonSpecimens() {
           }))}
         />
       </ReduceMotionOn>
-      <span style={SPEC_HEAD}>Меньше анимации — та же кнопка в каждом состоянии: в ней нечему двигаться</span>
+      <span style={SPEC_HEAD}>Reduce motion — the same button in every state: nothing in it moves</span>
       <ReduceMotionOn>
         <SpecGrid
           columns={PLAY_COLUMNS.map((c) => c.head)}
@@ -420,11 +420,11 @@ function PlayButtonSpecimens() {
           }))}
         />
       </ReduceMotionOn>
-      <span style={SPEC_HEAD}>Что говорит скринридер</span>
+      <span style={SPEC_HEAD}>Screen reader speech</span>
       <PlaySpeechTable />
-      <span style={SPEC_HEAD}>Где стоит — Dark</span>
+      <span style={SPEC_HEAD}>Placement — Dark</span>
       <PlayPlacementGrid theme="dark" />
-      <span style={SPEC_HEAD}>Где стоит — Light Neutral</span>
+      <span style={SPEC_HEAD}>Placement — Light Neutral</span>
       <PlayPlacementGrid theme="light-neutral" />
       <SpecRules columns={3} rules={rulesFrom('cards/K42-play-button.rules.md')} />
     </>

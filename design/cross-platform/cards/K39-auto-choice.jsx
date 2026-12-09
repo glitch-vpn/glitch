@@ -3,14 +3,14 @@
 XP.specs.K39 = () => (
   <Spec>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-md)' }}>
-      <Specimen caption="Телефон · выбор провайдера K10">
+      <Specimen caption="Phone · choosing a provider, K10">
         {sheetStage(<><AutoRow selected /><LeftOut /></>)}
       </Specimen>
-      <Specimen caption="Компьютер · simple · серверы провайдера K11">
+      <Specimen caption="Desktop · simple · a provider's servers, K11">
         {drawerStage(<AutoRow lead={16} trailing={false} selected />)}
       </Specimen>
     </div>
-    <Specimen caption="Компьютер · advanced · таблица K12">
+      <Specimen caption="Desktop · advanced · the K12 table">
       {serverTableStage(
         <>
           <ServersTableHead />
@@ -19,7 +19,7 @@ XP.specs.K39 = () => (
         </>,
       )}
     </Specimen>
-    <Specimen caption="Планшет · закреплённый Auto группы K36">
+      <Specimen caption="Tablet · a group's pinned Auto, K36">
       <Stage width={tabletGeometry().main} style={SURFACE_STAGE}>
         <TvAutoRow density="touch" selected />
       </Stage>

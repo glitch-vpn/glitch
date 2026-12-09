@@ -1444,7 +1444,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `cometTimeline` :11 — The comet's moments as one timeline: `ms` from the start of connecting, the outcome arriving at `outcomeAt` ms. — used by K40, SM41, SM42, SM43, SM44
 - `posedBtn` :26 — used by K40
-- `CometStrip` :33 — A row of moments: each a button with its time under it, in a cell that holds Импульс's ring at its widest (12 px out). — used by K40
+- `CometStrip` :33 — A row of moments: each a button with its time under it, in a cell that holds Arrival's ring at its widest (12 px out). — used by K40
 - `msText` :55 — used by K40
 - `cometStripMoments` :57 — used by K40
 - `useSpecimenClock` :85 — A clock for a live specimen: `cycle` ms on a loop while the page's pause pill is live (or `always`), else held at `start`; `replay()` plays one cycle from `f… — used by K40

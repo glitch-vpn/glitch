@@ -1,117 +1,136 @@
-# K36 · Планшет — правила под карточкой
+# K36 · Tablet — the rules under the card
 Status: approved 2026-12-01 B-0477
 
-## Когда раскладка планшета
+## When the tablet layout
 
-- Ширина окна от 840 и высота от 480 dp — классы окна «expanded» и «medium»; иначе оболочка телефона. Решает окно, а не
-  устройство: планшет в портрете (800), разделённый экран, телефон на боку (840 × 390 — по высоте не влезают полка,
-  голова и хотя бы три строки) получают телефон; раскрытый складной — планшет. Смена ширины (поворот, разделение экрана)
-  меняет раскладку на лету: открытая плитка и выбор остаются (B-0478).
-- Кадр 1280 × 800 dp (Medium_Tablet: 2560 × 1600 при xhdpi). Системные полосы — статус-бар 24 сверху и жестовая полоса
-  24 снизу — рисуются поверх bg приложения, край в край. Внутри них поля 24 по бокам (как страница десктопа: экран
-  широкий) и 16 сверху и снизу. Сетка TV: полоса 56, под ней lead 320 и main 888, 24 между ними. Под 1024 по ширине lead
-  — 240 с маскотом D 168, столбец стран — 160 (TB17).
-- Портрет — оболочка телефона без изменений, только колонка: содержимое в одной колонке до 500 по центру (ширина шторки
-  F6, поэтому шторка встаёт ровно над ней), шапка и навигация — во всю ширину (TB16). Отвергнуто: растянуть телефон на
-  800 — тогглер в 700 от подписи, кнопка сервера на 768; альбомная раскладка в портрете — в 800 lead и main оставляют
-  списку меньше 300.
+- Width from 840 and height from 480 dp — window classes «expanded» and «medium»; otherwise the phone shell. The
+  window decides, not the device: a tablet in portrait (800), a split screen, a phone on its side (840 × 390 —
+  the height cannot hold the shelf, the head and at least three rows) get the phone; an open foldable gets the
+  tablet. A change of width (rotation, a split) changes the layout live: the open tile and the selection stay
+  (B-0478).
+- The frame is 1280 × 800 dp (Medium_Tablet: 2560 × 1600 at xhdpi). The system bars — a status bar of 24 on top
+  and a gesture bar of 24 at the bottom — draw over the app's bg, edge to edge. Inside them, insets of 24 on the
+  sides (as on a desktop page: the screen is wide) and 16 above and below. The TV grid: a band of 56, then lead
+  320 and main 888, 24 between them. Under 1024 of width the lead is 240, the mascot D 168, the country column
+  160 (TB17).
+- Portrait is the phone shell unchanged, only the column: the content in one column up to 500, centred (an F6
+  sheet's width, so the sheet sits right over it), the header and the navigation full width (TB16). Rejected:
+  stretching the phone to 800 — the toggle sits 700 from its label, the server button at 768; the landscape
+  layout in portrait — at 800, lead and main leave the list under 300.
 
-## Плотность касания
+## Touch density
 
-- Токены телефона, не TV ×1.25 и не десктоп: контролы 40, icon-btn 32 с зоной 48, строки списка 48 и 56 с двумя
-  строками, расстояние между строками 8. Части Home — из kit-tv.jsx со значением density = touch (TvDensity): тот же
-  код, другие размеры и состояния. Цель касания — 48 везде: где видимое меньше (icon-btn 32, страна 48 с шагом 56), зоны
-  соседей сходятся и не перекрываются.
-- Колец фокуса нет: касание не держит фокус. Где на TV фокус, на планшете тап: плитка открывает свои серверы, строка
-  выбирает сервер, страна листает список. Hover (мышь, стилус) и pressed — как у строк кита: surface2 и surface3;
-  выбранная строка и открытая плитка — surface3 и под пальцем не меняются. С клавиатурой (Bluetooth) кольцо F1
-  возвращается как на десктопе — 2, не 3.
-- Отвергнуто: плотность TV ×1.25 — с вытянутой руки строка 70 и тело 17.5 избыточны, на экран влезает вдвое меньше
-  серверов; плотность десктопа — строки 40 и icon-btn 28 меньше 48 под палец.
+- The phone's tokens, not TV ×1.25 and not the desktop: controls 40, an icon-btn 32 with a target of 48, list
+  rows 48 and 56 on two lines, 8 between rows. Home's parts come from kit-tv.jsx at density = touch (TvDensity):
+  the same code, other sizes and states. The touch target is 48 everywhere: where the visible part is smaller
+  (an icon-btn 32, a country of 48 on a step of 56) the neighbours' targets meet and do not overlap.
+- No focus ring: a touch does not hold focus. Where TV has focus, the tablet has a tap: a tile opens its
+  servers, a row chooses the server, a country scrolls the list. Hover (a mouse, a stylus) and pressed are as
+  on the kit's rows: surface2 and surface3; the chosen row and the open tile are surface3 and do not change
+  under the finger. With a keyboard (Bluetooth) the F1 ring comes back as on the desktop — 2, not 3.
+- Rejected: TV density ×1.25 — at arm's length a row of 70 and body 17.5 are more than is needed, and half the
+  servers fit; desktop density — rows of 40 and an icon-btn of 28 are under 48 for a finger.
 
 ## Home (TB1–TB10)
 
-- Одна страница, как на TV: hero слева (маскот D 217, под ним статус K9, имя сервера, провайдер с vpn_lock, если выбрал
-  Auto, трафик), справа полка плиток, голова открытой плитки и её серверы со столбцом стран. Ничего не уезжает: полка и
-  голова стоят, а список и столбец стран прокручиваются каждый сам — палец достаёт полку откуда угодно, и прятать её
-  незачем (на TV она уезжала, чтобы отдать высоту списку под D-pad). При 800 по высоте в списке около семи строк.
-- Полка листается свайпом. Плитка 152 × 72 (на TV 140): в колонке 888 пять плиток целиком и шестая срезана примерно
-  наполовину в затухание у края экрана — это и говорит, что есть ещё. Бегунок под полкой — только пока ряд едет под
-  пальцем, как системный скроллбар (TB8); в покое его нет. Плитки «+» нет: Add и QR стоят в полосе, как в шапке
-  телефона, а в конце полки из десяти подписок «+» был бы в четырёх экранах свайпа. Порядок — как на TV: Auto,
-  Favourites, провайдеры по последнему использованию.
-- Опции провайдера (Account, Support, Details, Send to TV, Delete — меню F18 K10) — ⋮ в голове после Update и Ping all,
-  и то же меню по долгому нажатию на плитку. Потянуть список вниз обновляет все подписки, как на телефоне (K10, K11):
-  круг индикатора над списком, под головой. Пустой Home (K3): маскот 60 % и не нажимается, пустое состояние с «Add
-  configuration» в main, полки нет (TB9).
+- One page, as on TV: the hero on the left (mascot D 217, under it the K9 status, the server's name, the
+  provider with vpn_lock when Auto is chosen, the traffic), on the right the shelf of tiles, the open tile's
+  head and its servers, with the country column. Nothing slides away: the shelf and the head stay, and the list
+  and the country column each scroll on their own — a finger reaches the shelf from anywhere, so nothing is
+  gained by hiding it (on TV it slid off to give the list height under the D-pad). At a height of 800 the list
+  holds about seven rows.
+- The shelf scrolls on a swipe. A tile is 152 × 72 (140 on TV): in a column of 888 five tiles sit whole and a
+  sixth is cut about in half, into the fade at the screen's edge — that is what says there are more. The
+  scroller under the shelf shows only while the row moves under the finger, like the system scrollbar (TB8);
+  at rest there is none. No «+» tile: Add and QR stand in the band, as in the phone's header, and at the end
+  of a shelf of ten subscriptions a «+» would be four swipes in. The order is the TV's: Auto, Favourites,
+  providers by last use.
+- A provider's options (Account, Support, Details, Send to TV, Delete — the F18 menu, K10) are the ⋮ in the
+  head, after Update and Ping all, and the same menu on a long press on a tile. Pulling the list down updates
+  every subscription, as on the phone (K10, K11): the indicator circle above the list, under the head. An empty
+  Home (K3): the mascot at 60% and not pressable, the empty state with «Add configuration» in main, no shelf
+  (TB9).
 
-## Строка сервера, избранное и пинг
+## A server row, Favourites and ping
 
-- Строка — строка K11 56: флаг, имя над протоколом K8 (или над «Connected» с зелёной точкой у узла туннеля), пинг и две
-  F1 ghost icon-btn 32 через 16 — ★ избранное и pulse — пинг этого сервера (B-0471, B-0472). Они видны на каждой строке:
-  у пальца нет фокуса, который на TV их показывает. ★ не избранного — контурная star_outline, избранного — залитая star
-  (K33). В покое контур и pulse — muted-fg, залитая ★ избранного — fg: столбец кнопок тихий рядом с именами. Тап по
-  строке выбирает сервер (при поднятом туннеле — переподключает), тап по ★ — в избранное и обратно сразу, без тоста; тап
-  по pulse — лоадер в кнопке, число встанет в слот пинга.
-- Долгое нажатие на строку — меню F18 под строкой, по правому краю над кнопками: то же словами («Add to favourites» или
-  «Remove from favourites», «Check ping»), а у своего сервера ещё Rename, Share, Send to TV и Delete (K11). Меню — путь
-  для TalkBack и для тех, кто не узнаёт значки; кнопки — быстрый путь. Строки — черновики копирайтеру.
-- Отвергнуто: кнопки только на выбранной строке — чтобы отметить сервер, его пришлось бы выбрать, а выбор
-  переподключает; только долгое нажатие — избранное спрятано, а человек просил, чтобы оно было лёгким (B-0469, 8); число
-  пинга как кнопка — не найти; ⋮ на каждой строке — третий значок там, где хватает двух.
+- A row is a K11 row of 56: the flag, the name over the K8 protocol (or over «Connected» with a green dot, on
+  the tunnel's server), the ping, and two F1 ghost icon-btn of 32, 16 apart — a ★ for Favourites, and pulse,
+  which pings this server (B-0471, B-0472). They show on every row: a finger holds no focus, and on TV focus
+  is what shows them. An unfavourited ★ is the outline star_outline; a favourited one is the filled star (K33).
+  At rest the outline and pulse are muted-fg, a favourite's filled ★ is fg: the button column stays quiet next
+  to the names. A tap on the row chooses the server (tunnel up — it reconnects); a tap on ★ puts it in
+  Favourites and back at once, no toast; a tap on pulse puts a loader in the button, and the number lands in
+  the ping slot.
+- A long press on a row opens an F18 menu under the row, on the right edge above the buttons: the same in
+  words («Add to favourites» or «Remove from favourites», «Check ping»), and on a server of your own also
+  Rename, Share, Send to TV and Delete (K11). The menu is there for TalkBack and for anyone who does not know
+  the icons; the buttons are the quick way. The lines are drafts for the copywriter.
+- Rejected: buttons only on the chosen row — marking a server would mean choosing it, and a choice reconnects;
+  a long press only — Favourites would be hidden, and the person asked for them to be easy to reach (B-0469,
+  8); the ping figure as the button — it cannot be found; a ⋮ on every row — a third icon where two are enough.
 
-## Навигация
+## Navigation
 
-- Выбрано: таблетка F5 вверху колонки main, в полосе вместе с Add, QR и колокольчиком справа; логотип — по центру над
-  lead, на оси маскота, как на TV. Пункт в силе назван словом, полоса не уезжает — достаётся всегда.
-- Таблетка под логотипом, как на TV (K32), здесь не берётся. На TV она ушла в lead ради лишней строки сервера в покое;
-  на планшете полоса держит ещё Add, QR и колокольчик, и им вверху больше негде стоять: полка уходит к краю экрана,
-  голова занята Update, Ping all и ⋮, а колокольчик и Add на Android стоят в правом верхнем углу. Полоса над main
-  осталась бы ради трёх значков, и строки списку не прибавилось бы; а список здесь и так не уезжает и держит около семи
-  строк при 800. Сетка с TV та же (lead и main, B-0478 строит её одним кодом), место таблетки — параметр раскладки.
-- Отвергнуто: нижняя таблетка телефона — висит над последними строками списка и концом столбца стран, а в альбомной
-  ориентации низ центра — между ладонями, дальше всего от больших пальцев; рейка десктопа размером под касание (56,
-  пункты 40 с зоной 48) — значки без слов (на касании нет подсказки при наведении), четвёртая колонка слева перед hero и
-  ещё 80 ширины у списка, и у неё свой язык активного пункта (surface2 и зелёный значок) рядом с синей таблеткой TV и
-  телефона.
+- Chosen: the F5 pill at the top of the main column, in the band with Add, QR and the bell on the right; the
+  wordmark sits centred over the lead, on the mascot's axis, as on TV. The item in force is named with a word,
+  and the band does not slide away — it is always in reach.
+- The pill under the wordmark, as on TV (K32), is not used here. On TV it moved into the lead to gain a server
+  row at rest; on a tablet the band also holds Add, QR and the bell, and the top has nowhere else for them:
+  the shelf runs to the screen's edge, the head holds Update, Ping all and ⋮, and on Android the bell and Add
+  stand at the top right. A band above main would stay for three icons, and the list would gain no row; the
+  list here does not slide away anyway and holds about seven rows at 800. The grid is the same as TV (lead and
+  main; B-0478 builds it with one code), and where the pill sits is a parameter of the layout.
+- Rejected: the phone's pill at the bottom — it hangs over the list's last rows and the end of the country
+  column, and in landscape the bottom centre sits between the palms, farthest from the thumbs; a desktop rail
+  at a touch size (56, items of 40 with a target of 48) — icons and no words (a touch has no hover tip), a
+  fourth column on the left in front of the hero and another 80 off the list's width, and its own language for
+  the active item (surface2 and a green icon) beside the blue pill of TV and of the phone.
 
-## Settings и Info (TB11–TB14, TB24, TB25)
+## Settings and Info (TB11–TB14, TB24, TB25)
 
-- Settings — список и деталь, как настройки Android на планшете: разделы телефона строками 48 в lead (Interface,
-  Connection, Routing, Announcements, About — порядок ТВ, один на обе оболочки, человек 2026-12-01; TvSectionList с плотностью touch), раздел — в main блоками F19 телефона в
-  колонке 640 у начала main, как вкладка десктопа: тогглер рядом с подписью. Заголовка раздела над блоками нет — он
-  выбран в lead. Routing, на телефоне отдельный экран, здесь раздел: у списка с деталью нет уровня, куда толкать экран.
-- Info — карточка соединения K22 в lead, на месте hero; в main вкладки K13 Logs и Routing Inspector и справа на их линии
-  действия потока (пауза, Clear, Share — 32 через 16, как в шапке экрана телефона), под ними тулбар одной строкой
-  (уровень и поиск; у Inspector — вкладки исхода и поиск), под ним строки телефона в две линии (K23, K24) во всю ширину.
-  Запись открывает детали K25 в drawer.
-- Routing Inspector (TB24, TB25): запись — статус K24 («4:12 left» во время записи, «1,284 routes» после неё, пусто до
-  первой), 12, Start recording или Stop F1 secondary compact 32 — стоит на линии вкладок на месте паузы Logs, перед
-  Clear и Share (icon-btn 32 через 16). Под линией тулбар одной строкой, как у Logs: вкладки исхода 4 × 72 на месте
-  уровня, затем поиск. Это правило десктопа и телефона — запись занимает место паузы, Clear и Share стоят там же, где
-  в Logs, — и обе вкладки остаются одной формы: линия вкладок кончается действиями потока, тулбар — фильтр и поиск.
-  До первой записи вкладки исхода, поиск, Clear и Share выключены (0.4), как в K24.
-- Проверено на самой узкой ширине: в main 648 (960 × 600, TB17) по-русски, в самой длинной паре — «1 284 маршрута» и
-  «Начать запись» после «Логи | Инспектор маршрутов» — между вкладками и статусом остаётся около 16 сверх зазоров;
-  по-немецки («Aufzeichnung starten») около 30, во время записи («Осталось 4:12», «Остановить») строка короче (TB25).
-  Если строка всё же не влезает (крупный системный шрифт), вкладки Logs и Routing Inspector теряют слова и остаются
-  значками 32 с подписью в aria-label (правило K13), запись слов не теряет.
-- Отвергнуто: запись в тулбаре после поиска, как на десктопе, — в 648 вкладки исхода 288 и запись около 240 оставляют
-  поиску около 90 при минимуме F2 248, тулбару пришлось бы переноситься; отдельная строка записи, как на телефоне, —
-  44 по высоте у списка (строка меньше при 600) ради двух элементов на широком экране; статус в lead под карточкой
-  K22 — статус и кнопка, которая его меняет, разошлись бы по разным колонкам.
-- Выбор в настройках (Language, Mode, Engine, DNS…) открывается в drawer, а не шторкой (TB13): см. «Контейнеры».
+- Settings is a list and a detail, as Android's settings are on a tablet: the phone's sections as rows of 48
+  in the lead (Interface, Connection, Routing, Announcements, About — the TV order, one for both shells, the
+  person, 2026-12-01; TvSectionList at touch density), a section in main as the phone's F19 blocks in a column
+  of 640 at the start of main, like a desktop tab: the toggle next to its label. No section title above the
+  blocks — it is the one chosen in the lead. Routing, its own screen on the phone, is a section here: a list
+  with a detail has no level to push a screen onto.
+- Info is the K22 connection card in the lead, where the hero was; in main, the K13 tabs Logs and Routing
+  Inspector and, at the right of their line, the stream's actions (Pause, Clear, Share — 32, 16 apart, as in a
+  phone screen's header); under them a one-row toolbar (the level and the search; on the Inspector, the
+  outcome tabs and the search); under that, the phone's rows on two lines (K23, K24), full width. A record
+  opens its K25 detail in a drawer.
+- Routing Inspector (TB24, TB25): the recording is a K24 status («4:12 left» while it records, «1,284 routes»
+  after, empty before the first), then 12, then Start recording or Stop, an F1 secondary compact 32 — on the
+  tab line where Logs has Pause, before Clear and Share (icon-btn 32, 16 apart). Under the line, a one-row
+  toolbar, as on Logs: outcome tabs 4 × 72 where the level was, then the search. This is the desktop and phone
+  rule — recording takes Pause's place, Clear and Share stand where they do on Logs — and both tabs keep one
+  shape: the tab line ends in the stream's actions, the toolbar is the filter and the search. Before the first
+  recording the outcome tabs, the search, Clear and Share are off (0.4), as in K24.
+- Checked at the narrowest width: main 648 (960 × 600, TB17), in Russian, on the longest pair —
+  «1 284 маршрута» and «Начать запись» after «Логи | Инспектор маршрутов» — about 16 is left between the
+  tabs and the status, past the gaps; in German («Aufzeichnung starten») about 30; while recording
+  («Осталось 4:12», «Остановить») the row is shorter (TB25). If the row still does not fit (a large system
+  font), the Logs and Routing Inspector tabs lose their words and stay icons of 32, the name in the aria-label
+  (the K13 rule); recording keeps its words.
+- Rejected: recording in the toolbar after the search, as on the desktop — at 648 the outcome tabs take 288
+  and recording about 240, leaving the search about 90 against an F2 minimum of 248, so the toolbar would have
+  to wrap; a recording row of its own, as on the phone — 44 of the list's height (and the row is already
+  shorter at 600) for two controls on a wide screen; the status in the lead under the K22 card — the status
+  and the button that changes it would sit in different columns.
+- A choice in Settings (Language, Mode, Engine, DNS…) opens in a drawer, not a sheet (TB13): see «Containers».
 
-## Контейнеры
+## Containers
 
-- Выбрано: в альбомной раскладке каждая шторка F6 — drawer F12 справа, 536, от статус-бара до низа экрана, в мобильном
-  охвате токенов (RightDrawer touch): контролы 40, ← и × — 32 с зоной 48, строки 48. Это добавление конфига (K7, TB15),
-  выбор в настройках, детали подписки и записи, Share, мастер Add rule, диагностика (K26–K28) — по одному правилу, как
-  на десктопе. Закрытие — ×, тап по скриму, системный back; «Stop adding?» после полезной работы — как везде (F13).
-- Почему: шторка 500 посреди альбомного экрана — панель телефона, плавающая в центре, её ручка и свайп вниз далеко от
-  обеих рук; с поднятой клавиатурой (≈ 320 из 800) шторке остаётся ≈ 430, и поле борется с клавиатурой — ловушка B-0476.
-  Drawer начинается у верха, поэтому заголовок, поле и Paste стоят над клавиатурой (TB15). Material 3 для expanded тоже
-  ставит боковую панель вместо нижней.
-- Как есть: центр уведомлений K30 — уже правый drawer на всех оболочках (в touch-охвате, как остальные); диалог F13 —
-  358 по центру экрана, как на телефоне; тост F8 — телефонный, 358, в 16 под статус-баром по центру экрана. В портрете
-  всё телефонное: шторки F6 до 500 по центру.
+- Chosen: in the landscape layout every F6 sheet is an F12 drawer on the right, 536 wide, from the status bar
+  to the bottom of the screen, in the phone token scope (RightDrawer touch): controls 40, ← and × at 32 with a
+  target of 48, rows of 48. That covers adding a config (K7, TB15), a choice in Settings, a subscription's
+  detail and a record's, Share, the Add rule flow, diagnostics (K26–K28) — one rule, as on the desktop.
+  Closing is ×, a tap on the scrim, or the system back; «Stop adding?» after useful work — as everywhere (F13).
+- Why: a sheet of 500 in the middle of a landscape screen is a phone panel floating at the centre, and its
+  handle and downward swipe sit far from either hand; with the keyboard up (≈ 320 of 800) about 430 is left
+  for the sheet, and the field fights the keyboard — the B-0476 trap. A drawer starts at the top, so the
+  title, the field and Paste sit above the keyboard (TB15). Material 3 on expanded also uses a side panel
+  instead of a bottom one.
+- As it stands: the K30 notification centre is already a right drawer on every shell (in the touch scope, like
+  the others); an F13 dialog is 358, centred, as on the phone; an F8 toast is the phone's, 358, 16 under the
+  status bar, centred on the screen. In portrait everything is the phone's: F6 sheets, up to 500, centred.

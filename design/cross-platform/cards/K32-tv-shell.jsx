@@ -69,8 +69,8 @@ const TV_TITLE_LINES = 2;
 // A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end.
 // The title always starts at the main column's edge. Every title the app ships fits there on one line in every
 // locale; one that does not — a name from data, a provider's or a licence's — wraps to a second line in the same
-// place. A word with no space breaks at any character; only past the second line is the title cut (K32, «Длинный
-// заголовок полосы»).
+// place. A word with no space breaks at any character; only past the second line is the title cut (K32, «Long band
+// title»).
 function TvScreenBand({ back, backFocus = false, title, actions }) {
   return (
     <div style={{ height: TV_BAND, display: 'flex', alignItems: 'center', gap: TV_GUTTER, flexShrink: 0 }}>
@@ -96,7 +96,7 @@ function TvBandSpecimen(props) {
 
 // ── K32: the long name's marquee ──
 
-// A name its row or tile cuts runs while the D-pad stands on it (K32, «Длинное имя»). A frame of the run: `run` 'mid'
+// A name its row or tile cuts runs while the D-pad stands on it (K32, «Long name»). A frame of the run: `run` 'mid'
 // the name halfway, its hidden start and end faded over 12 into the fill under it; 'end' the pause at its end, only
 // the start faded. `mark` is the pages' marker of motion, an annotation and not product: a dashed accent-blue-fg line
 // under the name, its arrow the way the text moves.
@@ -146,14 +146,14 @@ function TvCanvasDiagram() {
       <div style={{ position: 'absolute', left: TV_SAFE.x * half, top: TV_SAFE.y * half, right: TV_SAFE.x * half, bottom: TV_SAFE.y * half, border: '1px dashed var(--accent-blue-fg)', display: 'flex' }}>
         <div style={{ width: (TV_LEAD * TV_SCALE) * half, borderRight: '1px dashed var(--border)', display: 'flex', flexDirection: 'column' }}>
           <div style={{ height: (40 + TV_LEAD_LOGO_GAP + NAV_SIZE.compact.height) * TV_SCALE * half, borderBottom: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>логотип{'\n'}навигация F5</span>
+            <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>logo{'\n'}nav F5</span>
           </div>
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>lead 244{'\n'}маскот, разделы</span>
+            <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>lead 244{'\n'}mascot, section</span>
           </div>
         </div>
         <div style={{ flex: 1, marginLeft: TV_GUTTER * TV_SCALE * half, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>main ≈ 423{'\n'}с верха безопасной зоны</span>
+          <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>main ≈ 423{'\n'}from top of safe area</span>
         </div>
       </div>
       <span style={{ ...SPEC_CAPTION, position: 'absolute', left: 4, top: 2 }}>48</span>
@@ -165,32 +165,32 @@ function TvCanvasDiagram() {
 XP.specs.K32 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="холст 960 × 540 dp, вполовину; сетка: lead 244 (логотип, навигация и маскот на одной оси) и main с верха">
+      <Specimen caption="canvas 960 × 540 dp, at half; grid: lead 244 (logo, nav and mascot on one axis) and main from top">
         <TvCanvasDiagram />
       </Specimen>
       <SpecGrid
-        columns={['фокус · TV, ×1.25']}
+        columns={['focus · TV, ×1.25']}
         labelWidth={150}
         rows={[
-          { label: 'маскот · focus: ожидание, подключено, ошибка', cells: [<TvZoom><div style={{ display: 'flex', gap: 16 }}><ConnectBtn width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /><ConnectBtn state="connected" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /><ConnectBtn state="error" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /></div></TvZoom>] },
-          { label: 'навигация в lead · покой, focus, Settings', cells: [<TvZoom><div style={{ padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: TV_LEAD }}><BottomNav active="home" labelFollowsFocus size="compact" /><BottomNav active="home" focus="settings" labelFollowsFocus size="compact" /><BottomNav active="settings" labelFollowsFocus size="compact" /></div></TvZoom>] },
-          tvCell('плитка · rest, focus, open', <div style={{ display: 'flex', gap: 12 }}><TvTile tile={TV_TILES[3]} /><TvTile tile={TV_TILES[2]} look="focused" selected /><TvTile tile={TV_TILES[2]} look="open" selected /></div>, 480),
-          tvCell('строка · rest', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite />),
-          tvCell('строка · focus', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="row" />),
-          tvCell('строка · focus на ★', <TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" />),
-          tvCell('строка · выбрано и подключено', <TvServerRow flag="nl" name="Amsterdam 1" protocol={{ transport: 'vless', network: 'xhttp' }} ping={87} selected connected />),
-          tvCell('длинное имя · покой, бег, пауза в конце', <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><TvServerRow {...TV_LONG_OWN} /><TvServerRow {...TV_LONG_OWN} focus="row" run="mid" mark /><TvServerRow {...TV_LONG_OWN} focus="row" run="end" /></div>),
-          tvCell('длинное имя · под маскотом, бег', <TvHeroStatus state="connected" hero={{ ...TV_HERO.connected, name: TV_LONG_OWN.name, flag: TV_LONG_OWN.flag }} run="mid" mark />, TV_LEAD + 16),
-          tvCell('длинное имя · плитка, бег', <TvTile tile={TV_MANY_TILES[9]} look="focused" run="mid" mark />),
-          tvCell('кнопка · focus', <div style={{ display: 'flex', gap: 16 }}><BtnSecondary label="Ping all" icon="pulse" state="focus" /><BtnPrimary label="Add configuration" state="focus" /></div>),
-          tvCell('полоса экрана · назад, покой', <TvScreenBand back="Info" title="Logs" actions={<BtnSecondary label="Send" icon="send" />} />, TV_BOX.width + 16),
-          tvCell('полоса экрана · назад, focus', <TvScreenBand back="Settings" backFocus title="Split tunneling" />, TV_BOX.width + 16),
-          tvCell('длинный заголовок · TV36 ru: 289 из 342', <TvBandSpecimen back="Инфо" title="Инспектор маршрутов" actions={<BtnSecondary label="Отправить" icon="send" />} />, TV_BOX.width + 16),
-          tvCell('длинный заголовок · TV36 de: 227 из 375', <TvBandSpecimen back="Info" title="Routing-Inspektor" actions={<BtnSecondary label="Senden" icon="send" />} />, TV_BOX.width + 16),
-          tvCell('самый длинный · как TV33, отправка из Inspector, ru: 422 из 529', <TvBandSpecimen back="Инспектор маршрутов" title="Отправить на другое устройство" />, TV_BOX.width + 16),
-          tvCell('самый длинный · TV19 de: 385 из 529', <TvBandSpecimen back="Hinzufügen" title="Von anderem Gerät empfangen" />, TV_BOX.width + 16),
-          tvCell('имя длиннее места · TV41, две строки', <TvBandSpecimen back="Лицензии" title="flutter_local_notifications_platform_interface" />, TV_BOX.width + 16),
-          tvCell('имя длиннее двух строк · TV63, многоточие после второй', <TvBandSpecimen back="Главная" title="SpeedyVPN Premium Europe, Asia and the Americas for every device in the family, unlimited" />, TV_BOX.width + 16),
+          { label: 'mascot · focus: idle, connected, error', cells: [<TvZoom><div style={{ display: 'flex', gap: 16 }}><ConnectBtn width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /><ConnectBtn state="connected" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /><ConnectBtn state="error" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /></div></TvZoom>] },
+          { label: 'nav in lead · rest, focus, Settings', cells: [<TvZoom><div style={{ padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: TV_LEAD }}><BottomNav active="home" labelFollowsFocus size="compact" /><BottomNav active="home" focus="settings" labelFollowsFocus size="compact" /><BottomNav active="settings" labelFollowsFocus size="compact" /></div></TvZoom>] },
+          tvCell('tile · rest, focus, open', <div style={{ display: 'flex', gap: 12 }}><TvTile tile={TV_TILES[3]} /><TvTile tile={TV_TILES[2]} look="focused" selected /><TvTile tile={TV_TILES[2]} look="open" selected /></div>, 480),
+          tvCell('row · rest', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite />),
+          tvCell('row · focus', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="row" />),
+          tvCell('row · focus on ★', <TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" />),
+          tvCell('row · selected and connected', <TvServerRow flag="nl" name="Amsterdam 1" protocol={{ transport: 'vless', network: 'xhttp' }} ping={87} selected connected />),
+          tvCell('long name · rest, run, pause at end', <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><TvServerRow {...TV_LONG_OWN} /><TvServerRow {...TV_LONG_OWN} focus="row" run="mid" mark /><TvServerRow {...TV_LONG_OWN} focus="row" run="end" /></div>),
+          tvCell('long name · under mascot, run', <TvHeroStatus state="connected" hero={{ ...TV_HERO.connected, name: TV_LONG_OWN.name, flag: TV_LONG_OWN.flag }} run="mid" mark />, TV_LEAD + 16),
+          tvCell('long name · tile, run', <TvTile tile={TV_MANY_TILES[9]} look="focused" run="mid" mark />),
+          tvCell('button · focus', <div style={{ display: 'flex', gap: 16 }}><BtnSecondary label="Ping all" icon="pulse" state="focus" /><BtnPrimary label="Add configuration" state="focus" /></div>),
+          tvCell('screen band · back, rest', <TvScreenBand back="Info" title="Logs" actions={<BtnSecondary label="Send" icon="send" />} />, TV_BOX.width + 16),
+          tvCell('screen band · back, focus', <TvScreenBand back="Settings" backFocus title="Split tunneling" />, TV_BOX.width + 16),
+          tvCell('long title · TV36 ru: 289 of 342', <TvBandSpecimen back="Инфо" title="Инспектор маршрутов" actions={<BtnSecondary label="Отправить" icon="send" />} />, TV_BOX.width + 16),
+          tvCell('long title · TV36 de: 227 of 375', <TvBandSpecimen back="Info" title="Routing-Inspektor" actions={<BtnSecondary label="Senden" icon="send" />} />, TV_BOX.width + 16),
+          tvCell('longest · as TV33, send from Inspector, ru: 422 of 529', <TvBandSpecimen back="Инспектор маршрутов" title="Отправить на другое устройство" />, TV_BOX.width + 16),
+          tvCell('longest · TV19 de: 385 of 529', <TvBandSpecimen back="Hinzufügen" title="Von anderem Gerät empfangen" />, TV_BOX.width + 16),
+          tvCell('name overruns · TV41, two lines', <TvBandSpecimen back="Лицензии" title="flutter_local_notifications_platform_interface" />, TV_BOX.width + 16),
+          tvCell('name past two lines · TV63, ellipsis after line 2', <TvBandSpecimen back="Главная" title="SpeedyVPN Premium Europe, Asia and the Americas for every device in the family, unlimited" />, TV_BOX.width + 16),
         ]}
       />
     </div>

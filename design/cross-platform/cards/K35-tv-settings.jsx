@@ -409,7 +409,7 @@ XP.specs.K35 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={['разделы и списки · TV']}
+        columns={['sections, lists · TV']}
         labelWidth={150}
         align="start"
         rows={[
@@ -421,15 +421,15 @@ XP.specs.K35 = () => (
           tvSettingsCell('announcements · focus SecureNet VPN', <TvNotificationsBody focus="SecureNet VPN" />),
           tvSettingsCell('about · focus diagnostics', <TvAboutBody focus="diagnostics" />),
           tvSettingsCell('info · focus logs', <TvInfoLinks focus="logs" />),
-          tvSettingsCell('тост K16 · focus Reconnect', <ReconnectToast remote />),
+          tvSettingsCell('toast K16: focus Reconnect', <ReconnectToast remote />),
         ]}
       />
       <SpecGrid
-        columns={['выбор на месте · TV']}
+        columns={['inplace choice · TV']}
         labelWidth={150}
         align="start"
         rows={[
-          tvSettingsCell('App theme · образец в начале строки', <TvChoices options={TV_THEME_CHOICES} selected="dark" focus="light-rose" />),
+          tvSettingsCell('App theme · sample at row start', <TvChoices options={TV_THEME_CHOICES} selected="dark" focus="light-rose" />),
           tvSettingsCell('Connection mode', <TvChoices options={TV_CONNECTION_MODE_CHOICES} selected="proxy" />),
           tvSettingsCell('Routing mode', <TvChoices options={TV_ROUTING_MODE_CHOICES} selected="proxy" focus="direct" />),
           tvSettingsCell('Language', <TvChoices options={TV_LANGUAGE_CHOICES} selected="English" />),

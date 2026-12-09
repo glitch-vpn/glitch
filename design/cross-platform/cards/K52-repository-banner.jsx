@@ -121,17 +121,17 @@ function OnPage({ theme, children }) {
 
 XP.specs.K52 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Ссылки конфигурации за знаком, вуаль на весь баннер, и экраны в рамках устройств · approved 2026-12-08 B-0685 · экраны README, по виду главной на устройство — approved 2026-12-08 B-0685</span>
+    <span style={SPEC_HEAD}>Links behind the wordmark, a veil on the whole banner, screens in device frames · approved 2026-12-08 B-0685 · README screens, one home per device — approved 2026-12-08 B-0685</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start', width: 1304 }}>
-      <Specimen caption="README · тёмная тема GitHub · 1280 × 400, WebP с петлёй 8 с"><OnPage theme="dark"><RepoBanner theme="dark" /></OnPage></Specimen>
-      <Specimen caption="README · светлая тема GitHub · через <picture>"><OnPage theme="light-neutral"><RepoBanner theme="light-neutral" /></OnPage></Specimen>
-      <Specimen caption="кадр без движения · prefers-reduced-motion · 2560 × 800"><OnPage theme="dark"><RepoBanner theme="dark" still /></OnPage></Specimen>
-      <Specimen caption="кадр без движения · светлая тема"><OnPage theme="light-neutral"><RepoBanner theme="light-neutral" still /></OnPage></Specimen>
-      <Specimen caption="social preview · 1280 × 640, одна картинка, тёмная, без движения"><OnPage theme="dark"><RepoBanner kind="social" theme="dark" still /></OnPage></Specimen>
+      <Specimen caption="README · dark GitHub theme · 1280 × 400, WebP loop 8 s"><OnPage theme="dark"><RepoBanner theme="dark" /></OnPage></Specimen>
+      <Specimen caption="README · light GitHub theme · via <picture>"><OnPage theme="light-neutral"><RepoBanner theme="light-neutral" /></OnPage></Specimen>
+      <Specimen caption="still frame · prefers-reduced-motion · 2560 × 800"><OnPage theme="dark"><RepoBanner theme="dark" still /></OnPage></Specimen>
+      <Specimen caption="still frame · light theme"><OnPage theme="light-neutral"><RepoBanner theme="light-neutral" still /></OnPage></Specimen>
+      <Specimen caption="social preview · 1280 × 640, one picture, dark, still"><OnPage theme="dark"><RepoBanner kind="social" theme="dark" still /></OnPage></Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="экраны README · тёмная тема · 880 в ширину, экспорт 2×, фон прозрачный"><OnPage theme="dark"><ReadmeScreens theme="dark" /></OnPage></Specimen>
-      <Specimen caption="экраны README · светлая тема"><OnPage theme="light-neutral"><ReadmeScreens theme="light-neutral" /></OnPage></Specimen>
+      <Specimen caption="README screens · dark theme · 880 wide, export 2×, transparent"><OnPage theme="dark"><ReadmeScreens theme="dark" /></OnPage></Specimen>
+      <Specimen caption="README screens · light theme"><OnPage theme="light-neutral"><ReadmeScreens theme="light-neutral" /></OnPage></Specimen>
     </div>
     <SpecRules columns={3} rules={rulesFrom('cards/K52-repository-banner.rules.md')} />
   </Spec>

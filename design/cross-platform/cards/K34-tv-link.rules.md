@@ -1,134 +1,146 @@
 # K34 · Android TV, the device link — the rules under the card: the link and the ways to add
 
-## Одна связь в обе стороны
+## One link, both ways
 
-- У TV нет клавиатуры, камеры, буфера обмена и цели Share, а у телефона и компьютера с Glitch — есть. Связь одна
-  (B-0473): TV показывает код, другое устройство его читает и подключается к TV по локальной сети. Дальше по ней идёт
-  одно из двух: конфиг на TV («Receive from phone or computer», K7 шаг 2.2 на TV; B-0648, одобрено 2026-12-06 — подтверждение без текста
-  конфига, TV152–TV154) или с TV — отчёт диагностики
-  (About), логи или маршруты Routing Inspector (кнопка «Send», экран «Send to another device»).
-- Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона, в 8 под ним — «Scan with your phone's
-  camera» (body strong-muted), ниже адрес и код из 6 знаков для устройства, которое их наберёт: компьютера или
-  телефона. Шаг компьютера — строка экрана слева: «In Glitch on the other device, choose Send to TV and enter the
-  address and code» на приёме (TV19, TV22), «…choose Receive from TV and enter the address and code» на отправке
-  (TV29, TV33), под ней «Same network on both devices». Ниже кода — сколько осталось: «Closes in 1:42». Своей Cancel
-  нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на
-  ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7 (B-0648, одобрено 2026-12-06: TV152–TV154), отправка — к «Sent to …», фокус на кнопке назад.
-- Время вышло или три неверных кода — код гаснет: на месте QR timer_off, причина и «New code» в фокусе. Новый код —
-  новые порт и код.
-- Нет сети (B-0551; TV69 на приёме, TV70 на отправке — так же на экранах отправки логов и маршрутов, TV33, TV36): у
-  TV нет адреса на Wi-Fi или Ethernet, слушать не на чем. Та же карточка, что у погасшего кода, на месте QR: wifi_off,
-  «No network connection» и в 4 под ней, body muted-fg, что сделать — «Connect the TV to Wi-Fi or Ethernet»; «New
-  code» в фокусе пробует снова. Было: сразу «Connection closed», и человек не узнавал единственное, что может
-  исправить. Глиф wifi_off. Отвергнуто: lan — он уже значит «TV not reached» на телефоне (AM28), две причины под одним
-  знаком; public_off — читается «нет интернета», а связи нужна только локальная сеть; слушать самому, когда сеть
-  вернётся, — слушатель открывается только по действию человека (ниже, безопасность); подсказка без причины или
-  причина без подсказки — причина говорит, что не так, подсказка — что сделать, и на TV человек не всегда знает, где
-  это.
-- Пока обслуживается доказавший код (B-0553; TV71 на приёме, TV72 на отправке): слушатель на это время ставит свой
-  срок на паузу, и «Closes in 1:42» прыгал обратно к «2:00», пока не наступят TV21 или TV30. Вместо этого квадрат QR
-  (200) занимает карточка surface, радиус 12, — на том же месте, что карточка погасшего кода: лоадер F1 и в 12 под ним
-  «Receiving from <name>» (deviceLink.receivingFrom) или «Sending to <name>» в body strong-muted, по центру, balance,
-  как состояние приёма K38 на телефоне; имя переносится и режется многоточием только после третьей строки. Пир, не
-  приславший имени, — «Receiving from another device» и «Sending to another device» (RU «Получение с другого
-  устройства», «Отправка на другое устройство»; решение человека, 2026-11-24): на месте имени, той же строкой. Строка
-  под QR, адрес и код стоят на своих местах при 0.4: код потрачен, слушатель берёт одно соединение за раз. Строка
-  срока держит высоту пустой. Ничто в колонке не двигается, и единственное живое на экране — карточка; фокус остаётся
-  на кнопке назад (OK — закрыть связь и бросить передачу). Отвергнуто: строка «Receiving from …» на месте срока —
-  колонка и так доходит до низа безопасной зоны, а лоадер и имя в две строки ушли бы за неё; та же строка в одну
-  строку — имя компьютера («DESKTOP-4F7K2QX») срезалось бы на половине; QR, приглушённый под карточкой, — модули
-  сквозят сквозь текст; адрес телефона или компьютера под именем, как адрес TV в K38, — тот конец доказал код с этого
-  самого экрана, кто он — решено кодом, а имя он называет сам; замёрзший срок — читается как сбой.
+- TV has no keyboard, camera, clipboard or Share target; a phone or computer with Glitch does. One link
+  (B-0473): the TV shows a code, the other device reads it and joins the TV on the local network. Then one of
+  two things crosses it: a config onto the TV («Receive from phone or computer», K7 step 2.2 on TV; B-0648,
+  approved 2026-12-06 — confirmation with no config text, TV152–TV154) or, from the TV, a diagnostics report
+  (About), logs, or Routing Inspector routes (the «Send» button, the screen «Send to another device»).
+- The code is a QR (K29, 200 → 250 dp, readable across the room) for the phone's camera; 8 under it,
+  «Scan with your phone's camera» (body strong-muted); below, the address and a 6-character code for the
+  device that will type them, a computer or a phone. The computer's step is a line on the left of the screen:
+  «In Glitch on the other device, choose Send to TV and enter the address and code» on receive (TV19, TV22),
+  «…choose Receive from TV and enter the address and code» on send (TV29, TV33), and under it «Same network
+  on both devices». Under the code, time left: «Closes in 1:42». No Cancel of its own: the back button in
+  the band closes the link (K32), as Back does; while there is nothing to choose, focus stands on it. Once
+  it arrives it goes on alone: a config to K7 step 2.2 (B-0648, approved 2026-12-06: TV152–TV154), a send to
+  «Sent to …», focus on the back button.
+- Time up, or three wrong codes — the code goes out: timer_off where the QR was, the reason, and «New code»
+  in focus. A new code is a new port and a new code.
+- No network (B-0551; TV69 on receive, TV70 on send — the same on the screens that send logs and routes,
+  TV33, TV36): the TV has no address on Wi-Fi or Ethernet, nothing to listen on. The same card as a code
+  gone out, in the QR's place: wifi_off, «No network connection», and 4 under it, body muted-fg, what to do
+  — «Connect the TV to Wi-Fi or Ethernet»; «New code» in focus tries again. It was «Connection closed» at
+  once, and the person never learned the one thing they can fix. Glyph wifi_off. Rejected: lan — it already
+  means «TV not reached» on the phone (AM28), two causes under one sign; public_off reads as no internet,
+  and the link needs only the local network; listening by itself when the network returns — the listener
+  opens only on the person's action (below, security); a hint with no cause, or a cause with no hint — the
+  cause says what is wrong, the hint what to do, and on TV the person does not always know where that is.
+- While a code that has proved itself is being served (B-0553; TV71 on receive, TV72 on send): the listener
+  pauses its own deadline, and «Closes in 1:42» used to jump back to «2:00» until TV21 or TV30. Instead the
+  QR square (200) is a surface card, radius 12, where the gone-out code's card stood: an F1 loader and, 12
+  under it, «Receiving from <name>» (deviceLink.receivingFrom) or «Sending to <name>», body strong-muted,
+  centred, balance, as K38's receive state on the phone; the name wraps and is cut only past the third line.
+  A peer that sent no name — «Receiving from another device» and «Sending to another device» (RU «Получение с
+  другого устройства», «Отправка на другое устройство»; the person's decision, 2026-11-24): in the name's
+  place, the same line. The line under the QR, the address and the code stay, at 0.4: the code is spent, and
+  the listener takes one connection at a time. The deadline line keeps an empty line's height. Nothing in
+  the column moves, and the card is the only live thing; focus stays on the back button (OK closes the link
+  and drops the transfer). Rejected: «Receiving from …» in the deadline's place — the column already meets
+  the bottom of the safe area, and a loader plus a name on two lines would leave it; that line forced to one
+  — a computer name («DESKTOP-4F7K2QX») cut halfway; a QR dimmed under the card — the modules show through
+  the text; the phone's or computer's address under the name, as the TV's address in K38 — that end proved
+  the code from this screen, the code says who it is, and it names itself; a frozen deadline reads as a fault.
 
-## Безопасность (на проверку до кода)
+## Security (to check before code)
 
-- Слушатель открывается только пока экран связи на виду и только по действию пользователя: случайный порт на адресе
-  Wi-Fi или Ethernet TV (не 0.0.0.0 и не интерфейс туннеля: его 10.0.0.2 тоже частный), 2 минуты. Соединения
-  принимаются по одному, на рукопожатие — около 10 с. В фоне ничего не слушает. Нет адреса первой стороны, облака,
-  ретранслятора; нет mDNS-объявления (отвергнуто: оно сообщает всей сети, что на TV стоит VPN-клиент).
-- Одно рукопожатие CPace (X25519) — и для QR, и для набранного кода. QR несёт ссылку glitch://link/… — направление,
-  адрес, порт и тот же код из 6 знаков (glitch://link/to-listener/192.168.1.24:41873/K7QM2X), отдельного ключа нет;
-  камера телефона открывает её в приложении, а путь link/ отличает её от ссылки конфига. Код перебирается только
-  онлайн: три неверные попытки закрывают слушатель. Код живёт в памяти до закрытия, нигде не пишется. Связь живёт в
-  приложении, не в ядре.
-- Направление (конфиг сюда или отчёт отсюда) входит в рукопожатие, поэтому команд у связи нет. Длина проверяется по
-  префиксу до чтения тела, по единому потолку приложения для данных. Входящий конфиг идёт в те же парсеры, что
-  вставка, и пользователь видит его на TV (шаг 2.2 K7; B-0648, одобрено 2026-12-06 — сводкой без ключей и паролей, TV152–TV154) до
-  того, как что-то сохранено. Исходящее — уже очищенное: отчёт
-  диагностики K28 (без ключей, UUID, адреса подписки, HWID), логи и маршруты после RecordRedactor и «Hide app names»
-  (K31). На том конце ничего не уходит дальше без действия пользователя.
+- The listener opens only while the link screen is in view, and only on the user's action: a random port on
+  the TV's Wi-Fi or Ethernet address (not 0.0.0.0, and not the tunnel interface: its 10.0.0.2 is private
+  too), for 2 minutes. One connection at a time, about 10 s for the handshake. Nothing listens in the
+  background. No first-party address, no cloud, no relay; no mDNS announcement (rejected: it tells the whole
+  network a VPN client is on the TV).
+- One CPace handshake (X25519), for the QR and for a typed code. The QR carries a glitch://link/… link: the
+  direction, address, port and the same 6-character code
+  (glitch://link/to-listener/192.168.1.24:41873/K7QM2X); no separate key. The phone's camera opens it in the
+  app, and the link/ path marks it off from a config link. The code is tried only online: three wrong tries
+  close the listener. The code lives in memory until close, and is written nowhere. The link lives in the
+  app, not in the core.
+- Direction (a config inward, or a report outward) is part of the handshake, so the link has no commands.
+  Length is checked from the prefix before the body is read, against the app's one ceiling for data. An
+  incoming config goes through the same parsers as a paste, and the user sees it on the TV (K7 step 2.2;
+  B-0648, approved 2026-12-06 — a summary with no keys and no passwords, TV152–TV154) before anything is
+  saved. Outgoing is already cleaned: a K28 diagnostics report (no keys, no UUID, no subscription address,
+  no HWID), logs and routes after RecordRedactor and «Hide app names» (K31). Nothing at the other end goes
+  further without the user's action.
 
-## Что нужно телефону и компьютеру (нарисовано: K38)
+## What the phone and the computer need (drawn: K38)
 
-- Телефон: «Send to TV» в добавлении конфига (камера F20 читает код TV, затем выбор: подписка или свой сервер, который
-  уходит) и «Receive from TV» (та же камера; пришедший отчёт — в контейнере Save / Share K28, логи — в превью K31).
-  Компьютер: те же два действия, но вместо камеры поля адреса и кода (F2), потому что TV не может прочесть код
-  компьютера.
-- Обе стороны показывают, с каким устройством связаны, и ничего не делают без подтверждения: принятое на телефоне
-  сохраняется или отправляется только по Save или Share.
-- Нарисовано в K38 (B-0473): Send to TV — шаг глубже добавления конфига, AS21–AS26, AP16, AM24–AM29; Receive from TV —
-  Settings › About, DS6–DS8, DP4, DM6–DM9.
+- Phone: «Send to TV» while adding a config (the F20 camera reads the TV's code, then the choice — a
+  subscription, or one's own server, which is what leaves) and «Receive from TV» (the same camera; a report
+  that arrives goes into the K28 Save / Share container, logs into the K31 preview). Computer: the same two
+  actions, but Address and Code fields (F2) instead of a camera, because the TV cannot read a computer's code.
+- Each side shows which device it is linked with, and does nothing without a confirm: what the phone accepted
+  is saved or sent only by Save or Share.
+- Drawn in K38 (B-0473): Send to TV is a step deeper than adding a config, AS21–AS26, AP16, AM24–AM29; Receive from
+  TV is Settings › About, DS6–DS8, DP4, DM6–DM9.
 
-## Способы добавить конфиг
+## Ways to add a config
 
-- TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 без описаний — подпись
-  сама называет способ: Receive from phone or computer (первая — самая быстрая; то же слово — заголовок экрана связи
-  TV19, TV22), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без
-  сети), Type a link (оверлей набора над TV18, поле F2 «Config or subscription link» в ширину безопасной зоны,
-  многострочное, и системная клавиатура: TV20). Файл, что не прочёлся, — вторая строка Import from file в danger-fg
-  (TV49). Инструкция на экране связи: под QR — «Scan with your phone's camera», слева — шаг набирающего устройства «In
-  Glitch on the other device, choose Send to TV and enter the address and code» (при отправке с TV — «…choose
-  Receive from TV and enter the address and code») и под ним «Same network on both devices»; погасший код — «Code
-  expired». Отвергнуто: шаг набирающего устройства под адресом и кодом — в колонке 232 он встаёт в четыре строки и
-  сталкивает «Closes in» за низ безопасной зоны; оба шага слева, без строки под QR, — камера и QR тогда далеко от слов
-  о них.
-- Отвергнуто: страница по http с TV для браузера телефона — WebCrypto нет вне защищённого контекста, ключ шёл бы
-  открыто; облачная очередь и «код на странице» — эндпойнт первой стороны; голосовой ввод — речь распознаёт сервис
-  Google.
-- Шаг 4 K7 на TV (B-0574, TV84): после первой загрузки подписки открывается «Subscription added» в две колонки, как
-  TV63 — в lead сводка K7 и замаскированный адрес подписки без показа и копирования (всегда на виду, не фокусируются),
-  в main блоки TV63 (Updates, Routing profile, DNS), в правом краю полосы кнопка Done в фокусе (как Send на TV28).
-  Отвергнуто: одна колонка в main с Done внизу — фокус на Done уводил сводку и адрес за верх экрана, а выше Update не
-  было остановки D-pad, чтобы до них прокрутить, пока lead слева пустовала.
-- Ссылка извне на TV (B-0574, TV85, TV86): конфиг или подписка, открытые по glitch://, попадают на экран
-  «Add configuration» с кнопкой Add в правом краю полосы в фокусе и подтверждением K7 в main: для подписки —
-  замаскированная строка без показа и копирования (как на TV63: копировать некуда, экран виден комнате; для http —
-  жёлтая рамка и предупреждение), для сервера — только блок Server без Connection и TLS fingerprint (на TV TLS
-  fingerprint — общая настройка, TV66), остановкой для чтения и прокрутки. Ввод удерживается, пока экран не отрисован,
-  чтобы OK с предыдущего экрана не добавил ссылку. Отвергнуто: общий LinkConfirmBody с кнопками show/copy и селектом
-  TLS fingerprint и Add внизу — кнопки и селект не управлялись пультом и нарушали правила TV63/TV66, а Add внизу уводил
-  Name и Address сервера за верхний край экрана.
-- B-0648 (TV152–TV154, одобрено 2026-12-06, q117): конфиг, присланный по Send to TV, на шаге 2.2 K7 показывается не редактором с
-  текстом (TV21: PrivateKey и PresharedKey WireGuard/AmneziaWG, UUID и пароль ссылки, полный адрес подписки стояли на
-  экране), а так же, как ссылка извне на TV, — по утверждённым TV85, TV86 (B-0574) и по той же причине: экран виден
-  комнате. Кнопка Add в правом краю полосы в фокусе, в main подтверждение K7: для сервера — только блок Server (имя и
-  протокол K8, адрес, а у ссылки — то, что она задаёт: security, SNI, path), без Connection и TLS fingerprint (TV66);
-  у конфига AmneziaWG/WireGuard ссылки нет — имя, протокол и endpoint (TV152); ссылка сервера — как TV86 (TV153); для
-  подписки — замаскированная строка без показа и копирования, для http — жёлтая рамка и предупреждение (TV154, как
-  TV85), Add ведёт к шагу 3 и шагу 4 (TV84). Ключей, UUID и паролей на экране нет ни в каком виде. Новых строк нет.
-  Back и «Home» — «Stop adding?», как у TV21, а не просто закрыть, как у TV85/TV86: связь уже закрыта, и конфиг второй
-  раз сам не придёт — телефону пришлось бы отправить снова. Отвергнуто: редактор TV21 с маской поверх секретов —
-  текст WireGuard без ключей не прочесть как решение, а править конфиг пультом на TV некому; строка «From <имя>»
-  над блоком — новая строка, а отправивший только что доказал код с этого самого экрана (как в TV71); показ по
-  кнопке «Show» — на TV некуда копировать, и показ секрета на весь экран комнаты и есть то, от чего уходим. Ссылка,
-  набранная на самом TV (TV20), по-прежнему ведёт к TV21: человек сам набрал её на этом экране; перевести и её на
-  подтверждение — вопрос к человеку.
-- B-0670 (TV155, TV156, одобрено 2026-12-06, q122): в тексте конфига, присланного по Send to TV (или ссылки извне), несколько ссылок
-  серверов. То же подтверждение, что TV152–TV154: Add в правом краю полосы в фокусе, main без lead; блок Server стал
-  списком в одном блоке F19. Над ним overline со счётом «7 servers» — строка K10 `serverCount`, которую код уже
-  показывает, новых строк нет; overline стоит на месте, список прокручивается под ним, так что счёт всегда на виду.
-  Строка сервера — F19 (desktop, 48): имя (row-title) над протоколом K8 с меткой unencrypted у socks и http, справа
-  адрес host:port в code-s strong-muted, переносится по токенам и не режется. Флага нет: страна известна только после
-  первого подключения (как у подтверждения одного сервера). Ключей, UUID, паролей и текста ссылок нет, по той же причине,
-  что у TV152–TV154: экран видит комната. D-pad: ↓ с Add — первая строка; каждая строка — остановка для чтения, как блоки
-  TV63 (заливка surface2 и кольцо, OK ничего не делает); список держит строку в фокусе над затуханием внизу, у конца
-  затухание уходит и последняя строка стоит на нижнем краю (как список серверов Home, B-0564); прокрученный список
-  срезан ровно под overline. ↑ с первой строки — Add; ← — «Home» в полосе; Back и «Home» — «Stop adding?», как у TV21.
-  Add добавляет все серверы. Отвергнуто: только число строкой (как сейчас в коде) — не узнать, что приходит, и не
-  заметить чужой или незашифрованный сервер; весь список одной остановкой для чтения, листаемой страницами (как текст
-  лицензии TV41) — блок выше колонки, кольцо вокруг него режется, и не видно, где находишься; счёт и сводка в lead, как
-  TV84, — lead держал бы одно число, а «Servers» стояло бы дважды; адрес второй строкой после протокола — серый
-  transport и адрес сливаются в одну строку code-s; выбор серверов чекбоксами — у телефона и компьютера (K7, вставка
-  нескольких ссылок) выбора нет, все добавляются, и чекбоксы на TV — лишние остановки. На телефоне и компьютере
-  несколько серверов из ссылки открывают степпер с прочитанным текстом (шаг 2.1/2.2, B-0278) и своего кадра не имеют; TV
-  текст показать не может, поэтому только здесь список.
+- TV18 opens from the «+» tile at the end of the shelf, and from the empty Home's only button. F19 rows, no
+  descriptions — the label names the way: Receive from phone or computer (first, and the fastest; the same
+  words title the link screen, TV19, TV22), Import from file (the system's file picker: storage or USB, a
+  .txt holding a link, .json, .conf, YAML; no network), Type a link (the typing overlay over TV18, an F2
+  field «Config or subscription link» as wide as the safe area, multiline, and the system keyboard: TV20). A
+  file that could not be read is Import from file's second line, in danger-fg (TV49). On the link screen:
+  under the QR, «Scan with your phone's camera»; on the left, the typing device's step «In Glitch on the
+  other device, choose Send to TV and enter the address and code» (sending from the TV — «…choose Receive
+  from TV and enter the address and code») and under it «Same network on both devices»; a code gone out —
+  «Code expired». Rejected: that step under the address and the code — in a column of 232 it takes four lines
+  and pushes «Closes in» below the safe area; both steps on the left, nothing under the QR — the camera and
+  the QR then sit far from the words about them.
+- Rejected: an http page from the TV for the phone's browser — no WebCrypto outside a secure context, so the
+  key would travel in the clear; a cloud queue and a code on a page — a first-party endpoint; voice input —
+  a Google service is what recognises the speech.
+- K7 step 4 on TV (B-0574, TV84): after a subscription's first fetch, «Subscription added» opens in two
+  columns, like TV63 — lead holds K7's summary and the masked subscription address, no reveal and no copy
+  (always in view, not focusable); main holds the TV63 blocks (Updates, Routing profile, DNS); Done, in
+  focus, at the band's right edge (as Send on TV28). Rejected: one column in main with Done at the bottom —
+  focus on Done would push the summary and the address off the top, and above Update there would be no D-pad
+  stop to scroll back to them, while lead sat empty.
+- A link from outside, on TV (B-0574, TV85, TV86): a config or subscription opened by glitch:// lands on
+  «Add configuration», Add in focus at the band's right, K7's confirmation in main. A subscription is a
+  masked row, no reveal and no copy (as TV63: nowhere to copy, and the room sees the screen; http gets a
+  yellow frame and a warning); a server is only the Server block, no Connection and no TLS fingerprint (on
+  TV that is the shared setting, TV66), a stop for reading and for scrolling. Input is held until the screen
+  has drawn, so an OK from the previous screen does not add the link. Rejected: one LinkConfirmBody with
+  show/copy buttons, a TLS fingerprint select, and Add at the bottom — the buttons and the select took no
+  remote, and broke TV63 and TV66, and Add at the bottom pushed the server's Name and Address off the top.
+- B-0648 (TV152–TV154, approved 2026-12-06, q117): a config sent by Send to TV is not shown at K7 step 2.2
+  as an editor of the text (TV21 put a WireGuard/AmneziaWG PrivateKey and PresharedKey, the link's UUID and
+  password, and the full subscription address on screen). It is shown as a link from outside is — by the
+  approved TV85 and TV86 (B-0574), and for the same reason: the room sees the screen. Add in focus at the
+  band's right; K7's confirmation in main. A server is only the Server block (name and K8 protocol, address,
+  and for a link what it sets: security, SNI, path), no Connection and no TLS fingerprint (TV66). An
+  AmneziaWG/WireGuard config has no link — name, protocol and endpoint (TV152); a server link is as TV86
+  (TV153); a subscription is a masked row, no reveal and no copy, and http gets a yellow frame and a warning
+  (TV154, as TV85). Add goes on to step 3 and step 4 (TV84). No keys, UUIDs or passwords on screen, in any
+  form. No new lines. Back and «Home» ask «Stop adding?», as TV21, not a plain close as TV85 and TV86: the
+  link is already closed, and the config will not arrive again on its own — the phone would have to send it
+  again. Rejected: the TV21 editor with a mask over the secrets — WireGuard with the keys gone cannot be
+  read as a decision, and nobody edits a config from the remote; a line «From <name>» over the block — a new
+  line, and the sender just proved the code from this screen (as TV71); a «Show» button — nowhere to copy on
+  TV, and a secret across the room's screen is what this leaves behind. A link typed on the TV itself (TV20)
+  still goes to TV21: the person typed it on this screen. Moving that one onto the confirmation too is a
+  question for the person.
+- B-0670 (TV155, TV156, approved 2026-12-06, q122): several server links in a config sent by Send to TV, or
+  in a link from outside. The same confirmation as TV152–TV154: Add in focus at the band's right, main with
+  no lead; the Server block is a list inside one F19 block. Above it, an overline with the count «7 servers»
+  — K10's `serverCount` line, which the code already shows; no new lines. The overline stays, the list
+  scrolls under it, so the count stays in view. A server row is F19 (desktop, 48): name (row-title) over the
+  K8 protocol, with the unencrypted label on socks and http, and at the right the host:port in code-s
+  strong-muted, wrapping on tokens, never cut. No flag: the country is known only after the first connection
+  (as for one server). No keys, UUIDs, passwords or link text, for the same reason as TV152–TV154: the room
+  sees the screen. D-pad: ↓ from Add is the first row; each row is a stop for reading, as the TV63 blocks
+  (surface2 fill and the ring, OK does nothing); the list holds the focused row above the bottom fade, and
+  at the end the fade goes and the last row sits on the bottom edge (as Home's server list, B-0564); a
+  scrolled list is clipped flush under the overline. ↑ from the first row is Add; ← is «Home» in the band;
+  Back and «Home» ask «Stop adding?», as TV21. Add adds every server. Rejected: the count alone, as one line
+  (what the code does now) — you cannot see what is arriving, or a stranger's server, or an unencrypted one;
+  the whole list as one reading stop, paged like a licence text (TV41) — the block is taller than the
+  column, the ring around it clips, and you cannot see where you are; count and summary in lead, as TV84 —
+  lead would hold one number, and «Servers» would stand twice; the address on a second line under the
+  protocol — the grey transport and the address merge into one code-s line; picking servers with checkboxes
+  — phone and computer (K7, pasting several links) offer no choice, all are added, and checkboxes on TV are
+  extra stops. On phone and computer, several servers from a link open the stepper on the text that was read
+  (step 2.1/2.2, B-0278) and have no frame of their own; TV cannot show that text, so only here is there a list.

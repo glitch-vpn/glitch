@@ -95,13 +95,13 @@ function ShareServer({ server = SHARED_SERVER, copied = false }) {
 XP.specs.K29 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`Share · тело дровера ${DRAWER_BODY}`}>
+      <Specimen caption={`Share · drawer body ${DRAWER_BODY}`}>
         <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ShareServer /></Stage>
       </Specimen>
-      <Specimen caption={`Share · тело шторки ${SHEET_BODY} · ссылка скопирована`}>
+      <Specimen caption={`Share · sheet body ${SHEET_BODY} · the link copied`}>
         <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ShareServer copied /></Stage>
       </Specimen>
-      <Specimen caption={`Share · тело шторки ${SHEET_BODY} · сервер из конфига AmneziaWG — строка «Config»`}>
+      <Specimen caption={`Share · sheet body ${SHEET_BODY} · an AmneziaWG server from a config — the «Config» row`}>
         <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ShareServer server={SHARED_CONFIG_SERVER} /></Stage>
       </Specimen>
     </div>

@@ -1,60 +1,68 @@
 # K33 · Android TV Home — the rules under the card: a provider's options and Details
 
-## Опции и удаление (ревью человека 2026-11-19: «на TV нельзя удалить сервер»; второй круг — 2026-11-19)
+## Options and delete (the person's review, 2026-11-19: "a server cannot be deleted on TV"; a second pass, 2026-11-19)
 
-- Вход — долгий OK (ревью человека). Свой сервер: долгий OK на строке, а где у пульта есть клавиша Menu — и она,
-  открывает меню F18 у строки, как долгое нажатие на телефоне: под ней, в 8 от её правого края, а где экран
-  кончается раньше — над ней (TV50, TV51). Строка остаётся поднятой (surface2, её кнопки видны) без кольца: кольцо
-  ушло в меню. Провайдер: долгий OK на его плитке открывает меню под плиткой, левым краем на ней, поверх головы и
-  списка (TV55); плитка поднята так же, без кольца. ↑↓ по пунктам, пункт под D-pad — surface3 и кольцо, OK выбирает,
-  Back закрывает, кольцо возвращается на строку или плитку. Видимой ⋮ на TV нет: ни в строке, ни у Auto, ни в голове
-  открытой плитки. У сервера провайдера, у Auto и у плиток Auto, Favourites, My own servers и «+» долгий OK не
-  открывает ничего: со строкой всё делается её кнопками, а группу не удаляют и не переименовывают. Планшет (K36) ⋮ в
-  голове оставляет: у пальца нет фокуса, который бы её заменил.
-- Что в меню. Свой сервер: Rename (оверлей набора K34 с именем), Share (экран под Home: код K29 для камеры телефона и
-  ссылка целиком, без Copy и Share — их на TV некуда деть, фокус на кнопке назад, TV58), Delete. Провайдер: Details
-  (детали подписки экраном под Home, TV63–TV65, ниже) и Delete. Подписку не переименовывают: её имя — имя провайдера
-  (B-0204). Account и Support не переносятся: они открывают браузер, а его на TV нет. Delete последним, danger-fg.
-  «Add to favourites» и «Check ping» словами, как в меню телефона, не повторяются: их кнопки стоят в той же строке.
-- Удаление. Delete открывает F13 со словами приложения: «Delete server?» и имя в scope (TV52); «Delete provider?»,
-  «Its servers and routing group are deleted too.» и имя (TV56). Фокус на Cancel, как в TV7; Cancel и Back закрывают
-  диалог, кольцо возвращается на строку или плитку. Delete удаляет сразу и без тоста, сервер так же, как провайдер:
-  подтверждение с Cancel в фокусе уже есть, а тост с Undo на TV взял бы фокус и стоил бы лишний Back после каждого
-  удаления (решение человека 2026-11-19).
-- Куда встаёт фокус — сразу, как диалог закрылся. После сервера — на строку, вставшую на его место, то есть следующую
-  (TV53); удалён последний в списке — на строку над ним; последний в своей стране — на первую строку следующей страны.
-  Удалён последний свой сервер — плитка My own servers уходит с полки, фокус на плитку, вставшую на её место. После
-  провайдера — его плитка уходит, фокус на ту, что встала на её место, её серверы уже под полкой (TV57); удалена
-  последняя перед «+» — на предыдущую, не на «+». Ушла последняя конфигурация — пустой Home (K3) с Add configuration в
-  фокусе (TV54, тот же Home, что TV6). Удалён провайдер выбора в силе — выбор, до которого больше не дотянуться,
-  сбрасывается, как на телефоне и десктопе.
-- Отвергнуто: видимая ⋮ в строке своего сервера, у Auto и в голове открытой плитки (первый рисунок) — человек: на
-  Android TV опции открывает долгий OK, это соглашение платформы, а ⋮ — ещё одна остановка D-pad в каждой строке; меню
-  провайдера у головы — меню принадлежит плитке; тост «Server deleted» с Undo, державший фокус (первый рисунок), — человек: подтверждения
-  достаточно; Rename провайдера (первый рисунок) — B-0204; кнопка «удалить» третьей в строке — разрушительное в одном
-  нажатии от пинга, а Rename и Share всё равно нужен вход; режим Edit списка с × на строках — лишнее состояние ради
-  редкого действия; боковая панель опций, как в Google TV, — два-три пункта не стоят контейнера, а F18 и есть меню
-  опций на каждой оболочке.
+- Entry is a long OK (the person's review). One's own server: a long OK on the row, and the Menu key where
+  the remote has one, opens an F18 menu at the row, as a long press on the phone: under it, 8 from its right
+  edge, or above it where the screen ends first (TV50, TV51). The row stays raised (surface2, its buttons
+  showing) with no ring: the ring has moved into the menu. A provider: a long OK on its tile opens the menu
+  under the tile, left edge on the tile, over the head and the list (TV55); the tile stays raised the same
+  way, no ring. ↑↓ along the items; the item under the D-pad is surface3 with the ring; OK chooses, Back
+  closes, the ring returns to the row or the tile. No visible ⋮ on TV: not on a row, not on Auto, not in an
+  open tile's head. A provider's server, Auto, and the tiles Auto, Favourites, My own servers and «+» open
+  nothing on a long OK: a row does everything with its buttons, and a group is not deleted or renamed. The
+  tablet (K36) keeps ⋮ in the head: a finger has no focus to stand in for it.
+- What the menu holds. One's own server: Rename (K34's typing overlay, with the name), Share (a screen under
+  Home: a K29 code for the phone's camera and the link in full, no Copy and no Share — nowhere to put them
+  on TV; focus on the back button, TV58), Delete. A provider: Details (subscription details as a screen under
+  Home, TV63–TV65, below) and Delete. A subscription is not renamed: its name is the provider's (B-0204).
+  Account and Support do not come across: they open a browser, and TV has none. Delete last, in danger-fg.
+  «Add to favourites» and «Check ping» are not repeated in words, as the phone's menu does: those buttons
+  already stand on the same row.
+- Delete. Delete opens F13 in the app's words: «Delete server?» and the name in scope (TV52); «Delete
+  provider?», «Its servers and routing group are deleted too.» and the name (TV56). Focus on Cancel, as in
+  TV7; Cancel and Back close the dialog and the ring returns to the row or the tile. Delete removes at once,
+  no toast, a server the same as a provider: the confirm, Cancel in focus, is already there, and a toast with
+  Undo on TV would take focus and cost a Back after every delete (the person's decision, 2026-11-19).
+- Where focus lands, the moment the dialog closes. After a server — the row that took its place, the next
+  one (TV53); the last in the list — the row above; the last in its country — the first row of the next
+  country. The last of one's own servers — the My own servers tile leaves the shelf, focus on the tile that
+  took its place. After a provider — its tile leaves, focus on the one that took its place, its servers
+  already under the shelf (TV57); the last before «+» — the previous tile, not «+». The last configuration
+  gone — empty Home (K3) with Add configuration in focus (TV54, the same Home as TV6). The provider of the
+  choice in force deleted — a choice that can no longer be reached resets, as on the phone and the desktop.
+- Rejected: a visible ⋮ on one's own server row, on Auto and in the open tile's head (the first drawing) —
+  the person: on Android TV a long OK opens options, the platform's own convention, and ⋮ is another D-pad
+  stop on every row; the provider's menu on the head — the menu belongs to the tile; a «Server deleted»
+  toast with Undo holding focus (the first drawing) — the person: the confirm is enough; renaming a provider
+  (the first drawing) — B-0204; a delete button third on the row — destructive, one press from ping, while
+  Rename and Share still need a way in; an Edit mode with × on the rows — an extra state for a rare action;
+  an options side panel, as on Google TV — two or three items do not earn a container, and F18 is the options
+  menu on every shell.
 
-## Детали подписки (B-0469, 2026-11-23)
+## Subscription details (B-0469, 2026-11-23)
 
-- Вход — Details в меню плитки провайдера (долгий OK, TV55). Экран под Home (K32): «Home» в полосе, заголовок — имя
-  провайдера, как у текста лицензии (TV41: имя того, что открыто); Back и «Home» возвращают кольцо на плитку.
-  Содержимое — AS12: подписка, обновления, профиль маршрутизации, DNS; те же строки-значения F19 и те же слова.
-- Две колонки. В lead — что это за подписка, коротко и всегда на виду: адрес под маской и число серверов; D-pad туда
-  не ходит. В main — сначала то, что действует, потому что экран TV открывается с D-pad наверху: UPDATES — «Update»
-  (F1 secondary со словом, K32; лоадер в кнопке; ошибка — предупреждение TV16 под блоком, фокус остаётся на кнопке,
-  TV65) и Interval (сегменты K14, ←→ выбирают сразу, как на телефоне). Под ними ROUTING PROFILE и DNS: их только
-  читают, а адреса переносятся по токенам и не режутся, так что их длина — провайдерская и на один экран не
-  помещается. Поэтому каждый из двух блоков — одна остановка D-pad для чтения: заливка hover и кольцо снаружи блока,
-  колонка прокручивается, чтобы держать его целиком (TV64), OK ничего не делает — как блок текста лицензии (TV41).
-- Адрес подписки — под маской, без показа и без копирования: TV — экран через всю комнату, а адрес — ключ к подписке;
-  копировать на TV некуда. CONNECTION (TLS fingerprint провайдера) на TV не переносится: на TV TLS fingerprint —
-  только общая настройка, строка Settings › Connection (K35, TV42, выбор на месте TV66), без выбора по провайдеру
-  (решение человека 2026-11-23); выбранный для провайдера на телефоне на TV не переходит.
-- Отвергнуто: одна колонка в main в порядке телефона (Subscription, Updates, …) — экран открывался бы с фокусом
-  посреди страницы, а пустая lead осталась бы под кнопкой назад; всё на одном экране без прокрутки — пять разделов
-  строк-значений при ×1.25 выше безопасной зоны уже с короткими адресами, а длинный адрес гео-файла (выпуск на GitHub)
-  — две-три строки; каждая строка-значение — своя остановка (как About в настройках Android TV) — девять нажатий там,
-  где хватает двух; без остановок, прокрутка «вслепую» — фокус на экране пропал бы (K32: один фокус, всегда виден);
-  кнопка показа адреса — показать ключ на экране, который видят все в комнате, ради чего — на TV его некуда вписать.
+- Entry is Details in the provider tile's menu (long OK, TV55). A screen under Home (K32): «Home» in the
+  band, the title the provider's name, as a licence's text (TV41: the name of what is open); Back and «Home»
+  return the ring to the tile. Content is AS12: the subscription, updates, the routing profile, DNS; the
+  same F19 value rows and the same words.
+- Two columns. Lead says what this subscription is, short and always in view: the address under a mask, and
+  the server count; the D-pad does not go there. Main leads with what acts, because a TV screen opens with
+  the D-pad at the top: UPDATES — «Update» (F1 secondary, with the word, K32; loader in the button; an error
+  is the TV16 warning under the block, focus stays on the button, TV65) and Interval (K14 segments, ←→
+  choose at once, as on the phone). Under them, ROUTING PROFILE and DNS: read only, and addresses wrap on
+  their tokens and are not cut, so a provider's length does not fit one screen. Each of the two blocks is
+  therefore one D-pad stop for reading: hover fill and a ring outside the block, the column scrolls to hold
+  it whole (TV64), OK does nothing — as a licence text block (TV41).
+- The subscription address stays masked, no reveal and no copy: a TV is a screen across the room, and the
+  address is the key to the subscription; nowhere to copy on TV. CONNECTION (the provider's TLS fingerprint)
+  does not come to TV: on TV the TLS fingerprint is only the shared setting, the row Settings › Connection
+  (K35, TV42, the in-place choice TV66), with no per-provider choice (the person's decision, 2026-11-23); one
+  chosen for a provider on the phone does not carry over.
+- Rejected: one column in main, in the phone's order (Subscription, Updates, …) — the screen would open with
+  focus mid-page, and an empty lead would sit under the back button; everything on one screen, no scroll —
+  five sections of value rows at ×1.25 already pass the safe area on short addresses, and a long geo-file
+  address (a GitHub release) is two or three lines; every value row its own stop (as About in Android TV
+  settings) — nine presses where two do; no stops, scrolling blind — focus would leave the screen (K32: one
+  focus, always visible); a button to reveal the address — a key on a screen the whole room sees, and for
+  nothing: on TV there is nowhere to paste it.

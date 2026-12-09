@@ -145,29 +145,29 @@ const SHARE_SHEET_STAGE = { width: 390, height: 720 };
 XP.specs.K31 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="дровер F12 · Logs, Mihomo на Windows — Hide app names выкл (по умолчанию): имена процессов уходят как на экране">
+      <Specimen caption="drawer F12 · Logs, Mihomo on Windows — Hide app names off (default): process names shared as on screen">
         <Stage platform="desktop" {...SHARE_DRAWER_STAGE}>
           <RecordShare textFor={logsShareText(SHARE_LOGS.windows)} />
         </Stage>
       </Specimen>
-      <Specimen caption="то же · вкл — имена уходят как <app>, остальная редактура та же; Copy только что нажата: copy → check">
+      <Specimen caption="same · on — names go out as <app>, other redaction the same; Copy just pressed: copy → check">
         <Stage platform="desktop" {...SHARE_DRAWER_STAGE}>
           <RecordShare textFor={logsShareText(SHARE_LOGS.windows)} hideApps copied />
         </Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="шторка F6 без × · Routing Inspector, Mihomo на Android — выкл: пакет в правиле ProcessName">
+      <Specimen caption="sheet F6, no × · Routing Inspector, Mihomo on Android — off: package in ProcessName rule">
         <Stage {...SHARE_SHEET_STAGE}>
           <RecordShare container="sheet" textFor={connectionsShareText(SHARE_CONNECTIONS.android)} />
         </Stage>
       </Specimen>
-      <Specimen caption="то же · вкл — ProcessName <app>">
+      <Specimen caption="same · on — ProcessName <app>">
         <Stage {...SHARE_SHEET_STAGE}>
           <RecordShare container="sheet" textFor={connectionsShareText(SHARE_CONNECTIONS.android)} hideApps />
         </Stage>
       </Specimen>
-      <Specimen caption="строка Hide app names (ЧЕРНОВИК) — выкл / вкл / под курсором">
+      <Specimen caption="Hide app names row (DRAFT) — off / on / hover">
         <Stage width={PHONE_COLUMN + 32} padding={16} style={{ background: 'var(--surface)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <HideAppNamesRow />

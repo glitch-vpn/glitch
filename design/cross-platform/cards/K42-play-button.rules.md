@@ -1,104 +1,55 @@
-# K42 · Кнопка Play/Stop — правила
+# K42 · The Play/Stop button — the rules
 Status: approved 2026-12-03 B-0619
 
-## Что говорит кнопка
+## What the button says
 
-- Единственный элемент управления главной с Play. Знак говорит, что сделает тап: play_arrow подключает (и повторяет после
-  ошибки), stop заканчивает сессию. Контур говорит состояние, как у «Орбиты» K40. Знак всегда того же цвета, что контур:
-  они не спорят (человек, q47: при подключённом — Stop, квадрат, а не пауза; «проработать все стейты и визуал»).
-- Покой: нейтральное кольцо 1 border (кольцо пилюли), play в accent-blue-fg — синий знак покоя «Орбиты».
-- Подключение: замкнутый контур и stop в warning-mark; тап отменяет попытку (человек, q53; так же Connect маскота и
-  «Орбиты» — B-0610, K9). Курсор, нажатие и фокус — как в остальных состояниях (сетка «Подключение и переподключение
-  берут курсор…»; человек, 2026-12-03, q80, B-0610).
-- Подключено: замкнутый контур и stop в accent-green-fg; тап отключает.
-- Отключение: замкнутый контур и play в warning-mark — знак уже говорит, что будет дальше; тап не принимается (доли
-  секунды, ядро ещё закрывает туннель).
-- Ошибка: контур danger с одним разрывом 56° справа сверху (в разрыве видно кольцо border), play в danger-fg; тап
-  повторяет к тому же серверу. Разрыв — единственная форма, отличающая ошибку без цвета.
-- Переподключение после обрыва связи: как подключение — жёлтый контур и stop; тап прекращает попытки и отключает. Чем оно
-  отличается от подключения, говорит строка статуса: «Reconnecting» и время сессии в muted-fg (сессия идёт, трафика нет).
-- Серверов нет и до первого статуса ядра: вид покоя, 0.4 (disabled F1), не нажимается.
+- The only control on the Home with Play. The glyph says what a tap will do: play_arrow connects (and retries after an error), stop ends the session. The contour says the state, as Orbit does on K40. The glyph is always the contour's colour: they never disagree (the person, q47: when connected — Stop, a square, not a pause; «work through every state and the look»).
+- At rest: a neutral ring of 1 in border (the pill's ring), play in accent-blue-fg — Orbit's idle blue glyph.
+- Connecting: a closed contour and stop in warning-mark; a tap cancels the attempt (the person, q53; so do the mascot's Connect and Orbit's — B-0610, K9). Pointer, press and focus are as in the other states (the grid «Connecting and reconnecting take the pointer…»; the person, 2026-12-03, q80, B-0610).
+- Connected: a closed contour and stop in accent-green-fg; a tap disconnects.
+- Disconnecting: a closed contour and play in warning-mark — the glyph already says what comes next; a tap is not taken (a fraction of a second, the core is still closing the tunnel).
+- Error: a danger contour with one 56° gap at the top right (the border ring shows in the gap), play in danger-fg; a tap retries to the same server. The gap is the only shape that sets an error apart without colour.
+- Reconnecting after the link drops: as connecting — a yellow contour and stop; a tap stops the attempts and disconnects. What sets it apart from connecting is the status line: «Reconnecting» and the session's time in muted-fg (the session goes on, there is no traffic).
+- No servers, and before the core's first status: the rest look, at 0.4 (disabled F1), not pressable.
 
-## Вид и размеры
+## The look and the sizes
 
-- Круг 56 — высота пилюли F5 — с тенью пилюли: кнопка — часть панели и стоит над страницей, как пилюля.
-- Контур 2 по краю круга, поверх кольца border; в покое контура нет, только кольцо.
-- Знаки: play_arrow 24, сдвинут на 2 вправо — центр масс треугольника лежит на трети ширины от основания, без сдвига он
-  читается левее центра; stop 16 — квадрат 24 весил бы вдвое больше треугольника, а 16 держит ту же площадь, и знак не
-  «распухает», когда play сменяется на stop.
-- Цвета — оттенки «кольца и одинокого знака» (K40): warning-mark, accent-green-fg, danger и danger-fg, accent-blue-fg; 3:1
-  и выше на bg и на своём accent-bg в четырёх темах. Без градиентов, без свечения, без кометы.
-- Движение (человек, 2026-12-02, B-0619): под «Меньше анимации» в кнопке ничего не движется — кадр рисуется только при
-  смене состояния, сразу, без перехода; вне режима движение есть — знак морфится между play и stop, цвет идёт за ним
-  (раздел «Морф знака»). Ни в одном режиме нет пульса, лоадера и вращения. Прежнее «ничего не движется ни
-  в одном состоянии и ни в одном режиме» человек не говорил: правило взято у «Орбиты», где он поставил его только для
-  «Меньше анимации» (B-0599, 2026-11-30), и перенесено на каждый режим.
-- Курсор (desktop): контур шире на 1 внутрь, в покое кольцо — divider 2. Нажатие (касание и курсор): контур шире на 2,
-  кольцо divider 3. Подложка не меняется — грамматика «Орбиты» K40. Фокус клавиатуры: кольцо F1 (focus, 2) в 2 от
-  круглого края, во всех состояниях одинаковое: фокус снаружи, состояние внутри.
-- Новый знак stop (Material Symbols Rounded, fill 1, обрезан до 24 × 24) добавлен в шрифт дизайна; в приложение он
-  приходит через icons-sync вместе с кнопкой.
+- A circle of 56 — the F5 pill's height — with the pill's shadow: the button is part of the bar and stands over the page, as the pill does.
+- A contour of 2 on the circle's edge, over the border ring; at rest there is no contour, only the ring.
+- The glyphs: play_arrow 24, shifted 2 to the right — a triangle's centre of mass sits a third of the width from its base, and without the shift it reads left of centre; stop 16 — a square of 24 would weigh twice the triangle, and 16 holds the same area, so the glyph does not swell when play becomes stop.
+- The colours are the shades of «the ring and the glyph alone» (K40): warning-mark, accent-green-fg, danger and danger-fg, accent-blue-fg; 3:1 and above on bg and on their own accent-bg in the four themes. No gradients, no glow, no comet.
+- Motion (the person, 2026-12-02, B-0619): under Reduce motion nothing in the button moves — a frame is drawn only when the state changes, at once, with no transition; outside the mode there is motion — the glyph morphs between play and stop, and the colour follows it (the section «The glyph's morph»). In no mode is there a pulse, a loader or a spin. The person did not say the earlier «nothing moves in any state or any mode»: that rule was taken from Orbit, where the person set it only for Reduce motion (B-0599, 2026-11-30), and carried onto every mode.
+- Pointer (desktop): the contour grows 1 inward, at rest the ring is divider 2. Press (touch and pointer): the contour grows 2, the ring is divider 3. The ground does not change — Orbit's grammar on K40. Keyboard focus: an F1 ring (focus, 2), 2 from the round edge, the same in every state: focus outside, the state inside.
+- A new glyph, stop (Material Symbols Rounded, fill 1, cropped to 24 × 24), is added to the design's font; it reaches the app through icons-sync together with the button.
 
-## Скринридер
+## The screen reader
 
-- Метка кнопки — действие, как слова маскота: Connect, Disconnect, Retry; при отключении — Disconnecting, недоступна.
-  При подключении — Cancel connection («Отменить подключение»; человек, 2026-12-03, q81, B-0610 — одно на трёх видах
-  Connect, K9): подключения ещё нет, и Disconnect говорил бы о сессии, которой нет. При переподключении — Disconnect
-  («Отключить»).
-  Без серверов и до статуса — Connect, недоступна. Подсказка курсора на desktop — то же слово.
-- Состояние говорит строка статуса вверху страницы — вежливый live region: Not connected, Connecting, Connected,
-  Disconnecting, Error, Reconnecting. Кнопка не повторяет его в своей метке: иначе каждое изменение звучало бы дважды.
-- Слова Reconnecting и метки — черновик до копирайтера; Connect, Disconnect, Retry, Connecting, Disconnecting уже есть в
-  lib/i18n.
+- The button's label is the action, as the mascot's words: Connect, Disconnect, Retry; while disconnecting — Disconnecting, unavailable. While connecting — Cancel connection («Cancel connection»; the person, 2026-12-03, q81, B-0610 — one label on the three looks of Connect, K9): there is no connection yet, and Disconnect would speak of a session that is not there. While reconnecting — Disconnect («Disconnect»). With no servers and before the status — Connect, unavailable. The pointer's tooltip on the desktop is the same word.
+- The state is spoken by the status line at the top of the page — a polite live region: Not connected, Connecting, Connected, Disconnecting, Error, Reconnecting. The button does not repeat it in its own label: otherwise every change would be heard twice.
+- The word Reconnecting and the labels are a draft until the copywriter; Connect, Disconnect, Retry, Connecting, Disconnecting are already in lib/i18n.
 
-## Вид «Линза» (человек, q52)
+## The Lens look (the person, q52)
 
-- Контур и знак на заливке accent-bg состояния — тон линзы визора маскота (F4: покой accent-bg-blue, подключение
-  accent-bg-yellow, подключено accent-bg-green, ошибка accent-bg-pink). Зелёная, розовая и голубая заливка читаются
-  сразу, и в периферийном зрении, а маскот, которого на этой главной нет, остаётся в ней своей линзой. Жёлтая линза в
-  светлых темах почти белая (accent-bg-yellow): там подключение держат контур и знак.
-- Плоских решений K40 «Линза» не нарушает: заливка ровная, одного тона, без радиального свечения; разрыв ошибки и цвет
-  состояния держат контур и знак.
-- Вид A «Орбита» (bg внутри контура) отвергнут — в правилах K42, «Отвергнуто при одобрении».
+- The contour and the glyph on the state's accent-bg fill — the tone of the mascot's visor lens (F4: rest accent-bg-blue, connecting accent-bg-yellow, connected accent-bg-green, error accent-bg-pink). A green, pink and blue fill read at once, and in peripheral vision, and the mascot, which this Home does not have, stays in it as its lens. The yellow lens in the light themes is nearly white (accent-bg-yellow): there the contour and the glyph hold connecting.
+- It does not break K40's flat decisions for Lens: the fill is even, one tone, with no radial glow; the error's gap and the state's colour stay with the contour and the glyph.
+- Look A, Orbit (bg inside the contour), was rejected — in K42's rules, «Rejected at approval».
 
-## Отвергнуто
+## Rejected
 
-- Жёлтая пауза при подключённом (эскиз человека, q47): знак спорил с зелёным контуром, и пауза обещает продолжение,
-  которого у VPN нет — сессия кончается.
-- Зелёный play в покое (эскиз): зелёный значит «подключено», и знак покоя спорил бы с нейтральным кольцом.
-- Нажатие, заблокированное при подключении, как у маскота (F4): знак stop обещал бы действие, которого кнопка не
-  делает, а подключение к мёртвому серверу держало бы человека до тайм-аута (человек, q53).
-- Отдельный вид переподключения (разрыв, пунктир): форма с разрывом занята ошибкой, а пунктир — та же граница,
-  нарисованная тоньше; причина — в строке статуса.
-- Заливка состояния целиком (зелёный круг с bg-знаком, как Play у Spotify): accent-yellow в светлых темах 1.8:1 к bg, и
-  жёлтый круг пропадает на белом; знаку bg на зелёном нужна новая производная переменная.
-- Лоадер F1 или вращение в кнопке при подключении: под Меньше анимации он должен был бы стоять, и у кнопки было бы два
-  облика (K40 отверг комету).
-- Слово на кнопке: состояние — в статусе вверху, действие — в знаке.
-- Stop 24: квадрат во весь бокс знака весит вдвое больше треугольника 24 и спорит с кругом.
+- A yellow pause when connected (the person's sketch, q47): the glyph disagreed with the green contour, and a pause promises a continuation a VPN does not have — the session ends.
+- A green play at rest (the sketch): green means connected, and an idle glyph would disagree with the neutral ring.
+- A press blocked while connecting, as on the mascot (F4): the stop glyph would promise an action the button does not do, and a connection to a dead server would hold the person until the timeout (the person, q53).
+- A look of its own for reconnecting (a gap, a dash): the gapped shape is taken by the error, and a dash is the same edge drawn thinner; the reason is in the status line.
+- A full fill of the state (a green circle with a bg glyph, as Spotify's Play): accent-yellow in the light themes is 1.8:1 against bg, and a yellow circle vanishes on white; a bg glyph on green needs a new derived variable.
+- An F1 loader or a spin in the button while connecting: under Reduce motion it would have to stand still, and the button would have two faces (K40 rejected the comet).
+- A word on the button: the state is in the status at the top, the action is in the glyph.
+- Stop at 24: a square filling the glyph's box weighs twice a triangle of 24 and disagrees with the circle.
 
-## Морф знака (B-0619, одобрено человеком 2026-12-03, q83)
+## The glyph's morph (B-0619, approved by the person 2026-12-03, q83)
 
-- Вне «Меньше анимации» знак морфится между play и stop: треугольник и квадрат по четыре точки (вершина треугольника —
-  две совпавшие точки), каждая точка идёт по прямой из одной фигуры в другую. Углы круглые всю дорогу: радиус от 2
-  у треугольника до 2.67 у квадрата (его 4 при 24, нарисованном в 16). Точки — внешний край знака минус радиус, от
-  центра круга: треугольник 19.68 × 24 (assets/icons_src/play_arrow.svg при 24) со сдвигом 2 вправо, квадрат 16. Пейнтер
-  заливает четыре точки и обводит их линией 2r с круглым стыком того же цвета — внешний размер в каждом кадре тот же, и
-  треугольник не «худеет» на полпути. Пакет не нужен: в AnimatedIcons пары play–stop нет, а знак — из своего шрифта.
-- Время и кривая — токены смены состояния: GlitchMotion.stateDuration, 200 ms, на stateCurve (ease, 0.25, 0.1, 0.25,
-  1). Так же «Орбита» гасит комету и вводит разорванный контур ошибки (K40) — два вида Connect меняют состояние в одном
-  темпе. Цвет знака, контура и линзы идёт за морфом на том же времени и кривой: знак и контур не спорят и на пути.
-  Замкнутый контур, который только меняет цвет (подключение → подключено, подключено → переподключение), берёт
-  смешанный цвет, а не два слоя наплывом — те просели бы на полпути.
-- Разрыв ошибки не морфится, а входит и уходит наплывом (opacity) за те же 200 ms: у разрыва нет формы, из которой
-  морфиться; так же контур, который появляется из покоя или уходит в покой. Знак при этом морфится как обычно (stop →
-  play при ошибке, play → stop при Retry).
-- Шаги морфа в каждой смене — сетка под карточкой (каждые 40 ms, Dark и Light Neutral); живая страница с вариантами
-  времени и кривой — design/explorations/B-0619-play-glyph-morph.html.
-- Смена посреди морфа (тап во время перехода, ответ ядра): новый морф идёт из того места, где стоит знак, а не с начала —
-  знак не прыгает. Под «Меньше анимации» — сразу новое состояние.
-- Отвергнуто: sharedCurve (0.32, 0.72, 0, 1) — к 80 ms пройдено 92 %, морф на 24 px читается как скачок (кривая для
-  панелей, у которых есть путь); 300 ms (время шторки) — знак отстаёт от тапа, кнопка кажется медленной; 150 ms
-  (наплыв «Меньше анимации») — форму на пути не успеть увидеть; наплыв двух знаков вместо морфа — на полпути два
-  полупрозрачных знака читаются пятном; поворот треугольника в квадрат — вращение в кнопке, которое правила выше уже
-  отвергли; масштаб «схлопнуть и раскрыть» — знак на миг пропадает, а он говорит действие.
+- Outside Reduce motion the glyph morphs between play and stop: the triangle and the square as four points (the triangle's apex is two points that coincide), each point travelling in a straight line from one shape to the other. The corners stay round the whole way: the radius from 2 on the triangle to 2.67 on the square (its 4 at 24, drawn at 16). The points are the glyph's outer edge minus the radius, from the circle's centre: a triangle 19.68 × 24 (assets/icons_src/play_arrow.svg at 24) shifted 2 to the right, a square of 16. The painter fills the four points and strokes them with a 2r line and a round join of the same colour — the outer size is the same in every frame, and the triangle does not thin halfway. No package: AnimatedIcons has no play–stop pair, and the glyph is from our own font.
+- The time and the curve are the state-change tokens: GlitchMotion.stateDuration, 200 ms, on stateCurve (ease, 0.25, 0.1, 0.25, 1). Orbit puts the comet out and brings in the error's broken contour the same way (K40) — the two looks of Connect change state at one pace. The colour of the glyph, the contour and the lens follows the morph on the same time and curve: the glyph and the contour never disagree on the way either. A closed contour that only changes colour (connecting → connected, connected → reconnecting) takes a mixed colour, not two layers in a crossfade — those would sag halfway.
+- The error's gap does not morph; it comes in and goes out by a crossfade (opacity) over the same 200 ms: a gap has no shape to morph from; so does a contour that appears out of rest or leaves into rest. The glyph morphs as usual meanwhile (stop → play on an error, play → stop on Retry).
+- The morph's steps in each change are the grid under the card (every 40 ms, Dark and Light Neutral); the live page with the time and curve options is design/explorations/B-0619-play-glyph-morph.html.
+- A change in the middle of a morph (a tap during the transition, the core's answer): the new morph runs from where the glyph stands, not from the start — the glyph does not jump. Under Reduce motion, the new state at once.
+- Rejected: sharedCurve (0.32, 0.72, 0, 1) — by 80 ms, 92% is done, and a morph over 24 px reads as a jump (a curve for panels, which have a path); 300 ms (a sheet's time) — the glyph lags the tap, and the button feels slow; 150 ms (Reduce motion's crossfade) — there is no time to see the shape on the way; a crossfade of two glyphs instead of a morph — halfway, two translucent glyphs read as a blot; turning the triangle into the square — a spin in the button, which the rules above already rejected; a scale of «collapse and open» — the glyph vanishes for a moment, and it is what says the action.

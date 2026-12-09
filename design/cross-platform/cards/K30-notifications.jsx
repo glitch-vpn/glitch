@@ -66,18 +66,18 @@ function PhoneAnnouncementSwitches({ providers = ANNOUNCEMENT_SWITCHES }) {
 XP.specs.K30 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="объявление · телефон 358 — не прочитано; живая ссылка и ссылка текстом">
+      <Specimen caption="announcement · phone 358 — unread; live link and text link">
         {stageFor(PHONE_COLUMN + 32, <AnnouncementCard announcement={ANNOUNCEMENTS.maintenance} />)}
       </Specimen>
-      <Specimen caption="объявление · прочитано">
+      <Specimen caption="announcement · read">
         {stageFor(PHONE_COLUMN + 32, <AnnouncementCard announcement={ANNOUNCEMENTS.newServers} />)}
       </Specimen>
-      <Specimen caption="объявление · дровер 504">
+      <Specimen caption="announce · drawer 504">
         {desktopStageFor(SET_DRAWER_BODY + 32, <AnnouncementCard announcement={ANNOUNCEMENTS.maintenance} />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`на пределе — ${ANNOUNCE_BUDGET} символов · телефон: кириллица 7 строк, латиница 7`}>
+      <Specimen caption={`at the limit — ${ANNOUNCE_BUDGET} chars · phone: Cyrillic 7 lines, Latin 7`}>
         {stageFor(PHONE_COLUMN + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <AnnouncementCard announcement={ANNOUNCEMENTS.budgetRu} />
@@ -85,18 +85,18 @@ XP.specs.K30 = () => (
           </div>
         ))}
       </Specimen>
-      <Specimen caption={`на пределе — ${ANNOUNCE_BUDGET} символов · дровер: кириллица 5 строк`}>
+      <Specimen caption={`at the limit — ${ANNOUNCE_BUDGET} chars · drawer: Cyrillic 5 lines`}>
         {desktopStageFor(SET_DRAWER_BODY + 32, <AnnouncementCard announcement={ANNOUNCEMENTS.budgetRu} />)}
       </Specimen>
-      <Specimen caption="пустой центр — одна строка">
+      <Specimen caption="empty centre — one line">
         {stageFor(PHONE_COLUMN + 32, <NotificationCentre />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="настройки · desktop, под строками General — по строке на провайдера, SpeedyVPN выключен">
+      <Specimen caption="Settings · desktop, under General rows — one row per provider, SpeedyVPN off">
         {desktopStageFor(STAGE_SIMPLE, <AnnouncementSwitches />)}
       </Specimen>
-      <Specimen caption="настройки · телефон — блок F19 после INTERFACE">
+      <Specimen caption="Settings · phone — F19 block after INTERFACE">
         {stageFor(PHONE_COLUMN + 32, <PhoneAnnouncementSwitches />)}
       </Specimen>
     </div>

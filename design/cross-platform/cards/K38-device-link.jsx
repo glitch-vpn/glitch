@@ -322,20 +322,20 @@ const linkDrawerStage = (child) => <Stage platform="desktop" width={SET_DRAWER_B
 XP.specs.K38 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон · адрес и код, в конце строки источника ссылка «Scan QR code»">{linkSheetStage(<LinkCodeForm scan address="" code="" focus="address" />)}</Specimen>
-      <Specimen caption="desktop · адрес и код, как их подписывает ТВ">{linkDrawerStage(<LinkCodeForm />)}</Specimen>
-      <Specimen caption="неверный код — ошибка на поле Code, сколько попыток осталось">{linkDrawerStage(<LinkCodeForm code="K7Q-M2B" codeError={LINK_ERROR.wrongCode} />)}</Specimen>
-      <Specimen caption="код истёк — на поле Code">{linkDrawerStage(<LinkCodeForm codeError={LINK_ERROR.expired} />)}</Specimen>
-      <Specimen caption="ТВ не ответил — на поле Address, под полями что проверить">{linkDrawerStage(<LinkCodeForm addressError={LINK_ERROR.unreached} notes={[LINK_NOTES.network]} />)}</Specimen>
-      <Specimen caption="шторка «Scan QR code» прочла код ТВ · связь открывается на месте камеры">{linkSheetStage(<QrScanner><LinkConnecting /></QrScanner>)}</Specimen>
-      <Specimen caption="после скана · код истёк — на месте камеры, «Scan again»">{linkSheetStage(<QrScanner><LinkFailure kind="expired" /></QrScanner>)}</Specimen>
-      <Specimen caption="после скана · ТВ не ответил">{linkSheetStage(<QrScanner><LinkFailure kind="unreached" /></QrScanner>)}</Specimen>
-      <Specimen caption="связь открыта · что отправить">{linkSheetStage(<LinkConfigChoice selected="glitch" />)}</Specimen>
-      <Specimen caption="из опций конфига · он выбран, над формой (B-0559)">{linkSheetStage(<Sections><LinkChosenConfig config={CHOSEN_SUBSCRIPTION} /><LinkCodeForm scan address="" code="" /></Sections>)}</Specimen>
-      <Specimen caption="из опций конфига · связь открыта, списка нет">{linkSheetStage(<Sections><LinkChosenConfig config={CHOSEN_OWN} /><LinkPeer direction="to" /></Sections>)}</Specimen>
-      <Specimen caption="отправлено">{linkSheetStage(<LinkSent />)}</Specimen>
-      <Specimen caption="приём">{linkSheetStage(<LinkReceiving />)}</Specimen>
-      <Specimen caption="RU · имя ТВ в 25 знаков и адрес — в колонке шторки 358">
+      <Specimen caption="phone · address and code, «Scan QR code» link at end of source row">{linkSheetStage(<LinkCodeForm scan address="" code="" focus="address" />)}</Specimen>
+      <Specimen caption="desktop · address and code, as TV labels it">{linkDrawerStage(<LinkCodeForm />)}</Specimen>
+      <Specimen caption="wrong code — error on Code, tries left">{linkDrawerStage(<LinkCodeForm code="K7Q-M2B" codeError={LINK_ERROR.wrongCode} />)}</Specimen>
+      <Specimen caption="code expired — on Code">{linkDrawerStage(<LinkCodeForm codeError={LINK_ERROR.expired} />)}</Specimen>
+      <Specimen caption="TV unreached — on Address, under fields what to check">{linkDrawerStage(<LinkCodeForm addressError={LINK_ERROR.unreached} notes={[LINK_NOTES.network]} />)}</Specimen>
+      <Specimen caption="sheet «Scan QR code» read the TV code · link opens where the camera was">{linkSheetStage(<QrScanner><LinkConnecting /></QrScanner>)}</Specimen>
+      <Specimen caption="after scan · expired — camera place, «Scan again»">{linkSheetStage(<QrScanner><LinkFailure kind="expired" /></QrScanner>)}</Specimen>
+      <Specimen caption="after scan · TV unreached">{linkSheetStage(<QrScanner><LinkFailure kind="unreached" /></QrScanner>)}</Specimen>
+      <Specimen caption="link open · what to send">{linkSheetStage(<LinkConfigChoice selected="glitch" />)}</Specimen>
+      <Specimen caption="config options · chosen, above form (B-0559)">{linkSheetStage(<Sections><LinkChosenConfig config={CHOSEN_SUBSCRIPTION} /><LinkCodeForm scan address="" code="" /></Sections>)}</Specimen>
+      <Specimen caption="config options · link open, no list">{linkSheetStage(<Sections><LinkChosenConfig config={CHOSEN_OWN} /><LinkPeer direction="to" /></Sections>)}</Specimen>
+      <Specimen caption="sent">{linkSheetStage(<LinkSent />)}</Specimen>
+      <Specimen caption="recv">{linkSheetStage(<LinkReceiving />)}</Specimen>
+      <Specimen caption="RU · 25-char TV name and address — sheet column 358">
         {linkSheetStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <LinkPeer tv={LINK_RU_TV} line={`Кому: ${LINK_RU_TV.name}`} />
@@ -344,7 +344,7 @@ XP.specs.K38 = () => (
           </div>,
         )}
       </Specimen>
-      <Specimen caption="ТВ без имени — «TV» на месте имени, адрес под ним один раз">
+      <Specimen caption="no-name TV — «TV» for the name, address once under it">
         {linkSheetStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <LinkPeer direction="to" tv={NAMELESS_TV} />
@@ -353,7 +353,7 @@ XP.specs.K38 = () => (
           </div>,
         )}
       </Specimen>
-      <Specimen caption="длинное имя — многоточие; адрес IPv6 — целиком">
+      <Specimen caption="long name — ellipsis; IPv6 address — whole">
         {linkSheetStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <LinkPeer direction="to" tv={LINK_LONG_TV} />

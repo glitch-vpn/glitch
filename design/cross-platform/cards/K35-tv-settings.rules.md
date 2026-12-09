@@ -1,133 +1,152 @@
 # K35 · Android TV, Settings and Info — the rules under the card
 Status: approved 2026-12-01 B-0593
 
-## Что остаётся на TV
+## What stays on TV
 
-- Разделы: Interface (Language, App theme, Reduce motion), Connection (режим подключения и TLS fingerprint), Routing в Standard
-  (Routing mode, Ads and trackers, Split tunneling, DNS server: готовые и свой адрес, Custom), Announcements
-  (переключатели K30; так называется раздел в приложении, settings.announcementsSection), About (версии K20 без
-  копирования, Collect diagnostics и лицензии). Connection — режим подключения и TLS fingerprint (ниже): Kill switch на TV не открыть (на
-  палке нет ACTION_VPN_SETTINGS), остальное в нём — Advanced.
-- TLS fingerprint (решение человека 2026-11-23) — общая настройка, без выбора по провайдеру: в деталях подписки на TV
-  её нет (TV63). Строка K15 телефона (shield_lock, «TLS fingerprint», значение второй строкой, ›) после режима — она
-  действует в любом режиме. OK открывает выбор на месте (TV66), как у языка (TV24): «From the server» и имена K15 при
-  Engine Auto (tlsFingerprintsFor('auto'): у TV нет строки Engine), строки выбора K16, действующее отмечено радио и в
-  фокусе при входе; список длиннее колонки и уходит под её низ в затухание, D-pad прокручивает. Выбор применяет и
-  возвращает на строку; Back — на строку без изменений. Отвергнуто: select K14 в строке, как на desktop, — открытая
-  панель на одиннадцать пунктов на пульте та же шторка, только без своего места; сегменты — одиннадцать имён не встают
-  в ряд.
-- Connection (B-0030, ЧЕРНОВИК) — режим подключения K15: VPN и Proxy, как на Android, строкой со значением и ›, выбор
-  на месте (TV108); в Proxy под ней строка Proxy со значением в силе и › (TV42). OK на ней открывает экран «Proxy» под Settings (TV43, K32: «Settings» в полосе, Back —
-  на строку Proxy): содержимое панели K15 в две колонки по ширине безопасной зоны — слева блок Port, Auth, Login,
-  Password, справа LISTEN ON: Localhost, интерфейсы TV с адресами (Wi-Fi, Ethernet), All interfaces; TV — Standard,
-  поэтому под Localhost и All interfaces по строке simple. Порт, логин и пароль — значения для чтения, без копирования
-  (буфера на TV нет): их вписывают в приложение, которое пойдёт через прокси; у пароля F1 secondary compact «New
-  password» с reset — у пульта глиф всегда со словом (K32). Вне localhost Auth заперта, как в K15; выключение Auth на
-  localhost спрашивает диалогом K15. D-pad: ↑↓ по строкам колонки, → из левой колонки в LISTEN ON на выбранный, ←
-  обратно на Auth. Отвергнуто: одна колонка в main, как у Language, — блок и выбор вместе выше экрана, пришлось бы
-  прокручивать; поле порта с системной клавиатурой — набор с пульта дорог, а свой порт на TV почти не нужен.
-- Отвергнуто на TV: Mode Advanced и всё его (правила, Geo files, Ping address, Download updates: всё набирается),
-  масштаб (TV задан, K32), Mimic (приложение телефона).
+- Sections: Interface (Language, App theme, Reduce motion), Connection (connection mode and TLS fingerprint),
+  Routing in Standard (Routing mode, Ads and trackers, Split tunneling, DNS server: presets and one's own
+  address, Custom), Announcements (K30's switches; that is the section's name in the app,
+  settings.announcementsSection), About (K20's versions, nothing to copy, Collect diagnostics, and the
+  licences). Connection is connection mode and TLS fingerprint (below): Kill switch cannot be opened on TV
+  (the stick has no ACTION_VPN_SETTINGS); the rest of that section is Advanced.
+- TLS fingerprint (the person's decision, 2026-11-23) is one shared setting, not a choice per provider:
+  subscription details on TV do not have it (TV63). The phone's K15 row (shield_lock, «TLS fingerprint», the
+  value on the second line, ›) follows the mode — it applies in every mode. OK opens the choice in place
+  (TV66), as language does (TV24): «From the server» and K15's names at Engine Auto
+  (tlsFingerprintsFor('auto'): TV has no Engine row), K16's choice rows, the one in force marked with a radio
+  and focused on entry. A list longer than the column runs off the bottom into a fade; the D-pad scrolls.
+  Choosing applies and returns to the row; Back returns to the row unchanged. Rejected: a K14 select in the
+  row, as on the desktop — eleven items open on a remote is the same sheet, with no place of its own;
+  segments — eleven names do not fit in a row.
+- Connection (B-0030, DRAFT) is K15's connection mode: VPN and Proxy, as on Android, a row with its value and
+  ›, the choice in place (TV108); in Proxy, a Proxy row under it with the value in force and › (TV42). OK
+  opens the screen «Proxy» under Settings (TV43; K32: «Settings» in the band, Back to the Proxy row): K15's
+  panel in two columns across the safe area — Port, Auth, Login, Password on the left; LISTEN ON on the
+  right: Localhost, the TV's interfaces with their addresses (Wi-Fi, Ethernet), All interfaces. TV is
+  Standard, so Localhost and All interfaces each have one simple row under them. Port, login and password are
+  for reading, not copying (TV has no clipboard): they are entered in the app that will use the proxy. The
+  password has F1 secondary compact «New password», with reset — on a remote a glyph always has its word
+  (K32). Off localhost, Auth is locked, as in K15; turning Auth off on localhost asks with K15's dialog.
+  D-pad: ↑↓ down a column, → from the left column into LISTEN ON on the selected row, ← back to Auth.
+  Rejected: one column in main, as Language — the block and the choice together are taller than the screen
+  and would have to scroll; a port field on the system keyboard — typing from the remote costs, and a port
+  of one's own is hardly needed on TV.
+- Rejected on TV: Mode Advanced and everything in it (rules, Geo files, Ping address, Download updates — all
+  of it is typed), scale (TV is fixed, K32), Mimic (it is the phone's app).
 
-## Раздел — простой список, выбор на месте (B-0593)
+## A section is a plain list; the choice opens in place (B-0593)
 
-- Решение человека (2026-12-01, q40, вариант 2): Settings остаются страницей во весь экран — навигация и разделы в
-  колонке lead, как на Home; колонка main — простой список, и выбор открывается на месте, в этой же колонке, а не своим
-  экраном. Человек: «вариант 2 всё-таки ближе к Google TV; дровер выглядит очень устаревшим».
-- Разделы — в lead под логотипом и навигацией; раздел — в main с верха безопасной зоны, строками F19 (плотность
-  desktop: 40, со второй строкой 48; ×1.25) в 4 друг от друга, без блоков F19 и без надчерт: колонка и есть список,
-  как у Google TV. Заливка только у строки под D-pad — hover (surface2) и кольцо K32 вплотную, радиус строки списка.
-  ↑↓ по разделам меняют main сразу, → входит в него.
-- Строка делает одно: переключатель переключается на месте; строка со значением и › открывает то, что она задаёт.
-  Поэтому в строке нет ничего, по чему ходят ←→: сегменты Routing mode и Connection mode и образцы App theme стали
-  строками со значением, их выбор открывается на месте. → на строке с › — то же, что OK, как у Google TV.
-- Выбор на месте (Language TV24, App theme TV106, TLS fingerprint TV66, DNS server TV39, Routing mode TV107, Connection
-  mode TV108): main показывает над выбором имя раздела подписью body-s muted-fg — куда ведут Back и ←, — и заголовок
-  настройки в display; lead держит разделы, раздел отмечен (surface3), фокуса там нет. Варианты — строки выбора K16,
-  радио отмечает действующее, уровень открывается на нём. OK применяет и возвращает на строку с новым значением (с
-  поднятым туннелем — тост, ниже); Back и ← — на строку без изменений; ↑ с первого варианта никуда не ведёт. У App
-  theme в начале строки образец темы (цвет K14, 24, радиус 4) — четыре темы по-прежнему видны цветом. Список длиннее
-  колонки уходит под её низ в затухание и прокручивается за D-pad (TV66).
-- Своим экраном под Settings (K32: «Settings» в полосе) открывается только то, что больше выбора: Split tunneling
-  (TV60), панель Proxy (TV43), лицензии (TV40, TV41) и диагностика (TV37, TV38, TV28) — им нужна ширина двух колонок
-  или всей безопасной зоны. Back: выбор → строка → раздел → навигация.
-- Отвергнуто: Settings панелью справа поверх текущего экрана, уровень за уровнем, на варианте drawer F12 (вариант 1,
-  B-0593) — человек: «дровер выглядит очень устаревшим», вариант 2 ближе к Google TV; Proxy и Split tunneling в 320
-  встали бы в одну колонку. Отвергнуто: экраны выбора с полосой и кнопкой назад (TV24, TV39, TV66, как было) — лишний
-  уровень и вторая раскладка для того же списка; ← с выбора сразу в lead — открытый выбор пропал бы из-под D-pad вместе
-  со строкой, что его открыла, и путь обратно к списку стал бы двумя шагами; пункты F18 с check для языка и TLS
-  fingerprint, как было, — два вида у одного рода выбора; блоки F19 и надчерта «Block» в main — блок на чёрном
-  читается рамкой вокруг строк, которой у Google TV нет; заливка вместо кольца у строки в фокусе — K32.
+- The person's decision (2026-12-01, q40, option 2): Settings stay a full-screen page — navigation and
+  sections in the lead column, as on Home; main is a plain list, and a choice opens in place, in that
+  column, not as a screen. The person: "option 2 is closer to Google TV after all; the drawer looks very dated".
+- Sections sit in lead, under the logo and the navigation. A section sits in main from the top of the safe
+  area, as F19 rows (desktop density: 40, or 48 with a second line; ×1.25), 4 apart, no F19 blocks and no
+  overlines: the column is the list, as on Google TV. Fill only on the row under the D-pad — hover
+  (surface2) and K32's ring, flush, at the list row's radius. ↑↓ on the sections change main at once; →
+  enters it.
+- A row does one thing. A switch switches in place; a row with a value and › opens what it sets. So nothing
+  on a row is walked with ←→: the Routing mode and Connection mode segments, and the App theme swatches,
+  became rows with a value, and their choice opens in place. → on a row with › is OK, as on Google TV.
+- The choice in place (Language TV24, App theme TV106, TLS fingerprint TV66, DNS server TV39, Routing mode
+  TV107, Connection mode TV108): above it, main shows the section's name as a body-s muted-fg caption —
+  where Back and ← lead — and the setting's title in display. Lead keeps the sections; the open one is
+  marked (surface3), and focus is not there. Options are K16 choice rows; a radio marks the one in force;
+  the level opens on it. OK applies and returns to the row with the new value (tunnel up — a toast, below);
+  Back and ← return to the row unchanged; ↑ from the first option goes nowhere. App theme carries a swatch
+  at the start of the row (K14's colour, 24, radius 4) — the four themes still read by colour. A list longer
+  than the column fades off the bottom and scrolls with the D-pad (TV66).
+- Its own screen under Settings (K32: «Settings» in the band) is only what is more than a choice: Split
+  tunneling (TV60), the Proxy panel (TV43), licences (TV40, TV41) and diagnostics (TV37, TV38, TV28) — they
+  need two columns, or the whole safe area. Back: choice → row → section → navigation.
+- Rejected: Settings as a panel on the right, over the current screen, level by level, on drawer F12
+  (option 1, B-0593) — the person: "the drawer looks very dated"; option 2 is closer to Google TV; Proxy and
+  Split tunneling at 320 would have stood in one column. Rejected: choice screens with a band and a back
+  button (TV24, TV39, TV66, as they were) — an extra level, and a second layout for the same list; ← from a
+  choice straight into lead — the open choice would leave from under the D-pad along with the row that
+  opened it, and the way back to the list would be two steps; F18 items with a check, for language and for
+  TLS fingerprint, as they were — two looks for one kind of choice; F19 blocks and a «Block» overline in
+  main — on black, a block reads as a frame round the rows, which Google TV does not draw; a fill instead of
+  the ring on the focused row — K32.
 
-## Диагностика, логи, Inspector
+## Diagnostics, logs, the Inspector
 
-- About › Support › Collect diagnostics запускает мастер K26–K28 тремя экранами TV под «Settings», с индикатором
-  шагов: шаг 1 (TV37) — провайдеры строками выбора K10 и Check addresses в main, Run под ними, там, где кончается
-  D-pad; OK на провайдере ставит радио и переводит фокус на Run. Шаг 2 (TV38) — прогон по ширине экрана, Stop справа в
-  полосе и в фокусе; кнопка назад и Back тоже останавливают и ведут к результату. Результат (TV28) вместо Save и Share
-  — одна F1 primary «Send» справа в полосе, она открывает связь K34 — экран «Send to another device» (TV29). Back или
-  «Settings» с неотправленным результатом — F13 «Discard the report?».
-- Info: строки Logs и Routing Inspector — в lead под навигацией, где в Settings стоят разделы, карточка соединения K22
-  — в main. Глифы строк — те же, что у Info на телефоне и desktop (INFO_TABS: clarify, category_search): одна роль —
-  один глиф; route — глиф раздела Routing в lead Settings. Экран логов (TV32): «Info» слева в полосе, «Send» справа,
-  уровень K23 над строками K23 по 32 (code-s ×1.25 = 15 dp: прочитать можно, искать нечем — поиск на TV не
-  показывается). Таблица — по ширине безопасной зоны, как полоса, и без колонки Component: Time 88, Level 56, Message
-  — остальное, 467 из 691 (584 dp, около 64 знаков code-s). С Component (136 и зазор 24) сообщению оставалось 307, а в
-  одной колонке main — 39: строку не прочесть; без неё и в main осталось бы 199 (249 dp). Компонент не теряется: он
-  уходит с «Send» (K31). Отвергнуто: компонент приставкой в ячейке сообщения (съедает ширину у того, что читают); две
-  строки на запись, как на телефоне (на экране 5 записей вместо 8); таблица только в main под заголовком (сообщению
-  199 вместо 467, а слева под кнопкой назад — пусто). Inspector (TV36) — так же, вкладки исхода K24 вместо уровня,
-  сеанс Xray-Core без колонки Rule; пишет во время записи, которую человек начал сам, — 5 минут, и пока открыто другое
-  приложение; статус и Start recording или Stop — у конца строки вкладок (K24, блок «Запись»; TV76–TV80). «Send» открывает связь K34 с «Hide app names» (K31)
-  над кодом.
+- About › Support › Collect diagnostics runs the K26–K28 wizard as three TV screens under «Settings», with a
+  step indicator. Step 1 (TV37): providers as K10 choice rows, and Check addresses, in main; Run under them,
+  where the D-pad ends. OK on a provider sets the radio and moves focus to Run. Step 2 (TV38): the run at
+  the screen's width, Stop at the right of the band and in focus; the back button and Back also stop, and
+  lead to the result. The result (TV28) has, instead of Save and Share, one F1 primary «Send» at the right
+  of the band; it opens the K34 link, the screen «Send to another device» (TV29). Back, or «Settings», on a
+  result not yet sent — F13 «Discard the report?».
+- Info: Logs and Routing Inspector are rows in lead, under the navigation, where Settings keeps its
+  sections; the K22 connection card is in main. The glyphs are Info's on the phone and the desktop
+  (INFO_TABS: clarify, category_search): one role, one glyph. route is the glyph of Routing in Settings'
+  lead. The logs screen (TV32): «Info» at the left of the band, «Send» at the right, the K23 level above K23
+  rows of 32 (code-s ×1.25 = 15 dp: readable, and nothing to search with — search is not shown on TV). The
+  table is as wide as the safe area, like the band, and has no Component column: Time 88, Level 56, Message
+  the rest, 467 of 691 (584 dp, about 64 characters of code-s). With Component (136, plus a gap of 24) the
+  message had 307 left, and in main alone 39: a line could not be read. Without it, main alone would still
+  have 199 (249 dp). The component is not lost: it leaves with «Send» (K31). Rejected: the component as a
+  prefix in the message cell — it spends the width of what is read; two lines a record, as on the phone — 5
+  records on screen instead of 8; the table only in main, under the title — the message 199 instead of 467,
+  and empty under the back button. The Inspector (TV36) is the same: K24's outcome tabs instead of the
+  level, an Xray-Core session with no Rule column. It writes during a recording the person started — 5
+  minutes, and while another app is in front; status, and Start recording or Stop, at the end of the tab row
+  (K24, the Recording block; TV76–TV80). «Send» opens the K34 link with «Hide app names» (K31) above the code.
 
 ## Split tunneling (B-0469, 2026-11-23)
 
-- OK на строке Split tunneling в Routing (TV25) открывает экран под Settings (TV60), а не шторку телефона: у TV нет
-  касания, D-pad идёт по строке за нажатие, набор — только через оверлей K34.
-- Две колонки. В lead — то, что формирует список и видно, пока он прокручивается. Сверху «Hide system apps», чекбокс
-  F3 телефона, включён по умолчанию и не запоминается. Включён — запускаемые с главного экрана TV (вход Leanback),
-  предустановленные среди них (YouTube); снят — все пакеты (TV61): так достаются системные, например Chromecast
-  built-in, через который идёт трансляция с телефона. Под ним, в 24, тип правила (решение человека 2026-11-23):
-  надчерта «Rule type» и строки выбора K16 одним блоком F19 — «Bypass VPN» и «Through VPN», как называются списки
-  Standard на телефоне (routing.list), а не direct / proxy Advanced. Тип — то, в какой список встают отмеченные:
-  строка отмечена, когда приложение в выбранном списке; приложение другого списка — строка K18 «Moves from Through
-  VPN» (или «Moves from Bypass VPN»), отметить — перенести.
-- D-pad по типу правила. ↑↓ ходят по строкам и ничего не меняют: кольцо встаёт на «Through VPN», радио и список
-  остаются у «Bypass VPN» (TV67). OK выбирает: радио переходит, список перечитывается — те же строки в том же порядке,
-  меняются галочки и строки «Moves from …» (TV68); фокус остаётся на нажатой строке. → из lead — первая строка списка;
-  ← из списка — строка lead, с которой D-pad ушёл (в первый раз — тип в силе). Экран открывается на списке, полезном
-  при режиме маршрутизации: в All through VPN — Bypass VPN, в Selected only — Through VPN; выбор не запоминается.
-  Отвергнуто: сегменты K14 или K16 — стрелки по сегментам меняют выбор, а → в сторону списка проходило бы через второй
-  сегмент и переключало бы его по пути; строка со значением и ›, открывающая выбор, как TLS fingerprint, —
-  лишний шаг ради двух значений, которые лучше видеть рядом со списком, что они задают; всегда Bypass VPN при
-  открытии, как на телефоне, — в Selected only нужный список Through VPN, и его пришлось бы выбирать каждый раз.
-- В main — строки K18 (иконка 32, имя, пакет, чекбокс) одним блоком F19 под надчертой «Choose apps»
-  (routing.chooseApps, как на телефоне); строка под D-pad — заливка hover и кольцо снаружи; OK ставит или снимает
-  галочку, строка остаётся на месте. Порядок — по имени, отмеченные не поднимаются (решение человека 2026-11-23):
-  строка не уезжает ни после OK, ни после смены типа.
-- Тост K16 «Applies on next connection» с «Reconnect» при поднятом туннеле поднимается один раз — когда с экрана
-  уходят в Routing после правки (TV62), фокус на «Reconnect», после — на строке Split tunneling. На каждую галочку —
-  нет: тост на TV забирает фокус, и каждая галочка стоила бы Back.
-- Отвергнуто: шторка телефона как есть — поле поиска, в которое с пульта не набрать без оверлея, и шторка по касанию;
-  поиск — запускаемых приложений на TV мало (решение человека 2026-11-23); отмеченные первыми — человек: список идёт
-  по имени; пересортировка сразу после OK — строка уезжала бы из-под кольца; «Hide system apps» переключателем — это
-  фильтр вида, не настройка, как на телефоне.
+- OK on Split tunneling in Routing (TV25) opens a screen under Settings (TV60), not the phone's sheet: TV
+  has no touch, the D-pad moves a row per press, and typing is only through the K34 overlay.
+- Two columns. Lead holds what builds the list, and stays in view while the list scrolls. At the top, «Hide
+  system apps», the phone's F3 checkbox, on by default and not remembered. On — what launches from the TV's
+  home (the Leanback launcher), the preinstalled among them (YouTube). Off — every package (TV61), which is
+  how a system one is reached, for example Chromecast built-in, the one a cast from the phone goes through.
+  Under it, at 24, the rule type (the person's decision, 2026-11-23): a «Rule type» overline and K16 choice
+  rows in one F19 block — «Bypass VPN» and «Through VPN», the names of Standard's lists on the phone
+  (routing.list), not Advanced's direct / proxy. The type is which list a check joins. A row is checked when
+  the app is in the list in force; an app in the other list shows the K18 row «Moves from Through VPN» (or
+  «Moves from Bypass VPN»), and checking it moves the app.
+- D-pad on the rule type. ↑↓ move along the rows and change nothing: the ring can sit on «Through VPN» while
+  the radio and the list stay on «Bypass VPN» (TV67). OK chooses: the radio moves, the list is read again —
+  the same rows, the same order, the checks and the «Moves from …» rows change (TV68); focus stays on the
+  row that was pressed. → from lead is the list's first row; ← from the list returns to the lead row the
+  D-pad left (the first time, the type in force). The screen opens on the list that matters for the Routing
+  mode in force: Bypass VPN when it is All through VPN, Through VPN when it is Selected only. The choice is
+  not remembered. Rejected: K14 or K16 segments — arrows along them change the choice, so → toward the list
+  would cross the second segment and switch it on the way; a row with a value and › opening a choice, as TLS
+  fingerprint does — an extra step for two values better seen beside the list they fill; always Bypass VPN
+  on open, as on the phone — under Selected only the list wanted is Through VPN, and it would be chosen
+  every time.
+- Main holds K18 rows (icon 32, name, package, checkbox) in one F19 block under the overline «Choose apps»
+  (routing.chooseApps, as on the phone). The row under the D-pad has a hover fill and a ring outside; OK
+  sets or clears the check, and the row stays. Order is by name; checked rows do not rise (the person's
+  decision, 2026-11-23): a row leaves neither after OK nor after the type changes.
+- The K16 toast «Applies on next connection», with «Reconnect», rises once when the tunnel is up — on
+  leaving the screen for Routing after an edit (TV62). Focus is on «Reconnect», then on the Split tunneling
+  row. Not on every check: a toast on TV takes the focus, and every check would cost a Back.
+- Rejected: the phone's sheet as it stands — a search field the remote cannot type in without the overlay,
+  and a sheet built for touch; search itself — few apps launch on TV (the person's decision, 2026-11-23);
+  checked rows first — the person: the list runs by name; sorting again the moment OK lands — the row would
+  leave from under the ring; «Hide system apps» as a switch — it filters the view, it is not a setting, as
+  on the phone.
 
-## Тост с действием
+## A toast with an action
 
-- Решение человека (2026-11-17). Правка, что применяется со следующим подключением, — Routing mode и DNS server (при
-  выборе на месте, когда он вернулся на строку), Ads and trackers, Split tunneling (при выходе с экрана, TV62) — при
-  поднятом туннеле поднимает тост K16 «Applies on next connection» с «Reconnect» (TV44). На TV он сразу забирает фокус на «Reconnect» (кольцо F1) и стоит, пока OK не
-  переподключит или Back не закроет его без переподключения; стрелки фокус из тоста не уводят. После OK и после Back
-  фокус возвращается на строку, что подняла тост. Таймера и × нет (F8 remote): закрывает Back пульта.
-- Место — у низа безопасной зоны, по левому краю колонки main, под строками раздела: строка с новым значением видна,
-  пока тост стоит. Без scrim: это не диалог, страница под ним та же.
-- Ширина и текст (B-0608, утверждено 2026-12-01; флоу U, шаг 5, TV109–TV113): тост по содержимому от 328 до 420 —
-  ширины колонки main, дальше заголовок переносится до 6 строк и не обрезается «…». Тост без действия (ошибка записи
-  маршрутизации) встаёт там же, без × — пульт до него не достаёт, — и уходит сам по таймеру desktop: 3s и ещё 2s на
-  каждую строку после первой.
-- Отвергнуто: тост, до которого фокус не доходит, как на desktop (уходит за 5s, а «Reconnect» с пульта не нажать —
-  правка ждёт следующего подключения, и человек не знает почему); × как вторая остановка D-pad (делает то же, что
-  Back, и лишняя остановка у единственного действия); тост вверху, как на телефоне (закрывает первые строки main —
-  ровно те, что его поднимают); тост по центру со scrim (читается как диалог F13, а он ничего не спрашивает).
+- The person's decision (2026-11-17). An edit that applies on the next connection — Routing mode and DNS
+  server (a choice in place, once focus is back on the row), Ads and trackers, Split tunneling (on leaving
+  the screen, TV62) — raises, while the tunnel is up, the K16 toast «Applies on next connection» with
+  «Reconnect» (TV44). On TV it takes focus onto «Reconnect» at once (an F1 ring) and stays until OK
+  reconnects, or Back closes it without reconnecting; the arrows do not move focus off the toast. After OK
+  and after Back, focus returns to the row that raised it. No timer and no × (F8 remote): the remote's Back
+  closes it.
+- It sits at the bottom of the safe area, on main's left edge, under the section's rows, so the row with the
+  new value stays visible while it stands. No scrim: it is not a dialog, and the page under it is the same.
+- Width and text (B-0608, approved 2026-12-01; flow U, step 5, TV109–TV113): the toast sizes to its content,
+  from 328 to 420, the width of main; past that the title wraps, up to 6 lines, and is not cut with «…». A
+  toast with no action (an error saving the routing) stands in the same place, with no × — the remote cannot
+  reach it — and leaves on the desktop's timer: 3 s, and 2 s more for each line after the first.
+- Rejected: a toast the focus never reaches, as on the desktop (it leaves in 5 s, and «Reconnect» cannot be
+  pressed from the remote — the edit waits for the next connection, and the person does not know why); × as
+  a second D-pad stop — it does what Back does, and it is an extra stop on the only action; the toast at the
+  top, as on the phone — it covers the first rows of main, the ones that raised it; a toast in the centre,
+  with a scrim — it reads as an F13 dialog, and it asks nothing.

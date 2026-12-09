@@ -490,24 +490,24 @@ const updateStage = (node, width = 390, height = 560) => (
 
 XP.specs.K47 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Окно «новая версия» — раз, когда ежедневная проверка нашла новее; Update по источнику установки, Later · approved 2026-12-04 B-0149</span>
+    <span style={SPEC_HEAD}>«New version» window — once, when the daily check found a newer one; Update by install source, Later · approved 2026-12-04 B-0149</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="из Google Play — Update открывает страницу в Play">{updateStage(<UpdateWindow source="play" />)}</Specimen>
-      <Specimen caption="установщик Windows — Update открывает выпуск">{updateStage(<UpdateWindow source="windows" />)}</Specimen>
-      <Specimen caption="исправление безопасности — тон warning, без primary">{updateStage(<UpdateWindow release={RELEASES.security} source="play" />)}</Specimen>
+      <Specimen caption="from Google Play — Update opens the Play page">{updateStage(<UpdateWindow source="play" />)}</Specimen>
+      <Specimen caption="Windows installer — Update opens release">{updateStage(<UpdateWindow source="windows" />)}</Specimen>
+      <Specimen caption="security fix — warning tone, no primary">{updateStage(<UpdateWindow release={RELEASES.security} source="play" />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Сборка GitHub на Android обновляется сама — строка над кнопками держит состояние · approved 2026-12-04 B-0149</span>
+    <span style={SPEC_HEAD}>GitHub build on Android updates itself — line over buttons holds state · approved 2026-12-04 B-0149</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="Update скачивает, затем установщик Android">{updateStage(<UpdateWindow />)}</Specimen>
-      <Specimen caption="в первый раз — разрешение Android ставить из приложения">{updateStage(<UpdateAllowWindow />)}</Specimen>
-      <Specimen caption="загрузка — полоса K17, Cancel, Update disabled">{updateStage(<UpdateWindow step="downloading" />)}</Specimen>
-      <Specimen caption="скачано и проверено — установщик Android поверх, Install открывает его снова">{updateStage(<UpdateWindow step="install" connected />)}</Specimen>
-      <Specimen caption="сбой — строка в danger-fg, Try again">{updateStage(<UpdateWindow step="damaged" />)}</Specimen>
-      <Specimen caption="Android отказал — Open release">{updateStage(<UpdateWindow step="refused" />)}</Specimen>
+      <Specimen caption="Update downloads, then Android installer">{updateStage(<UpdateWindow />)}</Specimen>
+      <Specimen caption="first time — permission to install from the app">{updateStage(<UpdateAllowWindow />)}</Specimen>
+      <Specimen caption="download — K17 bar, Cancel, Update disabled">{updateStage(<UpdateWindow step="downloading" />)}</Specimen>
+      <Specimen caption="downloaded and checked — Android installer on top, Install opens it again">{updateStage(<UpdateWindow step="install" connected />)}</Specimen>
+      <Specimen caption="failed — danger-fg line, Try again">{updateStage(<UpdateWindow step="damaged" />)}</Specimen>
+      <Specimen caption="Android refused — Open release">{updateStage(<UpdateWindow step="refused" />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Строка About — первая, своим блоком; её состояния</span>
+    <span style={SPEC_HEAD}>About row — first, its own block; its states</span>
     <SpecGrid
-      columns={['телефон', 'desktop']}
+      columns={['phone', 'desktop']}
       labelWidth={150}
       align="start"
       rows={Object.keys(UPDATE_ROW).map((state) => ({
@@ -522,10 +522,10 @@ XP.specs.K47 = () => (
         ],
       }))}
     />
-    <span style={SPEC_HEAD}>Переключатель — один, в Settings › Notifications (K46)</span>
+    <span style={SPEC_HEAD}>One switch, in Settings › Notifications (K46)</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · секция K46 (UM9): App updates — первая строка">{updateStage(<div style={{ padding: 16 }}><NotificationsSection /></div>, 390, 212)}</Specimen>
-      <Specimen caption="выключен — строка About говорит об этом">{updateStage(<div style={{ padding: 16 }}><UpdateRow state="off" /></div>, 390, 88)}</Specimen>
+      <Specimen caption="phone · K46 section (UM9): App updates — first row">{updateStage(<div style={{ padding: 16 }}><NotificationsSection /></div>, 390, 212)}</Specimen>
+      <Specimen caption="off — the About row says so">{updateStage(<div style={{ padding: 16 }}><UpdateRow state="off" /></div>, 390, 88)}</Specimen>
     </div>
     <SpecRules columns={3} rules={rulesFrom('cards/K47-app-update.rules.md')} />
   </Spec>

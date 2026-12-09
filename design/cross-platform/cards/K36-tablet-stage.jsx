@@ -67,7 +67,7 @@ const TABLET_KEYBOARD = 320;
 function TabletKeyboard() {
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TABLET_KEYBOARD, background: 'var(--surface2)', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 35, ...SPEC_CAPTION }}>
-      системная клавиатура Android, альбомная, около 320 dp
+      Android system keyboard, landscape, about 320 dp
     </div>
   );
 }
@@ -94,7 +94,7 @@ function TabletStage({ width = TABLET.width, children, overlay, keyboard = false
 // the F5 pill at its start and at its end the phone header's actions — Add, QR and the bell (K1), ghost icon-btns 32,
 // 16 apart so their 48 hit areas meet. Nothing in it scrolls away: a finger reaches it from anywhere, so a page has
 // no way back to scroll for. The pill stays here and does not go under the logo as the TV's does: see K36,
-// «Навигация».
+// Navigation.
 function TabletBand({ active = 'home', unread = false }) {
   const d = useTabletGeometry();
   return (

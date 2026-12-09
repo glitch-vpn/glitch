@@ -1,11 +1,11 @@
 // Area: shell | K40 · Power Comet's comet in motion (B-0620, proposal): its timeline, the live specimens and the strips of
-// key moments K40 shows — a lap, each outcome with Импульс on Connected, and Connected at rest, Орбита со сбоем (q77).
+// key moments K40 shows — a lap, each outcome with Arrival on Connected, and Connected at rest, Orbit with a glitch (q77).
 // The button and the comet are drawn in K40-reduce-motion.jsx; the rules in K40-reduce-motion.rules.md.
 
 // ── The comet's motion (B-0620): moments, and a live specimen ──
 
 // The comet's moments as one timeline: `ms` from the start of connecting, the outcome arriving at `outcomeAt` ms. Before
-// it, a lap; on Connected the closing lap and Импульс (ARRIVAL), then CONNECTED_IDLE at rest when `idle`, or nothing;
+// it, a lap; on Connected the closing lap and Arrival (ARRIVAL), then CONNECTED_IDLE at rest when `idle`, or nothing;
 // on an error or a disconnect the fade where the comet stands. Returns the state the screen shows and the pose PowerBtn
 // draws (none once the motion is over).
 function cometTimeline(ms, outcome, outcomeAt, idle = false) {
@@ -29,7 +29,7 @@ const posedBtn = (moment, size = 'large') => (
   </CometPoseOn>
 );
 
-// A row of moments: each a button with its time under it, in a cell that holds Импульс's ring at its widest (12 px out).
+// A row of moments: each a button with its time under it, in a cell that holds Arrival's ring at its widest (12 px out).
 function CometStrip({ moments, size = 'large' }) {
   return (
     <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
@@ -46,8 +46,8 @@ function CometStrip({ moments, size = 'large' }) {
 // The outcomes the strips and the live specimen play: Connected late in a lap, Connected early (the longest closing
 // lap), an error and a disconnect mid-lap.
 const COMET_SCENES = [
-  { id: 'connected', label: 'Connected на 250°', outcome: 'connected', at: (250 / 360) * COMET.lapMs + COMET.lapMs },
-  { id: 'early', label: 'Connected на 40°', outcome: 'connected', at: (40 / 360) * COMET.lapMs },
+  { id: 'connected', label: 'Connected at 250°', outcome: 'connected', at: (250 / 360) * COMET.lapMs + COMET.lapMs },
+  { id: 'early', label: 'Connected at 40°', outcome: 'connected', at: (40 / 360) * COMET.lapMs },
   { id: 'error', label: 'Error', outcome: 'error', at: (250 / 360) * COMET.lapMs + COMET.lapMs },
   { id: 'cancel', label: 'Disconnect', outcome: 'disconnected', at: (250 / 360) * COMET.lapMs },
 ];
@@ -59,24 +59,24 @@ function cometStripMoments(scene) {
   const t = (ms) => cometTimeline(ms, scene.outcome, at);
   if (scene.outcome !== 'connected') {
     return [
-      [`${scene.label}: комета стоит на ${Math.round(cometLap(at).head)}°`, t(at)],
-      [`+${COMET.fadeMs / 2} ms: гаснет на месте`, t(at + COMET.fadeMs / 2)],
+      [`${scene.label}: comet stops at ${Math.round(cometLap(at).head)}°`, t(at)],
+      [`+${COMET.fadeMs / 2} ms: fades in place`, t(at + COMET.fadeMs / 2)],
       [`+${COMET.fadeMs} ms`, t(at + COMET.fadeMs)],
     ];
   }
   const run = closingMs(cometLap(at));
   return [
-    [`${scene.label}: голова на ${Math.round(cometLap(at).head)}°, до 12 — ${msText(run)}`, t(at)],
+    [`${scene.label}: head at ${Math.round(cometLap(at).head)}°, to 12 — ${msText(run)}`, t(at)],
     [`+${msText(run * 0.5)}`, t(at + run * 0.5)],
-    [`+${msText(run)}: голова на 12`, t(at + run - 0.01)],
-    [`+${msText(run + 50)}: контур входит, кольцо уходит`, t(at + run + 50)],
-    [`+${msText(run + 200)}: кольцо на 8 px`, t(at + run + 200)],
+    [`+${msText(run)}: head at 12`, t(at + run - 0.01)],
+    [`+${msText(run + 50)}: contour in, ring out`, t(at + run + 50)],
+    [`+${msText(run + 200)}: ring at 8 px`, t(at + run + 200)],
     [`+${msText(run + ARRIVAL.pulseMs)}: Connected`, t(at + run + ARRIVAL.pulseMs)],
   ];
 }
 
 const LAP_MOMENTS = [0, 150, 300, 533, 1100, 1600].map((ms) => [
-  ms === 0 ? 'старт: голова на 12' : `${ms} ms: ${Math.round(cometLap(ms).head) % 360}°${ms === 533 ? ', хвост во всю длину' : ms === 1600 ? ', второй круг' : ''}`,
+  ms === 0 ? 'start: head at 12' : `${ms} ms: ${Math.round(cometLap(ms).head) % 360}°${ms === 533 ? ', tail full length' : ms === 1600 ? ', second lap' : ''}`,
   { state: 'connecting', pose: cometLap(ms) },
 ]);
 
@@ -131,7 +131,7 @@ function CometLive() {
             <BtnSecondary label={s.label} state={s.id === scene.id && picked ? 'hover' : 'calm'} />
           </span>
         ))}
-        <span style={{ ...SPEC_CAPTION, maxWidth: 200 }}>{picked ? 'сцена идёт по кругу' : 'идёт с пилюлей «Glitch: live»; кнопка сцены запускает её и на паузе'}</span>
+        <span style={{ ...SPEC_CAPTION, maxWidth: 200 }}>{picked ? 'scene loops' : 'runs with «Glitch: live»; scene button starts it while paused'}</span>
       </div>
     </div>
   );
@@ -141,31 +141,31 @@ function CometLive() {
 function CometMotionSpecimens() {
   return (
     <>
-      <span style={SPEC_HEAD}>Power Comet в движении — предложение B-0620: комета бежит в подключении и переподключении, на Connected добегает круг и играет Импульс (выбран, q76); с «Меньше анимации» ничего не движется</span>
-      <Specimen caption={`живой образец · круг ${COMET.lapMs} ms ровно, хвост ${COMET.length}°, закрывающий круг до ${COMET.closeMs} ms, cubic-bezier(${COMET.closeCurve.join(', ')}); Импульс: контур за ${ARRIVAL.inMs} ms, кольцо 2 px на ${ARRIVAL.grow} px за ${ARRIVAL.pulseMs} ms; ошибка и отключение ${COMET.fadeMs} ms ease`}>
+      <span style={SPEC_HEAD}>Power Comet in motion — proposal B-0620: comet runs while connecting and reconnecting, on Connected it finishes the lap and plays Arrival (picked, q76); with Reduce motion nothing moves</span>
+      <Specimen caption={`live sample · lap ${COMET.lapMs} ms even, tail ${COMET.length}°, closing lap to ${COMET.closeMs} ms, cubic-bezier(${COMET.closeCurve.join(', ')}); Arrival: contour in ${ARRIVAL.inMs} ms, ring 2 px to ${ARRIVAL.grow} px in ${ARRIVAL.pulseMs} ms; error, disconnect ${COMET.fadeMs} ms ease`}>
         <CometLive />
       </Specimen>
-      <Specimen caption="подключение: круг от 12 часов, хвост вырастает из головы">
+      <Specimen caption="connecting: lap from 12, tail grows out of the head">
         <CometStrip moments={LAP_MOMENTS} />
       </Specimen>
       {COMET_SCENES.map((s) => (
-        <Specimen key={s.id} caption={s.outcome === 'connected' ? `${s.label}: комета добегает до 12 и ускоряется; Импульс — контур входит за ${ARRIVAL.inMs} ms, одно кольцо 2 px уходит на ${ARRIVAL.grow} px и гаснет; K9 сменился сразу` : `${s.label} посреди круга: комета не добегает, гаснет на месте за ${COMET.fadeMs} ms, новое состояние входит`}>
+        <Specimen key={s.id} caption={s.outcome === 'connected' ? `${s.label}: comet runs to 12 and speeds up; Arrival — contour in ${ARRIVAL.inMs} ms, one 2 px ring out to ${ARRIVAL.grow} px and fades; K9 updates now` : `${s.label} mid-lap: comet stops short, fades in place over ${COMET.fadeMs} ms, new state comes in`}>
           <CometStrip moments={cometStripMoments(s)} />
         </Specimen>
       ))}
-      <Specimen caption="средняя кнопка (112: desktop advanced, TV) — та же комета, контур 3, хвост тот же 120°, кольцо Импульса то же 2 px на 12 px">
+      <Specimen caption="medium button (112: desktop advanced, TV) — same comet, contour 3, same tail 120°, Arrival ring still 2 px to 12 px">
         <CometStrip size="medium" moments={[LAP_MOMENTS[2], LAP_MOMENTS[4], ...cometStripMoments(COMET_SCENES[0]).slice(2, 5)]} />
       </Specimen>
-      <Specimen caption="с «Меньше анимации» — подключение и переподключение: закрытый жёлтый контур, ничего не движется (как одобрено)">
+      <Specimen caption="with Reduce motion — connecting and reconnecting: closed yellow contour, nothing moves (as approved)">
         <ReduceMotionOn>{powerCell(<PowerBtn state="connecting" />, undefined, '0 8px')}</ReduceMotionOn>
       </Specimen>
     </>
   );
 }
 
-// ── Connected at rest: Орбита со сбоем (q77) ──
+// ── Connected at rest: Orbit with a glitch (q77) ──
 
-// The idle live: idle, connecting, Connected with the head at 250° in the second lap and Импульс, then Connected at rest
+// The idle live: idle, connecting, Connected with the head at 250° in the second lap and Arrival, then Connected at rest
 // for IDLE_HOLD ms — long enough for two bursts — on a loop while the pause pill is live. Paused or shot, it holds in the
 // first burst; «Replay» plays the cycle once from connecting.
 const IDLE_AT = (250 / 360) * COMET.lapMs + COMET.lapMs;
@@ -186,16 +186,16 @@ function IdleLive({ size = 'large' }) {
   );
 }
 
-// The idle's moments at rest, `ms` from the end of Импульс: the comet coming in, a lap under way, a burst step by step.
+// The idle's moments at rest, `ms` from the end of Arrival: the comet coming in, a lap under way, a burst step by step.
 const IDLE_MOMENTS = [
-  [0, 'покой: голова на 12, контур 4 px'],
-  [600, '0.6 s: комета проявляется'],
-  [1200, '1.2 s: контур 2 px, по линии дорожки'],
+  [0, 'rest: head at 12, contour 4 px'],
+  [600, '0.6 s: comet appears'],
+  [1200, '1.2 s: contour 2 px, on track line'],
   [6000, '6 s: 180°'],
-  [IDLE_BURST, `${IDLE_BURST / 1000} s: сбой, срезы 5 px, каналы 3 px`],
+  [IDLE_BURST, `${IDLE_BURST / 1000} s: glitch, slices 5 px, ch 3 px`],
   [IDLE_BURST + 60, '+60 ms: 3 px, 2 px'],
   [IDLE_BURST + 120, '+120 ms: 1 px, 1 px'],
-  [IDLE_BURST + 180, '+180 ms: покой, комета бежит дальше'],
+  [IDLE_BURST + 180, '+180 ms: rest, comet runs on'],
 ];
 const idleMoment = (ms) => ({ state: 'connected', pose: CONNECTED_IDLE.pose(ms) });
 
@@ -203,19 +203,19 @@ function ConnectedIdle() {
   const i = CONNECTED_IDLE;
   return (
     <>
-      <span style={SPEC_HEAD}>Connected в покое — {i.name} (выбрана, q77; предложение B-0620): комета, что села на 12, бежит дальше зелёной, и раз в 6–9 s кнопка даёт фирменный сбой; с «Меньше анимации» ничего не движется</span>
+      <span style={SPEC_HEAD}>Connected at rest — {i.name} (picked, q77; proposal B-0620): comet lands at 12, runs on green, and every 6–9 s button plays its glitch; with Reduce motion nothing moves</span>
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <Specimen caption={`живой образец · подключение, Импульс, ${IDLE_HOLD / 1000} s покоя по кругу; на паузе — первый сбой`}>
+        <Specimen caption={`live sample · connect, Arrival, ${IDLE_HOLD / 1000} s of rest on a loop; paused — first glitch`}>
           <IdleLive />
         </Specimen>
         <Specimen caption="112 (desktop advanced, TV)">
           <IdleLive size="medium" />
         </Specimen>
-        <Specimen caption="с «Меньше анимации»: простой зелёный контур, ничего не движется">
+        <Specimen caption="with Reduce motion: plain green contour, nothing moves">
           <ReduceMotionOn>{powerCell(withStatus(<PowerBtn state="connected" />, <ConnectionStatus layout="mobile" state="connected" />), undefined, '16px 24px')}</ReduceMotionOn>
         </Specimen>
       </div>
-      <Specimen caption={`орбита: круг ${i.lapMs / 1000} s по часовой, хвост ${i.length}° (спад t^1.5), голова и хвост в accent-green-fg; контур под ней за ${i.inMs / 1000} s ease сужается до линии дорожки (2 px посередине полосы) в полном accent-green-fg — контраст состояния на bg в каждой теме, а комета 4 px выделяется толщиной и круглой головой. Сбой: раз в 6–9 s (здесь ${i.gaps.map((g) => g / 1000).join(', ')} s по очереди) 3 шага по ${i.stepMs} ms — срезы 5, 3, 1 px и каналы brand-pink и brand-blue 3, 2, 1 px; комета режется и двоится вместе с контуром и знаком и не останавливается`}>
+      <Specimen caption={`orbit: lap ${i.lapMs / 1000} s clockwise, tail ${i.length}° (fade t^1.5), head and tail in accent-green-fg; contour under it eases to the track line in ${i.inMs / 1000} s (2 px down the band) in full accent-green-fg — state contrast on bg every theme, and the 4 px comet stands out by width and round head. Glitch: every 6–9 s (here ${i.gaps.map((g) => g / 1000).join(', ')} s in turn) 3 steps of ${i.stepMs} ms — slices 5, 3, 1 px and channels brand-pink and brand-blue 3, 2, 1 px; comet sliced and doubled with contour and sign, and keeps running`}>
         <CometStrip moments={IDLE_MOMENTS.map(([ms, caption]) => [caption, idleMoment(ms)])} />
       </Specimen>
     </>

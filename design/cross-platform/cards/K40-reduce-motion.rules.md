@@ -1,285 +1,347 @@
-# K40 · Меньше анимации: неподвижный логотип и неподвижный маскот — правила под карточкой
+# K40 · Reduce motion: a still wordmark and a still mascot — the rules under the card
 Status: approved 2026-12-03 B-0610
 
-## Что это и когда
+## What it is, and when
 
-- Меньше анимации (Reduce motion) — облик приложения для слабых устройств (B-0579): логотип GLITCH стоит одним кадром
-  своего глитча, маскот на главной стоит неподвижно (F4 still). Режим только останавливает — ничего не подменяет
-  (человек, 2026-12-02, B-0618): «Режим поступает верно с лого делая его статичным, но для маскота надо было делать так
-  же, просто сделать его статик версию, а выбор визуала кнопки — убрать в отдельную настройку».
-- Больше ничего не меняется: раскладка главной, K9, выбор сервера, цвета, фокус остальных элементов — те же, что без
-  режима. Вид Connect (маскот или Power Comet) выбирает своя настройка, а не режим; с Power Comet режим так же
-  останавливает логотип, а кнопка и без того неподвижна.
-- Включается строкой Reduce motion в Settings › Interface (K14) на любой оболочке. Пока человек её не трогал, режим
-  включён сам, если устройство слабое (флаг low-RAM Android или памяти меньше 1.5 GiB) или в системе выключены анимации
-  (q35); тронул — держится его выбор. Windows о памяти ничего не сообщает: там режим включается сам только с
-  выключенными анимациями системы.
-- Переключается сразу, без перезапуска: главная и шапка перерисовываются в новом виде при возврате на них.
-- Логотип, маскот и его фокус не движутся ни в каком состоянии, в подключении тоже; в покое на экране не движется
-  ничего. Остальные лоадеры F1 в режиме те же, плавные: ничто не дёргается, просто движется меньше (человек,
-  2026-11-30).
-- История: 2026-11-30 человек одобрил логотип, строку и режим (q32, B-0579), когда режим ставил вместо маскота
-  кнопку питания; 2026-12-02 он развёл режим и вид кнопки (B-0618) и одобрил неподвижный маскот и режим, что
-  останавливает и ничего не подменяет (q66, 2026-12-02).
+- Reduce motion is the app's look for a weak device (B-0579): the GLITCH wordmark holds one frame of its own
+  glitch, and the mascot on Home stands still (F4 still). The mode only stops — it replaces nothing (the
+  person, 2026-12-02, B-0618): «The mode does right by the logo and makes it static, but the mascot should have
+  been done the same way, just a static version of it, and the choice of the button's look taken out into a
+  setting of its own».
+- Nothing else changes: Home's layout, K9, the choice of server, the colours, the focus of every other element
+  — the same as without the mode. Which look Connect takes (the mascot, or Power Comet) is its own setting,
+  not the mode; with Power Comet the mode still stops the wordmark, and the button is still anyway.
+- It is turned on by the Reduce motion row in Settings › Interface (K14), on any shell. Until the person has
+  touched it, the mode turns itself on when the device is weak (the Android low-RAM flag, or under 1.5 GiB of
+  memory) or the system has animations off (q35); once touched, the person's choice holds. Windows reports
+  nothing about memory: there the mode turns itself on only when the system's animations are off.
+- It switches at once, with no restart: Home and the header redraw in the new look on the way back to them.
+- The wordmark, the mascot and its focus never move, in any state, connecting included; at rest, nothing on
+  the screen moves. The other F1 loaders stay as they are in the mode, smooth: nothing jerks, there is simply
+  less motion (the person, 2026-11-30).
+- History: on 2026-11-30 the person approved the wordmark, the row and the mode (q32, B-0579), back when the
+  mode put a power button in the mascot's place; on 2026-12-02 the mode and the button's look were split
+  (B-0618), and the still mascot was approved, with a mode that stops and replaces nothing (q66, 2026-12-02).
 
-## Неподвижный логотип
+## The still wordmark
 
-- Кадр того же логотипа, что бежит в шапке (seed 3), пойманный на шаге, где начинается вспышка срезов: срезы сдвинуты,
-  каналы blue / green / pink разошлись на свою аберрацию. Не чистый logo_static.svg: и с меньшей анимацией это Glitch.
-- Кадр — шаг 2201 (36.69 s): четыре среза, заметный один — нижний край слова на 2.7 px влево, верхний на 1.1 вправо;
-  ореол каналов около 1.4 px, без расщепления и glitch-смещения. Его выбрал человек на странице выбора (2026-11-30)
-  как самый удачный и одобрил вместе с режимом (q32).
-- Выбор кадра — страница «Неподвижный логотип» (design/logo-stills.html, ссылка на стартовой): сетка из 30 первых
-  кадров вспышек с наименьшим сдвигом (сдвиг среза плюс смещение канала) и ползунок по всем 60 000 шагам, в тёмной теме
-  и Light Neutral, в шапке 1× и 3×. Её кнопка «Копировать числа» даёт запись LOGO_STILL для любого шага.
-- Шаг — число шагов по 16.67 ms от сида 3 в glitch-art.js (атрибут frame). ГПСЧ дизайна (mulberry32) не совпадает с
-  math.Random в Dart, а пресет logo в приложении режет срезы другой высоты (8–24 против 30–60 из 400), поэтому сид и шаг
-  в приложении того же кадра не дадут. Приложение рисует кадр по числам: GlitchEffectState с готовыми полями — срезы
-  (y и высота в долях высоты арта, сдвиг в логических px при высоте 16.4, с масштабом интерфейса растёт вместе с логотипом), аберрация, dance, glitch-смещение
-  и расщепление из LOGO_STILL в K40-reduce-motion.jsx, — тем же художником, что и бегущий логотип, без тикера.
-- Где стоит: везде, где стоит LogoText (K1), — шапка телефона, шапка окна desktop в simple и advanced, голова lead
-  на TV (K32), полоса планшета (K36). Размер и место прежние: высота 16.4 в боксе 40.
-- Отвергнуто: кандидаты первого захода — A (шаг 2954), B (6837) и C (3831), срезы по ±5 px; человек не взял ни один, B
-  «не читается вообще» (2026-11-30); кадры с большим ореолом (шаги 639, 1669 — слово рассыпается в шапке, где оно стоит навсегда); чистый логотип без срезов (теряет характер Glitch, а дорогим был не логотип, B-0578); один «средний» кадр
-  без срезов, шаг 90, как в settle-кадре голденов (срезов в нём нет, читается как чистый логотип с ореолом); логотип,
-  что бежит, но реже (это всё ещё кадр на vsync, пока бежит).
+- One frame of the same wordmark that runs in the header (seed 3), caught on the step where the flash of
+  slices begins: the slices are shifted, and the blue / green / pink channels have spread by their aberration.
+  Not a clean logo_static.svg: even with less motion, this is Glitch.
+- The frame is step 2201 (36.69 s): four slices, and one of them reads — the lower edge of the word 2.7 px to
+  the left, the upper 1.1 to the right; a channel halo of about 1.4 px, no split and no glitch shift. The
+  person picked it on the choice page (2026-11-30) as the most successful, and approved it with the mode (q32).
+- Choosing the frame is the page «Still wordmark» (design/logo-stills.html, linked from the start): a grid of
+  the 30 first flash frames with the least shift (a slice's shift plus the channel offset) and a slider over
+  all 60 000 steps, in the dark theme and in Light Neutral, in the header at 1× and at 3×. Its button «Copy
+  the numbers» gives a LOGO_STILL record for any step.
+- A step is a count of 16.67 ms steps from seed 3 in glitch-art.js (the frame attribute). The design's PRNG
+  (mulberry32) does not match math.Random in Dart, and the app's logo preset cuts slices of a different height
+  (8–24 against 30–60 of 400), so that seed and step will not draw this frame in the app. The app draws the
+  frame from numbers: a GlitchEffectState with its fields filled in — the slices (y and height as fractions of
+  the art's height, the shift in logical px at a height of 16.4, growing with the wordmark as the interface
+  scales), the aberration, dance, the glitch shift and the split, from LOGO_STILL in K40-reduce-motion.jsx —
+  painted by the same painter as the running wordmark, with no ticker.
+- Where it stands: wherever LogoText stands (K1) — the phone's header, the desktop window header in simple and
+  in advanced, the head of the lead on TV (K32), the tablet's band (K36). The size and the place are unchanged:
+  a height of 16.4 in a box of 40.
+- Rejected: the first round's candidates — A (step 2954), B (6837) and C (3831), slices of about ±5 px; the
+  person took none of them, and B «cannot be read at all» (2026-11-30); frames with a large halo (steps 639
+  and 1669 — the word falls apart in the header, where it stands for good); a clean wordmark with no slices
+  (it loses what makes it Glitch, and the wordmark was not the expensive part, B-0578); one «average» frame
+  with no slices, step 90, as in the goldens' settle frame (it has no slices, and it reads as a clean wordmark
+  with a halo); a wordmark that still runs, only less often (that is still a frame on every vsync, for as long
+  as it runs).
 
-## Неподвижный маскот
+## The still mascot
 
-- Тот же маскот F4 того же размера и на том же месте, вариант still в ките (F4) и в его реплике (ConnectBtn still):
-  ничего не движется ни в одном состоянии, цвета прежние.
-- Ожидание и ошибка — как всегда: в них и так ничего не движется; в визоре CONNECT и RETRY.
-- Подключение — четыре полосы лоадера стоят во весь рост 12: его первый кадр, до того как полосы начали сжиматься.
-  Состояние говорят полосы вместо слова, жёлтый пёс с золотой рамкой и Connecting в K9. Нажатие останавливает попытку
-  (q80, B-0610, K9); под курсором и фокусом рамка стоит в золоте, прицел видно по кольцу фокуса, слова в визоре нет.
-- Подключено — один кадр собственного глитча пса: seed 3, шаг 595 (9.92 s), между вспышками срезов. Каналы разведены
-  ореолом около 3 px (аберрация −1.37, −0.5; dance 1.05, −1.67; glitch 0.39, 0.14), срезов и расщепления нет: пёс цел и
-  остаётся Glitch. В тёмной теме — арт в fg, в светлых — маска accent-bg-green под артом, как у бегущего.
-  Приложение рисует кадр по числам MASCOT_STILL (system/F4-connect-button.jsx) тем же художником, что бегущего пса,
-  без тикера, как неподвижный логотип; смещения в логических px, при любом D одни и те же.
-- Без серверов и до первого статуса ядра — маскот в покое на 60 %, не нажимается (dimmed); он и без режима не
-  двигался. На TV без серверов фокуса на маскоте нет (TV6).
-- Курсор (desktop): рамка остаётся в цвете состояния, подпись получает glitch-тень, остановленную на её первом кадре
-  (pink, blue, green на 1 px). Отвергнуто: курсор без ответа (маскот — главная кнопка, ей нужен hover); рамка,
-  застывшая на другом brand-цвете (золотая рамка у ожидания читается как подключение, цвет чужого состояния —
-  неверное состояние).
-- Фокус на TV — кольцо F4 по визору в поясе bg и та же неподвижная glitch-тень подписи, как у курсора: на TV фокус
-  маскота играет hover (K32), в режиме — неподвижный. Перелива рамки нет. С клавиатуры на desktop — только кольцо, как
-  без режима.
-- Состояние читается без движения и без цвета: в визоре CONNECT, четыре полосы, DISCONNECT или RETRY, а под маскотом
-  K9.
-- Отвергнуто: кадр вспышки срезов (у пресета mascot у каждой вспышки 14 срезов и больше и сдвиг от ±54 px — силуэт
-  рассыпается в шум, а этот кадр стоит на главной навсегда); кадры с ореолом 1.5 и меньше (читаются как чистый пёс,
-  чуть размытый); с ореолом 5 и больше (пёс расползается на три цвета); чистый пёс без глитча (в тёмной теме
-  подключённый пёс и есть арт, без него теряется знак «подключено» и характер Glitch); слово CONNECTING в визоре вместо
-  полос (повторяет Connecting в K9 прямо под ним, а в визоре стоит действие, которого в подключении нет); полосы,
-  застывшие лесенкой или волной (читаются как уровень сигнала — измерение, которого нет); кнопка питания вместо
-  маскота (так режим работал до 2026-12-02: подменял вид, а должен только останавливать).
+- The same F4 mascot, at the same size and in the same place, the still variant in the kit (F4) and in its
+  replica (ConnectBtn still): nothing moves in any state, and the colours are unchanged.
+- Idle and error are as ever: nothing moves in them anyway; the visor reads CONNECT and RETRY.
+- Connecting — the loader's four bars stand at their full height of 12: its first frame, before the bars have
+  begun to shrink. The bars say the state, in place of a word: a yellow dog, a gold frame, and Connecting in
+  K9. A press stops the attempt (q80, B-0610, K9); under the pointer and under focus the frame stays gold, the
+  aim shows by the focus ring, and there is no word in the visor.
+- Connected — one frame of the dog's own glitch: seed 3, step 595 (9.92 s), between the flashes of slices. The
+  channels are spread by a halo of about 3 px (aberration −1.37, −0.5; dance 1.05, −1.67; glitch 0.39, 0.14),
+  with no slices and no split: the dog is whole, and it stays Glitch. In the dark theme the art is in fg; in
+  the light themes an accent-bg-green mask sits under the art, as on the running dog. The app draws the frame
+  from the MASCOT_STILL numbers (system/F4-connect-button.jsx), by the same painter as the running dog, with
+  no ticker, as with the still wordmark; the shifts are in logical px, and they are the same at any D.
+- With no servers, and before the core's first status, the mascot rests at 60% and cannot be pressed (dimmed);
+  it did not move without the mode either. On TV, with no servers, the mascot takes no focus (TV6).
+- The pointer (desktop): the frame stays in the state's colour, and the caption takes a glitch shadow stopped
+  on its first frame (pink, blue, green at 1 px). Rejected: a pointer with no answer (the mascot is the main
+  button, and it needs a hover); a frame frozen in some other brand colour (a gold frame on idle reads as
+  connecting, and another state's colour is the wrong state).
+- Focus on TV is the F4 ring around the visor, in the bg belt, and the same still glitch shadow on the caption,
+  as for the pointer: on TV the mascot's focus plays the hover (K32), and in the mode it stands still. No
+  colour shift on the frame. From a keyboard on the desktop, only the ring, as without the mode.
+- The state can be read with no motion and no reliance on colour: CONNECT in the visor, four bars, DISCONNECT
+  or RETRY, and K9 under the mascot.
+- Rejected: a frame from a flash of slices (on the mascot preset every flash has 14 slices or more, and a shift
+  from ±54 px — the silhouette breaks into noise, and this frame stands on Home for good); frames with a halo
+  of 1.5 or less (they read as a plain dog, slightly soft); a halo of 5 or more (the dog spreads into three
+  colours); a plain dog with no glitch (in the dark theme the connected dog is the art, and without it both the
+  «connected» sign and the Glitch character go); the word CONNECTING in the visor instead of the bars (it
+  repeats Connecting in K9, directly under it, and the visor holds an action, which connecting has none of);
+  bars frozen as stairs or as a wave (they read as signal strength — a reading the app does not have); a power
+  button in place of the mascot (that is how the mode worked until 2026-12-02: it replaced the look, when it
+  should only stop).
 
-## Power Comet («Орбита»): состояния
+## Power Comet («Orbit»): the states
 
-- Power Comet — свой вид Connect на главной, не часть режима (B-0618): его выберет настройка (следующий раунд), а
-  её комету вне режима — раздел «движение и цена кадра» (B-0620, предложение). Ниже — кнопка, как она нарисована и одобрена 2026-11-30; её кадры с
-  неподвижным логотипом остаются (SS19–SS22, SP14–SP17, SM27–SM30, TV87–TV92, TB20–TB23).
-- Выбор человека (2026-11-30, q30): орбита вокруг голого знака power_settings_new. Плоская (B-0599, человек,
-  2026-11-30): один контур и знак, оба в цвете состояния, внутри только bg — ни кометы, ни градиента, ни свечения.
-- Ожидание: тусклый контур — тонкая нейтральная дорожка (2, border) посреди полосы контура; знак accent-blue-fg.
-- Подключение (и отключение, если его рисовать): контур замкнут и жёлтый, знак жёлтый, оба warning-mark. При
-  подключении нажатие останавливает попытку, курсор и нажатие — как в остальных состояниях (q80, B-0610, K9); при
-  отключении нажатие не принимается. Индикатор подключения — сам жёлтый цвет и слово Connecting в K9; лоадера F1 на кнопке нет. Так — с «Меньше анимации»; вне режима вместо контура бежит комета (B-0620).
-- Подключено: контур замкнут, зелёный — accent-green-fg, знак тот же accent-green-fg.
-- Ошибка: контур danger с одним разрывом 32° справа сверху (около 1–2 часов), в разрыве видна дорожка; знак danger-fg.
-  Разрыв — единственная форма, что отличает ошибку от подключено и подключения без цвета.
-- Оттенки — по ролям токенов «кольцо и отдельный знак», каждый 3:1 и больше на bg во всех четырёх темах: жёлтый —
-  warning-mark (в тёмной теме равен accent-yellow, в светлых темнее: accent-yellow там 1.8:1 и растворяется), зелёный —
-  accent-green-fg (accent-green в светлых 2.7:1), розовый контур — danger, его знак — danger-fg (токены кольца и знака
-  ошибки; в светлых темах они совпадают, в тёмной знак светлее на тон). Отвергнуто: warning-fg для жёлтого (его 4.5:1 —
-  порог текста, в светлых темах он бурый; знаку 72 и контуру хватает 3:1); accent-* для контура (в светлых темах под
-  3:1, контур в 4 px тонет на bg); знак в нейтральном fg при цветном контуре (состояние читалось бы по тонкой линии,
-  а знак — главное на кнопке); muted-fg и strong-muted в подключении (читаются как неактивная кнопка).
-- Толщина контура — 4 на большой кнопке (160) и 3 на средней (112, на TV 3.75 dp), около 2.5 % бокса: тоньше 3 разрыв
-  ошибки на 112 не читается, а прежняя полоса 8 без градиента и свечения — тяжёлое кольцо, что спорит со знаком 72.
-  Отвергнуто: 2, как дорожка (цвет состояния еле виден, в светлых темах контур похож на ожидание); 8 и 6, как полоса
-  кометы (плоское толстое кольцо — бублик вокруг знака).
-- Слова на кнопке нет: состояние говорит статус K9 под ней, а действие — сам знак питания. Экранный диктор читает
-  слова маскота: Connect, Connecting, Disconnect, Retry.
-- Курсор и нажатие (desktop): дорожка светлеет до divider и толще на 1, контур шире на 2 внутрь. Нет серверов и
-  до первого статуса ядра — 60 %, не нажимается, как маскот (dimmed).
-- Без тени, без размытия и без градиентов: контур и знак — сплошной цвет.
+- Power Comet is its own look for Connect on Home, not part of the mode (B-0618): a setting will choose it (a
+  later round), and its comet outside the mode is in «motion and the cost of a frame» (B-0620, a proposal).
+  Below is the button as drawn and approved on 2026-11-30; its frames with the still wordmark stay
+  (SS19–SS22, SP14–SP17, SM27–SM30, TV87–TV92, TB20–TB23).
+- The person's choice (2026-11-30, q30): an orbit around the bare power_settings_new sign. Flat (B-0599, the
+  person, 2026-11-30): one contour and the sign, both in the state's colour, and inside them only bg — no
+  comet, no gradient, no glow.
+- Idle: a dim contour — a thin neutral track (2, border) down the middle of the contour's band; the sign in
+  accent-blue-fg.
+- Connecting (and disconnecting, if it is drawn): the contour is closed and yellow, the sign is yellow, both
+  warning-mark. While connecting, a press stops the attempt, and the pointer and the press behave as in the
+  other states (q80, B-0610, K9); while disconnecting, a press is not taken. What shows connecting is the
+  yellow itself and the word Connecting in K9; there is no F1 loader on the button. This is how it is with
+  Reduce motion; outside the mode a comet runs in place of the contour (B-0620).
+- Connected: the contour is closed and green — accent-green-fg, and the sign is the same accent-green-fg.
+- Error: a danger contour with one break of 32° at the top right (about 1–2 o'clock), the track showing in the
+  break; the sign in danger-fg. The break is the only shape that tells an error from connected and from
+  connecting without colour.
+- The shades follow the token roles for «a ring and a sign on its own», each at 3:1 or better on bg in all four
+  themes: yellow is warning-mark (in the dark theme it equals accent-yellow; in the light themes it is darker,
+  since accent-yellow there is 1.8:1 and disappears), green is accent-green-fg (accent-green is 2.7:1 in the
+  light themes), the pink contour is danger and its sign is danger-fg (the tokens for an error's ring and
+  sign; they match in the light themes, and in the dark the sign is one tone lighter). Rejected: warning-fg for
+  the yellow (its 4.5:1 is the text threshold, and in the light themes it goes brown; a sign of 72 and the
+  contour are fine at 3:1); accent-* for the contour (under 3:1 in the light themes, and a contour of 4 px
+  sinks into the bg); the sign in neutral fg against a coloured contour (the state would be read off a thin
+  line, and the sign is the main thing on the button); muted-fg and strong-muted while connecting (they read
+  as a button that is off).
+- The contour is 4 thick on the large button (160) and 3 on the medium (112; on TV, 3.75 dp), about 2.5% of
+  the box: thinner than 3, the error's break cannot be read at 112, and the old band of 8 with no gradient and
+  no glow is a heavy ring arguing with a sign of 72. Rejected: 2, like the track (the state's colour barely
+  shows, and in the light themes the contour looks like idle); 8 and 6, like the comet's band (a flat thick
+  ring, a doughnut around the sign).
+- No words on the button: K9 under it says the state, and the power sign itself is the action. A screen reader
+  speaks the mascot's words: Connect, Connecting, Disconnect, Retry.
+- Pointer and press (desktop): the track lightens to divider and grows 1 thicker, and the contour grows 2
+  wider inward. No servers, and before the core's first status — 60%, not pressable, like the mascot (dimmed).
+- No shadow, no blur and no gradients: the contour and the sign are a flat colour.
 
-## Power Comet: размеры по оболочкам
+## Power Comet: sizes per shell
 
-- Большая, бокс 160, контур 4, знак 72, поля 8 сверху и снизу: телефон, desktop simple, планшет — где маскот D 217.
-- Средняя, бокс 112, контур 3, знак 48, поля 16: desktop advanced (маскот D 151.9) и TV (маскот D 140; на TV
-  × 1.25 — 140 dp, знак 60 dp).
-- Знак 72 и 48 вне шкалы иконок 12 / 16 / 24 / 32 — исключение кнопки питания, как у маскота свой размер: это главный
-  элемент главной, и знак в треть круга читался мелкой иконкой в пустом круге; 72 и 48 — 45 % и 43 % бокса. В
-  подключении знак того же размера: лоадера, который масштабировался бы вместо него, на кнопке нет.
-- K9 под кнопкой: 24 от бокса на телефоне, в simple и на планшете, то есть 32 от кольца (у маскота — 48 от пса: у
-  круга нет «низа», и статус на 48 отрывался от кнопки); на TV 4 от бокса, 20 от кольца; в advanced под ней детали
-  K5. Стопка главной короче, чем с маскотом, и стоит по центру тела: на телефоне так было и раньше, в simple —
-  вместо отступа 82 сверху, иначе нижняя половина окна пустеет.
-- Отвергнуто: бокс 144 (на телефоне и в simple главная пустела); бокс размером с маскота (220: пустой круг на
-  полэкрана); один размер на всех оболочках (в lead TV 244 и в правой колонке advanced 144 тесно).
+- Large, a box of 160, contour 4, sign 72, 8 above and below: the phone, desktop simple, and the tablet —
+  wherever the mascot is D 217.
+- Medium, a box of 112, contour 3, sign 48, an inset of 16: desktop advanced (mascot D 151.9) and TV (mascot
+  D 140; on TV at ×1.25 that is 140 dp, and the sign is 60 dp).
+- A sign of 72 or 48 sits off the icon scale of 12 / 16 / 24 / 32 — the power button's exception, as the
+  mascot has a size of its own: this is the main element of Home, and a sign at a third of the circle read as a
+  small icon in an empty circle; 72 and 48 are 45% and 43% of the box. While connecting the sign stays that
+  size: there is no loader on the button that would scale in its place.
+- K9 under the button: 24 from the box on the phone, in simple and on the tablet, which is 32 from the ring
+  (the mascot's is 48 from the dog: a circle has no «bottom» of its own, and a status at 48 came away from the
+  button); on TV, 4 from the box and 20 from the ring; in advanced, the K5 detail sits under it. Home's stack
+  is shorter than with the mascot, and it stands at the centre of the body: on the phone it already did, and
+  in simple it replaces the inset of 82 at the top, or the lower half of the window goes empty.
+- Rejected: a box of 144 (on the phone and in simple, Home went empty); a box the size of the mascot (220: an
+  empty circle of half the screen); one size on every shell (244 in the TV lead, and 144 in advanced's right
+  column, are both tight).
 
-## Power Comet: движение и цена кадра
+## Power Comet: motion and the cost of a frame
 
-- С «Меньше анимации» кнопка неподвижна во всех четырёх состояниях, и в подключении тоже (человек, 2026-11-30, B-0599):
-  подключение и переподключение — закрытый жёлтый контур. Кнопка рисует кадр только при смене состояния — сразу, без
-  перехода; в любом состоянии 0 кадров/с. Лоадера на кнопке нет.
-- Человек, 2026-12-02: «В меньше анимации орбита должна быть просто жёлтой, без кометы». Кометы в режиме нет ни в каком
-  виде: ни застывшей, ни кадром круга, ни хвостом — только закрытый жёлтый контур (SM28, SM38, SS20, SS30, SP15, SP25,
-  TV88, TV124, TB21, TB33 и сетка 160/112 на карточке).
-- Вне режима — комета (B-0620, предложение; человек, 2026-12-02: «the motion completes, as a loading bar runs on to
-  100 %»). В подключении и переподключении (B-0630: у него вид подключения) по дорожке бежит комета вместо закрытого
-  контура; знак жёлтый, warning-mark. В покое, в подключено и в ошибке ничего не движется: 0 кадров/с.
-- Комета: голова круглая, диаметр — толщина контура (4 на 160, 3 на 112); хвост 120° за головой, тот же warning-mark,
-  непрозрачность гаснет от 1 у головы до 0 у конца по t^1.5 (t — доля хвоста от конца к голове; стопы 0, 0.125, 0.354,
-  0.65, 1 на 0, ¼, ½, ¾, 1). Лежит на дорожке на месте контура, поверх неё; дорожка под хвостом видна.
-- Круг — 1600 ms, ровным ходом (linear, 225°/с), по часовой. Каждый заход в подключение начинается с головы на 12
-  часах; хвост вырастает из головы, пока голова не пройдёт 120° (533 ms), дальше — во всю длину. Круги идут подряд, пока
-  ядро не скажет итог.
-- Connecting → Connected: комета добегает до 12 часов (до старта), а не исчезает. Остаток дуги d = 360° − голова; время
-  300 ms × d / 360 — целый круг не дольше 300 ms, в 5.3 раза быстрее обычного. Кривая cubic-bezier(0.4, 0.075, 0.2, 1):
-  её первый наклон 0.1875 — ровно скорость круга (225°/с при времени, пропорциональном d), так что рывка нет; дальше
-  комета разгоняется и мягко садится на 12. Хвост, если не дорос, растёт дальше. На 12 часах играет Импульс (раздел
-  «Connected: Импульс»). Всего от Connected до покоя — не больше 700 ms.
-- K9 говорит Connected сразу, не дожидаясь круга; экранный диктор — тоже. Нажатие во время закрывающего круга уже
-  отключает: состояние — подключено.
-- Connecting → Error: комета не добегает — круг до старта значил бы успех. Она стоит, где была, и гаснет за 200 ms ease,
-  а разорванный контур danger и знак danger-fg входят за те же 200 ms.
-- Отключение посреди круга (Back на TV, Disconnect в трее, отказ ядра без ошибки, нажатие во время закрывающего круга):
-  так же — комета гаснет на месте за 200 ms, знак синеет до accent-blue-fg, остаётся дорожка.
-- Подключено → переподключение и ошибка → подключение (Retry): прежний контур гаснет за 200 ms, комета стартует с 12
-  часов. Режим включили посреди круга — комета пропадает сразу, встаёт закрытый жёлтый контур.
-- Цена: кадр на vsync, пока комета бежит — подключение, переподключение и до 700 ms после итога; в ожидании и в
-  ошибке 0; в подключено — цена покоя (раздел «Connected в покое»). На слабом устройстве режим включён сам
-  (q35), и ни кометы, ни idle там нет. Кнопка — своя граница перерисовки (RepaintBoundary), чтобы
-  комета не перерисовывала главную.
-- Токены движения: смена состояния — GlitchMotion.stateDuration (200 ms) и stateCurve (ease); своего токена у круга,
-  закрывающей кривой, Импульса и idle нет — это COMET (lapMs 1600, length 120, closeMs 300, closeCurve, fadeMs 200),
-  ARRIVAL и CONNECTED_IDLE в K40-reduce-motion.jsx, и сборка заводит их в GlitchMotion. sharedCurve (0.32, 0.72, 0, 1)
-  не взят: его первый наклон — скачок скорости в момент Connected.
+- With Reduce motion the button is still in all four states, connecting included (the person, 2026-11-30,
+  B-0599): connecting and reconnecting are a closed yellow contour. The button draws a frame only when the
+  state changes — at once, with no transition; in every state, 0 frames a second. There is no loader on the
+  button.
+- The person, 2026-12-02: «With Reduce motion the orbit should just be yellow, with no comet». There is no
+  comet in the mode, in any form: not frozen, not one frame of the circle, not a tail — only the closed yellow
+  contour (SM28, SM38, SS20, SS30, SP15, SP25, TV88, TV124, TB21, TB33, and the 160/112 grid on the card).
+- Outside the mode, the comet (B-0620, a proposal; the person, 2026-12-02: «the motion completes, as a loading
+  bar runs on to 100 %»). While connecting and reconnecting (B-0630: reconnecting takes the connecting look) a
+  comet runs along the track instead of the closed contour; the sign is yellow, warning-mark. At idle, when
+  connected and on an error, nothing moves: 0 frames a second.
+- The comet: a round head, its diameter the contour's thickness (4 at 160, 3 at 112); a tail of 120° behind the
+  head, the same warning-mark, opacity falling from 1 at the head to 0 at the tip by t^1.5 (t is the tail's
+  fraction from the tip toward the head; the stops 0, 0.125, 0.354, 0.65, 1 at 0, ¼, ½, ¾, 1). It lies on the
+  track, where the contour was, over it; the track shows through under the tail.
+- A lap is 1600 ms, at an even pace (linear, 225°/s), clockwise. Every entry into connecting starts with the
+  head at 12 o'clock; the tail grows out of the head until the head has covered 120° (533 ms), and from there
+  it is full length. Laps run on, one after another, until the core reports the outcome.
+- Connecting → Connected: the comet runs on to 12 o'clock (back to the start) rather than vanishing. The arc
+  left is d = 360° − the head; the time is 300 ms × d / 360 — a whole lap takes no longer than 300 ms, 5.3
+  times the usual pace. The curve is cubic-bezier(0.4, 0.075, 0.2, 1): its first slope, 0.1875, is exactly the
+  lap's speed (225°/s when the time is proportional to d), so there is no jerk; from there the comet speeds up
+  and settles softly onto 12. A tail that has not finished growing keeps growing. At 12 o'clock, Arrival plays
+  (the section «Connected: Arrival»). From Connected to rest is 700 ms at most.
+- K9 says Connected at once, without waiting for the lap; a screen reader does too. A press during the closing
+  lap already disconnects: the state is connected.
+- Connecting → Error: the comet does not run on — running on to the start would mean success. It stays where it
+  was and fades over 200 ms, ease, while the broken danger contour and the danger-fg sign come in over the same
+  200 ms.
+- A disconnect in the middle of a lap (Back on TV, Disconnect from the tray, the core giving up with no error,
+  a press during the closing lap): the same — the comet fades where it is, over 200 ms, the sign goes blue to
+  accent-blue-fg, and the track remains.
+- Connected → reconnecting, and error → connecting (Retry): the old contour fades over 200 ms, and the comet
+  starts from 12 o'clock. Turn the mode on in the middle of a lap and the comet vanishes at once, replaced by
+  the closed yellow contour.
+- The cost: a frame on every vsync while the comet runs — connecting, reconnecting, and up to 700 ms after the
+  outcome; at idle and on an error, 0; when connected, the cost of rest (the section «Connected at rest»). On a
+  weak device the mode is on by itself (q35), and there is neither a comet nor an idle there. The button is its
+  own repaint boundary (RepaintBoundary), so the comet does not repaint Home.
+- The motion tokens: a change of state is GlitchMotion.stateDuration (200 ms) and stateCurve (ease); the lap,
+  the closing curve, Arrival and the idle have no token of their own — they are COMET (lapMs 1600, length 120,
+  closeMs 300, closeCurve, fadeMs 200), ARRIVAL and CONNECTED_IDLE in K40-reduce-motion.jsx, and the build
+  brings them into GlitchMotion. sharedCurve (0.32, 0.72, 0, 1) was not taken: its first slope is a jump in
+  speed at the moment of Connected.
 
-## Connected: Импульс (q76)
+## Connected: Arrival (q76)
 
-- Человек, 2026-12-02 (q75): «Ну в анимированном режиме коннектед можно как-то интереснее сделать, предложи несколько
-  вариантов»; из пяти вариантов момента Connected он выбрал Импульс (q76, 2026-12-02). Остальные — в «Отвергнуто».
-- Комета добегает до 12 за до 300 ms (раздел выше); на 12 зелёный контур и знак входят за 100 ms ease, комета в те же
-  100 ms гаснет, и одно кольцо 2 px в цвете контура уходит от контура наружу на 12 px (ease-out), гаснет с 80 % до 0 за
-  400 ms. Без размытия и свечения: плоское кольцо. Всего от Connected до покоя — не больше 700 ms (ARRIVAL).
-- На 112 то же: кольцо 2 px на 12 px. K9 говорит Connected сразу; экранный диктор — тоже.
+- The person, 2026-12-02 (q75): «In the animated mode, connected could be made a bit more interesting — propose
+  a few variants»; of the five variants for the moment of Connected, Arrival was the one chosen (q76,
+  2026-12-02). The others are under «Rejected».
+- The comet runs on to 12 in up to 300 ms (the section above); at 12 the green contour and the sign come in
+  over 100 ms, ease, the comet fades over the same 100 ms, and one ring of 2 px in the contour's colour travels
+  12 px out from the contour (ease-out), fading from 80% to 0 over 400 ms. No blur and no glow: a flat ring.
+  From Connected to rest is 700 ms at most (ARRIVAL).
+- At 112 it is the same: a ring of 2 px travelling 12 px. K9 says Connected at once; a screen reader does too.
 
-## Connected в покое: Орбита со сбоем (q77, предложение B-0620)
+## Connected at rest: «Orbit with a glitch» (q77, proposal B-0620)
 
-- Человек, 2026-12-02 (q76): «Но я еще просил сделать интересный idle для connected стейта»; из четырёх вариантов он
-  выбрал Орбиту и добавил: «Объединил бы орбиту и сбой» (q77, 2026-12-02). Подключённый пёс всё это время играет свой
-  глитч, так что живое подключено приложению свойственно. Покой начинается там, где кончился Импульс (CONNECTED_IDLE).
-- Орбита: комета, что села на 12, бежит дальше по часовой в accent-green-fg — круг 12 s ровным ходом, хвост 180° с тем же
-  спадом t^1.5, голова круглая, 4 px (3 на 112). Контур под ней за 1.2 s ease сужается с 4 px до линии дорожки — 2 px
-  посередине полосы — и остаётся в полном accent-green-fg. Комета выделяется из него толщиной и головой, а не яркостью.
-- Сбой: раз в 6–9 s (каждый промежуток случаен в этих пределах; на карточке 6.5, 8, 7 s по очереди) кнопка даёт
-  фирменный глитч — 3 шага по 60 ms: срезы со сдвигом 5, 3, 1 px и копии brand-pink влево и brand-blue вправо на 3, 2,
-  1 px (GLITCH_STEPS), как у логотипа и подключённого пса; потом чисто.
-- Как встречаются: комета — часть лица кнопки и сбоит вместе с контуром и знаком: срез сдвигает её вместе с контуром,
-  каналы двоят и её. Она не останавливается: за 180 ms сбоя проходит 5.4°, и после сбоя бежит с того же места. Отвергнуто:
-  комета, что держится поверх сбоя нетронутой (читается наклейкой поверх кольца, а сбой — поломкой одного контура),
-  и комета, что замирает на время сбоя (остановка читается как зависание).
-- Не подключение: цвет — зелёный состояния, а не warning-mark; скорость — 30°/с против 225°/с, в 7.5 раза медленнее;
-  под кометой лежит закрытый зелёный контур, а у подключения — только серая дорожка; хвост 180° мягче 120°; знак зелёный;
-  сбои бывают только в подключено; и покой не начинается с места — это та же комета, что добежала и села на 12, а K9 под
-  кнопкой говорит Connected с таймером.
-- Контраст: контур в полном accent-green-fg на bg — 15.3:1 в тёмной, 6.67:1 в Light Neutral, 6.45:1 в Light Rose,
-  6.48:1 в Light Cyan; голова кометы такая же. Контур в 40 % прозрачности (первый рисунок Орбиты) давал 1.9:1 в светлых
-  темах и 2.9:1 в тёмной; 70 % поднимал до 3.36–3.41:1, но в тёмной комета на нём почти терялась.
-- Цена: орбита — непрерывно, комета растрирована один раз, тик — только поворот слоя (композитор, без растра); 30°/с, на
-  160 ≈ 41 px/с — тик 30 Hz (каждый второй vsync), на 20 Hz шаг 2 px заметен. Сбой — 3 перерисовки лица за 6–9 s, его
-  начало — таймер, не тикер. Кнопка — своя граница перерисовки (RepaintBoundary).
-- С «Меньше анимации» ничего не движется: простой зелёный контур, ни кометы, ни сбоя (как одобрено). Режим включили в
-  подключено — комета пропадает сразу, контур встаёт во всю толщину.
-- Под фокусом (TV, клавиатура) и под курсором покой идёт так же: кольцо фокуса снаружи, состояние внутри.
+- The person, 2026-12-02 (q76): «But I also asked for an interesting idle for the connected state»; of the four
+  variants, Orbit was the one chosen, with this added: «I would combine the orbit and the glitch» (q77,
+  2026-12-02). The connected dog plays its own glitch the whole time, so a living connected state is the app's
+  own. Rest begins where Arrival ended (CONNECTED_IDLE).
+- The orbit: the comet that settled at 12 runs on clockwise in accent-green-fg — a lap of 12 s at an even pace,
+  a tail of 180° with the same t^1.5 falloff, a round head, 4 px (3 at 112). The contour under it narrows over
+  1.2 s, ease, from 4 px down to the track's line — 2 px along the middle of the band — and stays at full
+  accent-green-fg. The comet stands out from it by thickness and by its head, not by brightness.
+- The glitch: once every 6–9 s (each gap is random inside that range; on the card, 6.5, 8 and 7 s in turn) the
+  button plays the brand glitch — 3 steps of 60 ms: slices shifted by 5, 3 and 1 px, and copies in brand-pink
+  to the left and brand-blue to the right at 3, 2 and 1 px (GLITCH_STEPS), as on the wordmark and the connected
+  dog; then clean again.
+- How they meet: the comet is part of the button's face and glitches with the contour and the sign — a slice
+  shifts it along with the contour, and the channels double it too. It does not stop: over the 180 ms of a
+  glitch it covers 5.4°, and after the glitch it runs on from that same place. Rejected: a comet that stays
+  untouched on top of the glitch (it reads as a sticker on the ring, and the glitch as a break in the contour
+  alone), and a comet that freezes for the glitch (a stop reads as a hang).
+- This is not connecting: the colour is the state's green, not warning-mark; the speed is 30°/s against 225°/s,
+  7.5 times slower; under the comet lies a closed green contour, while connecting has only the grey track; a
+  tail of 180° is softer than 120°; the sign is green; glitches happen only while connected; and rest does not
+  start from a place of its own — it is the same comet that ran on and settled at 12, while K9 under the button
+  says Connected, with the timer.
+- Contrast: a contour at full accent-green-fg on bg is 15.3:1 in the dark theme, 6.67:1 in Light Neutral,
+  6.45:1 in Light Rose, 6.48:1 in Light Cyan; the comet's head matches it. A contour at 40% opacity (the first
+  drawing of Orbit) gave 1.9:1 in the light themes and 2.9:1 in the dark; 70% brought it up to 3.36–3.41:1, but
+  in the dark the comet on it was nearly lost.
+- The cost: the orbit runs continuously, the comet is rasterised once, and a tick is only a rotation of the
+  layer (the compositor, no raster); at 30°/s, on 160 that is about 41 px/s — a tick at 30 Hz (every other
+  vsync), and at 20 Hz a step of 2 px shows. A glitch is 3 repaints of the face per 6–9 s, and it starts on a
+  timer, not a ticker. The button is its own repaint boundary (RepaintBoundary).
+- With Reduce motion nothing moves: a plain green contour, no comet and no glitch (as approved). Turn the mode
+  on while connected and the comet goes at once, the contour standing at its full thickness.
+- Under focus (TV, a keyboard) and under the pointer, rest runs the same: the focus ring outside, the state
+  inside.
 
-## Power Comet: фокус на TV и с клавиатуры
+## Power Comet: focus on TV and from a keyboard
 
-- Кольцо F1 — токен focus, толщина --focus-width (2: на TV 2.5 dp, K32; с клавиатуры на desktop), 2 от края контура,
-  круглое, как сам контур. В любом состоянии одно и то же: кольцо фокуса снаружи, состояние — внутри.
-- Ничего не движется под фокусом: ни перелива рамки, ни глитча подписи, как у маскота (K32) — это та самая работа,
-  что этот режим убирает. Отвергнуто: подъём заливки на ступень, как у плитки (у кнопки нет заливки: внутри контура только bg, и фокус
-  читался бы как ещё одно состояние);
-  увеличение 1.05 (K32 его уже отверг).
-- D-pad стартует на кнопке, как на маскоте; ↓ — сервер в силе, → — полка, ↑ — навигация. Без фокуса кнопка в
-  покое без кольца (TV91, TV92).
+- The F1 ring is the focus token, at a thickness of --focus-width (2; on TV 2.5 dp, K32; from a keyboard on the
+  desktop), 2 out from the contour's edge, and round, like the contour itself. It is the same in every state:
+  the focus ring outside, the state inside.
+- Nothing moves under focus: no colour shift of a frame, and no glitch on a caption, as the mascot has (K32) —
+  that is the very work this mode takes away. Rejected: lifting the fill by a step, as a tile does (the button
+  has no fill: inside the contour there is only bg, and focus would read as one more state); a scale of 1.05
+  (K32 has already rejected it).
+- The D-pad starts on the button, as on the mascot; ↓ is the server in force, → is the shelf, ↑ is the
+  navigation. With no focus, the button at rest has no ring (TV91, TV92).
 
-## Кадры
+## The frames
 
-- Главная в режиме «Меньше анимации» с неподвижным маскотом (одобрены 2026-12-02, q66, B-0618): SS23–SS26 (simple), SP18–SP21
-  (advanced), SM31–SM34 (телефон), TV114–TV118 (TV, на TV ещё кадр без фокуса), TB26–TB29 (планшет), каждая в
-  ожидании, подключении, подключено и ошибке.
-- Power Comet с неподвижным логотипом (одобрены 2026-11-30, B-0579): SS19–SS22, SP14–SP17, SM27–SM30, TV87–TV92, TB20–TB23.
-- Комета вне режима (предложение B-0620): SM39–SM44 на телефоне — круг начат, круг идёт, Connected и закрывающий круг,
-  Импульс (контур вошёл, кольцо уходит), Error и отключение посреди круга; на карточке — живой образец, кадры круга и
-  каждого итога на 160 и 112, и покой подключено — Орбита со сбоем живым образцом и полосой (q77). Переподключение
-  вне режима (SS29, SP24, SM37, TV123, TB32) рисует бегущую комету.
-- Строка Reduce motion: NS16 (desktop), NM51 (телефон), TV93 (TV, D-pad на строке). Её описание «Still logo, power
-  button instead of the mascot» больше не верно — его перепишет копирайтер вместе с настройкой вида кнопки.
-- Неподвижный маскот — вариант F4 в ките (still) и в реплике: состояния маскота живут в F4, а приложение берёт вариант
-  оттуда. Power Comet — app-only, в расширении её нет.
+- Home in Reduce motion with the still mascot (approved 2026-12-02, q66, B-0618): SS23–SS26 (simple),
+  SP18–SP21 (advanced), SM31–SM34 (phone), TV114–TV118 (TV, and on TV a further frame with no focus),
+  TB26–TB29 (tablet), each in idle, connecting, connected and error.
+- Power Comet with the still wordmark (approved 2026-11-30, B-0579): SS19–SS22, SP14–SP17, SM27–SM30,
+  TV87–TV92, TB20–TB23.
+- The comet outside the mode (proposal B-0620): SM39–SM44 on the phone — a lap just started, a lap under way,
+  Connected and the closing lap, Arrival (the contour has come in, the ring is travelling out), Error, and a
+  disconnect in the middle of a lap; on the card, a live sample, frames of the lap and of each outcome at 160
+  and at 112, and connected at rest — «Orbit with a glitch» as a live sample and as a strip (q77).
+  Reconnecting outside the mode (SS29, SP24, SM37, TV123, TB32) draws the comet running.
+- The Reduce motion row: NS16 (desktop), NM51 (phone), TV93 (TV, the D-pad on the row). Its description «Still
+  logo, power button instead of the mascot» is no longer true — the copywriter will rewrite it together with
+  the setting for the button's look.
+- The still mascot is an F4 variant in the kit (still) and in the replica: the mascot's states live in F4, and
+  the app takes the variant from there. Power Comet is app-only; the extension does not have it.
 
-## Отвергнуто
+## Rejected
 
-- Шесть образов кнопки стояли рядом в карточке K41; человек выбрал Орбиту (2026-11-30, q30), K41 удалена. Почему
-  уступили остальные — по строке на каждый.
-- Плоский диск с кольцом и знаком-диском power_settings_circle (первый заход K40): человек — «дёшево», нужен вау; круг
-  в круге и делал его средним.
-- Призма — круглая F1 primary с хроматическим сдвигом: читается как ещё одна кнопка интерфейса, а не главный элемент.
-- Срез — диск, пойманный на кадре глитча: рядом с неподвижным логотипом второй срез спорит с ним, а разбитый на шесть
-  диск в ошибке читается как поломка отрисовки.
-- Визор — визор маскота без пса: пустой визор без пса выглядит недорисованным маскотом.
-- Кинескоп — экран CRT со строками развёртки: мелкая текстура строк на 1.33 стика и в светлых темах рябит.
-- Сигнал — диск power_settings_circle в двух кольцах: тот же диск со знаком, что человек отверг в первом заходе.
-- Режим, что ставит Power Comet вместо маскота (так было с 2026-11-30 по 2026-12-02): человек — режим должен только
-  останавливать, а вид кнопки выбирать отдельно; пользователь слабого устройства хочет маскота, а кто-то — Орбиту и
-  с анимацией.
-- Орбита, крутящаяся всегда (оборот 8 s): плавно — кадр на каждый vsync в покое, ровно то, что этот режим убирает;
-  ступенями по 32 на оборот — 4 кадра/с в покое, на стике ≈ 13 % времени на растр и до 33 ms ожидания нажатия. Это
-  отвергнуто для «Меньше анимации», где кнопка тогда стояла; вне режима idle подключено человек попросил сам (q76), и его
-  варианты с ценой — в разделе «Connected в покое».
-- Момент Connected, варианты q75, что уступили Импульсу (человек, 2026-12-02, q76): Замыкание — добег и зелёный обход
-  контура, два круга подряд, второй читается как повтор; Глитч — срезы контура и знака на приходе, рядом с неподвижным
-  знаком читаются как сбой отрисовки, а ступени спорят с q34; Хвост в контур — хвост наливается и замыкается в кольцо,
-  но жёлтый, переходящий в зелёный, на тонком контуре читается грязным цветом, а приход без отдельного акцента почти не
-  виден; Затухание (первый заход) — добег и контур за 200 ms, человек просил интереснее.
-- Покой подключено, варианты q76, что уступили Орбите со сбоем (человек, 2026-12-02, q77): Эхо — кольцо Импульса
-  раз в 5 s, продолжало приход, но вне кольца ничего не жило между эхами; Дыхание — контур 4 → 7 → 4 px за 4.8 s, не
-  стихает ни на миг и перерисовывает обводку непрерывно, а движения в нём мало; Сбой отдельно — только 180 ms жизни на
-  6–9 s, между ними кнопка мертва, и срез тонкого контура без кометы легче прочесть как сбой отрисовки; Орбита отдельно —
-  человек попросил добавить к ней сбой, а её контур в 40 % падал под 3:1 в светлых темах.
-- Idle подключено (q76), отвергнуто до показа: мерцание яркости контура (на тонкой линии читается как плохой контакт, а
-  не «всё хорошо»); поворот всего кольца или его разрыва (вращение — язык подключения); несколько колец сонаром за раз
-  (громко для главной, которая стоит часами); перелив brand-цветов по контуру (градиент в кольце отвергнут, B-0599);
-  дыхание прозрачностью вместо толщины (в светлых темах контур ниже 70 % падает под 3:1).
-- Комета, стоящая в покое и в ошибке (первый рисунок Орбиты): читалась как прогресс, застрявший на полпути.
-- Комета ступенями, 16 шагов по 22.5° за 1.6 s (первый рисунок подключения): человек (2026-11-30, q34) — 10 кадров/с
-  читаются дёргано и дёшево.
-- Лоадер F1 ступенями в режиме, steps(4), ≈ 9 кадров/с (q31): заменён 2026-11-30 плавным — по той же причине, что и
-  комета ступенями.
-- Комета в подключении — золотая, плавный оборот за 1.6 s (q34, одобрена и заменена в тот же день): человек
-  (2026-11-30, B-0599) велел убрать комету: в промежуточных состояниях кнопка просто жёлтая, и знак, и контур. Тогда
-  кнопка стояла только в «Меньше анимации», где плавная комета — кадр на vsync; вне режима комета вернулась (B-0620).
-- Подключено, что сменяет комету сразу (так было до B-0599): комета мелькала долю секунды, и её заменяло кольцо —
-  рывок. Теперь круг добегает (B-0620).
-- Комета B-0620: хвост без затухания, сплошная дуга (читается как прогресс «треть готова» — измерения, которого нет);
-  голова-точка шире контура в поясе bg (прежний рисунок: второй элемент на кнопке); хвост по t² (яркой оставалась
-  только голова, на 3 px контура комета терялась); хвост 180° (полкруга — уже не
-  комета, а кольцо) и 90° (на 112 направление читается хуже); круг ступенями (отвергнут в q34); закрывающий круг с
-  кривой sharedCurve (скачок скорости в момент Connected) и с постоянным временем (короткий остаток полз бы, длинный
-  летел); закрывающий круг, что заливает контур за головой (хвост пришлось бы прыжком привязать к 12 часам; заливка
-  читается как процент, которого у ядра нет); K9, ждущий конца круга (до 0.5 s держит статус ради украшения, а трей и
-  уведомление уже говорят Connected); комета, что добегает и на Error (круг до старта значит успех) или бежит к разрыву
-  и «ломается» там (держит ошибку ради театра); комета розовая на ошибке (второй цвет кометы).
-- Кольцо подключено в четыре brand-цвета, конический градиент blue → green → gold → pink: человек (2026-11-30, B-0599) —
-  «a gradient in the ring is LLM-smell»; подключено — простой зелёный контур.
-- Свечение под знаком — радиальный градиент accent-bg-* состояния, гаснущий к bg: человек (2026-11-30, B-0599) — под
-  знаком тоже без градиента, ни в одном состоянии.
-- Стеклянный диск и неон размытием: без размытия подложки стекло — плоский серый круг, а размытия в системе нет и на
-  стике оно дороже всего.
+- Six looks for the button stood side by side on card K41; the person chose Orbit (2026-11-30, q30), and K41
+  was removed. Why the others lost is one line each.
+- A flat disc with a ring and a disc-shaped sign, power_settings_circle (K40's first pass): the person —
+  «cheap», and a wow was wanted; a circle inside a circle is what made it ordinary.
+- A prism — a round F1 primary with a chromatic shift: it reads as one more button of the interface, not as
+  the main element.
+- A slice — a disc caught on a frame of the glitch: next to the still wordmark a second slice argues with it,
+  and a disc broken into six on an error reads as a failure of drawing.
+- A visor — the mascot's visor with no dog: an empty visor with no dog looks like a mascot left unfinished.
+- A CRT — a CRT screen with scan lines: a fine texture of lines shimmers at the stick's 1.33, and in the light
+  themes.
+- A signal — a power_settings_circle disc inside two rings: the same disc and sign the person rejected on the
+  first pass.
+- A mode that puts Power Comet in place of the mascot (that is how it was from 2026-11-30 to 2026-12-02): the
+  person — the mode should only stop, and the button's look should be chosen apart; someone on a weak device
+  wants the mascot, and someone else wants Orbit, animation included.
+- An orbit that spins the whole time (a turn of 8 s): smoothly, that is a frame on every vsync while at rest,
+  exactly what this mode takes away; in steps of 32 per turn, 4 frames a second at rest, on the stick about
+  13% of the time in raster and up to 33 ms of wait on a press. This was rejected for Reduce motion, where the
+  button then stood still; outside the mode the person asked for a connected idle (q76), and the variants,
+  with what they cost, are in «Connected at rest».
+- The moment of Connected, the q75 variants that lost to Arrival (the person, 2026-12-02, q76): Closing — the
+  run-on, then a green pass around the contour, two laps in a row, and the second reads as a repeat; Glitch —
+  slices of the contour and the sign as it lands, and next to a still sign they read as a drawing fault,
+  while the steps argue with q34; Tail into the contour — the tail fills in and closes into a ring, but yellow
+  turning green reads as a dirty colour on a thin contour, and a landing with no accent of its own barely
+  shows; Fade (the first pass) — the run-on and the contour over 200 ms, and the person asked for something
+  more interesting.
+- Connected at rest, the q76 variants that lost to «Orbit with a glitch» (the person, 2026-12-02, q77): Echo —
+  Arrival's ring once every 5 s; it kept Arrival going, but outside the ring nothing lived between the
+  echoes; Breathing — the contour from 4 to 7 to 4 px over 4.8 s, it never settles for a moment and it
+  repaints the stroke continuously, and there is little motion in it; Glitch on its own — only 180 ms of life
+  per 6–9 s, and between them the button is dead, and a slice through a thin contour with no comet is easier
+  to read as a drawing fault; Orbit on its own — the person asked for a glitch added to it, and its contour at
+  40% fell under 3:1 in the light themes.
+- A connected idle (q76), rejected before it was shown: the contour's brightness flickering (on a thin line it
+  reads as a bad contact, not as «all is well»); rotating the whole ring, or its break (rotation is
+  connecting's language); several rings at once, like sonar (too loud for a Home that stands for hours); brand
+  colours shifting along the contour (a gradient in the ring was rejected, B-0599); breathing by opacity
+  instead of by thickness (in the light themes a contour under 70% falls under 3:1).
+- A comet that stands still at idle and on an error (Orbit's first drawing): it read as progress stuck halfway.
+- A comet in steps, 16 steps of 22.5° over 1.6 s (the first drawing of connecting): the person (2026-11-30,
+  q34) — 10 frames a second reads as jerky and cheap.
+- An F1 loader in steps, in the mode, steps(4), about 9 frames a second (q31): replaced on 2026-11-30 by a
+  smooth one, for the same reason as the comet in steps.
+- The comet while connecting — gold, a smooth turn in 1.6 s (q34, approved and replaced the same day): the
+  person (2026-11-30, B-0599) said to take the comet out: in the in-between states the button is simply yellow,
+  both the sign and the contour. The button then stood only in Reduce motion, where a smooth comet is a frame
+  on every vsync; outside the mode the comet came back (B-0620).
+- Connected replacing the comet at once (that is how it was before B-0599): the comet flashed for a fraction of
+  a second, and a ring took its place — a jerk. Now the lap runs on to the end (B-0620).
+- The B-0620 comet: a tail with no fade, a solid arc (it reads as progress, «a third done» — a reading the core
+  does not have); a dot of a head wider than the contour, in a belt of bg (the earlier drawing: a second
+  element on the button); a tail by t² (only the head stayed bright, and on a contour of 3 px the comet was
+  lost); a tail of 180° (half a circle is no longer a comet, it is a ring) and of 90° (at 112 the direction
+  reads worse); a lap in steps (rejected in q34); a closing lap on the sharedCurve (a jump in speed at the
+  moment of Connected) and one with a fixed time (a short remainder would crawl, a long one would fly); a
+  closing lap that fills the contour in behind the head (the tail would have to jump to bind itself to 12
+  o'clock; a fill reads as a percentage, which the core does not have); K9 waiting for the end of the lap (up
+  to 0.5 s holding a status back for the sake of a flourish, while the tray and the notification already say
+  Connected); a comet that runs on to the end on Error too (running on to the start means success) or runs to
+  the break and «breaks» there (holding the error for the theatre); a pink comet on an error (a second colour
+  of comet).
+- Connected as a ring in the four brand colours, a conic gradient blue → green → gold → pink: the person
+  (2026-11-30, B-0599) — «a gradient in the ring is LLM-smell»; connected is a plain green contour.
+- A glow under the sign — a radial gradient of the state's accent-bg-*, fading out to bg: the person
+  (2026-11-30, B-0599) — under the sign, no gradient either, in any state.
+- A glass disc, and neon by blur: with no blur of what is behind it, glass is a flat grey circle, and the
+  system has no blur — on the stick it is the most expensive thing of all.

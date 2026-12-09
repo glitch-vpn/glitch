@@ -103,27 +103,27 @@ XP.specs.K33 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={['Home · части · TV']}
+        columns={['Home · parts · TV']}
         labelWidth={150}
         align="start"
         rows={[
           { label: 'hero · connected', cells: [<TvZoom><div style={{ height: TV_BOX.height, display: 'flex' }}><TvHero state="connected" /></div></TvZoom>] },
-          tvMainCell('полка · focus Example VPN', <TvShelf focus="Example VPN" />),
-          tvMainCell('полка · 10 подписок, у начала', <TvShelf tiles={TV_MANY_TILES} />),
-          tvMainCell('полка · 10 подписок, focus в середине', <TvShelf tiles={TV_MANY_TILES} focus="Mug VPN" />),
-          tvMainCell('полка · 10 подписок, focus в конце', <TvShelf tiles={TV_MANY_TILES} focus="Northern Lights Secure Network" open="Northern Lights Secure Network" />),
-          tvMainCell('полка · свёрнута в полосу (D-pad в списке)', <TvShelfStrip open="Example VPN" />),
-          tvMainCell('голова · длинное имя', <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />),
-          tvMainCell('голова · подписка', <TvPaneHead name="Example VPN" facts={<SubscriptionFacts />} />),
-          tvMainCell('действия · Ping all идёт', <TvPoolPane name="Example VPN" facts={<SubscriptionFacts />} columns={false} auto={{}} focus="ping" busy="ping" end />),
-          tvMainCell('свой сервер · долгий OK, меню у строки', <div style={{ position: 'relative', paddingTop: 128 }}><TvServerRow {...TV_OWN_SERVERS[1]} focus="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} /></div>),
-          tvMainCell('провайдер · долгий OK на плитке, меню под ней', <div style={{ height: 190 }}><TvShelf focus="SpeedyVPN" open="SpeedyVPN" menuAt="SpeedyVPN" menu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Details" left={0} />} /></div>),
-          tvMainCell('строка · ★ контур и заливка', <><TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" /><TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="star" /></>),
-          tvMainCell('Auto провайдера · закреплён, фокус', <TvAutoRow focused selected />),
-          tvMainCell('страны развёрнуты · D-pad в столбце', <TvListArea countryFocus="Germany" inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
-          tvMainCell('страны свёрнуты · D-pad в серверах', <TvListArea collapsed inView="Netherlands"><TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} /></TvListArea>, TV_MAIN + 16, 300),
-          tvMainCell('список без фокуса · пинг у края, слот ★', <TvListArea inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
-          tvMainCell('конец списка · последняя строка, затухания нет', <TvListArea collapsed inView="Türkiye" end><TvServerList countries={[TV_LAST_COUNTRY]} focus={{ row: 'Ankara 2' }} end /></TvListArea>, TV_MAIN + 16, 300),
+          tvMainCell('shelf · focus Example VPN', <TvShelf focus="Example VPN" />),
+          tvMainCell('shelf · 10 subs, at the start', <TvShelf tiles={TV_MANY_TILES} />),
+          tvMainCell('shelf · 10 subs, focus in middle', <TvShelf tiles={TV_MANY_TILES} focus="Mug VPN" />),
+          tvMainCell('shelf · 10 subs, focus at end', <TvShelf tiles={TV_MANY_TILES} focus="Northern Lights Secure Network" open="Northern Lights Secure Network" />),
+          tvMainCell('shelf · collapsed strip (D-pad in list)', <TvShelfStrip open="Example VPN" />),
+          tvMainCell('head · long name', <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />),
+          tvMainCell('head · sub', <TvPaneHead name="Example VPN" facts={<SubscriptionFacts />} />),
+          tvMainCell('actions · Ping all runs', <TvPoolPane name="Example VPN" facts={<SubscriptionFacts />} columns={false} auto={{}} focus="ping" busy="ping" end />),
+          tvMainCell('own server · long OK, menu at row', <div style={{ position: 'relative', paddingTop: 128 }}><TvServerRow {...TV_OWN_SERVERS[1]} focus="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} /></div>),
+          tvMainCell('provider · long OK on tile, menu under it', <div style={{ height: 190 }}><TvShelf focus="SpeedyVPN" open="SpeedyVPN" menuAt="SpeedyVPN" menu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Details" left={0} />} /></div>),
+          tvMainCell('row · ★ outline and fill', <><TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" /><TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="star" /></>),
+          tvMainCell('provider Auto · pinned, focus', <TvAutoRow focused selected />),
+          tvMainCell('countries open · D-pad in column', <TvListArea countryFocus="Germany" inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
+          tvMainCell('countries shut · D-pad in servers', <TvListArea collapsed inView="Netherlands"><TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} /></TvListArea>, TV_MAIN + 16, 300),
+          tvMainCell('list unfocused · ping at edge, ★ slot', <TvListArea inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
+          tvMainCell('list end · last row, no fade', <TvListArea collapsed inView="Türkiye" end><TvServerList countries={[TV_LAST_COUNTRY]} focus={{ row: 'Ankara 2' }} end /></TvListArea>, TV_MAIN + 16, 300),
         ]}
       />
     </div>

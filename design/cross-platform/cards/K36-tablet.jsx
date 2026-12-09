@@ -19,13 +19,13 @@ function TabletDiagram() {
   return (
     <div style={{ position: 'relative', width: TABLET.width * k, height: TABLET.height * k, background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)', borderRadius: 8, overflow: 'hidden' }}>
       {box({ left: 0, right: 0, top: 0, height: TABLET_STATUS * k, border: 'none', background: 'var(--surface)' }, '')}
-      {box({ left, width: g.lead * k, top, height: band }, 'логотип по центру')}
-      {box({ left: mainLeft, right: left, top, height: band }, 'F5 сверху · Add, QR, колокольчик')}
-      {box({ left, width: g.lead * k, top: body, bottom }, 'lead 320\nhero: маскот D 217 и статус')}
-      {box({ left: mainLeft, right: left, top: body, height: 72 * k }, 'полка, плитки 152 × 72, свайп')}
-      {box({ left: mainLeft, right: left, top: body + (72 + 16) * k, height: 56 * k }, 'голова: имя, Update, Ping all, ⋮')}
-      {box({ left: mainLeft, width: 200 * k, top: body + (72 + 16 + 56 + 12) * k, bottom }, 'страны\n200')}
-      {box({ left: mainLeft + 216 * k, right: left, top: body + (72 + 16 + 56 + 12) * k, bottom }, 'серверы, строки 56\nсвой скролл')}
+      {box({ left, width: g.lead * k, top, height: band }, 'logo centred')}
+      {box({ left: mainLeft, right: left, top, height: band }, 'F5 on top · Add, QR, bell')}
+      {box({ left, width: g.lead * k, top: body, bottom }, 'lead 320\nhero: mascot D 217, status')}
+      {box({ left: mainLeft, right: left, top: body, height: 72 * k }, 'shelf, tiles 152 × 72, swipe')}
+      {box({ left: mainLeft, right: left, top: body + (72 + 16) * k, height: 56 * k }, 'head: name, Update, Ping all, ⋮')}
+      {box({ left: mainLeft, width: 200 * k, top: body + (72 + 16 + 56 + 12) * k, bottom }, 'nation\n200')}
+      {box({ left: mainLeft + 216 * k, right: left, top: body + (72 + 16 + 56 + 12) * k, bottom }, 'servers, rows 56\nown scroll')}
       <span style={{ ...SPEC_CAPTION, position: 'absolute', left: 4, top: TABLET_STATUS * k + 2 }}>24</span>
     </div>
   );
@@ -47,15 +47,15 @@ const SPECIMEN_ROW = { flag: 'nl', protocol: { transport: 'vless', network: 'xht
 XP.specs.K36 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="альбомный 1280 × 800 dp, в 0.4: lead 320 и main 888, системные полосы 24">
+      <Specimen caption="landscape 1280 × 800 dp, at 0.4: lead 320 and main 888, system bars 24">
         <TabletDiagram />
       </Specimen>
       <SpecGrid
-        columns={['части · планшет, касание 1:1']}
+        columns={['parts · tablet, touch 1:1']}
         labelWidth={150}
         align="start"
         rows={[
-          tabletCell('плитки · покой, hover, pressed, открыта и в силе', (
+          tabletCell('tiles · rest, hover, pressed, open, in force', (
             <div style={{ display: 'flex', gap: 12 }}>
               <TvTile tile={TV_TILES[3]} />
               <TvTile tile={TV_TILES[4]} look="hover" />
@@ -63,15 +63,15 @@ XP.specs.K36 = () => (
               <TvTile tile={TV_TILES[2]} look="open" selected />
             </div>
           ), 680),
-          tabletCell('строка · покой и избранное', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 2" ping={94} favourite />),
-          tabletCell('строка · покой', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} />),
-          tabletCell('строка · hover', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} state="hover" />),
-          tabletCell('строка · pressed', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} state="pressed" />),
-          tabletCell('строка · выбрана и подключена', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 1" ping={87} selected connected />),
-          tabletCell('строка · пинг одного', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} pinging />),
-          tabletCell('голова · ⋮ провайдера', <TabletHead name="Example VPN" facts={<SubscriptionFacts />} />, 760),
-          tabletCell('страны · в виде, покой', <TvCountryColumn countries={TV_COUNTRIES} more={[]} inView="Germany" />, 216),
-          tabletCell('разделы Settings', <TvSectionList sections={TABLET_SECTIONS} active="interface" />, 336),
+          tabletCell('row · rest and favourite', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 2" ping={94} favourite />),
+          tabletCell('row · rest', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} />),
+          tabletCell('row · hover', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} state="hover" />),
+          tabletCell('row · pressed', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} state="pressed" />),
+          tabletCell('row · selected and connected', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 1" ping={87} selected connected />),
+          tabletCell('row · pinging one', <TvServerRow {...SPECIMEN_ROW} name="Amsterdam 3" ping={112} pinging />),
+          tabletCell('head · provider ⋮', <TabletHead name="Example VPN" facts={<SubscriptionFacts />} />, 760),
+          tabletCell('nation · in view, rest', <TvCountryColumn countries={TV_COUNTRIES} more={[]} inView="Germany" />, 216),
+          tabletCell('Settings list', <TvSectionList sections={TABLET_SECTIONS} active="interface" />, 336),
         ]}
       />
     </div>

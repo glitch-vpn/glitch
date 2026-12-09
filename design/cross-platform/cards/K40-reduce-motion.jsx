@@ -18,7 +18,7 @@ function ReduceMotionOn({ children }) {
 // state after that many 16.67 ms steps from the seed. Seed 3 is the one the top bar's logo runs on (LogoText), so the
 // still is a moment of the same wordmark. `slices` are the bands as the frame draws them — y and height as parts of
 // the artwork's height, the shift in logical px at the logo's 16.4 — so the app can draw the frame from these numbers;
-// the picker (design/logo-stills.html, «Копировать числа») gives them for any step.
+// the picker (design/logo-stills.html, «Copy numbers») gives them for any step.
 // The app's copy of these numbers is GlitchWordmark._heldFrame in lib/app/shell/glitch_wordmark.dart.
 const LOGO_STILL_SEED = 3;
 const LOGO_STILL = {
@@ -86,7 +86,7 @@ function OrbitRing({ inset = 0, width, background }) {
 // tail's end to the head), the contour's width, in warning-mark, over the idle track. A lap starts with the head at
 // twelve and the tail grows out of it. On Connected the comet runs on to twelve in closeMs × (the arc left) / 360 along
 // `closeCurve`, whose first slope is the lap's own speed (0.075 / 0.4 = 300 / 1600: no jolt), so it speeds up and lands
-// at twelve; there Импульс (ARRIVAL) plays. On an error or a disconnect the comet stops where it is and fades over
+// at twelve; there Arrival (ARRIVAL) plays. On an error or a disconnect the comet stops where it is and fades over
 // `fadeMs` while the new state comes in. `at` is the head's place in a still frame of a running lap. Under Reduce motion
 // none of this runs: the closed yellow contour stands.
 const COMET = { lapMs: 1600, length: 120, closeMs: 300, closeCurve: [0.4, 0.075, 0.2, 1], fadeMs: 200, at: 250 };
@@ -121,7 +121,7 @@ function cometClosing(from, ms) {
   return { head: from.head + travelled, tail: Math.min(COMET.length, from.tail + travelled) };
 }
 
-// Импульс, the moment of Connected (the person, 2026-12-02, q76): the comet lands at twelve, the green contour and sign
+// Arrival, the moment of Connected (the person, 2026-12-02, q76): the comet lands at twelve, the green contour and sign
 // come in over `inMs` (ease) as it fades, and one flat 2 px ring in the contour's colour moves `grow` px out from the
 // contour, fading from `alpha` to 0 over `pulseMs` (ease-out). `moment(from, after)` is the pose `after` ms past
 // Connected, null once it is over; `total(from)` its length, at most 700 ms.
@@ -144,15 +144,15 @@ const ARRIVAL = {
   },
 };
 
-// ── Connected at rest, outside Reduce motion: Орбита со сбоем (B-0620, the person, 2026-12-02, q77: «Орбита», with
-// «Объединил бы орбиту и сбой») ──
+// ── Connected at rest, outside Reduce motion: Orbit with a glitch (B-0620, the person, 2026-12-02, q77: «Orbit», with
+// «I'd join the orbit and the glitch») ──
 // The comet that landed at twelve runs on in the contour's green, a lap in `lapMs`, its tail `length` degrees, while the
 // contour under it narrows over `inMs` (ease) to the track's line — 2 px down the middle of the band, still in full
 // accent-green-fg, so it holds the state's own contrast on bg in every theme and the 4 px comet stands out of it by width
 // and its round head. Every 6–9 s the whole face — contour, sign and comet together — plays the brand's glitch for three steps of
 // `stepMs` (GLITCH_STEPS: slices and the brand-pink and brand-blue channels), and the comet keeps running through it.
 // The app draws each gap at random between 6 and 9 s; the card plays `gaps` in turn so a still frame is repeatable.
-// `pose(ms)` is the pose `ms` into the state at rest, from where Импульс ended; under Reduce motion it never runs: the
+// `pose(ms)` is the pose `ms` into the state at rest, from where Arrival ended; under Reduce motion it never runs: the
 // plain green contour stands. `narrow` (0–1) takes the contour from its width to the track's; `green` paints the comet in
 // the state's contour colour.
 const GLITCH_STEPS = [
@@ -161,7 +161,7 @@ const GLITCH_STEPS = [
   { split: 1, bands: [[0, 70, 0], [70, 80, -1], [80, 100, 0]] },
 ];
 const CONNECTED_IDLE = {
-  name: 'Орбита со сбоем',
+  name: 'Orbit with a glitch',
   lapMs: 12000,
   length: 180,
   inMs: 1200,
@@ -209,7 +209,7 @@ function RunningComet({ disc, ring }) {
 }
 
 // One moment of the comet's motion, for a still frame: the comet at `head` and `tail` at `comet` alpha, and, once the
-// state has moved on from `from`, the new state's contour and sign `mix` of the way in; past Connected, Импульс's ring
+// state has moved on from `from`, the new state's contour and sign `mix` of the way in; past Connected, Arrival's ring
 // (`pulse`) and a moment of the idle at rest (CONNECTED_IDLE: `narrow`, `green`, `glitch`).
 const CometPose = React.createContext(null);
 function CometPoseOn({ pose, children }) {
@@ -299,7 +299,7 @@ const POWER_STATE_NAMES = ['idle', 'connecting', 'connected', 'error'];
 // The still wordmark at 1:1 on the top bar's surface, and four times larger to read its slices.
 function LogoStillSpecimen() {
   return (
-    <Specimen caption={`seed ${LOGO_STILL_SEED}, шаг ${LOGO_STILL.step} (${LOGO_STILL.seconds} s от старта) · 1× и 4×`}>
+    <Specimen caption={`seed ${LOGO_STILL_SEED}, step ${LOGO_STILL.step} (${LOGO_STILL.seconds} s in) · 1× and 4×`}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 32, padding: '8px 16px', background: 'var(--surface)', borderRadius: 'var(--round-control)' }}>
         <div style={{ height: 40, display: 'flex', alignItems: 'center', padding: '0 4px' }}>
           <LogoStill />
@@ -324,7 +324,7 @@ const withStatus = (button, status, gap = 'var(--spacing-lg)') => (
 // The still mascot's columns: the four states and Home with no servers, where the mascot stands at rest at 60 % and is
 // not pressable (and on the TV takes no focus).
 const STILL_STATES = [...POWER_STATES, 'empty'];
-const STILL_STATE_NAMES = [...POWER_STATE_NAMES, 'серверов нет'];
+const STILL_STATE_NAMES = [...POWER_STATE_NAMES, 'no servers'];
 const mascotState = (s) => (s === 'empty' ? 'disconnected' : s);
 
 const stillMascot = (s, width = 217, extra = null) => <ConnectBtn state={mascotState(s)} width={width} dimmed={s === 'empty'} still {...extra} />;
@@ -349,26 +349,26 @@ const tvCell = (state, focus) => (
 
 XP.specs.K40 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Неподвижный логотип — кадр глитча того же логотипа, seed 3; выбор кадра — страница «Неподвижный логотип»</span>
+    <span style={SPEC_HEAD}>Still wordmark — one glitch frame of the same logo, seed 3; pick it on «Still wordmark»</span>
     <LogoStillSpecimen />
-    <span style={SPEC_HEAD}>Неподвижный маскот — F4 still на каждой оболочке, в каждом состоянии; состояние читается словом в визоре или четырьмя полосами, без движения и без цвета</span>
+    <span style={SPEC_HEAD}>Still mascot — F4 still on every shell, every state; the state is a word in the visor or four bars, no motion, no colour</span>
     <SpecGrid
       columns={STILL_STATE_NAMES}
       labelWidth={128}
       align="start"
       gap="16px 16px"
       rows={[
-        { label: 'телефон · D 217', cells: STILL_STATES.map((s) => powerCell(withStatus(stillMascot(s), stillStatus(s, <ConnectionStatus layout="mobile" state={s} />)), undefined, STILL_PAD)) },
+        { label: 'phone · D 217', cells: STILL_STATES.map((s) => powerCell(withStatus(stillMascot(s), stillStatus(s, <ConnectionStatus layout="mobile" state={s} />)), undefined, STILL_PAD)) },
         { label: 'desktop simple · D 217', cells: STILL_STATES.map((s) => powerCell(withStatus(stillMascot(s), stillStatus(s, <ConnectionStatus state={s} />)), 'desktop', STILL_PAD)) },
-        { label: 'desktop advanced · D 151.9, под ним детали K5', cells: STILL_STATES.map((s) => powerCell(stillMascot(s, 151.9), 'desktop', STILL_PAD)) },
-        { label: 'TV · D 140 × 1.25, в фокусе', cells: STILL_STATES.map((s) => tvStillCell(s, true)) },
-        { label: 'TV · без фокуса', cells: STILL_STATES.map((s) => tvStillCell(s, false)) },
-        { label: 'планшет · D 217, статус TV', cells: STILL_STATES.map((s) => powerCell(withStatus(stillMascot(s), stillStatus(s, <TvHeroStatus state={s} width={TV_LEAD} />)), undefined, STILL_PAD)) },
-        { label: 'desktop · курсор', cells: STILL_STATES.map((s) => (s === 'connecting' || s === 'empty' ? null : powerCell(stillMascot(s, 217, { hover: true }), 'desktop', STILL_PAD))) },
-        { label: 'desktop · фокус клавиатуры', cells: STILL_STATES.map((s) => (s === 'empty' ? null : powerCell(stillMascot(s, 217, { focus: true }), 'desktop', STILL_PAD))) },
+        { label: 'desktop advanced · D 151.9, K5 under it', cells: STILL_STATES.map((s) => powerCell(stillMascot(s, 151.9), 'desktop', STILL_PAD)) },
+        { label: 'TV · D 140 × 1.25, in focus', cells: STILL_STATES.map((s) => tvStillCell(s, true)) },
+        { label: 'TV · no focus', cells: STILL_STATES.map((s) => tvStillCell(s, false)) },
+        { label: 'tablet · D 217, TV status', cells: STILL_STATES.map((s) => powerCell(withStatus(stillMascot(s), stillStatus(s, <TvHeroStatus state={s} width={TV_LEAD} />)), undefined, STILL_PAD)) },
+        { label: 'desktop · cursor', cells: STILL_STATES.map((s) => (s === 'connecting' || s === 'empty' ? null : powerCell(stillMascot(s, 217, { hover: true }), 'desktop', STILL_PAD))) },
+        { label: 'desktop · keyboard focus', cells: STILL_STATES.map((s) => (s === 'empty' ? null : powerCell(stillMascot(s, 217, { focus: true }), 'desktop', STILL_PAD))) },
       ]}
     />
-    <span style={SPEC_HEAD}>Power Comet («Орбита») — свой вид Connect, режим её больше не включает (B-0618); выбирается настройкой (K43). Четыре состояния и статус под ней; плоский контур и знак в цвете состояния; здесь — с «Меньше анимации», где ничего не движется, а подключение — закрытый жёлтый контур; комета вне режима — ниже</span>
+    <span style={SPEC_HEAD}>Power Comet («Orbit») — a Connect look of its own; the mode no longer enables it (B-0618), a setting does (K43). Four states, status under it; flat contour and sign in the state colour; here on Reduce motion: nothing moves, connecting is a closed yellow contour; comet off-mode is below</span>
     <ReduceMotionOn>
     <SpecGrid
       columns={POWER_STATE_NAMES}
@@ -376,14 +376,14 @@ XP.specs.K40 = () => (
       align="start"
       gap="16px 24px"
       rows={[
-        { label: 'телефон · 160', cells: POWER_STATES.map((s) => powerCell(withStatus(<PowerBtn state={s} />, <ConnectionStatus layout="mobile" state={s} />))) },
+        { label: 'phone · 160', cells: POWER_STATES.map((s) => powerCell(withStatus(<PowerBtn state={s} />, <ConnectionStatus layout="mobile" state={s} />))) },
         { label: 'desktop simple · 160', cells: POWER_STATES.map((s) => powerCell(withStatus(<PowerBtn state={s} />, <ConnectionStatus state={s} />), 'desktop')) },
-        { label: 'desktop advanced · 112, под ней детали K5', cells: POWER_STATES.map((s) => powerCell(<PowerBtn state={s} size="medium" />, 'desktop')) },
-        { label: 'TV · 112 × 1.25, в фокусе', cells: POWER_STATES.map((s) => tvCell(s, true)) },
-        { label: 'TV · без фокуса', cells: POWER_STATES.map((s) => tvCell(s, false)) },
-        { label: 'планшет · 160, статус TV', cells: POWER_STATES.map((s) => powerCell(withStatus(<PowerBtn state={s} />, <TvHeroStatus state={s} width={TV_LEAD} />))) },
-        { label: 'desktop · курсор', cells: POWER_STATES.map((s) => (s === 'connecting' ? null : powerCell(<PowerBtn state={s} hover />, 'desktop'))) },
-        { label: 'desktop · фокус клавиатуры', cells: POWER_STATES.map((s) => powerCell(<PowerBtn state={s} focus />, 'desktop')) },
+        { label: 'desktop advanced · 112, K5 under it', cells: POWER_STATES.map((s) => powerCell(<PowerBtn state={s} size="medium" />, 'desktop')) },
+        { label: 'TV · 112 × 1.25, in focus', cells: POWER_STATES.map((s) => tvCell(s, true)) },
+        { label: 'TV · no focus', cells: POWER_STATES.map((s) => tvCell(s, false)) },
+        { label: 'tablet · 160, TV status', cells: POWER_STATES.map((s) => powerCell(withStatus(<PowerBtn state={s} />, <TvHeroStatus state={s} width={TV_LEAD} />))) },
+        { label: 'desktop · cursor', cells: POWER_STATES.map((s) => (s === 'connecting' ? null : powerCell(<PowerBtn state={s} hover />, 'desktop'))) },
+        { label: 'desktop · keyboard focus', cells: POWER_STATES.map((s) => powerCell(<PowerBtn state={s} focus />, 'desktop')) },
       ]}
     />
     </ReduceMotionOn>

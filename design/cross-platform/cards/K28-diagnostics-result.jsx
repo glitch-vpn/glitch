@@ -59,29 +59,29 @@ XP.specs.K28 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <Specimen caption={`сводка · drawer ${DRAWER_INNER}`}>
+        <Specimen caption={`summary · drawer ${DRAWER_INNER}`}>
           {desktopSupportStage(DRAWER_INNER + 32, <DiagnosticsSummary answering={28} checked={30} failures={failureCounts(DONE_ROWS)} />)}
         </Specimen>
-        <Specimen caption="сводка · без отказов">
+        <Specimen caption="summary · no failures">
           {desktopSupportStage(DRAWER_INNER + 32, <DiagnosticsSummary answering={30} checked={30} />)}
         </Specimen>
-        <Specimen caption="сводка · прогон остановлен на 12 из 30">
+        <Specimen caption="summary · the run stopped at 12 of 30">
           {desktopSupportStage(DRAWER_INNER + 32, <DiagnosticsSummary answering={11} checked={12} total={30} failures={[{ kind: 'Timed out', count: 1 }]} />)}
         </Specimen>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <Specimen caption={`действия · desktop ${DRAWER_INNER} · провайдер задал support-url`}>
+        <Specimen caption={`actions · desktop ${DRAWER_INNER} · the provider set a support-url`}>
           {desktopSupportStage(DRAWER_INNER + 32, <DiagnosticsActions supportUrl />)}
         </Specimen>
-        <Specimen caption={`действия · desktop ${DRAWER_INNER} · без support-url`}>
+        <Specimen caption={`actions · desktop ${DRAWER_INNER} · no support-url`}>
           {desktopSupportStage(DRAWER_INNER + 32, <DiagnosticsActions />)}
         </Specimen>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <Specimen caption={`действия · телефон ${SHEET_INNER} · с support-url`}>
+        <Specimen caption={`actions · phone ${SHEET_INNER} · with a support-url`}>
           {supportStage(SHEET_INNER + 32, <DiagnosticsActions form="phone" supportUrl />)}
         </Specimen>
-        <Specimen caption={`действия · телефон ${SHEET_INNER}`}>
+        <Specimen caption={`actions · phone ${SHEET_INNER}`}>
           {supportStage(SHEET_INNER + 32, <DiagnosticsActions form="phone" />)}
         </Specimen>
       </div>

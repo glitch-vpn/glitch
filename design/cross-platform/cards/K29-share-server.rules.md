@@ -1,26 +1,18 @@
-# K29 · Поделиться своим сервером — правила под карточкой
+# K29 · Share a server of your own — the rules under the card
 
-## Где
+## Where
 
-- Share в опциях своего сервера (F18; K11, K12): на десктопе в ⋮ строки, на телефоне — долгим нажатием на строку. В
-  simple и на телефоне меняет список серверов на «Share» с ← в том же дровере F12 или шторке F6 без × (SS5, SM5); в
-  advanced ⋮ строки таблицы открывает дровер «Share» без ← (SP3).
-- Только свои серверы: в опциях сервера провайдера Share нет, их ссылок приложение не отдаёт.
+- Share is in a server of your own's options (F18; K11, K12): on the desktop in the row's ⋮, on the phone by a long press on the row. In simple and on the phone it replaces the server list with «Share», with ←, in the same F12 drawer or F6 sheet, without × (SS5, SM5); in advanced the table row's ⋮ opens a «Share» drawer without ← (SP3).
+- Only servers of your own: a provider's server has no Share, and the app does not hand out their links.
 
-## Содержимое
+## What it holds
 
-- QR-код 240 по центру колонки: тёмные модули на светлой подложке в каждой теме (--qr-ink, --qr-paper — производные от
-  токенов, объявлены по [data-theme] рядом с переменными маскота), тихая зона 20, радиус 12, кольцо border.
-- Через 24 — один блок F19: строка-значение «Server» — имя body-s fg и через 8 протокол K8; под ней строка-значение с
-  текстом, из которого сервер добавлен, целиком code-s fg, с переносом по токенам, без обрезки.
-- Подпись строки — по тому, что хранится: «Link» у ссылки, «Config» у конфига (сервер AmneziaWG или WireGuard,
-  добавленный конфигом); строки конфига сохраняются. Что хранится — конфиг или ссылка — говорит парсер.
-- Два icon-btn 32 через 8 (28 на десктопе) стоят в правом конце строки подписи, над текстом, — строка подписи берёт их
-  высоту, — а текст занимает всю ширину строки: copy — копия подтверждается самой кнопкой (F1 «скопировано»), без тоста;
-  share — отдаёт текст системному «Поделиться».
+- A QR code, 240, centred in the column: dark modules on a light ground in every theme (--qr-ink, --qr-paper — derived from the tokens, declared per [data-theme] beside the mascot's variables), a quiet zone of 20, radius 12, a border ring.
+- 24 under it, one F19 block: a value row «Server» — the name in body-s fg and, 8 along, the K8 protocol; under it a value row with the text the server was added from, in full, code-s fg, wrapping at tokens, never cut.
+- The row's label follows what is stored: «Link» for a link, «Config» for a config (an AmneziaWG or WireGuard server added as a config); the config's lines are kept. The parser says which is stored.
+- Two icon-btn 32, 8 apart (28 on the desktop), stand at the right end of the label row, above the text — the label row takes their height — and the text takes the row's whole width: copy confirms itself on the button (F1 «copied»), with no toast; share hands the text to the system's share sheet.
 
-## Ссылка
+## The link
 
-- Ссылка или конфиг — те, из которых сервер добавлен, с именем, которое дал ему пользователь. В них ключ сервера: текст
-  покидает устройство только по копированию, share или чужой камерой с экрана.
-- Действия «Done» нет: дровер закрывают ×, Esc и скрим, шторку — свайп, «назад» и скрим; ← возвращает к списку.
+- The link or the config is the one the server was added from, with the name the user gave it. It holds the server's key: the text leaves the device only by copy, share, or another camera on the screen.
+- There is no «Done»: ×, Esc and the scrim close the drawer; a swipe, Back and the scrim close the sheet; ← returns to the list.

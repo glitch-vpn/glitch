@@ -7,7 +7,7 @@
 // ── The two switches ──
 
 // Both are F3 toggle rows of the desktop's General, in a block of their own after the app's look. No description: each
-// label names its behaviour (rules, «Строки»). Drafts until the copywriter.
+// label names its behaviour (rules, «Rows»). Drafts until the copywriter.
 const TRAY_SWITCHES = {
   close: { icon: 'download', label: 'Minimize to tray on close' },
   start: { icon: 'power_settings_new', label: 'Launch at sign-in' },
@@ -209,11 +209,11 @@ function TrayCorner({ state, lit, above, notice }) {
 // ── K49: the specimens ──
 
 const TASKBAR_THEMES = [
-  { theme: 'dark', caption: 'тёмная панель задач' },
-  { theme: 'light-neutral', caption: 'светлая панель задач' },
+  { theme: 'dark', caption: 'dark taskbar' },
+  { theme: 'light-neutral', caption: 'light taskbar' },
 ];
 
-const TRAY_STATE_CAPTIONS = { disconnected: 'не подключено', connecting: 'подключается', connected: 'подключено', error: 'ошибка' };
+const TRAY_STATE_CAPTIONS = { disconnected: 'not connected', connecting: 'connecting', connected: 'connected', error: 'error' };
 
 // One taskbar theme's four icons, at 16 as the tray shows them and at 64 to read the form.
 function TrayIconRow({ theme, caption }) {
@@ -242,26 +242,26 @@ const onTheme = (theme, node, platform = 'desktop', width, height) => (
 
 XP.specs.K49 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Значок в трее — голова приложения 16; цвет — только у подключённого, кольцо — подключается, точка — ошибка</span>
+    <span style={SPEC_HEAD}>Tray icon — app head at 16; colour only when connected, ring while connecting, dot on error</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {TASKBAR_THEMES.map((t) => <TrayIconRow key={t.theme} {...t} />)}
     </div>
-    <span style={SPEC_HEAD}>Меню по правому клику — меню Windows: статус, Connect или Disconnect, Show window, Quit</span>
+    <span style={SPEC_HEAD}>Right-click menu — Windows menu: status, Connect or Disconnect, Show window, Quit</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {TRAY_STATES.map((state) => (
         <Specimen key={state} caption={TRAY_STATE_CAPTIONS[state]}>{onTheme('dark', <TrayMenu state={state} />)}</Specimen>
       ))}
-      <Specimen caption="светлая тема Windows · подключено">{onTheme('light-neutral', <TrayMenu state="connected" hover="Show window" />)}</Specimen>
+      <Specimen caption="light Windows theme · connected">{onTheme('light-neutral', <TrayMenu state="connected" hover="Show window" />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Подсказка под курсором и уведомление первого закрытия</span>
+    <span style={SPEC_HEAD}>Tooltip under cursor and first-close notice</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="подсказка · подключено">{onTheme('dark', <TrayTooltip state="connected" />)}</Specimen>
-      <Specimen caption="подсказка · ошибка">{onTheme('dark', <TrayTooltip state="error" />)}</Specimen>
-      <Specimen caption="первое закрытие окна, один раз (WS4)">{onTheme('dark', <TrayFirstCloseNotice />)}</Specimen>
+      <Specimen caption="tooltip · connected">{onTheme('dark', <TrayTooltip state="connected" />)}</Specimen>
+      <Specimen caption="tooltip · error">{onTheme('dark', <TrayTooltip state="error" />)}</Specimen>
+      <Specimen caption="first window close, once (WS4)">{onTheme('dark', <TrayFirstCloseNotice />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Settings › General — два переключателя отдельным блоком после вида приложения (NS22)</span>
+    <span style={SPEC_HEAD}>Settings › General — two switches in their own block after the app's look (NS22)</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="по умолчанию: в трей — вкл., запуск с системой — выкл.">{onTheme('dark', <div style={{ width: 568 }}><WindowSwitches /></div>)}</Specimen>
+      <Specimen caption="default: to tray — on, launch with the system — off">{onTheme('dark', <div style={{ width: 568 }}><WindowSwitches /></div>)}</Specimen>
     </div>
     <SpecRules columns={3} rules={rulesFrom('cards/K49-tray.rules.md')} />
   </Spec>

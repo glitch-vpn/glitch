@@ -1,130 +1,56 @@
-# K47 · Обновления приложения — правила под карточкой
+# K47 · App updates — the rules under the card
 Status: approved 2026-12-04 B-0149
 
-## Окно «новая версия»
+## The «new version» window
 
-- Когда: ежедневная проверка (release.json выпуска, не чаще раза в сутки) нашла версию новее установленной — окно
-  показывается один раз на версию, в первый момент, когда приложение на экране. Ту же находку K46 кладёт пунктом в центр
-  (New version, Security update): окно заменяет его тост, пункт создаётся прочитанным и остаётся с Update, пока эта
-  версия или новее не установлена. Приложения не было на экране — уведомление в шторке (K46); открыли приложение из
-  него — центр с пунктом сверху, окна нет: человек уже читает о версии.
-- Установка из Play узнаёт о версии, только если release.json говорит, что Play её раздаёт (выкатка дошла до всех):
-  иначе окна нет, и About читает Up to date — делать нечего.
-- Вид — диалог F13, вид «новость со ссылкой наружу» (добавлен в карточку F13 UI-kit и в реплику): download на surface2;
-  заголовок — что пришло, «Glitch 1.4.0», не вопрос; строка Installed и установленная версия (label-s и code-s);
-  заметки выпуска абзацами body strong-muted через 8; последней строкой — куда ведёт Update (body-s muted-fg), как F13
-  велит назвать последствие. Кнопки: Later слева, Update справа, обе F1 secondary; скрим, Esc и Back — тоже Later.
-  Телефон и планшет 358, desktop 400 под шапкой окна (VM1, VM2, VS1, VB1).
-- Update по источнику установки: Play — страница приложения в Play; установщик Windows — страница выпуска (до трея,
-  B-0042); сборка GitHub на Android скачивает выпуск и отдаёт его установщику Android (ниже, предложение). Слово то же,
-  что у пункта K46; куда ведёт — строка над кнопками.
-- Отвергнуто: шторка на телефоне и дровер на desktop — дровер во всю высоту ради трёх строк полупуст, а его футер не
-  держит кнопку закрытия (Later); две формы одного окна на двух оболочках. Тост K46 — нет места заметкам. Заголовок-вопрос
-  «Update to 1.4.0?» — окно не спрошено человеком, вопрос давит. Кнопка с именем места («Open Google Play», «Open GitHub») —
-  не помещается вдвоём в 358 по-русски и по-немецки, а слово Update уже у пункта K46. Ссылка прямо на файл (APK по ABI,
-  установщик) — карточка велит открывать выпуск.
-- Живьём — окно диалогом и шторкой, по источнику и выпуску, Check now строки About и самообновление сборки GitHub со сбоями:
-  design/explorations/B-0149-app-update.html.
+- When: the daily check (the release's release.json, no more often than once a day) has found a version newer than the one installed — the window is shown once for that version, at the first moment the app is on the screen. K46 puts the same find into the centre as an item (New version, Security update): the window takes the place of its toast, the item is created already read, and it stays, with Update, until this version or a newer one is installed. If the app was not on the screen, the notice is in the shade (K46); opening the app from that notice opens the centre with the item on top, and there is no window: the person is already reading about the version.
+- An install from Play learns of a version only when release.json says that Play is serving it (the rollout has reached everyone): otherwise there is no window, and About reads Up to date — there is nothing to be done.
+- The look is an F13 dialog, the kind «news, with a link that leads out» (added to the F13 card of the UI kit, and to the replica): download, on surface2; the title is what arrived, «Glitch 1.4.0», not a question; a line Installed, and the version that is installed (label-s and code-s); the release notes as paragraphs of body, strong-muted, 8 apart; the last line says where Update leads (body-s, muted-fg), as F13 requires a dialog to name the consequence. The buttons: Later on the left, Update on the right, both F1 secondary; the scrim, Esc and Back are Later as well. The phone and the tablet are 358, the desktop is 400, under the window's header (VM1, VM2, VS1, VB1).
+- Update follows the source of the install: Play opens the app's page in Play; the Windows installer opens the release's page (until the tray, B-0042); a GitHub build on Android downloads the release and hands it to Android's installer (below, a proposal). The word is the same word as on K46's item; where it leads is the line above the buttons.
+- Rejected: a sheet on the phone and a drawer on the desktop — a drawer at the full height, for three lines, is half empty, and its footer does not hold a button that closes (Later); two forms of the one window, on two shells. K46's toast has no room for the notes. A title that is a question, «Update to 1.4.0?» — the person did not ask for the window, and a question presses. A button named for the place («Open Google Play», «Open GitHub») — the pair of them does not fit in 358, in Russian or in German, and the word Update is already on K46's item. A link straight to the file (an APK by ABI, or the installer) — the card says to open the release.
+- Live: the window as a dialog and as a sheet, by the source and by the release, About's row Check now, and a GitHub build updating itself, with the failures: design/explorations/B-0149-app-update.html.
 
-## Исправление безопасности
+## A security fix
 
-- Выделено тоном, не кнопкой: shield_lock в warning-mark на плашке accent-bg-yellow (тон warning карточки F13) и первым под
-  заголовком предупреждение F5 «This version fixes a security issue.» — подложка accent-bg-yellow, кольцо и значок
-  warning-mark, слова warning-fg (VM3, VS2): тот же вид, что у пункта K46, который держит жёлтую подложку с кольцом, пока
-  версия не установлена. Update — тот же F1 secondary: primary с кольцом человек считает тяжёлым (B-0654), а знак и
-  предупреждение уже говорят, что ждать не стоит.
-- Показывается тоже один раз. Отвергнуто: окно каждый день до установки — навязчиво, а пункт в центре держит подложку, в
-  шторке оно со звуком канала, и строка About читает «1.4.1 fixes a security issue» в warning-fg; danger-подложка —
-  исправление не авария; одна строка в warning-fg без F5 — в светлых темах плашка accent-bg-yellow почти сливается с
-  surface, а строка читается коричневой и не выделяется (проверено на light-neutral).
+- It is set apart by the tone, not by the button: shield_lock in warning-mark, on a plate of accent-bg-yellow (the warning tone of an F13 card), and, first under the title, an F5 warning, «This version fixes a security issue.» — a ground of accent-bg-yellow, a ring and a glyph in warning-mark, the words in warning-fg (VM3, VS2): the same look as K46's item, which keeps its yellow ground and its ring until the version is installed. Update is the same F1 secondary: a primary button with a ring is one the person finds heavy (B-0654), and the glyph and the warning already say that this should not wait.
+- It is shown once, as well. Rejected: the window every day until the install — that nags, and the item in the centre keeps the ground, in the shade it has the channel's sound, and About's row reads «1.4.1 fixes a security issue» in warning-fg; a danger ground — a fix is not an incident; a single line in warning-fg, with no F5 — in the light themes the plate of accent-bg-yellow nearly merges with surface, and the line reads as brown and does not stand out (checked on light-neutral).
 
-## Заметки
+## The notes
 
-- Из release.json, на языке приложения. Нет перевода на этот язык — английские, без пометки (VM12): человек и так видит язык;
-  отвергнуто: строка «Notes are in English» (повторяет видимое), прятать заметки (теряется новость, тем более о безопасности),
-  перевод на лету (нет сервиса, нет звонков домой).
-- Пустые — окно без абзацев: заголовок, Installed, куда ведёт Update, кнопки (VM10). Строки «No release notes» нет.
-- Бюджет 400 знаков на язык: диалог без внутренней прокрутки, высота по содержимому. CI выпуска отказывает в более длинной
-  заметке; пришла длиннее — приложение режет по последнему слову до 400 и ставит «…». У бюджета: немецкий, пять заметок —
-  на телефоне окно около 500 из 800 доступных (VM11).
+- They come from release.json, in the app's language. Where there is no translation into that language, they are the English ones, with no mark to say so (VM12): the person can see the language anyway. Rejected: a line «Notes are in English» (it repeats what is already visible); hiding the notes (the news is lost, and a note about security all the more); translating on the fly (there is no service, and there are no calls home).
+- Empty, the window has no paragraphs: the title, Installed, where Update leads, and the buttons (VM10). There is no line «No release notes».
+- The budget is 400 characters for each language: the dialog has no scroll of its own, and its height follows the content. The release's CI refuses a note that is longer; one that arrives longer is cut by the app at the last word, to 400, and given «…». At the budget, in German, five notes: on the phone the window is about 500 of the 800 available (VM11).
 
-## Строка About
+## The row in About
 
-- Первый блок About, на 24 выше версий: F19 — download, «App updates», состояние второй строкой, справа Check now (F1
-  secondary 32 на desktop, compact на телефоне). Имя то же, что у переключателя K46: строка и переключатель — одно.
-- Состояния: Up to date; Checking… (Check now disabled); новее — «1.4.0 is available» (fg), кнопка What's new открывает окно
-  (VM6 — сразу после Check now, VM7 — после Later); исправление — «1.4.1 fixes a security issue» в warning-fg; отказ —
-  «Couldn't reach GitHub» в danger-fg, Check now повторяет (VM8); проверка выключена и с запуска не было ручной —
-  «Automatic checks off» (VM9).
-- Версия приложения остаётся в списке версий ниже (Glitch 1.0.1 с копированием): строка не повторяет число.
-- Отвергнуто: Check now в строке Glitch списка версий — справа уже копирование, и строка версии ломает один список K20;
-  строка-ссылка › вместо кнопки — действие, не переход.
-- TV: первая строка простого списка About — «Check for updates», OK проверяет, со второй строкой состояния; нашлась новее — ›
-  и OK открывает экран окна (TV143).
+- About's first block, 24 above the versions: an F19 — download, «App updates», the state as the second line, and Check now on the right (F1 secondary, 32 on the desktop, compact on the phone). The name is the same as K46's switch: the row and the switch are the one thing.
+- The states: Up to date; Checking… (Check now is disabled); a newer one — «1.4.0 is available» (fg), and the button What's new opens the window (VM6, straight after Check now; VM7, after Later); a fix — «1.4.1 fixes a security issue», in warning-fg; a failure — «Couldn't reach GitHub», in danger-fg, and Check now tries again (VM8); the check is off, and there has been no check by hand since the launch — «Automatic checks off» (VM9).
+- The app's version stays in the list of versions below (Glitch 1.0.1, with the copy): the row does not repeat the number.
+- Rejected: Check now on the Glitch row of the versions list — the copy is already on the right, and a version's row would break the one list of K20; a row that is a link, with a ›, in place of the button — this is an action, not a move to another place.
+- TV: the first row of About's plain list is «Check for updates»; OK runs the check, with the state as the second line; when a newer one is found, a › and OK open the window's screen (TV143).
 
-## Переключатель
+## The switch
 
-- Один: Settings › Notifications › App updates (K46: UM9, US9, TV131), вкл. по умолчанию. Он решает и проверку, и уведомление:
-  проверка без показа — пустой трафик. В About своего переключателя нет; выключен — строка About говорит «Automatic checks
-  off», Check now работает всегда.
-- Отвергнуто: второй переключатель в About (две копии одной настройки); отдельные «проверять» и «показывать» (K46 отверг тоже).
+- There is the one: Settings › Notifications › App updates (K46: UM9, US9, TV131), on by default. It decides both the check and the notice: a check that is never shown is traffic for nothing. About has no switch of its own; while it is off, About's row says «Automatic checks off», and Check now works always.
+- Rejected: a second switch, in About (two copies of the one setting); a separate «check» and a separate «show» (K46 rejected that too).
 
 ## TV
 
-- Экран своего уровня над Home, как раскрытие K45 (TV129): полоса K32 с Back к Home (= Later), заголовок — версия; в колонке lead —
-  знак окна (плашка 56, глиф 32, как у K44 и K45) в тоне окна; содержимое окна в основной колонке, кнопки Update и Later под ним,
-  D-pad на Update (TV140, TV142).
-- Установка из Play — Update открывает Play: на Android TV он есть.
-- Сборка GitHub на TV обновляется сама, как на телефоне (ниже): ставить APK руками на TV человек не станет (q104).
+- A screen of its own level, over Home, as K45's disclosure is (TV129): a K32 band, with Back to Home (that is Later), and the title is the version; in the lead column, the window's glyph (a plate of 56, a glyph of 32, as on K44 and on K45), in the window's tone; the window's content in the main column, with Update and Later under it, and the D-pad on Update (TV140, TV142).
+- An install from Play: Update opens Play, and on Android TV Play is there.
+- A GitHub build on TV updates itself, as it does on the phone (below): the person is not going to install an APK by hand on a TV (q104).
 
-## Самообновление сборки GitHub
+## A GitHub build updating itself
 
-- Решение человека 2026-12-04 (q104), кадры одобрены тогда же (q105): два флейвора Android. Play никогда не ставит сам и открывает Play (VM2, VM3);
-  GitHub на любом Android — телефон, планшет, TV — по Update скачивает APK выпуска под свой ABI, сверяет SHA-256 из
-  release.json и отдаёт установщику Android; объявляет REQUEST_INSTALL_PACKAGES, которого у Play нет. Главная защита —
-  Android не примет APK с другим ключом; хэш ловит битую загрузку. Загрузка начинается по нажатию, поэтому список
-  трафика AGENTS.md не меняется. Windows по-прежнему открывает выпуск.
-- Окно остаётся на месте со своими заметками; меняется только строка над кнопками — место состояния — и кнопки.
-  Предложение (VM1, TV141): «Downloads 31 MB, then Android asks to install it.» — размер APK из release.json рядом с хэшем,
-  потому что на мобильных данных это цена. Отвергнуто: «Opens Android's installer» без размера — человек не знает, во что
-  обойдётся нажатие.
-- Первый раз — до загрузки: Android ставит APK только из приложения, которому это разрешили, и окно становится шагом «Allow
-  installs from Glitch»: значок settings на surface2, строка «Android asks once. Turn on Allow from this source, then
-  come back.», Cancel и Open settings (VM13). Open settings открывает страницу Android Install unknown apps для приложения
-  (VM14, ACTION_MANAGE_UNKNOWN_APP_SOURCES). Вернулись с разрешением — загрузка идёт сама; без него — окно снова на Update,
-  без упрёка. Отвергнуто: отдать файл установщику без шага — Android сам покажет «For your security…» с Settings, но своими
-  словами о неизвестных приложениях, без связи с обновлением, и после того как 31 MB уже скачаны; спрашивать после загрузки —
-  ждать, чтобы упереться; спрашивать при первом запуске — разрешение, которое человек не просил.
-- Загрузка (VM15, TV146): в строке — полоса K17 (4, surface3, заливка accent-green) с «Downloading…» и «12 MB / 31 MB»;
-  Later становится Cancel, Update — disabled до конца (F13 добавил verbState). Back и Esc — тоже Cancel: загрузка живёт,
-  пока окно открыто, и после отмены начинается с нуля. Отвергнуто: качать в фоне с прогрессом в шторке — ещё одна
-  поверхность и foreground service ради 31 MB; Update в состоянии loading — второй индикатор рядом с полосой.
-- Скачано и сверено (VM16): приложение сразу открывает установщик Android поверх окна — системный диалог, не второй F13.
-  Окно под ним держит Install, чтобы открыть установщик снова, если его закрыли, и, пока VPN подключён, строку «The VPN
-  pauses during the install and reconnects by itself.»: установка останавливает процесс, а с ним туннель. После установки
-  Android закрывает приложение; новая версия открывается вручную, пункт K46 о версии уходит.
-- VPN был включён до обновления — приложение подключается снова само после установки (рассылка Android о замене пакета,
-  MY_PACKAGE_REPLACED), к тому же серверу, как после перезапуска (решение человека, q105): обновление убивает процесс и
-  туннель, а человек не должен узнавать об этом по открытому трафику. Был выключен — остаётся выключенным.
-- Сбои — строка в danger-fg на месте строки состояния, без тоста и без второго окна: нет сети — «No connection. The download
-  stopped.», Try again (VM17); хэш не совпал — «The file arrived damaged and was deleted.», Try again (VM18); Android
-  отказал (другой ключ, нет места) — «Android didn't install the update.», Open release ведёт на страницу выпуска (VM19).
-- TV: те же шаги экраном окна (TV141, TV146). Шаг разрешения — экран своего уровня со значком settings в колонке lead,
-  строкой «Android installs updates only from apps you allow.» и шагами «Open settings, turn on Glitch, then press Back.»;
-  ниже — «If settings do not open» и путь AOSP «Settings › Device Preferences › Security & restrictions › Unknown sources» в
-  code-s (TV144): настройки TV глубоки и разные у производителей, а набрать поиск пультом некому. Open settings открывает
-  панель Android TV Unknown sources справа над приложением, D-pad на Glitch (TV145). Отказ Android на TV — QR выпуска
-  в колонке lead вместо знака, «Scan with your phone's camera» и адрес, одна кнопка Close (TV147): браузера на TV нет.
-  Отвергнуто: путь только при сбое Open settings — чтобы узнать о сбое, нужен ещё один экран; QR на каждом обновлении TV —
-  ставить APK руками на TV человек не станет (q104).
+- The person's decision, 2026-12-04 (q104); the frames were approved the same day (q105): two flavours of Android. Play never installs on its own, and it opens Play (VM2, VM3); GitHub, on any Android — the phone, the tablet, TV — downloads, on Update, the release's APK for its own ABI, checks the SHA-256 from release.json, and hands it to Android's installer; it declares REQUEST_INSTALL_PACKAGES, which Play does not have. The main defence is that Android will not accept an APK signed with another key; the hash catches a download that arrived broken. The download begins on the press, so the list of traffic in AGENTS.md does not change. Windows still opens the release.
+- The window stays where it is, with its notes; the only thing that changes is the line above the buttons — that is where the state goes — and the buttons. A proposal (VM1, TV141): «Downloads 31 MB, then Android asks to install it.» — the APK's size, from release.json, beside the hash, because on mobile data that size is the price. Rejected: «Opens Android's installer», with no size — the person does not know what the press will cost.
+- The first time, before the download: Android installs an APK only from an app it has been allowed to, and the window becomes the step «Allow installs from Glitch»: a settings glyph on surface2, the line «Android asks once. Turn on Allow from this source, then come back.», and Cancel and Open settings (VM13). Open settings opens Android's page Install unknown apps, for this app (VM14, ACTION_MANAGE_UNKNOWN_APP_SOURCES). Coming back with the permission, the download goes on its own; coming back without it, the window is on Update again, and there is no reproach. Rejected: handing the file to the installer with no step of our own — Android itself will show «For your security…», with Settings, but in its own words about unknown apps, with nothing to tie it to the update, and only after the 31 MB have already been downloaded; asking after the download — a wait, in order to run into a wall; asking at the first launch — a permission the person never asked for.
+- The download (VM15, TV146): in the line, a K17 bar (4, surface3, a fill of accent-green), with «Downloading…» and «12 MB / 31 MB»; Later becomes Cancel, and Update is disabled until the end (F13 gained verbState). Back and Esc are Cancel as well: the download lives while the window is open, and after a cancel it begins again from nothing. Rejected: downloading in the background, with the progress in the shade — one more surface, and a foreground service, for the sake of 31 MB; Update in a loading state — a second indicator, beside the bar.
+- Downloaded, and the hash checked (VM16): the app opens Android's installer at once, over the window — the system's dialog, not a second F13. The window under it keeps Install, so the installer can be opened again if it was closed, and, while the VPN is connected, the line «The VPN pauses during the install and reconnects by itself.»: the install stops the process, and the tunnel with it. After the install, Android closes the app; the new version is opened by hand, and K46's item about the version goes.
+- If the VPN was on before the update, the app connects again on its own after the install (Android's broadcast that the package was replaced, MY_PACKAGE_REPLACED), to the same server, as it does after a restart (the person's decision, q105): an update kills the process and the tunnel, and the person should not have to learn that from traffic left in the open. If it was off, it stays off.
+- A failure is a line in danger-fg, in the place of the state line, with no toast and no second window: no network — «No connection. The download stopped.», and Try again (VM17); the hash did not match — «The file arrived damaged and was deleted.», and Try again (VM18); Android refused (another key, or no room) — «Android didn't install the update.», and Open release leads to the release's page (VM19).
+- TV takes the same steps, on the window's screen (TV141, TV146). The permission step is a screen of its own level, with a settings glyph in the lead column, the line «Android installs updates only from apps you allow.», and the steps «Open settings, turn on Glitch, then press Back.»; below that, «If settings do not open», and the AOSP path «Settings › Device Preferences › Security & restrictions › Unknown sources», in code-s (TV144): a TV's settings are deep, and they differ by the maker, and there is nobody to type a search with the remote. Open settings opens Android TV's panel Unknown sources, on the right, over the app, with the D-pad on Glitch (TV145). Android's refusal, on TV, puts the release's QR in the lead column in place of the glyph, with «Scan with your phone's camera» and the address, and the one button Close (TV147): a TV has no browser. Rejected: showing the path only when Open settings fails — finding out about that failure would need yet another screen; a QR on every update of a TV — the person is not going to install an APK by hand on a TV (q104).
 
-## Копирайтеру
+## For the copywriter
 
-- Черновики: Update, Later, Installed, This version fixes a security issue., Opens Google Play., Opens the release on GitHub.,
-  App updates (из K46), Check now, Checking…, Up to date, What's new, Couldn't reach GitHub, Automatic checks off,
-  Check for updates, Close. Самообновление: Downloads 31 MB, then Android asks to install it., Cancel,
-  Downloading…, Install, The VPN pauses during the install and reconnects by itself., Try again, Open release, Open settings,
-  No connection. The download stopped., The file arrived damaged and was deleted., Android didn't install the update.,
-  Allow installs from Glitch, Android asks once. Turn on Allow from this source, then come back., Android installs
-  updates only from apps you allow., Open settings, turn on Glitch, then press Back., If settings do not open.
-  Русский и немецкий на кадрах — тоже черновики.
+- The drafts: Update, Later, Installed, This version fixes a security issue., Opens Google Play., Opens the release on GitHub., App updates (from K46), Check now, Checking…, Up to date, What's new, Couldn't reach GitHub, Automatic checks off, Check for updates, Close. The update of a GitHub build: Downloads 31 MB, then Android asks to install it., Cancel, Downloading…, Install, The VPN pauses during the install and reconnects by itself., Try again, Open release, Open settings, No connection. The download stopped., The file arrived damaged and was deleted., Android didn't install the update., Allow installs from Glitch, Android asks once. Turn on Allow from this source, then come back., Android installs updates only from apps you allow., Open settings, turn on Glitch, then press Back., If settings do not open. The Russian and the German on the frames are drafts too.

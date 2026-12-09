@@ -175,8 +175,8 @@ const AUTOSTART_TV_COLUMN = 480;
 
 XP.specs.K51 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Переключатель — свой блок в CONNECTION, выключен по умолчанию; под ним, только когда включён, что ему нужно от системы · approved 2026-12-07 B-0672</span>
-    <Specimen caption="телефон · Connect on launch первым, без строк под ним; Start automatically выключен / оба включены, всё разрешено / Xiaomi: батарея Optimized и Autostart MIUI не прочитать — строки ведут в систему ↗ / под курсором / найден (после ссылки из окна обновления)">
+    <span style={SPEC_HEAD}>Switch — own block in CONNECTION, off by default; under it, only while on, what it needs from the system · approved 2026-12-07 B-0672</span>
+    <Specimen caption="phone · Connect on launch first, no rows under it; Start automatically off / both on, all granted / Xiaomi: battery Optimized and MIUI Autostart unreadable — rows lead to the system ↗ / under cursor / found (after the update-window link)">
       <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           {autostartColumn(
@@ -191,7 +191,7 @@ XP.specs.K51 = () => (
         </div>
       </Stage>
     </Specimen>
-    <Specimen caption="TV · строки в простом списке Connection: оба выключены / оба включены, согласие VPN забрало другое приложение — строка с отступом до подписи, D-pad на ней">
+    <Specimen caption="TV · rows in Connection plain list: both off / both on, another app took the VPN consent — row indented to the label, D-pad on it">
       <Stage platform="desktop" width={AUTOSTART_TV_COLUMN * 2 + 56} padding={16} style={{ '--round-card': '8px' }}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           {autostartColumn(
@@ -209,34 +209,34 @@ XP.specs.K51 = () => (
         </div>
       </Stage>
     </Specimen>
-    <span style={SPEC_HEAD}>Два переключателя вместе — кто запустил приложение · approved 2026-12-07 B-0672</span>
+    <span style={SPEC_HEAD}>Two switches together — who started the app · approved 2026-12-07 B-0672</span>
     <Stage width={920} padding={16}>
       <SpecGrid
-        columns={['система: включение устройства, вход в Windows; обновление в приложении — тоже', 'пользователь открыл приложение']}
+        columns={['system: device power-on, Windows sign-in; an in-app update too', 'the user opened the app']}
         labelWidth={160}
         colWidth={360}
         align="start"
         rows={AUTOSTART_CASES.map((c) => ({ label: c.label, cells: [c.system, c.user].map((text) => <span style={{ ...T.bodyS, color: 'var(--fg)' }}>{text}</span>) }))}
       />
     </Stage>
-    <span style={SPEC_HEAD}>Окно обновления, шаг Install — строка по таблице · approved 2026-12-07 B-0672</span>
+    <span style={SPEC_HEAD}>Update window, Install step — line per table · approved 2026-12-07 B-0672</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="включён и всё разрешено — строка K47: подключится сам">
+      <Specimen caption="on and all granted — K47 line: connects by itself">
         <Stage width={390} height={560}>
           <AutostartUpdateWindow ready />
         </Stage>
       </Specimen>
-      <Specimen caption="выключен или чего-то нет — подключится, когда откроют приложение; ссылка ведёт к настройке">
+      <Specimen caption="off or a need missing — connects when the app is opened; link leads to the setting">
         <Stage width={390} height={560}>
           <AutostartUpdateWindow />
         </Stage>
       </Specimen>
-      <Specimen caption="туннель не поднят, оба включены и всё разрешено — подключится после установки">
+      <Specimen caption="tunnel down, both on, all granted — connects after the install">
         <Stage width={390} height={560}>
           <AutostartUpdateWindow connected={false} ready />
         </Stage>
       </Specimen>
-      <Specimen caption="TV — путь к настройке строкой code-s, без третьей остановки">
+      <Specimen caption="TV — path to the setting as a code-s line, no third stop">
         <Stage platform="desktop" width={SETTINGS_COLUMN} padding={16}>
           <AutostartUpdateLine tv />
         </Stage>

@@ -1,92 +1,37 @@
-# K52 · Баннер репозитория, social preview и экраны README — правила под карточкой
+# K52 · The repository banner, the social preview and the README screens — the rules under the card
 Status: proposal B-0685
 
-## Что рисуется
+## What is drawn
 
-- B-0685: баннер над README (тёмный и светлый, GitHub выбирает их через `<picture>` по `prefers-color-scheme`, а
-  кадр без движения — по `prefers-reduced-motion`), social preview 1280 × 640 и блок экранов README. Человек выбрал
-  угол 3 пятого круга (08.12.2026): выдуманные ссылки конфигурации за знаком. Ни слогана, ни обещания, ни списка
-  платформ — только знак.
-- Холст в единицах кита: баннер 640 × 200, превью 640 × 320, показаны с zoom 2 — 1280 × 400 и 1280 × 640; кадр без
-  движения — ещё 2× (2560 × 800), GitHub сужает баннер до колонки около 880, и на плотном экране он резкий.
-- Ссылки — строки code-s 12 с шагом 20 (10 строк в баннере, 16 в превью): схема в цвете своего протокола, как в K8
-  (vless, vmess, trojan — `accent-blue-fg`, hysteria2 и tuic — `accent-green-fg`, wireguard — `warning-fg`, ss —
-  `strong-muted`), остальное `muted-fg`. Явно выдуманы: хосты example.net / example.org, адреса из диапазонов для
-  документации (192.0.2.x, 198.51.100.x, 203.0.113.x), ключи из нулей и «example».
-- Вуаль — фон темы (`bg`) поверх всех ссылок на всю ширину баннера: 66 % в тёмной теме, 62 % в светлой. Ссылки
-  читаются как бегущий текст и цвета протоколов видны, но до контраста знака они не доходят нигде. Пластины за знаком
-  больше нет: на её краю обрывались срезы, и это читалось как сбой картинки, а не глитч.
-- Знак — `logo_static.svg`, растрируемый из вектора в каждом размере, в котором рисуется, высота 56 в баннере и 80 в
-  превью; это знак шапки 48 под zoom, поэтому срезы и сдвиги — в пропорциях приложения. Цвет `fg`, каналы — `brand-blue`,
-  `brand-green`, `brand-pink` (сложение на тёмном, умножение на светлом), как у `<glitch-art>`.
-- Экраны README — по одному виду главной на устройство, чтобы README показал разные главные приложения (K43), все
-  подключены: телефон — главная по умолчанию, Button с маскотом Glitch Dog, собранный кадр SM33 (маскот неподвижен
-  под «Меньше анимации», в визоре его слово DISCONNECT, как приложение рисует его на главной); компьютер — List,
-  главная с Play, собранный кадр LS2 без курсора над Amsterdam 3; телевизор — Power Comet, собранный кадр TV89. Каждый в
-  рамке своего устройства: телефон в рамке 10 со скруглением, окно компьютера со скруглением 8, как у Windows, и
-  кольцом `border`, телевизор в тонкой рамке на подставке. Корпуса — `surface2` с кольцом `border` темы. Все три в
-  одном масштабе 0,355 dp, поэтому кегль на трёх экранах одинаковый; между устройствами 48, стоят на одной линии;
-  блок 880 × 323, экспорт 2×, фон прозрачный — под ним страница GitHub в любой из её тем.
-- Выдуманный провайдер — Example VPN: 7,2 из 20 GB (36 %, полоса `accent-green`, цифры `muted-fg` по правилам K4),
-  пинг 87 мс, сервер Amsterdam 1, обновление трафика 24.08.2027, на телефоне «refill 24.08», на телевизоре «Expires:
-  24.08.2027» — ни одной прошедшей даты. Полка телевизора — Auto, Favourites, Example VPN, My own servers. Кадры
-  получают данные пропсами (`allowance` у `StatusBar` K4 и домов, `choice`, `tiles`, `TvPoolPane`; у главной с Play —
-  `provider`, `tiles`, `facts`, `allowance`), их вёрстка — та же. Дерево провайдеров на компьютере — та же полка.
-- Иконка приложения ни в одном из этих изображений не нарисована. Где README или страница релиза её покажут, это
-  вектор `design/assets/images/mimic/glitch-vpn.svg` в своём размере (GitHub рисует SVG в `<img>` резко), не растр.
+- B-0685: the banner above the README (dark and light; GitHub picks them through `<picture>` by `prefers-color-scheme`, and the still frame by `prefers-reduced-motion`), the social preview at 1280 × 640, and the block of README screens. The person chose angle 3 of the fifth round (2026-12-08): made-up configuration links behind the mark. No slogan, no promise, no list of platforms — only the mark.
+- The canvas is in the kit's units: the banner 640 × 200, the preview 640 × 320, shown at zoom 2 — 1280 × 400 and 1280 × 640; the still frame is another 2× (2560 × 800). GitHub narrows the banner to a column of about 880, and on a dense screen it stays sharp.
+- The links are code-s lines at 12, with a step of 20 (10 lines in the banner, 16 in the preview): the scheme in its protocol's colour, as in K8 (vless, vmess, trojan — `accent-blue-fg`, hysteria2 and tuic — `accent-green-fg`, wireguard — `warning-fg`, ss — `strong-muted`), the rest `muted-fg`. Made up on purpose: the hosts example.net / example.org, addresses from the documentation ranges (192.0.2.x, 198.51.100.x, 203.0.113.x), keys of zeros and «example».
+- The veil is the theme's background (`bg`) over every link, across the banner's whole width: 66% in the dark theme, 62% in the light. The links read as running text and the protocols' colours show, but nowhere do they reach the mark's contrast. There is no longer a plate behind the mark: slices broke off at its edge, and that read as a broken picture, not as a glitch.
+- The mark is `logo_static.svg`, rasterised from the vector at each size it is drawn, 56 tall in the banner and 80 in the preview; it is the header's mark of 48 under zoom, so the slices and the shifts stay in the app's proportions. The colour is `fg`, the channels `brand-blue`, `brand-green`, `brand-pink` (added on dark, multiplied on light), as on `<glitch-art>`.
+- The README screens are one look of Home per device, so the README shows the app's different Homes (K43), all of them connected: the phone — the default Home, Button with the Glitch Dog mascot, the assembled frame SM33 (the mascot stands still under Reduce motion, and its word in the visor is DISCONNECT, as the app draws it on Home); the computer — List, the Home with Play, the assembled frame LS2 with no pointer over Amsterdam 3; the TV — Power Comet, the assembled frame TV89. Each in its own device's frame: the phone in a frame of 10 with a corner radius, the computer's window with a radius of 8, as on Windows, and a `border` ring, the TV in a thin frame on a stand. The bodies are `surface2` with the theme's `border` ring. All three at one scale, 0.355 dp, so the type size is the same on the three screens; 48 between the devices, standing on one line; the block is 880 × 323, exported at 2×, the background transparent — GitHub's page shows through, in either of its themes.
+- The made-up provider is Example VPN: 7.2 of 20 GB (36%, the bar `accent-green`, the figures `muted-fg`, by K4's rules), a ping of 87 ms, the server Amsterdam 1, the traffic updated 24.08.2027, on the phone «refill 24.08», on the TV «Expires: 24.08.2027» — not one date in the past. The TV's shelf is Auto, Favourites, Example VPN, My own servers. The frames take the data as props (`allowance` on K4's `StatusBar` and the homes, `choice`, `tiles`, `TvPoolPane`; on the Home with Play — `provider`, `tiles`, `facts`, `allowance`), and their layout is the same one. The provider tree on the computer is that same shelf.
+- The app's icon is drawn in none of these pictures. Where the README or a release page will show it, that is the vector `design/assets/images/mimic/glitch-vpn.svg` at its own size (GitHub draws an SVG inside `<img>` sharp), not a raster.
 
-## Движение и кадры
+## Motion and the frames
 
-- Петля 8 с, 25 кадров в секунду, 200 кадров WebP. Знак играет отрезок собственного глитча шапки: пресет logo от
-  seed 3, шаги 28323–28803 (7 мин 52 с от старта). В нём шесть всплесков срезов и три раскола каналов — против трёх и
-  двух в среднем 8-секундном отрезке того же прогона; оба края отрезка спокойны (ни среза, ни раскола, дрейф меньше
-  0,02 px), поэтому петля замыкается без скачка. Срезы, раскол и дрейф берутся из записи шаг за шагом, а танец и
-  аберрация, которые не останавливаются, делают целое число оборотов за петлю с собственной скоростью пресета.
-- Разрыв — полоса знака высотой 12 % прокатывается сверху вниз за 0,7 с (1,65–2,35 с) в затишье перед всплеском на
-  2,5 с, её сдвиг качается, аберрация на это время удвоена.
-- Срезы знака продолжаются в строках: строка в полосе среза (±6) сдвигается на его сдвиг × 2,4 по всей ширине баннера,
-  при расколе каналов двоится розовым и голубым. Ничто глитч не обрезает: ни пластины, ни маски.
-- Строки идут рывками: восемь скачков на длину строки за круг (у каждой третьей — два круга), строки не в такт, между
-  скачками стоят. Плавная бегущая строка меняла бы весь кадр каждый кадр, и WebP вырос бы в несколько раз.
-- Кадр без движения и social preview — кадр знака из K40 (seed 3, шаг 645) и его срезы, продолженные в строки.
-  Social preview — одна тёмная картинка без движения: Telegram и X его не анимируют.
-- Светлая тема работает: на белом ссылки серые и цветные под вуалью, знак `fg` с умноженными каналами.
+- A loop of 8 s, 25 frames a second, 200 WebP frames. The mark plays a stretch of the header's own glitch: the logo preset from seed 3, steps 28323–28803 (7 min 52 s from the start). That stretch holds six bursts of slices and three channel splits — against three and two in an average 8-second stretch of the same run; both edges of the stretch are calm (no slice, no split, drift under 0.02 px), so the loop closes without a jump. The slices, the split and the drift are taken from the recording, step by step, while the dance and the aberration, which never stop, complete a whole number of turns over the loop at the preset's own speed.
+- The tear is a band of the mark, 12% tall, rolling from the top to the bottom over 0.7 s (1.65–2.35 s), in the lull before the burst at 2.5 s; its shift swings, and the aberration is doubled for that time.
+- The mark's slices continue into the lines: a line inside the slice's band (±6) shifts by that shift × 2.4, across the banner's whole width, and on a channel split it doubles in pink and in blue. Nothing crops the glitch: no plate, no mask.
+- The lines move in jerks: eight jumps of one line's length per lap (every third line does two laps), the lines out of step with each other, standing still between the jumps. A smooth crawl would change the whole frame on every frame, and the WebP would grow several times over.
+- The still frame and the social preview are the mark's frame from K40 (seed 3, step 645) and its slices, continued into the lines. The social preview is one dark picture with no motion: Telegram and X do not animate it.
+- The light theme works: on white the links are grey and coloured under the veil, the mark is `fg` with the channels multiplied.
 
-## Отвергнуто
+## Rejected
 
-- Седьмой круг (08.12.2026, человек: почему не другие стили главной): Power Comet на всех трёх экранах (SM29, SS21,
-  TV89) показывал одну главную трижды. Отвергнуто и в этом круге: на телефоне живой маскот SM2 — в картинке он всё
-  равно стоит, но на случайном кадре своего глитча, а SM33 — кадр, выбранный для неподвижного маскота; LS2 с курсором
-  над Amsterdam 3 — в скриншоте нет указателя, и подсвеченная строка читалась бы как выбор; Table (SP2) на компьютере
-  вместо List — человек назвал список, а таблица — вид для продвинутых, строже и мельче в масштабе 0,355.
-- Шестой круг (08.12.2026, человек о пятом): записанный отрезок глитча был вялым — нужен живее, со всплесками и
-  разрывом; срезы обрывались на пластине за знаком; три скриншота пятого угла налезали друг на друга; иконка была
-  растром, уменьшенным с 192.
-- Вуаль сильнее (75 % и выше): строки сливаются в серую фактуру, и баннер снова становится визиткой. Вуаль с градиентом
-  к знаку — та же пластина, только размытая, и на её краю тот же обрыв.
-- Отрезок глитча с ручными всплесками (пятый круг): глитч не приложения, а придуманный. Отрезок, найденный по числу
-  всплесков в прогоне шапки, — её собственный.
-- Устройства по центру по высоте: телевизор на подставке висел бы в воздухе. Устройства разного масштаба (телефон
-  крупнее): кегль на экранах расходится, и картинка врёт о размерах. Блок в две строки: README раздувается на
-  экран и больше.
-- Тени под устройствами: в системе тень есть только у пилюли навигации и тостов. Чёрные корпуса в обеих темах: на
-  белой странице светлой темы тяжёлые и не из токенов.
-- Пятый круг (08.12.2026, B-0685, «Decision … round 4»), углы, которые не выбраны: знак во всю ширину; само
-  приложение — Главная телевизора в четырёх темах; глитч как фактура; шапка README без баннера (иконка, имя, бейджи и
-  полоса скриншотов). Живут на `design/explorations/B-0685-banner-angles.html`.
-- Четвёртый круг (08.12.2026, «Decision … round 3» и «round 4»): четыре направления — сигнал знака сквозь пса,
-  крупный план маски, полосы пса линиями с импульсами, сборка из срезов — оказались одной идеей, знак рядом с маскотом.
-  Живут на `design/explorations/B-0685-banner-directions.html`.
-- Третий круг, отклонён человеком как скучный («нужно что-то интересней»): маскот в маске в ожидании с пустым визором
-  рядом со знаком, «VPN client» под знаком. Вместе с ним ушла форма пустого визора у реплики F4: её больше никто не
-  рисует, а правило о маскоте в картинках бренда стоит в `docs/map/design.md`, «The mascot».
-- Второй круг, отклонено человеком (B-0685, «Decision … round 2»). Вариант 1 — знак один, без маскота. Вариант 3 —
-  знак и собранные кадры TV1, SS1 и SM1 с выдуманным провайдером; в нём знак был нарисован другим кадром (высота 32).
-  Вариант 2 как был нарисован: пёс подключения с полосами лоадера — действие, к которому баннер не ведёт.
-- Первый круг, отклонён человеком (B-0685, «Decision»). Слоганы «Open source. Local-first. No account.», «Your
-  servers, every screen, no account», «Open-source VPN client, no account needed» — у клиента нет аккаунта, и «no
-  account» ничего не значит; «local-first» и «every screen» не проверить читателю. Строка платформ Android, Windows,
-  Android TV — платформ станет больше (Linux, macOS, iOS), и баннер устареет.
-- Первый круг: голый пёс без визора — маскот всегда в маске; визор с CONNECT или DISCONNECT — слово кнопки, которой на
-  картинке нет; окно компьютера со скруглением 44 в единицах кадра давило на содержимое; данные кадров читались как
-  настоящий сервис — «Glitch VPN», трафик исчерпан, пинг 1200 мс, сервер «Amsterdam 1».
+- The seventh round (2026-12-08, the person: why not the other Home styles): Power Comet on all three screens (SM29, SS21, TV89) showed one Home three times. Also rejected in this round: a live mascot on the phone, SM2 — in a picture it stands still anyway, but on a chance frame of its own glitch, whereas SM33 is the frame chosen for the still mascot; LS2 with the pointer over Amsterdam 3 — a screenshot has no pointer, and a highlighted row would read as the choice; Table (SP2) on the computer instead of List — the person named the list, and the table is the look for the advanced, stricter and smaller at the scale of 0.355.
+- The sixth round (2026-12-08, the person on the fifth): the recorded stretch of the glitch was limp — it needs to be livelier, with bursts and a tear; the slices broke off on the plate behind the mark; the fifth angle's three screenshots overlapped each other; the icon was a raster, scaled down from 192.
+- A stronger veil (75% and up): the lines merge into a grey texture, and the banner is a calling card again. A veil with a gradient toward the mark is that same plate, only blurred, with the same break at its edge.
+- A stretch of the glitch with the bursts put in by hand (the fifth round): a glitch that is not the app's, an invented one. A stretch found by counting the bursts in the header's run is the header's own.
+- The devices centred on their height: the TV on its stand would hang in the air. The devices at different scales (the phone larger): the type size on the screens diverges, and the picture lies about the sizes. The block on two lines: the README swells to a screen, and more.
+- Shadows under the devices: in the system a shadow belongs only to the navigation pill and to the toasts. Black bodies in both themes: on the light theme's white page they are heavy, and they are not from the tokens.
+- The fifth round (2026-12-08, B-0685, «Decision … round 4»), the angles that were not chosen: the mark at full width; the app itself — the TV's Home in the four themes; the glitch as a texture; a README header with no banner (the icon, the name, the badges and a strip of screenshots). They live on `design/explorations/B-0685-banner-angles.html`.
+- The fourth round (2026-12-08, «Decision … round 3» and «round 4»): four directions — the mark's signal through the dog, a close-up of the mask, the dog's stripes as lines with pulses, a build out of slices — turned out to be one idea, the mark beside the mascot. They live on `design/explorations/B-0685-banner-directions.html`.
+- The third round, turned down by the person as dull («something more interesting is needed»): the mascot in its mask, waiting, an empty visor, beside the mark, and «VPN client» under the mark. The empty visor's shape on the F4 replica went with it: nothing draws it any more, and the rule about the mascot in brand pictures stands in `docs/map/design.md`, «The mascot».
+- The second round, turned down by the person (B-0685, «Decision … round 2»). Option 1 — the mark alone, with no mascot. Option 3 — the mark and the assembled frames TV1, SS1 and SM1, with a made-up provider; in that one the mark was drawn from another frame (a height of 32). Option 2 as it was drawn: the dog while connecting, with the loader's stripes — an action the banner does not lead to.
+- The first round, turned down by the person (B-0685, «Decision»). The slogans «Open source. Local-first. No account.», «Your servers, every screen, no account», «Open-source VPN client, no account needed» — a client has no account, and «no account» means nothing; a reader cannot check «local-first» or «every screen». A line of platforms, Android, Windows, Android TV — there will be more platforms (Linux, macOS, iOS), and the banner would go stale.
+- The first round again: a bare dog with no visor — the mascot is always in its mask; a visor with CONNECT or DISCONNECT — the word of a button the picture does not have; the computer's window with a radius of 44, in the frame's units, pressed in on the content; the frames' data read as a real service — «Glitch VPN», the traffic used up, a ping of 1200 ms, the server «Amsterdam 1».

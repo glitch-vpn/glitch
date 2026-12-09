@@ -548,32 +548,32 @@ const noticeStage = (node, width = PHONE_COLUMN + 32) => stageFor(width, <div st
 
 XP.specs.K46 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Пункты истории — объявление провайдера без значка; уведомление приложения со значком своего вида и действием</span>
+    <span style={SPEC_HEAD}>History items — a provider announcement with no icon; an app notice with its own icon and an action</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="объявление · не прочитано · живая ссылка">{noticeStage(<NoticeCard item={HISTORY[0]} />)}</Specimen>
-      <Specimen caption="кончается: за 3 дня и за день — два пункта · Renew">{noticeStage(<><NoticeCard item={HISTORY[1]} /><NoticeCard item={HISTORY[3]} /></>)}</Specimen>
-      <Specimen caption="кончилась · сайта нет — без действия">{noticeStage(<NoticeCard item={CORNER_CASES[3]} />)}</Specimen>
+      <Specimen caption="announce · unread · live link">{noticeStage(<NoticeCard item={HISTORY[0]} />)}</Specimen>
+      <Specimen caption="ending: 3 days and 1 day out — two items · Renew">{noticeStage(<><NoticeCard item={HISTORY[1]} /><NoticeCard item={HISTORY[3]} /></>)}</Specimen>
+      <Specimen caption="ended · no site — no action">{noticeStage(<NoticeCard item={CORNER_CASES[3]} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="исправление безопасности рядом с обычной версией · обе прочитаны · Update — обычная кнопка">{noticeStage(<>{UPDATE_PAIR.map((item, i) => <NoticeCard key={i} item={item} />)}</>)}</Specimen>
-      <Specimen caption="не удалось обновить · 403 с длинным ответом, 410 без ответа">{noticeStage(<><NoticeCard item={REFUSALS[0]} /><NoticeCard item={REFUSALS[1]} /></>)}</Specimen>
-      <Specimen caption="дальше 300 знаков · обрезано по слову, «…»">{noticeStage(<NoticeCard item={CORNER_CASES[4]} />)}</Specimen>
+      <Specimen caption="security fix beside a normal release · both read · Update — a normal button">{noticeStage(<>{UPDATE_PAIR.map((item, i) => <NoticeCard key={i} item={item} />)}</>)}</Specimen>
+      <Specimen caption="update failed · 403 with a long reply, 410 with none">{noticeStage(<><NoticeCard item={REFUSALS[0]} /><NoticeCard item={REFUSALS[1]} /></>)}</Specimen>
+      <Specimen caption="past 300 chars · cut on a word, «…»">{noticeStage(<NoticeCard item={CORNER_CASES[4]} />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Голова центра — фильтр по провайдеру, Mark all as read, меню ⋮ с Clear all; заголовки дат</span>
+    <span style={SPEC_HEAD}>Centre head — filter by provider, Mark all as read, ⋮ menu with Clear all; date heads</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="голова · есть непрочитанное">{desktopStageFor(PHONE_COLUMN + 32, <CentreHead />)}</Specimen>
-      <Specimen caption="голова · фильтр на одном провайдере, всё прочитано — Mark all as read 0.4">{desktopStageFor(PHONE_COLUMN + 32, <CentreHead filter="SecureNet VPN" unread={false} />)}</Specimen>
-      <Specimen caption="меню ⋮ · Notification settings, Clear all последним">{desktopStageFor(PHONE_COLUMN + 32, <div style={{ height: 132 }}><CentreHead menuOpen /></div>)}</Specimen>
+      <Specimen caption="head · has unread">{desktopStageFor(PHONE_COLUMN + 32, <CentreHead />)}</Specimen>
+      <Specimen caption="head · filter on one provider, all read — Mark all as read 0.4">{desktopStageFor(PHONE_COLUMN + 32, <CentreHead filter="SecureNet VPN" unread={false} />)}</Specimen>
+      <Specimen caption="⋮ menu · Notification settings, Clear all last">{desktopStageFor(PHONE_COLUMN + 32, <div style={{ height: 132 }}><CentreHead menuOpen /></div>)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Пришло, когда приложение на экране — push-тост F8 вместо системного уведомления</span>
+    <span style={SPEC_HEAD}>Arrives while the app is on screen — F8 push toast instead of a system notice</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · объявление, нажатие открывает центр">{noticeStage(<PushToast {...ARRIVING_TOASTS.announcement} width={PHONE_COLUMN} />)}</Specimen>
-      <Specimen caption="телефон · исправление безопасности, Update — обычная кнопка">{noticeStage(<PushToast {...ARRIVING_TOASTS.security} width={PHONE_COLUMN} />)}</Specimen>
-      <Specimen caption="телефон · несколько сразу — один тост">{noticeStage(<PushToast {...ARRIVING_TOASTS.several} width={PHONE_COLUMN} />)}</Specimen>
+      <Specimen caption="phone · announcement, tap opens the centre">{noticeStage(<PushToast {...ARRIVING_TOASTS.announcement} width={PHONE_COLUMN} />)}</Specimen>
+      <Specimen caption="phone · security fix, Update — normal button">{noticeStage(<PushToast {...ARRIVING_TOASTS.security} width={PHONE_COLUMN} />)}</Specimen>
+      <Specimen caption="phone · several at once — one toast">{noticeStage(<PushToast {...ARRIVING_TOASTS.several} width={PHONE_COLUMN} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="desktop · срок с Renew, по тексту до 400">{desktopStageFor(STAGE_SIMPLE, <PushToast {...ARRIVING_TOASTS.ending} />)}</Specimen>
-      <Specimen caption="TV · без × и действия, по таймеру">
+      <Specimen caption="desktop · ending, Renew, text to 400">{desktopStageFor(STAGE_SIMPLE, <PushToast {...ARRIVING_TOASTS.ending} />)}</Specimen>
+      <Specimen caption="TV · no × or action, on a timer">
         <TvZoom width={TV_MAIN + 16}>
           <div data-platform="desktop" style={{ padding: 8 }}>
             <PushToast {...ARRIVING_TOASTS.announcement} remote />
@@ -581,26 +581,26 @@ XP.specs.K46 = () => (
         </TvZoom>
       </Specimen>
     </div>
-    <span style={SPEC_HEAD}>Настройки — секция Notifications; объявления провайдеров — своим списком</span>
+    <span style={SPEC_HEAD}>Settings — Notifications section; provider announcements, own list</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="телефон · переключатели, Announcements ›, каналы Android ↗">{stageFor(PHONE_COLUMN + 32, <Sections><NotificationsSection /><SystemNotificationsSection /></Sections>)}</Specimen>
-      <Specimen caption="desktop · вкладка General, под её строками">{desktopStageFor(STAGE_SIMPLE, <Sections><NotificationsSection desktop /></Sections>)}</Specimen>
+      <Specimen caption="phone · switches, Announcements ›, Android channels ↗">{stageFor(PHONE_COLUMN + 32, <Sections><NotificationsSection /><SystemNotificationsSection /></Sections>)}</Specimen>
+      <Specimen caption="desktop · General tab, under its rows">{desktopStageFor(STAGE_SIMPLE, <Sections><NotificationsSection desktop /></Sections>)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Android — группа уведомлений приложения в шторке</span>
+    <span style={SPEC_HEAD}>Android — app notice group in the shade</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="группа свёрнута · сводка">{stageFor(390, <AndroidGroup />)}</Specimen>
-      <Specimen caption="группа развёрнута · новое сверху с действием">{stageFor(390, <AndroidGroup expanded />)}</Specimen>
+      <Specimen caption="group folded · summary">{stageFor(390, <AndroidGroup />)}</Specimen>
+      <Specimen caption="group open · new on top with action">{stageFor(390, <AndroidGroup expanded />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>TV — центр в разделе Settings, точка на Settings видна с Home</span>
+    <span style={SPEC_HEAD}>TV — centre under Settings, dot on Settings seen from Home</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="навигация · Home, точка на Settings">
+      <Specimen caption="nav · Home, dot on Settings">
         <TvZoom width={260}>
           <div style={{ padding: 8, display: 'flex', justifyContent: 'center' }}>
             <BottomNav active="home" dot="settings" labelFollowsFocus size="compact" />
           </div>
         </TvZoom>
       </Specimen>
-      <Specimen caption="карточка на TV · без ×, кольцо D-pad">
+      <Specimen caption="TV card · no ×, D-pad ring">
         <TvZoom width={TV_MAIN + 16}>
           <div style={{ padding: 8 }}>
             <NoticeCard item={HISTORY[2]} remote focus />
