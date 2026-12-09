@@ -488,6 +488,14 @@ class ActiveConnection implements CarriedServers {
   @override
   late final Future<void> restored;
 
+  final _stoppedWithoutDisconnect = Completer<bool>();
+
+  /// Whether this launch found a session the previous process left and no
+  /// tunnel behind it. A Disconnect, an error and a revoke clear the record
+  /// while the process lives, so a record with no tunnel is one the system
+  /// ended. A restart that brings the tunnel back is not this: the tunnel is up.
+  Future<bool> get stoppedWithoutDisconnect => _stoppedWithoutDisconnect.future;
+
   List<int>? get handedOver => _handedOver;
 
   /// The user disconnected in this process. A new process starts clear.
@@ -511,8 +519,8 @@ class ActiveConnection implements CarriedServers {
   /// A store that cannot answer leaves no record, which a tunnel left running
   /// by an earlier process then answers for through the core's own report.
   Future<void> _restore(Future<void> replayed) async {
-    await _hand.load();
     try {
+      await _hand.load();
       final stored = await _settings.readConnectedServerIds();
       await replayed;
       if (_recordedThisProcess) return;
@@ -521,11 +529,19 @@ class ActiveConnection implements CarriedServers {
         _record(stored);
       } else if (stored != null) {
         // The id list is a delete guard and dies with the tunnel.
+        _noteStopped(true);
         await _remember(serverIds: null);
       }
     } on StoreFailure {
-      return;
+      // A store that cannot answer leaves no record to judge.
+    } finally {
+      _noteStopped(false);
     }
+  }
+
+  void _noteStopped(bool stopped) {
+    if (_stoppedWithoutDisconnect.isCompleted) return;
+    _stoppedWithoutDisconnect.complete(stopped);
   }
 
   bool get _tunnelIsUp =>

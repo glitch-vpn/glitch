@@ -130,6 +130,7 @@ areas:
       - test/support/send_to_tv_options.dart
       - test/support/scan_flow.dart
       - test/features/home/home_screen_test.dart
+      - test/features/home/stopped_tunnel_notice_test.dart
       - test/features/home/phone_home_layout_test.dart
       - test/features/home/play_home_test.dart
       - test/features/home/play_home_scroll_test.dart
