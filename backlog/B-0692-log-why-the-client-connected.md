@@ -56,3 +56,12 @@ the migration test passing; tests for each record written by `connectNotedLaunch
 after Clear, and Share carrying them; `flutter analyze` clean; `dart run tool/merge_task.dart <branch> --dry-run
 --no-tests` passes.
 Base: oss at 8851aa946.
+
+## Done
+Pull request #4, merged 2026-12-09: the `automatic_starts` table (schema 49, the newest 20, times to the millisecond),
+one record for each automatic connect or decline from the UI launch and every system start, shown in Info › Logs at
+every level and hidden after Clear by the newest line it removed; one decision function for both paths. Reviewed by
+Claude (five should-fix findings, all fixed with a failing test first); CI green. Not walked on a device yet.
+
+## Cost
+Grok 4.7 in Cursor, three rounds (the first stopped for memory); one Claude reviewer.

@@ -10,9 +10,6 @@ Streams:
 - **home** — B-0689 (the name Glitch), then B-0684 with B-0685 and B-0686, then B-0691 (editing own servers, before v1) and B-0692 (why the client connected by itself). The phone.
 - **core** — B-0179 with B-0458.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
-
-- [B-0691](backlog/B-0691-edit-own-servers.md) `app-ui` `data` `design` `copy` A server in My servers can be edited (the person)
-- [B-0692](backlog/B-0692-log-why-the-client-connected.md) `app-ui` `vpn` The log says why the client connected by itself (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
@@ -170,6 +167,8 @@ Streams:
 
 ## Done
 
+- [B-0692](backlog/B-0692-log-why-the-client-connected.md) `app-ui` `vpn` The log says why the client connected by itself (the person)
+- [B-0691](backlog/B-0691-edit-own-servers.md) `app-ui` `data` `design` `copy` A server in My servers can be edited (the person)
 - [B-0687](backlog/B-0687-about-links-the-community.md) `app-ui` `copy` `design` About links the Telegram community (the person)
 - [B-0686](backlog/B-0686-the-design-in-english.md) `design` `repo` The design pages in English, without the extension and the assembled pages (the person)
 - [B-0682](backlog/B-0682-log-network-change-and-reset.md) `vpn` `platform` The log says when the network beneath the tunnel changes and when the core resets its connections (the person)

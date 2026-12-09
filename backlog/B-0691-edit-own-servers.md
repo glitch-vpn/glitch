@@ -79,3 +79,16 @@ flow's Paste, `addConfig.unsupportedFormat`, `settings.routing.appliesOnNextConn
 Weighed: right; «конфиг» is the word the add field already uses and «Изменить» is `common.edit`; «Отбросить» says the
 edits are dropped where «Удалить» would read as the server deleted; the duplicate line links the group's name, so a
 rename of the group is one line.
+
+## Done
+Pull request #3, merged 2026-12-09: `ConfigRepository.replaceServerConfig` and its sealed result (the row keeps its id,
+name, place, Favourites mark and added time; the ping clears when the host or port moves and is measured again; the
+country follows a flag, or stays for the same host); «Edit config» in an own server's menu on every surface; the add
+flow's editor filled on the phone, the desktop and the tablet, held open while a save runs; the TV taking the new
+config from a phone or computer through Send to TV, a refusal opening a new code. Reviewed by Claude twice (data and
+UI; the TV part), every should-fix fixed; CI green on Ubuntu and Windows. Not walked on a device yet.
+
+## Cost
+Grok 4.7 in Cursor built the data (two rounds), the phone/desktop/tablet UI, the TV part (stopped once for memory and
+continued), two review rounds and the TV goldens; the designer and the copywriter ran in Claude Code (Opus, Sonnet);
+two Claude reviewers. No blocking finding in either review.
