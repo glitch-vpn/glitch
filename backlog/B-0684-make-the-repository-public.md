@@ -176,3 +176,19 @@ branch with no Dart in it, and every failed attempt spent them again; analysing 
 commit, which a project of one person has not needed. Clients of this kind run CI on a pull request's head. What it
 changes: CI is what gates `main` (branch protection requires its two jobs), a test outside the changed areas fails on
 the pull request rather than on this machine, and the coordinator works on while CI runs.
+
+## Progress, 2026-12-09: the move
+- The public repositories rewritten on fresh clones and force-pushed with leases (each remote first checked to equal the
+  clone): libglitchcore 49 refs (403 commits, the copyright line in `LICENSE` and `third_party/nolzo/LICENSE` only),
+  glitch_vpn_core_plugin 51 refs (151 commits, `LICENSE` and both podspecs' author), tun2socks 11 and sing-tun 11
+  (only the person's commits; upstream's hashes kept, trees unchanged, so the Go sums of v2.7.6 and
+  v0.4.29-glitch.1 hold). The release workflows of the core and of tun2socks were off for the push and are back on.
+  The core's 47 releases kept their assets on the moved tags, none became a draft; v0.2.44's zip still hashes to the
+  plugin's pin. gitleaks: test fixtures only, as before the rewrite.
+- The app rewritten from the checkout (3671 commits, one identity, nothing of `replace.txt` left in any commit, blob,
+  identity or message; 1256 app, 193 core, 83 plugin and 14 fork hashes re-pointed in the cards and docs, and the
+  plugin's resolved-ref in `pubspec.lock`), pushed as `main` of the private `glitch-vpn/glitch`. gitleaks: made-up keys
+  in tests and design samples.
+- This checkout, its worktrees and branches, and the local core, plugin and fork checkouts moved onto the rewritten
+  commits; `origin` is `glitch-vpn/glitch`, the old repository stays as the remote `glitch-client`, its old `main` as
+  `pre-oss-main`. Worktrees of finished core and plugin cards stay on their old commits.
