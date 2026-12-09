@@ -1510,7 +1510,6 @@ class _Translations$settings$autostart$es extends Translations$settings$autostar
 	@override String get description => 'Se inicia con el dispositivo';
 	@override late final _Translations$settings$autostart$vpnAccess$es vpnAccess = _Translations$settings$autostart$vpnAccess$es._(_root);
 	@override late final _Translations$settings$autostart$batteryUsage$es batteryUsage = _Translations$settings$autostart$batteryUsage$es._(_root);
-	@override String get notifications => 'Notificaciones';
 	@override String get xiaomiAutostart => 'Inicio automático';
 	@override String get unreadable => 'No se puede comprobar';
 	@override String get on => 'Activado';
@@ -3068,7 +3067,6 @@ extension on TranslationsEs {
 			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
-			'settings.autostart.notifications' => 'Notificaciones',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
 			'settings.autostart.unreadable' => 'No se puede comprobar',
 			'settings.autostart.on' => 'Activado',
@@ -3077,9 +3075,9 @@ extension on TranslationsEs {
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Conexión',
 			'settings.tab.about' => 'Acerca de',
+			'settings.aboutSection' => 'Acerca de',
 			_ => null,
 		} ?? switch (path) {
-			'settings.aboutSection' => 'Acerca de',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'No está en esta compilación',

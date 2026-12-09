@@ -6,7 +6,6 @@ import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.app.UiModeManager
 import android.content.Intent
@@ -412,6 +411,10 @@ class MainActivity : FlutterActivity() {
                 startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
                 result.success(null)
             }
+            "openAppBattery" -> {
+                openAppBattery()
+                result.success(null)
+            }
             "osRelease" -> result.success(Build.VERSION.RELEASE)
             else -> result.notImplemented()
         }
@@ -498,19 +501,40 @@ class MainActivity : FlutterActivity() {
             ""
         }
 
-    /** MIUI's Autostart list. False where that page is not there. */
+    /** The app's info page. MIUI draws Autostart and its Battery saver there. */
     private fun openXiaomiAutostart(): Boolean {
-        val intent = Intent().setComponent(
-            ComponentName(
-                "com.miui.securitycenter",
-                "com.miui.permcenter.autostart.AutoStartManagementActivity",
-            ),
-        )
         return try {
-            startActivity(intent)
+            startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", packageName, null),
+                ),
+            )
             true
         } catch (_: ActivityNotFoundException) {
             false
+        }
+    }
+
+    /** The app's battery page, then the system list, then the app's info page. */
+    private fun openAppBattery() {
+        val detail = Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL").apply {
+            data = Uri.parse("package:$packageName")
+            putExtra("android.provider.extra.APP_PACKAGE", packageName)
+        }
+        try {
+            startActivity(detail)
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (_: ActivityNotFoundException) {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null),
+                    ),
+                )
+            }
         }
     }
 

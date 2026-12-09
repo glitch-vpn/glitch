@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../core/utils/platform_channels.dart';
+import 'system_kill_switch.dart';
 
 /// The app's Android notification channels, by what Settings › Notifications
 /// calls them.
@@ -48,8 +49,12 @@ abstract interface class SystemConsents {
   Future<bool> requestVpnConsent();
 
   /// Raises Android's request to leave battery use unrestricted, and answers
-  /// whether it was given.
+  /// whether the request was started. False when it could not be, which is
+  /// when the caller opens the app's battery page instead.
   Future<bool> requestBatteryUnrestricted();
+
+  /// Opens the app's battery page.
+  Future<void> openAppBatterySettings();
 
   /// Raises Android's prompt. The answer arrives later through
   /// [notificationsAllowed], never through this call.
@@ -115,6 +120,12 @@ class PlatformSystemConsents implements SystemConsents {
   @override
   Future<bool> requestBatteryUnrestricted() =>
       GlitchVpnCore.requestIgnoreBatteryOptimization();
+
+  @override
+  Future<void> openAppBatterySettings() async {
+    if (!_isAndroid) return;
+    await _invoke<void>('openAppBattery', null, systemSettingsChannel);
+  }
 
   @override
   Future<void> askNotificationPermission() async {

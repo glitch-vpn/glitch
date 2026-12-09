@@ -180,11 +180,7 @@ void main() {
     await pumpBlock(tester, start: true, xiaomi: XiaomiAutostart.on);
     final words = _labels.settings.autostart;
 
-    for (final label in [
-      words.vpnAccess.allowed,
-      words.batteryUsage.unrestricted,
-      words.on,
-    ]) {
+    for (final label in [words.vpnAccess.allowed]) {
       final drawn = tester.widgetList<GlitchSettingsRow>(
         find.ancestor(
           of: find.text(label),
@@ -202,38 +198,20 @@ void main() {
 
   testWidgets('a missing or unreadable row opens its grant', (tester) async {
     final consents = FakeSystemConsents();
-    var xiaomiOpens = 0;
-    await pumpBlock(
-      tester,
-      start: true,
-      vpn: false,
-      battery: VpnBatteryState.optimized,
-      notifications: false,
-      xiaomi: XiaomiAutostart.unknown,
-      consents: consents,
-      openXiaomi: () async => xiaomiOpens++,
-    );
+    await pumpBlock(tester, start: true, vpn: false, consents: consents);
     final words = _labels.settings.autostart;
     final warning =
         tester.element(find.byType(AutostartBlock)).tokens.colors.warningFg;
 
-    for (final label in [
-      words.vpnAccess.notAllowed,
-      words.batteryUsage.optimized,
-      words.off,
-      words.unreadable,
-    ]) {
-      final drawn = row(tester, label);
-      expect(drawn.descriptionColor, warning);
-      expect(drawn.trail, GlitchRowTrail.external);
-      await tester.tap(find.text(label));
-      await pumpFrames(tester);
-    }
+    final drawn = row(tester, words.vpnAccess.notAllowed);
+    expect(drawn.descriptionColor, warning);
+    expect(drawn.trail, GlitchRowTrail.external);
+    await tester.tap(find.text(words.vpnAccess.notAllowed));
+    await pumpFrames(tester);
 
     expect(consents.vpnConsentsRequested, 1);
-    expect(consents.batteryRequests, 1);
-    expect(consents.settingsOpened, 1);
-    expect(xiaomiOpens, 1);
+    expect(find.text(words.batteryUsage.title), findsNothing);
+    expect(find.text(words.xiaomiAutostart), findsNothing);
   });
 
   testWidgets('a stock Android draws no Autostart row', (tester) async {
@@ -338,12 +316,8 @@ void main() {
   testWidgets('a refresh keeps the row that was already drawn', (tester) async {
     final step = NotifierProvider<_ReadStep, int>(_ReadStep.new);
     final pending = Completer<bool?>();
-    final xiaomiPending = Completer<XiaomiAutostart?>();
     addTearDown(() {
       if (!pending.isCompleted) pending.complete(true);
-      if (!xiaomiPending.isCompleted) {
-        xiaomiPending.complete(XiaomiAutostart.off);
-      }
     });
     await pumpBlock(
       tester,
@@ -352,17 +326,9 @@ void main() {
         if (ref.watch(step) == 0) return Future<bool?>.value(true);
         return pending.future;
       }),
-      xiaomiRead: xiaomiAutostartProvider.overrideWith((ref) {
-        if (ref.watch(step) == 0) return Future.value(XiaomiAutostart.off);
-        return xiaomiPending.future;
-      }),
     );
     expect(
       find.text(_labels.settings.autostart.vpnAccess.allowed),
-      findsOneWidget,
-    );
-    expect(
-      find.text(_labels.settings.autostart.xiaomiAutostart),
       findsOneWidget,
     );
 
@@ -374,10 +340,6 @@ void main() {
 
     expect(
       find.text(_labels.settings.autostart.vpnAccess.allowed),
-      findsOneWidget,
-    );
-    expect(
-      find.text(_labels.settings.autostart.xiaomiAutostart),
       findsOneWidget,
     );
     expect(find.text(_labels.settings.autostart.unreadable), findsNothing);

@@ -75,15 +75,6 @@ AutostartState batteryUsageState(Translations t, VpnBatteryState? battery) {
   };
 }
 
-AutostartState notificationsState(Translations t, bool? allowed) {
-  final words = t.settings.autostart;
-  return switch (allowed) {
-    true => (text: words.on, granted: true),
-    false => (text: words.off, granted: false),
-    null => (text: words.unreadable, granted: false),
-  };
-}
-
 AutostartState xiaomiAutostartState(Translations t, XiaomiAutostart value) {
   final words = t.settings.autostart;
   return switch (value) {

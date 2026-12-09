@@ -20,6 +20,7 @@ import 'preferences_scope.dart';
 import 'routing_settings_body.dart';
 import 'autostart_block.dart';
 import 'settings_blocks.dart';
+import 'system_state_rows.dart';
 import 'settings_section_row.dart';
 
 /// The lead column: a row for each section, a tap shows it.
@@ -146,6 +147,10 @@ class TabletSettingsDetail extends ConsumerWidget {
                           ),
                       ],
                       SettingsSection.connection => [
+                        if (ref
+                            .watch(systemConsentsProvider)
+                            .offersStatusNotification)
+                          const SystemStateRows(),
                         const AutostartBlock(),
                         ConnectionBlock(preferences: preferences),
                       ],
