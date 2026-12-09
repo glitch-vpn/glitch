@@ -34,3 +34,14 @@ first.
 - q161: Android's battery dialog in both flavours; if Google Play refuses the permission, the play flavour opens the
   app's battery page instead.
   Weighed: right; the dialog is the one-tap path, and the fallback keeps the play flavour within Play's policy.
+
+## Decided by the person, 2026-12-09 (q163–q164)
+- q163: the strings are approved: `vpnConsent.alwaysOnElsewhere` «Another app is set as always-on VPN» / «Постоянный
+  VPN включён для другого приложения», `vpnConsent.vpnSettings` «VPN settings» / «Настройки VPN»,
+  `vpnConsent.taken` «Another VPN app took over the connection» / «Другое VPN-приложение перехватило подключение»,
+  `batteryRequest.stoppedBySystem` «The system stopped the VPN in the background» / «Система остановила VPN в фоновом
+  режиме»; the battery and autostart rows reuse their keys.
+- q164: the notification row reads «VPN status» / «Статус VPN», the name of the app's channel in Android's notification
+  settings; K51's «Notifications» key goes in the same change.
+  Weighed: right; a user whose notification is off looks for the same name in Android's settings, and the dead key goes
+  rather than stays.
