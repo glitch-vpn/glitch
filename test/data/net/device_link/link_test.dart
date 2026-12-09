@@ -1266,8 +1266,9 @@ void main() {
             await Socket.connect(listener.address, listener.port),
         ];
         for (final socket in stalled) {
+          socket.done.ignore();
           socket.add(Uint8List(shareBytes)..[0] = 9);
-          socket.listen((_) {});
+          socket.listen((_) {}, onError: (Object _) {});
         }
         final clock = Stopwatch()..start();
         final result = await _send(listener, _bytes('through'));
