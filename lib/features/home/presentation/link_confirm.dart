@@ -117,6 +117,47 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
   }
 }
 
+/// The Server section's rows for one config: its name and protocol, then the
+/// address and what the link sets. [name] is drawn in place of the name the
+/// config carries, which an edit keeps as the user's own.
+List<Widget> serverConfirmRows(
+  BuildContext context,
+  IncomingServer link, {
+  String? name,
+}) {
+  final tokens = context.tokens;
+  final translations = context.t;
+  final labels = translations.linkConfirm;
+  final details = link.details;
+  final settings = [
+    (translations.subscriptionDetails.row.address, details.address),
+    if (details.serverName case final serverName?) (labels.row.sni, serverName),
+    if (details.path case final path?) (labels.row.path, path),
+  ];
+
+  return [
+    GlitchSettingsValueRow(
+      label: labels.row.name,
+      child: ProtocolLine.withLeading(
+        protocol: link.server.protocol,
+        rawLink: link.server.rawLink,
+        transport: details.transport,
+        leading: Text(
+          name ?? details.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
+        ),
+      ),
+    ),
+    for (final (label, value) in settings)
+      GlitchSettingsValueRow(
+        label: label,
+        child: AddressValueText(text: value),
+      ),
+  ];
+}
+
 class _ServerConfirm extends StatelessWidget {
   const _ServerConfirm({
     required this.flow,
@@ -137,34 +178,7 @@ class _ServerConfirm extends StatelessWidget {
     final labels = translations.linkConfirm;
     final details = link.details;
 
-    final settings = [
-      (translations.subscriptionDetails.row.address, details.address),
-      if (details.serverName case final serverName?)
-        (labels.row.sni, serverName),
-      if (details.path case final path?) (labels.row.path, path),
-    ];
-
-    final rows = [
-      GlitchSettingsValueRow(
-        label: labels.row.name,
-        child: ProtocolLine.withLeading(
-          protocol: link.server.protocol,
-          rawLink: link.server.rawLink,
-          transport: details.transport,
-          leading: Text(
-            details.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
-          ),
-        ),
-      ),
-      for (final (label, value) in settings)
-        GlitchSettingsValueRow(
-          label: label,
-          child: AddressValueText(text: value),
-        ),
-    ];
+    final rows = serverConfirmRows(context, link);
 
     final server =
         serverBlock?.call(labels.section.server, rows) ??

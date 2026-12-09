@@ -469,8 +469,10 @@ class _TvAddConfigReadStepState extends State<_TvAddConfigReadStep> {
                               showAddressControls: false,
                               showFingerprint: false,
                               serverBlock:
-                                  (title, rows) =>
-                                      _TvServerBlock(title: title, rows: rows),
+                                  (title, rows) => TvServerReadingBlock(
+                                    title: title,
+                                    rows: rows,
+                                  ),
                               serverList:
                                   (title, servers) => _TvServerList(
                                     key: _serverList,
@@ -549,21 +551,26 @@ class _TvAddConfigReadStepState extends State<_TvAddConfigReadStep> {
   );
 }
 
-/// TV86's Server section: a block the D-pad stops on to read, whose rows wrap
-/// at their tokens and are never cut. A block taller than the screen scrolls
-/// inside itself on ↑ and ↓, as the licence text (TV41) does, and ↑ at its top
-/// goes on to the way back.
-class _TvServerBlock extends StatefulWidget {
-  const _TvServerBlock({required this.title, required this.rows});
+/// TV86's Server section, and the confirmation of a config that replaces one
+/// (TV163): a block the D-pad stops on to read, whose rows wrap at their
+/// tokens and are never cut. A block taller than the screen scrolls inside
+/// itself on ↑ and ↓, as the licence text (TV41) does, and ↑ at its top goes
+/// on to the way back.
+class TvServerReadingBlock extends StatefulWidget {
+  const TvServerReadingBlock({
+    required this.title,
+    required this.rows,
+    super.key,
+  });
 
   final String title;
   final List<Widget> rows;
 
   @override
-  State<_TvServerBlock> createState() => _TvServerBlockState();
+  State<TvServerReadingBlock> createState() => _TvServerReadingBlockState();
 }
 
-class _TvServerBlockState extends State<_TvServerBlock> {
+class _TvServerReadingBlockState extends State<TvServerReadingBlock> {
   final _scroll = ScrollController();
 
   @override

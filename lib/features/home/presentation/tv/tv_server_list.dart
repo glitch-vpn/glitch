@@ -36,6 +36,7 @@ class TvListActions {
     required this.onEnterCountry,
     required this.longOk,
     required this.onRename,
+    required this.onEditConfig,
     required this.onShare,
     required this.onDelete,
     required this.onMenuChanged,
@@ -53,6 +54,7 @@ class TvListActions {
 
   /// What the options of an own server do.
   final ValueChanged<SavedServer> onRename;
+  final ValueChanged<SavedServer> onEditConfig;
   final ValueChanged<SavedServer> onShare;
   final ValueChanged<SavedServer> onDelete;
 
@@ -67,9 +69,10 @@ class TvListActions {
 /// resting row keeps their slots empty and shows only a favourite's filled star;
 /// the row the D-pad is on shows both.
 ///
-/// A server of the user's own ([own]) also opens its options, Rename, Share and
-/// Delete, at the row on a long OK or the remote's Menu key: no ⋮ is drawn, and
-/// the star and the ping the row carries are not repeated in the menu.
+/// A server of the user's own ([own]) also opens its options, Rename, Edit
+/// config, Share and Delete, at the row on a long OK or the remote's Menu key:
+/// no ⋮ is drawn, and the star and the ping the row carries are not repeated
+/// in the menu.
 class TvServerRow extends StatefulWidget {
   const TvServerRow({
     required this.server,
@@ -326,6 +329,7 @@ class _TvServerRowState extends State<TvServerRow> {
                     ? ownServerMenu(
                       context,
                       onRename: () => widget.actions.onRename(server),
+                      onEditConfig: () => widget.actions.onEditConfig(server),
                       onShare: () => widget.actions.onShare(server),
                       onDelete: () => widget.actions.onDelete(server),
                     )

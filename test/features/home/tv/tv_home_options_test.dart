@@ -48,7 +48,11 @@ void main() {
         await holdOk(tester);
 
         expect(find.byType(GlitchMenuPanel), findsOneWidget);
-        for (final label in [_t.home.rename, _t.serverSelection.share]) {
+        for (final label in [
+          _t.home.rename,
+          _t.serverSelection.serverMenu.editConfig,
+          _t.serverSelection.share,
+        ]) {
           expect(find.text(label), findsOneWidget);
         }
         expect(find.text(_t.home.delete), findsOneWidget);

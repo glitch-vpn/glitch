@@ -509,6 +509,7 @@ Future<TvOwnServers> pumpTvOwnServers(
   ],
   bool withGlitch = true,
   ThemeVariant variant = ThemeVariant.dark,
+  List<Override> overrides = const [],
 }) async {
   final store = inMemoryStore();
   await seedServers(store, 1, servers);
@@ -521,6 +522,7 @@ Future<TvOwnServers> pumpTvOwnServers(
     selection: null,
     variant: variant,
     db: store,
+    extraOverrides: overrides,
   );
   return TvOwnServers(store, groups);
 }

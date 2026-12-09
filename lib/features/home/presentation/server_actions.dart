@@ -343,16 +343,18 @@ List<GlitchMenuItem> serverMenu(
 }
 
 /// The menu of a server of the user's own on a row that already carries the
-/// star and the ping button: Rename, Share and Delete alone, for a shell that
-/// cannot send to a TV.
+/// star and the ping button: Rename, Edit config, Share and Delete, for a
+/// shell that cannot send to a TV.
 List<GlitchMenuItem> ownServerMenu(
   BuildContext context, {
   required VoidCallback onRename,
+  required VoidCallback onEditConfig,
   required VoidCallback onShare,
   required VoidCallback onDelete,
 }) => _ownServerItems(
   context,
   onRename: onRename,
+  onEditConfig: onEditConfig,
   onShare: onShare,
   onDelete: onDelete,
 );

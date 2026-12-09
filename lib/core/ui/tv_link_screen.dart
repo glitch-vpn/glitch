@@ -58,6 +58,14 @@ final class Refuse extends LinkHandOff {
   final LinkReason reason;
 }
 
+/// The arrival cannot be used, and the screen keeps listening: [reason] stands
+/// under the steps, and another arrival replaces it.
+final class KeepListening extends LinkHandOff {
+  const KeepListening(this.reason);
+
+  final LinkReason reason;
+}
+
 /// What the TV sent was taken: TV30 says [headline], who took it already named
 /// in it.
 final class Delivered extends LinkHandOff {
@@ -92,8 +100,9 @@ typedef LinkArrival<Outcome extends Object> =
 /// What the link moves and where it goes on from arrival are the caller's:
 /// [open] makes the listener, [onOutcome] takes its result. A sending screen
 /// names what goes in [item] and may hold a control in [extra]; [onOutcome]
-/// answers [Delivered] once it was taken; a receiving screen has no item and
-/// never answers it.
+/// answers [Delivered] once it was taken. A receiving screen names nothing
+/// unless [item] is the server a replacement is for, and [refusal] is a line
+/// already standing under the steps while it listens.
 class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   const TvLinkScreen({
     required this.backLabel,
@@ -103,11 +112,13 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.servingLine,
     required this.open,
     required this.onOutcome,
+    this.item,
+    this.refusal,
     this.extra,
     this.lead,
     this.actions = const [],
     super.key,
-  }) : item = null;
+  });
 
   const TvLinkScreen.sending({
     required this.backLabel,
@@ -121,6 +132,7 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     this.extra,
     super.key,
   }) : lead = null,
+       refusal = null,
        actions = const [];
 
   final String backLabel;
@@ -141,6 +153,9 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   final LinkArrival<Outcome> onOutcome;
 
   final OutgoingItem? item;
+
+  /// A line under the steps, in danger, while the code is still open.
+  final LinkReason? refusal;
 
   /// A control under the lines (TV33's «Hide app names», the first run's
   /// «Other ways»).
@@ -217,6 +232,7 @@ class _TvLinkScreenState<Outcome extends Object>
   int _generation = 0;
   FocusNode? _ringBeforeServing;
   final _back = FocusNode(debugLabel: 'tv screen back');
+  LinkReason? _refusal;
 
   @override
   void initState() {
@@ -325,6 +341,13 @@ class _TvLinkScreenState<Outcome extends Object>
             unawaited(Navigator.of(context).maybePop());
           case Refuse(:final reason):
             _closeWith(reason);
+          case KeepListening(:final reason):
+            setState(() {
+              _refusal = reason;
+              _phase = const _Opening();
+              _peer = null;
+            });
+            unawaited(_open());
           case Delivered(:final headline):
             final item = widget.item;
             assert(item != null, 'only a sending screen answers Delivered');
@@ -372,6 +395,7 @@ class _TvLinkScreenState<Outcome extends Object>
     final translations = context.t;
     final peer = _peer;
     final phase = _phase;
+    final refusal = (_refusal ?? widget.refusal)?.call(translations);
     final serving =
         peer != null &&
         switch (phase) {
@@ -400,6 +424,7 @@ class _TvLinkScreenState<Outcome extends Object>
                 item: widget.item,
                 extra: widget.extra,
                 lines: widget.lines,
+                refusal: refusal,
                 locked: serving,
               ),
             ),
@@ -453,12 +478,14 @@ class _LinkLines extends StatelessWidget {
     required this.item,
     required this.extra,
     required this.lines,
+    required this.refusal,
     required this.locked,
   });
 
   final OutgoingItem? item;
   final Widget? extra;
   final List<String> lines;
+  final String? refusal;
 
   /// The code is spent on a peer being served: the control is shown as the
   /// code is, and cannot be reached or changed.
@@ -470,6 +497,7 @@ class _LinkLines extends StatelessWidget {
     final colors = tokens.colors;
     final item = this.item;
     final extra = this.extra;
+    final refusal = this.refusal;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -492,6 +520,11 @@ class _LinkLines extends StatelessWidget {
               ),
           ],
         ),
+        if (refusal != null)
+          Text(
+            refusal,
+            style: tokens.typography.body.copyWith(color: colors.dangerFg),
+          ),
         if (extra != null)
           _Spent(
             spent: locked,
