@@ -11,6 +11,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../sources/payload_limit.dart';
 import 'cpace.dart';
 import 'link_direction.dart';
 import 'link_failure.dart';
@@ -44,6 +45,10 @@ extension LinkDeadline<T> on Future<T> {
 const shareBytes = fieldSizeBytes;
 const tagBytes = 16;
 const lengthPrefixBytes = 4;
+
+// A flush leaves the stream reading so a close is seen, and this is the most
+// a peer may send while that lasts: one frame of the largest payload.
+const _maximumFrameBytes = lengthPrefixBytes + maximumPayloadBytes + tagBytes;
 
 /// How long proven peers may hold a listener's lifetime still, in all: a code
 /// holder that connects and leaves again and again cannot keep it open past
@@ -115,16 +120,20 @@ final class LinkWire {
           return;
         }
         _buffer.add(chunk);
-        if (_buffer.length >= _wanted) _hold();
+        if (_flushing && _buffer.length > _maximumFrameBytes) {
+          _markClosed();
+          _flushing = false;
+        }
+        if (!_flushing && _buffer.length >= _wanted) _hold();
         _wake();
       },
       onError: (Object _) {
-        _closed = true;
+        _markClosed();
         _completePeerEnded(const LinkClosed());
         _wake();
       },
       onDone: () {
-        _closed = true;
+        _markClosed();
         _completePeerEnded(const LinkCodeExpired());
         _wake();
       },
@@ -138,8 +147,10 @@ final class LinkWire {
   var _wanted = 0;
   var _closed = false;
   var _held = false;
+  var _flushing = false;
   var _idle = false;
   final _peerEnded = Completer<LinkFailure>();
+  final _whenClosed = Completer<void>();
   Completer<void>? _waiting;
 
   /// Completes when the peer ends the stream, breaks it or sends a byte while
@@ -175,7 +186,7 @@ final class LinkWire {
   // Pauses nest in a subscription, so the state is kept here: one hold, one
   // release.
   void _hold() {
-    if (_held) return;
+    if (_flushing || _held) return;
     _held = true;
     _subscription.pause();
   }
@@ -211,12 +222,39 @@ final class LinkWire {
 
   void write(List<int> bytes) => _socket.add(bytes);
 
-  Future<void> flush() => _socket.flush();
+  /// Sends the bytes already written. A read leaves the stream paused, and the
+  /// socket reports a close only while it is reading, so the wait reads again.
+  /// A peer that closes can leave the flush pending after that, and the wait
+  /// ends with it, as [LinkClosed].
+  Future<void> flush() async {
+    if (_closed) throw const LinkClosed();
+    _flushing = true;
+    _release();
+    try {
+      final peerClosed = await Future.any<bool>([
+        _socket.flush().then((_) => false),
+        _whenClosed.future.then((_) => true),
+      ]);
+      if (peerClosed) throw const LinkClosed();
+    } on LinkClosed {
+      rethrow;
+    } on Object {
+      throw const LinkClosed();
+    } finally {
+      _flushing = false;
+      if (!_closed) _hold();
+    }
+  }
+
+  void _markClosed() {
+    _closed = true;
+    if (!_whenClosed.isCompleted) _whenClosed.complete();
+  }
 
   /// Drops the connection without waiting for the peer. A read still pending
   /// ends in [LinkClosed], so a step abandoned at a deadline does not run on.
   void destroy() {
-    _closed = true;
+    _markClosed();
     _wake();
     unawaited(_subscription.cancel());
     _socket.destroy();

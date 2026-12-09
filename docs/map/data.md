@@ -846,7 +846,9 @@ The link opens as soon as the code is read, names both ends, and only then moves
   leaves closes its open connection. Which end yields which failure is in `link_failure.dart`: `LinkCodeExpired`
   reaches a client only as a clean end of the stream while idle (and the TV's own refusal of the code, with no
   tries left, reads the same on the form); a socket error, a deadline, an answer that does not verify or a
-  byte out of turn is `LinkClosed`, the link lost; a refused connection (a mistyped port is refused too), no
+  byte out of turn is `LinkClosed`, the link lost, and so is a peer that closes
+  while a write is still queued: the socket can leave its flush pending after
+  the stream has ended; a refused connection (a mistyped port is refused too), no
   route, no answer, or a drop before the listener answers is `LinkPeerNotReached`.
 - **A client never connects to this device's own address.** Both openers refuse an address that is one of this
   device's interfaces (`listOwnAddresses`, `NetworkInterface.list`) as `LinkPeerNotReached`, with nothing
