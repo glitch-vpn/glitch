@@ -27,7 +27,7 @@ digest, rather than the pages.
 - The pages' colours are CSS variables named as the `GlitchTheme` tokens, in one token block, `design/tokens.css`,
   which every page loads; which way the tokens flow: AGENTS.md, *One number lives in one place*. Icons on the pages are drawn from the app's own font
   (`design/glitch-icons.js`, built from `assets/icons_src/`).
-- The pages' annotations and rule text are in Russian and are documentation. The product copy the
+- The pages are in English, like the rest of the repository. The product copy the
   app's frames draw is English, quoted from `lib/i18n/en.i18n.json`.
 
 ### The mascot

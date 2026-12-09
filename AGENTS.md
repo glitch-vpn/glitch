@@ -81,7 +81,7 @@ and runs the Windows app and drives a phone, so do not hedge with "if the toolch
 Answer in the language the person is writing in. Everything that lands in the repository is in English:
 code, comments, identifiers, commit messages, docs, issues, briefs for agents, and the source locale of
 every string the product shows — a line written in the language of one conversation is a line the next
-reader cannot search for. The design project keeps its own rule (`docs/map/design.md`).
+reader cannot search for.
 
 Anything the person will pass on rather than read — a prompt for the design agent, a message for
 someone else, a config to paste — goes in a fenced code block, holding exactly what gets sent, with any
