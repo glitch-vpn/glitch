@@ -315,7 +315,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NS24** `design/cross-platform/screens/N-desktop-settings.jsx:381` — N Settings · Desktop · simple · Kill switch — the connection block under the mode’s holds it alone, off, the pointer on the row; proposal B-0186
 - **NS25** `design/cross-platform/screens/N-desktop-settings.jsx:388` — N Settings · Desktop · simple · Kill switch — turning it on: the neutral dialog over Connection, Cancel and Turn on; proposal B-0186
 - **NS26** `design/cross-platform/screens/N-desktop-settings.jsx:416` — N Settings · Desktop · simple · Kill switch — Launch at sign-in turned off while it is on: toast «Kill switch stays on after a restart» with Show over General; proposal B-0186
-- **NS27** `design/cross-platform/screens/N-desktop-settings.jsx:425` — N Settings · Desktop · simple · Kill switch — after Show: Connection, the switch’s row found (F19 found); proposal B-0186
+- **NS27** `design/cross-platform/screens/N-desktop-settings.jsx:425` — N Settings · Desktop · simple · Kill switch — after Show: Connection, the focus on the switch’s row (F19 focus); proposal B-0186
 - **NS23** `design/cross-platform/screens/N-desktop-settings.jsx:306` — N Settings · Desktop · simple · About, the Telegram group; approved 2026-12-09 B-0687
 - **NP37** `design/cross-platform/screens/N-desktop-settings.jsx:67` — N Settings · Desktop · advanced · Interface per K43 — Advanced settings on, Engine and the strategies under it, Home style thumbnails in place (Table) and Connect button (Power Comet), Interface scale is a select; built test/golden/goldens/settings_advanced_dark.png
 - **NP1** `design/cross-platform/screens/N-desktop-settings.jsx:130` — N Settings · Desktop · advanced · General; unmarked
@@ -356,7 +356,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:298` — N Settings · Desktop · advanced · About; built test/golden/goldens/about_advanced_dark.png
 - **NP39** `design/cross-platform/screens/N-desktop-settings.jsx:395` — N Settings · Desktop · advanced · Kill switch — on, the connection block’s first row, no line under the label; proposal B-0186
 - **NP40** `design/cross-platform/screens/N-desktop-settings.jsx:432` — N Settings · Desktop · advanced · Kill switch — Launch at sign-in turned off while it is on: the toast with Show over General; proposal B-0186
-- **NP41** `design/cross-platform/screens/N-desktop-settings.jsx:441` — N Settings · Desktop · advanced · Kill switch — after Show: Connection, the switch’s row found; proposal B-0186
+- **NP41** `design/cross-platform/screens/N-desktop-settings.jsx:441` — N Settings · Desktop · advanced · Kill switch — after Show: Connection, the focus on the switch’s row; proposal B-0186
 - **NP38** `design/cross-platform/screens/N-desktop-settings.jsx:311` — N Settings · Desktop · advanced · About, the Telegram group; approved 2026-12-09 B-0687
 - **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Settings · Mobile · Interface; unmarked
 - **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Settings · Mobile · Interface, Reduce motion on (Reduce motion, K40); built test/golden/goldens/settings_reduce_motion_mobile_dark.png
@@ -782,11 +782,11 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **RM2** `design/cross-platform/screens/R-own-traffic.jsx:11` — R The app's own traffic · Phone · Sheet, Standard — Through a server, the exception under the server; approved 2026-12-05 B-0460
 - **RM3** `design/cross-platform/screens/R-own-traffic.jsx:12` — R The app's own traffic · Phone · Sheet, Advanced — three options, Through a server; approved 2026-12-05 B-0460
 - **RM4** `design/cross-platform/screens/R-own-traffic.jsx:13` — R The app's own traffic · Phone · A toast over Home — the server for the app's own traffic does not answer, Settings; approved 2026-12-05 B-0460
-- **RM5** `design/cross-platform/screens/R-own-traffic.jsx:19` — R The app's own traffic · Phone · After Settings in the toast — Settings on CONNECTION, the row found (F19 found); approved 2026-12-05 B-0460
+- **RM5** `design/cross-platform/screens/R-own-traffic.jsx:19` — R The app's own traffic · Phone · After Settings in the toast — Settings on CONNECTION, the focus on the row (F19 focus); approved 2026-12-05 B-0460
 - **RS1** `design/cross-platform/screens/R-own-traffic.jsx:34` — R The app's own traffic · Desktop · simple · Settings › Connection, simple — the row in its own block under the mode; approved 2026-12-05 B-0460
 - **RS2** `design/cross-platform/screens/R-own-traffic.jsx:35` — R The app's own traffic · Desktop · simple · Drawer, Standard — Through a server, the exception under the server; approved 2026-12-05 B-0460
 - **RS3** `design/cross-platform/screens/R-own-traffic.jsx:36` — R The app's own traffic · Desktop · simple · A toast over Home — it does not answer, Settings; approved 2026-12-05 B-0460
-- **RS4** `design/cross-platform/screens/R-own-traffic.jsx:44` — R The app's own traffic · Desktop · simple · After Settings in the toast — Settings › Connection, the row found; approved 2026-12-05 B-0460
+- **RS4** `design/cross-platform/screens/R-own-traffic.jsx:44` — R The app's own traffic · Desktop · simple · After Settings in the toast — Settings › Connection, the focus on the row; approved 2026-12-05 B-0460
 - **RP1** `design/cross-platform/screens/R-own-traffic.jsx:45` — R The app's own traffic · Desktop · advanced · Settings › Connection, advanced — the row last, and its drawer, three options; approved 2026-12-05 B-0460
 - **TV148** `design/cross-platform/screens/R-own-traffic.jsx:57` — R The app's own traffic · Android TV · TV — Settings › Connection, the row last, the D-pad on it; Settings in the toast leads here too; approved 2026-12-05 B-0460
 - **TV149** `design/cross-platform/screens/R-own-traffic.jsx:63` — R The app's own traffic · Android TV · TV — the choice in place: Direct and Through a server with a pool, the exception under the options; approved 2026-12-05 B-0460
@@ -933,10 +933,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K15-connection-kill-switch.jsx`
 
-- `KillSwitchDesktopRow` :17 — The row: first in the connection block, the block simple keeps for it alone. — used by K15, NS12, NS13, NS14, NS15, NS24, NS25, NS27, NP2, NP19, NP27, NP28 and 12 more (1 cards, 23 frames)
-- `KillSwitchOnDialog` :45 — used by K15, NS25
-- `KillSwitchNote` :51 — used by K5, K9, K15, K32, K33, K40, K52, AP0, AP1, AP2, AP3, AP5 and 290 more (7 cards, 295 frames)
-- `KillSwitchSpecimens` :69 — The specimens K15's card shows for the kill switch. — used by K15
+- `KillSwitchDesktopRow` :18 — The row: first in the connection block, the block simple keeps for it alone. — used by K15, NS12, NS13, NS14, NS15, NS24, NS25, NS27, NP2, NP19, NP27, NP28 and 12 more (1 cards, 23 frames)
+- `KillSwitchOnDialog` :46 — used by K15, NS25
+- `KillSwitchNote` :52 — used by K5, K9, K15, K32, K33, K40, K52, AP0, AP1, AP2, AP3, AP5 and 290 more (7 cards, 295 frames)
+- `KillSwitchSpecimens` :70 — The specimens K15's card shows for the kill switch. — used by K15
 
 ### `design/cross-platform/cards/K15-connection-mode.jsx`
 
@@ -1909,7 +1909,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/screens/N-desktop-settings.jsx`
 
-- `WithLaunchToast` :406 — Launch at sign-in turned off while the kill switch is on (K15, the person's q157; B-0186, a proposal): the toast over General, then where its Show leads — Co… — used by NS26, NP40
+- `WithLaunchToast` :406 — Launch at sign-in turned off while the kill switch is on (K15, the person's q157 and q166; B-0186): the toast over General, then where its Show leads — Conne… — used by NS26, NP40
 
 ### `design/cross-platform/screens/R-own-traffic.jsx`
 
@@ -2536,7 +2536,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - :6 — 1 · The row
 - :7 — 2 · Choosing the path
 - :8 — 3 · The path does not answer
-- :9 — 4 · The row found
+- :9 — 4 · The row in focus
 
 ### `design/cross-platform/flows/flow-G.js` — G Autostart
 

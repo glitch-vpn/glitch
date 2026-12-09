@@ -13,7 +13,8 @@ const KILL_SWITCH_WINDOWS = {
 };
 
 // The row: first in the connection block, the block simple keeps for it alone. `simple` keeps the one line under the label
-// (advanced leaves it to the term); `unavailable` locks the toggle off with the reason, as the hotspot's row does.
+// (advanced leaves it to the term); `unavailable` locks the toggle off with the reason, as the hotspot's row does; `state`
+// focus is the ring the toast's «Show» moves to it (the person's q166).
 function KillSwitchDesktopRow({ on = false, simple = false, unavailable = false, state }) {
   const s = KILL_SWITCH_WINDOWS;
   const description = unavailable ? s.unavailable : simple ? s.description : undefined;
@@ -58,8 +59,8 @@ const KillSwitchNote = () => (
 // The toasts on Windows. `held`: a refresh or a check the user asked for while not connected waits for the tunnel (the
 // person's q121, point 4); what the app does on its own waits silently. `launch`: «Launch at sign-in» (K49) turned off while
 // the switch is on (the person's q157): after a restart the block holds with no app to say why, so the toast says the
-// switch stays, and «Show» opens Settings › Connection with the switch's row found (F19). Turning the switch on turns
-// «Launch at sign-in» on with it, silently: the row in General reads on.
+// switch stays, and «Show» opens Settings › Connection with the focus on the switch's row, the focus ring (q166). Turning
+// the switch on turns «Launch at sign-in» on with it: the row in General reads on, and NS25's dialog says so.
 const KILL_SWITCH_TOASTS = {
   held: { tone: 'warning', title: 'Kill switch is on. Connect first.' },
   launch: { tone: 'warning', title: 'Kill switch stays on after a restart', action: 'Show' },
@@ -70,12 +71,12 @@ function KillSwitchSpecimens() {
   return (
     <>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Specimen caption="Kill switch · Windows, simple (proposal B-0186) — the connection block holds it alone: off / under the pointer / on / the service not running, locked off with the reason">
+        <Specimen caption="Kill switch · Windows, simple — the connection block holds it alone: off / under the pointer / on, the focus on it / the service not running, locked off with the reason">
           <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
             <SettingsGroup>
               <KillSwitchDesktopRow simple />
               <KillSwitchDesktopRow simple state="hover" />
-              <KillSwitchDesktopRow simple on />
+              <KillSwitchDesktopRow simple on state="focus" />
               <KillSwitchDesktopRow simple unavailable />
             </SettingsGroup>
           </Stage>
@@ -92,7 +93,7 @@ function KillSwitchSpecimens() {
             <KillSwitchOnDialog />
           </Stage>
         </Specimen>
-        <Specimen caption="Toasts · Windows — a refresh asked for while not connected / Launch at sign-in turned off while the switch is on: Show opens Connection, the row found (proposal B-0186, q157)">
+        <Specimen caption="Toasts · Windows — a refresh asked for while not connected / Launch at sign-in turned off while the switch is on: Show opens Connection, the focus on the row (q157, q166)">
           <Stage platform="desktop" width={480} padding={16}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
               <Toast tone={KILL_SWITCH_TOASTS.held.tone} title={KILL_SWITCH_TOASTS.held.title} />

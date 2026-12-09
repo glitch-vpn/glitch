@@ -22,7 +22,7 @@ const ownTrafficRoutes = (advanced) => (advanced ? ['direct', 'proxy', 'server']
 const OWN_TRAFFIC_TOAST = { tone: 'warning', title: "The server for the app's own traffic does not answer", action: 'Settings' };
 
 // The phone's row of the CONNECTION group: the label, the route as its second line, ›; a tap raises the sheet.
-// `state` found: the row the toast's Settings led to (F19).
+// `state` focus: the row the toast's Settings moved the focus to (F19 focus, the person's q166).
 function OwnTrafficRow({ route = 'server', state }) {
   return <SettingsGroupRow icon={OWN_TRAFFIC.icon} label={OWN_TRAFFIC.label} value={OWN_TRAFFIC_ROUTES[route]} trail="link" state={state} />;
 }
@@ -140,21 +140,21 @@ const TvOwnTrafficServers = ({ selected = 'Example VPN', focus = selected }) => 
 XP.specs.K50 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Row · phone, CONNECTION — value as second line and ›; found (F19 found) — after Settings in toast">
+      <Specimen caption="Row · phone, CONNECTION — value as second line and ›; the focus on it (F19 focus) — after Settings in toast">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <SettingsGroup>
             <OwnTrafficRow route="direct" />
             <OwnTrafficRow />
-            <OwnTrafficRow state="found" />
+            <OwnTrafficRow state="focus" />
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="Row · desktop and TV — value, description, ›; found">
+      <Specimen caption="Row · desktop and TV — value, description, ›; the focus on it">
         <Stage width={SETTINGS_COLUMN + 32} padding={16} style={{ '--round-card': '8px' }}>
           <div data-platform="desktop">
             <SettingsGroup>
               <OwnTrafficDesktopRow route="direct" />
-              <OwnTrafficDesktopRow state="found" />
+              <OwnTrafficDesktopRow state="focus" />
             </SettingsGroup>
           </div>
         </Stage>

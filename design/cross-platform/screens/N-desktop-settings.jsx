@@ -401,8 +401,8 @@ Object.assign(XP.screens, {
   ),
 });
 
-// Launch at sign-in turned off while the kill switch is on (K15, the person's q157; B-0186, a proposal): the toast over
-// General, then where its Show leads — Connection with the switch's row found (F19), simple and advanced.
+// Launch at sign-in turned off while the kill switch is on (K15, the person's q157 and q166; B-0186): the toast over
+// General, then where its Show leads — Connection with the focus on the switch's row, its ring, simple and advanced.
 const WithLaunchToast = ({ children }) => (
   <div style={FILL}>
     {children}
@@ -425,7 +425,7 @@ Object.assign(XP.screens, {
   NS27: () => (
     <SettingsWindow tab="connection">
       <SettingsPage>
-        <ConnectionTab killSwitch={{ on: true, state: 'found' }} />
+        <ConnectionTab killSwitch={{ on: true, state: 'focus' }} />
       </SettingsPage>
     </SettingsWindow>
   ),
@@ -441,7 +441,7 @@ Object.assign(XP.screens, {
   NP41: () => (
     <SettingsWindow advanced tab="connection">
       <SettingsPage>
-        <ConnectionTab advanced killSwitch={{ on: true, state: 'found' }} />
+        <ConnectionTab advanced killSwitch={{ on: true, state: 'focus' }} />
       </SettingsPage>
     </SettingsWindow>
   ),
