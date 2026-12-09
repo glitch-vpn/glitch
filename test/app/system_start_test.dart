@@ -29,13 +29,15 @@ void main() {
           for (final hasServer in [false, true]) {
             for (final tunnelAlreadyUp in [false, true]) {
               for (final disconnectedByHand in [false, true]) {
-                final connects = systemStartConnects(
-                  reason: reason,
-                  connectOnLaunch: connectOnLaunch,
-                  hasServer: hasServer,
-                  tunnelAlreadyUp: tunnelAlreadyUp,
-                  disconnectedByHand: disconnectedByHand,
-                );
+                final connects =
+                    automaticDecline(
+                      systemStart: reason,
+                      connectOnLaunch: connectOnLaunch,
+                      hasServer: hasServer,
+                      tunnelAlreadyUp: tunnelAlreadyUp,
+                      disconnectedByHand: disconnectedByHand,
+                    ) ==
+                    null;
                 final sticky =
                     reason == VpnSystemStart.alwaysOn ||
                     reason == VpnSystemStart.restart;
