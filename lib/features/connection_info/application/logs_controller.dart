@@ -174,23 +174,26 @@ class LogsController extends _$LogsController {
     message: start.message,
   );
 
-  /// Core lines keep their order when the time ties; a start at that same
-  /// moment follows them.
+  /// Core lines stay in the order they arrived, so a line that reaches the
+  /// log stays where the list already drew it. A start is placed before the
+  /// first core line later than it, which puts one at the same moment after
+  /// the core lines at that moment.
   List<VpnLog> _byTime(List<VpnLog> core, List<VpnLog> starts) {
-    final ordered = <({VpnLog line, int kind, int index})>[
-      for (var index = 0; index < core.length; index++)
-        (line: core[index], kind: 0, index: index),
-      for (var index = 0; index < starts.length; index++)
-        (line: starts[index], kind: 1, index: index),
-    ];
-    ordered.sort((a, b) {
-      final byTime = a.line.at.compareTo(b.line.at);
-      if (byTime != 0) return byTime;
-      final byKind = a.kind.compareTo(b.kind);
-      if (byKind != 0) return byKind;
-      return a.index.compareTo(b.index);
-    });
-    return [for (final entry in ordered) entry.line];
+    if (starts.isEmpty) return core;
+    final merged = <VpnLog>[];
+    var nextStart = 0;
+    for (final line in core) {
+      while (nextStart < starts.length &&
+          starts[nextStart].at.isBefore(line.at)) {
+        merged.add(starts[nextStart]);
+        nextStart++;
+      }
+      merged.add(line);
+    }
+    if (nextStart < starts.length) {
+      merged.addAll(starts.sublist(nextStart));
+    }
+    return merged;
   }
 
   Future<void> setLevel(LogLevelChoice level) async {
