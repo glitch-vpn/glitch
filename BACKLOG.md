@@ -64,6 +64,9 @@ Streams:
 - [B-0606](backlog/B-0606-tablet-home-server-search.md) `design` `app-ui` The tablet's Home has no server search
 
 ## Later
+- [B-0698](backlog/B-0698-wifi-sign-in-under-kill-switch.md) `vpn` `app-ui` `design` Signing in to a public Wi-Fi while the kill switch holds — only if users ask (the person)
+- [B-0699](backlog/B-0699-one-way-to-point-at-a-row.md) `app-ui` `design` The app points at a row one way, with the focus ring
+- [B-0700](backlog/B-0700-focus-ring-corners-in-rounded-group.md) `design` `app-ui` The focus ring is square inside a rounded group
 - [B-0690](backlog/B-0690-miui-grant-paths-take-a-step-more.md) `platform` `app-ui` On MIUI, the battery and Autostart rows take a step more than they show
 - [B-0683](backlog/B-0683-power-comet-tap-splash.md) `app-ui` A tap on the Power Comet connect button draws a Material splash (the person)
 - [B-0680](backlog/B-0680-core-answers-chain-first-hop.md) `vpn` The core says whether a link can open a chain, not only whether it can follow in one
