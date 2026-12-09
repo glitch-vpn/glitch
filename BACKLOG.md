@@ -25,7 +25,6 @@ Streams:
   - [B-0151](backlog/B-0151-androids-permission-consent-battery-paths.md) `platform` `app-ui` `copy` Android's permission, consent and battery paths
   - [B-0034](backlog/B-0034-window-opens-simple.md) `platform` The desktop window opens at the simple frame and grows when the setting arrives
   - [B-0035](backlog/B-0035-header-square-corners.md) `platform` The desktop header's top corners are square where the design rounds them
-  - [B-0186](backlog/B-0186-pages-draw-kill-switch-setting.md) `design` The pages draw the kill switch setting in Settings › Connection
 - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client — v1.1 (the person, 2026-12-03)
   - [B-0603](backlog/B-0603-appimage.md) `release` `platform` The Linux client ships as an AppImage
   - [B-0602](backlog/B-0602-steam-deck.md) `platform` `app-ui` `release` The Linux client on the Steam Deck, from its game mode and later from the quick access menu
@@ -164,6 +163,7 @@ Streams:
 
 ## Done
 
+- [B-0186](backlog/B-0186-pages-draw-kill-switch-setting.md) `design` The pages draw the kill switch setting in Settings › Connection
 - [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
 - [B-0696](backlog/B-0696-exit-country-after-editing-connected-server.md) `vpn` `data` An edited server can take the old exit's country
 - [B-0695](backlog/B-0695-device-link-flush-hangs-after-reset.md) `data` A transfer whose peer resets waits for its deadline
