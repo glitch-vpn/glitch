@@ -83,13 +83,13 @@ function SupportedFormats({ open = false, trailing }) {
 XP.specs.K6 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start' }}>
-      <Specimen caption="collapsed — строка 24">
+      <Specimen caption="collapsed — a row of 24">
         <SupportedFormats />
       </Specimen>
-      <Specimen caption="open — в дровере, тело 504">
+      <Specimen caption="open — in the drawer, body 504">
         <div style={{ width: 504 }}><SupportedFormats open /></div>
       </Specimen>
-      <Specimen caption="open — в шторке, 390 − 32 = 358">
+      <Specimen caption="open — in the sheet, 390 − 32 = 358">
         <div style={{ width: 358 }}><SupportedFormats open /></div>
       </Specimen>
     </div>

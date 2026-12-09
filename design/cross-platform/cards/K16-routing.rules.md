@@ -1,181 +1,205 @@
-# K16 · Маршрутизация — правила под карточкой
+# K16 · Routing — rules under the card
 
-## Модель и раскладка
+## The model and the layout
 
-- Оба режима правят одни данные: упорядоченный список групп правил (My rules — группа по умолчанию, свои группы
-  пользователя и группа каждого провайдера), у каждой группы — её правила, Split tunneling, Geo files и DNS (K19); вне
-  групп — Catch All и FakeIp. Standard — проекция: то, что он не может показать (keyword, regexp, full, process
-  провайдера), не удаляется и считается одной ссылкой F1 «3 more rules in Advanced mode».
-- Где применяется группа (B-0398): группа провайдера — только на серверах своего провайдера, это не меняется; своя
-  группа пользователя (и My rules) — на всех серверах («All servers», по умолчанию) или на любом наборе групп серверов,
-  отмеченных чекбоксами: свои серверы пользователя (My own servers) и любые провайдеры. Удалён провайдер из набора — он
-  уходит из набора; набор опустел — группа не применяется нигде и говорит об этом в шапке, на все серверы она не
-  расширяется. Пример: 1 My rules на всех, 2 Example VPN, 3 NotAVPN, 4 Work на My own servers и Example VPN servers — на
-  своём сервере пользователя в силе 1 и 4, на сервере NotAVPN 1 и 3, на сервере Example VPN 1, 2 и 4. При Auto across
-  providers — только группы для всех серверов. Тоглер у каждой группы — вкл/выкл. Первая по порядку применяющаяся группа
-  выигрывает (и для правил process тоже); DNS — первой применяющейся группы, которая его задаёт. Список групп не зависит
-  от сервера: что в силе для сервера, показывает просмотр «See what applies to a server».
-- Страница — секции, а не карточки: overline и строки. Между секциями 24, от заголовка до строк 12, строки списка — один
-  блок F19, как на телефоне, без зазора (на desktop 40, со второй строкой 48; на телефоне 48 и 56); основные секции не
-  сворачиваются, сворачивается только список правил провайдера. В строке все контролы одной высоты и на одной оси.
-- Селектор выхода: сегменты бок о бок, 24 (32 рядом с полем 32), padding 0 8, label 14/20, ряд скруглён 8; невыбранный —
-  подложка accent-bg своего выхода, текст fg; выбранный — заливка его accent, текст bg. Фокус клавиатуры — кольцо F1 2px
-  focus (strong-muted) с отступом 2 снаружи сегмента, поверх соседей, зазор 2 между кольцом и сегментом закрашен bg —
-  поэтому кольцо отделено и от залитого выбранного сегмента, и от тонированного соседа. Цвет нейтральный, не
-  accent-blue-fg: синее кольцо на выбранном direct, залитом тем же синим, держалось только на зазоре. Стрелки переносят
-  выбор с сегмента на сегмент, фокус идёт с ним.
-- Правки применяются при следующем подключении: при подключении тост F8 «Applies on next connection» (внимание,
-  accent-yellow) с «Reconnect»; × у записи — тост «Rule removed» (успех, accent-green) с «Undo», без диалога.
+- Both modes edit the same data: an ordered list of rule groups (My rules — the default group, the person's own
+  groups, and each provider's group). Each group has its rules, Split tunneling, Geo files and DNS (K19). Outside
+  the groups — Catch All and FakeIp. Standard is a projection: what it cannot show (keyword, regexp, full, a
+  provider's process) is not deleted, and it is counted as one F1 link, «3 more rules in Advanced mode».
+- Where a group applies (B-0398). A provider's group — only on that provider's servers, and this does not change.
+  A group of the person's own (and My rules) — on every server («All servers», the default) or on any set of
+  server groups marked with checkboxes: the person's own servers (My own servers) and any providers. A provider
+  removed from the set leaves the set. A set that has emptied — the group applies nowhere, and it says so in the
+  header. It does not widen to every server. An example: 1 My rules on all, 2 Example VPN, 3 NotAVPN, 4 Work on My
+  own servers and Example VPN servers — on a server of the person's own, 1 and 4 are in force; on a NotAVPN
+  server, 1 and 3; on an Example VPN server, 1, 2 and 4. With Auto across providers — only the groups for every
+  server. Each group has a toggle, on or off. The first group in order that applies wins (for process rules too).
+  DNS is the first applying group's that sets it. The list of groups does not depend on the server: what is in
+  force for a server is shown by the preview «See what applies to a server».
+- The page is sections, not cards: an overline and rows. 24 between sections, 12 from the heading to the rows.
+  A list's rows are one F19 block, as on the phone, with no gap (on the desktop 40, and 48 with a second line; on
+  the phone 48 and 56). The main sections do not collapse. Only a provider's rule list collapses. In a row, every
+  control is one height and on one axis.
+- The outbound selector: segments side by side, 24 (32 beside a field of 32), padding 0 8, label 14/20, the row
+  rounded 8. Unselected — the outbound's own accent-bg underlay, the text fg. Selected — its accent as the fill,
+  the text bg. Keyboard focus — an F1 ring of 2px focus (strong-muted) with an inset of 2 outside the segment,
+  over the neighbours. The gap of 2 between the ring and the segment is painted bg — so the ring is separate both
+  from the filled selected segment and from the tinted neighbour. The colour is neutral, not accent-blue-fg: a
+  blue ring on a selected direct, filled with the same blue, held only on the gap. The arrows move the choice from
+  segment to segment, and the focus goes with it.
+- Edits apply on the next connection. While connected, an F8 toast «Applies on next connection» (a warning,
+  accent-yellow) with «Reconnect». × on a record — a toast «Rule removed» (a success, accent-green) with «Undo»,
+  and no dialog.
 
 ## Standard
 
-- Тулбар: на desktop одна строка 32 — F1 secondary «Add rule» слева, Routing mode «All through VPN | Selected only» у
-  правого края колонки (сегменты подняты до 32, высоты кнопки). На телефоне «Add rule» во всю ширину, под ним через 8
-  сегменты во всю ширину.
-- Список режима — overline BYPASS VPN или THROUGH VPN; пустой — одна строка «No rules». BLOCK: первой строкой пресет
-  «Ads and trackers» с тоглером, дальше записи. PROVIDER RULES: группа провайдера — блок surface без кольца (радиус 8 на
-  desktop, 12 на телефоне) со строкой-шапкой (шеврон, имя, тег «Its servers only» — черновик, тоглер; раскрытая —
-  правила только для чтения в том же блоке), затем строка «Priority: My rules | Provider rules». Тоглер строки
-  провайдера кончается на отступе 12, как у остальных строк колонки. Подпись «Priority» и сегменты стоят в одной строке,
-  пока помещаются целиком; когда не помещаются (длинный перевод, узкая колонка), сегменты уходят под подпись, влево,
-  строка растёт — ни подпись, ни сегмент не обрезаются. В Standard группа провайдера применяется только к своим
-  серверам, правила пользователя — ко всем; «Applies to» нет, и набор серверов, отмеченный своей группе в Advanced,
-  здесь не действует.
-- Последняя секция — DNS SERVER (K19, DnsStandard): Standard не показывает вкладку Connection, а своей вкладки и экрана
-  DNS нет.
-- Строка записи — строка одного блока F19, на desktop и на телефоне: на desktop 40, со статусом 48 (на телефоне 48 и
-  56); padding 0 12, линии border с отступом 12 между строками; hover surface2 по строке. Колонка 24 (public, иконка
-  приложения 24, флаг или код на плашке 24×16, lan), значение code-s и тег body-s muted (Site, App, Country, IP
-  address), статус «Downloading…» с полосой, «IP only», причина, по которой запись не применяется, в muted с самой
-  строкой в 0.4 — «Geo file missing», «Not supported on Android» (черновики), «Overrides Example VPN rule», × 12 в слоте
-  32.
-- Правило app — и в списке Standard, и в строках правил провайдера — несёт иконку приложения 24 в колонке 24; в таблице
-  Advanced (RuleRow) иконка 16 стоит на первой строке значения, через 8 перед ним. Иконка приложения — его собственная,
-  установленного, обрезанная по кругу; одна и та же во всех темах. Пока не пришла, у приложения без иконки или не
-  установленного — заглушка: диск surface3 с кольцом border и grid_view (глиф типа App) muted-fg — 16 в 32, 12 в 24, без
-  глифа в 16. Рисунки на страницах — выдуманные заглушки, не логотипы.
-- Телефон: строки одного списка — один блок, группа настроек F19: строка 48, со статусом 56, padding 0 12, линии border
-  с отступом 12 между строками; × 12 кончается на отступе строки, как шеврон. BLOCK — пресет и записи в одном блоке. В
-  PROVIDER RULES группы провайдеров остаются своими блоками surface — у группы своё содержимое; Priority под ними — блок
-  из одной строки, сегменты в нём — плашка surface2 без кольца.
+- The toolbar: on the desktop one row of 32 — an F1 secondary «Add rule» on the left, Routing mode «All through
+  VPN | Selected only» at the column's right edge (the segments raised to 32, the button's height). On the phone
+  «Add rule» at the full width, and 8 under it the segments at the full width.
+- The mode's list — an overline BYPASS VPN or THROUGH VPN. Empty — one row «No rules». BLOCK: first a preset row
+  «Ads and trackers» with a toggle, then the records. PROVIDER RULES: a provider's group — a surface block with
+  no ring (radius 8 on the desktop, 12 on the phone) with a header row (a chevron, the name, a tag «Its servers
+  only» — a draft, a toggle; opened — the rules read-only in the same block), then a row «Priority: My rules |
+  Provider rules». The provider row's toggle ends at the inset of 12, like the column's other rows. The label
+  «Priority» and the segments stand on one line while they fit whole. When they do not (a long translation, a
+  narrow column), the segments go under the label, to the left, and the row grows — neither the label nor a
+  segment is cut. In Standard a provider's group applies only to its own servers, and the person's rules apply to
+  all. There is no «Applies to», and the set of servers marked for a group of one's own in Advanced does not act
+  here.
+- The last section is DNS SERVER (K19, DnsStandard). Standard does not show the Connection tab, and it has no DNS
+  tab or screen of its own.
+- A record's row is a row of one F19 block, on the desktop and on the phone: on the desktop 40, and 48 with a
+  status (on the phone 48 and 56). Padding 0 12, border lines with an inset of 12 between the rows. Hover is
+  surface2 on the row. A column of 24 (public, an app icon of 24, a flag or a code on a plate of 24×16, lan), the
+  value in code-s and a tag in body-s muted (Site, App, Country, IP address), a status «Downloading…» with a bar,
+  «IP only», the reason a record does not apply, in muted with the row itself at 0.4 — «Geo file missing», «Not
+  supported on Android» (drafts), «Overrides Example VPN rule», × 12 in a slot of 32.
+- An app rule — in the Standard list, and in a provider's rule rows — carries the app's icon of 24 in the column
+  of 24. In the Advanced table (RuleRow) the icon of 16 stands on the value's first line, 8 before it. An app's
+  icon is its own, of the installed app, clipped to a circle, and the same in every theme. Until it has arrived,
+  for an app with no icon, or one that is not installed — a placeholder: a surface3 disc with a border ring and
+  grid_view (the App type's glyph) in muted-fg — 16 in 32, 12 in 24, and no glyph in 16. The pictures on the
+  pages are made-up placeholders, not logos.
+- Phone: the rows of one list are one block, an F19 settings group. A row of 48, and 56 with a status, padding 0
+  12, border lines with an inset of 12 between the rows. × 12 ends at the row's inset, like a chevron. BLOCK — the
+  preset and the records in one block. In PROVIDER RULES the providers' groups stay their own surface blocks — a
+  group has its own content. Priority under them is a block of one row, and the segments in it are a surface2
+  plate with no ring.
 
 ## Add rule
 
-- Дровер F12 на desktop, шторка F6 без × на телефоне. Заголовок «Add rule»; индикатор шагов — две полосы 4 через 8,
-  пройденные accent-green. Строки выбора — 40 без зазора в дровере, 48 через 8 в шторке. Шаг 1 — четыре строки выбора:
-  Site (public), App (grid_view), Country (language), IP address (lan); нажатие ведёт на шаг 2, где ← возвращает.
-- Шаг 2: Site — app-input «Domain» с примером example.com, проверка в строке сообщения; домен из противоположного списка
-  — предупреждение «Moves from Through VPN» в той же строке, Add доступна и переносит его; App — тело K18: поиск и
-  строки с чекбоксами, можно несколько; Country — поиск и страны строками выбора с флагом или кодом, регион устройства
-  первым, одна выбрана; IP address — app-input «IP address or range» (192.168.0.0/16).
-- Внизу, закреплены: сегменты «Bypass VPN | Block» (или «Through VPN | Block») — по умолчанию действие основного списка;
-  у App Block недоступен и под ним «Apps can't be blocked». F1 secondary «Add» во всю ширину (с приложениями «Add 2»),
-  неактивна до верного значения. После Add контейнер закрывается, запись — в своём списке.
+- An F12 drawer on the desktop, an F6 sheet with no × on the phone. The title «Add rule». The step indicator is
+  two bars of 4, 8 apart, the finished ones accent-green. Choice rows — 40 with no gap in the drawer, 48 and 8
+  apart in the sheet. Step 1 is four choice rows: Site (public), App (grid_view), Country (language), IP address
+  (lan). A press goes to step 2, where ← returns.
+- Step 2. Site — an app-input «Domain» with the example example.com, and the check in the message line. A domain
+  from the opposite list — a warning «Moves from Through VPN» in the same line. Add is available and moves it.
+  App — the K18 body: a search and rows with checkboxes, and several can be chosen. Country — a search and the
+  countries as choice rows with a flag or a code, the device's region first, one chosen. IP address — an app-input
+  «IP address or range» (192.168.0.0/16).
+- Pinned at the bottom: the segments «Bypass VPN | Block» (or «Through VPN | Block») — by default the main list's
+  action. For App, Block is unavailable, and under it «Apps can't be blocked». An F1 secondary «Add» at the full
+  width (with apps, «Add 2»), inactive until the value is valid. After Add the container closes, and the record
+  is in its list.
 
 ## Advanced
 
-- Колонка групп 256 между отступами 24, справа линия border. Сверху — настройки вне групп, строками колонки с padding 0
-  12 (контролы кончаются там же, где тоглеры групп): Catch All 40 с direct | proxy, Enable FakeIp — подпись, под ней
-  описание (переносится, не режется), чекбокс. Через 12 разделитель border 1px, через 12 группы.
-- Все группы одним упорядоченным списком: ручка, номер, имя, второй строкой — где группа применяется («All servers»,
-  «Example VPN servers», отмеченные группы серверов через запятую или «No servers»; счёта правил нет), тоглер. Под
-  списком через 8 F1 secondary «New group» (+), через 8 строка body-s muted «The first group that applies wins». Через
-  24, внизу колонки — «See what applies to a server»: не настройка и не кнопка списка, поэтому свой вид — во всю ширину
-  колонки, высота контрола, радиус 8, пунктир 1px strong-muted без заливки (hover surface), иконка visibility 16 и
-  label-s по центру. Строки — черновики.
-- Колонка содержимого с отступом 24 прокручивается целиком и в кадре показана с начала: шапка группы — имя в роли title
-  и ⋮ (F18, меню у правого края): у своей группы пользователя Rename, Export, Delete (danger, открывает F13), у группы
-  по умолчанию и у группы провайдера — только Export. У группы провайдера под шапкой через 4 строка body-s muted
-  «Changes are reset when the subscription updates» (черновик): её правила и DNS правятся, обновление подписки их
-  возвращает; свои DNS-записи — только в группе по умолчанию. Через 8 под ней — состояние профиля провайдера: профиль,
-  пришедший по подписке http, не применён до нажатия — строка body-s warning-fg «Routing profile not applied» (тон
-  предупреждения http, только текст, без кольца у колонки) и через 8 F1 secondary «Apply»; после Apply обе исчезают.
-  Записи, которые профиль провайдера оставил за бортом, — одна строка body-s muted «3 entries left out»: одна, если
-  ничего не ждёт, или через 8 под Apply. Строки — черновики. Импорта в группу нет: импорт — это New group из файла или
-  по ссылке.
-- Под шапкой строки 40 без зазора: Applies to, Split tunneling ›, Geo files › и DNS › (иконка 16, row-title, значение
-  body muted-fg и глиф 12 muted-fg в конце; hover surface2), затем секция Rules. Строка ничего не раскрывает: значение
-  стоит в ней одной строкой с многоточием, а настройки открываются в дровере F12 на desktop и в шторке F6 без × на
-  телефоне, по одной панели за раз (B-0438; K17, K19). Что открывается из панели — шаг той же панели, не вторая.
-- Applies to (vpn_lock) — у каждой группы, только в Advanced. Группа провайдера: у края заблокированное поле — коробка
-  поля F2 32, кольцо border (на ступень тише, чем у правимого поля), «Example VPN servers» body strong-muted и lock 12
-  muted-fg в конце; без глифа, hover и фокуса — не открывается. Своя группа пользователя: значение body muted-fg у края
-  — «All servers» или отмеченные группы серверов через запятую, «No servers» у пустого набора — и ›; нажатие открывает
-  панель «Applies to» (vpn_lock): строки выбора K16 «All servers» и «Selected servers», под подписью выбранного
-  «Selected servers» — группы серверов строками с чекбоксом F3: My own servers, затем каждый провайдер («Example VPN
-  servers»). Выбор применяется сразу и панель остаётся открытой, закрытие оставляет набор как есть. Отметить можно любой
-  набор; пустой набор не значит «все серверы». Набор опустел — в шапке группы через 4 под именем строка body-s
-  warning-fg «Applies to no servers». Строки — черновики.
-- New group: дровер F12 на desktop, шторка F6 без × на телефоне, «New group»: «Name» и app-input, секция RULES — строки
-  выбора Empty, Copy rules from another group, Import from file, Import from link. Copy rules from another group
-  открывает под строкой селект K14 с группой, чьи правила копируются, — любой, и группы провайдера тоже: копия
-  одноразовая, при Create; новая группа — своя, обновлений провайдера она не получает и куда применяется, выбирает её
-  Applies to (по умолчанию All servers). По ссылке — под строкой app-input адреса. Внизу F1 secondary «Create» во всю
-  ширину, неактивна без имени. Delete: F13 «Delete "Work"?», «Its rules are deleted with it.», Cancel и Delete. Все
-  строки — черновики.
-- Просмотр «What applies» (дровер F12 на desktop, шторка F6 на телефоне), только чтение: сверху сервер —
-  select-server-btn, как на главной (заливка surface2 на surface; Change на desktop, › на телефоне), выбирается как на
-  главной — провайдер, затем сервер, Auto across providers среди вариантов; по умолчанию — сервер с главной. Ниже секции
-  через 24: GROUPS — группы в силе по порядку (номер, имя, где применяется); DNS — серверы и Domain Strategy в силе, на
-  строке overline «From My rules»; BLOCK, DIRECT, ROUTE TO, PROXY — в порядке, в котором их применяет ядро (block >
-  direct > маршруты на сервер, группу или цепочку > proxy), со счётом на строке overline, правило — чип типа в колонке
-  96, значение code-s (переносится), группа body-s muted в конце; в ROUTE TO через 4 под значением, по колонкам значения
-  и группы, — arrow_forward 12 muted и цель, как её пишет таблица правил: сервер флагом и именем, группа vpn_lock 12 и
-  «<Провайдер> Auto», цепочка серверами по одному в строке 16 с номерами; правило провайдера proxy:<имя> — сервер;
-  правило, которое решает более ранняя группа, не показано; последней строкой «Everything else → Proxy» — исход Catch
-  All в цвете выхода. Строки — черновики.
-- Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text»
-  поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы
-  фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не
-  отдаёт.
-- Строки правил лежат на странице: заливки в покое нет, hover surface2, отмеченная — заливка surface3 без кольца, под
-  курсором не меняется, чекбокс F3 как есть; радиус 8, строки через 4, чтобы две отмеченные не сливались в одну заливку.
-  Чип типа — заливка surface3, без кольца.
-- Значение правила не режется (F2, «Ширина и перенос»): оно переносится на границе токена (/ . : ,), строка растёт
-  строками по 16, чекбокс, тип, выход и действия остаются на первой строке. Ошибка под строкой — от колонки типа, бюджет
-  по ширине строки, не обрезается.
-- Добавление и правка на desktop — дровер F12 с формой телефона (K21, NM24–NM26): F1 secondary «Add rule» с + во всю
-  ширину под строкой заголовка Rules (в выборе его нет) открывает пустую «Add rule», карандаш в строке правила — «Edit
-  rule» с его значениями. Type — F1 secondary 32 (контролы дровера desktop — 32, F12) с одним выбором, перенос строк,
-  выбранный — зелёный выбранного контрола (PICKED); типы — domain, full, keyword, regexp, geosite, geoip, ip/cidr, app,
-  process; Value — поле F2 в code со строкой сообщения; Action — выход 32, с server через 8 под ним цель 32 во всю
-  колонку. Футер: Add — F1 secondary во всю ширину, неактивна без значения; в Edit rule — Delete (F1 danger) и Save
-  рядом. Нажатие на цель заменяет содержимое дровера выбором Route to с ←, Add и Save неактивны, пока цели нет. Дровер
-  закрывается после Add, Save и Delete.
-- Text — редактор с номерами строк, строка переносится на границе токена, ошибка с меткой и сообщением на всю ширину
-  колонки текста, не обрезается; Save неактивна рядом с Cancel.
+- The groups column is 256 between insets of 24, with a border line on the right. At the top, the settings
+  outside the groups, as column rows with padding 0 12 (the controls end where the groups' toggles end): Catch
+  All 40 with direct | proxy, Enable FakeIp — the label, under it the description (it wraps, and it is not cut),
+  a checkbox. 12 below, a border separator of 1px, and 12 below that, the groups.
+- Every group in one ordered list: a handle, a number, the name, and on a second line where the group applies
+  («All servers», «Example VPN servers», the marked server groups comma-separated, or «No servers»; there is no
+  rule count), a toggle. 8 under the list, an F1 secondary «New group» (+), and 8 below a line of body-s muted
+  «The first group that applies wins». 24 below, at the bottom of the column — «See what applies to a server». It
+  is not a setting and not a list button, so it has its own look: the full width of the column, the control's
+  height, radius 8, a dash of 1px strong-muted with no fill (hover surface), a visibility icon of 16 and label-s,
+  centred. The lines are drafts.
+- The content column, with an inset of 24, scrolls as a whole and is shown from the start in the frame. The
+  group's header — the name in the title role and ⋮ (F18, the menu at the right edge): a group of the person's
+  own has Rename, Export, Delete (danger, opens F13). The default group and a provider's group have only Export.
+  Under a provider group's header, 4 below, a line of body-s muted «Changes are reset when the subscription
+  updates» (a draft): its rules and DNS are edited, and a subscription update puts them back. DNS records of one's
+  own are only in the default group. 8 under that — the provider profile's state. A profile that arrived over an
+  http subscription is not applied until a press — a line of body-s warning-fg «Routing profile not applied» (the
+  http warning's tone, text only, no ring on the column) and 8 below an F1 secondary «Apply». After Apply both
+  disappear. Records the provider's profile left out — one line of body-s muted «3 entries left out»: on its own,
+  when nothing is waiting, or 8 under Apply. The lines are drafts. There is no import into a group: an import is
+  a New group from a file or from a link.
+- Under the header, rows of 40 with no gap: Applies to, Split tunneling ›, Geo files › and DNS › (an icon of 16,
+  row-title, the value in body muted-fg and a glyph of 12 muted-fg at the end; hover surface2), then the Rules
+  section. A row opens nothing in place: the value stands in it on one line with an ellipsis, and the settings
+  open in an F12 drawer on the desktop and in an F6 sheet with no × on the phone, one panel at a time (B-0438;
+  K17, K19). What opens from a panel is a step of the same panel, not a second one.
+- Applies to (vpn_lock) — on every group, only in Advanced. A provider's group: a locked field at the edge — an F2
+  field box of 32, a border ring (one step quieter than an editable field's), «Example VPN servers» in body
+  strong-muted and lock 12 muted-fg at the end. No glyph, no hover and no focus — it does not open. A group of the
+  person's own: the value in body muted-fg at the edge — «All servers», or the marked server groups
+  comma-separated, «No servers» for an empty set — and ›. A press opens the «Applies to» panel (vpn_lock): K16
+  choice rows «All servers» and «Selected servers», and under the selected «Selected servers» label the server
+  groups as rows with an F3 checkbox: My own servers, then each provider («Example VPN servers»). The choice
+  applies at once and the panel stays open. Closing leaves the set as it is. Any set can be marked. An empty set
+  does not mean «every server». When the set has emptied — in the group's header, 4 under the name, a line of
+  body-s warning-fg «Applies to no servers». The lines are drafts.
+- New group: an F12 drawer on the desktop, an F6 sheet with no × on the phone, «New group»: «Name» and an
+  app-input, a RULES section — the choice rows Empty, Copy rules from another group, Import from file, Import
+  from link. Copy rules from another group opens a K14 select under the row, of the group whose rules are copied
+  — any group, a provider's too. The copy is once, at Create. The new group is one's own. It does not receive the
+  provider's updates, and where it applies is chosen by its Applies to (All servers by default). From a link — an
+  app-input of the address under the row. At the bottom an F1 secondary «Create» at the full width, inactive with
+  no name. Delete: F13 «Delete "Work"?», «Its rules are deleted with it.», Cancel and Delete. Every line is a
+  draft.
+- The «What applies» preview (an F12 drawer on the desktop, an F6 sheet on the phone), read only. At the top, the
+  server — select-server-btn, as on Home (a surface2 fill on surface; Change on the desktop, › on the phone),
+  chosen as on Home — a provider, then a server, Auto across providers among the options. The default is the
+  server from Home. Below, sections 24 apart. GROUPS — the groups in force, in order (a number, the name, where it
+  applies). DNS — the servers and the Domain Strategy in force, and on the overline's row «From My rules». BLOCK,
+  DIRECT, ROUTE TO, PROXY — in the order the core applies them (block > direct > routes to a server, a group or a
+  chain > proxy), with the count on the overline's row. A rule is a type chip in a column of 96, the value in
+  code-s (it wraps), the group in body-s muted at the end. In ROUTE TO, 4 under the value, on the value's and the
+  group's columns — arrow_forward 12 muted and the target, as the rules table writes it: a server as flag and
+  name, a group as vpn_lock 12 and «<Provider> Auto», a chain as the servers one per line of 16 with numbers. A
+  provider's rule proxy:<name> is a server. A rule an earlier group decides is not shown. The last line is
+  «Everything else → Proxy» — the Catch All outcome in the outbound's colour. The lines are drafts.
+- Rules is a section, not a card. A row of 32 — the overline RULES, an F2 compact search at a fixed width of 240,
+  «Table | Text» raised to 32. Every control is 32, centred on the row. There is no chevron — a main section does
+  not collapse. 8 under it, the filter chips, or «3 selected» with Direct, Proxy, Block, Delete — compact 24,
+  wrapping at the column's edge. The search does not give them its width.
+- The rule rows lie on the page. No fill at rest, hover surface2, a marked one a surface3 fill with no ring, and
+  it does not change under the pointer. The checkbox is F3 as it is. Radius 8, the rows 4 apart, so two marked
+  ones do not merge into one fill. A type chip — a surface3 fill, with no ring.
+- A rule's value is not cut (F2, «Width and wrapping»): it wraps at a token boundary (/ . : ,), the row grows by
+  lines of 16, and the checkbox, the type, the outbound and the actions stay on the first line. An error under
+  the row starts at the type's column. The budget is the row's width, and it is not cut.
+- Adding and editing on the desktop are an F12 drawer with the phone's form (K21, NM24–NM26). An F1 secondary
+  «Add rule» with + at the full width, under the Rules heading's row (it is absent in a selection), opens an empty
+  «Add rule». A pencil on a rule's row opens «Edit rule» with its values. Type — an F1 secondary 32 (the desktop
+  drawer's controls are 32, F12) with one choice, wrapping. The chosen one is the green of a chosen control
+  (PICKED). The types are domain, full, keyword, regexp, geosite, geoip, ip/cidr, app, process. Value — an F2
+  field in code with a message line. Action — an outbound of 32, and with server, 8 under it, a target of 32 at
+  the full column. The footer: Add — an F1 secondary at the full width, inactive with no value. In Edit rule —
+  Delete (F1 danger) and Save side by side. A press on the target replaces the drawer's content with the Route to
+  choice and a ←. Add and Save stay inactive until there is a target. The drawer closes after Add, Save and
+  Delete.
+- Text is an editor with line numbers. A line wraps at a token boundary. An error, with its mark and its message,
+  is the full width of the text's column, and it is not cut. Save is inactive beside Cancel.
 
-## Исход — сервер, группа, цепочка (B-0182)
+## The outcome — a server, a group, a chain (B-0182)
 
-- Кроме reject, direct и proxy правило может назвать, куда идёт его трафик: сервер (провайдера или свой), группу —
-  балансировщик провайдера, его Auto, — или цепочку из 2–3 серверов, где последний выпускает трафик (B-0177). Auto
-  across providers, группы в цепочке и сервер дважды — нельзя. Правила app: и process: такого исхода не берут: у app —
-  direct | proxy, у process — reject | direct | proxy. Только в Advanced: Standard такие правила не показывает и считает
-  в «N more rules in Advanced mode».
-- Выход: четвёртый сегмент «server» (ЧЕРНОВИК) в цветах proxy — трафик всё равно идёт через VPN. Выбран — через 8 под
-  выходом цель: коробка селекта K14 (bg, кольцо strong-muted, fg под курсором) во всю ширину колонки: флаг 16×12 и имя
-  body, у группы vpn_lock 16 и «Example VPN Auto», у цепочки серверы через arrow_forward 12 muted; имена режутся
-  многоточием (F7); в конце arrow_forward_ios 12 muted. Пустая — «Choose a server» в muted, Add неактивна.
-- В таблице исход в колонке RULE — имя цели в fg со знаком, как везде, где цель названа (K24, What applies); цвет proxy
-  остаётся только у сегмента «server» селектора: сервер — флаг и имя code-s; группа — vpn_lock 12 и «<Провайдер> Auto»;
-  цепочка — серверы по одному в строке 16, перед каждым номер code-s muted, строка правила растёт на строку за каждый
-  следующий сервер. Правило провайдера proxy:<имя> — сервер этого провайдера с таким именем (несколько с одним именем —
-  группа), пишется как сервер.
-- Цели нет — сервер удалён, провайдер его убрал, у цепочки пропал сервер, у сервера сменились ключ или адрес: правило
-  блокирует то, что совпало, — не proxy и не direct, цепочка не укорачивается. Строка — кольцо danger, на месте флага
-  пропавшего сервера warning 12, имя в danger, под строкой причина body-s danger: «Server not found, traffic blocked»,
-  «Chain server not found, traffic blocked» (черновики); считается в Errors. Движок сессии не может собрать цель
-  (Xray-Core сцепляет только vless, vmess, ss, trojan) — так же. Причина строки 0.4 под ней называет цепочку и движок:
-  «Chain not supported by Xray-Core» (черновик). При закреплённом AmneziaWG правила не применяются: строка 0.4 и «Not
-  supported by AmneziaWG».
-- Route to (ЧЕРНОВИК): нажатие на цель открывает выбор — содержимое дровера F12 на desktop и шторки F6 на телефоне с ←
-  (шаг глубже, второго контейнера нет). Сверху сегменты K14 «Server | Chain» во всю ширину. Server — выбор с главной
-  (K10) без Auto across providers: провайдер ведёт к своим серверам (K11, ← и имя провайдера, без сводки подписки), его
-  Auto — группа; выбор строки сразу возвращает к правилу.
-- Chain: серверы по порядку через 8 — номер code-s muted в колонке 12, сервер кнопкой главной select-server-btn на
-  плашке surface2 (Change на desktop, › на телефоне; выбирается как на главной, только серверы, уже взятый — 0.4), × —
-  ghost icon-btn, недоступна, пока серверов два; пустой — та же плашка с «Choose a server». Под ними, пока серверов
-  меньше трёх, F1 link «Add server» (add), строка body-s muted «Traffic goes through each server in order and exits at
-  the last». Футер — F1 secondary «Done» во всю ширину, неактивна, пока не выбраны два сервера. Строки — черновики.
-- Text не показывает правил с сервером и Save их не трогает: под редактором строка body-s muted «3 rules that route to a
-  server are in Table» (черновик).
+- Besides reject, direct and proxy, a rule can name where its traffic goes: a server (a provider's, or one's own),
+  a group — the provider's balancer, its Auto — or a chain of 2–3 servers, where the last one lets the traffic
+  out (B-0177). Auto across providers, groups in a chain, and a server twice are not allowed. app: and process:
+  rules do not take this outcome: app has direct | proxy, process has reject | direct | proxy. Advanced only:
+  Standard does not show such rules, and it counts them in «N more rules in Advanced mode».
+- The outbound: a fourth segment «server» (DRAFT) in proxy's colours — the traffic still goes through the VPN.
+  Chosen — 8 under the outbound, the target: a K14 select box (bg, a strong-muted ring, fg under the pointer) at
+  the full width of the column. A flag 16×12 and the name in body. A group has vpn_lock 16 and «Example VPN
+  Auto». A chain has the servers with arrow_forward 12 muted between them. Names are cut with an ellipsis (F7).
+  At the end, arrow_forward_ios 12 muted. Empty — «Choose a server» in muted, and Add is inactive.
+- In the table the outcome in the RULE column is the target's name in fg with its mark, as everywhere a target is
+  named (K24, What applies). The proxy colour stays only on the selector's «server» segment. A server — the flag
+  and the name in code-s. A group — vpn_lock 12 and «<Provider> Auto». A chain — the servers one per line of 16, a
+  muted code-s number before each, and the rule's row grows by a line for each further server. A provider's rule
+  proxy:<name> is that provider's server of that name (several with one name — a group), and it is written as a
+  server.
+- No target — the server was deleted, the provider removed it, a chain lost a server, a server's key or address
+  changed. The rule blocks what matched. It is not proxy and not direct, and a chain is not shortened. The row has
+  a danger ring, warning 12 in the missing server's flag place, the name in danger, and under the row the reason
+  in body-s danger: «Server not found, traffic blocked», «Chain server not found, traffic blocked» (drafts). It is
+  counted in Errors. The session's engine cannot build the target (Xray-Core chains only vless, vmess, ss,
+  trojan) — the same. The reason, the row at 0.4, names the chain and the engine under it: «Chain not supported
+  by Xray-Core» (a draft). With AmneziaWG pinned, rules do not apply: the row at 0.4 and «Not supported by
+  AmneziaWG».
+- Route to (DRAFT): a press on the target opens the choice — the content of the F12 drawer on the desktop and of
+  the F6 sheet on the phone, with ← (a step deeper, and there is no second container). At the top, K14 segments
+  «Server | Chain» at the full width. Server is the choice from Home (K10) without Auto across providers: a
+  provider leads to its servers (K11, ← and the provider's name, with no subscription summary), and its Auto is a
+  group. Choosing a row returns to the rule at once.
+- Chain: the servers in order, 8 apart — a muted code-s number in a column of 12, the server as a Home button
+  select-server-btn on a surface2 plate (Change on the desktop, › on the phone; chosen as on Home, servers only,
+  and one already taken is 0.4), × a ghost icon-btn, unavailable while there are two servers. Empty — the same
+  plate with «Choose a server». Under them, while there are fewer than three servers, an F1 link «Add server»
+  (add), and a line of body-s muted «Traffic goes through each server in order and exits at the last». The footer
+  is an F1 secondary «Done» at the full width, inactive until two servers are chosen. The lines are drafts.
+- Text does not show rules with a server, and Save does not touch them. Under the editor, a line of body-s muted
+  «3 rules that route to a server are in Table» (a draft).

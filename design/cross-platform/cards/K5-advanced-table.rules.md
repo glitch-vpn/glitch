@@ -1,37 +1,37 @@
-# K5 · Advanced, шапка таблицы и детали — правила под карточкой
+# K5 · Advanced, table header and details — rules under the card
 Status: approved 2026-11-30 B-0595
 
 ## servers-table
 
-- Колонка 672 с правой границей border, padding 12, gap 16: поиск, шапка таблицы, содержимое. От rail её отделяет 8.
-- Поиск — поле F2 search (UI-kit) десктопа, 32: заливка surface2 без кольца, радиус 8; плейсхолдер «Search by name,
-  protocol or country». За ним через 8 два F1 ghost icon-btn 28 на одной оси: reset — обновить все подписки, pulse —
-  замерить пинг всех серверов, подсказки «Update all» и «Ping all»; работающий показывает лоадер на месте иконки. F2
-  допускает у поля один icon-btn; два в тулбаре таблицы — исключение. Без серверов пары нет — одно поле.
-- Шапка 24, нижняя граница border, overline (Tektur 500 12/16, +8 %, верхний регистр), muted-fg: Server 208 · ping 56
-  вправо · Protocol 120 · Updated 80 вправо, gap 24, отступы 8 / 104 — справа gap 24, ячейка действий строк K12 (звезда
-  24, через 8 ⋮ 32) и 16.
+- A column of 672 with a border on the right, padding 12, gap 16: search, the table header, the contents. 8 separates it from the rail.
+- Search is the desktop F2 search field (UI-kit), 32: a surface2 fill, no ring, radius 8; placeholder «Search by name,
+  protocol or country». 8 after it, two F1 ghost icon-btn 28 on one axis: reset — update every subscription, pulse —
+  ping every server, tips «Update all» and «Ping all»; the one at work shows a loader in the icon's place. F2
+  allows one icon-btn on a field; two in the table's toolbar are the exception. With no servers there is no pair — one field.
+- Header 24, a border along the bottom, overline (Tektur 500 12/16, +8%, uppercase), muted-fg: Server 208 · ping 56
+  to the right · Protocol 120 · Updated 80 to the right, gap 24, insets 8 / 104 — on the right a gap of 24, the K12 row-action cell (a star
+  24, then 8, then ⋮ 32) and 16.
 
 ## advanced-mode-details
 
-- Строка статуса: точка 8 (0.8) и текст title strong-muted, gap 8. Без подключения — точка divider и «Not connected»:
-  локации пользователя нет (K9). Подключено — точка accent-green и место сервера, «Amsterdam 1».
-- Строка статуса следует состоянию кнопки и говорит то же, что K9 под ней (B-0595, человек, 2026-11-30: «it's a
-  bug, it should be Connecting…»): подключение — точка accent-yellow и «Connecting», ошибка — точка danger и «Error»,
-  слова connectionInfo.state, которые пишет статус под кнопкой. Значения в обоих — «-», как без подключения: сессии ещё
-  нет. Отвергнуто: «Connecting…» с многоточием, как в словах человека (это слово уведомления,
-  notification.connecting; статус под кнопкой на главной пишет без него, и одно состояние читалось бы двумя
-  написаниями); «Not connected» до конца подключения (кнопка уже жёлтая, а
-  детали спорят с ней); имя сервера в подключении, как у подключено (о том, что сессии нет, сказала бы одна точка).
-- Сетка 2 колонки, ячейки от 152, gap 12: Duration | Protocol; Downloaded | Uploaded; ip v4 | ip v6 с иконкой copy 12
-  через 8 от подписи. Без подключения под Downloaded и Uploaded — иконки download / upload 12.
-- Подпись label-s muted-fg, значение code. Без подключения — «-» в muted-fg; подключено — значения fg, протокол как в
-  K8: «vless xhttp», vless в цвете K8, через пробел xhttp в muted-fg.
+- The status row: a dot of 8 (0.8) and title text in strong-muted, gap 8. With no connection — a divider dot and «Not connected»:
+  the person's place is not shown (K9). Connected — an accent-green dot and the server's place, «Amsterdam 1».
+- The status row follows the button and says what K9 says under it (B-0595, the person, 2026-11-30: «it's a
+  bug, it should be Connecting…»): connecting — an accent-yellow dot and «Connecting», an error — a danger dot and «Error»,
+  the connectionInfo.state words the status under the button writes. Both values are «-», as with no connection: there is no
+  session yet. Rejected: «Connecting…» with an ellipsis, as in the person's words (that is the notification's word,
+  notification.connecting; the status under the button on Home writes it without one, and one state would read as two
+  spellings); «Not connected» until connecting ends (the button is already yellow, and the
+  details would argue with it); the server's name while connecting, as when connected (the dot alone would say there is no session).
+- A grid of 2 columns, cells from 152, gap 12: Duration | Protocol; Downloaded | Uploaded; ip v4 | ip v6 with a copy icon 12,
+  8 from the label. With no connection, under Downloaded and Uploaded — download / upload icons at 12.
+- The label is label-s muted-fg, the value code. With no connection — «-» in muted-fg; connected — values in fg, the protocol as in
+  K8: «vless xhttp», vless in the K8 colour, one space, xhttp in muted-fg.
 
-## Колонка деталей
+## Details column
 
-- Справа от таблицы, остаток окна (444 при rail 56): сверху connect-btn F4 (UI-kit) шириной 151.9 и детали (padding 16,
-  gap 24), снизу футер SUBSCRIPTIONS.
-- В шагах добавления поверх тела выезжает тот же дровер F12, что в simple: 536, от rail до правого края, во всю высоту
-  тела. Скрим лежит на таблице, колонка деталей остаётся под панелью; после Done дровер закрывается и главная advanced
-  возвращается.
+- To the right of the table, the rest of the window (444 at a rail of 56): connect-btn F4 (UI-kit) at 151.9 on top, then the details (padding 16,
+  gap 24), and the SUBSCRIPTIONS footer at the bottom.
+- In the add steps the same F12 drawer as in simple slides over the body: 536, from the rail to the right edge, the full height of the
+  body. The scrim lies on the table, and the details column stays under the panel; after Done the drawer closes and advanced Home
+  returns.

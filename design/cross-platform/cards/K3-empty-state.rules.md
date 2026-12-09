@@ -1,21 +1,20 @@
-# K3 · Пустое состояние — правила под карточкой
+# K3 · Empty state — rules under the card
 
-## Текст
+## Text
 
-- Заголовок «No servers» — headline (Tektur 20/28), под ним через 12 пояснение body (Fira Sans 14/20) шириной до 300,
-  строки выровнены по длине (text-wrap: balance); оба по центру, цвет strong-muted.
+- The title «No servers» is headline (Tektur 20/28); 12 under it, a body explanation (Fira Sans 14/20) up to 300 wide,
+  lines balanced (text-wrap: balance); both centred, strong-muted.
 
-## Действия
+## Actions
 
-- Одна кнопка — btn-primary F1 (UI-kit) «Add configuration», без иконки. Import Config скрыт.
-- Mobile: кнопка на всю ширину колонки 300.
-- От текста до кнопки 24 на simple и mobile, 16 на advanced.
+- One button — btn-primary F1 (UI-kit) «Add configuration», no icon. Import Config stays hidden.
+- Mobile: the button fills the 300 column.
+- From the text to the button: 24 on simple and mobile, 16 on advanced.
 
-## На экранах
+## On the screens
 
-- Над текстом — connect-btn F4 (UI-kit) в disconnected с прозрачностью 0.6: подключаться не к чему.
-- Кнопка как в UI-kit, без переопределений заливки. В старых макетах Figma экраны заливали её surface2; канон — значение
-  системы.
-- Пока на simple открыт дровер, тело не сужается: оно сдвигается влево вместе с ним на SIMPLE_SLIDE — столько, чтобы
-  содержимое встало по центру видимой части под скримом, но не ближе 16 к краю тела. Что не уместилось, лежит под
-  панелью; ничто в теле не перекладывается.
+- Above the text — connect-btn F4 (UI-kit) at disconnected, opacity 0.6: there is nothing to connect.
+- The button is the UI-kit's, with no fill of its own. Older Figma frames filled it surface2; the system's value is the one.
+- While a drawer is open on simple, the body does not narrow: it shifts left with the drawer by SIMPLE_SLIDE — enough that
+  the content centres in the visible part under the scrim, and no closer than 16 to the body's edge. What does not fit sits under
+  the panel; nothing in the body reflows.

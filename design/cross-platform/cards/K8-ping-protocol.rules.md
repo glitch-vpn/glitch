@@ -1,115 +1,115 @@
-# K8 · Пинг и протокол — правила под карточкой
+# K8 · Ping and protocol — rules under the card
 Status: approved 2026-12-07 B-0675
 
-## Пинг
+## Ping
 
-- code-s (JetBrains Mono 12/16). Пороги — ping_badge.dart приложения: до 150 включительно — accent-green-fg, до 500 —
-  warning-fg, выше — danger.
-- За числом «ms» тем же code-s в muted-fg. Figma рисует «ms» 8px — ниже минимума шкалы.
-- Нет замера — «n/a» в danger.
-- В таблице advanced число стоит одно, без «ms», выровнено вправо в колонке 56.
+- code-s (JetBrains Mono 12/16). The thresholds are the app's ping_badge.dart: up to 150 inclusive — accent-green-fg, up to 500 —
+  warning-fg, above that — danger.
+- After the number, «ms» in the same code-s, muted-fg. Figma draws «ms» at 8px — under the scale's minimum.
+- No reading — «n/a» in danger.
+- In the advanced table the number stands alone, with no «ms», aligned right in a column of 56.
 
-## Протокол
+## Protocol
 
-- code-s, «vless xhttp»: протокол в своём цвете, через один пробел транспорт в muted-fg, без знака между ними. Транспорт
-  не обязателен: awg — одно слово.
-- Цвет задаёт семейство транспорта, а не протокол: на TLS — vless, vmess, trojan, anytls и https-прокси —
-  accent-blue-fg; на QUIC — hysteria2, tuic — accent-green-fg; на WireGuard — wg, awg — warning-fg; ss и прокси без TLS
-  — socks, http — strong-muted. Протокол различает слово.
-- Прокси по https:// пишется «https», не «http»: это прокси поверх TLS, у него цвет семейства TLS и нет метки. Прокси по
-  http:// пишется «http».
+- code-s, «vless xhttp»: the protocol in its own colour, one space, the transport in muted-fg, no mark between them. A transport
+  is not required: awg is one word.
+- The colour is the transport's family, not the protocol's: on TLS — vless, vmess, trojan, anytls and an https proxy —
+  accent-blue-fg; on QUIC — hysteria2, tuic — accent-green-fg; on WireGuard — wg, awg — warning-fg; ss and a proxy with no TLS
+  — socks, http — strong-muted. The protocol is what the word tells apart.
+- A proxy over https:// is written «https», not «http»: it is a proxy over TLS, it takes the TLS family's colour, and it has no mark. A proxy over
+  http:// is written «http».
 
-## Незашифрованный сервер
+## An unencrypted server
 
-- Прокси socks:// и http:// шлёт логин и каждый адрес назначения открытым текстом. Такой сервер помечен везде, где
-  показан его протокол: строка списка (K11 и исключённые под Auto в K10, K12), строка таблицы (K12), сведения о
-  подключении (K5, K22), строка сервера в F19 (подтверждение ссылки, «Поделиться» K29). https:// не помечается.
-- Метка — свой слот через 8 после строки протокола, без знака-разделителя: warning 12 в warning-mark и через 4 слово
-  body-s в warning-fg — цвета каждого предупреждения о незащищённом канале (http-ссылка F2, http-подписка K11). Метка не
-  сжимается; уступает имя сервера.
-- В колонке Protocol таблицы advanced (120) слово не помещается во всех языках: там стоит один warning 12, слово — в его
-  подсказке. Подключённый сервер показывает метку целиком в сведениях K5 рядом с таблицей.
-- Это не ошибка и не блок: сервер выбирается и подключается как любой другой. Слово «unencrypted» — черновик до
-  копирайтера.
+- A socks:// or http:// proxy sends the login and every destination address in the clear. Such a server is marked everywhere its
+  protocol is shown: a list row (K11, and the ones excluded under Auto in K10, K12), a table row (K12), the connection
+  details (K5, K22), a server row in F19 (link confirmation, Share K29). https:// is not marked.
+- The mark is its own slot, 8 after the protocol line, with no divider: warning 12 in warning-mark, and 4 on a word
+  body-s in warning-fg — the colours of every warning about an unprotected channel (an http link in F2, an http subscription in K11). The mark does not
+  shrink; the server's name yields.
+- In the advanced table's Protocol column (120) the word does not fit in every language: a warning 12 stands alone, and the word is in its
+  tip. A connected server shows the mark whole in the K5 details beside the table.
+- This is not an error and not a block: the server is chosen and connected like any other. The word «unencrypted» is a draft until
+  the copywriter.
 
-## Защита ссылки · утверждено 2026-12-07, B-0675
+## The link's security · approved 2026-12-07, B-0675
 
-- Строка — «протокол защита транспорт»: «vless reality tcp», «vless tls xhttp». Слово защиты — то, что ссылка выбрала
-  для слоя TLS, reality или tls; оно стоит после протокола и перед транспортом, через один пробел, без знака между словами.
-- Цвет: протокол и слово защиты — в цвете протокола (семейство транспорта, как выше), транспорт — muted-fg. От
-  транспорта защиту отличает цвет, от протокола — слово. Цвет семейства говорит, чем зашифрован канал, а слово защиты и
-  есть этот слой, поэтому оно в том же цвете.
-- tls пишется, как и reality (человек, 2026-12-06): строка без слова иначе читалась бы и как TLS, и как «защиты нет».
-- Слово стоит только там, где защиту выбирает ссылка: vless, vmess, trojan (у trojan всегда tls или reality). Где её
-  задаёт сам протокол, слова нет и строка остаётся как была: hysteria2 и tuic (TLS 1.3 внутри QUIC), anytls и https
-  (TLS по определению), wg и awg (свой Noise), ss (свой шифр).
-- Без TLS слова нет, «none» не пишется. VLESS без TLS (security none или пусто) и без шифрования VLESS (encryption none
-  или нет) идёт открытым текстом: метка unencrypted, как у socks и http, — свой слот через 8 после строки (B-0336;
-  человек, 2026-12-06). VLESS с encryption, VMess без TLS (шифрует сам) и ss — без слова и без метки. Цвет протокола
-  остаётся его цветом: открытый канал называет метка.
-- Транспорт пишется именем ядра, целиком: xhttp (не splithttp), httpupgrade. Самая длинная строка — «trojan tls
-  httpupgrade», 22 знака code-s, 158; с reality — «vless reality xhttp» и «trojan reality xhttp», 19 и 20: REALITY идёт по
-  tcp (raw), xhttp, grpc и h2. Со знаком: «vless tcp» и метка — 149.
+- The line is «protocol, security, transport»: «vless reality tcp», «vless tls xhttp». The security word is what the link chose
+  for the TLS layer, reality or tls; it stands after the protocol and before the transport, one space, no mark between the words.
+- Colour: the protocol and the security word take the protocol's colour (the transport's family, as above), the transport is muted-fg. Colour
+  sets the security apart from the transport, and the word sets it apart from the protocol. The family's colour says what encrypts the channel, and the security word
+  is that layer, so it takes the same colour.
+- tls is written, as reality is (the person, 2026-12-06): a line with no word would read both as TLS and as «no security».
+- The word stands only where the link chooses the security: vless, vmess, trojan (trojan is always tls or reality). Where the
+  protocol itself sets it, there is no word and the line stays as it was: hysteria2 and tuic (TLS 1.3 inside QUIC), anytls and https
+  (TLS by definition), wg and awg (their own Noise), ss (its own cipher).
+- With no TLS there is no word, and «none» is not written. VLESS with no TLS (security none, or empty) and no VLESS encryption (encryption none,
+  or absent) goes in the clear: an unencrypted mark, as for socks and http — its own slot, 8 after the line (B-0336;
+  the person, 2026-12-06). VLESS with encryption, VMess with no TLS (it encrypts itself) and ss — no word and no mark. The protocol's colour
+  stays its colour: the mark is what names an open channel.
+- A transport is written as the core names it, in full: xhttp (not splithttp), httpupgrade. The longest line is «trojan tls
+  httpupgrade», 22 code-s characters, 158; with reality — «vless reality xhttp» and «trojan reality xhttp», 19 and 20: REALITY runs over
+  tcp (raw), xhttp, grpc and h2. With the mark: «vless tcp» and the mark — 149.
 
-## Строке протокола — вся ширина · утверждено 2026-12-07, B-0675
+## The protocol line gets the full width · approved 2026-12-07, B-0675
 
-- Строка не режется: ни протокол, ни слово защиты, ни транспорт, ни метка (человек, 2026-12-06: «на 320 съело», на TV с
-  открытой колонкой стран — «vl…»). Места ей даёт строка сервера, а не сокращение слов.
-- Строка сервера — K11 на телефоне, десктопе и планшете, K33 на TV: пинг встаёт в строку имени, к её правому краю, через
-  12 после имени; строка протокола под ними идёт на всю ширину текстового блока, до действий строки (звезда, ⋮; на TV —
-  до слотов кнопок). Высота строки та же (56 на телефоне, 48 на десктопе и TV), звезда и кнопки стоят на её центральной
-  линии, пинги выровнены по правому краю блока от строки к строке. Пинг — часть текстового блока, как значение в строке
-  заголовка; правило «всё в строке на одной центральной линии» держат элементы управления.
-- Имя не режется больше, чем сейчас: пинг своей колонкой и так отнимал свою ширину у обеих строк, теперь — только у
-  строки имени. Ширина имени та же: 151 на телефоне 320, 115 на TV с открытой колонкой.
-- Замер, телефон 320 (тело 288): строке протокола 192 до звезды, было 144 рядом с пингом; все строки целиком. Телефон
-  390 (тело 358): 262. Code-s 12 — 7,2 на знак.
-- Замер, TV: D-pad в странах, колонка открыта (148) — строке 167 до слота ★, было 115, все строки целиком; D-pad в
-  списке, колонка свёрнута (40) — 239 до слотов ★ и проверки пинга. Ширины TV — в единицах сетки, до TV_SCALE 1,25.
-- Замер, таблица advanced (K12): колонка Protocol 120 → 160 (22 знака), Server 208 → 168; метка — один знак, слово в
-  подсказке, как прежде.
-- Замер, TV155 и TV157: строка F19, адрес справа (до половины ширины) — строке 250; все строки целиком.
-- Favourites (K11): провайдер перед строкой протокола уступает первым, как прежде (B-0646); на 320 «Example VPN vless
-  reality tcp» стоит целиком, с xhttp провайдер уступает несколько знаков, а не до «Gl…».
-- На TV пинг теперь у края текстового блока, а не у края строки: когда D-pad входит в список и у строк встаёт слот
-  проверки пинга, пинги сдвигаются на 36 — вместе со сворачиванием колонки стран, одной перекладкой списка (K33, 200ms).
-  Колонкой пинги остаются в каждом состоянии. Правило K33 «пинги не двигаются» уступает: держать пинг на месте значит
-  держать в строке имени пустые 36 и резать имя до 79.
-- Предел. Открытый VLESS по длинному транспорту с меткой длиннее места: «vless xhttp» и метка — 172 (на телефоне 320
-  целиком, на TV с открытой колонкой нет), «vless httpupgrade» и метка — 215 (нет нигде из узких). Там, как и прежде,
-  уступает транспорт, метка не сжимается — вопрос человеку. Слово метки в других языках — бюджет копирайтеру: рядом с
-  «vless tcp» на 320 до 103, на TV с открытой колонкой до 78 («unencrypted» 69; «unverschlüsselt» 85,
-  «незашифрованный» 110, «без шифрования» 97).
-- После одобрения пинг в строке имени и слово защиты идут во все строки сервера (K10–K12, K33, K36, K42) и места строки
-  K8 (K5, K22, K29, F19, TV155), в образцы данных; строка Security блока Server в K7 (TV86, TV153) повторяет слово и
-  уходит.
+- The line is not cut: not the protocol, not the security word, not the transport, not the mark (the person, 2026-12-06: «eaten at 320», and on TV with
+  the country column open — «vl…»). The server row gives it the room, not shorter words.
+- The server row — K11 on the phone, the desktop and the tablet, K33 on TV: the ping sits in the name row, at its right edge, 12
+  after the name; the protocol line under them runs the full width of the text block, up to the row's actions (the star, ⋮; on TV —
+  up to the button slots). The row's height stays (56 on the phone, 48 on the desktop and TV), the star and the buttons sit on its centre
+  line, and pings align on the block's right edge from row to row. The ping is part of the text block, like a value in a title
+  row; the rule «everything in the row on one centre line» is for the controls.
+- The name is cut no more than now: a ping column already took its width from both lines, and now it takes it only from
+  the name line. The name's width is the same: 151 on a phone of 320, 115 on TV with the country column open.
+- Measured, phone 320 (body 288): the protocol line has 192 up to the star, it was 144 beside the ping; every line is whole. Phone
+  390 (body 358): 262. Code-s 12 is 7.2 a character.
+- Measured, TV: the D-pad in the countries, the column open (148) — the line has 167 up to the ★ slot, it was 115, every line whole; the D-pad in the
+  list, the column collapsed (40) — 239 up to the ★ slot and the ping check. TV widths are in grid units, before TV_SCALE 1.25.
+- Measured, the advanced table (K12): the Protocol column 120 → 160 (22 characters), Server 208 → 168; the mark is one glyph, the word in the
+  tip, as before.
+- Measured, TV155 and TV157: an F19 row, the address on the right (up to half the width) — the line has 250; every line is whole.
+- Favourites (K11): the provider before the protocol line yields first, as before (B-0646); at 320 «Example VPN vless
+  reality tcp» fits whole, and with xhttp the provider yields a few characters, not down to «Gl…».
+- On TV the ping is now at the text block's edge, not the row's edge: when the D-pad enters the list and the rows gain a ping-check
+  slot, the pings shift by 36 — together with the country column collapsing, one reflow of the list (K33, 200ms).
+  As a column the pings stay in every state. K33's rule «pings do not move» yields: holding the ping still means
+  holding an empty 36 in the name row and cutting the name to 79.
+- The limit. An open VLESS on a long transport, with the mark, is longer than the room: «vless xhttp» and the mark — 172 (whole on a phone of 320,
+  not on TV with the country column open), «vless httpupgrade» and the mark — 215 (nowhere among the narrow ones). There, as before,
+  the transport yields and the mark does not shrink — a question for the person. The mark's word in other languages is the copywriter's budget: beside
+  «vless tcp» at 320, up to 103, on TV with the country column open up to 78 («unencrypted» 69; «unverschlüsselt» 85,
+  the Russian «незашифрованный» 110, «без шифрования» 97).
+- After approval, the ping in the name row and the security word go into every server row (K10–K12, K33, K36, K42) and the places a K8
+  line stands (K5, K22, K29, F19, TV155), into the sample data; the Security row of the Server block in K7 (TV86, TV153) repeats the word and
+  goes.
 
-## Отклонено · B-0675
+## Rejected · B-0675
 
-- Первое предложение: строка рядом с колонкой пинга, где коротко — первым уступает транспорт, затем протокол: на 320
-  «vless … ⚠ unencrypted», «trojan tls httpupg…», провайдер «Gl…»; на TV с открытой колонкой «vl…» (человек, 2026-12-06).
-- Значок вместо слова защиты (замок для tls, другой для reality): REALITY не называет ни один значок, его не прочтут; и
-  места не хватает всё равно — «trojan», значок и «httpupgrade» — 142 при 115 на TV.
-- Короткие имена транспорта («hu», «httpup», «xh»): выдуманные термины, а провайдер и конфиг пишут имя ядра; «trojan
-  httpupgrade» и без слова защиты не помещался в 115.
-- Не писать tls, только reality и метку: человек хочет видеть tls; строка без слова читалась бы и как «защиты нет».
-- Метка одним знаком на телефоне и TV, как в таблице: у касания и пульта нет подсказки, знак без слова не читается.
-- Третья строка или строка выше (72): высота строк менялась бы от сервера к серверу, список длиннее на треть.
-- Пинг в конце строки протокола: строка протокола опять делила бы ширину с пингом.
-- Пинг у края строки на TV при пустых 36 в строке имени: имя резалось бы до 79.
-- Колонка стран на TV уже 148: режутся названия стран.
-- code-s мельче 12: 12 — минимум шкалы.
-- Знак между словами («reality|tcp», «·», «/»): между данными знаков-разделителей нет; части одного значения различает
-  цвет (S2).
-- Слово защиты в muted-fg, как транспорт: «reality tcp» сливается в одно серое.
-- В strong-muted: на тон от muted-fg, в тёмной теме не читается как другое.
-- В fg: светлее протокола и спорит с именем сервера над строкой.
-- Тег или чип вокруг слова: контейнер в строке; на выбранной строке (surface3) его заливка пропадает.
-- Вес 500 или капс «REALITY»: у code-s один вес, 400; капс — только у overline и метки маскота.
-- Порядок «vless tcp reality»: человек ставит защиту перед транспортом, и «vless reality» — имя, которым его зовут
-  провайдеры.
-- «none» словом: код вместо слов; что канал открыт, говорит метка.
-- Серый цвет протокола без TLS: второй сигнал к метке, и цвет протокола менялся бы от строки к строке.
-- «tls» у hysteria2 и tuic: повторяет то, что у протокола есть всегда.
-- Колонка Security в таблице: колонка ради слова, которое строка уже несёт, за счёт Server.
-- Метка у VLESS с encryption: шифрование VLESS настоящее, канал не открыт.
+- The first proposal: the line beside the ping column, where it is short the transport yields first, then the protocol: at 320
+  «vless … ⚠ unencrypted», «trojan tls httpupg…», a provider «Gl…»; on TV with the country column open «vl…» (the person, 2026-12-06).
+- A glyph instead of the security word (a lock for tls, another for reality): no glyph names REALITY, and it would not be read; and
+  there is still not enough room — «trojan», a glyph and «httpupgrade» are 142 against 115 on TV.
+- Short transport names («hu», «httpup», «xh»): invented terms, while a provider and a config write the core's name; «trojan
+  httpupgrade» did not fit in 115 even with no security word.
+- Do not write tls, only reality and the mark: the person wants to see tls; a line with no word would also read as «no security».
+- The mark as one glyph on the phone and TV, as in the table: a touch and a remote have no tip, and a glyph with no word is not read.
+- A third line, or a taller row (72): row heights would change from server to server, and the list would be a third longer.
+- The ping at the end of the protocol line: the protocol line would share its width with the ping again.
+- The ping at the row's edge on TV, with an empty 36 in the name row: the name would be cut to 79.
+- A TV country column narrower than 148: country names get cut.
+- code-s under 12: 12 is the scale's minimum.
+- A mark between the words («reality|tcp», «·», «/»): there is no divider between parts of one value; colour tells the parts of one value apart
+  (S2).
+- The security word in muted-fg, like the transport: «reality tcp» runs together into one grey.
+- In strong-muted: a step from muted-fg, and in the dark theme it does not read as different.
+- In fg: lighter than the protocol, and it argues with the server's name above the line.
+- A tag or a chip around the word: a container in the row; on a selected row (surface3) its fill disappears.
+- Weight 500, or small caps «REALITY»: code-s has one weight, 400; small caps are only for overline and the mascot's label.
+- The order «vless tcp reality»: the person puts the security before the transport, and «vless reality» is the name providers
+  call it.
+- «none» as a word: code in place of words; the mark is what says the channel is open.
+- A grey protocol colour with no TLS: a second signal beside the mark, and the protocol's colour would change from row to row.
+- «tls» on hysteria2 and tuic: it repeats what the protocol always has.
+- A Security column in the table: a column for a word the line already carries, taken from Server.
+- A mark on VLESS with encryption: VLESS encryption is real, and the channel is not open.

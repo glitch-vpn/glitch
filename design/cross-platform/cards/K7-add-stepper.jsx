@@ -163,24 +163,24 @@ function ExitDialog({ desktop = false, work = 'checked' }) {
 }
 
 const STEP_CAPTIONS = {
-  1: '1 · пусто — Add выключена',
-  2.1: '2.1 · конфиг AmneziaWG — valid, поле выросло',
-  2.2: '2.2 · подписка — valid',
-  2.3: '2.3 · http-подписка — предупреждение',
-  3: '3 · загрузка серверов',
-  3.1: '3.1 · загрузка не удалась — Keep или Delete',
-  4: '4 · подписка добавлена',
+  1: '1 · empty — Add off',
+  2.1: '2.1 · AmneziaWG config — valid, the field grew',
+  2.2: '2.2 · subscription — valid',
+  2.3: '2.3 · http subscription — a warning',
+  3: '3 · fetching servers',
+  3.1: '3.1 · the fetch failed — Keep or Delete',
+  4: '4 · subscription added',
 };
 
 // The editor on its own in the sheet's 358 column, one value per known format and the plain link.
 const EDITOR_SPECIMENS = [
-  { value: SAMPLE_WIREGUARD, caption: 'WireGuard — секции, ключи, =, значения, комментарий' },
+  { value: SAMPLE_WIREGUARD, caption: 'WireGuard — sections, keys, =, values, a comment' },
   { value: SAMPLE_MIHOMO, caption: 'mihomo YAML' },
   { value: SAMPLE_XRAY, caption: 'xray JSON' },
-  { value: SAMPLE_XRAY, folded: [2], caption: 'xray JSON — массив outbounds свёрнут, номера пропускают скрытые строки' },
-  { value: SAMPLE_MIHOMO, folded: [1], caption: 'mihomo YAML — блок proxies свёрнут' },
-  { value: SAMPLE_MIHOMO, folded: [2], caption: 'mihomo YAML — элемент списка glitch-ams свёрнут вместе с полями' },
-  { value: SAMPLE_LINK, caption: 'одна ссылка — без номеров и без подсветки' },
+  { value: SAMPLE_XRAY, folded: [2], caption: 'xray JSON — the outbounds array folded, numbers skip hidden lines' },
+  { value: SAMPLE_MIHOMO, folded: [1], caption: 'mihomo YAML — the proxies block folded' },
+  { value: SAMPLE_MIHOMO, folded: [2], caption: 'mihomo YAML — the glitch-ams list item folded with its fields' },
+  { value: SAMPLE_LINK, caption: 'one link — no numbers, no highlight' },
 ];
 
 const K7_SURFACE = { background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)' };
@@ -204,7 +204,7 @@ XP.specs.K7 = () => (
           </div>
         </Specimen>
       ))}
-      <Specimen caption="длинный профиль — степпер упёрся в 591 (шторка 675 без своей обвязки), поле прокручивается">
+      <Specimen caption="a long profile — the stepper hit 591 (sheet 675 without its chrome), the field scrolls">
         <div style={K7_SURFACE}>
           <AddConfigStepper step="2.1" value={SAMPLE_LONG} />
         </div>

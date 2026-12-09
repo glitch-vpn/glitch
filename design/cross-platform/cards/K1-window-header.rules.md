@@ -1,35 +1,34 @@
-# K1 · Окно и шапка — правила под карточкой
+# K1 · Window and header — rules under the card
 
-## Шапка окна — desktop
+## Window header — desktop
 
-- win-header 40, одна и та же в simple и advanced: фон surface, нижняя граница border, верхние углы 16 — по рамке окна.
-  Десктоп стоит на сетке 32: шапка 40, контролы 32.
-- Слева Logo Text, справа add и notifications через 8 — ghost icon-btn F1 (UI-kit) 28: без заливки и кольца, заливка
-  только на hover и нажатии.
-- notifications открывает центр уведомлений (K30). Есть непрочитанное объявление — на колокольчике точка F8: 8,
-  accent-pink, обводка 2 цвета шапки (surface), у правого верхнего угла глифа. Покачивания F11 в приложении нет: окно
-  открыто часами, и петля в шапке весь этот срок тянула бы взгляд.
-- Свернуть и закрыть — две ячейки 48 × 40 с иконками remove и close 16, отделены от top-bar отступом 48. Они есть только
-  на десктопе.
-- Иконки — шрифт приложения GlitchIcons (UI-kit S2): размер — длинная сторона рисунка, поэтому иконка 16 и правда 16.
+- win-header 40, the same in simple and advanced: surface fill, a border along the bottom, top corners 16 — the window frame.
+  The desktop sits on a 32 grid: header 40, controls 32.
+- Logo Text on the left; add and notifications 8 apart on the right — ghost icon-btn F1 (UI-kit) 28: no fill, no ring, a fill
+  only on hover and press.
+- notifications opens the notification centre (K30). An unread notice puts an F8 dot on the bell: 8,
+  accent-pink, a 2 stroke in the header colour (surface), at the glyph's top-right. No F11 sway in the app: the window
+  stays open for hours, and a loop in the header would pull the eye the whole time.
+- Minimise and close — two cells, 48 × 40, icons remove and close at 16, set 48 off the top-bar. Desktop only.
+- Icons are the app font GlitchIcons (UI-kit S2): size is the art's long side, so an icon of 16 is 16.
 
-## Под диалогом
+## Under a dialog
 
-- Шапка — хром окна и остаётся вне скрима диалога F13: add и notifications рисуются disabled (0.4) и не нажимаются,
-  свернуть и закрыть работают.
-- Rail, тело и открытый дровер уходят под скрим.
+- The header is window chrome and stays outside the F13 dialog scrim: add and notifications draw disabled (0.4) and do not press;
+  minimise and close still work.
+- The rail, the body and an open drawer go under the scrim.
 
-## Шапка — mobile
+## Header — mobile
 
-- Системный статус-бар iOS 44 (фон surface) рисуется по геометрии устройства, не по шкале приложения.
-- Под ним top-bar 56: Logo Text слева, padding 4 / 16; справа три ghost icon-btn F1 (UI-kit) — add, qr_scan (открывает
-  шторку «Scan QR code», F20, AM8), notifications — 32 с иконкой 16 и зоной нажатия 48, поэтому через 16: зоны
-  смыкаются, не перекрываясь. Иконки 24 — только у навигации.
-- Кнопок окна на мобильном нет.
+- The iOS status bar, 44 (surface), follows the device, not the app's scale.
+- Under it, top-bar 56: Logo Text on the left, padding 4 / 16; on the right three ghost icon-btn F1 (UI-kit) — add, qr_scan (opens
+  the «Scan QR code» sheet, F20, AM8), notifications — 32 with a 16 icon and a 48 hit target, so 16 apart: the targets
+  meet and do not overlap. Icons of 24 are for navigation only.
+- No window buttons on mobile.
 
-## Режим и Logo Text
+## Mode and Logo Text
 
-- Переключателя режима в шапке нет: он живёт в Настройках — строка Mode, «Standard» и «Advanced» (K14).
-- Режим выбирает пользователь, а не ширина окна: simple — окно 744 × 730, advanced — 1180 × 730.
-- Логотип — glitch-art с пресетом logo (logo_static.svg, цвет fg), тот же, что на Extension New: высота 16.4 — по
-  надписи GLITCH в Figma, бокс 40. По умолчанию на паузе; анимацию включает переключатель «Glitch: пауза / live».
+- No mode switch in the header: it lives in Settings — the Mode row, «Standard» and «Advanced» (K14).
+- The person picks the mode, not the window's width: simple is 744 × 730, advanced is 1180 × 730.
+- The logo is glitch-art, preset logo (logo_static.svg, colour fg), the same as on Extension New: height 16.4, from
+  the GLITCH wordmark in Figma, box 40. Paused by default; the «Glitch: pause / live» switch runs it.

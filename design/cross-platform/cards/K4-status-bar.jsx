@@ -214,10 +214,10 @@ function ModeLine({ mode = 'vpn', state = 'default', address = '127.0.0.1:10808'
 
 XP.specs.K4 = () => (
   <Spec>
-    <Specimen caption="desktop-collapsed — во всю ширину окна">
+    <Specimen caption="desktop-collapsed — the full window width">
       <Stage width={SIMPLE_WINDOW}><StatusBar variant="desktop-collapsed" /></Stage>
     </Specimen>
-    <Specimen caption="desktop-opened — status-details/desktop всплывает над баром">
+    <Specimen caption="desktop-opened — status-details/desktop pops above the bar">
       <Stage width={SIMPLE_WINDOW} style={{ paddingTop: 128 }}><StatusBar variant="desktop-opened" /></Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -235,18 +235,18 @@ XP.specs.K4 = () => (
         align="start"
         rows={[
           { label: 'advanced-mode', cells: [<Stage padding={16}><StatusBar variant="advanced-mode" /></Stage>] },
-          { label: 'футер без подписок', cells: [<Stage width={424}><SubscriptionsFooter /></Stage>] },
+          { label: 'footer, no subscriptions', cells: [<Stage width={424}><SubscriptionsFooter /></Stage>] },
         ]}
       />
       <SpecGrid
-        columns={['строка режима']}
+        columns={['mode row']}
         labelWidth={128}
         align="start"
         rows={[
           { label: 'VPN', cells: [<Stage platform="desktop" width={424}><ModeLine /></Stage>] },
-          { label: 'под курсором', cells: [<Stage platform="desktop" width={424}><ModeLine state="hover" /></Stage>] },
+          { label: 'under the pointer', cells: [<Stage platform="desktop" width={424}><ModeLine state="hover" /></Stage>] },
           { label: 'Proxy', cells: [<Stage platform="desktop" width={424}><ModeLine mode="proxy" /></Stage>] },
-          { label: 'меню открыто', cells: [<Stage platform="desktop" width={424} style={{ paddingTop: 128 }}><ModeLine mode="proxy" state="open" /></Stage>] },
+          { label: 'menu open', cells: [<Stage platform="desktop" width={424} style={{ paddingTop: 128 }}><ModeLine mode="proxy" state="open" /></Stage>] },
         ]}
       />
     </div>

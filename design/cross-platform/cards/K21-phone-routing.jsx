@@ -243,12 +243,12 @@ const phoneStage = (child) => <Stage width={PHONE_COLUMN + 32} padding={16}>{chi
 XP.specs.K21 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="шапка экрана — статус-бар iOS, ← и заголовок">
+      <Specimen caption="the screen's header — the iOS status bar, ← and the title">
         <Stage width={390}>
           <ScreenHeader title="Routing" />
         </Stage>
       </Specimen>
-      <Specimen caption="CONNECTION · группа настроек, через 24 блок Routing › — переход на свой экран; под курсором">
+      <Specimen caption="CONNECTION · the settings group, and 24 below the Routing › block — the way to its own screen; under the pointer">
         {phoneStage(
           <Sections>
             <Section title="Connection">
@@ -260,16 +260,16 @@ XP.specs.K21 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="экран Routing · Advanced — My rules: настройки вне групп, группы, шапка группы, Table: Add rule, фильтры, строки">
+      <Specimen caption="the Routing screen · Advanced — My rules: the settings outside the groups, the groups, a group's header, Table: Add rule, the filters, the rows">
         {phoneStage(<PhoneRoutingAdvanced />)}
       </Specimen>
-      <Specimen caption="группа провайдера example-vpn-rules — строка о сбросе, Applies to заблокирован, DNS со значением; Text">
+      <Specimen caption="the provider group example-vpn-rules — the reset line, Applies to locked, DNS with its value; Text">
         {phoneStage(<PhoneRoutingAdvanced selected="example-vpn-rules" view="text" />)}
       </Specimen>
-      <Specimen caption="своя группа Work — ⋮ открыт; Table · долгое нажатие — выбраны две строки: счётчик и Cancel, действия, чекбоксы">
+      <Specimen caption="one's own group Work — ⋮ open; Table · a long press — two rows selected: the count and Cancel, the actions, the checkboxes">
         {phoneStage(<PhoneRoutingAdvanced selected="work" menu={{}} rules={MOBILE_RULES_SELECTED} />)}
       </Specimen>
-      <Specimen caption="своя группа · строки со значениями / набор пуст — «Applies to no servers»">
+      <Specimen caption="one's own group · the rows with their values / the set empty — «Applies to no servers»">
         {phoneStage(
           <Sections>
             <PhoneGroupSection group={groupById('work')} />
@@ -279,7 +279,7 @@ XP.specs.K21 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="rule · телефон — в покое / выбрана / при выборе снята / invalid / не применяется на Android / длинное значение переносится">
+      <Specimen caption="rule · phone — at rest / selected / cleared during a selection / invalid / does not apply on Android / a long value wraps">
         {phoneStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <PhoneRuleRow type="app" value="Telegram" outcome="proxy" />
@@ -291,7 +291,7 @@ XP.specs.K21 = () => (
           </div>,
         )}
       </Specimen>
-      <Specimen caption="шторка Add rule — пусто / заполнено; Edit rule — Delete и Save; выбранный Type — зелёный выбранного контрола, первым в строке и не срезан">
+      <Specimen caption="the Add rule sheet — empty / filled; Edit rule — Delete and Save; the chosen Type — the green of a chosen control, first on the row and not clipped">
         <div style={{ display: 'flex', gap: 16 }}>
           {[<RuleSheet />, <RuleSheet type="geosite" value="category-ru" outcome="direct" />, <RuleSheet edit type="domain" value="youtube.com" outcome="proxy" />].map((sheet, i) => (
             <Stage key={i} width={390} padding={0} style={{ position: 'relative', height: 560, overflow: 'hidden' }}>{sheet}</Stage>
@@ -300,7 +300,7 @@ XP.specs.K21 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="rule · исход — сервер / группа / цепочка / цели нет / AmneziaWG; имя режется в 128">
+      <Specimen caption="rule · the outcome — a server / a group / a chain / no target / AmneziaWG; the name is cut at 128">
         {phoneStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {NAMED_RULES.slice(0, 3).map((r, i) => <PhoneRuleRow key={i} {...r} />)}
@@ -310,7 +310,7 @@ XP.specs.K21 = () => (
           </div>,
         )}
       </Specimen>
-      <Specimen caption="шторка Add rule · server, цель не выбрана — Add неактивна / Edit rule с группой; Route to — серверы провайдера с ←, его Auto — группа">
+      <Specimen caption="the Add rule sheet · server, no target chosen — Add inactive / Edit rule with a group; Route to — the provider's servers with ←, its Auto is a group">
         <div style={{ display: 'flex', gap: 16 }}>
           {[<RuleSheet type="domain" value="twitch.tv" outcome="route" />, <RuleSheet edit type="geosite" value="openai" outcome="route" target={ROUTE_TARGETS.group} />, <RouteTargetSheet provider="Example VPN" picked="Auto" />].map((sheet, i) => (
             <Stage key={i} width={390} padding={0} style={{ position: 'relative', height: 560, overflow: 'hidden' }}>{sheet}</Stage>

@@ -96,7 +96,7 @@ function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {
 
 XP.specs.K15 = () => (
   <Spec>
-    <Specimen caption="F3 toggler и чекбокс — реплики system/F3-toggles.jsx: calm / hover / focus / disabled, выкл и вкл">
+    <Specimen caption="F3 toggle and checkbox — the replicas in system/F3-toggles.jsx: calm / hover / focus / disabled, off and on">
       <Stage padding={16}>
         <SpecGrid
           columns={['calm', 'hover', 'focus', 'disabled']}
@@ -111,13 +111,13 @@ XP.specs.K15 = () => (
         />
       </Stage>
     </Specimen>
-    <Specimen caption="Connection · desktop advanced — значения по умолчанию: HWID вкл, IPv6 выкл, UDP выкл, TLS fingerprint — From the server, Ping address — адрес по умолчанию, Download updates — Direct">
+    <Specimen caption="Connection · desktop advanced — the defaults: HWID on, IPv6 off, UDP off, TLS fingerprint — From the server, Ping address — the default address, Download updates — Direct">
       <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
         <ConnectionRows />
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Connection mode · телефон (ЧЕРНОВИК) — VPN: одна строка / Proxy: строка Proxy со значением в силе и › / Proxy, Android сообщает блокировку сети — предупреждение под сегментами">
+      <Specimen caption="Connection mode · phone (DRAFT) — VPN: one row / Proxy: a Proxy row with the value in force and › / Proxy, Android reports a network block — a warning under the segments">
         <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup /></div>
@@ -126,7 +126,7 @@ XP.specs.K15 = () => (
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Connection mode · desktop (ЧЕРНОВИК) — System proxy, слушает Wi-Fi / Proxy без Auth, строка под курсором">
+      <Specimen caption="Connection mode · desktop (DRAFT) — System proxy, listening on Wi-Fi / Proxy with no Auth, the row under the pointer">
         <Stage platform="desktop" width={SETTINGS_COLUMN * 2 + 56} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="system" platform="windows" density="desktop" listen="wifi" /></div>
@@ -136,24 +136,24 @@ XP.specs.K15 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Панель Proxy · телефон, Standard — слова simple: строка под Localhost и All interfaces; пароль скопирован">
+      <Specimen caption="Proxy panel · phone, Standard — the simple words: a line under Localhost and All interfaces; the password copied">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <ProxySettings simple copied="password" />
         </Stage>
       </Specimen>
-      <Specimen caption="Панель Proxy · desktop, advanced — слушает Wi-Fi: Auth включена и заперта; порт занят">
+      <Specimen caption="Proxy panel · desktop, advanced — listening on Wi-Fi: Auth on and locked; the port in use">
         <Stage platform="desktop" width={SET_DRAWER_BODY + 32} padding={16}>
           <ProxySettings density="desktop" platform="windows" listen="wifi" portError={PROXY.portInUse} />
         </Stage>
       </Specimen>
-      <Specimen caption="Выключение Auth — только на localhost: нейтральный диалог F13, Cancel и Turn off">
+      <Specimen caption="Turning Auth off — only on localhost: a neutral F13 dialog, Cancel and Turn off">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
           <AuthOffDialog />
         </Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="TLS fingerprint · desktop — селект открыт (Engine Auto: имена, общие для обоих движков) / Engine Xray-Core: выбран chrome / Engine AmneziaWG: недоступен">
+      <Specimen caption="TLS fingerprint · desktop — the select open (Engine Auto: the names both engines share) / Engine Xray-Core: chrome chosen / Engine AmneziaWG: unavailable">
         <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
           <SettingsGroup style={{ overflow: 'visible' }}>
             <FingerprintDesktopRow state="open" />
@@ -163,7 +163,7 @@ XP.specs.K15 = () => (
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="TLS fingerprint · телефон, Advanced — строка CONNECTION со значением и › / под курсором; шторка F6 без × — имена пунктами F18 48, текущий отмечен">
+      <Specimen caption="TLS fingerprint · phone, Advanced — a CONNECTION row with the value and › / under the pointer; an F6 sheet, no × — the names as F18 items of 48, the current one marked">
         <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
           <Stage width={PHONE_COLUMN + 32} padding={16}>
             <SettingsGroup>
@@ -178,7 +178,7 @@ XP.specs.K15 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Ping address · desktop (ЧЕРНОВИК) — строка с описанием, в конце адрес в силе и ›: адрес по умолчанию / свой адрес; вся строка открывает дровер F12">
+      <Specimen caption="Ping address · desktop (DRAFT) — a row with a description, the address in force and › at the end: the default / one's own; the whole row opens an F12 drawer">
         <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
           <SettingsGroup>
             <ProbeAddressDesktopRow />
@@ -186,7 +186,7 @@ XP.specs.K15 = () => (
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="Ping address · телефон, Advanced — строка CONNECTION: адрес в силе второй строкой, под ним описание, ›: по умолчанию / свой адрес / под курсором">
+      <Specimen caption="Ping address · phone, Advanced — a CONNECTION row: the address in force on a second line, the description under it, ›: the default / one's own / under the pointer">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <SettingsGroup>
             <ProbeAddressRow />
@@ -197,28 +197,28 @@ XP.specs.K15 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="шторка F6 без × — Default: адрес по умолчанию второй строкой">
+      <Specimen caption="an F6 sheet, no × — Default: the default address on a second line">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 300, overflow: 'hidden' }}>
           <ProbeAddressSheet />
         </Stage>
       </Specimen>
-      <Specimen caption="шторка — Custom: поле адреса под выбором">
+      <Specimen caption="the sheet — Custom: the address field under the choice">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 360, overflow: 'hidden' }}>
           <ProbeAddressSheet custom={PROBE_SAMPLES.own} />
         </Stage>
       </Specimen>
-      <Specimen caption="шторка — адрес не читается: кольцо и сообщение danger, Save неактивна">
+      <Specimen caption="the sheet — the address does not read: a danger ring and message, Save inactive">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 360, overflow: 'hidden' }}>
           <ProbeAddressSheet custom={PROBE_SAMPLES.unreadable} error />
         </Stage>
       </Specimen>
-      <Specimen caption="дровер F12 · desktop — Custom">
+      <Specimen caption="an F12 drawer · desktop — Custom">
         <Stage platform="desktop" width={536} padding={0} style={{ position: 'relative', height: 300, overflow: 'hidden' }}>
           <ProbeAddressDrawer custom={PROBE_SAMPLES.own} />
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption="Kill switch · телефон — Off / On / Android 9 и ниже, состояние не прочитать / под курсором; нажатие открывает системные настройки VPN ↗">
+    <Specimen caption="Kill switch · phone — Off / On / Android 9 and below, the state cannot be read / under the pointer; a press opens the system VPN settings ↗">
       <Stage width={PHONE_COLUMN + 32} padding={16}>
         <SettingsGroup>
           <KillSwitchRow />
@@ -228,7 +228,7 @@ XP.specs.K15 = () => (
         </SettingsGroup>
       </Stage>
     </Specimen>
-    <Specimen caption="CONNECTION · phone — одна группа F19: Standard — Kill switch и фоновые загрузки; Advanced — Kill switch, HWID, IPv6, UDP, Engine и его стратегии, TLS fingerprint, Ping address, фоновые загрузки, Download updates (переход Routing — следующий блок, K21); справа Advanced с Engine Mihomo — одна строка стратегии">
+    <Specimen caption="CONNECTION · phone — one F19 group: Standard — Kill switch and background downloads; Advanced — Kill switch, HWID, IPv6, UDP, Engine and its strategies, TLS fingerprint, Ping address, background downloads, Download updates (the Routing link is the next block, K21); on the right, Advanced with Engine Mihomo — one strategy row">
       <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           <div style={{ width: PHONE_COLUMN }}><Section title="Connection"><ConnectionGroup /></Section></div>
@@ -238,7 +238,7 @@ XP.specs.K15 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Download updates · строка CONNECTION, Advanced — значение и ›; под курсором">
+      <Specimen caption="Download updates · a CONNECTION row, Advanced — the value and ›; under the pointer">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <SettingsGroup>
             <UpdatesRouteRow />
@@ -247,17 +247,17 @@ XP.specs.K15 = () => (
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="шторка — Direct">
+      <Specimen caption="the sheet — Direct">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
           <UpdatesSheet />
         </Stage>
       </Specimen>
-      <Specimen caption="шторка — Through my proxy: поле адреса под выбором">
+      <Specimen caption="the sheet — Through my proxy: the address field under the choice">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 410, overflow: 'hidden' }}>
           <UpdatesSheet route="proxy" />
         </Stage>
       </Specimen>
-      <Specimen caption="шторка — Through a server: кнопка сервера под выбором; ниже — Auto провайдера">
+      <Specimen caption="the sheet — Through a server: the server button under the choice; below — the provider's Auto">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <Stage width={390} padding={0} style={{ position: 'relative', height: 400, overflow: 'hidden' }}>
             <UpdatesSheet route="server" />
@@ -269,7 +269,7 @@ XP.specs.K15 = () => (
           </Stage>
         </div>
       </Specimen>
-      <Specimen caption="Сброс выбора — тост F8 warning: сервер провайдера пропал / свой сервер удалён">
+      <Specimen caption="The choice reset — an F8 warning toast: a provider's server gone / one's own server deleted">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <Toast tone="warning" title={UPDATES_RESET.provider} width={PHONE_COLUMN} />

@@ -210,13 +210,13 @@ XP.specs.K11 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={[`сводка подписки · ${DRAWER_BODY}`]}
+        columns={[`subscription summary · ${DRAWER_BODY}`]}
         labelWidth={120}
         align="start"
         rows={SUMMARY_STATES.map(([label, s, refreshing]) => specRow(label, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><SubscriptionSummary state={s} refreshing={refreshing} /></Stage>))}
       />
       <SpecGrid
-        columns={[`строка сервера · ${DRAWER_BODY}`]}
+        columns={[`server row · ${DRAWER_BODY}`]}
         labelWidth={120}
         rows={[
           ...LIST_STATES.map((s) => specRow(`server · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} state={s} /></Stage>)),
@@ -226,37 +226,37 @@ XP.specs.K11 = () => (
           specRow('my server', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine /></Stage>),
           specRow('my · no country', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} flag={null} name="Home router" mine /></Stage>),
           specRow('my · rename', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine rename /></Stage>),
-          specRow('my · rename · телефон', <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine rename touch /></Stage>),
+          specRow('my · rename · phone', <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine rename touch /></Stage>),
           specRow('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow lead={16} trailing={false} selected /></Stage>),
         ]}
       />
       <SpecGrid
-        columns={[`Home · телефон ${SHEET_BODY}`, `Home · десктоп ${DRAWER_BODY}`]}
+        columns={[`Home · phone ${SHEET_BODY}`, `Home · desktop ${DRAWER_BODY}`]}
         labelWidth={120}
         rows={[
           { label: 'rest', cells: [sheetStage(<ServerRow {...SERVERS[1]} home />), drawerStage(<ServerRow {...SERVERS[1]} home desktop />)] },
           { label: 'favourite', cells: [sheetStage(<ServerRow {...SERVERS[0]} home favourite />), drawerStage(<ServerRow {...SERVERS[0]} home desktop favourite />)] },
           { label: 'hover', cells: [null, drawerStage(<ServerRow {...SERVERS[1]} home desktop state="hover" />)] },
           { label: 'favourite · hover', cells: [null, drawerStage(<ServerRow {...SERVERS[0]} home desktop favourite state="hover" />)] },
-          { label: 'свой', cells: [sheetStage(<ServerRow {...SERVERS[1]} home mine />), drawerStage(<ServerRow {...SERVERS[1]} home desktop mine state="hover" />)] },
+          { label: 'own', cells: [sheetStage(<ServerRow {...SERVERS[1]} home mine />), drawerStage(<ServerRow {...SERVERS[1]} home desktop mine state="hover" />)] },
           { label: 'Check ping', cells: [sheetStage(<ServerRow {...SERVERS[1]} home pinging />), drawerStage(<ServerRow {...SERVERS[1]} home desktop pinging />)] },
           { label: 'Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home favourite />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop favourite />)] },
-          { label: 'снята в Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop state="hover" />)] },
-          { label: 'Favourites · узко', cells: [<Stage width={NARROW_SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...FAVOURITE_SERVERS[2]} home /></Stage>, null] },
+          { label: 'cleared in Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop state="hover" />)] },
+          { label: 'Favourites · narrow', cells: [<Stage width={NARROW_SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...FAVOURITE_SERVERS[2]} home /></Stage>, null] },
         ]}
       />
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`choose-server · тело drawer ${DRAWER_BODY} · limit reached with refill, выбран Amsterdam 1 Amsterdam 2, Sindre Germany под указателем`}>
+      <Specimen caption={`choose-server · drawer body ${DRAWER_BODY} · limit reached with refill, Amsterdam 1 and Amsterdam 2 selected, Sindre Germany under the pointer`}>
         <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList selected="Amsterdam 1 Amsterdam 2" home desktop hover="Sindre Germany" /></Stage>
       </Specimen>
-      <Specimen caption={`choose-server · тело шторки ${SHEET_BODY} · My own servers, долгое нажатие на Sindre Germany`}>
+      <Specimen caption={`choose-server · sheet body ${SHEET_BODY} · My own servers, a long press on Sindre Germany`}>
         <Stage width={SHEET_BODY + 32} padding={16} height={608} style={SURFACE_STAGE}><ServerList provider="My own servers" mine longPress="Sindre Germany" home favourites={['Abred New York']} /></Stage>
       </Specimen>
-      <Specimen caption={`Favourites · тело шторки ${SHEET_BODY} · Auto избранного, вторым рядом провайдер и протокол`}>
+      <Specimen caption={`Favourites · sheet body ${SHEET_BODY} · the favourites' Auto, provider and protocol on the second line`}>
         <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList provider="Favourites" servers={FAVOURITE_SERVERS} home /></Stage>
       </Specimen>
-      <Specimen caption={`шапка своих серверов и Favourites · тело drawer ${DRAWER_BODY} · вместо сводки`}>
+      <Specimen caption={`the header of one's own servers and of Favourites · drawer body ${DRAWER_BODY} · in the summary's place`}>
         <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerCountHead /></Stage>
       </Specimen>
     </div>

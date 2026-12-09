@@ -1,30 +1,30 @@
-# K2 · Rail — правила под карточкой
+# K2 · Rail — rules under the card
 
 ## Rail — desktop
 
-- Ширина 56, во всю высоту под шапкой окна; фон surface, правая граница border, без размытия; padding 8.
-- Назначения по режиму: в advanced три — home, mobiledata_arrows (Info), settings; в simple два — home и settings.
-  Своего экрана сведений у simple нет: детали подключения — Details в статус-баре, поддержка — Settings › About ›
-  Support. При переходе в simple с Info открывается home.
-- Windows, пока включён переключатель «Wi-Fi hotspot» в Settings › Connection (K15, B-0486): перед settings — пункт
-  точки доступа wifi_tethering, подсказка «Wi-Fi hotspot» (K37), в обоих режимах; settings остаётся последним. Выключили
-  переключатель или выбрали режим прокси — пункт уходит. Пропавший адаптер Wi-Fi пункт не прячет: экран говорит, почему
-  точка доступа не запустилась (K37). Отвергнуто: пункт всегда (точка доступа — редкая функция, и пустой экран «включите
-  в настройках» занимал бы место в rail у каждого); пункт после settings (settings у rail всегда последний).
-- Пункты — квадраты 40, радиус 8, через 8, иконка 24. Активный — заливка surface2 и иконка accent-green, неактивный —
-  иконка fg без заливки; кольца нет ни у одного.
-- Rail не раскрывается: подписей у пунктов нет, ширина всегда 56.
-- Внизу, с отступом 8, по центру — quick-theme-toggler.
+- Width 56, the full height under the window header; surface fill, a border on the right, no blur; padding 8.
+- What it holds, by mode: advanced has three — home, mobiledata_arrows (Info), settings; simple has two — home and settings.
+  Simple has no info screen of its own: connection details are Details in the status bar, support is Settings › About ›
+  Support. Opening simple from Info lands on home.
+- Windows, while «Wi-Fi hotspot» is on in Settings › Connection (K15, B-0486): before settings, a hotspot item
+  wifi_tethering, tip «Wi-Fi hotspot» (K37), in both modes; settings stays last. Turn the
+  switch off, or pick proxy mode, and the item goes. A missing Wi-Fi adapter does not hide it: the screen says why
+  the hotspot did not start (K37). Rejected: the item always (a hotspot is rare, and an empty «turn it
+  on in settings» screen would take a rail slot for everyone); the item after settings (settings is always last on the rail).
+- Items are 40 squares, radius 8, 8 apart, icon 24. The active one is a surface2 fill and an accent-green icon; an inactive one
+  is an fg icon with no fill; neither has a ring.
+- The rail does not expand: items have no labels, and the width stays 56.
+- At the bottom, inset 8, centred — the quick-theme-toggler.
 
 ## quick-theme-toggler
 
-- 40 × 40, обводка border, скругление 8, иконка 24.
-- Показывает тему, на которую переключит: enable-light — фон main-dark-theme и light_mode, enable-dark — фон
-  main-light-theme и dark_mode. Эти два цвета от активной темы не зависят.
+- 40 × 40, a border stroke, radius 8, icon 24.
+- It shows the theme it will switch to: enable-light — main-dark-theme fill and light_mode, enable-dark — main-light-theme fill and
+  dark_mode. Those two colours do not follow the active theme.
 
-## Мобильная навигация
+## Mobile navigation
 
-- На мобильном вместо rail — нижняя навигация F5 (UI-kit) в контейнере 120 с padding 32 / 16.
-- Три пункта — те же назначения, что у rail в advanced: home (активный, подпись Home), mobiledata_arrows, settings.
-  Режим у телефона меняет только глубину Routing (DNS — его часть) и строки CONNECTION, поэтому пунктов всегда три.
-  Пункт hard_drive скрыт.
+- On mobile the rail is the F5 bottom navigation (UI-kit), in a container of 120 with padding 32 / 16.
+- Three items — the same jobs as the advanced rail: home (active, label Home), mobiledata_arrows, settings.
+  On the phone, mode only changes how deep Routing goes (DNS is part of it) and the CONNECTION rows, so there are always three.
+  The hard_drive item stays hidden.

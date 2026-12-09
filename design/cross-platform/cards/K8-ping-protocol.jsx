@@ -127,7 +127,7 @@ function SecuritySpecimens() {
   return (
     <>
       <div style={SECURITY_ROW}>
-        <Specimen caption="B-0675 предложение · строка со словом защиты">
+        <Specimen caption="B-0675 proposal · a line with the security word">
           <Stage padding={16}>
             <SpecGrid
               columns={['protocol line']}
@@ -138,44 +138,44 @@ function SecuritySpecimens() {
                 specRow('vless · reality', <ProtocolLine transport="vless" security="reality" network="xhttp" />),
                 specRow('vless · tls', <ProtocolLine transport="vless" security="tls" network="ws" />),
                 specRow('vmess · tls', <ProtocolLine transport="vmess" security="tls" network="grpc" />),
-                specRow('trojan · tls, всегда', <ProtocolLine transport="trojan" security="tls" network="tcp" />),
+                specRow('trojan · tls, always', <ProtocolLine transport="trojan" security="tls" network="tcp" />),
                 specRow('trojan · reality', <ProtocolLine transport="trojan" security="reality" network="tcp" />),
-                specRow('самая длинная · 22 знака', <ProtocolLine transport="trojan" security="tls" network="httpupgrade" />),
-                specRow('vmess · без TLS', <ProtocolLine transport="vmess" network="ws" />),
-                specRow('vless · без TLS, encryption', <ProtocolLine transport="vless" network="xhttp" />),
-                specRow('vless · без TLS и encryption', <ProtocolLine transport="vless" network="tcp" unencrypted />),
+                specRow('the longest · 22 characters', <ProtocolLine transport="trojan" security="tls" network="httpupgrade" />),
+                specRow('vmess · no TLS', <ProtocolLine transport="vmess" network="ws" />),
+                specRow('vless · no TLS, with encryption', <ProtocolLine transport="vless" network="xhttp" />),
+                specRow('vless · no TLS and no encryption', <ProtocolLine transport="vless" network="tcp" unencrypted />),
                 specRow('hysteria2, tuic, anytls, https', <ProtocolLine transport="hysteria2" />),
                 specRow('wg, awg, ss', <ProtocolLine transport="awg" />),
               ]}
             />
           </Stage>
         </Specimen>
-        <Specimen caption="отклонено · цвет слова защиты">
+        <Specimen caption="rejected · the security word's colour">
           <Stage padding={16}>
             <SpecGrid
               columns={['vless reality xhttp']}
               labelWidth={200}
               colWidth={160}
               rows={[
-                specRow('выбрано · цвет протокола', <ProtocolLine transport="vless" security="reality" network="xhttp" />),
+                specRow('chosen · the protocol’s colour', <ProtocolLine transport="vless" security="reality" network="xhttp" />),
                 specRow('fg', <RejectedSecurityLook securityColor="var(--fg)" />),
                 specRow('strong-muted', <RejectedSecurityLook securityColor="var(--strong-muted)" />),
-                specRow('muted-fg, как транспорт', <RejectedSecurityLook securityColor="var(--muted-fg)" />),
+                specRow('muted-fg, like the transport', <RejectedSecurityLook securityColor="var(--muted-fg)" />),
               ]}
             />
           </Stage>
         </Specimen>
       </div>
       <div style={SECURITY_ROW}>
-        <Specimen caption={`B-0675 · K11 на Home, телефон 320 (${SECURITY_PHONE_BODY}): пинг в строке имени, строке протокола 192 до звезды`}>{securityRows(SECURITY_PHONE_BODY)}</Specimen>
-        <Specimen caption={`B-0675 · K11 на Home, телефон 390 (${SHEET_BODY}): то же, строке протокола 262`}>{securityRows(SHEET_BODY)}</Specimen>
+        <Specimen caption={`B-0675 · K11 on Home, phone 320 (${SECURITY_PHONE_BODY}): ping in the name row, 192 on the protocol line up to the star`}>{securityRows(SECURITY_PHONE_BODY)}</Specimen>
+        <Specimen caption={`B-0675 · K11 on Home, phone 390 (${SHEET_BODY}): the same, 262 on the protocol line`}>{securityRows(SHEET_BODY)}</Specimen>
       </div>
       <div style={SECURITY_ROW}>
-        <Specimen caption="B-0675 · K33 на TV: D-pad в списке, колонка стран свёрнута (40), строка до кнопок">{securityTvRows(40, 1)}</Specimen>
-        <Specimen caption="B-0675 · K33 на TV: колонка стран открыта (148), строке 167 до слота звезды">{securityTvRows(148, null)}</Specimen>
+        <Specimen caption="B-0675 · K33 on TV: D-pad in the list, country column collapsed (40), the line up to the buttons">{securityTvRows(40, 1)}</Specimen>
+        <Specimen caption="B-0675 · K33 on TV: country column open (148), 167 on the line up to the star slot">{securityTvRows(148, null)}</Specimen>
       </div>
       <div style={SECURITY_ROW}>
-        <Specimen caption={`B-0675 · строки K12 (${TABLE_INNER}): Protocol ${SECURITY_TABLE_PROTOCOL}, Server уступает 40`}>
+        <Specimen caption={`B-0675 · K12 rows (${TABLE_INNER}): Protocol ${SECURITY_TABLE_PROTOCOL}, Server yields 40`}>
           {serverTableStage(
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {SECURITY_TABLE_ROWS.map((r) => (
@@ -184,11 +184,11 @@ function SecuritySpecimens() {
             </div>,
           )}
         </Specimen>
-        <Specimen caption={`отклонено · Protocol как сейчас, ${PROTOCOL_COLUMN}: строка режется`}>{serverTableStage(<TableRow {...SECURITY_TABLE_ROWS[0]} />)}</Specimen>
+        <Specimen caption={`rejected · Protocol as it is, ${PROTOCOL_COLUMN}: the line is cut`}>{serverTableStage(<TableRow {...SECURITY_TABLE_ROWS[0]} />)}</Specimen>
       </div>
       <div style={SECURITY_ROW}>
-        <Specimen caption={`отклонено · первое предложение, 320 (${SECURITY_PHONE_BODY}): пинг своей колонкой, строка режется`}>{securityRows(SECURITY_PHONE_BODY, false)}</Specimen>
-        <Specimen caption="отклонено · первое предложение на TV, колонка стран открыта: режется и протокол">{securityTvRows(148, null, false)}</Specimen>
+        <Specimen caption={`rejected · the first proposal, 320 (${SECURITY_PHONE_BODY}): the ping in its own column, the line cut`}>{securityRows(SECURITY_PHONE_BODY, false)}</Specimen>
+        <Specimen caption="rejected · the first proposal on TV, country column open: the protocol is cut too">{securityTvRows(148, null, false)}</Specimen>
       </div>
     </>
   );
@@ -199,7 +199,7 @@ XP.specs.K8 = () => (
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Stage padding={16}>
         <SpecGrid
-          columns={['в строке', 'в таблице']}
+          columns={['in the row', 'in the table']}
           labelWidth={136}
           colWidth={96}
           rows={[
@@ -233,15 +233,15 @@ XP.specs.K8 = () => (
       </Stage>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="незашифрованный · строка списка K11 (телефон, 358)">
+      <Specimen caption="unencrypted · a K11 list row (phone, 358)">
         <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}>
           <ServerRow {...UNENCRYPTED_SERVER} />
         </Stage>
       </Specimen>
-      <Specimen caption={`незашифрованный · строка таблицы K12 (${TABLE_INNER}): знак без слова, слово в подсказке`}>
+      <Specimen caption={`unencrypted · a K12 table row (${TABLE_INNER}): the glyph with no word, the word in the tip`}>
         {serverTableStage(<TableRow {...UNENCRYPTED_ROW} />)}
       </Specimen>
-      <Specimen caption="незашифрованный · сведения: строка K22 и строка значения F19">
+      <Specimen caption="unencrypted · the details: a K22 row and an F19 value row">
         <Stage width={SHEET_BODY + 24} padding={12} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <SummaryRow label="Protocol">
             <ProtocolLine {...UNENCRYPTED_SERVER.protocol} />

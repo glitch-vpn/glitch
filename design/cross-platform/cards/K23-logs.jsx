@@ -112,24 +112,24 @@ const LEVEL_SAMPLES = [
 XP.specs.K23 = () => (
   <Spec>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="тулбар логов advanced — 48, контролы 32, уровень Info, пауза, Clear, Share">
+      <Specimen caption="the advanced logs toolbar — 48, controls 32, level Info, pause, Clear, Share">
         <Stage platform="desktop" width={ADVANCED_BODY}><LogsToolbar /></Stage>
       </Specimen>
-      <Specimen caption="тулбар — уровень Off (по умолчанию), поиск заполнен, поток на паузе">
+      <Specimen caption="the toolbar — level Off (the default), the search filled, the stream paused">
         <Stage platform="desktop" width={ADVANCED_BODY}><LogsToolbar level="off" paused query="api2.cursor" /></Stage>
       </Specimen>
-      <Specimen caption="таблица — строка calm, hover, выбрана; четыре уровня в своих цветах">
+      <Specimen caption="the table — a row calm, hover, selected; the four levels in their colours">
         {tableStage(ADVANCED_BODY, 8 + 24 + 8 + 32 * 6 + 8, <LogsTable rows={[SAMPLE_LOGS[1], SAMPLE_LOGS[2], ...LEVEL_SAMPLES]} hover={1} selected={2} />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон — шапка с паузой, Clear и Share; тулбар в две строки, поиск на своей строке, 358">
+      <Specimen caption="phone — a header with pause, Clear and Share; a toolbar of two lines, the search on its own line, 358">
         <Stage width={INFO_PHONE_COLUMN + 32}>
           <ScreenHeader title="Logs" actions={<PhoneStreamActions />} />
           <LogsToolbar phone />
         </Stage>
       </Specimen>
-      <Specimen caption="строка телефона — calm, hover, выбрана, уровни">
+      <Specimen caption="a phone row — calm, hover, selected, the levels">
         {infoPhoneStage(
           <PhoneRecordList>
             <PhoneLogRow {...SAMPLE_LOGS[1]} />

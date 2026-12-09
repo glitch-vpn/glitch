@@ -235,31 +235,31 @@ function ConnectionSummaryCard({ state = 'connected', connection = CONNECTION_SA
 XP.specs.K22 = () => (
   <Spec>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="полоса advanced — подключено, 40 · тело 1124">
+      <Specimen caption="the advanced strip — connected, 40 · body 1124">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip /></Stage>
       </Specimen>
-      <Specimen caption="подключено — длинное имя сервера занимает всю свободную ширину, дальше многоточие">
+      <Specimen caption="connected — a long server name takes all the free width, then an ellipsis">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip connection={{ ...CONNECTION_SAMPLE, server: LONG_SERVER_NAME }} /></Stage>
       </Specimen>
-      <Specimen caption="подключено — IPv6 ядро не сообщило: фраза connectionInfo.address.unsupported">
+      <Specimen caption="connected — the core reported no IPv6: the phrase connectionInfo.address.unsupported">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip ipv6State="unsupported" /></Stage>
       </Specimen>
-      <Specimen caption="simple-окно, 688 — полоса в две строки по 24 (64): адреса целиком на второй (предложение B-0632; IS1, IS2)">
+      <Specimen caption="the simple window, 688 — the strip on two lines of 24 (64): the addresses whole on the second (proposal B-0632; IS1, IS2)">
         <Stage platform="desktop" width={SIMPLE_BODY}><ConnectionStrip twoLines /></Stage>
       </Specimen>
-      <Specimen caption="688 — самый длинный IPv6, восемь групп по четыре: строке адресов хватает места, ничего не режется">
+      <Specimen caption="688 — the longest IPv6, eight groups of four: the address line has room, and nothing is cut">
         <Stage platform="desktop" width={SIMPLE_BODY}><ConnectionStrip twoLines connection={{ ...CONNECTION_SAMPLE, ipv4: '194.171.126.243', ipv6: '2a03:0f80:0381:76cb:1d4e:9a02:7c3f:e001' }} /></Stage>
       </Specimen>
-      <Specimen caption="подключение идёт — значения сессии «-», статус accent-yellow">
+      <Specimen caption="connecting — the session values «-», the status accent-yellow">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="connecting" /></Stage>
       </Specimen>
-      <Specimen caption="без подключения — сервер выбран">
+      <Specimen caption="not connected — a server chosen">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="disconnected" /></Stage>
       </Specimen>
-      <Specimen caption="сервер не выбран — connectionInfo.notSelected">
+      <Specimen caption="no server chosen — connectionInfo.notSelected">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="disconnected" selected={false} /></Stage>
       </Specimen>
-      <Specimen caption="статус — label-s в цвете состояния, connectionInfo.state">
+      <Specimen caption="the status — label-s in the state's colour, connectionInfo.state">
         <Stage platform="desktop" width={ADVANCED_BODY} padding="12px 24px" style={{ display: 'flex', gap: 24 }}>
           {Object.keys(CONNECTION_STATE).map((s) => (
             <StatusWord key={s} state={s} />
@@ -268,19 +268,19 @@ XP.specs.K22 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="карточка телефона — подключено, 358">{infoPhoneStage(<ConnectionSummaryCard />)}</Specimen>
-      <Specimen caption="подключено — пул балансировщика, IPv6 не сообщён">{infoPhoneStage(<ConnectionSummaryCard balancing={4} ipv6State="pending" />)}</Specimen>
-      <Specimen caption="без подключения — значения сессии «-»">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" />)}</Specimen>
-      <Specimen caption="сервер не выбран">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" selected={false} />)}</Specimen>
+      <Specimen caption="the phone's card — connected, 358">{infoPhoneStage(<ConnectionSummaryCard />)}</Specimen>
+      <Specimen caption="connected — a balancer pool, IPv6 not reported">{infoPhoneStage(<ConnectionSummaryCard balancing={4} ipv6State="pending" />)}</Specimen>
+      <Specimen caption="not connected — the session values «-»">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" />)}</Specimen>
+      <Specimen caption="no server chosen">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" selected={false} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="режим System proxy (ЧЕРНОВИК) — у правого края полосы вместо «Connected» слот «Proxy» и адрес ссылкой: открывает дровер с адресом и учётными данными">
+      <Specimen caption="System proxy mode (DRAFT) — at the strip's right edge, in place of «Connected», a «Proxy» slot and the address as a link: it opens the drawer with the address and the credentials">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip proxy={{ mode: 'system' }} /></Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон, режим Proxy — первая строка карточки: слово режима и адрес ссылкой">{infoPhoneStage(<ConnectionSummaryCard proxy={{ mode: 'proxy' }} />)}</Specimen>
-      <Specimen caption="адрес и учётные данные · телефон — тело шторки: Address, Login, Password с copy, внизу Copy as URL; пароль только что скопирован">
+      <Specimen caption="phone, Proxy mode — the card's first row: the mode's word and the address as a link">{infoPhoneStage(<ConnectionSummaryCard proxy={{ mode: 'proxy' }} />)}</Specimen>
+      <Specimen caption="the address and the credentials · phone — the sheet's body: Address, Login, Password with copy, Copy as URL at the bottom; the password just copied">
         {infoPhoneStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <ProxyAccessBody copied="password" />
@@ -288,7 +288,7 @@ XP.specs.K22 = () => (
           </div>,
         )}
       </Specimen>
-      <Specimen caption="Auth выключена — только адрес; Copy as URL без логина, скопировано">
+      <Specimen caption="Auth off — the address only; Copy as URL with no login, copied">
         {infoPhoneStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <ProxyAccessBody auth={false} />

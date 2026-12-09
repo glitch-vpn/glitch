@@ -1,165 +1,182 @@
-# K15 · Подключение — правила под карточкой
+# K15 · Connection — rules under the card
 
-## Режим подключения (B-0030, ЧЕРНОВИК)
+## Connection mode (B-0030, DRAFT)
 
-- Как приложение ведёт трафик: VPN — туннель; Proxy — локальный порт SOCKS и HTTP через выбранный сервер, без туннеля;
-  System proxy — тот же порт, записанный в системный прокси Windows. На Android системного прокси нет — только VPN и
-  Proxy; на Windows все три. Режим — настройка обеих глубин: первый блок Connection — вкладки desktop в simple и в
-  advanced, секции CONNECTION телефона, раздела Connection планшета и TV. Свой блок F19, через 24 над остальными
-  настройками подключения.
-- Строка «Connection mode» (иконка lan) с сегментами K14 на плашке surface2 (F19 — контейнер с заливкой). На desktop
-  сегменты 28 в конце строки, как Engine. На телефоне строка высокая F19: подпись на строке 24, через 12 сегменты во всю
-  ширину — подпись и два сегмента по 88 в 310 строки не помещаются. Выбор применяется сразу; при подключении —
-  переподключение в новом режиме, без диалога. Отвергнуто: подпись «Mode» — на главной телефона уже есть Mode (Standard
-  / Advanced) в INTERFACE, две строки «Mode» на одной странице читаются как одна настройка; строка со значением и
-  шторкой — три варианта видны и меняются одним касанием.
-- Своё у настройки — не в списке (правило «A setting’s own controls»): в строке остаются только сегменты режима. В
-  режиме прокси под ней одна строка «Proxy» (иконка devices): второй строкой то, что в силе, — адрес для приложений
-  code-s и через 8 «Auth» или «No auth» (два слота, без знака-разделителя: брифовое «127.0.0.1:10808 · Auth» записано
-  без «·» по S2 «Разделители»), › 12. Вся строка открывает панель «Proxy»: на desktop дровер F12, на телефоне шторка F6
-  без ×, на планшете дровер touch, на TV экран с кнопкой назад «Settings» (K35). Отвергнуто: поля порта, логина и пароля
-  в списке — так было в первом рисунке, человек это отклонил.
-- Панель — одно содержимое везде (ProxySettings). Блок F19: Port — строка-значение с полем F2 в code одной строкой и
-  строкой сообщения («Port in use by another app» в danger); Auth (key, тоглер) — по умолчанию включена, логин и пароль
-  сгенерированы при первом запуске; при включённой — Login с copy и Password с reset (сгенерировать заново) и copy;
-  пароль виден целиком — его вписывают в другое приложение. Через 24 секция LISTEN ON — один выбор в блоке F19, строки
-  K16 choice с радио: Localhost (по умолчанию), каждый найденный интерфейс по имени системы с адресом code-s в конце
-  строки (Wi-Fi 192.168.1.20, Tailscale 100.64.0.7, Ethernet 10.0.0.5), All interfaces (0.0.0.0). Футера нет: поле
-  пишется при потере фокуса, выбор — сразу, как в DNS.
-- Не localhost — Auth включена и не выключается: тоглер 0.4, второй строкой причина «Required off localhost» — у
-  запертого контрола причина пишется всегда, как «Not in this build». Выбор интерфейса сам включает Auth, если она была
-  выключена. Отвергнуто: строка Auth, исчезающая вне localhost, — пользователь не увидит, почему логин и пароль вдруг
-  обязательны; замок K16 вместо тоглера — здесь та же настройка, только запертая.
-- Слова (правило «Advanced words»): в advanced — «Listen on», «Auth», имена интерфейсов и адреса, без описаний. Simple
-  (вкладка Connection simple, телефон и планшет в Standard, TV) оставляет одну короткую строку там, где термин сам не
-  говорит: Localhost — «This device only», All interfaces — «Every network this device is on». Больше строк описания в
-  панели нет. Отвергнуто: «Allow connections from the local network» отдельным тоглером — Listen on говорит то же точнее
-  и называет адрес.
-- Выключение Auth спрашивает — только на localhost: нейтральный диалог F13 (иконка key) «Turn off auth?», «Any app on
-  this device can use the proxy.», Cancel и Turn off (NM48, над шторкой). Нейтральный: ничего не теряется, включается
-  обратно с прежними логином и паролем. Вне localhost тоглер заперт, и диалога нет.
-- Windows: последняя строка блока режима — переключатель «Wi-Fi hotspot» (B-0486, ЧЕРНОВИК), под строкой режима и
-  строкой Proxy, в simple и в advanced. Только тоглер: сеть, пароль, блокировка без VPN и устройства — на экране точки
-  доступа (K37), который навигация показывает, пока переключатель включён. Работает в любом режиме: в Proxy и System
-  proxy туннеля просто нет, и что получают устройства, решает переключатель блокировки на экране. Где Windows точку
-  доступа не даёт — тоглер 0.4 и выключен, причина второй строкой. Подробно — K37.
-- Android, блокировка: когда сеть приложения сообщает blocked (onBlockedStatusChanged) в режиме Proxy, или последняя
-  сессия VPN видела lockdown, под сегментами через 8 — предупреждение warning 12 warning-mark и «Block connections
-  without VPN is on» body-s warning-fg (NM50). Это имя системного переключателя, который пользователь ищет; строка Kill
-  switch ниже (↗) открывает системные настройки VPN. Отвергнуто: ContentWarning F5 внутри строки — карточка в карточке;
-  тост — состояние постоянное, тост уйдёт раньше, чем его прочтут.
+- How the app carries traffic. VPN — the tunnel. Proxy — a local SOCKS and HTTP port through the chosen server,
+  with no tunnel. System proxy — the same port, written into the Windows system proxy. Android has no system
+  proxy — only VPN and Proxy. Windows has all three. The mode is a setting of both depths: the first block of
+  Connection — the desktop tabs in simple and in advanced, the phone's CONNECTION section, the tablet's Connection
+  section, and TV. Its own F19 block, 24 above the other connection settings.
+- A «Connection mode» row (the lan icon) with K14 segments on a surface2 plate (F19 is a filled container). On the
+  desktop the segments are 28 at the end of the row, like Engine. On the phone the row is a tall F19: the label on
+  a line of 24, and 12 below the segments at the full width — the label and two segments of 88 do not fit a row of
+  310. A choice applies at once. While connected — a reconnect in the new mode, with no dialog. Rejected: the
+  label «Mode» — the phone's home already has Mode (Standard / Advanced) in INTERFACE, and two «Mode» rows on one
+  page read as one setting. A value row with a sheet — three options are visible and change with one touch.
+- What is the setting's own does not go in the list (the rule «A setting’s own controls»): the row keeps only the
+  mode's segments. In a proxy mode, one «Proxy» row under it (the devices icon). On a second line, what is in
+  force — the address for apps in code-s and, 8 after it, «Auth» or «No auth» (two slots, no separator mark: the
+  brief's «127.0.0.1:10808 · Auth» is written without the «·», by S2 «Separators»). › 12. The whole row opens the
+  «Proxy» panel: an F12 drawer on the desktop, an F6 sheet with no × on the phone, a touch drawer on the tablet, a
+  screen with a back button «Settings» on TV (K35). Rejected: port, login and password fields in the list — that
+  was the first drawing, and the person rejected it.
+- The panel is one content everywhere (ProxySettings). An F19 block: Port — a value row with an F2 field in code
+  on one line, and a message line («Port in use by another app» in danger). Auth (key, a toggle) — on by default,
+  and the login and the password are generated on the first launch. While it is on — Login with copy, and Password
+  with reset (generate again) and copy. The password is visible whole — it is typed into another app. 24 below, a
+  LISTEN ON section — one choice in an F19 block, K16 choice rows with a radio: Localhost (the default), each
+  interface that was found, by the system's name, with the address in code-s at the end of the row (Wi-Fi
+  192.168.1.20, Tailscale 100.64.0.7, Ethernet 10.0.0.5), All interfaces (0.0.0.0). There is no footer: a field is
+  written when it loses focus, and a choice applies at once, as in DNS.
+- Not localhost — Auth is on and cannot be turned off: the toggle at 0.4, and on a second line the reason
+  «Required off localhost». A locked control always writes its reason, as «Not in this build». Choosing an
+  interface turns Auth on itself, if it was off. Rejected: an Auth row that disappears off localhost — the person
+  would not see why the login and the password are suddenly required. A K16 lock instead of the toggle — this is
+  the same setting, only locked.
+- The words (the rule «Advanced words»): in advanced — «Listen on», «Auth», the interfaces' names and the
+  addresses, with no descriptions. Simple (the simple Connection tab, the phone and the tablet in Standard, TV)
+  keeps one short line where the term does not speak for itself: Localhost — «This device only», All interfaces —
+  «Every network this device is on». The panel has no more description lines. Rejected: «Allow connections from
+  the local network» as a separate toggle — Listen on says the same thing more precisely, and it names the
+  address.
+- Turning Auth off asks — only on localhost: a neutral F13 dialog (the key icon) «Turn off auth?», «Any app on
+  this device can use the proxy.», Cancel and Turn off (NM48, over the sheet). Neutral: nothing is lost, and it
+  turns back on with the same login and password. Off localhost the toggle is locked, and there is no dialog.
+- Windows: the last row of the mode's block is a «Wi-Fi hotspot» switch (B-0486, DRAFT), under the mode's row and
+  the Proxy row, in simple and in advanced. Only the toggle: the network, the password, the block without a VPN
+  and the devices are on the hotspot screen (K37), which the navigation shows while the switch is on. It works in
+  any mode. In Proxy and System proxy there is simply no tunnel, and what the devices get is decided by the block
+  switch on that screen. Where Windows does not offer a hotspot — the toggle at 0.4 and off, the reason on a
+  second line. The detail is K37.
+- Android, the block: when the app's network reports blocked (onBlockedStatusChanged) in Proxy mode, or the last
+  VPN session saw lockdown, 8 under the segments — a warning, warning 12, warning-mark, and «Block connections
+  without VPN is on» in body-s warning-fg (NM50). That is the name of the system switch the person looks for. The
+  Kill switch row below (↗) opens the system VPN settings. Rejected: a ContentWarning F5 inside the row — a card
+  inside a card. A toast — the state is standing, and a toast would leave before it was read.
 
 ## Desktop
 
-- Вкладка Connection — в обоих режимах: первым блоком режим подключения (выше), в advanced через 24 под ним блок F19
-  (K13) настроек подключения: три строки с описанием — иконка, подпись, под ней описание body-s muted-fg, тоглер F3 в
-  конце; строка 48. В simple на вкладке только режим; остальные значения, заданные в advanced, остаются в силе (B-0368).
-  Отвергнуто: режим во вкладке General simple — при смене Standard / Advanced настройка переезжала бы между вкладками.
-- Описание — одна короткая строка: HWID «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks». У Disable
-  UDP описания нет, только строка в danger — «Breaks QUIC, DoH and WebRTC».
-- По умолчанию HWID включён, IPv6 и UDP не отключены.
-- Под Disable UDP — «TLS fingerprint» (B-0132, ЧЕРНОВИК): строка с описанием «Replaces the one each server sets» и в
-  конце селект K14 200 × 32. По умолчанию «From the server» — каждый сервер берёт отпечаток из своей ссылки; дальше —
-  имена uTLS движка (fingerprintsFor): при Engine Auto — общие для Xray-Core и Mihomo (chrome, firefox, safari, ios,
-  android, edge, 360, qq, random, randomized), чтобы выбор держался на любом движке; при закреплённом движке — его
-  список (у Xray ещё randomizednoalpn, unsafe; у Mihomo chrome120, firefox120, safari16). Открыт — панель F18 под полем
-  по его ширине, пункты 32, текущий с check accent-green. При Engine AmneziaWG отпечатков нет: селект 0.4, описание «Not
-  used by AmneziaWG».
-- Выбор провайдера в деталях подписки (CONNECTION, «From the settings» по умолчанию) перекрывает настройку для серверов
-  этого провайдера (B-0133). Имя, которого движок подключения не знает, не передаётся: сервер берёт отпечаток из ссылки.
-  В simple на вкладке Connection только режим подключения — отпечаток из ссылки или от провайдера.
-- Под TLS fingerprint — «Ping address» (B-0391, B-0421, ЧЕРНОВИК): адрес, который ядро проверяет через туннель, — каждый
-  пинг, а с ним проверка живости соединения и проверка здоровья балансировщика. Строка блока F19, как Download updates:
-  подпись, второй строкой адрес в силе в code-s muted-fg — он переносится по краю токена и не обрезается, — под ним
-  описание «Also used to check the connection» (ЧЕРНОВИК) и › 12 в конце. Пока свой адрес не задан, в силе адрес по
-  умолчанию https://www.google.com/generate_204 — первый из адресов проверки диагностики (K26). Значение по умолчанию на
-  строке ничем не помечено: на страницах значение по умолчанию отличает только тон плейсхолдера в поле (K17), а значение
-  строки и так muted-fg; что в силе — по умолчанию или своё, — говорит выбор в дровере. Вся строка открывает дровер F12
-  «Ping address» (ниже). В simple строки нет, значение из advanced действует и там.
-- Последняя строка, под Ping address, — «Download updates» (B-0315, ЧЕРНОВИК): текущее значение второй строкой body-s
-  muted-fg, под ним описание «Subscriptions and geo files», › 12 в конце: вся строка открывает дровер F12 «Download
-  updates» с теми же вариантами, что шторка телефона, — строки выбора 40 без зазора, поле прокси и кнопка сервера с
-  «Change» под выбранным вариантом с отступом до подписи; строки описания в дровере нет — она на строке. «Change»
-  заменяет содержимое дровера выбором провайдера с ← (SS3, SS4).
+- The Connection tab is in both modes: the connection mode first (above), and in advanced, 24 under it, an F19
+  block (K13) of the connection settings. Three rows with a description — an icon, the label, under it a
+  description in body-s muted-fg, an F3 toggle at the end. The row is 48. In simple the tab holds only the mode.
+  The other values, set in advanced, stay in force (B-0368). Rejected: the mode on the simple General tab —
+  changing Standard / Advanced would move the setting between tabs.
+- A description is one short line: HWID «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks».
+  Disable UDP has no description, only a line in danger — «Breaks QUIC, DoH and WebRTC».
+- By default HWID is on, and IPv6 and UDP are not disabled.
+- Under Disable UDP — «TLS fingerprint» (B-0132, DRAFT): a row with the description «Replaces the one each server
+  sets», and at the end a K14 select of 200 × 32. By default «From the server» — each server takes the fingerprint
+  from its own link. Then the engine's uTLS names (fingerprintsFor). With Engine Auto — the ones Xray-Core and
+  Mihomo share (chrome, firefox, safari, ios, android, edge, 360, qq, random, randomized), so the choice holds on
+  either engine. With an engine pinned — its list (Xray also has randomizednoalpn, unsafe; Mihomo has chrome120,
+  firefox120, safari16). Open — an F18 panel under the field, at the field's width, items of 32, the current one
+  with check in accent-green. With Engine AmneziaWG there are no fingerprints: the select at 0.4, the description
+  «Not used by AmneziaWG».
+- A provider's choice in the subscription's details (CONNECTION, «From the settings» by default) overrides the
+  setting for that provider's servers (B-0133). A name the connection's engine does not know is not passed on: the
+  server takes the fingerprint from the link. In simple the Connection tab holds only the connection mode — the
+  fingerprint from the link, or from the provider.
+- Under TLS fingerprint — «Ping address» (B-0391, B-0421, DRAFT): the address the core checks through the tunnel
+  — every ping, and with it the connection's liveness check and the balancer's health check. An F19 block row,
+  like Download updates: the label, on a second line the address in force in code-s muted-fg — it wraps at a token
+  edge and is not cut — under it the description «Also used to check the connection» (DRAFT) and › 12 at the end.
+  Until an address of one's own is set, the default is in force, https://www.google.com/generate_204 — the first
+  of the diagnostics check addresses (K26). The default value on the row is not marked: on the pages a default is
+  told apart only by the placeholder's tone in a field (K17), and a row's value is muted-fg anyway. Whether what
+  is in force is the default or one's own is said by the choice in the drawer. The whole row opens an F12 drawer
+  «Ping address» (below). Simple has no row. The value from advanced is in force there too.
+- The last row, under Ping address, is «Download updates» (B-0315, DRAFT): the current value on a second line in
+  body-s muted-fg, under it the description «Subscriptions and geo files», › 12 at the end. The whole row opens an
+  F12 drawer «Download updates» with the same options as the phone's sheet — choice rows of 40 with no gap, the
+  proxy field and the server button with «Change» under the chosen option, inset to the label. The drawer has no
+  description line — it is on the row. «Change» replaces the drawer's content with the provider choice and a ←
+  (SS3, SS4).
 
-## Телефон
+## Phone
 
-- Секция CONNECTION — один блок, группа настроек F19. В Standard в нём две строки — Kill switch и Background downloads
-  on Wi-Fi only. В Advanced: Kill switch, Share HWID with providers, Disable IPv6, Disable UDP — строки 56 с иконкой,
-  подписью, строкой описания и тоглером; у UDP строка в danger; под ними Engine (K14, B-0411) — движок второй строкой и
-  ›, открывает шторку F6 с движками; сразу за ним его стратегии балансировщика (K14), строки 56 со значением второй
-  строкой и ›, открывают шторку F6 со стратегиями своего движка: при Auto Xray balancer и Mihomo balancer, при выбранном
-  движке — только его; затем TLS fingerprint; затем Ping address (иконка pulse) — адрес в силе второй строкой в code-s
-  muted-fg (переносится по краю токена), под ним описание «Also used to check the connection» и › 12; нажатие поднимает
-  шторку F6 без × «Ping address» (ниже); за ними Background downloads on Wi-Fi only и последней — Download updates.
-  Переход Routing — следующий блок через 24 (K21).
-- HWID, IPv6, UDP, движок, отпечаток, Ping address и стратегии балансировщика — настройки Advanced (B-0368), на телефоне
-  и на desktop; выбранный в Advanced движок в Standard остаётся в силе (K14). Что задано в Advanced, остаётся в силе в
-  Standard: строки скрыты, значения не сбрасываются; стратегия, выбранная в Advanced, решает, как выбирает Auto и в
-  Standard. Standard о скрытой включённой настройке ничего не пишет — ни строки, ни метки, как simple на desktop не
-  пишет о вкладке Connection.
-- Телефон: после Ping address строка 48 блока CONNECTION «Background downloads on Wi-Fi only» (ЧЕРНОВИК, B-0324) — общая
-  настройка приложения, в обеих глубинах: по умолчанию выключена — фоновое обновление geo-файлов идёт в любой сети;
-  включена — ждёт Wi-Fi (сеть без лимита). Загрузка, начатая пользователем (Обновить, новое правило), идёт в любой сети
-  всегда. Иконка mobiledata_arrows, тоглер F3; нажатие на всю строку переключает. Своей вкладки General на телефоне нет
-  — главная настроек и есть общие настройки, а INTERFACE — только вид; поэтому строка стоит рядом с Download updates,
-  второй настройкой загрузок. На desktop переключателя нет: desktop всегда считается сетью без лимита и качает в фоне в
-  любой сети.
-- Телефон, только Advanced: под стратегиями балансировщика строка 56 «TLS fingerprint» (иконка shield_lock), значение
-  второй строкой и › 12; нажатие поднимает шторку F6 без × «TLS fingerprint», как Language: «From the server» и имена
-  пунктами F18 48, текущий с check accent-green; выбор применяется и закрывает шторку. Имена следуют строке Engine, как
-  на desktop: при Auto — общие для Xray-Core и Mihomo, при выбранном движке — его список. В Standard строки нет.
-- Kill switch (B-0379, ЧЕРНОВИК) — первая строка CONNECTION в обеих глубинах: иконка block, подпись «Kill switch»,
-  описание «Set in Android VPN settings», справа состояние body muted-fg — «On» или «Off» — и ↗ 12 (arrow_outward):
-  строка уводит из приложения. Тоглера нет: держать трафик без VPN Android умеет только своим «Постоянным VPN» с
-  «Блокировать соединения без VPN», и включает их сам пользователь; приложение этого сделать не может. Нажатие на всю
-  строку открывает системные настройки VPN (Settings.ACTION_VPN_SETTINGS). Состояние — то, что сервис узнаёт у системы
-  (Android 10 и выше: постоянный VPN и блокировка): «On» — включены оба, иначе «Off»; при блокировке система сама держит
-  сервис запущенным, поэтому остановленный сервис значит «Off». На Android 9 и ниже состояние не прочитать — значения
-  нет, строка только с описанием и ↗. Вернувшись из системных настроек, строка показывает новое состояние.
-- Иконки: block, person_alert, globe_2_question, phone_cancel. Тоглер и чекбокс — реплики F3 в system/F3-toggles.jsx; переключение
-  — по всей строке, у неё hover и pressed F19.
+- The CONNECTION section is one block, an F19 settings group. In Standard it holds two rows — Kill switch and
+  Background downloads on Wi-Fi only. In Advanced: Kill switch, Share HWID with providers, Disable IPv6, Disable
+  UDP — rows of 56 with an icon, a label, a description line and a toggle. UDP's row is in danger. Under them,
+  Engine (K14, B-0411) — the engine on a second line and ›, opening an F6 sheet of the engines. Straight after it,
+  its balancer strategies (K14), rows of 56 with the value on a second line and ›, opening an F6 sheet of that
+  engine's strategies: with Auto, Xray balancer and Mihomo balancer; with an engine chosen, only its own. Then TLS
+  fingerprint. Then Ping address (the pulse icon) — the address in force on a second line in code-s muted-fg (it
+  wraps at a token edge), under it the description «Also used to check the connection» and › 12. A press raises an
+  F6 sheet with no ×, «Ping address» (below). After them, Background downloads on Wi-Fi only, and last, Download
+  updates. The Routing link is the next block, 24 below (K21).
+- HWID, IPv6, UDP, the engine, the fingerprint, Ping address and the balancer strategies are Advanced settings
+  (B-0368), on the phone and on the desktop. The engine chosen in Advanced stays in force in Standard (K14). What
+  was set in Advanced stays in force in Standard: the rows are hidden, and the values are not reset. A strategy
+  chosen in Advanced decides how Auto chooses in Standard too. Standard writes nothing about a hidden setting that
+  is on — no row, and no mark, as simple on the desktop writes nothing about the Connection tab.
+- Phone: after Ping address, a row of 48 in the CONNECTION block, «Background downloads on Wi-Fi only» (DRAFT,
+  B-0324) — a setting of the whole app, at both depths. Off by default — a background update of the geo files goes
+  on any network. On — it waits for Wi-Fi (a network with no cap). A download the person starts (Update, a new
+  rule) always goes on any network. The icon is mobiledata_arrows, an F3 toggle. A press on the whole row
+  switches it. The phone has no General tab of its own — the settings home is the general settings, and INTERFACE
+  is only the look. So the row stands beside Download updates, the second download setting. The desktop has no
+  switch: a desktop is always treated as a network with no cap, and it fetches in the background on any network.
+- Phone, Advanced only: under the balancer strategies, a row of 56 «TLS fingerprint» (the shield_lock icon), the
+  value on a second line and › 12. A press raises an F6 sheet with no ×, «TLS fingerprint», like Language: «From
+  the server» and the names as F18 items of 48, the current one with check in accent-green. The choice applies and
+  closes the sheet. The names follow the Engine row, as on the desktop: with Auto, the ones Xray-Core and Mihomo
+  share; with an engine chosen, its list. Standard has no row.
+- Kill switch (B-0379, DRAFT) is the first CONNECTION row at both depths: the block icon, the label «Kill
+  switch», the description «Set in Android VPN settings», and on the right the state in body muted-fg — «On» or
+  «Off» — and ↗ 12 (arrow_outward). The row leaves the app. There is no toggle: Android can hold traffic with no
+  VPN only through its own Always-on VPN with Block connections without VPN, and the person turns those on.
+  The app cannot. A press on the whole row opens the system VPN settings (Settings.ACTION_VPN_SETTINGS). The state
+  is what the service learns from the system (Android 10 and above: the always-on VPN and the block). «On» — both
+  are on, otherwise «Off». While the block is on, the system itself keeps the service running, so a stopped
+  service means «Off». On Android 9 and below the state cannot be read — there is no value, and the row has only
+  the description and ↗. Back from the system settings, the row shows the new state.
+- The icons: block, person_alert, globe_2_question, phone_cancel. The toggle and the checkbox are the F3 replicas
+  in system/F3-toggles.jsx. The switch is the whole row, and the row has F19's hover and pressed.
 
-## Ping address: дровер и шторка (B-0421)
+## Ping address: the drawer and the sheet (B-0421)
 
-- Только Advanced, на desktop и телефоне; Standard строки не рисует, а сохранённый адрес остаётся в силе. Строка
-  открывает панель настройки одного значения, как Download updates: дровер F12 на desktop (×, Esc, скрим), шторку F6 без
-  × на телефоне (свайп, Back, скрим; иконка pulse), заголовок «Ping address». Описания в панели нет — оно на строке.
-- Тело — строки выбора K16 (радио и подпись; 40 без зазора в дровере, 48 через 8 в шторке), как варианты Download
-  updates: «Default» — адрес по умолчанию второй строкой под подписью в code-s muted-fg, как адрес показывают везде,
-  строка в 56 на телефоне и 48 в дровере, адрес переносится по краю токена и не обрезается, в конце строки ничего нет;
-  «Custom» — под ним, с отступом до подписи (40), поле F2 адреса в code: переносится по краю токена, растёт строками по
-  20, не обрезается. Строка сообщения поля зарезервирована и пуста; адрес не читается — кольцо danger и в строке
-  сообщения сообщение диагностики «Only http and https addresses are supported» (url.schemeUnsupported) в danger. Адрес,
-  набранный в Custom, держится, пока выбран Default, и возвращается с Custom, как Custom в DNS Standard.
-- Футер — F1 secondary «Save» во всю ширину (ЧЕРНОВИК): адрес набирают, а не выбирают, поэтому, в отличие от Mode,
-  Engine и Download updates, выбор не применяется сразу — Save применяет выбранное и закрывает панель. Save неактивна,
-  пока в Custom нет читаемого адреса. Закрытие без Save оставляет в силе прежний адрес. Вернуться к адресу по умолчанию
-  — выбрать Default и Save.
-- Строки — ЧЕРНОВИКИ до копирайтера: «Ping address», «Also used to check the connection», «Default», «Custom», «Save»;
-  по-русски человек выбрал «Адрес для пинга».
+- Advanced only, on the desktop and the phone. Standard draws no row, and the saved address stays in force. The
+  row opens a panel for one value, like Download updates: an F12 drawer on the desktop (×, Esc, the scrim), an F6
+  sheet with no × on the phone (a swipe, Back, the scrim; the pulse icon), titled «Ping address». The panel has
+  no description — it is on the row.
+- The body is K16 choice rows (a radio and a label; 40 with no gap in the drawer, 48 and 8 apart in the sheet),
+  like the Download updates options. «Default» — the default address on a second line under the label, in code-s
+  muted-fg, as an address is shown everywhere. The row is 56 on the phone and 48 in the drawer. The address wraps
+  at a token edge and is not cut, and the end of the row holds nothing. «Custom» — under it, inset to the label
+  (40), an F2 address field in code: it wraps at a token edge, grows by lines of 20, and is not cut. The field's
+  message line is reserved and empty. An address that does not read — a danger ring, and in the message line the
+  diagnostics message «Only http and https addresses are supported» (url.schemeUnsupported) in danger. An address
+  typed in Custom is kept while Default is chosen, and it returns with Custom, as Custom does in Standard's DNS.
+- The footer is an F1 secondary «Save» at full width (DRAFT). An address is typed, not chosen, so unlike Mode,
+  Engine and Download updates the choice does not apply at once — Save applies what was chosen and closes the
+  panel. Save is inactive while Custom has no readable address. Closing with no Save leaves the previous address
+  in force. To return to the default address — choose Default and Save.
+- The lines are DRAFTS until the copywriter: «Ping address», «Also used to check the connection», «Default»,
+  «Custom», «Save». In Russian the person chose «Адрес для пинга».
 
-## Загрузка обновлений (телефон, B-0315)
+## Download updates (phone, B-0315)
 
-- Заменено K50 «App's own traffic» (одобрено 2026-12-05, B-0460): строка, шторка, дровер и тосты ниже — прежний
-  рисунок, кадры NM17–NM22 и NP15–NP17 помечены в флоу N.
+- Replaced by K50 «App's own traffic» (approved 2026-12-05, B-0460). The row, the sheet, the drawer and the
+  toasts below are the earlier drawing. The frames NM17–NM22 and NP15–NP17 are marked in flow N.
 
-- На Android приложение вне туннеля, поэтому подписки, профили маршрутизации и geo-файлы качаются напрямую. Только в
-  Advanced последней строкой блока CONNECTION, под «Background downloads on Wi-Fi only», — «Download updates», 48,
-  иконка download, справа текущее значение (Direct, Through my proxy, Through a server) и › 12. Нажатие поднимает шторку
-  F6 без ×. Строки — ЧЕРНОВИКИ.
-- Шторка «Download updates»: строка body-s muted «Subscriptions and geo files», через 12 три строки выбора K16 через 8 —
-  радио, подпись; выбор применяется сразу, футера нет. Под выбранным вариантом — то, что он держит, с отступом до
-  подписи (40): у Through my proxy поле F2 в code — адрес прокси одной строкой со схемой, логин и пароль внутри
-  (socks5://user:pass@host:port), через 4 строка схем «http://, https://, socks5://» — она же строка сообщения поля, при
-  ошибке на её месте причина в danger; у Through a server — выбранный сервер кнопкой главной (select-server-btn на
-  плашке surface2, как в What applies): флаг, сервер, провайдер, пинг, ›. Сервер — часть варианта, а не отдельная
-  настройка.
-- Кнопка сервера заменяет содержимое той же шторки выбором с главной: Choose a provider с ←, затем серверы провайдера с
-  ← (K10, K11); выбор возвращает к вариантам. Можно взять сервер или Auto провайдера (vpn_lock 16 на месте флага). Выбор
-  держится, пока его не сменят.
-- Сервер провайдера пропал при обновлении подписки — выбор становится Auto этого провайдера, тост F8 warning «Updates
-  now go through Example VPN Auto»; свой сервер пользователь удалил — выбор становится Direct, тост «Updates now go
-  directly». Тосты без действия, 3 с, над настройками — после закрытия шторки или при следующем обновлении.
-- В Standard строки нет: обновления всегда идут через Auto по всем серверам пользователя. На Windows та же настройка —
-  вкладка Connection, дровер (Desktop).
+- On Android the app is outside the tunnel, so subscriptions, routing profiles and geo files are fetched directly.
+  Only in Advanced, the last row of the CONNECTION block, under «Background downloads on Wi-Fi only» — «Download
+  updates», 48, the download icon, and on the right the current value (Direct, Through my proxy, Through a server)
+  and › 12. A press raises an F6 sheet with no ×. The lines are DRAFTS.
+- The «Download updates» sheet: a line of body-s muted «Subscriptions and geo files», then 12 below three K16
+  choice rows, 8 apart — a radio, the label. The choice applies at once, and there is no footer. Under the chosen
+  option, what it holds, inset to the label (40). Through my proxy: an F2 field in code — the proxy's address on
+  one line with its scheme, the login and the password inside it (socks5://user:pass@host:port), and 4 below the
+  schemes line «http://, https://, socks5://» — that line is also the field's message line, and on an error the
+  reason in danger takes its place. Through a server: the chosen server as a Home button (select-server-btn on a
+  surface2 plate, as in What applies): the flag, the server, the provider, the ping, ›. The server is part of the
+  option, not a separate setting.
+- The server button replaces the same sheet's content with the choice from Home: Choose a provider with ←, then
+  the provider's servers with ← (K10, K11). The choice returns to the options. A server or the provider's Auto
+  can be taken (vpn_lock 16 in the flag's place). The choice is kept until it is changed.
+- A provider's server that disappeared on a subscription update — the choice becomes that provider's Auto, and an
+  F8 warning toast «Updates now go through Example VPN Auto». A server of one's own that the person deleted — the
+  choice becomes Direct, and a toast «Updates now go directly». Toasts with no action, 3 s, over the settings —
+  after the sheet closes, or on the next update.
+- Standard has no row: updates always go through Auto across the person's servers. On Windows the same setting —
+  the Connection tab, a drawer (Desktop).

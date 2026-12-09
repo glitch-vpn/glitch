@@ -1,32 +1,32 @@
-# K23 · Логи — правила под карточкой
+# K23 · Logs — rules under the card
 
-## Уровень и тулбар
+## Level and toolbar
 
-- Тулбар — одна полоса 48, padding 0 24, линия border снизу; все контролы 32 на одной оси через 12: «Log level» label
-  muted-fg и Segmented K14 «Off | Errors | Info | Debug» высотой 32, поиск F2 compact «Search logs» во всю оставшуюся
-  ширину, ghost icon-btn пауза в боксе 32, F1 secondary 32 «Clear» с delete_forever, ghost icon-btn share в боксе 32.
-- Уровни — setLogsVerbosity: Off −1 (по умолчанию: логов нет), Errors 0, Info 1 (с предупреждениями), Debug 2. Выбранный
-  — зелёный K14, у вариантов своих цветов нет. Отдельного выключателя логов нет — его роль у Off.
-- Пауза держит поток, иконка сменяется на play_arrow; Clear очищает список без диалога; Share открывает K31 — превью
-  того, что уйдёт, «Hide app names», Copy и Share. Поиск сужает строки по компоненту и сообщению; ошибок и
-  предупреждений у поиска нет.
+- The toolbar is one strip of 48, padding 0 24, a border line along the bottom; every control is 32, on one axis, 12 apart: «Log level», label
+  muted-fg, and Segmented K14 «Off | Errors | Info | Debug» at a height of 32, an F2 compact search «Search logs» on all the width
+  left, a ghost icon-btn pause in a box of 32, F1 secondary 32 «Clear» with delete_forever, a ghost icon-btn share in a box of 32.
+- The levels are setLogsVerbosity: Off −1 (the default: no logs), Errors 0, Info 1 (with warnings), Debug 2. The selected one
+  is K14 green, and the options have no colours of their own. There is no separate logs switch — Off does that job.
+- Pause holds the stream, and the icon changes to play_arrow; Clear clears the list with no dialog; Share opens K31 — a preview
+  of what will go, «Hide app names», Copy and Share. Search narrows the rows by component and message; the search has no errors and no
+  warnings.
 
-## Таблица
+## Table
 
-- Шапка 24, overline muted-fg, линия border снизу: Time 88 · Level 56 · Component 136 · Message — остаток; gap 24,
-  padding 0 16 как у строк. Таблица отступает 8 от краёв: текст строк стоит на отступе 24 тулбара, а заливка строки не
-  упирается в край. На TV колонки Component нет (K35, TV32): ширина нужна сообщению, а компонент уходит с «Send».
-- Строка 32, padding 0 16, радиус 12, code-s, каждое значение одной строкой с многоточием: время muted-fg, уровень как
-  пишет ядро, в нижнем регистре и в своём цвете — error danger, warning accent-yellow, info accent-blue, debug
-  strong-muted; компонент strong-muted, сообщение fg.
-- Строки друг под другом без зазора на bg, без зебры; hover — surface; выбранная — заливка surface3 без кольца, под
-  курсором не меняется, высота не меняется. Список прокручивается под шапкой, вбок ничего не едет.
+- A header of 24, overline muted-fg, a border line along the bottom: Time 88 · Level 56 · Component 136 · Message — the rest; gap 24,
+  padding 0 16, as the rows. The table is inset 8 from the edges: the rows' text sits on the toolbar's inset of 24, and a row's fill does not
+  meet the edge. On TV there is no Component column (K35, TV32): the message needs the width, and the component goes with «Send».
+- A row of 32, padding 0 16, radius 12, code-s, each value one line with an ellipsis: the time muted-fg, the level as
+  the core writes it, in lowercase and in its own colour — error danger, warning accent-yellow, info accent-blue, debug
+  strong-muted; the component strong-muted, the message fg.
+- The rows sit one under another with no gap, on bg, no zebra; hover is surface; the selected one is a surface3 fill with no ring, and under
+  the pointer it does not change, and the height does not change. The list scrolls under the header, and nothing moves sideways.
 
-## Телефон
+## Phone
 
-- Экран Logs — свой, с шапкой ← (K21); пауза, Clear (delete_forever) и Share — icon-btn 32 через 8 у правого края шапки.
-  Тулбар в две строки через 12: «Log level» и уровень во всю оставшуюся ширину; под ними поиск F2 compact на своей
-  строке во всю колонку (F2, «Ширина и перенос»: рядом с полем не больше одной icon-btn). Линия border под тулбаром,
-  список прокручивается под ним.
-- Строка 48, padding 8 12, радиус 12, две строки code-s: время muted-fg и уровень в своём цвете через 8, под ними
-  сообщение fg одной строкой с многоточием. Компонент и сообщение целиком — в шторке деталей (K25).
+- The Logs screen is its own, with a ← header (K21); pause, Clear (delete_forever) and Share are icon-btn 32, 8 apart, at the header's right edge.
+  The toolbar is two lines, 12 apart: «Log level» and the level on all the width left; under them an F2 compact search on its own
+  line, the full column (F2, «Width and wrap»: no more than one icon-btn beside a field). A border line under the toolbar,
+  and the list scrolls under it.
+- A row of 48, padding 8 12, radius 12, two lines of code-s: the time muted-fg and the level in its colour, 8 apart, and under them
+  the message, fg, one line with an ellipsis. The component and the whole message are in the details sheet (K25).

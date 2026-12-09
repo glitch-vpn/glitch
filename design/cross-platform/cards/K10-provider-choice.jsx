@@ -129,47 +129,47 @@ function ProviderList({ providers = PROVIDERS, selected = 'Example VPN', menu = 
 
 // One provider per priority level of the meta fact.
 const META_SAMPLES = [
-  ['трафик кончился', PROVIDERS[3]],
-  ['срок < 4 дней', { name: 'Example VPN', ping: 87, count: '30 servers', used: 5, limit: 20, expiresIn: 3 }],
-  ['срок < недели', { name: 'Example VPN', ping: 87, count: '30 servers', used: 17, limit: 20, expiresIn: 6 }],
+  ['traffic ended', PROVIDERS[3]],
+  ['under 4 days', { name: 'Example VPN', ping: 87, count: '30 servers', used: 5, limit: 20, expiresIn: 3 }],
+  ['under a week', { name: 'Example VPN', ping: 87, count: '30 servers', used: 17, limit: 20, expiresIn: 6 }],
   ['70–100 %', PROVIDERS[1]],
-  ['ниже 70 %', PROVIDERS[2]],
-  ['без подписки', PROVIDERS[0]],
+  ['under 70%', PROVIDERS[2]],
+  ['no subscription', PROVIDERS[0]],
 ];
 
 XP.specs.K10 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={[`строка в drawer · ${DRAWER_BODY}`]}
+        columns={[`row in the drawer · ${DRAWER_BODY}`]}
         labelWidth={120}
         rows={[
           ...LIST_STATES.map((s) => specRow(`Auto · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow state={s} /></Stage>)),
           specRow('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow selected /></Stage>),
           ...LIST_STATES.map((s) => specRow(`Favourites · ${s}`, drawerStage(<FavouritesRow state={s} />))),
           specRow('Favourites · selected', drawerStage(<FavouritesRow selected />)),
-          specRow('Favourites · пусто', drawerStage(<FavouritesRow empty />)),
+          specRow('Favourites · empty', drawerStage(<FavouritesRow empty />)),
           ...LIST_STATES.map((s) => specRow(`provider · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} state={s} /></Stage>)),
           specRow('provider · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected /></Stage>),
           specRow('selected · hover', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected state="hover" /></Stage>),
           specRow('selected · pressed', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected state="pressed" /></Stage>),
           specRow('rename', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[0]} rename /></Stage>),
-          specRow('rename · телефон', <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[0]} rename touch /></Stage>),
+          specRow('rename · phone', <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[0]} rename touch /></Stage>),
           specRow('choice', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[2]} choice /></Stage>),
           specRow('choice · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} choice selected /></Stage>),
         ]}
       />
       <SpecGrid
-        columns={[`мета · drawer ${DRAWER_BODY}`, `мета · шторка ${SHEET_BODY}`]}
+        columns={[`meta · drawer ${DRAWER_BODY}`, `meta · sheet ${SHEET_BODY}`]}
         labelWidth={120}
         rows={META_SAMPLES.map(([label, p]) => ({ label, cells: [drawerStage(<ProviderRow {...p} />), sheetStage(<ProviderRow {...p} />)] }))}
       />
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`choose-provider · тело drawer ${DRAWER_BODY} · выбран Example VPN, после Auto — Favourites`}>
+      <Specimen caption={`choose-provider · drawer body ${DRAWER_BODY} · Example VPN selected, Favourites after Auto`}>
         <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ProviderList favourites="some" /></Stage>
       </Specimen>
-      <Specimen caption={`choose-provider · тело шторки ${SHEET_BODY} · ⋮ My own servers открыт`}>
+      <Specimen caption={`choose-provider · sheet body ${SHEET_BODY} · ⋮ My own servers open`}>
         <Stage width={SHEET_BODY + 32} padding={16} height={448} style={SURFACE_STAGE}><ProviderList menu="My own servers" /></Stage>
       </Specimen>
     </div>

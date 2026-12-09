@@ -161,22 +161,22 @@ function AdvancedDetails({ state = 'disconnected' }) {
 XP.specs.K5 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="верх servers-table — поиск F2 (UI-kit) с двумя icon-btn и шапка, 648">
+      <Specimen caption="top of servers-table — F2 search (UI-kit), two icon-btn, the header, 648">
         <Stage width={672} padding={12} platform="desktop" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <ServersToolbar />
           <ServersTableHead />
         </Stage>
       </Specimen>
-      <Specimen caption="advanced-mode-details — без подключения, 392">
+      <Specimen caption="advanced-mode-details — no connection, 392">
         <Stage padding={16}><AdvancedDetails /></Stage>
       </Specimen>
-      <Specimen caption="advanced-mode-details — подключение, 392">
+      <Specimen caption="advanced-mode-details — connecting, 392">
         <Stage padding={16}><AdvancedDetails state="connecting" /></Stage>
       </Specimen>
-      <Specimen caption="advanced-mode-details — подключено, 392">
+      <Specimen caption="advanced-mode-details — connected, 392">
         <Stage padding={16}><AdvancedDetails state="connected" /></Stage>
       </Specimen>
-      <Specimen caption="advanced-mode-details — ошибка, 392">
+      <Specimen caption="advanced-mode-details — error, 392">
         <Stage padding={16}><AdvancedDetails state="error" /></Stage>
       </Specimen>
     </div>

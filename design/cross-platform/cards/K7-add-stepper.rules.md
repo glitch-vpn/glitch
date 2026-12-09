@@ -1,109 +1,109 @@
-# K7 · add-config-stepper — правила под карточкой
+# K7 · add-config-stepper — rules under the card
 
-## Каркас
+## Frame
 
-- Колонка 358 × 308 (мобильная шторка), внутри два блока через 12: верхний — колонка с зазором 16, нижний — занимает
-  остаток и прижимает кнопку действия к низу.
-- Контейнер — из UI-kit: на телефоне шторка F6 без ×, на десктопе в simple и в advanced один и тот же дровер F12 (536).
-  В дровере степпер растягивается на тело, 504.
-- Раскрытый список форматов увеличивает высоту; шторка тогда прокручивает тело.
-- Поле — F2 config, кнопки — F1 (UI-kit); здесь только их расстановка и состояния по шагам.
-- Заголовок контейнера — title (Tektur 400 16/24): переносится, не обрезается, до 2 строк. Бюджет — ширина заголовка ÷
-  средняя ширина знака Tektur 400 16, вниз до кратного 4; средняя — 9.26 px у кириллицы против 8.10 у латиницы (пять
-  русских и пять английских заголовков с пробелами), счёт по кириллице, как в UI-kit F6, F12, F13. Дровер (468) — до 48
-  символов в строке, до 2 строк — 96 на заголовок; дровер с ← (432) — до 44 символов в строке, до 2 строк — 88 на
-  заголовок; шторка телефона (318: с иконкой, без ×) — до 32 символов в строке, до 2 строк — 64 на заголовок; диалог на
-  телефоне (310) — до 32 символов в строке, до 2 строк — 64 на заголовок; диалог на десктопе (352) — до 36 символов в
-  строке, до 2 строк — 72 на заголовок. Локализованные заголовки подбираются под бюджет.
+- A column of 358 × 308 (the phone sheet). Inside, two blocks 12 apart: the top one is a column with a gap of 16, the bottom one takes
+  the rest and pins the action button to the bottom.
+- The container is from the UI-kit: on the phone a sheet F6 with no ×, on the desktop the same drawer F12 (536) in simple and in advanced.
+  In the drawer the stepper stretches to the body, 504.
+- An open formats list grows the height; the sheet then scrolls the body.
+- The field is F2 config, the buttons are F1 (UI-kit); here only their placement and the state of each step.
+- The container's title is title (Tektur 400 16/24): it wraps, it is not cut, up to 2 lines. The budget is the title's width ÷
+  the average width of a Tektur 400 16 glyph, rounded down to a multiple of 4; the average is 9.26 px for Cyrillic against 8.10 for Latin (five
+  Russian and five English titles, spaces included), counted in Cyrillic, as in UI-kit F6, F12, F13. A drawer (468) — up to 48
+  characters a line, up to 2 lines — 96 for the title; a drawer with ← (432) — up to 44 a line, up to 2 lines — 88 for the
+  title; the phone sheet (318: with an icon, no ×) — up to 32 a line, up to 2 lines — 64 for the title; a dialog on the
+  phone (310) — up to 32 a line, up to 2 lines — 64 for the title; a dialog on the desktop (352) — up to 36 a
+  line, up to 2 lines — 72 for the title. Localised titles are written to the budget.
 
-## Шаги 1 – 2.3
+## Steps 1 – 2.3
 
-- Поле, под ним btn-secondary Paste (content_paste), затем Supported formats (K6).
-- QR (secondary-icon qr_scan) — только на телефоне, и Paste тянется до него. Он открывает шторку «Scan QR code» (F20)
-  шагом глубже, с ← обратно к полю (AM34): та же камера, что у QR верхней панели, и прочитанное идёт туда же, куда по
-  ссылке извне, — подписка в подтверждение (AM10), код ТВ в Send to TV; поле сканер не заполняет. QR остаётся здесь, а
-  не только в верхней панели: Paste и QR — строка ввода, и человек с QR в руках ищет камеру там, где вводит; шапка
-  главной в это время под скримом шторки. На десктопе QR нет ни в simple, ни в advanced: Paste по ширине подписи.
-- Шаг 1, пока поле пустое: в правом конце строки Supported formats — F1 ссылка с иконкой «Send to TV» (send 12): путь
-  отправить свой конфиг на ТВ (K38). Ссылка, а не третья кнопка рядом с Paste и QR: Paste и QR вносят конфиг сюда, а эта
-  уводит его отсюда, и строка кнопок остаётся строкой ввода. С значением в поле ссылки нет: человек добавляет его здесь.
-- Шаг 1: поле пустое, Add — btn-secondary во всю ширину в disabled. 2.1 — вставлен конфиг AmneziaWG на 16 строк, 2.2 —
-  ссылка подписки; оба прочитаны — рамка поля остаётся strong-muted (цвет у рамки только у предупреждения и ошибки),
-  внутри поля статуса нет. Поле — редактор конфига (F2 config, см. «Редактор конфига»): набрано code 14/20 (JetBrains
-  Mono) — и плейсхолдер, и значение; значение переносится на границе токена (/ . : ,), не посреди слова, и поле растёт
-  строками по 20: 32, 52, 72 и дальше, сколько нужно значению.
-- 2.3 — ссылка по http: предупреждение — рамка accent-yellow, под полем «insecure http link» body-s warning-fg; Add
-  остаётся доступной.
-- Исключение из F2: строка сообщения не зарезервирована — зазор 4 и строка body-s 16 появляются только с сообщением
-  (http-предупреждение, ошибка чтения) и сдвигают Paste вниз. Строка одна и не переносится: шторка телефона (358) — до
-  56 символов, дровер (504) — до 80; локализованный текст подбирается под бюджет.
+- The field, then btn-secondary Paste (content_paste), then Supported formats (K6).
+- QR (secondary-icon qr_scan) is on the phone only, and Paste stretches up to it. It opens the «Scan QR code» sheet (F20)
+  one step deeper, with ← back to the field (AM34): the same camera as the header's QR, and what it reads goes where a
+  link from outside goes — a subscription into confirmation (AM10), a TV code into Send to TV; the scanner does not fill the field. QR stays here, and
+  not only in the header: Paste and QR are the entry row, and a person holding a QR looks for the camera where they type; Home's
+  header is under the sheet's scrim then. On the desktop there is no QR in simple or in advanced: Paste is as wide as its label.
+- Step 1, while the field is empty: at the right end of the Supported formats row — an F1 link with an icon, «Send to TV» (send 12): the path
+  that sends one's own config to a TV (K38). A link, not a third button beside Paste and QR: Paste and QR bring a config in, and this
+  one takes it away, and the button row stays an entry row. With a value in the field there is no link: the person is adding it here.
+- Step 1: the field is empty, Add is btn-secondary, full width, disabled. 2.1 — an AmneziaWG config of 16 lines pasted, 2.2 —
+  a subscription link; both read — the field's frame stays strong-muted (the frame takes a colour only for a warning and an error),
+  and there is no status inside the field. The field is the config editor (F2 config, see «Config editor»): code 14/20 (JetBrains
+  Mono) for what is typed — the placeholder and the value; the value wraps on a token boundary (/ . : ,), not mid-word, and the field grows
+  by lines of 20: 32, 52, 72 and on, as far as the value needs.
+- 2.3 — a link over http: a warning — an accent-yellow frame, and under the field «insecure http link» body-s warning-fg; Add
+  stays available.
+- An exception to F2: the message row is not reserved — a gap of 4 and a body-s row of 16 appear only with a message
+  (the http warning, a read error) and push Paste down. The row is one line and does not wrap: the phone sheet (358) — up to
+  56 characters, the drawer (504) — up to 80; localised text is written to the budget.
 
-## Редактор конфига
+## Config editor
 
-- Поле не сворачивается и не обрезает значение: оно растёт с содержимым, пока контейнер не дойдёт до своей максимальной
-  высоты: шторка на телефоне — 80 % экрана (675, телу степпера остаётся 591), дровер на десктопе — до низа окна. Дальше
-  поле прокручивается внутри, только по вертикали, с тонким бегунком: 4 в ширину, divider, радиус full, 4 от кольца. По
-  горизонтали поле не прокручивается никогда. Под курсором оно не схлопывается по высоте и не раскрывается.
-- Paste, Supported formats и Add остаются на месте: уступает только поле. Ниже трёх строк поле не сжимается — тогда
-  прокручивается тело контейнера.
-- Телефон с клавиатурой: шторка поднимается над клавиатурой и становится ниже, поэтому поле упирается в её максимум
-  раньше и раньше начинает прокручиваться; Paste и Add остаются в шторке над клавиатурой.
-- Номера строк — когда в значении больше одной строки: колонка слева, code-s muted-fg, вправо, шириной в самый длинный
-  номер, через 12 от текста. Строка, перенесённая по ширине, номера не получает: продолжение стоит под текстом, не под
-  колонкой. Одна ссылка подписки — без колонки.
-- Подсветка — у WireGuard / AmneziaWG INI, mihomo YAML и xray JSON; ссылка и незнакомый текст не подсвечиваются. Секции
-  ([Interface], [Peer]; ключ верхнего уровня без значения в YAML — proxies:, rules:) — --syntax-section, ключи —
-  --syntax-key, = : , скобки — --syntax-punctuation, строки и значения — --syntax-string, числа, true / false / null —
-  --syntax-number, комментарии — --syntax-comment. Цвета — в F2.
-- Сворачивание — у подсвеченных JSON и YAML (INI и простой текст не сворачиваются): шеврон 12 muted-fg в колонке
-  номеров, через 4 от номера, — у строки, которая открывает объект или массив JSON либо ключ YAML с блоком или списком
-  под ним, либо элемент списка YAML с полями под ним («- name: glitch-ams» над «type:», «server:»); у остальных строк
-  место пустое. Свёрнутая строка кончается muted «…», в JSON — и закрывающей скобкой («"outbounds": [ … ]»); скрытых
-  строк нет, номера их пропускают. Подробно — в F2.
-- Выше 2000 строк или 64 КБ подсветки нет: значение целиком простым текстом, без сообщения. Номера строк остаются.
+- The field does not collapse and does not cut the value: it grows with the contents until the container reaches its maximum
+  height: the phone sheet — 80% of the screen (675, and 591 left for the stepper's body), the desktop drawer — to the bottom of the window. After that
+  the field scrolls inside, vertically only, with a thin thumb: 4 wide, divider, radius full, 4 off the ring. The
+  field never scrolls horizontally. Under the pointer it does not collapse in height and does not open.
+- Paste, Supported formats and Add stay put: only the field yields. Below three lines the field does not shrink — then
+  the container's body scrolls.
+- A phone with the keyboard up: the sheet rises above the keyboard and gets shorter, so the field hits its maximum
+  sooner and starts to scroll sooner; Paste and Add stay in the sheet, above the keyboard.
+- Line numbers — when the value is more than one line: a column on the left, code-s muted-fg, aligned right, as wide as the longest
+  number, 12 from the text. A line wrapped by width gets no number: the continuation sits under the text, not under the
+  column. One subscription link — no column.
+- Highlighting — for WireGuard / AmneziaWG INI, mihomo YAML and xray JSON; a link and unknown text are not highlighted. Sections
+  ([Interface], [Peer]; a top-level YAML key with no value — proxies:, rules:) — --syntax-section, keys —
+  --syntax-key, = : , and brackets — --syntax-punctuation, strings and values — --syntax-string, numbers, true / false / null —
+  --syntax-number, comments — --syntax-comment. The colours are in F2.
+- Folding — for highlighted JSON and YAML (INI and plain text do not fold): a chevron 12 muted-fg in the number
+  column, 4 from the number, on the line that opens a JSON object or array, or a YAML key with a block or a list
+  under it, or a YAML list item with fields under it («- name: glitch-ams» over «type:», «server:»); other lines
+  leave the place empty. A folded line ends in a muted «…», and in JSON a closing bracket too («"outbounds": [ … ]»); the hidden
+  lines are gone, and the numbers skip them. The detail is in F2.
+- Above 2000 lines or 64 KB there is no highlighting: the value is plain text, whole, with no message. The line numbers stay.
 
-## Шаг 3
+## Step 3
 
-- Поле, Paste и QR — disabled (40 %), строка Config subscription · valid — 40 %. Supported formats нет.
-- Над кнопкой — Fetching server configs... (title, fg), под ним через 8 btn-secondary в loading: лоадер вместо подписи,
-  ширина та же.
-- Первая загрузка, упавшая временно — 5xx (503) или 429 с Retry-After в несколько секунд, — повторяется под тем же
-  лоадером несколько секунд; 429, просящий минуты и дольше, не пережидается. Не вышло — шаг 3.1.
-- Пришли по ссылке извне (AS15, AM17): в поле — адрес подписки, скрытый после хоста («https://spellbox.io/********»),
-  как в подтверждении; сама ссылка не показывается никогда.
+- The field, Paste and QR are disabled (40%), and the line Config subscription · valid is 40%. No Supported formats.
+- Above the button — Fetching server configs... (title, fg), and 8 under it a btn-secondary in loading: a loader in the label's place,
+  the same width.
+- A first fetch that fails for a moment — a 5xx (503) or a 429 with Retry-After of a few seconds — retries under the same
+  loader for a few seconds; a 429 that asks for minutes or more is not waited out. If it does not come through — step 3.1.
+- Arrived from a link outside (AS15, AM17): the field shows the subscription address, hidden after the host («https://spellbox.io/********»),
+  as in confirmation; the link itself is never shown.
 
-## Шаг 3.1
+## Step 3.1
 
-- Верх — как на шаге 3: поле, Paste и QR disabled, строка Config subscription · valid — 40 %. Меняется только низ:
-  вместо лоадера — отказ и два действия.
-- Couldn't fetch the subscription (title, fg); под ним через 4 — что не вышло, в несколько слов, body-s danger, без
-  адреса: «Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)»,
-  «Rejected by the provider (403)» для прочих 4xx и «Couldn't be fetched» для всего остального; через 4 — «Retried every
+- The top is as on step 3: the field, Paste and QR disabled, the line Config subscription · valid at 40%. Only the bottom changes:
+  instead of the loader, a failure and two actions.
+- Couldn't fetch the subscription (title, fg); 4 under it — what failed, in a few words, body-s danger, with no
+  address: «Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)»,
+  «Rejected by the provider (403)» for other 4xx and «Couldn't be fetched» for the rest; 4 on — «Retried every
   hour if kept» (body, muted-fg).
-- Через 8 — две btn-secondary равной ширины через 12: Delete (delete_forever) слева, Keep (check) справа. Danger нет:
-  это не подтверждение F13.
-- Keep закрывает контейнер: подписка добавлена, пустая, и повторяется каждый час. Delete удаляет её и закрывает
-  контейнер. Заголовок контейнера — Add configuration.
-- Закрыть шаг 3.1 иначе — ×, Esc, скрим, свайп — значит не выбрать: открывается диалог F13 «Delete the subscription?»
-  (AS16, AM18), Delete в нём удаляет подписку, Cancel возвращает на шаг.
+- 8 on — two btn-secondary of equal width, 12 apart: Delete (delete_forever) on the left, Keep (check) on the right. No danger:
+  this is not an F13 confirmation.
+- Keep closes the container: the subscription is added, empty, and retries every hour. Delete removes it and closes the
+  container. The container's title is Add configuration.
+- Closing step 3.1 any other way — ×, Esc, the scrim, a swipe — means not choosing: an F13 dialog opens, «Delete the subscription?»
+  (AS16, AM18). Delete in it removes the subscription, Cancel returns to the step.
 
-## Шаг 4
+## Step 4
 
-- Поле и кнопки уходят: ссылка code muted-fg над линией border, видна целиком — переносится на границе токена (/ . : ,),
-  обычная ссылка подписки укладывается в 2 строки; многоточия нет.
-- Имя подписки (title), сетка 2 колонки через 12: Servers, Traffic limit, Limit resets, Expires — подпись label muted-fg
-  над значением title.
-- Done — btn-secondary с check во всю ширину. Заголовок контейнера — Subscription added на всех платформах.
-- С деталями подписки (AS10, AM12): под сеткой через 24 — те же детали, что из меню провайдера (Details); адрес уходит в
-  них, скрытый, и строка ссылки над именем не рисуется. Степпер растёт, тело контейнера прокручивается, Done — за
-  деталями.
+- The field and the buttons go: the link, code muted-fg, above a border line, shown whole — it wraps on a token boundary (/ . : ,),
+  an ordinary subscription link fits in 2 lines; no ellipsis.
+- The subscription's name (title), a grid of 2 columns 12 apart: Servers, Traffic limit, Limit resets, Expires — a label-s muted-fg label
+  over a title value.
+- Done is btn-secondary with check, full width. The container's title is Subscription added on every platform.
+- With subscription details (AS10, AM12): 24 under the grid — the same details as from the provider's menu (Details); the address moves into
+  them, hidden, and the link row above the name is not drawn. The stepper grows, the container's body scrolls, and Done sits behind
+  the details.
 
-## Закрытие
+## Closing
 
-- Закрытие шторки или дровера (×, Esc, скрим, свайп) после полезной, но незавершённой работы — ссылка проверена или
-  серверы получены, а Add не нажата — открывает диалог F13 (UI-kit) «Stop adding?» (AS7, AM7).
-- Текст: «Nothing will be saved.» Кнопки: Cancel (secondary, слева) · Stop (danger, справа).
-- Шаг 3.1 закрывают так же через диалог: «Delete the subscription?», «It couldn't be fetched.» Кнопки: Cancel · Delete
-  (danger) — Delete удаляет подписку (AS16, AM18).
-- Без незавершённой работы контейнер закрывается сразу.
-- Иконка диалога — playlist_remove.
+- Closing the sheet or the drawer (×, Esc, the scrim, a swipe) after useful work that is not finished — the link is checked or
+  the servers are in, and Add was not pressed — opens an F13 dialog (UI-kit), «Stop adding?» (AS7, AM7).
+- The text: «Nothing will be saved.» The buttons: Cancel (secondary, left) · Stop (danger, right).
+- Step 3.1 closes the same way, through a dialog: «Delete the subscription?», «It couldn't be fetched.» The buttons: Cancel · Delete
+  (danger) — Delete removes the subscription (AS16, AM18).
+- With no unfinished work the container closes at once.
+- The dialog's icon is playlist_remove.

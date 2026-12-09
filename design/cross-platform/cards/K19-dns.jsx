@@ -217,15 +217,15 @@ function DnsStandard({ selected = 'custom', custom = 'https://dns.nextdns.io/3f9
 XP.specs.K19 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Standard · секция DNS SERVER в Routing, desktop simple 640 — Custom со своим адресом; Provider не задан провайдером">
+      <Specimen caption="Standard · the DNS SERVER section in Routing, desktop simple 640 — Custom with its own address; Provider not set by the provider">
         {desktopStageFor(STAGE_SIMPLE, <DnsStandard />, 24)}
       </Specimen>
-      <Specimen caption="Standard · телефон 358 — Google; провайдер прислал сервер">
+      <Specimen caption="Standard · phone 358 — Google; the provider sent a server">
         {stageFor(PHONE_COLUMN + 32, <DnsStandard selected="google" providerSet />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Advanced · строка DNS группы, desktop 752 — My rules: серверы в силе значением; группа провайдера; группа без DNS">
+      <Specimen caption="Advanced · a group's DNS row, desktop 752 — My rules: the servers in force as the value; a provider's group; a group with no DNS">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <DnsSectionRow group={groupById('mine')} />
@@ -234,7 +234,7 @@ XP.specs.K19 = () => (
           </div>
         ), 24)}
       </Specimen>
-      <Specimen caption="телефон — строки DNS того же блока F19: значение второй строкой; без DNS строка без значения">
+      <Specimen caption="phone — DNS rows of the same F19 block: the value on a second line; with no DNS, a row with no value">
         {stageFor(PHONE_COLUMN + 32, (
           <SettingsGroup>
             <DnsSectionRow group={groupById('mine')} phone />
@@ -244,23 +244,23 @@ XP.specs.K19 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="DNS · тело дровера 504 — My rules (группа по умолчанию): серверы, Domain Strategy, свои записи">
+      <Specimen caption="DNS · drawer body 504 — My rules (the default group): servers, Domain Strategy, one's own records">
         {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('mine')} />, 12)}
       </Specimen>
-      <Specimen caption="группа провайдера — DNS правится, как её правила (сбрасывается при обновлении подписки); записей нет">
+      <Specimen caption="a provider's group — DNS is edited as its rules are (reset when the subscription updates); no records">
         {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('example-vpn-rules')} />, 12)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон — My rules, тело шторки: Domain Strategy сегментами на всю ширину, заблокирована (движок не Xray)">
+      <Specimen caption="phone — My rules, the sheet's body: Domain Strategy as segments the full width, blocked (the engine is not Xray)">
         {stageFor(PHONE_COLUMN + 32, <DnsBody group={groupById('mine')} phone locked />)}
       </Specimen>
-      <Specimen caption="телефон — группа провайдера: DNS правится, записей нет">
+      <Specimen caption="phone — a provider's group: DNS is edited, no records">
         {stageFor(PHONE_COLUMN + 32, <DnsBody group={groupById('example-vpn-rules')} phone />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон · ошибки — сервер не читается: сообщение вместо строки форматов; запись: адрес не читается">
+      <Specimen caption="phone · errors — the server cannot be read: a message in the formats row's place; a record: the address cannot be read">
         {stageFor(PHONE_COLUMN + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <DnsPanelField label={DNS_SERVER_LABEL.servers}>
@@ -270,7 +270,7 @@ XP.specs.K19 = () => (
           </div>
         ))}
       </Specimen>
-      <Specimen caption="телефон · записи в режиме правки — internal.work только что удалена, тост">
+      <Specimen caption="phone · records in edit mode — internal.work just removed, a toast">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
           <UndoToast title={RECORD_REMOVED} width={MOBILE_TOAST_WIDTH} />
           {stageFor(PHONE_COLUMN + 32, <DnsRecordsField records={[SAMPLE_RECORDS[0], RECORD_ERROR]} phone editing />)}

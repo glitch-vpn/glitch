@@ -1,38 +1,37 @@
-# K26 · Диагностика, шаг 1 — правила под карточкой
+# K26 · Diagnostics, step 1 — rules under the card
 
-## Провайдер
+## Provider
 
-- Мастер «Diagnostics» открывает «Collect diagnostics» в Settings › About › Support (K20): дровер F12 на desktop в обоих
-  режимах, шторка F6 без × на телефоне. Индикатор шагов — тот же, что у Add rule (K16), три полосы.
-- Провайдеры — строки K10 в варианте choice, без кольца: на телефоне через 8, в дровере без зазора; My own servers тоже:
-  выбирается один, выбор отмечает радио F3, без заливки. Мета — тот же один факт K10. Провайдера без серверов в списке
-  нет: проверять нечего.
-- Прогон запускает только «Run» — F1 primary во всю ширину внизу, футер дровера и шторки; кнопка отступает на 3 с боков,
-  чтобы аберрация осталась в колонке. Пока список адресов проверки пуст, «Run» выключена (disabled F1). Сам по себе
-  прогон не начинается никогда.
+- The «Diagnostics» wizard opens «Collect diagnostics» from Settings › About › Support (K20): an F12 drawer on the desktop in both
+  modes, a sheet F6 with no × on the phone. The step indicator is the same as Add rule's (K16), three bars.
+- The providers are K10 rows in the choice variant, with no ring: 8 apart on the phone, no gap in the drawer; My own servers too:
+  one is chosen, and an F3 radio marks the choice, with no fill. The meta is the same one K10 fact. A provider with no servers is not in the list:
+  there is nothing to check.
+- Only «Run» starts a run — F1 primary, full width, at the bottom, the footer of the drawer and the sheet; the button is inset 3 on the sides,
+  so the aberration stays in the column. While the check-address list is empty, «Run» is off (disabled F1). A run
+  never starts by itself.
 
-## Адреса проверки
+## Check addresses
 
-- «Check addresses» — секция без карточки, через 24 под провайдерами: строка 32 с overline и справа глифом раскрытия в
-  слоте 32. По умолчанию свёрнута (⌄); раскрытая (⌃) через 12 показывает адреса через 4, под ними ссылка F1 с иконкой
-  «Add address». Desktop: поле F2 config и ghost icon-btn delete_forever на его первой строке, всегда.
-- Телефон: обычно строка — только поле во всю колонку шторки (358) со своей строкой сообщения, без удаления. В строке
-  overline раскрытой секции перед ⌃ — «Edit», F1 secondary compact 32: кнопка переключает режим, а не ведёт куда-то,
-  поэтому не ссылка. Она открывает режим правки, в нём у каждого поля на первой строке dense ghost icon-btn × (close) 24
-  с глифом 12 в muted-fg, как × тоста, по центру слота 32 (зона нажатия 48 остаётся), через 8, и поле на время режима
-  сужается до 318; кнопка читается «Done» и закрывает режим.
-- × убирает адрес сразу, без диалога: тост F8 success «Address removed» с Undo, тот же, что у удалённого правила K16, 5
-  с. Тост телефона — над шторкой, 16 под строкой состояния, 358 в ширину (DM5).
-- Адрес виден целиком (F2, «Ширина и перенос»): поле переносит его на границе токена (/ . : ,) и растёт строками по 20,
-  не прокручивается и не режет. У каждого поля своя строка сообщения, зарезервирована всегда — поэтому адреса через 4, а
-  видно их через 24. Адрес, который не читается, — кольцо danger и в строке сообщения «Only http and https addresses are
-  supported» (url.schemeUnsupported; бюджет — по ширине поля: на телефоне 358 → 56 знаков, в режиме правки 318 → 52).
-- По умолчанию шесть адресов: страницы без содержимого Google и Cloudflare (generate_204), Microsoft (connecttest.txt),
-  Apple (captive) и эхо адреса выхода IPv4 и IPv6 — те же хосты, что у ядра. Список виден и правится, как адреса geo.
-- Каждый адрес запрашивается только через проверяемый сервер, напрямую — никогда: адрес пользователя ни один адрес
-  проверки не видит.
+- «Check addresses» is a section with no card, 24 under the providers: a row of 32 with an overline and, on the right, a disclosure glyph in a
+  slot of 32. Collapsed by default (⌄); open (⌃), it shows the addresses 12 below, 4 apart, and under them an F1 link with an icon,
+  «Add address». Desktop: an F2 config field and a ghost icon-btn delete_forever on its first line, always.
+- Phone: usually a row is only the field, the full sheet column (358), with its own message row, and no delete. In the
+  overline row of the open section, before ⌃ — «Edit», F1 secondary compact 32: the button switches a mode, it does not go anywhere,
+  so it is not a link. It opens edit mode, and there each field has, on its first line, a dense ghost icon-btn × (close) 24
+  with a glyph of 12 in muted-fg, like a toast's ×, centred in a slot of 32 (the hit target of 48 stays), 8 apart, and for the mode the field
+  narrows to 318; the button reads «Done» and closes the mode.
+- × removes an address at once, with no dialog: an F8 success toast «Address removed» with Undo, the same as a removed K16 rule, 5
+  s. The phone's toast sits above the sheet, 16 under the status row, 358 wide (DM5).
+- An address is shown whole (F2, «Width and wrap»): the field wraps it on a token boundary (/ . : ,) and grows by lines of 20,
+  and it does not scroll and does not cut. Each field has its own message row, reserved always — so the addresses are 4 apart, and
+  they read as 24 apart. An address that cannot be read — a danger ring, and in the message row «Only http and https addresses are
+  supported» (url.schemeUnsupported; the budget follows the field's width: on the phone 358 → 56 characters, in edit mode 318 → 52).
+- Six addresses by default: the empty pages of Google and Cloudflare (generate_204), Microsoft (connecttest.txt),
+  Apple (captive), and the echo of the exit address, IPv4 and IPv6 — the same hosts as the core's. The list is visible and edited, like the geo addresses.
+- Each address is requested only through the server being checked, never directly: no check address sees the user's address.
 
-## Подключение
+## The connection
 
-- Прогон не трогает подключение пользователя: каждый сервер проверяется через relay на этом сервере, а подключение
-  остаётся как есть — до, во время и после прогона.
+- A run does not touch the user's connection: each server is checked through a relay on that server, and the connection
+  stays as it is — before, during and after the run.

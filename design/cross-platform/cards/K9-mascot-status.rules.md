@@ -1,112 +1,112 @@
-# K9 · Статус под маскотом — правила под карточкой
+# K9 · Status under the mascot — rules under the card
 Status: approved 2026-12-03 B-0610
 
 ## Desktop simple
 
-- Под маскотом по центру: статус body-s muted-fg, через 8 — имя сервера headline 20/28 fg.
-- Статус — home.status: Not connected · Connecting · Connected · Reconnecting · Error. Ошибка — статус в danger.
-- Длительность сессии на desktop живёт в bottom-status-bar (K4), под маскотом её нет.
+- Under the mascot, centred: the status body-s muted-fg, then 8 — the server's name, headline 20/28 fg.
+- The status is home.status: Not connected · Connecting · Connected · Reconnecting · Error. An error is the status in danger.
+- On the desktop the session's duration lives in the bottom-status-bar (K4); it is not under the mascot.
 
-## Режим прокси (K15, B-0030, ЧЕРНОВИК)
+## Proxy mode (K15, B-0030, DRAFT)
 
-- Переключателя режима на главной нет: режим — настройка Connection (K15). Когда режим не VPN, строка статуса начинается
-  со слова режима — «Proxy» или «System proxy» в strong-muted; подключено — на месте «Connected» адрес, который дают
-  приложениям, ссылкой F1 link · code (code-s accent-blue, подчёркивание): «Proxy 127.0.0.1:10808». Нажатие открывает
-  адрес и учётные данные (K22): на desktop дровер F12, на телефоне шторка F6 без ×. Бокс ссылки 24 стоит на строке 16 с
-  выносом по 4 сверху и снизу — подключение строку не растит; на телефоне зона нажатия 48 по высоте, невидимая.
-  Подключение и ошибка — слово состояния после слова режима; без подключения — одна фраза «Proxy not running» («System
-  proxy not running»). Отвергнуто: кнопка «Details» рядом с адресом — второй элемент в строке статуса, а нажать хочется
-  на сам адрес; иконка copy у адреса — копирует только адрес, а приложению нужны ещё логин и пароль.
-- Телефон: после адреса — таймер сессии accent-green, ниже имя сервера и трафик, как в VPN. Режим VPN ничего не
-  добавляет.
-- Маскот (F4) оставляет свои CONNECT / DISCONNECT: надпись визора — действие, одно в любом режиме, и её бюджет в визоре
-  — 10 знаков своего начертания на шести языках; режим — состояние, его держит строка статуса. Отвергнуто: «START PROXY»
-  / «STOP PROXY» на визоре — не влезает в немецком и дублирует строку статуса.
+- There is no mode switch on Home: the mode is a Connection setting (K15). When the mode is not VPN, the status line starts
+  with the mode's word — «Proxy» or «System proxy» in strong-muted; connected — in «Connected»'s place, the address given to
+  apps, as an F1 link · code (code-s accent-blue, underlined): «Proxy 127.0.0.1:10808». A press opens the
+  address and the credentials (K22): on the desktop a drawer F12, on the phone a sheet F6 with no ×. The link's box of 24 sits on a line of 16 with
+  4 of overflow above and below — connecting does not grow the line; on the phone the hit target is 48 tall, and invisible.
+  Connecting and an error put the state's word after the mode's word; with no connection — one phrase, «Proxy not running» («System
+  proxy not running»). Rejected: a «Details» button beside the address — a second element in the status line, when the press wants
+  the address itself; a copy icon on the address — it copies only the address, and an app also needs the login and the password.
+- Phone: after the address — the session timer in accent-green, and under that the server's name and the traffic, as in VPN. VPN mode adds
+  nothing.
+- The mascot (F4) keeps its CONNECT / DISCONNECT: the visor's word is the action, one in every mode, and its budget in the visor
+  is 10 characters of its own cut, in six languages; the mode is a state, and the status line holds it. Rejected: «START PROXY»
+  / «STOP PROXY» on the visor — it does not fit in German, and it repeats the status line.
 
 ## Mobile
 
-- Статус «Connected» body-s muted-fg и через 8 таймер «23m 58s» code-s accent-green-fg, без знака между ними. Через 8 —
-  имя сервера headline.
-- Ниже через 8 — трафик code-s strong-muted: arrow_downward 12 и «4.2 MB», через 24 — arrow_upward 12 и «429.1 KB»,
-  иконка и значение через 8.
-- Без подключения строка трафика 16 остаётся пустой, чтобы блок не прыгал при подключении.
+- The status «Connected», body-s muted-fg, and 8 on the timer «23m 58s», code-s accent-green-fg, no mark between them. 8 on —
+  the server's name, headline.
+- 8 below — the traffic, code-s strong-muted: arrow_downward 12 and «4.2 MB», then 24 — arrow_upward 12 and «429.1 KB»,
+  the icon and the value 8 apart.
+- With no connection the traffic line of 16 stays empty, so the block does not jump on connect.
 
-## Имя сервера
+## The server's name
 
-- Без подключения строки нет: строка 28 остаётся пустой, и подключение ничего ниже не сдвигает.
-- Connecting, connected и ошибка после подключения называют выбранный или подключённый сервер — его имя, как в списке
-  («Amsterdam 1»): флаг и разделитель за ним сняты, страна читается из флага. Место пользователя не пишется: для него
-  нужен запрос IP-геолокации вне туннеля.
-- Под балансировщиком (Auto) — пул, «Balancing across 30 servers» (connectionInfo.live.balancing), пока ядро не назвало
-  узел; дальше — имя узла.
-- Одна строка headline; длинное имя — с многоточием (F7).
+- With no connection there is no line: a line of 28 stays empty, and connecting shifts nothing below.
+- Connecting, connected, and an error after a connection name the chosen or connected server — its name, as in the list
+  («Amsterdam 1»): the flag and the divider after it are gone, and the country is read from the flag. The person's place is not written: that
+  would need an IP-geolocation request outside the tunnel.
+- Under a balancer (Auto) — the pool, «Balancing across 30 servers» (connectionInfo.live.balancing), until the core names a
+  node; then the node's name.
+- One headline line; a long name takes an ellipsis (F7).
 
-## Запуск
+## Startup
 
-- После старта приложения, пока ядро не прислало первый статус, строка статуса — «Collecting information» body-s
-  muted-fg и три точки за ним; строки имени и трафика пустые, как без подключения. Пришёл статус — строка читает
-  состояние.
-- Точки — в слоте шириной в три точки, поэтому строка по центру не сдвигается: появляются по одной — нет, одна, две, три
-  — по 0.3s, цикл 1.2s, и снова. С reduced motion три точки стоят неподвижно.
-- Лоадера на главной нет: раскладку задают сохранённые серверы, они читаются с устройства первыми — маскот появляется
-  сразу на своём месте и больше не двигается (SM9). Пока идёт сбор, маскот в покое на 60 % и не нажимается; с первым
-  статусом — состояние F4 на 100 %.
+- After the app starts, until the core sends the first status, the status line is «Collecting information», body-s
+  muted-fg, with three dots after it; the name and traffic lines are empty, as with no connection. When a status arrives, the line reads
+  the state.
+- The dots sit in a slot three dots wide, so the centred line does not shift: they appear one at a time — none, one, two, three
+  — every 0.3s, a cycle of 1.2s, and again. With Reduce motion the three dots stand still.
+- There is no loader on Home: the saved servers set the layout, and they are read from the device first — the mascot appears
+  at once in its place and does not move again (SM9). While it collects, the mascot rests at 60% and does not press; with the first
+  status — the F4 state at 100%.
 
-## Связь потеряна — Reconnecting (B-0630, предложение)
+## The link is lost — Reconnecting (B-0630, a proposal)
 
-- Пока ядро считает связь упавшей под идущей сессией (linkLost, B-0615), строка статуса — «Reconnecting» body-s muted-fg,
-  то же слово, что у Главной с Play (K42, LM24). Имя сервера остаётся: сессия та же. На телефоне таймер сессии идёт
-  дальше в muted-fg, а не в accent-green-fg, строка трафика пустая (16 остаются): сессия идёт, но ничего не проходит. На
-  desktop simple так же muted-fg таймер бара K4; в advanced детали K5 — жёлтая точка и «Reconnecting», значения сессии
-  в muted-fg. На TV и планшете — то же под Connect в lead (K33).
-- Connect берёт вид подключения на каждой главной: маскот (F4) — жёлтый пёс, рамка brand-gold, лоадер в визоре; с
-  «Меньше анимации» — четыре полосы во весь рост (F4 still). Power Comet (K40) — закрытый контур и знак warning-mark;
-  когда комета побежит в подключении (B-0620), она бежит и здесь, а под «Меньше анимации» стоит. Новый вариант F4 не
-  нужен: от подключения переподключение отличает слово K9 прямо под кнопкой.
-- Нажатие (OK на TV) отключает и прекращает попытки, как Stop у Главной с Play. Метка для экранного диктора —
-  Disconnect; состояние объявляет строка статуса. Нажатие, наведение и фокус — как при подключении (ниже). Кадры SM35–SM38, SS27–SS30, SP22–SP25, TV121–TV124, TB30–TB33: маскот, маскот
-  неподвижный, Power Comet, Power Comet с «Меньше анимации».
-- Почему жёлтый: потеря связи — переходное состояние, ядро само поднимает её, обычно за секунды (смена Wi-Fi на мобильную
-  сеть, лифт, тоннель). Главная с Play уже рисует его жёлтым, и одно состояние на всех главных выглядит одинаково:
-  человек, сменивший вид, видит тот же цвет.
-- Отвергнуто: вид ошибки на время потери — розовый пёс с рамкой danger, разрыв контура Power Comet. Ошибка — конец
-  попытки и ждёт Retry, а переподключение идёт само и на нажатие отключает: красный на каждой смене сети пугал бы, а
-  разрыв K42 оставил ошибке («разрыв — знак ошибки»). Отвергнут и вид «offline» расширения (F4: розовый пёс с
-  ОТКЛЮЧИТЬ) — та же ошибка с другим действием; расширение держит его у себя.
-- Отвергнуто: подключённый вид, пока ядро не сдалось (зелёный пёс и DISCONNECT, лишь слово K9 меняется), — так было до
-  B-0630, и проход по телефону 93 с показывал «Подключено» без трафика. DISCONNECT в жёлтом визоре вместо лоадера —
-  без цвета читается как подключено, и это новая комбинация F4 ради одного состояния. Отдельный вид (пунктир, мигание,
-  своя надпись в визоре) — пунктир — тот же контур тоньше, мигание движется под «Меньше анимации», надпись повторяет K9.
+- While the core counts the link down under a running session (linkLost, B-0615), the status line is «Reconnecting», body-s muted-fg,
+  the same word as on Home with Play (K42, LM24). The server's name stays: it is the same session. On the phone the session timer runs
+  on in muted-fg, not accent-green-fg, and the traffic line is empty (the 16 stays): the session runs, but nothing passes. On
+  desktop simple the K4 bar's timer is muted-fg the same way; in advanced the K5 details are a yellow dot and «Reconnecting», the session's values
+  in muted-fg. On TV and the tablet — the same, under Connect in the lead (K33).
+- Connect takes the connecting look on every Home: the mascot (F4) — a yellow dog, a brand-gold frame, a loader in the visor; with
+  Reduce motion — four bars at full height (F4 still). Power Comet (K40) — a closed outline and a warning-mark glyph;
+  when the comet runs while connecting (B-0620), it runs here too, and under Reduce motion it stands. No new F4 variant is
+  needed: the K9 word directly under the button is what sets reconnecting apart from connecting.
+- A press (OK on TV) disconnects and stops the attempts, like Stop on Home with Play. The screen reader's label is
+  Disconnect; the status line announces the state. A press, a hover and the focus are as while connecting (below). Frames SM35–SM38, SS27–SS30, SP22–SP25, TV121–TV124, TB30–TB33: the mascot, the mascot
+  still, Power Comet, Power Comet with Reduce motion.
+- Why yellow: a lost link is a passing state, the core brings it back itself, usually in seconds (Wi-Fi changing to a mobile
+  network, a lift, a tunnel). Home with Play already draws it yellow, and one state looks the same on every Home:
+  a person who changed the look sees the same colour.
+- Rejected: an error look for the time the link is lost — a pink dog with a danger frame, a broken Power Comet outline. An error is the end of
+  an attempt and it waits for Retry, while a reconnect runs itself and a press disconnects: red on every network change would alarm, and
+  K42's break is left to the error («a break is the error's mark»). Also rejected, the extension's «offline» look (F4: a pink dog with
+  DISCONNECT) — the same error with another action; the extension keeps that look for itself.
+- Rejected: the connected look until the core gives up (a green dog and DISCONNECT, only the K9 word changing) — that was the look before
+  B-0630, and a walk on phone 93 showed «Connected» with no traffic. DISCONNECT in a yellow visor instead of the loader —
+  with no colour it reads as connected, and it is a new F4 combination for one state. A look of its own (a dash, a blink,
+  its own word in the visor) — a dash is the same outline, thinner; a blink moves under Reduce motion; the word repeats K9.
 
-## Connect во время подключения (B-0610)
+## Connect while connecting (B-0610)
 
-- Решение человека (2026-12-01, q53): нажатие на Connect во время подключения останавливает попытку на каждом виде —
-  маскот, Power Comet, Play (K42) — и OK на TV делает то же. Приложение ведёт себя одинаково везде. Под карточкой —
-  сетка: каждый вид в подключении в покое, под курсором (desktop), под пальцем (телефон), в фокусе клавиатуры и в
-  фокусе D-pad (TV), со статусом K9 под ним; и что слышит экранный диктор. Одобрено человеком 2026-12-03 (q80–q82).
-- Каждый вид отвечает на курсор, нажатие и фокус так же, как в своих остальных состояниях: подключение перестаёт быть
-  исключением. Power Comet: дорожка светлеет до divider и толще на 1, контур шире на 2 внутрь; вне «Меньше анимации»
-  комета бежит дальше поверх светлой дорожки. Play: контур шире на 1 под курсором и на 2 под пальцем, знак stop уже
-  говорит действие. Фокус — кольцо F1 снаружи, как в каждом состоянии.
-- Маскот (q80): в визоре остаётся лоадер, слова нет. Под курсором, под пальцем и в фокусе — обычный hover F4: рамка
-  переливается brand-blue → gold → pink → green, на TV фокус играет hover (K32), кольцо по визору в фокусе. С «Меньше
-  анимации» рамка стоит в золоте и полосы во весь рост — прицел видно по кольцу фокуса, под курсором — по самому
-  курсору. Тап останавливает попытку. Переподключение — то же. Подключение читается жёлтым псом, золотой рамкой и
-  словом Connecting в K9 прямо под ним.
-- Отключение (доли секунды): нажатие не принимается ни на одном виде, курсор и фокус ничего не меняют в визоре и
-  контуре; метка — Disconnecting, недоступна.
-- Экранный диктор (q81): метка — действие, как в остальных состояниях. Подключение — Cancel connection («Отменить
-  подключение»), на всех трёх видах; переподключение — Disconnect («Отключить»): сессия идёт. Подсказка курсора на
-  desktop — то же слово. Состояние объявляет строка статуса K9 — вежливый live region; метка его не повторяет.
-  Cancel connection — новая строка (копирайтер, в коде), Disconnect уже есть в lib/i18n.
-- На TV (q82): OK на Connect останавливает попытку; Back — как всегда, на уровень вверх, с маскота — диалог выхода с
+- The person's decision (2026-12-01, q53): a press on Connect while it connects stops the attempt on every look —
+  the mascot, Power Comet, Play (K42) — and OK on TV does the same. The app behaves the same everywhere. Under the card —
+  a grid: every look while connecting, at rest, under the pointer (desktop), under a finger (phone), in keyboard focus and in
+  D-pad focus (TV), with the K9 status under it; and what the screen reader hears. Approved by the person 2026-12-03 (q80–q82).
+- Every look answers the pointer, a press and the focus as it does in its other states: connecting stops being
+  the exception. Power Comet: the track lightens to divider and is 1 thicker, the outline 2 wider inward; outside Reduce motion
+  the comet keeps running over the light track. Play: the outline is 1 wider under the pointer and 2 under a finger, and the stop glyph already
+  says the action. Focus is the F1 ring outside, as in every state.
+- The mascot (q80): the loader stays in the visor, and there is no word. Under the pointer, under a finger and in focus — the ordinary F4 hover: the frame
+  shifts brand-blue → gold → pink → green; on TV the focus plays the hover (K32), a ring on the visor in focus. With Reduce
+  motion the frame stands in gold and the bars are at full height — the aim shows by the focus ring, and under the pointer by the
+  pointer itself. A tap stops the attempt. Reconnecting is the same. Connecting reads as a yellow dog, a gold frame and
+  the word Connecting in K9, directly under it.
+- Disconnecting (a fraction of a second): no look takes a press, and the pointer and the focus change nothing in the visor or the
+  outline; the label is Disconnecting, unavailable.
+- The screen reader (q81): the label is the action, as in the other states. Connecting — Cancel connection (Russian «Отменить
+  подключение»), on all three looks; reconnecting — Disconnect (Russian «Отключить»): the session is running. The pointer's tip on the
+  desktop is the same word. The K9 status line announces the state — a polite live region; the label does not repeat it.
+  Cancel connection is a new string (the copywriter, in the code); Disconnect is already in lib/i18n.
+- On TV (q82): OK on Connect stops the attempt; Back is as always, up a level, and from the mascot — the exit dialog with
   «The VPN stays on.» (K32, TV127).
-- Отвергнуто человеком (q80): слово в визоре маскота под прицелом — CANCEL при подключении, DISCONNECT при
-  переподключении — вместо лоадера. Отвергнуто для метки: Disconnect при подключении (так K42 до этого раунда) —
-  подключения ещё нет, диктор говорит «Connecting», а потом «Disconnect» о сессии, которой нет; Stop — неясно, что
-  остановить (приложение, службу); Cancel без дополнения — для диктора на главной неясно, что отменяется. Отвергнуто:
-  нажатие и курсор, заблокированные при подключении, — так было до B-0610 (у Play отвергнуто в q53: подключение к
-  мёртвому серверу держало бы человека до тайм-аута).
-- Кадры: SS31 (курсор на маскоте), SS32 (курсор на Power Comet), SM45 и SM46 (палец на маскоте и на Power Comet), LS12
-  и LM26 (Play); на TV — TV3 (маскот), TV115 (маскот с «Меньше анимации»), TV88 (Power Comet с ней), TV126 (Power
-  Comet), TV127 (Back во время подключения).
+- Rejected by the person (q80): a word in the mascot's visor under the aim — CANCEL while connecting, DISCONNECT while
+  reconnecting — instead of the loader. Rejected for the label: Disconnect while connecting (that was K42 before this round) —
+  there is no connection yet, the reader says «Connecting» and then «Disconnect» about a session that is not there; Stop — it is unclear what to
+  stop (the app, the service); Cancel with nothing after it — on Home the reader cannot tell what is cancelled. Rejected:
+  a press and the pointer locked while connecting — that was the behaviour before B-0610 (rejected for Play in q53: connecting to a
+  dead server would hold the person until the timeout).
+- The frames: SS31 (the pointer on the mascot), SS32 (the pointer on Power Comet), SM45 and SM46 (a finger on the mascot and on Power Comet), LS12
+  and LM26 (Play); on TV — TV3 (the mascot), TV115 (the mascot with Reduce motion), TV88 (Power Comet with it), TV126 (Power
+  Comet), TV127 (Back while connecting).

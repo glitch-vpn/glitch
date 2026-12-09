@@ -5,15 +5,15 @@
 XP.specs.K16 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Standard · desktop simple — колонка 640: тулбар, BYPASS VPN, BLOCK, PROVIDER RULES, ссылка">
+      <Specimen caption="Standard · desktop simple — column 640: toolbar, BYPASS VPN, BLOCK, PROVIDER RULES, link">
         {desktopStageFor(STAGE_SIMPLE, <StandardRouting />, 24)}
       </Specimen>
-      <Specimen caption="Standard · телефон 358 — Selected only, свой список THROUGH VPN; пустой Block">
+      <Specimen caption="Standard · phone 358 — Selected only, one's own THROUGH VPN list; an empty Block">
         {stageFor(PHONE_COLUMN + 32, <StandardRouting form="phone" mode="direct" entries={[{ kind: 'site', value: 'chatgpt.com' }, { kind: 'app', value: 'Instagram' }]} block={[]} ads={false} openProvider={null} more={0} />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="строки записей · телефон, одна группа F19 · сайт, приложение, страна с флагом и кодом, IP; статусы">
+      <Specimen caption="record rows · phone, one F19 group · site, app, country with a flag and a code, IP; statuses">
         {stageFor(PHONE_COLUMN + 32, (
           <EntryRows
             entries={[
@@ -29,17 +29,17 @@ XP.specs.K16 = () => (
           />
         ))}
       </Specimen>
-      <Specimen caption="тулбар · «Add rule» и сегменты не помещаются в строку (simple с открытой панелью, колонка 370) — сегменты уходят под кнопку, влево">
+      <Specimen caption="toolbar · «Add rule» and the segments overflow (simple, panel open, column 370) — they drop under the button, left">
         {stageFor(370 + 32, <RoutingToolbar />)}
       </Specimen>
-      <Specimen caption="Priority · подпись и сегменты не помещаются в строку — сегменты уходят под подпись, влево">
+      <Specimen caption="Priority · label and segments overflow the row — segments drop under the label, left">
         {stageFor(260 + 32, (
           <SettingsGroup>
             <PriorityRow />
           </SettingsGroup>
         ))}
       </Specimen>
-      <Specimen caption="телефон · пустой список · пресет выключен · провайдер раскрыт / свёрнут · Priority">
+      <Specimen caption="phone · an empty list · the preset off · a provider open / collapsed · Priority">
         {stageFor(PHONE_COLUMN + 32, (
           <Sections>
             <Section title={LIST_TITLE.proxy}>
@@ -60,7 +60,7 @@ XP.specs.K16 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Add rule · шаг 1 — тип, дровер desktop: строки 40 без зазора">
+      <Specimen caption="Add rule · step 1 — type, desktop drawer: rows of 40, no gap">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <StepSegments step={1} />
@@ -68,7 +68,7 @@ XP.specs.K16 = () => (
           </div>
         ), 12)}
       </Specimen>
-      <Specimen caption="шаг 2 · Site — sberbank.ru прочитан / ошибка / уже в Through VPN · IP address — пусто">
+      <Specimen caption="step 2 · Site — sberbank.ru read / an error / already in Through VPN · IP address — empty">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <StepSegments step={2} />
@@ -81,10 +81,10 @@ XP.specs.K16 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="шаг 2 · Country — поиск, регион устройства первым, Russia выбрана">
+      <Specimen caption="step 2 · Country — search, device region first, Russia chosen">
         {stageFor(PHONE_COLUMN + 24, <WizardCountryStep picked="Russia" countries={COUNTRIES.slice(0, 6)} />, 12)}
       </Specimen>
-      <Specimen caption="действие и кнопка — Bypass VPN по умолчанию / Through VPN / App: Block недоступен, Add 2">
+      <Specimen caption="action and button — Bypass VPN by default / Through VPN / App: Block off, Add 2">
         {stageFor(PHONE_COLUMN + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <WizardFooter />
@@ -94,7 +94,7 @@ XP.specs.K16 = () => (
           </div>
         ), 12)}
       </Specimen>
-      <Specimen caption="тост F8 desktop — при подключении после правки / после ×">
+      <Specimen caption="F8 toast, desktop — connected, after an edit / after ×">
         {desktopStageFor(TOAST_MAX_WIDTH.desktop + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <ReconnectToast />
@@ -104,22 +104,22 @@ XP.specs.K16 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Advanced · колонка групп 256 — Catch All и FakeIp, разделитель, группы одним списком (второй строкой — где применяется), New group, строка о порядке, внизу пунктирное «See what applies to a server»">
+      <Specimen caption="Advanced · groups column 256 — Catch All, FakeIp, a separator, groups in one list (where it applies, line 2), New group, the order line, a dashed «See what applies to a server»">
         {desktopStageFor(ORDERED_GROUPS_COLUMN + 48, <OrderedGroupsList selected="example-vpn-rules" hover="work" />, 24)}
       </Specimen>
-      <Specimen caption="просмотр «What applies» · тело дровера 504 — сервер как на главной, группы в силе, DNS и откуда он, правила по исходу со счётом и группой — Block, Direct, Route to с целью, Proxy, Everything else">
+      <Specimen caption="«What applies» · drawer body 504 — the server as on Home, groups in force, DNS and its source, rules by outcome with the count and group — Block, Direct, Route to, Proxy, Everything else">
         {desktopStageFor(SET_DRAWER_BODY + 24, <ServerPreview />, 12)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Advanced · шапка выбранной группы провайдера 752 — имя и ⋮, строка о сбросе при обновлении подписки, Applies to — заблокированное поле «Example VPN servers», строки Split tunneling, Geo files и DNS">
+      <Specimen caption="Advanced · provider group header 752 — name and ⋮, the reset line on a subscription update, Applies to locked «Example VPN servers», Split tunneling, Geo files, DNS">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <AdvancedGroupHead group={groupById('example-vpn-rules')} />
           </div>
         ), 24)}
       </Specimen>
-      <Specimen caption="группа провайдера · профиль по http не применён — статус warning-fg и Apply; под ними счёт оставленных записей / только счёт">
+      <Specimen caption="provider group · http profile not applied — warning-fg and Apply; under it the count left out / the count alone">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <RoutingGroupHeader group={groupById('example-vpn-rules')} profile={{ pending: true, omitted: 3 }} />
@@ -127,7 +127,7 @@ XP.specs.K16 = () => (
           </div>
         ), 24)}
       </Specimen>
-      <Specimen caption="своя группа пользователя — ⋮ открыт: Rename, Export, Delete; у группы по умолчанию и у группы провайдера — только Export; Applies to свёрнут — значением отмеченные группы серверов">
+      <Specimen caption="a group of the person's own — ⋮ open: Rename, Export, Delete; the default group and a provider's group — Export only; Applies to collapsed — the marked server groups as the value">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 72 }}>
             <AdvancedGroupHead group={groupById('work')} menu={{ Delete: 'hover' }} />
@@ -136,7 +136,7 @@ XP.specs.K16 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="своя группа · строка Applies to со значением — отмеченные группы серверов / All servers / провайдер группы удалён, набор пуст — в шапке «Applies to no servers», значение «No servers»">
+      <Specimen caption="one's own group · Applies to with its value — marked groups / All servers / the provider deleted, set empty — «Applies to no servers», value «No servers»">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -154,7 +154,7 @@ XP.specs.K16 = () => (
           </div>
         ), 24)}
       </Specimen>
-      <Specimen caption="Applies to · тело дровера 504 — Selected servers, отмечены My own servers и Example VPN servers / All servers">
+      <Specimen caption="Applies to · the drawer body 504 — Selected servers, My own servers and Example VPN servers marked / All servers">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <AppliesToChoice group={groupById('work')} />
@@ -164,7 +164,7 @@ XP.specs.K16 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="New group · тело дровера 504 — имя, источник: пусто / копия правил группы провайдера / по ссылке; Create неактивна без имени">
+      <Specimen caption="New group · body 504 — name, source: empty / copy of a provider group's rules / a link; Create off, no name">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <NewGroupForm />
@@ -174,18 +174,18 @@ XP.specs.K16 = () => (
           </div>
         ), 12)}
       </Specimen>
-      <Specimen caption="Delete · F13 — заголовок называет группу, тело — что её правила уходят с ней">
+      <Specimen caption="Delete · F13 — the title names the group, the body says its rules go with it">
         <div style={{ position: 'relative', width: 448, height: 280 }}>
           <DeleteGroupDialog desktop />
         </div>
       </Specimen>
     </div>
-    <Specimen caption="Advanced · секция Rules, таблица — фильтры, строка под курсором, ошибка, правило не применяется (нет geo-файла), кнопка Add rule">
+    <Specimen caption="Advanced · Rules, the table — filters, a row under the pointer, an error, a rule that does not apply (no geo file), Add rule">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <RulesCard rows={[SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, INVALID_RULE, { type: 'geoip', value: 'cn', outcome: 'direct', unsupported: RULE_LEFT_OUT.geoFile }, LONG_RULE]} />
       ), 24)}
     </Specimen>
-    <Specimen caption="Type · выбранный тип — зелёный выбранного контрола (PICKED, как выбранный чип фильтра): domain в начале строки, geosite в середине, process в конце; остальные — F1 secondary">
+    <Specimen caption="Type · chosen type is the green of a chosen control (PICKED, as a chosen filter chip): domain first, geosite mid-row, process last; the rest F1 secondary">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <RuleTypeChoices selected="domain" />
@@ -194,7 +194,7 @@ XP.specs.K16 = () => (
         </div>
       ), 24)}
     </Specimen>
-    <Specimen caption="выбрано 3 — панель действий вместо Add rule и фильтров; Text">
+    <Specimen caption="3 selected — actions replace Add rule and filters; Text">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -205,7 +205,7 @@ XP.specs.K16 = () => (
         </div>
       ), 24)}
     </Specimen>
-    <Specimen caption="outbound selector · правило — с server / process — без server / Catch All и app / 32 рядом с полем">
+    <Specimen caption="outbound selector · rule — server / process — no server / Catch All and app / 32 by the field">
       {stageFor(280, (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <OutboundSelector options={NAMED_RULE_OUTBOUNDS} selected="reject" />
@@ -219,7 +219,7 @@ XP.specs.K16 = () => (
         </div>
       ))}
     </Specimen>
-    <Specimen caption="outbound selector · фокус клавиатуры — кольцо F1 снаружи сегмента, поверх соседей: на выбранном direct, на выбранном proxy, на block рядом с выбранным direct; 32 рядом с полем">
+    <Specimen caption="outbound selector · keyboard focus — an F1 ring outside the segment, over its neighbours: selected direct, selected proxy, block beside selected direct; 32 by the field">
       {desktopStageFor(280, (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <OutboundSelector selected="direct" focus="direct" />
@@ -229,7 +229,7 @@ XP.specs.K16 = () => (
         </div>
       ))}
     </Specimen>
-    <Specimen caption="исход — сервер, группа провайдера (его Auto), цепочка; правило провайдера proxy:Amsterdam; цели нет — блок и причина; AmneziaWG — не применяется; цепочка, которую движок не несёт — «Chain not supported by Xray-Core»">
+    <Specimen caption="outcome — a server, a provider's group (its Auto), a chain; provider rule proxy:Amsterdam; no target — block and reason; AmneziaWG does not apply; a chain the engine cannot carry — «Chain not supported by Xray-Core»">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <RulesTable
           rows={[
@@ -244,7 +244,7 @@ XP.specs.K16 = () => (
       ), 24)}
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="форма дровера Add rule · пусто / server, цель не выбрана — Add неактивна / группа / цепочка / process без server (тело дровера 504; рамка дровера — NP31, NP32)">
+      <Specimen caption="Add rule drawer · empty / server, no target — Add inactive / a group / a chain / process, no server (drawer body 504; frame NP31, NP32)">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <RuleForm types={DESKTOP_RULE_TYPES} />
@@ -256,13 +256,13 @@ XP.specs.K16 = () => (
         ), 12)}
       </Specimen>
     </div>
-    <Specimen caption="Text — правила с сервером в Text не попадают">
+    <Specimen caption="Text — rules with a server do not appear in Text">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <RulesTextEditor lines={TEXT_RULES.filter((line) => !line.startsWith('prxy'))} errors={{}} state="calm" named={3} />
       ), 24)}
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Route to · тело дровера 504 — Server: провайдеры без Auto across providers; серверы провайдера: его Auto — группа">
+      <Specimen caption="Route to · drawer body 504 — Server: providers, no Auto across providers; a provider's servers, its Auto a group">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <RouteTargetBody picked="Example VPN" />
@@ -270,7 +270,7 @@ XP.specs.K16 = () => (
           </div>
         ), 12)}
       </Specimen>
-      <Specimen caption="Chain · пусто (второй сервер не выбран, × недоступен, Done неактивна) / три сервера — предел, Add server нет">
+      <Specimen caption="Chain · empty (no second server, × off, Done inactive) / three servers — the limit, no Add server">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <RouteTargetBody tab="chain" hops={[ROUTE_TARGETS.chain.hops[0], null]} />

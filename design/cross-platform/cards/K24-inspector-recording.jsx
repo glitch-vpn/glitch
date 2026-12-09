@@ -29,7 +29,7 @@ const RECORDING_NARROW_LINE = 780;
 const RECORDING_SCALED_LINE = 749;
 
 // The dot is the one sign of a recording that runs: 8, round, the `danger` fill, breathing from 1 to 0.35 and back
-// over 1.6 s. Still under reduced motion, and while the page's «пауза» pill holds every loop.
+// over 1.6 s. Still under Reduce motion, and while the page's pause pill holds every loop.
 const RECORDING_PULSE = `@keyframes xp-recording-pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.35 } }
 html.xp-paused .xp-recording-dot { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .xp-recording-dot { animation: none !important; } }`;
@@ -126,40 +126,40 @@ function InspectorRecordingSpecimens() {
   );
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="запись · тулбар advanced до первой записи — Start recording один на месте паузы; вкладки, поиск, Clear и Share выключены (0.4)">
+      <Specimen caption="recording · the advanced toolbar before the first recording — Start recording alone in the pause's place; the tabs, the search, Clear and Share off (0.4)">
         <Stage platform="desktop" width={RECORDING_DESKTOP_BODY}><InspectorToolbar recording="idle" /></Stage>
       </Specimen>
-      <Specimen caption="запись идёт — точка, «4:12 left», Stop; Clear и Share на своих местах">
+      <Specimen caption="a recording running — the dot, «4:12 left», Stop; Clear and Share in their places">
         <Stage platform="desktop" width={RECORDING_DESKTOP_BODY}><InspectorToolbar recording="recording" time="4:12" /></Stage>
       </Specimen>
-      <Specimen caption="запись остановлена — число записей в буфере и Start recording на том же месте">
+      <Specimen caption="the recording stopped — the buffer's count and Start recording in the same place">
         <Stage platform="desktop" width={RECORDING_DESKTOP_BODY}><InspectorToolbar recording="stopped" count={1284} /></Stage>
       </Specimen>
-      <Specimen caption="по-русски, самая длинная локаль, 1124 — одна строка: поиску остаётся больше 248, и открытая запись (K25) его не сужает: тулбар над таблицей и колонкой (IP12, IP13)">
+      <Specimen caption="in Russian, the longest locale, 1124 — one line: the search keeps more than 248, and an open record (K25) does not narrow it: the toolbar over the table and the column (IP12, IP13)">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <Stage platform="desktop" width={RECORDING_DESKTOP_BODY}><InspectorToolbar recording="recording" time="4:12" lang="ru" /></Stage>
           <Stage platform="desktop" width={RECORDING_DESKTOP_BODY}><InspectorToolbar recording="stopped" count={1284} lang="ru" /></Stage>
         </div>
       </Specimen>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Specimen caption="780 · по-русски, запись идёт — поиску меньше 248: он на второй строке во всю ширину">
+        <Specimen caption="780 · in Russian, a recording running — the search has less than 248: it is on a second line at the full width">
           <Stage platform="desktop" width={RECORDING_NARROW_LINE}><InspectorToolbar recording="recording" time="4:12" lang="ru" wrap /></Stage>
         </Specimen>
-        <Specimen caption="780 · по-русски, остановлена — число и «Начать запись» на месте времени и Stop">
+        <Specimen caption="780 · in Russian, stopped — the count and «Начать запись» in the place of the time and Stop">
           <Stage platform="desktop" width={RECORDING_NARROW_LINE}><InspectorToolbar recording="stopped" count={1284} lang="ru" wrap /></Stage>
         </Specimen>
-        <Specimen caption="780 · по-немецки, остановлена — самая длинная кнопка">
+        <Specimen caption="780 · in German, stopped — the longest button">
           <Stage platform="desktop" width={RECORDING_NARROW_LINE}><InspectorToolbar recording="stopped" count={1284} lang="de" wrap /></Stage>
         </Specimen>
-        <Specimen caption="749, масштаб 1,5 · по-немецки — первой строке тесно: Clear становится icon-btn">
+        <Specimen caption="749, scale 1.5 · in German — the first line is tight: Clear becomes an icon-btn">
           <Stage platform="desktop" width={RECORDING_SCALED_LINE}><InspectorToolbar recording="stopped" count={1284} lang="de" wrap clearIcon /></Stage>
         </Specimen>
       </div>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Specimen caption="телефон до первой записи — строка записи со Start, остальное выключено">{phone('idle')}</Specimen>
-        <Specimen caption="телефон, запись идёт">{phone('recording', '4:12')}</Specimen>
-        <Specimen caption="телефон, запись остановлена">{phone('stopped', null, 1284)}</Specimen>
-        <Specimen caption="строка Routing Inspector на экране Info, пока запись идёт — вторая строка: точка и время">
+        <Specimen caption="the phone before the first recording — the recording's row with Start, the rest off">{phone('idle')}</Specimen>
+        <Specimen caption="the phone, a recording running">{phone('recording', '4:12')}</Specimen>
+        <Specimen caption="the phone, the recording stopped">{phone('stopped', null, 1284)}</Specimen>
+        <Specimen caption="the Routing Inspector row on the Info screen, while a recording runs — the second line: the dot and the time">
           <Stage width={390} padding={16}><NavGroup ids={['logs', 'inspector']} values={{ inspector: <RecordingClock time="2:31" /> }} /></Stage>
         </Specimen>
       </div>

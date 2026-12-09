@@ -1,73 +1,73 @@
-# K10 · Выбор провайдера — правила под карточкой
+# K10 · Choosing a provider — rules under the card
 
-## Состав
+## What it holds
 
-- Поиск F2 «Search by name, protocol or country», через 12 — строка Auto и провайдеры. Провайдеры всегда отсортированы
-  по последнему использованию.
-- В строке заголовка контейнера (шторки и дровера) после названия, перед ×, — два F1 ghost icon-btn (ListHeadActions,
-  `actions` у Sheet и RightDrawer): reset обновляет все подписки, pulse замеряет пинг всех серверов; на телефоне через
-  16, чтобы зоны касания 48 встречались, на десктопе через 8; подсказки «Update all» и «Ping all». Тот, что работает,
-  показывает лоадер на месте иконки; второй доступен. Название «Choose a provider» остаётся в одну строку. В списке, где
-  провайдер выбирается не для Home (Route to, Download updates), этих кнопок нет.
-- Телефон: список тянется вниз от верха — обновляются все подписки, как по reset головы; индикатор жеста — круговой, fg
-  на surface2, пока идёт запрос. Итог — тост только о неудаче: «N subscriptions couldn’t be updated».
-- Внутри drawer F12 (тело 504) на desktop, внутри шторки F6 (тело 358) на телефоне.
+- An F2 search, «Search by name, protocol or country», then 12 — the Auto row and the providers. Providers stay sorted
+  by last use.
+- In the container's title row (the sheet and the drawer), after the name and before × — two F1 ghost icon-btn (ListHeadActions,
+  `actions` on Sheet and RightDrawer): reset updates every subscription, pulse pings every server; on the phone 16 apart,
+  so the 48 hit targets meet, on the desktop 8 apart; tips «Update all» and «Ping all». The one at work
+  shows a loader in the icon's place; the other stays available. The title «Choose a provider» stays one line. In a list where
+  the provider is not chosen for Home (Route to, Download updates), these buttons are absent.
+- Phone: the list pulls down from the top — every subscription updates, as with the header's reset; the gesture's indicator is a ring, fg
+  on surface2, while the request runs. The result is a toast only on failure: «N subscriptions couldn’t be updated».
+- Inside drawer F12 (body 504) on the desktop, inside sheet F6 (body 358) on the phone.
 
-## Строки
+## Rows
 
-- Двухстрочная строка: 56 на телефоне, 48 в дровере (LIST_ROW_TALL), padding 0 12, радиус 12, gap 12; имя row-title
-  (Fira Sans 500 14/20), через 4 — мета body-s 12/16. Строки на телефоне через 8, в дровере без зазора — их делит
-  собственный padding (LIST_GAP).
-- Auto (K39): однострочная строка (LIST_ROW), vpn_lock 16 по центру колонки 32 — той же, что у ⋮ провайдеров, поэтому
-  имена стоят ровно; «Auto» и лучший пинг. Меню и подписи стратегии у Auto нет: у каждого движка своя стратегия
-  балансировщика, она задаётся в Settings (K14, K15).
-- Провайдер: ⋮ слева (опции провайдера, у My own servers — опции своих конфигов), имя над метой, лучший пинг провайдера,
-  arrow_forward_ios 12 по центру слота 32 открывает K11.
-- Опции провайдера (F18): Account и Support — только если подписка дала ссылку; Details — всегда, открывает детали
-  подписки (AS12, AP10, AM14); Send to TV — всегда, после Details: открывает Send to TV K38 с этой подпиской уже
-  выбранной, уходит её адрес (SS17, SS18, SM26); Delete — последним. Send to TV стоит после Details, а не первым:
-  Account и Support уводят в браузер и бывают не у всех, Details и Send to TV работают в приложении — так пункт стоит на
-  одном месте у любой подписки.
-- За пингом у каждой строки слот 32: шеврон 12 у провайдеров, пустой у Auto и у серверов провайдера (K11) — пинги стоят
-  по одному правому краю.
-- choice — та же строка в одиночном выборе провайдера (диагностика, K26): без ⋮, пинга и шеврона; радио F3 на месте ⋮, и
-  выбор отмечает только оно — без заливки выбора. Мета — тот же один факт.
+- A two-line row: 56 on the phone, 48 in the drawer (LIST_ROW_TALL), padding 0 12, radius 12, gap 12; the name is row-title
+  (Fira Sans 500 14/20), then 4 — meta body-s 12/16. On the phone the rows are 8 apart; in the drawer there is no gap — their own
+  padding divides them (LIST_GAP).
+- Auto (K39): a one-line row (LIST_ROW), vpn_lock 16 centred in a column of 32 — the same column as the providers' ⋮, so
+  the names line up; «Auto» and the best ping. Auto has no menu and no strategy label: each engine has its own balancer
+  strategy, set in Settings (K14, K15).
+- A provider: ⋮ on the left (the provider's options; on My own servers, the options of one's own configs), the name over the meta,
+  the provider's best ping, arrow_forward_ios 12 centred in a slot of 32 opens K11.
+- A provider's options (F18): Account and Support — only if the subscription gave a link; Details — always, and it opens the subscription's
+  details (AS12, AP10, AM14); Send to TV — always, after Details: it opens Send to TV K38 with this subscription already
+  chosen, and sends its address (SS17, SS18, SM26); Delete — last. Send to TV stands after Details, not first:
+  Account and Support leave for the browser and are not on every subscription, Details and Send to TV work in the app — so the item stands in
+  one place on any subscription.
+- After the ping, every row has a slot of 32: a chevron 12 on providers, empty on Auto and on a provider's servers (K11) — the pings stand
+  on one right edge.
+- choice — the same row in a single choice of provider (diagnostics, K26): no ⋮, no ping, no chevron; an F3 radio in the ⋮'s place, and
+  only the radio marks the choice — no selected fill. The meta is the same one fact.
 
 ## Favourites (B-0471)
 
-- Строка сразу после Auto (и после строки исключённых под ним), до провайдеров — только в выборе для Home; в Route to
-  (K16) и Download updates (K15) её нет. Порядок тот же, что у плиток TV и планшета (K33, K36): Auto, Favourites,
-  провайдеры.
-- star 16 по центру колонки 32 — как vpn_lock у Auto; «Favourites» над числом серверов body-s muted-fg; лучший пинг
-  избранного; шеврон 12 в слоте 32 открывает избранное в том же контейнере (K11, ←).
-- У избранного есть Auto, как у провайдера, — по его серверам. Пока выбран Auto избранного, строка Favourites —
-  выбранная (surface3), как строка провайдера, чей Auto выбран. Заменено (просьба человека, 2026-11-17: «где Auto в
-  избранном?»): «выбранной не бывает» и «без Auto: избранное не пул» — решение дизайнера, не человека.
-- Выбор помнит, откуда сделан: сервер, выбранный из избранного, оставляет выбранной строку Favourites, а не строку
-  своего провайдера (SS15, SM21; решение человека, 2026-11-17: подсвечивать строку, которую человек не выбирал, — плохой
-  UX). В открытом избранном выбрана строка этого сервера (SM22); у его провайдера ни строка провайдера, ни строка
-  сервера не выбраны — у одного выбора один путь. Тот же сервер, выбранный под своим провайдером, выбирает провайдера,
-  как прежде.
-- Пусто — строка остаётся на своём месте: «No favourites» на месте числа, без пинга и шеврона; открывать нечего, поэтому
-  строка не нажимается и не подсвечивается. Отвергнуто: прятать строку, пока пусто (место провайдеров прыгает с первой
-  звездой, а TV и планшет держат плитку всегда); открывать пустой список (тап ради строки, которую уже говорит мета).
+- The row sits straight after Auto (and after the excluded row under it), before the providers — only in the choice for Home; in Route to
+  (K16) and Download updates (K15) it is absent. The order is the same as the TV and tablet tiles (K33, K36): Auto, Favourites,
+  providers.
+- star 16 centred in a column of 32 — as vpn_lock on Auto; «Favourites» over the server count, body-s muted-fg; the best ping
+  of the favourites; a chevron 12 in a slot of 32 opens the favourites in the same container (K11, ←).
+- Favourites have Auto, as a provider does — over their servers. While the favourites' Auto is chosen, the Favourites row is
+  selected (surface3), like the provider row whose Auto is chosen. Replaced (the person's request, 2026-11-17: «where is Auto in
+  favourites?»): «it is never selected» and «no Auto: favourites are not a pool» — the designer's decision, not the person's.
+- The choice remembers where it was made: a server chosen from favourites leaves the Favourites row selected, not its
+  provider's row (SS15, SM21; the person's decision, 2026-11-17: highlighting a row the person did not choose is poor
+  UX). In the open favourites that server's row is selected (SM22); on its provider neither the provider row nor the
+  server row is selected — one choice, one path. The same server, chosen under its own provider, selects the provider,
+  as before.
+- Empty — the row stays in its place: «No favourites» where the count was, no ping and no chevron; there is nothing to open, so
+  the row does not press and does not highlight. Rejected: hiding the row while it is empty (the providers' place jumps with the first
+  star, and TV and the tablet always keep the tile); opening an empty list (a tap for a line the meta already says).
 
-## Состояния
+## States
 
-- default — без кольца и заливки: один признак на контейнер, строку выдаёт заливка под курсором. hover и pressed на
-  ступень выше контейнера: drawer и шторка — surface, поэтому hover — surface2, pressed — surface3, как строки UI-kit
-  F5. selected — провайдер текущего выбора: нейтральная заливка surface3, на ступень выше hover, без кольца и без цвета.
-- Выбранная под курсором не меняется: hover и pressed её заливку не трогают.
-- rename — поле F2 rename вместо имени и меты, в фокусе; строка не растёт, поэтому строки сообщения у поля здесь нет.
-- rename на телефоне — на всю строку: ⋮, пинг и шеврон уходят, у поля × и ✓ — icon-btn 32 с зоной касания 48 через 16
-  (F2, rename · телефон), поле 238 из 334. Сохраняют ✓, Done клавиатуры и уход фокуса; отменяют × и «назад» (SM11).
+- default — no ring and no fill: one sign per container, and the row shows itself by the fill under the pointer. hover and pressed are one
+  step above the container: the drawer and the sheet are surface, so hover is surface2, pressed is surface3, like the UI-kit rows
+  F5. selected — the provider of the current choice: a neutral surface3 fill, one step above hover, no ring and no colour.
+- A selected row does not change under the pointer: hover and pressed do not touch its fill.
+- rename — an F2 rename field in place of the name and the meta, focused; the row does not grow, so the field has no message line here.
+- rename on the phone fills the row: ⋮, the ping and the chevron go, and the field has × and ✓ — icon-btn 32 with a hit target of 48, 16 apart
+  (F2, rename · phone), the field 238 of 334. ✓, the keyboard's Done and leaving the focus save it; × and back cancel it (SM11).
 
-## Мета
+## Meta
 
-- Мета — один факт, самый срочный, в цвете K4, одна форма в drawer 504 и в шторке 358. Подробности — в сводке подписки
-  K11.
-- По приоритету: «traffic ended» — danger; срок меньше 4 дней, «expires in 3 days» — danger; срок меньше недели,
+- The meta is one fact, the most urgent, in the K4 colour, one form in the drawer 504 and in the sheet 358. The detail is in the subscription
+  summary, K11.
+- By priority: «traffic ended» — danger; under 4 days left, «expires in 3 days» — danger; under a week left,
   «expires in 6 days» — warning-fg.
-- Дальше трафик: при расходе 70–100 % «17 of 20 GB» — warning-fg, иначе «2.3 of 30 GB» — muted-fg. Без данных подписки
-  (My own servers) — число серверов, muted-fg.
-- После «traffic ended» ничего нет: дата пополнения — в сводке K11. Разделителей нет: один факт в строке.
+- Then the traffic: at 70–100% used, «17 of 20 GB» — warning-fg, otherwise «2.3 of 30 GB» — muted-fg. With no subscription data
+  (My own servers) — the server count, muted-fg.
+- After «traffic ended» there is nothing: the reset date is in the K11 summary. No dividers: one fact in the row.

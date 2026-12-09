@@ -74,7 +74,7 @@ const DESKTOP_SIMPLE_BODY = 792;
 XP.specs.K13 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="tabs · Segmented tabs — общая вкладка: иконка и подпись, выбрана зелёная, под курсором surface2">
+      <Specimen caption="tabs · Segmented tabs — a shared tab: icon and label, the green one selected, surface2 under the pointer">
         <Stage padding={16}>
           <Segmented tabs options={[{ id: 'a', label: 'General', icon: 'settings' }, { id: 'b', label: 'Routing', icon: 'route' }, { id: 'c', label: 'About', icon: 'info' }]} selected="b" hover="c" />
         </Stage>
@@ -85,23 +85,23 @@ XP.specs.K13 = () => (
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption="tab strip · advanced — тело 1124, General активна, Routing под курсором">
+    <Specimen caption="tab strip · advanced — body 1124, General active, Routing under the pointer">
       <Stage width={DESKTOP_ADVANCED_BODY + 32}>
         <SettingsTabStrip active="general" hover="routing" clear />
       </Stage>
     </Specimen>
-    <Specimen caption="tab strip · simple — тело 824; Connection — только режим подключения (K15)">
+    <Specimen caption="tab strip · simple — body 824; Connection is only the connection mode (K15)">
       <Stage width={DESKTOP_SIMPLE_BODY + 32}>
         <SettingsTabStrip active="routing" clear />
       </Stage>
     </Specimen>
-    <Specimen caption="tab strip · подписи не помещаются целиком (simple с открытой панелью, тело 370–440) — только иконки, подпись в tooltip и aria-label">
+    <Specimen caption="tab strip · the labels do not fit whole (simple with a panel open, body 370–440) — icons only, the label in the tooltip and the aria-label">
       <Stage width={440 + 32}>
         <SettingsTabStrip active="routing" clear iconsOnly />
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="settings group · desktop — F19, строки 40: значение второй строкой, контрол с отступом 12 от края блока">
+      <Specimen caption="settings group · desktop — F19, rows of 40: the value on a second line, the control inset 12 from the block's edge">
         <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
           <SettingsGroup>
             <LanguageRow density="desktop" state="hover" />
@@ -110,7 +110,7 @@ XP.specs.K13 = () => (
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption="settings group · desktop, строки с описанием — 48, описание второй строкой, тоглер у правого отступа">
+    <Specimen caption="settings group · desktop, rows with a description — 48, the description on a second line, the toggle at the right inset">
       <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
         <SettingsGroup>
           <SettingsGroupRow density="desktop" icon="person_alert" label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
@@ -119,7 +119,7 @@ XP.specs.K13 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="settings group · phone — F19: строки секции в одном блоке, линии между ними; значение под подписью">
+      <Specimen caption="settings group · phone — F19: a section's rows in one block, lines between them; the value under the label">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <Section title="Connection">
             <SettingsGroup>
@@ -129,7 +129,7 @@ XP.specs.K13 = () => (
           </Section>
         </Stage>
       </Specimen>
-      <Specimen caption="settings group · phone · ru — подпись и описание переносятся, строка растёт">
+      <Specimen caption="settings group · phone · ru — the Russian label and description wrap, and the row grows">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <Section title="Подключение">
             <SettingsGroup>

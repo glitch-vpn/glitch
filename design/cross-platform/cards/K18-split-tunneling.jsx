@@ -170,7 +170,7 @@ XP.specs.K18 = () => (
           </div>
         ), 12, undefined)}
       </Specimen>
-      <Specimen caption="app row · desktop — снят / отмечен / hover / уже в Bypass VPN (тип правила proxy)">
+      <Specimen caption="app row · desktop — clear / checked / hover / already in Bypass VPN (rule type proxy)">
         <Stage platform="desktop" width={SET_DRAWER_BODY + 24} padding={12} style={SET_SURFACE}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <AppRow name="Telegram" id="telegram.exe" />
@@ -180,7 +180,7 @@ XP.specs.K18 = () => (
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Windows — запущенный процесс (путь режется с начала) / имя, которое держит группа / «Use curl.exe» и hover / Browse… и hover">
+      <Specimen caption="Windows — a running process (the path cut from the start) / a name the group holds / «Use curl.exe» and hover / Browse… and hover">
         <Stage platform="desktop" width={SET_DRAWER_BODY + 24} padding={12} style={SET_SURFACE}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <AppRow {...WINDOWS_RUNNING[4]} />
@@ -197,7 +197,7 @@ XP.specs.K18 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="тело дровера F12 · Windows 504 — Choose processes, Installed, первым имя, которое держит группа; футер «Browse…»">
+      <Specimen caption="the F12 drawer's body · Windows 504 — Choose processes, Installed, first a name the group holds; footer «Browse…»">
         <Stage platform="desktop" width={SET_DRAWER_BODY + 24} padding={12} style={SET_SURFACE}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <SplitTunnelingBody apps={[HELD_PROCESS, ...WINDOWS_APPS]} />
@@ -205,7 +205,7 @@ XP.specs.K18 = () => (
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Windows · Running — что запущено сейчас">
+      <Specimen caption="Windows · Running — what is running now">
         <Stage platform="desktop" width={SET_DRAWER_BODY + 24} padding={12} style={SET_SURFACE}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <SplitTunnelingBody source="running" />
@@ -213,7 +213,7 @@ XP.specs.K18 = () => (
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Windows · набрано curl.exe, установленного нет — «Use curl.exe»">
+      <Specimen caption="Windows · curl.exe typed, nothing installed — «Use curl.exe»">
         <Stage platform="desktop" width={SET_DRAWER_BODY + 24} padding={12} style={SET_SURFACE}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <SplitTunnelingBody search="curl.exe" apps={[]} offer="curl.exe" />
@@ -221,12 +221,12 @@ XP.specs.K18 = () => (
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="тело шторки F6 · Android 358 — Choose apps, без футера">
+      <Specimen caption="the F6 sheet's body · Android 358 — Choose apps, no footer">
         <Stage width={PHONE_COLUMN + 24} padding={12} style={SET_SURFACE}>
           <SplitTunnelingBody platform="android" />
         </Stage>
       </Specimen>
-      <Specimen caption="телефон · уже в Bypass VPN — тип proxy">
+      <Specimen caption="phone · already in Bypass VPN — type proxy">
         <Stage width={PHONE_COLUMN + 24} padding={12} style={SET_SURFACE}>
           <SplitTunnelingBody
             platform="android"

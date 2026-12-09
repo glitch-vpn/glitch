@@ -214,7 +214,7 @@ const SAMPLE_ROW = { name: 'Amsterdam 1', ping: 1200, protocol: { transport: 'vl
 XP.specs.K12 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="servers-table · 672 · после Auto — Favourites, затем My own servers и группы по порядку добавления; StreamGuard подключена">
+      <Specimen caption="servers-table · 672 · after Auto — Favourites, then My own servers and the groups in the order they were added; StreamGuard is connected">
         <Stage platform="desktop" width={672} padding={12} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <ServersToolbar />
           <ServersTableHead />
@@ -228,13 +228,13 @@ XP.specs.K12 = () => (
           rows={['default', 'hover', 'pressed', 'selected'].map((s) => specRow(s, <Stage padding={12}><AutoChip state={s} /></Stage>))}
         />
         <SpecGrid
-          columns={['шапка группы · 648']}
+          columns={['group header · 648']}
           labelWidth={80}
           rows={[
             specRow('Favourites', serverTableStage(<FavouritesGroup expanded={false} />)),
             specRow('Favourites · in use', serverTableStage(<FavouritesGroup expanded={false} chip="selected" />)),
-            specRow('Favourites · сервер выбран здесь', serverTableStage(<FavouritesGroup rows={FAVOURITE_TABLE_ROWS.slice(0, 2).map((r, i) => (i === 1 ? { ...r, selected: true } : r))} />)),
-            specRow('Favourites · пусто', serverTableStage(<FavouritesGroup empty />)),
+            specRow('Favourites · the server is selected here', serverTableStage(<FavouritesGroup rows={FAVOURITE_TABLE_ROWS.slice(0, 2).map((r, i) => (i === 1 ? { ...r, selected: true } : r))} />)),
+            specRow('Favourites · empty', serverTableStage(<FavouritesGroup empty />)),
             specRow('expanded', serverTableStage(<GroupHeader name="SecureNet Pro" count="30 servers" />)),
             specRow('collapsed', serverTableStage(<GroupHeader name="PrivacyLink" count="35 servers" expanded={false} />)),
             specRow('in use', serverTableStage(<GroupHeader name="StreamGuard VPN" count="50 servers" chip="selected" />)),
@@ -246,7 +246,7 @@ XP.specs.K12 = () => (
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={['строка · 32']}
+        columns={['row · 32']}
         labelWidth={96}
         rows={[
           ...TABLE_STATES.map((s) => specRow(s, serverTableStage(<TableRow {...SAMPLE_ROW} state={s} />))),
@@ -266,7 +266,7 @@ XP.specs.K12 = () => (
       />
     </div>
     <SpecGrid
-      columns={['шапка · ручка края']}
+      columns={['header · the edge handle']}
       labelWidth={96}
       rows={[
         specRow('rest', serverTableStage(<ServersTableHead />)),

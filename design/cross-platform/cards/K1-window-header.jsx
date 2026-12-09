@@ -206,26 +206,26 @@ function ScreenHeader({ title, actions }) {
 
 XP.specs.K1 = () => (
   <Spec>
-    <Specimen caption="win-header · simple — окно 744, 40">
+    <Specimen caption="win-header · simple — window 744, 40">
       <Stage width={SIMPLE_WINDOW}><WinHeader /></Stage>
     </Specimen>
-    <Specimen caption="win-header · advanced — окно 1180, та же шапка">
+    <Specimen caption="win-header · advanced — window 1180, the same header">
       <Stage width={1180}><WinHeader /></Stage>
     </Specimen>
-    <Specimen caption="win-header · blocked — под открытым диалогом F13">
+    <Specimen caption="win-header · blocked — under an open F13 dialog">
       <Stage width={SIMPLE_WINDOW}><WinHeader blocked /></Stage>
     </Specimen>
-    <Specimen caption="win-header · непрочитанное объявление — точка на колокольчике (K30)">
+    <Specimen caption="win-header · unread notice — a dot on the bell (K30)">
       <Stage width={SIMPLE_WINDOW}><WinHeader unread /></Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="top-bar-with-platform-header · mobile — 390 × 100">
         <Stage width={390}><MobileHeader /></Stage>
       </Specimen>
-      <Specimen caption="mobile · непрочитанное объявление (K30)">
+      <Specimen caption="mobile · unread notice (K30)">
         <Stage width={390}><MobileHeader unread /></Stage>
       </Specimen>
-      <Specimen caption="Logo Text — бокс 40">
+      <Specimen caption="Logo Text — box 40">
         <LogoText />
       </Specimen>
     </div>

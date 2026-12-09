@@ -127,21 +127,21 @@ const SAMPLE_ROWS = {
   slow: { flag: 'gb', name: 'London 4', state: 'done', ping: 1200, connect: 2610, passed: 6 },
   failed: { flag: 'tr', name: 'Istanbul 1', state: 'failed', failure: 'TLS handshake failed' },
 };
-const ROW_CAPTION = { waiting: 'ждёт', checking: 'проверяется', done: 'готов', partial: 'часть проверок', slow: 'высокий пинг', failed: 'не подключился' };
+const ROW_CAPTION = { waiting: 'waiting', checking: 'being checked', done: 'ready', partial: 'some checks', slow: 'a high ping', failed: 'did not connect' };
 
 XP.specs.K27 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={[`строка · drawer ${DRAWER_INNER}`, `строка · шторка ${SHEET_INNER}`]}
+        columns={[`row · drawer ${DRAWER_INNER}`, `row · sheet ${SHEET_INNER}`]}
         labelWidth={120}
         rows={[
-          { label: 'шапка', cells: [desktopSupportStage(DRAWER_INNER + 24, <DiagnosticsListHead />, 12), supportStage(SHEET_INNER + 24, <DiagnosticsListHead />, 12)] },
+          { label: 'header', cells: [desktopSupportStage(DRAWER_INNER + 24, <DiagnosticsListHead />, 12), supportStage(SHEET_INNER + 24, <DiagnosticsListHead />, 12)] },
           ...Object.keys(SAMPLE_ROWS).map((k) => ({
             label: ROW_CAPTION[k],
             cells: [desktopSupportStage(DRAWER_INNER + 24, <DiagnosticServerRow {...SAMPLE_ROWS[k]} />, 12), supportStage(SHEET_INNER + 24, <DiagnosticServerRow {...SAMPLE_ROWS[k]} />, 12)],
           })),
-          { label: 'прогресс', cells: [desktopSupportStage(DRAWER_INNER + 24, <DiagnosticsProgress done={12} total={30} />, 12), supportStage(SHEET_INNER + 24, <DiagnosticsProgress done={12} total={30} />, 12)] },
+          { label: 'progress', cells: [desktopSupportStage(DRAWER_INNER + 24, <DiagnosticsProgress done={12} total={30} />, 12), supportStage(SHEET_INNER + 24, <DiagnosticsProgress done={12} total={30} />, 12)] },
         ]}
       />
     </div>

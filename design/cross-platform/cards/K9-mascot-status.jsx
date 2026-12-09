@@ -89,13 +89,13 @@ const K9_STATES = ['collecting', 'disconnected', 'connecting', 'connected', 'rec
 
 // Connect, on every look, taking the pointer, a press and the focus while it connects, with K9 under it: a tap there
 // stops the attempt. Each look answers as it does in its other states; the mascot keeps its loader under F4's hover.
-const STOP_COLUMNS = ['в покое', 'курсор · desktop', 'нажатие · телефон', 'фокус клавиатуры · desktop', 'фокус D-pad · TV'];
+const STOP_COLUMNS = ['at rest', 'pointer · desktop', 'press · phone', 'keyboard focus · desktop', 'D-pad focus · TV'];
 const STOP_ROWS = [
   { label: 'Glitch Dog', state: 'connecting' },
-  { label: 'Glitch Dog · Меньше анимации', state: 'connecting', still: true },
-  { label: 'Glitch Dog · переподключение', state: 'reconnecting' },
+  { label: 'Glitch Dog · Reduce motion', state: 'connecting', still: true },
+  { label: 'Glitch Dog · reconnecting', state: 'reconnecting' },
   { label: 'Power Comet', state: 'connecting', comet: true },
-  { label: 'Power Comet · Меньше анимации', state: 'connecting', comet: true, still: true },
+  { label: 'Power Comet · Reduce motion', state: 'connecting', comet: true, still: true },
 ];
 
 function StopLook({ row, children }) {
@@ -148,13 +148,13 @@ function PlayStopRow() {
 // What a screen reader hears for Connect while it connects, on every look, and what the visor or the glyph shows under
 // the pointer, a press or the focus. The label is the action, as in the other states; the status line, a polite live region, says the state.
 const STOP_SPEECH = [
-  ['Glitch Dog', 'connecting', 'лоадер, hover F4: рамка переливается', 'Cancel connection', 'Отменить подключение'],
-  ['Glitch Dog', 'reconnecting', 'лоадер, hover F4: рамка переливается', 'Disconnect', 'Отключить'],
-  ['Power Comet', 'connecting', 'знак питания, контур шире на 2', 'Cancel connection', 'Отменить подключение'],
-  ['Power Comet', 'reconnecting', 'знак питания, контур шире на 2', 'Disconnect', 'Отключить'],
-  ['Play', 'connecting', 'stop, контур шире на 1 (курсор) или 2 (нажатие)', 'Cancel connection', 'Отменить подключение'],
+  ['Glitch Dog', 'connecting', 'loader, F4 hover: the frame shifts colour', 'Cancel connection', 'Отменить подключение'],
+  ['Glitch Dog', 'reconnecting', 'loader, F4 hover: the frame shifts colour', 'Disconnect', 'Отключить'],
+  ['Power Comet', 'connecting', 'the power glyph, the outline 2 wider', 'Cancel connection', 'Отменить подключение'],
+  ['Power Comet', 'reconnecting', 'the power glyph, the outline 2 wider', 'Disconnect', 'Отключить'],
+  ['Play', 'connecting', 'stop, the outline 1 wider (pointer) or 2 (press)', 'Cancel connection', 'Отменить подключение'],
   ['Play', 'reconnecting', 'stop', 'Disconnect', 'Отключить'],
-  ['все виды', 'disconnecting', 'не нажимается, ничего не меняется', 'Disconnecting, unavailable', 'Отключение, недоступна'],
+  ['every look', 'disconnecting', 'does not press, nothing changes', 'Disconnecting, unavailable', 'Отключение, недоступна'],
 ];
 
 function StopSpeechTable() {
@@ -162,7 +162,7 @@ function StopSpeechTable() {
   const note = { font: "400 12px/16px 'Fira Sans', sans-serif", color: 'var(--strong-muted)' };
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '120px 112px 320px 224px 224px', gap: '8px 24px', alignItems: 'baseline' }}>
-      {['вид', 'состояние', 'под курсором, нажатием, фокусом', 'метка EN (и подсказка курсора)', 'метка RU'].map((h) => (
+      {['look', 'state', 'under pointer, press, focus', 'EN label (and the pointer tip)', 'RU label'].map((h) => (
         <span key={h} style={SPEC_HEAD}>
           {h}
         </span>
@@ -183,7 +183,7 @@ function StopSpeechTable() {
 function ConnectStopsSpecimens() {
   return (
     <>
-      <span style={SPEC_HEAD}>Connect во время подключения — курсор, нажатие и фокус на каждом виде; тап (OK на TV) останавливает попытку (B-0610, одобрено 2026-12-03)</span>
+      <span style={SPEC_HEAD}>Connect while connecting — pointer, press and focus on every look; a tap (OK on TV) stops the attempt (B-0610, approved 2026-12-03)</span>
       <SpecGrid
         columns={STOP_COLUMNS}
         labelWidth={128}
@@ -194,7 +194,7 @@ function ConnectStopsSpecimens() {
           { label: 'Play (K42)', cells: PlayStopRow() },
         ]}
       />
-      <span style={SPEC_HEAD}>Что слышит экранный диктор — метка Connect во время подключения</span>
+      <span style={SPEC_HEAD}>What the screen reader hears — the Connect label while connecting</span>
       <StopSpeechTable />
     </>
   );
@@ -211,7 +211,7 @@ XP.specs.K9 = () => (
       rows={[
         { label: 'desktop simple', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus state={s} /></Stage>) },
         { label: 'mobile', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus layout="mobile" state={s} /></Stage>) },
-        { label: 'Auto, узел не назван', cells: K9_STATES.map((s) => (s === 'connecting' || s === 'connected' ? <Stage padding="16px 24px"><ConnectionStatus state={s} location={BALANCING} /></Stage> : null)) },
+        { label: 'Auto, no node named', cells: K9_STATES.map((s) => (s === 'connecting' || s === 'connected' ? <Stage padding="16px 24px"><ConnectionStatus state={s} location={BALANCING} /></Stage> : null)) },
         { label: 'mobile, Proxy', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus layout="mobile" state={s} mode="proxy" /></Stage>) },
         { label: 'desktop, System proxy', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus state={s} mode="system" /></Stage>) },
       ]}

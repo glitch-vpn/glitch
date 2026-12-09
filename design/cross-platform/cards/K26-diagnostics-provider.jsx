@@ -88,7 +88,7 @@ function DiagnosticsProviderStep({ selected = 'Example VPN', addresses = 'collap
 XP.specs.K26 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`шаг 1 · тело drawer ${DRAWER_INNER} · выбран Example VPN, адреса свёрнуты`}>
+      <Specimen caption={`step 1 · drawer body ${DRAWER_INNER} · Example VPN selected, the addresses collapsed`}>
         {desktopSupportStage(DRAWER_INNER + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <StepSegments step={1} steps={DIAGNOSTICS_STEPS} />
@@ -98,17 +98,17 @@ XP.specs.K26 = () => (
         ))}
       </Specimen>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <Specimen caption={`Check addresses · раскрыта · drawer ${DRAWER_INNER}`}>
+        <Specimen caption={`Check addresses · open · drawer ${DRAWER_INNER}`}>
           {desktopSupportStage(DRAWER_INNER + 32, <CheckAddressesSection expanded />)}
         </Specimen>
-        <Specimen caption={`Check addresses · свёрнута · шторка ${SHEET_INNER}`}>
+        <Specimen caption={`Check addresses · collapsed · sheet ${SHEET_INNER}`}>
           {supportStage(SHEET_INNER + 32, <CheckAddressesSection compact />)}
         </Specimen>
       </div>
-      <Specimen caption={`Check addresses · раскрыта · шторка ${SHEET_INNER} · адрес с ошибкой`}>
+      <Specimen caption={`Check addresses · open · sheet ${SHEET_INNER} · an address with an error`}>
         {supportStage(SHEET_INNER + 32, <CheckAddressesSection expanded compact invalid={INVALID_CHECK_ADDRESS} />)}
       </Specimen>
-      <Specimen caption={`Check addresses · правка · шторка ${SHEET_INNER} · адрес Microsoft только что удалён, тост`}>
+      <Specimen caption={`Check addresses · editing · sheet ${SHEET_INNER} · the Microsoft address just removed, a toast`}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
           <UndoToast title={ADDRESS_REMOVED} width={MOBILE_TOAST_WIDTH} />
           {supportStage(SHEET_INNER + 32, <CheckAddressesSection expanded compact editing addresses={CHECK_ADDRESSES_AFTER_REMOVAL} invalid={INVALID_CHECK_ADDRESS} />)}

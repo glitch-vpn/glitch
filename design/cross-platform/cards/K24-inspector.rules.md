@@ -1,100 +1,120 @@
-# K24 · Routing Inspector — правила под карточкой
+# K24 · Routing Inspector — rules under the card
 
-## Инспектор
+## The inspector
 
-- Инспектор пишет, пока идёт запись, которую человек начал сам (B-0577): 5 минут, и в фоне тоже, в буфер последних 2000
-  маршрутов. Открыт экран или нет, не важно; запись, её время и буфер — ниже, в блоке «Запись».
-- Тулбар — та же полоса 48, что у логов, без уровня: уровень управляет логами, а не инспектором. На месте уровня —
-  вкладки исходов (ниже), затем поиск F2 compact «Search hosts», на месте паузы — запись (оставшееся время и Stop, или
-  число записей и Start recording), Clear, Share — Share открывает K31. Clear и Share стоят там же, где у логов.
+- The inspector writes while a recording the person started is running (B-0577): 5 minutes, and in the background
+  too, into a buffer of the last 2000 routes. Whether the screen is open does not matter. The recording, its time
+  and the buffer are below, in «Recording».
+- The toolbar is the same strip of 48 as the logs, with no level: the level drives the logs, not the inspector.
+  In the level's place — the outcome tabs (below), then an F2 compact search «Search hosts». In the pause's place
+  — the recording (the time left and Stop, or the record count and Start recording), Clear, Share. Share opens
+  K31. Clear and Share stand where they do for the logs.
 
-## Вкладки исходов
+## Outcome tabs
 
-- Вкладки «All | direct | proxy | reject» оставляют в списке записи одного исхода; по умолчанию All, не запоминается.
-  Это Segmented K14 высотой 32 — высота контролов тулбара — с вкладками одной ширины 72, в начале полосы, перед поиском;
-  на телефоне — своя строка во всю колонку над поиском. Подписи перед ними нет: слова те же, что в колонке Outbound.
-  Фильтр и поиск действуют вместе.
-- Слова исходов — как их пишет движок, в нижнем регистре, не переводятся; «All» — слово продукта, с заглавной и
-  переводится, как «All» фильтра правил. Вкладка reject — слово исхода K16, хотя Xray-Core пишет тег block.
-- Цвет — как у уровня логов K23: выбранная вкладка — зелёный K14 (accent-bg-green, слово accent-green), остальные
-  strong-muted, своих цветов у вариантов нет. Это выбор того, что показать, а не выхода: окраска сегментов K16 говорит
-  «направить трафик сюда», а у All цвета нет вовсе; цвет исхода остаётся у записей под вкладками.
-- Под какую вкладку попадает запись: block и отклонённое — reject; direct — direct; всё, что уходит через сервер, —
-  proxy: теги proxy, proxy-2 и маршрут, ушедший на названный сервер, группу или цепочку (исход server, K16). Под
-  proxy такая запись пишется как везде — именем цели в fg со знаком.
-- Пусто — шапка таблицы стоит, под ней одна строка: буфер пуст (до первой записи или после Clear) — «Nothing recorded»,
-  вкладка или поиск не оставили ни одного маршрута — «No routes» body muted-fg на отступе текста строк (16; на телефоне
-  12, строка 48), без иллюстрации — как пустой список K16 «No rules» и K30 «No notifications» (ЧЕРНОВИК).
+- The tabs «All | direct | proxy | reject» keep one outcome's records in the list. The default is All, and it is
+  not remembered. This is a K14 segmented control at height 32 — the toolbar controls' height — with tabs of one
+  width, 72, at the start of the strip, before the search. On the phone, its own row at the full column, above the
+  search. There is no label in front of them: the words are the same as in the Outbound column. The filter and the
+  search act together.
+- The outcome words are as the engine writes them, in lower case, and they are not translated. «All» is a product
+  word, capitalised, and it is translated, like the rules filter's «All». The reject tab is K16's outcome word,
+  though Xray-Core writes the tag block.
+- The colour is as a K23 log level: the selected tab is K14 green (accent-bg-green, the word accent-green), the
+  others strong-muted, and the variants have no colours of their own. This chooses what to show, not where traffic
+  goes: colouring the K16 segments says «send traffic here», and All has no colour at all. The outcome's colour
+  stays on the records under the tabs.
+- Which tab a record falls under: block and a rejection — reject; direct — direct; everything that leaves through
+  a server — proxy: the tags proxy and proxy-2, and a route that went to a named server, group or chain (the
+  server outcome, K16). Under proxy such a record is written as everywhere else — the target's name in fg with its
+  mark.
+- Empty — the table's head stays, and under it one row. An empty buffer (before the first recording, or after
+  Clear) — «Nothing recorded». A tab or a search that left no route — «No routes» in body muted-fg, at the rows'
+  text inset (16; on the phone 12, the row 48), with no illustration — like K16's empty list «No rules» and K30's
+  «No notifications» (DRAFT).
 
-## Таблица
+## The table
 
-- Шапка overline, ширины по умолчанию: Time 88 · Net 32 · Host 152 · Source 136 · Inbound 64 · Outbound 160 · Rule —
-  остаток, не меньше 120: рядом с колонкой деталей (таблица 780) ему уступают Host и Source, до 120 каждая, и Outbound, до
-  128; gap 8. Outbound 160 — по ревью человека (q73, B-0632, предложение): имя сервера после флага целиком. Строка 32, padding 0
-  16, радиус 12, code-s одной строкой с многоточием: время и сеть muted-fg, host:port strong-muted, источник и inbound
-  fg, выход — тег ядра (proxy, proxy-2, direct, block) в цвете K16: proxy accent-green, direct accent-blue, block и
-  отклонённое accent-pink; правило fg.
-- Маршрут, ушедший на названный сервер, группу или цепочку (исход правила server, K16), пишется именем цели в fg со
-  знаком, как в выборе Route to: сервер — флаг 16×12 и имя, группа — vpn_lock 12 и «<Провайдер> Auto», цепочка — серверы
-  флагом и именем через arrow_forward 12 muted, из трёх — первый → … → последний (средний в деталях K25); части через 4,
-  одной строкой с многоточием (F7). Не в цветах proxy, direct и block: цвет выхода говорит, куда ушёл трафик вообще, а
-  имя — куда именно.
-- Колонка Rule есть, только пока движок сообщает правило — Mihomo. На Xray-Core её нет, остаток берёт Host (Source
-  по умолчанию 136). Hover — surface, выбранная — заливка surface3 без кольца, высота не меняется.
+- An overline head, default widths: Time 88 · Net 32 · Host 152 · Source 136 · Inbound 64 · Outbound 160 · Rule —
+  the rest, no less than 120. Beside the details column (the table at 780) Host and Source yield to it, down to
+  120 each, and Outbound, down to 128. Gap 8. Outbound 160 — from the person's review (q73, B-0632, a proposal):
+  the server's name after the flag, whole. A row of 32, padding 0 16, radius 12, code-s on one line with an
+  ellipsis: the time and the network in muted-fg, host:port strong-muted, the source and the inbound fg, the
+  outcome the core's tag (proxy, proxy-2, direct, block) in K16's colour: proxy accent-green, direct accent-blue,
+  block and a rejection accent-pink; the rule fg.
+- A route that went to a named server, group or chain (a rule's server outcome, K16) is written as the target's
+  name in fg with its mark, as in the Route to choice: a server — a flag 16×12 and the name; a group — vpn_lock 12
+  and «<Provider> Auto»; a chain — the servers as flag and name with arrow_forward 12 muted between them, and of
+  three — the first → … → the last (the middle one in the K25 details). The parts 4 apart, on one line with an
+  ellipsis (F7). Not in the colours of proxy, direct and block: the outcome's colour says where the traffic went
+  in general, and the name says where exactly.
+- The Rule column is there only while the engine reports a rule — Mihomo. On Xray-Core it is absent, and Host
+  takes the rest (Source stays 136 by default). Hover — surface. Selected — a surface3 fill with no ring, and the
+  height does not change.
 
-## Ширина колонок (approved 2026-12-02 B-0632)
+## Column widths (approved 2026-12-02 B-0632)
 
-- Ширину колонки человек задаёт сам, в обоих окнах, тем же механизмом и видом, что у таблицы серверов (K5, K12,
-  B-0436): край тянут в шапке; ручка — волосок 1 × 12 по центру линии шапки в зоне 24, border, под курсором muted-fg,
-  при перетаскивании fg, курсор col-resize; двойной щелчок возвращает колонке ширину по умолчанию.
-- Ручка стоит в каждом зазоре правее Host. Колонка, что берёт остаток, — Rule, без правила Host — своего края не имеет
-  и отдаёт ширину: на Mihomo край справа от Host, Source, Inbound и Outbound тянет эту колонку (вправо — шире, Rule
-  уже); на Xray-Core край слева от Source, Inbound и Outbound (влево — шире, Host уже), как у K12, где отдаёт Server.
-  Time и Net держат ширину своего содержимого (время в 12 знаков, слово сети) и края не имеют. Зазор у таблицы 8, а
-  зона ручки та же 24: она заходит на 8 в шапку обеих колонок.
-- Минимумы — метка шапки и короткое значение целы: Host, Source и Rule 120, Inbound 64 (INBOUND), Outbound 80 (OUTBOUND,
-  тег proxy-2). Колонка шире остатка не растёт, таблица вбок не прокручивается.
-- Ширины хранятся на устройстве между запусками, в пикселях макета, не зависят от масштаба интерфейса — как у таблицы
-  серверов (там app_settings.servers_table_column_widths). Свой ключ: app_settings.inspector_column_widths — одна
-  ширина на колонку для обоих окон: заданная в одном окне стоит и в другом. Где заданные ширины в таблицу не входят
-  (simple-окно, колонка деталей), колонка-остаток стоит на минимуме, а заданные уступают справа налево до своих
-  минимумов; сохранённое не меняется, и в широком окне они возвращаются. Колонки, которых в simple-окне нет (Source,
-  Inbound), хранят свою ширину для окна Table.
-- Отвергнуто: ширины отдельно для каждого окна (два ключа) — одна колонка в двух окнах с разной шириной, и человеку
-  настраивать её дважды; ручка во всю высоту таблицы, как в DevTools — K12 держит ручку в шапке, и одна таблица не
-  получает второго вида края.
+- The person sets a column's width, in both windows, by the same mechanism and the same look as the servers table
+  (K5, K12, B-0436): the edge is dragged in the head. The handle is a hairline of 1 × 12 centred on the head's
+  line, in a zone of 24, border, muted-fg under the pointer, fg while dragging, cursor col-resize. A double click
+  puts the column's default width back.
+- A handle stands in every gap to the right of Host. The column that takes the rest — Rule, and with no rule,
+  Host — has no edge of its own and gives the width away. On Mihomo the edge to the right of Host, Source, Inbound
+  and Outbound drags that column (to the right — wider, Rule narrower). On Xray-Core the edge to the left of
+  Source, Inbound and Outbound (to the left — wider, Host narrower), as in K12, where Server gives the width away.
+  Time and Net keep the width of their content (a time of 12 characters, the network's word) and have no edge. The
+  table's gap is 8, and the handle's zone is the same 24: it reaches 8 into both columns' heads.
+- The minimums keep the head's label and a short value whole: Host, Source and Rule 120, Inbound 64 (INBOUND),
+  Outbound 80 (OUTBOUND, the tag proxy-2). A column does not grow past the rest, and the table does not scroll
+  sideways.
+- The widths are kept on the device between launches, in layout pixels, and they do not depend on the interface
+  scale — as for the servers table (there, app_settings.servers_table_column_widths). Its own key:
+  app_settings.inspector_column_widths — one width per column for both windows. A width set in one window stands
+  in the other. Where the set widths do not fit the table (the simple window, the details column), the rest
+  column sits at its minimum, and the set ones yield from right to left down to their minimums. What was saved
+  does not change, and in a wide window they return. Columns the simple window does not have (Source, Inbound)
+  keep their width for the Table window.
+- Rejected: widths separately for each window (two keys) — one column in two windows at different widths, and the
+  person would set it twice. A handle the full height of the table, as in DevTools — K12 keeps the handle in the
+  head, and one table does not get a second kind of edge.
 
-## Simple-окно (approved 2026-12-02 B-0632)
+## The simple window (approved 2026-12-02 B-0632)
 
-- Info в simple-окне — тело 688, полоса K22 в две строки (её правила), вкладки K13, тулбар — утверждённый «Короткий
-  тулбар desktop» (K24, B-0577) в обоих шагах: при 640 поиску в одной строке нет и 248, и первой строке тесно для
-  Clear со словом, поэтому вкладки, запись, Clear icon-btn и Share — первая строка, поиск — вторая во всю ширину
-  (IS1, IS2).
-- Таблица оставляет Time 88 · Net 32 · Host · Outbound · Rule. По умолчанию при 688: Host 168, Outbound 160, Rule —
-  остаток, 160. Outbound 160 держит имя сервера после флага целиком («Amsterdam 1 Amsterdam 2» — 150; группа «Example VPN
-  Auto» — 140); цепочка и длинное имя по-прежнему кончаются многоточием, целиком — в деталях. Без правила (Xray-Core)
-  Host берёт весь остаток (328). Source и Inbound — в деталях K25.
-- Место Outbound (ревью человека, q73: «под outbound нехватает места») отдают поровну Host и Rule — по 12 от прежних 180:
-  168 — около 23 знаков code-s, «registry.npmjs.org:443» целиком; 160 у Rule — около 22, «GeoSite category-ru» и
-  «Domain netflix.com» целиком, «Domain bank.example.com» теряет последний знак. Хост и правило — длинные значения,
-  которые и так кончаются многоточием и целиком стоят в деталях, а имя сервера — то, ради чего читают Outbound.
-  Отвергнуто: отдать место из Time или Net — время в 12 знаков целиком нужно 88, Net и так 32; вернуть Outbound
-  128 и полагаться на перетаскивание края — по умолчанию имя сервера снова режется. Это поля строки телефона K24 (host, время, сеть, выход),
-  которые та уже несёт без Source и Inbound, плюс правило, где движок его сообщает; так же TV отдаёт колонку Component
-  логов (K35, TV32).
-- Почему уходят Source и Inbound: Source — адрес и порт клиента на этом же устройстве, в строках отличается почти одним
-  портом; Inbound почти всегда tun. Оба нужны, когда читают один маршрут, а не когда пробегают список глазами, и оба
-  стоят в деталях. Time и Net остаются: время — порядок записи и связь с логами, сеть — 32 и отличает udp (QUIC).
-- Клик по маршруту открывает детали K25 в дровере F12 над страницей, не колонкой рядом (правила K25, «Simple-окно»).
-- Отвергнуто: строки телефона в две линии во всю ширину, как в планшете (K36) — вдвое меньше маршрутов на экране у
-  окна с мышью, где строка 32 — плотность десктопа, а в 640 им ещё и пусто справа; горизонтальная прокрутка таблицы
-  со всеми колонками — в Info ничего не прокручивается вбок (K23); убрать Net или Time вместо Source — выигрыш 32 или
-  88 при потере порядка или QUIC, а Source в строке всё равно почти не различается.
+- Info in the simple window — a body of 688, the K22 strip on two lines (its rules), the K13 tabs, the toolbar —
+  the approved «short desktop toolbar» (K24, B-0577) at both steps. At 640 the search has not even 248 on one
+  line, and the first line is tight for Clear with its word, so the tabs, the recording, Clear as an icon-btn and
+  Share are the first line, and the search is the second at the full width (IS1, IS2).
+- The table keeps Time 88 · Net 32 · Host · Outbound · Rule. By default at 688: Host 168, Outbound 160, Rule the
+  rest, 160. Outbound 160 holds the server's name after the flag, whole («Amsterdam 1 Amsterdam 2» — 150; a group
+  «Example VPN Auto» — 140). A chain and a long name still end in an ellipsis, and they are whole in the details.
+  With no rule (Xray-Core) Host takes the whole rest (328). Source and Inbound are in the K25 details.
+- Outbound's room (the person's review, q73: «not enough room under outbound») is given equally to Host and Rule —
+  12 each from the former 180. 168 is about 23 code-s characters, «registry.npmjs.org:443» whole. 160 for Rule is
+  about 22, «GeoSite category-ru» and «Domain netflix.com» whole, and «Domain bank.example.com» loses its last
+  character. The host and the rule are long values that already end in an ellipsis and stand whole in the details,
+  and the server's name is what Outbound is read for. Rejected: taking the room from Time or Net — a time of 12
+  characters needs 88 whole, and Net is already 32. Putting Outbound back to 128 and relying on dragging the edge
+  — by default the server's name is cut again. These are the fields of K24's phone row (host, time, network,
+  outcome), which that row already carries without Source and Inbound, plus the rule where the engine reports it.
+  TV gives away the logs' Component column the same way (K35, TV32).
+- Why Source and Inbound go: Source is the client's address and port on this same device, and across the rows it
+  differs by little more than the port. Inbound is almost always tun. Both are needed when one route is read, not
+  when the list is scanned, and both stand in the details. Time and Net stay: the time is the recording's order
+  and the link to the logs, and the network is 32 and tells udp (QUIC) apart.
+- A click on a route opens the K25 details in an F12 drawer over the page, not in a column beside it (K25's rules,
+  «The simple window»).
+- Rejected: the phone's two-line rows at the full width, as on a tablet (K36) — half as many routes on screen in a
+  window with a mouse, where a row of 32 is the desktop's density, and at 640 they would also sit empty on the
+  right. Horizontal scrolling of the table with every column — nothing in Info scrolls sideways (K23). Dropping
+  Net or Time instead of Source — a gain of 32 or 88 at the cost of the order or of QUIC, and Source in the row
+  still barely differs.
 
-## Телефон
+## Phone
 
-- Экран Routing Inspector — свой, с шапкой ← (K21); Clear и Share — icon-btn 32 в шапке, на тех же местах у правого
-  края, что у Logs (паузы нет: её место — запись). Тулбар через 12, как у Logs: строка записи, вкладки исходов во всю
-  колонку, под ними поиск F2 compact на своей строке во всю колонку.
-- Строка 48, padding 8 12, радиус 12, две строки code-s: host:port fg с многоточием, под ним время и сеть muted-fg и
-  выход в своём цвете или имя цели со знаком, как в таблице, — слоты через 8; имя цели уступает место первым.
+- The Routing Inspector screen is its own, with a ← header (K21). Clear and Share are icon-btns of 32 in the
+  header, in the same places at the right edge as for Logs (there is no pause: its place is the recording). The
+  toolbar is 12 below, as for Logs: the recording's row, the outcome tabs at the full column, and under them an
+  F2 compact search on its own row at the full column.
+- A row of 48, padding 8 12, radius 12, two lines of code-s: host:port fg with an ellipsis, and under it the time
+  and the network in muted-fg and the outcome in its colour, or the target's name with its mark, as in the table.
+  The slots are 8 apart. The target's name yields first.

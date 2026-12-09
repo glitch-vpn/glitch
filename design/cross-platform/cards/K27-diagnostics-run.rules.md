@@ -1,31 +1,31 @@
-# K27 · Диагностика, шаг 2 — правила под карточкой
+# K27 · Diagnostics, step 2 — rules under the card
 
-## Прогон
+## The run
 
-- Шаг 2: под индикатором строка прогресса «12 of 30 servers» body-s muted-fg — без своей полосы, полоса здесь только у
-  индикатора шагов. Ниже шапка и серверы провайдера, по одной строке; список прокручивается сам, прогресс стоит.
-- Серверы проверяются по очереди: у каждого пинг без подключения (measurePings), затем через relay на этом сервере
-  (openRelay) — каждый адрес проверки. Подключение пользователя остаётся как есть: прогон его не трогает. Список держит
-  в виду сервер, который проверяется; срез сверху — между строками.
-- Внизу F1 secondary «Stop» во всю ширину: прогон кончается сразу, relay закрывается, мастер переходит на шаг 3 с тем,
-  что собрано. × и Esc во время прогона (на телефоне — свайп и «назад», × у шторки нет) делают то же: останавливают
-  прогон и ведут на шаг 3, мастер не закрывается — собранное не теряется. В фоне прогон не идёт.
+- Step 2: under the indicator, a progress line «12 of 30 servers», body-s muted-fg — no bar of its own, the only bar here is the
+  step indicator's. Below, the header and the provider's servers, one row each; the list scrolls on its own, and the progress stays.
+- The servers are checked in turn: each gets a ping with no connection (measurePings), then, through a relay on that server
+  (openRelay), each check address. The user's connection stays as it is: the run does not touch it. The list keeps
+  in view the server being checked; the cut at the top falls between rows.
+- At the bottom, F1 secondary «Stop», full width: the run ends at once, the relay closes, and the wizard goes to step 3 with what
+  was collected. × and Esc during a run (on the phone, a swipe and back; the sheet has no ×) do the same: they stop the
+  run and go to step 3, and the wizard does not close — what was collected is not lost. A run does not continue in the background.
 
-## Строка
+## The row
 
-- Строка 32 — сетка 32 десктопа, padding 0 12, радиус 12, без кольца и зебры: флаг 16, через 8 имя body fg в одну строку
-  с многоточием, затем состояние.
-- Шапка 24: overline muted-fg SERVER, PING, CONNECT, CHECKS, линия border снизу; колонки 56, 72, 56 через 12, числа по
-  правому краю.
-- CONNECT — время до ответа на первую проверку через сервер: первое соединение через него, рукопожатие включено.
-- Waiting — body-s muted-fg. Проверяется — лоадер F1. Готов — пинг K8 в цвете уровня, Connect code-s с ms в muted-fg,
-  пройденные проверки «6/6» — все в accent-green, часть («4/6») в accent-yellow. Не подключился — причина body-s danger
-  словами приложения: diagnostics.failure.* («TLS handshake failed», «Connection refused»), тайм-аут —
-  addConfig.failure.timeout («Timed out»). Не-результат занимает все три колонки от правого края.
-- Пинг не измерился, а проверки через сервер ответили: сервер готов, под PING «n/a» в danger (ping.unavailable), как K8
-  пишет неизмеренный пинг; Connect и проверки — как у любого готового. В сводке K28 он среди отвечающих.
+- A row of 32 — the desktop's 32 grid, padding 0 12, radius 12, no ring and no zebra: a flag of 16, then 8 the name, body fg, one line
+  with an ellipsis, then the state.
+- A header of 24: overline muted-fg SERVER, PING, CONNECT, CHECKS, a border line along the bottom; columns 56, 72, 56, 12 apart, the numbers on
+  the right edge.
+- CONNECT is the time until the answer to the first check through the server: the first connection through it, the handshake included.
+- Waiting — body-s muted-fg. Being checked — an F1 loader. Ready — the K8 ping in the level's colour, Connect in code-s with ms in muted-fg,
+  the checks passed «6/6» — all of them in accent-green, a part («4/6») in accent-yellow. It did not connect — the reason, body-s danger,
+  in the app's words: diagnostics.failure.* («TLS handshake failed», «Connection refused»), a timeout —
+  addConfig.failure.timeout («Timed out»). A non-result takes all three columns from the right edge.
+- The ping was not measured, and the checks through the server answered: the server is ready, and under PING «n/a» in danger (ping.unavailable), as K8
+  writes an unmeasured ping; Connect and the checks are as for any ready server. In the K28 summary it is among the ones that answered.
 
-## Что уходит наружу
+## What leaves the device
 
-- Проверки идут только через проверяемый сервер: напрямую ни один адрес не запрашивается.
-- Результаты копятся в отчёте на устройстве; наружу его отправляет только сам пользователь — Save или Share на шаге 3.
+- Checks go only through the server being checked: no address is requested directly.
+- The results collect in a report on the device; only the user sends it out — Save or Share on step 3.

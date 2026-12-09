@@ -283,22 +283,22 @@ function LicencesSheet({ open = null, scrolledTo = null }) {
 XP.specs.K20 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="About · desktop — версии приложения, ядра (Core — ЧЕРНОВИК) и движков, под ними Support и Open-source licences">
+      <Specimen caption="About · desktop — the app, the core (Core — DRAFT) and the engines, and under them Support and Open-source licences">
         {desktopStageFor(STAGE_SIMPLE, <AboutTab />, 24)}
       </Specimen>
-      <Specimen caption="Core скопирован — copy → check; Mihomo версию не сообщил">
+      <Specimen caption="Core copied — copy → check; Mihomo reported no version">
         {desktopStageFor(STAGE_SIMPLE, <VersionsList copied="Core" versions={[...VERSIONS.slice(0, 3), { name: 'Mihomo' }]} />, 24)}
       </Specimen>
-      <Specimen caption="старое ядро своего тега не сообщает — строки Core нет, а не «—»">
+      <Specimen caption="an old core reports no tag of its own — no Core row, rather than «—»">
         {desktopStageFor(STAGE_SIMPLE, <VersionsList versions={WITHOUT_CORE} />, 24)}
       </Specimen>
-      <Specimen caption="ABOUT · телефон — версии, Support и Open-source licences, группы F19">
+      <Specimen caption="ABOUT · phone — the versions, Support and Open-source licences, F19 groups">
         {stageFor(PHONE_COLUMN + 32, <AboutPhone />)}
       </Specimen>
-      <Specimen caption="Open-source licences · тело дровера F12 (504): строка о совместной работе, группы — начало списка">
+      <Specimen caption="Open-source licences · the F12 drawer body (504): the line about the work as a whole, the groups — the start of the list">
         {desktopStageFor(SET_DRAWER_BODY + 32, <div style={{ height: 520, overflow: 'hidden' }}><LicencesList density="desktop" platform="windows" /></div>, 16)}
       </Specimen>
-      <Specimen caption="Текст одной лицензии — следующий шаг того же контейнера (Mihomo, GPL-3.0)">
+      <Specimen caption="One licence's text — the next step of the same container (Mihomo, GPL-3.0)">
         {desktopStageFor(SET_DRAWER_BODY + 32, <div style={{ height: 520, overflow: 'hidden' }}><LicenceText /></div>, 16)}
       </Specimen>
     </div>

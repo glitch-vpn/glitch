@@ -98,7 +98,7 @@ function InspectorToolbar({ filter = 'all', filterHover = null, query, phone = f
   );
 }
 
-// The search's least width on the desktop's one line: F2's 200 of text (its «Ширина и перенос») and the field's 48
+// The search's least width on the desktop's one line: F2's 200 of text (its «Width and wrapping») and the field's 48
 // around it — the padding 12 at each end, the glyph 16 and its gap 8. Below it the toolbar takes its second line.
 const INSPECTOR_SEARCH_MINIMUM = 248;
 
@@ -249,28 +249,28 @@ const tableHeight = (rows) => 8 + 24 + 8 + 32 * rows + 8;
 XP.specs.K24 = () => (
   <Spec>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="тулбар Routing Inspector advanced — вкладки исходов на месте уровня логов, all (по умолчанию); запись остановлена, на месте паузы — число записей и Start recording">
+      <Specimen caption="the Routing Inspector toolbar, advanced — the outcome tabs in the log level's place, all (the default); the recording stopped, and in the pause's place the record count and Start recording">
         <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar /></Stage>
       </Specimen>
-      <Specimen caption="тулбар — выбрана proxy (зелёный K14), reject под курсором, поиск заполнен">
+      <Specimen caption="the toolbar — proxy selected (K14 green), reject under the pointer, the search filled">
         <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar filter="proxy" filterHover="reject" query="telegram" /></Stage>
       </Specimen>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Specimen caption="таблица 780 · Mihomo — колонка Rule; hover, выбрана; выход — сервер, группа, цепочка: имя цели в fg со знаком">
+        <Specimen caption="the table 780 · Mihomo — the Rule column; hover, selected; the outcome — a server, a group, a chain: the target's name in fg with its mark">
           {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} hover={3} selected={0} />)}
         </Specimen>
-        <Specimen caption="таблица 780 · Xray-Core — правила нет, колонки Rule нет">
+        <Specimen caption="the table 780 · Xray-Core — no rule, and no Rule column">
           {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} rule={false} />)}
         </Specimen>
-        <Specimen caption="вкладка proxy — proxy, proxy-2 и маршруты на названный сервер, группу и цепочку: всё, что ушло через сервер">
+        <Specimen caption="the proxy tab — proxy, proxy-2 and the routes to a named server, group and chain: everything that left through a server">
           {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 16)} filter="proxy" />)}
         </Specimen>
-        <Specimen caption="вкладка reject, ни одной записи — шапка стоит, под ней «No routes» (ЧЕРНОВИК)">
+        <Specimen caption="the reject tab, no records — the head stays, and under it «No routes» (DRAFT)">
           {tableStage(NARROW_TABLE, tableHeight(1), <InspectorTable rows={NOTHING_REJECTED} filter="reject" />)}
         </Specimen>
       </div>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Specimen caption="simple-окно, 688 · шапка, края колонок (K5, K12): волосок в каждом зазоре правее Host — rest, под курсором край Outbound, тянут край Host (предложение B-0632)">
+        <Specimen caption="the simple window, 688 · the head, the column edges (K5, K12): a hairline in every gap to the right of Host — rest, the Outbound edge under the pointer, the Host edge being dragged (proposal B-0632)">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[null, { column: 'Rule', state: 'hover' }, { column: 'Outbound', state: 'drag' }].map((handle, i) => (
               <Stage key={i} platform="desktop" width={SIMPLE_BODY} padding="8px 8px 0">
@@ -279,19 +279,19 @@ XP.specs.K24 = () => (
             ))}
           </div>
         </Specimen>
-        <Specimen caption="688 · Xray-Core — правила нет, Host берёт остаток; Outbound 160 держит имя сервера целиком">
+        <Specimen caption="688 · Xray-Core — no rule, Host takes the rest; Outbound 160 holds the server's name whole">
           {tableStage(SIMPLE_BODY, tableHeight(6), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 6)} rule={false} compact />)}
         </Specimen>
       </div>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон — шапка с Clear и Share; строка записи, вкладки над поиском, 358">
+      <Specimen caption="phone — the header with Clear and Share; the recording's row, the tabs above the search, 358">
         <Stage width={INFO_PHONE_COLUMN + 32}>
           <ScreenHeader title="Routing Inspector" actions={<PhoneInspectorActions />} />
           <InspectorToolbar phone />
         </Stage>
       </Specimen>
-      <Specimen caption="строка телефона — calm, hover, выбрана; выход в цвете K16 или имя цели со знаком">
+      <Specimen caption="the phone's row — calm, hover, selected; the outcome in K16's colour, or the target's name with its mark">
         {infoPhoneStage(
           <PhoneRecordList>
             {SAMPLE_CONNECTIONS.slice(0, 10).map((r, i) => (
@@ -300,7 +300,7 @@ XP.specs.K24 = () => (
           </PhoneRecordList>,
         )}
       </Specimen>
-      <Specimen caption="телефон — reject без записей: «No routes»">
+      <Specimen caption="phone — reject with no records: «No routes»">
         <Stage width={INFO_PHONE_COLUMN + 32}>
           <ScreenHeader title="Routing Inspector" actions={<PhoneInspectorActions />} />
           <InspectorToolbar phone filter="reject" />

@@ -107,7 +107,7 @@ function GeoFilesDrawer(props) {
 }
 
 const GEO_STATES = ['missing', 'loaded', 'downloading', 'failed'];
-const GEO_CAPTION = { missing: 'не скачан', loaded: 'загружен', downloading: 'скачивается', failed: 'не скачался' };
+const GEO_CAPTION = { missing: 'not downloaded', loaded: 'loaded', downloading: 'downloading', failed: 'did not download' };
 
 XP.specs.K17 = () => (
   <Spec>
@@ -120,13 +120,13 @@ XP.specs.K17 = () => (
         { label: 'desktop', cells: GEO_STATES.map((s) => <Stage platform="desktop" width={360} padding={16}><Geodat state={s} /></Stage>) },
         { label: 'phone', cells: GEO_STATES.map((s) => <Stage width={360} padding={12} style={SET_SURFACE}><Geodat state={s} /></Stage>) },
         {
-          label: 'встроенный адрес · desktop',
+          label: 'built-in address · desktop',
           cells: GEO_STATES.map((s) => <Stage platform="desktop" width={360} padding={16}><Geodat state={s} builtIn /></Stage>),
         },
       ]}
     />
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Geo files, desktop advanced — строка со значением; под курсором — Split tunneling">
+      <Specimen caption="Geo files, desktop advanced — a row with a value; Split tunneling under the pointer">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <SplitTunnelingLink />
@@ -135,7 +135,7 @@ XP.specs.K17 = () => (
           </div>
         ))}
       </Specimen>
-      <Specimen caption="Geo files, телефон — строки блока F19: Split tunneling, Geo files со значением второй строкой">
+      <Specimen caption="Geo files, phone — F19 block rows: Split tunneling, Geo files with the value on a second line">
         {stageFor(PHONE_COLUMN + 32, (
           <SettingsGroup>
             <SplitTunnelingLink phone />
@@ -143,7 +143,7 @@ XP.specs.K17 = () => (
           </SettingsGroup>
         ))}
       </Specimen>
-      <Specimen caption="Geo files · тело панели — geoip загружен, geosite скачивается; дровер 504 на desktop и шторка на телефоне, без карточки">
+      <Specimen caption="Geo files · the panel's body — geoip loaded, geosite downloading; a drawer of 504 on the desktop and a sheet on the phone, no card">
         {desktopStageFor(SET_DRAWER_BODY + 24, <GeoFilesBody />, 12)}
       </Specimen>
     </div>

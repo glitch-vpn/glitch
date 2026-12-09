@@ -302,7 +302,7 @@ function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BAL
 XP.specs.K14 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Сегменты на заливке группы F19 (Priority на телефоне) — плашка surface2 без кольца; под курсором surface3">
+      <Specimen caption="Segments on an F19 group's fill (Priority on the phone) — a surface2 plate, no ring; surface3 under the pointer">
         {stageFor(280, (
           <div style={{ ...CARD, padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <Segmented options={PRIORITY_OPTIONS} selected="mine" itemWidth={96} plate />
@@ -310,7 +310,7 @@ XP.specs.K14 = () => (
           </div>
         ))}
       </Specimen>
-      <Specimen caption="Engine · AUTO · XRAY-CORE · MIHOMO нет в сборке (0.4) · hover">
+      <Specimen caption="Engine · AUTO · XRAY-CORE · MIHOMO not in this build (0.4) · hover">
         {stageFor(400, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <EngineSegmented selected="auto" />
@@ -321,40 +321,40 @@ XP.specs.K14 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Mode · desktop — строка со значением и › открывает дровер F12 (NS9, NP24)">
+      <Specimen caption="Mode · desktop — a value row with › opens an F12 drawer (NS9, NP24)">
         {desktopStageFor(STAGE_SIMPLE, <SettingsGroup><ModeRow density="desktop" /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="Mode · phone — первая строка INTERFACE открывает шторку F6 (NM34); Advanced под курсором">
+      <Specimen caption="Mode · phone — INTERFACE's first row opens an F6 sheet (NM34); Advanced under the pointer">
         {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ModeRow /><ModeRow selected="advanced" state="hover" /></SettingsGroup>)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Mode · F6 телефона — строки выбора K16 с описанием, текущий отмечен радио">
+      <Specimen caption="Mode · the phone's F6 — K16 choice rows with a description, the current one marked by radio">
         {stageFor(PHONE_COLUMN + 32, <ModeChoices />)}
       </Specimen>
-      <Specimen caption="Mode · F12 desktop — то же, описания desktop; выбран Advanced">
+      <Specimen caption="Mode · F12 desktop — the same, desktop descriptions; Advanced chosen">
         {desktopStageFor(SET_DRAWER_BODY + 32, <ModeChoices selected="advanced" />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="language · desktop — строка открывает дровер F12 (NS8, NP18)">
+      <Specimen caption="language · desktop — the row opens an F12 drawer (NS8, NP18)">
         {desktopStageFor(STAGE_SIMPLE, <SettingsGroup><LanguageRow density="desktop" /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="language · phone — строка группы открывает шторку F6 (NM27)">
+      <Specimen caption="language · phone — the group's row opens an F6 sheet (NM27)">
         {stageFor(PHONE_COLUMN + 32, <SettingsGroup><LanguageRow /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="language · F6 / F12 — текущий язык отмечен галочкой">
+      <Specimen caption="language · F6 / F12 — the current language marked with a check">
         {stageFor(PHONE_COLUMN + 32, <LanguageChoices />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="theme picker · desktop 32 — Dark выбрана, Light Rose под курсором">
+      <Specimen caption="theme picker · desktop 32 — Dark selected, Light Rose under the pointer">
         {desktopStageFor(CONTROL_COLUMN + 32, <ThemePicker selected="dark" hover="light-rose" />)}
       </Specimen>
-      <Specimen caption="theme picker · телефон 40 — Light Neutral выбрана">
+      <Specimen caption="theme picker · phone 40 — Light Neutral selected">
         {stageFor(PHONE_COLUMN + 32, <ThemePicker selected="light-neutral" />)}
       </Specimen>
-      <Specimen caption="interface scale · desktop 360 — 1 и 1.25">
+      <Specimen caption="interface scale · desktop 360 — 1 and 1.25">
         {desktopStageFor(CONTROL_COLUMN + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <ScaleSlider selected="1" />
@@ -362,7 +362,7 @@ XP.specs.K14 = () => (
           </div>
         ))}
       </Specimen>
-      <Specimen caption="interface scale · фокус клавиатуры — кольцо вокруг точки: на выбранной 1, на точке 1.5">
+      <Specimen caption="interface scale · keyboard focus — a ring around the dot: on the selected 1, on the 1.5 dot">
         {desktopStageFor(CONTROL_COLUMN + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <ScaleSlider selected="1" focus="1" />
@@ -372,29 +372,29 @@ XP.specs.K14 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Стратегия балансировщика · desktop — строки General под Engine: стратегия в силе и › открывают дровер F12 (NP30)">
+      <Specimen caption="Balancer strategy · desktop — General rows under Engine: the strategy in force and › open an F12 drawer (NP30)">
         {desktopStageFor(STAGE_SIMPLE, (
           <SettingsGroup>
             {balancerEngines('auto').map((id) => <BalancerStrategyRow key={id} density="desktop" engine={id} />)}
           </SettingsGroup>
         ))}
       </Specimen>
-      <Specimen caption="Стратегия балансировщика · F12 desktop «Xray balancer» — строки выбора K16, в силе Least ping отмечена радио">
+      <Specimen caption="Balancer strategy · F12 desktop «Xray balancer» — K16 choice rows, Least ping in force marked by radio">
         {desktopStageFor(SET_DRAWER_BODY + 32, <BalancerStrategyChoices engine="xray" />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Engine · phone — строка CONNECTION в Advanced: движок второй строкой и › / под курсором">
+      <Specimen caption="Engine · phone — a CONNECTION row in Advanced: the engine on a second line and › / under the pointer">
         {stageFor(PHONE_COLUMN + 32, <SettingsGroup><EngineRow /><EngineRow selected="mihomo" state="hover" /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="Engine · F6 телефона без × — строки выбора K16, текущий отмечен радио; Mihomo нет в сборке: 0.4 и «Not in this build»">
+      <Specimen caption="Engine · the phone's F6, no × — K16 choice rows, the current one marked by radio; Mihomo not in this build: 0.4 and «Not in this build»">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 260, overflow: 'hidden' }}>
           <EngineSheet unavailable={['mihomo']} />
         </Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Engine и стратегии · phone — за Engine его строки, стратегия второй строкой и ›: Auto — Xray balancer и Mihomo balancer, Mihomo под курсором; Engine Mihomo — одна Mihomo balancer">
+      <Specimen caption="Engine and strategies · phone — its rows follow Engine, the strategy on a second line and ›: Auto — Xray balancer and Mihomo balancer, Mihomo under the pointer; Engine Mihomo — one Mihomo balancer">
         {stageFor(PHONE_COLUMN * 2 + 56, (
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: PHONE_COLUMN }}>
@@ -413,19 +413,19 @@ XP.specs.K14 = () => (
           </div>
         ))}
       </Specimen>
-      <Specimen caption="Стратегия балансировщика · F6 телефона без × «Mihomo balancer» — строки выбора K16, в силе URL test отмечена радио (NM40)">
+      <Specimen caption="Balancer strategy · the phone's F6, no ×, «Mihomo balancer» — K16 choice rows, URL test in force marked by radio (NM40)">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
           <BalancerStrategySheet engine="mihomo" />
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray и Mihomo balancer, Language, App theme, Interface scale, Reduce motion (выключен)">
+    <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray and Mihomo balancer, Language, App theme, Interface scale, Reduce motion (off)">
       {desktopStageFor(STAGE_SIMPLE, <GeneralRows advanced />)}
     </Specimen>
-    <Specimen caption="General · desktop advanced, Engine Mihomo — одна строка, Mihomo balancer">
+    <Specimen caption="General · desktop advanced, Engine Mihomo — one row, Mihomo balancer">
       {desktopStageFor(STAGE_SIMPLE, <GeneralRows advanced engine="mihomo" />)}
     </Specimen>
-    <Specimen caption="phone · INTERFACE — одна группа F19: Mode, Language, App theme, Interface scale, Reduce motion (выключен), Mimic to app; справа Mode — Advanced второй строкой">
+    <Specimen caption="phone · INTERFACE — one F19 group: Mode, Language, App theme, Interface scale, Reduce motion (off), Mimic to app; on the right, Mode with Advanced on a second line">
       <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           <div style={{ width: PHONE_COLUMN }}><Section title="Interface"><InterfaceGroup /></Section></div>
@@ -434,7 +434,7 @@ XP.specs.K14 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Reduce motion · desktop — выключен, включён, под курсором (B-0579, одобрено 2026-11-30; NS16)">
+      <Specimen caption="Reduce motion · desktop — off, on, under the pointer (B-0579, approved 2026-11-30; NS16)">
         {desktopStageFor(STAGE_SIMPLE, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <SettingsGroup><ReduceMotionRow density="desktop" /></SettingsGroup>
@@ -443,7 +443,7 @@ XP.specs.K14 = () => (
           </div>
         ))}
       </Specimen>
-      <Specimen caption="Reduce motion · телефон — строка группы INTERFACE после Interface scale (NM51)">
+      <Specimen caption="Reduce motion · phone — a row of the INTERFACE group after Interface scale (NM51)">
         {stageFor(PHONE_COLUMN + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <SettingsGroup><ReduceMotionRow /></SettingsGroup>
@@ -453,25 +453,25 @@ XP.specs.K14 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон · B-0628 — App theme, Interface scale и Mimic to app строками со значением и › (NM52)">
+      <Specimen caption="phone · B-0628 — App theme, Interface scale and Mimic to app as value rows with › (NM52)">
         {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ThemeValueRow /><ScaleValueRow /><MimicValueRow /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="App theme · F6 без × — строки выбора K16 с образцом; выбор закрывает шторку (NM56)">
+      <Specimen caption="App theme · F6, no × — K16 choice rows with a swatch; the choice closes the sheet (NM56)">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
           <ThemeSheet />
         </Stage>
       </Specimen>
-      <Specimen caption="Interface scale · F6 без × — «Aa» размером при каждом масштабе; выбор закрывает шторку, потом масштаб (NM57)">
+      <Specimen caption="Interface scale · F6, no × — «Aa» at each scale's size; the choice closes the sheet, then the scale (NM57)">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
           <ScaleSheet />
         </Stage>
       </Specimen>
-      <Specimen caption="Mimic to app · F6 без × — строка и плитки 96 (NM59)">
+      <Specimen caption="Mimic to app · F6, no × — the line and tiles of 96 (NM59)">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 220, overflow: 'hidden' }}>
           <MimicSheet />
         </Stage>
       </Specimen>
-      <Specimen caption="Interface scale · desktop — выпадающий список 160; выбор закрывает список, потом масштаб (NS17, NS21)">
+      <Specimen caption="Interface scale · desktop — a dropdown of 160; the choice closes the list, then the scale (NS17, NS21)">
         {desktopStageFor(STAGE_SIMPLE, (
           <div style={{ height: 200 }}>
             <SettingsGroup style={{ overflow: 'visible' }}><ScaleSelectRow state="open" /></SettingsGroup>
@@ -479,7 +479,7 @@ XP.specs.K14 = () => (
         ))}
       </Specimen>
     </div>
-    <Specimen caption="Mimic to app · диалог F13 перед сменой облика — нажата плитка Fast Weather (NM35)">
+    <Specimen caption="Mimic to app · an F13 dialog before the look changes — the Fast Weather tile pressed (NM35)">
       <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
         <MimicDialog />
       </Stage>

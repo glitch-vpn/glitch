@@ -1,51 +1,51 @@
-# K18 · Раздельное туннелирование — правила под карточкой
+# K18 · Split tunneling — rules under the card
 
-## Состав
+## What it holds
 
-- Заголовок контейнера — «Split tunneling». Тип правила — direct / proxy (сегменты K16, direct — accent-blue); reject не
-  предлагается: VpnService его не выражает.
-- Подпись списка: «Choose processes» на Windows, «Choose apps» на Android. Поиск — F2 search «Search».
-- «Hide system apps» (Android) — чекбокс F3 отдельной строкой под поиском на высоте контрола; по умолчанию включён, не
-  запоминается: включён — список приложений, которые человек может запустить, выключен — все пакеты.
-- Desktop — дровер F12 в DRAWER_BOX, тело 504; футер — ссылка F1 «Browse…» по центру (выбрать exe с диска). Телефон —
-  шторка F6, без футера. В шаге App мастера «Add rule» (Standard) — только поиск и строки: список выбирает действие
-  мастера; на Windows там же «Installed | Running» и строка «Use …», а «Browse…» стоит первой строкой футера мастера,
-  через 12 над его сегментами.
+- The container's title is «Split tunneling». The rule's type is direct / proxy (K16 segments, direct in accent-blue); reject is not
+  offered: VpnService cannot express it.
+- The list's label: «Choose processes» on Windows, «Choose apps» on Android. The search is F2 search «Search».
+- «Hide system apps» (Android) is an F3 checkbox, its own row under the search, at the control's height; on by default, not
+  remembered: on — the apps a person can launch, off — every package.
+- Desktop — an F12 drawer in DRAWER_BOX, body 504; the footer is an F1 link «Browse…», centred (pick an exe from disk). Phone —
+  a sheet F6, no footer. In the App step of the «Add rule» wizard (Standard) — only the search and the rows: the list chooses the wizard's
+  action; on Windows the same place has «Installed | Running» and a «Use …» row, and «Browse…» is the first row of the wizard's footer,
+  12 above its segments.
 
-## Строка приложения
+## An app row
 
-- Строка списка: 56 на телефоне через 8, 48 в дровере без зазора; padding 0 12, радиус 8; ни заливки, ни кольца в покое
-  — hover surface2, pressed surface3. Иконка приложения 32 (AppIcon: своя иконка по кругу, без неё — заглушка с
-  grid_view), имя row-title, exe или пакет code-s muted-fg, чекбокс F3 в слоте 32.
-- Сайт или приложение живёт в одном списке. Приложение из противоположного списка — строка растёт на одну строку body-s
-  warning-fg «Moves from Through VPN» (или «Moves from Bypass VPN»); отметить его — перенести. В шаге Site то же
-  предупреждение стоит в строке сообщения поля F2.
+- A list row: 56 on the phone, 8 apart, 48 in the drawer with no gap; padding 0 12, radius 8; no fill and no ring at rest
+  — hover surface2, pressed surface3. The app's icon is 32 (AppIcon: its own icon in a circle, or a grid_view placeholder
+  without one), the name is row-title, the exe or the package is code-s muted-fg, an F3 checkbox in a slot of 32.
+- A site or an app lives in one list. An app from the opposite list grows the row by one line, body-s
+  warning-fg, «Moves from Through VPN» (or «Moves from Bypass VPN»); checking it moves it. In the Site step the same
+  warning stands in the F2 field's message row.
 
-## Логика конфликта
+## How a conflict works
 
-- Предупреждение бывает только для противоположного списка: при direct приложение, уже идущее direct, просто отмечено.
-  Поэтому пример — список с типом proxy.
-- Figma рисует в конфликтной строке галочку цвета fg — в F3 такого состояния нет; здесь чекбокс снят, пока пользователь
-  его не отметит.
+- The warning is only for the opposite list: with direct, an app already going direct is simply checked.
+  So the example is a list of type proxy.
+- Figma draws a check in fg on a conflict row — F3 has no such state; here the checkbox is clear until the user
+  checks it.
 
-## Windows: не только установленные
+## Windows: not only what is installed
 
-- Процесс выбирается тремя путями: из списка, набранным именем или файлом. На строке поиска — сегменты K14 «Installed |
-  Running» (черновик), поднятые до 32 строки, как «Table | Text» у правил; поиск — остаток ширины, не уже 200. Installed
-  — установленные приложения (имя и exe). Running — что запущено сейчас: каждый исполняемый файл один раз, по имени;
-  процесс, чей путь Windows приложению не отдаёт, не показан; список читается заново, когда открывают вкладку.
-- Строка запущенного процесса — та же строка приложения: иконка exe, если Windows её даёт, иначе заглушка AppIcon; имя —
-  описание файла, которое даёт Windows, без него — имя exe; второй строкой полный путь code-s muted-fg в одну строку,
-  длинный режется с начала «…», так что exe и его папка видны, весь путь — в подсказке. Правило берёт имя exe
-  (process:curl.exe), не путь.
-- Набранное имя: поиск предлагает набранное как процесс, когда в открытом списке нет для него строки — без совпадений
-  любое имя файла («curl» предлагается как curl.exe), рядом с совпадениями только имя на .exe, которого нет ни у одной
-  строки. Строка «Use curl.exe» (черновик) — последняя в списке: строка списка в одну строку (40 на desktop), add 16 в
-  колонке иконки 32, подпись row-title, без чекбокса; hover surface2, pressed surface3. Нажатие очищает поиск, и имя
-  встаёт первым, отмеченным.
-- «Browse…» открывает системный диалог открытия файла с фильтром по программам (.exe); имя выбранного exe встаёт в
-  список так же — первым, отмеченным. Путь не хранится. Сам диалог — системный, его не рисуем.
-- Имя, которое группа держит, а в открытом списке строки для него нет, стоит первым, отмеченным, на обеих вкладках:
-  заглушка и одно имя, строка в одну строку. Снять отметку — убрать правило.
-- Телефон — без изменений: Android отдаёт только установленные приложения, имя пакета не набирается и из файла не
-  выбирается — ни сегментов, ни «Use …», ни «Browse…».
+- A process is chosen three ways: from the list, by a typed name, or by a file. On the search row — K14 segments «Installed |
+  Running» (a draft), raised to a row of 32, like «Table | Text» on the rules; the search is the width left, no narrower than 200. Installed
+  is the installed apps (a name and an exe). Running is what is running now: each executable once, by name;
+  a process whose path Windows does not give the app is not shown; the list is read again when the tab is opened.
+- A running process's row is the same app row: the exe's icon, if Windows gives one, otherwise the AppIcon placeholder; the name is
+  the file's description, which Windows gives, or the exe's name without it; the second line is the full path, code-s muted-fg, one line,
+  and a long one is cut from the start with «…», so the exe and its folder show, and the whole path is in the tip. The rule takes the exe's name
+  (process:curl.exe), not the path.
+- A typed name: the search offers what was typed as a process, when the open list has no row for it — with no matches,
+  any file name («curl» is offered as curl.exe), and beside matches only a name ending in .exe that no
+  row has. The row «Use curl.exe» (a draft) is last in the list: a list row of one line (40 on the desktop), add 16 in the
+  icon's column of 32, a row-title label, no checkbox; hover surface2, pressed surface3. A press clears the search, and the name
+  stands first, checked.
+- «Browse…» opens the system's open-file dialog, filtered to programs (.exe); the chosen exe's name joins the
+  list the same way — first, checked. The path is not kept. The dialog itself is the system's, and it is not drawn.
+- A name the group holds, with no row for it in the open list, stands first, checked, on both tabs:
+  a placeholder and the one name, a row of one line. Clearing the check removes the rule.
+- The phone is unchanged: Android gives only the installed apps, a package name is not typed and is not chosen from a file
+  — no segments, no «Use …», no «Browse…».

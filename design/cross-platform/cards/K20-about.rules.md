@@ -1,81 +1,84 @@
-# K20 · О приложении — правила под карточкой
+# K20 · About — rules under the card
 
-## Строки
+## Rows
 
-- Один список, а не карточка на каждую версию: блок F19 (surface без кольца, радиус 8 на десктопе) на колонку страницы
-  640 у левого края, строки Glitch, Core, Xray-Core, Mihomo разделены линиями border. Строка — значение F19
-  (SettingsGroupValueRow): имя в label-s muted-fg, под ним значение.
-- Core — версия самого ядра, его тег релиза (CoreVersions.core, например v0.2.17); строка первая среди движков, сразу
-  под Glitch, копируется, как остальные. Входит в блок как есть: имя короткое, версия в одну строку 16 — ни
-  переноса, ни меньшего кегля. «Core» — ЧЕРНОВИК для копирайтера.
-- Версия — как её сообщает ядро: у Xray-Core и Mihomo это версия Go-модуля, например
-  v1.260327.1-0.20261021115930-1b1647cd9ddf, без пробелов. Поэтому она стоит второй строкой под именем (голая строка
-  версии, code-s strong-muted, без слова «ver.»), переносится по краю токена (после / . : ,) на столько строк по 16,
-  сколько нужно, и не обрезается и не сокращается. Copy — F1 ghost icon-btn (28 на десктопе, 32 на телефоне) на строке
-  имени, у правого края; копируется вся строка.
-- Движок версию не сообщил — «—» в muted-fg, копировать нечего: кнопки нет. Старое ядро, которое своего тега не
-  сообщает, — строки Core нет вовсе, без «—».
+- One list, not a card per version: an F19 block (surface, no ring, radius 8 on the desktop) on the page's column
+  of 640 at the left edge. The rows Glitch, Core, Xray-Core and Mihomo are divided by border lines. A row is an F19
+  value (SettingsGroupValueRow): the name in label-s muted-fg, the value under it.
+- Core is the core's own version, its release tag (CoreVersions.core, for example v0.2.17). It is the first engine
+  row, straight under Glitch, and it copies like the rest. It joins the block as it is: a short name, the version on
+  one line of 16 — no wrap, and no smaller type. «Core» is a DRAFT for the copywriter.
+- The version is what the core reports. For Xray-Core and Mihomo it is the Go module version, for example
+  v1.260327.1-0.20261021115930-1b1647cd9ddf, with no spaces. So it stands on a second line under the name (the bare
+  version, code-s strong-muted, with no word «ver.»), wraps at a token edge (after / . : ,) onto as many lines of 16
+  as it needs, and is never cut or shortened. Copy is an F1 ghost icon-btn (28 on the desktop, 32 on the phone) on
+  the name's row, at the right edge. The whole line is copied.
+- An engine that reported no version shows «—» in muted-fg, and there is nothing to copy: no button. An old core
+  that reports no tag of its own has no Core row at all, and no «—».
 
-## Копирование
+## Copying
 
-- Отклик — сама иконка, без тоста F8: copy на 1s сменяется check в accent-green и возвращается, как состояние
-  «скопировано» F1 (settings.about.copied — её aria-label).
-- Simple и advanced одинаковы; status bar на simple — как в SS1.
+- The response is the icon itself, with no F8 toast: copy becomes check in accent-green for 1s and returns, the F1
+  «Copied» state (settings.about.copied is its aria-label).
+- Simple and advanced are the same. The status bar on simple is as in SS1.
 
 ## Support
 
-- Вход в диагностику для поддержки провайдера (K26–K28): строка «Support» с F1 secondary «Collect diagnostics». Сама
-  диагностика ничего не запускает: прогон начинается только кнопкой «Run» в мастере.
-- Desktop — под версиями через 24, в той же колонке: блок F19 из одной строки 40 (density desktop) — support_agent,
-  «Support», кнопка 32 у правого отступа строки. Simple и advanced одинаковы.
-- Телефон — секция ABOUT в конце главной настроек: группа F19 из одной строки 48 — support_agent, «Support» и F1
-  secondary compact 32 у правого края.
-- «Collect diagnostics» открывает мастер «Diagnostics»: дровер F12 на desktop, шторка F6 без × на телефоне.
+- The way into diagnostics for a provider's support (K26–K28): a «Support» row with an F1 secondary «Collect
+  diagnostics». The row starts nothing. The run begins only with «Run» in the wizard.
+- Desktop — 24 under the versions, in the same column: an F19 block of one row of 40 (density desktop) —
+  support_agent, «Support», a button of 32 at the row's right inset. Simple and advanced are the same.
+- Phone — the ABOUT section at the end of the settings home: an F19 group of one row of 48 — support_agent,
+  «Support» and an F1 secondary compact 32 at the right edge.
+- «Collect diagnostics» opens the «Diagnostics» wizard: an F12 drawer on the desktop, an F6 sheet with no × on the
+  phone.
 
 ## Receive from TV (B-0473, K38)
 
-- То, что присылает ТВ — отчёт диагностики, логи, маршруты Routing Inspector, — принимается здесь: строка-ссылка F19
-  devices, «Receive from TV», › 12 в своём блоке через 24 под Support; 40 на десктопе, 48 на телефоне. Открывает
-  «Receive from TV» (K38): дровер F12 на desktop, шторка F6 без × на телефоне.
-- Почему в About: это единственное место, которое есть на всех трёх оболочках (в simple нет Info), и ТВ шлёт то, что
-  нужно поддержке, — его отчёт собирается в About › Support на самом ТВ. Отдельный блок, а не вторая строка Support:
-  кнопка и › в одном блоке дают два правых края (то же решение, что у лицензий).
-- Отвергнуто: Info — в simple её нет, а принятые логи читались бы как логи этого устройства; шторка добавления — это не
-  добавление конфига; кнопка в шапке Home — редкое действие на самом дорогом месте.
+- What the TV sends — a diagnostics report, logs, Routing Inspector routes — is received here: an F19 link row,
+  devices, «Receive from TV», › 12, in its own block 24 under Support. 40 on the desktop, 48 on the phone. It opens
+  «Receive from TV» (K38): an F12 drawer on the desktop, an F6 sheet with no × on the phone.
+- Why About: it is the only place on all three shells (simple has no Info), and the TV sends what support needs.
+  Its report is collected in About › Support on the TV itself. A block of its own, not a second Support row: a
+  button and a › in one block make two right edges (the same decision as the licences).
+- Rejected: Info — simple has none, and received logs would read as this device's logs. The add sheet — this is not
+  adding a config. A button in the Home header — a rare action in the most expensive place.
 
 ## Open-source licences (B-0158)
 
-- Вход — строка-ссылка F19 (description, «Open-source licences», › 12) в отдельном блоке, последним в About, через 24
-  под блоком Receive from TV (K38): 40 на десктопе, 48 на телефоне. Отвергнуто: строкой в блоке Support — поддержка
-  провайдера и лицензии самого приложения про разное, а кнопка и › на одном блоке дают два разных правых края; строкой в
-  списке версий — там строки-значения, ссылка в них читается как ещё одна версия. Последней — как «Legal information» в
-  настройках Android и iOS: справочное внизу.
-- Контейнер — как у любого чтения: дровер F12 «Open-source licences» на desktop в обоих режимах (advanced как simple),
-  шторка F6 без × на телефоне (иконка description, до 80 % — 675), на планшете в альбомной — дровер F12 касанием (K36),
-  на TV — экран под Settings с кнопкой назад (K32). Не центр уведомлений: правая шторка на телефоне — только его
-  исключение (K30).
-- Сверху одна строка body-s muted-fg «This app as a whole is licensed under GPL-3.0» и внешняя ссылка F1 «Source code» ↗
-  — браузер на теге этой версии в github.com/glitch-vpn/glitch (ядро и движки — по их закреплённым ref). Причина:
-  собранное приложение линкует Mihomo и sing-tun под GPL-3.0, поэтому распространяется как совместная работа под
-  GPL-3.0, и GPL требует дать путь к соответствующему исходному коду; при этом свои исходники остаются MPL-2.0 — это
-  строка App ниже, и «as a whole» объясняет, почему они не спорят. Слова «combined work» не пишем: юридический термин,
-  пользователю он ничего не добавляет. Не влезает в строку на языке — ссылка переносится под слова. На TV браузера нет:
-  адрес строкой code-s под словами. ЧЕРНОВИК для копирайтера.
-- Список — секции через 24: оверлайн над одним блоком F19 (App, Core and engines, Fonts and icons, Flutter packages),
-  строка — имя (row-title) и лицензия второй строкой (SPDX-идентификатор, body-s muted-fg: это название, не значение
-  конфига, поэтому не code-s), › 12. Порядок групп — от своего к чужому; внутри движков — как в About, шрифты — как в
-  типографике, пакеты Flutter — по имени. Wintun — только в сборке Windows.
-- Пакеты Flutter — из реестра лицензий Flutter (LicenseRegistry), длинный список (транзитивные пакеты и библиотеки
-  движка Flutter тоже). Реестр даёт только текст: лицензию строки код называет по тексту; у пакета с несколькими
-  текстами — все через запятую.
-- Поиска нет. Экран справочный, открывают его редко и затем, чтобы пролистать или найти одно известное имя: группы с
-  оверлайнами и порядок по имени находят его прокруткой. Поле поиска добавило бы на телефоне клавиатуру и второй фокус
-  ради сотни строк; стандартные экраны лицензий Android и Flutter (LicensePage) обходятся без него. Число строк в
-  оверлайне тоже не ставим: длину показывают прокрутка и затухание.
-- Длинный список прокручивается целиком: в дровере — тело под шапкой (тонкий бегунок при наведении и прокрутке), в
-  шторке — тело под затуханием 36, шапка стоит; строка о GPL уходит вверх вместе со списком.
-- Текст лицензии — следующий шаг того же контейнера, второго нет: ← и имя компонента заголовком (дровер, шторка — ← на
-  месте иконки), абзацы body 14/20 strong-muted через 12, переносятся целиком, без поля и без обрезки; тело
-  прокручивается. Несколько лицензий одного пакета идут подряд, между ними линия border через 24. Отступ абзаца из
-  реестра — 16 на уровень; центрированный абзац ставится влево. Отдельной строки с SPDX над текстом нет: первая строка
-  текста сама её называет. Назад — ←, системный back, на TV — кнопка назад в полосе.
+- The way in is an F19 link row (description, «Open-source licences», › 12) in its own block, last in About, 24
+  under the Receive from TV block (K38): 40 on the desktop, 48 on the phone. Rejected: a row in the Support block —
+  a provider's support and the app's own licences are different things, and a button and a › on one block make two
+  different right edges. A row in the version list — those are value rows, and a link there reads as another
+  version. Last, as «Legal information» in Android and iOS settings: reference material at the bottom.
+- The container is the one any reading uses: an F12 drawer «Open-source licences» on the desktop in both modes
+  (advanced the same as simple), an F6 sheet with no × on the phone (the description icon, up to 80% — 675), on a
+  tablet in landscape an F12 drawer by touch (K36), on TV a screen under Settings with a back button (K32). Not the
+  notification centre: the right sheet on the phone is that centre's only exception (K30).
+- On top, one line of body-s muted-fg, «This app as a whole is licensed under GPL-3.0», and an F1 external link
+  «Source code» ↗ — the browser at this version's tag on github.com/glitch-vpn/glitch (the core and the engines, at
+  their pinned refs). The built app links Mihomo and sing-tun under GPL-3.0, so it is distributed as one work under
+  GPL-3.0, and the GPL requires a path to the corresponding source. The app's own sources stay MPL-2.0 — that is the
+  App row below, and «as a whole» says why the two do not conflict. The words «combined work» are not written: a
+  legal term, and it adds nothing for the reader. Where the line does not fit in a language, the link wraps under
+  the words. TV has no browser: the address is a code-s line under the words. A DRAFT for the copywriter.
+- The list is sections 24 apart: an overline over one F19 block (App, Core and engines, Fonts and icons, Flutter
+  packages). A row is the name (row-title) and the licence on a second line (an SPDX identifier, body-s muted-fg:
+  it is a name, not a config value, so not code-s), › 12. Groups run from one's own to the rest. Inside the engines,
+  as in About. Fonts, as in the type. Flutter packages, by name. Wintun is only in the Windows build.
+- Flutter packages come from Flutter's licence registry (LicenseRegistry), a long list (transitive packages and the
+  Flutter engine's libraries too). The registry gives text only: the code names a row's licence from the text. A
+  package with several texts lists all of them, comma-separated.
+- No search. The screen is reference, opened rarely, and then to scroll or to find one known name. Groups with
+  overlines, in name order, find it by scrolling. A search field would put a keyboard and a second focus on the
+  phone for a hundred rows. The standard licence screens on Android and in Flutter (LicensePage) do without one.
+  The row count is not put on the overline either: the scroll and the fade show the length.
+- The long list scrolls as a whole. In the drawer, the body under the header (a thin scrollbar on hover and while
+  scrolling). In the sheet, the body under a fade of 36, and the header stays. The GPL line scrolls away with the
+  list.
+- A licence's text is the next step of the same container. There is no second one: ← and the component's name as
+  the title (the drawer; on the sheet, ← in the icon's place), paragraphs of body 14/20 strong-muted, 12 apart,
+  wrapping whole, with no field and no cut. The body scrolls. Several licences of one package follow one another,
+  with a border line and 24 between them. A paragraph's indent from the registry is 16 per level. A centred
+  paragraph is set to the left. There is no separate SPDX line above the text: the text's first line names it. Back
+  is ←, the system Back, and on TV the back button in the bar.

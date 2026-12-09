@@ -114,27 +114,27 @@ function ConnectionDetails({ connection = SAMPLE_CONNECTIONS[0], engine = 'mihom
 XP.specs.K25 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="колонка advanced — запись лога, 344">
+      <Specimen caption="the advanced column — a log record, 344">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><LogDetails /></Stage>
       </Specimen>
-      <Specimen caption="маршрут · Mihomo — правило">
+      <Specimen caption="a route · Mihomo — the rule">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails /></Stage>
       </Specimen>
-      <Specimen caption="маршрут · Xray-Core — пометка вместо правила; JSON скопирован">
+      <Specimen caption="a route · Xray-Core — a note in the rule's place; the JSON copied">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails engine="xray" copied /></Stage>
       </Specimen>
-      <Specimen caption="маршрут · выход — цепочка из трёх: серверы по одному в строке с номером, выходной всегда виден">
+      <Specimen caption="a route · the outcome — a chain of three: the servers one per line with a number, the exit always visible">
         <Stage platform="desktop" width={DETAILS_COLUMN} height={506}><ConnectionDetails connection={SAMPLE_CONNECTIONS[8]} /></Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="шторка телефона F6 без × — запись лога">
+      <Specimen caption="the phone's F6 sheet, no × — a log record">
         <Stage width={390} height={480}><LogDetails log={SAMPLE_LOGS[10]} container="sheet" /></Stage>
       </Specimen>
-      <Specimen caption="шторка телефона — маршрут · Xray-Core">
+      <Specimen caption="the phone's sheet — a route · Xray-Core">
         <Stage width={390} height={480}><ConnectionDetails container="sheet" engine="xray" /></Stage>
       </Specimen>
-      <Specimen caption="шторка — хост IPv6: заголовок в роли title F6, без многоточия">
+      <Specimen caption="the sheet — an IPv6 host: the title in F6's title role, with no ellipsis">
         <Stage width={390} height={480}><ConnectionDetails connection={SAMPLE_CONNECTIONS[1]} container="sheet" engine="xray" /></Stage>
       </Specimen>
     </div>

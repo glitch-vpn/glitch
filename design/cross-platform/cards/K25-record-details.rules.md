@@ -1,49 +1,52 @@
-# K25 · Детали записи — правила под карточкой
+# K25 · Record details — rules under the card
 
-## Колонка advanced
+## The advanced column
 
-- Клик по строке выделяет её и открывает справа колонку 344 — inline-панель advanced, как колонка деталей K5, а не
-  дровер: линия border 1px слева, без заливки, скрима и тени. Таблица сужается до 780 и остаётся живой: клик по другой
-  строке меняет содержимое колонки. Колонка стоит под тулбаром: тулбар Logs и Inspector — во всю ширину тела, над
-  таблицей и колонкой, и не сужается (K24, «Короткий тулбар desktop»).
-- Padding 16, gap 12. Шапка 32: имя записи code 14/20 fg с многоточием — у лога время, у маршрута хост — и icon-btn ×
-  справа; × и Esc закрывают колонку.
-- Внизу закреплена F1 secondary compact «Copy JSON» с copy: после копирования иконка на 1s сменяется check accent-green,
-  подпись остаётся (F1 «скопировано»), тоста нет.
+- A click on a row selects it and opens a column of 344 on the right — an inline panel of advanced, like K5's
+  details column, not a drawer: a border line of 1px on the left, with no fill, scrim or shadow. The table narrows
+  to 780 and stays live: a click on another row changes what the column holds. The column stands under the toolbar.
+  The Logs and Inspector toolbars run the full width of the body, over the table and the column, and do not narrow
+  (K24, «The short desktop toolbar»).
+- Padding 16, gap 12. The header is 32: the record's name in code 14/20 fg with an ellipsis — a log's time, a
+  route's host — and an icon-btn × on the right. × and Esc close the column.
+- An F1 secondary compact «Copy JSON» with copy is pinned at the bottom. After the copy, the icon becomes check in
+  accent-green for 1s, the label stays (F1 «Copied»), and there is no toast.
 
-## Simple-окно (approved 2026-12-02 B-0632)
+## The simple window (approved 2026-12-02 B-0632)
 
-- В simple-окне (тело 688) колонки рядом с таблицей нет: клик по записи выделяет строку и открывает детали в дровере
-  F12 над страницей — 536, скрим 152 над полосой, вкладками и таблицей, rail вне его, до статус-бара (IS2). Заголовок —
-  имя записи в роли title F12, переносится до 2 строк и не обрезается, как в шторке телефона; × справа. Поля — те же,
-  в теле дровера; «Copy JSON» — футер, F1 secondary 32 во всю ширину, то же «скопировано». ×, Esc и клик по скриму
-  закрывают; выделение строки остаётся, пока дровер открыт.
-- Следует утверждённым правилам: на телефоне детали — шторка F6, а F12 на desktop берёт всё, что на телефоне делает
-  шторка (F12, «когда»); планшет открывает детали записи K25 в дровере (K36, TB24, TB25, одобрено 2026-12-01 B-0477);
-  на той же странице Info Share K31 уже открывается дровером F12 (IP4, IP5). Нового контейнера нет: в simple-окне
-  каждая вторичная панель — дровер.
-- Цена: пока дровер открыт, другой маршрут не выбрать — сначала закрыть. В окне Table колонка остаётся живой; в
-  simple-окне читают один маршрут за раз.
-- Правило о контейнере, а не о виде записи: лог в simple-окне открывается тем же дровером (не нарисовано: Logs вне
-  карточки B-0632).
-- Отвергнуто: колонка рядом, уже 344 — даже при 296 (подпись 96 и «Amsterdam 1 Amsterdam 2» code 14) таблице остаётся 344:
-  Time, Host около 110 и Outbound, правило уходит, а значения в колонке всё равно режутся; колонка поверх таблицы без
-  скрима — новый вид панели, которого в системе нет; детали под строкой, раскрытием на месте, — строка таблицы меняет
-  высоту и уводит список, а таблица Info держит строку 32 всегда.
+- The simple window (body 688) has no column beside the table. A click on a record selects the row and opens the
+  details in an F12 drawer over the page — 536, a scrim of 152 over the strip, the tabs and the table, the rail
+  outside it, down to the status bar (IS2). The title is the record's name in F12's title role. It wraps to 2 lines
+  and is not cut, as in the phone's sheet. × is on the right. The fields are the same, in the drawer's body. «Copy
+  JSON» is the footer, an F1 secondary 32 at full width, the same «Copied». ×, Esc and a click on the scrim close
+  it. The row stays selected while the drawer is open.
+- It follows the rules already approved. On the phone, details are an F6 sheet, and F12 on the desktop takes
+  everything the sheet does on the phone (F12, «when»). A tablet opens a K25 record's details in a drawer (K36,
+  TB24, TB25, approved 2026-12-01 B-0477). On the same Info page, Share K31 already opens in an F12 drawer (IP4,
+  IP5). There is no new container: in the simple window every secondary panel is a drawer.
+- The cost: while the drawer is open, another route cannot be chosen — close it first. In the Table window the
+  column stays live. In the simple window one route is read at a time.
+- A rule about the container, not about the kind of record: a log in the simple window opens in the same drawer
+  (not drawn: Logs is outside the B-0632 card).
+- Rejected: a column beside the table, narrower than 344. Even at 296 (a label of 96 and «Amsterdam 1 Amsterdam 2»
+  in code 14) the table keeps 344: Time and Host of about 110 and Outbound, the rule goes, and the column's values
+  are still cut. A column over the table with no scrim — a new kind of panel the system does not have. Details
+  under the row, opened in place — a table row would change height and shift the list, and Info's table keeps a row
+  of 32 always.
 
-## Поля
+## Fields
 
-- Строки 20 через 12: подпись label-s muted-fg в колонке 96, через 8 значение code 14/20 fg одной строкой. Уровень и
-  выход — в своих цветах (K23, K16); названный сервер, группа или цепочка — именем в fg со знаком, как в таблице K24;
-  цепочка — целиком, как в K16: серверы по одному в строке 20, перед каждым номер muted, подпись Outbound на первой
-  строке, — выходной сервер виден всегда.
-- Лог: Level, Component, Message. Время — имя записи в шапке, отдельным полем не повторяется. Сообщение стоит под
-  подписью через 4 и переносится целиком, без поля ввода.
-- Маршрут: Port, Network, Source, Inbound, Outbound, Engine, Time, Rule. Правило ядро сообщает только на Mihomo; на
-  Xray-Core на месте значения одна строка body-s muted-fg «Not reported by Xray-Core».
+- Rows of 20, 12 apart: a label-s muted-fg label in a column of 96, then 8, then the value in code 14/20 fg on one
+  line. Level and the outcome take their own colours (K23, K16). A named server, group or chain is its name in fg
+  with its mark, as in the K24 table. A chain is whole, as in K16: the servers one per line of 20, a muted number
+  before each, the Outbound label on the first line — the exit server is always visible.
+- A log: Level, Component, Message. The time is the record's name in the header, and it is not repeated as a field.
+  The message stands under its label, 4 below, and wraps whole, with no input field.
+- A route: Port, Network, Source, Inbound, Outbound, Engine, Time, Rule. The core reports the rule only on Mihomo.
+  On Xray-Core the value's place is one line of body-s muted-fg, «Not reported by Xray-Core».
 
-## Телефон
+## Phone
 
-- Те же поля в шторке F6 без × (свайп, «назад», скрим): заголовок — имя записи в роли title F6, переносится до 2 строк
-  по 32 символа и не обрезается; по контенту до 80 % (675).
-- «Copy JSON» — футер шторки, F1 secondary во всю ширину, то же «скопировано».
+- The same fields in an F6 sheet with no × (a swipe, Back, the scrim). The title is the record's name in F6's title
+  role. It wraps to 2 lines of 32 characters and is not cut. By content, up to 80% (675).
+- «Copy JSON» is the sheet's footer, an F1 secondary at full width, the same «Copied».

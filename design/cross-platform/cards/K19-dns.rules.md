@@ -1,47 +1,47 @@
-# K19 · DNS — правила под карточкой
+# K19 · DNS — rules under the card
 
 ## Standard
 
-- Отдельной вкладки и экрана DNS нет: в Standard выбор DNS-сервера — последняя секция Routing «DNS SERVER» (overline и
-  строки), под PROVIDER RULES и ссылкой «N more rules in Advanced mode»; на desktop — в колонке 640, на телефоне — на
-  экране Routing. Standard не показывает вкладку Connection, поэтому выбор живёт здесь.
-- Один блок F19 выбора, строки LIST_ROW — 48 на телефоне, 40 на десктопе — с радио F3: Automatic, Provider (0.4 и «Not
-  set by provider», если провайдер не прислал сервер), Cloudflare, Quad9, AdGuard, Google (адрес — в конце строки),
-  Custom. Только Custom открывает под строкой, через 4, поле F2; набранный адрес сохраняется, пока выбран другой
-  вариант. Под полем через 4 строка форматов, через 8 тег движка «DoT: Mihomo only». Свои записи — только в Advanced.
-- Поле сервера (F2, «Ширина и перенос»): один сервер на строку, адрес DoH переносится на границе токена, поле растёт
-  строками по 20, ничего не режется. Строка форматов — строка сообщения поля: при ошибке её место занимает сообщение в
-  danger, кольцо поля danger («Not a DNS server address» — черновик строки).
+- There is no DNS tab and no DNS screen of its own: in Standard the DNS server is the last Routing section, «DNS SERVER» (an overline and
+  the rows), under PROVIDER RULES and the link «N more rules in Advanced mode»; on the desktop — in the column of 640, on the phone — on the
+  Routing screen. Standard does not show the Connection tab, so the choice lives here.
+- One F19 choice block, LIST_ROW rows — 48 on the phone, 40 on the desktop — with an F3 radio: Automatic, Provider (0.4 and «Not
+  set by provider», if the provider sent no server), Cloudflare, Quad9, AdGuard, Google (the address at the end of the row),
+  Custom. Only Custom opens, under the row, 4 below, an F2 field; the typed address is kept while another
+  option is chosen. 4 under the field, a formats row, and 8 on the engine's tag «DoT: Mihomo only». One's own records are only in Advanced.
+- The server field (F2, «Width and wrap»): one server a line, a DoH address wraps on a token boundary, the field grows
+  by lines of 20, and nothing is cut. The formats row is the field's message row: on an error its place is taken by the message in
+  danger, and the field's ring is danger («Not a DNS server address» — a draft of the string).
 
-## Advanced · DNS группы
+## Advanced · a group's DNS
 
-- DNS — часть группы маршрутизации, не своя вкладка. В правой колонке Routing это строка DNS (иконка dns) рядом со Split
-  tunneling и Geo files: в конце значение — серверы «DNS through VPN» группы через запятую, одной строкой с многоточием,
-  — и ›; у группы без DNS значения нет. Нажатие открывает панель «DNS» (иконка dns): дровер F12 на desktop, шторка F6
-  без × на телефоне; поля стоят одно под другим, подпись над полем (8), через 24: DNS through VPN, DNS bypassing VPN,
-  Domain Strategy (сегменты K14 32, на телефоне на всю ширину панели; под ними «Xray-Core only» и предупреждение) и
-  только в группе по умолчанию (My rules) — Custom DNS records. Футера нет: поле записывается, когда теряет фокус.
-  Переключателя «Use provider DNS settings» нет (B-0314).
-- Какой DNS используется: первая по порядку включённая группа, которая применяется к серверу и задаёт DNS. Это читается
-  в просмотре «See what applies to a server» (K16): секция DNS — серверы, Domain Strategy и «From <группа>». В самой
-  секции DNS группы строки «чей DNS» и затемнения нет.
-- FakeIp — настройка вне групп: сверху колонки групп Routing вместе с Catch All (K16), не здесь.
-- Custom DNS records — записи строками: поле F2 домена и icon-btn delete_forever на его первой строке (на телефоне —
-  только в режиме правки), через 4 поле адресов (по одному на строку), кончается там же, где поле домена; у обоих полей
-  строки сообщения. Записи через 8 с линией border между ними, внизу ссылка F1 с иконкой «Add record» (черновик). JSON —
-  только через Export группы и импорт в новую группу. Ошибка записи — кольцо danger и сообщение в строке своего поля
-  («Not an IP address» — черновик).
+- DNS is part of a routing group, not a tab of its own. In Routing's right column it is the DNS row (the dns icon) beside Split
+  tunneling and Geo files: at the end a value — the group's «DNS through VPN» servers, comma-separated, one line with an ellipsis
+  — and ›; a group with no DNS has no value. A press opens the «DNS» panel (the dns icon): an F12 drawer on the desktop, a sheet F6
+  with no × on the phone; the fields stand one under another, the label above the field (8), 24 apart: DNS through VPN, DNS bypassing VPN,
+  Domain Strategy (K14 segments of 32, on the phone the full panel width; under them «Xray-Core only» and a warning) and,
+  only in the default group (My rules), Custom DNS records. There is no footer: a field is written when it loses focus.
+  There is no «Use provider DNS settings» switch (B-0314).
+- Which DNS is used: the first enabled group in order that applies to the server and sets DNS. That is read
+  in the view «See what applies to a server» (K16): the DNS section — the servers, Domain Strategy and «From <group>». In the group's
+  DNS section itself there is no «whose DNS» row and no dimming.
+- FakeIp is a setting outside the groups: at the top of Routing's group column, with Catch All (K16), not here.
+- Custom DNS records are rows: an F2 field for the domain and an icon-btn delete_forever on its first line (on the phone —
+  only in edit mode), 4 on a field of addresses (one a line), ending where the domain field ends; both fields have
+  message rows. The records are 8 apart with a border line between them, and at the bottom an F1 link with an icon, «Add record» (a draft). JSON
+  is only through the group's Export and an import into a new group. A bad record — a danger ring and a message in its field's row
+  («Not an IP address» — a draft).
 
-## Телефон и группа провайдера
+## Phone, and a provider's group
 
-- Телефон: DNS — строка того же блока F19, что Split tunneling и Geo files, значение второй строкой и ›; шторка F6 со
-  всеми полями — два сервера, Domain Strategy (подпись, сегменты на всю ширину, «Xray-Core only», предупреждение) и
-  Custom DNS records, у которых в строке подписи справа «Edit».
-- Записи телефона: оба поля во всю колонку строки (334) со своими строками сообщения; в строке подписи справа «Edit»
-  (черновик) — F1 secondary compact 32. В режиме правки у поля домена dense ghost icon-btn × (close) 24 с глифом 12
-  muted-fg в слоте 32, поля сужаются до 294, кнопка читается «Done». × убирает запись сразу: тост F8 success «Record
-  removed» (черновик) с Undo, 5 с, 358 в ширину.
-- Группа провайдера: её DNS правится, как и её правила, — те же поля со строками форматов и тегами; под шапкой группы
-  строка «Changes are reset when the subscription updates» (K16) говорит, что обновление подписки вернёт значения
-  провайдера. Записей у группы провайдера нет — они только в группе по умолчанию.
-- Заблокированная Domain Strategy (движок не Xray): контрол 0.4, пометка «Xray-Core only» в warning-fg.
+- Phone: DNS is a row of the same F19 block as Split tunneling and Geo files, the value on a second line and ›; a sheet F6 with
+  every field — two servers, Domain Strategy (the label, segments the full width, «Xray-Core only», the warning) and
+  Custom DNS records, which have «Edit» on the right of the label row.
+- The phone's records: both fields the full width of the row's column (334), with their own message rows; on the right of the label row, «Edit»
+  (a draft) — F1 secondary compact 32. In edit mode the domain field has a dense ghost icon-btn × (close) 24 with a glyph of 12,
+  muted-fg, in a slot of 32, the fields narrow to 294, and the button reads «Done». × removes the record at once: an F8 success toast «Record
+  removed» (a draft) with Undo, 5 s, 358 wide.
+- A provider's group: its DNS is edited as its rules are — the same fields, with the format rows and the tags; under the group's header
+  the row «Changes are reset when the subscription updates» (K16) says that updating the subscription puts back the provider's
+  values. A provider's group has no records — they are only in the default group.
+- A blocked Domain Strategy (the engine is not Xray): the control at 0.4, the mark «Xray-Core only» in warning-fg.

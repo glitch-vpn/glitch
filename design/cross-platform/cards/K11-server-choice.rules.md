@@ -1,90 +1,90 @@
-# K11 · Выбор сервера — правила под карточкой
+# K11 · Choosing a server — rules under the card
 
-## Контейнер
+## Container
 
-- Drawer F12 с ← и заголовком «Example VPN» на desktop, шторка F6 с ← на телефоне. Тело — блоки через 12: сводка, поиск
-  F2 «Search in Example VPN», список.
-- Список — однострочный Auto провайдера (K39, без подписи стратегии и меню) и серверы: на телефоне через 8, в дровере
-  без зазора. В simple серверы всегда отсортированы по пингу.
+- Drawer F12 with ← and the title «Example VPN» on the desktop, sheet F6 with ← on the phone. The body is blocks 12 apart: the summary, an F2 search
+  «Search in Example VPN», the list.
+- The list is the provider's one-line Auto (K39, no strategy label and no menu) and the servers: 8 apart on the phone, no gap in the
+  drawer. In simple the servers stay sorted by ping.
 
-## Сводка подписки
+## Subscription summary
 
-- Строки через 8. Шкала трафика K4 (4, дорожка border 70 %) и справа значение code-s «20 GB / 20 GB»; цвет шкалы по
-  расходу, как в K4.
-- Под ней строка: статус слева, пополнение справа, body-s. Ниже F1 ghost icon-btn (32 на телефоне, 28 в дровере):
-  account_circle и help_center слева, reset (обновить подписку сейчас) и pulse (замерить пинг) справа, через 16 — зоны
-  касания 48 сходятся. Пока запрос идёт, reset показывает лоадер.
-- Последняя строка body-s muted-fg: число серверов провайдера слева («30 servers»), «Updated at 13:04 26.08» справа.
-- reset обновляет подписку и здесь, и в её деталях (секция UPDATES: AS12, AP10, AM14, там же Interval): те же тосты
-  результата.
-- Телефон: список серверов тянется вниз — обновляются все подписки, как по reset головы списка провайдеров (K10);
-  индикатор тот же.
+- Rows 8 apart. The K4 traffic bar (4, a border track at 70%) and, on the right, the code-s value «20 GB / 20 GB»; the bar's colour follows
+  the use, as in K4.
+- Under it a row: the status on the left, the reset on the right, body-s. Below, F1 ghost icon-btn (32 on the phone, 28 in the drawer):
+  account_circle and help_center on the left, reset (update the subscription now) and pulse (ping) on the right, 16 apart — the hit
+  targets of 48 meet. While a request runs, reset shows a loader.
+- The last row, body-s muted-fg: the provider's server count on the left («30 servers»), «Updated at 13:04 26.08» on the right.
+- reset updates the subscription here and in its details (the UPDATES section: AS12, AP10, AM14, and Interval there): the same result
+  toasts.
+- Phone: the server list pulls down — every subscription updates, as with the reset on the provider list's header (K10);
+  the indicator is the same.
 
-## Свои серверы
+## One's own servers
 
-- У My own servers подписки нет, и на месте сводки — одна строка: число серверов body-s muted-fg слева («5 servers»),
-  pulse (замерить пинг) справа — F1 ghost icon-btn, 32 на телефоне, 28 в дровере. Блоки через 12, как со сводкой.
-- Пинг своего сервера меряется, как у сервера провайдера: кнопкой pulse и сам — сразу после добавления сервера. Замер
-  идёт без подключения; результат стоит в строке сервера, у My own servers в K10 (лучший), на кнопке главной (SM6) и в
-  таблице K12.
-- Auto своих серверов выбирает по этому пингу, как Auto провайдера.
+- My own servers has no subscription, and in the summary's place one row: the server count, body-s muted-fg, on the left («5 servers»),
+  pulse (ping) on the right — an F1 ghost icon-btn, 32 on the phone, 28 in the drawer. Blocks 12 apart, as with a summary.
+- One's own server is pinged as a provider's server is: by the pulse button, and by itself, straight after the server is added. The reading
+  runs with no connection; the result stands in the server row, on My own servers in K10 (the best), on Home's button (SM6) and in
+  the K12 table.
+- The Auto of one's own servers chooses by this ping, as a provider's Auto does.
 
-## Состояния сводки
+## Summary states
 
-- normal — шкала и «Expires: …»; unlimited — только «Expires: …»; limit reached — шкала danger, «Limit (reached)» и
-  «Expired» в danger.
-- with refill — как limit reached, справа дата сброса в warning-fg: во флоу «Expired» и «refill 12.08».
-- payment required — одна строка danger «Payment required. Contact the provider»; insecure — над сводкой строка
-  warning-fg «Warning: the provider uses an insecure connection (http)».
+- normal — the bar and «Expires: …»; unlimited — only «Expires: …»; limit reached — a danger bar, «Limit (reached)» and
+  «Expired» in danger.
+- with refill — as limit reached, and on the right the reset date in warning-fg: in the flow, «Expired» and «refill 12.08».
+- payment required — one danger row, «Payment required. Contact the provider»; insecure — above the summary, a
+  warning-fg row, «Warning: the provider uses an insecure connection (http)».
 
-## Строка сервера
+## Server row
 
-- Флаг 16, имя row-title над строкой протокола K8, пинг K8; у сервера без страны (свой конфиг, имя без флага) на месте
-  флага глиф public 12 в muted-fg, слот той же ширины. За пингом — действия строки (ниже); у Auto на их месте пустой
-  слот той же ширины, и пинги стоят по одному правому краю.
-- В выборе сервера не для Home (Route to, K16) действий нет: у серверов провайдера ничего за пингом, у своего — ⋮ с
-  опциями своих конфигов.
-- Свой сервер — состояние rename с полем F2. На телефоне rename занимает строку: флаг остаётся, пинг и действия уходят,
-  × и ✓ — icon-btn 32 с зоной касания 48 рядом с полем (F2, rename · телефон); так же у провайдера в K10.
-- Состояния — как в K10: default без кольца и заливки, hover surface2, pressed surface3 (на ступень выше surface
-  контейнера), selected — заливка surface3 без кольца.
+- A flag of 16, the name in row-title over the K8 protocol line, the K8 ping; a server with no country (one's own config, a name with no flag) has, in the
+  flag's place, a public glyph of 12 in muted-fg, a slot of the same width. After the ping — the row's actions (below); Auto has, in their place, an empty
+  slot of the same width, and the pings stand on one right edge.
+- When the server is not chosen for Home (Route to, K16) there are no actions: a provider's servers have nothing after the ping, one's own has ⋮ with
+  the options of one's own configs.
+- One's own server — a rename state with an F2 field. On the phone rename takes the row: the flag stays, the ping and the actions go,
+  × and ✓ are icon-btn 32 with a hit target of 48 beside the field (F2, rename · phone); the same for a provider in K10.
+- The states are as in K10: default with no ring and no fill, hover surface2, pressed surface3 (one step above the container's
+  surface), selected — a surface3 fill with no ring.
 
-## Избранное и опции (B-0471, B-0472)
+## Favourites and options (B-0471, B-0472)
 
-- Звезда — F1 icon-btn · toggle: контур star_outline — не в избранном, заливка star — в избранном; одно нажатие отмечает
-  и снимает, без тоста. Положение несёт глиф, не цвет, как на TV и планшете (K33, K36).
-- Телефон: звезда в каждой строке, контур muted-fg, заливка fg; ⋮ нет ни в одной строке, и у своего сервера тоже. Опции
-  любого сервера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на
-  планшете; у своего в ней ещё Rename, Share, Send to TV и Delete.
-- Десктоп: слоты звезды 28 и ⋮ 32 через 8 в каждой строке; заполняются под указателем, в фокусе клавиатуры и пока меню
-  открыто — тогда и контур в fg; заливка избранного стоит всегда. Правый клик по строке открывает те же опции.
-- Опции сервера (F18): «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename, Share, Send to
-  TV и Delete (последним, danger-fg: F13 «Delete server?», затем тост «Server deleted» с Undo). Check ping закрывает
-  меню; лоадер F1 из 3 полос стоит в слоте пинга, пока не придёт число. Список не пересортировывается.
-- Send to TV (B-0559) — сразу после Share: оба пункта передают сервер дальше, Share — кому угодно QR-кодом или ссылкой,
-  Send to TV — своему ТВ, который этот QR прочесть не может. Открывает Send to TV K38 с этим сервером уже выбранным,
-  шагом глубже в том же контейнере с ← к списку, как Share (SS16, SM23 → SM24, SM25); в advanced ⋮ строки таблицы
-  открывает дровер без ← (SP13). Отвергнуто: Send to TV перед Share — Share сдвинулся бы с привычного места, а свой ТВ у
-  человека один и пункт реже; кнопка «Send to TV» на экране Share K29 — Share это QR и ссылка, третий путь там прячется
-  на шаг глубже, а человек решил: рядом с Share, в опциях.
-- Favourites (из K10): ← и «Favourites», на месте сводки — число серверов и pulse (Ping all), поиск «Search in
-  Favourites», первой — однострочный Auto (K39): у избранного есть Auto, как у провайдера, по его серверам
-  (просьба человека, 2026-11-17; заменяет «Auto нет — избранное не пул»); затем серверы всех провайдеров и свои по
-  пингу; второй строкой — провайдер, затем протокол (правило ниже). Снятая здесь звезда оставляет строку на месте с
-  контуром, пока список не покинут: строки не прыгают, та же звезда возвращает.
-- Вторая строка сервера в списке, где собраны серверы нескольких провайдеров (Favourites; поиск по всем серверам K42):
-  провайдер body-s muted-fg, через 8 — строка протокола K8 с её меткой незашифрованного (решение человека, 2026-12-03,
-  B-0646: избранное — группа серверов, как провайдер, и строка показывает протокол, как любая строка сервера). Где
-  строка коротка (телефон 320, узкое окно), уступает провайдер — до многоточия; протокол и метка не сжимаются: по
-  протоколу выбирают сервер, а провайдера называет и плитка, и его группа. Зазор 8 — шаг иконка ↔ текст, тот же, что у
-  метки незашифрованного; разные шрифт и цвет (Fira Sans muted-fg против JetBrains Mono в цвете семейства) разделяют
-  их без знака. Отвергнуто: провайдер на месте протокола (прежнее правило: строка избранного теряла протокол, который
-  есть у той же строки под провайдером); протокол первым (провайдер — то, чем строка избранного отличается от строки
-  провайдера, человек назвал порядок); зазор 4 (два значения читаются одной фразой) и 12 (похоже на колонки); обрезать
-  протокол первым (имя провайдера длиннее и менее нужно при выборе). Таблица advanced (K12) держит протокол в своей
-  колонке, провайдер — после имени.
-- Отвергнуто: контур на десктопе в покое (столбец контуров у пингов шумит, а hover у мыши есть); ⋮ у каждой строки
-  телефона (десятки глифов ради редкого действия); ⋮ только у своего сервера на телефоне (решение человека, 2026-11-17:
-  слот ⋮ отнимал у всех строк списка 48, и подпись Auto в My own servers обрезалась; долгое нажатие и так открывает
-  опции сервера провайдера, и один жест для всех серверов проще двух); видимый pulse в строке телефона, как на планшете
-  (третий глиф в 334, пинг одного — редкое действие).
+- The star is F1 icon-btn · toggle: an outline star_outline — not a favourite, a filled star — a favourite; one press marks
+  and clears, with no toast. The glyph carries the state, not the colour, as on TV and the tablet (K33, K36).
+- Phone: a star on every row, outline muted-fg, fill fg; no ⋮ on any row, one's own server included. Any server's options
+  are a long press on the row: the row goes pressed, an F18 panel under it, its right edge on the buttons, as on the
+  tablet; one's own also has Rename, Share, Send to TV and Delete there.
+- Desktop: a star slot of 28 and a ⋮ of 32, 8 apart, on every row; they fill in under the pointer, in keyboard focus, and while the menu
+  is open — the outline is fg then too; a favourite's fill stays always. A right-click on the row opens the same options.
+- A server's options (F18): «Add to favourites» / «Remove from favourites», «Check ping», and for one's own also Rename, Share, Send to
+  TV and Delete (last, danger-fg: F13 «Delete server?», then a toast «Server deleted» with Undo). Check ping closes the
+  menu; an F1 loader of 3 bars stands in the ping's slot until a number arrives. The list does not re-sort.
+- Send to TV (B-0559) sits straight after Share: both items pass the server on, Share to anyone by a QR code or a link,
+  Send to TV to one's own TV, which cannot read that QR. It opens Send to TV K38 with this server already chosen,
+  one step deeper in the same container, with ← back to the list, as Share does (SS16, SM23 → SM24, SM25); in advanced a table row's ⋮
+  opens a drawer with no ← (SP13). Rejected: Send to TV before Share — Share would leave its usual place, and a person has one TV and
+  the item is rarer; a «Send to TV» button on the Share screen K29 — Share is the QR and the link, a third path there hides
+  a step deeper, and the person decided: beside Share, in the options.
+- Favourites (from K10): ← and «Favourites», and in the summary's place the server count and pulse (Ping all), a search «Search in
+  Favourites», and first a one-line Auto (K39): favourites have Auto, as a provider does, over their servers
+  (the person's request, 2026-11-17; it replaces «no Auto — favourites are not a pool»); then every provider's servers and one's own, by
+  ping; the second line is the provider, then the protocol (the rule below). A star cleared here leaves the row in place with an
+  outline until the list is left: the rows do not jump, and the same star brings it back.
+- The server's second line, in a list that gathers servers from several providers (Favourites; the search across every server, K42):
+  the provider, body-s muted-fg, then 8 — the K8 protocol line with its unencrypted mark (the person's decision, 2026-12-03,
+  B-0646: favourites are a group of servers, like a provider, and the row shows the protocol, as any server row does). Where
+  the line is short (phone 320, a narrow window), the provider yields — down to an ellipsis; the protocol and the mark do not shrink: a
+  server is chosen by its protocol, and the provider is also named by the tile and by its group. The gap of 8 is the icon-to-text step, the same as the
+  unencrypted mark's; a different font and colour (Fira Sans muted-fg against JetBrains Mono in the family's colour) set them
+  apart with no mark. Rejected: the provider in the protocol's place (the old rule: a favourites row lost the protocol that
+  the same row has under its provider); the protocol first (the provider is what sets a favourites row apart from a provider's
+  row, and the person named the order); a gap of 4 (two values read as one phrase) and of 12 (it looks like columns); cutting
+  the protocol first (a provider's name is longer and less needed when choosing). The advanced table (K12) keeps the protocol in its own
+  column, and the provider after the name.
+- Rejected: an outline on the desktop at rest (a column of outlines by the pings is noisy, and a mouse has hover); a ⋮ on every phone
+  row (dozens of glyphs for a rare action); a ⋮ only on one's own server on the phone (the person's decision, 2026-11-17:
+  a ⋮ slot took 48 from every row of the list, and the Auto label in My own servers was cut; a long press already opens
+  a provider server's options, and one gesture for every server is simpler than two); a visible pulse in a phone row, as on the tablet
+  (a third glyph in 334, and pinging one server is a rare action).
