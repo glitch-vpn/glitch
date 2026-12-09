@@ -1,4 +1,4 @@
-// Area: servers | SS33–SS35, SP26, SP27 · Edit config on the desktop (proposal B-0691): an own server's options open K7's
+// Area: servers | SS33–SS35, SP26, SP27 · Edit config on the desktop (approved 2026-12-09 B-0691): an own server's options open K7's
 // editor filled with its config in the F12 drawer — in simple replacing My own servers' list with ← as Share does
 // (SS5), in advanced a drawer of its own over the table (SP3); a refused Save, and the toast when the edited server is
 // the one connected. The homes are system/servers-homes.jsx, the editor and its words cards/K7-add-stepper.jsx.

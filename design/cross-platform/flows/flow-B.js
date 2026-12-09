@@ -56,7 +56,7 @@ const status = {
   TB20: 'approved 2026-11-30 B-0579', TB21: 'approved 2026-11-30 B-0579', TB22: 'approved 2026-11-30 B-0579', TB23: 'approved 2026-11-30 B-0579',
   TB26: 'approved 2026-12-02 B-0618', TB27: 'approved 2026-12-02 B-0618', TB28: 'approved 2026-12-02 B-0618', TB29: 'approved 2026-12-02 B-0618',
   TB30: 'approved 2026-12-02 B-0630', TB31: 'approved 2026-12-02 B-0630', TB32: 'approved 2026-12-02 B-0630', TB33: 'approved 2026-12-02 B-0630',
-  TB34: 'proposal B-0691', TB35: 'proposal B-0691',
+  TB34: 'approved 2026-12-09 B-0691', TB35: 'approved 2026-12-09 B-0691',
 };
 
 const tabletFrame = (n) => ({ id: 'TB' + n, label: tabletLabels[n], status: status['TB' + n] });

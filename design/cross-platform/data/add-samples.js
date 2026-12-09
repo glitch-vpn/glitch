@@ -87,7 +87,7 @@ const SAMPLE_LONG = [
   '  - MATCH,spellbox-ams',
 ].join('\n');
 
-// Edit config (proposal B-0691): an AmneziaWG server of the user's own whose address moved. The editor opens on what
+// Edit config (approved 2026-12-09 B-0691): an AmneziaWG server of the user's own whose address moved. The editor opens on what
 // the server holds (SAMPLE_INI), the Endpoint is typed over, and the three texts a Save refuses: a bare address, which
 // is no config; three links, more than one server; the link another server of My own servers already holds.
 const SAMPLE_INI_MOVED = SAMPLE_INI.replace('Endpoint = 203.0.113.7:51820', 'Endpoint = 203.0.113.42:51820');

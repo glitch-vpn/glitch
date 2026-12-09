@@ -151,7 +151,7 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
   );
 }
 
-// ── K7: Edit config (proposal B-0691) ──
+// ── K7: Edit config (approved 2026-12-09 B-0691) ──
 
 // A server of the user's own opens its config here from its options' Edit config: the same editor, filled with what
 // the server holds, titled Edit config, with Save where Add stands. The name is not in the text: it stays the user's
@@ -196,7 +196,7 @@ function EditConfigStepper({ result = 'opened', width = 358, height = 308, maxHe
 // The confirm that closing a sheet or a drawer after useful but unfinished work opens. checked: step
 // 2.2, the subscription read and not added. failed: step 3.1, the first fetch failed and neither Keep
 // nor Delete pressed — closing deletes it.
-// edited: Edit config closed with a changed text not saved (proposal B-0691) — the server keeps the config it had.
+// edited: Edit config closed with a changed text not saved (approved 2026-12-09 B-0691) — the server keeps the config it had.
 const EXIT_COPY = {
   checked: { title: 'Stop adding?', body: 'Nothing will be saved.', verb: 'Stop' },
   failed: { title: 'Delete the subscription?', body: "It couldn't be fetched.", verb: 'Delete' },
@@ -231,7 +231,7 @@ const EDITOR_SPECIMENS = [
 const K7_SURFACE = { background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)' };
 
 const EDIT_CAPTIONS = {
-  opened: 'Edit config · proposal B-0691 — opened on the server\'s config, Save off',
+  opened: 'Edit config · approved 2026-12-09 B-0691 — opened on the server\'s config, Save off',
   edited: 'Edit config · the Endpoint typed over, Save on',
   unreadable: 'Edit config · a bare address — unsupported format',
   several: 'Edit config · three links — one server only',

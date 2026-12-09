@@ -1,4 +1,4 @@
-// Area: tablet | TB34, TB35 · Edit config on the tablet (proposal B-0691): a long press on a server of the user's own opens its
+// Area: tablet | TB34, TB35 · Edit config on the tablet (approved 2026-12-09 B-0691): a long press on a server of the user's own opens its
 // F18 options with Edit config after Rename (K11's ServerMenu, as TB6), and Edit config opens K7's editor filled with
 // the server's config in the touch drawer on the right, as Add configuration does (TB15).
 
