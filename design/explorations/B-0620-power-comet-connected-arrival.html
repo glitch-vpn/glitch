@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,8 +30,8 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
 </head>
 <body>
 <main>
-<h1>Power Comet: момент Connected</h1>
-<p class="lead">Варианты q75 (B-0620). Каждый: подключение (круг 1600 ms, хвост 120°), Connected на 250° второго круга, Connected держится 1.5 s, повтор. Числа — COMET и CONNECTED_LOOKS из K40.</p>
+<h1>Power Comet: the moment of Connected</h1>
+<p class="lead">q75 variants (B-0620). Each: connecting (a lap of 1600 ms, a tail of 120°), Connected at 250° of the second lap, Connected holds 1.5 s, then again. The numbers are COMET and CONNECTED_LOOKS from K40.</p>
 <div class="bar">
   <button id="replay-all" type="button">Replay all</button>
   <button id="theme" type="button">Light Neutral</button>
@@ -79,7 +79,7 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
   ];
   var LOOKS = {
     seal: {
-      name: 'Замыкание', closeMs: 350, sweepMs: 300,
+      name: 'Closing', closeMs: 350, sweepMs: 300,
       total: function (f) { return closingMs(f, 350) + 300; },
       moment: function (f, after) {
         var run = closingMs(f, 350);
@@ -91,7 +91,7 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
       },
     },
     glitch: {
-      name: 'Глитч',
+      name: 'Glitch',
       total: function (f) { return closingMs(f) + 60 * GLITCH_STEPS.length; },
       moment: function (f, after) {
         var run = closingMs(f);
@@ -102,7 +102,7 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
       },
     },
     pulse: {
-      name: 'Импульс',
+      name: 'Arrival',
       total: function (f) { return closingMs(f, 300) + 400; },
       moment: function (f, after) {
         var run = closingMs(f, 300);
@@ -114,7 +114,7 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
       },
     },
     drawIn: {
-      name: 'Хвост в контур',
+      name: 'Tail into the contour',
       total: function (f) { return runMs(360 - f.tail); },
       moment: function (f, after) {
         var arc = 360 - f.tail, run = runMs(arc);
@@ -126,10 +126,10 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
   };
   var ORDER = ['seal', 'glitch', 'pulse', 'drawIn'];
   var NOTES = {
-    seal: 'Добег до 12 (до 350 ms), зелёный обегает контур за 300 ms; до 650 ms',
-    glitch: 'Добег до 12 (до 500 ms), глитч 3 × 60 ms; до 680 ms',
-    pulse: 'Добег до 12 (до 300 ms), кольцо уходит на 12 px за 400 ms; до 700 ms',
-    drawIn: 'Конец хвоста стоит, голова бежит к нему; 333 ms, до 500 ms',
+    seal: 'Runs on to 12 (up to 350 ms), green sweeps the contour in 300 ms; up to 650 ms',
+    glitch: 'Runs on to 12 (up to 500 ms), a glitch of 3 × 60 ms; up to 680 ms',
+    pulse: 'Runs on to 12 (up to 300 ms), the ring travels 12 px in 400 ms; up to 700 ms',
+    drawIn: 'The tail’s end stays, the head runs to it; 333 ms, up to 500 ms',
   };
   var IDLE = 400, AT = (250 / 360) * COMET.lapMs + COMET.lapMs, HOLD = 1500;
 
@@ -270,7 +270,7 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
       return { state: 'connected', pose: look.moment(from, ms - AT), since: ms - AT };
     });
   });
-  addCell('Меньше анимации', 'Подключение и переподключение: закрытый жёлтый контур, ничего не движется', null);
+  addCell('Reduce motion', 'Connecting and reconnecting: a closed yellow contour, nothing moves', null);
 
   function setStatus(entry, m) {
     var T = THEMES[theme];

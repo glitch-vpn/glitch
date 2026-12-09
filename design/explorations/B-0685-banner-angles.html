@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,51 +68,51 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 </head>
 <body>
 <main>
-<h1>B-0685 · Баннер репозитория: пять углов зрения</h1>
-<p class="lead">Пятый круг (08.12.2026): все четыре направления четвёртого круга были одной идеей — знак рядом с маскотом — и человек
-это отметил. Здесь пять разных углов, и маскот не ведёт ни один: 1 — знак и есть картинка; 2 — само приложение; 3 — что клиент
-делает; 4 — глитч как фактура; 5 — без баннера, шапка README из иконки, имени, значков и снимков. Это наброски, а не готовая
-работа: человек выбирает угол, доводится только он. Тема страницы — тема баннера (GitHub выбирает тёмный или светлый через
-<code>&lt;picture&gt;</code>); пятый угол показан в обеих темах GitHub сразу.</p>
+<h1>B-0685 · Repository banner: five angles</h1>
+<p class="lead">Round 5 (2026-12-08): round 4’s four directions were one idea — the wordmark beside the mascot — and the person
+said so. Five angles here, and the mascot leads none: 1 the wordmark is the picture; 2 the app itself; 3 what the client
+does; 4 glitch as texture; 5 no banner, a README head of icon, name, badges and shots. Sketches, not a finished
+banner: the person picks one angle, and only that one is finished. The page’s theme is the banner’s (GitHub picks dark or light through
+<code>&lt;picture&gt;</code>); angle 5 is shown in both GitHub themes at once. Replay runs every angle from its first frame, and Pause holds the frame on screen.</p>
 <div class="bar">
-  <div class="seg" role="group" aria-label="Тема">
+  <div class="seg" role="group" aria-label="Theme">
     <button type="button" data-theme-pick="dark" aria-pressed="true">Dark</button>
     <button type="button" data-theme-pick="light-neutral" aria-pressed="false">Light Neutral</button>
     <button type="button" data-theme-pick="light-rose" aria-pressed="false">Light Rose</button>
     <button type="button" data-theme-pick="light-cyan" aria-pressed="false">Light Cyan</button>
   </div>
-  <button id="replay" type="button">Повторить</button>
-  <button id="pause" type="button" aria-pressed="false">Пауза</button>
-  <button id="still" type="button" aria-pressed="false">Кадр-заставка</button>
+  <button id="replay" type="button">Replay</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <button id="still" type="button" aria-pressed="false">Still</button>
 </div>
 <div id="dirs"></div>
 <section class="dir" id="dir-5">
-  <h2>5 · Без баннера</h2>
-  <p class="idea">Картинки над README нет. Шапка — как у Hiddify и v2rayNG: иконка приложения, имя заголовком, строка значков и полоса
-  из трёх снимков — телефон, компьютер, телевизор. Сказать «что это» берёт на себя само приложение на снимках, а не рисунок о нём.
-  Ниже — как GitHub это отрисует: тёмная и светлая тема, колонка README шириной 880.</p>
+  <h2>5 · No banner</h2>
+  <p class="idea">No picture above the README. The head is as Hiddify and v2rayNG draw it: the app icon, the name as the title, a badge row and a strip
+  of three shots — phone, desktop, TV. The app in the shots says what this is, not a drawing about it.
+  Below, as GitHub renders it: dark and light, a README column 880 wide.</p>
   <div class="heads" id="heads"></div>
   <div class="still-wrap"><div class="gh-still" id="gh-still"></div></div>
-  <p class="cap">Кадр 1280 × 400 — та же шапка в пропорциях баннера, только чтобы положить её рядом с остальными; на GitHub её нет.</p>
+  <p class="cap">A 1280 × 400 frame — the same head in the banner’s proportions, only so it sits beside the others; GitHub has no such frame.</p>
   <div class="notes">
-    <div><h3>Что движется</h3><ul><li>Ничего: снимки неподвижны, как в README у Hiddify и v2rayNG. Живое — только если позже вместо одного снимка встанет WebP угла 2.</li></ul></div>
-    <div><h3>Кадр-заставка</h3><ul><li>Social preview (1280 × 640) при этом угле всё равно нужен: им стала бы полоса снимков со знаком над ней — его рисует отдельная карточка, если человек выберет этот угол.</li></ul></div>
-    <div><h3>Отвергнуто</h3><ul>
-      <li>Знак картинкой вместо текстового заголовка: нужна пара тёмный/светлый через <code>&lt;picture&gt;</code>, и шапка снова становится баннером; заголовок — имя текстом, как у Hiddify.</li>
-      <li>Строка «VPN client» под именем: имя «Glitch VPN» уже говорит, что это VPN, а «клиент» скажет абзац под шапкой; строка пересказала бы заголовок.</li>
-      <li>Значок платформ (Android, Windows): платформ станет больше, и значок устареет так же, как строка платформ первого круга. Значки — CI, лицензия, релиз, чат.</li>
-      <li>Снимки в рамках устройств: рамка съедает ширину, а на 880 каждый пиксель уходит на сам экран; GitHub рисует картинку без скругления и тени.</li>
+    <div><h3>What moves</h3><ul><li>Nothing: the shots are still, as in Hiddify’s and v2rayNG’s READMEs. It moves only if a WebP of angle 2 later takes one shot’s place.</li></ul></div>
+    <div><h3>Still</h3><ul><li>A social preview (1280 × 640) is still needed at this angle: the shot strip with the wordmark above it — a separate card draws that, if the person picks this angle.</li></ul></div>
+    <div><h3>Rejected</h3><ul>
+      <li>The wordmark as a picture in place of the text title: that needs a dark/light pair through <code>&lt;picture&gt;</code>, and the head is a banner again; the title is the name as text, as Hiddify does it.</li>
+      <li>A line “VPN client” under the name: “Glitch VPN” already says it is a VPN, and “client” belongs to the paragraph under the head; the line would restate the title.</li>
+      <li>A platforms badge (Android, Windows): there will be more platforms, and the badge would date as the first round’s platform line did. The badges are CI, the licence, the release, the chat.</li>
+      <li>Shots in device frames: a frame eats the width, and at 880 every pixel goes to the screen itself; GitHub draws a picture with no radius and no shadow.</li>
     </ul></div>
   </div>
 </section>
 <section class="rules">
-  <h2>Что держится в каждом угле</h2>
+  <h2>What holds in every angle</h2>
   <ul>
-    <li>Ни слогана, ни обещаний, ни платформ. Единственная строка — «VPN client», и её может не быть (AGENTS.md, «How copy reads»).</li>
-    <li>Маскот не ведёт ни один угол. В кадрах приложения Connect — Power Comet (K40), поэтому пса нет и там; в пятом угле пёс в маске только в иконке приложения, как её рисует лаунчер.</li>
-    <li>Неподвижный знак — кадр третьего круга (seed 3, шаг 645 пресета logo; крупнее и мельче — тот же кадр в масштабе). Знак в движении играет глитч приложения — тот же порт GlitchRenderer, что в <code>design/glitch-art.js</code>, пресет logo, на круге, чтобы WebP замыкался без скачка.</li>
-    <li>Кадры приложения — только собранные: SS21, SM29 и TV89 (Power Comet, подключено), с выдуманными данными: провайдер Nimbus VPN, 7.2 из 20 GB, Amsterdam 1, 87 ms. Ссылки в угле 3 — заведомо ненастоящие: хосты example.net и адреса из диапазонов для документации (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), ключи — нули и слово example.</li>
-    <li>Цвета — токены кита; размеры — шаги шкал кита на холсте 640 × 200, показанном с zoom 2 (1280 × 400) и выгруженном в 2× (2560 × 800).</li>
+    <li>No slogan, no promise, no platforms. The only line is “VPN client”, and it may be absent (AGENTS.md, “How copy reads”).</li>
+    <li>The mascot leads no angle. In the app’s frames Connect is Power Comet (K40), so the dog is not there either; in angle 5 the masked dog is only in the app icon, as the launcher draws it.</li>
+    <li>The still wordmark is round 3’s frame (seed 3, step 645 of the logo preset; larger and smaller are that frame scaled). In motion it plays the app’s glitch — the same GlitchRenderer port as in <code>design/glitch-art.js</code>, preset logo, on a loop, so a WebP closes with no jump.</li>
+    <li>The app’s frames are only ones already drawn: SS21, SM29 and TV89 (Power Comet, connected), with made-up data: provider Nimbus VPN, 7.2 of 20 GB, Amsterdam 1, 87 ms. Angle 3’s links are made up on purpose: hosts example.net and addresses from the documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), keys of zeros and the word example.</li>
+    <li>Colours are the kit’s tokens; sizes are the kit’s scale steps on a 640 × 200 canvas, shown at zoom 2 (1280 × 400) and exported at 2× (2560 × 800).</li>
   </ul>
 </section>
 </main>
@@ -375,7 +375,7 @@ function tokIn(theme, name) {
 const pageTheme = () => document.documentElement.dataset.theme || 'dark';
 const THEMES = ['dark', 'light-neutral', 'light-rose', 'light-cyan'];
 
-// ── 1 · Знак — это картинка ──
+// ── 1 · The wordmark is the picture ──
 // GLITCH across the banner, edge to edge: the wordmark 120 high (574 wide, 32 from each side), the app's own glitch at
 // 2.5 times the header's size, so a slice of 12 px in the header is 30 here. Nothing else: type as the picture.
 const A1 = (() => {
@@ -398,14 +398,14 @@ const A1 = (() => {
     return wordmark(ctx, S, x, y, LH, st);
   }
   return { id: 1, slug: 'wordmark', L, draw, keys: [400, 1800, 2380, 3340],
-    name: '1 · Знак — это картинка',
-    idea: 'GLITCH во всю ширину баннера, от края до края (по 32 с боков), и больше ничего. Знак сам по себе и есть образ бренда: в нём уже живёт глитч приложения, и крупно он читается как постер, а не как подпись к чему-то. Строки «VPN client» нет — тип как картинка.',
-    moves: ['Танец и аберрация пресета logo всё время — как в шапке приложения, только в 2,5 раза крупнее.', 'Три всплеска срезов за круг 4 с (0,65 с; 2,3 с с расколом каналов; 3,3 с) и перед долгим — один разрыв, который прокатывается сверху вниз сквозь буквы за 0,7 с.'],
-    still: ['Кадр третьего круга (seed 3, шаг 645) в масштабе 2,5: его срезы видны на крупном знаке, и неподвижный баннер всё равно показывает сбой.'],
-    rejected: ['«VPN client» под знаком: при знаке во всю ширину строке остаётся полоса 40 высотой, и она читается как сноска; знак без строки сильнее.', 'Знак ещё крупнее, с обрезкой за края: буквы перестают читаться словом, а у README это первое, что видит человек.', 'Свой «сильный» пресет срезов для крупного знака: брифу нужен глитч приложения, а не новый; крупнее сдвиги стали сами, вместе с масштабом.'] };
+    name: '1 · The wordmark is the picture',
+    idea: 'GLITCH across the whole banner, edge to edge (32 at each side), and nothing else. The wordmark is the brand image on its own: the app’s glitch already lives in it, and large it reads as a poster, not as a caption. No “VPN client” line — type as a picture.',
+    moves: ['The logo preset’s dance and aberration the whole time — as in the app’s header, only 2.5 times larger.', 'Three slice bursts in a 4 s loop (0.65 s; 2.3 s with a channel split; 3.3 s) and, before the long one, one tear that rolls top to bottom through the letters in 0.7 s.'],
+    still: ['Round 3’s frame (seed 3, step 645) at 2.5: its slices show on the large wordmark, so a still banner still shows the glitch.'],
+    rejected: ['“VPN client” under the wordmark: with the wordmark full width the line has a band 40 high, and it reads as a footnote; the wordmark with no line is stronger.', 'The wordmark larger still, cropped past the edges: the letters stop reading as a word, and on a README that is the first thing the person sees.', 'A “strong” slice preset of its own for the large wordmark: the brief asks for the app’s glitch, not a new one; the shifts grew on their own, with the scale.'] };
 })();
 
-// ── 2 · Само приложение ──
+// ── 2 · The app itself ──
 // The banner is the screen: TV89's Home (the 16:9 one whose top band holds the wordmark, the navigation, Connect, the shelf
 // and the server list) at 0.6, its rows 8–341, the banner's ground the frame's own bg, so the screen has no edge. It
 // holds each of the kit's four themes 2 s and passes to the next through the glitch: bands of the next theme tear in,
@@ -447,14 +447,14 @@ const A2 = (() => {
     return ok;
   }
   return { id: 2, slug: 'app', L, draw, keys: [600, 1720, 1820, 3800],
-    name: '2 · Само приложение',
-    idea: 'Баннер — это экран. Главная телевизора (TV89) во всю картинку: знак, навигация, Connect, полка провайдеров и список серверов с пингом, а фон баннера — фон самого кадра, поэтому у экрана нет края. Экран проходит четыре темы кита, переходя глитчем: что за клиент, показывает он сам.',
-    moves: ['Каждая тема держится 2 с; круг — 8 с, от темы страницы: на тёмном GitHub начинается с dark, на светлом — с Light Neutral.', 'Переход 0,38 с: полосы следующей темы врываются со сдвигом до ±28, по краям полос — нити цветов лоадера.'],
-    still: ['Кадр в теме страницы без перехода: тёмный — dark, светлый — Light Neutral.'],
-    rejected: ['Главная компьютера (SS21) или телефона (SM29) крупно: их содержимое стоит высокой колонкой в центре, и полоса 3,2 : 1 либо режет Connect, либо сжимает текст до 5 px на ширине README. У телевизора Главная 16 : 9, и её верхняя полоса держит всё сразу при тексте около 13 px.', 'Три устройства рядом: каждое мельчает до неразличимого, и это вариант 3 второго круга, который уже отклонён.', 'Окно с рамкой и тенью на фоне баннера: рамка съедает высоту, а тени в системе нет; экран без края крупнее.', 'Пёс на главной: в кадре его визор говорит CONNECT — слово кнопки, а пустой визор приложение не рисует. Power Comet — собранный вид Connect, и пса в этом угле нет.'] };
+    name: '2 · The app itself',
+    idea: 'The banner is a screen. TV Home (TV89) fills the picture: the wordmark, the navigation, Connect, the provider shelf and the server list with its ping, and the banner’s ground is the frame’s own ground, so the screen has no edge. The screen passes through the kit’s four themes, crossing by a glitch: the client shows what it is.',
+    moves: ['Each theme holds 2 s; the loop is 8 s, from the page’s theme: dark GitHub starts at dark, light starts at Light Neutral.', 'The cross is 0.38 s: bands of the next theme tear in, shifted up to ±28, with threads of the loader’s colours on the bands’ edges.'],
+    still: ['A frame in the page’s theme, with no cross: dark is dark, light is Light Neutral.'],
+    rejected: ['Desktop Home (SS21) or the phone’s (SM29), large: their content is a tall column in the centre, and a 3.2 : 1 band either cuts Connect or shrinks the text to 5 px at the README’s width. TV Home is 16 : 9, and its top band holds everything at once at about 13 px.', 'Three devices side by side: each shrinks past reading, and that is round 2’s option 3, already rejected.', 'A window with a frame and a shadow on the banner’s ground: the frame eats the height, and the system has no shadow; a screen with no edge is larger.', 'The dog on Home: in that frame its visor says CONNECT — the button’s word — and the app does not draw an empty visor. Power Comet is the Connect look that is drawn, and this angle has no dog.'] };
 })();
 
-// ── 3 · Что клиент делает ──
+// ── 3 · What the client does ──
 // Made-up config links run right to left in rows of code-s 12, the scheme in its protocol's colour (K8: TLS blue, QUIC
 // green, WireGuard yellow, ss strong-muted) and the rest muted. They pass behind the wordmark's clear band; the wordmark
 // plays the app's glitch, and when it bursts the same rows tear through the links at the same offsets.
@@ -517,14 +517,14 @@ const A3 = (() => {
     return wordmark(ctx, S, lx, ly, LH, ls);
   }
   return { id: 3, slug: 'links', L, draw, keys: [600, 1360, 3960, 6160],
-    name: '3 · Что клиент делает',
-    idea: 'Клиент берёт ссылку конфигурации и подключает. Строки выдуманных ссылок — vless, hysteria2, ss, trojan, wireguard, tuic — бегут справа налево, схема в цвете своего протокола (K8), остальное приглушено, и уходят за знак в центре. Знак живёт глитчем приложения, и когда он срывается, те же строки рвутся и в ссылках: одна линия сигнала.',
-    moves: ['Десять строк code-s 12 с шагом 20, каждая сдвигается на свою длину (или две) за круг 8 с рывками — восемь скачков без перехода на длину, строки не в такт, — поэтому WebP замыкается без скачка.', 'Знак — танец и аберрация пресета logo; четыре всплеска за круг; срезы знака продолжаются в строках с тем же сдвигом, при расколе каналов строки двоятся розовым и голубым.'],
-    still: ['Кадр третьего круга на знаке, и его срезы, продолженные в строки ссылок.'],
-    rejected: ['Плавная бегущая строка: весь кадр меняется каждый кадр, и WebP на 8 с весил 7,4 MB вместо 2, а скачки с переходом в 160 мс — 3,7 MB; скачки без перехода держат строку на месте между шагами и похожи на сбой сигнала.', 'Путь трафика линиями в цветах бренда (устройство → сервер → сеть): на ширине README это читается как стоковая «сеть» и без подписей ничего не значит, а подписи — уже слоган. Ссылки узнаёт каждый, кто держал такой клиент, и цвета протоколов — те же, что в приложении.', 'Ссылки, которые складываются в буквы знака: при высоте знака 56 штрих буквы — около 12, это одна строка кода, и слово из текста не читается.', 'Ссылки с настоящими на вид адресами и ключами: хосты — example.net и адреса из диапазонов для документации, ключи — нули и «example».'] };
+    name: '3 · What the client does',
+    idea: 'The client takes a config link and connects. Rows of made-up links — vless, hysteria2, ss, trojan, wireguard, tuic — run right to left, the scheme in its protocol’s colour (K8), the rest muted, and pass behind the wordmark in the centre. The wordmark lives the app’s glitch, and when it tears, the same rows tear in the links: one line of signal.',
+    moves: ['Ten rows of code-s 12 at a step of 20; each shifts by its own length (or two) over an 8 s loop, in jumps — eight jumps with no transition, the rows out of step — so the WebP closes with no jump.', 'The wordmark is the logo preset’s dance and aberration; four bursts a loop; the wordmark’s slices continue into the rows at the same shift, and on a channel split the rows double in pink and blue.'],
+    still: ['Round 3’s frame on the wordmark, and its slices continued into the link rows.'],
+    rejected: ['A smooth ticker: the whole frame changes every frame, and an 8 s WebP weighed 7.4 MB instead of 2, and jumps with a 160 ms transition weighed 3.7 MB; jumps with no transition hold the row still between steps and read as a signal fault.', 'A traffic path as lines in the brand colours (device → server → network): at the README’s width it reads as a stock “network” and means nothing without captions, and captions are already a slogan. Anyone who has held such a client knows a link, and the protocol colours are the app’s.', 'Links that assemble into the wordmark’s letters: at a wordmark height of 56 a stroke is about 12, one row of code, and a word made of text does not read.', 'Links with real-looking addresses and keys: the hosts are example.net and addresses from the documentation ranges, the keys zeros and “example”.'] };
 })();
 
-// ── 4 · Глитч как фактура ──
+// ── 4 · Glitch as texture ──
 // An abstract field: horizontal slices in the loader's four colours, added light on dark (multiplied on light) so where
 // they cross they mix as the glitch's channels do, under scanlines; the wordmark small in the corner, 32 high.
 const A4 = (() => {
@@ -561,11 +561,11 @@ const A4 = (() => {
     return wordmark(ctx, S, lx, ly, LH, ls);
   }
   return { id: 4, slug: 'texture', L, draw, keys: [300, 960, 2460, 3480],
-    name: '4 · Глитч как фактура',
-    idea: 'Настроение вместо предметов. Поле горизонтальных срезов в четырёх цветах лоадера: на тёмном они складываются светом, на светлом — умножаются, и где пересекаются, смешиваются, как каналы глитча; поверх — строки развёртки. Знак маленький, 32, в углу: подпись под фактурой.',
-    moves: ['Срезы плывут, каждый на свою амплитуду, целое число раз за круг 4 с.', 'Три сбоя: часть срезов прыгает шагом 8 — в 1, 2 и 3 шага; во втором сбое розовые и голубые расходятся на ±14, как раскол каналов, и знак срывается вместе с ними.'],
-    still: ['Поле в покое и знак кадром третьего круга в масштабе 32 / 48.'],
-    rejected: ['Знак в центре поверх поля: фактура становится фоном под знаком, и выходит снова «знак плюс что-то»; знак в углу оставляет главным настроение.', 'Шум и зерно: в системе нет ни размытия, ни зерна; срезы, раскол каналов и развёртка — то, из чего сделан глитч приложения.', 'Все срезы одного цвета или градиенты: четыре цвета лоадера — это и есть бренд, а градиентов в системе нет.'] };
+    name: '4 · Glitch as texture',
+    idea: 'A mood, not objects. A field of horizontal slices in the loader’s four colours: on dark they add as light, on light they multiply, and where they cross they mix, as the glitch’s channels do; scanlines over that. The wordmark is small, 32, in the corner: a caption under the texture. The dog is not in this picture; the texture is the glitch on its own.',
+    moves: ['The slices drift, each by its own amplitude, a whole number of times in a 4 s loop.', 'Three faults: some slices jump by a step of 8 — in 1, 2 and 3 steps; on the second the pink and the blue part by ±14, as a channel split, and the wordmark tears with them.'],
+    still: ['The field at rest, and the wordmark as round 3’s frame at 32 / 48.'],
+    rejected: ['The wordmark in the centre over the field: the texture becomes a ground under the wordmark, and it is “wordmark plus something” again; the wordmark in the corner leaves the mood in charge.', 'Noise and grain: the system has neither blur nor grain; slices, a channel split and scanlines are what the app’s glitch is made of.', 'Every slice one colour, or gradients: the loader’s four colours are the brand, and the system has no gradients.'] };
 })();
 
 const DIRS = [A1, A2, A3, A4];
@@ -621,16 +621,16 @@ document.getElementById('dirs').innerHTML = DIRS.map((d) => `
     <p class="idea">${esc(d.idea)}</p>
     <div class="stage"><canvas data-dir="${d.id}" width="1280" height="400" aria-label="${esc(d.name)}"></canvas></div>
     <div class="notes">
-      <div><h3>Что движется</h3>${list(d.moves)}</div>
-      <div><h3>Кадр-заставка</h3>${list(d.still)}</div>
-      <div><h3>Отвергнуто</h3>${list(d.rejected)}</div>
+      <div><h3>What moves</h3>${list(d.moves)}</div>
+      <div><h3>Still</h3>${list(d.still)}</div>
+      <div><h3>Rejected</h3>${list(d.rejected)}</div>
     </div>
   </section>`).join('');
 const canvases = [...document.querySelectorAll('canvas[data-dir]')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let start = performance.now(), paused = reduce, still = reduce, pausedAt = 0;
 const pauseBtn = document.getElementById('pause'), stillBtn = document.getElementById('still');
-function sync() { pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.textContent = paused ? 'Пуск' : 'Пауза'; stillBtn.setAttribute('aria-pressed', String(still)); }
+function sync() { pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.textContent = paused ? 'Play' : 'Pause'; stillBtn.setAttribute('aria-pressed', String(still)); }
 const S = Math.min(4, 2 * Math.max(1, window.devicePixelRatio || 1));
 function tick(now) {
   const el = paused ? pausedAt : now - start;

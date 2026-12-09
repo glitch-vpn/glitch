@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,7 +74,7 @@ a.lk:focus-visible,a.lk.focus{outline:2px solid var(--focus);outline-offset:2px}
 <body>
 <main>
   <h1>Notice links: the address before it opens</h1>
-  <p class="lead">B-0651 · K48. Ссылки в тексте провайдера: полный адрес по долгому нажатию (пузырь или маленький лист), по указателю на desktop, по фокусу на TV; адрес в предупреждении — везде как на desktop: 1, 2, затем 2.5 строки вниз, на TV ↑ ↓; строка вбок и ← → отвергнуты (2026-12-04). Нажмите и держите ссылку; Replay проигрывает всё.</p>
+  <p class="lead">B-0651 · K48. Links in a provider’s text: the full address on a long press (a bubble or a small sheet), on the desktop pointer, on TV focus; the warning’s address is as on the desktop everywhere: 1 line, 2, then 2.5 scrolling down, and ↑ ↓ on TV; one line sideways and ← → were rejected (2026-12-04). Press and hold a link; Replay plays all of it.</p>
   <div class="bar">
     <button class="ctl" data-theme-pick="dark" aria-pressed="true">Dark</button>
     <button class="ctl" data-theme-pick="light-neutral">Light</button>
@@ -83,61 +83,61 @@ a.lk:focus-visible,a.lk.focus{outline:2px solid var(--focus);outline-offset:2px}
     <button class="ctl" id="replay">Replay</button>
   </div>
 
-  <h2 class="sec">Долгое нажатие на ссылку (телефон, планшет)</h2>
-  <p class="lead">Ссылка «glitch-vpn.github.io» ведёт на другой хост — долгое нажатие это показывает.</p>
+  <h2 class="sec">A long press on a link (phone, tablet)</h2>
+  <p class="lead">The link “glitch-vpn.github.io” goes to another host — a long press shows that.</p>
   <div class="grid">
     <div class="cell" data-variant="bubble">
-      <h3>Пузырь над ссылкой</h3>
-      <p class="meta">Бокс scope: хост и адрес; стоит до следующего касания. Ничего не уводит из текста.</p>
-      <p class="chosen">Выбрано 2026-12-04</p>
+      <h3>A bubble over the link</h3>
+      <p class="meta">The warning’s scope box: host and address; it stays until the next touch. Nothing leaves the text.</p>
+      <p class="chosen">Chosen 2026-12-04</p>
       <div class="stage"></div>
     </div>
     <div class="cell" data-variant="sheet">
-      <h3>Маленький лист</h3>
-      <p class="meta">F6 с адресом, Open и Copy link. Второй контейнер и новые слова ради того, что предупреждение покажет и так.</p>
+      <h3>A small sheet</h3>
+      <p class="meta">An F6 with the address, Open and Copy link. A second container and new words for what the warning shows anyway.</p>
       <div class="stage"></div>
     </div>
   </div>
 
-  <h2 class="sec">Указатель (desktop) и фокус D-pad (TV)</h2>
+  <h2 class="sec">The pointer (desktop) and D-pad focus (TV)</h2>
   <div class="grid">
     <div class="cell" data-variant="hover">
-      <h3>Desktop — указатель 500 ms</h3>
-      <p class="meta">Подчёркивание 2, пузырь под ссылкой, как подсказка.</p>
+      <h3>Desktop — the pointer, 500 ms</h3>
+      <p class="meta">An underline of 2, the bubble under the link, as a tooltip.</p>
       <div class="stage" style="padding-top:16px"></div>
     </div>
     <div class="cell" data-variant="tv">
-      <h3>TV — ссылка как остановка D-pad</h3>
-      <p class="meta">↓ с карточки — на её ссылку, кольцо вплотную, пузырь под ней; ↓ ещё — дальше. Стрелки ↑ ↓ на клавиатуре.</p>
+      <h3>TV — a link is a D-pad stop</h3>
+      <p class="meta">↓ from the card to its link, the ring flush, the bubble under it; ↓ again goes on. ↑ ↓ on the keyboard.</p>
       <div class="stage" style="padding-top:16px" tabindex="0"></div>
     </div>
   </div>
 
-  <h2 class="sec">Адрес в предупреждении</h2>
-  <p class="lead">«Open this link?», Cancel и Open — обе обычные кнопки: Open уводит из приложения и не тяжелее Cancel.</p>
+  <h2 class="sec">The address in the warning</h2>
+  <p class="lead">“Open this link?”, Cancel and Open — both ordinary buttons: Open leaves the app and weighs no more than Cancel.</p>
   <div class="grid">
     <div class="cell">
-      <h3>Везде — 1, 2, затем 2.5 строки</h3>
-      <p class="meta">Телефон, планшет и desktop: половина строки говорит, что есть ещё; палец или колесо прокручивают адрес, ползунок 4.</p>
-      <p class="chosen">Выбрано 2026-12-04</p>
+      <h3>Everywhere — 1 line, 2, then 2.5</h3>
+      <p class="meta">Phone, tablet and desktop: half a line says there is more; a finger or the wheel scrolls the address, a thumb of 4.</p>
+      <p class="chosen">Chosen 2026-12-04</p>
       <div class="stage" style="padding:16px"><div class="dialog" id="deskDialog"></div></div>
     </div>
     <div class="cell">
-      <h3>TV — ↑ ↓ прокручивают адрес</h3>
-      <p class="meta">Щёлкните по блоку и нажимайте ↑ ↓: строка за строкой; ↓ с конца — на Close. Кнопка одна — Close.</p>
-      <p class="chosen">Выбрано 2026-12-04</p>
+      <h3>TV — ↑ ↓ scroll the address</h3>
+      <p class="meta">Click the block and press ↑ ↓: line by line; ↓ from the end goes to Close. One button — Close.</p>
+      <p class="chosen">Chosen 2026-12-04</p>
       <div class="stage" style="padding:16px"><div class="dialog" id="tvWrapDialog"></div></div>
     </div>
     <div class="cell">
-      <h3>Телефон — одна строка вбок</h3>
-      <p class="meta">Прокрутите пальцем или колесом с Shift; затухание у скрытого края. Середину адреса видно только по кусочку.</p>
-      <p class="rejected">Отвергнуто 2026-12-04</p>
+      <h3>Phone — one line sideways</h3>
+      <p class="meta">Scroll with a finger or the wheel with Shift; a fade at the hidden edge. The middle of the address shows only in pieces.</p>
+      <p class="rejected">Rejected 2026-12-04</p>
       <div class="stage" style="padding:16px"><div class="dialog" id="phoneDialog"></div></div>
     </div>
     <div class="cell">
-      <h3>TV — ← → сдвигают на половину</h3>
-      <p class="meta">Щёлкните по блоку и нажимайте ← →. Та же строка вбок, что на телефоне.</p>
-      <p class="rejected">Отвергнуто 2026-12-04</p>
+      <h3>TV — ← → shift by half</h3>
+      <p class="meta">Click the block and press ← →. The same sideways line as on the phone.</p>
+      <p class="rejected">Rejected 2026-12-04</p>
       <div class="stage" style="padding:16px"><div class="dialog" id="tvDialog"></div></div>
     </div>
   </div>

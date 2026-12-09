@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,46 +78,46 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 </head>
 <body>
 <main>
-<h1>Окно «новая версия», строка About и самообновление</h1>
-<p class="lead">B-0149, K47. Окно, которое ежедневная проверка открывает один раз: выбран диалог F13 (вид «новость со ссылкой наружу»); шторка F6 — отвергнутый вариант, тот же текст. Справа — строка About: Check now проверяет, нашлась новее — окно открывается сразу. Ниже — самообновление сборки GitHub (выбрано, q105): Update, разрешение Android в первый раз, загрузка, установщик или сбой. Переключатели меняют источник установки, выпуск, итог проверки, первый ли раз и сбой; Replay проигрывает появление.</p>
+<h1>The new-version window, About’s row and the self-update</h1>
+<p class="lead">B-0149, K47. The window a daily check opens once: the F13 dialog was chosen (the “news with an external link” look); the F6 sheet is the rejected variant, the same text. On the right, About’s row: Check now checks, and a newer release opens the window at once. Below, the GitHub build’s self-update (chosen, q105): Update, Android’s leave the first time, the download, the installer or a failure. The switches change the install source, the release, the check’s result, whether it is the first time, and the failure; Replay plays the entrance.</p>
 <div class="bar">
   <button id="replay" type="button">Replay</button>
-  <button id="source" type="button">Источник: APK с GitHub</button>
-  <button id="release" type="button">Выпуск: обычный</button>
-  <button id="result" type="button">Итог проверки: новее</button>
-  <button id="first" type="button">Разрешение: первый раз</button>
-  <button id="fail" type="button">Сбой: нет</button>
-  <button id="theme" type="button">Тема: Dark</button>
+  <button id="source" type="button">Source: GitHub APK</button>
+  <button id="release" type="button">Release: ordinary</button>
+  <button id="result" type="button">Check: newer</button>
+  <button id="first" type="button">Leave: first time</button>
+  <button id="fail" type="button">Failure: none</button>
+  <button id="theme" type="button">Theme: Dark</button>
 </div>
 <div class="grid">
-  <div class="cell"><h2>Диалог F13 — выбрано</h2><div class="meta">По центру, высота по содержимому; Later и Update — F1 secondary. Появление F14: скрим и карточка .96 → 1, 200 ms ease-out.</div><div class="chosen">Выбрано (q104, 2026-12-04)</div><div class="phone" id="dialogPhone"></div></div>
-  <div class="cell"><h2>Шторка F6 — отвергнуто</h2><div class="meta">Длинные заметки прокручивались бы, но на desktop пришлось бы брать дровер во всю высоту ради трёх строк, а его футер не держит Later.</div><div class="chosen">&nbsp;</div><div class="phone" id="sheetPhone"></div></div>
-  <div class="cell"><h2>About: Check now</h2><div class="meta">Нажмите Check now: Checking… — затем итог. Новее — окно сразу; после Later кнопка What's new открывает его снова.</div><div class="chosen">&nbsp;</div><div class="phone" id="aboutPhone"></div></div>
-  <div class="cell"><h2>Самообновление сборки GitHub — выбрано</h2><div class="meta">Решение человека 2026-12-04 (q104): сборка GitHub на Android ставит выпуск сама. Update → в первый раз разрешение Android ставить из приложения → загрузка с Cancel → установщик Android. «Сбой» — нет сети, битый файл, отказ Android. Окно остаётся на месте, меняется строка над кнопками.</div><span class="chosen">Выбрано (q105, 2026-12-04)</span><div class="phone open" id="selfPhone"></div></div>
+  <div class="cell"><h2>F13 dialog — chosen</h2><div class="meta">Centred, as tall as its content; Later and Update are F1 secondary. Entrance F14: scrim and card .96 → 1, 200 ms ease-out.</div><div class="chosen">Chosen (q104, 2026-12-04)</div><div class="phone" id="dialogPhone"></div></div>
+  <div class="cell"><h2>F6 sheet — rejected</h2><div class="meta">Long notes would scroll, but on desktop a full-height drawer would be needed for three lines, and its footer does not hold Later.</div><div class="chosen">&nbsp;</div><div class="phone" id="sheetPhone"></div></div>
+  <div class="cell"><h2>About: Check now</h2><div class="meta">Press Check now: Checking…, then the result. Newer opens the window at once; after Later, What’s new opens it again.</div><div class="chosen">&nbsp;</div><div class="phone" id="aboutPhone"></div></div>
+  <div class="cell"><h2>GitHub build self-update — chosen</h2><div class="meta">The person, 2026-12-04 (q104): the GitHub build on Android installs the release itself. Update → the first time, Android’s leave to install from the app → the download with Cancel → Android’s installer. Failure: no connection, a damaged file, Android’s refusal. The window stays; the line above the buttons changes. Cancel stops the download and leaves what has arrived. What arrived stays on the device.</div><span class="chosen">Chosen (q105, 2026-12-04)</span><div class="phone open" id="selfPhone"></div></div>
 </div>
 </main>
 <script>
 (function () {
   // design/cross-platform/cards/K47-app-update.jsx: RELEASES, UPDATE_WORDS, UPDATE_ROW.
   var RELEASES = {
-    plain: { name: 'обычный', version: '1.4.0', security: false, notes: ['Auto picks the fastest server sooner after a network change.', 'A slow subscription no longer holds up the update of the others.', 'Split tunneling finds apps installed in a work profile.'] },
-    security: { name: 'безопасность', version: '1.4.1', security: true, notes: ['Subscriptions are read with stricter limits, so a crafted answer cannot reach files outside the app.', 'Auto picks the fastest server sooner after a network change.'] },
-    empty: { name: 'без заметок', version: '1.4.0', security: false, notes: [] },
-    long: { name: 'у бюджета 400', version: '1.4.0', security: false, notes: ['Auto picks the fastest server sooner after a network change.', 'A slow subscription no longer holds up the update of the others.', 'Split tunneling finds apps installed in a work profile.', 'The Routing Inspector shows the rule that steered a connection.', 'Fixed: after sleep the app sometimes did not reconnect.'] }
+    plain: { name: 'ordinary', version: '1.4.0', security: false, notes: ['Auto picks the fastest server sooner after a network change.', 'A slow subscription no longer holds up the update of the others.', 'Split tunneling finds apps installed in a work profile.'] },
+    security: { name: 'security fix', version: '1.4.1', security: true, notes: ['Subscriptions are read with stricter limits, so a crafted answer cannot reach files outside the app.', 'Auto picks the fastest server sooner after a network change.'] },
+    empty: { name: 'no notes', version: '1.4.0', security: false, notes: [] },
+    long: { name: 'at the 400 budget', version: '1.4.0', security: false, notes: ['Auto picks the fastest server sooner after a network change.', 'A slow subscription no longer holds up the update of the others.', 'Split tunneling finds apps installed in a work profile.', 'The Routing Inspector shows the rule that steered a connection.', 'Fixed: after sleep the app sometimes did not reconnect.'] }
   };
   var RELEASE_ORDER = ['plain', 'security', 'empty', 'long'];
-  var SOURCES = { apk: { name: 'сборка GitHub', opens: 'Downloads 31 MB, then Android asks to install it.' }, play: { name: 'Google Play', opens: 'Opens Google Play.' } };
+  var SOURCES = { apk: { name: 'GitHub build', opens: 'Downloads 31 MB, then Android asks to install it.' }, play: { name: 'Google Play', opens: 'Opens Google Play.' } };
   // K47's UPDATE_STEPS: the failures' lines and the verb each one takes.
   var FAILS = {
-    none: { name: 'нет' },
-    network: { name: 'нет сети', line: 'No connection. The download stopped.', verb: 'Try again', at: 0.4 },
-    damaged: { name: 'битый файл', line: 'The file arrived damaged and was deleted.', verb: 'Try again', at: 1 },
-    refused: { name: 'отказ Android', line: "Android didn't install the update.", verb: 'Open release', at: 1 }
+    none: { name: 'none' },
+    network: { name: 'no connection', line: 'No connection. The download stopped.', verb: 'Try again', at: 0.4 },
+    damaged: { name: 'damaged file', line: 'The file arrived damaged and was deleted.', verb: 'Try again', at: 1 },
+    refused: { name: 'Android refused', line: "Android didn't install the update.", verb: 'Open release', at: 1 }
   };
   var FAIL_ORDER = ['none', 'network', 'damaged', 'refused'];
   var selfTimers = [];
   var selfGen = 0;
-  var RESULTS = { newer: 'новее', current: 'актуальна', failed: 'отказ' };
+  var RESULTS = { newer: 'newer', current: 'up to date', failed: 'failed' };
   var THEMES = [['dark', 'Dark'], ['light-neutral', 'Light Neutral'], ['light-rose', 'Light Rose'], ['light-cyan', 'Light Cyan']];
   var state = { release: 'plain', source: 'apk', result: 'newer', theme: 0, row: 'current', first: true, fail: 'none' };
 
@@ -248,8 +248,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     later(function () { if (my === selfGen && phone.querySelector('[data-su]')) tap(); }, 1600);
   }
   function drawFirst() {
-    document.getElementById('first').textContent = 'Разрешение: ' + (state.first ? 'первый раз' : 'уже дано');
-    document.getElementById('fail').textContent = 'Сбой: ' + FAILS[state.fail].name;
+    document.getElementById('first').textContent = 'Leave: ' + (state.first ? 'first time' : 'already granted');
+    document.getElementById('fail').textContent = 'Failure: ' + FAILS[state.fail].name;
   }
 
   function openAll() {
@@ -265,10 +265,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     drawSheet(document.getElementById('sheetPhone'), r);
     state.row = 'current';
     drawAbout();
-    document.getElementById('source').textContent = 'Источник: ' + SOURCES[state.source].name;
-    document.getElementById('release').textContent = 'Выпуск: ' + r.name;
-    document.getElementById('result').textContent = 'Итог проверки: ' + RESULTS[state.result];
-    document.getElementById('theme').textContent = 'Тема: ' + THEMES[state.theme][1];
+    document.getElementById('source').textContent = 'Source: ' + SOURCES[state.source].name;
+    document.getElementById('release').textContent = 'Release: ' + r.name;
+    document.getElementById('result').textContent = 'Check: ' + RESULTS[state.result];
+    document.getElementById('theme').textContent = 'Theme: ' + THEMES[state.theme][1];
     drawFirst();
     selfOffer();
     openAll();
