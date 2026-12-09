@@ -76,6 +76,7 @@ Widget _group(GroupKey group, {VoidCallback? onPicked}) => ServerChoiceBody(
   group: group,
   now: DateTime(2026, 8, 26),
   onShare: (_) {},
+  onEditConfig: (_) {},
   onSendToTv: (_) {},
   onPicked: onPicked ?? () {},
 );
@@ -202,6 +203,7 @@ void main() {
         _labels.serverSelection.serverMenu.addFavourite,
         _labels.serverSelection.serverMenu.checkPing,
         _labels.home.rename,
+        _labels.serverSelection.serverMenu.editConfig,
         _labels.serverSelection.share,
         _labels.home.delete,
       ]) {

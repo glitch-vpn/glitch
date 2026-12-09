@@ -399,6 +399,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(_labels.home.rename), findsNothing);
+      expect(
+        find.text(_labels.serverSelection.serverMenu.editConfig),
+        findsNothing,
+      );
       expect(find.text(_labels.serverSelection.share), findsNothing);
       expect(find.text(_labels.deviceLink.sendToTv), findsNothing);
       expect(find.text(_labels.home.delete), findsNothing);

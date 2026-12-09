@@ -51,6 +51,7 @@ import '../../../core/ui/choice_rows.dart';
 import 'every_provider_actions.dart';
 import 'left_out_line.dart';
 import 'held_server_order.dart';
+import 'edit_config_panel.dart';
 import 'server_actions.dart';
 import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
@@ -572,8 +573,9 @@ class _GroupTable extends ConsumerWidget {
 }
 
 /// A server's line with its options: the menu of its favourite, its ping and,
-/// for one the user pasted, Rename, Share and Delete. [providerName] follows
-/// the name where the line stands outside its own group; [onUnmarking] runs
+/// for one the user pasted, Rename, Edit config, Share and Delete.
+/// [providerName] follows the name where the line stands outside its own
+/// group; [onUnmarking] runs
 /// before the star of a favourite held by reference is pressed. [group] is the
 /// list the line stands in: the choice remembers it, and only that list marks
 /// the server chosen.
@@ -634,6 +636,7 @@ class _ServerRow extends ConsumerWidget {
         onToggleFavourite: toggleFavourite,
         onCheckPing: () => measureServerPing(context, ref, server),
         onRename: ownConfigs ? () => onStartRenameServer(server.id) : null,
+        onEditConfig: ownConfigs ? () => showEditConfig(context, server) : null,
         onShare: ownConfigs ? () => showShareServer(context, server) : null,
         onSendToTv:
             ownConfigs

@@ -53,6 +53,11 @@ void main() {
     expect(icons.tvNotReached, icons.ipAddress);
   });
 
+  test('Edit config draws the edit-note glyph of a typed link', () {
+    expect(icons.editConfig, GlitchIcons.editNote);
+    expect(icons.editConfig, icons.typeLink);
+  });
+
   test('every glyph comes from the project font', () {
     for (final icon in icons.all) {
       expect(icon.fontFamily, GlitchIcons.iconFontFamily);

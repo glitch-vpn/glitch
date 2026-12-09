@@ -191,7 +191,7 @@ components and the containers, and this file does not repeat them.
   milliseconds read as microseconds (`KeyEmbedderResponder.java` sets `event.getEventTime()`, `platform_dispatcher.dart`
   reads `Duration(microseconds: …)`), so a comparison holds the D-pad and Back dead app-wide.
 - Send to TV from a config's own options (B-0559; SM23–SM26, SS16–SS18, SP13): an own server's menu reads Rename,
-  Share, Send to TV, Delete and a subscription's Account, Support, Details, Send to TV, Delete (`serverMenu`,
+  Edit config, Share, Send to TV, Delete and a subscription's Account, Support, Details, Send to TV, Delete (`serverMenu`,
   `providerMenu`; the `onSendToTv` callback is what offers it, so the television and a provider's server pass none, and
   the group of own configs has no address to send). The item opens `SendToTvFlow` with a `presetChoice`: the config is
   chosen from the start and stands at the top of the body, drawn from the store by `_PresetConfig` (name, then the server
@@ -1227,7 +1227,13 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   search, is a `ServerChoiceTile`: `ServerChoiceRow` with the
   star (`GlitchButton.toggle`) and no ⋮, own servers included; its options (`serverMenu`) open by a long
   press or a right click through `GlitchRowMenu`, F18's panel anchored on the row, which stays on its pressed
-  rung while the panel is open (`GlitchSurface.held`). «Check ping» puts the loader in the row's ping slot and
+  rung while the panel is open (`GlitchSurface.held`). Edit config (K7, `edit_config_panel.dart`) stands after
+  Rename for a server the user added and opens the add flow's editor filled with the server's config: the phone's
+  sheet and the simple desktop's drawer hold it in place of the list, with ←, and the advanced table and the tablet
+  open a drawer of their own. Save is off until the text changes. A save the repository accepts closes the container
+  with no toast, and when the tunnel is running on that server the toast «Applies on next connection» offers
+  Reconnect. A text it refuses stays open with the reason under the field. Closing with a change not saved asks
+  whether to discard it. «Check ping» puts the loader in the row's ping slot and
   the list keeps its order: every ping-ranked list of the bodies (a provider's servers, Favourites, the search across all) ranks through `HeldServerOrder.rankedByPing`, which holds what it drew when one server's ping starts until a whole group is measured or the search changes. The simple desktop's drawer draws the same bodies with the desktop's row:
   `ServerChoiceTile` hands `ServerChoiceRow` the shell's `desktop`, which ends the row in `ServerRowActions`
   (`core/ui/server_row_actions.dart`, also the K12 table's actions cell, there dense), the star and ⋮ shown
@@ -1306,7 +1312,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   **Favourites and a server's options** (B-0471, `servers_table.dart`): every server line ends in an actions
   cell (`TableColumns.actionsWidth`, 64: the star, 8, the ⋮) that Auto's line leaves empty. The star is
   `GlitchButton.toggle`, F1's two-position icon-btn, and the ⋮ the F18 `serverMenu` (`server_actions.dart`:
-  the favourite in words, «Check ping», and for an own server Rename, Share, Delete). Both stay mounted and
+  the favourite in words, «Check ping», and for an own server Rename, Edit config, Share, Delete). Both stay mounted and
   focusable while hidden, so Tab reaches them; they show while the line is lit (the pointer, keyboard focus
   read by `GlitchKeyboardFocus`, the menu open) and a favourite's filled star stays. The ⋮ and a right click (through
   `GlitchMenuController`) open the same menu with the panel's right edge on the ⋮ (`GlitchOptionsMenu.endAligned`), and select nothing. «Check

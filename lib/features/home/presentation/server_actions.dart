@@ -301,14 +301,15 @@ Future<void> measureGroupPings(
 }
 
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a
-/// server the user pasted, Rename, Share, Send to TV and Delete. A server of a
-/// provider passes none of the four.
+/// server the user pasted, Rename, Edit config, Share, Send to TV and Delete.
+/// A server of a provider passes none of those.
 List<GlitchMenuItem> serverMenu(
   BuildContext context, {
   required bool favourite,
   required VoidCallback onToggleFavourite,
   required VoidCallback onCheckPing,
   VoidCallback? onRename,
+  VoidCallback? onEditConfig,
   VoidCallback? onShare,
   VoidCallback? onSendToTv,
   VoidCallback? onDelete,
@@ -333,6 +334,7 @@ List<GlitchMenuItem> serverMenu(
     ..._ownServerItems(
       context,
       onRename: onRename,
+      onEditConfig: onEditConfig,
       onShare: onShare,
       onSendToTv: onSendToTv,
       onDelete: onDelete,
@@ -358,6 +360,7 @@ List<GlitchMenuItem> ownServerMenu(
 List<GlitchMenuItem> _ownServerItems(
   BuildContext context, {
   VoidCallback? onRename,
+  VoidCallback? onEditConfig,
   VoidCallback? onShare,
   VoidCallback? onSendToTv,
   VoidCallback? onDelete,
@@ -371,6 +374,12 @@ List<GlitchMenuItem> _ownServerItems(
         icon: tokens.icons.rename,
         label: translations.home.rename,
         onSelected: onRename,
+      ),
+    if (onEditConfig != null)
+      GlitchMenuItem(
+        icon: tokens.icons.editConfig,
+        label: translations.serverSelection.serverMenu.editConfig,
+        onSelected: onEditConfig,
       ),
     if (onShare != null)
       GlitchMenuItem(

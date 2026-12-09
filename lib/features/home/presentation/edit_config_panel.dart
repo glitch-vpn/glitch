@@ -1,0 +1,336 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/layout/shell_mode.dart';
+import '../../../core/result.dart';
+import '../../../core/theme/glitch_metrics.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/config_editor/budgeted_column.dart';
+import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/glitch_panel_body_budget.dart';
+import '../../../core/ui/glitch_toast.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/live_session.dart';
+import '../../../data/repositories/active_connection.dart';
+import '../../../data/repositories/config_repository.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/home_notifier.dart';
+import 'add_config_stepper.dart';
+
+/// The editor open on one server the user added. The field starts as the
+/// server's config, and Save stays off until the text differs from it: a save
+/// of the same text would replace the row with itself. The name stays the
+/// user's; Rename is its own action, and a name the text carries is not taken.
+class EditConfigSession extends ChangeNotifier {
+  EditConfigSession(this.server)
+    : input = TextEditingController(text: server.rawLink) {
+    input.addListener(_onInput);
+  }
+
+  final SavedServer server;
+  final TextEditingController input;
+
+  ReplaceServerConfigResult? _refusal;
+  var _saving = false;
+  var _disposed = false;
+
+  ReplaceServerConfigResult? get refusal => _refusal;
+
+  bool get saving => _saving;
+
+  bool get changed => input.text != server.rawLink;
+
+  bool get canSave => changed && !_saving;
+
+  /// ×, Esc, the scrim, a swipe and system back ask before dropping a text
+  /// that is not the server's config. A save in flight is left to finish.
+  bool get asksBeforeClosing => changed && !_saving;
+
+  void beginSave() {
+    _saving = true;
+    notifyListeners();
+  }
+
+  void endSave() {
+    _saving = false;
+    notifyListeners();
+  }
+
+  /// A refused save keeps the editor open with [result] under the field, and
+  /// Save stays on: the next change is the person's.
+  void refuse(ReplaceServerConfigResult result) {
+    _saving = false;
+    _refusal = result;
+    notifyListeners();
+  }
+
+  Future<void> paste() async {
+    if (_saving) return;
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text;
+    if (_disposed || text == null || text.trim().isEmpty) return;
+    input.text = text;
+  }
+
+  void _onInput() {
+    if (_disposed) return;
+    if (_refusal != null) _refusal = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    input.dispose();
+    super.dispose();
+  }
+}
+
+/// The edit the picker's container is showing in place of its list. A session
+/// that was left stays alive until the picker is gone: the sheet crossfades,
+/// and the field it is leaving still reads the controller.
+class OpenEditConfig extends ChangeNotifier {
+  EditConfigSession? _session;
+  final List<EditConfigSession> _retired = [];
+
+  EditConfigSession? get session => _session;
+
+  void open(SavedServer server) {
+    final current = _session;
+    if (current != null) {
+      current.removeListener(notifyListeners);
+      _retired.add(current);
+    }
+    _session = EditConfigSession(server)..addListener(notifyListeners);
+    notifyListeners();
+  }
+
+  void leave() {
+    final session = _session;
+    if (session == null) return;
+    session.removeListener(notifyListeners);
+    _session = null;
+    _retired.add(session);
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _session?.dispose();
+    for (final retired in _retired) {
+      retired.dispose();
+    }
+    super.dispose();
+  }
+}
+
+/// Opens the editor in a container of its own, without ←: a drawer on the
+/// desktop and the tablet, a sheet on the phone. The picker shows the same
+/// body in its own container, with ← back to the list.
+Future<void> showEditConfig(BuildContext context, SavedServer server) {
+  final session = EditConfigSession(server);
+  return showGlitchPanel<void>(
+    context,
+    mode: context.shellMode,
+    rebuildOn: session,
+    builder: (panelContext) => editConfigPanelContent(panelContext, session),
+    onGone: session.dispose,
+  );
+}
+
+/// K7's editor filled with [session], Save where Add stands. [onBack] is ← to
+/// the list the options were opened from; null leaves the container's own
+/// close, which a drawer draws as ×.
+GlitchPanelContent editConfigPanelContent(
+  BuildContext context,
+  EditConfigSession session, {
+  VoidCallback? onBack,
+}) {
+  return GlitchPanelContent(
+    title: context.t.editConfig.title,
+    bodyKey: 'edit-config',
+    onBack:
+        onBack == null
+            ? null
+            : () => unawaited(_leave(context, session, onBack)),
+    body: _EditConfigBody(session: session),
+    footer: _ExitGuard(session: session, child: _SaveButton(session: session)),
+  );
+}
+
+Future<void> _leave(
+  BuildContext context,
+  EditConfigSession session,
+  VoidCallback onBack,
+) async {
+  if (session.saving) return;
+  if (session.asksBeforeClosing) {
+    final discard = await _confirmDiscard(context);
+    if (!discard || !context.mounted) return;
+  }
+  onBack();
+}
+
+/// F13 when the editor closes on a text that is not the server's config. The
+/// dialog is the add flow's, with this case's words and icon (SM53).
+Future<bool> _confirmDiscard(BuildContext context) {
+  final translations = context.t;
+  return showGlitchDialog(
+    context,
+    title: translations.editConfig.discard.title,
+    body: translations.editConfig.discard.body,
+    cancel: translations.common.cancel,
+    verb: translations.editConfig.discard.verb,
+    icon: context.tokens.icons.editConfig,
+    mode: context.shellMode,
+  );
+}
+
+String? _refusalText(
+  Translations translations,
+  ReplaceServerConfigResult? refusal,
+) => switch (refusal) {
+  null || ServerConfigReplaced() => null,
+  ServerConfigUnreadable() => translations.addConfig.unsupportedFormat,
+  ServerConfigSeveral(:final count) => translations.editConfig.severalServers(
+    n: count,
+  ),
+  ServerConfigDuplicate() => translations.editConfig.duplicate,
+};
+
+class _EditConfigBody extends StatelessWidget {
+  const _EditConfigBody({required this.session});
+
+  final EditConfigSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final message = _refusalText(context.t, session.refusal);
+    final fillSheet = !context.shellMode.isWide;
+    final buttonHeight = GlitchMetrics(density: metrics.density).control;
+    final minHeight =
+        fillSheet
+            ? AddConfigStepperBody.sheetHeight -
+                AddConfigStepperBody.sheetActionsGap -
+                buttonHeight
+            : 0.0;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight * metrics.scale),
+      child: BudgetedColumn(
+        budget: GlitchPanelBodyBudget.maybeOf(context),
+        minimumHeight:
+            (2 * GlitchField.textVerticalPadding +
+                GlitchField.minimumCodeLines * GlitchField.codeLineHeight) *
+            metrics.scale,
+        stretching: GlitchField.configEditor(
+          controller: session.input,
+          tone: message == null ? GlitchFieldTone.none : GlitchFieldTone.error,
+          message: message,
+          messageLine: message != null,
+          enabled: !session.saving,
+        ),
+        fixed: Padding(
+          padding: EdgeInsets.only(top: metrics.spacingMd),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: GlitchButton.secondary(
+              label: context.t.accessibility.paste,
+              icon: tokens.icons.paste,
+              onPressed:
+                  session.saving ? null : () => unawaited(session.paste()),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExitGuard extends StatelessWidget {
+  const _ExitGuard({required this.session, required this.child});
+
+  final EditConfigSession session;
+  final Widget child;
+
+  Future<void> _ask(BuildContext context, bool didPop) async {
+    if (didPop || session.saving) return;
+    if (await _confirmDiscard(context) && context.mounted) {
+      closeGlitchPanel(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope<Object?>(
+    canPop: !session.asksBeforeClosing,
+    onPopInvokedWithResult: (didPop, _) => unawaited(_ask(context, didPop)),
+    child: child,
+  );
+}
+
+class _SaveButton extends ConsumerWidget {
+  const _SaveButton({required this.session});
+
+  final EditConfigSession session;
+
+  Future<void> _save(BuildContext context, WidgetRef ref) async {
+    final report = repositoryFailureReporter(context);
+    final connectReport = connectFailureReporter(context);
+    final messenger = GlitchToastMessenger.maybeOf(context);
+    final translations = context.t;
+    final reconnect = ref.read(homeControllerProvider.notifier).reconnect;
+    final live = ref.read(liveConnectionProvider);
+    final tunnelRunsHere =
+        live is LiveSavedServer && live.server.id == session.server.id;
+    final repository = ref.read(configRepositoryProvider);
+
+    session.beginSave();
+    final result = await repository.replaceServerConfig(
+      session.server.id,
+      session.input.text,
+    );
+    if (!context.mounted) return;
+
+    switch (result) {
+      case Err():
+        session.endSave();
+        report(result);
+      case Ok(value: ServerConfigReplaced()):
+        closeGlitchPanel(context);
+        if (!tunnelRunsHere) return;
+        messenger?.show(
+          type: GlitchToastType.warning,
+          message: translations.settings.routing.appliesOnNextConnection,
+          actionLabel: translations.settings.routing.reconnect,
+          onAction: () async => connectReport(await reconnect()),
+        );
+      case Ok(:final value):
+        session.refuse(value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    return GlitchButton.secondary(
+      label: context.t.common.save,
+      icon: tokens.icons.check,
+      block: true,
+      loading: session.saving,
+      onPressed: session.canSave ? () => unawaited(_save(context, ref)) : null,
+    );
+  }
+}
