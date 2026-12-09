@@ -99,4 +99,4 @@ final class LicencesSourceUrlProvider
   }
 }
 
-String _$licencesSourceUrlHash() => r'56497da5c8b1b0688e3d8a0d23d1e4c2572cc2e3';
+String _$licencesSourceUrlHash() => r'572a68325f19301f64bcc727e25d62cfcc6e4841';

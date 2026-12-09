@@ -15,34 +15,14 @@ import 'package:glitch/features/licences/data/component_licences.dart';
 import 'package:glitch/features/licences/data/licence_catalogue.dart';
 import 'package:glitch/features/licences/presentation/licences_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-import 'package:url_launcher_platform_interface/link.dart';
-import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../support/licence_registry.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
+import '../../support/recording_url_launcher.dart';
 
 final _labels = AppLocale.en.buildSync();
 final _licences = _labels.settings.about.licences;
-
-/// Answers every launch and keeps what it was asked to open.
-class _RecordingLauncher extends UrlLauncherPlatform
-    with MockPlatformInterfaceMixin {
-  final launched = <String>[];
-
-  @override
-  LinkDelegate? get linkDelegate => null;
-
-  @override
-  Future<bool> canLaunch(String url) async => true;
-
-  @override
-  Future<bool> launchUrl(String url, LaunchOptions options) async {
-    launched.add(url);
-    return true;
-  }
-}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -318,8 +298,7 @@ THIS SOFTWARE IS PROVIDED "AS IS"''',
 
     testWidgets('the source link opens the running version\'s tag on a tap, '
         'and not before', (tester) async {
-      final launcher = _RecordingLauncher();
-      UrlLauncherPlatform.instance = launcher;
+      final launcher = RecordingUrlLauncher()..install();
       await open(tester);
 
       expect(launcher.launched, isEmpty);

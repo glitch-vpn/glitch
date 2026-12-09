@@ -411,10 +411,12 @@ areas:
     checklists: []
 
   - id: app-ui/settings-about
-    what: The About tab — the app's, the core's and the engines' versions with copying, the Support row and the open-source licences' row
+    what: The About tab — the app's, the core's and the engines' versions with copying, the Support row, the Telegram group and the open-source licences
     paths:
+      - lib/core/utils/documentation_addresses.dart
       - lib/features/settings/presentation/about_tab.dart
       - test/features/settings/about_tab_test.dart
+      - test/support/recording_url_launcher.dart
       - test/golden/about_golden_test.dart
       - test/golden/goldens/about_*
     tests:
@@ -428,6 +430,7 @@ areas:
       - lib/features/licences/**
       - test/features/licences/**
       - test/support/licence_registry.dart
+      - test/support/recording_url_launcher.dart
       - test/golden/licences_golden_test.dart
       - test/golden/goldens/licences_*
     tests:

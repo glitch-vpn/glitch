@@ -16,6 +16,7 @@ import 'package:glitch/features/settings/application/standard_routing.dart'
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/utils/documentation_addresses.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/ui/tv_more_below.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
@@ -1025,6 +1026,16 @@ void main() {
         findsNothing,
       );
       expect(focusedSpot(), _t.about.update.check);
+      final group = DocumentationAddresses.communityGroupShown;
+      expect(find.text(group), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(group)).dy,
+        greaterThan(tester.getTopLeft(find.text(tvVersions.core!)).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text(group)).dy,
+        lessThan(tester.getTopLeft(find.text(_t.about.collectDiagnostics)).dy),
+      );
 
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _t.about.collectDiagnostics);

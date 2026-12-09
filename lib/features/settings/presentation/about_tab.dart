@@ -12,6 +12,8 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/utils/documentation_addresses.dart';
+import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../../licences/presentation/licences_panel.dart';
@@ -60,7 +62,7 @@ class AboutVersionsBlock extends ConsumerWidget {
 }
 
 /// What stands under the versions: the Support row, Receive from TV where the
-/// shell gives it, and the licences' row.
+/// shell gives it, and the links' block.
 class AboutGroups extends ConsumerWidget {
   const AboutGroups({
     this.onCollectDiagnostics,
@@ -87,7 +89,7 @@ class AboutGroups extends ConsumerWidget {
           ),
         if (onReceiveFromTv case final receive?)
           ReceiveFromTvGroup(onOpen: receive),
-        const LicencesGroup(),
+        const AboutLinksGroup(),
       ],
     );
   }
@@ -225,20 +227,31 @@ class ReceiveFromTvGroup extends StatelessWidget {
   );
 }
 
-/// The entry to the open-source licences (K20): an F19 group of one link row,
-/// the About tab's last.
-class LicencesGroup extends StatelessWidget {
-  const LicencesGroup({super.key});
+/// About's last block (K20): the Telegram group over the open-source licences.
+/// The group's tap hands the address to the system, which opens it.
+class AboutLinksGroup extends StatelessWidget {
+  const AboutLinksGroup({super.key});
 
   @override
-  Widget build(BuildContext context) => GlitchSettingsGroup(
-    children: [
-      GlitchSettingsRow(
-        icon: context.tokens.icons.description,
-        label: context.t.settings.about.licences.title,
-        trail: GlitchRowTrail.link,
-        onTap: () => showLicencesPanel(context),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final about = context.t.settings.about;
+
+    return GlitchSettingsGroup(
+      children: [
+        GlitchSettingsRow(
+          icon: context.tokens.icons.telegram,
+          label: about.telegramGroup,
+          trail: GlitchRowTrail.external,
+          onTap:
+              () => openExternalUrl(DocumentationAddresses.communityGroupUrl),
+        ),
+        GlitchSettingsRow(
+          icon: context.tokens.icons.description,
+          label: about.licences.title,
+          trail: GlitchRowTrail.link,
+          onTap: () => showLicencesPanel(context),
+        ),
+      ],
+    );
+  }
 }

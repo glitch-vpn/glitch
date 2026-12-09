@@ -1454,7 +1454,7 @@ bottom of the safe area and leaves the D-pad where it is (TV133).
 
 ### Open-source licences
 
-K20's About ends in a row that opens the licences (`showLicencesPanel`, `features/licences/presentation`): the
+K20's About ends in one block: the Telegram group over the row that opens the licences (`showLicencesPanel`, `features/licences/presentation`): the
 F12 drawer on the desktop, the F6 sheet on the phone, and a row replaces the list with its text under ←. The
 list is `licenceCatalogueProvider` over Flutter's `LicenseRegistry`, which `main.dart` fills before the first
 frame with the texts the registry lacks (`registerComponentLicences`; `data/component_licences.dart` names each
@@ -1464,7 +1464,7 @@ is a Flutter package, named by `identifyLicence` from its text and sorted by nam
 the row without a licence. A component or an engine added to a build goes into the manifest, `assets/licenses/`
 and `pubspec.yaml`'s assets in the same change; `component_licences_test.dart` holds the list of what each
 platform ships. «Source code» opens the repository at the running version's tag (`licencesSourceUrlProvider`)
-on a tap and nowhere else. On the television (`pushTvLicences`, TV40, TV41) the list and a licence's text are
+on a tap and nowhere else. The group's row hands `DocumentationAddresses.communityGroupUrl` to the system through `openExternalUrl`, the same call. A television writes the group's host and path after the versions (`communityGroupShown`, TV165, TV27) and that row is not a focus stop. On the television (`pushTvLicences`, TV40, TV41) the list and a licence's text are
 screens under Settings over the same catalogue; a television has no browser, so the note writes the source's
 address out (host and the first two segments of that URL) in place of the link.
 

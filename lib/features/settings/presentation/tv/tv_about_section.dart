@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/glitch_settings_group.dart' show GlitchRowTrail;
+import '../../../../core/ui/glitch_settings_group.dart'
+    show GlitchRowTrail, GlitchSettingsValueRow;
+import '../../../../core/utils/documentation_addresses.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
@@ -15,9 +17,10 @@ import '../about_tab.dart';
 import '../app_update_row.dart';
 
 /// K35's About, a plain list: the versions with no copy buttons, since a remote
-/// has nothing to paste them into and the versions are not stops; Collect
-/// diagnostics, which opens the wizard's screens; and the open-source licences,
-/// which open their own screen.
+/// has nothing to paste them into and the versions are not stops; the Telegram
+/// group written out, also not a stop, since a television has no browser to
+/// hand the address to; Collect diagnostics, which opens the wizard's screens;
+/// and the open-source licences, which open their own screen.
 class TvAboutSection extends ConsumerWidget {
   const TvAboutSection({this.onCollectDiagnostics, super.key});
 
@@ -41,6 +44,15 @@ class TvAboutSection extends ConsumerWidget {
           versions: versions,
         ))
           AboutVersionRow.readOnly(name: entry.name, version: entry.version),
+        GlitchSettingsValueRow(
+          label: about.telegramGroup,
+          child: Text(
+            DocumentationAddresses.communityGroupShown,
+            style: tokens.typography.codeS.copyWith(
+              color: tokens.colors.strongMuted,
+            ),
+          ),
+        ),
         if (collect != null)
           TvSettingsRow(
             icon: tokens.icons.supportAgent,
