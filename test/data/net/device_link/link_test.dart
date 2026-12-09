@@ -241,6 +241,219 @@ Future<({LinkWire wire, LinkSession session})> _provenPeer(
   return peer;
 }
 
+/// SO_RCVBUF. Linux and Android number it 8; Windows and macOS number it
+/// 0x1002.
+int get _receiveBufferOption =>
+    Platform.isLinux || Platform.isAndroid ? 8 : 0x1002;
+
+/// Small enough that [_windowFillingPayload] cannot leave the send buffer
+/// while the peer is not reading.
+void _limitReceiveBuffer(Socket socket) {
+  socket.setRawOption(
+    RawSocketOption.fromInt(
+      RawSocketOption.levelSocket,
+      _receiveBufferOption,
+      4096,
+    ),
+  );
+}
+
+const _windowFillingPayload = 4 * 1024 * 1024;
+
+const _transferDeadline = Duration(seconds: 12);
+
+int _frameLength(Uint8List prefix) =>
+    prefix[0] << 24 | prefix[1] << 16 | prefix[2] << 8 | prefix[3];
+
+/// Bytes of a socket the test reads by count, then stops so a later payload
+/// stays unread.
+final class _SocketBytes {
+  _SocketBytes(this._socket) {
+    _socket.done.ignore();
+    _subscription = _socket.listen(
+      (chunk) {
+        _buffer.add(chunk);
+        if (_stopOnBytes) {
+          _subscription.pause();
+          if (!_arrived.isCompleted) _arrived.complete();
+          return;
+        }
+        _wake();
+      },
+      onError: (Object _) {
+        _ended = true;
+        _wake();
+      },
+      onDone: () {
+        _ended = true;
+        _wake();
+      },
+    );
+  }
+
+  final Socket _socket;
+  final _buffer = BytesBuilder(copy: false);
+  final _arrived = Completer<void>();
+  late final StreamSubscription<Uint8List> _subscription;
+  Completer<void>? _waiting;
+  var _ended = false;
+  var _stopOnBytes = false;
+
+  Future<void> get bytesArrived => _arrived.future;
+
+  /// Further bytes are the payload. Stop after the next one so the sender's
+  /// window stays full.
+  void stopReadingOnceBytesArrive() {
+    _stopOnBytes = true;
+    if (_buffer.isNotEmpty && !_arrived.isCompleted) {
+      _subscription.pause();
+      _arrived.complete();
+    }
+  }
+
+  void _wake() {
+    final waiting = _waiting;
+    _waiting = null;
+    if (waiting != null && !waiting.isCompleted) waiting.complete();
+  }
+
+  Future<Uint8List> read(int count) async {
+    while (_buffer.length < count) {
+      if (_ended) throw const LinkClosed();
+      final waiting = _waiting ??= Completer<void>();
+      await waiting.future;
+    }
+    final all = _buffer.takeBytes();
+    if (all.length > count) {
+      _buffer.add(Uint8List.sublistView(all, count));
+    }
+    return Uint8List.fromList(Uint8List.sublistView(all, 0, count));
+  }
+
+  Future<void> _readFrame() async {
+    final prefix = await read(lengthPrefixBytes);
+    await read(_frameLength(prefix));
+  }
+
+  void add(List<int> bytes) => _socket.add(bytes);
+
+  Future<void> close() => _socket.close();
+
+  void destroy() => _socket.destroy();
+}
+
+/// The listener's half of a handshake. Returns once the phone is named, and
+/// stops reading when the payload starts.
+Future<_SocketBytes> _answerUntilPayload({
+  required ServerSocket server,
+  required String code,
+}) async {
+  final socket = await server.first;
+  _limitReceiveBuffer(socket);
+  final incoming = _SocketBytes(socket);
+  final generator = calculateGenerator(
+    passwordRelatedString: code.codeUnits,
+    channelIdentifier: channelIdentifierFor(LinkDirection.toListener),
+    sessionId: const [],
+  );
+  final scalar = sampleScalar(Random(4));
+  try {
+    final initiatorShare = await incoming.read(shareBytes);
+    final responderShare = await publicShare(
+      scalar: scalar,
+      generator: generator,
+    );
+    socket.add(responderShare);
+    final session = await LinkSession.derive(
+      ownScalar: scalar,
+      peerShare: initiatorShare,
+      initiatorShare: initiatorShare,
+      responderShare: responderShare,
+      compute: runLinkComputation,
+    );
+    if (session == null) throw const LinkClosed();
+    try {
+      final initiatorTag = await incoming.read(tagBytes);
+      if (!await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag)) {
+        throw const LinkClosed();
+      }
+      socket.add([linkProven, ...await session.tag(LinkKeyPurpose.responder)]);
+      socket.add(
+        await session.sealFrame(
+          LinkKeyPurpose.responderName,
+          Uint8List.fromList(utf8.encode(_tvName)),
+          limit: maximumNameBytes,
+        ),
+      );
+      await incoming._readFrame();
+      incoming.stopReadingOnceBytesArrive();
+      return incoming;
+    } finally {
+      session.wipe();
+    }
+  } finally {
+    scalar.fillRange(0, scalar.length, 0);
+    generator.fillRange(0, generator.length, 0);
+  }
+}
+
+/// The phone's half of a handshake with a listener that will send. The session
+/// is still live, for the request that asks for the payload.
+Future<({_SocketBytes bytes, LinkSession session})> _openUntilRequest({
+  required InternetAddress address,
+  required int port,
+  required String code,
+}) async {
+  final socket = await Socket.connect(address, port);
+  _limitReceiveBuffer(socket);
+  final incoming = _SocketBytes(socket);
+  final generator = calculateGenerator(
+    passwordRelatedString: code.codeUnits,
+    channelIdentifier: channelIdentifierFor(LinkDirection.fromListener),
+    sessionId: const [],
+  );
+  final scalar = sampleScalar(Random(5));
+  try {
+    final share = await publicShare(scalar: scalar, generator: generator);
+    socket.add(share);
+    final responderShare = await incoming.read(shareBytes);
+    final session = await LinkSession.derive(
+      ownScalar: scalar,
+      peerShare: responderShare,
+      initiatorShare: share,
+      responderShare: responderShare,
+      compute: runLinkComputation,
+    );
+    if (session == null) throw const LinkClosed();
+    try {
+      socket.add(await session.tag(LinkKeyPurpose.initiator));
+      final status = (await incoming.read(1)).single;
+      if (status != linkProven) throw const LinkClosed();
+      if (!await session.verifyTag(
+        LinkKeyPurpose.responder,
+        await incoming.read(tagBytes),
+      )) {
+        throw const LinkClosed();
+      }
+      socket.add(
+        await session.sealFrame(
+          LinkKeyPurpose.initiatorName,
+          Uint8List.fromList(utf8.encode(_phoneName)),
+          limit: maximumNameBytes,
+        ),
+      );
+      await incoming._readFrame();
+      return (bytes: incoming, session: session);
+    } on Object {
+      session.wipe();
+      rethrow;
+    }
+  } finally {
+    scalar.fillRange(0, scalar.length, 0);
+    generator.fillRange(0, generator.length, 0);
+  }
+}
+
 void main() {
   group('the code', () {
     test('has six symbols from the alphabet without look-alikes', () {
@@ -572,6 +785,86 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 200));
         expect(ended, isFalse);
       },
+    );
+  });
+
+  group('a peer that closes during a transfer', () {
+    test(
+      'ends the phone\'s send at once',
+      () async {
+        final server = await ServerSocket.bind(_loopback, 0);
+        _SocketBytes? peer;
+        try {
+          final opening = openLinkToSend(
+            address: _loopback,
+            port: server.port,
+            code: 'K7QM2X',
+            ownName: _phoneName,
+            transferDeadline: _transferDeadline,
+            connectionDeadline: const Duration(seconds: 5),
+            random: Random(2),
+            addressRule: anyLinkAddress,
+            ownAddresses: noOwnAddresses,
+          );
+          peer = await _answerUntilPayload(server: server, code: 'K7QM2X');
+          final opened = valueOf(await opening);
+          final sending = opened.send(Uint8List(_windowFillingPayload));
+          await peer.bytesArrived.timeout(_transferDeadline);
+          // The first bytes opened the window; leave it full, then close.
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          final started = Stopwatch()..start();
+          await peer.close().timeout(
+            const Duration(seconds: 2),
+            onTimeout: () {},
+          );
+          expect(failureOf(await sending), isA<LinkClosed>());
+          expect(started.elapsed, lessThan(const Duration(seconds: 1)));
+        } finally {
+          peer?.destroy();
+          await server.close();
+        }
+      },
+      timeout: const Timeout(Duration(seconds: 40)),
+    );
+
+    test(
+      'ends the listener\'s send at once',
+      () async {
+        final payload = Uint8List(_windowFillingPayload);
+        final listener = await _sender(
+          () async => payload,
+          transferDeadline: _transferDeadline,
+        );
+        final left = Completer<void>();
+        listener.peerNames.listen((name) {
+          if (name == null && !left.isCompleted) left.complete();
+        });
+        final client = await _openUntilRequest(
+          address: listener.address,
+          port: listener.port,
+          code: listener.code,
+        );
+        try {
+          client.bytes.add(await client.session.tag(LinkKeyPurpose.request));
+          client.bytes.stopReadingOnceBytesArrive();
+          await client.bytes.bytesArrived.timeout(_transferDeadline);
+          // The first bytes opened the window; leave it full, then close.
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          final started = Stopwatch()..start();
+          await client.bytes.close().timeout(
+            const Duration(seconds: 2),
+            onTimeout: () {},
+          );
+          await left.future;
+          // The listener stays up; the screen is told the peer left.
+          expect(started.elapsed, lessThan(const Duration(seconds: 1)));
+        } finally {
+          client.session.wipe();
+          client.bytes.destroy();
+          await listener.close();
+        }
+      },
+      timeout: const Timeout(Duration(seconds: 40)),
     );
   });
 
