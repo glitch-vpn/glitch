@@ -1,5 +1,5 @@
-// Area: settings | NS1–NS29, NP1–NP42 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
-// dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch and Wi-Fi sign-in, the
+// Area: settings | NS1–NS27, NP1–NP41 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
 Object.assign(XP.screens, {
@@ -442,32 +442,6 @@ Object.assign(XP.screens, {
     <SettingsWindow advanced tab="connection">
       <SettingsPage>
         <ConnectionTab advanced killSwitch={{ on: true, state: 'found' }} />
-      </SettingsPage>
-    </SettingsWindow>
-  ),
-});
-
-// Wi-Fi sign-in, option A (K15, the person's q158; B-0186, a proposal): the row under the kill switch while it is on — at
-// rest with the pointer on Start, and open with the time left and End now; advanced's connection block, open.
-Object.assign(XP.screens, {
-  NS28: () => (
-    <SettingsWindow tab="connection">
-      <SettingsPage>
-        <ConnectionTab killSwitch={{ on: true, wifiSignIn: { hover: true } }} />
-      </SettingsPage>
-    </SettingsWindow>
-  ),
-  NS29: () => (
-    <SettingsWindow tab="connection">
-      <SettingsPage>
-        <ConnectionTab killSwitch={{ on: true, wifiSignIn: { left: '1:42', hover: true } }} />
-      </SettingsPage>
-    </SettingsWindow>
-  ),
-  NP42: () => (
-    <SettingsWindow advanced tab="connection">
-      <SettingsPage>
-        <ConnectionTab advanced killSwitch={{ on: true, wifiSignIn: { left: '1:42' } }} />
       </SettingsPage>
     </SettingsWindow>
   ),

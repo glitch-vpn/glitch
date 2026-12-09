@@ -16,13 +16,11 @@ const CONNECTION_DEFAULTS = { hwid: true, ipv6: false, udp: false };
 // the route); the last two open their drawers. An open select hangs over the block's edge, so the block does
 // not clip then.
 // `ownTraffic`: K50's row in the place of how updates download (B-0460, a proposal). `killSwitch`: the Windows kill
-// switch's row first (KillSwitchDesktopRow's props; B-0186), and with `killSwitch.wifiSignIn` Wi-Fi sign-in's row under it
-// (WifiSignInRow's props; option A, a proposal).
+// switch's row first (KillSwitchDesktopRow's props; B-0186).
 function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct', ownTraffic, killSwitch }) {
   return (
     <SettingsGroup style={fingerprint.state === 'open' ? { overflow: 'visible' } : undefined}>
       {killSwitch && <KillSwitchDesktopRow {...killSwitch} />}
-      {killSwitch && killSwitch.wifiSignIn && <WifiSignInRow {...killSwitch.wifiSignIn} />}
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
         <SettingsGroupRow key={id} density="desktop" icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={values[id]} />} />
       ))}
@@ -89,13 +87,12 @@ function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiO
 // The desktop's Connection tab: the mode's block, and in advanced 24 under it the connection's rows (ConnectionRows).
 // Simple has the tab for the mode alone; what advanced set below it stays in force there (B-0368).
 // `simpleGroup`: a block under the mode's in simple (K50's row, B-0460, a proposal). `killSwitch`: the kill switch's row
-// (KillSwitchDesktopRow's props; B-0186, a proposal) — in simple the connection block with it alone, in advanced the
-// connection block's first row; `killSwitch.wifiSignIn` adds Wi-Fi sign-in's row under it.
+// (KillSwitchDesktopRow's props; B-0186) — in simple the connection block with it alone, in advanced the connection
+// block's first row.
 function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {}, simpleGroup, killSwitch, ...rows }) {
   const simpleKillSwitch = killSwitch && (
     <SettingsGroup>
       <KillSwitchDesktopRow simple {...killSwitch} />
-      {killSwitch.wifiSignIn && <WifiSignInRow {...killSwitch.wifiSignIn} />}
     </SettingsGroup>
   );
   return (

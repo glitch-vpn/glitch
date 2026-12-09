@@ -126,7 +126,6 @@ const DETAILS_STATUS = {
 // `reconnecting` (the link lost under a running session, K9) keeps the session's values in muted-fg: they are the last
 // the session knew, and nothing passes until the link is back. `killSwitch`: the kill switch holds traffic (K15, B-0186, a
 // proposal) — not connected or after an error, its line stands 16 after the state, in the same row; a longer language wraps it under the state.
-// An object instead of true holds KillSwitchNote's props (Wi-Fi sign-in's open window).
 function AdvancedDetails({ state = 'disconnected', killSwitch = false }) {
   const connected = state === 'connected';
   const held = state === 'reconnecting';
@@ -150,7 +149,7 @@ function AdvancedDetails({ state = 'disconnected', killSwitch = false }) {
           <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
           <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{status.word}</span>
         </div>
-        {holds && <KillSwitchNote {...killSwitchNote(killSwitch)} />}
+        {holds && <KillSwitchNote />}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, max-content)', gap: 'var(--spacing-sm)', alignItems: 'start' }}>
         {cell('Duration', d.duration)}
