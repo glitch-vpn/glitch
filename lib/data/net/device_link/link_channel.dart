@@ -106,6 +106,8 @@ Uint8List encodeLength(int length) => Uint8List.fromList([
 /// The bytes of a stream, read by count.
 final class LinkWire {
   LinkWire(this._socket) {
+    // The stream reports the failure; done would only repeat it, uncaught.
+    _socket.done.ignore();
     _subscription = _socket.listen(
       (chunk) {
         if (_idle) {
