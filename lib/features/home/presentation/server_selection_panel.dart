@@ -652,8 +652,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
 /// for a server the user pasted. [providerName] stands in the protocol's place
 /// in a group that names the owner on its rows; [onUnmarking] runs before a
 /// favourite's star is pressed. [groupKey] is the list the row stands in: the
-/// choice
-/// remembers it, and only that list marks the server chosen.
+/// choice remembers it, and only that list marks the server chosen.
 class ServerChoiceTile extends ConsumerStatefulWidget {
   const ServerChoiceTile({
     required this.server,

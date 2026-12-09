@@ -575,10 +575,9 @@ class _GroupTable extends ConsumerWidget {
 /// A server's line with its options: the menu of its favourite, its ping and,
 /// for one the user pasted, Rename, Edit config, Share and Delete.
 /// [providerName] follows the name where the line stands outside its own
-/// group; [onUnmarking] runs
-/// before the star of a favourite held by reference is pressed. [group] is the
-/// list the line stands in: the choice remembers it, and only that list marks
-/// the server chosen.
+/// group; [onUnmarking] runs before the star of a favourite held by reference
+/// is pressed. [group] is the list the line stands in: the choice remembers
+/// it, and only that list marks the server chosen.
 class _ServerRow extends ConsumerWidget {
   const _ServerRow({
     required this.server,
