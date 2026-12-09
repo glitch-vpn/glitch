@@ -52,3 +52,17 @@ the pages first, through the coordinator (`docs/map/design.md`).
   Weighed: right; the «found» highlight was not invented here (flow R uses it), but two ways to point at a row are one
   too many, and moving focus also reaches a screen reader. NS25's dialog adds a line saying Glitch also starts at
   sign-in (the coordinator's recommendation; the person chose «with changes» without turning it down).
+
+## Decided by the person, 2026-12-09 (q167–q168)
+- q167: the strings are approved: `settings.killSwitch.windowsDescription` «No internet while the VPN is off» / «Нет
+  интернета, пока VPN выключен», `.unavailable` «The VPN service isn't running» / «Служба VPN не запущена»,
+  `.confirm.title` «Turn on kill switch?» / «Включить kill switch?», `.confirm.body` (the block holds after a
+  disconnect or a restart, @:appName also launches at sign-in, the Start menu's Kill switch item if the app does not
+  open), `.confirm.action` «Turn on» / «Включить», `.launchOff.title` «Kill switch stays on after a restart» / «Kill
+  switch останется включён после перезапуска», `common.show` «Show» / «Показать», `.connectFirst` «Kill switch is on.
+  Connect first.» / «Kill switch включён. Сначала подключитесь.», `home.killSwitchHolds` «Internet blocked by kill
+  switch» / «Kill switch блокирует интернет», shared with the tray. «Kill switch» stays untranslated, as the field says it.
+- q168: the copywriter words the installer's Start-menu item too, «Turn off Glitch kill switch» / «Выключить kill
+  switch Glitch», with «Kill switch» in its name in every installer language.
+  Weighed: right; the dialog sends a user without internet to search the Start menu for «Kill switch», and the item is
+  found only if its name holds that word in their language.
