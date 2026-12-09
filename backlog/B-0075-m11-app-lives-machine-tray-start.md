@@ -4,7 +4,7 @@ Domain: platform, app-ui, copy, release
 Kind: idea
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
-Related: none
+Related: none, B-0697
 
 ## Goal
 
@@ -35,3 +35,5 @@ B-0102, B-0103.
 - B-0062 The window's size depends on a window_manager check that is named backwards
 - B-0186 The pages draw the kill switch setting in Settings › Connection
 - B-0187 The user turns on the kill switch on Windows
+
+The walk runs in the Windows virtual machine of B-0697, never on the host.

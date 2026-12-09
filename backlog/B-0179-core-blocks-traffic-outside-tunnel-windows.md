@@ -4,7 +4,7 @@ Domain: vpn, platform
 Kind: idea
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
-Related: B-0186, B-0187, B-0188
+Related: B-0186, B-0187, B-0188, B-0697
 Milestone: B-0068 (M2)
 Depends on: nothing
 Size: L
@@ -93,3 +93,5 @@ All eight recommendations accepted, with these additions:
   not hide by itself says to turn the kill switch off to sign in, with an action that opens the setting focused. Open
   for the plan: Windows' own detection (NCSI) is blocked by the switch, so detection may need a probe from the service
   outside the tunnel — new traffic under AGENTS.md's hard rules, to be put to the person before it is built.
+
+The walk runs in the Windows virtual machine of B-0697, never on the host.

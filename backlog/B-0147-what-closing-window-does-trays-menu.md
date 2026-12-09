@@ -4,7 +4,7 @@ Domain: platform, design
 Kind: decision
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
-Related: B-0042
+Related: B-0042, B-0697
 Milestone: B-0075 (M11)
 Depends on: nothing
 Size: S
@@ -50,3 +50,5 @@ stop when the app's pipe closes (libglitchcore).
 A QA walk of the built app then found that closing the window ignored Minimize to tray on close: Flutter took
 WM_CLOSE first and window_manager would not replay it. Every close (title bar, Alt+F4, taskbar) now goes through one
 native handler before Flutter, and the notice uses the standard icon; merged at 3d2117bfd (Gemini review clean).
+
+The walk runs in the Windows virtual machine of B-0697, never on the host.
