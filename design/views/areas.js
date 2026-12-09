@@ -96,10 +96,10 @@ window.DESIGN_AREAS = [
   {
     id: 'onboarding',
     name: 'First run and permissions',
-    line: 'The short first-run steps — servers, home style, settings mode — and the screens before the system asks: the VPN disclosure before the first Connect, the notification explanation.',
+    line: 'The short first-run steps — servers, home style, settings mode — and the screens before the system asks: the VPN disclosure before the first Connect, the notification explanation; the VPN refused or taken, Battery usage after a stop by the system, and Xiaomi’s Autostart.',
     rows: [{ flow: 'O' }],
     view: {
-      cardsLine: 'First-run and permission components, with specimens and rules: the steps on each shell, the VPN disclosure, the notification explanation and Android’s system dialogs.',
+      cardsLine: 'First-run and permission components, with specimens and rules: the steps on each shell, the VPN disclosure, the notification explanation, the VPN refused or taken, Battery usage, and Android’s and MIUI’s own screens.',
       stepsLine: 'What happens on each step of flow O, and which cards and frames show it.',
     },
   },

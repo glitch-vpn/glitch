@@ -788,6 +788,7 @@
         "system/F5-cards.jsx",
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",
+        "system/F8-notifications.jsx",
         "system/shell-layout.jsx",
         "cards/K1-window-header.jsx",
         "cards/K2-rail.jsx",
@@ -798,6 +799,7 @@
         "cards/K8-ping-protocol.jsx",
         "cards/K9-mascot-status.jsx",
         "cards/K40-reduce-motion.jsx",
+        "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
         "cards/K29-share-server.jsx",
         "data/settings-samples.js",
@@ -811,6 +813,7 @@
         "cards/K15-connection-kill-switch.jsx",
         "cards/K15-connection.jsx",
         "cards/K16-routing-outcomes.jsx",
+        "cards/K16-routing-standard.jsx",
         "cards/K16-routing-add-rule.jsx",
         "cards/K16-routing-rules.jsx",
         "cards/K20-about.jsx",
@@ -825,9 +828,14 @@
         "system/tv-stage.jsx",
         "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
+        "cards/K33-tv-home-shelf.jsx",
         "cards/K33-tv-home-servers.jsx",
+        "cards/K33-tv-home-provider.jsx",
+        "cards/K33-tv-home.jsx",
         "cards/K34-tv-link.jsx",
+        "cards/K35-tv-settings.jsx",
         "cards/K36-tablet-stage.jsx",
+        "cards/K36-tablet-pages.jsx",
         "cards/K42-play-home.jsx",
         "cards/K43-home-style.jsx",
         "cards/K44-first-run.jsx",
@@ -835,7 +843,8 @@
         "screens/O-phone-first-run.jsx",
         "screens/O-desktop-first-run.jsx",
         "screens/O-tablet-first-run.jsx",
-        "screens/O-tv-first-run.jsx"
+        "screens/O-tv-first-run.jsx",
+        "cards/K51-autostart.jsx"
       ]
     },
     "kit": {
