@@ -979,7 +979,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// draws none of the text: a room can see the screen.
   Future<void> _editServerConfig(SavedServer server) async {
     _landing = TvSpot(TvZone.server, server.id);
-    await pushTvEditConfig(context, ref, server);
+    await pushTvEditConfig(context, server);
     if (mounted) _returnFocus();
   }
 

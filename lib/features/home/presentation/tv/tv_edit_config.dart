@@ -43,11 +43,8 @@ const _remote = TvRemoteControls();
 /// arrived without its text: a room can see the screen, and a remote does not
 /// type a config. Save writes through the same replace the editor uses. Back
 /// from the code returns; Back from the confirmation asks first.
-Future<void> pushTvEditConfig(
-  BuildContext context,
-  WidgetRef ref,
-  SavedServer server,
-) => pushTvScreen<void>(context, (_) => TvEditConfig(server: server));
+Future<void> pushTvEditConfig(BuildContext context, SavedServer server) =>
+    pushTvScreen<void>(context, (_) => TvEditConfig(server: server));
 
 class TvEditConfig extends ConsumerStatefulWidget {
   const TvEditConfig({required this.server, super.key});
@@ -65,9 +62,13 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
   var _saving = false;
 
   LinkReason _refusalLine(ReplaceServerConfigResult result) =>
-      (translations) =>
-          editConfigRefusalText(translations, result) ??
-          translations.addConfig.unsupportedFormat;
+      (translations) => switch (result) {
+        ServerConfigUnreadable() ||
+        ServerConfigSeveral() ||
+        ServerConfigDuplicate() => editConfigRefusalText(translations, result)!,
+        ServerConfigReplaced() =>
+          throw StateError('A replaced server has no refusal line'),
+      };
 
   Future<LinkHandOff> _received(LinkReceived received) async {
     final String text;
@@ -91,7 +92,12 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
       IncomingConfigs(:final servers) => KeepListening(
         _refusalLine(ServerConfigSeveral(servers.length)),
       ),
-      _ => KeepListening(_refusalLine(const ServerConfigUnreadable([]))),
+      IncomingSubscription() ||
+      IncomingRoutingProfile() ||
+      IncomingDeviceLink() ||
+      IncomingRefused() => KeepListening(
+        _refusalLine(const ServerConfigUnreadable([])),
+      ),
     };
   }
 
