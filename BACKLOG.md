@@ -14,8 +14,6 @@ Streams:
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
 ## Next
-
-- [B-0684](backlog/B-0684-make-the-repository-public.md) `repo` `release` Make the app's repository public, before v1 (the person)
   - [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
@@ -166,6 +164,7 @@ Streams:
 
 ## Done
 
+- [B-0684](backlog/B-0684-make-the-repository-public.md) `repo` `release` Make the app's repository public, before v1 (the person)
 - [B-0694](backlog/B-0694-core-echo-test-race.md) `vpn` A core test races a lookup left running by the test before it
 - [B-0692](backlog/B-0692-log-why-the-client-connected.md) `app-ui` `vpn` The log says why the client connected by itself (the person)
 - [B-0691](backlog/B-0691-edit-own-servers.md) `app-ui` `data` `design` `copy` A server in My servers can be edited (the person)
