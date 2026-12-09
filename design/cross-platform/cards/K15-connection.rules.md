@@ -198,8 +198,10 @@ Status: proposal B-0186
   advanced — the phone keeps it in CONNECTION, and one place on every shell is easier to find; advanced only — it is
   the client's main safety setting, which clients of this kind put in their first settings.
 - Turning it on asks once (NS25): a neutral F13 dialog, block on surface2, «Turn on kill switch?», «Apps reach the
-  internet only through the VPN, even after you disconnect or restart. If the app does not open, search the Start menu
-  for Kill switch.», Cancel and Turn on (F1 primary). The Start menu's item is «Turn off Glitch kill switch», so a search
+  internet only through the VPN, even after you disconnect or restart. Glitch also launches at sign-in. If the app does
+  not open, search the Start menu for Kill switch.», Cancel and Turn on (F1 primary). The middle sentence says what the
+  switch turns on with it, «Launch at sign-in» (q157), so the row in General reading on is no surprise (the person's
+  q166, the coordinator's recommendation). The Start menu's item is «Turn off Glitch kill switch», so a search
   for «kill switch» finds it. Why a dialog: the person asked that the app name the way out when the switch is turned on
   (q121, point 5), and the switch takes the internet from every app after the next Disconnect or restart. Rejected: a
   standing line under the row (noise once read, and an instruction for an emergency belongs to the moment it is
@@ -255,8 +257,7 @@ Status: proposal B-0186
   too many, q166), «Settings» (the user is already in Settings), «Turn off» (one tap in a toast would drop the PC's
   protection), a lock on «Launch at sign-in» while the switch is on (the user may start the app by hand, and a locked row
   whose reason is in another tab reads as a fault), a dialog (it stops a choice the user is entitled to make).
-- Open for the person: whether NS25's dialog should say that the app will start at sign-in too; drawn without it, since
-  the row in General reads on and the dialog already says the block outlasts a restart.
+- NS25's dialog says it in one sentence, «Glitch also launches at sign-in» (q166).
 - The phone and the tablet: no toast. Their «Start automatically» (K51) is not this pair: the kill switch there is
   Android's Always-on VPN, and Android starts the app's VPN at boot itself, whatever Start automatically says. The TV has
   neither row.
