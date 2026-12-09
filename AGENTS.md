@@ -257,8 +257,9 @@ skill). Never bypass a hook or signing.
 The subject is what the change does, in the imperative, in the product's own words rather than the
 code's — `Keep a user's block rule when a provider's group arrives`, not `fix(routing): rule bug`. The
 body is prose: what was wrong, what is true now, and why it is worth the cost. No bullet lists, no
-ticket numbers, no summary of the diff — the diff is in the commit. End with the attribution line the
-session was given.
+ticket numbers, no summary of the diff — the diff is in the commit. End with the model's `Co-Authored-By` line, and
+never a `Claude-Session` link: it names a private session to readers who cannot open it (the person, 2026-12-09;
+`.claude/settings.json` turns it off for Claude Code).
 
 Split by what changed, not by what file it was in: a defect and the clean-up it turned up are two
 commits. A task's branch comes off `main` and reaches it through a pull request. The pull request's title starts
