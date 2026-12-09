@@ -57,3 +57,8 @@ The K cards (`6593e13d1`, `ab5efd6d5`) and the UI-kit with its generators (`6e22
 rendered before and after in dark and light neutral with only words differing (Grok 4.7 high through Cursor, one run
 per folder). The flows, views and READMEs are in work. The explorations and the design-system skill's quotes follow
 after B-0684's move, in the new repository (the person, 2026-12-09).
+
+Part 3, 2026-12-09: the flows, the screens, the data, the system pages, `design/views/`, the start view and the READMEs
+in English (`3e19d0011`…`7212fad0c`), with `docs/map/design.md` and AGENTS.md no longer keeping a Russian rule for the
+pages. Cyrillic left on purpose: frames that draw the Russian locale and their measurements. Left: `design/explorations/`
+and the `glitch-design-system` skill's quotes, after the move.

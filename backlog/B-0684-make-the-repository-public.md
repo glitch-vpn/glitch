@@ -166,3 +166,13 @@ Incy subscription URL with its token. Also a second AmneziaWG address, home path
   the commit pages, not the address itself.
 - **The explorations and the design-system skill's quotes are translated after the move**, in the new repository and
   before the flip. Weighed: right; the rewrite does not depend on the pages' text, and no open branch has to cross it.
+
+## Decision, 2026-12-09 (the person, how a task reaches main)
+A task goes: into work, a branch, the work, the tests `tool/areas.dart` names run locally, a pull request, CI runs the
+whole suite and the goldens on GitHub's runners, fixes until it is green, the pull request merged. No whole suite on
+this machine and no check of each commit: CI's «Each commit» job goes, and `merge_task` goes at the move.
+Weighed: right; the local merge spent 15–20 minutes of this machine on every branch, the whole suite included for a
+branch with no Dart in it, and every failed attempt spent them again; analysing each commit buys `git bisect` on every
+commit, which a project of one person has not needed. Clients of this kind run CI on a pull request's head. What it
+changes: CI is what gates `main` (branch protection requires its two jobs), a test outside the changed areas fails on
+the pull request rather than on this machine, and the coordinator works on while CI runs.
