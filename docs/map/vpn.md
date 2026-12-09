@@ -132,6 +132,10 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`)
   and the engine start codes. The service maps `DENIED` and the engine start codes, and the rest read as a tunnel that never came up.
+  `DENIED` is the same answer when the user cancels and when Android closes the consent before drawing
+  it, which is another app set as always-on. The app tells the second by its window staying in front
+  through the request. `onRevoke` is delivered as `onDisconnectPressed` with no argument, the same call
+  as the notification's Disconnect, so a revoke is not told apart until the plugin passes a source.
 - `VpnService.setInspector(on:)` wraps `setConnectionInspector`, which is opt-in, drives the Routing
   Inspector alone: it is on only while a recording the person started runs (`InspectorRecording`,
   `docs/map/app-ui.md`, *connection_info*), five minutes by the wall clock, and neither the app's hiding nor a
