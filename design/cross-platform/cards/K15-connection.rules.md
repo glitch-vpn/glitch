@@ -210,9 +210,8 @@ Status: proposal B-0186
   check — goes through the service and the tunnel; not connected, a request the user asked for gets the F8 warning
   toast «Kill switch is on. Connect first.», with no action (SS38), and what the app does on its own waits silently
   (q121, point 4). Rejected: a Connect action on the toast — it would not finish the refresh it interrupted, and
-  Connect is one tap away. A Wi-Fi asking to sign in gets a toast with no timer, «Turn off kill switch to sign in to
-  this Wi-Fi», «Open settings» opening Connection with the row in focus (point 7) — drawn on the card only, since
-  detecting the sign-in page needs a probe outside the tunnel that the person has not approved yet.
+  Connect is one tap away. A Wi-Fi asking to sign in is not detected (the person's q158: it would need a probe outside
+  the tunnel); the user opens a window for it instead (below, «Wi-Fi sign-in»).
 - Windows, local networks: they stay reachable under the block — the printer, the router's page, the device link —
   as the routing already keeps them off the tunnel (localNetworksDirect), so there is no row for them. Rejected: an
   «Allow local network» row, as some clients have — a second switch for a choice the app makes once elsewhere. In
@@ -242,3 +241,51 @@ Status: proposal B-0186
 - The frames are opt-in (killSwitch on ConnectionTab, the homes, K9, K5, K33's hero and K49's menu and tooltip): the
   Connection frames drawn before (NS12–NS15, NP2 and the rest) stay as they are until the person approves the row,
   then it joins them.
+
+## Launch at sign-in beside the kill switch (B-0186, q157, a proposal)
+
+- The person's decision (2026-12-09, q157): turning the kill switch on turns «Launch at sign-in» (K49) on with it,
+  silently — the row in General reads on; turning «Launch at sign-in» off while the switch is on is allowed and raises
+  the F8 warning toast «Kill switch stays on after a restart» with «Show», over General (NS26, NP40). After a restart
+  the block would hold with no app to say why; the toast tells it at the moment it is chosen. It keeps F8's timer.
+- Show opens Settings › Connection with the switch's row found, F19 found (NS27, NP41), as K50's toast leads to its row
+  (RS4). Rejected: «Settings» (the user is already in Settings), «Turn off» (one tap in a toast would drop the PC's
+  protection), a lock on «Launch at sign-in» while the switch is on (the user may start the app by hand, and a locked row
+  whose reason is in another tab reads as a fault), a dialog (it stops a choice the user is entitled to make).
+- Open for the person: whether NS25's dialog should say that the app will start at sign-in too; drawn without it, since
+  the row in General reads on and the dialog already says the block outlasts a restart.
+- The phone and the tablet: no toast. Their «Start automatically» (K51) is not this pair: the kill switch there is
+  Android's Always-on VPN, and Android starts the app's VPN at boot itself, whatever Start automatically says. The TV has
+  neither row.
+
+## Wi-Fi sign-in (B-0186, q158, a proposal)
+
+- The person's decision (2026-12-09, q158): no detection of a public Wi-Fi's sign-in page; a way to let it through
+  while the switch holds. The coordinator's weighing: a window the user opens. For two minutes the block lets Windows'
+  own network check and a browser reach the page, then closes by itself. Windows' check opens the page in the browser,
+  as on any network that asks to sign in; the app opens no address of its own (an address in the code would be a new
+  endpoint). Drafts until the copywriter: «Sign in to Wi-Fi», «Lets a sign-in page through for 2 minutes», Start, «Open
+  without VPN for 1:42», End now, «Available while disconnected», and on Home «Wi-Fi sign-in open for 1:42».
+- Option A, recommended: an F19 row under the switch, in its block, shown while the switch is on — avg_time, the label,
+  the line, F1 secondary «Start» (NS28). Open, the line turns warning-fg, «Open without VPN for» and the time in code-s
+  counting down, and the button reads «End now» (NS29; NP42 in advanced, where the row keeps its line, which carries the
+  state). While the tunnel is up the button is locked, «Available while disconnected» its line (the card's specimen).
+  Home's line reads «Wi-Fi sign-in open for 1:42» meanwhile, avg_time 12 in strong-muted, in the block's place (SS39,
+  SP29).
+- Option B: Home carries it — a link «Sign in to Wi-Fi» after Home's line, then «End now» after the time left (SS40,
+  SS41), nothing in Settings. Why A: Home's line was approved as a line, not a link, and Connect is its one action; a
+  public Wi-Fi's page is a rare need, and a rare action belongs beside the setting it bends, where the person asked for
+  it. B wins only on being found where the block is noticed. The two side by side, playing their countdown:
+  `design/explorations/B-0186-wifi-sign-in.html`.
+- It closes at 0:00, on End now, on Connect (the tunnel takes over) and when the switch is turned off; the row is back
+  at rest and Home's line back to «Internet blocked by kill switch» (SS36), with no toast — both already show it.
+- warning-fg on the open line: traffic outside the tunnel is allowed, every app's, for those two minutes, and the line
+  says so in a few words. Home's line stays strong-muted: yellow on Home is connecting.
+- The glyph: avg_time, the font's stopwatch — the window is what the row adds. Rejected: wifi_tethering (the hotspot's),
+  language (the Language row's); a Wi-Fi glyph is not in the font and would be a new vector (icons-sync).
+- Rejected: a standing exception for portals (DNS and HTTP outside the tunnel on every network, where anyone can play the
+  portal); detecting the page (a probe outside the tunnel, q158); a dialog before Start (the line says what it does and
+  for how long); a window of a chosen length (one more decision at a bad moment; two minutes covers a sign-in form).
+- The phone: Android's lockdown is the system's, and an app cannot open a window in it; the user turns «Block
+  connections without VPN» off in Android's VPN settings, which the Kill switch row's ↗ opens. Whether Android's own
+  sign-in page gets through lockdown depends on the version, to check on a device. The TV has no kill switch row.
