@@ -1166,6 +1166,14 @@
       "dontAskAgain": "Bir daha sorma"
     }
   },
+  "vpnConsent": {
+    "alwaysOnElsewhere": "Başka bir uygulama her zaman açık VPN olarak ayarlı",
+    "vpnSettings": "VPN ayarları",
+    "taken": "Başka bir VPN uygulaması bağlantıyı devraldı"
+  },
+  "batteryRequest": {
+    "stoppedBySystem": "Sistem VPN'i arka planda durdurdu"
+  },
   "linkWarning": {
     "title": "Bu bağlantı açılsın mı?",
     "line": "Bu bir @:appName bağlantısı değil. Kendi sorumluluğunuzda açın.",

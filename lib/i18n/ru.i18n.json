@@ -1252,6 +1252,14 @@
       "dontAskAgain": "Больше не спрашивать"
     }
   },
+  "vpnConsent": {
+    "alwaysOnElsewhere": "Постоянный VPN включён для другого приложения",
+    "vpnSettings": "Настройки VPN",
+    "taken": "Другое VPN-приложение перехватило подключение"
+  },
+  "batteryRequest": {
+    "stoppedBySystem": "Система остановила VPN в фоновом режиме"
+  },
   "linkWarning": {
     "title": "Открыть ссылку?",
     "line": "Это не ссылка @:appName. Открывайте на свой страх и риск.",

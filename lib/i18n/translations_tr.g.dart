@@ -80,6 +80,8 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$deviceLink$tr deviceLink = _Translations$deviceLink$tr._(_root);
 	@override late final _Translations$scanner$tr scanner = _Translations$scanner$tr._(_root);
 	@override late final _Translations$onboarding$tr onboarding = _Translations$onboarding$tr._(_root);
+	@override late final _Translations$vpnConsent$tr vpnConsent = _Translations$vpnConsent$tr._(_root);
+	@override late final _Translations$batteryRequest$tr batteryRequest = _Translations$batteryRequest$tr._(_root);
 	@override late final _Translations$linkWarning$tr linkWarning = _Translations$linkWarning$tr._(_root);
 	@override late final _Translations$appUpdate$tr appUpdate = _Translations$appUpdate$tr._(_root);
 }
@@ -888,6 +890,28 @@ class _Translations$onboarding$tr extends Translations$onboarding$en {
 	@override String get otherWays => 'Diğer yollar';
 	@override late final _Translations$onboarding$vpnDisclosure$tr vpnDisclosure = _Translations$onboarding$vpnDisclosure$tr._(_root);
 	@override late final _Translations$onboarding$notifications$tr notifications = _Translations$onboarding$notifications$tr._(_root);
+}
+
+// Path: vpnConsent
+class _Translations$vpnConsent$tr extends Translations$vpnConsent$en {
+	_Translations$vpnConsent$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get alwaysOnElsewhere => 'Başka bir uygulama her zaman açık VPN olarak ayarlı';
+	@override String get vpnSettings => 'VPN ayarları';
+	@override String get taken => 'Başka bir VPN uygulaması bağlantıyı devraldı';
+}
+
+// Path: batteryRequest
+class _Translations$batteryRequest$tr extends Translations$batteryRequest$en {
+	_Translations$batteryRequest$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get stoppedBySystem => 'Sistem VPN\'i arka planda durdurdu';
 }
 
 // Path: linkWarning
@@ -3340,6 +3364,10 @@ extension on TranslationsTr {
 			'onboarding.notifications.line' => 'Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.',
 			'onboarding.notifications.next' => 'Ardından Android bildirimlere izin vermenizi isteyecek.',
 			'onboarding.notifications.dontAskAgain' => 'Bir daha sorma',
+			'vpnConsent.alwaysOnElsewhere' => 'Başka bir uygulama her zaman açık VPN olarak ayarlı',
+			'vpnConsent.vpnSettings' => 'VPN ayarları',
+			'vpnConsent.taken' => 'Başka bir VPN uygulaması bağlantıyı devraldı',
+			'batteryRequest.stoppedBySystem' => 'Sistem VPN\'i arka planda durdurdu',
 			'linkWarning.title' => 'Bu bağlantı açılsın mı?',
 			'linkWarning.line' => 'Bu bir ${_root.appName} bağlantısı değil. Kendi sorumluluğunuzda açın.',
 			'linkWarning.open' => 'Aç',

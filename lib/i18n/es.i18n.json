@@ -1187,6 +1187,14 @@
       "dontAskAgain": "No volver a preguntar"
     }
   },
+  "vpnConsent": {
+    "alwaysOnElsewhere": "Otra app está configurada como VPN siempre activa",
+    "vpnSettings": "Ajustes de VPN",
+    "taken": "Otra app de VPN tomó el control de la conexión"
+  },
+  "batteryRequest": {
+    "stoppedBySystem": "El sistema detuvo la VPN en segundo plano"
+  },
   "linkWarning": {
     "title": "¿Abrir este enlace?",
     "line": "No es un enlace de @:appName. Ábrelo bajo tu responsabilidad.",

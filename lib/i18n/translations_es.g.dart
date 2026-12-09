@@ -80,6 +80,8 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$deviceLink$es deviceLink = _Translations$deviceLink$es._(_root);
 	@override late final _Translations$scanner$es scanner = _Translations$scanner$es._(_root);
 	@override late final _Translations$onboarding$es onboarding = _Translations$onboarding$es._(_root);
+	@override late final _Translations$vpnConsent$es vpnConsent = _Translations$vpnConsent$es._(_root);
+	@override late final _Translations$batteryRequest$es batteryRequest = _Translations$batteryRequest$es._(_root);
 	@override late final _Translations$linkWarning$es linkWarning = _Translations$linkWarning$es._(_root);
 	@override late final _Translations$appUpdate$es appUpdate = _Translations$appUpdate$es._(_root);
 }
@@ -900,6 +902,28 @@ class _Translations$onboarding$es extends Translations$onboarding$en {
 	@override String get otherWays => 'Otras formas';
 	@override late final _Translations$onboarding$vpnDisclosure$es vpnDisclosure = _Translations$onboarding$vpnDisclosure$es._(_root);
 	@override late final _Translations$onboarding$notifications$es notifications = _Translations$onboarding$notifications$es._(_root);
+}
+
+// Path: vpnConsent
+class _Translations$vpnConsent$es extends Translations$vpnConsent$en {
+	_Translations$vpnConsent$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get alwaysOnElsewhere => 'Otra app está configurada como VPN siempre activa';
+	@override String get vpnSettings => 'Ajustes de VPN';
+	@override String get taken => 'Otra app de VPN tomó el control de la conexión';
+}
+
+// Path: batteryRequest
+class _Translations$batteryRequest$es extends Translations$batteryRequest$en {
+	_Translations$batteryRequest$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get stoppedBySystem => 'El sistema detuvo la VPN en segundo plano';
 }
 
 // Path: linkWarning
@@ -3361,6 +3385,10 @@ extension on TranslationsEs {
 			'onboarding.notifications.line' => 'Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.',
 			'onboarding.notifications.next' => 'A continuación, Android pedirá permiso para las notificaciones.',
 			'onboarding.notifications.dontAskAgain' => 'No volver a preguntar',
+			'vpnConsent.alwaysOnElsewhere' => 'Otra app está configurada como VPN siempre activa',
+			'vpnConsent.vpnSettings' => 'Ajustes de VPN',
+			'vpnConsent.taken' => 'Otra app de VPN tomó el control de la conexión',
+			'batteryRequest.stoppedBySystem' => 'El sistema detuvo la VPN en segundo plano',
 			'linkWarning.title' => '¿Abrir este enlace?',
 			'linkWarning.line' => 'No es un enlace de ${_root.appName}. Ábrelo bajo tu responsabilidad.',
 			'linkWarning.open' => 'Abrir',
