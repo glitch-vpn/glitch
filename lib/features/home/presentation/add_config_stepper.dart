@@ -141,6 +141,11 @@ class AddConfigStepperBody extends StatelessWidget {
   /// The sheet puts `spacing-sm` between its body and its footer.
   static const sheetActionsGap = 12.0;
 
+  /// What a sheet's body keeps of [sheetHeight] once the actions of
+  /// [actionsHeight] and [sheetActionsGap] are set aside.
+  static double minimumSheetBodyHeight(double actionsHeight) =>
+      sheetHeight - sheetActionsGap - actionsHeight;
+
   final AddConfigFlow flow;
   final bool fillSheet;
 
@@ -159,9 +164,9 @@ class AddConfigStepperBody extends StatelessWidget {
 
     final minHeight =
         fillSheet
-            ? sheetHeight -
-                sheetActionsGap -
-                AddConfigStepperActions.heightOf(step, metrics.density)
+            ? minimumSheetBodyHeight(
+              AddConfigStepperActions.heightOf(step, metrics.density),
+            )
             : 0.0;
 
     return ConstrainedBox(
@@ -185,11 +190,7 @@ class AddConfigStepperBody extends StatelessWidget {
             // keep their place under it (K7).
             BudgetedColumn(
               budget: GlitchPanelBodyBudget.maybeOf(context),
-              minimumHeight:
-                  (2 * GlitchField.textVerticalPadding +
-                      GlitchField.minimumCodeLines *
-                          GlitchField.codeLineHeight) *
-                  metrics.scale,
+              minimumHeight: GlitchField.minimumCodeFieldHeight * metrics.scale,
               stretching: AddConfigField(flow: flow, remote: remote),
               fixed: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -171,6 +171,11 @@ class GlitchField extends StatefulWidget {
   /// container and the container's body scrolls instead (F2, *Config editor*).
   static const minimumCodeLines = 3;
 
+  /// [minimumCodeLines] of [codeLineHeight], with [textVerticalPadding] above
+  /// and below, in the page's unscaled pixels.
+  static const minimumCodeFieldHeight =
+      2 * textVerticalPadding + minimumCodeLines * codeLineHeight;
+
   final GlitchFieldType type;
   final TextEditingController controller;
 
