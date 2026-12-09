@@ -164,6 +164,10 @@ What a brief adds, when it adds anything:
   attempt stalled, say so; resume one with partial work on disk (`SendMessage`), and re-dispatch one
   that stalled at nothing with a brief pinned harder.
 - **Name the trap** the agent will otherwise fall into (`docs/map/<domain>.md`, *Rules and traps*).
+- **Name the specification by its heading.** A card keeps a superseded plan beside the person's revision of it;
+  the brief says which section is the one to build and that the person's later decisions win. A builder sent to
+  B-0179's first plan built the design the person had already revised, and both reviews found its central defect
+  (2026-12-09).
 - **Ask for the cause, not the symptom**, and for the failing case reproduced before the fix.
 - **Done when as commands**, and a report of deviations rather than a claim of success, with the files
   it made that are not part of the deliverable.
