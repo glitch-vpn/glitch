@@ -400,8 +400,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TB18** `design/cross-platform/screens/N-tablet-settings.jsx:25` — N Settings · Tablet · Settings › About, Open-source licences — the list in the drawer on the right, rows of 56; a tap on a row opens the text in the same drawer with ←; unmarked
 - **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Notifications · Desktop · simple · A provider’s announcement; built test/golden/goldens/notification_centre_announcements_simple_dark.png
 - **US2** `design/cross-platform/screens/U-desktop-notifications.jsx:8` — U Notifications · Desktop · simple · The longest announcement; built test/golden/goldens/notification_centre_at_limit_simple_dark.png
-- **US3** `design/cross-platform/screens/U-desktop-notifications.jsx:41` — U Notifications · Desktop · simple · A toast in Russian, the longest: an error with no action over Home; approved 2026-12-01 B-0608
-- **US4** `design/cross-platform/screens/U-desktop-notifications.jsx:42` — U Notifications · Desktop · simple · A toast in German, the longest: an error with no action over Home; approved 2026-12-01 B-0608
+- **US3** `design/cross-platform/screens/U-desktop-notifications.jsx:39` — U Notifications · Desktop · simple · A toast in Russian, the longest: an error with no action over Home; approved 2026-12-01 B-0608
+- **US4** `design/cross-platform/screens/U-desktop-notifications.jsx:40` — U Notifications · Desktop · simple · A toast in German, the longest: an error with no action over Home; approved 2026-12-01 B-0608
 - **US8** `design/cross-platform/screens/U-desktop-history.jsx:18` — U Notifications · Desktop · simple · History in the drawer over Home — the head and the date headers; built test/golden/goldens/notification_centre_history_simple_dark.png
 - **US12** `design/cross-platform/screens/U-desktop-history.jsx:29` — U Notifications · Desktop · simple · A long history — This week pinned under the head, November coming up below; built test/golden/goldens/notification_centre_scrolled_simple_dark.png
 - **US13** `design/cross-platform/screens/U-desktop-history.jsx:30` — U Notifications · Desktop · simple · The filter open — All providers and the providers by name, the list scrolls after ten; built test/golden/goldens/notification_centre_filter_open_simple_dark.png
@@ -435,9 +435,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **UM22** `design/cross-platform/screens/U-phone-links.jsx:36` — U Notifications · Mobile · The warning — Open this link?, the host on its own line, the «status page» address in two lines; Cancel and Open, both ordinary; built test/golden/goldens/link_warning_short_mobile_dark.png
 - **UM23** `design/cross-platform/screens/U-phone-links.jsx:37` — U Notifications · Mobile · The warning — a link pretending to be another site: the host whole, the address 2.5 lines, a scroll down and a thumb; built test/golden/goldens/link_warning_long_mobile_dark.png
 - **UM24** `design/cross-platform/screens/U-phone-links.jsx:38` — U Notifications · Mobile · The Android shade — an announcement with markup, expanded: bold and italic stay, the link as its own text; approved 2026-12-04 B-0651
-- **US5** `design/cross-platform/screens/U-desktop-notifications.jsx:43` — U Notifications · Desktop · toasts by language · Toasts in English; approved 2026-12-01 B-0608
-- **US6** `design/cross-platform/screens/U-desktop-notifications.jsx:44` — U Notifications · Desktop · toasts by language · Toasts in Russian; built test/golden/goldens/toast_wrapped_ru_simple_dark.png
-- **US7** `design/cross-platform/screens/U-desktop-notifications.jsx:45` — U Notifications · Desktop · toasts by language · Toasts in German; approved 2026-12-01 B-0608
+- **US5** `design/cross-platform/screens/U-desktop-notifications.jsx:41` — U Notifications · Desktop · toasts by language · Toasts in English; approved 2026-12-01 B-0608
+- **US6** `design/cross-platform/screens/U-desktop-notifications.jsx:42` — U Notifications · Desktop · toasts by language · Toasts in Russian; built test/golden/goldens/toast_wrapped_ru_simple_dark.png
+- **US7** `design/cross-platform/screens/U-desktop-notifications.jsx:43` — U Notifications · Desktop · toasts by language · Toasts in German; approved 2026-12-01 B-0608
 - **TV109** `design/cross-platform/screens/U-tv-notifications.jsx:7` — U Notifications · Android TV · A toast in Russian: the routing write failed, no action; built test/golden/goldens/toast_wrapped_tv109_dark.png
 - **TV110** `design/cross-platform/screens/U-tv-notifications.jsx:21` — U Notifications · Android TV · Toast K16 in German, «Neu verbinden» in focus; approved 2026-12-01 B-0608
 - **TV111** `design/cross-platform/screens/U-tv-notifications.jsx:49` — U Notifications · Android TV · Toasts in English; approved 2026-12-01 B-0608
@@ -748,15 +748,15 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **RM3** `design/cross-platform/screens/R-own-traffic.jsx:12` — R The app's own traffic · Phone · Sheet, Advanced — three options, Through a server; approved 2026-12-05 B-0460
 - **RM4** `design/cross-platform/screens/R-own-traffic.jsx:13` — R The app's own traffic · Phone · A toast over Home — the server for the app's own traffic does not answer, Settings; approved 2026-12-05 B-0460
 - **RM5** `design/cross-platform/screens/R-own-traffic.jsx:19` — R The app's own traffic · Phone · After Settings in the toast — Settings on CONNECTION, the row found (F19 found); approved 2026-12-05 B-0460
-- **RS1** `design/cross-platform/screens/R-own-traffic.jsx:36` — R The app's own traffic · Desktop · simple · Settings › Connection, simple — the row in its own block under the mode; approved 2026-12-05 B-0460
-- **RS2** `design/cross-platform/screens/R-own-traffic.jsx:37` — R The app's own traffic · Desktop · simple · Drawer, Standard — Through a server, the exception under the server; approved 2026-12-05 B-0460
-- **RS3** `design/cross-platform/screens/R-own-traffic.jsx:38` — R The app's own traffic · Desktop · simple · A toast over Home — it does not answer, Settings; approved 2026-12-05 B-0460
-- **RS4** `design/cross-platform/screens/R-own-traffic.jsx:46` — R The app's own traffic · Desktop · simple · After Settings in the toast — Settings › Connection, the row found; approved 2026-12-05 B-0460
-- **RP1** `design/cross-platform/screens/R-own-traffic.jsx:47` — R The app's own traffic · Desktop · advanced · Settings › Connection, advanced — the row last, and its drawer, three options; approved 2026-12-05 B-0460
-- **TV148** `design/cross-platform/screens/R-own-traffic.jsx:59` — R The app's own traffic · Android TV · TV — Settings › Connection, the row last, the D-pad on it; Settings in the toast leads here too; approved 2026-12-05 B-0460
-- **TV149** `design/cross-platform/screens/R-own-traffic.jsx:65` — R The app's own traffic · Android TV · TV — the choice in place: Direct and Through a server with a pool, the exception under the options; approved 2026-12-05 B-0460
-- **TV150** `design/cross-platform/screens/R-own-traffic.jsx:67` — R The app's own traffic · Android TV · TV — OK on Through a server: the pools stay in place, Example VPN Auto in force; approved 2026-12-05 B-0460
-- **TV151** `design/cross-platform/screens/R-own-traffic.jsx:69` — R The app's own traffic · Android TV · TV — a toast over Home, the D-pad on Settings at once; approved 2026-12-05 B-0460
+- **RS1** `design/cross-platform/screens/R-own-traffic.jsx:34` — R The app's own traffic · Desktop · simple · Settings › Connection, simple — the row in its own block under the mode; approved 2026-12-05 B-0460
+- **RS2** `design/cross-platform/screens/R-own-traffic.jsx:35` — R The app's own traffic · Desktop · simple · Drawer, Standard — Through a server, the exception under the server; approved 2026-12-05 B-0460
+- **RS3** `design/cross-platform/screens/R-own-traffic.jsx:36` — R The app's own traffic · Desktop · simple · A toast over Home — it does not answer, Settings; approved 2026-12-05 B-0460
+- **RS4** `design/cross-platform/screens/R-own-traffic.jsx:44` — R The app's own traffic · Desktop · simple · After Settings in the toast — Settings › Connection, the row found; approved 2026-12-05 B-0460
+- **RP1** `design/cross-platform/screens/R-own-traffic.jsx:45` — R The app's own traffic · Desktop · advanced · Settings › Connection, advanced — the row last, and its drawer, three options; approved 2026-12-05 B-0460
+- **TV148** `design/cross-platform/screens/R-own-traffic.jsx:57` — R The app's own traffic · Android TV · TV — Settings › Connection, the row last, the D-pad on it; Settings in the toast leads here too; approved 2026-12-05 B-0460
+- **TV149** `design/cross-platform/screens/R-own-traffic.jsx:63` — R The app's own traffic · Android TV · TV — the choice in place: Direct and Through a server with a pool, the exception under the options; approved 2026-12-05 B-0460
+- **TV150** `design/cross-platform/screens/R-own-traffic.jsx:65` — R The app's own traffic · Android TV · TV — OK on Through a server: the pools stay in place, Example VPN Auto in force; approved 2026-12-05 B-0460
+- **TV151** `design/cross-platform/screens/R-own-traffic.jsx:67` — R The app's own traffic · Android TV · TV — a toast over Home, the D-pad on Settings at once; approved 2026-12-05 B-0460
 - **GM1** `design/cross-platform/screens/G-autostart.jsx:22` — G Autostart · Phone · Settings, Standard — its own block under the mode: Connect on launch and Start automatically, both off; built test/golden/goldens/autostart_gm1_dark.png
 - **GM2** `design/cross-platform/screens/G-autostart.jsx:23` — G Autostart · Phone · Both on — under Start automatically, three permissions, all granted; built test/golden/goldens/autostart_gm2_dark.png
 - **GM3** `design/cross-platform/screens/G-autostart.jsx:24` — G Autostart · Phone · On, Xiaomi — battery Optimized, and the MIUI Autostart cannot be read: warning-fg and ↗; built test/golden/goldens/autostart_gm3_dark.png
@@ -1860,7 +1860,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/screens/R-own-traffic.jsx`
 
-- `SimpleConnection` :27 — used by RS1, RS2, RS4
+- `SimpleConnection` :25 — The desktop: RS1 simple's Connection tab, the row in a block of its own under the mode; RS2 its drawer, Standard's two choices; RS3 the toast over Home, 16 u… — used by RS1, RS2, RS4
 
 ### `design/cross-platform/screens/S-desktop-send-to-tv.jsx`
 
@@ -1928,8 +1928,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/screens/U-desktop-notifications.jsx`
 
-- `ToastOverHome` :16 — used by US3, US4
-- `DesktopToastBoard` :28 — A locale's toasts one under another on the window's background, the short first, the longest last. — used by US5, US6, US7
+- `ToastOverHome` :14 — Where the desktop's toast stands: 16 under the window's header, centred, 16 clear of each edge, above every drawer and dialog. — used by US3, US4
+- `DesktopToastBoard` :26 — A locale's toasts one under another on the window's background, the short first, the longest last. — used by US5, US6, US7
 
 ### `design/cross-platform/screens/U-phone-history.jsx`
 
@@ -2161,11 +2161,11 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/shell-layout.jsx`
 
-- `ScrolledToEnd` :36 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (0 cards, 14 frames)
-- `SimpleHome` :58 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AS8, AS14 and 4 more (0 cards, 16 frames)
-- `AdvancedHome` :90 — drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
-- `MobileHome` :120 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM10, AM16 and 4 more (0 cards, 16 frames)
-- `Stage` :139 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 31 more (43 cards, 0 frames)
+- `ScrolledToEnd` :38 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (0 cards, 14 frames)
+- `SimpleHome` :60 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AS8, AS14 and 4 more (0 cards, 16 frames)
+- `AdvancedHome` :92 — drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
+- `MobileHome` :122 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM10, AM16 and 4 more (0 cards, 16 frames)
+- `Stage` :141 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 31 more (43 cards, 0 frames)
 
 ### `design/cross-platform/system/tv-stage.jsx`
 

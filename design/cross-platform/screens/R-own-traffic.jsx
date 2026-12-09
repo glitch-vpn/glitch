@@ -22,8 +22,6 @@ Object.assign(XP.screens, {
 // The desktop: RS1 simple's Connection tab, the row in a block of its own under the mode; RS2 its drawer, Standard's
 // two choices; RS3 the toast over Home, 16 under the window's header; RS4 the toast's Settings led to Settings › Connection, the row
 // found; RP1 advanced's Connection tab with the row last and its drawer, the proxy among the choices.
-const OWN_TRAFFIC_DESKTOP_TOAST_BOX = { position: 'absolute', top: 'calc(var(--win-header) + var(--spacing-md))', left: 'var(--spacing-md)', right: 'var(--spacing-md)', display: 'flex', justifyContent: 'center', zIndex: 25 };
-
 const SimpleConnection = ({ state, drawer }) => (
   <SettingsWindow tab="connection" drawer={drawer}>
     <SettingsPage>
@@ -38,7 +36,7 @@ Object.assign(XP.screens, {
   RS3: () => (
     <div style={FILL}>
       <SimpleServerHome state="connected" />
-      <div style={OWN_TRAFFIC_DESKTOP_TOAST_BOX}>
+      <div style={DESKTOP_TOAST_BOX}>
         <Toast {...OWN_TRAFFIC_TOAST} />
       </div>
     </div>
