@@ -19,3 +19,16 @@ The row B-0186 draws, stored and passed to the core on connect; the state it dra
 held. Walked live, since goldens cannot see it.
 
 The walk runs in the Windows virtual machine of B-0697, never on the host.
+
+## For the build, from the core's review (2026-12-09)
+The core's kill switch (B-0179, on the core's `main` once reviewed, not tagged) needs from the app's side:
+- The installer, in both the create and the update branch of `InstallAndStartService` (`installer/inno/glitch_vpn.iss`),
+  before starting the service: `sc sidtype GlitchVpnCore unrestricted` and `sc config GlitchVpnCore start= auto
+  depend= BFE` — the service's own SID is its hard permit, and it is in the token only after a start with that type.
+- The uninstaller runs the service binary's `repair` verb before deleting the service, or the persistent and boot-time
+  filters keep the PC offline with no service to remove them.
+- The Start-menu item «Turn off Glitch kill switch» runs `repair` as administrator (q121; its wording, q168).
+- The app draws the switch from event 601's `on`, never from the request it sent, and words the core's «the service
+  needs a restart» refusal.
+- The walk runs in B-0697's virtual machine, with a reboot and an uninstall, and measures whether traffic forwarded
+  by the host (WSL2, Hyper-V, Docker NAT) escapes the block, which the connect and accept layers do not see.
