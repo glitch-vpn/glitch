@@ -34,3 +34,20 @@ Before B-0684's rewrite:
 ## Notes
 The translation is mechanical and large; it splits by folder (`cards/`, `screens/`, `flows/`, `ui-kit/`), one run each,
 on a cheaper model, and the person reads the result in English from then on.
+
+## Progress, 2026-12-09
+Parts 1 and 2 are merged (`e1deae341`, `37f1e386c`, with the placeholders of B-0684 in `feee27ca7`).
+- The extension's four pages, their scripts, covers, `support.js`, `glitch-art.js`, `glitch-icons.js`, `assets/` and a
+  snapshot of the UI-kit page are copied into `../chromext/design/`, uncommitted there for the person. Every page there
+  opened in headless Chrome with nothing missing; the snapshot's link to «Cross-platform app» goes nowhere there.
+- `design/cross-platform/registry.json` and `design/ui-kit/registry.json` hold each card's id, label and scripts in
+  load order; the token block is `design/tokens.css`; S1–S3 are card files; the start view has a «UI-kit» area (`#kit`)
+  with search and links by address. Both assembled pages are gone. The index picks up K52's banner motion again.
+- Renders before and after, card by card: the 51 K cards identical in dark and light neutral; the UI-kit in light 20 of
+  23 identical (S3's captions follow the view's theme on purpose, S2's logo row is 4 px taller as glitch-art keeps its
+  box, F8 differs between two renders of the base itself). The UI-kit in dark differed broadly: a second render showed
+  the view still laying out frames below the first screen after the shooter read a card's place, so the capture is
+  offset while the cards' content matches. Reading the views in dark by eye is left to the translation's renders.
+- Found: B-0693 (the F19 generator and its card disagree).
+
+Left: part 3, the translation, split by folder.
