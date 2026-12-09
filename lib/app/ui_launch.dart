@@ -70,7 +70,6 @@ Future<void> connectNotedLaunch(
       tunnelAlreadyUp: tunnelUp,
       disconnectedByHand: active.disconnectedByHand,
       connectOnLaunch: true,
-      connectOnLaunchDecides: true,
     );
     if (reason != null) {
       await recordAutomaticStart(container, trigger: trigger, reason: reason);

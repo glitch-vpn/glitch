@@ -26,15 +26,20 @@ typedef AutomaticConnect =
     Future<Result<void, ConnectFailure>> Function(ProviderContainer container);
 
 /// Why an automatic start does not connect, in the order the log names when
-/// more than one is true. Null when it connects. [connectOnLaunchDecides] is
-/// false for always-on and a service restart.
+/// more than one is true. Null when it connects. [systemStart] null is an
+/// interface launch, where Connect on launch decides. Always-on and a service
+/// restart connect whatever that switch says.
 String? automaticDecline({
+  VpnSystemStart? systemStart,
   required bool hasServer,
   required bool tunnelAlreadyUp,
   required bool disconnectedByHand,
   required bool connectOnLaunch,
-  required bool connectOnLaunchDecides,
 }) {
+  final connectOnLaunchDecides = switch (systemStart) {
+    null || VpnSystemStart.boot || VpnSystemStart.update => true,
+    VpnSystemStart.alwaysOn || VpnSystemStart.restart => false,
+  };
   if (!hasServer) return 'no server';
   if (tunnelAlreadyUp) return 'a tunnel already up';
   if (!connectOnLaunchDecides) return null;
@@ -66,47 +71,6 @@ Future<void> runOneAutomaticConnect(Future<void> Function() connect) async {
     gate.complete();
   }
 }
-
-/// Whether [reason] should connect. Always-on and a sticky restart connect
-/// as the system's own VPN starts, whatever the switches say. Boot and a
-/// replaced package connect when Connect on launch is on. Nothing connects
-/// with no server, over a tunnel already up, or — for boot and update — after
-/// the user disconnected in this process.
-bool systemStartConnects({
-  required VpnSystemStart reason,
-  required bool connectOnLaunch,
-  required bool hasServer,
-  required bool tunnelAlreadyUp,
-  required bool disconnectedByHand,
-}) =>
-    automaticDecline(
-      hasServer: hasServer,
-      tunnelAlreadyUp: tunnelAlreadyUp,
-      disconnectedByHand: disconnectedByHand,
-      connectOnLaunch: connectOnLaunch,
-      connectOnLaunchDecides: switch (reason) {
-        VpnSystemStart.alwaysOn || VpnSystemStart.restart => false,
-        VpnSystemStart.boot || VpnSystemStart.update => true,
-      },
-    ) ==
-    null;
-
-/// Connect on launch: the switch is on, a server is saved, the tunnel is
-/// down, and the user has not disconnected in this process.
-bool connectsOnLaunch({
-  required bool connectOnLaunch,
-  required bool hasServer,
-  required bool tunnelAlreadyUp,
-  required bool disconnectedByHand,
-}) =>
-    automaticDecline(
-      hasServer: hasServer,
-      tunnelAlreadyUp: tunnelAlreadyUp,
-      disconnectedByHand: disconnectedByHand,
-      connectOnLaunch: connectOnLaunch,
-      connectOnLaunchDecides: true,
-    ) ==
-    null;
 
 /// A tunnel the core already holds. The selection counts before the status
 /// stream has reported it, which is how a relaunch meets a live session.
@@ -168,14 +132,11 @@ Future<void> _onVpnSystemStart(
     };
     final trigger = triggerFor(start);
     final reason = automaticDecline(
+      systemStart: start,
       hasServer: hasServer,
       tunnelAlreadyUp: tunnelUp,
       disconnectedByHand: active.disconnectedByHand,
       connectOnLaunch: preferences.connectOnLaunch,
-      connectOnLaunchDecides: switch (start) {
-        VpnSystemStart.alwaysOn || VpnSystemStart.restart => false,
-        VpnSystemStart.boot || VpnSystemStart.update => true,
-      },
     );
     if (reason != null) {
       await recordAutomaticStart(container, trigger: trigger, reason: reason);
