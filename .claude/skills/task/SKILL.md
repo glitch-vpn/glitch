@@ -200,8 +200,10 @@ image it redraws (the `goldens` skill). No whole suite and no golden pass run on
 Once CI is green, the coordinator merges with `gh pr merge --rebase`. Branch protection on `main`
 requires that pull request and the two CI jobs (`docs/map/release.md`, *Branch protection*). Several
 pull requests can be open at once. One that conflicts after another merged is rebased onto
-`origin/main` and pushed again (`merge-parallel-work`). After the pull request merges, remove its
-worktree and its branch.
+`origin/main` and pushed again (`merge-parallel-work`). After the pull request merges, bring `oss` onto
+`origin/main` with `git pull --rebase` (a rebase merge gives the commits new hashes), and remove the
+worktree with `cmd /c rd /s /q "\\?\<path>"` and its branch (`merge-parallel-work`, *A worktree that will not
+delete*).
 
 ## 8a. Core and plugin changes: walk on a local link, release once
 

@@ -126,8 +126,9 @@ permission is `contents: read`.
 
 ### Branch protection
 
-These calls protect `main` on the public repository `glitch-vpn/glitch`. Nothing in this
-repository runs them.
+These calls protect `main` on `glitch-vpn/glitch`. Nothing in this repository runs them. GitHub
+refuses a ruleset on a private repository of a free organisation, so the ruleset goes on when the
+repository turns public; the merge settings already hold.
 
 The repository accepts only a rebase merge, so history stays a line of the commits as written:
 
@@ -142,8 +143,7 @@ gh api --method PATCH repos/glitch-vpn/glitch \
 
 One ruleset on `main` requires the CI jobs `Analyze and test` and `Goldens`,
 a linear history, and no force-push and no deletion. A pull request is required and needs no
-approving review, so the checks alone let it merge. The merge queue rebases, and one pull
-request merges on its own.
+approving review, so the checks alone let it merge, rebased onto `main` with `gh pr merge --rebase`.
 
 ```sh
 gh api --method POST repos/glitch-vpn/glitch/rulesets --input - <<'EOF'
@@ -180,19 +180,7 @@ gh api --method POST repos/glitch-vpn/glitch/rulesets --input - <<'EOF'
     },
     {"type": "required_linear_history"},
     {"type": "non_fast_forward"},
-    {"type": "deletion"},
-    {
-      "type": "merge_queue",
-      "parameters": {
-        "merge_method": "REBASE",
-        "grouping_strategy": "ALLGREEN",
-        "max_entries_to_build": 5,
-        "min_entries_to_merge": 1,
-        "max_entries_to_merge": 5,
-        "min_entries_to_merge_wait_minutes": 0,
-        "check_response_timeout_minutes": 60
-      }
-    }
+    {"type": "deletion"}
   ]
 }
 EOF
