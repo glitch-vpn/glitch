@@ -88,7 +88,7 @@
 - The community's Telegram group, https://t.me/glitch_vpn_client: an F19 link row, telegram, «Telegram group»,
   ↗ 12 (`arrow_outward`: the row leaves the app). A tap hands the address to the system, which opens Telegram or the
   browser, as «Source code» does; the app never opens a connection to it. 40 on the desktop, 48 on the phone and the
-  tablet. Simple and advanced are the same. Frames NS23, NP38, NM61, TB34, TV162; the specimens above.
+  tablet. Simple and advanced are the same. Frames NS23, NP38, NM61, TB36, TV165; the specimens above.
 - Where: the licences' block becomes the app's own links, the group's row over «Open-source licences», one block,
   About's last. Two link rows share one right edge, so one block is right here, where a button and a › were not (Support,
   Receive from TV); the licences stay last, as legal information does. Rejected: a block of its own between Receive

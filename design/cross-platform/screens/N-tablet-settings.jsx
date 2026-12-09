@@ -1,4 +1,4 @@
-// Area: tablet | TB18, TB19, TB34 · Settings on an Android tablet, flow N's tablet row: the proxy's panel from Connection and the
+// Area: tablet | TB18, TB19, TB36 · Settings on an Android tablet, flow N's tablet row: the proxy's panel from Connection and the
 // open-source licences from About, each in the right drawer at touch density over the 640 column (K36); About with the
 // Telegram group.
 
@@ -29,9 +29,9 @@ XP.screens.TB18 = () => (
   </TabletSettings>
 );
 
-// TB34 Settings › About with the Telegram group (K20, B-0687, a proposal): the phone's blocks in the 640 column, the last
+// TB36 Settings › About with the Telegram group (K20, B-0687, a proposal): the phone's blocks in the 640 column, the last
 // one «Telegram group» ↗ over Open-source licences ›.
-XP.screens.TB34 = () => (
+XP.screens.TB36 = () => (
   <TabletSettings section="about">
     <AboutPhone community />
   </TabletSettings>
