@@ -18,3 +18,12 @@ Before v1.
 The app never opens a connection to Telegram: the system opens the address.
 Weighed (q141): right; clients of this kind show their community in About, and a tap that hands an address to the system
 is not an endpoint.
+
+## Decision, 2026-12-09 (the person, the design and the label)
+About's last block holds the Telegram row over «Open-source licences», F19's link row with the trail `external` and
+the Telegram glyph already in the font, opening `https://t.me/glitch_vpn_client` through the system on a tap: phone
+NM61, desktop NS23 and NP38, tablet TB36, the K20 card's column. On the TV, where About's links write the address out,
+TV165 is a read-only row with the address and no focus. The label is «Telegram group» / «Группа в Telegram».
+Weighed: right; it is a group people talk in, not a read-only channel, and clients of this kind show their community in
+About; the TV row follows how About's other links read there, so the remote never stops on it. What it changes: AGENTS.md's
+hard rule names the address beside the two documentation addresses it allows.
