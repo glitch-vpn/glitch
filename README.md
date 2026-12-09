@@ -1,10 +1,10 @@
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/readme/banner-light-still.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/banner-still.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/banner-light.webp">
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/banner.webp">
-    <img src="docs/assets/readme/banner-still.png" alt="Glitch" width="100%">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/banner-light-still.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/banner-still.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/banner-light.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/banner.webp">
+    <img src="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/banner-still.png" alt="Glitch" width="100%">
   </picture>
 </p>
 
@@ -12,8 +12,8 @@ Glitch is a VPN client.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/screens-light.png">
-    <img src="docs/assets/readme/screens-dark.png" alt="Glitch on a phone, a desktop and a TV" width="100%">
+    <source media="(prefers-color-scheme: light)" srcset="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/screens-light.png">
+    <img src="https://github.com/glitch-vpn/glitch/raw/main/docs/assets/readme/screens-dark.png" alt="Glitch on a phone, a desktop and a TV" width="100%">
   </picture>
 </p>
 
