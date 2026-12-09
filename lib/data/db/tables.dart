@@ -710,7 +710,9 @@ class AutomaticStarts extends Table {
   static const kept = 20;
 
   IntColumn get id => integer().autoIncrement()();
-  DateTimeColumn get at => dateTime()();
+
+  /// Epoch milliseconds, so two events in one second stay ordered.
+  IntColumn get at => integer()();
   TextColumn get trigger => textEnum<AutomaticStartTrigger>()();
   BoolColumn get connected => boolean()();
 

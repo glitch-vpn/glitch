@@ -69,7 +69,7 @@ class AutomaticStartRepository {
           .into(_db.automaticStarts)
           .insert(
             AutomaticStartsCompanion.insert(
-              at: _clock().toUtc(),
+              at: _clock().toUtc().millisecondsSinceEpoch,
               trigger: trigger,
               connected: connected,
               reason: Value(reason),
@@ -85,7 +85,7 @@ class AutomaticStartRepository {
   });
 
   AutomaticStart _start(AutomaticStartRow row) => AutomaticStart(
-    at: row.at,
+    at: DateTime.fromMillisecondsSinceEpoch(row.at, isUtc: true),
     trigger: row.trigger,
     connected: row.connected,
     reason: row.reason,

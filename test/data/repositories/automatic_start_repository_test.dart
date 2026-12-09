@@ -42,6 +42,16 @@ void main() {
     );
   });
 
+  test('keeps the millisecond a start happened at', () async {
+    now = DateTime.utc(2026, 12, 8, 21, 36, 5, 900);
+    await repository.recordConnected(AutomaticStartTrigger.boot);
+
+    expect(
+      (await starts()).single.at,
+      DateTime.utc(2026, 12, 8, 21, 36, 5, 900),
+    );
+  });
+
   test('keeps the newest 20', () async {
     for (var index = 0; index < AutomaticStarts.kept + 1; index++) {
       now = DateTime.utc(2026, 12, 8, 21, 36, index);

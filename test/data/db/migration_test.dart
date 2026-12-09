@@ -3173,6 +3173,7 @@ void main() {
       expect(starts.single.trigger, AutomaticStartTrigger.boot);
       expect(starts.single.connected, isFalse);
       expect(starts.single.reason, 'no server');
+      expect(starts.single.at, 1765234560000);
     });
   });
 }
