@@ -19,3 +19,12 @@ fetch goroutines it started, or the delay reaches `fetchIPEchoHost` as a paramet
 
 ## How to see it
 `go test -race -count=20 -tags=with_gvisor -run 'IPEcho|IPResolve' ./internal/core` in the core.
+
+## Done
+Core commit `cafb481` on main (2026-12-09), CI green: `stopIPResolve` waits for every fetch goroutine started before
+it, outside `ipFetchMu`; the goroutine returns on the cancel without joining the engine's dial (a mihomo Hysteria2
+dial took 4.9 s to notice a cancel, so joining it would have held a disconnect that long); each round reads the config,
+the generation and whether the lookup is on under the lock with the loop check. A test with a dial that ignores its
+context for 5 s shows the stop returning in under 100 ms; the review's stress probe went from 12 s worst to 4.5 ms.
+Reviewed by Claude and by Gemini (both found the dial join; Gemini the two other gaps). It reaches the app with the
+next core release; no tag was cut for it alone.
