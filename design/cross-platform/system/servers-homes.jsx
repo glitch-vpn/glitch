@@ -17,7 +17,8 @@ const SELECT_BUTTON_WIDTH = 361;
 // Connect (K40) the stack is shorter than the mascot's and stands in the body's centre, so the window is not half empty.
 // connectHover: the pointer on Connect. dialog: an F13 dialog under the header, the header's app buttons blocked (K47's window).
 // allowance: the subscription K4's row names, where the frame's sample is not the bar's own (K52).
-function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance }) {
+// killSwitch: the kill switch holds traffic, K9 carries its line (K15, B-0186, a proposal); on the phone and in advanced too.
+function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance, killSwitch = false }) {
   const comet = useConnectLook() === 'comet';
   return (
     <div style={FILL}>
@@ -40,7 +41,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
           }}
         >
           <HomeConnect state={state} hover={connectHover} />
-          <ConnectionStatus state={state} location={selection.title} mode={mode} />
+          <ConnectionStatus state={state} location={selection.title} mode={mode} killSwitch={killSwitch} />
           <SelectServerBtn variant="desktop" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
@@ -56,7 +57,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
 // favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS }) {
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -73,7 +74,7 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
               <HomeConnect state={state} width={151.9} />
-              <AdvancedDetails state={state} />
+              <AdvancedDetails state={state} killSwitch={killSwitch} />
             </div>
             <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
               <StatusBar variant="advanced-mode" />
@@ -103,7 +104,7 @@ const MOBILE_COLUMN = { width: 370 };
 // the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
 // and not pressable, K9 «Collecting information». status: K9's own values (duration, down, up) where the frame's moment
 // needs them, such as the first second of a session. connectPressed: a finger on Connect. allowance: K4's bar, as on the desktop.
-function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status, connectPressed = false, allowance }) {
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status, connectPressed = false, allowance, killSwitch = false }) {
   const selection = subscription ? choice : { ...choice, ...OWN_SERVER };
   const collecting = state === 'collecting';
   return (
@@ -112,7 +113,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
       <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
           <HomeConnect state={collecting ? 'disconnected' : state} dimmed={collecting} hover={connectPressed} />
-          <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} {...status} />
+          <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} killSwitch={killSwitch} {...status} />
         </div>
         <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <SelectServerBtn variant="mobile" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />

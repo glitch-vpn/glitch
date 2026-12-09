@@ -15,10 +15,12 @@ const CONNECTION_DEFAULTS = { hwid: true, ipv6: false, udp: false };
 // address (`probe`: the stored address, '' for the default), and the row of how updates download (`updates`,
 // the route); the last two open their drawers. An open select hangs over the block's edge, so the block does
 // not clip then.
-// `ownTraffic`: K50's row in the place of how updates download (B-0460, a proposal).
-function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct', ownTraffic }) {
+// `ownTraffic`: K50's row in the place of how updates download (B-0460, a proposal). `killSwitch`: the Windows kill
+// switch's row first (KillSwitchDesktopRow's props; B-0186, a proposal).
+function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct', ownTraffic, killSwitch }) {
   return (
     <SettingsGroup style={fingerprint.state === 'open' ? { overflow: 'visible' } : undefined}>
+      {killSwitch && <KillSwitchDesktopRow {...killSwitch} />}
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
         <SettingsGroupRow key={id} density="desktop" icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={values[id]} />} />
       ))}
@@ -40,9 +42,9 @@ function ConnectionRow({ id, on = CONNECTION_DEFAULTS[id] }) {
 
 // Android holds traffic while the VPN is down only through its own «Always-on VPN» with «Block connections
 // without VPN», which the user alone can turn on. So the row is not a toggle: it reads the state off the
-// service (Android 10 and later report always-on and lockdown to it; with lockdown on the system keeps the
-// service running, so a stopped service means Off) and a tap opens the system's VPN settings, ↗. On
-// Android 9 and earlier the state cannot be read, and the row shows no value (`on` null). Strings are drafts.
+// service and a tap opens the system's VPN settings, ↗. Android 10 and later tell the service about always-on
+// and lockdown only while its tunnel is up, so not connected, or on Android 9 and earlier, the row shows no
+// value (`on` null): Off would be a guess. Strings are drafts.
 const KILL_SWITCH = { icon: 'block', label: 'Kill switch', description: 'Set in Android VPN settings' };
 
 function KillSwitchRow({ on = false, state, density }) {
@@ -84,12 +86,19 @@ function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiO
 
 // The desktop's Connection tab: the mode's block, and in advanced 24 under it the connection's rows (ConnectionRows).
 // Simple has the tab for the mode alone; what advanced set below it stays in force there (B-0368).
-// `simpleGroup`: a block under the mode's in simple (K50's row, B-0460, a proposal).
-function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {}, simpleGroup, ...rows }) {
+// `simpleGroup`: a block under the mode's in simple (K50's row, B-0460, a proposal). `killSwitch`: the kill switch's row
+// (KillSwitchDesktopRow's props; B-0186, a proposal) — in simple the connection block with it alone, in advanced the
+// connection block's first row.
+function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {}, simpleGroup, killSwitch, ...rows }) {
+  const simpleKillSwitch = killSwitch && (
+    <SettingsGroup>
+      <KillSwitchDesktopRow simple {...killSwitch} />
+    </SettingsGroup>
+  );
   return (
     <Sections>
       <ConnectionModeGroup mode={mode} platform="windows" density="desktop" hotspot={hotspot} {...proxy} />
-      {advanced ? <ConnectionRows {...rows} /> : simpleGroup}
+      {advanced ? <ConnectionRows killSwitch={killSwitch} {...rows} /> : simpleGroup || simpleKillSwitch}
     </Sections>
   );
 }
@@ -218,7 +227,8 @@ XP.specs.K15 = () => (
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption="Kill switch · phone — Off / On / Android 9 and below, the state cannot be read / under the pointer; a press opens the system VPN settings ↗">
+    <KillSwitchSpecimens />
+    <Specimen caption="Kill switch · phone and tablet — connected: Off / On; not connected, or Android 9 and below: no value, Android tells the app only while its tunnel is up / under the pointer; a press opens the system VPN settings ↗">
       <Stage width={PHONE_COLUMN + 32} padding={16}>
         <SettingsGroup>
           <KillSwitchRow />

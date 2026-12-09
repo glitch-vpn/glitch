@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM61 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM62 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -87,4 +87,6 @@ Object.assign(XP.screens, {
   NM49: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple copied="password" />} />,
   NM48: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple />} dialog={<AuthOffDialog />} />,
   NM50: () => <MobileSettings section="Connection" mode="proxy" proxy={{ blocked: true }} killSwitch />,
+  // NM62: not connected — Android tells the app nothing about lockdown, so the kill switch row has no value (K15, B-0186).
+  NM62: () => <MobileSettings section="Connection" killSwitch={null} />,
 });

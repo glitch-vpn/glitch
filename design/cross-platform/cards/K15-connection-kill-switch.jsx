@@ -1,0 +1,158 @@
+// Area: settings | K15 · Connection: the kill switch (B-0186, a proposal) — its row on Windows, the dialog that turns it on, the toasts
+// while it holds, and the line Home, the TV and the tray carry while it holds traffic. The phone's row is KillSwitchRow in
+// K15-connection.jsx. Its rules: K15-connection.rules.md, «Kill switch».
+
+// On Windows the service holds every app's traffic outside the tunnel for the whole PC from the moment the switch is on
+// until it is off — through Disconnect, Quit, a failed engine and a restart (B-0179, the person's q121) — so the row is an
+// F3 toggle that applies at once, in both directions, connected or not. Strings are drafts until the copywriter.
+const KILL_SWITCH_WINDOWS = {
+  icon: 'block',
+  label: 'Kill switch',
+  description: 'No internet while the VPN is off',
+  unavailable: 'The VPN service is not running',
+};
+
+// The row: first in the connection block, the block simple keeps for it alone. `simple` keeps the one line under the label
+// (advanced leaves it to the term); `unavailable` locks the toggle off with the reason, as the hotspot's row does.
+function KillSwitchDesktopRow({ on = false, simple = false, unavailable = false, state }) {
+  const s = KILL_SWITCH_WINDOWS;
+  const description = unavailable ? s.unavailable : simple ? s.description : undefined;
+  return (
+    <SettingsGroupRow
+      density="desktop"
+      icon={s.icon}
+      label={s.label}
+      description={description}
+      control={<Toggle on={on && !unavailable} state={unavailable ? 'disabled' : state === 'hover' ? 'hover' : 'calm'} />}
+      state={unavailable ? 'calm' : state}
+    />
+  );
+}
+
+// Turning it on asks once, a neutral F13 dialog: nothing is lost, but the PC has no internet without the VPN from then on, a
+// restart included, and the way out without the app is the Start menu's item (the person's q121, point 5). Turning it off
+// asks nothing.
+const KILL_SWITCH_ON = {
+  icon: 'block',
+  title: 'Turn on kill switch?',
+  body: 'Apps reach the internet only through the VPN, even after you disconnect or restart. If the app does not open, search the Start menu for Kill switch.',
+  verb: 'Turn on',
+};
+// The Start menu's item that turns the block off with no app and no service (B-0179's repair): the name a search for
+// «kill switch» finds.
+const KILL_SWITCH_START_ITEM = 'Turn off Glitch kill switch';
+
+const KillSwitchOnDialog = ({ desktop = true }) => <Dialog tone="neutral" icon={KILL_SWITCH_ON.icon} title={KILL_SWITCH_ON.title} body={KILL_SWITCH_ON.body} verb={KILL_SWITCH_ON.verb} desktop={desktop} />;
+
+// While it holds traffic: the line Home carries under K9's status (and the K5 details, the TV's hero), and the tray's
+// tooltip and menu. `block` 12 and body-s, both strong-muted: the setting doing its job, not a fault.
+const KILL_SWITCH_HOLDS = 'Internet blocked by kill switch';
+
+function KillSwitchNote({ style }) {
+  return (
+    <span style={{ ...T.bodyS, color: 'var(--strong-muted)', display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', ...style }}>
+      <Icon name="block" size={12} color="var(--strong-muted)" />
+      {KILL_SWITCH_HOLDS}
+    </span>
+  );
+}
+
+// The toasts on Windows. `held`: a refresh or a check the user asked for while not connected waits for the tunnel (the
+// person's q121, point 4); what the app does on its own waits silently. `portal`: a Wi-Fi asking to sign in while the switch
+// holds — it does not hide by itself, and its action opens the setting with the row in focus (point 7; only if detecting the
+// sign-in page is approved, since it needs a probe outside the tunnel).
+const KILL_SWITCH_TOASTS = {
+  held: { tone: 'warning', title: 'Kill switch is on. Connect first.' },
+  portal: { tone: 'warning', title: 'Turn off kill switch to sign in to this Wi-Fi', action: 'Open settings' },
+};
+
+// The specimens K15's card shows for the kill switch.
+function KillSwitchSpecimens() {
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="Kill switch · Windows, simple (proposal B-0186) — the connection block holds it alone: off / under the pointer / on / the service not running, locked off with the reason">
+          <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
+            <SettingsGroup>
+              <KillSwitchDesktopRow simple />
+              <KillSwitchDesktopRow simple state="hover" />
+              <KillSwitchDesktopRow simple on />
+              <KillSwitchDesktopRow simple unavailable />
+            </SettingsGroup>
+          </Stage>
+        </Specimen>
+        <Specimen caption="Kill switch · Windows, advanced — the first row of the connection block, no line under the label">
+          <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
+            <ConnectionRows killSwitch={{ on: true }} />
+          </Stage>
+        </Specimen>
+      </div>
+      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="Turning it on — a neutral F13 dialog, 400: Cancel and Turn on; turning it off asks nothing">
+          <Stage platform="desktop" width={536} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
+            <KillSwitchOnDialog />
+          </Stage>
+        </Specimen>
+        <Specimen caption="Toasts · Windows — a refresh asked for while not connected / a Wi-Fi asking to sign in: no timer, opens the setting (only if detection is approved)">
+          <Stage platform="desktop" width={480} padding={16}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
+              <Toast tone={KILL_SWITCH_TOASTS.held.tone} title={KILL_SWITCH_TOASTS.held.title} />
+              <Toast tone={KILL_SWITCH_TOASTS.portal.tone} title={KILL_SWITCH_TOASTS.portal.title} action={KILL_SWITCH_TOASTS.portal.action} progress={0} />
+            </div>
+          </Stage>
+        </Specimen>
+      </div>
+      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="Home while it holds — K9 desktop: not connected, the line in the empty name line / error, a line of its own under the server">
+          <Stage platform="desktop" width={360} padding="16px">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 32, alignItems: 'center' }}>
+              <ConnectionStatus state="disconnected" killSwitch />
+              <ConnectionStatus state="error" killSwitch />
+            </div>
+          </Stage>
+        </Specimen>
+        <Specimen caption="K9 phone and tablet: not connected, the empty name line / error, the traffic line">
+          <Stage width={PHONE_COLUMN + 32} padding="16px">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 32, alignItems: 'center' }}>
+              <ConnectionStatus layout="mobile" state="disconnected" killSwitch />
+              <ConnectionStatus layout="mobile" state="error" killSwitch />
+            </div>
+          </Stage>
+        </Specimen>
+        <Specimen caption="K5 details, advanced: not connected — 16 after the state, in its row">
+          <Stage platform="desktop" padding={16}>
+            <AdvancedDetails killSwitch />
+          </Stage>
+        </Specimen>
+        <Specimen caption="TV hero (K33): not connected — the traffic line holds it">
+          <TvZoom>
+            <div style={{ width: TV_LEAD, padding: '12px 0', background: 'var(--bg)', borderRadius: 8 }}>
+              <TvHeroStatus state="disconnected" killSwitch />
+            </div>
+          </TvZoom>
+        </Specimen>
+      </div>
+      <Specimen caption="The tray while it holds (K49) — the tooltip's third line, and the menu's second greyed item under the status">
+        <Stage platform="desktop" width={760} padding={16}>
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+            <TrayTooltip state="disconnected" killSwitch />
+            <TrayMenu state="disconnected" killSwitch />
+            <TrayMenu state="error" killSwitch hover="Connect" />
+          </div>
+        </Stage>
+      </Specimen>
+    </>
+  );
+}
+
+Object.assign(window, {
+  KILL_SWITCH_WINDOWS,
+  KillSwitchDesktopRow,
+  KILL_SWITCH_ON,
+  KILL_SWITCH_START_ITEM,
+  KillSwitchOnDialog,
+  KILL_SWITCH_HOLDS,
+  KillSwitchNote,
+  KILL_SWITCH_TOASTS,
+  KillSwitchSpecimens,
+});

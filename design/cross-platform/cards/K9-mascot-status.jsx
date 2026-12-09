@@ -36,16 +36,21 @@ function StatusDots() {
 // `reconnecting` is the link lost under a running session while the core calls it down and brings it back: the word of
 // Home with Play (K42), the server still named, the phone's timer running on in muted-fg and no traffic line, since
 // nothing passes until the link is back.
+// `killSwitch`: the kill switch holds traffic (K15, B-0186, a proposal). Not connected or after an error its line takes the
+// first empty line under the status — not connected the name line, after an error the phone's traffic line, and on the
+// desktop a 16 line of its own 8 under the server.
 const PROXY_NOT_RUNNING = { proxy: 'Proxy not running', system: 'System proxy not running' };
 const STATUS_LINK = { margin: '-4px 0' };
 
-function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', address = '127.0.0.1:10808', linkState }) {
+function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', address = '127.0.0.1:10808', linkState, killSwitch = false }) {
   const connected = state === 'connected';
   const mobile = layout === 'mobile';
   const reconnecting = state === 'reconnecting';
   const named = state === 'connecting' || connected || reconnecting || state === 'error';
   const proxy = mode !== 'vpn';
   const stopped = proxy && state === 'disconnected';
+  const holds = killSwitch && (state === 'disconnected' || state === 'error');
+  const nameLine = holds && !named ? { display: 'flex', alignItems: 'center', justifyContent: 'center' } : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0 }}>
       <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -62,7 +67,12 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
         )}
         {mobile && (connected || reconnecting) && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
       </span>
-      <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)' }}>{named ? location : null}</span>
+      <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)', ...nameLine }}>{named ? location : holds ? <KillSwitchNote /> : null}</span>
+      {!mobile && holds && named && (
+        <div style={{ height: 16, display: 'flex', alignItems: 'center' }}>
+          <KillSwitchNote />
+        </div>
+      )}
       {mobile && (
         <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 24, ...T.codeS, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>
           {connected && (
@@ -77,6 +87,7 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
               </span>
             </>
           )}
+          {holds && named && <KillSwitchNote />}
         </div>
       )}
     </div>

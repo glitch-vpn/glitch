@@ -93,6 +93,9 @@ const TRAY_STATUS = {
 };
 const trayStatus = (state, server = SAMPLE_TRAY_SERVER) => TRAY_STATUS[state](server);
 
+// The states the kill switch holds traffic in: no tunnel up.
+const trayHolds = (state) => state === 'disconnected' || state === 'error';
+
 // What the menu holds in each state: the status, greyed; Connect or Disconnect — Disconnect also cancels a connecting
 // attempt; Show window; Quit, after a separator.
 const trayAction = (state) => (state === 'connected' || state === 'connecting' ? 'Disconnect' : 'Connect');
@@ -121,11 +124,13 @@ const TrayMenuSeparator = () => <div style={{ height: 1, margin: '4px 0', backgr
 
 // Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32
 // before the label, Segoe UI 12. `hover`: the item under the pointer, by its label.
-function TrayMenu({ state = 'connected', server, hover = null, style }) {
+// `killSwitch`: the kill switch holds traffic (K15, B-0186, a proposal) — its line greyed under the status, not connected or after an error.
+function TrayMenu({ state = 'connected', server, hover = null, killSwitch = false, style }) {
   const action = trayAction(state);
   return (
     <div role="menu" style={{ minWidth: 200, boxSizing: 'border-box', padding: 4, borderRadius: 8, background: 'var(--surface2)', boxShadow: '0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column', ...style }}>
       <TrayMenuItem label={trayStatus(state, server)} disabled />
+      {killSwitch && trayHolds(state) && <TrayMenuItem label={KILL_SWITCH_HOLDS} disabled />}
       <TrayMenuSeparator />
       <TrayMenuItem label={action} hover={hover === action} />
       <TrayMenuItem label="Show window" hover={hover === 'Show window'} />
@@ -135,12 +140,13 @@ function TrayMenu({ state = 'connected', server, hover = null, style }) {
   );
 }
 
-// The icon's tooltip: the app's name over the status line.
-function TrayTooltip({ state = 'connected', server, style }) {
+// The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186, a proposal).
+function TrayTooltip({ state = 'connected', server, killSwitch = false, style }) {
   return (
     <div role="tooltip" style={{ ...WINDOWS_TEXT, boxSizing: 'border-box', padding: '4px 8px', borderRadius: 4, background: 'var(--surface2)', boxShadow: '0 0 0 1px var(--border)', color: 'var(--fg)', whiteSpace: 'nowrap', ...style }}>
       <div>Glitch</div>
       <div>{trayStatus(state, server)}</div>
+      {killSwitch && trayHolds(state) && <div>{KILL_SWITCH_HOLDS}</div>}
     </div>
   );
 }

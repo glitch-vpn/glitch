@@ -124,10 +124,12 @@ const DETAILS_STATUS = {
 };
 
 // `reconnecting` (the link lost under a running session, K9) keeps the session's values in muted-fg: they are the last
-// the session knew, and nothing passes until the link is back.
-function AdvancedDetails({ state = 'disconnected' }) {
+// the session knew, and nothing passes until the link is back. `killSwitch`: the kill switch holds traffic (K15, B-0186, a
+// proposal) — not connected or after an error, its line stands 16 after the state, in the same row; a longer language wraps it under the state.
+function AdvancedDetails({ state = 'disconnected', killSwitch = false }) {
   const connected = state === 'connected';
   const held = state === 'reconnecting';
+  const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const status = DETAILS_STATUS[state] || DETAILS_STATUS.disconnected;
   const d = connected || held ? CONNECTED_DETAILS : {};
   const cell = (label, value, { copy, icon } = {}) => (
@@ -142,9 +144,12 @@ function AdvancedDetails({ state = 'disconnected' }) {
   );
   return (
     <div style={{ width: ADVANCED_COLUMN, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', flexShrink: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-        <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
-        <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{status.word}</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px var(--spacing-md)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+          <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
+          <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{status.word}</span>
+        </div>
+        {holds && <KillSwitchNote />}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, max-content)', gap: 'var(--spacing-sm)', alignItems: 'start' }}>
         {cell('Duration', d.duration)}
