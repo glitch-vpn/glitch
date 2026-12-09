@@ -12,6 +12,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../core/l10n/stored_locale.dart';
 import '../core/result.dart';
 import '../data/data_providers.dart';
+import '../data/db/tables.dart';
 import '../data/repositories/store_failure.dart';
 import '../data/vpn/vpn_service.dart';
 import '../features/home/application/home_notifier.dart';
@@ -21,7 +22,29 @@ import 'start_with_system.dart';
 
 /// The connect an automatic start runs once it has decided to. The home's
 /// stored selection is the one the app uses.
-typedef AutomaticConnect = Future<void> Function(ProviderContainer container);
+typedef AutomaticConnect =
+    Future<Result<void, ConnectFailure>> Function(ProviderContainer container);
+
+/// Why an automatic start does not connect, in the order the log names when
+/// more than one is true. Null when it connects. [connectOnLaunchDecides] is
+/// false for always-on and a service restart.
+String? automaticDecline({
+  required bool hasServer,
+  required bool tunnelAlreadyUp,
+  required bool disconnectedByHand,
+  required bool connectOnLaunch,
+  required bool connectOnLaunchDecides,
+}) {
+  if (!hasServer) return 'no server';
+  if (tunnelAlreadyUp) return 'a tunnel already up';
+  if (!connectOnLaunchDecides) return null;
+  if (disconnectedByHand) return 'disconnected by hand';
+  if (!connectOnLaunch) return 'Connect on launch is off';
+  return null;
+}
+
+String connectFailedReason(Object failure) =>
+    'the connect failed: ${failure.runtimeType}';
 
 /// One automatic connect at a time. A system start and a launch can both
 /// decide to connect in the same process; the second looks again once the
@@ -55,16 +78,18 @@ bool systemStartConnects({
   required bool hasServer,
   required bool tunnelAlreadyUp,
   required bool disconnectedByHand,
-}) {
-  if (!hasServer || tunnelAlreadyUp) return false;
-  switch (reason) {
-    case VpnSystemStart.alwaysOn || VpnSystemStart.restart:
-      return true;
-    case VpnSystemStart.boot || VpnSystemStart.update:
-      if (disconnectedByHand) return false;
-      return connectOnLaunch;
-  }
-}
+}) =>
+    automaticDecline(
+      hasServer: hasServer,
+      tunnelAlreadyUp: tunnelAlreadyUp,
+      disconnectedByHand: disconnectedByHand,
+      connectOnLaunch: connectOnLaunch,
+      connectOnLaunchDecides: switch (reason) {
+        VpnSystemStart.alwaysOn || VpnSystemStart.restart => false,
+        VpnSystemStart.boot || VpnSystemStart.update => true,
+      },
+    ) ==
+    null;
 
 /// Connect on launch: the switch is on, a server is saved, the tunnel is
 /// down, and the user has not disconnected in this process.
@@ -73,7 +98,15 @@ bool connectsOnLaunch({
   required bool hasServer,
   required bool tunnelAlreadyUp,
   required bool disconnectedByHand,
-}) => connectOnLaunch && hasServer && !tunnelAlreadyUp && !disconnectedByHand;
+}) =>
+    automaticDecline(
+      hasServer: hasServer,
+      tunnelAlreadyUp: tunnelAlreadyUp,
+      disconnectedByHand: disconnectedByHand,
+      connectOnLaunch: connectOnLaunch,
+      connectOnLaunchDecides: true,
+    ) ==
+    null;
 
 /// A tunnel the core already holds. The selection counts before the status
 /// stream has reported it, which is how a relaunch meets a live session.
@@ -120,37 +153,93 @@ Future<void> _onVpnSystemStart(
   return withSystemStartContainer((container) async {
     await container.read(startWithSystemSyncProvider.future);
     final initialized = await container.read(vpnInitializationProvider.future);
-    if (initialized case Err()) return;
-
     final preferences = await container.read(settingsRepositoryProvider).read();
-    await applyStoredLocale(preferences.localeCode);
-    final hasServer = await anySavedServer(container);
     final active = container.read(activeConnectionProvider);
-    await active.restored;
-    final tunnelUp = tunnelAlreadyUp(container.read(vpnServiceProvider));
-    final disconnectedByHand = active.disconnectedByHand;
-    if (!systemStartConnects(
-      reason: start,
-      connectOnLaunch: preferences.connectOnLaunch,
+    if (initialized case Ok()) {
+      await applyStoredLocale(preferences.localeCode);
+      await active.restored;
+    }
+    final hasServer = await anySavedServer(container);
+    final tunnelUp = switch (initialized) {
+      Ok() => tunnelAlreadyUp(container.read(vpnServiceProvider)),
+      Err() => false,
+    };
+    final trigger = triggerFor(start);
+    final reason = automaticDecline(
       hasServer: hasServer,
       tunnelAlreadyUp: tunnelUp,
-      disconnectedByHand: disconnectedByHand,
-    )) {
+      disconnectedByHand: active.disconnectedByHand,
+      connectOnLaunch: preferences.connectOnLaunch,
+      connectOnLaunchDecides: switch (start) {
+        VpnSystemStart.alwaysOn || VpnSystemStart.restart => false,
+        VpnSystemStart.boot || VpnSystemStart.update => true,
+      },
+    );
+    if (reason != null) {
+      await recordAutomaticStart(container, trigger: trigger, reason: reason);
+      return;
+    }
+    if (initialized case Err(:final failure)) {
+      await recordAutomaticStart(
+        container,
+        trigger: trigger,
+        reason: connectFailedReason(failure),
+      );
       return;
     }
 
-    final chosen = connect;
-    if (chosen != null) {
-      await chosen(container);
-      return;
-    }
-    final result =
-        await container
-            .read(homeControllerProvider.notifier)
-            .connectStoredSelection();
+    final result = await automaticConnect(container, connect);
     if (result case Err(:final failure)) {
       // The kind alone: a failure's text can carry a link or an address.
       debugPrint('System start declined: ${failure.runtimeType}');
     }
+    await recordConnectResult(container, trigger: trigger, result: result);
   });
 }
+
+AutomaticStartTrigger triggerFor(VpnSystemStart start) => switch (start) {
+  VpnSystemStart.alwaysOn => AutomaticStartTrigger.alwaysOn,
+  VpnSystemStart.restart => AutomaticStartTrigger.serviceRestart,
+  VpnSystemStart.boot => AutomaticStartTrigger.boot,
+  VpnSystemStart.update => AutomaticStartTrigger.appUpdate,
+};
+
+Future<Result<void, ConnectFailure>> automaticConnect(
+  ProviderContainer container,
+  AutomaticConnect? connect,
+) {
+  if (connect != null) return connect(container);
+  return container
+      .read(homeControllerProvider.notifier)
+      .connectStoredSelection();
+}
+
+/// Writes one automatic start. A store error is the kind only: the text of a
+/// write failure can carry a statement.
+Future<void> recordAutomaticStart(
+  ProviderContainer container, {
+  required AutomaticStartTrigger trigger,
+  String? reason,
+}) async {
+  final repository = container.read(automaticStartRepositoryProvider);
+  final result =
+      reason == null
+          ? await repository.recordConnected(trigger)
+          : await repository.recordDeclined(trigger, reason);
+  if (result case Err(:final failure)) {
+    debugPrint('Automatic start not recorded: ${failure.runtimeType}');
+  }
+}
+
+Future<void> recordConnectResult(
+  ProviderContainer container, {
+  required AutomaticStartTrigger trigger,
+  required Result<void, ConnectFailure> result,
+}) => recordAutomaticStart(
+  container,
+  trigger: trigger,
+  reason: switch (result) {
+    Ok() => null,
+    Err(:final failure) => connectFailedReason(failure),
+  },
+);

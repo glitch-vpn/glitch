@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/system_start.dart';
 import 'package:glitch/app/ui_launch.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -34,7 +36,16 @@ void main() {
     );
   });
 
-  AutomaticConnect countConnect() => (_) async => calls++;
+  AutomaticConnect countConnect() => (_) async {
+    calls++;
+    return const Ok(null);
+  };
+
+  Future<List<String>> recorded() async {
+    final starts =
+        await container.read(automaticStartRepositoryProvider).watch().first;
+    return [for (final start in starts) start.message];
+  }
 
   Future<void> seedServer() async {
     final added = await container
@@ -57,6 +68,10 @@ void main() {
 
       await onUiLaunch(container, gate: gate, connect: countConnect());
       expect(calls, 2);
+      expect(await recorded(), [
+        'connected by itself: connect on launch',
+        'connected by itself: connect on launch',
+      ]);
     },
   );
 
@@ -80,10 +95,12 @@ void main() {
 
       await onUiLaunch(container, gate: gate, connect: countConnect());
       expect(calls, 0);
+      expect(await recorded(), isEmpty);
 
       await enableConnectOnLaunch();
       await connectNotedLaunch(container, gate: gate, connect: countConnect());
       expect(calls, 0);
+      expect(await recorded(), isEmpty);
     },
   );
 
@@ -93,6 +110,9 @@ void main() {
     await onUiLaunch(container, gate: gate, connect: countConnect());
 
     expect(calls, 0);
+    expect(await recorded(), [
+      'did not connect by itself (connect on launch): no server',
+    ]);
   });
 
   test('does not connect over a tunnel that is already up', () async {
@@ -103,6 +123,9 @@ void main() {
     await onUiLaunch(container, gate: gate, connect: countConnect());
 
     expect(calls, 0);
+    expect(await recorded(), [
+      'did not connect by itself (connect on launch): a tunnel already up',
+    ]);
   });
 
   test(
@@ -118,6 +141,40 @@ void main() {
 
       expect(calls, 0);
       expect(active.disconnectedByHand, isTrue);
+      expect(await recorded(), [
+        'did not connect by itself (connect on launch): disconnected by hand',
+      ]);
     },
   );
+
+  test('records a failed connect by its kind', () async {
+    await seedServer();
+    await enableConnectOnLaunch();
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: (_) async => const Err(VpnPermissionDenied()),
+    );
+
+    expect(calls, 0);
+    expect(await recorded(), [
+      'did not connect by itself (connect on launch): '
+          'the connect failed: VpnPermissionDenied',
+    ]);
+  });
+
+  test('records that the core did not start', () async {
+    vpn.unavailable = true;
+    await seedServer();
+    await enableConnectOnLaunch();
+
+    await onUiLaunch(container, gate: gate, connect: countConnect());
+
+    expect(calls, 0);
+    expect(await recorded(), [
+      'did not connect by itself (connect on launch): '
+          'the connect failed: CoreUnavailable',
+    ]);
+  });
 }

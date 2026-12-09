@@ -122,6 +122,9 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   again (`lib/app/start_with_system.dart`). Connect on launch runs when the interface starts (`lib/app/ui_launch.dart`),
   once per launch: a new activity starts a new engine, so `main` runs again and that is the launch.
   Returning with no engine running declines the start (`lib/app/system_start.dart`).
+  Every system start writes one record of why it connected or declined, and a UI launch writes one
+  only when Connect on launch is on. The last 20 are kept and shown in Logs at every level
+  (`docs/map/data.md`, schema 49). A failed connect is recorded by its failure's kind only.
   The notification's Disconnect is `onNotificationDisconnect` (`lib/app/notification_disconnect.dart`),
   a top-level entry the plugin stores and runs when no isolate is up, and that the UI and a system
   start both register. It runs the same stop as Home.

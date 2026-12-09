@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/result.dart';
 import '../data/data_providers.dart';
-import '../features/home/application/home_notifier.dart';
+import '../data/db/tables.dart';
 import 'start_with_system.dart';
 import 'system_start.dart';
 
@@ -52,30 +52,41 @@ Future<void> connectNotedLaunch(
     if (!launches.take()) return;
     await container.read(startWithSystemSyncProvider.future);
     final initialized = await container.read(vpnInitializationProvider.future);
-    if (initialized case Err()) return;
+    final preferences = await container.read(settingsRepositoryProvider).read();
+    if (!preferences.connectOnLaunch) return;
 
     final active = container.read(activeConnectionProvider);
-    await active.restored;
-    final preferences = await container.read(settingsRepositoryProvider).read();
+    if (initialized case Ok()) await active.restored;
     final hasServer = await anySavedServer(container);
-    final tunnelUp = tunnelAlreadyUp(container.read(vpnServiceProvider));
-    final disconnectedByHand = active.disconnectedByHand;
-    if (!connectsOnLaunch(
-      connectOnLaunch: preferences.connectOnLaunch,
+    final tunnelUp = switch (initialized) {
+      Ok() => tunnelAlreadyUp(container.read(vpnServiceProvider)),
+      Err() => false,
+    };
+    const trigger = AutomaticStartTrigger.connectOnLaunch;
+    final reason = automaticDecline(
       hasServer: hasServer,
       tunnelAlreadyUp: tunnelUp,
-      disconnectedByHand: disconnectedByHand,
-    )) {
+      disconnectedByHand: active.disconnectedByHand,
+      connectOnLaunch: true,
+      connectOnLaunchDecides: true,
+    );
+    if (reason != null) {
+      await recordAutomaticStart(container, trigger: trigger, reason: reason);
+      return;
+    }
+    if (initialized case Err(:final failure)) {
+      await recordAutomaticStart(
+        container,
+        trigger: trigger,
+        reason: connectFailedReason(failure),
+      );
       return;
     }
 
-    final chosen = connect;
-    if (chosen != null) {
-      await chosen(container);
-      return;
-    }
-    await container
-        .read(homeControllerProvider.notifier)
-        .connectStoredSelection();
+    await recordConnectResult(
+      container,
+      trigger: trigger,
+      result: await automaticConnect(container, connect),
+    );
   });
 }
