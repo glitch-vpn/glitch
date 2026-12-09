@@ -148,17 +148,17 @@ UI-kit component goes into its card and its replica together.
 
 | prefix | flow | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
-| A | Add Config («Добавление конфига») | AS0–AS26 | AP0–AP3, AP5–AP16 | AM0–AM29, AM31–AM34 |
-| S | Server selection («Выбор сервера») | SS1–SS22 | SP1–SP17 | SM1–SM30 |
-| N | Settings («Настройки») | NS1–NS16 | NP1–NP36 | NM1–NM51 |
-| U | Notifications («Уведомления») | US1–US2 | UP1 | UM1–UM4 |
-| I | Connection info («Сведения о подключении») | — | IP1–IP13 | IM1–IM14 |
-| D | Diagnostics for support («Диагностика для поддержки»), and Receive from TV | DS1–DS8 | DP1–DP4 | DM1–DM9, DM11 |
-| H | Wi-Fi hotspot («Точка доступа Wi-Fi», Windows only) | HS1–HS7 | HP1, HP2 | — |
-| L | Home with Play («Главная с Play»; the tablet's portrait page LB1 beside them) | LS1–LS4, LS8–LS11 (744 × 730) | — | LM1–LM11, LM14, LM15, LM20–LM25 (390 × 844; LM14, LM15, LM20–LM22 at 360 × 780, LM9 and LM25 at 300 × 640) |
+| A | Add Config («Add Config») | AS0–AS26 | AP0–AP3, AP5–AP16 | AM0–AM29, AM31–AM34 |
+| S | Server selection («Server selection») | SS1–SS22 | SP1–SP17 | SM1–SM30 |
+| N | Settings | NS1–NS16 | NP1–NP36 | NM1–NM51 |
+| U | Notifications | US1–US2 | UP1 | UM1–UM4 |
+| I | Connection info («Connection info») | — | IP1–IP13 | IM1–IM14 |
+| D | Diagnostics for support («Diagnostics for support»), and Receive from TV | DS1–DS8 | DP1–DP4 | DM1–DM9, DM11 |
+| H | Wi-Fi hotspot («Wi-Fi hotspot», Windows only) | HS1–HS7 | HP1, HP2 | — |
+| L | Home with Play («Home with Play»; the tablet's portrait page LB1 beside them) | LS1–LS4, LS8–LS11 (744 × 730) | — | LM1–LM11, LM14, LM15, LM20–LM25 (390 × 844; LM14, LM15, LM20–LM22 at 360 × 780, LM9 and LM25 at 300 × 640) |
 
 The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV93` and `TV104`–`TV113` at 960 × 540,
-and **B** the tablet («Планшет»), `TB1`–`TB15`, `TB20`–`TB24` at 1280 × 800 (`TB16` 800 × 1280, `TB17` and `TB25` 960 × 600). The
+and **B** the tablet («Tablet»), `TB1`–`TB15`, `TB20`–`TB24` at 1280 × 800 (`TB16` 800 × 1280, `TB17` and `TB25` 960 × 600). The
 frames of the licences and the proxy panel on those two platforms — `TV40`–`TV43`, `TB18`, `TB19` — are drawn in
-flow N's own rows «Android TV» and «Планшет» (`flows/flow-N.js`), not in `flows/flow-T.js` or `flows/flow-B.js`. Both are
+flow N's own rows «Android TV» and «Tablet» (`flows/flow-N.js`), not in `flows/flow-T.js` or `flows/flow-B.js`. Both are
 below, after Flow U.

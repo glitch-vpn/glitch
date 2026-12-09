@@ -669,7 +669,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   1px `border` line between two, and at the bottom the F1 link with its icon «Add record» (a draft
   string). JSON comes and goes only through Export of a group and an import into a new group: there is no
   field with JSON. A record's error is a `danger` ring and the message in its own field's line («Not an IP
-  address», a draft string). The page also draws a labelled comparison variant, «ВАРИАНТ» — records with no
+  address», a draft string). The page also draws a labelled comparison variant, “Variant” — records with no
   reserved message line (a line only on the field with an error, records 8 apart), on desktop and on the
   phone (the Edit mode too); it is a draft for comparison, not a rule.
 - **K19 phone:** DNS is a row of the same F19 block as Split tunneling and Geo files, the servers in force as
