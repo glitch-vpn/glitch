@@ -12,6 +12,9 @@ belongs to (`--fixup` and an autosquash rebase). Git before 2.44 acts on `--auto
 it with no editor.
 
 A pull request that conflicts after another merged is rebased onto `origin/main` and pushed again.
+Push the branch by its name (`git push --force-with-lease origin <branch>`), never `HEAD`, and only once `git status`
+shows no rebase in progress: a rebase that stopped leaves `HEAD` on the base, and pushing it empties the pull request's
+branch, which GitHub then closes for good (#6, 9 Dec 2026).
 The coordinator opens, watches and merges pull requests; a builder never pushes. Remove the worktree
 and the branch only after the pull request has merged. A rebase that stops leaves the branch as the
 only copy of its commits.
