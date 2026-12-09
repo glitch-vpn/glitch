@@ -150,9 +150,12 @@ the address (`ExternalAddresses.country`: the IPv4's, else the IPv6's, lower-cas
 re-pick names the new pick while the answer held is still the previous pick's. A later answer replaces an
 earlier country, so one that moves is followed; an answer naming none keeps what is stored. Whether the link
 names a country is read from the link itself (`parseLink`), not from the stored column, which may hold an
-exit's country, and the write holds only while the row's link is the one read, so a refresh that brought a
-flag is not overwritten. A pool whose pick the core reports learns like any saved server; a node with no
-saved row learns nothing. Nothing is looked up on the device, and nothing is fetched for it.
+exit's country. The write holds only while the row still holds the link the session runs:
+`learnCountry` matches that link in the same update. A name-only change is still that server, so the
+carried link follows the row; an edit that changes anything else matches no row. A refresh that brought a
+flag is not overwritten, because the new link names its own country. A pool whose pick the core reports
+learns like any saved server; a node with no saved row learns nothing. Nothing is looked up on the
+device, and nothing is fetched for it.
 A `304` rewrites nothing, so a change in how names are read reaches stored rows only through a
 schema step that clears the stored validators.
 
