@@ -344,6 +344,35 @@ void main() {
     });
   });
 
+  testWidgets('a replaced server is measured again when its port moved', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final vpn = FakeVpnService();
+      const movedLink = 'vless://moved-port';
+      final moved = _server.copyWith(port: 443, rawLink: movedLink);
+      final record = _RecordedReplace()..next = Ok(ServerConfigReplaced(moved));
+      final receiver = await _open(tester, record: record, vpn: vpn);
+      await _send(tester, receiver, tvReceivedServer);
+
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+      await pumpFrames(tester);
+
+      expect(vpn.pingedLinks, [
+        [movedLink],
+      ]);
+
+      vpn.pingedLinks.clear();
+      record.next = Ok(ServerConfigReplaced(_server));
+      final again = await _open(tester, record: record, vpn: vpn);
+      await _send(tester, again, tvReceivedServer);
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+      await pumpFrames(tester);
+
+      expect(vpn.pingedLinks, isEmpty);
+    });
+  });
+
   testWidgets('a duplicate returns to the code with its line', (tester) async {
     await underAndroid(() async {
       final record =

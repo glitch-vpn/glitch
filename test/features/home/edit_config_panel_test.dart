@@ -245,6 +245,34 @@ void main() {
     expect(find.text(_labels.settings.routing.reconnect), findsOneWidget);
   });
 
+  testWidgets('a replaced server is measured again when its address moved', (
+    tester,
+  ) async {
+    final vpn = FakeVpnService();
+    final moved = _server.copyWith(
+      host: '203.0.113.8',
+      port: 51820,
+      rawLink: _moved,
+    );
+    final record = _RecordedReplace()..next = Ok(ServerConfigReplaced(moved));
+    await _open(tester, record: record, vpn: vpn);
+    await _typeAndSave(tester);
+    await tester.pump();
+
+    expect(vpn.pingedLinks, [
+      [_moved],
+    ]);
+
+    vpn.pingedLinks.clear();
+    record.next = Ok(ServerConfigReplaced(_server.copyWith(rawLink: _moved)));
+    await _open(tester, record: record, vpn: vpn);
+    await _typeAndSave(tester);
+    await tester.pump();
+    await tester.pump();
+
+    expect(vpn.pingedLinks, isEmpty);
+  });
+
   testWidgets('a close while a save runs waits, and the outcome is shown', (
     tester,
   ) async {
