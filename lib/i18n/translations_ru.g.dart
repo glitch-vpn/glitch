@@ -121,6 +121,7 @@ class _Translations$common$ru extends Translations$common$en {
 	@override String get notNow => 'Не сейчас';
 	@override String get scanWithPhone => 'Наведите камеру телефона';
 	@override String get close => 'Закрыть';
+	@override String get show => 'Показать';
 }
 
 // Path: connect
@@ -281,6 +282,7 @@ class _Translations$home$ru extends Translations$home$en {
 	@override String get rename => 'Переименовать';
 	@override late final _Translations$home$deleteServer$ru deleteServer = _Translations$home$deleteServer$ru._(_root);
 	@override late final _Translations$home$status$ru status = _Translations$home$status$ru._(_root);
+	@override String get killSwitchHolds => 'Kill switch блокирует интернет';
 }
 
 // Path: addConfig
@@ -1626,6 +1628,11 @@ class _Translations$settings$killSwitch$ru extends Translations$settings$killSwi
 	@override String get description => 'Включается в настройках VPN Android';
 	@override String get on => 'Вкл';
 	@override String get off => 'Выкл';
+	@override String get windowsDescription => 'Нет интернета, пока VPN выключен';
+	@override String get unavailable => 'Служба VPN не запущена';
+	@override late final _Translations$settings$killSwitch$confirm$ru confirm = _Translations$settings$killSwitch$confirm$ru._(_root);
+	@override late final _Translations$settings$killSwitch$launchOff$ru launchOff = _Translations$settings$killSwitch$launchOff$ru._(_root);
+	@override String get connectFirst => 'Kill switch включён. Сначала подключитесь.';
 }
 
 // Path: settings.notifications
@@ -2451,6 +2458,28 @@ class _Translations$settings$about$update$ru extends Translations$settings$about
 	@override String get off => 'Автопроверка выключена';
 }
 
+// Path: settings.killSwitch.confirm
+class _Translations$settings$killSwitch$confirm$ru extends Translations$settings$killSwitch$confirm$en {
+	_Translations$settings$killSwitch$confirm$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Включить kill switch?';
+	@override String get body => 'Приложения выходят в интернет только через VPN, даже после отключения или перезагрузки. ${_root.appName} также запускается при входе в систему. Если приложение не открылось, найдите в меню «Пуск» Kill switch.';
+	@override String get action => 'Включить';
+}
+
+// Path: settings.killSwitch.launchOff
+class _Translations$settings$killSwitch$launchOff$ru extends Translations$settings$killSwitch$launchOff$en {
+	_Translations$settings$killSwitch$launchOff$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill switch останется включён после перезапуска';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$ru extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -2578,6 +2607,7 @@ extension on TranslationsRu {
 			'common.notNow' => 'Не сейчас',
 			'common.scanWithPhone' => 'Наведите камеру телефона',
 			'common.close' => 'Закрыть',
+			'common.show' => 'Показать',
 			'connect.connect' => 'ПОДКЛЮЧИТЬ',
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ПОВТОРИТЬ',
@@ -2670,6 +2700,7 @@ extension on TranslationsRu {
 			'home.deleteServer.undo' => 'Отмена',
 			'home.status.notConnected' => 'Не подключено',
 			'home.status.collecting' => 'Сбор информации',
+			'home.killSwitchHolds' => 'Kill switch блокирует интернет',
 			'addConfig.title' => 'Добавление конфигурации',
 			'addConfig.titleShort' => 'Добавление',
 			'addConfig.submit' => 'Добавить',
@@ -3066,10 +3097,10 @@ extension on TranslationsRu {
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
 			'settings.tab.about' => 'О приложении',
-			'settings.aboutSection' => 'О приложении',
-			'settings.engine.title' => 'Движок',
 			_ => null,
 		} ?? switch (path) {
+			'settings.aboutSection' => 'О приложении',
+			'settings.engine.title' => 'Движок',
 			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
 			'settings.mimic.title' => 'Маскировка под приложение',
@@ -3115,6 +3146,13 @@ extension on TranslationsRu {
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
 			'settings.killSwitch.off' => 'Выкл',
+			'settings.killSwitch.windowsDescription' => 'Нет интернета, пока VPN выключен',
+			'settings.killSwitch.unavailable' => 'Служба VPN не запущена',
+			'settings.killSwitch.confirm.title' => 'Включить kill switch?',
+			'settings.killSwitch.confirm.body' => 'Приложения выходят в интернет только через VPN, даже после отключения или перезагрузки. ${_root.appName} также запускается при входе в систему. Если приложение не открылось, найдите в меню «Пуск» Kill switch.',
+			'settings.killSwitch.confirm.action' => 'Включить',
+			'settings.killSwitch.launchOff.title' => 'Kill switch останется включён после перезапуска',
+			'settings.killSwitch.connectFirst' => 'Kill switch включён. Сначала подключитесь.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} из ${total} включено',
 			'settings.notifications.off' => 'Выкл',
 			'settings.notifications.systemSection' => 'Системные уведомления',

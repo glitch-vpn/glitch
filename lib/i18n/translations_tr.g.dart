@@ -121,6 +121,7 @@ class _Translations$common$tr extends Translations$common$en {
 	@override String get notNow => 'Şimdi değil';
 	@override String get scanWithPhone => 'Telefonunuzun kamerasıyla tarayın';
 	@override String get close => 'Kapat';
+	@override String get show => 'Göster';
 }
 
 // Path: connect
@@ -277,6 +278,7 @@ class _Translations$home$tr extends Translations$home$en {
 	@override String get rename => 'Yeniden adlandır';
 	@override late final _Translations$home$deleteServer$tr deleteServer = _Translations$home$deleteServer$tr._(_root);
 	@override late final _Translations$home$status$tr status = _Translations$home$status$tr._(_root);
+	@override String get killSwitchHolds => 'Kill switch interneti engelliyor';
 }
 
 // Path: addConfig
@@ -1555,6 +1557,11 @@ class _Translations$settings$killSwitch$tr extends Translations$settings$killSwi
 	@override String get description => 'Android VPN ayarlarında belirlenir';
 	@override String get on => 'Açık';
 	@override String get off => 'Kapalı';
+	@override String get windowsDescription => 'VPN kapalıyken internet yok';
+	@override String get unavailable => 'VPN hizmeti çalışmıyor';
+	@override late final _Translations$settings$killSwitch$confirm$tr confirm = _Translations$settings$killSwitch$confirm$tr._(_root);
+	@override late final _Translations$settings$killSwitch$launchOff$tr launchOff = _Translations$settings$killSwitch$launchOff$tr._(_root);
+	@override String get connectFirst => 'Kill switch açık. Önce bağlanın.';
 }
 
 // Path: settings.notifications
@@ -2372,6 +2379,28 @@ class _Translations$settings$about$update$tr extends Translations$settings$about
 	@override String get off => 'Otomatik denetim kapalı';
 }
 
+// Path: settings.killSwitch.confirm
+class _Translations$settings$killSwitch$confirm$tr extends Translations$settings$killSwitch$confirm$en {
+	_Translations$settings$killSwitch$confirm$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill switch açılsın mı?';
+	@override String get body => 'Uygulamalar, bağlantıyı kestiğinizde veya yeniden başlattığınızda bile internete yalnızca VPN üzerinden erişir. ${_root.appName} oturum açınca da başlar. Uygulama açılmazsa Başlat menüsünde Kill switch arayın.';
+	@override String get action => 'Aç';
+}
+
+// Path: settings.killSwitch.launchOff
+class _Translations$settings$killSwitch$launchOff$tr extends Translations$settings$killSwitch$launchOff$en {
+	_Translations$settings$killSwitch$launchOff$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill switch yeniden başlatmadan sonra da açık kalır';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$tr extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -2495,6 +2524,7 @@ extension on TranslationsTr {
 			'common.notNow' => 'Şimdi değil',
 			'common.scanWithPhone' => 'Telefonunuzun kamerasıyla tarayın',
 			'common.close' => 'Kapat',
+			'common.show' => 'Göster',
 			'connect.connect' => 'BAĞLAN',
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'TEKRAR DENE',
@@ -2587,6 +2617,7 @@ extension on TranslationsTr {
 			'home.deleteServer.undo' => 'Geri al',
 			'home.status.notConnected' => 'Bağlı değil',
 			'home.status.collecting' => 'Bilgi toplanıyor',
+			'home.killSwitchHolds' => 'Kill switch interneti engelliyor',
 			'addConfig.title' => 'Yapılandırma ekle',
 			'addConfig.titleShort' => 'Yapılandırma ekle',
 			'addConfig.submit' => 'Ekle',
@@ -2983,10 +3014,10 @@ extension on TranslationsTr {
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
 			'settings.tab.about' => 'Hakkında',
-			'settings.aboutSection' => 'Hakkında',
-			'settings.engine.title' => 'Motor',
 			_ => null,
 		} ?? switch (path) {
+			'settings.aboutSection' => 'Hakkında',
+			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
 			'settings.mimic.title' => 'Uygulama olarak gizle',
@@ -3032,6 +3063,13 @@ extension on TranslationsTr {
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
 			'settings.killSwitch.off' => 'Kapalı',
+			'settings.killSwitch.windowsDescription' => 'VPN kapalıyken internet yok',
+			'settings.killSwitch.unavailable' => 'VPN hizmeti çalışmıyor',
+			'settings.killSwitch.confirm.title' => 'Kill switch açılsın mı?',
+			'settings.killSwitch.confirm.body' => 'Uygulamalar, bağlantıyı kestiğinizde veya yeniden başlattığınızda bile internete yalnızca VPN üzerinden erişir. ${_root.appName} oturum açınca da başlar. Uygulama açılmazsa Başlat menüsünde Kill switch arayın.',
+			'settings.killSwitch.confirm.action' => 'Aç',
+			'settings.killSwitch.launchOff.title' => 'Kill switch yeniden başlatmadan sonra da açık kalır',
+			'settings.killSwitch.connectFirst' => 'Kill switch açık. Önce bağlanın.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} / ${total} açık',
 			'settings.notifications.off' => 'Kapalı',
 			'settings.notifications.systemSection' => 'Sistem bildirimleri',

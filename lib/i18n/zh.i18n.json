@@ -23,7 +23,8 @@
     "continue": "继续",
     "notNow": "以后再说",
     "scanWithPhone": "用手机相机扫描",
-    "close": "关闭"
+    "close": "关闭",
+    "show": "显示"
   },
   "connect": {
     "connect": "连接",
@@ -155,7 +156,8 @@
     "status": {
       "notConnected": "未连接",
       "collecting": "正在收集信息"
-    }
+    },
+    "killSwitchHolds": "断网保护已阻止联网"
   },
   "addConfig": {
     "title": "添加配置",
@@ -791,7 +793,18 @@
       "title": "断网保护",
       "description": "在 Android VPN 设置中设置",
       "on": "开启",
-      "off": "关闭"
+      "off": "关闭",
+      "windowsDescription": "VPN 关闭时无法上网",
+      "unavailable": "VPN 服务未运行",
+      "confirm": {
+        "title": "开启断网保护？",
+        "body": "即使断开连接或重启，应用也只能通过 VPN 访问互联网。@:appName 也会在登录时启动。如果应用没有打开，请在“开始”菜单中搜索“断网保护”。",
+        "action": "开启"
+      },
+      "launchOff": {
+        "title": "重启后断网保护仍保持开启"
+      },
+      "connectFirst": "断网保护已开启，请先连接。"
     },
     "notifications": {
       "announcementsOn": "已开启 $on / $total",
