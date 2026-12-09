@@ -162,9 +162,10 @@ const SplitTunnelingDrawer = ({ source = 'installed', apps = DRAWER_APPS, search
   </RightDrawer>
 );
 
-const AboutPage = ({ update }) => (
+// `community`: About with the Telegram group's row (K20, B-0687, a proposal).
+const AboutPage = ({ update, community }) => (
   <SettingsPage>
-    <AboutTab update={update} />
+    <AboutTab update={update} community={community} />
   </SettingsPage>
 );
 
@@ -186,7 +187,8 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // notices' section (K46, approved 2026-12-04, B-0651), which holds the providers' announcements too: `announcements` false leaves out
 // the Announcements section. `appUpdate` stands first in About: K47's app update row. `ownTraffic`: K50's row, last in
 // CONNECTION (B-0460, a proposal). `autostart`: K51's block, between the mode's and the connection's (B-0672, a proposal).
-function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true, appUpdate, ownTraffic, autostart }) {
+// `community`: ABOUT with the Telegram group's row (K20, B-0687, a proposal).
+function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true, appUpdate, ownTraffic, autostart, community }) {
   const scroller = useScrollToSection(section, past);
   return (
     <div style={FILL}>
@@ -203,7 +205,7 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
             {announcements && <PhoneAnnouncementSwitches />}
             <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} lead={connectionLead} ownTraffic={ownTraffic} autostart={autostart} />
             <Section title="About">
-              <AboutPhone update={appUpdate} />
+              <AboutPhone update={appUpdate} community={community} />
             </Section>
           </Sections>
         </div>

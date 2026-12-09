@@ -1,5 +1,5 @@
-// Area: settings | NM1–NM60 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
-// a rule's sheet, the connection mode and the proxy, the licences. The page and the pushed screen are
+// Area: settings | NM1–NM61 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
 
 Object.assign(XP.screens, {
@@ -38,6 +38,9 @@ Object.assign(XP.screens, {
   NM44: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet />} />,
   NM45: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet scrolledTo="flutter" />} />,
   NM46: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet open="Mihomo" />} />,
+  // NM61 the Telegram group (K20, B-0687, a proposal): ABOUT's last block, «Telegram group» ↗ over Open-source licences ›;
+  // the page scrolled to ABOUT's overline, so the block clears the bottom navigation.
+  NM61: () => <MobileSettings section="About" community />,
   NM33: () => <MobileSettings section="Connection" advanced killSwitch />,
   NM3: () => <PhoneRouting />,
   NM4: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" />} />,

@@ -78,7 +78,7 @@ Two files stay at the folder's root: `base.jsx`, the `XP` registry and the card 
 - A flow's frames on one platform: `screens/<flow>-<slug>.jsx` — `screens/T-tv-link.jsx`.
 - A flow: `flows/flow-<id>.js` — `flows/flow-T.js`. A flow too large for one file keeps its head there and is cut
   into parts that load right after it and add to it: its steps, by the numbers they hold or by topic
-  (`flows/flow-N-steps-44-74.js`, `flows/flow-S-steps-favourites.js`), or its rows of frames with their labels, named
+  (`flows/flow-N-steps-44-75.js`, `flows/flow-S-steps-favourites.js`), or its rows of frames with their labels, named
   as the screens file that draws them (`flows/flow-T-link.js` for `screens/T-tv-link.jsx`).
 - A replica of a UI-kit card: `system/F<n>-<slug>.jsx`, named as the kit's own file in `design/ui-kit/` —
   `system/F3-toggles.jsx`; a card too large for one file is cut by its parts (`system/F2-config-editor.jsx`), and
