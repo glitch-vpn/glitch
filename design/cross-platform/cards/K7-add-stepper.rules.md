@@ -136,7 +136,7 @@
   without its text), and a D-pad cannot type a config of sixteen lines. Edit config there is a screen under Home that waits
   for the new config from another device, as TV19 does, naming the server (TV162); what arrives is confirmed without its
   text, the name the user's and the address the new one, with Save in focus (TV163); a text that cannot replace the server
-  leaves the screen on the code with the reason in danger-fg (TV164). Rejected there: K7's editor with the K34 overlay
+  closes that code and opens a new one with a full two minutes, the reason in danger-fg (TV164). Rejected there: K7's editor with the K34 overlay
   (the keys on the room's screen, sixteen lines typed by D-pad).
 - Rejected: a form per protocol (a second path, much more to build; card B-0691); the server's name as the title (a long name
   takes the two-line budget, and the action reads less clearly than the words just tapped); a success toast «Server
