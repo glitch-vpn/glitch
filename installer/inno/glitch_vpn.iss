@@ -1,4 +1,4 @@
-; ============================================================================
+﻿; ============================================================================
 ; Glitch — Inno Setup 6 Installer
 ; ============================================================================
 ; Build:  flutter build windows --release, then ISCC /DMyAppVersion=x.y.z glitch_vpn.iss
@@ -83,6 +83,18 @@ Name: "turkish";           MessagesFile: "compiler:Languages\Turkish.isl";
 Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl";
 Name: "spanish";           MessagesFile: "compiler:Languages\Spanish.isl";
 Name: "german";            MessagesFile: "compiler:Languages\German.isl";
+
+; ============================================================================
+; [CustomMessages] — the Start-menu item that turns the kill switch off. Each holds the locale's
+; term for the setting (settings.killSwitch.title in lib/i18n), so a Start-menu search for it finds the item.
+; ============================================================================
+[CustomMessages]
+english.KillSwitchOffItem=Turn off Glitch kill switch
+russian.KillSwitchOffItem=Выключить kill switch Glitch
+turkish.KillSwitchOffItem=Glitch kill switch'i kapat
+chinesesimplified.KillSwitchOffItem=关闭 Glitch 断网保护
+spanish.KillSwitchOffItem=Desactivar Kill switch de Glitch
+german.KillSwitchOffItem=Glitch Kill Switch ausschalten
 
 ; ============================================================================
 ; [Tasks] — optional extras during installation
