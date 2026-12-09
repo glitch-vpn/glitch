@@ -1,5 +1,6 @@
 // Area: add | K7 · add-config-stepper, the seven add steps (1, 2.1–2.3, 3, 3.1, 4): the F2 config editor per step, Paste and
-// QR, the fetch and its failure, the added subscription, and the confirm that closing opens. The geometry is
+// QR, the fetch and its failure, the added subscription, and the confirm that closing opens; Edit config, the same editor
+// filled with an own server's config (B-0691). The geometry is
 // Figma's (add-config-stepper 109:19306); the field, the buttons and the containers the stepper sits in — sheet F6
 // on the phone, drawer F12 on desktop — are the UI-kit's (system/F6-F12-F13-containers.jsx). Its rules: K7-add-stepper.rules.md.
 
@@ -150,16 +151,60 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
   );
 }
 
+// ── K7: Edit config (proposal B-0691) ──
+
+// A server of the user's own opens its config here from its options' Edit config: the same editor, filled with what
+// the server holds, titled Edit config, with Save where Add stands. The name is not in the text: it stays the user's
+// (Rename is its own option), so the editor never renames. No QR, no Supported formats and no Send to TV: the field
+// already holds a config, and Paste stays to put the provider's new one in its place. Save reads the text as Add does
+// and replaces the server where it stands — its name, its star, its place and what points at it stay. A text Save
+// refuses keeps the editor open and says why under the field, in the add flow's way (body-s danger-fg, the ring
+// danger): «unsupported format» as the add flow says it, and two words of the edit's own, for more than one server
+// and for a config another server of My own servers already holds.
+const EDIT_CONFIG_TITLE = 'Edit config';
+const EDIT_FIELD = {
+  opened: { state: 'filled', value: SAMPLE_INI },
+  edited: { state: 'filled', value: SAMPLE_INI_MOVED },
+  unreadable: { state: 'error', value: SAMPLE_BARE_ENDPOINT, message: 'unsupported format' },
+  several: { state: 'error', value: SAMPLE_THREE_LINKS, message: '3 servers found, keep one' },
+  duplicate: { state: 'error', value: SAMPLE_DUPLICATE_LINK, message: 'Already in My own servers' },
+};
+
+// result: 'opened' the stored config, Save off until the text changes · 'edited' the Endpoint typed over, Save on ·
+//     'unreadable' | 'several' | 'duplicate' a refused Save: the field in error with its words, Save on, since the
+//     next change is the person's.
+// width / height / maxHeight: as AddConfigStepper's. The TV has no editor (TV162–TV164, the K7 rules).
+function EditConfigStepper({ result = 'opened', width = 358, height = 308, maxHeight }) {
+  const field = EDIT_FIELD[result];
+  const refused = field.state === 'error';
+  const most = maxHeight ?? (typeof height === 'number' ? PHONE_SHEET_MAX - SHEET_CHROME : height);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width, height: typeof height === 'number' ? 'auto' : height, minHeight: height, maxHeight: most, boxSizing: 'border-box', flexShrink: 0 }}>
+      <div style={{ flex: '1 1 auto', minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+        <div style={{ flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', width: '100%' }}>
+          <Field type="config" editor {...field} messageLine={refused} />
+          <PasteRow qr={false} />
+        </div>
+        <div style={{ flex: '1 0 auto', width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+          <BtnSecondary label="Save" icon="check" state={result === 'opened' ? 'disabled' : 'calm'} block />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // The confirm that closing a sheet or a drawer after useful but unfinished work opens. checked: step
 // 2.2, the subscription read and not added. failed: step 3.1, the first fetch failed and neither Keep
 // nor Delete pressed — closing deletes it.
+// edited: Edit config closed with a changed text not saved (proposal B-0691) — the server keeps the config it had.
 const EXIT_COPY = {
   checked: { title: 'Stop adding?', body: 'Nothing will be saved.', verb: 'Stop' },
   failed: { title: 'Delete the subscription?', body: "It couldn't be fetched.", verb: 'Delete' },
+  edited: { title: 'Discard changes?', body: 'The server keeps its config.', verb: 'Discard' },
 };
 
 function ExitDialog({ desktop = false, work = 'checked' }) {
-  return <Dialog icon="playlist_remove" {...EXIT_COPY[work]} desktop={desktop} />;
+  return <Dialog icon={work === 'edited' ? 'edit_note' : 'playlist_remove'} {...EXIT_COPY[work]} desktop={desktop} />;
 }
 
 const STEP_CAPTIONS = {
@@ -184,6 +229,14 @@ const EDITOR_SPECIMENS = [
 ];
 
 const K7_SURFACE = { background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)' };
+
+const EDIT_CAPTIONS = {
+  opened: 'Edit config · proposal B-0691 — opened on the server\'s config, Save off',
+  edited: 'Edit config · the Endpoint typed over, Save on',
+  unreadable: 'Edit config · a bare address — unsupported format',
+  several: 'Edit config · three links — one server only',
+  duplicate: 'Edit config · another own server\'s link',
+};
 
 XP.specs.K7 = () => (
   <Spec width={2712}>
@@ -210,12 +263,23 @@ XP.specs.K7 = () => (
         </div>
       </Specimen>
     </div>
-    <SpecRules columns={7} rules={rulesFrom('cards/K7-add-stepper.rules.md')} />
+    <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+      {Object.entries(EDIT_CAPTIONS).map(([result, caption]) => (
+        <Specimen key={result} caption={caption}>
+          <div style={K7_SURFACE}>
+            <EditConfigStepper result={result} />
+          </div>
+        </Specimen>
+      ))}
+    </div>
+    <SpecRules columns={8} rules={rulesFrom('cards/K7-add-stepper.rules.md')} />
   </Spec>
 );
 
 Object.assign(window, {
   AddedSubscriptionSummary: SubscriptionSummary,
   AddConfigStepper,
+  EditConfigStepper,
+  EDIT_CONFIG_TITLE,
   ExitDialog,
 });

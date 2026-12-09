@@ -45,13 +45,15 @@ function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', up
 // ── K33: options and delete ──
 
 // What the phone's options do that the row's ★ and ping do not, for a remote, behind a long OK (or the Menu key). A
-// server of the user's own: Rename (the K34 typing overlay), Share (a screen under Home with K29's code, TV58) and
-// Delete, last, in danger-fg. A provider: Details (the subscription's details as a screen under Home) and Delete. A
+// server of the user's own: Rename (the K34 typing overlay), Edit config (proposal B-0691: K7's editor filled with the
+// server's config as a screen under Home, TV158), Share (a screen under Home with K29's code, TV58) and Delete, last,
+// in danger-fg. A provider: Details (the subscription's details as a screen under Home) and Delete. A
 // subscription is never renamed: its name is the provider's (B-0204). Account and Support are left out: they open a
 // browser, and a TV has none. Delete opens the F13 dialog with Cancel in focus: nothing is deleted from the menu
 // itself.
 const TV_OWN_SERVER_OPTIONS = [
   { icon: 'pencil', label: 'Rename' },
+  { icon: 'edit_note', label: 'Edit config' },
   { icon: 'share', label: 'Share' },
   { icon: 'delete_forever', label: 'Delete', danger: true },
 ];

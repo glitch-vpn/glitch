@@ -87,6 +87,18 @@ const SAMPLE_LONG = [
   '  - MATCH,spellbox-ams',
 ].join('\n');
 
+// Edit config (proposal B-0691): an AmneziaWG server of the user's own whose address moved. The editor opens on what
+// the server holds (SAMPLE_INI), the Endpoint is typed over, and the three texts a Save refuses: a bare address, which
+// is no config; three links, more than one server; the link another server of My own servers already holds.
+const SAMPLE_INI_MOVED = SAMPLE_INI.replace('Endpoint = 203.0.113.7:51820', 'Endpoint = 203.0.113.42:51820');
+const SAMPLE_BARE_ENDPOINT = '203.0.113.42:51820';
+const SAMPLE_THREE_LINKS = [
+  `vless://${FAKE_UUID}@ams.example.org:443?security=reality&type=tcp#Amsterdam`,
+  `vless://${FAKE_UUID}@fra.example.org:443?security=reality&type=tcp#Frankfurt`,
+  `trojan://${FAKE_UUID}@hel.example.org:443?type=ws#Helsinki`,
+].join('\n');
+const SAMPLE_DUPLICATE_LINK = `vless://${FAKE_UUID}@ams.example.org:443?security=reality&type=xhttp#Amsterdam 1`;
+
 // The frames around the stepper: a link opened from outside, a subscription moved to another address, a routing
 // profile a link adds, two providers' subscriptions in full, more providers for a longer list.
 
@@ -177,6 +189,10 @@ Object.assign(window, {
   SAMPLE_MIHOMO,
   SAMPLE_XRAY,
   SAMPLE_LONG,
+  SAMPLE_INI_MOVED,
+  SAMPLE_BARE_ENDPOINT,
+  SAMPLE_THREE_LINKS,
+  SAMPLE_DUPLICATE_LINK,
   LINKED,
   MOVE_FROM,
   MOVE_FROM_HTTP,

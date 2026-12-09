@@ -63,7 +63,7 @@ Status: approved 2026-12-01 B-0477
   the ping slot.
 - A long press on a row opens an F18 menu under the row, on the right edge above the buttons: the same in
   words («Add to favourites» or «Remove from favourites», «Check ping»), and on a server of your own also
-  Rename, Share, Send to TV and Delete (K11). The menu is there for TalkBack and for anyone who does not know
+  Rename, Edit config, Share, Send to TV and Delete (K11). The menu is there for TalkBack and for anyone who does not know
   the icons; the buttons are the quick way. The lines are drafts for the copywriter.
 - Rejected: buttons only on the chosen row — marking a server would mean choosing it, and a choice reconnects;
   a long press only — Favourites would be hidden, and the person asked for them to be easy to reach (B-0469,

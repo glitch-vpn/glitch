@@ -1,4 +1,4 @@
-// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75 · Android TV, the provider and the server on Home, the
+// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV162–TV164 · Android TV, the provider and the server on Home, the
 // options and delete, a subscription's details: flow T's rows of frames and their labels, drawn by
 // screens/T-tv-servers.jsx.
 // The strings are the design's documentation.
@@ -17,7 +17,7 @@ const labels = {
   34: 'Ten subscriptions, the shelf at the start — D-pad: focus on the mascot; → the shelf with Auto; a tile past the screen edge and a thumb under the shelf say there is more; Example VPN (the selection in effect) is the third. Enter: Home opens with focus on the mascot; leave: → — the shelf on Auto; ↑ — navigation; Back — the Exit dialog (TV7).',
   35: 'Focus on the tenth tile — D-pad: the row has travelled to the end and stopped, focus has reached its tile; → «+»; ← the row travels back under the focus (holding — key repeat, the list waits 300 ms of rest); the long name is cut on the tile and whole in the head; ↓ into the Finland list. Enter: from TV34 → onto the shelf and → to the tenth tile (or hold →); leave: ← — the row travels back; ↓ — the Finland list; ↑ — navigation; Back — the mascot.',
   50: 'My own servers, D-pad on the Office row — your own server: a long OK (or the remote’s Menu key) opens its menu on the row (TV51); there is no visible ⋮, the row has only ★ and the ping, like any other. OK — select the server; → ★, the ping. Enter: the My own servers tile, ↓ into the list; Back — the shelf on My own servers',
-  51: 'A long OK on Office — menu F18 on the row, 8 from its right edge, above it: under it would pass the bottom of the safe area. The row is raised with no ring, the ring is in the menu. D-pad: ↑↓ Rename, Share, Delete (the item under the D-pad is surface3 and the ring); OK: Rename — the K34 typing overlay with the name, Share — screen TV58, Delete — dialog TV52; Back closes the menu, the ring on the Office row',
+  51: 'A long OK on Office — menu F18 on the row, 8 from its right edge, above it: under it would pass the bottom of the safe area. The row is raised with no ring, the ring is in the menu. D-pad: ↑↓ Rename, Edit config, Share, Delete (the item under the D-pad is surface3 and the ring); OK: Rename — the K34 typing overlay with the name, Edit config — screen TV162 (B-0691, a proposal), Share — screen TV58, Delete — dialog TV52; Back closes the menu, the ring on the Office row',
   52: 'Delete server? — F13, the name in scope, Cancel in focus (as TV7). D-pad: → Delete; OK on Cancel or Back — close, the ring on the Office row; OK on Delete — the server is deleted (TV53)',
   53: 'The server is deleted — no toast: the rows closed up, the ring straight on Helsinki VPS, the row that took Office’s place (the last in the list deleted — onto the row above it; the last in the country — onto the first row of the next). D-pad: as in the list',
   54: 'The last config is deleted — no toast: Home is empty (K3), the ring straight on Add configuration, the same Home as TV6. The last provider leaves the same way',
@@ -44,13 +44,21 @@ const status = {
   TV55: 'approved 2026-11-19 B-0469', TV56: 'approved 2026-11-19 B-0469', TV57: 'approved 2026-11-19 B-0469',
   TV58: 'approved 2026-11-19 B-0469', TV59: 'approved 2026-11-19 B-0469', TV73: 'approved 2026-11-24 B-0564',
   TV74: 'approved 2026-11-24 B-0564', TV75: 'approved 2026-11-24 B-0564',
+  TV162: 'proposal B-0691', TV163: 'proposal B-0691', TV164: 'proposal B-0691',
 };
+
+// Edit config of an own server (B-0691, a proposal; flow S step 28): a screen under Home that waits for the new config
+// from another device, as TV19 does.
+labels[162] = 'Edit config for Home router — OK on Edit config in its menu (TV51): a screen under Home that waits for the new config from another device, as Receive from another device (TV19): the server it replaces as a card, its address now, the steps for the other device, the code. No editor: a room sees the screen, so no key stands on it (B-0648), and a D-pad cannot type a config. D-pad: the ring on «Home» in the bar; OK or Back — Home, the ring on the Home router row';
+labels[163] = 'The new config arrived — TV152\'s Server block without the text: the name stays the user\'s, the address is the new one; Save at the band\'s end in focus. D-pad: OK — the server is replaced in place and Home returns, the ring on its row; while connected to it, the toast «Applies on next connection» with Reconnect takes the focus (TV44); ← «Home» in the bar; Back — F13 «Discard changes?», Cancel in focus';
+labels[164] = 'What arrived cannot replace the server — three servers in one text: the screen stays on the code, the reason in danger-fg under the steps, as TV49 says a file did not read (also «unsupported format», «Already in My own servers»); another send replaces it. D-pad: as TV162';
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
   { name: 'Android TV · provider and server on Home', size: '960 × 540', note: 'K33. TV34, TV35 — ten subscriptions and more. TV73, TV74 — the list with no focus and with it again; TV75 — the end of the list.', w: '960px', h: '540px', r: '0px', frames: [8, 9, 73, 74, 75, 10, 11, 12, 13, 14, 15, 16, 17, 34, 35, 59].map(frame) },
   { name: 'Android TV · options and delete', size: '960 × 540', note: 'K33: a long OK on your own server and on a provider tile, F13, where the focus lands.', w: '960px', h: '540px', r: '0px', frames: [50, 51, 52, 53, 54, 55, 56, 57, 58].map(frame) },
+  { name: 'Android TV · edit an own server\'s config', size: '960 × 540', note: 'B-0691, a proposal: Edit config in an own server\'s menu (TV51) waits for the new config from another device and confirms it without its text (the K7 rules, «Edit config»).', w: '960px', h: '540px', r: '0px', frames: [162, 163, 164].map(frame) },
   { name: 'Android TV · subscription details', size: '960 × 540', note: 'K33: Details from the provider tile’s menu (TV55), a screen under Home.', w: '960px', h: '540px', r: '0px', frames: [63, 64, 65].map(frame) },
   {
     name: 'Android TV · K33 shelf in Russian', size: '960 × 540', w: '960px', h: '540px', r: '0px',

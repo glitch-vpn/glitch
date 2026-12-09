@@ -20,7 +20,7 @@
   surface2, one step above; selected is surface3 with no ring (surface2 in the dark theme cannot be told from hover), and under the pointer
   it does not change.
 - Actions (B-0471, B-0472): the star is F1 icon-btn · toggle dense 24, an outline — not a favourite, a fill — a favourite; ⋮ is
-  the server's options, F18: «Add to favourites» / «Remove from favourites», «Check ping», and for one's own also Rename, Share, Send to
+  the server's options, F18: «Add to favourites» / «Remove from favourites», «Check ping», and for one's own also Rename, Edit config (K7, B-0691), Share, Send to
   TV and Delete (last, danger-fg: F13 «Delete server?», then a toast «Server deleted» with Undo). Both show under
   the pointer, in keyboard focus, and while the menu is open (the outline is fg then too); a favourite's fill stays always. A right-click
   on the row opens the same menu. Check ping — an F1 loader of 3 bars at the right edge of the ping column, until a number
