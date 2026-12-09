@@ -13,12 +13,14 @@ import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/settings_section.dart';
 import 'notifications_section.dart';
 import 'routing_settings_body.dart';
 import 'autostart_block.dart';
+import 'system_state_rows.dart';
 import 'settings_blocks.dart';
 import 'about_tab.dart';
 
@@ -175,6 +177,10 @@ class _Home extends ConsumerWidget {
                   spacing: tokens.metrics.spacingSm,
                   children: [
                     GlitchSectionTitle(labels.connectionSection),
+                    if (ref
+                        .watch(systemConsentsProvider)
+                        .offersStatusNotification)
+                      const SystemStateRows(),
                     const AutostartBlock(),
                   ],
                 ),

@@ -317,7 +317,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 The proprietary app is deleted, and `lib/` was written new. Git history is the only reference for
 behaviour the design does not show — permission flows, battery optimisation, UAC, the tray, autostart,
 the glitch SVG animator — and nothing else about it is worth reading. Port each deliberately, rewired
-to tokens and Riverpod; never restore a file whole. Battery optimisation is not built yet.
+to tokens and Riverpod; never restore a file whole. Battery usage is asked after the system ends a
+tunnel the app did not, and from Settings › Connection. The exemption dialog needs
+`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, declared for both flavours; a start that fails opens the
+app's battery page (`openAppBattery` on `io.github.glitchvpn/system_settings`). Xiaomi's Autostart
+opens the app's info page.
 
 ### Live runs
 

@@ -19,8 +19,9 @@ import '../application/autostart_row_found.dart';
 import 'autostart_needs.dart';
 import 'setting_toggle_row.dart';
 
-/// K51's block (GM1–GM3, GB1): Connect on launch, then Start automatically,
-/// and, only while that is on, the permissions a system start needs.
+/// K51's block (GM1–GM3, GB1, OM19): Connect on launch, then Start
+/// automatically, and, only while that is on, VPN access. VPN status, battery
+/// usage and Autostart stand at the head of Connection.
 class AutostartBlock extends ConsumerWidget {
   const AutostartBlock({super.key});
 
@@ -32,11 +33,6 @@ class AutostartBlock extends ConsumerWidget {
     final labels = context.t.settings;
     final icons = context.tokens.icons;
     final consent = ShownPermission.from(ref.watch(vpnConsentProvider));
-    final battery = ShownPermission.from(ref.watch(batteryStateProvider));
-    final notifications = ShownPermission.from(
-      ref.watch(notificationPermissionProvider),
-    );
-    final xiaomi = ShownPermission.from(ref.watch(xiaomiAutostartProvider));
     final on = preferences.startWithSystem;
 
     return GlitchSettingsGroup(
@@ -59,42 +55,6 @@ class AutostartBlock extends ConsumerWidget {
               consent.failed ? null : consent.value,
             ),
             onGrant: () => ref.read(systemConsentsProvider).requestVpnConsent(),
-          ),
-        if (on && !battery.pending)
-          _NeedRow(
-            icon: icons.battery,
-            label: labels.autostart.batteryUsage.title,
-            state: batteryUsageState(
-              context.t,
-              battery.failed ? null : battery.value,
-            ),
-            onGrant:
-                () =>
-                    ref
-                        .read(systemConsentsProvider)
-                        .requestBatteryUnrestricted(),
-          ),
-        if (on && !notifications.pending)
-          _NeedRow(
-            icon: icons.notifications,
-            label: labels.autostart.notifications,
-            state: notificationsState(
-              context.t,
-              notifications.failed ? null : notifications.value,
-            ),
-            onGrant:
-                () =>
-                    ref.read(systemConsentsProvider).openNotificationSettings(),
-          ),
-        if (on && !xiaomi.pending && (xiaomi.failed || xiaomi.value != null))
-          _NeedRow(
-            icon: icons.xiaomiAutostart,
-            label: labels.autostart.xiaomiAutostart,
-            state: xiaomiAutostartState(
-              context.t,
-              xiaomi.failed ? XiaomiAutostart.unknown : xiaomi.value!,
-            ),
-            onGrant: () => ref.read(openXiaomiAutostartProvider)(),
           ),
       ],
     );

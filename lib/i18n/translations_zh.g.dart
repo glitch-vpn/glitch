@@ -1492,7 +1492,6 @@ class _Translations$settings$autostart$zh extends Translations$settings$autostar
 	@override String get description => '随设备启动';
 	@override late final _Translations$settings$autostart$vpnAccess$zh vpnAccess = _Translations$settings$autostart$vpnAccess$zh._(_root);
 	@override late final _Translations$settings$autostart$batteryUsage$zh batteryUsage = _Translations$settings$autostart$batteryUsage$zh._(_root);
-	@override String get notifications => '通知';
 	@override String get xiaomiAutostart => '自启动';
 	@override String get unreadable => '无法检查';
 	@override String get on => '开启';
@@ -3046,7 +3045,6 @@ extension on TranslationsZh {
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '已优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
-			'settings.autostart.notifications' => '通知',
 			'settings.autostart.xiaomiAutostart' => '自启动',
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
@@ -3055,9 +3053,9 @@ extension on TranslationsZh {
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
 			'settings.tab.about' => '关于',
+			'settings.aboutSection' => '关于',
 			_ => null,
 		} ?? switch (path) {
-			'settings.aboutSection' => '关于',
 			'settings.engine.title' => '引擎',
 			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',

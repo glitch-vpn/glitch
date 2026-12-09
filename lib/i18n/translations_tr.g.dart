@@ -1493,7 +1493,6 @@ class _Translations$settings$autostart$tr extends Translations$settings$autostar
 	@override String get description => 'Cihazla birlikte başlar';
 	@override late final _Translations$settings$autostart$vpnAccess$tr vpnAccess = _Translations$settings$autostart$vpnAccess$tr._(_root);
 	@override late final _Translations$settings$autostart$batteryUsage$tr batteryUsage = _Translations$settings$autostart$batteryUsage$tr._(_root);
-	@override String get notifications => 'Bildirimler';
 	@override String get xiaomiAutostart => 'Otomatik başlatma';
 	@override String get unreadable => 'Kontrol edilemiyor';
 	@override String get on => 'Açık';
@@ -3047,7 +3046,6 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.unrestricted' => 'Sınırsız',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edildi',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
-			'settings.autostart.notifications' => 'Bildirimler',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
@@ -3056,9 +3054,9 @@ extension on TranslationsTr {
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
 			'settings.tab.about' => 'Hakkında',
+			'settings.aboutSection' => 'Hakkında',
 			_ => null,
 		} ?? switch (path) {
-			'settings.aboutSection' => 'Hakkında',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',

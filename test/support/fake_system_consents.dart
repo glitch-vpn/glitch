@@ -25,8 +25,14 @@ class FakeSystemConsents implements SystemConsents {
   bool allowed;
   bool permissionIsAsked;
   bool vpnConsentAnswer;
+
+  /// Runs after the request is counted and before it answers, so a test can
+  /// take the window away the way Android's consent activity does.
+  Future<void> Function()? onVpnConsent;
+
   int vpnConsentsRequested = 0;
   int batteryRequests = 0;
+  int batteryPagesOpened = 0;
   bool batteryUnrestricted = true;
   int promptsRaised = 0;
   int settingsOpened = 0;
@@ -42,6 +48,7 @@ class FakeSystemConsents implements SystemConsents {
   @override
   Future<bool> requestVpnConsent() async {
     vpnConsentsRequested++;
+    await onVpnConsent?.call();
     return vpnConsentAnswer;
   }
 
@@ -50,6 +57,9 @@ class FakeSystemConsents implements SystemConsents {
     batteryRequests++;
     return batteryUnrestricted;
   }
+
+  @override
+  Future<void> openAppBatterySettings() async => batteryPagesOpened++;
 
   @override
   Future<void> askNotificationPermission() async => promptsRaised++;

@@ -2604,9 +2604,6 @@ class Translations$settings$autostart$en {
 	late final Translations$settings$autostart$vpnAccess$en vpnAccess = Translations$settings$autostart$vpnAccess$en.internal(_root);
 	late final Translations$settings$autostart$batteryUsage$en batteryUsage = Translations$settings$autostart$batteryUsage$en.internal(_root);
 
-	/// en: 'Notifications'
-	String get notifications => 'Notifications';
-
 	/// en: 'Autostart'
 	String get xiaomiAutostart => 'Autostart';
 
@@ -4821,7 +4818,6 @@ extension on Translations {
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
-			'settings.autostart.notifications' => 'Notifications',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',
@@ -4830,9 +4826,9 @@ extension on Translations {
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
 			'settings.tab.about' => 'About',
+			'settings.aboutSection' => 'About',
 			_ => null,
 		} ?? switch (path) {
-			'settings.aboutSection' => 'About',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',

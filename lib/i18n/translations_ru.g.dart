@@ -1564,7 +1564,6 @@ class _Translations$settings$autostart$ru extends Translations$settings$autostar
 	@override String get description => 'Запускается вместе с устройством';
 	@override late final _Translations$settings$autostart$vpnAccess$ru vpnAccess = _Translations$settings$autostart$vpnAccess$ru._(_root);
 	@override late final _Translations$settings$autostart$batteryUsage$ru batteryUsage = _Translations$settings$autostart$batteryUsage$ru._(_root);
-	@override String get notifications => 'Уведомления';
 	@override String get xiaomiAutostart => 'Автозапуск';
 	@override String get unreadable => 'Не удаётся проверить';
 	@override String get on => 'Вкл';
@@ -3133,7 +3132,6 @@ extension on TranslationsRu {
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'Оптимизировано',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
-			'settings.autostart.notifications' => 'Уведомления',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			'settings.autostart.on' => 'Вкл',
@@ -3142,9 +3140,9 @@ extension on TranslationsRu {
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
 			'settings.tab.about' => 'О приложении',
+			'settings.aboutSection' => 'О приложении',
 			_ => null,
 		} ?? switch (path) {
-			'settings.aboutSection' => 'О приложении',
 			'settings.engine.title' => 'Движок',
 			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
