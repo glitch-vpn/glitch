@@ -770,8 +770,9 @@ components and the containers, and this file does not repeat them.
 - Start automatically and Connect on launch (K51, GM1–GM3, GB1, TV158, TV159) are an F19
   block of their own above the connection block on the phone and the tablet, and the first rows of the
   television's Connection list. Connect on launch has no description. While Start automatically is on, the
-  phone and the tablet list VPN access, battery usage, notifications, and on Xiaomi Autostart; the television
-  lists VPN access only, indented to the switch's label. A granted read is muted and not a target. A missing
+  phone and the tablet list VPN access only, and the television lists it indented to the switch's label.
+  VPN status, battery usage and, on Xiaomi, Autostart stand at the head of Connection. A granted read is muted
+  and not a target. A missing
   or unreadable read is warning-coloured and opens the grant. The update window's install line
   (`autostart_update_line.dart`) follows whether a system start connects: Start automatically and Connect
   on launch on, and the permissions granted. An up tunnel then reconnects, and otherwise stops during the
@@ -1367,6 +1368,17 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   decides (`permission_schedule.dart`): the first Connected, one more in a later process with Don't ask again as its way
   out, then never; none on the television, before Android 13, once the notifications are allowed, or after Don't ask
   again. Every answer counts the ask; Continue raises Android's prompt through `SystemConsents`.
+- A consent Android closes before drawing it — another app is always-on — is a warning toast with VPN
+  settings (OM14). A Cancel, which takes the window, shows nothing. The television has no VPN settings
+  page, so it shows nothing either. A revoke (OM15, TV166) is not toasted: the plugin reports it as the
+  notification's Disconnect.
+- The next open after a tunnel the system ended, with no Disconnect in the process that held it, is a
+  warning toast with Battery usage (OM16). Optimized opens the exemption dialog, Restricted the app's
+  battery page, and a Xiaomi already unrestricted the app's info page. Unrestricted on stock Android
+  shows no toast. The television is not asked.
+- Settings › Connection leads with VPN status (the channel's state), Battery usage and, on Xiaomi,
+  Autostart (OM18, OB5, OM19). Each opens its system page. The value turns warning while Start
+  automatically needs that permission. Under the switch only VPN access stays.
 - Settings › Notifications (K46: UM9, UM14, US9, US10, TV131, TV132) is `NotificationsBlock`: App updates and
   Subscription ending as stored switches (`appUpdateChecks`, `endingNotices`, on by default; the first also governs
   B-0149's daily check, and `NoticeRepository.recordEnding` and `recordEnded` make nothing while the second is off),

@@ -535,6 +535,7 @@ void main() {
       );
 
       expect(relaunched.handedOver, connected.serverIds);
+      expect(await relaunched.stoppedWithoutDisconnect, isFalse);
     });
 
     test('is read back while the core is still connecting', () async {
@@ -566,6 +567,7 @@ void main() {
 
         expect(relaunched.handedOver, isNull);
         expect(await settings.readConnectedServerIds(), isNull);
+        expect(await relaunched.stoppedWithoutDisconnect, isTrue);
         expect(relaunched.disconnectedByHand, isFalse);
         expect(
           relaunched.carries(connected.servers.first.saved),

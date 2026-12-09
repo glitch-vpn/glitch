@@ -30,6 +30,7 @@ import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/presentation/home_play_button.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/permission_flow.dart';
+import '../features/home/presentation/stopped_tunnel_notice.dart';
 import '../features/home/presentation/play_home.dart';
 import '../features/home/presentation/subscription_status_host.dart';
 import '../features/home/presentation/tablet/tablet_home.dart';
@@ -69,7 +70,9 @@ class HomeShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppUpdateListener(
-    child: NoticeToastListener(child: _shell(context, ref)),
+    child: NoticeToastListener(
+      child: StoppedTunnelNotice(child: _shell(context, ref)),
+    ),
   );
 
   Widget _shell(BuildContext context, WidgetRef ref) {
