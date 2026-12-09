@@ -23,3 +23,9 @@ reading, a client that writes and then flushes; `flush()` stays pending.
 ## Notes
 Not caused by the fix for the uncaught `socket.done` error; seen while reviewing it. The stream delivers the error or
 onDone to `LinkWire`, so the wire knows; what waits is the code awaiting `flush()`.
+
+## Done
+Pull request #8, merged 2026-12-09: a flush on the device link keeps reading while it waits and ends with
+«Connection closed» as soon as the peer closes; a peer that floods more than one frame meanwhile is closed too. Before,
+both a phone's send and a TV's send waited 11.5 s of a 12 s deadline; after, under a second. Device-link tests 132
+passed; CI green. Not walked between a phone and the stick yet.
