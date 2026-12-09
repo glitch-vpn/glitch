@@ -25,11 +25,13 @@ it. The coordinator will split the task.
 - Before running anything, load `setup`. Load any other skill when you meet its
   situation.
 - Write each file as you finish it, rather than reading everything first.
-- Tests first where natural. Run the analyzer and the tests of the areas your change touched
-  (`docs/map/areas/<domain>.yaml`, or `dart run tool/areas.dart <base>..HEAD`). Before reporting, run
-  `dart run tool/merge_task.dart <branch> --dry-run --no-tests`; never the whole suite or the goldens of
-  others: the coordinator's merge runs them.
-- Run the generators your change needs (AGENTS.md, *A build does not run what it did not generate*).
+- Tests first where natural. Run the generators your change needs (AGENTS.md, *A build does not
+  run what it did not generate*). They leave no diff: `dart run build_runner build
+  --delete-conflicting-outputs`, `dart run slang`, and `python -I tool/design/design_index.py` when
+  the design changed, then `git status` clean. Run the tests of the areas your change touched
+  (`dart run tool/areas.dart --files <changed files>`, with `flutter test --concurrency=2`),
+  `dart run tool/areas.dart --check` and `flutter analyze`. Never the whole suite or the goldens of
+  others: CI runs them on the pull request's head.
 - Product copy comes from the slang keys the card lists. Never write a new user-facing string
   yourself; report a missing one.
 - A token, glyph or icon role the design uses and the code lacks, or a change the plugin must make:

@@ -7,7 +7,7 @@ A task's card names on its `Flows:` line the sections of these flows that show i
 `AF-NN/<section>`, from the areas the change touches (`docs/map/areas/README.md`); a flow named
 without a section is walked whole. After the merge the `qa` agent walks each flow named, on the merged
 commit: its Setup, then the named sections and no others, and reports each section as passed, failed
-or not run. The whole suite has run once before it (the `task` skill), so a flow goes through the
+or not run. CI has run the whole suite on the pull request (the `task` skill), so a flow goes through the
 product rather than repeating the suite. Every step here an agent can take alone; what needs a person
 is in `user-checklists.md`.
 
