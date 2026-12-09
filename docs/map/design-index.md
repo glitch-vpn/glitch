@@ -399,10 +399,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV43** `design/cross-platform/screens/N-tv-settings.jsx:22` — N Settings · Android TV · Proxy, a screen under Settings — D-pad: on Wi-Fi in LISTEN ON, OK selects; ↑↓ along the column’s rows, ← into the left column on Auth; port, login and password are read-only, the password has «New password»; Back and «Settings» — the Proxy row; unmarked
 - **TV40** `design/cross-platform/screens/N-tv-settings.jsx:31` — N Settings · Android TV · Open-source licences, a screen under Settings — D-pad: ↑↓ the rows (OK opens the text, TV41); ↑ from the first row — «Settings» in the bar; Back — About, the licences row; unmarked
 - **TV41** `design/cross-platform/screens/N-tv-settings.jsx:40` — N Settings · Android TV · The Mihomo licence, a screen under the list — D-pad: on the text, ↑↓ scroll; ↑ at the start of the text — «Licences» in the bar; Back — the list on Mihomo; built test/golden/goldens/tv_settings_tv41_dark.png
-- **TV162** `design/cross-platform/screens/N-tv-settings.jsx:7` — N Settings · Android TV · About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27; proposal B-0687
+- **TV165** `design/cross-platform/screens/N-tv-settings.jsx:7` — N Settings · Android TV · About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27; proposal B-0687
 - **TB19** `design/cross-platform/screens/N-tablet-settings.jsx:8` — N Settings · Tablet · Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it; unmarked
 - **TB18** `design/cross-platform/screens/N-tablet-settings.jsx:26` — N Settings · Tablet · Settings › About, Open-source licences — the list in the drawer on the right, rows of 56; a tap on a row opens the text in the same drawer with ←; unmarked
-- **TB34** `design/cross-platform/screens/N-tablet-settings.jsx:34` — N Settings · Tablet · About, the Telegram group; proposal B-0687
+- **TB36** `design/cross-platform/screens/N-tablet-settings.jsx:34` — N Settings · Tablet · About, the Telegram group; proposal B-0687
 - **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Notifications · Desktop · simple · A provider’s announcement; built test/golden/goldens/notification_centre_announcements_simple_dark.png
 - **US2** `design/cross-platform/screens/U-desktop-notifications.jsx:8` — U Notifications · Desktop · simple · The longest announcement; built test/golden/goldens/notification_centre_at_limit_simple_dark.png
 - **US3** `design/cross-platform/screens/U-desktop-notifications.jsx:41` — U Notifications · Desktop · simple · A toast in Russian, the longest: an error with no action over Home; approved 2026-12-01 B-0608
@@ -1108,7 +1108,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `LicencesRow` :47 — The entry to the open-source licences: one F19 link row, description and «Open-source licences» with › 12 — 40 on the desktop, 48 on the phone — in a block o… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM51, NM52, NM53, NM54 and 77 more (1 cards, 88 frames)
 - `ReceiveFromTvRow` :58 — The entry to what a TV sends (K38, B-0473): one F19 link row, devices, «Receive from TV» and › 12 — 40 on the desktop, 48 on the phone — in a block of its ow… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM51, NM52, NM53, NM54 and 77 more (1 cards, 88 frames)
 - `AboutLinks` :74 — The app's own links, one F19 block, About's last (B-0687, a proposal): telegram, «Telegram group» and ↗ 12 — the system opens the address, the row leaves the… — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, NM1, NM51, NM52, NM53, NM54 and 77 more (1 cards, 88 frames)
-- `CommunityAddressRow` :86 — The TV's row for the group (B-0687, a proposal): an F19 value row to read, with no focus — «Telegram group» over the address in code-s strong-muted, for the… — used by K35, TV162, TV27, TV143
+- `CommunityAddressRow` :86 — The TV's row for the group (B-0687, a proposal): an F19 value row to read, with no focus — «Telegram group» over the address in code-s strong-muted, for the… — used by K35, TV165, TV27, TV143
 - `AboutTab` :98 — The desktop About tab: the versions, 24, the support row, 24, Receive from TV, 24, the licences' row, in the page's column. — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, DS1, DS2, DS3, DS4, DS5 and 9 more (1 cards, 20 frames)
 - `AboutPhone` :113 — The phone's ABOUT section: the versions, then Support, Receive from TV and the licences' row, 24 apart, one F19 block each. — used by K20, NM1, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59, NM60 and 57 more (1 cards, 68 frames)
 - `licenceGroupsFor` :192 — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
@@ -1270,8 +1270,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K32-tv-shell.jsx`
 
-- `TvLeadHead` :13 — The navigation is the F5 pill under the logo, in the lead column, on the mascot's axis: Home, Info, Settings. — used by K33, K52, TV42, TV162, TV109, TV110, TV130, TV134, TV135, TV131, TV132, TV133 and 103 more (2 cards, 113 frames)
-- `TvPage` :24 — A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the top. — used by TV42, TV162, TV109, TV110, TV130, TV134, TV135, TV131, TV132, TV136, TV23, TV93 and 23 more (0 cards, 35 frames)
+- `TvLeadHead` :13 — The navigation is the F5 pill under the logo, in the lead column, on the mascot's axis: Home, Info, Settings. — used by K33, K52, TV42, TV165, TV109, TV110, TV130, TV134, TV135, TV131, TV132, TV133 and 103 more (2 cards, 113 frames)
+- `TvPage` :24 — A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the top. — used by TV42, TV165, TV109, TV110, TV130, TV134, TV135, TV131, TV132, TV136, TV23, TV93 and 23 more (0 cards, 35 frames)
 - `TvBack` :43 — The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the band where a page has its logo. — used by K32, TV43, TV40, TV41, TV137, TV138, TV58, TV63, TV64, TV65, TV18, TV20 and 45 more (1 cards, 56 frames)
 - `TvScreen` :53 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV43, TV40, TV41, TV137, TV138, TV58, TV63, TV64, TV65, TV18, TV20, TV49 and 44 more (0 cards, 56 frames)
 - `TvScreenBand` :74 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV43, TV40, TV41, TV137, TV138, TV58, TV63, TV64, TV65, TV18, TV20 and 45 more (1 cards, 56 frames)
@@ -1298,7 +1298,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TvCountryHead` :137 — A country's head inside the list: the name in the overline role and the count, a quiet divider. — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 78 more (2 cards, 88 frames)
 - `TvCountryColumn` :165 — used by K33, K36, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88 and 74 more (3 cards, 83 frames)
 - `TvServerList` :205 — The open provider's servers, each country under its head; the provider's Auto is not among them but pinned over the area (TvListArea). — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 78 more (2 cards, 88 frames)
-- `MoreBelow` :243 — The list's end: a fade into the page where the list goes on. — used by K33, K52, TV40, TB19, TB18, TB34, TV135, TV131, TV132, TV133, TV1, TV2 and 112 more (2 cards, 122 frames)
+- `MoreBelow` :243 — The list's end: a fade into the page where the list goes on. — used by K33, K52, TV40, TB19, TB18, TB36, TV135, TV131, TV132, TV133, TV1, TV2 and 112 more (2 cards, 122 frames)
 - `TvListArea` :262 — The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the servers; or the servers alone (`columns` fal… — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 73 more (2 cards, 83 frames)
 - `TvPoolPane` :280 — used by K33, K52, TV133, TV1, TV2, TV3, TV4, TV5, TV7, TV87, TV88, TV89 and 41 more (2 cards, 51 frames)
 
@@ -1334,15 +1334,15 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K35-tv-settings.jsx`
 
-- `TvSectionList` :24 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV42, TV162, TB19, TB18, TB34, TV109, TV110, TV130, TV134, TV135 and 31 more (2 cards, 41 frames)
-- `TvSettingsPage` :56 — used by TV42, TV162, TV23, TV93, TV119, TV25, TV26, TV27, TV143, TV148, TV158, TV159
+- `TvSectionList` :24 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV42, TV165, TB19, TB18, TB36, TV109, TV110, TV130, TV134, TV135 and 31 more (2 cards, 41 frames)
+- `TvSettingsPage` :56 — used by TV42, TV165, TV23, TV93, TV119, TV25, TV26, TV27, TV143, TV148, TV158, TV159
 - `TvGroup` :67 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV155, TV156 and 9 more (2 cards, 19 frames)
 - `TvFocusRow` :71 — used by K34, K35, TV43, TV40, TV63, TV64, TV65, TV18, TV20, TV49, TV155, TV156 and 9 more (2 cards, 19 frames)
 - `TvChoiceGroup` :77 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV60, TV61, TV67, TV68
 - `TvSegmentFocus` :91 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36, TV76, TV77, TV78, TV79
-- `TvList` :105 — used by K35, K51, TV42, TV162, TV109, TV110, TV130, TV134, TV135, TV131, TV132, TV136 and 23 more (2 cards, 33 frames)
-- `TvListRow` :109 — used by K35, K51, TV42, TV162, TV109, TV110, TV130, TV134, TV131, TV132, TV136, TV23 and 11 more (2 cards, 21 frames)
-- `tvRow` :117 — used by K35, TV42, TV162, TV109, TV110, TV130, TV134, TV131, TV132, TV136, TV23, TV93 and 10 more (1 cards, 21 frames)
+- `TvList` :105 — used by K35, K51, TV42, TV165, TV109, TV110, TV130, TV134, TV135, TV131, TV132, TV136 and 23 more (2 cards, 33 frames)
+- `TvListRow` :109 — used by K35, K51, TV42, TV165, TV109, TV110, TV130, TV134, TV131, TV132, TV136, TV23 and 11 more (2 cards, 21 frames)
+- `tvRow` :117 — used by K35, TV42, TV165, TV109, TV110, TV130, TV134, TV131, TV132, TV136, TV23, TV93 and 10 more (1 cards, 21 frames)
 - `TvSettingsChoice` :123 — A choice opened in place: the main column shows, over the choices, the section's name in body-s muted-fg — where Back and ← return, to the row — and the sett… — used by TV120, TV24, TV106, TV108, TV66, TV107, TV39, TV46, TV47
 - `TvChoices` :139 — used by K35, TV135, TV120, TV24, TV106, TV108, TV66, TV107, TV39, TV46, TV47, TV149 and 1 more (1 cards, 12 frames)
 - `MoreBelowIfTall` :152 — The fade under a level taller than the column, measured: a short level shows none. — used by TV135, TV131, TV132, TV120, TV24, TV106, TV108, TV66, TV107, TV39, TV46, TV47 and 2 more (0 cards, 14 frames)
@@ -1356,7 +1356,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TvConnectionBody` :283 — `ownTraffic`: K50's row, last (B-0460, a proposal); its focus is `focus` ownTraffic. — used by K35, TV42, TV148, TV158, TV159
 - `TvProxyBody` :309 — used by K35, TV43
 - `TvNotificationsBody` :336 — used by K35, TV26
-- `TvAboutBody` :353 — About: the versions to read, with no copy buttons (nothing to paste them into) and no focus, then Collect diagnostics, which opens the wizard's screens, and… — used by K35, TV162, TV27, TV143
+- `TvAboutBody` :353 — About: the versions to read, with no copy buttons (nothing to paste them into) and no focus, then Collect diagnostics, which opens the wizard's screens, and… — used by K35, TV165, TV27, TV143
 - `TvLicencesList` :369 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
 - `TvLicenceText` :382 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
 - `TvInfoLinks` :396 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31, TV80
@@ -1367,10 +1367,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TabletHome` :11 — Home is the TV's one page at touch density: the hero (TvHero, no logo — the band holds it) in the lead, the shelf and the open tile's head and servers in the… — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB20, TB21 and 13 more (0 cards, 25 frames)
 - `TabletHead` :29 — The open tile's head on a tablet: the TV's, with the provider's ⋮ after Update and Ping all. — used by K36, TB1, TB2, TB3, TB6, TB7, TB8, TB10, TB20, TB21, TB22, TB23 and 10 more (1 cards, 21 frames)
 - `TabletProviderMenu` :34 — The F18 menu of the open provider, under the head's ⋮ and right-aligned on it (the column's right edge). — used by TB10
-- `TabletPage` :48 — A page with the band: the lead and the main column under it. — used by TB19, TB18, TB34, TB11, TB12, TB13, TB14, TB24, TB25, VB2, GB1
-- `TabletLead` :64 — used by TB19, TB18, TB34, TB11, TB12, TB13, TB14, TB24, TB25, VB2, GB1
-- `TabletScroll` :70 — A column that scrolls on its own, ending in a fade where it goes on. — used by TB19, TB18, TB34, TB11, TB12, TB13, VB2, GB1
-- `TabletSettings` :90 — used by TB19, TB18, TB34, TB11, TB12, TB13, VB2, GB1
+- `TabletPage` :48 — A page with the band: the lead and the main column under it. — used by TB19, TB18, TB36, TB11, TB12, TB13, TB14, TB24, TB25, VB2, GB1
+- `TabletLead` :64 — used by TB19, TB18, TB36, TB11, TB12, TB13, TB14, TB24, TB25, VB2, GB1
+- `TabletScroll` :70 — A column that scrolls on its own, ending in a fade where it goes on. — used by TB19, TB18, TB36, TB11, TB12, TB13, VB2, GB1
+- `TabletSettings` :90 — used by TB19, TB18, TB36, TB11, TB12, TB13, VB2, GB1
 - `TabletInfo` :103 — Info: the K22 card in the lead, beside the hero's place on Home; in the main the K13 tabs Logs and Routing Inspector with the stream's actions at the line's… — used by TB14, TB24, TB25
 - `TabletLogsToolbar` :122 — The Logs toolbar on one line: «Log level» and the level, then the search across the rest — every control 32. — used by TB14
 - `TabletInspectorActions` :136 — The Inspector's end of the tabs' line, in the places Logs' actions hold: the recording where pause stands — its status, 12, the F1 secondary compact (32, the… — used by TB24, TB25
@@ -1381,13 +1381,13 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K36-tablet-stage.jsx`
 
-- `tabletGeometry` :25 — The lead column holds the hero, the settings' sections or the connection card; the main column the rest. — used by K36, K39, TB19, TB18, TB34, TB1, TB2, TB3, TB4, TB5, TB6, TB7 and 30 more (2 cards, 40 frames)
-- `TabletStatusBar` :38 — The device's chrome, not the app's: the clock at the left, signal, Wi-Fi and battery at the right. — used by TB19, TB18, TB34, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 30 more (0 cards, 42 frames)
-- `TabletGestureBar` :55 — used by TB19, TB18, TB34, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 30 more (0 cards, 42 frames)
-- `TabletKeyboard` :67 — used by TB19, TB18, TB34, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 28 more (0 cards, 40 frames)
-- `TabletStage` :77 — A frame: the system's bars, the app inside its insets, and `overlay` (a scrim with a drawer, a dialog) from the status bar down to the screen's bottom, or to… — used by TB19, TB18, TB34, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 28 more (0 cards, 40 frames)
-- `TabletBand` :98 — The band over both columns, 56: the logo centred over the lead, on the mascot's axis as on the TV; over the main the F5 pill at its start and at its end the… — used by TB19, TB18, TB34, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 24 more (0 cards, 36 frames)
-- `useTabletGeometry` :116 — used by TB19, TB18, TB34, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 24 more (0 cards, 36 frames)
+- `tabletGeometry` :25 — The lead column holds the hero, the settings' sections or the connection card; the main column the rest. — used by K36, K39, TB19, TB18, TB36, TB1, TB2, TB3, TB4, TB5, TB6, TB7 and 30 more (2 cards, 40 frames)
+- `TabletStatusBar` :38 — The device's chrome, not the app's: the clock at the left, signal, Wi-Fi and battery at the right. — used by TB19, TB18, TB36, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 30 more (0 cards, 42 frames)
+- `TabletGestureBar` :55 — used by TB19, TB18, TB36, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 30 more (0 cards, 42 frames)
+- `TabletKeyboard` :67 — used by TB19, TB18, TB36, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 28 more (0 cards, 40 frames)
+- `TabletStage` :77 — A frame: the system's bars, the app inside its insets, and `overlay` (a scrim with a drawer, a dialog) from the status bar down to the screen's bottom, or to… — used by TB19, TB18, TB36, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 28 more (0 cards, 40 frames)
+- `TabletBand` :98 — The band over both columns, 56: the logo centred over the lead, on the mascot's axis as on the TV; over the main the F5 pill at its start and at its end the… — used by TB19, TB18, TB36, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 24 more (0 cards, 36 frames)
+- `useTabletGeometry` :116 — used by TB19, TB18, TB36, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9 and 24 more (0 cards, 36 frames)
 
 ### `design/cross-platform/cards/K36-tablet.jsx`
 
@@ -2178,8 +2178,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `useTvFocusVars` :29 — used by K8, K9, K32, K33, K34, K35, K40, K46, K48, K52, TV42, TV43 and 146 more (10 cards, 148 frames)
 - `TvZoom` :55 — used by K8, K9, K32, K33, K34, K35, K40, K46, K48
-- `TvStage` :65 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by K52, TV42, TV43, TV40, TV41, TV162, TV109, TV110, TV111, TV112, TV113, TV130 and 137 more (1 cards, 148 frames)
-- `useDensity` :121 — used by K8, K32, K33, K35, K36, K39, K42, K52, TV42, TV162, TB19, TB18 and 143 more (8 cards, 147 frames)
+- `TvStage` :65 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by K52, TV42, TV43, TV40, TV41, TV165, TV109, TV110, TV111, TV112, TV113, TV130 and 137 more (1 cards, 148 frames)
+- `useDensity` :121 — used by K8, K32, K33, K35, K36, K39, K42, K52, TV42, TV165, TB19, TB18 and 143 more (8 cards, 147 frames)
 
 ## Flow texts
 

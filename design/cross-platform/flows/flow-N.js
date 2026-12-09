@@ -42,12 +42,12 @@ const settings = {
       { id: 'TV43', label: 'Proxy, a screen under Settings — D-pad: on Wi-Fi in LISTEN ON, OK selects; ↑↓ along the column’s rows, ← into the left column on Auth; port, login and password are read-only, the password has «New password»; Back and «Settings» — the Proxy row' },
       { id: 'TV40', label: 'Open-source licences, a screen under Settings — D-pad: ↑↓ the rows (OK opens the text, TV41); ↑ from the first row — «Settings» in the bar; Back — About, the licences row' },
       { id: 'TV41', label: 'The Mihomo licence, a screen under the list — D-pad: on the text, ↑↓ scroll; ↑ at the start of the text — «Licences» in the bar; Back — the list on Mihomo' },
-      { id: 'TV162', label: 'About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27', status: 'proposal B-0687' },
+      { id: 'TV165', label: 'About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27', status: 'proposal B-0687' },
     ] },
     { name: 'Tablet', size: '1280 × 800', note: 'K36: drawer F12 at touch reach, instead of a sheet.', w: '1280px', h: '800px', r: '16px', frames: [
       { id: 'TB19', label: 'Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it' },
       { id: 'TB18', label: 'Settings › About, Open-source licences — the list in the drawer on the right, rows of 56; a tap on a row opens the text in the same drawer with ←' },
-      communityFrame('TB34'),
+      communityFrame('TB36'),
     ] },
   ],
 };
