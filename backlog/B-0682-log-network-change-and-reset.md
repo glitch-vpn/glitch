@@ -50,3 +50,19 @@ Done when: the core's gate (`go test -p 4 ./...`, `go vet`, gofmt) with tests fo
 Kotlin tests for the transport mapping and the call; CI green; two reviewers on two other models; the core tagged and
 released, the plugin released on it, the app's pin raised.
 Base: libglitchcore `origin/main` f0d718a, glitch_vpn_core_plugin `origin/main` 8e8a9e5 (0.2.47).
+
+## Done
+- Core v0.2.44: `bbc8d82` logs why each server-connection reset ran, `0e1580a` logs the transport of the network beneath
+  the tunnel through `glitchEngineUnderlyingNetwork` (Android, outside ffigen), and never resets on a lost network.
+- Plugin v0.2.48: `7d6005d` calls it from `DefaultNetworkFollow` with the transport mapped from `NetworkCapabilities`,
+  reports a change whose reset a server switch cancelled, reads the capabilities inside a `try`; `43c3e23` builds on
+  core v0.2.44. The old reset export is gone from the core, the plugin and ffigen.
+- App: the pin raised to v0.2.48, `docs/map/vpn.md` says which lines the log carries.
+- Verified: the core's internal suite and smoke suite, the plugin's Kotlin unit tests, analyzer and tests, CI green on
+  both (the core's after a rerun of one job, a race between two older tests, B-0694). Not walked on a device yet: the
+  card's walk (Wi-Fi to mobile data and back, the log read after) is the next step on the Redmi.
+
+## Cost
+- Builder: Cursor, Grok 4.7 high, two rounds (the second stopped once for low memory and resumed).
+- Reviewers: Claude Opus 5.5 (domain-reviewer, high, fresh context; 113k tokens, 40 tool calls, 5 min) and Gemini 4 Neon
+  High through agy (two runs, the first refused `git -C`); no blocking finding, five should-fix and nits, all fixed.
