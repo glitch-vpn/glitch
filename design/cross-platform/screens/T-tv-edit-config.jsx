@@ -1,4 +1,4 @@
-// Area: tv | TV162–TV164 · Edit config on the TV (proposal B-0691): Edit config in an own server's options (TV51) opens a screen
+// Area: tv | TV162–TV164 · Edit config on the TV (approved 2026-12-09 B-0691): Edit config in an own server's options (TV51) opens a screen
 // under Home that waits for the new config from another device, as Receive from another device does (TV19), naming
 // the server it will replace; what arrives is confirmed without its text, as the add flow's TV152 does, with Save in
 // Add's place. The editor itself is not drawn here: a room sees the screen, so no key stands on it (B-0648), and a

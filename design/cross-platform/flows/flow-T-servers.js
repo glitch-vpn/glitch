@@ -44,7 +44,7 @@ const status = {
   TV55: 'approved 2026-11-19 B-0469', TV56: 'approved 2026-11-19 B-0469', TV57: 'approved 2026-11-19 B-0469',
   TV58: 'approved 2026-11-19 B-0469', TV59: 'approved 2026-11-19 B-0469', TV73: 'approved 2026-11-24 B-0564',
   TV74: 'approved 2026-11-24 B-0564', TV75: 'approved 2026-11-24 B-0564',
-  TV162: 'proposal B-0691', TV163: 'proposal B-0691', TV164: 'proposal B-0691',
+  TV162: 'approved 2026-12-09 B-0691', TV163: 'approved 2026-12-09 B-0691', TV164: 'approved 2026-12-09 B-0691',
 };
 
 // Edit config of an own server (B-0691, a proposal; flow S step 28): a screen under Home that waits for the new config

@@ -56,7 +56,7 @@ const MENUS = {
 // words, Check ping, and for a server of the user's own Rename, Edit config, Share, Send to TV and Delete, last in
 // danger-fg: it opens F13 «Delete server?», then the toast «Server deleted» with Undo. The row's star does the first in
 // one step; the menu says it in words, for a screen reader and for whoever does not read the glyph. Edit config
-// (proposal B-0691) stands after Rename: both change the server, the name and then what it connects to; it opens K7's
+// (approved 2026-12-09 B-0691) stands after Rename: both change the server, the name and then what it connects to; it opens K7's
 // config editor filled with the server's config (EditConfigBody). Send to TV follows Share: both hand the server on,
 // Share to anyone by QR code or link, Send to TV to one TV of one's own, which cannot scan that code (B-0559); Share
 // keeps the place it has had. A subscription's server has no Edit config: its next update would overwrite the edit.

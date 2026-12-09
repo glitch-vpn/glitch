@@ -1,4 +1,4 @@
-// Area: servers | SM47–SM53 · Edit config on the phone (proposal B-0691): an own server's options open K7's editor filled with
+// Area: servers | SM47–SM53 · Edit config on the phone (approved 2026-12-09 B-0691): an own server's options open K7's editor filled with
 // its config in the F6 sheet without ×, replacing My own servers' list with ← as Share does (SM5); what a Save
 // refuses, the toast when the edited server is the one connected, and the dialog that closing with an unsaved change
 // opens. The home is system/servers-homes.jsx, the editor and its words cards/K7-add-stepper.jsx.

@@ -108,7 +108,7 @@
 - With no unfinished work the container closes at once.
 - The dialog's icon is playlist_remove.
 
-## Edit config (proposal B-0691)
+## Edit config (approved 2026-12-09 B-0691)
 
 - A server of one's own (My own servers) has Edit config in its options, after Rename (K11, K12, K36; on the TV K33): both
   change the server, its name and then what it connects to. A subscription's server has none: its next update would

@@ -27,7 +27,7 @@ const EDIT_CONFIG_FRAMES = {
   SP: [[26, 'Edit config from an own server\'s ⋮ in the table: K7\'s editor in a drawer of its own, Save on'], [27, 'Edit config saved on the connected server: toast «Applies on next connection» with Reconnect']],
   SM: [[47, 'Edit config from an own server\'s options: K7\'s editor filled with its config in the sheet with ←, Save off'], [48, 'Edit config: the Endpoint typed over, Save on'], [49, 'Edit config: a bare address saved — unsupported format under the field'], [50, 'Edit config: three links saved — 3 servers found, keep one'], [51, 'Edit config: another own server\'s link saved — Already in My own servers'], [52, 'Edit config saved on the connected server: the sheet closed, toast «Applies on next connection» with Reconnect'], [53, 'Edit config closed with a change not saved: F13 «Discard changes?»']],
 };
-const editConfigFrames = (prefix) => EDIT_CONFIG_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'proposal B-0691' }));
+const editConfigFrames = (prefix) => EDIT_CONFIG_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-09 B-0691' }));
 const serverSelection = {
   id: 'S',
   name: 'Server selection',
