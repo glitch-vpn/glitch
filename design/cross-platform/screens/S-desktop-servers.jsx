@@ -151,7 +151,7 @@ Object.assign(window, {
   cometStill,
 });
 
-// The kill switch holds traffic (K15, B-0186, a proposal): Windows' block stands with no tunnel up, so Home says why nothing
+// The kill switch holds traffic (K15, B-0186): Windows' block stands with no tunnel up, so Home says why nothing
 // reaches the internet — K9's line not connected and after an error, the K5 details' in advanced — and a refresh the user
 // asks for while not connected answers with a toast.
 const WithHeldToast = ({ children }) => (

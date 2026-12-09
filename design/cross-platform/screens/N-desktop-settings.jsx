@@ -376,7 +376,7 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
 
-  // The kill switch on Windows (K15, B-0186, a proposal): in simple the connection block with it alone, under the mode's;
+  // The kill switch on Windows (K15, B-0186): in simple the connection block with it alone, under the mode's;
   // in advanced the connection block's first row. Turning it on asks once; it applies at once, connected or not.
   NS24: () => (
     <SettingsWindow tab="connection">

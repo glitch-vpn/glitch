@@ -124,7 +124,7 @@ const TrayMenuSeparator = () => <div style={{ height: 1, margin: '4px 0', backgr
 
 // Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32
 // before the label, Segoe UI 12. `hover`: the item under the pointer, by its label.
-// `killSwitch`: the kill switch holds traffic (K15, B-0186, a proposal) — its line greyed under the status, not connected or after an error.
+// `killSwitch`: the kill switch holds traffic (K15, B-0186) — its line greyed under the status, not connected or after an error.
 function TrayMenu({ state = 'connected', server, hover = null, killSwitch = false, style }) {
   const action = trayAction(state);
   return (
@@ -140,7 +140,7 @@ function TrayMenu({ state = 'connected', server, hover = null, killSwitch = fals
   );
 }
 
-// The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186, a proposal).
+// The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186).
 function TrayTooltip({ state = 'connected', server, killSwitch = false, style }) {
   return (
     <div role="tooltip" style={{ ...WINDOWS_TEXT, boxSizing: 'border-box', padding: '4px 8px', borderRadius: 4, background: 'var(--surface2)', boxShadow: '0 0 0 1px var(--border)', color: 'var(--fg)', whiteSpace: 'nowrap', ...style }}>

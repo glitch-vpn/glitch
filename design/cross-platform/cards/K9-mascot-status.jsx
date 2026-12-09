@@ -36,7 +36,7 @@ function StatusDots() {
 // `reconnecting` is the link lost under a running session while the core calls it down and brings it back: the word of
 // Home with Play (K42), the server still named, the phone's timer running on in muted-fg and no traffic line, since
 // nothing passes until the link is back.
-// `killSwitch`: the kill switch holds traffic (K15, B-0186, a proposal). Not connected or after an error its line takes the
+// `killSwitch`: the kill switch holds traffic (K15, B-0186). Not connected or after an error its line takes the
 // first empty line under the status — not connected the name line, after an error the phone's traffic line, and on the
 // desktop a 16 line of its own 8 under the server.
 const PROXY_NOT_RUNNING = { proxy: 'Proxy not running', system: 'System proxy not running' };

@@ -26,7 +26,9 @@ const ownTrafficLabels = {
   TV151: 'TV — a toast over Home, the D-pad on Settings at once',
 };
 
-const ownTrafficFrame = (id) => ({ id, label: ownTrafficLabels[id], status: 'approved 2026-12-05 B-0460' });
+// RM5 and RS4 moved from F19 found to the focus ring by the person's q166, recorded on B-0186.
+const OWN_TRAFFIC_REDRAWN = ['RM5', 'RS4'];
+const ownTrafficFrame = (id) => ({ id, label: ownTrafficLabels[id], status: OWN_TRAFFIC_REDRAWN.includes(id) ? 'approved 2026-12-09 B-0186' : 'approved 2026-12-05 B-0460' });
 
 XP.flows.R = {
   id: 'R',

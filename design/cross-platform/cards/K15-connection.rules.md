@@ -1,5 +1,5 @@
 # K15 · Connection — rules under the card
-Status: proposal B-0186
+Status: approved 2026-12-09 B-0186
 
 ## Connection mode (B-0030, DRAFT)
 
@@ -183,7 +183,7 @@ Status: proposal B-0186
 - Standard has no row: updates always go through Auto across the person's servers. On Windows the same setting —
   the Connection tab, a drawer (Desktop).
 
-## Kill switch (B-0186, a proposal)
+## Kill switch (B-0186)
 
 - What it is in this client: no traffic leaves outside the tunnel while the switch holds. On Windows the service holds
   it in WFP for the whole PC, from the moment the switch is on until it is off — through Disconnect, Quit, a failed
@@ -241,10 +241,10 @@ Status: proposal B-0186
   on a device). Rejected: an app notification after Disconnect (a second notice of the state the user just chose). The
   TV has no row (K35: a stick has no VPN settings to open); the same Android code draws its Home line.
 - The frames are opt-in (killSwitch on ConnectionTab, the homes, K9, K5, K33's hero and K49's menu and tooltip): the
-  Connection frames drawn before (NS12–NS15, NP2 and the rest) stay as they are until the person approves the row,
-  then it joins them.
+  Connection frames drawn before (NS12–NS15, NP2 and the rest) do not draw the row; approved 2026-12-09 (q159), it
+  joins them when they are next redrawn.
 
-## Launch at sign-in beside the kill switch (B-0186, q157, a proposal)
+## Launch at sign-in beside the kill switch (B-0186, q157, q166)
 
 - The person's decision (2026-12-09, q157): turning the kill switch on turns «Launch at sign-in» (K49) on with it,
   silently — the row in General reads on; turning «Launch at sign-in» off while the switch is on is allowed and raises

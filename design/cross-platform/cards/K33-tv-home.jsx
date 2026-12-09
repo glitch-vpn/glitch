@@ -17,7 +17,7 @@ const TV_HERO = {
   error: { status: 'Error', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true },
 };
 
-// `killSwitch`: the kill switch holds traffic (K15, B-0186, a proposal): not connected or after an error its line takes the
+// `killSwitch`: the kill switch holds traffic (K15, B-0186): not connected or after an error its line takes the
 // empty traffic line.
 function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false, killSwitch = false }) {
   const tone = state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)';
