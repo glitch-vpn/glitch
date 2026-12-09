@@ -26,7 +26,9 @@ $chromeProfile = New-ChromeProfile
 $url = ([System.Uri]$File).AbsoluteUri
 Invoke-WithChromeLock {
   $null = Start-Process -FilePath $chrome -PassThru -ArgumentList @(
-    "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--allow-file-access-from-files",
+    # --disable-extensions: chrome.py says why.
+    "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--disable-extensions",
+    "--allow-file-access-from-files",
     "--remote-debugging-port=$Port", "--user-data-dir=`"$chromeProfile`"", "--window-size=$Width,$Height", "`"$url`"")
   try {
     Start-Sleep -Milliseconds $WaitMs

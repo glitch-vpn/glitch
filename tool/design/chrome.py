@@ -74,7 +74,10 @@ def chrome_lock():
 def run_headless(arguments, timeout):
     """Runs one headless Chrome under the lock, in a profile of its own."""
     profile = os.path.join(tempfile.gettempdir(), 'xp-chrome-' + uuid.uuid4().hex)
-    command = [find_chrome(), '--headless=new', '--disable-gpu', '--no-first-run',
+    # Extensions the machine's registry lists install into every fresh profile, and a Chrome that exits
+    # after one render leaves their unpacked copies in the temp folder, gigabytes a day under steady use.
+    # shot.ps1 and live-shot.ps1 pass the same flag.
+    command = [find_chrome(), '--headless=new', '--disable-gpu', '--no-first-run', '--disable-extensions',
                '--allow-file-access-from-files', '--user-data-dir=' + profile, *arguments]
     try:
         with chrome_lock():

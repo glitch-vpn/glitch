@@ -30,6 +30,8 @@ $url = ([System.Uri]$file).AbsoluteUri
 if ($Query) { $url = "$url`?$Query" }
 $chromeArgs = @(
   "--headless=new", "--disable-gpu", "--no-first-run",
+  # chrome.py says why: every fresh profile otherwise leaves unpacked extensions in the temp folder.
+  "--disable-extensions",
   "--allow-file-access-from-files",
   "--user-data-dir=`"$chromeProfile`"", "--window-size=$Width,$Height", "--force-device-scale-factor=$Scale",
   "--virtual-time-budget=25000", "--screenshot=`"$target`"",
