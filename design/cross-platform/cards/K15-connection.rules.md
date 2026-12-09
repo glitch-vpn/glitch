@@ -248,8 +248,11 @@ Status: proposal B-0186
   silently — the row in General reads on; turning «Launch at sign-in» off while the switch is on is allowed and raises
   the F8 warning toast «Kill switch stays on after a restart» with «Show», over General (NS26, NP40). After a restart
   the block would hold with no app to say why; the toast tells it at the moment it is chosen. It keeps F8's timer.
-- Show opens Settings › Connection with the switch's row found, F19 found (NS27, NP41), as K50's toast leads to its row
-  (RS4). Rejected: «Settings» (the user is already in Settings), «Turn off» (one tap in a toast would drop the PC's
+- Show opens Settings › Connection and moves the focus to the switch's row: the ring the pages draw for keyboard and
+  D-pad focus, F19 focus, 2 inset (NS27, NP41), as K50's toast leads to its row (RS4). One way to point at a row on every
+  page, and the moved focus reaches a screen reader too (the person's q166); the ring stays while the focus does, and
+  Space then toggles the switch. Rejected: F19's found fill (accent-bg-blue fading; two ways to point at a row are one
+  too many, q166), «Settings» (the user is already in Settings), «Turn off» (one tap in a toast would drop the PC's
   protection), a lock on «Launch at sign-in» while the switch is on (the user may start the app by hand, and a locked row
   whose reason is in another tab reads as a fault), a dialog (it stops a choice the user is entitled to make).
 - Open for the person: whether NS25's dialog should say that the app will start at sign-in too; drawn without it, since
