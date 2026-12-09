@@ -132,6 +132,9 @@ class AppIcons {
   /// The open-source licences' row of About (K20) and its sheet's header.
   IconData get description => GlitchIcons.description;
 
+  /// The Telegram group row of About (K20).
+  IconData get telegram => GlitchIcons.telegram;
+
   /// A subscription's details: the provider menu's item.
   IconData get details => GlitchIcons.info;
 
@@ -266,6 +269,7 @@ class AppIcons {
     support,
     supportAgent,
     description,
+    telegram,
     measurePing,
     details,
     addressShown,

@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_settings_group.dart';
+import 'package:glitch/core/utils/documentation_addresses.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
@@ -21,6 +23,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart'
 import '../../support/diagnostics_step_host.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
+import '../../support/recording_url_launcher.dart';
 
 final _labels = AppLocale.en.buildSync();
 
@@ -49,6 +52,55 @@ void main() {
     );
     await pumpFrames(tester);
   }
+
+  test(
+    'the group address is the host and path About writes on a television',
+    () {
+      expect(
+        DocumentationAddresses.communityGroupShown,
+        't.me/glitch_vpn_client',
+      );
+      expect(
+        DocumentationAddresses.communityGroupUrl,
+        'https://${DocumentationAddresses.communityGroupShown}',
+      );
+    },
+  );
+
+  // A golden shows the row. It cannot see that the tap leaves the app.
+  testWidgets(
+    'the Telegram group sits over the licences and a tap hands its address '
+    'to the system',
+    (tester) async {
+      final launcher = RecordingUrlLauncher()..install();
+      await pumpAbout(tester, const CoreVersions());
+
+      final about = _labels.settings.about;
+      final group = find.text(about.telegramGroup);
+      final licences = find.text(about.licences.title);
+      expect(group, findsOneWidget);
+      expect(launcher.launched, isEmpty);
+      expect(
+        tester.getTopLeft(group).dy,
+        lessThan(tester.getTopLeft(licences).dy),
+      );
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: group,
+            matching: find.byType(GlitchSettingsGroup),
+          ),
+          matching: licences,
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(group);
+      await pumpFrames(tester);
+
+      expect(launcher.launched, [DocumentationAddresses.communityGroupUrl]);
+    },
+  );
 
   testWidgets('every engine that reported draws its version', (tester) async {
     await pumpAbout(

@@ -11,6 +11,7 @@ import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
+import '../../../core/utils/documentation_addresses.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../i18n/translations.g.dart';
 
@@ -24,9 +25,6 @@ class SupportedFormats extends StatelessWidget {
     this.trailing,
     super.key,
   });
-
-  static const docsHost = 'glitch-vpn.github.io/docs';
-  static const docsUrl = 'https://$docsHost';
 
   static const _deepLinks = ['incy://', 'happ://', 'glitch://'];
   static const _serverLinks = ['vless://', 'hysteria2://', 'awg://'];
@@ -93,9 +91,10 @@ class SupportedFormats extends StatelessWidget {
                   color: colors.fg,
                 ),
                 GlitchButton.link(
-                  label: labels.docs(host: docsHost),
+                  label: labels.docs(host: DocumentationAddresses.docsHost),
                   external: true,
-                  onPressed: () => openExternalUrl(docsUrl),
+                  onPressed:
+                      () => openExternalUrl(DocumentationAddresses.docsUrl),
                 ),
               ],
             ),

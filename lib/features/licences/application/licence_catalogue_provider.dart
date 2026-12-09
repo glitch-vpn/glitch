@@ -5,6 +5,7 @@
 import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/utils/documentation_addresses.dart';
 import '../../../data/data_providers.dart';
 import '../data/licence_catalogue.dart';
 
@@ -19,4 +20,4 @@ Future<LicenceCatalogue> licenceCatalogue(Ref ref) =>
 /// tag, where the core and the engines are reached by their pinned refs.
 @riverpod
 String licencesSourceUrl(Ref ref) =>
-    'https://github.com/glitch-vpn/glitch/tree/v${ref.watch(appVersionProvider)}';
+    '${DocumentationAddresses.sourceRepositoryUrl}/tree/v${ref.watch(appVersionProvider)}';
