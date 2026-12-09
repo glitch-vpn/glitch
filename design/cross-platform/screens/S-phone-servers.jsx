@@ -116,7 +116,7 @@ Object.assign(XP.screens, {
   SM37: () => <ConnectLookOn><MobileServerHome state="reconnecting" choice={SELECTION.connected} /></ConnectLookOn>,
   SM38: () => cometStill(<MobileServerHome state="reconnecting" choice={SELECTION.connected} />),
   // Power Comet's comet outside Reduce motion (K40, B-0620): a lap starting, a lap running, Connected arriving with the
-  // head at 250° (the closing lap, then Импульс: the green contour in and its ring moving out), and an error and a disconnect at the same place.
+  // head at 250° (the closing lap, then the impulse: the green contour in and its ring moving out), and an error and a disconnect at the same place.
   SM39: () => cometMoment({ state: 'connecting', pose: cometLap(300) }),
   SM40: () => <ConnectLookOn><MobileServerHome state="connecting" choice={REDUCE_MOTION_SELECTION.connecting} /></ConnectLookOn>,
   SM41: () => cometMoment(cometTimeline(COMET_OUTCOME_AT + 46, 'connected', COMET_OUTCOME_AT)),

@@ -162,7 +162,7 @@ XP.screens.TV17 = () => (
   </TvHome>
 );
 
-// Ten subscriptions and more (K33, «Много подписок»): seven providers, My own servers among them, with Auto,
+// Ten subscriptions and more (K33, Many subscriptions): seven providers, My own servers among them, with Auto,
 // Favourites and Add — eleven tiles on one shelf.
 
 // TV34 at rest, the D-pad on the mascot: the shelf at its start, Example VPN (the choice in force) third and open;
@@ -202,6 +202,7 @@ XP.screens.TV35 = () => (
 );
 
 const TV_LONG_PROVIDER = TV_MANY_TILES.at(-1);
+// The shelf as the Russian interface draws it. The names stay in Russian.
 const TV_RUSSIAN_SHELF = [
   { ...TV_TILES[0], name: 'Авто', count: 'Все провайдеры' },
   { ...TV_TILES[1], name: 'Избранное', count: '4 сервера', ping: 61 },
@@ -422,7 +423,7 @@ XP.screens.TV65 = () => (
 );
 
 // TV59 a long name under the D-pad: an own server named longer than its row, a second after the focus came, halfway
-// through its run; the marker under it is the page's, not the TV's (K32, «Длинное имя»).
+// through its run; the marker under it is the page's, not the TV's (K32, Long name).
 XP.screens.TV59 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
     <OwnPoolPane held columns={false} auto={OWN_AUTO}>

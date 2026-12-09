@@ -65,8 +65,8 @@ const FIELD_SAMPLES = {
     hover: { value: 'Pixel 8' },
     focused: { value: 'Pixel 8', message: '7/13' },
     filled: { value: 'Pixel 8' },
-    warning: { value: 'Рабочий ноутб', message: '13/13 — лимит' },
-    error: { value: '', message: 'Имя не может быть пустым' },
+    warning: { value: 'Office laptop', message: '13/13 — limit' },
+    error: { value: '', message: 'Name cannot be empty' },
     disabled: { value: 'Pixel 8' },
   },
 };
