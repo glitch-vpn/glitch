@@ -160,8 +160,8 @@ XP.screens.TV26 = () => (
   </TvSettingsPage>
 );
 
-// TV27 About: the versions to read, with no copy buttons, then Collect diagnostics and the licences as rows; the D-pad
-// on Collect diagnostics.
+// TV27 About: the versions to read, with no copy buttons, then the Telegram group's address, then Collect
+// diagnostics and the licences as rows; the D-pad on Collect diagnostics.
 XP.screens.TV27 = () => (
   <TvSettingsPage active="about">
     <TvAboutBody focus="diagnostics" />

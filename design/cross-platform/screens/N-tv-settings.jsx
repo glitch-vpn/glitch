@@ -2,11 +2,11 @@
 // screen under Settings, the open-source licences and a licence's text under About, and About with the Telegram
 // group's address (K35, K15, K20). Every screen's band names the page Back returns to (K32).
 
-// TV165 About with the Telegram group (K20, B-0687, a proposal): the address written out after the versions, to read,
+// TV165 About with the Telegram group (K20, B-0687): the address written out after the versions, to read,
 // with no focus; the D-pad on Collect diagnostics.
 XP.screens.TV165 = () => (
   <TvSettingsPage active="about">
-    <TvAboutBody focus="diagnostics" community />
+    <TvAboutBody focus="diagnostics" />
   </TvSettingsPage>
 );
 

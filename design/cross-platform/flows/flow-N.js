@@ -25,7 +25,7 @@ const reduceMotionFrame = (id) => ({ id, label: 'Interface, Reduce motion on (Re
 // it, a proposal: on the phone App theme, Interface scale and Mimic to app open in a sheet; on the desktop K43's tiles
 // stand inline and Interface scale is a select.
 const sheetChoiceFrame = (id, label) => ({ id, label: 'Interface per K43 — ' + label, status: 'approved 2026-12-02 B-0628' });
-// About with the Telegram group's row (K20), a proposal of B-0687.
+// About with the Telegram group's row (K20), approved 2026-12-09.
 const communityFrame = (id) => ({ id, label: settingsLabels[75], status: 'approved 2026-12-09 B-0687' });
 const settings = {
   id: 'N',

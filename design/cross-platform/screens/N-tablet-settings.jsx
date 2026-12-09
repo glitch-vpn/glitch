@@ -29,11 +29,11 @@ XP.screens.TB18 = () => (
   </TabletSettings>
 );
 
-// TB36 Settings › About with the Telegram group (K20, B-0687, a proposal): the phone's blocks in the 640 column, the last
+// TB36 Settings › About with the Telegram group (K20, B-0687): the phone's blocks in the 640 column, the last
 // one «Telegram group» ↗ over Open-source licences ›.
 XP.screens.TB36 = () => (
   <TabletSettings section="about">
-    <AboutPhone community />
+    <AboutPhone />
   </TabletSettings>
 );
 

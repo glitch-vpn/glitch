@@ -83,13 +83,14 @@
   paragraph is set to the left. There is no separate SPDX line above the text: the text's first line names it. Back
   is ←, the system Back, and on TV the back button in the bar.
 
-## Telegram group (B-0687, a proposal)
+## Telegram group (B-0687)
 
 - The community's Telegram group, https://t.me/glitch_vpn_client: an F19 link row, telegram, «Telegram group»,
   ↗ 12 (`arrow_outward`: the row leaves the app). A tap hands the address to the system, which opens Telegram or the
   browser, as «Source code» does; the app never opens a connection to it. 40 on the desktop, 48 on the phone and the
-  tablet. Simple and advanced are the same. Frames NS23, NP38, NM61, TB36, TV165; the specimens above.
-- Where: the licences' block becomes the app's own links, the group's row over «Open-source licences», one block,
+  tablet. Simple and advanced are the same. Every About frame shows the row. NS23, NP38, NM61, TB36 and TV165
+  draw it on its own, and so do the specimens above.
+- Where: the licences' block is the app's own links, the group's row over «Open-source licences», one block,
   About's last. Two link rows share one right edge, so one block is right here, where a button and a › were not (Support,
   Receive from TV); the licences stay last, as legal information does. Rejected: a block of its own between Receive
   from TV and the licences — a fifth block of one row on a page that is already a stack of single rows; a row in the
@@ -98,8 +99,7 @@
 - The label: «Telegram group» — Telegram's own word for what opens, and the glyph is Telegram's mark. Rejected:
   «Community» with Telegram on a second line — two lines for one fact; «Join us on Telegram» — a call to action, a
   chat voice, not a settings label; «Telegram channel» — a channel is read-only in Telegram, and this is a group where
-  people talk; the address as the row's value — the label and the glyph already say where it goes. A DRAFT for the
-  copywriter.
+  people talk; the address as the row's value — the label and the glyph already say where it goes.
 - TV: no browser is assumed, so nothing is handed to the system. After the versions, a value row to read, with no
   focus: «Telegram group» over t.me/glitch_vpn_client in code-s strong-muted, typed into the phone's Telegram or
   browser — as the licences' «Source code» is written out on the TV. Among the reading rows, before the rows the
