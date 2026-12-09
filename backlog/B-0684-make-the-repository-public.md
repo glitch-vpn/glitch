@@ -192,3 +192,17 @@ the pull request rather than on this machine, and the coordinator works on while
 - This checkout, its worktrees and branches, and the local core, plugin and fork checkouts moved onto the rewritten
   commits; `origin` is `glitch-vpn/glitch`, the old repository stays as the remote `glitch-client`, its old `main` as
   `pre-oss-main`. Worktrees of finished core and plugin cards stay on their old commits.
+
+## Decision, 2026-12-09 (the person, the flip)
+«репу открывай, мастер защиту включай»: `glitch-vpn/glitch` is public, and the ruleset on `main` is on (a pull request,
+the CI jobs «Analyze and test» and «Goldens» passing on an up-to-date branch, a linear history, no force-push, no
+deletion); rebase merges only, auto-merge allowed, a merged branch deleted.
+Weighed: right; everything the flip waited for was done — the history rewritten with nothing real or private left in
+any commit, the design in English, the pull-request flow and CI, the README, CONTRIBUTING and SECURITY — and the open
+pull requests merge as well in a public repository. What it changes: `main` moves only through a green pull request,
+CI minutes are free, and cloud builders are allowed (AGENTS.local.md, the person 2026-12-08). The social preview is
+the person's to upload: GitHub has no API for it; the picture is exported from K52.
+
+## Done
+Public on 2026-12-09 with the ruleset on. The old private repository `glitch-vpn/glitch-client` stays as the backup
+until it is archived.
