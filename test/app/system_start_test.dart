@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
 import 'package:glitch/app/system_start.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -81,8 +83,20 @@ void main() {
 
     Future<int> connectFor(VpnSystemStart reason) async {
       var calls = 0;
-      await onVpnSystemStart(reason, connect: (_) async => calls++);
+      await onVpnSystemStart(
+        reason,
+        connect: (_) async {
+          calls++;
+          return const Ok(null);
+        },
+      );
       return calls;
+    }
+
+    Future<List<String>> recorded() async {
+      final starts =
+          await container.read(automaticStartRepositoryProvider).watch().first;
+      return [for (final start in starts) start.message];
     }
 
     test(
@@ -91,11 +105,24 @@ void main() {
         await seedServer();
 
         expect(await connectFor(VpnSystemStart.alwaysOn), 1);
+        expect(await recorded(), ['connected by itself: always-on']);
       },
     );
 
     test('declines when no server is saved', () async {
       expect(await connectFor(VpnSystemStart.restart), 0);
+      expect(await recorded(), [
+        'did not connect by itself (service restart): no server',
+      ]);
+    });
+
+    test('names no server ahead of a tunnel already up', () async {
+      vpn.reportedStatus = VpnStatusUpdate.now(VpnStatus.connected);
+
+      expect(await connectFor(VpnSystemStart.alwaysOn), 0);
+      expect(await recorded(), [
+        'did not connect by itself (always-on): no server',
+      ]);
     });
 
     test('declines over a tunnel that is already up', () async {
@@ -103,6 +130,9 @@ void main() {
       vpn.reportedStatus = VpnStatusUpdate.now(VpnStatus.connected);
 
       expect(await connectFor(VpnSystemStart.alwaysOn), 0);
+      expect(await recorded(), [
+        'did not connect by itself (always-on): a tunnel already up',
+      ]);
     });
 
     test('a boot does not connect when Connect on launch is off', () async {
@@ -126,6 +156,10 @@ void main() {
 
       expect(await connectFor(VpnSystemStart.boot), 0);
       expect(await connectFor(VpnSystemStart.update), 0);
+      expect(await recorded(), [
+        'did not connect by itself (boot): Connect on launch is off',
+        'did not connect by itself (app update): Connect on launch is off',
+      ]);
     });
 
     test('connects a boot when Connect on launch is on', () async {
@@ -133,6 +167,7 @@ void main() {
       await container.read(settingsRepositoryProvider).setConnectOnLaunch(true);
 
       expect(await connectFor(VpnSystemStart.boot), 1);
+      expect(await recorded(), ['connected by itself: boot']);
     });
 
     test('connects an update when Connect on launch is on', () async {
@@ -140,6 +175,7 @@ void main() {
       await container.read(settingsRepositoryProvider).setConnectOnLaunch(true);
 
       expect(await connectFor(VpnSystemStart.update), 1);
+      expect(await recorded(), ['connected by itself: app update']);
     });
 
     test(
@@ -155,6 +191,9 @@ void main() {
 
         expect(await connectFor(VpnSystemStart.boot), 0);
         expect(active.disconnectedByHand, isTrue);
+        expect(await recorded(), [
+          'did not connect by itself (boot): disconnected by hand',
+        ]);
       },
     );
 
@@ -167,6 +206,7 @@ void main() {
         active.stoppedByUser();
 
         expect(await connectFor(VpnSystemStart.alwaysOn), 1);
+        expect(await recorded(), ['connected by itself: always-on']);
       },
     );
 
@@ -186,6 +226,7 @@ void main() {
       await seedServer();
 
       expect(await connectFor(VpnSystemStart.restart), 1);
+      expect(await recorded(), ['connected by itself: service restart']);
     });
 
     test('declines when the core does not start', () async {
@@ -193,6 +234,28 @@ void main() {
       await seedServer();
 
       expect(await connectFor(VpnSystemStart.alwaysOn), 0);
+      expect(await recorded(), [
+        'did not connect by itself (always-on): the connect failed: CoreUnavailable',
+      ]);
+    });
+
+    test('records a failed connect by its kind', () async {
+      await seedServer();
+
+      var calls = 0;
+      await onVpnSystemStart(
+        VpnSystemStart.restart,
+        connect: (_) async {
+          calls++;
+          return const Err(VpnPermissionDenied());
+        },
+      );
+
+      expect(calls, 1);
+      expect(await recorded(), [
+        'did not connect by itself (service restart): '
+            'the connect failed: VpnPermissionDenied',
+      ]);
     });
   });
 }

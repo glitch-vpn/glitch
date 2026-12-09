@@ -97,7 +97,10 @@ void main() {
       await onUiLaunch(
         second,
         gate: UiLaunchGate(),
-        connect: (_) async => calls++,
+        connect: (_) async {
+          calls++;
+          return const Ok(null);
+        },
       );
 
       expect(calls, 0);
@@ -202,7 +205,10 @@ void main() {
     await onUiLaunch(
       container,
       gate: UiLaunchGate(),
-      connect: (_) async => calls++,
+      connect: (_) async {
+        calls++;
+        return const Ok(null);
+      },
     );
 
     expect(calls, 1);
