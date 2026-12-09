@@ -1,51 +1,51 @@
-// Area: add | A · Add Config («Добавление конфига»): flow A's head, the frame labels and the rows of frames the views draw for
+// Area: add | A · Add Config («Add Config»): flow A's head, the frame labels and the rows of frames the views draw for
 // it. Its steps are in flow-A-steps-add.js, -links.js and -tv.js, which load after this file and add to `steps`.
-// The views read it from XP.flows; the strings are the design's documentation, in Russian.
+// The views read it from XP.flows; the strings are the design's documentation.
 
 const labels = {
-  0: 'Нет серверов', 1: 'Шаг 1 · пустое поле', 2: 'Шаг 2.1 · вставлен конфиг', 3: 'Шаг 2.2 · вставлена подписка',
-  4: 'Шаг 2.3 · предупреждение', 5: 'Шаг 3 · загрузка', 6: 'Шаг 4 · подписка добавлена', 7: 'Шаг 2.2 → закрыть · диалог',
+  0: 'No servers', 1: 'Step 1 · an empty field', 2: 'Step 2.1 · a config pasted', 3: 'Step 2.2 · a subscription pasted',
+  4: 'Step 2.3 · a warning', 5: 'Step 3 · fetching', 6: 'Step 4 · the subscription added', 7: 'Step 2.2 → close · the dialog',
 };
 const frames = (prefix, stepNumbers, names = labels) => stepNumbers.map((n) => ({ id: prefix + n, label: names[n] }));
 const addConfig = {
   id: 'A',
-  name: 'Добавление конфига',
-  short: 'Пустая главная, семь шагов добавления подписки или конфига и закрытие без добавления — simple, advanced, mobile; сканер QR, ссылки извне, детали подписки, перенос подписки на другой адрес и Send to TV.',
-  note: 'Флоу открывается с пустой главной. Контейнеры — из UI-kit: на десктопе в simple и в advanced добавление выезжает справа в одном и том же дровере F12 (536) поверх тела, на телефоне поднимается шторкой F6 снизу, без ×. Главная остаётся под плоским скримом overlay, без размытия. Содержимое везде одно — add-config-stepper (K7), меняется только контейнер. Закрытие после проверенной, но не добавленной подписки останавливает диалог F13 (AS7, AM7).',
+  name: 'Add Config',
+  short: 'An empty Home, seven steps of adding a subscription or a config, and closing without adding — simple, advanced, mobile; the QR scanner, links from outside, a subscription’s details, moving a subscription to another address, and Send to TV.',
+  note: 'The flow opens from an empty Home. The containers come from the UI kit: on desktop, in simple and in advanced, adding slides in from the right in the same drawer F12 (536) over the body, and on the phone it rises as a sheet F6 from the bottom, with no ×. Home stays under a flat overlay scrim, with no blur. The content is the same everywhere — add-config-stepper (K7) — and only the container changes. Closing after a subscription that was checked but not added is stopped by an F13 dialog (AS7, AM7).',
   steps: [],
   rows: [
-    { name: 'Desktop · simple', size: '744 × 730', note: 'Rail 56 слева, два пункта — home и settings; статус-бара нет — подписки ещё нет, тело занимает высоту. Добавление — дровер F12 (UI-kit), 536, скрим 152; диалог — над всем, кроме шапки окна.', w: '744px', h: '730px', r: '16px', frames: [...frames('AS', [0, 1, 2, 3, 4, 5]), { id: 'AS13', label: 'Шаг 3.1 · загрузка не удалась' }, { id: 'AS16', label: 'Шаг 3.1 → закрыть · диалог' }, ...frames('AS', [6, 7])] },
-    { name: 'Desktop · advanced', size: '1180 × 730', note: 'Слева таблица серверов, справа маскот и детали; добавление — тот же дровер F12 (UI-kit) поверх тела, скрим над таблицей. Шаг 2.3 и закрытие в advanced не нарисованы — они совпадают с simple.', w: '1180px', h: '730px', r: '16px', frames: [...frames('AP', [0, 1, 2, 3, 5]), { id: 'AP11', label: 'Шаг 3.1 · загрузка не удалась' }, ...frames('AP', [6])] },
-    { name: 'Mobile', size: '390 × 844', note: 'Нижняя навигация из трёх пунктов, добавление — шторка F6 (UI-kit) поверх главной, без ×: её закрывают свайп, «назад» и скрим.', w: '390px', h: '844px', r: '0px', frames: [...frames('AM', [0, 1, 2, 3, 4, 5]), { id: 'AM15', label: 'Шаг 3.1 · загрузка не удалась' }, { id: 'AM18', label: 'Шаг 3.1 → закрыть · диалог' }, ...frames('AM', [6, 7])] },
-    { name: 'Desktop · simple — ссылки и детали', size: '744 × 730', note: 'Ссылка извне, ссылка на маршрутизацию, детали в шаге 4 и из меню провайдера. Детали из меню — на главной с серверами (SS1): список провайдеров в дровере, Details заменяет его с ←.', w: '744px', h: '730px', r: '16px', frames: [
-      { id: 'AS8', label: 'Ссылка извне · подписка' }, { id: 'AS14', label: 'Ссылка извне · один сервер' }, { id: 'AS17', label: 'Ссылка извне · подписка по http' }, { id: 'AS15', label: 'Ссылка извне · шаг 3, адрес скрыт' },
-      { id: 'AS9', label: 'Ссылка на маршрутизацию · имя группы' }, { id: 'AS10', label: 'Шаг 4 · детали подписки' },
-      { id: 'AS11', label: 'Меню провайдера · Details' }, { id: 'AS12', label: 'Детали из меню · адрес раскрыт, скопирован' }, { id: 'AS18', label: 'Перенос подписки · подтверждение' }, { id: 'AS19', label: 'Перенос подписки · локальный адрес, отказ' }, { id: 'AS20', label: 'Перенос подписки · пришёл по http' },
+    { name: 'Desktop · simple', size: '744 × 730', note: 'A rail of 56 on the left, two items — home and settings; no status bar, because there is no subscription yet and the body takes the height. Adding is a drawer F12 (UI kit), 536, a scrim of 152; the dialog sits over everything except the window’s header.', w: '744px', h: '730px', r: '16px', frames: [...frames('AS', [0, 1, 2, 3, 4, 5]), { id: 'AS13', label: 'Step 3.1 · the fetch failed' }, { id: 'AS16', label: 'Step 3.1 → close · the dialog' }, ...frames('AS', [6, 7])] },
+    { name: 'Desktop · advanced', size: '1180 × 730', note: 'The servers table on the left, the mascot and the details on the right; adding is the same drawer F12 (UI kit) over the body, a scrim over the table. Step 2.3 and the close are not drawn in advanced — they match simple.', w: '1180px', h: '730px', r: '16px', frames: [...frames('AP', [0, 1, 2, 3, 5]), { id: 'AP11', label: 'Step 3.1 · the fetch failed' }, ...frames('AP', [6])] },
+    { name: 'Mobile', size: '390 × 844', note: 'Bottom navigation of three items; adding is a sheet F6 (UI kit) over Home, with no ×: a swipe, back and the scrim close it.', w: '390px', h: '844px', r: '0px', frames: [...frames('AM', [0, 1, 2, 3, 4, 5]), { id: 'AM15', label: 'Step 3.1 · the fetch failed' }, { id: 'AM18', label: 'Step 3.1 → close · the dialog' }, ...frames('AM', [6, 7])] },
+    { name: 'Desktop · simple — links and details', size: '744 × 730', note: 'A link from outside, a Routing link, the details in step 4 and from the provider’s menu. Details from the menu are on Home with servers (SS1): the provider list is in the drawer, and Details replaces it with ←.', w: '744px', h: '730px', r: '16px', frames: [
+      { id: 'AS8', label: 'A link from outside · a subscription' }, { id: 'AS14', label: 'A link from outside · one server' }, { id: 'AS17', label: 'A link from outside · a subscription over http' }, { id: 'AS15', label: 'A link from outside · step 3, the address hidden' },
+      { id: 'AS9', label: 'A Routing link · the group’s name' }, { id: 'AS10', label: 'Step 4 · the subscription’s details' },
+      { id: 'AS11', label: 'The provider’s menu · Details' }, { id: 'AS12', label: 'Details from the menu · the address revealed, copied' }, { id: 'AS18', label: 'Moving the subscription · confirmation' }, { id: 'AS19', label: 'Moving the subscription · a local address, refused' }, { id: 'AS20', label: 'Moving the subscription · it arrived over http' },
     ] },
-    { name: 'Desktop · advanced — ссылки и детали', size: '1180 × 730', note: 'Тот же дровер поверх тела. ⋮ группы в таблице — те же опции провайдера; Details открывает дровер без ←. Шаг 4 с деталями, ссылка на один сервер и шаг 3 из ссылки не нарисованы — они как в simple.', w: '1180px', h: '730px', r: '16px', frames: [
-      { id: 'AP7', label: 'Ссылка извне · подписка' }, { id: 'AP12', label: 'Ссылка извне · подписка по http' }, { id: 'AP8', label: 'Ссылка на маршрутизацию · имя группы' },
-      { id: 'AP9', label: 'Меню группы · Details' }, { id: 'AP10', label: 'Детали из меню' }, { id: 'AP13', label: 'Перенос подписки · подтверждение' }, { id: 'AP14', label: 'Перенос подписки · локальный адрес, отказ' }, { id: 'AP15', label: 'Перенос подписки · пришёл по http' },
+    { name: 'Desktop · advanced — links and details', size: '1180 × 730', note: 'The same drawer over the body. A group’s ⋮ in the table has the same provider options; Details opens the drawer with no ←. Step 4 with the details, the link to one server and step 3 from a link are not drawn — they are as in simple.', w: '1180px', h: '730px', r: '16px', frames: [
+      { id: 'AP7', label: 'A link from outside · a subscription' }, { id: 'AP12', label: 'A link from outside · a subscription over http' }, { id: 'AP8', label: 'A Routing link · the group’s name' },
+      { id: 'AP9', label: 'The group’s menu · Details' }, { id: 'AP10', label: 'Details from the menu' }, { id: 'AP13', label: 'Moving the subscription · confirmation' }, { id: 'AP14', label: 'Moving the subscription · a local address, refused' }, { id: 'AP15', label: 'Moving the subscription · it arrived over http' },
     ] },
-    { name: 'Desktop · simple — Send to TV', size: '744 × 730', note: 'Шаг глубже дровера добавления (← к шагу 1), над главной с серверами (SS1). Адрес и код набираются: у компьютера нет камеры, а ТВ не может прочесть его код.', w: '744px', h: '730px', r: '16px', frames: [
-      { id: 'AS21', label: 'Send to TV · адрес и код', status: 'approved 2026-11-18 B-0473' }, { id: 'AS22', label: 'Send to TV · неверный код', status: 'approved 2026-11-18 B-0473' }, { id: 'AS26', label: 'Send to TV · код истёк', status: 'approved 2026-11-18 B-0473' }, { id: 'AS25', label: 'Send to TV · ТВ не ответил', status: 'approved 2026-11-18 B-0473' },
-      { id: 'AS23', label: 'Send to TV · выбран конфиг, отправка', status: 'approved 2026-11-18 B-0473' }, { id: 'AS24', label: 'Send to TV · отправлено', status: 'approved 2026-11-18 B-0473' },
+    { name: 'Desktop · simple — Send to TV', size: '744 × 730', note: 'A step deeper than the add drawer (← back to step 1), over Home with servers (SS1). Address and Code are typed: a computer has no camera, and the TV cannot read its code.', w: '744px', h: '730px', r: '16px', frames: [
+      { id: 'AS21', label: 'Send to TV · address and code', status: 'approved 2026-11-18 B-0473' }, { id: 'AS22', label: 'Send to TV · a wrong code', status: 'approved 2026-11-18 B-0473' }, { id: 'AS26', label: 'Send to TV · the code expired', status: 'approved 2026-11-18 B-0473' }, { id: 'AS25', label: 'Send to TV · the TV did not answer', status: 'approved 2026-11-18 B-0473' },
+      { id: 'AS23', label: 'Send to TV · a config chosen, sending', status: 'approved 2026-11-18 B-0473' }, { id: 'AS24', label: 'Send to TV · sent', status: 'approved 2026-11-18 B-0473' },
     ] },
-    { name: 'Desktop · advanced — Send to TV', size: '1180 × 730', note: 'Тот же дровер над таблицей серверов; остальные шаги — как в simple.', w: '1180px', h: '730px', r: '16px', frames: [
-      { id: 'AP16', label: 'Send to TV · что отправить', status: 'approved 2026-11-18 B-0473' },
+    { name: 'Desktop · advanced — Send to TV', size: '1180 × 730', note: 'The same drawer over the servers table; the other steps are as in simple.', w: '1180px', h: '730px', r: '16px', frames: [
+      { id: 'AP16', label: 'Send to TV · what to send', status: 'approved 2026-11-18 B-0473' },
     ] },
-    { name: 'Mobile — Send to TV', size: '390 × 844', note: 'Шаг глубже шторки добавления (← к шагу 1), над главной с серверами. Те же поля, что на desktop, и ссылка «Scan QR code» в шторку сканера; связь после скана и её сбои — в строке «QR».', w: '390px', h: '844px', r: '0px', frames: [
-      { id: 'AM24', label: 'Send to TV · адрес и код, ссылка «Scan QR code»', status: 'approved 2026-11-24 B-0473' }, { id: 'AM34', label: '«Scan QR code» из формы · ← к полям, камера запрещена', status: 'approved 2026-11-24 B-0473' }, { id: 'AM25', label: 'Send to TV · что отправить', status: 'approved 2026-11-18 B-0473' }, { id: 'AM31', label: 'Send to TV · ТВ без имени' }, { id: 'AM26', label: 'Send to TV · отправлено', status: 'approved 2026-11-18 B-0473' },
-      { id: 'AM29', label: 'Send to TV · набран неверный код', status: 'approved 2026-11-18 B-0473' },
+    { name: 'Mobile — Send to TV', size: '390 × 844', note: 'A step deeper than the add sheet (← back to step 1), over Home with servers. The same fields as on desktop, and a «Scan QR code» link into the scanner sheet; the link after a scan, and its failures, are in the «QR» row.', w: '390px', h: '844px', r: '0px', frames: [
+      { id: 'AM24', label: 'Send to TV · address and code, a «Scan QR code» link', status: 'approved 2026-11-24 B-0473' }, { id: 'AM34', label: '«Scan QR code» from the form · ← back to the fields, the camera denied', status: 'approved 2026-11-24 B-0473' }, { id: 'AM25', label: 'Send to TV · what to send', status: 'approved 2026-11-18 B-0473' }, { id: 'AM31', label: 'Send to TV · a TV with no name' }, { id: 'AM26', label: 'Send to TV · sent', status: 'approved 2026-11-18 B-0473' },
+      { id: 'AM29', label: 'Send to TV · a wrong code typed', status: 'approved 2026-11-18 B-0473' },
     ] },
-    { name: 'Mobile — QR', size: '390 × 844', note: 'Шторка «Scan QR code» — только на телефоне, открыта QR верхней панели над главной с серверами. Что она прочла, передаётся контейнеру назначения (шаг «QR · куда ведёт»): AM10, AM16, AM11, AM25, DM7.', w: '390px', h: '844px', r: '0px', frames: [
-      { id: 'AM8', label: 'QR · камера читает', status: 'approved 2026-11-24 B-0473' }, { id: 'AM32', label: 'QR · не код Glitch', status: 'approved 2026-11-24 B-0473' }, { id: 'AM33', label: 'QR · код ТВ, связь открывается', status: 'approved 2026-11-24 B-0473' }, { id: 'AM27', label: 'QR · код ТВ истёк', status: 'approved 2026-11-24 B-0473' }, { id: 'AM28', label: 'QR · ТВ не ответил', status: 'approved 2026-11-24 B-0473' },
-      { id: 'AM9', label: 'QR · нет доступа к камере', status: 'approved 2026-11-24 B-0473' }, { id: 'AM19', label: 'QR · камера недоступна', status: 'approved 2026-11-24 B-0473' },
+    { name: 'Mobile — QR', size: '390 × 844', note: 'The «Scan QR code» sheet is on the phone only, opened by the top bar’s QR over Home with servers. What it read is handed to the destination container (the step «QR · where»): AM10, AM16, AM11, AM25, DM7.', w: '390px', h: '844px', r: '0px', frames: [
+      { id: 'AM8', label: 'QR · the camera is reading', status: 'approved 2026-11-24 B-0473' }, { id: 'AM32', label: 'QR · not a Glitch code', status: 'approved 2026-11-24 B-0473' }, { id: 'AM33', label: 'QR · a TV code, the link is opening', status: 'approved 2026-11-24 B-0473' }, { id: 'AM27', label: 'QR · the TV’s code expired', status: 'approved 2026-11-24 B-0473' }, { id: 'AM28', label: 'QR · the TV did not answer', status: 'approved 2026-11-24 B-0473' },
+      { id: 'AM9', label: 'QR · no access to the camera', status: 'approved 2026-11-24 B-0473' }, { id: 'AM19', label: 'QR · the camera is unavailable', status: 'approved 2026-11-24 B-0473' },
     ] },
-    { name: 'Mobile — ссылки и детали', size: '390 × 844', note: 'Всё — в шторке F6 без ×, до 675; длинное содержимое прокручивается под затуханием.', w: '390px', h: '844px', r: '0px', frames: [
-      { id: 'AM10', label: 'Ссылка извне · подписка' },
-      { id: 'AM16', label: 'Ссылка извне · один сервер' }, { id: 'AM20', label: 'Ссылка извне · подписка по http' }, { id: 'AM17', label: 'Ссылка извне · шаг 3, адрес скрыт' },
-      { id: 'AM11', label: 'Ссылка на маршрутизацию · имя группы' }, { id: 'AM12', label: 'Шаг 4 · детали подписки' },
-      { id: 'AM13', label: 'Меню провайдера · Details' }, { id: 'AM14', label: 'Детали из меню · выбор TLS fingerprint' }, { id: 'AM21', label: 'Перенос подписки · подтверждение' }, { id: 'AM22', label: 'Перенос подписки · локальный адрес, отказ' }, { id: 'AM23', label: 'Перенос подписки · пришёл по http' },
+    { name: 'Mobile — links and details', size: '390 × 844', note: 'Everything is in a sheet F6 with no ×, up to 675; long content scrolls under a fade.', w: '390px', h: '844px', r: '0px', frames: [
+      { id: 'AM10', label: 'A link from outside · a subscription' },
+      { id: 'AM16', label: 'A link from outside · one server' }, { id: 'AM20', label: 'A link from outside · a subscription over http' }, { id: 'AM17', label: 'A link from outside · step 3, the address hidden' },
+      { id: 'AM11', label: 'A Routing link · the group’s name' }, { id: 'AM12', label: 'Step 4 · the subscription’s details' },
+      { id: 'AM13', label: 'The provider’s menu · Details' }, { id: 'AM14', label: 'Details from the menu · choosing a TLS fingerprint' }, { id: 'AM21', label: 'Moving the subscription · confirmation' }, { id: 'AM22', label: 'Moving the subscription · a local address, refused' }, { id: 'AM23', label: 'Moving the subscription · it arrived over http' },
     ] },
   ],
 };

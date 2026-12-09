@@ -1,23 +1,23 @@
-// Area: shell | Cross-platform app — flow W, the window and the tray on Windows («Окно и трей», B-0147, approved 2026-12-05, q113): the step
+// Area: shell | Cross-platform app — flow W, the window and the tray on Windows («Window and tray», B-0147, approved 2026-12-05, q113): the step
 // rules, the frame labels and the rows of frames the views draw for it. The views read it from XP.flows;
-// the strings are the design's documentation, in Russian.
+// the strings are the design's documentation.
 
 const traySteps = [
-  { n: '1', name: 'Переключатели в Settings', rule: 'K49. Settings › General на desktop, simple и advanced: отдельный блок после вида приложения — «Minimize to tray on close» (download), включён по умолчанию, и «Launch at sign-in» (power_settings_new), выключен; тоглеры F3, без описаний (NS22, страница прокручена к последним блокам, курсор над вторым). Запуск с системой стартует приложение в трей, без окна, и само оно не подключается. Строки — черновики до копирайтера.' },
-  { n: '2', name: 'Закрытие окна', rule: 'Переключатель включён — × прячет окно, VPN работает дальше, значок остаётся в трее. В первый раз Windows показывает одно уведомление «Still running in the tray» с «Quit from the tray icon’s menu.» (WS4) — один раз на установку: × по умолчанию прячет, а Windows 11 убирает новый значок в переполнение за ^. Выключен — × выходит, как Quit.' },
-  { n: '3', name: 'Значок', rule: 'Голова приложения 16 в цвете панели задач: не подключено — один цвет; подключается — кольцо warning-mark справа внизу (WS3); подключено — четверти логотипа (WS1); ошибка — точка danger-fg. Левый клик открывает окно и выводит его вперёд. Под курсором — подсказка «Glitch» и строка статуса (WS3).' },
-  { n: '4', name: 'Меню', rule: 'Правый клик — меню Windows по месту курсора: статус серым («Connected to <сервер>», «Not connected», «Connecting to <сервер>…», «Connection failed»), черта, Disconnect или Connect, Show window, черта, «Quit Glitch» (WS1 — подключено, WS2 — нет). Disconnect при подключении отменяет попытку; нет серверов — Connect серым. Пункт выполняется, меню закрывается; клик мимо и Esc закрывают без действия.' },
-  { n: '5', name: 'Выход', rule: '«Quit Glitch» (и × при выключенном переключателе) закрывает приложение и всегда останавливает туннель: на Windows VPN не работает без приложения; процесс, умерший без выхода, тоже не оставляет туннеля — служба закрывает сессию, когда рвётся канал приложения (B-0147).' },
+  { n: '1', name: 'Toggles in Settings', rule: 'K49. Settings › General on desktop, simple and advanced: a separate block after the app’s appearance — «Minimize to tray on close» (download), on by default, and «Launch at sign-in» (power_settings_new), off; F3 toggles, no descriptions (NS22, the page scrolled to the last blocks, the cursor over the second). Launch at sign-in starts the app in the tray, with no window, and it does not connect by itself. The lines are drafts until the copywriter.' },
+  { n: '2', name: 'Closing the window', rule: 'The toggle on — × hides the window, the VPN keeps running, the icon stays in the tray. The first time, Windows shows one notification «Still running in the tray» with «Quit from the tray icon’s menu.» (WS4) — once per install: × hides by default, and Windows 11 puts a new icon in the overflow behind ^. Off — × quits, the same as Quit.' },
+  { n: '3', name: 'Icon', rule: 'The app’s head at 16 in the taskbar colour: not connected — one colour; connecting — a warning-mark ring at the bottom right (WS3); connected — the logo’s quarters (WS1); an error — a danger-fg dot. A left click opens the window and brings it forward. Under the cursor — the tooltip «Glitch» and the status line (WS3).' },
+  { n: '4', name: 'Menu', rule: 'A right click — the Windows menu at the cursor: the status in grey («Connected to <server>», «Not connected», «Connecting to <server>…», «Connection failed»), a divider, Disconnect or Connect, Show window, a divider, «Quit Glitch» (WS1 — connected, WS2 — not). Disconnect while connecting cancels the attempt; with no servers, Connect is grey. An item runs and the menu closes; a click outside and Esc close it with no action.' },
+  { n: '5', name: 'Quit', rule: '«Quit Glitch» (and × with the toggle off) closes the app and always stops the Connection: on Windows the VPN does not run without the app; a process that dies without quitting leaves no Connection either — the service closes the session when the app’s channel drops (B-0147).' },
 ];
-const trayLabels = { 1: 'Меню, подключено — курсор на Disconnect', 2: 'Меню, не подключено — курсор на Connect', 3: 'Подключается — подсказка под курсором', 4: 'Первое закрытие окна — уведомление Windows' };
+const trayLabels = { 1: 'Menu, connected — the cursor on Disconnect', 2: 'Menu, not connected — the cursor on Connect', 3: 'Connecting — the tooltip under the cursor', 4: 'The first close — a Windows notification' };
 const tray = {
   id: 'W',
-  name: 'Окно и трей',
-  short: 'Windows: × прячет окно в трей или выходит, запуск с системой; значок трея в четырёх состояниях, подсказка, меню по правому клику, уведомление первого закрытия.',
-  note: 'Только Windows (B-0147, B-0042, B-0148). Пока приложение запущено, его значок стоит в трее; левый клик открывает окно, правый — меню Windows со статусом, Connect или Disconnect, Show window и Quit. Выход всегда останавливает туннель. Кадры — правый край панели задач Windows 11 с часами; значки других приложений — нейтральные плашки; меню, подсказку и уведомление рисует Windows, они нарисованы по её геометрии на токенах темы. Переключатели — в потоке N: NS22.',
+  name: 'Window and tray',
+  short: 'Windows: × hides the window in the tray or quits, launch at sign-in; the tray icon in four states, a tooltip, a right-click menu, the first-close notification.',
+  note: 'Windows only (B-0147, B-0042, B-0148). While the app is running, its icon sits in the tray; a left click opens the window, a right click — the Windows menu with the status, Connect or Disconnect, Show window and Quit. Quitting always stops the Connection. The frames are the right end of the Windows 11 taskbar with the clock; other apps’ icons are neutral tiles; Windows draws the menu, the tooltip and the notification, drawn to its geometry on the theme’s tokens. The toggles are in flow N: NS22.',
   steps: traySteps,
   rows: [
-    { name: 'Windows · панель задач', size: '560 × 280', note: 'Угол рабочего стола: обои (bg), панель задач 48 (surface), справа ^, два чужих значка, значок Glitch, часы.', w: '560px', h: '280px', r: '8px', frames: [1, 2, 3, 4].map((n) => ({ id: 'WS' + n, label: trayLabels[n], status: 'approved 2026-12-05 B-0147' })) },
+    { name: 'Windows · taskbar', size: '560 × 280', note: 'A corner of the desktop: wallpaper (bg), the taskbar 48 (surface), ^ on the right, two other icons, the Glitch icon, the clock.', w: '560px', h: '280px', r: '8px', frames: [1, 2, 3, 4].map((n) => ({ id: 'WS' + n, label: trayLabels[n], status: 'approved 2026-12-05 B-0147' })) },
   ],
 };
 

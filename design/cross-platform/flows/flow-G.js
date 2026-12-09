@@ -1,40 +1,40 @@
-// Area: settings | Cross-platform app — flow G, Start automatically («Автозапуск», B-0672): the step rules, the frame labels
+// Area: settings | Cross-platform app — flow G, Start automatically («Autostart», B-0672): the step rules, the frame labels
 // and the rows of frames the views draw for it. The views read it from XP.flows; the strings are the design's
-// documentation, in Russian.
+// documentation.
 
 const autostartSteps = [
-  { n: '1', name: 'Переключатель', rule: 'K51, GM1, GB1, TV158. «Start automatically» — свой блок F19 в CONNECTION между блоком режима и блоком подключения, в обеих глубинах; выключен по умолчанию. Описание одной строкой — запуск системой, одно на всех устройствах: приложение стартует при включении устройства (на Windows при входе, K49); обновление в приложении считается таким запуском (q127). На TV — строка простого списка после режима, OK переключает на месте. Над ним в том же блоке — Connect on launch (B-0474), выключен, без разрешений. Только Start automatically — запуск системой возвращает туннель, если он был поднят; только Connect on launch — подключает, когда приложение открыл пользователь; оба — подключают при каждом запуске, даже если VPN был выключен. Исключения: сервер не выбран, пользователь отключился сам в этом сеансе.' },
-  { n: '2', name: 'Что ему нужно', rule: 'K51, GM2, GM3, GB1, TV159. Только пока включён: под ним по строке на разрешение, состояние читается из системы при каждом возврате в приложение. Телефон и планшет — VPN connection, Battery usage, Notifications, на Xiaomi (MIUI, HyperOS) ещё Autostart; TV — только VPN connection. Разрешено — факт в muted-fg, не цель. Нет или не прочитать — warning-fg и ↗: строка ведёт туда, где это даётся (диалог Android, страница уведомлений приложения, страница Autostart MIUI).' },
-  { n: '3', name: 'Окно обновления', rule: 'K51, K47, GM4, GM5, TV160, TV161. На шаге Install при поднятом туннеле строка над кнопками: включён и всё разрешено — строка K47 «reconnects by itself»; иначе — «Open the app to reconnect» и путь к настройке: на телефоне и планшете ссылка F1 с её именем, на TV — путь строкой code-s. Без туннеля, при обоих включённых и всём данном — «The VPN connects by itself after the install.» (GM7); иначе без туннеля строки нет, как в K47.' },
-  { n: '4', name: 'Настройка найдена', rule: 'K51, GM6. Ссылка из окна открывает Settings на CONNECTION: строка переключателя — F19 found, accent-bg-blue 2 с, затем тает (как K50).' },
+  { n: '1', name: 'The switch', rule: 'K51, GM1, GB1, TV158. «Start automatically» is its own F19 block in CONNECTION, between the mode block and the connection block, at both depths; off by default. The description is one line, the same on every device — a start by the system: the app starts when the device turns on (on Windows, at sign-in, K49); an update inside the app counts as that start (q127). On TV it is a plain list row after the mode, and OK toggles it in place. Above it, in the same block, is Connect on launch (B-0474), off, with no permissions. Start automatically alone: a start by the system brings the tunnel back if it was up. Connect on launch alone: it connects when the user opened the app. Both: they connect on every start, even if the VPN was off. Exceptions: no server is chosen, or the user disconnected in this session.' },
+  { n: '2', name: 'What it needs', rule: 'K51, GM2, GM3, GB1, TV159. Only while it is on: one row under it per permission, the state read from the system every time the app is opened again. Phone and tablet — VPN connection, Battery usage, Notifications, and on Xiaomi (MIUI, HyperOS) also Autostart; TV — VPN connection only. Granted is a fact in muted-fg, not a target. Missing, or not readable — warning-fg and ↗: the row leads to where it is granted (the Android dialog, the app\'s notification page, the MIUI Autostart page).' },
+  { n: '3', name: 'The update window', rule: 'K51, K47, GM4, GM5, TV160, TV161. On the Install step, with the tunnel up, a line above the buttons: on, and everything granted — the K47 line «reconnects by itself»; otherwise «Open the app to reconnect» and a way to the setting: on the phone and the tablet an F1 link with its name, on TV the path as a code-s line. With no tunnel, when both are on and everything is granted — «The VPN connects by itself after the install.» (GM7); otherwise, with no tunnel, there is no line, as in K47.' },
+  { n: '4', name: 'The setting found', rule: 'K51, GM6. The link from the window opens Settings on CONNECTION: the switch\'s row is F19 found, accent-bg-blue for 2 s, then it fades (as K50).' },
 ];
 
 const autostartLabels = {
-  GM1: 'Settings, Standard — свой блок под режимом: Connect on launch и Start automatically, оба выключены',
-  GM2: 'Оба включены — под Start automatically три разрешения, все даны',
-  GM3: 'Включён, Xiaomi — батарея Optimized и Autostart MIUI не прочитать: warning-fg и ↗',
-  GM4: 'Окно обновления, Install, туннель поднят — включён и всё дано: подключится сам (строка K47)',
-  GM5: 'Окно обновления, Install — выключен или чего-то нет: Open the app to reconnect и ссылка Start automatically',
-  GM7: 'Окно обновления, Install, туннель не поднят — оба включены и всё дано: подключится после установки',
-  GM6: 'После ссылки — Settings на CONNECTION, строка переключателя найдена (F19 found)',
-  GB1: 'Планшет — Settings › Connection: блок режима, Start automatically включён на Xiaomi, блок подключения',
-  TV158: 'TV — Settings › Connection, после режима Connect on launch и Start automatically, оба выключены, D-pad на Start automatically',
-  TV159: 'TV — оба включены, согласие VPN забрало другое приложение: строка с отступом, D-pad на ней, OK — диалог Android',
-  TV160: 'TV — экран обновления, Install, туннель поднят, не готов: строка и путь к настройке',
-  TV161: 'TV — экран обновления, Install, туннель поднят, включён и всё дано: подключится сам',
+  GM1: 'Settings, Standard — its own block under the mode: Connect on launch and Start automatically, both off',
+  GM2: 'Both on — under Start automatically, three permissions, all granted',
+  GM3: 'On, Xiaomi — battery Optimized, and the MIUI Autostart cannot be read: warning-fg and ↗',
+  GM4: 'The update window, Install, the tunnel up — on and everything granted: it reconnects by itself (the K47 line)',
+  GM5: 'The update window, Install — off, or something missing: Open the app to reconnect, and the Start automatically link',
+  GM7: 'The update window, Install, the tunnel not up — both on and everything granted: it connects after the install',
+  GM6: 'After the link — Settings on CONNECTION, the switch\'s row found (F19 found)',
+  GB1: 'Tablet — Settings › Connection: the mode block, Start automatically on, on Xiaomi, and the connection block',
+  TV158: 'TV — Settings › Connection, after the mode: Connect on launch and Start automatically, both off, the D-pad on Start automatically',
+  TV159: 'TV — both on, another app took the VPN consent: an indented row, the D-pad on it, OK opens the Android dialog',
+  TV160: 'TV — the update screen, Install, the tunnel up, not ready: the line, and the path to the setting',
+  TV161: 'TV — the update screen, Install, the tunnel up, on and everything granted: it reconnects by itself',
 };
 
 const autostartFrame = (id) => ({ id, label: autostartLabels[id], status: 'approved 2026-12-07 B-0672' });
 
 XP.flows.G = {
   id: 'G',
-  name: 'Автозапуск',
-  short: 'Переключатель «Start automatically» в Settings › Connection, выключен по умолчанию: когда включён и система дала всё нужное, приложение стартует вместе с системой — при включении устройства, на Windows при входе — и возвращает туннель; обновление в приложении считается таким запуском. Что нужно и его состояние под переключателем; две строки окна обновления — телефон, планшет, TV.',
-  note: 'B-0672: решение человека 2026-12-07 (q126) — автозапуск настройкой, выключен по умолчанию; окно обновления обещает переподключение, только когда он включён и разрешения правда даны. Рисунок — предложение. Решения и отвергнутое — в правилах K51.',
+  name: 'Autostart',
+  short: 'The «Start automatically» switch in Settings › Connection, off by default: when it is on and the system has granted everything it needs, the app starts with the system — when the device turns on, and on Windows at sign-in — and brings the tunnel back; an update inside the app counts as that start. What it needs, and the state, sit under the switch; two lines in the update window — phone, tablet, TV.',
+  note: 'B-0672: the person\'s decision of 2026-12-07 (q126) — autostart is a setting, off by default; the update window promises a reconnect only when it is on and the permissions really are granted. The drawing is a proposal. The decisions and what was rejected are in the K51 rules.',
   steps: autostartSteps,
   rows: [
-    { name: 'Телефон', size: '390 × 844', note: 'K51, K15, K47.', w: '390px', h: '844px', r: '24px', frames: ['GM1', 'GM2', 'GM3', 'GM4', 'GM5', 'GM6', 'GM7'].map(autostartFrame) },
-    { name: 'Планшет', size: '1280 × 800', note: 'K51, K36.', w: '1280px', h: '800px', r: '16px', frames: ['GB1'].map(autostartFrame) },
+    { name: 'Phone', size: '390 × 844', note: 'K51, K15, K47.', w: '390px', h: '844px', r: '24px', frames: ['GM1', 'GM2', 'GM3', 'GM4', 'GM5', 'GM6', 'GM7'].map(autostartFrame) },
+    { name: 'Tablet', size: '1280 × 800', note: 'K51, K36.', w: '1280px', h: '800px', r: '16px', frames: ['GB1'].map(autostartFrame) },
     { name: 'Android TV', size: '960 × 540', note: 'K51, K35, K47.', w: '960px', h: '540px', r: '16px', frames: ['TV158', 'TV159', 'TV160', 'TV161'].map(autostartFrame) },
   ],
 };
