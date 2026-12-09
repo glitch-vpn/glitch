@@ -199,9 +199,10 @@ the whole suite on Ubuntu and the goldens on Windows. A failure is fixed on the 
 again. A golden CI reports moved is redrawn by that pull request's own builder, who looks at every
 image it redraws (the `goldens` skill). No whole suite and no golden pass run on this machine.
 
-Once CI is green, the coordinator merges with `gh pr merge --rebase`. Branch protection on `main`
-requires that pull request and the two CI jobs (`docs/map/release.md`, *Branch protection*). Several
-pull requests can be open at once. One that conflicts after another merged is rebased onto
+Once CI is green, the coordinator puts it in the merge queue with `gh pr merge --rebase`; the queue runs
+the two jobs on the pull request rebased onto `main` with those ahead of it, then merges. Branch protection
+on `main` requires that pull request and the two CI jobs (`docs/map/release.md`, *Branch protection*).
+Several pull requests can be open at once. One the queue drops, or that conflicts after another merged, is rebased onto
 `origin/main` and pushed again (`merge-parallel-work`). After the pull request merges, bring `oss` onto
 `origin/main` with `git pull --rebase` (a rebase merge gives the commits new hashes), and remove the
 worktree with `cmd /c rd /s /q "\\?\<path>"` and its branch (`merge-parallel-work`, *A worktree that will not

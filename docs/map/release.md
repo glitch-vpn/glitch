@@ -143,7 +143,10 @@ gh api --method PATCH repos/glitch-vpn/glitch \
 
 One ruleset on `main` requires the CI jobs `Analyze and test` and `Goldens`,
 a linear history, and no force-push and no deletion. A pull request is required and needs no
-approving review, so the checks alone let it merge, rebased onto `main` with `gh pr merge --rebase`.
+approving review, so the checks alone let it merge. A green pull request enters the merge queue
+(`gh pr merge --rebase`), which rebases it onto `main` with the pull requests ahead of it and runs the
+two jobs on that group (`merge_group` in `ci.yml`) before `main` moves; a pull request that no longer
+rebases cleanly leaves the queue and is rebased by hand (the person, 2026-12-09).
 
 ```sh
 gh api --method POST repos/glitch-vpn/glitch/rulesets --input - <<'EOF'
@@ -171,7 +174,7 @@ gh api --method POST repos/glitch-vpn/glitch/rulesets --input - <<'EOF'
     {
       "type": "required_status_checks",
       "parameters": {
-        "strict_required_status_checks_policy": true,
+        "strict_required_status_checks_policy": false,
         "required_status_checks": [
           {"context": "Analyze and test"},
           {"context": "Goldens"}
@@ -180,7 +183,19 @@ gh api --method POST repos/glitch-vpn/glitch/rulesets --input - <<'EOF'
     },
     {"type": "required_linear_history"},
     {"type": "non_fast_forward"},
-    {"type": "deletion"}
+    {"type": "deletion"},
+    {
+      "type": "merge_queue",
+      "parameters": {
+        "merge_method": "REBASE",
+        "grouping_strategy": "ALLGREEN",
+        "max_entries_to_build": 5,
+        "min_entries_to_merge": 1,
+        "max_entries_to_merge": 5,
+        "min_entries_to_merge_wait_minutes": 0,
+        "check_response_timeout_minutes": 60
+      }
+    }
   ]
 }
 EOF

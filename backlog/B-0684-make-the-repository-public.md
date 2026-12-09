@@ -206,3 +206,11 @@ the person's to upload: GitHub has no API for it; the picture is exported from K
 ## Done
 Public on 2026-12-09 with the ruleset on. The old private repository `glitch-vpn/glitch-client` stays as the backup
 until it is archived.
+
+## Decision, 2026-12-09 (the person, the merge queue)
+Pull requests reach `main` through GitHub's merge queue, CI running on its merge groups.
+Weighed: right; with every pull request closing its card on the board, the strict up-to-date rule made each merge stale
+the others and cost another run of CI apiece, serially; the queue keeps the same guarantee — `main` moves only on checks
+run against it with the pull requests ahead — without the wait, which is how projects with several open pull requests
+merge. What it changes: `ci.yml` runs on `merge_group`, the ruleset gains the queue, and a pull request whose board edit
+no longer rebases cleanly leaves the queue and is rebased by hand.
