@@ -48,7 +48,7 @@ String? automaticDecline({
   return null;
 }
 
-String connectFailedReason(Object failure) =>
+String connectFailedReason(ConnectFailure failure) =>
     'the connect failed: ${failure.runtimeType}';
 
 /// One automatic connect at a time. A system start and a launch can both

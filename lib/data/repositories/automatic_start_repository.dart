@@ -12,22 +12,29 @@ import 'store_failure.dart';
 
 /// One automatic start as the log reads it. [reason] is null when [connected].
 class AutomaticStart {
-  const AutomaticStart({
+  const AutomaticStart.connected({required this.at, required this.trigger})
+    : connected = true,
+      reason = null;
+
+  const AutomaticStart.declined({
     required this.at,
     required this.trigger,
-    required this.connected,
-    this.reason,
-  });
+    required String this.reason,
+  }) : connected = false;
 
   final DateTime at;
   final AutomaticStartTrigger trigger;
   final bool connected;
   final String? reason;
 
-  String get message =>
-      connected
-          ? 'connected by itself: ${trigger.phrase}'
-          : 'did not connect by itself (${trigger.phrase}): $reason';
+  String get message {
+    if (connected) return 'connected by itself: ${trigger.phrase}';
+    final why = reason;
+    if (why == null || why.isEmpty) {
+      return 'did not connect by itself (${trigger.phrase})';
+    }
+    return 'did not connect by itself (${trigger.phrase}): $why';
+  }
 }
 
 /// The last [AutomaticStarts.kept] automatic starts. Both the interface and a
@@ -84,10 +91,15 @@ class AutomaticStartRepository {
     return const Ok(null);
   });
 
-  AutomaticStart _start(AutomaticStartRow row) => AutomaticStart(
-    at: DateTime.fromMillisecondsSinceEpoch(row.at, isUtc: true),
-    trigger: row.trigger,
-    connected: row.connected,
-    reason: row.reason,
-  );
+  AutomaticStart _start(AutomaticStartRow row) {
+    final at = DateTime.fromMillisecondsSinceEpoch(row.at, isUtc: true);
+    if (row.connected) {
+      return AutomaticStart.connected(at: at, trigger: row.trigger);
+    }
+    return AutomaticStart.declined(
+      at: at,
+      trigger: row.trigger,
+      reason: row.reason ?? '',
+    );
+  }
 }

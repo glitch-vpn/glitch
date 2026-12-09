@@ -52,6 +52,22 @@ void main() {
     );
   });
 
+  test('a decline stored without a reason does not say null', () async {
+    await db
+        .into(db.automaticStarts)
+        .insert(
+          AutomaticStartsCompanion.insert(
+            at: now.millisecondsSinceEpoch,
+            trigger: AutomaticStartTrigger.boot,
+            connected: false,
+          ),
+        );
+
+    final row = (await starts()).single;
+    expect(row.connected, isFalse);
+    expect(row.message, 'did not connect by itself (boot)');
+  });
+
   test('keeps the newest 20', () async {
     for (var index = 0; index < AutomaticStarts.kept + 1; index++) {
       now = DateTime.utc(2026, 12, 8, 21, 36, index);
