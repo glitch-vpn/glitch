@@ -44,3 +44,12 @@ Weighed (the person, 2026-12-09, «в виртуалке kill switch, трей, 
 lock a machine out, a reboot and a machine without the service are exactly what the host must not be used for, and a
 reverted checkpoint gives every walk the same clean start. What it costs: one elevated command from the contributor,
 a 6 GB download, a disk on the data drive and 4 GB of memory while a walk runs.
+
+## Decision, 2026-12-09 (the person, tags after the walk)
+«Не тегируем ядро и плагин пока не убедишься что работает»: a core or plugin change is reviewed, pushed to its `main`
+and green in CI, then walked on a local build of the app, here or on a device; only then is a release tagged and the
+pin bumped, once for every change that waited. AGENTS.md's hard rule on the pinned core says so.
+Weighed: right; a tag is a release the app pins, and tagging before the walk released B-0682 before its device walk and
+cost a tag per change; the `task` skill's §8a already asked for the walk first, but the hard rule listed the chain
+without it. What it changes: B-0694, B-0147's service stop and B-0179 gather on the core's `main` and leave together
+after their walk in this machine.
