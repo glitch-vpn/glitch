@@ -15,7 +15,6 @@ Streams:
 
 ## Next
 - [B-0697](backlog/B-0697-windows-vm-for-walks.md) `repo` `platform` A Windows virtual machine for the walks the host must not take (the person)
-- [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
@@ -162,6 +161,7 @@ Streams:
 
 ## Done
 
+- [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
 - [B-0696](backlog/B-0696-exit-country-after-editing-connected-server.md) `vpn` `data` An edited server can take the old exit's country
 - [B-0695](backlog/B-0695-device-link-flush-hangs-after-reset.md) `data` A transfer whose peer resets waits for its deadline
 - [B-0684](backlog/B-0684-make-the-repository-public.md) `repo` `release` Make the app's repository public, before v1 (the person)
