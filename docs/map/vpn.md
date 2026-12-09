@@ -280,8 +280,12 @@ service also follows the network beneath the tunnel while it holds one (plugin v
 that is not a VPN, since from Android 9 the default-network callback hands a VPN app its own VPN. It names
 that network as the VPN's underlying one on every change, and about 1 s after it becomes a different
 network it calls the same reset through JNI; a gRPC connection left on mobile data when Wi-Fi returns
-would otherwise stay silent until the liveness reset. The app adds nothing to either; Home says
-«Reconnecting» while the link reads down (`linkLostProvider`).
+would otherwise stay silent until the liveness reset. Each reset writes one Info line to the log with its reason —
+the network beneath changed, or the link read down and when the next one runs — and each settled change of that
+network one naming its transport (Wi-Fi, mobile data, Ethernet), also when a server switch cancels the reset
+(core v0.2.44, plugin v0.2.48, B-0682); Android's network id and a reset deferred or cancelled are Debug, and no
+SSID, address or operator is named. The app adds nothing to either; Home says «Reconnecting» while the link reads
+down (`linkLostProvider`).
 
 ### IPv6 through an exit without it
 
