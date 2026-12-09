@@ -222,6 +222,18 @@
       "verb": "Durdur"
     }
   },
+  "editConfig": {
+    "title": "Yapılandırmayı düzenle",
+    "severalServers": {
+      "other": "$n sunucu bulundu, birini bırakın"
+    },
+    "duplicate": "Zaten @:serverSelection.myOwnServers içinde",
+    "discard": {
+      "title": "Değişiklikler silinsin mi?",
+      "body": "Sunucu mevcut yapılandırmasını korur.",
+      "verb": "Sil"
+    }
+  },
   "configImport": {
     "unsupportedScheme": "\"$scheme\" şeması desteklenmiyor",
     "notAConfigLink": "Bu bir yapılandırma bağlantısı değil",
@@ -277,7 +289,8 @@
     "serverMenu": {
       "addFavourite": "Favorilere ekle",
       "removeFavourite": "Favorilerden kaldır",
-      "checkPing": "Ping'i ölç"
+      "checkPing": "Ping'i ölç",
+      "editConfig": "Yapılandırmayı düzenle"
     },
     "update": "Güncelle",
     "myOwnServers": "Kendi sunucularım",

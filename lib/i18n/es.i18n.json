@@ -224,6 +224,19 @@
       "verb": "Detener"
     }
   },
+  "editConfig": {
+    "title": "Editar configuración",
+    "severalServers": {
+      "one": "$n servidor encontrado, deja uno",
+      "other": "$n servidores encontrados, deja uno"
+    },
+    "duplicate": "Ya está en @:serverSelection.myOwnServers",
+    "discard": {
+      "title": "¿Descartar los cambios?",
+      "body": "El servidor conserva su configuración.",
+      "verb": "Descartar"
+    }
+  },
   "configImport": {
     "unsupportedScheme": "Esquema \"$scheme\" no admitido",
     "notAConfigLink": "Esto no es un enlace de configuración",
@@ -280,7 +293,8 @@
     "serverMenu": {
       "addFavourite": "Añadir a favoritos",
       "removeFavourite": "Quitar de favoritos",
-      "checkPing": "Medir ping"
+      "checkPing": "Medir ping",
+      "editConfig": "Editar configuración"
     },
     "update": "Actualizar",
     "myOwnServers": "Mis servidores",

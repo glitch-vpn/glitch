@@ -52,6 +52,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$record$tr record = _Translations$record$tr._(_root);
 	@override late final _Translations$home$tr home = _Translations$home$tr._(_root);
 	@override late final _Translations$addConfig$tr addConfig = _Translations$addConfig$tr._(_root);
+	@override late final _Translations$editConfig$tr editConfig = _Translations$editConfig$tr._(_root);
 	@override late final _Translations$configImport$tr configImport = _Translations$configImport$tr._(_root);
 	@override late final _Translations$storeFailure$tr storeFailure = _Translations$storeFailure$tr._(_root);
 	@override late final _Translations$providerGroup$tr providerGroup = _Translations$providerGroup$tr._(_root);
@@ -315,6 +316,21 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$tr failure = _Translations$addConfig$failure$tr._(_root);
 	@override late final _Translations$addConfig$exitFailed$tr exitFailed = _Translations$addConfig$exitFailed$tr._(_root);
 	@override late final _Translations$addConfig$exit$tr exit = _Translations$addConfig$exit$tr._(_root);
+}
+
+// Path: editConfig
+class _Translations$editConfig$tr extends Translations$editConfig$en {
+	_Translations$editConfig$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yapılandırmayı düzenle';
+	@override String severalServers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} sunucu bulundu, birini bırakın',
+	);
+	@override String get duplicate => 'Zaten ${_root.serverSelection.myOwnServers} içinde';
+	@override late final _Translations$editConfig$discard$tr discard = _Translations$editConfig$discard$tr._(_root);
 }
 
 // Path: configImport
@@ -1101,6 +1117,18 @@ class _Translations$addConfig$exit$tr extends Translations$addConfig$exit$en {
 	@override String get verb => 'Durdur';
 }
 
+// Path: editConfig.discard
+class _Translations$editConfig$discard$tr extends Translations$editConfig$discard$en {
+	_Translations$editConfig$discard$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Değişiklikler silinsin mi?';
+	@override String get body => 'Sunucu mevcut yapılandırmasını korur.';
+	@override String get verb => 'Sil';
+}
+
 // Path: serverSelection.serverMenu
 class _Translations$serverSelection$serverMenu$tr extends Translations$serverSelection$serverMenu$en {
 	_Translations$serverSelection$serverMenu$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1111,6 +1139,7 @@ class _Translations$serverSelection$serverMenu$tr extends Translations$serverSel
 	@override String get addFavourite => 'Favorilere ekle';
 	@override String get removeFavourite => 'Favorilerden kaldır';
 	@override String get checkPing => 'Ping\'i ölç';
+	@override String get editConfig => 'Yapılandırmayı düzenle';
 }
 
 // Path: serverSelection.search
@@ -2608,6 +2637,12 @@ extension on TranslationsTr {
 			'addConfig.exit.title' => 'Ekleme durdurulsun mu?',
 			'addConfig.exit.body' => 'Hiçbir şey kaydedilmeyecek.',
 			'addConfig.exit.verb' => 'Durdur',
+			'editConfig.title' => 'Yapılandırmayı düzenle',
+			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu bulundu, birini bırakın', ), 
+			'editConfig.duplicate' => 'Zaten ${_root.serverSelection.myOwnServers} içinde',
+			'editConfig.discard.title' => 'Değişiklikler silinsin mi?',
+			'editConfig.discard.body' => 'Sunucu mevcut yapılandırmasını korur.',
+			'editConfig.discard.verb' => 'Sil',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',
@@ -2652,6 +2687,7 @@ extension on TranslationsTr {
 			'serverSelection.serverMenu.addFavourite' => 'Favorilere ekle',
 			'serverSelection.serverMenu.removeFavourite' => 'Favorilerden kaldır',
 			'serverSelection.serverMenu.checkPing' => 'Ping\'i ölç',
+			'serverSelection.serverMenu.editConfig' => 'Yapılandırmayı düzenle',
 			'serverSelection.update' => 'Güncelle',
 			'serverSelection.myOwnServers' => 'Kendi sunucularım',
 			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
@@ -2948,6 +2984,8 @@ extension on TranslationsTr {
 			'settings.tab.about' => 'Hakkında',
 			'settings.aboutSection' => 'Hakkında',
 			'settings.engine.title' => 'Motor',
+			_ => null,
+		} ?? switch (path) {
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
 			'settings.mimic.title' => 'Uygulama olarak gizle',
@@ -2955,8 +2993,6 @@ extension on TranslationsTr {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
-			_ => null,
-		} ?? switch (path) {
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Şuna geçilsin mi: ${identity}?',
 			'settings.mimic.confirm.body' => 'Uygulama kapanır. VPN açık kalır.',
 			'settings.mimic.confirm.action' => 'Geç',

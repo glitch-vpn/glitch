@@ -222,6 +222,18 @@
       "verb": "停止"
     }
   },
+  "editConfig": {
+    "title": "编辑配置",
+    "severalServers": {
+      "other": "找到 $n 台服务器，请只保留一台"
+    },
+    "duplicate": "已在“@:serverSelection.myOwnServers”中",
+    "discard": {
+      "title": "放弃更改？",
+      "body": "服务器将保留原有配置。",
+      "verb": "放弃"
+    }
+  },
   "configImport": {
     "unsupportedScheme": "不支持的协议 \"$scheme\"",
     "notAConfigLink": "这不是配置链接",
@@ -277,7 +289,8 @@
     "serverMenu": {
       "addFavourite": "添加到收藏",
       "removeFavourite": "从收藏中移除",
-      "checkPing": "测试延迟"
+      "checkPing": "测试延迟",
+      "editConfig": "编辑配置"
     },
     "update": "更新",
     "myOwnServers": "我的服务器",

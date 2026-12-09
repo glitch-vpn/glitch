@@ -52,6 +52,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$record$zh record = _Translations$record$zh._(_root);
 	@override late final _Translations$home$zh home = _Translations$home$zh._(_root);
 	@override late final _Translations$addConfig$zh addConfig = _Translations$addConfig$zh._(_root);
+	@override late final _Translations$editConfig$zh editConfig = _Translations$editConfig$zh._(_root);
 	@override late final _Translations$configImport$zh configImport = _Translations$configImport$zh._(_root);
 	@override late final _Translations$storeFailure$zh storeFailure = _Translations$storeFailure$zh._(_root);
 	@override late final _Translations$providerGroup$zh providerGroup = _Translations$providerGroup$zh._(_root);
@@ -315,6 +316,21 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$zh failure = _Translations$addConfig$failure$zh._(_root);
 	@override late final _Translations$addConfig$exitFailed$zh exitFailed = _Translations$addConfig$exitFailed$zh._(_root);
 	@override late final _Translations$addConfig$exit$zh exit = _Translations$addConfig$exit$zh._(_root);
+}
+
+// Path: editConfig
+class _Translations$editConfig$zh extends Translations$editConfig$en {
+	_Translations$editConfig$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '编辑配置';
+	@override String severalServers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '找到 ${n} 台服务器，请只保留一台',
+	);
+	@override String get duplicate => '已在“${_root.serverSelection.myOwnServers}”中';
+	@override late final _Translations$editConfig$discard$zh discard = _Translations$editConfig$discard$zh._(_root);
 }
 
 // Path: configImport
@@ -1101,6 +1117,18 @@ class _Translations$addConfig$exit$zh extends Translations$addConfig$exit$en {
 	@override String get verb => '停止';
 }
 
+// Path: editConfig.discard
+class _Translations$editConfig$discard$zh extends Translations$editConfig$discard$en {
+	_Translations$editConfig$discard$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '放弃更改？';
+	@override String get body => '服务器将保留原有配置。';
+	@override String get verb => '放弃';
+}
+
 // Path: serverSelection.serverMenu
 class _Translations$serverSelection$serverMenu$zh extends Translations$serverSelection$serverMenu$en {
 	_Translations$serverSelection$serverMenu$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1111,6 +1139,7 @@ class _Translations$serverSelection$serverMenu$zh extends Translations$serverSel
 	@override String get addFavourite => '添加到收藏';
 	@override String get removeFavourite => '从收藏中移除';
 	@override String get checkPing => '测试延迟';
+	@override String get editConfig => '编辑配置';
 }
 
 // Path: serverSelection.search
@@ -2607,6 +2636,12 @@ extension on TranslationsZh {
 			'addConfig.exit.title' => '停止添加？',
 			'addConfig.exit.body' => '不会保存任何内容。',
 			'addConfig.exit.verb' => '停止',
+			'editConfig.title' => '编辑配置',
+			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '找到 ${n} 台服务器，请只保留一台', ), 
+			'editConfig.duplicate' => '已在“${_root.serverSelection.myOwnServers}”中',
+			'editConfig.discard.title' => '放弃更改？',
+			'editConfig.discard.body' => '服务器将保留原有配置。',
+			'editConfig.discard.verb' => '放弃',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',
@@ -2651,6 +2686,7 @@ extension on TranslationsZh {
 			'serverSelection.serverMenu.addFavourite' => '添加到收藏',
 			'serverSelection.serverMenu.removeFavourite' => '从收藏中移除',
 			'serverSelection.serverMenu.checkPing' => '测试延迟',
+			'serverSelection.serverMenu.editConfig' => '编辑配置',
 			'serverSelection.update' => '更新',
 			'serverSelection.myOwnServers' => '我的服务器',
 			'serverSelection.chooseProvider' => '选择提供商',
@@ -2947,6 +2983,8 @@ extension on TranslationsZh {
 			'settings.tab.about' => '关于',
 			'settings.aboutSection' => '关于',
 			'settings.engine.title' => '引擎',
+			_ => null,
+		} ?? switch (path) {
 			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',
 			'settings.mimic.title' => '伪装成其他应用',
@@ -2954,8 +2992,6 @@ extension on TranslationsZh {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
-			_ => null,
-		} ?? switch (path) {
 			'settings.mimic.confirm.title' => ({required Object identity}) => '切换为 ${identity}？',
 			'settings.mimic.confirm.body' => '应用将关闭，VPN 保持开启。',
 			'settings.mimic.confirm.action' => '切换',

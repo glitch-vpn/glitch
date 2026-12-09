@@ -224,6 +224,19 @@
       "verb": "Stop"
     }
   },
+  "editConfig": {
+    "title": "Edit config",
+    "severalServers": {
+      "one": "$n server found, keep one",
+      "other": "$n servers found, keep one"
+    },
+    "duplicate": "Already in @:serverSelection.myOwnServers",
+    "discard": {
+      "title": "Discard changes?",
+      "body": "The server keeps its config.",
+      "verb": "Discard"
+    }
+  },
   "configImport": {
     "unsupportedScheme": "Unsupported scheme \"$scheme\"",
     "notAConfigLink": "Not a config link",
@@ -280,7 +293,8 @@
     "serverMenu": {
       "addFavourite": "Add to favourites",
       "removeFavourite": "Remove from favourites",
-      "checkPing": "Check ping"
+      "checkPing": "Check ping",
+      "editConfig": "Edit config"
     },
     "update": "Update",
     "myOwnServers": "My own servers",

@@ -56,6 +56,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$record$en record = Translations$record$en.internal(_root);
 	late final Translations$home$en home = Translations$home$en.internal(_root);
 	late final Translations$addConfig$en addConfig = Translations$addConfig$en.internal(_root);
+	late final Translations$editConfig$en editConfig = Translations$editConfig$en.internal(_root);
 	late final Translations$configImport$en configImport = Translations$configImport$en.internal(_root);
 	late final Translations$storeFailure$en storeFailure = Translations$storeFailure$en.internal(_root);
 	late final Translations$providerGroup$en providerGroup = Translations$providerGroup$en.internal(_root);
@@ -545,6 +546,29 @@ class Translations$addConfig$en {
 	late final Translations$addConfig$failure$en failure = Translations$addConfig$failure$en.internal(_root);
 	late final Translations$addConfig$exitFailed$en exitFailed = Translations$addConfig$exitFailed$en.internal(_root);
 	late final Translations$addConfig$exit$en exit = Translations$addConfig$exit$en.internal(_root);
+}
+
+// Path: editConfig
+class Translations$editConfig$en {
+	Translations$editConfig$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Edit config'
+	String get title => 'Edit config';
+
+	/// en: '(one) {$n server found, keep one} (other) {$n servers found, keep one}'
+	String severalServers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} server found, keep one',
+		other: '${n} servers found, keep one',
+	);
+
+	/// en: 'Already in My own servers'
+	String get duplicate => 'Already in ${_root.serverSelection.myOwnServers}';
+
+	late final Translations$editConfig$discard$en discard = Translations$editConfig$discard$en.internal(_root);
 }
 
 // Path: configImport
@@ -1987,6 +2011,24 @@ class Translations$addConfig$exit$en {
 	String get verb => 'Stop';
 }
 
+// Path: editConfig.discard
+class Translations$editConfig$discard$en {
+	Translations$editConfig$discard$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Discard changes?'
+	String get title => 'Discard changes?';
+
+	/// en: 'The server keeps its config.'
+	String get body => 'The server keeps its config.';
+
+	/// en: 'Discard'
+	String get verb => 'Discard';
+}
+
 // Path: serverSelection.serverMenu
 class Translations$serverSelection$serverMenu$en {
 	Translations$serverSelection$serverMenu$en.internal(this._root);
@@ -2003,6 +2045,9 @@ class Translations$serverSelection$serverMenu$en {
 
 	/// en: 'Check ping'
 	String get checkPing => 'Check ping';
+
+	/// en: 'Edit config'
+	String get editConfig => 'Edit config';
 }
 
 // Path: serverSelection.search
@@ -4323,6 +4368,12 @@ extension on Translations {
 			'addConfig.exit.title' => 'Stop adding?',
 			'addConfig.exit.body' => 'Nothing will be saved.',
 			'addConfig.exit.verb' => 'Stop',
+			'editConfig.title' => 'Edit config',
+			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server found, keep one', other: '${n} servers found, keep one', ), 
+			'editConfig.duplicate' => 'Already in ${_root.serverSelection.myOwnServers}',
+			'editConfig.discard.title' => 'Discard changes?',
+			'editConfig.discard.body' => 'The server keeps its config.',
+			'editConfig.discard.verb' => 'Discard',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',
@@ -4367,6 +4418,7 @@ extension on Translations {
 			'serverSelection.serverMenu.addFavourite' => 'Add to favourites',
 			'serverSelection.serverMenu.removeFavourite' => 'Remove from favourites',
 			'serverSelection.serverMenu.checkPing' => 'Check ping',
+			'serverSelection.serverMenu.editConfig' => 'Edit config',
 			'serverSelection.update' => 'Update',
 			'serverSelection.myOwnServers' => 'My own servers',
 			'serverSelection.chooseProvider' => 'Choose a provider',
@@ -4663,6 +4715,8 @@ extension on Translations {
 			'settings.tab.about' => 'About',
 			'settings.aboutSection' => 'About',
 			'settings.engine.title' => 'Engine',
+			_ => null,
+		} ?? switch (path) {
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',
 			'settings.mimic.title' => 'Disguise as app',
@@ -4670,8 +4724,6 @@ extension on Translations {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
-			_ => null,
-		} ?? switch (path) {
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Switch to ${identity}?',
 			'settings.mimic.confirm.body' => 'The app closes. The VPN stays on.',
 			'settings.mimic.confirm.action' => 'Switch',
