@@ -101,6 +101,7 @@ Set-Location <worktree>
   PowerShell preamble, fail, and every file write by Cursor's own tool is refused, so a builder stalls writing
   through the shell.
 - When the CLI updates itself during a run, the `.cmd` shim breaks for later runs; `cursor-agent.ps1` skips it.
+- Each run is its own background call of the shell tool, as above. Two runs started from one call through `Start-Process powershell -Command …` had every shell command refused («Rejected:», no reason), `python -I` included, and went on editing blind for hours (2026-12-09).
 
 When a Cursor model stalls, find what in the brief, the permissions or the launch tripped it and fix that, rather
 than taking the model off the work (the person, 2026-12-05).
