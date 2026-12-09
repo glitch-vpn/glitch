@@ -1,6 +1,6 @@
-// Area: settings | NS1–NS22, NP1–NP37 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS23, NP1–NP38 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the
-// licences. The window and page are system/settings-pages.jsx.
+// licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
 Object.assign(XP.screens, {
   NS8: () => (
@@ -298,6 +298,19 @@ Object.assign(XP.screens, {
   NP7: () => (
     <SettingsWindow advanced tab="about">
       <AboutPage />
+    </SettingsWindow>
+  ),
+
+  // The Telegram group (K20, B-0687, a proposal): About's last block holds «Telegram group» ↗ over Open-source
+  // licences ›; NS23 simple, NP38 advanced, the same tab.
+  NS23: () => (
+    <SettingsWindow tab="about">
+      <AboutPage community />
+    </SettingsWindow>
+  ),
+  NP38: () => (
+    <SettingsWindow advanced tab="about">
+      <AboutPage community />
     </SettingsWindow>
   ),
 

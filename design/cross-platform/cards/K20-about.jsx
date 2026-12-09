@@ -1,5 +1,5 @@
 // Area: settings | K20 · About: the versions with copying, the Support row that opens diagnostics, Receive from TV, the
-// open-source licences in their drawer and sheet. Its rules: K20-about.rules.md.
+// Telegram group's link (B-0687, a proposal), the open-source licences in their drawer and sheet. Its rules: K20-about.rules.md.
 
 // One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s
 // muted-fg on the label line, with copy at its right end as an F1 ghost icon-btn (28 on the desktop, 32 on
@@ -63,30 +63,61 @@ function ReceiveFromTvRow({ density, state }) {
   );
 }
 
+// The Telegram group's address (B-0687), https://t.me/glitch_vpn_client. The row hands it to the system, which opens
+// Telegram or the browser; the app never connects to it. A TV has no browser to hand it to, so there it is written
+// out without its scheme, as the licences' source is.
+const COMMUNITY_SHOWN = 't.me/glitch_vpn_client';
+
+// The app's own links, one F19 block, About's last (B-0687, a proposal): telegram, «Telegram group» and ↗ 12 — the
+// system opens the address, the row leaves the app — over the licences' row with › 12; 40 on the desktop, 48 on the
+// phone. Two link rows share one right edge, so they share a block; the licences stay last. `state` is the group row's.
+function AboutLinks({ density, state }) {
+  return (
+    <SettingsGroup>
+      <SettingsGroupRow density={density} icon="telegram" label="Telegram group" trail="external" state={state} />
+      <SettingsGroupRow density={density} icon="description" label="Open-source licences" trail="link" />
+    </SettingsGroup>
+  );
+}
+
+// The TV's row for the group (B-0687, a proposal): an F19 value row to read, with no focus — «Telegram group» over the
+// address in code-s strong-muted, for the phone's Telegram or browser — among About's versions, before the rows the
+// D-pad walks, so it never waits below the screen for a focus that cannot reach it.
+function CommunityAddressRow() {
+  return (
+    <SettingsGroupValueRow label="Telegram group">
+      <span style={{ ...T.codeS, color: 'var(--strong-muted)', ...TOKEN_WRAP }}>{COMMUNITY_SHOWN}</span>
+    </SettingsGroupValueRow>
+  );
+}
+
 // The desktop About tab: the versions, 24, the support row, 24, Receive from TV, 24, the licences' row, in the
 // page's column. `update`: K47's app update row, a block of its own first, 24 above the versions (approved 2026-12-04, B-0149).
-function AboutTab({ copied = null, update }) {
+// `community`: the links' block, the Telegram group over the licences, in the licences' place (B-0687, a proposal);
+// `communityState` the group row's state.
+function AboutTab({ copied = null, update, community = false, communityState }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {update}
       <VersionsList copied={copied} />
       <SupportRow />
       <ReceiveFromTvRow density="desktop" />
-      <LicencesRow density="desktop" />
+      {community ? <AboutLinks density="desktop" state={communityState} /> : <LicencesRow density="desktop" />}
     </div>
   );
 }
 
 // The phone's ABOUT section: the versions, then Support, Receive from TV and the licences' row, 24 apart, one F19
-// block each. `update`: K47's app update row, first (approved 2026-12-04, B-0149).
-function AboutPhone({ update }) {
+// block each. `update`: K47's app update row, first (approved 2026-12-04, B-0149). `community`: the links' block in
+// the licences' place (B-0687, a proposal).
+function AboutPhone({ update, community = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {update}
       <VersionsList />
       <SupportRow form="phone" />
       <ReceiveFromTvRow />
-      <LicencesRow />
+      {community ? <AboutLinks /> : <LicencesRow />}
     </div>
   );
 }
@@ -295,6 +326,12 @@ XP.specs.K20 = () => (
       <Specimen caption="ABOUT · phone — the versions, Support and Open-source licences, F19 groups">
         {stageFor(PHONE_COLUMN + 32, <AboutPhone />)}
       </Specimen>
+      <Specimen caption="B-0687, a proposal · the links' block, desktop: Telegram group ↗ over Open-source licences ›, the pointer on the group">
+        {desktopStageFor(STAGE_SIMPLE, <AboutLinks density="desktop" state="hover" />, 24)}
+      </Specimen>
+      <Specimen caption="B-0687, a proposal · the links' block, phone — rows of 48">
+        {stageFor(PHONE_COLUMN + 32, <AboutLinks />)}
+      </Specimen>
       <Specimen caption="Open-source licences · the F12 drawer body (504): the line about the work as a whole, the groups — the start of the list">
         {desktopStageFor(SET_DRAWER_BODY + 32, <div style={{ height: 520, overflow: 'hidden' }}><LicencesList density="desktop" platform="windows" /></div>, 16)}
       </Specimen>
@@ -312,6 +349,9 @@ Object.assign(window, {
   SupportRow,
   LicencesRow,
   ReceiveFromTvRow,
+  COMMUNITY_SHOWN,
+  AboutLinks,
+  CommunityAddressRow,
   AboutTab,
   AboutPhone,
   LICENCES_SOURCE,
