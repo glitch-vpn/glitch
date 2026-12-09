@@ -317,6 +317,40 @@ void main() {
     );
   });
 
+  test('Clear hides a start older than the newest line it removed', () async {
+    final moment = DateTime.utc(2026, 12, 8, 21, 36);
+    service.loggedLines.add(
+      VpnLog(
+        at: moment.add(const Duration(seconds: 10)),
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: 'arrived first',
+      ),
+    );
+    service.loggedLines.add(
+      VpnLog(
+        at: moment.add(const Duration(seconds: 5)),
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: 'arrived second',
+      ),
+    );
+    container = build(clock: () => moment.add(const Duration(seconds: 7)));
+    await container
+        .read(automaticStartRepositoryProvider)
+        .recordConnected(AutomaticStartTrigger.boot);
+    await pumpEventQueue();
+
+    expect(
+      [for (final line in state().visible) line.message],
+      ['connected by itself: boot', 'arrived first', 'arrived second'],
+    );
+
+    controller().clear();
+
+    expect(state().visible, isEmpty);
+  });
+
   test('Share carries an automatic start through the redactor', () async {
     final moment = DateTime.utc(2026, 12, 8, 21, 36);
     container = build(clock: () => moment);
