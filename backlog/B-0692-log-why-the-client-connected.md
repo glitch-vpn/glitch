@@ -55,4 +55,4 @@ the migration test passing; tests for each record written by `connectNotedLaunch
 (`lib/app/ui_launch.dart`, `lib/app/system_start.dart`), the cap of 20, the merge by time in `LogsController` at Off and
 after Clear, and Share carrying them; `flutter analyze` clean; `dart run tool/merge_task.dart <branch> --dry-run
 --no-tests` passes.
-Base: oss after B-0686's flow translation merges.
+Base: oss at 1cb47db98.
