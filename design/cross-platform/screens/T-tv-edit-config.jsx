@@ -26,13 +26,13 @@ XP.screens.TV163 = () => (
   </TvScreen>
 );
 
-// TV164 what arrived cannot replace the server (here, three servers): the screen stays on the code with the reason in
-// danger-fg under the steps, as TV49 says a file did not read; another send replaces it.
+// TV164 what arrived cannot replace the server (here, three servers): the listener closes and a new code opens with a
+// full two minutes, the reason in danger-fg under the steps, as TV49 says a file did not read; another send replaces it.
 XP.screens.TV164 = () => (
   <TvScreen back="Home" backFocus title={EDIT_CONFIG_TITLE}>
     <TvLinkText what={<EditedServerCard />} lines={TV_SEND_TO_TV}>
       <span style={{ ...T.body, color: 'var(--danger-fg)' }}>3 servers found, keep one</span>
     </TvLinkText>
-    <TvLinkCode left="1:12" />
+    <TvLinkCode left="2:00" link={{ ...TV_LINK, code: 'P3R-9TV' }} />
   </TvScreen>
 );

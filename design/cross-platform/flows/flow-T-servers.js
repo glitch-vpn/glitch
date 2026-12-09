@@ -51,7 +51,7 @@ const status = {
 // from another device, as TV19 does.
 labels[162] = 'Edit config for Home router — OK on Edit config in its menu (TV51): a screen under Home that waits for the new config from another device, as Receive from another device (TV19): the server it replaces as a card, its address now, the steps for the other device, the code. No editor: a room sees the screen, so no key stands on it (B-0648), and a D-pad cannot type a config. D-pad: the ring on «Home» in the bar; OK or Back — Home, the ring on the Home router row';
 labels[163] = 'The new config arrived — TV152\'s Server block without the text: the name stays the user\'s, the address is the new one; Save at the band\'s end in focus. D-pad: OK — the server is replaced in place and Home returns, the ring on its row; while connected to it, the toast «Applies on next connection» with Reconnect takes the focus (TV44); ← «Home» in the bar; Back — F13 «Discard changes?», Cancel in focus';
-labels[164] = 'What arrived cannot replace the server — three servers in one text: the screen stays on the code, the reason in danger-fg under the steps, as TV49 says a file did not read (also «unsupported format», «Already in My own servers»); another send replaces it. D-pad: as TV162';
+labels[164] = 'What arrived cannot replace the server — three servers in one text: the listener closes and a new code opens with a full two minutes, the reason in danger-fg under the steps, as TV49 says a file did not read (also «unsupported format», «Already in My own servers»); another send replaces it. D-pad: as TV162';
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 

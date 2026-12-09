@@ -15,7 +15,8 @@ import '../support/pump_screen.dart';
 import '../support/tv_add_harness.dart';
 
 // Edit config on the television (TV162 to TV164), at 960x540 in the four
-// themes. The code is the receive screen's, and a refused text stays on it.
+// themes. TV162 waits on its code; a refused text opens a new one for two
+// minutes.
 
 const _threeServers = '''
 vless://11111111-2222-3333-4444-555555555555@de1.example.net:443?type=tcp#Frankfurt%201
@@ -39,16 +40,14 @@ void _frames(
   Future<void> Function(WidgetTester tester, FakeConfigReceiver receiver)
   steps, {
   Duration remaining = const Duration(seconds: 102),
+  List<String> codes = const ['K7QM2X'],
 }) => goldenFrames(
   file: 'tv_edit_config',
   name: name,
   label: label,
   settleDPad: true,
   pump: (tester, variant) async {
-    final receiver = FakeConfigReceiver(
-      remaining: remaining,
-      codes: const ['K7QM2X'],
-    );
+    final receiver = FakeConfigReceiver(remaining: remaining, codes: codes);
     await pumpScreen(
       tester,
       TvEditConfig(server: _router),
@@ -80,7 +79,7 @@ void main() {
     await pumpFrames(tester);
   });
 
-  // TV164: three servers, the line under the steps, the code still open.
+  // TV164: three servers, the line under the steps, a new code at two minutes.
   // Design golden: TV164 goldens/tv_edit_config_tv164
   _frames(
     'tv164',
@@ -90,6 +89,7 @@ void main() {
       receiver.latest.settle(Ok(receivedText(_threeServers)));
       await pumpFrames(tester);
     },
-    remaining: const Duration(seconds: 72),
+    remaining: const Duration(minutes: 2),
+    codes: const ['K7QM2X', 'P3R9TV'],
   );
 }

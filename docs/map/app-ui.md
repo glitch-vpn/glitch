@@ -507,9 +507,10 @@ components and the containers, and this file does not repeat them.
   `TvLinkScreen`, the listener an add uses, naming the server it replaces. One server opens a confirmation with the
   user's name and the new address and none of the text (TV163). Save calls `replaceServerConfig` with the blob and
   file name an add would store. Replaced returns to the row, and the connected server raises the
-  applies-on-next-connection toast with Reconnect. A text that cannot replace the server leaves the code up with
-  the editor's line under the steps (TV164), and the screen listens again. Back from the code returns; Back from
-  the confirmation asks to discard.
+  applies-on-next-connection toast with Reconnect. A text that cannot replace
+  the server closes that listener and opens a new code with a full two minutes,
+  the editor's line under the steps (TV164). Back from the code returns; Back
+  from the confirmation asks to discard.
 
 - **A subscription's tile on the television** (TV55 to TV57, TV63 to TV65): a long OK or the Menu key on the tile
   of a provider whose kind is a subscription opens F18 under the tile with its left edge on it
