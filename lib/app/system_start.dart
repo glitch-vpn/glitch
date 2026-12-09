@@ -155,9 +155,11 @@ Future<void> _onVpnSystemStart(
     final initialized = await container.read(vpnInitializationProvider.future);
     final preferences = await container.read(settingsRepositoryProvider).read();
     final active = container.read(activeConnectionProvider);
+    // The host's disconnected-by-hand answer arrives here, including when
+    // the core did not start.
+    await active.restored;
     if (initialized case Ok()) {
       await applyStoredLocale(preferences.localeCode);
-      await active.restored;
     }
     final hasServer = await anySavedServer(container);
     final tunnelUp = switch (initialized) {

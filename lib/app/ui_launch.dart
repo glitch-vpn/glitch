@@ -56,7 +56,9 @@ Future<void> connectNotedLaunch(
     if (!preferences.connectOnLaunch) return;
 
     final active = container.read(activeConnectionProvider);
-    if (initialized case Ok()) await active.restored;
+    // The host's disconnected-by-hand answer arrives here, including when
+    // the core did not start.
+    await active.restored;
     final hasServer = await anySavedServer(container);
     final tunnelUp = switch (initialized) {
       Ok() => tunnelAlreadyUp(container.read(vpnServiceProvider)),

@@ -12,6 +12,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:hand_disconnect/hand_disconnect.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
@@ -228,6 +229,28 @@ void main() {
       expect(await connectFor(VpnSystemStart.restart), 1);
       expect(await recorded(), ['connected by itself: service restart']);
     });
+
+    test(
+      'a boot waits for disconnected by hand when the core does not start',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(handDisconnectChannel, (call) async {
+              if (call.method != 'read') return null;
+              await Future<void>.delayed(const Duration(milliseconds: 300));
+              return true;
+            });
+        vpn.unavailable = true;
+        await seedServer();
+        await container
+            .read(settingsRepositoryProvider)
+            .setConnectOnLaunch(true);
+
+        expect(await connectFor(VpnSystemStart.boot), 0);
+        expect(await recorded(), [
+          'did not connect by itself (boot): disconnected by hand',
+        ]);
+      },
+    );
 
     test('declines when the core does not start', () async {
       vpn.unavailable = true;

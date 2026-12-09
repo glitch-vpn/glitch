@@ -11,6 +11,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:hand_disconnect/hand_disconnect.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
@@ -161,6 +162,25 @@ void main() {
     expect(await recorded(), [
       'did not connect by itself (connect on launch): '
           'the connect failed: VpnPermissionDenied',
+    ]);
+  });
+
+  test('waits for disconnected by hand when the core does not start', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(handDisconnectChannel, (call) async {
+          if (call.method != 'read') return null;
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          return true;
+        });
+    vpn.unavailable = true;
+    await seedServer();
+    await enableConnectOnLaunch();
+
+    await onUiLaunch(container, gate: gate, connect: countConnect());
+
+    expect(calls, 0);
+    expect(await recorded(), [
+      'did not connect by itself (connect on launch): disconnected by hand',
     ]);
   });
 
