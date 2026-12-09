@@ -319,14 +319,54 @@ void main() {
       expect(replaced.server.name, 'One');
     });
 
-    test('writes no country when the new link names none', () async {
+    test(
+      'keeps a learned country when the new config names none and the host stays',
+      () async {
+        final added = (await repository.addConfigs(_vless)).added.single;
+        valueOf(await repository.learnCountry(added.id, added.rawLink, 'nl'));
+        valueOf(
+          await repository.savePings([
+            ServerPing(serverId: added.id, alive: true, delayMs: 87),
+          ]),
+        );
+
+        final replaced = await replace(
+          added.id,
+          'vless://uuid@one.example.com:8443?type=tcp#One',
+        );
+
+        expect(replaced.server.host, 'one.example.com');
+        expect(replaced.server.port, 8443);
+        expect(replaced.server.countryCode, 'nl');
+        expect(replaced.server.lastPingMs, isNull);
+        expect(replaced.server.name, 'One');
+      },
+    );
+
+    test(
+      'clears a learned country when the host changes and the config names none',
+      () async {
+        final added = (await repository.addConfigs(_vless)).added.single;
+        valueOf(await repository.learnCountry(added.id, added.rawLink, 'nl'));
+
+        final replaced = await replace(added.id, movedEndpoint);
+
+        expect(replaced.server.host, '192.0.2.10');
+        expect(replaced.server.countryCode, isNull);
+      },
+    );
+
+    test('a flag in the new config sets the country', () async {
       final added = (await repository.addConfigs(_vless)).added.single;
-      await replace(added.id, sameEndpoint);
+      valueOf(await repository.learnCountry(added.id, added.rawLink, 'nl'));
 
-      final replaced = await replace(added.id, _vless);
+      final replaced = await replace(
+        added.id,
+        'vless://uuid@192.0.2.10:8443?type=xhttp#🇩🇪 Berlin',
+      );
 
-      expect(replaced.server.countryCode, isNull);
-      expect(replaced.server.name, 'One');
+      expect(replaced.server.host, '192.0.2.10');
+      expect(replaced.server.countryCode, 'de');
     });
 
     test("stores a WireGuard file and keeps the user's name", () async {

@@ -281,7 +281,9 @@ class ConfigRepository {
   /// added; writing the parsed server whole would clear them.
   /// [wireguardConfigName] is read the way adding a file reads it, and does
   /// not become the row's name. The last ping is cleared only when the host
-  /// or the port changed.
+  /// or the port changed. A flag in the new config sets the country; without
+  /// one the row keeps its country when the host is the same, and a changed
+  /// host clears it, because that country is the exit learned for the host.
   ///
   /// A server that is the selection announces the move, so a connected tunnel
   /// can say the change applies on the next connection.
@@ -334,6 +336,11 @@ class ConfigRepository {
       final hostOrPortChanged =
           current.host != parsedServer.host ||
           current.port != parsedServer.port;
+      final Value<String?> countryCode = switch (parsedServer.countryCode) {
+        final String country => Value(country),
+        null when current.host == parsedServer.host => const Value.absent(),
+        null => const Value(null),
+      };
       await _writeServer(
         serverId,
         ServersCompanion(
@@ -342,7 +349,7 @@ class ConfigRepository {
           transport: Value(parsedServer.transport),
           host: Value(parsedServer.host),
           port: Value(parsedServer.port),
-          countryCode: Value(parsedServer.countryCode),
+          countryCode: countryCode,
           lastPingMs:
               hostOrPortChanged ? const Value(null) : const Value.absent(),
           lastPingAt:
