@@ -57,5 +57,10 @@ remove the worktree again. A folder gone from disk while git still lists it is c
 `git worktree prune`. Worktrees under `.claude/worktrees/` are gitignored.
 
 An Android release build leaves Gradle paths past Windows' 260 characters, and `git worktree remove`
-then stops at "Filename too long", unregistering the worktree but leaving the folder. In PowerShell,
-`Remove-Item -LiteralPath '\\?\<absolute folder>' -Recurse -Force` removes it.
+then stops at "Filename too long", unregistering the worktree but leaving the folder. Remove it with
+`cmd /c "rd /s /q \\?\<absolute folder>"`, the path written out, and `git worktree prune`. A worktree that ran
+`flutter pub get` holds `windows/flutter/ephemeral/.plugin_symlinks/<plugin>`, links into the shared pub cache, and
+`rd` deletes a link without entering it. `robocopy <empty folder> <worktree> /MIR` and Windows PowerShell's
+`Remove-Item -Recurse` go through the links and empty the cached packages themselves: on 9 Dec 2026 that emptied ten,
+the core's plugin among them, and the next merge's analyzer failed on every import of them. A package left empty is
+removed from the cache (only its empty folders) and `flutter pub get` fetches it again.
