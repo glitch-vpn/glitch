@@ -68,6 +68,7 @@ import 'schema/schema_v44.dart';
 import 'schema/schema_v45.dart';
 import 'schema/schema_v46.dart';
 import 'schema/schema_v47.dart';
+import 'schema/schema_v48.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3132,5 +3133,46 @@ void main() {
         expect(await columnNames(db), isNot(contains('tunnel_left_up')));
       },
     );
+  });
+
+  group('v49 keeps automatic starts', () {
+    test('adds an empty table', () async {
+      final schema = await verifier.schemaAt(48);
+      final old = DatabaseAtV48(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      expect(await db.select(db.automaticStarts).get(), isEmpty);
+    });
+
+    test('opens a database a killed run left with the table added', () async {
+      final schema = await verifier.schemaAt(48);
+      final old = DatabaseAtV48(schema.newConnection());
+      await old.customStatement(
+        'CREATE TABLE IF NOT EXISTS "automatic_starts" ("id" INTEGER NOT '
+        'NULL PRIMARY KEY AUTOINCREMENT, "at" INTEGER NOT NULL, "trigger" '
+        'TEXT NOT NULL, "connected" INTEGER NOT NULL CHECK ("connected" IN '
+        '(0, 1)), "reason" TEXT NULL)',
+      );
+      await old.customStatement(
+        'INSERT INTO automatic_starts (id, at, trigger, connected, reason) '
+        "VALUES (1, 1765234560000, 'boot', 0, 'no server')",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+      final starts = await db.select(db.automaticStarts).get();
+      expect(starts, hasLength(1));
+      expect(starts.single.trigger, AutomaticStartTrigger.boot);
+      expect(starts.single.connected, isFalse);
+      expect(starts.single.reason, 'no server');
+    });
   });
 }
