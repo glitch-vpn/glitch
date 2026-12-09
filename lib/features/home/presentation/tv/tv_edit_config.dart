@@ -117,7 +117,8 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
     final connectReport = connectFailureReporter(context);
     final messenger = GlitchToastMessenger.maybeOf(context);
     final translations = context.t;
-    final reconnect = ref.read(homeControllerProvider.notifier).reconnect;
+    final home = ref.read(homeControllerProvider.notifier);
+    final reconnect = home.reconnect;
     final live = ref.read(liveConnectionProvider);
     final connectedHere =
         live is LiveSavedServer && live.server.id == widget.server.id;
@@ -135,8 +136,9 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
       case Err():
         setState(() => _saving = false);
         report(result);
-      case Ok(value: ServerConfigReplaced()):
+      case Ok(value: ServerConfigReplaced(:final server)):
         Navigator.of(context).pop();
+        measureServerWhenAddressMoved(home, widget.server, server);
         if (!connectedHere) return;
         messenger?.show(
           type: GlitchToastType.warning,

@@ -215,6 +215,18 @@ String? editConfigRefusalText(
   ServerConfigDuplicate() => translations.editConfig.duplicate,
 };
 
+/// The stored ping is the previous endpoint's. A new host or port is measured
+/// again; the write has cleared the old one. A run that does not answer leaves
+/// the row unmeasured.
+void measureServerWhenAddressMoved(
+  HomeController home,
+  SavedServer previous,
+  SavedServer current,
+) {
+  if (previous.host == current.host && previous.port == current.port) return;
+  unawaited(home.measureServerPing(current));
+}
+
 class _EditConfigBody extends StatelessWidget {
   const _EditConfigBody({required this.session});
 
@@ -290,7 +302,8 @@ class _SaveButton extends ConsumerWidget {
     final connectReport = connectFailureReporter(context);
     final messenger = GlitchToastMessenger.maybeOf(context);
     final translations = context.t;
-    final reconnect = ref.read(homeControllerProvider.notifier).reconnect;
+    final home = ref.read(homeControllerProvider.notifier);
+    final reconnect = home.reconnect;
     final live = ref.read(liveConnectionProvider);
     final tunnelRunsHere =
         live is LiveSavedServer && live.server.id == session.server.id;
@@ -307,8 +320,9 @@ class _SaveButton extends ConsumerWidget {
       case Err():
         session.endSave();
         report(result);
-      case Ok(value: ServerConfigReplaced()):
+      case Ok(value: ServerConfigReplaced(:final server)):
         closeGlitchPanel(context);
+        measureServerWhenAddressMoved(home, session.server, server);
         if (!tunnelRunsHere) return;
         messenger?.show(
           type: GlitchToastType.warning,
