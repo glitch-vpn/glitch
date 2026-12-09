@@ -112,3 +112,9 @@ page, and its link goes into the README and the issue templates.
   engines carry a protocol is the core's and differs by platform. Weighed: right; every line is one the person chose
   or a fact a reader needs, with no adjective about the client. It lands with B-0689's branch, whose golden pass it
   needs.
+
+## Done
+The README with its banner (dark, light and still) and the screens, CONTRIBUTING, SECURITY and the issue forms were
+merged before the move; this pull request adds the social preview, exported from K52 as
+`docs/assets/readme/social-preview.png` (1280 × 640, dark, still). GitHub has no API for the social preview: the
+person uploads the picture in the repository's settings.
