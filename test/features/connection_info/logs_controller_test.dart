@@ -200,6 +200,62 @@ void main() {
     );
   });
 
+  test('a core line that arrives later stays later', () async {
+    final moment = DateTime.utc(2026, 12, 8, 21, 36);
+    service.loggedLines.add(
+      VpnLog(
+        at: moment.add(const Duration(seconds: 5)),
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: 'arrived first',
+      ),
+    );
+    service.loggedLines.add(
+      VpnLog(
+        at: moment,
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: 'arrived second',
+      ),
+    );
+    container = build();
+
+    expect(
+      [for (final line in state().visible) line.message],
+      ['arrived first', 'arrived second'],
+    );
+  });
+
+  test('a start at a core line\'s moment follows that line', () async {
+    final moment = DateTime.utc(2026, 12, 8, 21, 36);
+    service.loggedLines.add(
+      VpnLog(
+        at: moment,
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: 'same moment',
+      ),
+    );
+    service.loggedLines.add(
+      VpnLog(
+        at: moment.add(const Duration(seconds: 2)),
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: 'after',
+      ),
+    );
+    container = build(clock: () => moment);
+    await container
+        .read(automaticStartRepositoryProvider)
+        .recordConnected(AutomaticStartTrigger.boot);
+    await pumpEventQueue();
+
+    expect(
+      [for (final line in state().visible) line.message],
+      ['same moment', 'connected by itself: boot', 'after'],
+    );
+  });
+
   test('an automatic start shows at Off, merged by time', () async {
     final moment = DateTime.utc(2026, 12, 8, 21, 36);
     service.loggedLines.add(
