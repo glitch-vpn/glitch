@@ -62,3 +62,9 @@ Part 3, 2026-12-09: the flows, the screens, the data, the system pages, `design/
 in English (`6a88ba37c`…`1c5f78d08`), with `docs/map/design.md` and AGENTS.md no longer keeping a Russian rule for the
 pages. Cyrillic left on purpose: frames that draw the Russian locale and their measurements. Left: `design/explorations/`
 and the `glitch-design-system` skill's quotes, after the move.
+
+## Done
+The design is in English: the cards and the UI kit (parts 1–2), the flows, screens, data, system pages, views, start
+view and READMEs (part 3), and the explorations with their gallery pictures and the `glitch-design-system` skill's
+quotes (this pull request). Cyrillic is left only where a frame draws the Russian locale on purpose or measures a
+Russian label. The rule that kept the pages in Russian is gone from `docs/map/design.md` and AGENTS.md.
