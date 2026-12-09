@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +61,9 @@ class _RecordedReplace {
   int? serverId;
   String? text;
   String? wireguardConfigName;
+
+  /// Held open until the test completes it, so Back can land mid-write.
+  Completer<void>? gate;
 }
 
 class _ScriptedConfigs extends ConfigRepository {
@@ -77,6 +82,7 @@ class _ScriptedConfigs extends ConfigRepository {
     record.serverId = serverId;
     record.text = text;
     record.wireguardConfigName = wireguardConfigName;
+    await record.gate?.future;
     return record.next;
   }
 }
@@ -100,6 +106,7 @@ Future<FakeConfigReceiver> _open(
   WidgetTester tester, {
   required _RecordedReplace record,
   LiveConnection? live,
+  FakeVpnService? vpn,
 }) async {
   final receiver = FakeConfigReceiver();
   await pumpScreen(
@@ -108,7 +115,7 @@ Future<FakeConfigReceiver> _open(
     mode: ShellMode.television,
     overrides: [
       ...homeOverrides(
-        vpn: FakeVpnService(),
+        vpn: vpn ?? FakeVpnService(),
         groups: [
           ProviderWithServers(provider: manualProvider, servers: [_server]),
         ],
@@ -355,6 +362,42 @@ void main() {
       expect(record.text, tvReceivedServer);
       expect(record.wireguardConfigName, isNull);
       expect(receiver.opened, hasLength(2));
+    });
+  });
+
+  testWidgets('Back while a save runs waits, and the outcome is shown', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final gate = Completer<void>();
+      final record =
+          _RecordedReplace()
+            ..gate = gate
+            ..next = Ok(ServerConfigReplaced(_server));
+      final receiver = await _open(
+        tester,
+        record: record,
+        live: LiveSavedServer(provider: manualProvider, server: _server),
+      );
+      await _send(tester, receiver, tvReceivedServer);
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+      await pressBack(tester);
+
+      expect(find.text(_t.editConfig.title), findsOneWidget);
+      expect(find.text(_t.editConfig.discard.title), findsNothing);
+      expect(find.text(_t.common.save), findsOneWidget);
+      expect(record.calls, 1);
+
+      gate.complete();
+      await pumpFrames(tester);
+
+      expect(find.text(_t.editConfig.title), findsNothing);
+      expect(
+        find.text(_t.settings.routing.appliesOnNextConnection),
+        findsOneWidget,
+      );
+      expect(find.text(_t.settings.routing.reconnect), findsOneWidget);
     });
   });
 
