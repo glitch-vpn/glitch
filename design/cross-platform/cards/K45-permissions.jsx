@@ -1,8 +1,9 @@
 // Area: onboarding | K45 · The permission screens, each asked where it is needed and never as a step of the first run:
 // the VPN disclosure right before Android's VPN consent at the first Connect (phone, tablet, TV; Google Play's
 // VpnService rule), and the notifications' rationale before Android's notification prompt, with its shape after a
-// refusal and the Settings row that stays. Android's own dialogs are drawn as the system's chrome. Its rules:
-// K45-permissions.rules.md.
+// refusal and the Settings row that stays; the VPN refused by Android or taken by another app, Battery usage after a stop
+// by the system, Xiaomi's Autostart and the system's state at the head of Connection (proposal B-0151). Android's and
+// MIUI's own screens are drawn as the system's chrome. Its rules: K45-permissions.rules.md.
 
 // ── The permission screens ──
 
@@ -309,6 +310,134 @@ function StatusNotificationGroup({ on = false }) {
   );
 }
 
+// ── When Android refuses the VPN or takes it away (proposal B-0151) ──
+
+// The toasts of the VPN consent's two other ends, drafts for the copywriter. A Cancel the user pressed in Android's
+// dialog shows nothing: Home stands as it was, which is what they chose. Android refusing with no dialog at all —
+// another app holds Always-on VPN, and the system closes the consent before it is drawn — says why and leads to
+// Android's VPN settings, where Always-on is changed. Another VPN app connecting takes the tunnel (onRevoke): Home
+// falls to Disconnected and says why once, with no action, since the user started the other app.
+const ALWAYS_ON_ELSEWHERE_TOAST = { tone: 'warning', title: 'Another app is set as always-on VPN', action: 'VPN settings' };
+const VPN_TAKEN_TOAST = { tone: 'warning', title: 'Another VPN app took over the connection' };
+
+// ── Battery usage and the system's own stops (proposal B-0151) ──
+
+// Asked only where there is a reason: on the next open after the system stopped a tunnel that was up with no Disconnect,
+// no revoke and no error — the process was killed in the background. The action names what it opens: Android's
+// exemption request while the app is Optimized, the app's own battery page while it is Restricted (the request cannot
+// lift a restriction), and on a Xiaomi already Unrestricted the app's info page, where MIUI keeps Autostart and its
+// Battery saver. Elsewhere, Unrestricted and still stopped, nothing is left to offer, and no toast is shown.
+const SYSTEM_STOPPED_TOAST = { tone: 'warning', title: 'The system stopped the VPN in the background', action: 'Battery usage' };
+
+// REQUEST_IGNORE_BATTERY_OPTIMIZATIONS's dialog, as Android 12–15 words it. A TV has none: the intent resolves to a
+// stub on Android TV (measured on the Mi TV Stick, Android TV 10: com.android.tv.settings/.EmptyStubActivity).
+function AndroidBatteryRequest() {
+  return (
+    <AndroidDialog
+      title="Let app always run in background?"
+      body={
+        <>
+          Allowing Glitch to always run in the background may reduce battery life.
+          <br />
+          <br />
+          You can change this later from Settings &gt; Apps.
+        </>
+      }
+      actions={['Deny', 'Allow']}
+    />
+  );
+}
+
+// What the system holds for the app, read on every return to it, as rows at the head of Settings › Connection: the
+// status notification (OM13's row), Battery usage, and on a Xiaomi (MIUI, HyperOS) MIUI's Autostart. Each row's value
+// is the system's state and its ↗ opens where it is changed, granted or not: the app's notification settings, the
+// exemption request (Optimized) or the app's battery page (Unrestricted, Restricted), the app's info page on a Xiaomi.
+// The value is muted-fg — a choice, not a fault — until something needs it: a state that keeps the system from
+// starting or keeping the tunnel while the user asked it to (`need`) reads warning-fg, as K51's rows do.
+// The words are the built strings of K51 (settings.autostart.*).
+const SYSTEM_STATE_ROWS = {
+  notifications: { icon: 'notifications', label: 'Status notification' },
+  battery: { icon: 'bolt', label: 'Battery usage' },
+  miui: { icon: 'smartphone', label: 'Autostart' },
+};
+
+function SystemStateGroup({ xiaomi = false, values = {}, need = [], density }) {
+  const ids = xiaomi ? ['notifications', 'battery', 'miui'] : ['notifications', 'battery'];
+  return (
+    <SettingsGroup>
+      {ids.map((id) => (
+        <SettingsGroupRow
+          key={id}
+          density={density}
+          icon={SYSTEM_STATE_ROWS[id].icon}
+          label={SYSTEM_STATE_ROWS[id].label}
+          description={values[id]}
+          tone={need.includes(id) ? 'var(--warning-fg)' : undefined}
+          trail="external"
+        />
+      ))}
+    </SettingsGroup>
+  );
+}
+
+const SYSTEM_STATE_SAMPLES = {
+  stock: { notifications: 'On', battery: 'Optimized' },
+  xiaomi: { notifications: 'On', battery: 'Optimized', miui: "Can't be checked" },
+};
+
+// MIUI's App info page, where the Autostart row's ↗ and the Xiaomi toast lead: the system's chrome, not the app's, drawn
+// on the theme's tokens so the frame reads in each theme. MIUI keeps Autostart as a switch and its own Battery saver as a
+// row here, one page for both; its words are MIUI 14's as remembered, to be checked on the Redmi when it is walked.
+function MiuiSwitch({ on }) {
+  return (
+    <span style={{ width: 44, height: 24, borderRadius: 999, background: on ? 'var(--accent-blue)' : 'var(--surface3)', position: 'relative', flexShrink: 0 }}>
+      <span style={{ position: 'absolute', top: 3, left: on ? 23 : 3, width: 18, height: 18, borderRadius: 999, background: 'var(--bg)' }} />
+    </span>
+  );
+}
+
+function MiuiRow({ label, value, on }) {
+  return (
+    <div style={{ minHeight: 56, padding: '0 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
+      <span style={{ flex: 1, fontSize: 16, lineHeight: '24px', color: 'var(--fg)' }}>{label}</span>
+      {value && <span style={{ fontSize: 14, lineHeight: '20px', color: 'var(--muted-fg)' }}>{value}</span>}
+      {on != null ? <MiuiSwitch on={on} /> : <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />}
+    </div>
+  );
+}
+
+function MiuiAppInfo() {
+  return (
+    <div style={{ ...FILL, background: 'var(--bg)', fontFamily: ANDROID_FONT }}>
+      <IosStatusBar plate="var(--bg)" />
+      <div style={{ height: 56, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 16 }}>
+        <Icon name="arrow_back" size={24} color="var(--fg)" />
+        <span style={{ fontSize: 20, lineHeight: '28px', color: 'var(--fg)' }}>App info</span>
+      </div>
+      <div style={{ padding: '16px 24px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
+        <span style={{ width: 56, height: 56, borderRadius: 16, background: 'var(--accent-bg-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="glitch_icon" size={32} color="var(--accent-blue-fg)" />
+        </span>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <span style={{ fontSize: 20, lineHeight: '28px', color: 'var(--fg)' }}>Glitch</span>
+          <span style={{ fontSize: 14, lineHeight: '20px', color: 'var(--muted-fg)' }}>Version 1.4.0</span>
+        </div>
+      </div>
+      <MiuiRow label="Autostart" on={false} />
+      <MiuiRow label="Notifications" />
+      <MiuiRow label="Permissions" />
+      <MiuiRow label="Battery saver" value="MIUI Battery saver" />
+      <MiuiRow label="Data usage" />
+      <MiuiRow label="Storage" />
+      <div style={{ marginTop: 'auto', borderTop: '1px solid var(--surface3)', height: 64, display: 'flex' }}>
+        {['Force stop', 'Uninstall'].map((action) => (
+          <span key={action} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, lineHeight: '20px', color: 'var(--fg)' }}>{action}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── K45: the specimens ──
 
 const permissionStage = (node, width = 390, height) => (
@@ -339,6 +468,18 @@ XP.specs.K45 = () => (
       <Specimen caption="system prompt Android 13+">{permissionStage(<AndroidNotificationPrompt />, 390, 420)}</Specimen>
       <Specimen caption="Settings › Connection · the row that stays">{permissionStage(<StatusNotificationGroup />)}</Specimen>
     </div>
+    <span style={SPEC_HEAD}>Refused or taken (proposal B-0151) — a Cancel shows nothing; Android refusing with no dialog, and another VPN taking the tunnel, say why once</span>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      <Specimen caption="the consent closed by Android — another app is always-on">{permissionStage(<Toast {...ALWAYS_ON_ELSEWHERE_TOAST} width={MOBILE_TOAST_WIDTH} />)}</Specimen>
+      <Specimen caption="onRevoke — another VPN app connected">{permissionStage(<Toast {...VPN_TAKEN_TOAST} width={MOBILE_TOAST_WIDTH} />)}</Specimen>
+    </div>
+    <span style={SPEC_HEAD}>Battery usage (proposal B-0151) — asked after the system stopped the tunnel, never at first run or first Connect; the state stays at the head of Connection</span>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      <Specimen caption="next open after a stop by the system">{permissionStage(<Toast {...SYSTEM_STOPPED_TOAST} width={MOBILE_TOAST_WIDTH} />)}</Specimen>
+      <Specimen caption="system Android dialog — the exemption request">{permissionStage(<AndroidBatteryRequest />, 390, 420)}</Specimen>
+      <Specimen caption="Settings › Connection · stock Android">{permissionStage(<SystemStateGroup values={SYSTEM_STATE_SAMPLES.stock} />)}</Specimen>
+      <Specimen caption="Settings › Connection · Xiaomi, Start automatically on">{permissionStage(<SystemStateGroup xiaomi values={SYSTEM_STATE_SAMPLES.xiaomi} need={['battery', 'miui']} />)}</Specimen>
+    </div>
     <SpecRules columns={3} rules={rulesFrom('cards/K45-permissions.rules.md')} />
   </Spec>
 );
@@ -367,4 +508,11 @@ Object.assign(window, {
   PhoneNotifyRationale,
   TabletNotifyRationale,
   StatusNotificationGroup,
+  ALWAYS_ON_ELSEWHERE_TOAST,
+  VPN_TAKEN_TOAST,
+  SYSTEM_STOPPED_TOAST,
+  AndroidBatteryRequest,
+  SystemStateGroup,
+  SYSTEM_STATE_SAMPLES,
+  MiuiAppInfo,
 });
