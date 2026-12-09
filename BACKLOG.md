@@ -72,6 +72,7 @@ Streams:
 
 ## Later
 
+- [B-0695](backlog/B-0695-device-link-flush-hangs-after-reset.md) `data` A transfer whose peer resets waits for its deadline
 - [B-0694](backlog/B-0694-core-echo-test-race.md) `vpn` A core test races a lookup left running by the test before it
 - [B-0690](backlog/B-0690-miui-grant-paths-take-a-step-more.md) `platform` `app-ui` On MIUI, the battery and Autostart rows take a step more than they show
 - [B-0683](backlog/B-0683-power-comet-tap-splash.md) `app-ui` A tap on the Power Comet connect button draws a Material splash (the person)
