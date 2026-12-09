@@ -31,12 +31,12 @@ function KillSwitchDesktopRow({ on = false, simple = false, unavailable = false,
 }
 
 // Turning it on asks once, a neutral F13 dialog: nothing is lost, but the PC has no internet without the VPN from then on, a
-// restart included, and the way out without the app is the Start menu's item (the person's q121, point 5). Turning it off
-// asks nothing.
+// restart included, and the way out without the app is the Start menu's item (the person's q121, point 5). It turns «Launch
+// at sign-in» on with it (q157), and the body says so in one sentence (q166). Turning it off asks nothing.
 const KILL_SWITCH_ON = {
   icon: 'block',
   title: 'Turn on kill switch?',
-  body: 'Apps reach the internet only through the VPN, even after you disconnect or restart. If the app does not open, search the Start menu for Kill switch.',
+  body: 'Apps reach the internet only through the VPN, even after you disconnect or restart. Glitch also launches at sign-in. If the app does not open, search the Start menu for Kill switch.',
   verb: 'Turn on',
 };
 // The Start menu's item that turns the block off with no app and no service (B-0179's repair): the name a search for
