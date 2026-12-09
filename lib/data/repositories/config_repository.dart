@@ -11,6 +11,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../sources/config_blob.dart';
 import '../sources/link_label.dart';
+import '../sources/link_parser.dart';
 import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
 import 'carried_servers.dart';
@@ -46,6 +47,37 @@ class AddConfigsResult {
   final int duplicates;
   final List<ParseFailure> rejected;
   final List<UnstoredServer> unstored;
+}
+
+/// What replacing one server's config came to. The row is written only for
+/// [ServerConfigReplaced]. A missing server, a subscription's server and a
+/// store that refused the write are a [RepositoryFailure], not a case here.
+sealed class ReplaceServerConfigResult {
+  const ReplaceServerConfigResult();
+}
+
+final class ServerConfigReplaced extends ReplaceServerConfigResult {
+  const ServerConfigReplaced(this.server);
+
+  final SavedServer server;
+}
+
+final class ServerConfigUnreadable extends ReplaceServerConfigResult {
+  const ServerConfigUnreadable(this.failures);
+
+  final List<ParseFailure> failures;
+}
+
+/// The text held more than one server. [count] is how many parsed.
+final class ServerConfigSeveral extends ReplaceServerConfigResult {
+  const ServerConfigSeveral(this.count);
+
+  final int count;
+}
+
+/// Another server of the same group already holds this config's link.
+final class ServerConfigDuplicate extends ReplaceServerConfigResult {
+  const ServerConfigDuplicate();
 }
 
 class ServerPing {
@@ -84,9 +116,8 @@ class ConfigRepository {
 
   final _selectionInputChanges = StreamController<void>.broadcast();
 
-  /// Fires after a write that may change which server is chosen: a server
-  /// added, or a selection the store moved on its own, so the screen's state
-  /// can follow the store and settle the default.
+  /// Fires after a write the screen has to follow: a server added, a selection
+  /// the store moved on its own, or the chosen server's config replaced.
   Stream<void> get selectionInputChanges => _selectionInputChanges.stream;
 
   final _updateRouteResets = StreamController<UpdateRouteReset>.broadcast();
@@ -243,6 +274,110 @@ class ConfigRepository {
         ],
       ),
     };
+  }
+
+  /// Replaces the config of a server the user added. The row keeps its id, the
+  /// name the user gave it, its place, its Favourites mark and when it was
+  /// added; writing the parsed server whole would clear them.
+  /// [wireguardConfigName] is read the way adding a file reads it, and does
+  /// not become the row's name. The last ping is cleared only when the host
+  /// or the port changed.
+  ///
+  /// A server that is the selection announces the move, so a connected tunnel
+  /// can say the change applies on the next connection.
+  Future<Result<ReplaceServerConfigResult, RepositoryFailure>>
+  replaceServerConfig(
+    int serverId,
+    String text, {
+    String? wireguardConfigName,
+  }) => _announcingMoves(() async {
+    final server = await _findServer(serverId);
+    if (server == null) return Err(ServerMissing(serverId));
+
+    final provider = await _findProvider(server.providerId);
+    if (provider == null) return Err(ProviderMissing(server.providerId));
+    if (provider.kind != ProviderKind.manual) {
+      return Err(ServerIsManaged(provider.name));
+    }
+
+    final parsed = await readConfigBlob(
+      text,
+      wireguardConfigName: wireguardConfigName,
+    );
+    if (parsed == null ||
+        parsed.servers.length != 1 ||
+        parsed.failures.isNotEmpty) {
+      return Ok(_configThatCannotReplace(parsed));
+    }
+
+    final parsedServer = parsed.servers.single;
+    var selected = false;
+    final outcome = await _db.transaction<
+      Result<ReplaceServerConfigResult, RepositoryFailure>
+    >(() async {
+      final current = await _findServer(serverId);
+      if (current == null) return Err(ServerMissing(serverId));
+
+      final rowWithLink =
+          await (_db.select(_db.servers)
+                ..where((row) => row.providerId.equals(current.providerId))
+                ..where((row) => row.rawLink.equals(parsedServer.rawLink))
+                ..limit(1))
+              .getSingleOrNull();
+      if (rowWithLink != null && rowWithLink.id != serverId) {
+        return const Ok(ServerConfigDuplicate());
+      }
+
+      selected = await _serverIsSelected(serverId);
+
+      // A measurement of the previous endpoint says nothing about another.
+      final hostOrPortChanged =
+          current.host != parsedServer.host ||
+          current.port != parsedServer.port;
+      await _writeServer(
+        serverId,
+        ServersCompanion(
+          rawLink: Value(parsedServer.rawLink),
+          protocol: Value(parsedServer.protocol),
+          transport: Value(parsedServer.transport),
+          host: Value(parsedServer.host),
+          port: Value(parsedServer.port),
+          countryCode: Value(parsedServer.countryCode),
+          lastPingMs:
+              hostOrPortChanged ? const Value(null) : const Value.absent(),
+          lastPingAt:
+              hostOrPortChanged ? const Value(null) : const Value.absent(),
+          alive: hostOrPortChanged ? const Value(null) : const Value.absent(),
+        ),
+      );
+
+      final updated = await _findServer(serverId);
+      if (updated == null) return Err(ServerMissing(serverId));
+      return Ok(ServerConfigReplaced(updated));
+    });
+    if (selected) _announceSelectionMoved();
+    return outcome;
+  });
+
+  /// A list is not one config: more than one server is reported on its own,
+  /// ahead of any line that failed. One server beside a failed line is
+  /// unreadable, since storing the one would drop the rest. A blob the worker
+  /// would not read is the same unread marker an add reports.
+  ReplaceServerConfigResult _configThatCannotReplace(BlobParseResult? parsed) {
+    if (parsed != null && parsed.servers.length > 1) {
+      return ServerConfigSeveral(parsed.servers.length);
+    }
+    return ServerConfigUnreadable(
+      parsed?.failures ??
+          const [MalformedLink('<unreadable input>', 'not read')],
+    );
+  }
+
+  Future<bool> _serverIsSelected(int serverId) async {
+    final settings =
+        await (_db.select(_db.appSettings)
+          ..where((row) => row.id.equals(settingsRowId))).getSingleOrNull();
+    return settings?.selectedServerId == serverId;
   }
 
   /// A subscription refresh diffs its response against the group by `rawLink`,

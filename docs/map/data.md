@@ -142,7 +142,7 @@ either side. The kept row keeps its id, so the selection and rules that name it 
 rename. It takes the fresh link, name and transport from the parse. A flag in the fresh name
 sets the country; without a flag the row keeps its country. A changed credential, host, port or any
 other part is another server, and an ambiguous pair is two deletions and two inserts: never guess which
-id became which link. A row of the user's own is never rewritten or paired.
+id became which link. A refresh never rewrites or pairs a row of the user's own.
 A server whose link carries no flag takes the country of the session's exit, which the core's echo names with
 the address (`ExternalAddresses.country`: the IPv4's, else the IPv6's, lower-cased). `exitCountryLearning`
 (`lib/data/exit_country_learning.dart`) stores it in `servers.country_code` through
@@ -199,10 +199,13 @@ group, when included, always setting both from the setting. That section also sa
 honour the order of groups and which do not. A name taken includes the default group's own title in
 the language of the interface, which the caller passes, since the group holds no name.
 
-The user's own configs are the user's to add, rename and delete. A
-subscription's servers are the provider's: the user cannot rename or delete one, and a subscription's
-own name is its `profile-title`, so the repository refuses to rename it and the group's menu does not
-offer Rename. A provider that carries the live connection is not deleted. Only the user deletes a
+The user's own configs are the user's to add, rename, replace and delete. Replacing one writes the
+new config onto the same row (`ConfigRepository.replaceServerConfig`), so its id, the name the user
+gave it, its place, its Favourites mark and when it was added stay, and a selection or a rule that
+names the row still does. The last ping is cleared only when the host or the port changed. A
+subscription's servers are the provider's: the user cannot rename, replace or delete one, and a
+subscription's own name is its `profile-title`, so the repository refuses to rename it and the group's
+menu does not offer Rename. A provider that carries the live connection is not deleted. Only the user deletes a
 subscription; a refresh that drops the connected server keeps it until the session ends, and the
 removal is swept after.
 

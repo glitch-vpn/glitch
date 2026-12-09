@@ -219,6 +219,359 @@ void main() {
     });
   });
 
+  group("replacing a server's config", () {
+    const sameEndpoint =
+        'vless://uuid@one.example.com:443?type=tcp#🇩🇪 Berlin';
+    const movedEndpoint = 'vless://uuid@192.0.2.10:8443?type=xhttp#One';
+    const wireguardConfig =
+        '[Interface]\nPrivateKey = made-up-key\n'
+        'Address = 10.8.0.2/32\n'
+        '[Peer]\nPublicKey = made-up-peer\n'
+        'Endpoint = 192.0.2.24:51820\n';
+    const amneziaConfig =
+        '[Interface]\nPrivateKey = made-up-key\n'
+        'Jc = 4\n'
+        'Address = 10.8.0.2/32\n'
+        '[Peer]\nPublicKey = made-up-peer\n'
+        'Endpoint = [2001:db8::20]:51820\n';
+
+    Future<SavedServer> stored(int id) =>
+        (db.select(db.servers)..where((row) => row.id.equals(id))).getSingle();
+
+    Future<SavedServer> addedServer() async {
+      await repository.addConfigs(_trojan);
+      return (await repository.addConfigs(_vless)).added.single;
+    }
+
+    Future<ServerConfigReplaced> replace(
+      int id,
+      String text, {
+      String? wireguardConfigName,
+    }) async {
+      final outcome = valueOf(
+        await repository.replaceServerConfig(
+          id,
+          text,
+          wireguardConfigName: wireguardConfigName,
+        ),
+      );
+      return switch (outcome) {
+        ServerConfigReplaced() => outcome,
+        _ => fail('expected the config to replace the row'),
+      };
+    }
+
+    test(
+      'keeps the name, place, Favourites mark and ping when the endpoint stays',
+      () async {
+        final added = await addedServer();
+        valueOf(await repository.renameServer(added.id, 'Mine'));
+        valueOf(await repository.toggleServerFavourite(added.id));
+        valueOf(
+          await repository.savePings([
+            ServerPing(serverId: added.id, alive: true, delayMs: 87),
+          ]),
+        );
+        final before = await stored(added.id);
+
+        final replaced = await replace(added.id, sameEndpoint);
+        final after = replaced.server;
+
+        expect(after.id, before.id);
+        expect(after.providerId, before.providerId);
+        expect(after.name, 'Mine');
+        expect(after.sortIndex, before.sortIndex);
+        expect(after.sortIndex, 1);
+        expect(after.favourite, isTrue);
+        expect(after.addedAt, before.addedAt);
+        expect(after.lastPingMs, 87);
+        expect(after.lastPingAt, before.lastPingAt);
+        expect(after.alive, isTrue);
+        expect(after.rawLink, sameEndpoint);
+        expect(after.protocol, ServerProtocol.vless);
+        expect(after.transport, 'tcp');
+        expect(after.host, 'one.example.com');
+        expect(after.port, 443);
+        expect(after.countryCode, 'de');
+        expect((await stored(added.id)).name, 'Mine');
+        final neighbour =
+            await (db.select(db.servers)
+              ..where((row) => row.rawLink.equals(_trojan))).getSingle();
+        expect(neighbour.name, 'Two');
+      },
+    );
+
+    test('clears the ping when the host or the port changes', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      valueOf(
+        await repository.savePings([
+          ServerPing(serverId: added.id, alive: true, delayMs: 87),
+        ]),
+      );
+
+      final replaced = await replace(added.id, movedEndpoint);
+
+      expect(replaced.server.host, '192.0.2.10');
+      expect(replaced.server.port, 8443);
+      expect(replaced.server.lastPingMs, isNull);
+      expect(replaced.server.lastPingAt, isNull);
+      expect(replaced.server.alive, isNull);
+      expect(replaced.server.name, 'One');
+    });
+
+    test('writes no country when the new link names none', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      await replace(added.id, sameEndpoint);
+
+      final replaced = await replace(added.id, _vless);
+
+      expect(replaced.server.countryCode, isNull);
+      expect(replaced.server.name, 'One');
+    });
+
+    test("stores a WireGuard file and keeps the user's name", () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      valueOf(await repository.renameServer(added.id, 'Mine'));
+
+      final replaced = await replace(
+        added.id,
+        wireguardConfig,
+        wireguardConfigName: 'Home router',
+      );
+      final server = replaced.server;
+
+      expect(server.name, 'Mine');
+      expect(server.protocol, ServerProtocol.wireguard);
+      expect(server.rawLink, wireguardConfig);
+      expect(server.host, '192.0.2.24');
+      expect(server.port, 51820);
+      expect(server.transport, isNull);
+    });
+
+    test("stores an AmneziaWG file as that protocol", () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      valueOf(await repository.renameServer(added.id, 'Mine'));
+
+      final replaced = await replace(
+        added.id,
+        amneziaConfig,
+        wireguardConfigName: 'Home router',
+      );
+
+      expect(replaced.server.name, 'Mine');
+      expect(replaced.server.protocol, ServerProtocol.amneziaWg);
+      expect(replaced.server.rawLink, amneziaConfig);
+      expect(replaced.server.host, '2001:db8::20');
+      expect(replaced.server.port, 51820);
+    });
+
+    test('reports text that does not parse and leaves the row', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+
+      final outcome = valueOf(
+        await repository.replaceServerConfig(added.id, 'nonsense'),
+      );
+
+      expect(outcome, isA<ServerConfigUnreadable>());
+      final failures = (outcome as ServerConfigUnreadable).failures;
+      expect(failures, hasLength(1));
+      expect(failures.single, isA<UnsupportedScheme>());
+      expect((await stored(added.id)).rawLink, _vless);
+    });
+
+    test('reports a list of servers and leaves the row', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+
+      final outcome = valueOf(
+        await repository.replaceServerConfig(added.id, '$_vless\n$_trojan'),
+      );
+
+      expect(outcome, isA<ServerConfigSeveral>());
+      expect((outcome as ServerConfigSeveral).count, 2);
+      expect((await stored(added.id)).rawLink, _vless);
+    });
+
+    test('reports a list even when a line failed', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+
+      final outcome = valueOf(
+        await repository.replaceServerConfig(
+          added.id,
+          '$_vless\n$_trojan\nnonsense',
+        ),
+      );
+
+      expect((outcome as ServerConfigSeveral).count, 2);
+      expect((await stored(added.id)).rawLink, _vless);
+    });
+
+    test('reports one server beside a failed line as unreadable', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+
+      final outcome = valueOf(
+        await repository.replaceServerConfig(added.id, '$_trojan\nnonsense'),
+      );
+
+      expect(outcome, isA<ServerConfigUnreadable>());
+      expect((outcome as ServerConfigUnreadable).failures, isNotEmpty);
+      expect((await stored(added.id)).rawLink, _vless);
+    });
+
+    test('reports empty text as unreadable', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+
+      final outcome = valueOf(
+        await repository.replaceServerConfig(added.id, '   '),
+      );
+
+      expect(
+        outcome,
+        isA<ServerConfigUnreadable>().having(
+          (result) => result.failures,
+          'failures',
+          isEmpty,
+        ),
+      );
+      expect((await stored(added.id)).rawLink, _vless);
+    });
+
+    test('reports a payload over the limit and stores nothing', () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+
+      final outcome = valueOf(
+        await repository.replaceServerConfig(
+          added.id,
+          '$_vless\n${' ' * maximumPayloadBytes}',
+        ),
+      );
+
+      expect(outcome, isA<ServerConfigUnreadable>());
+      expect(
+        (outcome as ServerConfigUnreadable).failures.single,
+        isA<MalformedLink>(),
+      );
+      expect((await stored(added.id)).rawLink, _vless);
+    });
+
+    test('reports a link another server of the group already holds', () async {
+      final added = await addedServer();
+
+      final outcome = valueOf(
+        await repository.replaceServerConfig(added.id, _trojan),
+      );
+
+      expect(outcome, isA<ServerConfigDuplicate>());
+      expect((await stored(added.id)).rawLink, _vless);
+    });
+
+    test("stores a link that only another group holds", () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      final elsewhere = await insertSubscriptionProvider();
+      await repository.addConfigs(_trojan, providerId: elsewhere);
+
+      final replaced = await replace(added.id, _trojan);
+
+      expect(replaced.server.rawLink, _trojan);
+      expect(await db.select(db.servers).get(), hasLength(2));
+    });
+
+    test("stores the server's own link again", () async {
+      final added = (await repository.addConfigs(_vless)).added.single;
+      valueOf(
+        await repository.savePings([
+          ServerPing(serverId: added.id, alive: true, delayMs: 41),
+        ]),
+      );
+
+      final replaced = await replace(added.id, _vless);
+
+      expect(replaced.server.rawLink, _vless);
+      expect(replaced.server.lastPingMs, 41);
+    });
+
+    test('names a server that is not there', () async {
+      expect(
+        failureOf(await repository.replaceServerConfig(404, _vless)),
+        isA<ServerMissing>().having((failure) => failure.id, 'id', 404),
+      );
+    });
+
+    test('refuses a server a subscription owns', () async {
+      final providerId = await insertSubscriptionProvider();
+      final added =
+          (await repository.addConfigs(
+            _vless,
+            providerId: providerId,
+          )).added.single;
+
+      expect(
+        failureOf(await repository.replaceServerConfig(added.id, _trojan)),
+        isA<ServerIsManaged>().having(
+          (failure) => failure.name,
+          'name',
+          'Remote',
+        ),
+      );
+      expect((await stored(added.id)).rawLink, _vless);
+    });
+
+    test(
+      'announces the move when the replaced server is the selection',
+      () async {
+        final added = (await repository.addConfigs(_vless)).added.single;
+        final settings = SettingsRepository(db);
+        await settings.setSelection(SelectedServer(added.id));
+        final moves = expectLater(
+          repository.selectionInputChanges,
+          emits(isNull),
+        );
+
+        await replace(added.id, sameEndpoint);
+        await moves;
+
+        expect(await settings.readSelection(), SelectedServer(added.id));
+      },
+    );
+
+    test('stays quiet when the replaced server is not the selection', () async {
+      final added = await addedServer();
+      final other =
+          await (db.select(db.servers)
+            ..where((row) => row.rawLink.equals(_trojan))).getSingle();
+      final settings = SettingsRepository(db);
+      await settings.setSelection(SelectedServer(other.id));
+      final moves = <void>[];
+      final subscription = repository.selectionInputChanges.listen(
+        (_) => moves.add(null),
+      );
+
+      await replace(added.id, sameEndpoint);
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+
+      expect(moves, isEmpty);
+    });
+
+    test('stays quiet when nothing is written', () async {
+      final added = await addedServer();
+      final settings = SettingsRepository(db);
+      await settings.setSelection(SelectedServer(added.id));
+      final moves = <void>[];
+      final subscription = repository.selectionInputChanges.listen(
+        (_) => moves.add(null),
+      );
+
+      final outcome = valueOf(
+        await repository.replaceServerConfig(added.id, _trojan),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+
+      expect(outcome, isA<ServerConfigDuplicate>());
+      expect(moves, isEmpty);
+    });
+  });
+
   group('providers', () {
     test('refuses to delete the permanent manual group', () async {
       final manualId = await repository.manualProviderId();
@@ -766,6 +1119,10 @@ void main() {
       );
       expect(
         failureOf(await repository.renameServer(added.id, 'Renamed')),
+        isA<StoreUnavailable>(),
+      );
+      expect(
+        failureOf(await repository.replaceServerConfig(added.id, _trojan)),
         isA<StoreUnavailable>(),
       );
       expect(
