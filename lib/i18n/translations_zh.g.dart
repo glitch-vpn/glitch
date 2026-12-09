@@ -80,6 +80,8 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$deviceLink$zh deviceLink = _Translations$deviceLink$zh._(_root);
 	@override late final _Translations$scanner$zh scanner = _Translations$scanner$zh._(_root);
 	@override late final _Translations$onboarding$zh onboarding = _Translations$onboarding$zh._(_root);
+	@override late final _Translations$vpnConsent$zh vpnConsent = _Translations$vpnConsent$zh._(_root);
+	@override late final _Translations$batteryRequest$zh batteryRequest = _Translations$batteryRequest$zh._(_root);
 	@override late final _Translations$linkWarning$zh linkWarning = _Translations$linkWarning$zh._(_root);
 	@override late final _Translations$appUpdate$zh appUpdate = _Translations$appUpdate$zh._(_root);
 }
@@ -888,6 +890,28 @@ class _Translations$onboarding$zh extends Translations$onboarding$en {
 	@override String get otherWays => '其他方式';
 	@override late final _Translations$onboarding$vpnDisclosure$zh vpnDisclosure = _Translations$onboarding$vpnDisclosure$zh._(_root);
 	@override late final _Translations$onboarding$notifications$zh notifications = _Translations$onboarding$notifications$zh._(_root);
+}
+
+// Path: vpnConsent
+class _Translations$vpnConsent$zh extends Translations$vpnConsent$en {
+	_Translations$vpnConsent$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get alwaysOnElsewhere => '另一个应用已设为始终开启的 VPN';
+	@override String get vpnSettings => 'VPN 设置';
+	@override String get taken => '另一个 VPN 应用接管了连接';
+}
+
+// Path: batteryRequest
+class _Translations$batteryRequest$zh extends Translations$batteryRequest$en {
+	_Translations$batteryRequest$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get stoppedBySystem => '系统已在后台停止 VPN';
 }
 
 // Path: linkWarning
@@ -3339,6 +3363,10 @@ extension on TranslationsZh {
 			'onboarding.notifications.line' => '连接状态、公告、订阅到期和应用更新。',
 			'onboarding.notifications.next' => '接下来 Android 会请求你允许通知。',
 			'onboarding.notifications.dontAskAgain' => '不再询问',
+			'vpnConsent.alwaysOnElsewhere' => '另一个应用已设为始终开启的 VPN',
+			'vpnConsent.vpnSettings' => 'VPN 设置',
+			'vpnConsent.taken' => '另一个 VPN 应用接管了连接',
+			'batteryRequest.stoppedBySystem' => '系统已在后台停止 VPN',
 			'linkWarning.title' => '打开此链接？',
 			'linkWarning.line' => '这不是 ${_root.appName} 的链接。打开风险自负。',
 			'linkWarning.open' => '打开',

@@ -1187,6 +1187,14 @@
       "dontAskAgain": "Don't ask again"
     }
   },
+  "vpnConsent": {
+    "alwaysOnElsewhere": "Another app is set as always-on VPN",
+    "vpnSettings": "VPN settings",
+    "taken": "Another VPN app took over the connection"
+  },
+  "batteryRequest": {
+    "stoppedBySystem": "The system stopped the VPN in the background"
+  },
   "linkWarning": {
     "title": "Open this link?",
     "line": "Not a @:appName link. Open at your own risk.",

@@ -84,6 +84,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$deviceLink$en deviceLink = Translations$deviceLink$en.internal(_root);
 	late final Translations$scanner$en scanner = Translations$scanner$en.internal(_root);
 	late final Translations$onboarding$en onboarding = Translations$onboarding$en.internal(_root);
+	late final Translations$vpnConsent$en vpnConsent = Translations$vpnConsent$en.internal(_root);
+	late final Translations$batteryRequest$en batteryRequest = Translations$batteryRequest$en.internal(_root);
 	late final Translations$linkWarning$en linkWarning = Translations$linkWarning$en.internal(_root);
 	late final Translations$appUpdate$en appUpdate = Translations$appUpdate$en.internal(_root);
 }
@@ -1641,6 +1643,36 @@ class Translations$onboarding$en {
 
 	late final Translations$onboarding$vpnDisclosure$en vpnDisclosure = Translations$onboarding$vpnDisclosure$en.internal(_root);
 	late final Translations$onboarding$notifications$en notifications = Translations$onboarding$notifications$en.internal(_root);
+}
+
+// Path: vpnConsent
+class Translations$vpnConsent$en {
+	Translations$vpnConsent$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Another app is set as always-on VPN'
+	String get alwaysOnElsewhere => 'Another app is set as always-on VPN';
+
+	/// en: 'VPN settings'
+	String get vpnSettings => 'VPN settings';
+
+	/// en: 'Another VPN app took over the connection'
+	String get taken => 'Another VPN app took over the connection';
+}
+
+// Path: batteryRequest
+class Translations$batteryRequest$en {
+	Translations$batteryRequest$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'The system stopped the VPN in the background'
+	String get stoppedBySystem => 'The system stopped the VPN in the background';
 }
 
 // Path: linkWarning
@@ -5106,6 +5138,10 @@ extension on Translations {
 			'onboarding.notifications.line' => 'Connection status, announcements, subscription endings and app updates.',
 			'onboarding.notifications.next' => 'Android asks you to allow notifications next.',
 			'onboarding.notifications.dontAskAgain' => 'Don\'t ask again',
+			'vpnConsent.alwaysOnElsewhere' => 'Another app is set as always-on VPN',
+			'vpnConsent.vpnSettings' => 'VPN settings',
+			'vpnConsent.taken' => 'Another VPN app took over the connection',
+			'batteryRequest.stoppedBySystem' => 'The system stopped the VPN in the background',
 			'linkWarning.title' => 'Open this link?',
 			'linkWarning.line' => 'Not a ${_root.appName} link. Open at your own risk.',
 			'linkWarning.open' => 'Open',

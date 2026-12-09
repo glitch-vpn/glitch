@@ -1165,6 +1165,14 @@
       "dontAskAgain": "不再询问"
     }
   },
+  "vpnConsent": {
+    "alwaysOnElsewhere": "另一个应用已设为始终开启的 VPN",
+    "vpnSettings": "VPN 设置",
+    "taken": "另一个 VPN 应用接管了连接"
+  },
+  "batteryRequest": {
+    "stoppedBySystem": "系统已在后台停止 VPN"
+  },
   "linkWarning": {
     "title": "打开此链接？",
     "line": "这不是 @:appName 的链接。打开风险自负。",

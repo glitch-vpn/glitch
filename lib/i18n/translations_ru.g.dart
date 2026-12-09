@@ -80,6 +80,8 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$deviceLink$ru deviceLink = _Translations$deviceLink$ru._(_root);
 	@override late final _Translations$scanner$ru scanner = _Translations$scanner$ru._(_root);
 	@override late final _Translations$onboarding$ru onboarding = _Translations$onboarding$ru._(_root);
+	@override late final _Translations$vpnConsent$ru vpnConsent = _Translations$vpnConsent$ru._(_root);
+	@override late final _Translations$batteryRequest$ru batteryRequest = _Translations$batteryRequest$ru._(_root);
 	@override late final _Translations$linkWarning$ru linkWarning = _Translations$linkWarning$ru._(_root);
 	@override late final _Translations$appUpdate$ru appUpdate = _Translations$appUpdate$ru._(_root);
 }
@@ -936,6 +938,28 @@ class _Translations$onboarding$ru extends Translations$onboarding$en {
 	@override String get otherWays => 'Другие способы';
 	@override late final _Translations$onboarding$vpnDisclosure$ru vpnDisclosure = _Translations$onboarding$vpnDisclosure$ru._(_root);
 	@override late final _Translations$onboarding$notifications$ru notifications = _Translations$onboarding$notifications$ru._(_root);
+}
+
+// Path: vpnConsent
+class _Translations$vpnConsent$ru extends Translations$vpnConsent$en {
+	_Translations$vpnConsent$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get alwaysOnElsewhere => 'Постоянный VPN включён для другого приложения';
+	@override String get vpnSettings => 'Настройки VPN';
+	@override String get taken => 'Другое VPN-приложение перехватило подключение';
+}
+
+// Path: batteryRequest
+class _Translations$batteryRequest$ru extends Translations$batteryRequest$en {
+	_Translations$batteryRequest$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get stoppedBySystem => 'Система остановила VPN в фоновом режиме';
 }
 
 // Path: linkWarning
@@ -3426,6 +3450,10 @@ extension on TranslationsRu {
 			'onboarding.notifications.line' => 'Состояние подключения, объявления, окончание подписки и обновления приложения.',
 			'onboarding.notifications.next' => 'Далее Android попросит разрешить уведомления.',
 			'onboarding.notifications.dontAskAgain' => 'Больше не спрашивать',
+			'vpnConsent.alwaysOnElsewhere' => 'Постоянный VPN включён для другого приложения',
+			'vpnConsent.vpnSettings' => 'Настройки VPN',
+			'vpnConsent.taken' => 'Другое VPN-приложение перехватило подключение',
+			'batteryRequest.stoppedBySystem' => 'Система остановила VPN в фоновом режиме',
 			'linkWarning.title' => 'Открыть ссылку?',
 			'linkWarning.line' => 'Это не ссылка ${_root.appName}. Открывайте на свой страх и риск.',
 			'linkWarning.open' => 'Открыть',
