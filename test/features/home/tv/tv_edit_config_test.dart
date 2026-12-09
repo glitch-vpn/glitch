@@ -6,7 +6,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
@@ -33,7 +32,7 @@ import '../../../support/tv_harness.dart';
 
 // TV162 to TV164: Edit config on an own server waits for a config from another
 // device, confirms one server without its text, and a text that cannot replace
-// the server stays on the code with the editor's line.
+// the server opens a new code with the editor's line.
 
 final _t = AppLocale.en.translations;
 
@@ -87,12 +86,12 @@ class _ScriptedConfigs extends ConfigRepository {
   }
 }
 
-class _Opener extends ConsumerWidget {
+class _Opener extends StatelessWidget {
   const _Opener();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => TextButton(
-    onPressed: () => pushTvEditConfig(context, ref, _server),
+  Widget build(BuildContext context) => TextButton(
+    onPressed: () => pushTvEditConfig(context, _server),
     child: const Text('open edit'),
   );
 }
@@ -197,6 +196,7 @@ void main() {
       expect(focusedSpot(), tvScreenBackLabel);
       expect(receiver.opened, hasLength(2));
       expect(receiver.opened.first.closed, isTrue);
+      expect(receiver.opened.last.code, 'P3R9TV');
       expect(record.calls, 0);
     });
   });
