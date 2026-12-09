@@ -8,6 +8,7 @@ import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
+import '../../../data/repositories/automatic_start_repository.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../data/vpn/vpn_service.dart';
@@ -67,20 +68,32 @@ class LogsState {
 /// The newest line Clear emptied the list of, held for the session so that
 /// leaving Logs and opening it again does not seed the lines back from the
 /// plugin's ring. A line is the same instance in the ring and on the stream,
-/// so the ring is cut after it by identity.
+/// so the ring is cut after it by identity. An automatic start is not in the
+/// ring: when Clear's newest line is one, lines from that moment and earlier
+/// stay hidden by time.
 @Riverpod(keepAlive: true)
 class LogsClearedMark extends _$LogsClearedMark {
+  var _markIsAutomaticStart = false;
+
   @override
   VpnLog? build() => null;
 
-  void mark(VpnLog newest) => state = newest;
+  void mark(VpnLog newest, {bool automaticStart = false}) {
+    _markIsAutomaticStart = automaticStart;
+    state = newest;
+  }
 
   /// What of [ring] came after the cleared line.
   List<VpnLog> after(List<VpnLog> ring) {
     final mark = state;
     if (mark == null) return ring;
     final index = ring.lastIndexWhere((line) => identical(line, mark));
-    return index < 0 ? ring : ring.sublist(index + 1);
+    if (index >= 0) return ring.sublist(index + 1);
+    if (!_markIsAutomaticStart) return ring;
+    return [
+      for (final line in ring)
+        if (line.at.isAfter(mark.at)) line,
+    ];
   }
 }
 
@@ -89,26 +102,95 @@ class LogsController extends _$LogsController {
   /// What the plugin's own ring holds.
   static const capacity = VpnService.logCapacity;
 
+  /// An automatic start names no subsystem, so the row is the time, the level
+  /// and the text.
+  static const automaticStartComponent = '';
+
+  List<VpnLog> _coreLines = const [];
+  List<AutomaticStart> _starts = const [];
+  Set<VpnLog> _startLines = const {};
+  var _built = false;
+
   @override
   LogsState build() {
+    _built = false;
     final service = ref.watch(vpnServiceProvider);
-    final subscription = service.onLog.listen(_append);
-    ref.onDispose(subscription.cancel);
-    return LogsState(
-      buffer: ref
-          .read(logsClearedMarkProvider.notifier)
-          .after(service.recentLogs),
-      level: service.logLevel,
+    _coreLines = ref
+        .read(logsClearedMarkProvider.notifier)
+        .after(service.recentLogs);
+    final logs = service.onLog.listen(_appendCoreLine);
+    ref.onDispose(logs.cancel);
+    final starts = ref.watch(automaticStartRepositoryProvider).watch().listen(
+      (records) {
+        _starts = records;
+        if (_built) _publish();
+      },
+      // A store error leaves the core's lines on screen.
+      onError: (Object _, StackTrace _) {},
     );
+    ref.onDispose(starts.cancel);
+    _built = true;
+    return _view(_merged());
   }
 
-  void _append(VpnLog line) {
-    final grown = [...state.buffer, line];
-    final kept =
+  void _appendCoreLine(VpnLog line) {
+    final grown = [..._coreLines, line];
+    _coreLines =
         grown.length > capacity
             ? grown.sublist(grown.length - capacity)
             : grown;
-    state = state.copyWith(buffer: kept);
+    _publish();
+  }
+
+  void _publish() {
+    state = LogsState(
+      buffer: _merged(),
+      held: state.held,
+      level: state.level,
+      query: state.query,
+    );
+  }
+
+  LogsState _view(List<VpnLog> buffer) =>
+      LogsState(buffer: buffer, level: ref.read(vpnServiceProvider).logLevel);
+
+  List<VpnLog> _merged() {
+    final mark = ref.read(logsClearedMarkProvider);
+    final startLines = <VpnLog>[];
+    for (final start in _starts) {
+      if (mark != null && !start.at.isAfter(mark.at)) continue;
+      startLines.add(_line(start));
+    }
+    _startLines = Set.of(startLines);
+    final merged = _byTime(_coreLines, startLines);
+    if (merged.length <= capacity) return merged;
+    return merged.sublist(merged.length - capacity);
+  }
+
+  VpnLog _line(AutomaticStart start) => VpnLog(
+    at: start.at,
+    level: VpnLogLevel.info,
+    component: automaticStartComponent,
+    message: start.message,
+  );
+
+  /// Core lines keep their order when the time ties; a start at that same
+  /// moment follows them.
+  List<VpnLog> _byTime(List<VpnLog> core, List<VpnLog> starts) {
+    final ordered = <({VpnLog line, int kind, int index})>[
+      for (var index = 0; index < core.length; index++)
+        (line: core[index], kind: 0, index: index),
+      for (var index = 0; index < starts.length; index++)
+        (line: starts[index], kind: 1, index: index),
+    ];
+    ordered.sort((a, b) {
+      final byTime = a.line.at.compareTo(b.line.at);
+      if (byTime != 0) return byTime;
+      final byKind = a.kind.compareTo(b.kind);
+      if (byKind != 0) return byKind;
+      return a.index.compareTo(b.index);
+    });
+    return [for (final entry in ordered) entry.line];
   }
 
   Future<void> setLevel(LogLevelChoice level) async {
@@ -125,10 +207,14 @@ class LogsController extends _$LogsController {
   /// Empties the list with no dialog.
   void clear() {
     if (state.buffer.isNotEmpty) {
-      ref.read(logsClearedMarkProvider.notifier).mark(state.buffer.last);
+      final newest = state.buffer.last;
+      ref
+          .read(logsClearedMarkProvider.notifier)
+          .mark(newest, automaticStart: _startLines.contains(newest));
     }
+    _coreLines = const [];
     state = LogsState(
-      buffer: const [],
+      buffer: _merged(),
       held: state.paused ? const [] : null,
       level: state.level,
       query: state.query,
