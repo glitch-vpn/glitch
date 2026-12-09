@@ -54,8 +54,12 @@ class EditConfigSession extends ChangeNotifier {
   bool get canSave => changed && !_saving;
 
   /// ×, Esc, the scrim, a swipe and system back ask before dropping a text
-  /// that is not the server's config. A save in flight is left to finish.
+  /// that is not the server's config.
   bool get asksBeforeClosing => changed && !_saving;
+
+  /// Closing is refused while a save runs, so its outcome is still shown, and
+  /// asked about while the text is not the server's config.
+  bool get holdsClose => _saving || changed;
 
   void beginSave() {
     _saving = true;
@@ -270,7 +274,7 @@ class _ExitGuard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: !session.asksBeforeClosing,
+    canPop: !session.holdsClose,
     onPopInvokedWithResult: (didPop, _) => unawaited(_ask(context, didPop)),
     child: child,
   );

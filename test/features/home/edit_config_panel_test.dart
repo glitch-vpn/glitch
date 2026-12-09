@@ -59,6 +59,9 @@ class _RecordedReplace {
   var calls = 0;
   String? text;
   int? serverId;
+
+  /// Held open until the test completes it, so a close can land mid-write.
+  Completer<void>? gate;
 }
 
 class _ScriptedConfigs extends ConfigRepository {
@@ -76,6 +79,7 @@ class _ScriptedConfigs extends ConfigRepository {
     record.calls += 1;
     record.text = text;
     record.serverId = serverId;
+    await record.gate?.future;
     return record.next;
   }
 }
@@ -98,12 +102,13 @@ Future<void> _open(
   WidgetTester tester, {
   required _RecordedReplace record,
   LiveConnection? live,
+  FakeVpnService? vpn,
 }) async {
   final host = await pumpPanelHost(
     tester,
     overrides: [
       ...homeOverrides(
-        vpn: FakeVpnService(),
+        vpn: vpn ?? FakeVpnService(),
         groups: [
           ProviderWithServers(provider: manualProvider, servers: [_server]),
         ],
@@ -238,6 +243,74 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(_labels.settings.routing.reconnect), findsOneWidget);
+  });
+
+  testWidgets('a close while a save runs waits, and the outcome is shown', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final record =
+        _RecordedReplace()
+          ..gate = gate
+          ..next = Ok(ServerConfigReplaced(_server));
+    await _open(
+      tester,
+      record: record,
+      live: LiveSavedServer(provider: manualProvider, server: _server),
+    );
+    await tester.enterText(find.byType(EditableText), _moved);
+    await tester.pump();
+    await tester.tap(find.text(_labels.common.save));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final editor = tester.element(find.text(_labels.editConfig.title));
+    expect(ModalRoute.of(editor)?.isCurrent, isTrue);
+    await Navigator.of(editor).maybePop();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(ModalRoute.of(editor)?.isCurrent, isTrue);
+    expect(find.text(_labels.editConfig.discard.title), findsNothing);
+    expect(record.calls, 1);
+
+    gate.complete();
+    await _frames(tester);
+
+    expect(find.text(_labels.editConfig.title), findsNothing);
+    expect(
+      find.text(_labels.settings.routing.appliesOnNextConnection),
+      findsOneWidget,
+    );
+    expect(find.text(_labels.settings.routing.reconnect), findsOneWidget);
+  });
+
+  testWidgets('a close while a failing save runs still reports it', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final record =
+        _RecordedReplace()
+          ..gate = gate
+          ..next = Err(ServerMissing(_server.id));
+    await _open(tester, record: record);
+    await tester.enterText(find.byType(EditableText), _moved);
+    await tester.pump();
+    await tester.tap(find.text(_labels.common.save));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final editor = tester.element(find.text(_labels.editConfig.title));
+    await Navigator.of(editor).maybePop();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(ModalRoute.of(editor)?.isCurrent, isTrue);
+    expect(find.text(_labels.providerGroup.serverMissing), findsNothing);
+
+    gate.complete();
+    await _frames(tester);
+
+    expect(find.text(_labels.providerGroup.serverMissing), findsOneWidget);
+    expect(ModalRoute.of(editor)?.isCurrent, isTrue);
   });
 
   testWidgets('a repository failure is reported and the editor stays open', (
