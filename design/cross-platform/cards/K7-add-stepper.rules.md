@@ -107,3 +107,37 @@
   (danger) — Delete removes the subscription (AS16, AM18).
 - With no unfinished work the container closes at once.
 - The dialog's icon is playlist_remove.
+
+## Edit config (proposal B-0691)
+
+- A server of one's own (My own servers) has Edit config in its options, after Rename (K11, K12, K36; on the TV K33): both
+  change the server, its name and then what it connects to. A subscription's server has none: its next update would
+  overwrite the edit.
+- It opens this editor filled with what the server holds, titled «Edit config», in the container Share takes from the same
+  options: the phone's sheet with no × and ← back to My own servers (SM47), the simple desktop's drawer with ← (SS33), a
+  drawer of its own over the advanced table (SP26), the tablet's touch drawer (TB35).
+- Under the field: Paste, which puts the clipboard in place of the text, and Save (btn-secondary, check, full width) in Add's
+  place. No QR, no Supported formats and no Send to TV: the field already holds a config; the add flow's QR routes what it
+  reads and never fills the field.
+- Save is off while the text is the server's own; a change turns it on. Save reads the text as Add does and replaces the
+  server where it stands: its name, star, place in the list and whatever points at it stay. The container closes with no
+  toast — the row shows the new protocol line, and the ping re-measures when the address moved, as Rename has no toast
+  either.
+- The name stays the user's: the editor does not rename, and a name the text carries (a link's #fragment, a file's name) is
+  not taken. Rename is its own option.
+- A refused Save keeps the editor open: the ring danger, and under the field one body-s danger-fg line, as the add flow's
+  unreadable config — «unsupported format» (the add flow's words), «3 servers found, keep one» (the text holds several),
+  «Already in My own servers» (another own server holds that config). The line goes once the text changes; Save stays on.
+- The edited server is the one connected: the container closes and the K16 toast «Applies on next connection» with
+  «Reconnect» rises (SM52, SS35, SP27); on the TV it takes the focus, as TV44.
+- Closing with a changed text not saved (×, Esc, the scrim, a swipe, Back) opens F13 «Discard changes?» — «The server keeps
+  its config.», Cancel · Discard (danger), icon edit_note (SM53). With the text unchanged it closes at once.
+- The TV has no editor: a room sees the screen, so no key stands on it (B-0648, as TV152 confirms a sent config
+  without its text), and a D-pad cannot type a config of sixteen lines. Edit config there is a screen under Home that waits
+  for the new config from another device, as TV19 does, naming the server (TV162); what arrives is confirmed without its
+  text, the name the user's and the address the new one, with Save in focus (TV163); a text that cannot replace the server
+  leaves the screen on the code with the reason in danger-fg (TV164). Rejected there: K7's editor with the K34 overlay
+  (the keys on the room's screen, sixteen lines typed by D-pad).
+- Rejected: a form per protocol (a second path, much more to build; card B-0691); the server's name as the title (a long name
+  takes the two-line budget, and the action reads less clearly than the words just tapped); a success toast «Server
+  updated» (restates the closing editor); a QR beside Paste (the add flow's QR does not fill the field).

@@ -15,7 +15,7 @@ const tabletLabels = {
   3: 'A tap on Germany in the countries column — the list has moved to Germany, the column stays; the country in view is surface3',
   4: 'The Favourites tile — Favourites\' Auto is pinned under the head, as a provider\'s, with no strategy caption (a tap selects it); below, the favourites of every provider, the provider and the protocol on the second line; a tap on ★ removes it; no countries column and no ⋮',
   5: 'The Auto tile — the row for Auto across all providers, with Update all and Ping all to its right, and the «left out» line open',
-  6: 'A long press on Amsterdam 2 — the row is pressed, and under it the F18 menu: Remove from favourites, Check ping; an own server also has Rename, Share, Send to TV and Delete',
+  6: 'A long press on Amsterdam 2 — the row is pressed, and under it the F18 menu: Remove from favourites, Check ping; an own server also has Rename, Edit config, Share, Send to TV and Delete',
   7: 'Ping all is running — a loader in the button and in the ping slot of the ones not measured yet; the row order does not change',
   8: 'Ten subscriptions, the shelf under a finger — the row has moved by two and a half tiles, cut tiles on both sides, the thumb visible while the row moves; Example VPN (open) is halfway off to the left',
   9: 'No servers — the mascot at 60 % and not pressable, the K3 empty state with «Add configuration» in main, no shelf',
@@ -41,6 +41,8 @@ const tabletLabels = {
   31: 'Reconnecting, Home, Reduce motion — the mascot stands still, four loader bars at full height; a tap disconnects',
   32: 'Reconnecting, Home, Power Comet — a closed yellow contour and the sign; a tap disconnects',
   33: 'Reconnecting, Home, Power Comet and Reduce motion — the same button, the logo in the band stands still; a tap disconnects',
+  34: 'My own servers open, a long press on Proxy at work — the row is pressed, and over it the F18 menu (seven items fit only above the last row): Add to favourites, Check ping, Rename, Edit config, Share, Send to TV, Delete',
+  35: 'Edit config — K7\'s editor filled with the server\'s config in the touch drawer on the right, the Endpoint typed over, Save on; × or the scrim with a change not saved asks «Discard changes?»',
 };
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
@@ -54,6 +56,7 @@ const status = {
   TB20: 'approved 2026-11-30 B-0579', TB21: 'approved 2026-11-30 B-0579', TB22: 'approved 2026-11-30 B-0579', TB23: 'approved 2026-11-30 B-0579',
   TB26: 'approved 2026-12-02 B-0618', TB27: 'approved 2026-12-02 B-0618', TB28: 'approved 2026-12-02 B-0618', TB29: 'approved 2026-12-02 B-0618',
   TB30: 'approved 2026-12-02 B-0630', TB31: 'approved 2026-12-02 B-0630', TB32: 'approved 2026-12-02 B-0630', TB33: 'approved 2026-12-02 B-0630',
+  TB34: 'proposal B-0691', TB35: 'proposal B-0691',
 };
 
 const tabletFrame = (n) => ({ id: 'TB' + n, label: tabletLabels[n], status: status['TB' + n] });
@@ -71,6 +74,7 @@ XP.flows.B = {
     { name: 'Tablet · Home, Power Comet and Reduce motion', size: '1280 × 800', note: 'K40: the still logo and Power Comet at 160 (Connect\'s own look; the mode no longer puts it in place of the mascot, B-0618), B-0579; approved 2026-11-30 (q32), the button redrawn flat at the person\'s note the same day (B-0599).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(20, 23).map(tabletFrame) },
     { name: 'Tablet · Home, Reduce motion', size: '1280 × 800', note: 'K40: the still logo and the still mascot, F4 still at D 217, B-0618; approved 2026-12-02 (q66).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(26, 29).map(tabletFrame) },
     { name: 'Tablet · Home, the link lost', size: '1280 × 800', note: 'K9 «Reconnecting», B-0630, a proposal: the mascot at D 217 and Power Comet at 160 in connecting\'s look, in motion and still.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(30, 33).map(tabletFrame) },
+    { name: 'Tablet · Edit config', size: '1280 × 800', note: 'B-0691, a proposal: an own server\'s options and K7\'s editor in the touch drawer (flow S step 28, the K7 rules).', w: '1280px', h: '800px', r: '16px', frames: [34, 35].map(tabletFrame) },
     { name: 'Tablet · Settings, Info and containers', size: '1280 × 800', note: 'K36; the blocks are the phone\'s (K13–K21, K22, K23), the drawer is F12 touch.', w: '1280px', h: '800px', r: '16px', frames: [...tabletRange(11, 15), 24].map(tabletFrame) },
     { name: 'Tablet · portrait', size: '800 × 1280', note: 'K36: the phone\'s shell.', w: '800px', h: '1280px', r: '16px', frames: [tabletFrame(16)] },
     { name: 'Tablet · small landscape', size: '960 × 600', note: 'K36: lead 240, the mascot at D 168.', w: '960px', h: '600px', r: '16px', frames: [tabletFrame(17), tabletFrame(25)] },

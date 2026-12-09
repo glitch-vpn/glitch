@@ -31,7 +31,7 @@ const TvListHeld = React.createContext(false);
 
 const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed: 'var(--surface3)' };
 
-// On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Share,
+// On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Edit config, Share,
 // Delete): `focus` 'menu' keeps the row lit, surface2 with its buttons and no ring, since the ring has gone into the
 // menu, and `menu` stands the F18 panel at the row (TvOptionsMenu), 8 from the row's right edge, as F18 does on the
 // phone. `run` is the long name's marquee under the D-pad (K32): 'mid' a frame of the run, 'end' its pause at the
@@ -259,11 +259,13 @@ function MoreBelow({ height = 36 }) {
 // so its ring is whole. Rejected: a trailing space the fade's height after the last row, which the list scrolls into
 // (the fade would lie on empty space and still say «more below» where nothing is, and the end of every list would lose
 // a row's height); a shorter fade at the end (a focused row still under a veil, only a thinner one).
-function TvListArea({ columns = true, auto = columns ? {} : false, actions, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, end = false, children }) {
+// `menuAbove`: a row's options open over it and run past the area's top (TV51): the menu is the system's popup over
+// the page, so the area clips its rows at the sides and the foot only.
+function TvListArea({ columns = true, auto = columns ? {} : false, actions, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, held = collapsed, end = false, menuAbove = false, children }) {
   const autoRow = auto && <TvAutoRow selected {...auto} />;
   return (
     <TvListHeld.Provider value={held}>
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
+      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, ...(menuAbove ? { clipPath: 'inset(-100vh 0 0 0)', zIndex: 5 } : { overflow: 'hidden' }) }}>
         {actions ? <TvAutoBar {...actions}>{autoRow}</TvAutoBar> : autoRow}
         {(columns || children) && (
           <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 16 }}>

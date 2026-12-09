@@ -278,10 +278,11 @@ XP.screens.TV50 = () => (
 );
 
 // TV51 a long OK on Office: the F18 menu at the row, 8 from its right edge — over the row, since under it the menu
-// would cross the safe area's foot; the row stays lit without the ring, the D-pad gone down to Delete.
+// would cross the safe area's foot, and over the pane's head where it is taller than the rows above; the row stays
+// lit without the ring, the D-pad gone down to Delete.
 XP.screens.TV51 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
-    <OwnPoolPane held columns={false} auto={OWN_AUTO}>
+    <OwnPoolPane held columns={false} auto={OWN_AUTO} menuAbove>
       <TvOwnList focus="Office" part="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} />
     </OwnPoolPane>
   </TvHome>

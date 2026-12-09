@@ -55,10 +55,10 @@
   and clears, with no toast. The glyph carries the state, not the colour, as on TV and the tablet (K33, K36).
 - Phone: a star on every row, outline muted-fg, fill fg; no ⋮ on any row, one's own server included. Any server's options
   are a long press on the row: the row goes pressed, an F18 panel under it, its right edge on the buttons, as on the
-  tablet; one's own also has Rename, Share, Send to TV and Delete there.
+  tablet; one's own also has Rename, Edit config, Share, Send to TV and Delete there.
 - Desktop: a star slot of 28 and a ⋮ of 32, 8 apart, on every row; they fill in under the pointer, in keyboard focus, and while the menu
   is open — the outline is fg then too; a favourite's fill stays always. A right-click on the row opens the same options.
-- A server's options (F18): «Add to favourites» / «Remove from favourites», «Check ping», and for one's own also Rename, Share, Send to
+- A server's options (F18): «Add to favourites» / «Remove from favourites», «Check ping», and for one's own also Rename, Edit config (K7, B-0691), Share, Send to
   TV and Delete (last, danger-fg: F13 «Delete server?», then a toast «Server deleted» with Undo). Check ping closes the
   menu; an F1 loader of 3 bars stands in the ping's slot until a number arrives. The list does not re-sort.
 - Send to TV (B-0559) sits straight after Share: both items pass the server on, Share to anyone by a QR code or a link,

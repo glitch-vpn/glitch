@@ -225,3 +225,7 @@ XP.screens.TV33 = () => (
     <TvLinkCode left="1:58" />
   </TvScreen>
 );
+
+Object.assign(window, {
+  TV_SEND_TO_TV,
+});
