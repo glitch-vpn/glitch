@@ -580,6 +580,54 @@ final class SettingsRepositoryProvider
 String _$settingsRepositoryHash() =>
     r'2de17899c89cd144d3e134172002d79d8b2f2dfd';
 
+@ProviderFor(automaticStartRepository)
+final automaticStartRepositoryProvider = AutomaticStartRepositoryProvider._();
+
+final class AutomaticStartRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AutomaticStartRepository,
+          AutomaticStartRepository,
+          AutomaticStartRepository
+        >
+    with $Provider<AutomaticStartRepository> {
+  AutomaticStartRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'automaticStartRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$automaticStartRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<AutomaticStartRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AutomaticStartRepository create(Ref ref) {
+    return automaticStartRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AutomaticStartRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AutomaticStartRepository>(value),
+    );
+  }
+}
+
+String _$automaticStartRepositoryHash() =>
+    r'd34d99149ecfdda772bab9b56bffdb6d9be13aa0';
+
 @ProviderFor(subscriptionRepository)
 final subscriptionRepositoryProvider = SubscriptionRepositoryProvider._();
 

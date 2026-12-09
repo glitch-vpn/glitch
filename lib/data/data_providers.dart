@@ -30,6 +30,7 @@ import 'net/subscription_refresher.dart';
 import 'net/update_routes.dart';
 import 'notices/notice_push_texts.dart';
 import 'notices/platform_notice_pusher.dart';
+import 'repositories/automatic_start_repository.dart';
 import 'repositories/active_connection.dart';
 import 'repositories/carried_servers.dart';
 import 'repositories/config_repository.dart';
@@ -152,6 +153,13 @@ ConfigRepository configRepository(Ref ref) => ConfigRepository(
 @Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) =>
     SettingsRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+AutomaticStartRepository automaticStartRepository(Ref ref) =>
+    AutomaticStartRepository(
+      ref.watch(appDatabaseProvider),
+      clock: ref.watch(clockProvider),
+    );
 
 @Riverpod(keepAlive: true)
 SubscriptionRepository subscriptionRepository(Ref ref) =>

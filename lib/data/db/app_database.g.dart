@@ -10680,6 +10680,363 @@ class NoticesCompanion extends UpdateCompanion<Notice> {
   }
 }
 
+class $AutomaticStartsTable extends AutomaticStarts
+    with TableInfo<$AutomaticStartsTable, AutomaticStartRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AutomaticStartsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AutomaticStartTrigger, String>
+  trigger = GeneratedColumn<String>(
+    'trigger',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<AutomaticStartTrigger>(
+    $AutomaticStartsTable.$convertertrigger,
+  );
+  static const VerificationMeta _connectedMeta = const VerificationMeta(
+    'connected',
+  );
+  @override
+  late final GeneratedColumn<bool> connected = GeneratedColumn<bool>(
+    'connected',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("connected" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, at, trigger, connected, reason];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'automatic_starts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AutomaticStartRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('connected')) {
+      context.handle(
+        _connectedMeta,
+        connected.isAcceptableOrUnknown(data['connected']!, _connectedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_connectedMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AutomaticStartRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AutomaticStartRow(
+      id:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}id'],
+          )!,
+      at:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.dateTime,
+            data['${effectivePrefix}at'],
+          )!,
+      trigger: $AutomaticStartsTable.$convertertrigger.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}trigger'],
+        )!,
+      ),
+      connected:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}connected'],
+          )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+    );
+  }
+
+  @override
+  $AutomaticStartsTable createAlias(String alias) {
+    return $AutomaticStartsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AutomaticStartTrigger, String, String>
+  $convertertrigger = const EnumNameConverter<AutomaticStartTrigger>(
+    AutomaticStartTrigger.values,
+  );
+}
+
+class AutomaticStartRow extends DataClass
+    implements Insertable<AutomaticStartRow> {
+  final int id;
+  final DateTime at;
+  final AutomaticStartTrigger trigger;
+  final bool connected;
+
+  /// Null when [connected]. The log's reason, with no address and no server.
+  final String? reason;
+  const AutomaticStartRow({
+    required this.id,
+    required this.at,
+    required this.trigger,
+    required this.connected,
+    this.reason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['at'] = Variable<DateTime>(at);
+    {
+      map['trigger'] = Variable<String>(
+        $AutomaticStartsTable.$convertertrigger.toSql(trigger),
+      );
+    }
+    map['connected'] = Variable<bool>(connected);
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    return map;
+  }
+
+  AutomaticStartsCompanion toCompanion(bool nullToAbsent) {
+    return AutomaticStartsCompanion(
+      id: Value(id),
+      at: Value(at),
+      trigger: Value(trigger),
+      connected: Value(connected),
+      reason:
+          reason == null && nullToAbsent ? const Value.absent() : Value(reason),
+    );
+  }
+
+  factory AutomaticStartRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AutomaticStartRow(
+      id: serializer.fromJson<int>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      trigger: $AutomaticStartsTable.$convertertrigger.fromJson(
+        serializer.fromJson<String>(json['trigger']),
+      ),
+      connected: serializer.fromJson<bool>(json['connected']),
+      reason: serializer.fromJson<String?>(json['reason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'trigger': serializer.toJson<String>(
+        $AutomaticStartsTable.$convertertrigger.toJson(trigger),
+      ),
+      'connected': serializer.toJson<bool>(connected),
+      'reason': serializer.toJson<String?>(reason),
+    };
+  }
+
+  AutomaticStartRow copyWith({
+    int? id,
+    DateTime? at,
+    AutomaticStartTrigger? trigger,
+    bool? connected,
+    Value<String?> reason = const Value.absent(),
+  }) => AutomaticStartRow(
+    id: id ?? this.id,
+    at: at ?? this.at,
+    trigger: trigger ?? this.trigger,
+    connected: connected ?? this.connected,
+    reason: reason.present ? reason.value : this.reason,
+  );
+  AutomaticStartRow copyWithCompanion(AutomaticStartsCompanion data) {
+    return AutomaticStartRow(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      trigger: data.trigger.present ? data.trigger.value : this.trigger,
+      connected: data.connected.present ? data.connected.value : this.connected,
+      reason: data.reason.present ? data.reason.value : this.reason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AutomaticStartRow(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('trigger: $trigger, ')
+          ..write('connected: $connected, ')
+          ..write('reason: $reason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, at, trigger, connected, reason);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AutomaticStartRow &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.trigger == this.trigger &&
+          other.connected == this.connected &&
+          other.reason == this.reason);
+}
+
+class AutomaticStartsCompanion extends UpdateCompanion<AutomaticStartRow> {
+  final Value<int> id;
+  final Value<DateTime> at;
+  final Value<AutomaticStartTrigger> trigger;
+  final Value<bool> connected;
+  final Value<String?> reason;
+  const AutomaticStartsCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.trigger = const Value.absent(),
+    this.connected = const Value.absent(),
+    this.reason = const Value.absent(),
+  });
+  AutomaticStartsCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime at,
+    required AutomaticStartTrigger trigger,
+    required bool connected,
+    this.reason = const Value.absent(),
+  }) : at = Value(at),
+       trigger = Value(trigger),
+       connected = Value(connected);
+  static Insertable<AutomaticStartRow> custom({
+    Expression<int>? id,
+    Expression<DateTime>? at,
+    Expression<String>? trigger,
+    Expression<bool>? connected,
+    Expression<String>? reason,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (trigger != null) 'trigger': trigger,
+      if (connected != null) 'connected': connected,
+      if (reason != null) 'reason': reason,
+    });
+  }
+
+  AutomaticStartsCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? at,
+    Value<AutomaticStartTrigger>? trigger,
+    Value<bool>? connected,
+    Value<String?>? reason,
+  }) {
+    return AutomaticStartsCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      trigger: trigger ?? this.trigger,
+      connected: connected ?? this.connected,
+      reason: reason ?? this.reason,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (trigger.present) {
+      map['trigger'] = Variable<String>(
+        $AutomaticStartsTable.$convertertrigger.toSql(trigger.value),
+      );
+    }
+    if (connected.present) {
+      map['connected'] = Variable<bool>(connected.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AutomaticStartsCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('trigger: $trigger, ')
+          ..write('connected: $connected, ')
+          ..write('reason: $reason')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10699,6 +11056,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HotspotBlockedDevicesTable hotspotBlockedDevices =
       $HotspotBlockedDevicesTable(this);
   late final $NoticesTable notices = $NoticesTable(this);
+  late final $AutomaticStartsTable automaticStarts = $AutomaticStartsTable(
+    this,
+  );
   late final Index serversProviderLink = Index(
     'servers_provider_link',
     'CREATE UNIQUE INDEX servers_provider_link ON servers (provider_id, raw_link)',
@@ -10733,6 +11093,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     geoTags,
     hotspotBlockedDevices,
     notices,
+    automaticStarts,
     serversProviderLink,
     geoTagsSourceKindTag,
     noticesStanding,
@@ -19271,6 +19632,225 @@ typedef $$NoticesTableProcessedTableManager =
       Notice,
       PrefetchHooks Function({bool providerId})
     >;
+typedef $$AutomaticStartsTableCreateCompanionBuilder =
+    AutomaticStartsCompanion Function({
+      Value<int> id,
+      required DateTime at,
+      required AutomaticStartTrigger trigger,
+      required bool connected,
+      Value<String?> reason,
+    });
+typedef $$AutomaticStartsTableUpdateCompanionBuilder =
+    AutomaticStartsCompanion Function({
+      Value<int> id,
+      Value<DateTime> at,
+      Value<AutomaticStartTrigger> trigger,
+      Value<bool> connected,
+      Value<String?> reason,
+    });
+
+class $$AutomaticStartsTableFilterComposer
+    extends Composer<_$AppDatabase, $AutomaticStartsTable> {
+  $$AutomaticStartsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    AutomaticStartTrigger,
+    AutomaticStartTrigger,
+    String
+  >
+  get trigger => $composableBuilder(
+    column: $table.trigger,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get connected => $composableBuilder(
+    column: $table.connected,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AutomaticStartsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AutomaticStartsTable> {
+  $$AutomaticStartsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trigger => $composableBuilder(
+    column: $table.trigger,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get connected => $composableBuilder(
+    column: $table.connected,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AutomaticStartsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AutomaticStartsTable> {
+  $$AutomaticStartsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AutomaticStartTrigger, String> get trigger =>
+      $composableBuilder(column: $table.trigger, builder: (column) => column);
+
+  GeneratedColumn<bool> get connected =>
+      $composableBuilder(column: $table.connected, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+}
+
+class $$AutomaticStartsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AutomaticStartsTable,
+          AutomaticStartRow,
+          $$AutomaticStartsTableFilterComposer,
+          $$AutomaticStartsTableOrderingComposer,
+          $$AutomaticStartsTableAnnotationComposer,
+          $$AutomaticStartsTableCreateCompanionBuilder,
+          $$AutomaticStartsTableUpdateCompanionBuilder,
+          (
+            AutomaticStartRow,
+            BaseReferences<
+              _$AppDatabase,
+              $AutomaticStartsTable,
+              AutomaticStartRow
+            >,
+          ),
+          AutomaticStartRow,
+          PrefetchHooks Function()
+        > {
+  $$AutomaticStartsTableTableManager(
+    _$AppDatabase db,
+    $AutomaticStartsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () =>
+                  $$AutomaticStartsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer:
+              () => $$AutomaticStartsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer:
+              () => $$AutomaticStartsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<AutomaticStartTrigger> trigger = const Value.absent(),
+                Value<bool> connected = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+              }) => AutomaticStartsCompanion(
+                id: id,
+                at: at,
+                trigger: trigger,
+                connected: connected,
+                reason: reason,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime at,
+                required AutomaticStartTrigger trigger,
+                required bool connected,
+                Value<String?> reason = const Value.absent(),
+              }) => AutomaticStartsCompanion.insert(
+                id: id,
+                at: at,
+                trigger: trigger,
+                connected: connected,
+                reason: reason,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          BaseReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AutomaticStartsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AutomaticStartsTable,
+      AutomaticStartRow,
+      $$AutomaticStartsTableFilterComposer,
+      $$AutomaticStartsTableOrderingComposer,
+      $$AutomaticStartsTableAnnotationComposer,
+      $$AutomaticStartsTableCreateCompanionBuilder,
+      $$AutomaticStartsTableUpdateCompanionBuilder,
+      (
+        AutomaticStartRow,
+        BaseReferences<_$AppDatabase, $AutomaticStartsTable, AutomaticStartRow>,
+      ),
+      AutomaticStartRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -19301,4 +19881,6 @@ class $AppDatabaseManager {
       $$HotspotBlockedDevicesTableTableManager(_db, _db.hotspotBlockedDevices);
   $$NoticesTableTableManager get notices =>
       $$NoticesTableTableManager(_db, _db.notices);
+  $$AutomaticStartsTableTableManager get automaticStarts =>
+      $$AutomaticStartsTableTableManager(_db, _db.automaticStarts);
 }

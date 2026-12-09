@@ -689,6 +689,35 @@ class GeoTags extends Table {
   BoolColumn get held => boolean().withDefault(const Constant(true))();
 }
 
+/// What started an automatic connect. The stored value is the constant's name;
+/// [phrase] is the words the log line uses.
+enum AutomaticStartTrigger {
+  connectOnLaunch('connect on launch'),
+  boot('boot'),
+  appUpdate('app update'),
+  serviceRestart('service restart'),
+  alwaysOn('always-on');
+
+  const AutomaticStartTrigger(this.phrase);
+
+  final String phrase;
+}
+
+/// One automatic start: when it happened, what started it, and either that it
+/// connected or the reason it declined. The newest [kept] stay.
+@DataClassName('AutomaticStartRow')
+class AutomaticStarts extends Table {
+  static const kept = 20;
+
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get at => dateTime()();
+  TextColumn get trigger => textEnum<AutomaticStartTrigger>()();
+  BoolColumn get connected => boolean()();
+
+  /// Null when [connected]. The log's reason, with no address and no server.
+  TextColumn get reason => text().nullable()();
+}
+
 /// A device the user blocked on the hotspot, kept while it is away and across
 /// launches. [lastName] is what the device last called itself, so the list can
 /// still name it.

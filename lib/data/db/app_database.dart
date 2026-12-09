@@ -35,6 +35,7 @@ import 'schema_versions.dart'
         Schema43,
         Schema44,
         Schema47,
+        Schema49,
         Schema5,
         Schema6;
 import 'tables.dart';
@@ -59,14 +60,23 @@ const settingsRowId = 0;
     GeoTags,
     HotspotBlockedDevices,
     Notices,
+    AutomaticStarts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  AppDatabase.inMemory() : super(NativeDatabase.memory());
+  /// An empty database. A query stream closes in the same turn its last
+  /// listener leaves, so a widget test does not end on drift's cache timer.
+  AppDatabase.inMemory()
+    : super(
+        DatabaseConnection(
+          NativeDatabase.memory(),
+          closeStreamsSynchronously: true,
+        ),
+      );
 
-  static const latestSchemaVersion = 48;
+  static const latestSchemaVersion = 49;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -643,6 +653,12 @@ class AppDatabase extends _$AppDatabase {
           await _dropColumnOnce(m, settingsAtV47, settingsAtV47.tunnelLeftUp);
         });
       }
+      if (from < 49) {
+        await _step('upgrade-to-49', () async {
+          final starts = Schema49(database: this).automaticStarts;
+          await _createTableOnce(m, starts);
+        });
+      }
       if (from < 31) {
         // The marks a database older than v12 never had, and those of the
         // rules a parked profile wrote at v31, are recorded rather than left to
@@ -866,6 +882,21 @@ class AppDatabase extends _$AppDatabase {
           variables: [Variable<String>(table), Variable<String>(column)],
         ).get();
     return rows.isNotEmpty;
+  }
+
+  /// `CREATE TABLE` and the version bump after it are not one write, so a run
+  /// killed between them leaves the table in place at the older version, and
+  /// sqlite refuses the second attempt. The end state is the same either way.
+  Future<void> _createTableOnce(
+    Migrator migrator,
+    TableInfo<Table, Object?> table,
+  ) async {
+    final existing =
+        await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+          variables: [Variable<String>(table.actualTableName)],
+        ).get();
+    if (existing.isEmpty) await migrator.createTable(table);
   }
 
   /// `ALTER TABLE ... ADD COLUMN` and the version bump after it are not one

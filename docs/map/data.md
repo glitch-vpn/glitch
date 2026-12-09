@@ -715,6 +715,12 @@ refresh added afterwards is not in the tunnel.
   `SettingsRepository.setStartWithSystem` and `setConnectOnLaunch` hold them. Schema 48 drops
   `tunnel_left_up`: a boot or a replaced package connects when Connect on launch is on
   (`docs/map/vpn.md`, *Reattach, and what the core owns*).
+- Schema 49 adds `automatic_starts`, the last 20 times the client connected by itself or an
+  automatic start declined (`AutomaticStartRepository`). A row is the time, the trigger
+  (`connect on launch`, `boot`, `app update`, `service restart`, `always-on`) and either that it
+  connected or the reason it declined. The reason names no address and no server. Inserting deletes
+  older rows in the same transaction. Info › Logs merges them with the core's lines by time, at every
+  log level (`docs/map/app-ui.md`).
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement
