@@ -6,8 +6,8 @@ description: How the coordinating session runs any piece of work on Glitch — a
 # Running a task
 
 The main session coordinates; agents build. The coordinator measures, decides, writes the card and
-the briefs, launches the agent types in `.claude/agents/`, reads their reports, merges, runs the whole
-suite and the one golden pass, hands the person their checklists, sends the design its prompt and
+the briefs, launches the agent types in `.claude/agents/`, reads their reports, opens and merges the
+pull request, hands the person their checklists, sends the design its prompt and
 keeps the backlog. It reads maps and reports, not whole domains: its context carries the decisions,
 and spending it on edits and test loops is what forces a compaction. A one-line fix it makes itself
 only where launching an agent would cost more.
@@ -53,8 +53,8 @@ When unsure, split: a fullstack agent that grows carries every domain's context 
 A UI card splits by screen as well as by domain. Every turn re-reads the whole context, so a run's cost
 grows with the square of its length. One `domain-dev` given the TV shell, Home and the server choice
 ran 309 turns to a context of 660k (2026-11-16). Each screen or shell piece is a run of its own, on the
-last one's merged commit. A builder writes its goldens and looks only at the ones it is fixing; the
-reader of §2a reads them all once. The walk on a device is `qa`'s, never part of a builder's run.
+last one's merged commit. A builder writes its goldens and looks only at the ones it is fixing. The
+walk on a device is `qa`'s, never part of a builder's run.
 A screen of many frames splits further, by its sections: Settings on the TV, eight frames in one run,
 took 609k. A fix found while a builder runs goes to a run of its own, not into the running one's brief.
 
@@ -81,8 +81,8 @@ Pass `effort` on a launch where this table differs from the type's own:
 
 **Spend.** At most three agents run at once. A separate reviewer goes to a branch that touches a
 high-risk area, the core or the plugin (both public), or what leaves outside the tunnel; any other
-branch the coordinator reads whole against its card and runs its tests. The goldens of a milestone
-are read once, by one reader, after its last component or screen merges.
+branch the coordinator reads whole against its card and runs its tests. The goldens run in CI on the
+pull request (§8). No golden pass runs on this machine.
 
 Effort buys reasoning at each step; what an agent reads costs the same whatever it is. So it goes
 where something must be thought through — a review, a change where a mistake is quiet — and not where
@@ -96,13 +96,13 @@ branch in the core, the plugin or what crosses a trust boundary gets a second fr
 where there is one, and not shown the first review. No review waits for a limit to reset (`agent-clis`, *Which
 tool*).
 
-**One heavy job at a time.** A merge's whole suite, `flutter build windows` with a running app, and a Go build of
-the core each take several gigabytes; two of them beside each other and the session's harness stops background
+**One heavy job at a time.** `flutter build windows` with a running app, and a Go build of
+the core, each take several gigabytes; two of them beside each other and the session's harness stops background
 jobs for low memory (it stopped three on 5 Dec 2026). Reviews, analyses and design run beside one heavy job.
 Stop the Gradle daemons after an APK build (`android/gradlew --stop`): idle, they hold about 2.5 GB.
 A builder in another tool that runs the core's gate is a heavy job too, for as long as it runs. A job the harness
 stopped for low memory is started again without asking once what crowded it has ended (the person, 2026-12-05);
-look first for what survived, since the harness ends the shell and a merge's own process may run on (a builder:
+look first for what survived, since the harness ends the shell and the job's own process may run on (a builder:
 `agent-clis`, *A run that stops part-way*).
 
 Blocking review findings go back to the agent that wrote the change, once. If its next round still has
@@ -184,28 +184,24 @@ turns out to be wrong. Blocking findings go back to that domain's agent
 (`SendMessage`), not to a new one — once; then as step 2a says. A branch whose code diff is about 100
 lines or fewer, and touches no high-risk area, the coordinator reads whole itself instead.
 
-## 8. Merge and the whole suite
+## 8. The pull request
 
-Load `merge-parallel-work`. Rebase each branch onto `oss` and fast-forward. Run the generators the
-merge needs (AGENTS.md, *A build does not run what it did not generate*). Then the whole suite but the
-goldens, once per merge: `flutter analyze`, every test outside `test/golden`, `dart run slang` and the
-design index with the tree left unchanged. The goldens are checked once per batch of merged UI work —
-the cards of one feature, or what merged since the last pass — by one agent: it runs `test/golden`,
-redraws what the merged changes moved and looks at every image (the `goldens` skill, *Redrawing*). A
-builder draws the goldens of its own frames only; an image its change moved elsewhere is the batch's.
-Until the pass, a golden failure on `oss` outside a builder's frames is not that builder's, and its brief
-says so (the person, 2026-12-02: waiting for every image on every small merge cost more than it caught).
-A builder checks its branch with the tests `dart run tool/areas.dart --files <changed files>` names, then
-`dart run tool/merge_task.dart <branch> --dry-run --no-tests`: per-commit analyze and areas check, and the
-generators' no-diff check. Never the whole suite or the goldens of others: builders running them beside
-the coordinator's merge ran out the machine's memory (2026-12-04). The merge runs the whole suite.
-Remove the worktrees and branches.
+The repository is `glitch-vpn/glitch`. A task's branch comes off `main`; the local branch `oss` tracks
+`origin/main`. The builder runs the tests `dart run tool/areas.dart --files <changed files>` names,
+with `flutter test --concurrency=2`. The coordinator pushes the branch and opens the pull request with
+`gh pr create`. The title starts with the card's id in brackets (`[B-0691] …`). Builders never push.
 
-Nothing is committed to `oss` while a merge runs: the merge fast-forwards `oss` at its end and fails if `oss`
-moved. Nor is `BACKLOG.md` left edited then: `--card` commits the whole file, so a board line added meanwhile lands in
-the merge's commit while the card it links to stays untracked (6 Dec 2026). A branch and its worktree are removed only after the merge printed `merged:`; a merge that failed leaves the
-branch as the only copy of its commits (both broken on 5 Dec 2026, recovered from the commit's SHA). `--card` moves
-the card to Done on the board: pass it only when the merge finishes the card.
+CI (`.github/workflows/ci.yml`; `docs/map/release.md`, *What CI runs*) runs on the pull request's head,
+not on each commit: the generators' no-diff check, the analyzer, `dart run tool/areas.dart --check`,
+the whole suite on Ubuntu and the goldens on Windows. A failure is fixed on the branch and pushed
+again. A golden CI reports moved is redrawn by that pull request's own builder, who looks at every
+image it redraws (the `goldens` skill). No whole suite and no golden pass run on this machine.
+
+Once CI is green, the coordinator merges with `gh pr merge --rebase`. Branch protection on `main`
+requires that pull request and the two CI jobs (`docs/map/release.md`, *Branch protection*). Several
+pull requests can be open at once. One that conflicts after another merged is rebased onto
+`origin/main` and pushed again (`merge-parallel-work`). After the pull request merges, remove its
+worktree and its branch.
 
 ## 8a. Core and plugin changes: walk on a local link, release once
 
@@ -224,7 +220,7 @@ goes into the same local build, not a release of its own (the person, 2026-11-18
 
 Launch `qa` with the card and the merged commit. It runs the agent flows the card's `Flows:` line
 names, and only those. Skip `qa` when the agent that built the change walked those flows on the commit
-the merge fast-forwards to, from a build that held it; say so in the close. Give the person the user
+the pull request merges, from a build that held it; say so in the close. Give the person the user
 checklists the card names, as a short list to tick, in their language.
 
 A card whose screens no flow section covers is walked all the same: the brief names its screens and
@@ -275,11 +271,12 @@ lives only in a session.
   edited and committed in one step (`git commit -- <paths>`), after `git status --short` shows no
   uncommitted change of another session's in those paths. A new card takes its number from `ls backlog
   backlog/private` at that moment and is committed at once.
-- **One merge at a time.** A branch reaches `oss` through `dart run tool/merge_task.dart`, which holds a
-  lock; a session that finds it held waits. A stream rebases onto what the others merged.
+- **Several pull requests at once.** Each stream's branch is pushed and its pull request opened on
+  its own. A branch that conflicts after another merged is rebased onto `origin/main` and pushed
+  again.
 - **One stream per device.** The phone, the stick and an emulator each belong to the stream the board
   names, and no other stream's agent touches them.
-- **One golden pass at a time.** The session that starts it adds a line for it under In progress, and
-  the others merge no UI work until it lands.
+- **Goldens run on the pull request.** CI runs them on its head. The pull request's builder redraws
+  an image CI reports moved and looks at every image it redraws (the `goldens` skill).
 - **The person's questions** are asked by the session whose stream they belong to, on a page of its
   own or in its own chat; a session never answers for another stream.

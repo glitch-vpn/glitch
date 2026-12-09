@@ -75,7 +75,7 @@ Concurrent `flutter test` runs in one checkout fight over
 `build/native_assets/windows/sqlite3mc.dll` and fail with a file lock. That is contention, not a
 failure: run them one after another, or in separate worktrees. A `flutter run` or `flutter build
 windows` in that checkout fails the same way while a test run holds the library, at
-`flutter_assemble` with MSB8066, so the whole suite runs in its own worktree whenever the person may
+`flutter_assemble` with MSB8066, so that test run goes in its own worktree whenever the person may
 build in the checkout. Stopping a background `flutter test` leaves its `flutter_tester.exe`
 processes holding the library until they are stopped too. How many files one Windows run starts
 at once is capped in `dart_test.yaml` (`docs/map/app-ui.md`, *Tests*).

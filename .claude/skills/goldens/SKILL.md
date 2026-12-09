@@ -68,14 +68,15 @@ flutter test --update-goldens test/golden/<suite>_golden_test.dart
 
 Name the suites the change moved rather than redrawing the whole folder. In a tree another agent is
 writing, never redraw: a screen golden holds the bar, the rail, the rows and the sheet at once, and an
-image redrawn mid-flight bakes the neighbour's half-finished work into it. The coordinator redraws once,
-after every branch of a task is merged (the `task` skill).
+image redrawn mid-flight bakes the neighbour's half-finished work into it. The pull request's own
+builder redraws an image CI reports moved, and looks at every image it redraws (the `task` skill,
+*The pull request*).
 
 The design index maps each golden to the frame it draws (`design/views/index.json`), so a golden added,
-deleted or renamed is followed in the same commit by `python -I tool/design/design_index.py`; the merge
-check fails on a stale index. A changed string or a taller section moves goldens beyond the builder's
-frames — every image that shows the string, and the pages scrolled past it (About, Licences). Those are
-the batch's golden pass (the `task` skill, *Merge*): a builder draws and redraws its own frames only.
+deleted or renamed is followed in the same commit by `python -I tool/design/design_index.py`; CI's
+no-diff check fails on a stale index. A changed string or a taller section moves goldens beyond the
+builder's frames — every image that shows the string, and the pages scrolled past it (About, Licences).
+Those are redrawn the same way, by that pull request's builder, when CI reports them moved.
 
 Every PNG that changed is opened and looked at, in both themes, before it is committed: an image
 redrawn without being read is a test that has stopped asking anything. Look for the layout rules in the

@@ -1,34 +1,29 @@
 ---
 name: merge-parallel-work
-description: Bringing the branches of agents that worked in parallel into one line of history on oss — rebase and fast-forward, folding a conflict's fix into its commit with --fixup and autosquash, what to regenerate and check after, plugin registrants that change in line endings only, a worktree folder that will not delete — and how agents share one tree when worktrees are not used. Load it before merging or rebasing any worktree branch, before launching agents into one shared tree, and when removing a worktree fails.
+description: Rebasing a task's branch onto origin/main before its pull request — folding a conflict's fix into its commit with --fixup and autosquash, what to regenerate and check after, plugin registrants that change in line endings only, a worktree folder that will not delete — and how agents share one tree when worktrees are not used. Load it before rebasing any worktree branch, before launching agents into one shared tree, and when removing a worktree fails.
 ---
 
-# Merging parallel work
+# Rebasing onto main
 
-Agents in worktrees each branch from the same commit on `oss`. Bring each in by rebasing it onto
-`oss` and fast-forwarding, so history stays one line; fold a fix to a conflict into the commit it
-belongs to (`--fixup` and an autosquash rebase), and check each commit of a split change compiles on
-its own. Git before 2.44 acts on `--autosquash` only with `-i` (`git --version` says which this is):
-`GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>` runs it with no editor.
+Agents in worktrees each branch from the same commit on `oss`, which tracks `origin/main`. Before its
+pull request, rebase the branch onto `origin/main`. Fold a fix to a conflict into the commit it
+belongs to (`--fixup` and an autosquash rebase). Git before 2.44 acts on `--autosquash` only with `-i`
+(`git --version` says which this is): `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>` runs
+it with no editor.
 
-Bring a task's branch in with `dart run tool/merge_task.dart <branch> [--card B-NNNN] [--keep]
-[--dry-run] [--worktrees <dir>]` from the main checkout on `oss`. It rebases the branch in a check
-worktree, runs `flutter analyze` and the areas check on every commit and the generators and every test
-folder at the tip, the goldens included (about two minutes; a card's builder judging that nothing drawn
-moved let a lost line through once, 2026-12-07), and fast-forwards `oss` only when every step exited 0; then it removes the worktrees
-and the branch, and with `--card` moves the card's line to Done. It prints at most ten lines and names
-a log with the rest. A failed step leaves the check worktree and merges nothing; a held
-`.git/merge-task.lock` means another merge is running. Never merge by a hand script that does not read
-each exit code: a pipe's status is its last command's, so a failed step reads as a success and the
-branch is deleted unmerged (its commits are still in the object store: `git branch recover <sha>`).
+A pull request that conflicts after another merged is rebased onto `origin/main` and pushed again.
+The coordinator opens, watches and merges pull requests; a builder never pushes. Remove the worktree
+and the branch only after the pull request has merged. A rebase that stops leaves the branch as the
+only copy of its commits.
 
-By hand, after any merge or rebase, regenerate before trusting the analyzer:
-`dart run build_runner build --delete-conflicting-outputs` and `dart run slang`; a merged schema change
-also needs its `drift_dev` steps (AGENTS.md, *A build does not run what it did not generate*). Then the
-analyzer and the tests. `flutter pub get` in a fresh worktree can rewrite the plugin registrants under
+By hand, after a rebase, regenerate before trusting the analyzer:
+`dart run build_runner build --delete-conflicting-outputs` and `dart run slang`; a schema change
+also needs its `drift_dev` steps (AGENTS.md, *A build does not run what it did not generate*). Then
+`flutter analyze` and the tests `dart run tool/areas.dart --files <changed files>` names, with
+`flutter test --concurrency=2`. `flutter pub get` in a fresh worktree can rewrite the plugin registrants under
 `windows/flutter/` in line endings only: check them out again, never commit them. Two branches that
-each changed a test or a fake usually both meant to — keep both. Goldens are redrawn once, after every
-branch is in (the `goldens` skill).
+each changed a test or a fake usually both meant to — keep both. A golden CI reports moved is redrawn
+by the pull request's own builder, who looks at every image it redraws (the `goldens` skill).
 
 ## One tree, several agents
 
