@@ -9,6 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'data_providers.dart';
 import 'live_session.dart';
 import 'repositories/active_connection.dart';
+import 'sources/link_label.dart';
 import 'sources/link_parser.dart';
 
 part 'exit_country_learning.g.dart';
@@ -21,9 +22,26 @@ part 'exit_country_learning.g.dart';
 /// the new pick while the answer held is still the previous pick's, until the
 /// core's echo for the new pick arrives. A later answer replaces an earlier
 /// country, so one that moves is followed; an answer naming none keeps it.
+/// The country belongs to the link the session runs, so the update matches that
+/// link and lands on nothing once the row holds another.
 @Riverpod(keepAlive: true)
 void exitCountryLearning(Ref ref) {
   final configs = ref.watch(configRepositoryProvider);
+  // The link each server held when this session began to carry it. The live
+  // row's link moves when the user edits that server, and the tunnel keeps
+  // running the earlier one until the next connect.
+  final carriedLinks = <int, String>{};
+
+  ref.listen(liveConnectionProvider, (_, live) {
+    switch (live) {
+      case null:
+        carriedLinks.clear();
+      case LiveSavedServer(:final server):
+        carriedLinks.putIfAbsent(server.id, () => server.rawLink);
+      case LiveUnsavedServer() || LiveBalancedPool() || LiveUnreported():
+        break;
+    }
+  });
 
   ref.listen(externalAddressesControllerProvider, (_, addresses) {
     final country = addresses.country;
@@ -38,8 +56,29 @@ void exitCountryLearning(Ref ref) {
     };
     if (server == null || _linkNamesCountry(server.rawLink)) return;
 
-    unawaited(configs.learnCountry(server.id, server.rawLink, country));
+    final link = _carriedLink(carriedLinks, server.id, server.rawLink);
+    if (_linkNamesCountry(link)) return;
+
+    unawaited(configs.learnCountry(server.id, link, country));
   });
+}
+
+/// The link the session runs for [serverId]. A name-only change of a link that
+/// names no country is still that server, the way a refresh pairs one, so the
+/// carried link follows the row. Any other change keeps the link the session
+/// began with, and the country update then matches no row.
+String _carriedLink(
+  Map<int, String> carriedLinks,
+  int serverId,
+  String rawLink,
+) {
+  final carried = carriedLinks.putIfAbsent(serverId, () => rawLink);
+  if (linkWithoutName(carried) != linkWithoutName(rawLink) ||
+      _linkNamesCountry(carried)) {
+    return carried;
+  }
+  carriedLinks[serverId] = rawLink;
+  return rawLink;
 }
 
 /// Whether the flag the link carries in its name gives the server a country,

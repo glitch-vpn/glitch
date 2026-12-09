@@ -138,6 +138,38 @@ void main() {
     await settle();
   }
 
+  const ownServer = VpnServerInfo(
+    index: 0,
+    name: 'One',
+    host: 'one.example.com',
+    port: 443,
+    protocol: 'vless',
+  );
+
+  Future<({int id, ProviderContainer container})> connectOwn(
+    String link,
+  ) async {
+    final manualId = await (db.select(db.providers)..where(
+      (row) => row.kind.equalsValue(ProviderKind.manual),
+    )).getSingle().then((row) => row.id);
+    final id = await db
+        .into(db.servers)
+        .insert(
+          ServersCompanion.insert(
+            providerId: manualId,
+            rawLink: link,
+            name: 'One',
+            protocol: ServerProtocol.vless,
+            host: 'one.example.com',
+            port: 443,
+            addedAt: DateTime.utc(2026),
+          ),
+        );
+    final container = start([id]);
+    await connect(container, ownServer);
+    return (id: id, container: container);
+  }
+
   test('a flagless server takes the echo country', () async {
     final container = start([serverA]);
     await connect(container, _infoA);
@@ -231,5 +263,69 @@ void main() {
     expect(container.read(liveConnectionProvider), isA<LiveBalancedPool>());
     expect(await countryOf(serverA), isNull);
     expect(await countryOf(serverB), isNull);
+  });
+
+  test(
+    'an edit to another host keeps the old exit country off the row',
+    () async {
+      const link = 'vless://uuid@one.example.com:443?type=tcp#One';
+      final (:id, :container) = await connectOwn(link);
+      expect(container.read(liveConnectionProvider), isA<LiveSavedServer>());
+
+      vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+      await settle();
+      expect(await countryOf(id), 'de');
+
+      await container
+          .read(configRepositoryProvider)
+          .replaceServerConfig(id, 'vless://uuid@192.0.2.10:8443?type=tcp#One');
+      await settle();
+      expect(await countryOf(id), isNull);
+
+      vpn.emitExternalIp(ipv4: '203.0.113.9', ipv4Country: 'SE');
+      await settle();
+      expect(await countryOf(id), isNull);
+    },
+  );
+
+  test(
+    'an edit that keeps the host stores no country on the new link',
+    () async {
+      final (:id, :container) = await connectOwn(
+        'vless://uuid@one.example.com:443?type=tcp#One',
+      );
+
+      await container
+          .read(configRepositoryProvider)
+          .replaceServerConfig(
+            id,
+            'vless://other@one.example.com:443?type=tcp#One',
+          );
+      await settle();
+
+      vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+      await settle();
+
+      expect(await countryOf(id), isNull);
+    },
+  );
+
+  test('a new name for the same link still takes the exit country', () async {
+    final (:id, :container) = await connectOwn(
+      'vless://uuid@one.example.com:443?type=tcp#One',
+    );
+
+    await container
+        .read(configRepositoryProvider)
+        .replaceServerConfig(
+          id,
+          'vless://uuid@one.example.com:443?type=tcp#Renamed',
+        );
+    await settle();
+
+    vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+    await settle();
+
+    expect(await countryOf(id), 'de');
   });
 }

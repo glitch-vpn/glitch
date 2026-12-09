@@ -16,6 +16,8 @@ part of 'exit_country_learning.dart';
 /// the new pick while the answer held is still the previous pick's, until the
 /// core's echo for the new pick arrives. A later answer replaces an earlier
 /// country, so one that moves is followed; an answer naming none keeps it.
+/// The country belongs to the link the session runs, so the update matches that
+/// link and lands on nothing once the row holds another.
 
 @ProviderFor(exitCountryLearning)
 final exitCountryLearningProvider = ExitCountryLearningProvider._();
@@ -28,6 +30,8 @@ final exitCountryLearningProvider = ExitCountryLearningProvider._();
 /// the new pick while the answer held is still the previous pick's, until the
 /// core's echo for the new pick arrives. A later answer replaces an earlier
 /// country, so one that moves is followed; an answer naming none keeps it.
+/// The country belongs to the link the session runs, so the update matches that
+/// link and lands on nothing once the row holds another.
 
 final class ExitCountryLearningProvider
     extends $FunctionalProvider<void, void, void>
@@ -40,6 +44,8 @@ final class ExitCountryLearningProvider
   /// the new pick while the answer held is still the previous pick's, until the
   /// core's echo for the new pick arrives. A later answer replaces an earlier
   /// country, so one that moves is followed; an answer naming none keeps it.
+  /// The country belongs to the link the session runs, so the update matches that
+  /// link and lands on nothing once the row holds another.
   ExitCountryLearningProvider._()
     : super(
         from: null,
@@ -74,4 +80,4 @@ final class ExitCountryLearningProvider
 }
 
 String _$exitCountryLearningHash() =>
-    r'bc9d32ffb7c987795032a1365ba9c881127c24bb';
+    r'0ad641336d74ce68c9721e3c275e082ac204a891';
