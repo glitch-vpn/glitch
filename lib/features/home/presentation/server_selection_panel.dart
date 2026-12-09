@@ -37,6 +37,7 @@ import '../../../data/server_choice.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/server_row_actions.dart';
+import 'edit_config_panel.dart';
 import 'every_provider_actions.dart';
 import 'left_out_line.dart';
 import 'held_server_order.dart';
@@ -61,6 +62,7 @@ typedef ChosenProvider = ({int id, String name});
 Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   final chosen = ValueNotifier<ChosenGroup?>(null);
   final sharing = ValueNotifier<SavedServer?>(null);
+  final editing = OpenEditConfig();
   final detailed = ValueNotifier<ChosenProvider?>(null);
   final sendingToTv = _OpenSendToTv();
   final moment = now ?? DateTime.now();
@@ -69,7 +71,13 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    rebuildOn: Listenable.merge([chosen, sharing, detailed, sendingToTv]),
+    rebuildOn: Listenable.merge([
+      chosen,
+      sharing,
+      editing,
+      detailed,
+      sendingToTv,
+    ]),
     builder: (panelContext) {
       final group = chosen.value;
       Future<void> refresh() => refreshEverySubscription(
@@ -95,6 +103,13 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
           onBack: sendingToTv.leave,
         );
       }
+      if (editing.session case final session?) {
+        return editConfigPanelContent(
+          panelContext,
+          session,
+          onBack: editing.leave,
+        );
+      }
       if (sharing.value case final server?) {
         return GlitchPanelContent(
           title: panelContext.t.serverSelection.share,
@@ -118,6 +133,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                   onOpen: (opened) => chosen.value = opened,
                   onDetails: (opened) => detailed.value = opened,
                   onShare: (server) => sharing.value = server,
+                  onEditConfig: editing.open,
                   onSendToTv:
                       (choice) => sendingToTv.open(
                         newSendToTvFromOptions(panelContext, choice),
@@ -128,6 +144,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                   group: group.key,
                   now: moment,
                   onShare: (server) => sharing.value = server,
+                  onEditConfig: editing.open,
                   onSendToTv:
                       (choice) => sendingToTv.open(
                         newSendToTvFromOptions(panelContext, choice),
@@ -140,6 +157,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
     onGone: () {
       chosen.dispose();
       sharing.dispose();
+      editing.dispose();
       detailed.dispose();
       sendingToTv.dispose();
     },
@@ -224,6 +242,7 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
     required this.onShare,
     required this.onSendToTv,
     required this.onPicked,
+    this.onEditConfig,
     super.key,
   });
 
@@ -233,6 +252,7 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
   final ValueChanged<SavedServer> onShare;
   final ValueChanged<SendChoice> onSendToTv;
   final VoidCallback onPicked;
+  final ValueChanged<SavedServer>? onEditConfig;
 
   @override
   ConsumerState<ProviderChoiceBody> createState() => _ProviderChoiceBodyState();
@@ -304,6 +324,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                     groupKey: group.key,
                     own: group.provider!.kind == ProviderKind.manual,
                     onShare: widget.onShare,
+                    onEditConfig: widget.onEditConfig,
                     onSendToTv: widget.onSendToTv,
                     onPicked: widget.onPicked,
                   )
@@ -491,6 +512,7 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
     required this.onShare,
     required this.onSendToTv,
     required this.onPicked,
+    this.onEditConfig,
     super.key,
   });
 
@@ -499,6 +521,7 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
   final ValueChanged<SavedServer> onShare;
   final ValueChanged<SendChoice> onSendToTv;
   final VoidCallback onPicked;
+  final ValueChanged<SavedServer>? onEditConfig;
 
   @override
   ConsumerState<ServerChoiceBody> createState() => _ServerChoiceBodyState();
@@ -607,6 +630,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                         ? providerDisplayName(translations, member.owner)
                         : null,
                 onShare: widget.onShare,
+                onEditConfig: widget.onEditConfig,
                 onSendToTv: widget.onSendToTv,
                 onPicked: widget.onPicked,
                 onUnmarking:
@@ -624,10 +648,11 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
 }
 
 /// A server of Home's choice with what a phone row carries: the star, and the
-/// options a long press opens, which add Rename, Share and Delete for a server
-/// the user pasted. [providerName] stands in the protocol's place in a group
-/// that names the owner on its rows; [onUnmarking] runs before a favourite's
-/// star is pressed. [groupKey] is the list the row stands in: the choice
+/// options a long press opens, which add Rename, Edit config, Share and Delete
+/// for a server the user pasted. [providerName] stands in the protocol's place
+/// in a group that names the owner on its rows; [onUnmarking] runs before a
+/// favourite's star is pressed. [groupKey] is the list the row stands in: the
+/// choice
 /// remembers it, and only that list marks the server chosen.
 class ServerChoiceTile extends ConsumerStatefulWidget {
   const ServerChoiceTile({
@@ -636,6 +661,7 @@ class ServerChoiceTile extends ConsumerStatefulWidget {
     required this.own,
     required this.onPicked,
     this.onShare,
+    this.onEditConfig,
     this.onSendToTv,
     this.providerName,
     this.onUnmarking,
@@ -648,9 +674,10 @@ class ServerChoiceTile extends ConsumerStatefulWidget {
   final bool own;
   final String? providerName;
 
-  /// What Share and Send to TV do for an own server; null leaves them out of
-  /// its menu, for a list that is a place to choose from.
+  /// What Share, Edit config and Send to TV do for an own server; null leaves
+  /// them out of its menu, for a list that is a place to choose from.
   final ValueChanged<SavedServer>? onShare;
+  final ValueChanged<SavedServer>? onEditConfig;
   final ValueChanged<SendChoice>? onSendToTv;
   final VoidCallback onPicked;
   final VoidCallback? onUnmarking;
@@ -706,6 +733,10 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
         onToggleFavourite: toggleFavourite,
         onCheckPing: () => measureServerPing(context, ref, server),
         onRename: own ? () => _rename(true) : null,
+        onEditConfig:
+            own && widget.onEditConfig != null
+                ? () => widget.onEditConfig!(server)
+                : null,
         onShare:
             own && widget.onShare != null
                 ? () => widget.onShare!(server)

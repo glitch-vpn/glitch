@@ -192,6 +192,10 @@ class AppIcons {
   IconData get importFromFile => GlitchIcons.hardDrive;
   IconData get typeLink => GlitchIcons.editNote;
 
+  /// Edit config in an own server's options, and the dialog that drops an
+  /// unsaved edit (K7). The glyph of [typeLink], so it stays out of [all].
+  IconData get editConfig => GlitchIcons.editNote;
+
   /// TV18's first way: a config sent from the user's phone or computer.
   IconData get receiveFromDevice => GlitchIcons.smartphone;
 

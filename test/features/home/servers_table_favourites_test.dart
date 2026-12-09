@@ -187,7 +187,9 @@ void main() {
     });
 
     testWidgets('names the favourite in the menu of an own server, with '
-        'Rename, Share and Send to TV after Check ping', (tester) async {
+        'Rename, Edit config, Share and Send to TV after Check ping', (
+      tester,
+    ) async {
       final store = await _store();
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
@@ -197,6 +199,7 @@ void main() {
         _labels.serverSelection.serverMenu.addFavourite,
         _labels.serverSelection.serverMenu.checkPing,
         _labels.home.rename,
+        _labels.serverSelection.serverMenu.editConfig,
         _labels.serverSelection.share,
         _labels.deviceLink.sendToTv,
       ];

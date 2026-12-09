@@ -38,6 +38,7 @@ import 'held_server_order.dart';
 import 'open_provider_tile.dart';
 import 'pool_pane.dart';
 import 'pool_pane_head.dart';
+import 'edit_config_panel.dart';
 import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
 import 'server_actions.dart';
@@ -687,6 +688,7 @@ class ProviderServerRows {
         onToggleFavourite: toggleFavourite,
         onCheckPing: () => measureServerPing(context, ref, server),
         onRename: own ? () => handlers.rename(server.id) : null,
+        onEditConfig: own ? () => showEditConfig(context, server) : null,
         onShare: own ? () => showShareServer(context, server) : null,
         onSendToTv:
             own ? () => showSendToTv(context, serverSendChoice(server)) : null,

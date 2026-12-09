@@ -148,6 +148,7 @@ Widget _own() => ServerChoiceBody(
   group: ProviderGroupKey(manualProvider.id),
   now: _now,
   onShare: (_) {},
+  onEditConfig: (_) {},
   onSendToTv: (_) {},
   onPicked: () {},
 );
