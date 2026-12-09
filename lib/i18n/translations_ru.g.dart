@@ -52,6 +52,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$record$ru record = _Translations$record$ru._(_root);
 	@override late final _Translations$home$ru home = _Translations$home$ru._(_root);
 	@override late final _Translations$addConfig$ru addConfig = _Translations$addConfig$ru._(_root);
+	@override late final _Translations$editConfig$ru editConfig = _Translations$editConfig$ru._(_root);
 	@override late final _Translations$configImport$ru configImport = _Translations$configImport$ru._(_root);
 	@override late final _Translations$storeFailure$ru storeFailure = _Translations$storeFailure$ru._(_root);
 	@override late final _Translations$providerGroup$ru providerGroup = _Translations$providerGroup$ru._(_root);
@@ -319,6 +320,25 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$ru failure = _Translations$addConfig$failure$ru._(_root);
 	@override late final _Translations$addConfig$exitFailed$ru exitFailed = _Translations$addConfig$exitFailed$ru._(_root);
 	@override late final _Translations$addConfig$exit$ru exit = _Translations$addConfig$exit$ru._(_root);
+}
+
+// Path: editConfig
+class _Translations$editConfig$ru extends Translations$editConfig$en {
+	_Translations$editConfig$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Изменить конфиг';
+	@override String severalServers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Найдено серверов: ${n}, оставьте один',
+		one: 'Найдено серверов: ${n}, оставьте один',
+		few: 'Найдено серверов: ${n}, оставьте один',
+		many: 'Найдено серверов: ${n}, оставьте один',
+		other: 'Найдено серверов: ${n}, оставьте один',
+	);
+	@override String get duplicate => 'Уже в «${_root.serverSelection.myOwnServers}»';
+	@override late final _Translations$editConfig$discard$ru discard = _Translations$editConfig$discard$ru._(_root);
 }
 
 // Path: configImport
@@ -1149,6 +1169,18 @@ class _Translations$addConfig$exit$ru extends Translations$addConfig$exit$en {
 	@override String get verb => 'Прервать';
 }
 
+// Path: editConfig.discard
+class _Translations$editConfig$discard$ru extends Translations$editConfig$discard$en {
+	_Translations$editConfig$discard$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Отбросить изменения?';
+	@override String get body => 'Сервер сохранит прежний конфиг.';
+	@override String get verb => 'Отбросить';
+}
+
 // Path: serverSelection.serverMenu
 class _Translations$serverSelection$serverMenu$ru extends Translations$serverSelection$serverMenu$en {
 	_Translations$serverSelection$serverMenu$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1159,6 +1191,7 @@ class _Translations$serverSelection$serverMenu$ru extends Translations$serverSel
 	@override String get addFavourite => 'Добавить в избранное';
 	@override String get removeFavourite => 'Убрать из избранного';
 	@override String get checkPing => 'Замерить пинг';
+	@override String get editConfig => 'Изменить конфиг';
 }
 
 // Path: serverSelection.search
@@ -2687,6 +2720,12 @@ extension on TranslationsRu {
 			'addConfig.exit.title' => 'Прервать добавление?',
 			'addConfig.exit.body' => 'Данные не сохранятся.',
 			'addConfig.exit.verb' => 'Прервать',
+			'editConfig.title' => 'Изменить конфиг',
+			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Найдено серверов: ${n}, оставьте один', one: 'Найдено серверов: ${n}, оставьте один', few: 'Найдено серверов: ${n}, оставьте один', many: 'Найдено серверов: ${n}, оставьте один', other: 'Найдено серверов: ${n}, оставьте один', ), 
+			'editConfig.duplicate' => 'Уже в «${_root.serverSelection.myOwnServers}»',
+			'editConfig.discard.title' => 'Отбросить изменения?',
+			'editConfig.discard.body' => 'Сервер сохранит прежний конфиг.',
+			'editConfig.discard.verb' => 'Отбросить',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',
@@ -2731,6 +2770,7 @@ extension on TranslationsRu {
 			'serverSelection.serverMenu.addFavourite' => 'Добавить в избранное',
 			'serverSelection.serverMenu.removeFavourite' => 'Убрать из избранного',
 			'serverSelection.serverMenu.checkPing' => 'Замерить пинг',
+			'serverSelection.serverMenu.editConfig' => 'Изменить конфиг',
 			'serverSelection.update' => 'Обновить',
 			'serverSelection.myOwnServers' => 'Мои серверы',
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
@@ -3027,6 +3067,8 @@ extension on TranslationsRu {
 			'settings.tab.about' => 'О приложении',
 			'settings.aboutSection' => 'О приложении',
 			'settings.engine.title' => 'Движок',
+			_ => null,
+		} ?? switch (path) {
 			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
 			'settings.mimic.title' => 'Маскировка под приложение',
@@ -3034,8 +3076,6 @@ extension on TranslationsRu {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
-			_ => null,
-		} ?? switch (path) {
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Переключить на ${identity}?',
 			'settings.mimic.confirm.body' => 'Приложение закроется. VPN продолжит работать.',
 			'settings.mimic.confirm.action' => 'Переключить',
