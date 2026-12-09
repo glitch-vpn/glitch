@@ -38,8 +38,7 @@ function StatusDots() {
 // nothing passes until the link is back.
 // `killSwitch`: the kill switch holds traffic (K15, B-0186, a proposal). Not connected or after an error its line takes the
 // first empty line under the status — not connected the name line, after an error the phone's traffic line, and on the
-// desktop a 16 line of its own 8 under the server. An object instead of true holds KillSwitchNote's props: Wi-Fi sign-in's
-// open window, and the action Home carries in its option B (B-0186, a proposal).
+// desktop a 16 line of its own 8 under the server.
 const PROXY_NOT_RUNNING = { proxy: 'Proxy not running', system: 'System proxy not running' };
 const STATUS_LINK = { margin: '-4px 0' };
 
@@ -68,10 +67,10 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
         )}
         {mobile && (connected || reconnecting) && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
       </span>
-      <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)', ...nameLine }}>{named ? location : holds ? <KillSwitchNote {...killSwitchNote(killSwitch)} /> : null}</span>
+      <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)', ...nameLine }}>{named ? location : holds ? <KillSwitchNote /> : null}</span>
       {!mobile && holds && named && (
         <div style={{ height: 16, display: 'flex', alignItems: 'center' }}>
-          <KillSwitchNote {...killSwitchNote(killSwitch)} />
+          <KillSwitchNote />
         </div>
       )}
       {mobile && (
@@ -88,7 +87,7 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
               </span>
             </>
           )}
-          {holds && named && <KillSwitchNote {...killSwitchNote(killSwitch)} />}
+          {holds && named && <KillSwitchNote />}
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS16, SS19–SS32, SS36–SS41, SP1–SP25, SP28, SP29 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS16, SS19–SS32, SS36–SS38, SP1–SP25, SP28 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -172,13 +172,4 @@ Object.assign(XP.screens, {
     </WithHeldToast>
   ),
   SP28: () => <AdvancedServerHome killSwitch />,
-});
-
-// Wi-Fi sign-in's window (K15, the person's q158; B-0186, a proposal): Home's line while it is open, in both options —
-// simple and advanced; and option B, Home carrying the window's start and its end as a link after the line.
-Object.assign(XP.screens, {
-  SS39: () => <SimpleServerHome killSwitch={{ signIn: '1:42' }} />,
-  SP29: () => <AdvancedServerHome killSwitch={{ signIn: '1:42' }} />,
-  SS40: () => <SimpleServerHome killSwitch={{ action: WIFI_SIGN_IN.label }} />,
-  SS41: () => <SimpleServerHome killSwitch={{ signIn: '1:42', action: WIFI_SIGN_IN.end }} />,
 });
