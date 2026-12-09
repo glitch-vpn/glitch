@@ -23,3 +23,9 @@ before pressing Reconnect, on a server whose link names no flag.
 
 ## Notes
 Not part of B-0691's diff; the reviewer saw it while checking the country rule of `replaceServerConfig`.
+
+## Done
+Pull request #9: the country the core's echo names for a session's exit is stored only while the server still holds
+the link the session runs (the store matches the link in the same update), so an own server edited to a new link before
+Reconnect no longer takes the old exit's country; a name-only change stays the same server, as a refresh pairs it.
+Data tests 2702 passed; CI green. Not walked on a device.

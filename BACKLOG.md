@@ -64,8 +64,6 @@ Streams:
 - [B-0606](backlog/B-0606-tablet-home-server-search.md) `design` `app-ui` The tablet's Home has no server search
 
 ## Later
-
-- [B-0696](backlog/B-0696-exit-country-after-editing-connected-server.md) `vpn` `data` An edited server can take the old exit's country
 - [B-0690](backlog/B-0690-miui-grant-paths-take-a-step-more.md) `platform` `app-ui` On MIUI, the battery and Autostart rows take a step more than they show
 - [B-0683](backlog/B-0683-power-comet-tap-splash.md) `app-ui` A tap on the Power Comet connect button draws a Material splash (the person)
 - [B-0680](backlog/B-0680-core-answers-chain-first-hop.md) `vpn` The core says whether a link can open a chain, not only whether it can follow in one
@@ -163,6 +161,7 @@ Streams:
 
 ## Done
 
+- [B-0696](backlog/B-0696-exit-country-after-editing-connected-server.md) `vpn` `data` An edited server can take the old exit's country
 - [B-0695](backlog/B-0695-device-link-flush-hangs-after-reset.md) `data` A transfer whose peer resets waits for its deadline
 - [B-0684](backlog/B-0684-make-the-repository-public.md) `repo` `release` Make the app's repository public, before v1 (the person)
 - [B-0694](backlog/B-0694-core-echo-test-race.md) `vpn` A core test races a lookup left running by the test before it
