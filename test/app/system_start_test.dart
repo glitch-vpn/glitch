@@ -9,6 +9,7 @@ import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/automatic_start_repository.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -282,5 +283,32 @@ void main() {
             'the connect failed: VpnPermissionDenied',
       ]);
     });
+  });
+
+  test('a system start with no interface writes its record', () async {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    final vpn = FakeVpnService();
+    adoptUiContainer(null);
+    headlessContainerForTesting =
+        () async => ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            appVersionProvider.overrideWithValue('0.0.0-test'),
+            vpnServiceProvider.overrideWithValue(vpn),
+          ],
+        );
+    addTearDown(() {
+      headlessContainerForTesting = null;
+      adoptUiContainer(null);
+    });
+
+    await onVpnSystemStart(VpnSystemStart.restart);
+
+    final starts = await AutomaticStartRepository(db).watch().first;
+    expect(
+      [for (final start in starts) start.message],
+      ['did not connect by itself (service restart): no server'],
+    );
   });
 }
