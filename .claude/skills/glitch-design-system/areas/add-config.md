@@ -76,7 +76,7 @@ the F6 sheet without × on the phone.
   gap 8: «Move» (`arrow_forward`) and «Keep current address» (`check`). Closing is Keep. A move that arrived over http (the stored address or the
   host that answered is http) is offered with the block ringed `accent-yellow` and «offered over an
   insecure http link» in `warning-fg` 4 under it, Move still available (AS20, AP15, AM23; the line is a draft until
-  т54); a local new address is refused before anything is stored (AS19,
+  the person approves it); a local new address is refused before anything is stored (AS19,
   AP14, AM22): the block's ring and the message «Can't move to a local address» in `danger`, no Move.
 - **Routing link (B-0249):** `glitch://routing/add/` adds a rule group of the user's own beside the
   providers' groups, with its own place in the order and its toggler; no merge and no conflict

@@ -118,7 +118,7 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   it does not fit, it is not a dialog.
 - **icon** box 40, radius 8, glyph 24; destructive `accent-pink` on `accent-bg-pink`; neutral `fg` on
   `surface2`.
-- **title** title 16/24, a question with a verb («Удалить устройство?», «Stop adding?»), ≤ 2
+- **title** title 16/24, a question with a verb (“Delete device?”, «Stop adding?»), ≤ 2
   lines. **body** body 14/20 `muted-fg`: names the consequence — never «Are you sure?».
 - **scope** (optional): the name in `fg`, one line; the detail (model) under it in `muted-fg`, ≤ 2
   lines; icon 16; `bg`, `border` ring, radius 12, padding 12.

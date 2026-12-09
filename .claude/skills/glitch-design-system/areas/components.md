@@ -21,7 +21,7 @@ Replicas: `BtnPrimary`, `BtnDanger` (each `{ label, icon, state, block, size }`,
 `BtnLink({ label, icon, external, code, state })`, `Loader`. `copied` draws the calm look with `check` in
 `accent-green` in place of the icon; a label stays.
 
-The card's columns: calm, hover, pressed, focus, loading, disabled, «скопировано» (copied); the copied
+The card's columns: calm, hover, pressed, focus, loading, disabled, “copied”; the copied
 cell is drawn only for the icon-btns, secondary-icon and secondary · compact. Under the phone's rows the
 card draws the desktop's: primary, secondary and danger 32, secondary-icon 32, compact 24, icon-btn 28
 and 24.
@@ -91,7 +91,7 @@ and 24.
   The stepped loader (q31) was replaced on 2026-11-30. Where the loader is gone altogether, the Home's connect button: K40
   (`areas/shell.md`).
 - **disabled:** opacity 0.4, text `muted-fg`, cursor not-allowed, no hover.
-- **copied** («скопировано») — icon-btn and secondary-icon with `copy`: after a copy the icon turns
+- **copied** (“copied”) — icon-btn and secondary-icon with `copy`: after a copy the icon turns
   into `check` in `accent-green` for 1s, then returns. On a labelled secondary compact with `copy`
   («Copy JSON») only the icon changes the same way; the label stays. No toast.
 - Phone and popup: height 40, padding 0 16; compact 32, padding 0 12. Desktop, on its 32 grid: height
@@ -147,7 +147,7 @@ state but warning).
 - **Search has no warning and no error** (the card leaves both cells empty; finding nothing is the
   list's empty state). Its fill is `surface2`, hover `surface3`, focused the `fg` ring and the focus ring.
   code has no warning. The short-value config row has no warning cell either.
-- **Width and wrap** (the card's «Ширина и перенос» column):
+- **Width and wrap** (the card's “Width and wrap” column):
   - A field never scrolls sideways and never cuts its value. A multiline field grows; only the config
     editor (K7) may scroll, vertically, and only when its container (sheet, drawer, dialog) has reached its
     maximum height. A URL, link, DNS address, rule, key — everything the user types or has to check by
@@ -203,7 +203,7 @@ state but warning).
   config editor, `folded` its folded lines. Replica only: `messageLine` false drops the line where the
   field replaces a row's text in place, or where a caption under the field stands in for it (K19's
   formats line).
-- **Config editor** (K7, the card's «Редактор конфига»; replica `ConfigEditor`, `ConfigLines`):
+- **Config editor** (K7, the card's “Config editor”; replica `ConfigEditor`, `ConfigLines`):
   - It grows with its value until its container — the phone's sheet, the desktop's drawer or dialog —
     reaches its maximum height; past that it scrolls inside, vertically only, with a thin thumb: 4 wide,
     `divider`, radius full, 4 from the ring (a drawn thumb, so every renderer shows it). It never
@@ -280,7 +280,7 @@ focusWidth, focusHover, hover, still })`; the card's states are idle, connecting
   advanced (the extension popup: 168). Label size = 24 × D / 217: 18.6 at 168, 24 at 217, 16.8 at
   151.9. The visor is scaled 1.2, so its CSS says 15.5 on a 24 line on every page.
 - **Label** — own face (S2): JetBrains Mono 500, caps, tracking −2 %, `strong-muted` in every state and
-  theme; its place in the visor is fixed. Extension: ПОДКЛЮЧИТЬ / ОТКЛЮЧИТЬ; app: CONNECT / DISCONNECT
+  theme; its place in the visor is fixed. The labels are CONNECT / DISCONNECT
   / RETRY.
 - **Loader** in the visor: four bars 4×12, gap 8, `brand-gold` / `brand-pink` / `brand-blue` /
   `brand-green`, 0.5s. **hover** — the frame cycles `brand-blue` → gold → pink → green over 3s; the
@@ -373,7 +373,7 @@ platforms in Containers.
 ### F7 — Long names (device and server)
 
 - Device: name at most 13 characters (a backend limit), a counter while editing; model and platform —
-  one line with ellipsis, the full text in `title` on hover; the «Основное» / «Текущее» tags never
+  one line with ellipsis, the full text in `title` on hover; the “Primary” / “Current” tags never
   shrink, the ⋮ menu is always visible.
 - Server: country and server name — one line with ellipsis; ping and arrow never shrink (flex-shrink
   0). The location under the mascot — at most 2 lines, then ellipsis. Search matches the full name, not
@@ -497,8 +497,7 @@ same. Anatomy and constraints in Containers.
   blinking 1s.
 - **States:** empty — placeholder «0» and underline in `border`. focus — current underline
   `accent-blue`, caret. partial — entered digits `fg` over `strong-muted` underlines, then the focused
-  cell, then empty ones. filled — all `fg`. error — all underlines `danger`, body-s `danger` «Неверный
-  код» under the field. disabled — 0.4.
+  cell, then empty ones. filled — all `fg`. error — all underlines `danger`, body-s `danger` “Wrong code” under the field. disabled — 0.4.
 - **Input:** digits only; typing advances, Backspace in an empty cell steps back; paste fills every
   cell, dropping spaces and hyphens. 6 digits submit on the last digit; 16 by the screen's button.
 - **Error** after submit, gone on the next input. The line under the field is reserved in every state —
@@ -537,7 +536,7 @@ checked, state })`.
 - **motion:** appear — opacity and scale .96 → 1 from the anchor's corner, 150ms ease-out; hide —
   opacity, 100ms ease-in.
 - **Kinds:** provider — Account, Support, Details, Delete (K10, K12; Account and Support only when the
-  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10; Share opens K29); server — «Add to favourites» or «Remove from favourites», «Check ping», and for a server of the user's own also Rename, Share and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo; SM23) (K11, K12, K36; the card «Server options · app»; B-0471, B-0472); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
+  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10; Share opens K29); server — «Add to favourites» or «Remove from favourites», «Check ping», and for a server of the user's own also Rename, Share and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo; SM23) (K11, K12, K36; the card «Server options · app»; B-0471, B-0472); extension device — Delete → E3b. The replica's `MenuPanel` also
   sits under a field (suggestions) or a chip (its menu).
 
 ### F19 — Settings group
@@ -570,7 +569,7 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   row. Never a card of its own.
 - **states:** hover `surface2`, pressed `surface3` — only on a row that navigates or acts (a toggle row
   toggles on the whole row); focus the F1 ring (`strong-muted`) inside the row (offset −2); disabled 0.4, no hover.
-- **destructive:** icon and label `danger` («Выйти»), the block's last row; it opens F13.
+- **destructive:** icon and label `danger` (“Exit”), the block's last row; it opens F13.
 - **stand-alone card:** only for a thing with its own content and state, never for a single setting —
   the authorisation code (E1), the subscription summary (K11), Geo files with its download (K17), a
   rule group (K16), the connection card (K22).

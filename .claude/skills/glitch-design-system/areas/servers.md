@@ -41,7 +41,7 @@ Auto rows use a single line with the title and ping (K39). They have no menu.
 | 24 | Home in Reduce motion | SS19–SS22, SP14–SP17, SM27–SM30 (and TV87–TV92, TB20–TB23) |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
-SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18, SM19, SM20, SM21, SM22, SM23. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
+SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18, SM19, SM20, SM21, SM22, SM23. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers», the simple drawer
 with the left-out line open; step 6 is phone-only (SM6).
 
 Step rules:
@@ -89,7 +89,7 @@ Step rules:
    collapsed, ⌄ opened). A tap opens the line in place: the links by name, 32 each — flag 16, the name
    in body-s `strong-muted`, at the right the K8 protocol; collapsed by default, open in the frames.
    No links — no line. It is not a warning or a toast: Auto stays selected. Nothing is added to the
-   home: the K9 status is still «Balancing across N servers». RU (approved, т55): «Исключён 1 сервер»,
+   home: the K9 status is still «Balancing across N servers». RU (approved, q55): «Исключён 1 сервер»,
    «Исключено 3 сервера», «Исключено 5 серверов». The replica marks the English copy as a draft pending
    the person.
 9. **Home, start** (SM9, phone only). The first moments after launch, before the core has sent its first
@@ -419,7 +419,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 
 ## Home with Play (K42; flow L)
 
-**Flow L — Home with Play** («Главная с Play»), card K42, approved 2026-12-01 (B-0605, q54; the tablet's portrait page LB1 with the countries as a column, q60). Files in `design/cross-platform/cards/`: `K42-play-button.jsx` (the button; rules `K42-play-button.rules.md`),
+**Flow L — Home with Play** («Home with Play»), card K42, approved 2026-12-01 (B-0605, q54; the tablet's portrait page LB1 with the countries as a column, q60). Files in `design/cross-platform/cards/`: `K42-play-button.jsx` (the button; rules `K42-play-button.rules.md`),
 `K42-play-home.jsx` (the bar, the status head, the countries strip, the provider sheet and tree, the search; rules `K42-play-home.rules.md`) and
 `K42-play-home-pages.jsx` (the pages: phone, desktop Standard, tablet portrait); frames in `screens/L-play-home.jsx`, the steps and labels in
 `flows/flow-L.js`. It is an app-only card, not a variant of F5: the extension has no bottom bar. If the person decides otherwise, the button moves to F5 and its replica.

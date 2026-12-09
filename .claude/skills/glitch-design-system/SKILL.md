@@ -118,8 +118,7 @@ rules: the refill date is `warning-fg` at 70–100 % of the traffic used and `mu
 scale of a nearly spent allowance is `accent-yellow` and its figures `warning-fg`: the fill stays an
 accent, the text takes the warning's text shade.
 
-The S1 `use` column still says «selected card» for `accent-green` and `accent-bg-green` («подложка успеха и
-выбранной карточки»); a selected row is neutral now (Colour semantics) — a page contradiction.
+The S1 `use` column still says «selected card» for `accent-green` and `accent-bg-green` («fill for success and a selected control (segment, chip), ✓ in rename, lens when connected»); a selected row is neutral now (Colour semantics) — a page contradiction.
 
 **Overlay.** In the three light themes `overlay` is `rgba(8,8,8,0.35)`, deliberately not Figma's white
 veil (`#ffffff59` and its neighbours): that lightens the page, and a scrim must darken, as in dark.
@@ -341,7 +340,7 @@ Rules:
   under the mascot — up to 2 lines. Message and sheet texts wrap freely. Numbers and codes are
   monospace and do not wrap. A value the user types or checks by eye (URL, link, address, rule, key)
   wraps at a token's edge and is never cut or ellipsised (F2, «Width and wrap»).
-- **Separators** (S2 «Разделители»). No separator glyphs in product UI: no «•», «·», «|» or « — »
+- **Separators** (S2 “Separators”). No separator glyphs in product UI: no «•», «·», «|» or « — »
   between data. Different data take different slots: ping in its own column or slot, traffic as a bar
   and its value, status as a colour or one phrase. Parts of one value differ by colour or weight, with
   a plain space or gap: «vless xhttp». A phrase is written in words: «Search by name, protocol or
