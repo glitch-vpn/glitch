@@ -115,14 +115,12 @@ The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); f
 
 ### What CI runs
 
-`ci.yml` runs three jobs. On Linux: `flutter pub get`, `build_runner` and `slang`, then
+`ci.yml` runs two jobs. On Linux: `flutter pub get`, `build_runner` and `slang`, then
 `git diff --exit-code` (a generated file left stale fails it), `flutter analyze`,
 `dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
 `test/golden`. On Windows: `flutter test test/golden`, since the images are drawn there. A new
 top-level directory under `test/` that holds tests goes into one of the two lists in the workflow.
-On a pull request, `Each commit` checks out the full history and runs `flutter analyze` and
-`dart run tool/areas.dart --check` on every commit from the merge base to the head. It prints
-the first commit that fails. Generated files are committed, so that job runs no generator.
+Only a pull request's head is checked, not each of its commits (B-0684, the person, 2026-12-09).
 Flutter is pinned to 3.44.6. No secrets, no upload; forks run it as it is. The workflow's
 permission is `contents: read`.
 
@@ -142,7 +140,7 @@ gh api --method PATCH repos/glitch-vpn/glitch \
   -F delete_branch_on_merge=true
 ```
 
-One ruleset on `main` requires the CI jobs `Analyze and test`, `Goldens` and `Each commit`,
+One ruleset on `main` requires the CI jobs `Analyze and test` and `Goldens`,
 a linear history, and no force-push and no deletion. A pull request is required and needs no
 approving review, so the checks alone let it merge. The merge queue rebases, and one pull
 request merges on its own.
@@ -176,8 +174,7 @@ gh api --method POST repos/glitch-vpn/glitch/rulesets --input - <<'EOF'
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           {"context": "Analyze and test"},
-          {"context": "Goldens"},
-          {"context": "Each commit"}
+          {"context": "Goldens"}
         ]
       }
     },
@@ -208,7 +205,7 @@ Areas: `docs/map/areas/release.yaml`.
 ### Where it is
 
 - `.github/workflows/ci.yml` — the checks on every push to `oss` and `main`, every pull request and by
-  hand, and `Each commit` on a pull request; it needs no secrets. See *What CI runs*.
+  hand; it needs no secrets. See *What CI runs*.
 - `.github/workflows/release.yml` — the release workflow; `.github/ISSUE_TEMPLATE/`.
 - `releases/` — the notes of each version; `tool/release_files.dart` and its test.
 - `android/app/src/github/AndroidManifest.xml` — the `github` flavour's manifest.
