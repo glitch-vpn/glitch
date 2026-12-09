@@ -1,5 +1,5 @@
 # K45 · The permission screens — the rules under the card
-Status: proposal B-0151
+Status: approved 2026-12-09 B-0151
 
 ## The VPN disclosure
 
@@ -34,7 +34,7 @@ Status: proposal B-0151
 - Android's dialogs are the system's chrome, like the iOS status bar: their geometry (radius 28, padding 24) and words, drawn on the theme's tokens so the frame reads in each theme. The words are Android 10–15 (Connection request) and 13+ (Allow Glitch to send you notifications?).
 - The words on the app's screens are drafts in English; the copywriter writes the locales.
 
-## The VPN refused or taken (proposal B-0151)
+## The VPN refused or taken (approved 2026-12-09 B-0151)
 
 - The card's status is B-0151's proposal for the sections from here on; everything above was approved on 2026-12-03 (B-0611) and 2026-12-04 (B-0651) and is unchanged.
 - Cancel in Android's dialog (OM9) shows nothing: Home stays Disconnected, which is what the user chose, and the next Connect shows the disclosure again. Rejected: a toast «VPN permission denied» — it restates the choice the user just made.
@@ -42,7 +42,7 @@ Status: proposal B-0151
 - Another VPN app connecting takes the tunnel (onRevoke): Home falls to Disconnected and a warning toast «Another VPN app took over the connection» says why, once, with no action (OM15, TV166). If the app is in the background then, the toast waits for the next open. Rejected: Reconnect as the action — the user started the other app on purpose, and reconnecting takes the VPN back from it, behind a second consent; a notice in the centre (K46) — it is not news to keep.
 - The next Connect after a revoke needs Android's consent again, so the disclosure stands before it, as above.
 
-## Battery usage (proposal B-0151)
+## Battery usage (approved 2026-12-09 B-0151)
 
 - Why a VPN client needs it: on stock Android the tunnel's foreground service keeps running, and the exemption mostly matters to a start by the system (K51) and to vendor ROMs that freeze or kill a background process (MIUI does, even with the tunnel up: the android-device skill, MIUI). So it is not asked by default.
 - When: never at the first run, never at the first Connect. Asked where there is a reason — Start automatically's rows (K51), and on the next open after the system stopped a tunnel that was up with no Disconnect, no revoke and no error (the process was killed in the background): a warning toast «The system stopped the VPN in the background» with Battery usage (OM16). Rejected: a third screen after the VPN disclosure and the notifications at the first Connect (three permission screens in a row, for a need most stock phones never meet); a K45 screen of its own like the disclosure (Google asks for a disclosure for VpnService, not for this; the system's own dialog says what it does).
@@ -51,20 +51,20 @@ Status: proposal B-0151
 - The fix later: at the head of Settings › Connection, under the status notification (OM13's row, kept), Battery usage with the value Android holds — Unrestricted, Optimized or Restricted — and ↗ to where it is changed (OM18, OB5). The value is muted-fg: Optimized is Android's default, not a fault. It reads warning-fg only while something the user turned on needs it (Start automatically), as K51's rows do. Rejected: a switch on the row (the app cannot set it; Android does, behind its dialog); the row only while Optimized (a setting that comes and goes); a banner on Home (Home is for connecting).
 - Google Play: REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is a restricted permission whose use Play reviews; the request dialog needs it, the app's battery page does not. Open question for the person, with the proposal: the request dialog in both flavours, and if Play refuses it, the play flavour opens the app's battery page instead, as self-update already differs by flavour.
 
-## Xiaomi: MIUI and HyperOS (proposal B-0151)
+## Xiaomi: MIUI and HyperOS (approved 2026-12-09 B-0151)
 
 - MIUI keeps its own Autostart (app op 10008: an app off it is not started for BOOT_COMPLETED) and its own Battery saver, beside Android's exemption. Autostart joins the head of Connection on a Xiaomi (OM19), with K51's states On, Off and Can't be checked.
 - Autostart's ↗, and the toast on a Xiaomi already Unrestricted, open the app's App info (ACTION_APPLICATION_DETAILS_SETTINGS), which MIUI draws with the Autostart switch and its Battery saver on one page (OM20). Rejected: the Security app's Autostart list — a private activity that moves between MIUI and HyperOS and lists every app.
 - MIUI's Battery saver has no row of its own: the app cannot read it, and a row that always says «Can't be checked» asks nothing. The Battery usage row and the App info page cover it. The words on OM20 are MIUI 14's as remembered; they are checked on the Redmi when the code is walked.
 
-## The overlap with K51 (proposal B-0151)
+## The overlap with K51 (approved 2026-12-09 B-0151)
 
 - The head of Connection now holds the status notification, Battery usage and on a Xiaomi Autostart, which K51 also lists under Start automatically. Proposal: under the switch only VPN access stays (it has no row elsewhere), and the head's rows turn warning-fg while the switch needs them (OM19). Rejected: both lists (one page saying Optimized twice); the head's rows only while the switch is off (rows that jump). The update window's check (K51) reads the same states either way. K51's frames are not redrawn here: that is the person's choice first.
 
-## Android TV (proposal B-0151)
+## Android TV (approved 2026-12-09 B-0151)
 
 - The TV asks for the VPN consent alone: TV129, then Android's dialog. Measured on the Mi TV Stick (Android TV 10, 2026-12-09): REQUEST_IGNORE_BATTERY_OPTIMIZATIONS and IGNORE_BATTERY_OPTIMIZATION_SETTINGS resolve to com.android.tv.settings/.EmptyStubActivity, a stub — there is no battery dialog; a TV on mains never enters deep Doze anyway. ACTION_VPN_SETTINGS and APP_NOTIFICATION_SETTINGS resolve to nothing: there is no VPN page to send the user to, so the always-on refusal (set there only by adb or a device policy) has no way to show, and the revoke's toast takes no action (TV166).
 
-## When each is asked (proposal B-0151)
+## When each is asked (approved 2026-12-09 B-0151)
 
 - The first run (K44): nothing. The first Connect: the VPN disclosure, then Android's consent (phone, tablet, TV). The first Connected: the notifications' rationale, then Android 13+'s prompt (phone, tablet). The next open after a stop by the system: Battery usage (phone, tablet). Start automatically on: what it needs, row by row (K51). Settings › Connection: the state of each, always, with ↗.

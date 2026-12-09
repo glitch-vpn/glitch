@@ -39,7 +39,7 @@ XP.screens.OM13 = ({ theme }) => (
   <MobileSettings section="Connection" past={-12} general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled theme={theme} />} connectionLead={<StatusNotificationGroup />} />
 );
 
-// When Android refuses the VPN or takes it away (proposal B-0151): the consent closed by Android before it was drawn,
+// When Android refuses the VPN or takes it away (approved 2026-12-09 B-0151): the consent closed by Android before it was drawn,
 // another app holding Always-on VPN (OM14); another VPN app connected and took the tunnel, Home at Disconnected (OM15).
 // A Cancel the user pressed in OM9 draws no frame: Home stands as it was.
 const toastOverPhoneHome = (toast) => (
@@ -54,7 +54,7 @@ const toastOverPhoneHome = (toast) => (
 XP.screens.OM14 = () => toastOverPhoneHome(ALWAYS_ON_ELSEWHERE_TOAST);
 XP.screens.OM15 = () => toastOverPhoneHome(VPN_TAKEN_TOAST);
 
-// Battery usage (proposal B-0151): the next open after the system stopped the tunnel in the background (OM16); the
+// Battery usage (approved 2026-12-09 B-0151): the next open after the system stopped the tunnel in the background (OM16); the
 // toast's action, Android's exemption request over Home (OM17); Settings › Connection with what the system holds at its
 // head, stock Android (OM18), and a Xiaomi with Start automatically on (OM19): the battery and Autostart read warning-fg
 // there, and the block under the switch keeps only VPN access, since the rest stands at the head (the proposal to K51);

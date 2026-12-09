@@ -7,7 +7,7 @@ XP.screens.OB2 = () => <TabletFirstRun step="look" look="list" />;
 XP.screens.OB3 = () => <TabletVpnDisclosure />;
 XP.screens.OB4 = () => <TabletNotifyRationale />;
 
-// Settings › Connection on the tablet with what the system holds at its head (proposal B-0151), as the phone's OM18:
+// Settings › Connection on the tablet with what the system holds at its head (approved 2026-12-09 B-0151), as the phone's OM18:
 // the status notification and Battery usage, then the mode's block and the connection's.
 XP.screens.OB5 = () => (
   <TabletSettings section="connection" more>

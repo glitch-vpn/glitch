@@ -2,7 +2,7 @@
 // the VPN disclosure right before Android's VPN consent at the first Connect (phone, tablet, TV; Google Play's
 // VpnService rule), and the notifications' rationale before Android's notification prompt, with its shape after a
 // refusal and the Settings row that stays; the VPN refused by Android or taken by another app, Battery usage after a stop
-// by the system, Xiaomi's Autostart and the system's state at the head of Connection (proposal B-0151). Android's and
+// by the system, Xiaomi's Autostart and the system's state at the head of Connection (approved 2026-12-09 B-0151). Android's and
 // MIUI's own screens are drawn as the system's chrome. Its rules: K45-permissions.rules.md.
 
 // ── The permission screens ──
@@ -310,7 +310,7 @@ function StatusNotificationGroup({ on = false }) {
   );
 }
 
-// ── When Android refuses the VPN or takes it away (proposal B-0151) ──
+// ── When Android refuses the VPN or takes it away (approved 2026-12-09 B-0151) ──
 
 // The toasts of the VPN consent's two other ends, drafts for the copywriter. A Cancel the user pressed in Android's
 // dialog shows nothing: Home stands as it was, which is what they chose. Android refusing with no dialog at all —
@@ -320,7 +320,7 @@ function StatusNotificationGroup({ on = false }) {
 const ALWAYS_ON_ELSEWHERE_TOAST = { tone: 'warning', title: 'Another app is set as always-on VPN', action: 'VPN settings' };
 const VPN_TAKEN_TOAST = { tone: 'warning', title: 'Another VPN app took over the connection' };
 
-// ── Battery usage and the system's own stops (proposal B-0151) ──
+// ── Battery usage and the system's own stops (approved 2026-12-09 B-0151) ──
 
 // Asked only where there is a reason: on the next open after the system stopped a tunnel that was up with no Disconnect,
 // no revoke and no error — the process was killed in the background. The action names what it opens: Android's
@@ -468,12 +468,12 @@ XP.specs.K45 = () => (
       <Specimen caption="system prompt Android 13+">{permissionStage(<AndroidNotificationPrompt />, 390, 420)}</Specimen>
       <Specimen caption="Settings › Connection · the row that stays">{permissionStage(<StatusNotificationGroup />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Refused or taken (proposal B-0151) — a Cancel shows nothing; Android refusing with no dialog, and another VPN taking the tunnel, say why once</span>
+    <span style={SPEC_HEAD}>Refused or taken (approved 2026-12-09 B-0151) — a Cancel shows nothing; Android refusing with no dialog, and another VPN taking the tunnel, say why once</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="the consent closed by Android — another app is always-on">{permissionStage(<Toast {...ALWAYS_ON_ELSEWHERE_TOAST} width={MOBILE_TOAST_WIDTH} />)}</Specimen>
       <Specimen caption="onRevoke — another VPN app connected">{permissionStage(<Toast {...VPN_TAKEN_TOAST} width={MOBILE_TOAST_WIDTH} />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Battery usage (proposal B-0151) — asked after the system stopped the tunnel, never at first run or first Connect; the state stays at the head of Connection</span>
+    <span style={SPEC_HEAD}>Battery usage (approved 2026-12-09 B-0151) — asked after the system stopped the tunnel, never at first run or first Connect; the state stays at the head of Connection</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="next open after a stop by the system">{permissionStage(<Toast {...SYSTEM_STOPPED_TOAST} width={MOBILE_TOAST_WIDTH} />)}</Specimen>
       <Specimen caption="system Android dialog — the exemption request">{permissionStage(<AndroidBatteryRequest />, 390, 420)}</Specimen>
