@@ -142,8 +142,17 @@ Future<Result<Uint8List, LinkFailure>> _receive(
 /// A socket whose stream fails on demand, as one a reset leaves.
 class _BrokenSocket extends Stream<Uint8List> implements Socket {
   final _chunks = StreamController<Uint8List>();
+  final _done = Completer<void>();
 
-  void breakStream() => _chunks.addError(const SocketException('reset'));
+  // A socket error completes done as well as the stream.
+  void breakStream() {
+    const error = SocketException('reset');
+    _chunks.addError(error);
+    if (!_done.isCompleted) _done.completeError(error);
+  }
+
+  @override
+  Future<void> get done => _done.future;
 
   @override
   StreamSubscription<Uint8List> listen(
