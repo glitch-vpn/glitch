@@ -11,8 +11,6 @@ Object.assign(XP.screens, {
 
 // Where the desktop's toast stands: 16 under the window's header, centred, 16 clear of each edge, above every
 // drawer and dialog.
-const DESKTOP_TOAST_BOX = { position: 'absolute', top: 'calc(var(--win-header) + var(--spacing-md))', left: 'var(--spacing-md)', right: 'var(--spacing-md)', display: 'flex', justifyContent: 'center', zIndex: 25 };
-
 function ToastOverHome({ toast }) {
   return (
     <div style={FILL}>

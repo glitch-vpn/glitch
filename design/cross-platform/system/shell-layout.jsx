@@ -30,6 +30,8 @@ const MOBILE_OVERLAY_BOX = { position: 'absolute', left: 0, right: 0, top: 44, b
 // text up to `GlitchToast.desktopMaxWidth` 512 and `GlitchToast.televisionMaxWidth` 420).
 const MOBILE_TOAST_BOX = { position: 'absolute', left: 16, right: 16, top: 44 + 16, zIndex: 30, display: 'flex', flexDirection: 'column' };
 const MOBILE_TOAST_WIDTH = 358;
+// The desktop's F8 toast: centred over the window, 16 under its header, hugging its text.
+const DESKTOP_TOAST_BOX = { position: 'absolute', top: 'calc(var(--win-header) + var(--spacing-md))', left: 'var(--spacing-md)', right: 'var(--spacing-md)', display: 'flex', justifyContent: 'center', zIndex: 25 };
 
 // A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before
 // it so the top cut falls between rows; again once the fonts have settled the heights.
@@ -152,6 +154,7 @@ Object.assign(window, {
   DESKTOP_DIALOG_BOX,
   MOBILE_OVERLAY_BOX,
   MOBILE_TOAST_BOX,
+  DESKTOP_TOAST_BOX,
   MOBILE_TOAST_WIDTH,
   ScrolledToEnd,
   SimpleHome,
