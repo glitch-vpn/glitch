@@ -7,14 +7,14 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 ## In progress
 
 Streams:
-- **home** — B-0689 (the name Glitch), then B-0684 with B-0685 and B-0686, then B-0691 (editing own servers, before v1) and B-0692 (why the client connected by itself). The phone.
+- **home** — B-0075 (M11: the app lives on its machine), B-0685 waiting on the social preview. The phone and Windows.
 - **core** — B-0179 with B-0458.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
 ## Next
-  - [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
+- [B-0685](backlog/B-0685-present-the-repository-to-an-outside-reader.md) `repo` `design` `copy` The repository presents itself to an outside reader: README with a banner, CONTRIBUTING, SECURITY (the person)
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
