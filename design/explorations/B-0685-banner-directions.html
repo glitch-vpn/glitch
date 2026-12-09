@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -43,27 +43,27 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 </head>
 <body>
 <main>
-<h1>B-0685 · Баннер репозитория: четыре направления</h1>
-<p class="lead">Четвёртый круг (08.12.2026): третий круг — знак рядом с маскотом — человек отклонил как скучный. Здесь четыре идеи, а не четыре раскладки; три из четырёх двигаются по кругу, четвёртая — сборка с паузой. Человек выбирает одну, и только её доводят до баннера. Холст в единицах кита 640 × 200, показан как README 1280 × 400; кадр для превью ссылки — кнопка «Кадр-заставка». Proposal B-0685.</p>
+<h1>B-0685 · Repository banner: four directions</h1>
+<p class="lead">Round 4 (2026-12-08): round 3 — the wordmark beside the mascot — the person rejected as dull. Four ideas here, not four layouts; three of the four loop, the fourth assembles and holds. The person picks one, and only that one is finished as the banner. The canvas is 640 × 200 in the kit’s units, shown as the README’s 1280 × 400; the link-preview frame is the Still button. Replay runs every direction from its first frame. Proposal B-0685.</p>
 <div class="bar">
-  <div class="seg" role="group" aria-label="Тема">
+  <div class="seg" role="group" aria-label="Theme">
     <button type="button" data-theme-pick="dark" aria-pressed="true">Dark</button>
     <button type="button" data-theme-pick="light-neutral" aria-pressed="false">Light Neutral</button>
     <button type="button" data-theme-pick="light-rose" aria-pressed="false">Light Rose</button>
     <button type="button" data-theme-pick="light-cyan" aria-pressed="false">Light Cyan</button>
   </div>
-  <button id="replay" type="button">Повторить</button>
-  <button id="pause" type="button" aria-pressed="false">Пауза</button>
-  <button id="still" type="button" aria-pressed="false">Кадр-заставка</button>
+  <button id="replay" type="button">Replay</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <button id="still" type="button" aria-pressed="false">Still</button>
 </div>
 <div id="dirs"></div>
 <section class="rules">
-  <h2>Что держится в каждом направлении</h2>
+  <h2>What holds in every direction</h2>
   <ul>
-    <li>Ни слогана, ни обещаний, ни платформ; единственная строка — «VPN client» (AGENTS.md, «How copy reads»).</li>
-    <li>Маскот всегда в маске, и в картинке бренда визор пустой: ни слова, ни полос лоадера (docs/map/design.md, «The mascot»). Пёс в цветах ожидания F4: заливка <code>accent-bg-blue</code>, рамка <code>brand-blue</code>, линза <code>accent-bg-blue</code>.</li>
-    <li>Неподвижный знак — кадр третьего круга (seed 3, шаг 645, высота 48, крупнее — тем же кадром в масштабе). Знак в движении играет глитч приложения: тот же порт GlitchRenderer, что в <code>design/glitch-art.js</code>, пресет logo. Чтобы GIF или WebP замыкался без скачка, танец и аберрация идут с периодом круга, а всплески срезов и раскол каналов поставлены на свои моменты — тем же генератором и с теми же параметрами.</li>
-    <li>Цвета — токены кита, тёмная тема первой. Размеры — шаги шкал кита на холсте 640 × 200: отступы 16–48, строка title 16/24 или display 20/28.</li>
+    <li>No slogan, no promise, no platforms; the only line is “VPN client” (AGENTS.md, “How copy reads”).</li>
+    <li>The mascot is always masked, and in a brand picture the visor is empty: no word, no loader bars (docs/map/design.md, “The mascot”). The dog in F4’s waiting colours: fill <code>accent-bg-blue</code>, frame <code>brand-blue</code>, lens <code>accent-bg-blue</code>.</li>
+    <li>The still wordmark is round 3’s frame (seed 3, step 645, height 48; larger is that frame scaled). In motion it plays the app’s glitch: the same GlitchRenderer port as in <code>design/glitch-art.js</code>, preset logo. So a GIF or a WebP closes with no jump, the dance and the aberration run on the loop’s period, and the slice bursts and the channel split sit on their own moments — the same generator, the same parameters.</li>
+    <li>Colours are the kit’s tokens, dark first. Sizes are the kit’s scale steps on a 640 × 200 canvas: insets 16–48, a title line 16/24 or display 20/28.</li>
   </ul>
 </section>
 </main>
@@ -321,7 +321,7 @@ function visorCycle(t) {
   return mix(stops[i], stops[i + 1], p - i);
 }
 
-// ── 1 · Сигнал: one signal through the whole image ──
+// ── 1 · Signal: one signal through the whole image ──
 // Round 3's pair, larger, and the wordmark alive with the app's glitch; when it bursts, the same rows tear through the
 // dog at the same offsets and its channels split with it — one signal, not two pictures side by side.
 const D1 = (() => {
@@ -347,13 +347,13 @@ const D1 = (() => {
     return ok;
   }
   return { id: 1, slug: 'signal', L, draw, stillAt: 0, keys: [700, 2620, 3050],
-    name: '1 · Сигнал', idea: 'Пара третьего круга, крупнее, на одном сигнале. Знак живёт глитчем приложения (танец и аберрация пресета logo), и когда он срывается всплеском срезов, те же строки кадра рвутся и сквозь пса, на тот же сдвиг, и каналы расходятся у обоих — одна картинка, а не две рядом.',
-    moves: ['Танец и аберрация знака всё время, мелко, как в шапке приложения.', 'Три всплеска за круг 4 с: 1,15 с, 2,55 с (с расколом каналов), 3,0 с; срезы знака продолжаются сквозь пса в тех же строках.', 'Пёс сам не глитчит: его рвёт только сигнал знака, поэтому он остаётся маскотом в ожидании.'],
-    still: ['Заставка — кадр третьего круга (seed 3, шаг 645), и его срезы продолжены сквозь визор пса: даже неподвижный баннер показывает разрыв сигнала.'],
-    rejected: ['Свой глитч пса (пресет mascot, 40 срезов до ±110): это арт подключённого состояния, а картинка ни к чему не подключена.', 'Сдвиг сквозь пса в масштабе знака как есть (×1): на псе 144 он почти не виден; взят ×2,2.'] };
+    name: '1 · Signal', idea: 'Round 3’s pair, larger, on one signal. The wordmark lives the app’s glitch (the logo preset’s dance and aberration), and when a slice burst tears it, the same rows of the frame tear through the dog, at the same shift, and the channels part on both — one picture, not two side by side.',
+    moves: ['The wordmark’s dance and aberration the whole time, small, as in the app’s header.', 'Three bursts in a 4 s loop: 1.15 s, 2.55 s (with a channel split), 3.0 s; the wordmark’s slices continue through the dog on the same rows.', 'The dog does not glitch on its own: only the wordmark’s signal tears it, so it stays the waiting mascot.'],
+    still: ['The still is round 3’s frame (seed 3, step 645), and its slices continue through the dog’s visor: even a still banner shows the signal’s tear.'],
+    rejected: ['A glitch of the dog’s own (preset mascot, 40 slices up to ±110): that is the connected state’s art, and the picture is connected to nothing.', 'The shift through the dog at the wordmark’s own scale (×1): on a dog of 144 it barely shows; ×2.2 was taken.'] };
 })();
 
-// ── 2 · Крупный план: the mask up close ──
+// ── 2 · Close-up: the mask up close ──
 // The dog large and cropped by the frame, its visor the image's one focal point; the glitch's three channels drift round
 // it as light, and the visor's frame runs F4's own hover cycle through the four brand colours.
 const D2 = (() => {
@@ -370,13 +370,13 @@ const D2 = (() => {
     return ok;
   }
   return { id: 2, slug: 'close-up', L, draw, stillAt: 0, keys: [0, 1000, 2000],
-    name: '2 · Крупный план', idea: 'Маска крупно: пёс 260 на холсте 200, обрезан краями кадра сверху, снизу и справа, визор — единственный фокус. Вокруг тёмного пса медленно дрейфуют три канала глитча — синий, зелёный, розовый — как контровой свет, а рамка визора идёт по кругу четырёх цветов бренда, как в hover F4.',
-    moves: ['Рамка визора: brand-blue → gold → pink → green за 3 с, линейно — анимация gl-visor-frame из F4, круг баннера — один её круг.', 'Каналы пса: танец и аберрация пресета mascot в масштабе пса (D / 217), ×1,6, без срезов — дышит, но не рвётся.', 'Знак неподвижен: кадр третьего круга.'],
-    still: ['Заставка: рамка в brand-blue (ожидание), каналы стоят на моменте 1,08 с.'],
-    rejected: ['Мягкое свечение или размытие за псом: в системе размытия нет нигде, свет здесь — сами каналы глитча, с жёсткими краями.', 'Знак поверх пса: визор и знак спорили бы за фокус; знак слева на чистом чёрном.', 'Срезы на крупном псе: на 260 они рвут маску пополам, и визор перестаёт читаться.'] };
+    name: '2 · Close-up', idea: 'The mask, large: the dog at 260 on a canvas of 200, cropped by the frame at the top, the bottom and the right, the visor the only focus. Round the dark dog the glitch’s three channels drift slowly — blue, green, pink — as a rim light, and the visor’s frame runs the four brand colours, as in F4’s hover.',
+    moves: ['The visor’s frame: brand-blue → gold → pink → green in 3 s, linear — F4’s gl-visor-frame, and the banner’s loop is one of its loops.', 'The dog’s channels: the mascot preset’s dance and aberration at the dog’s scale (D / 217), ×1.6, with no slices — it breathes, and it does not tear.', 'The wordmark is still: round 3’s frame.'],
+    still: ['The still: the frame in brand-blue (waiting), the channels held at 1.08 s.'],
+    rejected: ['A soft glow or a blur behind the dog: the system has no blur anywhere; the light here is the glitch’s own channels, with hard edges.', 'The wordmark over the dog: the visor and the wordmark would fight for the focus; the wordmark sits on the left, on plain black.', 'Slices on the large dog: at 260 they tear the mask in half, and the visor stops reading.'] };
 })();
 
-// ── 3 · Полосы: the dog's stripes run on as lines ──
+// ── 3 · Stripes: the dog's stripes run on as lines ──
 // The dog is drawn in stripes; here they run on to the frame's edges, and pulses in the loader's four colours flow down
 // them, light each stripe of the dog as they pass, vanish behind the visor and come out under it.
 const D3 = (() => {
@@ -439,13 +439,13 @@ const D3 = (() => {
     return ok;
   }
   return { id: 3, slug: 'stripes', L, draw, stillAt: 0, keys: [0, 1700, 2600],
-    name: '3 · Полосы', idea: 'Пёс нарисован полосами — здесь они продолжаются до краёв кадра: со лба вверх, с подбородка вниз, тем же цветом и той же толщиной, так что пёс соткан из линий баннера. По линиям сверху вниз бегут импульсы четырёх цветов лоадера, зажигают полосы пса, когда проходят сквозь него, исчезают за визором и выходят под ним.',
-    moves: ['20 импульсов за круг 4 с, у части — два прохода; голова 14 и две ступени по 12 тише за ней, без градиента.', 'Импульс зажигает только полосу, по которой идёт: свет обрезан по линиям и по псу.', 'Знак неподвижен: кадр третьего круга; движение — свет по маскоту.'],
-    still: ['Заставка — начало круга: импульсы на линиях над и под псом, и полосы пса, которые они зажигают.'],
-    rejected: ['Линии на всю ширину кадра: штрихкод за знаком мешал читать его; линии только там, где продолжаются полосы пса.', 'Импульсы вверх, к ушам: тогда свет уходит от визора, а не проходит сквозь маску.', 'Цвет линий border: они спорили бы с псом; линии — его же accent-bg-blue.'] };
+    name: '3 · Stripes', idea: 'The dog is drawn in stripes — here they run on to the frame’s edges: up from the brow, down from the chin, the same colour and the same weight, so the dog is woven from the banner’s lines. Pulses in the loader’s four colours run down the lines, light the dog’s stripes as they pass through it, vanish behind the visor and come out under it.',
+    moves: ['20 pulses in a 4 s loop, some of them twice; a head of 14 and two steps of 12 quieter behind it, with no gradient.', 'A pulse lights only the stripe it runs on: the light is clipped to the lines and to the dog.', 'The wordmark is still: round 3’s frame; the motion is light on the mascot.'],
+    still: ['The still is the start of the loop: pulses on the lines above and below the dog, and the dog’s stripes that they light.'],
+    rejected: ['Full-width lines read as a barcode and got in the way of the wordmark. The lines stay where the dog’s stripes continue.', 'Pulses upward, toward the ears: the light would leave the visor, instead of passing through the mask.', 'The lines in border: they would fight the dog; the lines are its own accent-bg-blue.'] };
 })();
 
-// ── 4 · Сборка: the banner assembles itself out of slices ──
+// ── 4 · Assembly: the banner assembles itself out of slices ──
 // The image arrives as bands of itself, shifted far apart with their channels split, and settles into place; holds, the
 // wordmark glitches once as the app's does, then the bands tear away and it assembles again.
 const D4 = (() => {
@@ -492,10 +492,10 @@ const D4 = (() => {
     return ok;
   }
   return { id: 4, slug: 'assembly', L, draw, stillAt: 0, keys: [1560, 3250, 4100],
-    name: '4 · Сборка', idea: 'Баннер собирается из срезов глитча: полосы самой картинки, разнесённые далеко в стороны с расколотыми каналами, съезжаются ступенями и встают на место. Держится 3 с, знак один раз срывается своим глитчем, потом полосы снова разлетаются, и картинка собирается заново.',
-    moves: ['0–3 с — собран: знак танцует, в 1,5 с — один всплеск срезов и раскол каналов, как в приложении.', '3,0–3,5 с — полосы разлетаются, каналы расходятся до 10; 3,7–4,9 с — съезжаются ступенями по 40 мс, каждая со своей задержкой.', 'Первый кадр GIF и WebP — собранный баннер, так что README при загрузке не показывает обломков.'],
-    still: ['Заставка — собранный баннер со знаком третьего круга: в превью ссылки и при выключенном движении.'],
-    rejected: ['Начинать круг с пустого кадра: README и Telegram при загрузке показали бы чёрный прямоугольник.', 'Плавный съезд без ступеней: читался как слайд-шоу, а не как сигнал, который ловится.', 'Сборка из вертикальных полос пса: на 136 их меньше двадцати, и сборка выходила жалюзи.'] };
+    name: '4 · Assembly', idea: 'The banner assembles from the glitch’s slices: bands of the picture itself, carried far apart with their channels split, step back in and settle. It holds 3 s, the wordmark tears once with its own glitch, then the bands fly apart again, and the picture assembles once more. The loop is about five seconds and starts again from the pieces.',
+    moves: ['0–3 s — assembled: the wordmark dances, and at 1.5 s one slice burst and a channel split, as in the app.', '3.0–3.5 s — the bands fly apart, the channels part by up to 10; 3.7–4.9 s — they step back in, 40 ms a step, each with its own delay.', 'The first frame of the GIF and the WebP is the assembled banner, so a README does not show the pieces while it loads.'],
+    still: ['The still is the assembled banner with round 3’s wordmark: for a link preview, and when motion is off.'],
+    rejected: ['Starting the loop from an empty frame: a README and Telegram would show a black rectangle while it loads.', 'A smooth slide with no steps: it read as a slideshow, not as a signal being caught.', 'Assembling from the dog’s vertical stripes: at 136 there are fewer than twenty, and the assembly came out as a blind.'] };
 })();
 
 const DIRS = [D1, D2, D3, D4];
@@ -528,16 +528,16 @@ document.getElementById('dirs').innerHTML = DIRS.map((d) => `
     <p class="idea">${esc(d.idea)}</p>
     <div class="stage"><canvas data-dir="${d.id}" width="1280" height="400" aria-label="${esc(d.name)}"></canvas></div>
     <div class="notes">
-      <div><h3>Что движется</h3>${list(d.moves)}</div>
-      <div><h3>Кадр-заставка</h3>${list(d.still)}</div>
-      <div><h3>Отвергнуто</h3>${list(d.rejected)}</div>
+      <div><h3>What moves</h3>${list(d.moves)}</div>
+      <div><h3>Still</h3>${list(d.still)}</div>
+      <div><h3>Rejected</h3>${list(d.rejected)}</div>
     </div>
   </section>`).join('');
 const canvases = [...document.querySelectorAll('canvas[data-dir]')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let start = performance.now(), paused = reduce, still = reduce, pausedAt = 0;
 const pauseBtn = document.getElementById('pause'), stillBtn = document.getElementById('still');
-function sync() { pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.textContent = paused ? 'Пуск' : 'Пауза'; stillBtn.setAttribute('aria-pressed', String(still)); }
+function sync() { pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.textContent = paused ? 'Play' : 'Pause'; stillBtn.setAttribute('aria-pressed', String(still)); }
 const S = Math.min(4, 2 * Math.max(1, window.devicePixelRatio || 1));
 function tick(now) {
   const el = paused ? pausedAt : now - start;

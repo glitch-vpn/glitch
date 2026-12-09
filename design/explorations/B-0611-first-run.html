@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,20 +87,20 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 </head>
 <body>
 <main>
-<h1>Первый запуск и разрешения</h1>
-<p class="lead">B-0611, решено 2026-12-03 (q85, q87, q88): наплыв между шагами, раскрытие VPN и объяснение уведомлений — свои экраны; сдвиг и шторка остаются здесь как отвергнутые. Шаги первого запуска (K44) на телефоне и экраны перед системными запросами (K45). Тап по Next, Skip, ← и Continue в макете ведёт его; без касания каждый макет идёт сам. Схема, а не кадр: слова и порядок — как на кадрах OM1–OM13, вид блоков упрощён.</p>
+<h1>First run and the permissions</h1>
+<p class="lead">B-0611, decided 2026-12-03 (q85, q87, q88): a crossfade between steps; the VPN disclosure and the notifications’ rationale are screens of their own; the slide and the sheet stay here, rejected. The first-run steps (K44) on the phone, and the screens before the system prompts (K45). A tap on Next, Skip, ← and Continue drives the mock; with no touch each mock runs itself. A diagram, not a frame: the words and the order are OM1–OM13, the blocks simplified.</p>
 <div class="bar">
   <button class="ctl" id="replay" type="button">Replay all</button>
-  <button class="ctl" id="slow" type="button" aria-pressed="false">Медленно ×5</button>
-  <button class="ctl" id="theme" type="button">Тема: Dark</button>
+  <button class="ctl" id="slow" type="button" aria-pressed="false">Slow ×5</button>
+  <button class="ctl" id="theme" type="button">Theme: Dark</button>
 </div>
 
-<h2 class="sec">Переход между шагами</h2>
-<p class="lead">Содержимое шага меняется, ряд с ← и индикатором и кнопка внизу стоят. Индикатор заливает пройденный шаг 200 ms.</p>
+<h2 class="sec">The step change</h2>
+<p class="lead">The step’s content changes; the row with ← and the indicator, and the button below, stay. The indicator fills a finished step over 200 ms.</p>
 <div class="grid" id="steps"></div>
 
-<h2 class="sec">Раскрытие VPN и уведомления: где стоят</h2>
-<p class="lead">Первый Connect → раскрытие → Continue → диалог Android → OK → подключено → объяснение уведомлений. Варианты отличаются тем, где стоят раскрытие и объяснение уведомлений.</p>
+<h2 class="sec">Where the VPN disclosure and the notifications stand</h2>
+<p class="lead">The first Connect → the disclosure → Continue → Android’s dialog → OK → connected → the notifications’ rationale. The variants differ in where the disclosure and the rationale stand.</p>
 <div class="grid" id="disclosure"></div>
 </main>
 <script>
@@ -117,9 +117,9 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     { id: 'mode', title: 'Settings mode', line: 'Change it any time in Settings.' }
   ];
   var STEP_VARIANTS = [
-    { name: 'A · Наплыв 200 ms ease-out', meta: 'Как шаг степпера K7 (F14 «sheet step»): старое гаснет, новое проявляется на месте. Одна система с добавлением конфига.', chosen: 'Выбрано (q85)', run: crossfade(200, 'ease-out') },
-    { name: 'B · Сдвиг по оси 24 и наплыв', meta: '200 ms на кривой панелей (.32,.72,0,1): вперёд — справа налево, назад — обратно. Говорит о направлении, но это новое движение в системе.', run: slide(200, 'cubic-bezier(.32,.72,0,1)') },
-    { name: 'C · Меньше анимации', meta: 'Наплыв 150 ms без сдвига — правило F14 для режима. Индикатор меняется сразу.', chosen: 'Выбрано под «Меньше анимации» (q85)', run: crossfade(150, 'linear'), still: true }
+    { name: 'A · Crossfade 200 ms ease-out', meta: 'As a K7 stepper step (F14 “sheet step”): the old fades out, the new fades in where it was. One system with adding a config.', chosen: 'Chosen (q85)', run: crossfade(200, 'ease-out') },
+    { name: 'B · Slide 24 on the axis, and a fade', meta: '200 ms on the panels’ curve (.32,.72,0,1): forward is right to left, back is the reverse. It says which way, and it is a new motion.', run: slide(200, 'cubic-bezier(.32,.72,0,1)') },
+    { name: 'C · Reduce motion', meta: 'A 150 ms crossfade with no slide — F14’s rule for the mode. The indicator changes at once.', chosen: 'Chosen under Reduce motion (q85)', run: crossfade(150, 'linear'), still: true }
   ];
 
   function crossfade(ms, easing) {
@@ -170,7 +170,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       var last = at === STEPS.length - 1;
       act.textContent = at === 0 ? 'Skip' : last ? 'Done' : 'Next';
       act.classList.toggle('primary', at > 0);
-      cap.textContent = 'Шаг ' + (at + 1) + ' из 3 · ' + STEPS[at].title;
+      cap.textContent = 'Step ' + (at + 1) + ' of 3 · ' + STEPS[at].title;
     }
     function go(next, dir) { at = next; paint(dir); schedule(); }
     function schedule() { clearTimeout(timer); timer = setTimeout(function () { go(at === STEPS.length - 1 ? 0 : at + 1, at === STEPS.length - 1 ? -1 : 1); }, 1800 * slow); }
@@ -184,8 +184,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   // ── The disclosure (K45) ──
   var FACTS = row('Traffic goes through your server', "The VPN service carries this device's traffic to the server you chose, as your routing rules say.", '') + row('No telemetry', 'Glitch reports nothing about you. What the server sees is up to your provider.', '');
   var DISCLOSURE_VARIANTS = [
-    { name: 'A · Свои экраны', meta: 'Раскрытие и объяснение уведомлений — экраны поверх Home одного вида, проявляются 200 ms ease-out, как шаг: это и есть «screen of its own» Google Play. Факты строками, действия внизу.', chosen: 'Выбрано (q87, q88)', kind: 'page' },
-    { name: 'B · Шторки над Home', meta: 'Шторка F6 въезжает 300 ms ease-out. Короче путь глазами, но рецензент может не счесть шторку отдельным экраном.', kind: 'sheet' }
+    { name: 'A · Screens of their own', meta: 'The disclosure and the notifications’ rationale are screens over Home, one look, fading in over 200 ms ease-out, like a step: Google Play’s “screen of its own”. Facts as lines, actions at the bottom.', chosen: 'Chosen (q87, q88)', kind: 'page' },
+    { name: 'B · Sheets over Home', meta: 'An F6 sheet comes in over 300 ms ease-out. A shorter path for the eye, but a reviewer may not count a sheet as its own screen.', kind: 'sheet' }
   ];
 
   function makeDisclosure(v) {
@@ -201,7 +201,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     function fadeIn(el, ms, from) { el.animate([{ opacity: 0, transform: from || 'none' }, { opacity: 1, transform: 'none' }], { duration: (reduce ? 150 : ms) * slow, easing: 'ease-out' }); }
     function fadeOut(el, ms) { var a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * slow, easing: 'ease-in', fill: 'forwards' }); a.onfinish = function () { el.remove(); }; }
     function disclosure() {
-      cap.textContent = 'Первый Connect → раскрытие';
+      cap.textContent = 'First Connect → the disclosure';
       var el = document.createElement('div');
       if (v.kind === 'page') {
         el.className = 'page';
@@ -215,20 +215,20 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         el.querySelector('.sheet').animate(reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: (reduce ? 150 : 300) * slow, easing: 'ease-out' });
       }
       el.querySelector('.go').addEventListener('click', function () { timers.forEach(clearTimeout); timers = []; system(el); });
-      el.querySelector('.no').addEventListener('click', function () { timers.forEach(clearTimeout); timers = []; fadeOut(el, 150); cap.textContent = 'Not now — Home, ничего не спрошено'; later(start, 1600); });
+      el.querySelector('.no').addEventListener('click', function () { timers.forEach(clearTimeout); timers = []; fadeOut(el, 150); cap.textContent = 'Not now — Home, nothing was asked'; later(start, 1600); });
       later(function () { system(el); }, 2600);
     }
     function system(prev) {
       fadeOut(prev, 150);
-      cap.textContent = 'Continue → диалог Android';
+      cap.textContent = 'Continue → Android’s dialog';
       var el = document.createElement('div');
       el.innerHTML = '<div class="scrim"></div><div class="sys"><div class="t">Connection request</div><div class="b">Glitch wants to set up a VPN connection that allows it to monitor network traffic. Only accept if you trust the source.</div><div class="a"><span>Cancel</span><span>OK</span></div></div>';
       over.appendChild(el);
       fadeIn(el.querySelector('.sys'), 200, 'scale(.96)');
-      later(function () { fadeOut(el, 150); home.classList.add('on'); state.textContent = 'Connected'; cap.textContent = 'OK → подключено'; later(rationale, 1200); }, 1800);
+      later(function () { fadeOut(el, 150); home.classList.add('on'); state.textContent = 'Connected'; cap.textContent = 'OK → connected'; later(rationale, 1200); }, 1800);
     }
     function rationale() {
-      cap.textContent = 'Первое Connected → уведомления';
+      cap.textContent = 'The first Connected → notifications';
       var el = document.createElement('div');
       var NOTIF = '<div class="notif"><span>Glitch</span><b>Connected</b><span>↓ 12.4 MB  ↑ 1.1 MB</span><span class="d">Disconnect</span></div>';
       if (v.kind === 'page') {
@@ -244,7 +244,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       }
       later(start, 2800);
     }
-    function start() { clear(); cap.textContent = 'Home — тап по Connect'; later(disclosure, 1000); }
+    function start() { clear(); cap.textContent = 'Home — a tap on Connect'; later(disclosure, 1000); }
     cell.querySelector('.connect').addEventListener('click', function () { timers.forEach(clearTimeout); timers = []; disclosure(); });
     cell.replay = start;
     start();
@@ -264,7 +264,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   document.getElementById('theme').addEventListener('click', function (e) {
     themeAt = (themeAt + 1) % THEMES.length;
     document.documentElement.setAttribute('data-theme', THEMES[themeAt][0]);
-    e.currentTarget.textContent = 'Тема: ' + THEMES[themeAt][1];
+    e.currentTarget.textContent = 'Theme: ' + THEMES[themeAt][1];
   });
 })();
 </script>

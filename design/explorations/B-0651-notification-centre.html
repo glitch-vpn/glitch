@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -135,23 +135,23 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 <body>
 <main>
   <h1>Notification centre: history</h1>
-  <p class="lead">B-0651 · K46. Три раскладки истории, длинный текст целиком или в три строки, приход нового пункта и закрытие центра (прочтение); ниже — что показывает приложение, когда пункт приходит, пока оно на экране; длинная история в 400 пунктов с головой центра и тремя местами для Clear all; переключатель всех провайдеров в Announcements. Центр на телефоне — под верхней панелью: колокольчик остаётся и закрывает его. Каждое уведомление окончательно: срок за 3 дня и за день — два пункта. Нажмите на колокольчик, чтобы открыть центр, × в шапке центра — закрыть.</p>
+  <p class="lead">B-0651 · K46. Three layouts of the history, a long text whole or in three lines, a new item arriving and closing the centre (read); below, what the app shows when an item arrives while it is on screen; a long history of 400 items with the centre’s head and three places for Clear all; the switch for every provider in Announcements. On the phone the centre stands under the top bar: the bell stays and closes it. Each notification is final: ending in 3 days and in a day are two items. Press the bell to open the centre, × in the centre’s head to close it. Opening it marks the items on screen as read. Each item stays in the list after it is read, until its own × removes it from the centre.</p>
   <div class="bar">
-    <span class="lbl">Тема</span>
+    <span class="lbl">Theme</span>
     <button class="ctl" data-theme-pick="dark" aria-pressed="true">Dark</button>
     <button class="ctl" data-theme-pick="light-neutral" aria-pressed="false">Light</button>
     <button class="ctl" data-theme-pick="light-rose" aria-pressed="false">Rose</button>
     <button class="ctl" data-theme-pick="light-cyan" aria-pressed="false">Cyan</button>
-    <span class="lbl" style="margin-left:16px">Сценарий</span>
+    <span class="lbl" style="margin-left:16px">Scenario</span>
     <button class="ctl" id="arrive">New announcement arrives</button>
     <button class="ctl" id="replay">Replay</button>
   </div>
   <div class="grid" id="grid"></div>
 
-  <h2 class="part">Пришло, пока приложение на экране</h2>
-  <p class="lead">Центр закрыт, человек на главной. Выберите, что приходит, и нажмите «Arrive». Нажатие на push-тост открывает центр с пунктом сверху; действие делает своё; × и таймер (5s, под указателем стоит) только закрывают тост — пункт остаётся непрочитанным.</p>
+  <h2 class="part">It arrived while the app is on screen</h2>
+  <p class="lead">The centre is closed, the person is on Home. Choose what arrives, and press “Arrive”. A press on the push toast opens the centre with the item on top; the action does its own thing; × and the timer (5s, held under the pointer) only close the toast — the item stays unread.</p>
   <div class="bar">
-    <span class="lbl">Приходит</span>
+    <span class="lbl">Arrives</span>
     <button class="ctl" data-incoming="announcement" aria-pressed="true">Announcement</button>
     <button class="ctl" data-incoming="security" aria-pressed="false">Security update</button>
     <button class="ctl" data-incoming="ending" aria-pressed="false">Ends in a day</button>
@@ -162,34 +162,34 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   <div class="grid" id="grid-in-app"></div>
 
 
-  <h2 class="part">Длинная история: голова центра и место Clear all</h2>
-  <p class="lead">Раунд 3 (q102). 20 провайдеров по 20 объявлений и уведомления приложения — здесь 84 пункта. Список ленивый, без Load more и страниц; заголовки дат (Today, This week, дальше по месяцу) закреплены под головой, пока их пункты едут под ними. Голова: фильтр по провайдеру (лист Provider), Mark all as read (✓✓) и меню ⋮. Три места для Clear all: в меню — выбрано; тихой ссылкой в конце списка; текстовой кнопкой в голове. Прокрутите список, выберите провайдера, нажмите ✓✓ и Clear all — Undo в тосте 5s.</p>
+  <h2 class="part">A long history: the centre’s head and where Clear all stands</h2>
+  <p class="lead">Round 3 (q102). 20 providers with 20 announcements each, and the app’s notifications — 84 items here. The list is lazy, with no Load more and no pages; date heads (Today, This week, then by month) stick under the head while their items pass under them. The head: a filter by provider (the Provider sheet), Mark all as read (✓✓) and the ⋮ menu. Three places for Clear all: in the menu — chosen; a quiet link at the end of the list; a text button in the head. Scroll the list, choose a provider, press ✓✓ and Clear all — Undo in a toast, 5s.</p>
   <div class="bar">
     <button class="ctl" id="to-middle">Scroll to the middle</button>
     <button class="ctl" id="replay-long">Replay</button>
   </div>
   <div class="grid" id="grid-long"></div>
 
-  <h2 class="part">Announcements: выключить всех провайдеров</h2>
-  <p class="lead">Лист Announcements из Settings, 15 провайдеров, 2 выключены. Главный переключатель All providers — выбран: выключен — молчат все, строки 0.4 и держат положения; включён — снова 13 из 15. Вариант: кнопка Turn all off / Turn all on, которая переставляет каждый переключатель — включив всё обратно, теряешь свои 13 из 15.</p>
+  <h2 class="part">Announcements: turn every provider off</h2>
+  <p class="lead">The Announcements sheet from Settings, 15 providers, 2 off. The All providers switch — chosen: off, all are quiet, the rows at 0.4 keep their positions; on, it is 13 of 15 again. The variant: a Turn all off / Turn all on button that sets every switch — turning everything back on loses the 13 of 15 the person chose. Turning the switch back on does not move the rows.</p>
   <div class="bar">
     <button class="ctl" id="replay-ann">Replay</button>
   </div>
   <div class="grid" id="grid-ann"></div>
 
   <div class="notes">
-    <div><h2>Flat, newest first — выбрано</h2>Уведомления читают по времени. Новый пункт любого провайдера сверху, непрочитанное всегда наверху, прежний текст провайдера ниже обычным прочитанным пунктом; срок за 3 дня, за день и «кончилась» — отдельные пункты, остаются после продления.</div>
-    <div><h2>By provider — вариант</h2>Новый пункт второго провайдера встаёт под старой историей первого, или группы прыгают местами; уведомления приложения выпадают в свою группу; заголовок в карточке повторяет группу.</div>
-    <div><h2>New / Earlier — вариант</h2>Непрочитанное и так всегда сверху, точка уже говорит «новое»: секции добавляют два заголовка и ничего не сообщают. × одинаков во всех трёх.</div>
-    <div><h2>Три строки и More — вариант</h2>Включите «3 lines + More»: прочитанные пункты свёрнуты. Прячет слова провайдера и добавляет кнопку ради 80 px; бюджет 300 знаков и так держит карточку в 7 строках.</div>
-    <div><h2>Push-тост — выбрано</h2>Тост F8 с заголовком, текстом в две строки, значком вида и действием пункта — обычной кнопкой, у исправления безопасности тоже (q102). Несколько сразу — один тост с именами провайдеров. Системного уведомления нет.</div>
-    <div><h2>Тост приложения «New announcement» — вариант</h2>Слов провайдера не видно — только что что-то пришло; кромка «внимание» говорит о проблеме, которой нет.</div>
-    <div><h2>Только точка — вариант</h2>Тише всего, но срок или исправление безопасности легко пропустить, пока человек в приложении.</div>
-    <div><h2>Clear all в меню ⋮ — выбрано</h2>Два нажатия вместо одного и последним пунктом меню, далеко от пунктов и их ×: необратим, хотя ничего не спрашивает. Тост с Undo 5s остаётся, диалога нет. Mark all as read — значок в голове: частое действие в одно нажатие, подпись по-немецки отняла бы место у фильтра.</div>
-    <div><h2>Clear all ссылкой в конце — вариант</h2>Тихо, но у ленивого списка в 400 пунктов конца не достать: чтобы очистить, надо пролистать всё.</div>
-    <div><h2>Clear all в голове — вариант</h2>На виду и в одно нажатие, рядом с частым Mark all as read — легко нажать не то.</div>
-    <div><h2>All providers — выбрано</h2>Главный переключатель над списком, как у уведомлений приложения в самом Android: выключил и включил — выбор из 13 из 15 на месте.</div>
-    <div><h2>Turn all off / on — вариант</h2>Кнопка переставляет каждый переключатель: «включить всё» включает и тех двух, которых человек выключил нарочно.</div>
+    <div><h2>Flat, newest first — chosen</h2>Notifications are read by time. A new item from any provider goes on top, unread is always on top, the provider’s previous text stays below as an ordinary read item; ending in 3 days, in a day, and ended are separate items, and they stay after a renewal.</div>
+    <div><h2>By provider — variant</h2>A new item from a second provider sits under the first’s old history, or the groups jump; the app’s notifications fall into a group of their own; the title in the card repeats the group.</div>
+    <div><h2>New / Earlier — variant</h2>Unread is already always on top, and the dot already says “new”: the sections add two heads and tell nothing. × is the same in all three.</div>
+    <div><h2>Three lines and More — variant</h2>Turn on “3 lines + More”: read items are folded. It hides the provider’s words and adds a button for 80 px; a budget of 300 characters already holds the card in 7 lines.</div>
+    <div><h2>Push toast — chosen</h2>An F8 toast with the title, the text in two lines, the kind’s glyph and the item’s action — an ordinary button, a security fix’s too (q102). Several at once — one toast with the providers’ names. No system notification. A press on the toast opens the centre.</div>
+    <div><h2>App toast “New announcement” — variant</h2>The provider’s words are not there — only that something arrived; a “warning” edge speaks of a problem that is not there.</div>
+    <div><h2>The dot alone — variant</h2>The quietest, but an ending or a security fix is easy to miss while the person is in the app.</div>
+    <div><h2>Clear all in the ⋮ menu — chosen</h2>Two presses instead of one, and last in the menu, far from the items and their ×: it cannot be undone, and it asks nothing. The toast with Undo, 5s, stays; there is no dialog. Mark all as read is a glyph in the head: a frequent action in one press, and a German label would take the filter’s room. The menu closes once Clear all has run.</div>
+    <div><h2>Clear all as a link at the end — variant</h2>Quiet, but a lazy list of 400 items has no end you can reach: to clear it you would scroll the whole list.</div>
+    <div><h2>Clear all in the head — variant</h2>In sight and in one press, beside the frequent Mark all as read — easy to press the wrong one.</div>
+    <div><h2>All providers — chosen</h2>A master switch over the list, as Android’s own app notifications: off and on again, the choice of 13 of 15 is still there.</div>
+    <div><h2>Turn all off / on — variant</h2>The button sets every switch: “turn all on” turns on the two the person turned off on purpose.</div>
   </div>
 </main>
 <script>
@@ -211,10 +211,10 @@ const SEED = [
 ];
 const ARRIVING = { id: 8, provider: 'Example VPN', time: 'Just now', body: 'New servers in Istanbul and Warsaw are in the list.', unread: true };
 const VARIANTS = [
-  { id: 'flat', name: 'Flat, newest first', meta: 'Один список, новые сверху, все виды вместе.', chosen: true },
-  { id: 'provider', name: 'By provider', meta: 'Группа на провайдера, группы по свежему пункту; уведомления приложения — в группе App.' },
-  { id: 'sections', name: 'New / Earlier', meta: 'Непрочитанное в секции New, прочитанное — в Earlier.' },
-  { id: 'clamp', name: 'Flat, 3 lines + More', meta: 'Как Flat, но прочитанные тексты свёрнуты в три строки, More разворачивает.' },
+  { id: 'flat', name: 'Flat, newest first', meta: 'One list, new on top, every kind together.', chosen: true },
+  { id: 'provider', name: 'By provider', meta: 'A group per provider, groups by the newest item; the app’s notifications in the group App.' },
+  { id: 'sections', name: 'New / Earlier', meta: 'Unread in the section New, read in Earlier.' },
+  { id: 'clamp', name: 'Flat, 3 lines + More', meta: 'As Flat, but read texts are folded to three lines, and More unfolds them.' },
 ];
 const state = {};
 const titleOf = (n) => (n.kind && KINDS[n.kind].title) || n.provider;
@@ -257,7 +257,7 @@ function reset() {
   VARIANTS.forEach((v) => { state[v.id] = { items: SEED.map((n) => ({ ...n })), open: true }; render(v.id); });
 }
 document.getElementById('grid').innerHTML = VARIANTS.map((v) => `
-  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Выбрано</span>' : '<span class="chosen" style="color:var(--muted-fg)">Вариант</span>'}
+  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Chosen</span>' : '<span class="chosen" style="color:var(--muted-fg)">Variant</span>'}
     <div class="phone-box"><div class="phone" data-v="${v.id}">
       <div class="top"><b>GLITCH</b>${BELL}</div>
       <div class="home"><div class="mascot">CONNECT</div>Not connected</div>
@@ -294,9 +294,9 @@ const INCOMING = {
   ],
 };
 const IN_APP = [
-  { id: 'push', name: 'Push toast', meta: 'Push-тост F8: заголовок, текст в две строки, значок и действие пункта. Нажатие — центр.', chosen: true },
-  { id: 'app', name: 'App toast «New announcement»', meta: 'Тост приложения F8 в тоне «внимание» с View: слов провайдера не видно.' },
-  { id: 'dot', name: 'Bell dot only', meta: 'Ничего не всплывает: только точка на колокольчике.' },
+  { id: 'push', name: 'Push toast', meta: 'An F8 push toast: the title, the text in two lines, the glyph and the item’s action. A press opens the centre.', chosen: true },
+  { id: 'app', name: 'App toast «New announcement»', meta: 'An F8 app toast in the “warning” tone with View: the provider’s words are not there.' },
+  { id: 'dot', name: 'Bell dot only', meta: 'Nothing rises: only the dot on the bell.' },
 ];
 const inApp = {};
 let incoming = 'announcement';
@@ -330,7 +330,7 @@ function resetInApp() {
   });
 }
 document.getElementById('grid-in-app').innerHTML = IN_APP.map((v) => `
-  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Предложение</span>' : '<span class="chosen" style="color:var(--muted-fg)">Вариант</span>'}
+  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Proposed</span>' : '<span class="chosen" style="color:var(--muted-fg)">Variant</span>'}
     <div class="phone-box"><div class="phone" data-in-app="${v.id}">
       <div class="top"><b>GLITCH</b>${BELL}</div>
       <div class="home"><div class="mascot">CONNECT</div>Not connected</div>
@@ -406,9 +406,9 @@ function longSeed() {
   return out;
 }
 const PLACES = [
-  { id: 'menu', name: 'Clear all in the ⋮ menu', meta: 'Голова: фильтр, ✓✓, ⋮ — Notification settings и Clear all последним.', chosen: true },
-  { id: 'end', name: 'Clear all at the end', meta: 'Тихая ссылка после последнего пункта: пролистайте все 84.' },
-  { id: 'head', name: 'Clear all in the head', meta: 'Текстовая кнопка рядом с ✓✓ — на виду, в одно нажатие.' },
+  { id: 'menu', name: 'Clear all in the ⋮ menu', meta: 'The head: the filter, ✓✓, ⋮ — Notification settings, and Clear all last.', chosen: true },
+  { id: 'end', name: 'Clear all at the end', meta: 'A quiet link after the last item: scroll all 84.' },
+  { id: 'head', name: 'Clear all in the head', meta: 'A text button beside ✓✓ — in sight, in one press.' },
 ];
 const long = {};
 const FILTERS = ['All providers', ...[...LONG_PROVIDERS].sort((a, b) => a.localeCompare(b))];
@@ -445,7 +445,7 @@ function resetLong() {
   });
 }
 document.getElementById('grid-long').innerHTML = PLACES.map((v) => `
-  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Выбрано</span>' : '<span class="chosen" style="color:var(--muted-fg)">Вариант</span>'}
+  <div class="cell"><h3>${v.name}</h3><div class="meta">${v.meta}</div>${v.chosen ? '<span class="chosen">Chosen</span>' : '<span class="chosen" style="color:var(--muted-fg)">Variant</span>'}
     <div class="phone-box"><div class="phone" data-long="${v.id}">
       <div class="top"><b>GLITCH</b>${BELL}</div>
       <div class="drawer"><div class="dh"><span>Notifications</span><button aria-label="Close">✕</button></div><div class="list dated"></div></div>
@@ -480,8 +480,8 @@ document.getElementById('replay-long').addEventListener('click', resetLong);
 // ── Announcements: all providers off and on ──
 const ANN = LONG_PROVIDERS.map((name) => ({ name, on: name !== 'SpeedyVPN' && name !== 'Orbit Link' }));
 const ANN_WAYS = [
-  { id: 'master', name: 'All providers switch', meta: 'Главный переключатель над списком; выключен — строки 0.4 и держат положения.', chosen: true },
-  { id: 'bulk', name: 'Turn all off / on', meta: 'Кнопка переставляет каждый переключатель.' },
+  { id: 'master', name: 'All providers switch', meta: 'A master switch over the list; off, the rows are at 0.4 and keep their positions.', chosen: true },
+  { id: 'bulk', name: 'Turn all off / on', meta: 'The button sets every switch.' },
 ];
 const ann = {};
 function annValue(s) { if (s.id === 'master' && !s.all) return 'Off'; const on = s.list.filter((p) => p.on).length; return on ? `${on} of ${s.list.length} on` : 'Off'; }
@@ -501,7 +501,7 @@ function renderAnn(id) {
 }
 function resetAnn() { ANN_WAYS.forEach((w) => { ann[w.id] = { id: w.id, all: true, list: ANN.map((p) => ({ ...p })) }; renderAnn(w.id); }); }
 document.getElementById('grid-ann').innerHTML = ANN_WAYS.map((w) => `
-  <div class="cell"><h3>${w.name}</h3><div class="meta">${w.meta}</div>${w.chosen ? '<span class="chosen">Выбрано</span>' : '<span class="chosen" style="color:var(--muted-fg)">Вариант</span>'}
+  <div class="cell"><h3>${w.name}</h3><div class="meta">${w.meta}</div>${w.chosen ? '<span class="chosen">Chosen</span>' : '<span class="chosen" style="color:var(--muted-fg)">Variant</span>'}
     <div class="phone-box"><div class="phone" data-ann="${w.id}">
       <div class="top"><b>GLITCH</b>${BELL}</div>
       <div class="settings"><div class="ov">Notifications</div><div class="grp"><div class="row"><span>App updates</span><span class="tg on"></span></div><div class="row"><span>Announcements<br><small class="val"></small></span>›</div></div></div>

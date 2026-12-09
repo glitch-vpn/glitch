@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,8 +33,8 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
 </head>
 <body>
 <main>
-<h1>Power Comet: подключено в покое</h1>
-<p class="lead">Варианты idle для q76 (B-0620). Каждый по кругу: подключение (круг 1600 ms), Connected на 250° второго круга, Импульс (добег до 12 за до 300 ms, контур за 100 ms, кольцо 2 px на 12 px за 400 ms), затем 10 s покоя в своём варианте. Числа — COMET, ARRIVAL и CONNECTED_IDLES из K40. Справа — то же с «Меньше анимации»: простой зелёный контур, ничего не движется.</p>
+<h1>Power Comet: connected at rest</h1>
+<p class="lead">Idle variants for q76 (B-0620). Each lap: connecting (a lap of 1600 ms), Connected at 250° of the second lap, Arrival (runs on to 12 in up to 300 ms, the contour in 100 ms, a 2 px ring travelling 12 px in 400 ms), then 10 s of rest in that variant. The numbers are COMET, ARRIVAL and CONNECTED_IDLES from K40. On the right, the same under Reduce motion: a plain green contour, nothing moves.</p>
 <div class="bar">
   <button id="replay-all" type="button">Replay all</button>
   <button id="theme" type="button">Light Neutral</button>
@@ -88,29 +88,29 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
 
   var IDLES = {
     echo: {
-      name: 'Эхо',
-      meta: 'Кольцо Импульса тише, раз в 5 s: 2 px на 12 px, с 40 % за 1.2 s. Тики 24 % времени, только композитор, 30 Hz',
+      name: 'Echo',
+      meta: 'Arrival’s ring, quieter, once per 5 s: 2 px over 12 px, from 40% in 1.2 s. Ticks 24% of the time, compositor only, 30 Hz',
       pose: function (ms) {
         var p = ((ms % 5000) - 3800) / 1200;
         return p >= 0 ? { mix: 1, pulse: { grow: 12 * cubicAt(EASE_OUT, p), alpha: 0.4 * (1 - p) } } : { mix: 1 };
       },
     },
     breath: {
-      name: 'Дыхание',
-      meta: 'Контур дышит внутрь 4 → 7 → 4 px за 4.8 s. Непрерывно: одна обводка круга за тик, 20 Hz хватает',
+      name: 'Breathing',
+      meta: 'The contour breathes inward, 4 → 7 → 4 px over 4.8 s. Continuous: one circle stroke a tick, 20 Hz is enough',
       pose: function (ms) { return { mix: 1, swell: 0.75 * (1 - Math.cos(2 * Math.PI * ms / 4800)) / 2 }; },
     },
     glitch: {
-      name: 'Сбой',
-      meta: 'Раз в 6–9 s (здесь 7) глитч 3 × 60 ms: срезы и каналы brand. 3 кадра за сбой, между ними ни одного тика',
+      name: 'Glitch',
+      meta: 'Once every 6–9 s (here 7) a glitch of 3 × 60 ms: slices and the brand channels. 3 frames a glitch, and none between them',
       pose: function (ms) {
         var step = Math.floor(((ms % 7000) - 6820) / 60);
         return step >= 0 && step < 3 ? { mix: 1, glitch: GLITCH_STEPS[step] } : { mix: 1 };
       },
     },
     orbit: {
-      name: 'Орбита',
-      meta: 'Комета бежит дальше зелёной: круг 12 s, хвост 180°, контур под ней 40 %. Непрерывно: поворот слоя, нужен 30 Hz',
+      name: 'Orbit',
+      meta: 'The comet runs on in green: a lap of 12 s, a tail of 180°, the contour under it at 40%. Continuous: a layer turning, needs 30 Hz',
       pose: function (ms) {
         var k = cubicAt(EASE, clamp01(ms / 1200));
         return { mix: 1, contour: 1 - 0.6 * k, head: (ms * 360 / 12000) % 360, tail: 180 * k, comet: k, green: true };
@@ -125,9 +125,9 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
     var ms = t - LEAD;
     if (ms < AT) return { state: 'connecting', pose: lap(ms), phase: '' };
     var after = ms - AT;
-    if (after < ARRIVAL_MS) return { state: 'connected', pose: arrival(after), phase: 'Импульс' };
+    if (after < ARRIVAL_MS) return { state: 'connected', pose: arrival(after), phase: 'Arrival' };
     var rest = after - ARRIVAL_MS;
-    return { state: 'connected', pose: id ? IDLES[id].pose(rest) : null, phase: 'покой ' + (rest / 1000).toFixed(1) + ' s' };
+    return { state: 'connected', pose: id ? IDLES[id].pose(rest) : null, phase: 'rest ' + (rest / 1000).toFixed(1) + ' s' };
   }
 
   // ── Drawing ──
@@ -217,7 +217,7 @@ canvas{width:100%;max-width:192px;aspect-ratio:1;display:block}
     cells.push(c);
   }
   ORDER.forEach(function (id) { cell(id, IDLES[id].name, IDLES[id].meta, false); });
-  cell(null, 'Меньше анимации', 'Подключено с «Меньше анимации»: простой зелёный контур, ничего не движется, 0 кадров/с', true);
+  cell(null, 'Reduce motion', 'Connected under Reduce motion: a plain green contour, nothing moves, 0 frames/s', true);
 
   var WORD = { disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected' };
   function statusHtml(m) {
