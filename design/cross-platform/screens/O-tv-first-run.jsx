@@ -5,7 +5,7 @@
 XP.screens.TV128 = () => <TvFirstRun />;
 XP.screens.TV129 = () => <TvVpnDisclosure />;
 
-// Another VPN app connected and took the tunnel (proposal B-0151): Home at Disconnected and the toast once, with no
+// Another VPN app connected and took the tunnel (approved 2026-12-09 B-0151): Home at Disconnected and the toast once, with no
 // action, so it runs its timer and leaves by itself. The TV asks for nothing else: Android TV has no battery exemption
 // dialog (the intent resolves to a stub) and no VPN settings page to send the user to.
 XP.screens.TV166 = () => (
