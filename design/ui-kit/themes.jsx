@@ -3,7 +3,7 @@
 
 // The bottom navigation's tabs; ui-kit/cards.jsx draws the same bar for F5.
 function tabs(active) {
-  return [['home', 'home', 'Главная'], ['servers', 'hard_drive', 'Серверы'], ['settings', 'settings', 'Настройки'], ['profile', 'account_circle', 'Профиль']].map(([k, icon, label]) => ({ icon, label, active: k === active, bg: k === active ? 'var(--accent-blue)' : 'transparent', ic: k === active ? 'var(--bg)' : 'var(--fg)' }));
+  return [['home', 'home', 'Home'], ['servers', 'hard_drive', 'Servers'], ['settings', 'settings', 'Settings'], ['profile', 'account_circle', 'Profile']].map(([k, icon, label]) => ({ icon, label, active: k === active, bg: k === active ? 'var(--accent-blue)' : 'transparent', ic: k === active ? 'var(--bg)' : 'var(--fg)' }));
 }
 
 const themeFrames = [['dark', 'Dark'], ['light-neutral', 'Light Neutral'], ['light-cyan', 'Light Cyan'], ['light-rose', 'Light Rose']].map(([theme, label]) => ({ theme, label }));
@@ -17,7 +17,7 @@ UIKIT.cards.S3 = () => (
           <div data-theme={f.theme} style={{ width: 360, height: 600, position: 'relative', overflow: 'hidden', background: 'var(--bg)', color: 'var(--fg)', fontFamily: "'Tektur',sans-serif", borderRadius: 16, boxShadow: '0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
             <div style={{ height: 48, flexShrink: '0', background: 'var(--surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px' }}>
               <glitch-art art="logo" width="100" seed="3" />
-              <div title="Защищено" style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+              <div title="Protected" style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                 <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--accent-green)' }} />
               </div>
             </div>
@@ -32,16 +32,16 @@ UIKIT.cards.S3 = () => (
                       <div style={{ position: 'absolute', inset: 0, background: 'var(--brand-green)', WebkitMask: "url('assets/images/vr_headset_outline.svg') center / cover no-repeat", mask: "url('assets/images/vr_headset_outline.svg') center / cover no-repeat" }} />
                     </div>
                     <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', zIndex: '-1', pointerEvents: 'none', background: 'var(--accent-bg-green)', WebkitMask: "url('assets/images/vr_headset_inner.svg') center / cover no-repeat", mask: "url('assets/images/vr_headset_inner.svg') center / cover no-repeat" }} />
-                    <span style={{ paddingTop: '10%', width: '100%', textAlign: 'center', textTransform: 'uppercase', font: "500 15.5px/24px 'JetBrains Mono',monospace", letterSpacing: '-0.02em', color: 'var(--strong-muted)' }}>отключить</span>
+                    <span style={{ paddingTop: '10%', width: '100%', textAlign: 'center', textTransform: 'uppercase', font: "500 15.5px/24px 'JetBrains Mono',monospace", letterSpacing: '-0.02em', color: 'var(--strong-muted)' }}>disconnect</span>
                   </div>
                 </div>
-                <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--accent-green)' }}>Подключено</span>
+                <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--accent-green)' }}>Connected</span>
                 <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--strong-muted)' }}>Amsterdam, Netherlands</span>
               </div>
               <div style={{ alignSelf: 'stretch', borderRadius: 12, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--surface3)', padding: '8px 4px 8px 12px', display: 'flex', alignItems: 'center', gap: 12, minHeight: 56 }}>
                 <img src="assets/images/flags/nl.png" alt="" style={{ width: 24, height: 16, objectFit: 'cover', borderRadius: 4 }} />
                 <div style={{ flex: '1', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif" }}>Нидерланды</span>
+                  <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif" }}>Netherlands</span>
                   <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Amsterdam 2</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 12, flexShrink: '0' }}>

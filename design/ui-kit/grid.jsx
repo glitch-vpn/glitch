@@ -205,7 +205,7 @@ function NavSpecimen({ c }) {
     <div style={{ width: c.bare ? 'max-content' : 328, borderRadius: 12, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 12, padding: c.bare ? 12 : '0 0 12px' }}>
       {!c.bare && <div style={{ height: 48, background: 'var(--surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px' }}>
         <glitch-art art="logo" width="100" seed="3" />
-        <div title="Защищено" style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div title="Protected" style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <span style={{ width: 8, height: 8, borderRadius: 8, background: 'var(--accent-green)' }} />
         </div>
       </div>}
