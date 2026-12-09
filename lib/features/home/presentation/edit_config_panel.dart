@@ -221,23 +221,16 @@ class _EditConfigBody extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final message = editConfigRefusalText(context.t, session.refusal);
-    final fillSheet = !context.shellMode.isWide;
-    final buttonHeight = GlitchMetrics(density: metrics.density).control;
+    final wide = context.shellMode.isWide;
+    final saveHeight = GlitchMetrics(density: metrics.density).control;
     final minHeight =
-        fillSheet
-            ? AddConfigStepperBody.sheetHeight -
-                AddConfigStepperBody.sheetActionsGap -
-                buttonHeight
-            : 0.0;
+        wide ? 0.0 : AddConfigStepperBody.minimumSheetBodyHeight(saveHeight);
 
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight * metrics.scale),
       child: BudgetedColumn(
         budget: GlitchPanelBodyBudget.maybeOf(context),
-        minimumHeight:
-            (2 * GlitchField.textVerticalPadding +
-                GlitchField.minimumCodeLines * GlitchField.codeLineHeight) *
-            metrics.scale,
+        minimumHeight: GlitchField.minimumCodeFieldHeight * metrics.scale,
         stretching: GlitchField.configEditor(
           controller: session.input,
           tone: message == null ? GlitchFieldTone.none : GlitchFieldTone.error,
