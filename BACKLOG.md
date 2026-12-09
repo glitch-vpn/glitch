@@ -8,10 +8,9 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 
 Streams:
 - **home** — B-0689 (the name Glitch), then B-0684 with B-0685 and B-0686, then B-0691 (editing own servers, before v1). The phone.
-- **core** — B-0682 (the network beneath and each reset in the log) building in the core and the plugin; then B-0179 with B-0458.
+- **core** — B-0179 with B-0458.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 
-- [B-0682](backlog/B-0682-log-network-change-and-reset.md) `vpn` `platform` The log says when the network beneath the tunnel changes and when the core resets its connections (the person)
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 
@@ -171,6 +170,7 @@ Streams:
 
 ## Done
 
+- [B-0682](backlog/B-0682-log-network-change-and-reset.md) `vpn` `platform` The log says when the network beneath the tunnel changes and when the core resets its connections (the person)
 - [B-0693](backlog/B-0693-f19-generator-and-card-disagree.md) `design` The F19 generator and its card disagree on the toast's action
 - [B-0689](backlog/B-0689-the-client-is-called-glitch.md) `copy` `app-ui` `platform` `release` `design` `repo` The client is called Glitch, not Glitch VPN (the person) — f13373c4
 - [B-0688](backlog/B-0688-start-automatically-only-starts.md) `platform` `data` `app-ui` «Start automatically» starts the app; only «Connect on launch» connects (the person) — 28363065

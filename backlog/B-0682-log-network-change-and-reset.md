@@ -59,8 +59,15 @@ Base: libglitchcore `origin/main` f0d718a, glitch_vpn_core_plugin `origin/main` 
   core v0.2.44. The old reset export is gone from the core, the plugin and ffigen.
 - App: the pin raised to v0.2.48, `docs/map/vpn.md` says which lines the log carries.
 - Verified: the core's internal suite and smoke suite, the plugin's Kotlin unit tests, analyzer and tests, CI green on
-  both (the core's after a rerun of one job, a race between two older tests, B-0694). Not walked on a device yet: the
-  card's walk (Wi-Fi to mobile data and back, the log read after) is the next step on the Redmi.
+  both (the core's after a rerun of one job, a race between two older tests, B-0694).
+- Walked on the Pixel 9 (the Redmi has no SIM), 2026-12-09, a debug build of oss `ce8746635` installed over
+  `io.github.glitchvpn.debug`, connected to a VLESS Reality gRPC server, log level Debug. Wi-Fi off at 12:22:42: Info
+  «network beneath the tunnel: none» (43.461) with no reset, Debug «deferred reset, network id …» naming the mobile
+  network (43.588), Info «network beneath the tunnel: mobile data» and «reset server connections: the network
+  beneath…» (44.589–44.590). Wi-Fi on at 12:23:23: the deferred reset on the Wi-Fi network's id (28.150), «network
+  beneath the tunnel: Wi-Fi» and the reset (29.151–29.152). No «the link read down» line, since the link never read
+  down; the tunnel stayed connected through both switches and carried traffic after (10.9 MB to 19.9 MB received).
+  The log level was put back to Off, as the person had it.
 
 ## Cost
 - Builder: Cursor, Grok 4.7 high, two rounds (the second stopped once for low memory and resumed).
