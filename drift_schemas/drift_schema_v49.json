@@ -2493,7 +2493,7 @@
           {
             "name": "at",
             "getter_name": "at",
-            "moor_type": "dateTime",
+            "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
             "default_dart": null,

@@ -10701,11 +10701,11 @@ class $AutomaticStartsTable extends AutomaticStarts
   );
   static const VerificationMeta _atMeta = const VerificationMeta('at');
   @override
-  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<int> at = GeneratedColumn<int>(
     'at',
     aliasedName,
     false,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
   @override
@@ -10794,7 +10794,7 @@ class $AutomaticStartsTable extends AutomaticStarts
           )!,
       at:
           attachedDatabase.typeMapping.read(
-            DriftSqlType.dateTime,
+            DriftSqlType.int,
             data['${effectivePrefix}at'],
           )!,
       trigger: $AutomaticStartsTable.$convertertrigger.fromSql(
@@ -10829,7 +10829,9 @@ class $AutomaticStartsTable extends AutomaticStarts
 class AutomaticStartRow extends DataClass
     implements Insertable<AutomaticStartRow> {
   final int id;
-  final DateTime at;
+
+  /// Epoch milliseconds, so two events in one second stay ordered.
+  final int at;
   final AutomaticStartTrigger trigger;
   final bool connected;
 
@@ -10846,7 +10848,7 @@ class AutomaticStartRow extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['at'] = Variable<DateTime>(at);
+    map['at'] = Variable<int>(at);
     {
       map['trigger'] = Variable<String>(
         $AutomaticStartsTable.$convertertrigger.toSql(trigger),
@@ -10877,7 +10879,7 @@ class AutomaticStartRow extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AutomaticStartRow(
       id: serializer.fromJson<int>(json['id']),
-      at: serializer.fromJson<DateTime>(json['at']),
+      at: serializer.fromJson<int>(json['at']),
       trigger: $AutomaticStartsTable.$convertertrigger.fromJson(
         serializer.fromJson<String>(json['trigger']),
       ),
@@ -10890,7 +10892,7 @@ class AutomaticStartRow extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'at': serializer.toJson<DateTime>(at),
+      'at': serializer.toJson<int>(at),
       'trigger': serializer.toJson<String>(
         $AutomaticStartsTable.$convertertrigger.toJson(trigger),
       ),
@@ -10901,7 +10903,7 @@ class AutomaticStartRow extends DataClass
 
   AutomaticStartRow copyWith({
     int? id,
-    DateTime? at,
+    int? at,
     AutomaticStartTrigger? trigger,
     bool? connected,
     Value<String?> reason = const Value.absent(),
@@ -10949,7 +10951,7 @@ class AutomaticStartRow extends DataClass
 
 class AutomaticStartsCompanion extends UpdateCompanion<AutomaticStartRow> {
   final Value<int> id;
-  final Value<DateTime> at;
+  final Value<int> at;
   final Value<AutomaticStartTrigger> trigger;
   final Value<bool> connected;
   final Value<String?> reason;
@@ -10962,7 +10964,7 @@ class AutomaticStartsCompanion extends UpdateCompanion<AutomaticStartRow> {
   });
   AutomaticStartsCompanion.insert({
     this.id = const Value.absent(),
-    required DateTime at,
+    required int at,
     required AutomaticStartTrigger trigger,
     required bool connected,
     this.reason = const Value.absent(),
@@ -10971,7 +10973,7 @@ class AutomaticStartsCompanion extends UpdateCompanion<AutomaticStartRow> {
        connected = Value(connected);
   static Insertable<AutomaticStartRow> custom({
     Expression<int>? id,
-    Expression<DateTime>? at,
+    Expression<int>? at,
     Expression<String>? trigger,
     Expression<bool>? connected,
     Expression<String>? reason,
@@ -10987,7 +10989,7 @@ class AutomaticStartsCompanion extends UpdateCompanion<AutomaticStartRow> {
 
   AutomaticStartsCompanion copyWith({
     Value<int>? id,
-    Value<DateTime>? at,
+    Value<int>? at,
     Value<AutomaticStartTrigger>? trigger,
     Value<bool>? connected,
     Value<String?>? reason,
@@ -11008,7 +11010,7 @@ class AutomaticStartsCompanion extends UpdateCompanion<AutomaticStartRow> {
       map['id'] = Variable<int>(id.value);
     }
     if (at.present) {
-      map['at'] = Variable<DateTime>(at.value);
+      map['at'] = Variable<int>(at.value);
     }
     if (trigger.present) {
       map['trigger'] = Variable<String>(
@@ -19635,7 +19637,7 @@ typedef $$NoticesTableProcessedTableManager =
 typedef $$AutomaticStartsTableCreateCompanionBuilder =
     AutomaticStartsCompanion Function({
       Value<int> id,
-      required DateTime at,
+      required int at,
       required AutomaticStartTrigger trigger,
       required bool connected,
       Value<String?> reason,
@@ -19643,7 +19645,7 @@ typedef $$AutomaticStartsTableCreateCompanionBuilder =
 typedef $$AutomaticStartsTableUpdateCompanionBuilder =
     AutomaticStartsCompanion Function({
       Value<int> id,
-      Value<DateTime> at,
+      Value<int> at,
       Value<AutomaticStartTrigger> trigger,
       Value<bool> connected,
       Value<String?> reason,
@@ -19663,7 +19665,7 @@ class $$AutomaticStartsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get at => $composableBuilder(
+  ColumnFilters<int> get at => $composableBuilder(
     column: $table.at,
     builder: (column) => ColumnFilters(column),
   );
@@ -19703,7 +19705,7 @@ class $$AutomaticStartsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get at => $composableBuilder(
+  ColumnOrderings<int> get at => $composableBuilder(
     column: $table.at,
     builder: (column) => ColumnOrderings(column),
   );
@@ -19736,7 +19738,7 @@ class $$AutomaticStartsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get at =>
+  GeneratedColumn<int> get at =>
       $composableBuilder(column: $table.at, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<AutomaticStartTrigger, String> get trigger =>
@@ -19794,7 +19796,7 @@ class $$AutomaticStartsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<DateTime> at = const Value.absent(),
+                Value<int> at = const Value.absent(),
                 Value<AutomaticStartTrigger> trigger = const Value.absent(),
                 Value<bool> connected = const Value.absent(),
                 Value<String?> reason = const Value.absent(),
@@ -19808,7 +19810,7 @@ class $$AutomaticStartsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required DateTime at,
+                required int at,
                 required AutomaticStartTrigger trigger,
                 required bool connected,
                 Value<String?> reason = const Value.absent(),
