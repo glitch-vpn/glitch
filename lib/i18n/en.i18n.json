@@ -773,6 +773,7 @@
       "core": "Core",
       "support": "Support",
       "collectDiagnostics": "Collect diagnostics",
+      "telegramGroup": "Telegram group",
       "licences": {
         "title": "Open-source licences",
         "backLabel": "Licences",

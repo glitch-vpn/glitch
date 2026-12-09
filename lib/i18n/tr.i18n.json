@@ -762,6 +762,7 @@
       "core": "Çekirdek",
       "support": "Destek",
       "collectDiagnostics": "Tanılama topla",
+      "telegramGroup": "Telegram grubu",
       "licences": {
         "title": "Açık kaynak lisansları",
         "backLabel": "Lisanslar",

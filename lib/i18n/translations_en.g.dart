@@ -2691,6 +2691,9 @@ class Translations$settings$about$en {
 	/// en: 'Collect diagnostics'
 	String get collectDiagnostics => 'Collect diagnostics';
 
+	/// en: 'Telegram group'
+	String get telegramGroup => 'Telegram group';
+
 	late final Translations$settings$about$licences$en licences = Translations$settings$about$licences$en.internal(_root);
 	late final Translations$settings$about$update$en update = Translations$settings$about$update$en.internal(_root);
 }
@@ -4739,6 +4742,7 @@ extension on Translations {
 			'settings.about.core' => 'Core',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
+			'settings.about.telegramGroup' => 'Telegram group',
 			'settings.about.licences.title' => 'Open-source licences',
 			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',

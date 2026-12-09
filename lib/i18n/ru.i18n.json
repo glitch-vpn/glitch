@@ -809,6 +809,7 @@
       "core": "Ядро",
       "support": "Поддержка",
       "collectDiagnostics": "Собрать диагностику",
+      "telegramGroup": "Группа в Telegram",
       "licences": {
         "title": "Лицензии открытого ПО",
         "backLabel": "Лицензии",

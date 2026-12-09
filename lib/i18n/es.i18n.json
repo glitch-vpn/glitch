@@ -773,6 +773,7 @@
       "core": "Núcleo",
       "support": "Soporte",
       "collectDiagnostics": "Recopilar diagnóstico",
+      "telegramGroup": "Grupo de Telegram",
       "licences": {
         "title": "Licencias de código abierto",
         "backLabel": "Licencias",

@@ -1538,6 +1538,7 @@ class _Translations$settings$about$zh extends Translations$settings$about$en {
 	@override String get core => '内核';
 	@override String get support => '支持';
 	@override String get collectDiagnostics => '收集诊断信息';
+	@override String get telegramGroup => 'Telegram 群组';
 	@override late final _Translations$settings$about$licences$zh licences = _Translations$settings$about$licences$zh._(_root);
 	@override late final _Translations$settings$about$update$zh update = _Translations$settings$about$update$zh._(_root);
 }
@@ -3007,6 +3008,7 @@ extension on TranslationsZh {
 			'settings.about.core' => '内核',
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
+			'settings.about.telegramGroup' => 'Telegram 群组',
 			'settings.about.licences.title' => '开源许可',
 			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
