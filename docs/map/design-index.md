@@ -295,7 +295,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:340` — N Settings · Desktop · simple · Proxy panel; unmarked
 - **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:357` — N Settings · Desktop · simple · Wi-Fi hotspot; built test/golden/goldens/hotspot_switch_on_simple_dark.png
 - **NS15** `design/cross-platform/screens/N-desktop-settings.jsx:364` — N Settings · Desktop · simple · Wi-Fi hotspot unavailable; built test/golden/goldens/hotspot_switch_unavailable_noAdapter_simple_dark.png
-- **NS23** `design/cross-platform/screens/N-desktop-settings.jsx:306` — N Settings · Desktop · simple · About, the Telegram group; proposal B-0687
+- **NS23** `design/cross-platform/screens/N-desktop-settings.jsx:306` — N Settings · Desktop · simple · About, the Telegram group; approved 2026-12-09 B-0687
 - **NP37** `design/cross-platform/screens/N-desktop-settings.jsx:67` — N Settings · Desktop · advanced · Interface per K43 — Advanced settings on, Engine and the strategies under it, Home style thumbnails in place (Table) and Connect button (Power Comet), Interface scale is a select; built test/golden/goldens/settings_advanced_dark.png
 - **NP1** `design/cross-platform/screens/N-desktop-settings.jsx:130` — N Settings · Desktop · advanced · General; unmarked
 - **NP18** `design/cross-platform/screens/N-desktop-settings.jsx:11` — N Settings · Desktop · advanced · Language; built test/golden/goldens/settings_language_advanced_dark.png
@@ -333,7 +333,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NP31** `design/cross-platform/screens/N-desktop-settings.jsx:288` — N Settings · Desktop · advanced · Routing, Add rule; unmarked
 - **NP32** `design/cross-platform/screens/N-desktop-settings.jsx:293` — N Settings · Desktop · advanced · Routing, Edit rule; unmarked
 - **NP7** `design/cross-platform/screens/N-desktop-settings.jsx:298` — N Settings · Desktop · advanced · About; built test/golden/goldens/about_advanced_dark.png
-- **NP38** `design/cross-platform/screens/N-desktop-settings.jsx:311` — N Settings · Desktop · advanced · About, the Telegram group; proposal B-0687
+- **NP38** `design/cross-platform/screens/N-desktop-settings.jsx:311` — N Settings · Desktop · advanced · About, the Telegram group; approved 2026-12-09 B-0687
 - **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Settings · Mobile · Interface; unmarked
 - **NM51** `design/cross-platform/screens/N-phone-settings.jsx:11` — N Settings · Mobile · Interface, Reduce motion on (Reduce motion, K40); built test/golden/goldens/settings_reduce_motion_mobile_dark.png
 - **NM52** `design/cross-platform/screens/N-phone-settings.jsx:17` — N Settings · Mobile · Interface per K43 — General with the Advanced settings switch, rows with the values Home style: Button, Connect button: Glitch Dog, App theme, Interface scale and Mimic to app; built test/golden/goldens/settings_mobile_dark.png
@@ -394,15 +394,15 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NM49** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Proxy panel; unmarked
 - **NM48** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Turning Auth off; unmarked
 - **NM50** `design/cross-platform/screens/N-phone-settings.jsx:89` — N Settings · Mobile · Android: block without VPN; unmarked
-- **NM61** `design/cross-platform/screens/N-phone-settings.jsx:43` — N Settings · Mobile · About, the Telegram group; proposal B-0687
+- **NM61** `design/cross-platform/screens/N-phone-settings.jsx:43` — N Settings · Mobile · About, the Telegram group; approved 2026-12-09 B-0687
 - **TV42** `design/cross-platform/screens/N-tv-settings.jsx:15` — N Settings · Android TV · Settings › Connection, Proxy — a plain list: Connection mode with a value and ›, Proxy, TLS fingerprint (a shared setting, in any mode, no per-provider choice; the person’s decision 2026-11-23). D-pad: on the Proxy row, OK opens the Proxy screen (TV43); ↑ — Connection mode, OK — the choice in place (TV108); ↓ — TLS fingerprint, OK — the choice in place (TV66); ← — the Connection section in the lead; approved 2026-12-01 B-0593
 - **TV43** `design/cross-platform/screens/N-tv-settings.jsx:22` — N Settings · Android TV · Proxy, a screen under Settings — D-pad: on Wi-Fi in LISTEN ON, OK selects; ↑↓ along the column’s rows, ← into the left column on Auth; port, login and password are read-only, the password has «New password»; Back and «Settings» — the Proxy row; unmarked
 - **TV40** `design/cross-platform/screens/N-tv-settings.jsx:31` — N Settings · Android TV · Open-source licences, a screen under Settings — D-pad: ↑↓ the rows (OK opens the text, TV41); ↑ from the first row — «Settings» in the bar; Back — About, the licences row; unmarked
 - **TV41** `design/cross-platform/screens/N-tv-settings.jsx:40` — N Settings · Android TV · The Mihomo licence, a screen under the list — D-pad: on the text, ↑↓ scroll; ↑ at the start of the text — «Licences» in the bar; Back — the list on Mihomo; built test/golden/goldens/tv_settings_tv41_dark.png
-- **TV165** `design/cross-platform/screens/N-tv-settings.jsx:7` — N Settings · Android TV · About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27; proposal B-0687
+- **TV165** `design/cross-platform/screens/N-tv-settings.jsx:7` — N Settings · Android TV · About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27; approved 2026-12-09 B-0687
 - **TB19** `design/cross-platform/screens/N-tablet-settings.jsx:8` — N Settings · Tablet · Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it; unmarked
 - **TB18** `design/cross-platform/screens/N-tablet-settings.jsx:26` — N Settings · Tablet · Settings › About, Open-source licences — the list in the drawer on the right, rows of 56; a tap on a row opens the text in the same drawer with ←; unmarked
-- **TB36** `design/cross-platform/screens/N-tablet-settings.jsx:34` — N Settings · Tablet · About, the Telegram group; proposal B-0687
+- **TB36** `design/cross-platform/screens/N-tablet-settings.jsx:34` — N Settings · Tablet · About, the Telegram group; approved 2026-12-09 B-0687
 - **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Notifications · Desktop · simple · A provider’s announcement; built test/golden/goldens/notification_centre_announcements_simple_dark.png
 - **US2** `design/cross-platform/screens/U-desktop-notifications.jsx:8` — U Notifications · Desktop · simple · The longest announcement; built test/golden/goldens/notification_centre_at_limit_simple_dark.png
 - **US3** `design/cross-platform/screens/U-desktop-notifications.jsx:41` — U Notifications · Desktop · simple · A toast in Russian, the longest: an error with no action over Home; approved 2026-12-01 B-0608

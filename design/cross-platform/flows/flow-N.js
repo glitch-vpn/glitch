@@ -26,7 +26,7 @@ const reduceMotionFrame = (id) => ({ id, label: 'Interface, Reduce motion on (Re
 // stand inline and Interface scale is a select.
 const sheetChoiceFrame = (id, label) => ({ id, label: 'Interface per K43 — ' + label, status: 'approved 2026-12-02 B-0628' });
 // About with the Telegram group's row (K20), a proposal of B-0687.
-const communityFrame = (id) => ({ id, label: settingsLabels[75], status: 'proposal B-0687' });
+const communityFrame = (id) => ({ id, label: settingsLabels[75], status: 'approved 2026-12-09 B-0687' });
 const settings = {
   id: 'N',
   name: 'Settings',
@@ -42,7 +42,7 @@ const settings = {
       { id: 'TV43', label: 'Proxy, a screen under Settings — D-pad: on Wi-Fi in LISTEN ON, OK selects; ↑↓ along the column’s rows, ← into the left column on Auth; port, login and password are read-only, the password has «New password»; Back and «Settings» — the Proxy row' },
       { id: 'TV40', label: 'Open-source licences, a screen under Settings — D-pad: ↑↓ the rows (OK opens the text, TV41); ↑ from the first row — «Settings» in the bar; Back — About, the licences row' },
       { id: 'TV41', label: 'The Mihomo licence, a screen under the list — D-pad: on the text, ↑↓ scroll; ↑ at the start of the text — «Licences» in the bar; Back — the list on Mihomo' },
-      { id: 'TV165', label: 'About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27', status: 'proposal B-0687' },
+      { id: 'TV165', label: 'About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27', status: 'approved 2026-12-09 B-0687' },
     ] },
     { name: 'Tablet', size: '1280 × 800', note: 'K36: drawer F12 at touch reach, instead of a sheet.', w: '1280px', h: '800px', r: '16px', frames: [
       { id: 'TB19', label: 'Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it' },
