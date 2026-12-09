@@ -189,7 +189,9 @@ lines or fewer, and touches no high-risk area, the coordinator reads whole itsel
 The repository is `glitch-vpn/glitch`. A task's branch comes off `main`; the local branch `oss` tracks
 `origin/main`. The builder runs the tests `dart run tool/areas.dart --files <changed files>` names,
 with `flutter test --concurrency=2`. The coordinator pushes the branch and opens the pull request with
-`gh pr create`. The title starts with the card's id in brackets (`[B-0691] …`). Builders never push.
+`gh pr create`. The title starts with the card's id in brackets (`[B-0691] …`); the description follows
+`.github/pull_request_template.md`. One pull request is one task, and its last commit closes the card (`## Done`
+naming the pull request, the board's line moved to Done; §11). Builders never push.
 
 CI (`.github/workflows/ci.yml`; `docs/map/release.md`, *What CI runs*) runs on the pull request's head,
 not on each commit: the generators' no-diff check, the analyzer, `dart run tool/areas.dart --check`,
