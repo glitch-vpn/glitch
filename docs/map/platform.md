@@ -66,6 +66,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `MainActivity`'s channel `io.github.glitchvpn/television` answers `isTelevision`
   (`UiModeManager.currentModeType == UI_MODE_TYPE_TELEVISION` or the leanback feature); Dart reads it once as
   `isTelevisionProvider` (`lib/app/television.dart`), false off Android.
+- **Why the previous process ended is `ProcessEnd`'s channel `io.github.glitchvpn/process`.**
+  `rememberBoot` stores `Settings.Global.BOOT_COUNT` while a tunnel is up, and `read` returns that
+  count, the current one, and the main process's most recent `ApplicationExitInfo` reason from
+  Android 11 (`getHistoricalProcessExitReasons`). A release before that answers that the reasons are
+  unavailable. The toast for a tunnel the system killed is decided from those facts
+  (`docs/map/app-ui.md`, *The permission screens*).
 - **The device's name for the device link is `MainActivity`'s channel `io.github.glitchvpn/device`**:
   `deviceName` answers `Settings.Global` `device_name` (what the user set in Settings), or `Build.MODEL` when
   there is none; `platformDeviceName` (`lib/data/net/device_link/link_name.dart`) reads it, and the computer's

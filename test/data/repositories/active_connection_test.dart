@@ -14,6 +14,7 @@ import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/link_parser.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/data/vpn/process_end.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch/data/vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers;
@@ -57,11 +58,24 @@ VpnServerSelection _reportOf(ConnectPool pool, {required int picked}) {
 /// A process over the same store, with the core's replay as [vpn] holds it.
 Future<ActiveConnection> relaunch(
   SettingsRepository settings,
-  FakeVpnService vpn,
-) async {
-  final active = ActiveConnection(vpn, settings);
+  FakeVpnService vpn, {
+  PreviousProcessEnd? processEnd,
+}) async {
+  final active = ActiveConnection(vpn, settings, processEnd: processEnd);
   await active.restored;
   return active;
+}
+
+class _FixedEnd implements PreviousProcessEnd {
+  const _FixedEnd(this.facts);
+
+  final PreviousProcessFacts facts;
+
+  @override
+  Future<void> rememberBoot() async {}
+
+  @override
+  Future<PreviousProcessFacts> read() async => facts;
 }
 
 void main() {
@@ -568,6 +582,7 @@ void main() {
         expect(relaunched.handedOver, isNull);
         expect(await settings.readConnectedServerIds(), isNull);
         expect(await relaunched.stoppedWithoutDisconnect, isTrue);
+        expect(await relaunched.systemStoppedTheTunnel, isFalse);
         expect(relaunched.disconnectedByHand, isFalse);
         expect(
           relaunched.carries(connected.servers.first.saved),
@@ -576,6 +591,52 @@ void main() {
         );
       },
     );
+
+    test('a system kill is told apart from a reboot and an update', () async {
+      const kill = PreviousProcessFacts(
+        available: true,
+        recordedBootCount: 4,
+        currentBootCount: 4,
+        reason: processExitOther,
+      );
+      final killed = await relaunch(
+        settings,
+        FakeVpnService(),
+        processEnd: const _FixedEnd(kill),
+      );
+      expect(await killed.systemStoppedTheTunnel, isTrue);
+
+      await connecting.started(connected.serverIds);
+      final rebooted = await relaunch(
+        settings,
+        FakeVpnService(),
+        processEnd: const _FixedEnd(
+          PreviousProcessFacts(
+            available: true,
+            recordedBootCount: 4,
+            currentBootCount: 5,
+            reason: processExitLowMemory,
+          ),
+        ),
+      );
+      expect(await rebooted.stoppedWithoutDisconnect, isTrue);
+      expect(await rebooted.systemStoppedTheTunnel, isFalse);
+
+      await connecting.started(connected.serverIds);
+      final updated = await relaunch(
+        settings,
+        FakeVpnService(),
+        processEnd: const _FixedEnd(
+          PreviousProcessFacts(
+            available: true,
+            recordedBootCount: 4,
+            currentBootCount: 4,
+            reason: processExitPackageUpdated,
+          ),
+        ),
+      );
+      expect(await updated.systemStoppedTheTunnel, isFalse);
+    });
 
     test('is dropped when the core reports a session that has ended', () async {
       for (final status in [VpnStatus.disconnected, VpnStatus.error]) {

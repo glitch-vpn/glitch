@@ -14,8 +14,9 @@ import '../../../data/vpn/autostart_permissions.dart';
 import '../../../i18n/translations.g.dart';
 import '../../settings/application/battery_offer.dart';
 
-/// OM16: once, on the next open after a tunnel the system ended. A television
-/// has no battery page to open, and a desktop asks for none.
+/// OM16: once, on the next open after a tunnel the system killed. A reboot,
+/// an update, a force-stop and a crash are not that, and a television has no
+/// battery page to open. A desktop asks for none.
 class StoppedTunnelNotice extends ConsumerStatefulWidget {
   const StoppedTunnelNotice({required this.child, super.key});
 
@@ -40,7 +41,7 @@ class _StoppedTunnelNoticeState extends ConsumerState<StoppedTunnelNotice> {
     if (!ref.read(systemConsentsProvider).offersStatusNotification) return;
     try {
       final stopped =
-          await ref.read(activeConnectionProvider).stoppedWithoutDisconnect;
+          await ref.read(activeConnectionProvider).systemStoppedTheTunnel;
       if (!stopped || !mounted) return;
       final battery = await ref.read(batteryStateProvider.future);
       final xiaomi = await ref.read(xiaomiAutostartProvider.future);
