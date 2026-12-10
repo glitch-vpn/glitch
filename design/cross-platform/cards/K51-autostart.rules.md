@@ -27,13 +27,14 @@ Status: approved 2026-12-07 B-0672
 
 ## What it needs, and the states
 
-- Only while the switch is on: under it, one row for each thing it needs, the state read from the system on every return to the app, as Kill switch (K15). Off — not one row: a setting that is off needs nothing, and four yellow rows under a switch that is off would alarm.
-- Phone and tablet: VPN connection (VpnService.prepare: Allowed / Not allowed — another VPN app took the consent), Battery usage (an exemption from optimisation: Unrestricted / Optimized — Android 12+'s words), Notifications (On / Off). On Xiaomi (MIUI, HyperOS) also Autostart — the system's own name, which the user will see on the page the ↗ opens: On / Off, and when the hidden operation cannot be read — «Can't be checked».
-- TV: VPN connection only. Rejected: Battery usage — a TV is always on mains power, Doze never turns on there, and the row would always read Unrestricted; Notifications — Android TV has no shade, and the VPN service runs with no notification in view. Open question: whether to show them on TV anyway, so the list is the same.
-- Allowed is a fact in muted-fg, not a goal: no ↗, no hover. Missing, or not readable — warning-fg, and the whole row is the way to grant it, ↗ 12: VPN connection raises Android's dialog, Battery usage the system's exemption request, Notifications the app's notification page, Autostart the MIUI page (the paths in B-0151). The arrow stands exactly where there is something to do. On TV the D-pad skips an allowed row, as a row that is there to be read (TV149), and lands on the rows that lack the permission.
+- The person's decision, 2026-12-09 (B-0151, q160): under the switch only VPN access stays, the one permission with no row elsewhere; VPN status, Battery usage and on Xiaomi Autostart are the rows at the head of Settings › Connection (K45; OM18, OB5, OM19), which always stand there with the system's state and turn warning-fg while Start automatically needs them. One place for each permission, and the warning stands where the user looks when autostart fails (GM2, GM3, GB1). Rejected: both lists (one page saying Optimized twice); the head's rows only while the switch is off (rows that jump).
+- Only while the switch is on: VPN access under it, the state read from the system on every return to the app, as Kill switch (K15). Off — no row: a setting that is off needs nothing.
+- What the switch needs, every row read on every return: VPN access (VpnService.prepare: Allowed / Not allowed — another VPN app took the consent), under the switch; at the head, VPN status (the notification channel: On / Off), Battery usage (an exemption from optimisation: Unrestricted / Optimized / Restricted — Android 12+'s words), and on Xiaomi (MIUI, HyperOS) Autostart — the system's own name, which the user will see on the page the ↗ opens: On / Off, and when the hidden operation cannot be read — «Can't be checked».
+- TV: VPN access only. Rejected: Battery usage — a TV is always on mains power, Doze never turns on there, and the row would always read Unrestricted; Notifications — Android TV has no shade, and the VPN service runs with no notification in view. Open question: whether to show them on TV anyway, so the list is the same.
+- Under the switch, Allowed is a fact in muted-fg, not a goal: no ↗, no hover. Not allowed — warning-fg, and the whole row raises Android's dialog, ↗ 12; the arrow stands exactly where there is something to do. The head's rows keep ↗ always, since there the state is a choice the user may change either way (K45); while the switch is on, a head state that is not granted or not readable reads warning-fg, and its ↗ leads where K45 says (the exemption request or the app's battery page, the notification page, MIUI's App info). On TV the D-pad skips an allowed row, as a row that is there to be read (TV149), and lands on the rows that lack the permission.
 - «Can't be checked» is warning-fg too: the update window treats what it could not read as not granted and will say «Open the app to reconnect», so the colour in Settings says the same thing the window will say later. Rejected: muted-fg — the person would decide that everything is fine, and the window would say the opposite.
-- Turning the switch on asks for nothing by itself: the rows show what is missing, and each one asks for one thing. Rejected: a chain of system screens when it is turned on — three screens in a row, the app cannot bring itself back from MIUI's page, and the person loses where they are.
-- There is no summary row («2 of 4 allowed»): the rows already say that.
+- Turning the switch on asks for nothing by itself: the rows — VPN access under it and the head above — show what is missing, and each one asks for one thing. Rejected: a chain of system screens when it is turned on — three screens in a row, the app cannot bring itself back from MIUI's page, and the person loses where they are.
+- There is no summary row («2 of 4 allowed»): the rows already say that. The head stands at the top of CONNECTION, so on the phone it is in view with the switch (GM3).
 
 ## The update window
 
@@ -47,7 +48,7 @@ Status: approved 2026-12-07 B-0672
 
 - Connect on launch; Connects whenever the app starts.
 - Start automatically; Starts with the device.
-- VPN connection — Allowed, Not allowed; Battery usage — Unrestricted, Optimized; Notifications — On, Off; Autostart — On, Off, Can't be checked.
+- VPN access — Allowed, Not allowed (built). The head's rows are K45's: VPN status — On, Off (q164); Battery usage — Unrestricted, Optimized, Restricted; Autostart — On, Off, Can't be checked.
 - The VPN stops during the install. Open the app to reconnect.; Settings › Connection › Start automatically.
 - The VPN connects by itself after the install.
-- Glyphs: play_arrow, power_settings_new, vpn_lock, bolt (the font has no battery; bolt is energy, and a new glyph was rejected for the sake of one row), notifications, smartphone.
+- Glyphs: play_arrow, power_settings_new, vpn_lock; the head's bolt (the font has no battery; bolt is energy, and a new glyph was rejected for the sake of one row), notifications, smartphone.

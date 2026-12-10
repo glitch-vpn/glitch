@@ -90,7 +90,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Plain markup and links in a notice — italic, bold, https and http links, the full address before it opens, a warning with the host and the address, a QR on TV, plain text in the sheet; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
 - **K49** `design/cross-platform/cards/K49-tray.jsx:249` — Window and tray (Windows) — the Minimize to tray on close and Launch at sign-in switches, the tray icon in four states, a tooltip, the right-click menu, the notice the first time the window closes; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
 - **K50** `design/cross-platform/cards/K50-own-traffic.jsx:140` — The app’s own traffic — one path for updates, the release check and server names: a row at both depths, a choice with one exception open, a not-answering toast and the row it found (B-0460); rules `design/cross-platform/cards/K50-own-traffic.rules.md`; approved 2026-12-05 B-0460
-- **K51** `design/cross-platform/cards/K51-autostart.jsx:176` — Autostart — a Start automatically switch in Connection, off by default; under it, while it is on, permissions with the state from the system and the way to grant them; two rows of the update window (B-0672); rules `design/cross-platform/cards/K51-autostart.rules.md`; approved 2026-12-07 B-0672
+- **K51** `design/cross-platform/cards/K51-autostart.jsx:186` — Autostart — a Start automatically switch in Connection, off by default; under it, while it is on, permissions with the state from the system and the way to grant them; two rows of the update window (B-0672); rules `design/cross-platform/cards/K51-autostart.rules.md`; approved 2026-12-07 B-0672
 - **K52** `design/cross-platform/cards/K52-repository-banner.jsx:122` — Repository banner, social preview and README screens — made-up configuration links behind the glitch mark, under the background’s veil; a banner looping in dark and light, a still frame, a 1280 × 640 preview, and phone, computer and TV screens in device frames (B-0685); rules `design/cross-platform/cards/K52-repository-banner.rules.md`; proposal B-0685
 
 ## Frames
@@ -805,18 +805,18 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV149** `design/cross-platform/screens/R-own-traffic.jsx:63` — R The app's own traffic · Android TV · TV — the choice in place: Direct and Through a server with a pool, the exception under the options; approved 2026-12-05 B-0460
 - **TV150** `design/cross-platform/screens/R-own-traffic.jsx:65` — R The app's own traffic · Android TV · TV — OK on Through a server: the pools stay in place, Example VPN Auto in force; approved 2026-12-05 B-0460
 - **TV151** `design/cross-platform/screens/R-own-traffic.jsx:67` — R The app's own traffic · Android TV · TV — a toast over Home, the D-pad on Settings at once; approved 2026-12-05 B-0460
-- **GM1** `design/cross-platform/screens/G-autostart.jsx:22` — G Autostart · Phone · Settings, Standard — its own block under the mode: Connect on launch and Start automatically, both off; built test/golden/goldens/autostart_gm1_dark.png
-- **GM2** `design/cross-platform/screens/G-autostart.jsx:23` — G Autostart · Phone · Both on — under Start automatically, three permissions, all granted; built test/golden/goldens/autostart_gm2_dark.png
-- **GM3** `design/cross-platform/screens/G-autostart.jsx:24` — G Autostart · Phone · On, Xiaomi — battery Optimized, and the MIUI Autostart cannot be read: warning-fg and ↗; built test/golden/goldens/autostart_gm3_dark.png
-- **GM4** `design/cross-platform/screens/G-autostart.jsx:25` — G Autostart · Phone · The update window, Install, the tunnel up — on and everything granted: it reconnects by itself (the K47 line); built test/golden/goldens/autostart_gm4_dark.png
-- **GM5** `design/cross-platform/screens/G-autostart.jsx:26` — G Autostart · Phone · The update window, Install — off, or something missing: Open the app to reconnect, and the Start automatically link; built test/golden/goldens/autostart_gm5_dark.png
-- **GM6** `design/cross-platform/screens/G-autostart.jsx:27` — G Autostart · Phone · After the link — Settings on CONNECTION, the switch's row found (F19 found); built test/golden/goldens/autostart_gm6_dark.png
-- **GM7** `design/cross-platform/screens/G-autostart.jsx:28` — G Autostart · Phone · The update window, Install, the tunnel not up — both on and everything granted: it connects after the install; built test/golden/goldens/autostart_gm7_dark.png
-- **GB1** `design/cross-platform/screens/G-autostart.jsx:33` — G Autostart · Tablet · Tablet — Settings › Connection: the mode block, Start automatically on, on Xiaomi, and the connection block; built test/golden/goldens/autostart_gb1_dark.png
-- **TV158** `design/cross-platform/screens/G-autostart.jsx:51` — G Autostart · Android TV · TV — Settings › Connection, after the mode: Connect on launch and Start automatically, both off, the D-pad on Start automatically; built test/golden/goldens/autostart_tv158_dark.png
-- **TV159** `design/cross-platform/screens/G-autostart.jsx:52` — G Autostart · Android TV · TV — both on, another app took the VPN consent: an indented row, the D-pad on it, OK opens the Android dialog; built test/golden/goldens/autostart_tv159_dark.png
-- **TV160** `design/cross-platform/screens/G-autostart.jsx:53` — G Autostart · Android TV · TV — the update screen, Install, the tunnel up, not ready: the line, and the path to the setting; built test/golden/goldens/autostart_tv160_dark.png
-- **TV161** `design/cross-platform/screens/G-autostart.jsx:54` — G Autostart · Android TV · TV — the update screen, Install, the tunnel up, on and everything granted: it reconnects by itself; built test/golden/goldens/autostart_tv161_dark.png
+- **GM1** `design/cross-platform/screens/G-autostart.jsx:25` — G Autostart · Phone · Settings, Standard — its own block under the mode: Connect on launch and Start automatically, both off; built test/golden/goldens/autostart_gm1_dark.png
+- **GM2** `design/cross-platform/screens/G-autostart.jsx:26` — G Autostart · Phone · Both on, all granted — the head of CONNECTION muted, VPN access under Start automatically; built test/golden/goldens/autostart_gm2_dark.png
+- **GM3** `design/cross-platform/screens/G-autostart.jsx:27` — G Autostart · Phone · On, Xiaomi — at the head battery Optimized and MIUI's Autostart unreadable: warning-fg and ↗; VPN access under the switch; built test/golden/goldens/autostart_gm3_dark.png
+- **GM4** `design/cross-platform/screens/G-autostart.jsx:28` — G Autostart · Phone · The update window, Install, the tunnel up — on and everything granted: it reconnects by itself (the K47 line); built test/golden/goldens/autostart_gm4_dark.png
+- **GM5** `design/cross-platform/screens/G-autostart.jsx:29` — G Autostart · Phone · The update window, Install — off, or something missing: Open the app to reconnect, and the Start automatically link; built test/golden/goldens/autostart_gm5_dark.png
+- **GM6** `design/cross-platform/screens/G-autostart.jsx:30` — G Autostart · Phone · After the link — Settings on CONNECTION, the switch's row found (F19 found); built test/golden/goldens/autostart_gm6_dark.png
+- **GM7** `design/cross-platform/screens/G-autostart.jsx:31` — G Autostart · Phone · The update window, Install, the tunnel not up — both on and everything granted: it connects after the install; built test/golden/goldens/autostart_gm7_dark.png
+- **GB1** `design/cross-platform/screens/G-autostart.jsx:36` — G Autostart · Tablet · Tablet — Settings › Connection on a Xiaomi: the head with battery and Autostart warning-fg, the mode block, Start automatically on with VPN access, the connection block; built test/golden/goldens/autostart_gb1_dark.png
+- **TV158** `design/cross-platform/screens/G-autostart.jsx:55` — G Autostart · Android TV · TV — Settings › Connection, after the mode: Connect on launch and Start automatically, both off, the D-pad on Start automatically; built test/golden/goldens/autostart_tv158_dark.png
+- **TV159** `design/cross-platform/screens/G-autostart.jsx:56` — G Autostart · Android TV · TV — both on, another app took the VPN consent: an indented row, the D-pad on it, OK opens the Android dialog; built test/golden/goldens/autostart_tv159_dark.png
+- **TV160** `design/cross-platform/screens/G-autostart.jsx:57` — G Autostart · Android TV · TV — the update screen, Install, the tunnel up, not ready: the line, and the path to the setting; built test/golden/goldens/autostart_tv160_dark.png
+- **TV161** `design/cross-platform/screens/G-autostart.jsx:58` — G Autostart · Android TV · TV — the update screen, Install, the tunnel up, on and everything granted: it reconnects by itself; built test/golden/goldens/autostart_tv161_dark.png
 
 ## Components
 
@@ -1647,7 +1647,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TabletNotifyRationale` :295 — used by OB4
 - `StatusNotificationGroup` :305 — The row that stays, first in Settings › Connection: Status notification, the state Android holds as its value, and ↗ — the permission is Android's, so the ro… — used by K45, OM13
 - `AndroidBatteryRequest` :334 — REQUEST_IGNORE_BATTERY_OPTIMIZATIONS's dialog, as Android 12–15 words it. — used by K45, OM17
-- `SystemStateGroup` :364 — used by K45, OM18, OM19, OB5
+- `SystemStateGroup` :364 — used by K45, K51, OM18, OM19, OB5, GM1, GM2, GM3, GM6, GB1
 - `MiuiSwitch` :391 — MIUI's App info page, where the Autostart row's ↗ and the Xiaomi toast lead: the system's chrome, not the app's, drawn on the theme's tokens so the frame rea… — used by OM20
 - `MiuiRow` :399 — used by OM20
 - `MiuiAppInfo` :409 — used by OM20
@@ -1763,15 +1763,17 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K51-autostart.jsx`
 
-- `autostartReady` :62 — The tunnel comes back by itself only when the switch is on and every need of the platform reads granted: an unread state counts as not granted. — used by GM4, GM5
-- `AutostartNeedRow` :69 — One need as a row under the switch: its glyph and label, the state read from the system as the second line. — used by K51, OM19, GM1, GM2, GM3, GM6, GB1, TV158, TV159
-- `AutostartSwitchRow` :88 — The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3 toggler; the whole row toggles. — used by K51, OM19, GM1, GM2, GM3, GM6, GB1, TV158, TV159
-- `ConnectOnLaunchRow` :93 — Connect on launch's row: the glyph, the label, its one line, the F3 toggler; the whole row toggles. — used by K51, OM19, GM1, GM2, GM3, GM6, GB1, TV158, TV159
-- `AutostartGroup` :100 — The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the tunnel starts without a tap on Connect. — used by K51, OM19, GM1, GM2, GM3, GM6, GB1
-- `TvAutostartRows` :115 — used by K51, TV158, TV159
-- `AutostartUpdateLine` :150 — used by K51, GM4, GM5, GM7, TV160
-- `AutostartUpdateWindow` :164 — The window at its Install step, Android's installer dismissed, as Install opens it again. — used by K51, GM4, GM5, GM7
-- `autostartColumn` :171 — used by K51
+- `autostartWord` :44 — used by K51, OM19, GM1, GM2, GM3, GM6, GB1, TV158, TV159
+- `autostartReady` :65 — The tunnel comes back by itself only when the switch is on and every need of the platform reads granted: an unread state counts as not granted. — used by GM4, GM5
+- `AutostartNeedRow` :71 — VPN access, the one row under the switch: its glyph and label, the state read from the system as the second line. — used by K51, OM19, GM1, GM2, GM3, GM6, GB1, TV158, TV159
+- `AutostartHead` :90 — The head of Settings › Connection (K45's SystemStateGroup) as the switch sees it: VPN status, Battery usage and on a Xiaomi Autostart, each with the system's… — used by K51, GM1, GM2, GM3, GM6, GB1
+- `AutostartSwitchRow` :99 — The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3 toggler; the whole row toggles. — used by K51, OM19, GM1, GM2, GM3, GM6, GB1, TV158, TV159
+- `ConnectOnLaunchRow` :104 — Connect on launch's row: the glyph, the label, its one line, the F3 toggler; the whole row toggles. — used by K51, OM19, GM1, GM2, GM3, GM6, GB1, TV158, TV159
+- `AutostartGroup` :111 — The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the tunnel starts without a tap on Connect. — used by K51, OM19, GM1, GM2, GM3, GM6, GB1
+- `TvAutostartRows` :126 — used by K51, TV158, TV159
+- `AutostartUpdateLine` :160 — used by K51, GM4, GM5, GM7, TV160
+- `AutostartUpdateWindow` :174 — The window at its Install step, Android's installer dismissed, as Install opens it again. — used by K51, GM4, GM5, GM7
+- `autostartColumn` :181 — used by K51
 
 ### `design/cross-platform/cards/K52-repository-banner-motion.js`
 
@@ -1908,9 +1910,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/screens/G-autostart.jsx`
 
-- `autostartPhone` :10 — The phone: GM1 Standard's CONNECTION, both switches off (the default); GM2 both on, a stock Android with everything granted; GM3 on, a Xiaomi with the batter… — used by GM1, GM2, GM3, GM6
-- `AutostartWindowOverHome` :12 — used by GM4, GM5, GM7
-- `TvAutostartConnection` :44 — The TV: TV158 Settings › Connection, both switches off after the mode, the D-pad on Start automatically; TV159 both on, the VPN consent taken by another VPN… — used by TV158, TV159
+- `autostartPhone` :11 — The phone: GM1 Standard's CONNECTION, both switches off (the default); GM2 both on, a stock Android with everything granted — the head of CONNECTION muted, V… — used by GM1, GM2, GM3, GM6
+- `AutostartWindowOverHome` :15 — used by GM4, GM5, GM7
+- `TvAutostartConnection` :48 — The TV: TV158 Settings › Connection, both switches off after the mode, the D-pad on Start automatically; TV159 both on, the VPN consent taken by another VPN… — used by TV158, TV159
 
 ### `design/cross-platform/screens/H-desktop-hotspot.jsx`
 

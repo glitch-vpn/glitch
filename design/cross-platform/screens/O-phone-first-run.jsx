@@ -57,7 +57,7 @@ XP.screens.OM15 = () => toastOverPhoneHome(VPN_TAKEN_TOAST);
 // Battery usage (approved 2026-12-09 B-0151): the next open after the system stopped the tunnel in the background (OM16); the
 // toast's action, Android's exemption request over Home (OM17); Settings › Connection with what the system holds at its
 // head, stock Android (OM18), and a Xiaomi with Start automatically on (OM19): the battery and Autostart read warning-fg
-// there, and the block under the switch keeps only VPN access, since the rest stands at the head (the proposal to K51);
+// there, and the block under the switch keeps only VPN access, since the rest stands at the head (K51, q160);
 // MIUI's App info, where a Xiaomi's Autostart row and toast lead (OM20).
 const phoneConnectionWith = (theme, lead, autostart) => (
   <MobileSettings section="Connection" past={-12} general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled theme={theme} />} connectionLead={lead} autostart={autostart} />
@@ -74,5 +74,5 @@ XP.screens.OM17 = () => (
 );
 XP.screens.OM18 = ({ theme }) => phoneConnectionWith(theme, <SystemStateGroup values={SYSTEM_STATE_SAMPLES.stock} />);
 XP.screens.OM19 = ({ theme }) =>
-  phoneConnectionWith(theme, <SystemStateGroup xiaomi values={SYSTEM_STATE_SAMPLES.xiaomi} need={['battery', 'miui']} />, <AutostartGroup on platform="tv" states={AUTOSTART_STATES.granted} />);
+  phoneConnectionWith(theme, <SystemStateGroup xiaomi values={SYSTEM_STATE_SAMPLES.xiaomi} need={['battery', 'miui']} />, <AutostartGroup on />);
 XP.screens.OM20 = () => <MiuiAppInfo />;
