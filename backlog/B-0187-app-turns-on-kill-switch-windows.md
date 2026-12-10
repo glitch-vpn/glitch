@@ -18,6 +18,15 @@ Nothing in the app turns a kill switch on.
 The row B-0186 draws, stored and passed to the core on connect; the state it draws while traffic is
 held. Walked live, since goldens cannot see it.
 
+## Decision, 2026-12-10 (the person)
+In a portable build — the app run with no service installed — the kill switch row is hidden.
+Weighed: right; the switch needs the service — the core refuses it without one — and every escape from it (the
+Start-menu item, the uninstaller's repair) comes with the installer, so a portable copy could neither hold the block
+nor undo it, and a disabled row would promise what the build cannot do. Where the service is installed but not
+running, the row stays, disabled, with «The VPN service isn't running» (K15), since starting the service brings the
+switch back. What it changes: the app tells «no service installed» from «installed but not running» (the service
+manager knows both), and K15's rules say the row is absent in a portable build.
+
 The walk runs in the Windows virtual machine of B-0697, never on the host.
 
 ## For the build, from the core's review (2026-12-09)
