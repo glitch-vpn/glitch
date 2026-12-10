@@ -8,8 +8,8 @@ import '../../../data/data_providers.dart';
 
 part 'permission_schedule.g.dart';
 
-/// The VPN disclosure stands before Android's consent until that consent has
-/// been granted once.
+/// The VPN disclosure stands before Android's consent while that consent is
+/// not granted.
 bool vpnDisclosureDue({required bool asksConsent, required bool granted}) =>
     asksConsent && !granted;
 

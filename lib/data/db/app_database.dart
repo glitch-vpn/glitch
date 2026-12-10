@@ -76,7 +76,7 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
-  static const latestSchemaVersion = 49;
+  static const latestSchemaVersion = 50;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -586,7 +586,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 43) {
         await _step('upgrade-to-43', () async {
           await _addColumnOnce(m, appSettings, appSettings.firstRunDone);
-          await _addColumnOnce(m, appSettings, appSettings.vpnConsentGranted);
+          final settingsAtV43 = Schema43(database: this).appSettings;
+          await _addColumnOnce(
+            m,
+            settingsAtV43,
+            settingsAtV43.vpnConsentGranted,
+          );
           await _addColumnOnce(
             m,
             appSettings,
@@ -657,6 +662,16 @@ class AppDatabase extends _$AppDatabase {
         await _step('upgrade-to-49', () async {
           final starts = Schema49(database: this).automaticStarts;
           await _createTableOnce(m, starts);
+        });
+      }
+      if (from < 50) {
+        await _step('upgrade-to-50', () async {
+          final settingsAtV49 = Schema49(database: this).appSettings;
+          await _dropColumnOnce(
+            m,
+            settingsAtV49,
+            settingsAtV49.vpnConsentGranted,
+          );
         });
       }
       if (from < 31) {

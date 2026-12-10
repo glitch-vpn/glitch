@@ -26,6 +26,10 @@ class FakeSystemConsents implements SystemConsents {
   bool permissionIsAsked;
   VpnConsentAnswer vpnConsentAnswer;
 
+  /// What [GlitchVpnCore.vpnPermissionGranted] would answer. A granted dialog
+  /// turns it true; a refusal and a dialog closed at once leave it.
+  bool vpnPermissionGranted = false;
+
   int vpnConsentsRequested = 0;
   int batteryRequests = 0;
   int batteryPagesOpened = 0;
@@ -47,6 +51,9 @@ class FakeSystemConsents implements SystemConsents {
   @override
   Future<VpnConsentAnswer> requestVpnConsent() async {
     vpnConsentsRequested++;
+    if (vpnConsentAnswer == VpnConsentAnswer.granted) {
+      vpnPermissionGranted = true;
+    }
     return vpnConsentAnswer;
   }
 

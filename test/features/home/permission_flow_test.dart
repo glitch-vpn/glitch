@@ -17,6 +17,7 @@ import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/permission_schedule.dart';
 import 'package:glitch/core/ui/always_on_vpn_toast.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -92,6 +93,9 @@ class _Host {
         appDatabaseProvider.overrideWithValue(db),
         systemConsentsProvider.overrideWithValue(consents),
         systemKillSwitchProvider.overrideWithValue(killSwitch),
+        vpnConsentProvider.overrideWith(
+          (ref) async => consents.vpnPermissionGranted,
+        ),
         homeControllerProvider.overrideWith(() => _RecordingHome(_result)),
       ],
       // The route's fade runs on live tickers, and the frames are bounded.
@@ -105,10 +109,7 @@ class _Host {
     await pumpFrames(tester);
   }
 
-  Future<bool> consentGranted() async =>
-      (await tester.runAsync(
-        () => container.read(settingsRepositoryProvider).read(),
-      ))!.vpnConsentGranted;
+  Future<bool> consentGranted() async => consents.vpnPermissionGranted;
 
   Finder get disclosure => find.byType(PermissionScreen);
 }
@@ -278,18 +279,13 @@ void main() {
     testWidgets(
       'a connect the plugin closes at once shows VPN settings and does not connect',
       (tester) async {
+        final consents = FakeSystemConsents()..vpnPermissionGranted = true;
         final host = _Host(
           tester,
-          consents: FakeSystemConsents(),
+          consents: consents,
           result: const Err(ConsentClosedAtOnce()),
         );
         await host.pump();
-        await tester.runAsync(
-          () =>
-              host.container
-                  .read(settingsRepositoryProvider)
-                  .markVpnConsentGranted(),
-        );
         await host.connect();
 
         expect(host.disclosure, findsNothing);
@@ -300,28 +296,53 @@ void main() {
       },
     );
 
-    testWidgets('a later refusal is returned and shows nothing', (
-      tester,
-    ) async {
-      final host = _Host(
-        tester,
-        consents: FakeSystemConsents(),
-        result: const Err(VpnPermissionDenied()),
-      );
-      await host.pump();
-      await tester.runAsync(
-        () =>
-            host.container
-                .read(settingsRepositoryProvider)
-                .markVpnConsentGranted(),
-      );
-      await host.connect();
+    testWidgets(
+      'a revoke shows the disclosure again and a refusal is not denied',
+      (tester) async {
+        final consents = FakeSystemConsents(
+          vpnConsentAnswer: VpnConsentAnswer.refused,
+        );
+        final host = _Host(
+          tester,
+          consents: consents,
+          result: const Err(VpnPermissionDenied()),
+        );
+        await host.pump();
+        await host.connect();
 
-      expect(host.disclosure, findsNothing);
-      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
-      expect(host.lastResult, isA<Err<void, ConnectFailure>>());
-      expect(_RecordingHome.connects, 1);
-    });
+        expect(host.disclosure, findsOneWidget);
+        expect(_RecordingHome.connects, 0);
+
+        await _tapLabel(tester, _labels.common.kContinue);
+
+        expect(consents.vpnConsentsRequested, 1);
+        expect(host.returnedNull, isTrue);
+        expect(host.lastResult, isNull);
+        expect(
+          find.text(_labels.connectFailure.permissionDenied),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'a connect refused while the consent is held is returned and shows nothing',
+      (tester) async {
+        final consents = FakeSystemConsents()..vpnPermissionGranted = true;
+        final host = _Host(
+          tester,
+          consents: consents,
+          result: const Err(VpnPermissionDenied()),
+        );
+        await host.pump();
+        await host.connect();
+
+        expect(host.disclosure, findsNothing);
+        expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
+        expect(host.lastResult, isA<Err<void, ConnectFailure>>());
+        expect(_RecordingHome.connects, 1);
+      },
+    );
 
     testWidgets('a connect that fails after the dialog keeps the grant', (
       tester,

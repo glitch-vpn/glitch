@@ -2094,21 +2094,6 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _vpnConsentGrantedMeta = const VerificationMeta(
-    'vpnConsentGranted',
-  );
-  @override
-  late final GeneratedColumn<bool> vpnConsentGranted = GeneratedColumn<bool>(
-    'vpn_consent_granted',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("vpn_consent_granted" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   static const VerificationMeta _notificationRationaleShownCountMeta =
       const VerificationMeta('notificationRationaleShownCount');
   @override
@@ -2277,7 +2262,6 @@ class $AppSettingsTable extends AppSettings
     hotspotPassphrase,
     hotspotBand,
     firstRunDone,
-    vpnConsentGranted,
     notificationRationaleShownCount,
     notificationRationaleDeclined,
     appUpdateChecks,
@@ -2585,15 +2569,6 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
-    if (data.containsKey('vpn_consent_granted')) {
-      context.handle(
-        _vpnConsentGrantedMeta,
-        vpnConsentGranted.isAcceptableOrUnknown(
-          data['vpn_consent_granted']!,
-          _vpnConsentGrantedMeta,
-        ),
-      );
-    }
     if (data.containsKey('notification_rationale_shown_count')) {
       context.handle(
         _notificationRationaleShownCountMeta,
@@ -2889,11 +2864,6 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}first_run_done'],
           )!,
-      vpnConsentGranted:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.bool,
-            data['${effectivePrefix}vpn_consent_granted'],
-          )!,
       notificationRationaleShownCount:
           attachedDatabase.typeMapping.read(
             DriftSqlType.int,
@@ -3100,10 +3070,6 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// does not see the stepper.
   final bool firstRunDone;
 
-  /// The system's VPN consent has been granted at least once, so the
-  /// disclosure that precedes it is no longer shown.
-  final bool vpnConsentGranted;
-
   /// How many times the notifications' rationale was shown: the first
   /// Connected, once more in a later session, then never.
   final int notificationRationaleShownCount;
@@ -3180,7 +3146,6 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.hotspotPassphrase,
     required this.hotspotBand,
     required this.firstRunDone,
-    required this.vpnConsentGranted,
     required this.notificationRationaleShownCount,
     required this.notificationRationaleDeclined,
     required this.appUpdateChecks,
@@ -3323,7 +3288,6 @@ class Settings extends DataClass implements Insertable<Settings> {
       );
     }
     map['first_run_done'] = Variable<bool>(firstRunDone);
-    map['vpn_consent_granted'] = Variable<bool>(vpnConsentGranted);
     map['notification_rationale_shown_count'] = Variable<int>(
       notificationRationaleShownCount,
     );
@@ -3448,7 +3412,6 @@ class Settings extends DataClass implements Insertable<Settings> {
               : Value(hotspotPassphrase),
       hotspotBand: Value(hotspotBand),
       firstRunDone: Value(firstRunDone),
-      vpnConsentGranted: Value(vpnConsentGranted),
       notificationRationaleShownCount: Value(notificationRationaleShownCount),
       notificationRationaleDeclined: Value(notificationRationaleDeclined),
       appUpdateChecks: Value(appUpdateChecks),
@@ -3558,7 +3521,6 @@ class Settings extends DataClass implements Insertable<Settings> {
         serializer.fromJson<String>(json['hotspotBand']),
       ),
       firstRunDone: serializer.fromJson<bool>(json['firstRunDone']),
-      vpnConsentGranted: serializer.fromJson<bool>(json['vpnConsentGranted']),
       notificationRationaleShownCount: serializer.fromJson<int>(
         json['notificationRationaleShownCount'],
       ),
@@ -3659,7 +3621,6 @@ class Settings extends DataClass implements Insertable<Settings> {
         $AppSettingsTable.$converterhotspotBand.toJson(hotspotBand),
       ),
       'firstRunDone': serializer.toJson<bool>(firstRunDone),
-      'vpnConsentGranted': serializer.toJson<bool>(vpnConsentGranted),
       'notificationRationaleShownCount': serializer.toJson<int>(
         notificationRationaleShownCount,
       ),
@@ -3724,7 +3685,6 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<String?> hotspotPassphrase = const Value.absent(),
     HotspotBandChoice? hotspotBand,
     bool? firstRunDone,
-    bool? vpnConsentGranted,
     int? notificationRationaleShownCount,
     bool? notificationRationaleDeclined,
     bool? appUpdateChecks,
@@ -3813,7 +3773,6 @@ class Settings extends DataClass implements Insertable<Settings> {
             : this.hotspotPassphrase,
     hotspotBand: hotspotBand ?? this.hotspotBand,
     firstRunDone: firstRunDone ?? this.firstRunDone,
-    vpnConsentGranted: vpnConsentGranted ?? this.vpnConsentGranted,
     notificationRationaleShownCount:
         notificationRationaleShownCount ?? this.notificationRationaleShownCount,
     notificationRationaleDeclined:
@@ -3965,10 +3924,6 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.firstRunDone.present
               ? data.firstRunDone.value
               : this.firstRunDone,
-      vpnConsentGranted:
-          data.vpnConsentGranted.present
-              ? data.vpnConsentGranted.value
-              : this.vpnConsentGranted,
       notificationRationaleShownCount:
           data.notificationRationaleShownCount.present
               ? data.notificationRationaleShownCount.value
@@ -4056,7 +4011,6 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('hotspotPassphrase: $hotspotPassphrase, ')
           ..write('hotspotBand: $hotspotBand, ')
           ..write('firstRunDone: $firstRunDone, ')
-          ..write('vpnConsentGranted: $vpnConsentGranted, ')
           ..write(
             'notificationRationaleShownCount: $notificationRationaleShownCount, ',
           )
@@ -4119,7 +4073,6 @@ class Settings extends DataClass implements Insertable<Settings> {
     hotspotPassphrase,
     hotspotBand,
     firstRunDone,
-    vpnConsentGranted,
     notificationRationaleShownCount,
     notificationRationaleDeclined,
     appUpdateChecks,
@@ -4178,7 +4131,6 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.hotspotPassphrase == this.hotspotPassphrase &&
           other.hotspotBand == this.hotspotBand &&
           other.firstRunDone == this.firstRunDone &&
-          other.vpnConsentGranted == this.vpnConsentGranted &&
           other.notificationRationaleShownCount ==
               this.notificationRationaleShownCount &&
           other.notificationRationaleDeclined ==
@@ -4236,7 +4188,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<String?> hotspotPassphrase;
   final Value<HotspotBandChoice> hotspotBand;
   final Value<bool> firstRunDone;
-  final Value<bool> vpnConsentGranted;
   final Value<int> notificationRationaleShownCount;
   final Value<bool> notificationRationaleDeclined;
   final Value<bool> appUpdateChecks;
@@ -4290,7 +4241,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.hotspotPassphrase = const Value.absent(),
     this.hotspotBand = const Value.absent(),
     this.firstRunDone = const Value.absent(),
-    this.vpnConsentGranted = const Value.absent(),
     this.notificationRationaleShownCount = const Value.absent(),
     this.notificationRationaleDeclined = const Value.absent(),
     this.appUpdateChecks = const Value.absent(),
@@ -4345,7 +4295,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.hotspotPassphrase = const Value.absent(),
     this.hotspotBand = const Value.absent(),
     this.firstRunDone = const Value.absent(),
-    this.vpnConsentGranted = const Value.absent(),
     this.notificationRationaleShownCount = const Value.absent(),
     this.notificationRationaleDeclined = const Value.absent(),
     this.appUpdateChecks = const Value.absent(),
@@ -4400,7 +4349,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? hotspotPassphrase,
     Expression<String>? hotspotBand,
     Expression<bool>? firstRunDone,
-    Expression<bool>? vpnConsentGranted,
     Expression<int>? notificationRationaleShownCount,
     Expression<bool>? notificationRationaleDeclined,
     Expression<bool>? appUpdateChecks,
@@ -4468,7 +4416,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (hotspotPassphrase != null) 'hotspot_passphrase': hotspotPassphrase,
       if (hotspotBand != null) 'hotspot_band': hotspotBand,
       if (firstRunDone != null) 'first_run_done': firstRunDone,
-      if (vpnConsentGranted != null) 'vpn_consent_granted': vpnConsentGranted,
       if (notificationRationaleShownCount != null)
         'notification_rationale_shown_count': notificationRationaleShownCount,
       if (notificationRationaleDeclined != null)
@@ -4530,7 +4477,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<String?>? hotspotPassphrase,
     Value<HotspotBandChoice>? hotspotBand,
     Value<bool>? firstRunDone,
-    Value<bool>? vpnConsentGranted,
     Value<int>? notificationRationaleShownCount,
     Value<bool>? notificationRationaleDeclined,
     Value<bool>? appUpdateChecks,
@@ -4593,7 +4539,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       hotspotPassphrase: hotspotPassphrase ?? this.hotspotPassphrase,
       hotspotBand: hotspotBand ?? this.hotspotBand,
       firstRunDone: firstRunDone ?? this.firstRunDone,
-      vpnConsentGranted: vpnConsentGranted ?? this.vpnConsentGranted,
       notificationRationaleShownCount:
           notificationRationaleShownCount ??
           this.notificationRationaleShownCount,
@@ -4778,9 +4723,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (firstRunDone.present) {
       map['first_run_done'] = Variable<bool>(firstRunDone.value);
     }
-    if (vpnConsentGranted.present) {
-      map['vpn_consent_granted'] = Variable<bool>(vpnConsentGranted.value);
-    }
     if (notificationRationaleShownCount.present) {
       map['notification_rationale_shown_count'] = Variable<int>(
         notificationRationaleShownCount.value,
@@ -4867,7 +4809,6 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('hotspotPassphrase: $hotspotPassphrase, ')
           ..write('hotspotBand: $hotspotBand, ')
           ..write('firstRunDone: $firstRunDone, ')
-          ..write('vpnConsentGranted: $vpnConsentGranted, ')
           ..write(
             'notificationRationaleShownCount: $notificationRationaleShownCount, ',
           )
@@ -13370,7 +13311,6 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String?> hotspotPassphrase,
       Value<HotspotBandChoice> hotspotBand,
       Value<bool> firstRunDone,
-      Value<bool> vpnConsentGranted,
       Value<int> notificationRationaleShownCount,
       Value<bool> notificationRationaleDeclined,
       Value<bool> appUpdateChecks,
@@ -13426,7 +13366,6 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String?> hotspotPassphrase,
       Value<HotspotBandChoice> hotspotBand,
       Value<bool> firstRunDone,
-      Value<bool> vpnConsentGranted,
       Value<int> notificationRationaleShownCount,
       Value<bool> notificationRationaleDeclined,
       Value<bool> appUpdateChecks,
@@ -13743,11 +13682,6 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get firstRunDone => $composableBuilder(
     column: $table.firstRunDone,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get vpnConsentGranted => $composableBuilder(
-    column: $table.vpnConsentGranted,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14111,11 +14045,6 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get vpnConsentGranted => $composableBuilder(
-    column: $table.vpnConsentGranted,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get notificationRationaleShownCount =>
       $composableBuilder(
         column: $table.notificationRationaleShownCount,
@@ -14469,11 +14398,6 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<bool> get vpnConsentGranted => $composableBuilder(
-    column: $table.vpnConsentGranted,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<int> get notificationRationaleShownCount =>
       $composableBuilder(
         column: $table.notificationRationaleShownCount,
@@ -14714,7 +14638,6 @@ class $$AppSettingsTableTableManager
                 Value<String?> hotspotPassphrase = const Value.absent(),
                 Value<HotspotBandChoice> hotspotBand = const Value.absent(),
                 Value<bool> firstRunDone = const Value.absent(),
-                Value<bool> vpnConsentGranted = const Value.absent(),
                 Value<int> notificationRationaleShownCount =
                     const Value.absent(),
                 Value<bool> notificationRationaleDeclined =
@@ -14770,7 +14693,6 @@ class $$AppSettingsTableTableManager
                 hotspotPassphrase: hotspotPassphrase,
                 hotspotBand: hotspotBand,
                 firstRunDone: firstRunDone,
-                vpnConsentGranted: vpnConsentGranted,
                 notificationRationaleShownCount:
                     notificationRationaleShownCount,
                 notificationRationaleDeclined: notificationRationaleDeclined,
@@ -14827,7 +14749,6 @@ class $$AppSettingsTableTableManager
                 Value<String?> hotspotPassphrase = const Value.absent(),
                 Value<HotspotBandChoice> hotspotBand = const Value.absent(),
                 Value<bool> firstRunDone = const Value.absent(),
-                Value<bool> vpnConsentGranted = const Value.absent(),
                 Value<int> notificationRationaleShownCount =
                     const Value.absent(),
                 Value<bool> notificationRationaleDeclined =
@@ -14883,7 +14804,6 @@ class $$AppSettingsTableTableManager
                 hotspotPassphrase: hotspotPassphrase,
                 hotspotBand: hotspotBand,
                 firstRunDone: firstRunDone,
-                vpnConsentGranted: vpnConsentGranted,
                 notificationRationaleShownCount:
                     notificationRationaleShownCount,
                 notificationRationaleDeclined: notificationRationaleDeclined,

@@ -1358,19 +1358,20 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   its way out. Continue is the one consent; Not now and Back are not. The tablet holds it in a 480 column and the
   television opens it as a `TvScreen` with the focus on Continue.
 - **The disclosure** (`connectThroughDisclosure`, `permission_flow.dart`) stands before Android's consent while
-  `vpnConsentGranted` is false, on every platform whose `SystemConsents.asksVpnConsent` is true. Home's Connect (every
+  `vpnConsentProvider` does not report it granted (`GlitchVpnCore.vpnPermissionGranted`; a read that did not answer
+  counts as not granted), on every platform whose `SystemConsents.asksVpnConsent` is true. Home's Connect (every
   look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`. Not now and Back return null
-  without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent` and records a grant
-  with `markVpnConsentGranted()` before the connect, so a connect that fails later does not bring the disclosure back,
-  and a declined dialog returns null too, with the flag false, so nothing connects and the next Connect shows it again. A system start with no screen (always-on) never shows
-  it.
+  without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent`. A grant is that
+  read turning true, so a connect that fails later does not bring the disclosure back, and a declined dialog returns
+  null too, so nothing connects and the next Connect shows it again. A revoke, a takeover or another VPN's consent
+  makes the read false, and the disclosure stands again. A system start with no screen (always-on) never shows it.
 - **The rationale** is offered by `HomeShell` at each transition to Connected, and `NotificationRationaleAsk.due`
   decides (`permission_schedule.dart`): the first Connected, one more in a later process with Don't ask again as its way
   out, then never; none on the television, before Android 13, once the notifications are allowed, or after Don't ask
   again. Every answer counts the ask; Continue raises Android's prompt through `SystemConsents`.
 - A consent Android closes before drawing it — another app is always-on — is a warning toast with VPN
   settings (OM14), shown by `showAlwaysOnElsewhere` when `requestVpnConsent` answers `closedAtOnce`
-  or `connect()` fails with `CONSENT_CLOSED_AT_ONCE`. Neither marks the consent granted. A refusal
+  or `connect()` fails with `CONSENT_CLOSED_AT_ONCE`. Neither is a grant. A refusal
   shows nothing. The television has no VPN settings page, so it shows nothing either. Another VPN
   taking the tunnel (OM15, TV166) is one warning toast with no action; while the app is in the
   background it waits for the next open. A revoke and the notification's Disconnect are the user's

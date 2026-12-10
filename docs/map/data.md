@@ -730,6 +730,9 @@ refresh added afterwards is not in the tunnel.
   connected or the reason it declined. The reason names no address and no server. Inserting deletes
   older rows in the same transaction. Info › Logs merges them with the core's lines by time, at every
   log level (`docs/map/app-ui.md`).
+- Schema 50 drops `app_settings.vpn_consent_granted`. Whether the VPN disclosure is due is
+  `GlitchVpnCore.vpnPermissionGranted`, read by `vpnConsentProvider`
+  (`docs/map/app-ui.md`, *The permission screens*).
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement
