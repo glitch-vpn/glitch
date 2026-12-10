@@ -2112,7 +2112,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `useScrollRange` :222 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS13 and 49 more (6 cards, 55 frames)
 - `AddressWrap` :237 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS13 and 49 more (6 cards, 55 frames)
 - `AddressScope` :254 — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS13 and 49 more (6 cards, 55 frames)
-- `Dialog` :304 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS13 and 47 more (6 cards, 53 frames)
+- `Dialog` :306 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, K47, K48, K51, AS1, AS2, AS3, AS4, AS5, AS13 and 47 more (6 cards, 53 frames)
 
 ### `design/cross-platform/system/F8-notifications.jsx`
 

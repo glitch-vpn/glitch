@@ -170,11 +170,12 @@ DIALOG_ICON = {
 }
 
 
-def dialog_card(icon_name, title, text, cancel, verb, verb_kind='danger', width='100%', scope=None, focus=True, button_height=40, tone='destructive', content=''):
+def dialog_card(icon_name, title, text, cancel, verb, verb_kind='danger', width='100%', scope=None, focus=True, button_height=40, tone='destructive', content='', head=''):
     """button_height: the phone's and the popup's default; DESK_CONTROL on the desktop. tone: destructive
     (the danger verb), neutral (the primary verb, an icon with no hue) or warning (the security update's plate).
     verb_kind secondary: the app's news with a way out of the app (K47), where the verb is no heavier than Later.
-    content: what the news carries, under the body (K47's notes)."""
+    content: what the news carries, under the body (K47's notes). head: what stands over the icon — the step
+    indicator of a confirmation that takes two steps."""
     scope_html = ''
     if scope:
         s_icon, s_name, s_meta = scope
@@ -189,7 +190,7 @@ def dialog_card(icon_name, title, text, cancel, verb, verb_kind='danger', width=
     verb_btn = {'danger': danger, 'primary': primary, 'secondary': secondary}[verb_kind](verb, height=button_height)
     plate, ink = DIALOG_ICON[tone]
     return (f'<div style="width:{width};border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:24px;'
-            f'display:flex;flex-direction:column;gap:16px;text-align:left;">'
+            f'display:flex;flex-direction:column;gap:16px;text-align:left;">{head}'
             f'<div style="width:40px;height:40px;border-radius:8px;background:{plate};display:flex;align-items:center;justify-content:center;">'
             f'{glyph(icon_name, 24, ink)}</div>'
             f'<span style="font:400 16px/24px {TEK};color:var(--fg);">{title}</span>'
