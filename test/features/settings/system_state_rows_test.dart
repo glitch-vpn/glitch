@@ -103,6 +103,23 @@ void main() {
     expect(consents.batteryPagesOpened, 1);
   });
 
+  testWidgets('a resume reads the channel through the permission refresh', (
+    tester,
+  ) async {
+    final consents = await pumpRows(tester);
+    expect(
+      tester.state(find.byType(SystemStateRows)),
+      isNot(isA<WidgetsBindingObserver>()),
+    );
+
+    consents.channels = const {NoticeChannel.vpnStatus: ChannelSound.off};
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpFrames(tester);
+
+    expect(find.text(_labels.settings.autostart.off), findsOneWidget);
+    expect(find.text(_labels.settings.autostart.on), findsNothing);
+  });
+
   testWidgets('VPN status is On before the channel exists', (tester) async {
     await pumpRows(tester, channels: const {});
 

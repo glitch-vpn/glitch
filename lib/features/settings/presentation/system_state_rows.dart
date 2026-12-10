@@ -27,26 +27,13 @@ class SystemStateRows extends ConsumerStatefulWidget {
   ConsumerState<SystemStateRows> createState() => _SystemStateRowsState();
 }
 
-class _SystemStateRowsState extends ConsumerState<SystemStateRows>
-    with WidgetsBindingObserver {
+class _SystemStateRowsState extends ConsumerState<SystemStateRows> {
   Map<NoticeChannel, ChannelSound>? _channels;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     unawaited(_readChannels());
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(_readChannels());
   }
 
   Future<void> _readChannels() async {
@@ -56,6 +43,9 @@ class _SystemStateRowsState extends ConsumerState<SystemStateRows>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(permissionRefreshProvider, (previous, next) {
+      if (previous != null) unawaited(_readChannels());
+    });
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
     final start = preferences.startWithSystem;
