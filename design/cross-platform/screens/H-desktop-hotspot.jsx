@@ -57,7 +57,7 @@ Object.assign(XP.screens, {
       <HotspotPage />
     </HotspotWindow>
   ),
-  // The kill switch on and the VPN off (K15, q179, proposal B-0701): the guests go out only through the VPN too, so the
+  // The kill switch on and the VPN off (K15, q179, approved 2026-12-10 B-0701): the guests go out only through the VPN too, so the
   // block switch is held on, disabled, with its reason.
   HS8: () => (
     <HotspotWindow connected={false}>
