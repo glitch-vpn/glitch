@@ -123,4 +123,32 @@ Windows 11 Enterprise evaluation machine; requests sent as the app's DLL sends t
 - With the service set to manual start, after a reboot all 23 persistent filters were `FWPM_FILTER_FLAG_DISABLED`, the
   service stopped and the internet open: the fourth round's finding 1.
 
+## Walk, 2026-12-10, later (cores c6717b8 to 75ff307, B-0697's machine with WSL 2 inside)
+- `c6717b8` ended the service on every turn-on: `queryServiceStartsAutomatically` cast a 4-byte-aligned byte buffer to
+  `QUERY_SERVICE_CONFIG`, and `QueryServiceConfigW` faulted reading it (fixed in round 6, with a test against BFE).
+- At `75ff307`: a turn-on blocks the PC (102 filters), `repair` clears it, a 15 s keep holds 13 s and is gone by 17 s,
+  a reboot inside the wait falls back, a kept block holds across a reboot; the race tests pass.
+- Forwarded traffic is not held: with the block on, WSL (NAT networking) still reaches 1.1.1.1 by IP; only its DNS
+  fails. WinNAT/HNS traffic passes the ALE, IP-forward, IP-packet, transport and vSwitch layers unseen.
+- A spike measured what holds it: `FWPM_LAYER_INBOUND_MAC_FRAME_ETHERNET` on adapters without IF_CONNECTOR_PRESENT
+  (also WSL's `firewall=false` network), but with no IP fields it cuts WSL ↔ Windows and WSL → LAN; Hyper-V firewall for
+  WSL holds by IP but a user's `.wslconfig` turns it off and it must be opened while the tunnel is up.
+
+## Decision, 2026-12-10 (q177, q178)
+WSL, Docker and virtual machines are held by a parked tunnel: while the switch is on, a Wintun adapter stays with the
+routes 0/1, 128/1, ::/1 and 8000::/1, the tunnel while connected and a sink that drops what reaches it while the VPN is
+off; WinNAT follows the PC's routes, so forwarded traffic goes into it, while the narrower routes of WSL's network and
+the LAN keep WSL ↔ Windows and the LAN working. At boot and on a service crash, when the adapter is gone, a persistent
+and boot-time block on the MAC-frame layer holds the virtual adapters, with permits for an External switch's host vNIC
+and the hotspot, and a permit the running service holds. The IP-forward filters go. The person first chose the hybrid
+of Hyper-V firewall and the MAC layer (q177, d), asked for a second opinion (Gemini 4 Neon, extra high, in Cursor), and
+took the parked tunnel instead (q178).
+Weighed: right; of the measured options it is the only one that holds WSL through a tunnel drop or a reconnect — the
+case the switch exists for — where the hybrid would leak until the firewall was flipped back; it covers Docker and
+Default Switch machines the Hyper-V firewall does not, keeps WSL ↔ Windows and the LAN, and fails closed at boot and on
+a crash. Route-based holding is how earlier VPN clients kept forwarded traffic in. What it changes: the core's tunnel
+life cycle (the riskiest path, so a plan from the code first), the service's own sockets bound to the physical
+interface, a walk with a real server in the machine. Known gaps, for a later card: routes more specific than /1 that a
+DHCP server pushes (option 121), and WSL's mirrored networking.
+
 The walk runs in the Windows virtual machine of B-0697, never on the host.
