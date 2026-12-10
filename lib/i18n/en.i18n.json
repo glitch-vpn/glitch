@@ -816,7 +816,17 @@
       "launchOff": {
         "title": "Kill switch stays on after a restart"
       },
-      "connectFirst": "Kill switch is on. Connect first."
+      "connectFirst": "Kill switch is on. Connect first.",
+      "keep": {
+        "title": "Keep kill switch on?",
+        "body": {
+          "one": "Turns off in $n second unless you keep it.",
+          "other": "Turns off in $n seconds unless you keep it."
+        },
+        "turnOff": "Turn off",
+        "keep": "Keep"
+      },
+      "notKept": "Kill switch is off. It was not kept."
     },
     "notifications": {
       "announcementsOn": "$on of $total on",

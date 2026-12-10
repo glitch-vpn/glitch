@@ -1633,6 +1633,8 @@ class _Translations$settings$killSwitch$ru extends Translations$settings$killSwi
 	@override late final _Translations$settings$killSwitch$confirm$ru confirm = _Translations$settings$killSwitch$confirm$ru._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$ru launchOff = _Translations$settings$killSwitch$launchOff$ru._(_root);
 	@override String get connectFirst => 'Kill switch включён. Сначала подключитесь.';
+	@override late final _Translations$settings$killSwitch$keep$ru keep = _Translations$settings$killSwitch$keep$ru._(_root);
+	@override String get notKept => 'Kill switch выключен. Изменение не сохранено.';
 }
 
 // Path: settings.notifications
@@ -2480,6 +2482,24 @@ class _Translations$settings$killSwitch$launchOff$ru extends Translations$settin
 	@override String get title => 'Kill switch останется включён после перезапуска';
 }
 
+// Path: settings.killSwitch.keep
+class _Translations$settings$killSwitch$keep$ru extends Translations$settings$killSwitch$keep$en {
+	_Translations$settings$killSwitch$keep$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Оставить kill switch включённым?';
+	@override String body({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Выключится через ${n} секунду, если не оставить.',
+		few: 'Выключится через ${n} секунды, если не оставить.',
+		many: 'Выключится через ${n} секунд, если не оставить.',
+		other: 'Выключится через ${n} секунды, если не оставить.',
+	);
+	@override String get turnOff => 'Выключить';
+	@override String get keep => 'Оставить';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$ru extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -3153,6 +3173,11 @@ extension on TranslationsRu {
 			'settings.killSwitch.confirm.action' => 'Включить',
 			'settings.killSwitch.launchOff.title' => 'Kill switch останется включён после перезапуска',
 			'settings.killSwitch.connectFirst' => 'Kill switch включён. Сначала подключитесь.',
+			'settings.killSwitch.keep.title' => 'Оставить kill switch включённым?',
+			'settings.killSwitch.keep.body' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Выключится через ${n} секунду, если не оставить.', few: 'Выключится через ${n} секунды, если не оставить.', many: 'Выключится через ${n} секунд, если не оставить.', other: 'Выключится через ${n} секунды, если не оставить.', ), 
+			'settings.killSwitch.keep.turnOff' => 'Выключить',
+			'settings.killSwitch.keep.keep' => 'Оставить',
+			'settings.killSwitch.notKept' => 'Kill switch выключен. Изменение не сохранено.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} из ${total} включено',
 			'settings.notifications.off' => 'Выкл',
 			'settings.notifications.systemSection' => 'Системные уведомления',

@@ -804,7 +804,16 @@
       "launchOff": {
         "title": "重启后断网保护仍保持开启"
       },
-      "connectFirst": "断网保护已开启，请先连接。"
+      "connectFirst": "断网保护已开启，请先连接。",
+      "keep": {
+        "title": "保留断网保护吗？",
+        "body": {
+          "other": "若不保留，将在 $n 秒后关闭。"
+        },
+        "turnOff": "关闭",
+        "keep": "保留"
+      },
+      "notKept": "断网保护已关闭，未保留。"
     },
     "notifications": {
       "announcementsOn": "已开启 $on / $total",

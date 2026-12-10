@@ -1562,6 +1562,8 @@ class _Translations$settings$killSwitch$tr extends Translations$settings$killSwi
 	@override late final _Translations$settings$killSwitch$confirm$tr confirm = _Translations$settings$killSwitch$confirm$tr._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$tr launchOff = _Translations$settings$killSwitch$launchOff$tr._(_root);
 	@override String get connectFirst => 'Kill switch açık. Önce bağlanın.';
+	@override late final _Translations$settings$killSwitch$keep$tr keep = _Translations$settings$killSwitch$keep$tr._(_root);
+	@override String get notKept => 'Kill switch kapalı. Açık tutulmadı.';
 }
 
 // Path: settings.notifications
@@ -2401,6 +2403,21 @@ class _Translations$settings$killSwitch$launchOff$tr extends Translations$settin
 	@override String get title => 'Kill switch yeniden başlatmadan sonra da açık kalır';
 }
 
+// Path: settings.killSwitch.keep
+class _Translations$settings$killSwitch$keep$tr extends Translations$settings$killSwitch$keep$en {
+	_Translations$settings$killSwitch$keep$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill switch açık kalsın mı?';
+	@override String body({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: 'Açık tutmazsanız ${n} saniye sonra kapanır.',
+	);
+	@override String get turnOff => 'Kapat';
+	@override String get keep => 'Açık tut';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$tr extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -3070,6 +3087,11 @@ extension on TranslationsTr {
 			'settings.killSwitch.confirm.action' => 'Aç',
 			'settings.killSwitch.launchOff.title' => 'Kill switch yeniden başlatmadan sonra da açık kalır',
 			'settings.killSwitch.connectFirst' => 'Kill switch açık. Önce bağlanın.',
+			'settings.killSwitch.keep.title' => 'Kill switch açık kalsın mı?',
+			'settings.killSwitch.keep.body' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Açık tutmazsanız ${n} saniye sonra kapanır.', ), 
+			'settings.killSwitch.keep.turnOff' => 'Kapat',
+			'settings.killSwitch.keep.keep' => 'Açık tut',
+			'settings.killSwitch.notKept' => 'Kill switch kapalı. Açık tutulmadı.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} / ${total} açık',
 			'settings.notifications.off' => 'Kapalı',
 			'settings.notifications.systemSection' => 'Sistem bildirimleri',

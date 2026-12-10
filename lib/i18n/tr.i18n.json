@@ -805,7 +805,16 @@
       "launchOff": {
         "title": "Kill switch yeniden başlatmadan sonra da açık kalır"
       },
-      "connectFirst": "Kill switch açık. Önce bağlanın."
+      "connectFirst": "Kill switch açık. Önce bağlanın.",
+      "keep": {
+        "title": "Kill switch açık kalsın mı?",
+        "body": {
+          "other": "Açık tutmazsanız $n saniye sonra kapanır."
+        },
+        "turnOff": "Kapat",
+        "keep": "Açık tut"
+      },
+      "notKept": "Kill switch kapalı. Açık tutulmadı."
     },
     "notifications": {
       "announcementsOn": "$on / $total açık",

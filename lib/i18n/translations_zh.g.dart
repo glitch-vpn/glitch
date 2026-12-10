@@ -1561,6 +1561,8 @@ class _Translations$settings$killSwitch$zh extends Translations$settings$killSwi
 	@override late final _Translations$settings$killSwitch$confirm$zh confirm = _Translations$settings$killSwitch$confirm$zh._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$zh launchOff = _Translations$settings$killSwitch$launchOff$zh._(_root);
 	@override String get connectFirst => '断网保护已开启，请先连接。';
+	@override late final _Translations$settings$killSwitch$keep$zh keep = _Translations$settings$killSwitch$keep$zh._(_root);
+	@override String get notKept => '断网保护已关闭，未保留。';
 }
 
 // Path: settings.notifications
@@ -2400,6 +2402,21 @@ class _Translations$settings$killSwitch$launchOff$zh extends Translations$settin
 	@override String get title => '重启后断网保护仍保持开启';
 }
 
+// Path: settings.killSwitch.keep
+class _Translations$settings$killSwitch$keep$zh extends Translations$settings$killSwitch$keep$en {
+	_Translations$settings$killSwitch$keep$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '保留断网保护吗？';
+	@override String body({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '若不保留，将在 ${n} 秒后关闭。',
+	);
+	@override String get turnOff => '关闭';
+	@override String get keep => '保留';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$zh extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -3069,6 +3086,11 @@ extension on TranslationsZh {
 			'settings.killSwitch.confirm.action' => '开启',
 			'settings.killSwitch.launchOff.title' => '重启后断网保护仍保持开启',
 			'settings.killSwitch.connectFirst' => '断网保护已开启，请先连接。',
+			'settings.killSwitch.keep.title' => '保留断网保护吗？',
+			'settings.killSwitch.keep.body' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '若不保留，将在 ${n} 秒后关闭。', ), 
+			'settings.killSwitch.keep.turnOff' => '关闭',
+			'settings.killSwitch.keep.keep' => '保留',
+			'settings.killSwitch.notKept' => '断网保护已关闭，未保留。',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '已开启 ${on} / ${total}',
 			'settings.notifications.off' => '关闭',
 			'settings.notifications.systemSection' => '系统通知',

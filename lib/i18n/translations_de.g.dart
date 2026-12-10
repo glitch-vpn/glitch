@@ -1579,6 +1579,8 @@ class _Translations$settings$killSwitch$de extends Translations$settings$killSwi
 	@override late final _Translations$settings$killSwitch$confirm$de confirm = _Translations$settings$killSwitch$confirm$de._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$de launchOff = _Translations$settings$killSwitch$launchOff$de._(_root);
 	@override String get connectFirst => 'Kill Switch ist aktiv. Zuerst verbinden.';
+	@override late final _Translations$settings$killSwitch$keep$de keep = _Translations$settings$killSwitch$keep$de._(_root);
+	@override String get notKept => 'Kill Switch ist aus. Nicht beibehalten.';
 }
 
 // Path: settings.notifications
@@ -2420,6 +2422,22 @@ class _Translations$settings$killSwitch$launchOff$de extends Translations$settin
 	@override String get title => 'Kill Switch bleibt nach einem Neustart aktiv';
 }
 
+// Path: settings.killSwitch.keep
+class _Translations$settings$killSwitch$keep$de extends Translations$settings$killSwitch$keep$en {
+	_Translations$settings$killSwitch$keep$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill Switch beibehalten?';
+	@override String body({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: 'Wird in ${n} Sekunde deaktiviert, wenn er nicht beibehalten wird.',
+		other: 'Wird in ${n} Sekunden deaktiviert, wenn er nicht beibehalten wird.',
+	);
+	@override String get turnOff => 'Deaktivieren';
+	@override String get keep => 'Beibehalten';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$de extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -3090,6 +3108,11 @@ extension on TranslationsDe {
 			'settings.killSwitch.confirm.action' => 'Aktivieren',
 			'settings.killSwitch.launchOff.title' => 'Kill Switch bleibt nach einem Neustart aktiv',
 			'settings.killSwitch.connectFirst' => 'Kill Switch ist aktiv. Zuerst verbinden.',
+			'settings.killSwitch.keep.title' => 'Kill Switch beibehalten?',
+			'settings.killSwitch.keep.body' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Wird in ${n} Sekunde deaktiviert, wenn er nicht beibehalten wird.', other: 'Wird in ${n} Sekunden deaktiviert, wenn er nicht beibehalten wird.', ), 
+			'settings.killSwitch.keep.turnOff' => 'Deaktivieren',
+			'settings.killSwitch.keep.keep' => 'Beibehalten',
+			'settings.killSwitch.notKept' => 'Kill Switch ist aus. Nicht beibehalten.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} von ${total} an',
 			'settings.notifications.off' => 'Aus',
 			'settings.notifications.systemSection' => 'Systembenachrichtigungen',
