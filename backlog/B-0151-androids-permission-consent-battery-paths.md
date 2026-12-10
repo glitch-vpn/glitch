@@ -45,3 +45,11 @@ first.
   settings; K51's «Notifications» key goes in the same change.
   Weighed: right; a user whose notification is off looks for the same name in Android's settings, and the dead key goes
   rather than stays.
+
+## Decided by the person, 2026-12-10 (q174)
+- q174: K51's GM2, GM3 and GB1 are approved as redrawn: only VPN access under Start automatically; VPN status, Battery
+  usage and, on Xiaomi, Autostart in the head rows of Settings › Connection, in warning colour while Start automatically
+  needs them; the notification row named «VPN status» on OM13, OM18, OM19 and OB5 too (q164).
+  Weighed: right; the frames now draw what q160 decided and the code already builds, so the pages stop contradicting
+  the goldens, and each permission has one place, where the user looks when autostart fails. What it changes: the
+  three goldens follow the frames, and nothing else in the code.
