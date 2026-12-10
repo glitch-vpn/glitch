@@ -807,6 +807,8 @@
       "off": "Aus",
       "windowsDescription": "Kein Internet, solange das VPN aus ist",
       "unavailable": "Der VPN-Dienst läuft nicht",
+      "needsRestart": "Der VPN-Dienst muss neu gestartet werden",
+      "serviceNotAutomatic": "Der VPN-Dienst startet nicht automatisch",
       "confirm": {
         "title": "Kill Switch aktivieren?",
         "body": "Apps erreichen das Internet nur über das VPN, auch nach dem Trennen oder Neustart. @:appName startet außerdem bei der Anmeldung. Falls die App sich nicht öffnet, im Startmenü nach Kill Switch suchen.",

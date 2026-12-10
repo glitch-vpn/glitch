@@ -1600,6 +1600,8 @@ class _Translations$settings$killSwitch$es extends Translations$settings$killSwi
 	@override String get off => 'Desactivado';
 	@override String get windowsDescription => 'Sin internet si la VPN está desactivada';
 	@override String get unavailable => 'El servicio VPN no se está ejecutando';
+	@override String get needsRestart => 'El servicio VPN necesita reiniciarse';
+	@override String get serviceNotAutomatic => 'El servicio VPN no se inicia automáticamente';
 	@override late final _Translations$settings$killSwitch$confirm$es confirm = _Translations$settings$killSwitch$confirm$es._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$es launchOff = _Translations$settings$killSwitch$launchOff$es._(_root);
 	@override String get connectFirst => 'Kill switch activado. Conéctate primero.';
@@ -3126,6 +3128,8 @@ extension on TranslationsEs {
 			'settings.killSwitch.off' => 'Desactivado',
 			'settings.killSwitch.windowsDescription' => 'Sin internet si la VPN está desactivada',
 			'settings.killSwitch.unavailable' => 'El servicio VPN no se está ejecutando',
+			'settings.killSwitch.needsRestart' => 'El servicio VPN necesita reiniciarse',
+			'settings.killSwitch.serviceNotAutomatic' => 'El servicio VPN no se inicia automáticamente',
 			'settings.killSwitch.confirm.title' => '¿Activar Kill switch?',
 			'settings.killSwitch.confirm.body' => 'Las aplicaciones solo acceden a internet a través de la VPN, incluso después de desconectar o reiniciar. ${_root.appName} también se inicia al iniciar sesión. Si la aplicación no se abre, busca Kill switch en el menú Inicio.',
 			'settings.killSwitch.confirm.action' => 'Activar',

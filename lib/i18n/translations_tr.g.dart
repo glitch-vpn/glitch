@@ -1583,6 +1583,8 @@ class _Translations$settings$killSwitch$tr extends Translations$settings$killSwi
 	@override String get off => 'Kapalı';
 	@override String get windowsDescription => 'VPN kapalıyken internet yok';
 	@override String get unavailable => 'VPN hizmeti çalışmıyor';
+	@override String get needsRestart => 'VPN hizmetinin yeniden başlatılması gerekiyor';
+	@override String get serviceNotAutomatic => 'VPN hizmeti otomatik olarak başlamıyor';
 	@override late final _Translations$settings$killSwitch$confirm$tr confirm = _Translations$settings$killSwitch$confirm$tr._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$tr launchOff = _Translations$settings$killSwitch$launchOff$tr._(_root);
 	@override String get connectFirst => 'Kill switch açık. Önce bağlanın.';
@@ -3105,6 +3107,8 @@ extension on TranslationsTr {
 			'settings.killSwitch.off' => 'Kapalı',
 			'settings.killSwitch.windowsDescription' => 'VPN kapalıyken internet yok',
 			'settings.killSwitch.unavailable' => 'VPN hizmeti çalışmıyor',
+			'settings.killSwitch.needsRestart' => 'VPN hizmetinin yeniden başlatılması gerekiyor',
+			'settings.killSwitch.serviceNotAutomatic' => 'VPN hizmeti otomatik olarak başlamıyor',
 			'settings.killSwitch.confirm.title' => 'Kill switch açılsın mı?',
 			'settings.killSwitch.confirm.body' => 'Uygulamalar, bağlantıyı kestiğinizde veya yeniden başlattığınızda bile internete yalnızca VPN üzerinden erişir. ${_root.appName} oturum açınca da başlar. Uygulama açılmazsa Başlat menüsünde Kill switch arayın.',
 			'settings.killSwitch.confirm.action' => 'Aç',
