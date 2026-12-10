@@ -91,8 +91,12 @@ service first starts: only SYSTEM and the Administrators reach it, named by well
 since built-in accounts have localised names. Whatever is at that path on install, a folder, a link or
 a file, is renamed aside and deleted, never adopted: its creator may hold a handle that rewrites the
 ACL. The installer takes no directory choice, so the service binary lands in `Program Files`, and it
-stops the app's processes by the path they run from. The uninstaller stops and deletes the service,
-then deletes the home and `HKLM\SOFTWARE\glitch_vpn_core`, where the service publishes its pipe names.
+stops the app's processes by the path they run from. Before the service starts, on a first install
+and on an update, the installer runs `sc sidtype GlitchVpnCore unrestricted` and `sc config
+GlitchVpnCore start= auto depend= BFE`, and logs each result. The service's own SID is in its token
+only after a start with that type, and the kill switch's boot-time filters are handed over from BFE.
+The uninstaller stops and deletes the service, then deletes the home and
+`HKLM\SOFTWARE\glitch_vpn_core`, where the service publishes its pipe names.
 An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll` and
 `glitch_vpn_core_plugin.dll`.
 
