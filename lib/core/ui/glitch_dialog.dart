@@ -51,6 +51,7 @@ class GlitchDialog extends StatelessWidget {
     this.body,
     this.scope,
     this.content,
+    this.head,
     this.tone = GlitchDialogTone.destructive,
     this.desktop = false,
     this.tablet = false,
@@ -87,6 +88,10 @@ class GlitchDialog extends StatelessWidget {
   /// What a dialog carries under its title and [body]: a news dialog's text, or
   /// the address a link warning asks about.
   final Widget? content;
+
+  /// What stands over the icon: the step bars of a confirmation that takes two
+  /// steps, the second replacing the first in the same card (F13 «steps»).
+  final Widget? head;
   final GlitchDialogTone tone;
   final bool desktop;
   final bool tablet;
@@ -127,6 +132,7 @@ class GlitchDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: metrics.spacingMd,
             children: [
+              if (head != null) head!,
               if (icon != null)
                 Align(
                   alignment: Alignment.centerLeft,

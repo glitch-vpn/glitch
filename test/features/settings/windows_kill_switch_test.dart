@@ -1,0 +1,730 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/app/kill_switch_not_kept.dart';
+import 'package:glitch/core/ui/glitch_step_bars.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/vpn/traffic_block.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
+import 'package:glitch/features/settings/application/windows_kill_switch.dart';
+import 'package:glitch/features/settings/presentation/settings_screen.dart';
+import 'package:glitch/features/settings/presentation/windows_kill_switch_row.dart';
+import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_traffic_block_channel.dart';
+
+import '../../support/fixtures.dart';
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.buildSync();
+
+TrafficBlockEvent _event({
+  bool on = false,
+  bool localNetworks = true,
+  String? error,
+  int? awaitingKeep,
+  int? trial,
+  bool notKept = false,
+}) => TrafficBlockEvent(
+  on: on,
+  localNetworks: localNetworks,
+  error: error,
+  awaitingKeep: awaitingKeep,
+  trial: trial,
+  notKept: notKept,
+);
+
+class _Presence implements WindowsServicePresenceSource {
+  _Presence(this.value) : held = null;
+
+  _Presence.held(this.held) : value = WindowsServicePresence.stopped;
+
+  final WindowsServicePresence value;
+  final Completer<WindowsServicePresence>? held;
+
+  @override
+  Future<WindowsServicePresence> read() async => held?.future ?? value;
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  final requests = <String>[];
+  var code = TrafficBlockResult.applied.code;
+  var launches = 0;
+
+  setUp(() {
+    requests.clear();
+    code = TrafficBlockResult.applied.code;
+    launches = 0;
+    GlitchVpnCore.debugTrafficBlockPlatform = () => true;
+    GlitchVpnCore.debugSetTrafficBlock = (json) async {
+      requests.add(json);
+      return code;
+    };
+    VpnTrafficBlockChannel.instance.debugClear();
+  });
+
+  tearDown(() {
+    GlitchVpnCore.debugSetTrafficBlock = null;
+    GlitchVpnCore.debugTrafficBlockPlatform = null;
+    VpnTrafficBlockChannel.instance.debugClear();
+  });
+
+  ProviderContainer container({WindowsServicePresenceSource? presence}) {
+    final box = ProviderContainer(
+      overrides: [
+        windowsServicePresenceProvider.overrideWithValue(
+          presence ?? _Presence(WindowsServicePresence.running),
+        ),
+        killSwitchLaunchAtSignInProvider.overrideWithValue(() async {
+          launches++;
+        }),
+      ],
+    );
+    addTearDown(box.dispose);
+    return box;
+  }
+
+  WindowsKillSwitchState stateOf(ProviderContainer box) =>
+      box.read(windowsKillSwitchProvider);
+
+  group('event 601', () {
+    test('every field is the state, and the service is running', () async {
+      final box = container();
+      box.read(windowsKillSwitchProvider);
+      VpnTrafficBlockChannel.instance.emit(
+        _event(on: true, error: 'filters', awaitingKeep: 15, trial: 4),
+      );
+      await pumpEventQueue();
+
+      expect(
+        stateOf(box),
+        const WindowsKillSwitchState(
+          service: WindowsServicePresence.running,
+          on: true,
+          localNetworks: true,
+          error: 'filters',
+          awaitingKeep: 15,
+          trial: 4,
+          reported: true,
+        ),
+      );
+    });
+
+    test(
+      'a report already held is applied once listeners can see it',
+      () async {
+        VpnTrafficBlockChannel.instance.emit(_event(on: false, notKept: true));
+        final box = container();
+        expect(stateOf(box).notKept, isFalse);
+
+        await pumpEventQueue();
+
+        expect(stateOf(box).notKept, isTrue);
+        expect(stateOf(box).on, isFalse);
+      },
+    );
+
+    test('notKept is this report only', () async {
+      final box = container();
+      box.read(windowsKillSwitchProvider);
+      VpnTrafficBlockChannel.instance.emit(_event(notKept: true));
+      await pumpEventQueue();
+      expect(stateOf(box).notKept, isTrue);
+
+      VpnTrafficBlockChannel.instance.emit(_event(on: false));
+      await pumpEventQueue();
+      expect(stateOf(box).notKept, isFalse);
+    });
+
+    test('the user turning it off is not a revert to announce', () async {
+      final box = container();
+      box.read(windowsKillSwitchProvider);
+      VpnTrafficBlockChannel.instance.emit(
+        _event(on: true, awaitingKeep: 15, trial: 2),
+      );
+      await pumpEventQueue();
+
+      await box.read(windowsKillSwitchProvider.notifier).turnOff();
+      VpnTrafficBlockChannel.instance.emit(_event(notKept: true));
+      await pumpEventQueue();
+
+      expect(stateOf(box).notKept, isFalse);
+      expect(stateOf(box).on, isFalse);
+    });
+
+    test('a later turn-on can be reverted again', () async {
+      final box = container();
+      final notifier = box.read(windowsKillSwitchProvider.notifier);
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await pumpEventQueue();
+      await notifier.turnOff();
+      VpnTrafficBlockChannel.instance.emit(_event(notKept: true));
+      await pumpEventQueue();
+
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      VpnTrafficBlockChannel.instance.emit(_event(notKept: true));
+      await pumpEventQueue();
+
+      expect(stateOf(box).notKept, isTrue);
+    });
+
+    test('a 601 wins over a slower read that says stopped', () async {
+      final gate = Completer<WindowsServicePresence>();
+      final box = container(presence: _Presence.held(gate));
+      box.read(windowsKillSwitchProvider);
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await pumpEventQueue();
+
+      gate.complete(WindowsServicePresence.stopped);
+      await pumpEventQueue();
+
+      expect(stateOf(box).service, WindowsServicePresence.running);
+      expect(stateOf(box).on, isTrue);
+    });
+  });
+
+  group('requests', () {
+    test('turning on asks to be kept and launches at sign-in', () async {
+      final box = container();
+      final answer =
+          await box.read(windowsKillSwitchProvider.notifier).turnOn();
+
+      expect(answer, TrafficBlockAnswer.applied);
+      expect(requests, [
+        '{"on":true,"localNetworks":true,"keepWithinSeconds":15}',
+      ]);
+      expect(launches, 1);
+    });
+
+    test('a refused turn-on does not launch at sign-in', () async {
+      code = TrafficBlockResult.needsRestart.code;
+      final box = container();
+      final answer =
+          await box.read(windowsKillSwitchProvider.notifier).turnOn();
+
+      expect(answer, TrafficBlockAnswer.needsRestart);
+      expect(launches, 0);
+    });
+
+    test('no service leaves the row unavailable and the switch off', () async {
+      code = TrafficBlockResult.noService.code;
+      final box = container();
+      box.read(windowsKillSwitchProvider);
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await pumpEventQueue();
+
+      final answer =
+          await box.read(windowsKillSwitchProvider.notifier).turnOff();
+
+      expect(answer, TrafficBlockAnswer.noService);
+      expect(stateOf(box).service, WindowsServicePresence.stopped);
+      expect(stateOf(box).on, isFalse);
+      expect(stateOf(box).shown, isTrue);
+    });
+
+    test('keep sends the trial the service named', () async {
+      final box = container();
+      box.read(windowsKillSwitchProvider);
+      VpnTrafficBlockChannel.instance.emit(
+        _event(on: true, awaitingKeep: 9, trial: 7),
+      );
+      await pumpEventQueue();
+
+      final answer = await box.read(windowsKillSwitchProvider.notifier).keep();
+
+      expect(answer, TrafficBlockAnswer.applied);
+      expect(requests, [
+        '{"on":true,"localNetworks":true,"keep":true,"trial":7}',
+      ]);
+      expect(launches, 0);
+    });
+
+    test('keep with no trial is refused here', () async {
+      final box = container();
+      final answer = await box.read(windowsKillSwitchProvider.notifier).keep();
+
+      expect(answer, TrafficBlockAnswer.badRequest);
+      expect(requests, isEmpty);
+    });
+
+    test('turning off sends on false and does not launch', () async {
+      final box = container();
+      final answer =
+          await box.read(windowsKillSwitchProvider.notifier).turnOff();
+
+      expect(answer, TrafficBlockAnswer.applied);
+      expect(requests, ['{"on":false,"localNetworks":true}']);
+      expect(launches, 0);
+    });
+
+    test('an installed service that is not running shows the row', () async {
+      final box = container(
+        presence: _Presence(WindowsServicePresence.stopped),
+      );
+      box.read(windowsKillSwitchProvider);
+      await pumpEventQueue();
+
+      expect(stateOf(box).service, WindowsServicePresence.stopped);
+      expect(stateOf(box).shown, isTrue);
+      expect(stateOf(box).on, isFalse);
+    });
+
+    test('a portable copy has no row', () async {
+      final box = container(presence: _Presence(WindowsServicePresence.absent));
+      box.read(windowsKillSwitchProvider);
+      await pumpEventQueue();
+
+      expect(stateOf(box).shown, isFalse);
+    });
+  });
+
+  // The goldens show the row. These pin what a picture cannot: which request
+  // a button sends, and that the switch is 601 rather than the tap.
+  group('row', () {
+    Future<void> pumpRow(
+      WidgetTester tester, {
+      required WindowsServicePresence presence,
+      bool simple = true,
+    }) => pumpScreen(
+      tester,
+      WindowsKillSwitchRow(simple: simple),
+      mode: ShellMode.desktopSimple,
+      overrides: [
+        windowsServicePresenceProvider.overrideWithValue(_Presence(presence)),
+        killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+
+    testWidgets('off names the consequence and opens the confirmation', (
+      tester,
+    ) async {
+      await pumpRow(tester, presence: WindowsServicePresence.running);
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.killSwitch.title), findsOneWidget);
+      expect(
+        find.text(_labels.settings.killSwitch.windowsDescription),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<GlitchToggle>(find.byType(GlitchToggle)).value,
+        isFalse,
+      );
+
+      await tester.tap(find.text(_labels.settings.killSwitch.title));
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_labels.settings.killSwitch.confirm.title),
+        findsOneWidget,
+      );
+      expect(requests, isEmpty);
+    });
+
+    testWidgets('on follows 601 and turns off at once', (tester) async {
+      await pumpRow(tester, presence: WindowsServicePresence.running);
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await pumpFrames(tester);
+
+      expect(
+        tester.widget<GlitchToggle>(find.byType(GlitchToggle)).value,
+        isTrue,
+      );
+
+      await tester.tap(find.text(_labels.settings.killSwitch.title));
+      await pumpFrames(tester);
+
+      expect(requests, ['{"on":false,"localNetworks":true}']);
+      expect(
+        find.text(_labels.settings.killSwitch.confirm.title),
+        findsNothing,
+      );
+    });
+
+    testWidgets('advanced on has no second line', (tester) async {
+      await pumpRow(
+        tester,
+        presence: WindowsServicePresence.running,
+        simple: false,
+      );
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_labels.settings.killSwitch.windowsDescription),
+        findsNothing,
+      );
+      expect(
+        tester.widget<GlitchToggle>(find.byType(GlitchToggle)).value,
+        isTrue,
+      );
+    });
+
+    testWidgets('a stopped service locks the switch off', (tester) async {
+      await pumpRow(tester, presence: WindowsServicePresence.stopped);
+      await pumpFrames(tester);
+
+      final toggle = tester.widget<GlitchToggle>(find.byType(GlitchToggle));
+      expect(toggle.value, isFalse);
+      expect(toggle.enabled, isFalse);
+      expect(
+        find.text(_labels.settings.killSwitch.unavailable),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(_labels.settings.killSwitch.title));
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_labels.settings.killSwitch.confirm.title),
+        findsNothing,
+      );
+      expect(requests, isEmpty);
+    });
+
+    testWidgets('a portable copy draws no row', (tester) async {
+      await pumpRow(tester, presence: WindowsServicePresence.absent);
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.killSwitch.title), findsNothing);
+      expect(find.byType(GlitchToggle), findsNothing);
+    });
+  });
+
+  group('dialog', () {
+    Future<void> open(WidgetTester tester) async {
+      await pumpScreen(
+        tester,
+        const WindowsKillSwitchRow(simple: true),
+        mode: ShellMode.desktopSimple,
+        overrides: [
+          windowsServicePresenceProvider.overrideWithValue(
+            _Presence(WindowsServicePresence.running),
+          ),
+          killSwitchLaunchAtSignInProvider.overrideWithValue(() async {
+            launches++;
+          }),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.title));
+      await pumpFrames(tester);
+    }
+
+    Future<void> hold(WidgetTester tester) async {
+      VpnTrafficBlockChannel.instance.emit(
+        _event(on: true, awaitingKeep: 15, trial: 3),
+      );
+      await pumpFrames(tester);
+    }
+
+    testWidgets('Turn on sends the keep window and the card becomes the keep', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(
+        find.text(_labels.settings.killSwitch.confirm.body),
+        findsOneWidget,
+      );
+      final first = tester.widget<GlitchStepBars>(find.byType(GlitchStepBars));
+      expect(first.step, 1);
+      expect(
+        first.semanticLabel,
+        _labels.settings.routing.wizard.step(step: 1, steps: 2),
+      );
+
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await pumpFrames(tester);
+      expect(requests, [
+        '{"on":true,"localNetworks":true,"keepWithinSeconds":15}',
+      ]);
+      expect(launches, 1);
+      expect(
+        find.text(_labels.settings.killSwitch.confirm.title),
+        findsOneWidget,
+      );
+
+      await hold(tester);
+
+      expect(find.text(_labels.settings.killSwitch.keep.title), findsOneWidget);
+      expect(find.textContaining('15'), findsWidgets);
+      final second = tester.widget<GlitchStepBars>(find.byType(GlitchStepBars));
+      expect(second.step, 2);
+      expect(
+        second.semanticLabel,
+        _labels.settings.routing.wizard.step(step: 2, steps: 2),
+      );
+      final turnOff = tester.element(
+        find.text(_labels.settings.killSwitch.keep.turnOff),
+      );
+      expect(Focus.of(turnOff).hasFocus, isTrue);
+    });
+
+    testWidgets('the count steps once a second with no other motion', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await hold(tester);
+
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.textContaining('14'), findsWidgets);
+      expect(find.textContaining('15'), findsNothing);
+    });
+
+    testWidgets('Keep sends the trial', (tester) async {
+      await open(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await hold(tester);
+      requests.clear();
+
+      await tester.tap(find.text(_labels.settings.killSwitch.keep.keep));
+      await pumpFrames(tester);
+
+      expect(requests, [
+        '{"on":true,"localNetworks":true,"keep":true,"trial":3}',
+      ]);
+      expect(find.text(_labels.settings.killSwitch.keep.title), findsNothing);
+    });
+
+    testWidgets('Turn off sends on false', (tester) async {
+      await open(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await hold(tester);
+      requests.clear();
+
+      await tester.tap(find.text(_labels.settings.killSwitch.keep.turnOff));
+      await pumpFrames(tester);
+
+      expect(requests, ['{"on":false,"localNetworks":true}']);
+      expect(find.text(_labels.settings.killSwitch.keep.title), findsNothing);
+    });
+
+    testWidgets('Esc on the keep turns it off', (tester) async {
+      await open(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await hold(tester);
+      requests.clear();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+
+      expect(requests, ['{"on":false,"localNetworks":true}']);
+    });
+
+    testWidgets('Cancel on the first step sends nothing', (tester) async {
+      await open(tester);
+      await tester.tap(find.text(_labels.common.cancel));
+      await pumpFrames(tester);
+
+      expect(requests, isEmpty);
+      expect(
+        find.text(_labels.settings.killSwitch.confirm.title),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a keep the service ends closes without a second turn-off', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await hold(tester);
+      requests.clear();
+
+      VpnTrafficBlockChannel.instance.emit(_event(notKept: true));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.killSwitch.keep.title), findsNothing);
+      expect(requests, isEmpty);
+    });
+
+    for (final (result, message) in <(TrafficBlockResult, String)>[
+      (
+        TrafficBlockResult.needsRestart,
+        _labels.settings.killSwitch.needsRestart,
+      ),
+      (
+        TrafficBlockResult.notAutomatic,
+        _labels.settings.killSwitch.serviceNotAutomatic,
+      ),
+      (TrafficBlockResult.failed, _labels.storeFailure.notSaved),
+      (TrafficBlockResult.badRequest, _labels.storeFailure.notSaved),
+      (TrafficBlockResult.unsupported, _labels.storeFailure.notSaved),
+    ]) {
+      testWidgets('${result.name} toasts and closes', (tester) async {
+        code = result.code;
+        await open(tester);
+        await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+        await pumpFrames(tester);
+
+        expect(find.text(message), findsOneWidget);
+        expect(
+          find.text(_labels.settings.killSwitch.confirm.title),
+          findsNothing,
+        );
+        expect(launches, 0);
+      });
+    }
+
+    testWidgets('no service toasts nothing and the switch stays off', (
+      tester,
+    ) async {
+      code = TrafficBlockResult.noService.code;
+      await open(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.killSwitch.needsRestart), findsNothing);
+      expect(find.text(_labels.storeFailure.notSaved), findsNothing);
+      expect(
+        find.text(_labels.settings.killSwitch.confirm.title),
+        findsNothing,
+      );
+      expect(
+        tester.widget<GlitchToggle>(find.byType(GlitchToggle)).value,
+        isFalse,
+      );
+      expect(
+        find.text(_labels.settings.killSwitch.unavailable),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('not kept', () {
+    testWidgets('the toast is the one report, including one already held', (
+      tester,
+    ) async {
+      VpnTrafficBlockChannel.instance.emit(_event(notKept: true));
+      await pumpScreen(
+        tester,
+        const KillSwitchNotKeptListener(child: SizedBox.shrink()),
+        mode: ShellMode.desktopSimple,
+        overrides: [
+          windowsServicePresenceProvider.overrideWithValue(
+            _Presence(WindowsServicePresence.absent),
+          ),
+          killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.killSwitch.notKept), findsOneWidget);
+    });
+
+    testWidgets('turning off does not toast', (tester) async {
+      await pumpScreen(
+        tester,
+        const KillSwitchNotKeptListener(
+          child: WindowsKillSwitchRow(simple: true),
+        ),
+        mode: ShellMode.desktopSimple,
+        overrides: [
+          windowsServicePresenceProvider.overrideWithValue(
+            _Presence(WindowsServicePresence.running),
+          ),
+          killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.title));
+      VpnTrafficBlockChannel.instance.emit(_event(notKept: true));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.killSwitch.notKept), findsNothing);
+    });
+  });
+
+  group('settings tab', () {
+    late AppDatabase db;
+
+    setUp(() => db = AppDatabase.inMemory());
+    tearDown(() => db.close());
+
+    Future<void> pumpSettings(WidgetTester tester, {required bool advanced}) =>
+        pumpScreen(
+          tester,
+          const SettingsScreen(),
+          mode: advanced ? ShellMode.desktopAdvanced : ShellMode.desktopSimple,
+          overrides: [
+            subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+            configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
+            preferencesProvider.overrideWith(
+              (ref) => Stream.value(preferences(desktopAdvanced: advanced)),
+            ),
+            appDatabaseProvider.overrideWithValue(db),
+            settingsRepositoryProvider.overrideWithValue(
+              SettingsRepository(db),
+            ),
+            availableEnginesProvider.overrideWith(
+              (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+            ),
+            windowsServicePresenceProvider.overrideWithValue(
+              _Presence(WindowsServicePresence.running),
+            ),
+            killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+          ],
+          settle: false,
+          tickersEnabled: true,
+        );
+
+    testWidgets('simple gains Connection when the service is installed', (
+      tester,
+    ) async {
+      await pumpSettings(tester, advanced: false);
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.tab.connection), findsOneWidget);
+      await tester.tap(find.text(_labels.settings.tab.connection));
+      await pumpFrames(tester);
+      expect(
+        find.text(_labels.settings.killSwitch.windowsDescription),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('advanced puts the switch first, with no second line', (
+      tester,
+    ) async {
+      await pumpSettings(tester, advanced: true);
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.settings.tab.connection));
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_labels.settings.killSwitch.windowsDescription),
+        findsNothing,
+      );
+      final kill = tester.getTopLeft(
+        find.text(_labels.settings.killSwitch.title),
+      );
+      final hwid = tester.getTopLeft(find.text(_labels.settings.hwid.title));
+      expect(kill.dy, lessThan(hwid.dy));
+    });
+  });
+}

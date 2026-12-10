@@ -338,7 +338,7 @@ Already there, and not to be rebuilt: the app listing on Android (`appsListing`,
 installed (`appsInstalled`) and a package's label (`appsLabel`, one `getApplicationInfo` per package, not the listing) and on
 Windows (`listInstalledApps`, `pickExecutable`, `appIcons`), `measurePings`, the inspector and the log
 verbosity, `splitTunnelingType` / `splitTunnelingApps`, the `routing:` and `dns:` parameters of
-`connect()`, and state replay on reattach. Nothing is needed from it for the HWID, which is made
+`connect()`, state replay on reattach, and the Windows traffic block (`setTrafficBlock`, event 601). Nothing is needed from it for the HWID, which is made
 app-side.
 
 Not done by the plugin, by decision: any geo download, revalidation or trimming (that is
@@ -737,6 +737,16 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - Nothing leaves the device until the user saves or shares the file. When the provider set a
   `support-url`, the last step offers «Open provider support», a browser link on a tap.
 
+### The Windows kill switch
+
+The block is the service's, applied at once and kept across disconnect, quit and reboot. `VpnService.setTrafficBlock`
+is the only call, and event 601 is the only state: `WindowsKillSwitch` (`lib/features/settings/application/windows_kill_switch.dart`)
+holds on, the keep it is waiting for (the trial and the seconds left) and whether the service is there.
+The row and the dialog read that. A turn-on asks to be kept within 15 seconds; Keep sends that trial back;
+Turn off sends `on: false`. `needsRestart` and `notAutomatic` install nothing. Where the service is not
+installed the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy has no service,
+so it can neither hold the block nor undo it.
+
 ### The Windows hotspot
 
 Windows only; Android and the other platforms see no hotspot. `HotspotService`
@@ -786,6 +796,9 @@ Areas: `docs/map/areas/vpn.yaml`.
 
 ### Where it is
 
+- `lib/data/vpn/traffic_block.dart` — `TrafficBlockReport` and `TrafficBlockAnswer`, event 601 and
+  `setTrafficBlock`'s answer as the app holds them. `lib/data/vpn/windows_service_presence.dart` reads
+  whether `GlitchVpnCore` is installed and running.
 - `lib/data/vpn/vpn_service.dart` — `VpnService`: `initialize`, `connect`, `disconnect`,
   `availableEngines`, `checkLinks`, `ensureLinkVerdicts`, `measurePings`, `updateNotificationTexts`,
   `registerSystemStartHandler`; the one class that holds `GlitchVpnCore`. It registers no

@@ -2528,6 +2528,20 @@
         "light": "test/golden/goldens/settings_advanced_light.png"
       }
     },
+    "NP39": {
+      "status": "built test/golden/goldens/settings_windows_kill_switch_on_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_windows_kill_switch_on_advanced_dark.png",
+        "light": "test/golden/goldens/settings_windows_kill_switch_on_advanced_light.png"
+      }
+    },
+    "NP42": {
+      "status": "built test/golden/goldens/settings_windows_kill_switch_not_kept_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_windows_kill_switch_not_kept_advanced_dark.png",
+        "light": "test/golden/goldens/settings_windows_kill_switch_not_kept_advanced_light.png"
+      }
+    },
     "NP5": {
       "status": "built test/golden/goldens/process_picker_installed_advanced_dark.png",
       "images": {
@@ -2617,6 +2631,34 @@
       "images": {
         "dark": "test/golden/goldens/settings_windows_tray_simple_dark.png",
         "light": "test/golden/goldens/settings_windows_tray_simple_light.png"
+      }
+    },
+    "NS24": {
+      "status": "built test/golden/goldens/settings_windows_kill_switch_off_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_windows_kill_switch_off_simple_dark.png",
+        "light": "test/golden/goldens/settings_windows_kill_switch_off_simple_light.png"
+      }
+    },
+    "NS25": {
+      "status": "built test/golden/goldens/settings_windows_kill_switch_on_dialog_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_windows_kill_switch_on_dialog_simple_dark.png",
+        "light": "test/golden/goldens/settings_windows_kill_switch_on_dialog_simple_light.png"
+      }
+    },
+    "NS28": {
+      "status": "built test/golden/goldens/settings_windows_kill_switch_keep_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_windows_kill_switch_keep_simple_dark.png",
+        "light": "test/golden/goldens/settings_windows_kill_switch_keep_simple_light.png"
+      }
+    },
+    "NS29": {
+      "status": "built test/golden/goldens/settings_windows_kill_switch_not_kept_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_windows_kill_switch_not_kept_simple_dark.png",
+        "light": "test/golden/goldens/settings_windows_kill_switch_not_kept_simple_light.png"
       }
     },
     "NS3": {

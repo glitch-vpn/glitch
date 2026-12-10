@@ -22,6 +22,7 @@ import 'background_refresh_host.dart';
 import 'first_run/first_run_gate.dart';
 import 'home_shell.dart';
 import 'hotspot_lifecycle.dart';
+import 'kill_switch_not_kept.dart';
 import 'os_link_listener.dart';
 import 'route_observer.dart';
 import 'refresh_lifecycle.dart';
@@ -115,7 +116,9 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
                         ),
                     home: const OsLinkListener(
                       child: UpdateRouteResetListener(
-                        child: FirstRunGate(child: HomeShell()),
+                        child: KillSwitchNotKeptListener(
+                          child: FirstRunGate(child: HomeShell()),
+                        ),
                       ),
                     ),
                   ),

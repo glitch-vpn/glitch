@@ -114,9 +114,10 @@ components and the containers, and this file does not repeat them.
 ### The Wi-Fi hotspot
 
 - Windows only, on the desktop shells (K37, flow H); the phone, the tablet and the television draw nothing, and
-  `HotspotService.isSupportedPlatform` is the one test for it. The switch is the first row of Settings ›
-  Connection (`HotspotSwitchRow`); simple's Connection tab holds that block alone, advanced puts it 24 above its
-  own, until the connection modes (B-0030) give it the mode block to be the last row of.
+  `HotspotService.isSupportedPlatform` is the one test for it. The switch is a block of Settings ›
+  Connection (`HotspotSwitchRow`). Simple's Connection tab holds that block, and the kill switch's block
+  under it where the service is installed; advanced puts the hotspot block 24 above its own. The connection
+  modes (B-0030) are not drawn, so neither block sits under a mode row yet.
 - While the switch is on and the system can host a hotspot, `hotspotShownProvider` adds `ShellDestination.hotspot`
   to the desktop rail before Settings (`ShellDestination.of(mode, hotspotShown:)`); a failed start keeps the item,
   since the screen says why, and the phone's and the television's bars never take it.
@@ -551,7 +552,8 @@ components and the containers, and this file does not repeat them.
   at the frame of the style and the empty Home (`EmptyState`) follows it. Home with Play holds under either usage mode.
   The usage mode (`desktopAdvanced` in the preferences) changes no layout: it reveals the advanced settings,
   sets the depth of Routing and DNS (`routingDepthOf`) and adds the desktop Settings page's Connection tab,
-  which follows the mode, not the shell. A shell mode's name is the shell's, not the mode's.
+  which follows the mode, not the shell, and also appears where Windows has a hotspot or the kill switch's
+  service is installed. A shell mode's name is the shell's, not the mode's.
 - Simple keeps a one-line `bottom-status-bar`, and none is drawn without a subscription; advanced
   replaces it with inline tables and panels. Logs and the Routing Inspector are on the Info destination
   on every shell.
@@ -741,7 +743,8 @@ components and the containers, and this file does not repeat them.
 
 ### Settings in two depths
 
-- The page is K13: on the desktop a `GlitchTabStrip` over one column — General, Connection (advanced only),
+- The page is K13: on the desktop a `GlitchTabStrip` over one column — General, Connection (advanced, or
+  where Windows has a hotspot or the kill switch's service),
   Routing, About, which shows its icons alone (the label a tooltip and semantic label) when the labels do not fit whole, as with a drawer open on the simple desktop; DNS is part of Routing, not a tab — and on the phone a home of F19 blocks with Routing as a
   screen of its own, drawn in place under the bottom navigation with its own ← header (`PhoneSettings`). The usage mode is
   the Advanced settings switch (`AdvancedSettingsRow`, K43): the phone's and the tablet's General block (`GeneralBlock`)

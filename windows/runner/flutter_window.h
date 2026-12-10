@@ -52,6 +52,12 @@ class FlutterWindow : public Win32Window {
       device_channel_;
   // The last value pushed or answered, so only a change is pushed.
   bool animations_disabled_ = false;
+
+  // Whether the GlitchVpnCore service is installed and running:
+  // `io.github.glitchvpn/vpn_service`, named also in
+  // lib/data/vpn/windows_service_presence.dart.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      service_channel_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_
