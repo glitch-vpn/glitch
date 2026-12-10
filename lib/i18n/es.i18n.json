@@ -1091,6 +1091,7 @@
     "band24": "2,4 GHz",
     "band5": "5 GHz",
     "blockWithoutVpn": "Bloquear conexiones sin VPN",
+    "blockLockedByKillSwitch": "Kill switch activado",
     "devices": "Dispositivos",
     "deviceCount": "$count de $max",
     "noDevices": "Ningún dispositivo conectado",

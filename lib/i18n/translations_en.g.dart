@@ -1446,6 +1446,9 @@ class Translations$hotspot$en {
 	/// en: 'Block connections without VPN'
 	String get blockWithoutVpn => 'Block connections without VPN';
 
+	/// en: 'Kill switch is on'
+	String get blockLockedByKillSwitch => 'Kill switch is on';
+
 	/// en: 'Devices'
 	String get devices => 'Devices';
 
@@ -5030,6 +5033,7 @@ extension on Translations {
 			'hotspot.band24' => '2.4 GHz',
 			'hotspot.band5' => '5 GHz',
 			'hotspot.blockWithoutVpn' => 'Block connections without VPN',
+			'hotspot.blockLockedByKillSwitch' => 'Kill switch is on',
 			'hotspot.devices' => 'Devices',
 			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} of ${max}',
 			'hotspot.noDevices' => 'No devices connected',

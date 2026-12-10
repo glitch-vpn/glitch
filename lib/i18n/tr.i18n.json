@@ -1072,6 +1072,7 @@
     "band24": "2,4 GHz",
     "band5": "5 GHz",
     "blockWithoutVpn": "VPN olmadan bağlantıları engelle",
+    "blockLockedByKillSwitch": "Kill switch açık",
     "devices": "Cihazlar",
     "deviceCount": "$count / $max",
     "noDevices": "Bağlı cihaz yok",

@@ -810,6 +810,7 @@ class _Translations$hotspot$es extends Translations$hotspot$en {
 	@override String get band24 => '2,4 GHz';
 	@override String get band5 => '5 GHz';
 	@override String get blockWithoutVpn => 'Bloquear conexiones sin VPN';
+	@override String get blockLockedByKillSwitch => 'Kill switch activado';
 	@override String get devices => 'Dispositivos';
 	@override String deviceCount({required Object count, required Object max}) => '${count} de ${max}';
 	@override String get noDevices => 'Ningún dispositivo conectado';
@@ -3287,6 +3288,7 @@ extension on TranslationsEs {
 			'hotspot.band24' => '2,4 GHz',
 			'hotspot.band5' => '5 GHz',
 			'hotspot.blockWithoutVpn' => 'Bloquear conexiones sin VPN',
+			'hotspot.blockLockedByKillSwitch' => 'Kill switch activado',
 			'hotspot.devices' => 'Dispositivos',
 			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} de ${max}',
 			'hotspot.noDevices' => 'Ningún dispositivo conectado',
