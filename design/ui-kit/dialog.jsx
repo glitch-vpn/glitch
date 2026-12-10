@@ -164,6 +164,12 @@ UIKIT.cards.F13 = () => (
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>On every shell the address wraps by token — 1 line, 2, then 2.5 lines with a scroll downward and a 4 divider thumb. The address scrolls, not the dialog.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Open is F1 secondary, like Update on the news: it leaves the app and is no heavier than “Cancel”. http — the unencrypted mark K8 after the host. TV is not a dialog: its own screen with a QR (K48).</span>
             </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>steps</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A confirmation that takes two steps (proposal B-0701, Cross-platform K15): the step indicator stands over the icon, the first run’s (K44) — one 4 bar per step, gap 8, sharing the width, the steps reached in accent-green, the rest surface3.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>The second step replaces the first in the same card, never a dialog over a dialog: the bars fill, the title, body and buttons change, the card stays centred.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A keep (a change that undoes itself unless kept, as Windows asks after a display change): the title asks to keep it, the body counts the seconds down in words, the number in fg with tabular figures, once a second with no motion, so Reduce motion draws it as it is. Cancel’s place holds the undo («Turn off»), the verb is «Keep»; Esc and the focus’s Enter undo, and the time running out undoes too.</span>
+            </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>actions</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Two buttons of equal width: “Cancel” on the left, the verb on the right — on every OS; the verb is danger, and on a neutral dialog it is primary; a verb that leaves the app (news, an outbound link) is secondary. No third button and no ×.</span>
@@ -485,6 +491,57 @@ UIKIT.cards.F13 = () => (
             </div>
           </div>
           <span style={{ position: 'absolute', left: 16, top: 16, font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>1 : 1 · 358</span>
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Two steps, the second a keep with a countdown · Cross-platform K15, NS25 and NS28 · proposal B-0701</span>
+        <div style={{ position: 'relative', width: 928, height: 440, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32 }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'var(--overlay)' }} />
+          <div style={{ position: 'relative' }}>
+            <div style={{ width: 400, borderRadius: 16, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'left' }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ width: 'auto', height: 4, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0', flex: '1 1 0' }} />
+                <div style={{ width: 'auto', height: 4, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0', flex: '1 1 0' }} />
+              </div>
+              <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <glitch-icon name="block" size="24" style={{ color: 'var(--fg)' }} />
+              </div>
+              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Turn on kill switch?</span>
+              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Apps reach the internet only through the VPN, even after you disconnect or restart. Glitch also launches at sign-in. If the app does not open, search the Start menu for Kill switch.</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div style={{ borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2 }}>
+                  <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
+                </div>
+                <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'var(--bg)', boxShadow: '3px 3px 0 0 var(--accent-green),0 -3px 0 0 var(--accent-blue),-3px 0 0 0 var(--accent-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Turn on</div>
+              </div>
+            </div>
+          </div>
+          <div style={{ position: 'relative' }}>
+            <div style={{ width: 400, borderRadius: 16, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'left' }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ width: 'auto', height: 4, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0', flex: '1 1 0' }} />
+                <div style={{ width: 'auto', height: 4, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0', flex: '1 1 0' }} />
+              </div>
+              <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <glitch-icon name="block" size="24" style={{ color: 'var(--fg)' }} />
+              </div>
+              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Keep kill switch on?</span>
+              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>
+                {'Turns off in '}
+                <span style={{ color: 'var(--fg)', fontVariantNumeric: 'tabular-nums' }}>12 seconds</span>
+                {' unless you keep it.'}
+              </span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div style={{ borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2 }}>
+                  <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Turn off</div>
+                </div>
+                <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'var(--bg)', boxShadow: '3px 3px 0 0 var(--accent-green),0 -3px 0 0 var(--accent-blue),-3px 0 0 0 var(--accent-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Keep</div>
+              </div>
+            </div>
+          </div>
+          <span style={{ position: 'absolute', left: 16, top: 16, font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>1 : 1 · 400</span>
         </div>
       </div>
     </div>

@@ -301,7 +301,9 @@ const DIALOG_TONE = {
 // 'disabled' holds the verb while what it started runs in the content (K47's download, approved 2026-12-04, B-0149).
 // `address`: the scope of a link about to open, AddressScope's props (K48), in the place of `scope`; its verb opens the
 // browser, a way out of the app as the news's is, and is F1 secondary too (approved 2026-12-04 B-0651).
-function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, verbState = 'calm', tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, children }) {
+// `head` stands over the icon: the step indicator (K16's StepSegments, the first run's) of a confirmation that takes two
+// steps, the second replacing the first in the same card (F13 «steps», proposal B-0701).
+function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, verbState = 'calm', tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, head, children }) {
   const look = DIALOG_TONE[tone];
   const Verb = news || address ? BtnSecondary : look.Verb;
   return (
@@ -334,6 +336,7 @@ function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, ve
           color: 'var(--fg)',
         }}
       >
+        {head}
         {icon && (
           <div style={{ width: 40, height: 40, borderRadius: 8, background: look.plate, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={icon} size={24} color={look.ink} />

@@ -111,6 +111,33 @@ def release_specimen():
     return section('News with an outbound link · Cross-platform K47, a new version and a security fix · approved 2026-12-04 B-0149', stage)
 
 
+# A confirmation that takes two steps (Cross-platform K15, B-0701): the step indicator over the icon, as the first run
+# draws it (K44) — 4 bars, gap 8, sharing the width, the steps reached in accent-green; the second step replaces the
+# first in the same card, and a step that asks for a keep counts down in its body.
+def steps_head(step, steps=2):
+    bars = ''.join(bar('auto', 4, 'var(--accent-green)' if i < step else 'var(--surface3)', 'flex:1 1 0;') for i in range(steps))
+    return f'<div style="display:flex;gap:8px;">{bars}</div>'
+
+
+KILL_SWITCH_ON = ('block', 'Turn on kill switch?',
+                  'Apps reach the internet only through the VPN, even after you disconnect or restart. Glitch also launches at sign-in. If the app does not open, search the Start menu for Kill switch.',
+                  'Cancel', 'Turn on')
+KILL_SWITCH_KEEP = ('block', 'Keep kill switch on?',
+                    f'Turns off in <span style="color:var(--fg);font-variant-numeric:tabular-nums;">12 seconds</span> unless you keep it.',
+                    'Turn off', 'Keep')
+
+
+def steps_specimen():
+    first = dialog_card(*KILL_SWITCH_ON, verb_kind='primary', width='400px', tone='neutral', button_height=DESK_CONTROL, head=steps_head(1))
+    second = dialog_card(*KILL_SWITCH_KEEP, verb_kind='primary', width='400px', tone='neutral', button_height=DESK_CONTROL, head=steps_head(2))
+    stage = (f'<div style="position:relative;width:928px;height:440px;border-radius:8px;background:var(--bg);overflow:hidden;'
+             f'display:flex;align-items:center;justify-content:center;gap:32px;">'
+             f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{first}</div>'
+             f'<div style="position:relative;">{second}</div>'
+             f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 400</span></div>')
+    return section('Two steps, the second a keep with a countdown · Cross-platform K15, NS25 and NS28 · proposal B-0701', stage)
+
+
 def constraints():
     table = ctable([
         ('when', ['Destructive: an irreversible action, or losing work already done — icon accent-pink on accent-bg-pink, the verb is a danger button.',
@@ -129,6 +156,9 @@ def constraints():
         ('address', ['An outbound link (approved 2026-12-04 B-0651, Cross-platform K48): a neutral “Open this link?” before opening a link from a provider’s text — icon arrow_outward; the scope is the host on its own line, row-title fg, wrapping on the dots and never cut, with the full address in code-s strong-muted under it.',
                      'On every shell the address wraps by token — 1 line, 2, then 2.5 lines with a scroll downward and a 4 divider thumb. The address scrolls, not the dialog.',
                      'Open is F1 secondary, like Update on the news: it leaves the app and is no heavier than “Cancel”. http — the unencrypted mark K8 after the host. TV is not a dialog: its own screen with a QR (K48).']),
+        ('steps', ['A confirmation that takes two steps (proposal B-0701, Cross-platform K15): the step indicator stands over the icon, the first run’s (K44) — one 4 bar per step, gap 8, sharing the width, the steps reached in accent-green, the rest surface3.',
+                   'The second step replaces the first in the same card, never a dialog over a dialog: the bars fill, the title, body and buttons change, the card stays centred.',
+                   'A keep (a change that undoes itself unless kept, as Windows asks after a display change): the title asks to keep it, the body counts the seconds down in words, the number in fg with tabular figures, once a second with no motion, so Reduce motion draws it as it is. Cancel’s place holds the undo («Turn off»), the verb is «Keep»; Esc and the focus’s Enter undo, and the time running out undoes too.']),
         ('actions', ['Two buttons of equal width: “Cancel” on the left, the verb on the right — on every OS; the verb is danger, and on a neutral dialog it is primary; a verb that leaves the app (news, an outbound link) is secondary. No third button and no ×.']),
         ('dismiss', ['“Cancel”, Esc, system back. A tap on the scrim does nothing.']),
         ('focus', ['On “Cancel”: Enter presses Cancel. Tab and the arrows stay inside the dialog.']),
@@ -228,6 +258,7 @@ def build():
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{mid}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{neutral_specimen()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{release_specimen()}</div>'
+            + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{steps_specimen()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>')
     return card(1240, body)
