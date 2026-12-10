@@ -24,7 +24,19 @@ const autostartLabels = {
   TV161: 'TV — the update screen, Install, the tunnel up, on and everything granted: it reconnects by itself',
 };
 
-const autostartFrame = (id) => ({ id, label: autostartLabels[id], status: 'approved 2026-12-07 B-0672' });
+// Status by frame id (design/cross-platform/README.md, *Status*). GM2, GM3 and
+// GB1 carry the head-row approval. Every other frame carries the switch's.
+const autostartStatus = {
+  GM2: 'approved 2026-12-10 B-0151',
+  GM3: 'approved 2026-12-10 B-0151',
+  GB1: 'approved 2026-12-10 B-0151',
+};
+
+const autostartFrame = (id) => ({
+  id,
+  label: autostartLabels[id],
+  status: autostartStatus[id] || 'approved 2026-12-07 B-0672',
+});
 
 XP.flows.G = {
   id: 'G',
