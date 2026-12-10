@@ -151,4 +151,12 @@ life cycle (the riskiest path, so a plan from the code first), the service's own
 interface, a walk with a real server in the machine. Known gaps, for a later card: routes more specific than /1 that a
 DHCP server pushes (option 121), and WSL's mirrored networking.
 
+## Decision, 2026-12-10 (q179)
+While the switch is on, hotspot guests also go out only through the VPN: their traffic is forwarded like WSL's and
+falls into the «Glitch Kill Switch» sink while the VPN is off. The hotspot's «direct» choice (K37) shows unavailable,
+with the reason, while the switch is on. The private ranges stay out of the sink (K15), for WSL too.
+Weighed: right; one rule for everything that leaves the PC is what the turn-on dialog promises (NS25), and Windows
+offers no simple per-adapter route that would let guests out past the sink. What it changes: K37 gets a drawn state
+and a string; the app greys the choice from the switch's state (B-0187); nothing more in the core.
+
 The walk runs in the Windows virtual machine of B-0697, never on the host.
