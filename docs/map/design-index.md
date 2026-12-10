@@ -2122,15 +2122,15 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/F8-notifications.jsx`
 
-- `ToastTimer` :34 — used by K15, K16, K19, K26, K35, K46, K50, SS35, SS38, SP27, SM52, NS29 and 25 more (7 cards, 30 frames)
-- `Toast` :42 — used by K15, K16, K19, K26, K35, K50, SS35, SS38, SP27, SM52, NS29, NS26 and 20 more (6 cards, 26 frames)
-- `ToastStack` :75 — used by no card or frame
-- `InboxPart` :135 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
-- `InboxText` :149 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
-- `LinkPeek` :170 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
-- `PeekLayer` :197 — The bubble placed over the card's link marked `peek`: measured once the text is laid out, the TV's zoom divided out. — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
-- `InboxCard` :237 — F8's inbox card. — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
-- `PushToast` :292 — used by K46, US11, UM15, UM16, TV133
+- `ToastTimer` :36 — used by K15, K16, K19, K26, K35, K46, K50, SS35, SS38, SP27, SM52, NS29 and 25 more (7 cards, 30 frames)
+- `Toast` :44 — used by K15, K16, K19, K26, K35, K50, SS35, SS38, SP27, SM52, NS29, NS26 and 20 more (6 cards, 26 frames)
+- `ToastStack` :77 — used by no card or frame
+- `InboxPart` :137 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
+- `InboxText` :151 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
+- `LinkPeek` :172 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
+- `PeekLayer` :199 — The bubble placed over the card's link marked `peek`: measured once the text is laid out, the TV's zoom divided out. — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
+- `InboxCard` :239 — F8's inbox card. — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
+- `PushToast` :294 — used by K46, US11, UM15, UM16, TV133
 
 ### `design/cross-platform/system/add-shared.jsx`
 
