@@ -4,7 +4,7 @@ Domain: vpn, platform
 Kind: idea
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
-Related: B-0186, B-0187, B-0188, B-0697
+Related: B-0186, B-0187, B-0188, B-0697, B-0701
 Milestone: B-0068 (M2)
 Depends on: nothing
 Size: L
@@ -93,5 +93,34 @@ All eight recommendations accepted, with these additions:
   not hide by itself says to turn the kill switch off to sign in, with an action that opens the setting focused. Open
   for the plan: Windows' own detection (NCSI) is blocked by the switch, so detection may need a probe from the service
   outside the tunnel — new traffic under AGENTS.md's hard rules, to be put to the person before it is built.
+
+
+## Decision, 2026-12-10 (q169)
+The block also covers traffic Windows forwards for WSL2, Docker Desktop and Hyper-V's virtual machines through NAT:
+the ALE filters see only the PC's own connections, so with the switch on and the VPN off that traffic left outside the
+tunnel. Close it in this card, before the release: filters at the IP-forward layers, in the same provider and sublayer,
+persistent and boot-time, that let forwarded traffic out only through the tunnel, to the LAN when local networks are
+allowed, and for hotspot guests as their toggle (K37) says. The person, as a WSL user, expects the switch to keep it in;
+the extra core round is fine because nothing is released before the walk proves it.
+Weighed: right; the turn-on dialog (NS25) promises that apps reach the internet only through the VPN, and to the user
+WSL, Docker and virtual machines are apps on the PC; the people this client draws are the ones most likely to run
+them. wireguard-windows filters the same ALE layers and leaves this gap, so it is not common practice, but it is a
+hole in what this switch promises. What it changes: a core round after the fourth, and a walk in B-0697's machine with
+nested virtualization and WSL2 inside it, measuring forwarded traffic before and after; WSL2's mirrored networking
+uses the PC's own stack and is covered by the ALE filters already.
+
+## Walk, 2026-12-10 (core 103b6e4, B-0697's machine)
+The service built from `103b6e4` with mingw, installed as the installer does today (`start= auto`, LocalSystem), in a
+Windows 11 Enterprise evaluation machine; requests sent as the app's DLL sends them, from a probe test.
+- The elevated WFP test (`-tags wfpblock`) passes and leaves nothing behind.
+- After `sc sidtype unrestricted` with no restart, a turn-on answers 5 («the service needs a restart») and installs
+  nothing; after a restart, 0: no TCP, no DNS, no HTTP, the gateway silent, 46 filters (23 persistent, 23 boot-time).
+- The block holds while the service is stopped, after it starts again, and after a reboot (17 s and a minute after
+  boot).
+- From the console user unelevated (medium integrity, Administrators deny-only), turning local networks on answers 0
+  and the gateway answers while the internet stays blocked: the pipe admits the served user.
+- A request with no `on` (`{"localNetworks":false}`) removed the block: the fourth round's finding 4.
+- With the service set to manual start, after a reboot all 23 persistent filters were `FWPM_FILTER_FLAG_DISABLED`, the
+  service stopped and the internet open: the fourth round's finding 1.
 
 The walk runs in the Windows virtual machine of B-0697, never on the host.
