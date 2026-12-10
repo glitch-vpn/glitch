@@ -43,26 +43,20 @@ void main() {
       final preferences = await repository.read();
 
       expect(preferences.firstRunDone, isFalse);
-      expect(preferences.vpnConsentGranted, isFalse);
       expect(preferences.notificationRationaleShownCount, 0);
       expect(preferences.notificationRationaleDeclined, isFalse);
     },
   );
 
-  test(
-    'remembers the first run is done, the consent and the refusal',
-    () async {
-      await repository.markFirstRunDone();
-      await repository.markVpnConsentGranted();
-      await repository.declineNotificationRationale();
+  test('remembers the first run is done and the refusal', () async {
+    await repository.markFirstRunDone();
+    await repository.declineNotificationRationale();
 
-      final preferences = await repository.read();
+    final preferences = await repository.read();
 
-      expect(preferences.firstRunDone, isTrue);
-      expect(preferences.vpnConsentGranted, isTrue);
-      expect(preferences.notificationRationaleDeclined, isTrue);
-    },
-  );
+    expect(preferences.firstRunDone, isTrue);
+    expect(preferences.notificationRationaleDeclined, isTrue);
+  });
 
   test('counts each time the notifications rationale is shown', () async {
     await repository.countNotificationRationaleShown();

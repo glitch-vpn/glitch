@@ -69,6 +69,7 @@ import 'schema/schema_v45.dart';
 import 'schema/schema_v46.dart';
 import 'schema/schema_v47.dart';
 import 'schema/schema_v48.dart';
+import 'schema/schema_v49.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -2674,7 +2675,6 @@ void main() {
         );
 
         expect(settings.firstRunDone, isFalse);
-        expect(settings.vpnConsentGranted, isFalse);
         expect(settings.notificationRationaleShownCount, 0);
         expect(settings.notificationRationaleDeclined, isFalse);
       },
@@ -2694,7 +2694,6 @@ void main() {
       });
 
       expect(settings.firstRunDone, isTrue);
-      expect(settings.vpnConsentGranted, isFalse);
     });
 
     test(
@@ -3175,5 +3174,61 @@ void main() {
       expect(starts.single.reason, 'no server');
       expect(starts.single.at, 1765234560000);
     });
+  });
+
+  group('v50 drops the stored VPN consent', () {
+    Future<List<String>> columnNames(AppDatabase db) async {
+      final columns =
+          await db
+              .customSelect(
+                "SELECT name FROM pragma_table_info('app_settings')",
+              )
+              .get();
+      return [for (final column in columns) column.read<String>('name')];
+    }
+
+    test('drops the column and keeps the rationale count', () async {
+      final schema = await verifier.schemaAt(49);
+      final old = DatabaseAtV49(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings '
+        '(id, vpn_consent_granted, notification_rationale_shown_count) '
+        'VALUES (0, 1, 2)',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.notificationRationaleShownCount, 2);
+      expect(await columnNames(db), isNot(contains('vpn_consent_granted')));
+    });
+
+    test(
+      'opens a database a killed run already dropped the column from',
+      () async {
+        final schema = await verifier.schemaAt(49);
+        final old = DatabaseAtV49(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO app_settings '
+          '(id, vpn_consent_granted, notification_rationale_declined) '
+          'VALUES (0, 1, 1)',
+        );
+        await old.customStatement(
+          'ALTER TABLE app_settings DROP COLUMN vpn_consent_granted',
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+        final settings = await db.select(db.appSettings).getSingle();
+
+        expect(settings.notificationRationaleDeclined, isTrue);
+        expect(await columnNames(db), isNot(contains('vpn_consent_granted')));
+      },
+    );
   });
 }

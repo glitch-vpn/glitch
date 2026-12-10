@@ -36,7 +36,6 @@ class AppPreferences {
     required this.backgroundWifiOnly,
     this.homeStyle = HomeStyle.button,
     this.firstRunDone = false,
-    this.vpnConsentGranted = false,
     this.notificationRationaleShownCount = 0,
     this.notificationRationaleDeclined = false,
     this.appUpdateChecks = true,
@@ -67,9 +66,6 @@ class AppPreferences {
 
   /// The first-run stepper was finished or skipped.
   final bool firstRunDone;
-
-  /// The system's VPN consent has been granted at least once.
-  final bool vpnConsentGranted;
 
   /// How many times the notifications' rationale was shown.
   final int notificationRationaleShownCount;
@@ -393,9 +389,6 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> markFirstRunDone() =>
       _write(const AppSettingsCompanion(firstRunDone: Value(true)));
 
-  Future<Result<void, RepositoryFailure>> markVpnConsentGranted() =>
-      _write(const AppSettingsCompanion(vpnConsentGranted: Value(true)));
-
   /// Counted in the store rather than from a value the caller read, so two
   /// asks cannot both write the same count.
   Future<Result<void, RepositoryFailure>> countNotificationRationaleShown() =>
@@ -507,7 +500,6 @@ class SettingsRepository {
       reduceMotion: row.reduceMotion,
       homeStyle: row.homeStyle,
       firstRunDone: row.firstRunDone,
-      vpnConsentGranted: row.vpnConsentGranted,
       notificationRationaleShownCount: row.notificationRationaleShownCount,
       notificationRationaleDeclined: row.notificationRationaleDeclined,
       appUpdateChecks: row.appUpdateChecks,

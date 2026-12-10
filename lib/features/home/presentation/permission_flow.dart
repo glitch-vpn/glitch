@@ -13,6 +13,7 @@ import '../../../core/ui/always_on_vpn_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/permission_screen.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/vpn/autostart_permissions.dart';
 import '../../../data/vpn/system_consents.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
@@ -65,23 +66,23 @@ class VpnDisclosureScreen extends StatelessWidget {
   }
 }
 
-/// Connects the selection, after the VPN disclosure while Android's consent
-/// has never been granted. Null where the disclosure or Android's dialog was
-/// declined, so nothing is connected, nothing is reported, and a declined
-/// dialog leaves the disclosure to be shown again. A granted dialog is recorded
-/// before the connect, so a connect that fails later does not bring the
-/// disclosure back. A dialog Android closes at once shows the always-on
-/// toast and is not recorded.
+/// Connects the selection, after the VPN disclosure while the system does not
+/// report the consent as granted. Null where the disclosure or Android's
+/// dialog was declined, so nothing is connected and nothing is reported, and
+/// the next Connect shows the disclosure again. The grant is the plugin's
+/// read ([vpnConsentProvider]): a revoke, a takeover or another VPN's consent
+/// makes it false, and a connect that fails after a grant does not. A read
+/// that did not answer counts as not granted. A dialog Android closes at once
+/// shows the always-on toast.
 Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   BuildContext context,
   WidgetRef ref,
 ) async {
   final consents = ref.read(systemConsentsProvider);
-  final settings = ref.read(settingsRepositoryProvider);
-  final granted = (await settings.read()).vpnConsentGranted;
+  final granted = await ref.read(vpnConsentProvider.future);
   final due = vpnDisclosureDue(
     asksConsent: consents.asksVpnConsent,
-    granted: granted,
+    granted: granted == true,
   );
   if (!context.mounted) return null;
   if (due) {
@@ -89,7 +90,9 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
     if (!context.mounted) return null;
     switch (await consents.requestVpnConsent()) {
       case VpnConsentAnswer.granted:
-        await settings.markVpnConsentGranted();
+        // The provider keeps the answer it read before the dialog. The next
+        // Connect in this session has to see the grant.
+        ref.invalidate(vpnConsentProvider);
       case VpnConsentAnswer.refused:
         return null;
       case VpnConsentAnswer.closedAtOnce:

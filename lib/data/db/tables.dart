@@ -332,11 +332,6 @@ class AppSettings extends Table {
   /// does not see the stepper.
   BoolColumn get firstRunDone => boolean().withDefault(const Constant(false))();
 
-  /// The system's VPN consent has been granted at least once, so the
-  /// disclosure that precedes it is no longer shown.
-  BoolColumn get vpnConsentGranted =>
-      boolean().withDefault(const Constant(false))();
-
   /// How many times the notifications' rationale was shown: the first
   /// Connected, once more in a later session, then never.
   IntColumn get notificationRationaleShownCount =>
