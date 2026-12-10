@@ -54,6 +54,7 @@ class _Host {
     required this.consents,
     Result<void, ConnectFailure> result = const Ok(null),
     FakeSystemKillSwitch? killSwitch,
+    this.consentRead,
   }) : db = inMemoryStore(),
        _result = result,
        killSwitch = killSwitch ?? FakeSystemKillSwitch(null);
@@ -63,6 +64,9 @@ class _Host {
   final FakeSystemKillSwitch killSwitch;
   final AppDatabase db;
   final Result<void, ConnectFailure> _result;
+
+  /// When set, the consent provider answers this, null included.
+  final Future<bool?> Function()? consentRead;
   Result<void, ConnectFailure>? lastResult;
   var returnedNull = false;
   late final ProviderContainer container;
@@ -93,9 +97,11 @@ class _Host {
         appDatabaseProvider.overrideWithValue(db),
         systemConsentsProvider.overrideWithValue(consents),
         systemKillSwitchProvider.overrideWithValue(killSwitch),
-        vpnConsentProvider.overrideWith(
-          (ref) async => consents.vpnPermissionGranted,
-        ),
+        vpnConsentProvider.overrideWith((ref) async {
+          final read = consentRead;
+          if (read != null) return read();
+          return consents.vpnPermissionGranted;
+        }),
         homeControllerProvider.overrideWith(() => _RecordingHome(_result)),
       ],
       // The route's fade runs on live tickers, and the frames are bounded.
@@ -332,6 +338,22 @@ void main() {
         );
       },
     );
+
+    testWidgets('a consent read that did not answer shows the disclosure', (
+      tester,
+    ) async {
+      final consents = FakeSystemConsents()..vpnPermissionGranted = true;
+      final host = _Host(
+        tester,
+        consents: consents,
+        consentRead: () async => null,
+      );
+      await host.pump();
+      await host.connect();
+
+      expect(host.disclosure, findsOneWidget);
+      expect(_RecordingHome.connects, 0);
+    });
 
     testWidgets(
       'a connect refused while the consent is held is returned and shows nothing',
