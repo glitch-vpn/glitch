@@ -435,6 +435,10 @@ begin
     'sc sidtype ' + SERVICE_NAME + ' unrestricted');
   RunAndLog('sc.exe', 'config ' + SERVICE_NAME + ' start= auto depend= BFE',
     'sc config ' + SERVICE_NAME + ' start= auto depend= BFE');
+  { A service that dies is started again: while it is down the kill switch holds
+    WSL and other guests off the network, and nothing else would restart it. }
+  RunAndLog('sc.exe', 'failure ' + SERVICE_NAME + ' reset= 86400 actions= restart/1000/restart/5000/restart/30000',
+    'sc failure ' + SERVICE_NAME + ' restart');
 
   Log('Starting service ' + SERVICE_NAME);
   Exec('sc.exe', 'start ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
