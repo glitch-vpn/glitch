@@ -1381,9 +1381,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   when `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is held and the app is not already exempt; otherwise,
   and for Restricted, the app's battery page. A Xiaomi already unrestricted opens the app's info page.
   Unrestricted on stock Android shows no toast. The television is not asked.
-- Settings › Connection leads with VPN status (the channel's state), Battery usage and, on Xiaomi,
-  Autostart (OM18, OB5, OM19). Each opens its system page. The value turns warning while Start
-  automatically needs that permission. Under the switch only VPN access stays.
+- Settings › Connection leads with VPN status (On or Off: notifications enabled for the app, and, once
+  the channel exists, not blocked; before the channel exists, the app-level setting), Battery usage
+  and, on Xiaomi, Autostart (OM18, OB5, OM19). Each opens its system page. The value turns warning
+  while Start automatically needs that permission. Under the switch only VPN access stays.
 - Settings › Notifications (K46: UM9, UM14, US9, US10, TV131, TV132) is `NotificationsBlock`: App updates and
   Subscription ending as stored switches (`appUpdateChecks`, `endingNotices`, on by default; the first also governs
   B-0149's daily check, and `NoticeRepository.recordEnding` and `recordEnded` make nothing while the second is off),

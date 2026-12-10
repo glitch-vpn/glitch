@@ -70,7 +70,7 @@ class _SystemStateRowsState extends ConsumerState<SystemStateRows>
     if (_channels != null && !notifications.pending) {
       final channel = _channels![NoticeChannel.vpnStatus];
       final allowed = notifications.failed ? null : notifications.value;
-      final state = _notificationState(t, channel, allowed);
+      final state = _vpnStatus(t, channel, allowed);
       rows.add(
         _row(
           icon: icons.notifications,
@@ -135,20 +135,18 @@ class _SystemStateRowsState extends ConsumerState<SystemStateRows>
   }
 }
 
-AutostartState _notificationState(
+/// On while notifications are enabled for the app and, once the channel
+/// exists, it is not blocked. Before the channel exists the app-level
+/// setting is the whole answer. A read that did not answer stays unreadable.
+AutostartState _vpnStatus(
   Translations t,
   ChannelSound? channel,
   bool? allowed,
 ) {
-  final words = t.settings.notifications;
-  final text = switch (channel) {
-    ChannelSound.sound => words.sound,
-    ChannelSound.silent => words.silent,
-    ChannelSound.off => words.off,
-    null => t.settings.autostart.unreadable,
-  };
-  final granted = allowed == true && channel != ChannelSound.off;
-  return (text: text, granted: granted);
+  final words = t.settings.autostart;
+  if (allowed == null) return (text: words.unreadable, granted: false);
+  final on = allowed && channel != ChannelSound.off;
+  return (text: on ? words.on : words.off, granted: on);
 }
 
 GlitchSettingsRow _row({

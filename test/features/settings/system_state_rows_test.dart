@@ -34,10 +34,13 @@ void main() {
       NoticeChannel.vpnStatus: ChannelSound.sound,
     },
     bool batteryRequestSucceeds = true,
+    bool batteryExemptionAvailable = true,
   }) async {
     opens[0] = 0;
-    final consents = FakeSystemConsents(channels: channels)
-      ..batteryUnrestricted = batteryRequestSucceeds;
+    final consents =
+        FakeSystemConsents(channels: channels)
+          ..batteryUnrestricted = batteryRequestSucceeds
+          ..batteryExemptionAvailable = batteryExemptionAvailable;
     await pumpScreen(
       tester,
       const Material(child: SystemStateRows()),
@@ -83,7 +86,7 @@ void main() {
     final words = _labels.settings;
 
     expect(find.text(_labels.notification.channel), findsOneWidget);
-    expect(find.text(words.notifications.sound), findsOneWidget);
+    expect(find.text(words.autostart.on), findsOneWidget);
     expect(
       find.text(words.autostart.batteryUsage.unrestricted),
       findsOneWidget,
@@ -95,6 +98,49 @@ void main() {
     expect(consents.channelsOpened, [NoticeChannel.vpnStatus]);
 
     await tester.tap(find.text(words.autostart.batteryUsage.title));
+    await pumpFrames(tester);
+    expect(consents.batteryRequests, 0);
+    expect(consents.batteryPagesOpened, 1);
+  });
+
+  testWidgets('VPN status is On before the channel exists', (tester) async {
+    await pumpRows(tester, channels: const {});
+
+    expect(find.text(_labels.settings.autostart.on), findsOneWidget);
+    expect(find.text(_labels.settings.autostart.unreadable), findsNothing);
+  });
+
+  testWidgets('VPN status is Off while notifications are off', (tester) async {
+    await pumpRows(
+      tester,
+      notifications: false,
+      channels: const {NoticeChannel.vpnStatus: ChannelSound.sound},
+    );
+
+    expect(find.text(_labels.settings.autostart.off), findsOneWidget);
+    expect(find.text(_labels.settings.autostart.on), findsNothing);
+  });
+
+  testWidgets('VPN status is Off while the channel is blocked', (tester) async {
+    await pumpRows(
+      tester,
+      channels: const {NoticeChannel.vpnStatus: ChannelSound.off},
+    );
+
+    expect(find.text(_labels.settings.autostart.off), findsOneWidget);
+    expect(find.text(_labels.settings.autostart.on), findsNothing);
+  });
+
+  testWidgets('an exemption the system will not show opens the battery page', (
+    tester,
+  ) async {
+    final consents = await pumpRows(
+      tester,
+      battery: VpnBatteryState.optimized,
+      batteryExemptionAvailable: false,
+    );
+
+    await tester.tap(find.text(_labels.settings.autostart.batteryUsage.title));
     await pumpFrames(tester);
     expect(consents.batteryRequests, 0);
     expect(consents.batteryPagesOpened, 1);
