@@ -1071,6 +1071,7 @@
     "band24": "2.4 GHz",
     "band5": "5 GHz",
     "blockWithoutVpn": "无 VPN 时阻止连接",
+    "blockLockedByKillSwitch": "断网保护已开启",
     "devices": "设备",
     "deviceCount": "$count / $max",
     "noDevices": "没有已连接的设备",

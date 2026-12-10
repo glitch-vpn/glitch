@@ -800,6 +800,7 @@ class _Translations$hotspot$zh extends Translations$hotspot$en {
 	@override String get band24 => '2.4 GHz';
 	@override String get band5 => '5 GHz';
 	@override String get blockWithoutVpn => '无 VPN 时阻止连接';
+	@override String get blockLockedByKillSwitch => '断网保护已开启';
 	@override String get devices => '设备';
 	@override String deviceCount({required Object count, required Object max}) => '${count} / ${max}';
 	@override String get noDevices => '没有已连接的设备';
@@ -3265,6 +3266,7 @@ extension on TranslationsZh {
 			'hotspot.band24' => '2.4 GHz',
 			'hotspot.band5' => '5 GHz',
 			'hotspot.blockWithoutVpn' => '无 VPN 时阻止连接',
+			'hotspot.blockLockedByKillSwitch' => '断网保护已开启',
 			'hotspot.devices' => '设备',
 			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} / ${max}',
 			'hotspot.noDevices' => '没有已连接的设备',
