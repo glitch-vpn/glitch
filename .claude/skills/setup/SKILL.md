@@ -118,6 +118,7 @@ and on a ROM that asks before an install, where its install button is, read off 
 | Found | Load |
 |---|---|
 | Windows, any shell | `windows-host` |
+| A walk that reboots, installs filters or a service, or needs a machine without one | `windows-vm` |
 | A phone or an emulator on adb | `android-device` |
 | A golden to compare or redraw | `goldens` |
 | A role to run in Codex, Antigravity or Cursor | `agent-clis` |
