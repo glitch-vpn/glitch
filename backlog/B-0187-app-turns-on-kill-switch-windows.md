@@ -41,3 +41,29 @@ The core's kill switch (B-0179, on the core's `main` once reviewed, not tagged) 
   needs a restart» refusal.
 - The walk runs in B-0697's virtual machine, with a reboot and an uninstall, and measures whether traffic forwarded
   by the host (WSL2, Hyper-V, Docker NAT) escapes the block, which the connect and accept layers do not see.
+
+## Card
+Goal: On Windows the user turns the kill switch on in Settings › Connection, keeps it within 15 s, and the app shows
+what the service holds everywhere it matters; the installer sets the service up for it and the uninstaller and the
+Start menu undo it.
+Out of scope: the core's switch (B-0179); a remote-session warning (B-0701 covers it with the keep); the Wi-Fi sign-in
+(B-0698); WSL's mirrored networking and routes a network pushes (the core's documented limits).
+Domains: release (the Inno installer: `sc sidtype GlitchVpnCore unrestricted`, `start= auto`, `depend= BFE` in both the
+create and the update branch, before the start; `repair` before the uninstaller deletes the service; the Start-menu
+item «Turn off Glitch kill switch» running `repair` elevated, worded as q168 decided); app-ui (the row NS24/K15, hidden
+in a portable build and disabled with its reason while the installed service is not running; the dialog NS25 → NS28
+with the keep; the revert toast NS29/NP42, also once at the next open; Home's line SS36, the tray's SM54/K49; the
+launch-at-sign-in coupling NS26/NP40; SS38's toast; HS8's locked block switch; F8's toast time counted only while the
+window is in front); vpn (the plugin's `setTrafficBlock`, the 601 event as the only source of the switch's state, every
+result code worded).
+Contract: the plugin's `setTrafficBlock({on, localNetworks, keepWithinSeconds, keepTrial})`, `TrafficBlockEvent` (601)
+and `trafficBlockSupported()` (plugin branch `traffic-block`, unreleased; built through a `pubspec_overrides.yaml`) over
+the core's `SetTrafficBlock` and event 601 (B-0179). One mechanism: the switch's state comes from 601 alone.
+Design: K15 (NS24–NS29, NP39–NP42), SS36, SS38, SM54, SP28, K49, HS8 (K37), F8's rule; the pages win where they
+disagree.
+Copy: `settings.killSwitch.*`, `home.killSwitchHolds`, `hotspot.blockLockedByKillSwitch` exist; the core's refusals
+«the service needs a restart» (5) and «the service does not start automatically» (6) need words.
+Flows: the kill switch's walk in B-0697's machine (B-0188), with a reboot, an update over and an uninstall.
+Done when: the installer and the app build; the tests the areas name pass; the walk in the machine shows each frame's
+state and every refusal; CI green with the plugin and the core released and pinned.
+Base: oss at 35bdeaea9
