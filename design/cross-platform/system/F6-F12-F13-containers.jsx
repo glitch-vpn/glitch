@@ -302,7 +302,7 @@ const DIALOG_TONE = {
 // `address`: the scope of a link about to open, AddressScope's props (K48), in the place of `scope`; its verb opens the
 // browser, a way out of the app as the news's is, and is F1 secondary too (approved 2026-12-04 B-0651).
 // `head` stands over the icon: the step indicator (K16's StepSegments, the first run's) of a confirmation that takes two
-// steps, the second replacing the first in the same card (F13 «steps», proposal B-0701).
+// steps, the second replacing the first in the same card (F13 «steps», approved 2026-12-10 B-0701).
 function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, verbState = 'calm', tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, head, children }) {
   const look = DIALOG_TONE[tone];
   const Verb = news || address ? BtnSecondary : look.Verb;
