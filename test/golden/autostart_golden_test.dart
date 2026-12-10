@@ -290,13 +290,21 @@ void main() {
   // Design golden: GM2 goldens/autostart_gm2
   settingsFrame(
     'gm2',
-    'both on, everything granted',
+    'both on, everything granted, the head muted',
     start: true,
     launch: true,
+    statusRows: true,
   );
 
   // Design golden: GM3 goldens/autostart_gm3
-  settingsFrame('gm3', 'Start automatically on', start: true);
+  settingsFrame(
+    'gm3',
+    'on, a Xiaomi, battery and Autostart warning',
+    start: true,
+    statusRows: true,
+    battery: VpnBatteryState.optimized,
+    xiaomi: XiaomiAutostart.unknown,
+  );
 
   // Design golden: GM6 goldens/autostart_gm6
   settingsFrame(
@@ -309,9 +317,10 @@ void main() {
   // Design golden: GB1 goldens/autostart_gb1
   settingsFrame(
     'gb1',
-    'the tablet, on, a Xiaomi',
+    'the tablet, on, a Xiaomi, battery and Autostart warning',
     mode: ShellMode.tablet,
     start: true,
+    statusRows: true,
     anchor: 'Connect on launch',
     battery: VpnBatteryState.optimized,
     xiaomi: XiaomiAutostart.unknown,
