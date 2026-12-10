@@ -1372,10 +1372,14 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   settings (OM14). A Cancel, which takes the window, shows nothing. The television has no VPN settings
   page, so it shows nothing either. A revoke (OM15, TV166) is not toasted: the plugin reports it as the
   notification's Disconnect.
-- The next open after a tunnel the system ended, with no Disconnect in the process that held it, is a
-  warning toast with Battery usage (OM16). Optimized opens the exemption dialog, Restricted the app's
-  battery page, and a Xiaomi already unrestricted the app's info page. Unrestricted on stock Android
-  shows no toast. The television is not asked.
+- The next open after a tunnel the system killed, with no Disconnect in the process that held it, is a
+  warning toast with Battery usage (OM16). The kill is Android's exit reason for the previous process
+  (`ActivityManager.getHistoricalProcessExitReasons`, Android 11 and later): low memory, the freezer,
+  or `REASON_OTHER`, which is the system's own unnamed kill. A reboot is a record from an earlier
+  boot (`Settings.Global.BOOT_COUNT`, stored while the tunnel was up), and an update, a force-stop
+  and a crash are not this. Before Android 11 nothing is shown. Optimized opens the exemption dialog,
+  Restricted the app's battery page, and a Xiaomi already unrestricted the app's info page.
+  Unrestricted on stock Android shows no toast. The television is not asked.
 - Settings › Connection leads with VPN status (the channel's state), Battery usage and, on Xiaomi,
   Autostart (OM18, OB5, OM19). Each opens its system page. The value turns warning while Start
   automatically needs that permission. Under the switch only VPN access stays.

@@ -45,7 +45,8 @@ import kotlin.concurrent.thread
  * and the name its user gave it, which the device link shows the other end. On Xiaomi, reads
  * Autostart and opens its page. Tells Dart when this activity is created again against an engine
  * that is already running. Reports whether
- * Android calls the device low on RAM and how much memory it has, which Reduce motion reads. On a television,
+ * Android calls the device low on RAM and how much memory it has, which Reduce motion reads. Reads why the
+ * previous process ended. On a television,
  * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
  * app. Dart saying it is handled, stopping the watch, and leaving the app all end that wait. Hands over the
  * notice a tap on the shade opened, and lends the background refresh its engine while it is attached.
@@ -100,6 +101,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleDevice)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUTOSTART_CHANNEL)
             .setMethodCallHandler(::handleAutostart)
+        ProcessEnd.register(flutterEngine.dartExecutor.binaryMessenger, this)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

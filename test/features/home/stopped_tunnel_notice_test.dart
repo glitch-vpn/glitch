@@ -9,6 +9,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
+import 'package:glitch/data/vpn/process_end.dart';
 import 'package:glitch/features/home/presentation/stopped_tunnel_notice.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
@@ -19,14 +20,49 @@ import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
 
-Future<ActiveConnection> _endedSession() async {
-  final db = AppDatabase.inMemory();
-  addTearDown(db.close);
-  final settings = SettingsRepository(db);
-  await ActiveConnection(FakeVpnService(), settings).started([7]);
-  final relaunched = ActiveConnection(FakeVpnService(), settings);
-  await relaunched.restored;
-  return relaunched;
+PreviousProcessFacts _end({
+  int? reason = processExitLowMemory,
+  int currentBootCount = 4,
+  bool available = true,
+}) {
+  return PreviousProcessFacts(
+    available: available,
+    recordedBootCount: 4,
+    currentBootCount: currentBootCount,
+    reason: reason,
+  );
+}
+
+class _FixedEnd implements PreviousProcessEnd {
+  const _FixedEnd(this.facts);
+
+  final PreviousProcessFacts facts;
+
+  @override
+  Future<void> rememberBoot() async {}
+
+  @override
+  Future<PreviousProcessFacts> read() async => facts;
+}
+
+Future<({ActiveConnection connection, AppDatabase database})> _endedSession([
+  PreviousProcessFacts? facts,
+]) async {
+  facts ??= _end();
+  final database = AppDatabase.inMemory();
+  final settings = SettingsRepository(database);
+  await ActiveConnection(
+    FakeVpnService(),
+    settings,
+    processEnd: _FixedEnd(facts),
+  ).started([7]);
+  final connection = ActiveConnection(
+    FakeVpnService(),
+    settings,
+    processEnd: _FixedEnd(facts),
+  );
+  await connection.restored;
+  return (connection: connection, database: database);
 }
 
 void main() {
@@ -55,7 +91,9 @@ void main() {
   }
 
   testWidgets('a tunnel the system ended offers Battery usage', (tester) async {
-    final consents = await pumpNotice(tester, active: await _endedSession());
+    final session = await _endedSession();
+    addTearDown(session.database.close);
+    final consents = await pumpNotice(tester, active: session.connection);
 
     expect(find.text(_labels.batteryRequest.stoppedBySystem), findsOneWidget);
     await tester.tap(find.text(_labels.settings.autostart.batteryUsage.title));
@@ -63,10 +101,30 @@ void main() {
     expect(consents.batteryRequests, 1);
   });
 
+  testWidgets('a reboot, an update, a force-stop and a crash say nothing', (
+    tester,
+  ) async {
+    final ends = [
+      _end(currentBootCount: 5),
+      _end(reason: processExitPackageUpdated),
+      _end(reason: processExitUserRequested),
+      _end(reason: processExitCrash),
+      _end(reason: processExitOther, available: false),
+    ];
+    for (final facts in ends) {
+      final session = await _endedSession(facts);
+      await pumpNotice(tester, active: session.connection);
+      expect(find.text(_labels.batteryRequest.stoppedBySystem), findsNothing);
+      await session.database.close();
+    }
+  });
+
   testWidgets('an unrestricted stock phone says nothing', (tester) async {
+    final session = await _endedSession();
+    addTearDown(session.database.close);
     await pumpNotice(
       tester,
-      active: await _endedSession(),
+      active: session.connection,
       battery: VpnBatteryState.unrestricted,
     );
 

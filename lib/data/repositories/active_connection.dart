@@ -15,6 +15,7 @@ import '../sources/link_syntax.dart' show hostInCoreSpelling;
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import '../vpn/link_verdicts.dart';
+import '../vpn/process_end.dart';
 import '../vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers, ServerScope;
 import '../vpn/vpn_service.dart';
@@ -469,13 +470,16 @@ class ActiveConnection implements CarriedServers {
     this._settings, {
     Future<void>? replayed,
     HandDisconnectMemory? hand,
-  }) : _hand = hand ?? HandDisconnectMemory() {
+    PreviousProcessEnd? processEnd,
+  }) : _hand = hand ?? HandDisconnectMemory(),
+       _processEnd = processEnd ?? PlatformPreviousProcessEnd() {
     restored = _restore(replayed ?? Future.value());
   }
 
   final VpnService _service;
   final SettingsRepository _settings;
   final HandDisconnectMemory _hand;
+  final PreviousProcessEnd _processEnd;
   final _changes = StreamController<List<int>?>.broadcast(sync: true);
   List<int>? _handedOver;
   bool _starting = false;
@@ -489,12 +493,18 @@ class ActiveConnection implements CarriedServers {
   late final Future<void> restored;
 
   final _stoppedWithoutDisconnect = Completer<bool>();
+  final _systemStoppedTheTunnel = Completer<bool>();
 
   /// Whether this launch found a session the previous process left and no
   /// tunnel behind it. A Disconnect, an error and a revoke clear the record
-  /// while the process lives, so a record with no tunnel is one the system
-  /// ended. A restart that brings the tunnel back is not this: the tunnel is up.
+  /// while the process lives. A restart that brings the tunnel back is not
+  /// this: the tunnel is up.
   Future<bool> get stoppedWithoutDisconnect => _stoppedWithoutDisconnect.future;
+
+  /// Whether that session ended because the system killed the process. A
+  /// reboot, an update, a force-stop, a crash and a release before Android 11
+  /// are not this.
+  Future<bool> get systemStoppedTheTunnel => _systemStoppedTheTunnel.future;
 
   List<int>? get handedOver => _handedOver;
 
@@ -530,18 +540,25 @@ class ActiveConnection implements CarriedServers {
       } else if (stored != null) {
         // The id list is a delete guard and dies with the tunnel.
         _noteStopped(true);
+        _noteSystemStopped(systemKilledTheTunnel(await _processEnd.read()));
         await _remember(serverIds: null);
       }
     } on StoreFailure {
       // A store that cannot answer leaves no record to judge.
     } finally {
       _noteStopped(false);
+      _noteSystemStopped(false);
     }
   }
 
   void _noteStopped(bool stopped) {
     if (_stoppedWithoutDisconnect.isCompleted) return;
     _stoppedWithoutDisconnect.complete(stopped);
+  }
+
+  void _noteSystemStopped(bool stopped) {
+    if (_systemStoppedTheTunnel.isCompleted) return;
+    _systemStoppedTheTunnel.complete(stopped);
   }
 
   bool get _tunnelIsUp =>
@@ -559,16 +576,18 @@ class ActiveConnection implements CarriedServers {
   /// it as the new session dropping is what leaves a live server deletable.
   ///
   /// The record is stored before the core is asked, so a process that dies under
-  /// the tunnel finds it. A start also ends an earlier disconnect by hand: a
-  /// drop after it is not the user's choice.
-  Future<void> started(List<int> serverIds) {
+  /// the tunnel finds it. The boot count is stored with that record, so a later
+  /// launch can tell a reboot from a kill. A start also ends an earlier
+  /// disconnect by hand: a drop after it is not the user's choice.
+  Future<void> started(List<int> serverIds) async {
     _recordedThisProcess = true;
     _record(serverIds);
     _starting = true;
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
     unawaited(_hand.write(false));
-    return _remember(serverIds: serverIds);
+    await _remember(serverIds: serverIds);
+    await _processEnd.rememberBoot();
   }
 
   /// The connect returned, so a reported drop is this session's own from here.
