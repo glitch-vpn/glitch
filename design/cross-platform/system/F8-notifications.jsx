@@ -17,6 +17,8 @@
 // so each further line adds 20 (58, 78); the action and the × stay at the right, on the text block's centre
 // line, and do not add to the height. It hides after 3s with no action or 5s with
 // one, plus 2s for every line after the first.
+// The time counts only while the window is in front: raised while it is behind another window, minimised or in the
+// tray, a toast waits with its timer still until the person comes back (q175).
 // `remote` is the toast on a TV (K35): the desktop's toast up to TOAST_MAX_WIDTH.tv (420, the main column),
 // with no ×, since nothing on a remote reaches it, and padding 0 12, so the ring (flush and 2 wide on the TV)
 // keeps air inside the toast's edge. One with an action holds the D-pad on it (the F1 ring) and has no timer:
