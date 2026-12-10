@@ -48,6 +48,11 @@ abstract interface class SystemConsents {
   /// Raises Android's VPN consent dialog and answers whether it was given.
   Future<bool> requestVpnConsent();
 
+  /// Whether Android will show the exemption dialog. False when the permission
+  /// is not held or the app is already exempt: the request intent starts
+  /// either way and then shows nothing.
+  Future<bool> canRequestBatteryExemption();
+
   /// Raises Android's request to leave battery use unrestricted, and answers
   /// whether the request was started. False when it could not be, which is
   /// when the caller opens the app's battery page instead.
@@ -116,6 +121,17 @@ class PlatformSystemConsents implements SystemConsents {
 
   @override
   Future<bool> requestVpnConsent() => GlitchVpnCore.requestVpnPermission();
+
+  @override
+  Future<bool> canRequestBatteryExemption() async {
+    if (!_isAndroid) return false;
+    return await _invoke<bool>(
+          'canRequestBatteryExemption',
+          null,
+          systemSettingsChannel,
+        ) ??
+        false;
+  }
 
   @override
   Future<bool> requestBatteryUnrestricted() =>

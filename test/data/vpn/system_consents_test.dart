@@ -5,6 +5,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
+import 'package:glitch/data/vpn/system_kill_switch.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -138,4 +139,25 @@ void main() {
       expect(calls.last, 'notifications.openSettings');
     });
   });
+
+  test(
+    'the exemption dialog is asked only when the system will show it',
+    () async {
+      messenger.setMockMethodCallHandler(systemSettingsChannel, (call) async {
+        expect(call.method, 'canRequestBatteryExemption');
+        return false;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(systemSettingsChannel, null),
+      );
+
+      expect(await consentsOnAndroid.canRequestBatteryExemption(), isFalse);
+      expect(
+        await PlatformSystemConsents(
+          isAndroid: false,
+        ).canRequestBatteryExemption(),
+        isFalse,
+      );
+    },
+  );
 }

@@ -1377,8 +1377,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`ActivityManager.getHistoricalProcessExitReasons`, Android 11 and later): low memory, the freezer,
   or `REASON_OTHER`, which is the system's own unnamed kill. A reboot is a record from an earlier
   boot (`Settings.Global.BOOT_COUNT`, stored while the tunnel was up), and an update, a force-stop
-  and a crash are not this. Before Android 11 nothing is shown. Optimized opens the exemption dialog,
-  Restricted the app's battery page, and a Xiaomi already unrestricted the app's info page.
+  and a crash are not this. Before Android 11 nothing is shown. Optimized opens the exemption dialog
+  when `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is held and the app is not already exempt; otherwise,
+  and for Restricted, the app's battery page. A Xiaomi already unrestricted opens the app's info page.
   Unrestricted on stock Android shows no toast. The television is not asked.
 - Settings › Connection leads with VPN status (the channel's state), Battery usage and, on Xiaomi,
   Autostart (OM18, OB5, OM19). Each opens its system page. The value turns warning while Start
