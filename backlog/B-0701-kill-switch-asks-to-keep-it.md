@@ -57,6 +57,21 @@ and the revert; the copywriter words them; B-0187 builds them.
   before they return. The better way, put to the person as q175: every toast's 3 s count only while the window is in
   front, which fixes this case and every other toast raised in the background.
 
+## Decided by the person, 2026-12-10 (q175, q176)
+- q175: every toast's three seconds count only while the window is in front; a toast raised while the window is
+  behind another one, minimised or in the tray waits for the person to come back. One rule of F8, for all toasts.
+  Weighed: right; a toast raised while the person is elsewhere is gone before they return, and that is when the
+  keep's revert and other background news matter; desktop apps keep an unseen notice waiting rather than letting it
+  lapse. What it changes: a line in F8's rules (the designer) and the toast's countdown paused while the app is not in
+  front (built with B-0187).
+- q176: the strings are approved: `settings.killSwitch.keep.title` «Keep kill switch on?» / «Оставить kill switch
+  включённым?»; `settings.killSwitch.keep.body` «Turns off in $n second(s) unless you keep it.» / «Выключится через $n
+  секунду / секунды / секунд, если не оставить.»; `settings.killSwitch.keep.turnOff` «Turn off» / «Выключить»;
+  `settings.killSwitch.keep.keep` «Keep» / «Оставить»; `settings.killSwitch.notKept` «Kill switch is off. It was not
+  kept.» / «Kill switch выключен. Изменение не сохранено.»
+  Weighed: right; the count is a plural so the last second never reads «1 seconds», and the Russian toast says the
+  change was not kept rather than that the switch failed. What it changes: the copywriter writes all six locales.
+
 ## Card
 Goal: Turning on the kill switch is kept only when the user confirms it within 15 s; with no answer, the core puts the block back as it was, and the app says so.
 Out of scope: detecting a remote session; the Wi-Fi sign-in (B-0698).
