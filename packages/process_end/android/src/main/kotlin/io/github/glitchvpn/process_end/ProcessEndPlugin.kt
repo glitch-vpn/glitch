@@ -15,7 +15,8 @@ import io.flutter.plugin.common.MethodChannel
 
 // Every engine registers this plugin, including one the activity does not
 // configure. The boot count and the process id stored here are what a later
-// launch matches against that process's exit. The same channel name is
+// launch matches against that process's exit. A takeover is stored until a
+// tunnel starts or the interface shows it. The same channel name is
 // `processEndChannel` in `process_end.dart`.
 class ProcessEndPlugin : FlutterPlugin {
     private var channel: MethodChannel? = null
@@ -43,6 +44,10 @@ class ProcessEndPlugin : FlutterPlugin {
                 noteTaken(context)
                 result.success(null)
             }
+            "forgetTaken" -> {
+                forgetTaken(context)
+                result.success(null)
+            }
             "takeTaken" -> result.success(takeTaken(context))
             else -> result.notImplemented()
         }
@@ -51,10 +56,12 @@ class ProcessEndPlugin : FlutterPlugin {
     private fun rememberBoot(context: Context) {
         val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
         // apply() returns before the disk write. A connect must not wait on it.
+        // A tunnel this app starts is not a takeover left to announce.
         preferences(context)
             .edit()
             .putInt(BOOT_COUNT, boot)
             .putInt(PROCESS_ID, Process.myPid())
+            .putBoolean(TAKEN, false)
             .apply()
     }
 
@@ -87,6 +94,10 @@ class ProcessEndPlugin : FlutterPlugin {
 
     private fun noteTaken(context: Context) {
         preferences(context).edit().putBoolean(TAKEN, true).apply()
+    }
+
+    private fun forgetTaken(context: Context) {
+        preferences(context).edit().putBoolean(TAKEN, false).apply()
     }
 
     private fun takeTaken(context: Context): Boolean {
