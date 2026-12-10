@@ -897,6 +897,16 @@ class HomeController extends _$HomeController {
     await active.recorded;
   }
 
+  /// Another VPN app took the tunnel. The session ends, and this process
+  /// does not remember a disconnect the user asked for.
+  Future<void> takenByAnotherVpn() async {
+    ref.read(sessionMoveProvider.notifier).cancel();
+    final active = ref.read(activeConnectionProvider);
+    await ref.read(vpnServiceProvider).disconnect();
+    active.ended();
+    await active.recorded;
+  }
+
   /// A store that will not answer leaves the selection standing: this runs
   /// behind a delete that has already reported its own result, and the same
   /// failure reaches the user through the server list's error arm.

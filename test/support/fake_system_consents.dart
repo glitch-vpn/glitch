@@ -12,7 +12,7 @@ class FakeSystemConsents implements SystemConsents {
     this.offersStatusNotification = true,
     this.allowed = false,
     this.permissionIsAsked = true,
-    this.vpnConsentAnswer = true,
+    this.vpnConsentAnswer = VpnConsentAnswer.granted,
     this.channels = const {},
   });
 
@@ -24,11 +24,7 @@ class FakeSystemConsents implements SystemConsents {
 
   bool allowed;
   bool permissionIsAsked;
-  bool vpnConsentAnswer;
-
-  /// Runs after the request is counted and before it answers, so a test can
-  /// take the window away the way Android's consent activity does.
-  Future<void> Function()? onVpnConsent;
+  VpnConsentAnswer vpnConsentAnswer;
 
   int vpnConsentsRequested = 0;
   int batteryRequests = 0;
@@ -49,9 +45,8 @@ class FakeSystemConsents implements SystemConsents {
   Future<bool> notificationPermissionIsAsked() async => permissionIsAsked;
 
   @override
-  Future<bool> requestVpnConsent() async {
+  Future<VpnConsentAnswer> requestVpnConsent() async {
     vpnConsentsRequested++;
-    await onVpnConsent?.call();
     return vpnConsentAnswer;
   }
 

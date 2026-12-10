@@ -685,6 +685,13 @@ void main() {
       expect(await failureFor('DENIED'), isA<VpnPermissionDenied>());
     });
 
+    test('reports a consent closed at once as its own failure', () async {
+      expect(
+        await failureFor('CONSENT_CLOSED_AT_ONCE'),
+        isA<ConsentClosedAtOnce>(),
+      );
+    });
+
     test('names the engine that would not start', () async {
       expect(
         await failureFor('XRAY_START_FAILED'),

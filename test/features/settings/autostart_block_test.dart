@@ -18,6 +18,7 @@ import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/features/settings/application/autostart_row_found.dart';
+import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/settings/presentation/autostart_block.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnBatteryState;
@@ -210,8 +211,24 @@ void main() {
     await pumpFrames(tester);
 
     expect(consents.vpnConsentsRequested, 1);
+    expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
     expect(find.text(words.batteryUsage.title), findsNothing);
     expect(find.text(words.xiaomiAutostart), findsNothing);
+  });
+
+  testWidgets('a consent closed at once shows VPN settings', (tester) async {
+    final consents = FakeSystemConsents(
+      vpnConsentAnswer: VpnConsentAnswer.closedAtOnce,
+    );
+    await pumpBlock(tester, start: true, vpn: false, consents: consents);
+
+    await tester.tap(
+      find.text(_labels.settings.autostart.vpnAccess.notAllowed),
+    );
+    await pumpFrames(tester);
+
+    expect(consents.vpnConsentsRequested, 1);
+    expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
   });
 
   testWidgets('a stock Android draws no Autostart row', (tester) async {

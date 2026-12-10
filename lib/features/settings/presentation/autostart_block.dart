@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_motion.dart';
+import '../../../core/ui/always_on_vpn_toast.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -54,7 +55,7 @@ class AutostartBlock extends ConsumerWidget {
               context.t,
               consent.failed ? null : consent.value,
             ),
-            onGrant: () => ref.read(systemConsentsProvider).requestVpnConsent(),
+            onGrant: () => unawaited(grantVpnAccess(context, ref)),
           ),
       ],
     );
