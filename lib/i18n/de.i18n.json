@@ -816,7 +816,17 @@
       "launchOff": {
         "title": "Kill Switch bleibt nach einem Neustart aktiv"
       },
-      "connectFirst": "Kill Switch ist aktiv. Zuerst verbinden."
+      "connectFirst": "Kill Switch ist aktiv. Zuerst verbinden.",
+      "keep": {
+        "title": "Kill Switch beibehalten?",
+        "body": {
+          "one": "Wird in $n Sekunde deaktiviert, wenn er nicht beibehalten wird.",
+          "other": "Wird in $n Sekunden deaktiviert, wenn er nicht beibehalten wird."
+        },
+        "turnOff": "Deaktivieren",
+        "keep": "Beibehalten"
+      },
+      "notKept": "Kill Switch ist aus. Nicht beibehalten."
     },
     "notifications": {
       "announcementsOn": "$on von $total an",

@@ -816,7 +816,17 @@
       "launchOff": {
         "title": "Kill switch sigue activado tras reiniciar"
       },
-      "connectFirst": "Kill switch activado. Conéctate primero."
+      "connectFirst": "Kill switch activado. Conéctate primero.",
+      "keep": {
+        "title": "¿Mantener Kill switch activado?",
+        "body": {
+          "one": "Se desactiva en $n segundo si no lo mantienes.",
+          "other": "Se desactiva en $n segundos si no lo mantienes."
+        },
+        "turnOff": "Desactivar",
+        "keep": "Mantener"
+      },
+      "notKept": "Kill switch desactivado. No se mantuvo."
     },
     "notifications": {
       "announcementsOn": "$on de $total activados",

@@ -1579,6 +1579,8 @@ class _Translations$settings$killSwitch$es extends Translations$settings$killSwi
 	@override late final _Translations$settings$killSwitch$confirm$es confirm = _Translations$settings$killSwitch$confirm$es._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$es launchOff = _Translations$settings$killSwitch$launchOff$es._(_root);
 	@override String get connectFirst => 'Kill switch activado. Conéctate primero.';
+	@override late final _Translations$settings$killSwitch$keep$es keep = _Translations$settings$killSwitch$keep$es._(_root);
+	@override String get notKept => 'Kill switch desactivado. No se mantuvo.';
 }
 
 // Path: settings.notifications
@@ -2420,6 +2422,22 @@ class _Translations$settings$killSwitch$launchOff$es extends Translations$settin
 	@override String get title => 'Kill switch sigue activado tras reiniciar';
 }
 
+// Path: settings.killSwitch.keep
+class _Translations$settings$killSwitch$keep$es extends Translations$settings$killSwitch$keep$en {
+	_Translations$settings$killSwitch$keep$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '¿Mantener Kill switch activado?';
+	@override String body({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Se desactiva en ${n} segundo si no lo mantienes.',
+		other: 'Se desactiva en ${n} segundos si no lo mantienes.',
+	);
+	@override String get turnOff => 'Desactivar';
+	@override String get keep => 'Mantener';
+}
+
 // Path: notificationCentre.kind.version
 class _Translations$notificationCentre$kind$version$es extends Translations$notificationCentre$kind$version$en {
 	_Translations$notificationCentre$kind$version$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -3090,6 +3108,11 @@ extension on TranslationsEs {
 			'settings.killSwitch.confirm.action' => 'Activar',
 			'settings.killSwitch.launchOff.title' => 'Kill switch sigue activado tras reiniciar',
 			'settings.killSwitch.connectFirst' => 'Kill switch activado. Conéctate primero.',
+			'settings.killSwitch.keep.title' => '¿Mantener Kill switch activado?',
+			'settings.killSwitch.keep.body' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Se desactiva en ${n} segundo si no lo mantienes.', other: 'Se desactiva en ${n} segundos si no lo mantienes.', ), 
+			'settings.killSwitch.keep.turnOff' => 'Desactivar',
+			'settings.killSwitch.keep.keep' => 'Mantener',
+			'settings.killSwitch.notKept' => 'Kill switch desactivado. No se mantuvo.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} de ${total} activados',
 			'settings.notifications.off' => 'Desactivado',
 			'settings.notifications.systemSection' => 'Notificaciones del sistema',

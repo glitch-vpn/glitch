@@ -2735,6 +2735,11 @@ class Translations$settings$killSwitch$en {
 
 	/// en: 'Kill switch is on. Connect first.'
 	String get connectFirst => 'Kill switch is on. Connect first.';
+
+	late final Translations$settings$killSwitch$keep$en keep = Translations$settings$killSwitch$keep$en.internal(_root);
+
+	/// en: 'Kill switch is off. It was not kept.'
+	String get notKept => 'Kill switch is off. It was not kept.';
 }
 
 // Path: settings.notifications
@@ -4114,6 +4119,30 @@ class Translations$settings$killSwitch$launchOff$en {
 	String get title => 'Kill switch stays on after a restart';
 }
 
+// Path: settings.killSwitch.keep
+class Translations$settings$killSwitch$keep$en {
+	Translations$settings$killSwitch$keep$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Keep kill switch on?'
+	String get title => 'Keep kill switch on?';
+
+	/// en: '(one) {Turns off in $n second unless you keep it.} (other) {Turns off in $n seconds unless you keep it.}'
+	String body({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Turns off in ${n} second unless you keep it.',
+		other: 'Turns off in ${n} seconds unless you keep it.',
+	);
+
+	/// en: 'Turn off'
+	String get turnOff => 'Turn off';
+
+	/// en: 'Keep'
+	String get keep => 'Keep';
+}
+
 // Path: notificationCentre.kind.version
 class Translations$notificationCentre$kind$version$en {
 	Translations$notificationCentre$kind$version$en.internal(this._root);
@@ -4822,6 +4851,11 @@ extension on Translations {
 			'settings.killSwitch.confirm.action' => 'Turn on',
 			'settings.killSwitch.launchOff.title' => 'Kill switch stays on after a restart',
 			'settings.killSwitch.connectFirst' => 'Kill switch is on. Connect first.',
+			'settings.killSwitch.keep.title' => 'Keep kill switch on?',
+			'settings.killSwitch.keep.body' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Turns off in ${n} second unless you keep it.', other: 'Turns off in ${n} seconds unless you keep it.', ), 
+			'settings.killSwitch.keep.turnOff' => 'Turn off',
+			'settings.killSwitch.keep.keep' => 'Keep',
+			'settings.killSwitch.notKept' => 'Kill switch is off. It was not kept.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} of ${total} on',
 			'settings.notifications.off' => 'Off',
 			'settings.notifications.systemSection' => 'System notifications',
