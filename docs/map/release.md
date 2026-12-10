@@ -95,7 +95,9 @@ stops the app's processes by the path they run from. Before the service starts, 
 and on an update, the installer runs `sc sidtype GlitchVpnCore unrestricted` and `sc config
 GlitchVpnCore start= auto depend= BFE`, and logs each result. The service's own SID is in its token
 only after a start with that type, and the kill switch's boot-time filters are handed over from BFE.
-The uninstaller stops and deletes the service, then deletes the home and
+The uninstaller runs `glitch_vpn_core_service.exe repair` before it stops and deletes the
+service, so the kill switch's persistent and boot-time filters do not outlive it. The result is
+logged, and a failing repair does not stop the uninstall. It then deletes the home and
 `HKLM\SOFTWARE\glitch_vpn_core`, where the service publishes its pipe names.
 An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll` and
 `glitch_vpn_core_plugin.dll`.
