@@ -1,5 +1,6 @@
 # K51 · Autostart — the rules under the card
-Status: approved 2026-12-10 B-0151
+Status: approved 2026-12-07 B-0672
+GM2, GM3 and GB1 were approved again on 2026-12-10 for B-0151.
 
 ## What the setting decides
 
