@@ -549,7 +549,6 @@ void main() {
       );
 
       expect(relaunched.handedOver, connected.serverIds);
-      expect(await relaunched.stoppedWithoutDisconnect, isFalse);
     });
 
     test('is read back while the core is still connecting', () async {
@@ -581,7 +580,6 @@ void main() {
 
         expect(relaunched.handedOver, isNull);
         expect(await settings.readConnectedServerIds(), isNull);
-        expect(await relaunched.stoppedWithoutDisconnect, isTrue);
         expect(await relaunched.systemStoppedTheTunnel, isFalse);
         expect(relaunched.disconnectedByHand, isFalse);
         expect(
@@ -597,7 +595,9 @@ void main() {
         available: true,
         recordedBootCount: 4,
         currentBootCount: 4,
-        reason: processExitOther,
+        recordedProcessId: 10,
+        currentProcessId: 11,
+        exits: [RecordedProcessExit(processId: 10, reason: processExitOther)],
       );
       final killed = await relaunch(
         settings,
@@ -615,11 +615,14 @@ void main() {
             available: true,
             recordedBootCount: 4,
             currentBootCount: 5,
-            reason: processExitLowMemory,
+            recordedProcessId: 10,
+            currentProcessId: 11,
+            exits: [
+              RecordedProcessExit(processId: 10, reason: processExitLowMemory),
+            ],
           ),
         ),
       );
-      expect(await rebooted.stoppedWithoutDisconnect, isTrue);
       expect(await rebooted.systemStoppedTheTunnel, isFalse);
 
       await connecting.started(connected.serverIds);
@@ -631,7 +634,9 @@ void main() {
             available: true,
             recordedBootCount: 4,
             currentBootCount: 4,
-            reason: processExitPackageUpdated,
+            recordedProcessId: 10,
+            currentProcessId: 11,
+            exits: [RecordedProcessExit(processId: 10, reason: 16)],
           ),
         ),
       );

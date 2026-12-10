@@ -13,6 +13,7 @@ import 'package:glitch/data/vpn/process_end.dart';
 import 'package:glitch/features/home/presentation/stopped_tunnel_notice.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_system_consents.dart';
 import '../../support/fake_vpn_service.dart';
@@ -20,16 +21,30 @@ import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
 
+const _crash = 4;
+const _userRequested = 10;
+const _packageUpdated = 16;
+
 PreviousProcessFacts _end({
   int? reason = processExitLowMemory,
   int currentBootCount = 4,
   bool available = true,
+  int recordedProcessId = 10,
+  int currentProcessId = 11,
+  List<RecordedProcessExit>? exits,
 }) {
   return PreviousProcessFacts(
     available: available,
     recordedBootCount: 4,
     currentBootCount: currentBootCount,
-    reason: reason,
+    recordedProcessId: recordedProcessId,
+    currentProcessId: currentProcessId,
+    exits:
+        exits ??
+        [
+          if (reason != null)
+            RecordedProcessExit(processId: recordedProcessId, reason: reason),
+        ],
   );
 }
 
@@ -106,10 +121,16 @@ void main() {
   ) async {
     final ends = [
       _end(currentBootCount: 5),
-      _end(reason: processExitPackageUpdated),
-      _end(reason: processExitUserRequested),
-      _end(reason: processExitCrash),
+      _end(reason: _packageUpdated),
+      _end(reason: _userRequested),
+      _end(reason: _crash),
       _end(reason: processExitOther, available: false),
+      _end(
+        exits: const [
+          RecordedProcessExit(processId: 20, reason: processExitOther),
+          RecordedProcessExit(processId: 10, reason: _crash),
+        ],
+      ),
     ];
     for (final facts in ends) {
       final session = await _endedSession(facts);
@@ -135,9 +156,23 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     final settings = SettingsRepository(db);
-    final active = ActiveConnection(FakeVpnService(), settings);
+    final facts = _end();
+    await ActiveConnection(
+      FakeVpnService(),
+      settings,
+      processEnd: _FixedEnd(facts),
+    ).started([7]);
+    final vpn =
+        FakeVpnService()
+          ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connected);
+    final active = ActiveConnection(
+      vpn,
+      settings,
+      processEnd: _FixedEnd(facts),
+    );
     await active.restored;
 
+    expect(await active.systemStoppedTheTunnel, isFalse);
     await pumpNotice(tester, active: active);
 
     expect(find.text(_labels.batteryRequest.stoppedBySystem), findsNothing);
