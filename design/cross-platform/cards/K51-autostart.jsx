@@ -185,7 +185,7 @@ const AUTOSTART_TV_COLUMN = 480;
 
 XP.specs.K51 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Switch — own block in CONNECTION, off by default; under it, only while on, VPN access; the rest at the head · approved 2026-12-07 B-0672; VPN access alone under it, B-0151 q160</span>
+    <span style={SPEC_HEAD}>Switch — own block in CONNECTION, off by default; under it, only while on, VPN access; the rest at the head · approved 2026-12-07 B-0672; GM2, GM3, GB1 approved 2026-12-10 B-0151; VPN access alone under it, B-0151 q160</span>
     <Specimen caption="phone · Connect on launch first, no rows under it; Start automatically off / under cursor / found (after the update-window link) · both on, all granted: the head muted, VPN access under the switch · Xiaomi, on: battery Optimized and MIUI Autostart unreadable read warning-fg at the head, ↗ to the system">
       <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>

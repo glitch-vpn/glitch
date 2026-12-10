@@ -1,5 +1,5 @@
 # K51 · Autostart — the rules under the card
-Status: approved 2026-12-07 B-0672
+Status: approved 2026-12-10 B-0151
 
 ## What the setting decides
 
