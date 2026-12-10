@@ -692,8 +692,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **HS5** `design/cross-platform/screens/H-desktop-hotspot.jsx:45` — H Wi-Fi hotspot · Desktop · simple · Did not start; built test/golden/goldens/hotspot_failed_reason_simple_dark.png
 - **HS6** `design/cross-platform/screens/H-desktop-hotspot.jsx:50` — H Wi-Fi hotspot · Desktop · simple · Network: the panel; built test/golden/goldens/hotspot_network_panel_simple_dark.png
 - **HS7** `design/cross-platform/screens/H-desktop-hotspot.jsx:55` — H Wi-Fi hotspot · Desktop · simple · Share Wi-Fi; unmarked
-- **HP1** `design/cross-platform/screens/H-desktop-hotspot.jsx:60` — H Wi-Fi hotspot · Desktop · advanced · Running, devices on the network; built test/golden/goldens/hotspot_running_advanced_dark.png
-- **HP2** `design/cross-platform/screens/H-desktop-hotspot.jsx:65` — H Wi-Fi hotspot · Desktop · advanced · Network: the panel; built test/golden/goldens/hotspot_network_panel_short_password_advanced_dark.png
+- **HS8** `design/cross-platform/screens/H-desktop-hotspot.jsx:62` — H Wi-Fi hotspot · Desktop · simple · Running, VPN off, the kill switch on; proposal B-0701
+- **HP1** `design/cross-platform/screens/H-desktop-hotspot.jsx:67` — H Wi-Fi hotspot · Desktop · advanced · Running, devices on the network; built test/golden/goldens/hotspot_running_advanced_dark.png
+- **HP2** `design/cross-platform/screens/H-desktop-hotspot.jsx:72` — H Wi-Fi hotspot · Desktop · advanced · Network: the panel; built test/golden/goldens/hotspot_network_panel_short_password_advanced_dark.png
 - **LM1** `design/cross-platform/screens/L-play-home.jsx:6` — L Home with Play · Home with Play · phone · Not connected — a tap on Play connects to Amsterdam 1 (selected, surface3); a tap on the provider's name in the head opens the providers' sheet; a tap on a row selects the server; a tap on a country in the strip scrolls the list; built test/golden/goldens/play_home_lm1_dark.png
 - **LM2** `design/cross-platform/screens/L-play-home.jsx:7` — L Home with Play · Home with Play · phone · Connecting — the contour and the stop sign are yellow; a tap cancels the attempt (q53, B-0610); nothing moves; built test/golden/goldens/play_home_lm2_dark.png
 - **LM3** `design/cross-platform/screens/L-play-home.jsx:8` — L Home with Play · Home with Play · phone · Connected — the status «Connected», with the time and the traffic at the top; the contour and stop are green, and a tap disconnects; Amsterdam 1 shows «Connected» in place of the protocol; built test/golden/goldens/play_home_lm3_dark.png
@@ -812,8 +813,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 749 more (51 cards, 710 frames)
-- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 738 more (49 cards, 701 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 750 more (51 cards, 711 frames)
+- `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 739 more (49 cards, 702 frames)
 - `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 39 more (51 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 8 more (20 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 32 more (44 cards, 0 frames)
@@ -828,10 +829,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 - `ArtLayer` :5 — Single-colour art drawn as a mask, so the colour is a token and follows the theme. — used by K1, K21, K23, K24, K49, K52, AM0, AM1, AM2, AM3, AM4, AM5 and 297 more (6 cards, 303 frames)
 - `ArtGlyph` :26 — used by K1, K21, K23, K24, K49, K52, AM0, AM1, AM2, AM3, AM4, AM5 and 297 more (6 cards, 303 frames)
-- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K33, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 579 more (3 cards, 588 frames)
-- `WindowControl` :50 — ── Desktop win-header: top-bar + window controls ── — used by K1, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 239 more (2 cards, 249 frames)
-- `HeaderBell` :65 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 489 more (2 cards, 499 frames)
-- `WinHeader` :95 — The bar is 40 (--win-header), on the desktop's 32 grid: the app's add and notifications are ghost icon-btns 28, 8 apart; the window controls are 48 × 40 cells. — used by K1, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 239 more (2 cards, 249 frames)
+- `LogoText` :38 — In Reduce motion (K40) the wordmark holds one frame of its glitch and never moves. — used by K1, K33, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 580 more (3 cards, 589 frames)
+- `WindowControl` :50 — ── Desktop win-header: top-bar + window controls ── — used by K1, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 240 more (2 cards, 250 frames)
+- `HeaderBell` :65 — `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36). — used by K1, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 490 more (2 cards, 500 frames)
+- `WinHeader` :95 — The bar is 40 (--win-header), on the desktop's 32 grid: the app's add and notifications are ghost icon-btns 28, 8 apart; the window controls are 48 × 40 cells. — used by K1, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 240 more (2 cards, 250 frames)
 - `IosStatusBar` :129 — ── Mobile header: iOS status bar 44 + top-bar 56 ── The iOS status bar is the device's own chrome, drawn at Apple's geometry, not the app's scale. — used by K1, K21, K23, K24, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM15 and 248 more (5 cards, 255 frames)
 - `MobileHeader` :164 — used by K1, K52, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 200 more (2 cards, 210 frames)
 - `ScreenHeader` :194 — A pushed screen's header (Routing, DNS): the iOS status bar over the 56 top-bar, where the F1 ghost icon-btn arrow_back_ios returns to the screen under it an… — used by K21, K23, K24, NM3, NM4, NM5, NM6, NM7, NM23, NM8, NM24, NM25 and 27 more (3 cards, 36 frames)
@@ -874,7 +875,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `SettingsTabStrip` :21 — The strip at the top of the body: K14's segmented control as tabs (`tabs`) — one row in a 1 px surface3 ring, radius 8, each tab 32 (--tab) with its icon 16… — used by K13, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4 and 94 more (1 cards, 105 frames)
 - `FieldRow` :35 — The row whose control is a field or a list of them (a routing group's DNS servers, the records): the label in the 240 column, centred on the field's first 32… — used by no card or frame
 - `SettingCard` :48 — A stand-alone card: CARD's fill, padding 12, gap 8. — used by K22, IM1, IM9, IM14, TV31, TV80, TB14, TB24, TB25
-- `SectionOverline` :66 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K14, K15, K16, K19, K20, K21, K26, K30, K35, K37, K38 and 242 more (14 cards, 240 frames)
+- `SectionOverline` :66 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K14, K15, K16, K19, K20, K21, K26, K30, K35, K37, K38 and 243 more (14 cards, 241 frames)
 
 ### `design/cross-platform/cards/K14-interface-appearance.jsx`
 
@@ -1137,9 +1138,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K2-rail.jsx`
 
-- `QuickThemeToggler` :5 — ── quick-theme-toggler (161:8732): previews the theme it switches to, so its swatch never follows the active theme ── — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 236 more (2 cards, 246 frames)
-- `withHotspot` :40 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 236 more (2 cards, 246 frames)
-- `Rail` :47 — ── Rail: app-bar sidebar, 56 (--rail) ── Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a surface2 fill… — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 236 more (2 cards, 246 frames)
+- `QuickThemeToggler` :5 — ── quick-theme-toggler (161:8732): previews the theme it switches to, so its swatch never follows the active theme ── — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 237 more (2 cards, 247 frames)
+- `withHotspot` :40 — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 237 more (2 cards, 247 frames)
+- `Rail` :47 — ── Rail: app-bar sidebar, 56 (--rail) ── Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a surface2 fill… — used by K2, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 237 more (2 cards, 247 frames)
 - `MobileNav` :102 — `floating` lays the bar over the bottom of a scrolling page, which then ends in MOBILE_NAV_AREA of padding so its last row can clear the pill. — used by K52, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM24 and 217 more (1 cards, 228 frames)
 
 ### `design/cross-platform/cards/K20-about.jsx`
@@ -1438,23 +1439,23 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K37-hotspot-page.jsx`
 
-- `hotspotState` :41 — Running is told by the tunnel and the block switch. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `bandLabel` :57 — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `wifiQrText` :61 — The text the Share Wi-Fi code carries: the standard a phone's camera reads (WPA, the name, the password), with \ ; , : " in the name or the password escaped… — used by K37
-- `HotspotStateAction` :69 — The state's one action, at the state row's end: an F1 secondary, 32 (the desktop's --control), in every state — on the air, with the tunnel up or down, «Shar… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotStateRow` :78 — The state row: «Wi-Fi hotspot», the state as its second line in the state's colour, the state's action at the row's end; a failed start reads «Couldn't start… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotNetworkRow` :95 — The network on the screen: one F19 facts row — Network name, Password masked in code (read whole in Share Wi-Fi or in the panel), Band — and one › on its cen… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `BlockWithoutVpnRow` :112 — What the devices get while the tunnel is down: an F19 row of 40, the label and the F3 toggler, a press anywhere on the row toggles it. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotBlock` :118 — The hotspot's block: the state, the network, the block switch. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotNetworkSettings` :133 — The network's panel body, the proxy's panel's build (ProxySettings, K15): one F19 block. — used by K37, HS6, HP2
-- `hotspotSave` :161 — Save, the panel's footer: the F1 secondary across the width, disabled until a value is changed and while a value has an error. — used by K37, HS6, HP2
-- `HotspotNetworkDrawer` :164 — The network's panel on the desktop: the F12 drawer «Wi-Fi network» over the hotspot's screen. — used by HS6, HP2
-- `HotspotShare` :176 — Share Wi-Fi's body: the code that joins the network (K29's QR code, 240, centred), 24 under it one F19 block — Network name in body fg and Password in code f… — used by K37, HS7
-- `HotspotShareDrawer` :193 — Share Wi-Fi on the desktop: the F12 drawer over the hotspot's screen, no footer: ×, Esc and the scrim close it. — used by HS7
-- `DeviceFacts` :203 — A device's second line: the address and the MAC in code-s, two slots 8 apart with no separator; a blocked device shows «Blocked» in place of the address — it… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `DeviceRow` :215 — A device: an F19 row of 48 — `devices` 16 (a blocked one `block`), the host name in row-title («Unnamed device» when the lease gives none), the facts as its… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotDevices` :231 — DEVICES: the overline and, at its line's end, how many are on the network of 8 (Windows' count: a blocked device on the network holds a place); the rows in o… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotPage` :253 — The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `hotspotState` :43 — Running is told by the tunnel and the block switch. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `bandLabel` :59 — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `wifiQrText` :63 — The text the Share Wi-Fi code carries: the standard a phone's camera reads (WPA, the name, the password), with \ ; , : " in the name or the password escaped… — used by K37
+- `HotspotStateAction` :71 — The state's one action, at the state row's end: an F1 secondary, 32 (the desktop's --control), in every state — on the air, with the tunnel up or down, «Shar… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `HotspotStateRow` :80 — The state row: «Wi-Fi hotspot», the state as its second line in the state's colour, the state's action at the row's end; a failed start reads «Couldn't start… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `HotspotNetworkRow` :97 — The network on the screen: one F19 facts row — Network name, Password masked in code (read whole in Share Wi-Fi or in the panel), Band — and one › on its cen… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `BlockWithoutVpnRow` :116 — What the devices get while the tunnel is down: an F19 row of 40, the label and the F3 toggler, a press anywhere on the row toggles it. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `HotspotBlock` :126 — The hotspot's block: the state, the network, the block switch. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `HotspotNetworkSettings` :142 — The network's panel body, the proxy's panel's build (ProxySettings, K15): one F19 block. — used by K37, HS6, HP2
+- `hotspotSave` :170 — Save, the panel's footer: the F1 secondary across the width, disabled until a value is changed and while a value has an error. — used by K37, HS6, HP2
+- `HotspotNetworkDrawer` :173 — The network's panel on the desktop: the F12 drawer «Wi-Fi network» over the hotspot's screen. — used by HS6, HP2
+- `HotspotShare` :185 — Share Wi-Fi's body: the code that joins the network (K29's QR code, 240, centred), 24 under it one F19 block — Network name in body fg and Password in code f… — used by K37, HS7
+- `HotspotShareDrawer` :202 — Share Wi-Fi on the desktop: the F12 drawer over the hotspot's screen, no footer: ×, Esc and the scrim close it. — used by HS7
+- `DeviceFacts` :212 — A device's second line: the address and the MAC in code-s, two slots 8 apart with no separator; a blocked device shows «Blocked» in place of the address — it… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `DeviceRow` :224 — A device: an F19 row of 48 — `devices` 16 (a blocked one `block`), the host name in row-title («Unnamed device» when the lease gives none), the facts as its… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `HotspotDevices` :240 — DEVICES: the overline and, at its line's end, how many are on the network of 8 (Windows' count: a blocked device on the network holds a place); the rows in o… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
+- `HotspotPage` :262 — The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
 
 ### `design/cross-platform/cards/K38-device-link.jsx`
 
@@ -1478,12 +1479,12 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K4-status-bar.jsx`
 
-- `TrafficBar` :5 — ── bottom-status-bar (11:6747) ── — used by K4, K11, K16, K21, K33, K36, K52, AS11, AS12, AS18, AS19, AS20 and 405 more (7 cards, 410 frames)
-- `DesktopStatusRow` :27 — used by K4, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 317 more (2 cards, 327 frames)
-- `DetailCell` :47 — used by K4, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 317 more (2 cards, 327 frames)
-- `StatusDetails` :60 — status-details/desktop (18:8266): floats above the bar when Details is open. — used by K4, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 317 more (2 cards, 327 frames)
-- `SubscriptionsHeader` :95 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AS11, AS12, AS18 and 327 more (2 cards, 337 frames)
-- `StatusBar` :108 — variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode connected: the desktop bar leads with the session's duration only while a… — used by K4, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 317 more (2 cards, 327 frames)
+- `TrafficBar` :5 — ── bottom-status-bar (11:6747) ── — used by K4, K11, K16, K21, K33, K36, K52, AS11, AS12, AS18, AS19, AS20 and 406 more (7 cards, 411 frames)
+- `DesktopStatusRow` :27 — used by K4, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 318 more (2 cards, 328 frames)
+- `DetailCell` :47 — used by K4, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 318 more (2 cards, 328 frames)
+- `StatusDetails` :60 — status-details/desktop (18:8266): floats above the bar when Details is open. — used by K4, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 318 more (2 cards, 328 frames)
+- `SubscriptionsHeader` :95 — used by K4, K52, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AS11, AS12, AS18 and 328 more (2 cards, 338 frames)
+- `StatusBar` :108 — variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode connected: the desktop bar leads with the session's duration only while a… — used by K4, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14, AP15 and 318 more (2 cards, 328 frames)
 - `SubscriptionsFooter` :166 — The advanced footer under the details column, as drawn with no subscriptions (73:16021). — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
 - `ModeChip` :188 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 34 more (1 cards, 45 frames)
 - `ModeLine` :206 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 34 more (1 cards, 45 frames)
@@ -1504,9 +1505,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K40-reduce-motion.jsx`
 
-- `useReduceMotion` :9 — used by K1, K9, K32, K33, K40, K42, K52, AS0, AS1, AS2, AS3, AS4 and 583 more (7 cards, 588 frames)
+- `useReduceMotion` :9 — used by K1, K9, K32, K33, K40, K42, K52, AS0, AS1, AS2, AS3, AS4 and 584 more (7 cards, 589 frames)
 - `ReduceMotionOn` :11 — used by K9, K40, K42, K52, SS19, SS20, SS21, SS22, SS23, SS24, SS25, SS26 and 49 more (4 cards, 57 frames)
-- `LogoStill` :34 — used by K1, K33, K40, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16 and 580 more (4 cards, 588 frames)
+- `LogoStill` :34 — used by K1, K33, K40, K52, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16 and 581 more (4 cards, 589 frames)
 - `useConnectLook` :43 — used by K9, K33, K52, AS11, AS12, AS18, AS19, AS20, AP9, AP10, AP13, AP14 and 275 more (3 cards, 284 frames)
 - `ConnectLookOn` :45 — used by K9, K52, SS19, SS20, SS21, SS22, SS29, SS30, SS32, SP14, SP15, SP16 and 31 more (2 cards, 41 frames)
 - `OrbitRing` :77 — A ring `width` thick standing `inset` inside the button's edge, its fill `background`. — used by K9, K32, K33, K40, K42, K43, K52, AS11, AS12, AS18, AS19, AS20 and 317 more (7 cards, 322 frames)
@@ -1571,10 +1572,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/cards/K43-home-style.jsx`
 
 - `homeStylesFor` :16 — used by K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM54
-- `block` :32 — used by K2, K3, K4, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 711 more (47 cards, 676 frames)
+- `block` :32 — used by K2, K3, K4, K7, K8, K9, K10, K11, K12, K13, K14, K15 and 712 more (47 cards, 677 frames)
 - `connectDot` :35 — used by K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM54, OM1, OM2 and 8 more (2 cards, 18 frames)
 - `playDot` :38 — used by K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM54, OM1, OM2 and 8 more (2 cards, 18 frames)
-- `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 407 more (43 cards, 376 frames)
+- `rows` :39 — used by K2, K3, K4, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 408 more (43 cards, 377 frames)
 - `HomeStyleThumb` :57 — `scale` draws the same scheme larger, for the first run's Home style (K44, 2): the blocks grow with it, the screen's ring stays 1. — used by K43, K44, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM54, OM1, OM2 and 8 more (2 cards, 18 frames)
 - `ConnectLookThumb` :76 — used by K43, NS17, NS18, NS21, NS22, NS26, NP37, NP40, NM55, TV120
 - `homeStyleLabel` :109 — On the phone Home style and Connect button are value rows, as Language is (K14): the choice in force under the label and › at the row's end; a tap opens the… — used by K43, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59, NM60, OM13
@@ -1899,7 +1900,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/screens/H-desktop-hotspot.jsx`
 
-- `HotspotWindow` :8 — The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads the VPN's connection. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotWindow` :8 — The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads the VPN's connection. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
 
 ### `design/cross-platform/screens/I-desktop-info.jsx`
 
@@ -2029,15 +2030,15 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/F1-buttons.jsx`
 
-- `ring` :4 — used by K4, K5, K7, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 738 more (45 cards, 705 frames)
-- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 710 more (44 cards, 678 frames)
+- `ring` :4 — used by K4, K5, K7, K8, K9, K10, K11, K12, K13, K14, K15, K16 and 739 more (45 cards, 706 frames)
+- `Loader` :16 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 711 more (44 cards, 679 frames)
 - `aberration` :37 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, K45, K47, K48 and 195 more (14 cards, 193 frames)
-- `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 629 more (32 cards, 609 frames)
+- `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 630 more (32 cards, 610 frames)
 - `BtnPrimary` :113 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, K45, K47, K48 and 195 more (14 cards, 193 frames)
-- `BtnSecondary` :120 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 622 more (31 cards, 603 frames)
+- `BtnSecondary` :120 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 623 more (31 cards, 604 frames)
 - `BtnSecondaryIcon` :127 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 29 more (1 cards, 40 frames)
 - `BtnDanger` :143 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, K47, K48, K51, AS1, AS2, AS3, AS4, AS5 and 55 more (7 cards, 60 frames)
-- `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 650 more (36 cards, 626 frames)
+- `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 651 more (36 cards, 627 frames)
 - `IconBtnToggle` :209 — used by K8, K11, K12, K16, K21, K32, K33, K36, K52, AP9, AP10, AP13 and 154 more (9 cards, 157 frames)
 - `BtnLink` :226 — used by K4, K7, K9, K15, K16, K18, K19, K20, K21, K22, K26, K28 and 321 more (16 cards, 317 frames)
 
@@ -2049,10 +2050,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/F19-settings-group.jsx`
 
-- `SettingsGroup` :29 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24, K29 and 304 more (27 cards, 289 frames)
-- `SettingsGroupRow` :57 — used by K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31, K34 and 259 more (23 cards, 248 frames)
+- `SettingsGroup` :29 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K24, K29 and 305 more (27 cards, 290 frames)
+- `SettingsGroupRow` :57 — used by K13, K14, K15, K16, K17, K19, K20, K21, K24, K30, K31, K34 and 260 more (23 cards, 249 frames)
 - `SettingsGroupValueRow` :100 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS17, AS10, AS12 and 132 more (7 cards, 137 frames)
-- `SettingsGroupFactsRow` :118 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `SettingsGroupFactsRow` :118 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HS8, HP1, HP2
 
 ### `design/cross-platform/system/F2-config-editor.jsx`
 
@@ -2088,7 +2089,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/system/F3-toggles.jsx`
 
-- `Toggle` :8 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K14, K15, K16, K21, K30, K31, K35, K37, K42, K43, K46 and 201 more (15 cards, 198 frames)
+- `Toggle` :8 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K14, K15, K16, K21, K30, K31, K35, K37, K42, K43, K46 and 202 more (15 cards, 199 frames)
 - `Checkbox` :38 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, K35, K38, K44, K50, AS21, AS22 and 125 more (10 cards, 127 frames)
 - `Radio` :66 — UI-kit F3 — radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off is a 1px fg ring, on the ring and a dot 8 in accent-green. — used by K10, K14, K15, K16, K19, K21, K26, K35, K38, K44, K50, AS11 and 139 more (11 cards, 140 frames)
 
@@ -2202,9 +2203,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/system/settings-pages.jsx`
 
 - `SettingsWindow` :15 — dialog: an F13 dialog over everything under the top bar, the drawer included. — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 78 more (0 cards, 90 frames)
-- `useScrollToEnd` :34 — Scrolls a body to `short` px before its end. — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 112 more (0 cards, 124 frames)
+- `useScrollToEnd` :34 — Scrolls a body to `short` px before its end. — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 113 more (0 cards, 125 frames)
 - `useScrollToSection` :52 — Scrolls a body so the section titled `title` starts at its top, or `past` px below it (above it when negative): the cut is measured from a section, so it sta… — used by NM1, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59, NM60, NM27 and 79 more (0 cards, 91 frames)
-- `SettingsPage` :71 — A tab whose content is one column, scrolling inside the body with the page's 24 padding: 640 from the left, in the simple and the advanced window alike. — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 66 more (0 cards, 78 frames)
+- `SettingsPage` :71 — A tab whose content is one column, scrolling inside the body with the page's 24 padding: 640 from the left, in the simple and the advanced window alike. — used by NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS2, NS3, NS4, NS5 and 67 more (0 cards, 79 frames)
 - `GroupsTab` :85 — Advanced Routing: the groups column (256 between 24 paddings, a border line at its right) and the content column with the same 24, each scrolling on its own… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP11 and 9 more (0 cards, 21 frames)
 - `AdvancedRoutingTab` :102 — Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected` chosen), the selected group's head and rows, and 24 under th… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP11 and 9 more (0 cards, 21 frames)
 - `SplitTunnelingDrawer` :159 — used by NP5, NP25, NP26
@@ -2228,8 +2229,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `parsedKind` :129 — used by no card or frame
 - `AppIcon` :156 — used by K16, K18, K21, NS2, NS3, NS4, NS5, NS6, NP3, NP6, NP8, NP33 and 48 more (3 cards, 57 frames)
 - `RuleValue` :180 — An app rule's value in Advanced: the 16 icon on the value's first line, 8 before it. — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 32 more (2 cards, 42 frames)
-- `Section` :214 — A section of a settings page: the overline title (and an optional control on its line), 12, then the rows `gap` apart (8; a desktop list passes LIST_GAP, 0). — used by K13, K14, K15, K16, K19, K20, K21, K30, K35, K37, K38, K46 and 188 more (13 cards, 187 frames)
-- `Sections` :227 — A page of sections, 24 apart. — used by K15, K16, K20, K21, K38, K46, AS8, AS14, AS17, AS10, AS12, AS18 and 195 more (6 cards, 201 frames)
+- `Section` :214 — A section of a settings page: the overline title (and an optional control on its line), 12, then the rows `gap` apart (8; a desktop list passes LIST_GAP, 0). — used by K13, K14, K15, K16, K19, K20, K21, K30, K35, K37, K38, K46 and 189 more (13 cards, 188 frames)
+- `Sections` :227 — A page of sections, 24 apart. — used by K15, K16, K20, K21, K38, K46, AS8, AS14, AS17, AS10, AS12, AS18 and 196 more (6 cards, 202 frames)
 - `Chip` :235 — A chip: the compact control's height — 32 on the phone, 24 on the desktop (--control-compact) — padding 0 12 (desktop 0 8), radius 8, the border ring, the la… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 32 more (2 cards, 42 frames)
 - `ChoiceRow` :272 — One choice of a set, as a row: 48 on the phone and 40 on the desktop (LIST_ROW), padding 0 12, radius 12, no ring — a list row has a hover fill only; the F3… — used by K14, K15, K16, K19, K35, K38, K44, K50, AS21, AS22, AS26, AS25 and 85 more (8 cards, 89 frames)
 - `ChoiceList` :308 — options: [{ id, label, description, lead, disabled, hint }]. — used by K14, K15, K16, K19, K38, K44, AS21, AS22, AS26, AS25, AS23, AS24 and 45 more (6 cards, 51 frames)
@@ -2501,6 +2502,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - :11 — 6 · Unavailable
 - :12 — 7 · Network: the panel
 - :13 — 8 · Share Wi-Fi
+- :14 — 9 · Under the kill switch
 
 ### `design/cross-platform/flows/flow-L.js` — L Home with Play
 

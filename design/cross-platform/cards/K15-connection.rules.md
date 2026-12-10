@@ -218,7 +218,7 @@ Status: approved 2026-12-09 B-0186
   as the routing already keeps them off the tunnel (localNetworksDirect), so there is no row for them. Rejected: an
   «Allow local network» row, as some clients have — a second switch for a choice the app makes once elsewhere. In
   Proxy and System proxy an app that does not use the proxy has no internet while the switch is on; hotspot guests
-  are not seen by the block and follow the hotspot's own «Block connections without VPN» (K37).
+  go out only through the VPN too, and the hotspot's «Block connections without VPN» is held on (K37, HS8; q179).
 - Home while it holds (flow S, step 29): with no tunnel up — not connected, or after an error — «Internet blocked by
   kill switch», block 12 and body-s in strong-muted, takes the first empty line under K9's status: not connected the
   empty name line (SS36, SM54), after an error a 16 line of its own under the server on the desktop (SS37) and the

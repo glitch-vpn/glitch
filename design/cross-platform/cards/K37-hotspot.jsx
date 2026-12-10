@@ -33,12 +33,13 @@ XP.specs.K37 = () => (
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="Hotspot block on the screen — state, network one F19 summary row, one ›, block switch: default / 5 GHz, network row on hover / VPN off, block off, one band — no Band row, name at the 32-byte limit">
-        <Stage platform="desktop" width={SETTINGS_COLUMN * 3 + 80} padding={16}>
+      <Specimen caption="Hotspot block on the screen — state, network one F19 summary row, one ›, block switch: default / 5 GHz, network row on hover / VPN off, block off, one band — no Band row, name at the 32-byte limit / VPN off, the kill switch on: the block switch held on, disabled, with its reason (proposal B-0701)">
+        <Stage platform="desktop" width={SETTINGS_COLUMN * 4 + 104} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock /></div>
             <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock band="5" network="hover" /></div>
             <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock tunnel={false} blockWithoutVpn={false} bands={HOTSPOT_BANDS.slice(1, 2)} name={HOTSPOT_NETWORK.longName} /></div>
+            <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock tunnel={false} killSwitch /></div>
           </div>
         </Stage>
       </Specimen>
