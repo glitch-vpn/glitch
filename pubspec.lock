@@ -877,6 +877,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.2"
+  process_end:
+    dependency: "direct main"
+    description:
+      path: "packages/process_end"
+      relative: true
+    source: path
+    version: "0.0.1"
   pub_semver:
     dependency: transitive
     description:
