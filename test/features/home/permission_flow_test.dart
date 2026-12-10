@@ -299,9 +299,7 @@ void main() {
     testWidgets(
       'a revoke shows the disclosure again and a refusal is not denied',
       (tester) async {
-        final consents = FakeSystemConsents(
-          vpnConsentAnswer: VpnConsentAnswer.refused,
-        );
+        final consents = FakeSystemConsents();
         final host = _Host(
           tester,
           consents: consents,
@@ -309,13 +307,23 @@ void main() {
         );
         await host.pump();
         await host.connect();
+        await _tapLabel(tester, _labels.common.kContinue);
+
+        expect(host.disclosure, findsNothing);
+        expect(_RecordingHome.connects, 1);
+        expect(await host.consentGranted(), isTrue);
+
+        consents.vpnPermissionGranted = false;
+        consents.vpnConsentAnswer = VpnConsentAnswer.refused;
+        host.container.invalidate(vpnConsentProvider);
+        await host.connect();
 
         expect(host.disclosure, findsOneWidget);
-        expect(_RecordingHome.connects, 0);
+        expect(_RecordingHome.connects, 1);
 
         await _tapLabel(tester, _labels.common.kContinue);
 
-        expect(consents.vpnConsentsRequested, 1);
+        expect(consents.vpnConsentsRequested, 2);
         expect(host.returnedNull, isTrue);
         expect(host.lastResult, isNull);
         expect(
