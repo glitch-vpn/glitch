@@ -25,7 +25,7 @@
   stopped with it, the switch locked in the proxy modes as «Only in VPN mode» — a server change would drop the
   Wi-Fi, and it would have to be started again from Settings.
 
-## The screen (HS1–HS7, HP1, HP2)
+## The screen (HS1–HS8, HP1, HP2)
 
 - While the switch is on, the rail shows a wifi_tethering item before Settings (K2), in simple and in
   advanced; it opens the screen. The layout is a settings page: a column of 640 at the left, an inset of 24,
@@ -59,6 +59,9 @@
   next to the hotspot switch — the hotspot has its own screen, and every setting of it is on that screen; a
   choice of three (block, direct, turn the hotspot off) — turning the hotspot off when the tunnel drops is the
   thing already refused; off by default — a guest would slip past the VPN, unnoticed, on the first server change.
+- While the kill switch is on (K15) the guests too go out only through the VPN, so the switch is held on and disabled,
+  with «Kill switch is on» as its line, as the hotspot's switch in Connection writes its reason (HS8; the person's
+  q179, 2026-12-10, proposal B-0701).
 - Share Wi-Fi is secondary, not primary (the person's second review, 2026-11-16: a primary on this screen is
   too loud). The place is unchanged, at the end of the state row: the button shares what is on the air now,
   and it stands where the state says that; the action slot is now the same kind in every state — secondary,

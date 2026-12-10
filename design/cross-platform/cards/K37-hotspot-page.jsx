@@ -11,6 +11,8 @@ const HOTSPOT = {
   retry: 'Retry',
   share: 'Share Wi-Fi',
   blockWithoutVpn: 'Block connections without VPN',
+  // The block switch's reason while the kill switch holds it on (q179, proposal B-0701; hotspot.blockLockedByKillSwitch).
+  blockLockedByKillSwitch: 'Kill switch is on',
   network: 'Wi-Fi network',
   save: 'Save',
   block: 'Block',
@@ -108,19 +110,26 @@ function HotspotNetworkRow({ name = HOTSPOT_NETWORK.name, band = 'auto', bands =
 
 // What the devices get while the tunnel is down: an F19 row of 40, the label and the F3 toggler, a press anywhere
 // on the row toggles it. On by default — no internet, the Wi-Fi stays; off — out directly, without VPN. While the
-// tunnel is up it does nothing: the devices' traffic goes through the tunnel.
-function BlockWithoutVpnRow({ on = true, state = 'calm' }) {
+// tunnel is up it does nothing: the devices' traffic goes through the tunnel. `killSwitch`: the kill switch is on
+// (K15), which keeps the guests to the VPN too, so the switch reads on, disabled, its reason as the row's line, as
+// the hotspot's switch in Connection writes its own (q179, proposal B-0701).
+function BlockWithoutVpnRow({ on = true, state = 'calm', killSwitch = false }) {
+  if (killSwitch) {
+    return <SettingsGroupRow density="desktop" label={HOTSPOT.blockWithoutVpn} description={HOTSPOT.blockLockedByKillSwitch} control={<Toggle on state="disabled" />} state="calm" />;
+  }
   return <SettingsGroupRow density="desktop" label={HOTSPOT.blockWithoutVpn} control={<Toggle on={on} state={state === 'hover' ? 'hover' : 'calm'} />} state={state} />;
 }
 
 // The hotspot's block: the state, the network, the block switch. The first block of the screen, with no overline.
-// `network`: the network row's state; `tunnel`: whether the VPN's tunnel is up.
-function HotspotBlock({ state = 'running', tunnel = true, blockWithoutVpn = true, error, action, network, ...values }) {
+// `network`: the network row's state; `tunnel`: whether the VPN's tunnel is up; `killSwitch`: the kill switch holds
+// the block on.
+function HotspotBlock({ state = 'running', tunnel = true, blockWithoutVpn = true, killSwitch = false, error, action, network, ...values }) {
+  const blocks = blockWithoutVpn || killSwitch;
   return (
     <SettingsGroup>
-      <HotspotStateRow state={hotspotState(state, tunnel, blockWithoutVpn)} error={error} action={action} />
+      <HotspotStateRow state={hotspotState(state, tunnel, blocks)} error={error} action={action} />
       <HotspotNetworkRow state={network} {...values} />
-      <BlockWithoutVpnRow on={blockWithoutVpn} />
+      <BlockWithoutVpnRow on={blocks} killSwitch={killSwitch} />
     </SettingsGroup>
   );
 }
