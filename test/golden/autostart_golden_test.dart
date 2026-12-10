@@ -97,6 +97,9 @@ List<Override> _settingsOverrides(
   XiaomiAutostart? xiaomi,
   bool found = false,
 
+  /// The connection head: VPN status, battery usage and, on Xiaomi, Autostart.
+  bool statusRows = false,
+
   /// The tablet page already overrides the kill switch, the subscription list,
   /// the preferences and the group list. Naming them again is refused.
   bool tabletPage = false,
@@ -106,7 +109,7 @@ List<Override> _settingsOverrides(
   if (!tabletPage)
     systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(false)),
   systemConsentsProvider.overrideWithValue(
-    FakeSystemConsents(offersStatusNotification: false),
+    FakeSystemConsents(offersStatusNotification: statusRows),
   ),
   if (!tabletPage)
     subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
@@ -182,6 +185,7 @@ void main() {
     bool? notifications = true,
     XiaomiAutostart? xiaomi,
     bool found = false,
+    bool statusRows = false,
     String anchor = 'CONNECTION',
   }) async {
     if (mode == ShellMode.tablet) {
@@ -209,6 +213,7 @@ void main() {
           notifications: notifications,
           xiaomi: xiaomi,
           found: found,
+          statusRows: statusRows,
           tabletPage: true,
         ),
       );
@@ -234,6 +239,7 @@ void main() {
         notifications: notifications,
         xiaomi: xiaomi,
         found: found,
+        statusRows: statusRows,
       ),
     );
     await pumpFrames(tester);
@@ -251,6 +257,7 @@ void main() {
     bool? notifications = true,
     XiaomiAutostart? xiaomi,
     bool found = false,
+    bool statusRows = false,
     String anchor = 'CONNECTION',
     ShellMode mode = ShellMode.mobile,
   }) {
@@ -271,6 +278,7 @@ void main() {
             notifications: notifications,
             xiaomi: xiaomi,
             found: found,
+            statusRows: statusRows,
             anchor: anchor,
           ),
     );
@@ -313,6 +321,34 @@ void main() {
     anchor: 'Connect on launch',
     battery: VpnBatteryState.optimized,
     xiaomi: XiaomiAutostart.unknown,
+  );
+
+  // Design golden: OM18 goldens/autostart_om18
+  settingsFrame(
+    'om18',
+    'stock, VPN status on and battery optimized',
+    statusRows: true,
+    battery: VpnBatteryState.optimized,
+  );
+
+  // Design golden: OM19 goldens/autostart_om19
+  settingsFrame(
+    'om19',
+    'a Xiaomi, Start automatically on, battery and Autostart warning',
+    statusRows: true,
+    start: true,
+    battery: VpnBatteryState.optimized,
+    xiaomi: XiaomiAutostart.unknown,
+  );
+
+  // Design golden: OB5 goldens/autostart_ob5
+  settingsFrame(
+    'ob5',
+    'the tablet, stock, VPN status on and battery optimized',
+    mode: ShellMode.tablet,
+    statusRows: true,
+    battery: VpnBatteryState.optimized,
+    anchor: 'VPN status',
   );
 
   Future<void> pumpInstall(
