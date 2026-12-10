@@ -53,3 +53,9 @@ Weighed: right; a tag is a release the app pins, and tagging before the walk rel
 cost a tag per change; the `task` skill's §8a already asked for the walk first, but the hard rule listed the chain
 without it. What it changes: B-0694, B-0147's service stop and B-0179 gather on the core's `main` and leave together
 after their walk in this machine.
+
+## Done
+Pull request #17. The machine was made on 10 December 2026 (Windows 11 Enterprise evaluation 26H2, Generation 2 with
+Secure Boot and a virtual TPM, checkpoints `clean` and `clean-wsl`, nested virtualization for WSL 2) and carried the
+kill switch's walks of B-0179; the `windows-vm` skill records how it is made and driven. The walks of B-0147, B-0148
+and B-0154 run there under their own cards.
