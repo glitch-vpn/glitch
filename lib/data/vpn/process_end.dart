@@ -156,11 +156,17 @@ final _tunnelTaken = StreamController<void>.broadcast();
 /// flag the plugin stored instead.
 Stream<void> get tunnelTakenSignals => _tunnelTaken.stream;
 
-/// Another VPN took the tunnel. The plugin keeps the flag until the
-/// interface shows it, including when this isolate has no window.
+/// Another VPN took the tunnel. The plugin keeps the flag until a tunnel
+/// starts or the interface shows it, including when this isolate has no window.
 Future<void> noteTunnelTaken() async {
   await _host('noteTaken');
   _tunnelTaken.add(null);
+}
+
+/// Drops a takeover noted before the tunnel that is starting. The next open
+/// says nothing about it: the connection is this app's.
+Future<void> forgetTunnelTaken() async {
+  await _host('forgetTaken');
 }
 
 /// The flag from [noteTunnelTaken], cleared. False when there is none.

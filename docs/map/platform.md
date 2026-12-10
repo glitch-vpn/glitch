@@ -66,12 +66,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `MainActivity`'s channel `io.github.glitchvpn/television` answers `isTelevision`
   (`UiModeManager.currentModeType == UI_MODE_TYPE_TELEVISION` or the leanback feature); Dart reads it once as
   `isTelevisionProvider` (`lib/app/television.dart`), false off Android.
-- **Why the previous process ended is the `process_end` plugin's channel `io.github.glitchvpn/process`.**
+- **Why the process that held the tunnel ended is the `process_end` plugin's channel `io.github.glitchvpn/process`.**
   Every engine registers it, including a headless one. `rememberBoot` stores `Settings.Global.BOOT_COUNT`
   and the process id while a tunnel is up, and the connect does not wait on that write. `read` returns
   those, the current boot count and process id, and the recent `ApplicationExitInfo` records from
   Android 11 (`getHistoricalProcessExitReasons`). The toast matches the stored process id: the same
-  process has not ended, and a later process's exit is not the tunnel's. A release before Android 11
+  process has not ended, and a later process's exit is not the tunnel's. A takeover another VPN
+  left is kept until a tunnel starts or the interface shows it. A release before Android 11
   answers that the reasons are unavailable
   (`docs/map/app-ui.md`, *The permission screens*).
 - **The battery exemption dialog is the plugin's permission.** The app manifest does not declare
@@ -351,7 +352,7 @@ Areas: `docs/map/areas/platform.yaml`.
 - `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
 - `packages/hand_disconnect/` — process memory of a disconnect the user asked for.
-- `packages/process_end/` — the boot count and process id stored while a tunnel is up.
+- `packages/process_end/` — the boot count, the process id and a takeover flag stored while a tunnel is up.
 - `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and
   `lib/app/background_refresh*.dart` — the shade and the background job.
 - `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.

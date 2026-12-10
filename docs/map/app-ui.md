@@ -1374,10 +1374,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   or `connect()` fails with `CONSENT_CLOSED_AT_ONCE`. Neither is a grant. A refusal
   shows nothing. The television has no VPN settings page, so it shows nothing either. Another VPN
   taking the tunnel (OM15, TV166) is one warning toast with no action; while the app is in the
-  background it waits for the next open. A revoke and the notification's Disconnect are the user's
-  own stop and show nothing.
+  background it waits for the next open, and a tunnel that starts before that open drops it. A revoke
+  and the notification's Disconnect are the user's own stop and show nothing.
 - The next open after a tunnel the system killed, with no Disconnect in the process that held it, is a
-  warning toast with Battery usage (OM16). The kill is Android's exit reason for the previous process
+  warning toast with Battery usage (OM16). The kill is Android's exit reason for the process that held the tunnel
   (`ActivityManager.getHistoricalProcessExitReasons`, Android 11 and later): low memory, the freezer,
   or `REASON_OTHER`, which is the system's own unnamed kill. A reboot is a record from an earlier
   boot (`Settings.Global.BOOT_COUNT`, stored while the tunnel was up), and an update, a force-stop

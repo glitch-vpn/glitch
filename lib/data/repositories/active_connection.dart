@@ -565,7 +565,8 @@ class ActiveConnection implements CarriedServers {
   /// the tunnel finds it. The boot count and the process id are stored with
   /// that record, so a later launch can tell a reboot from a kill of that
   /// process. A start also ends an earlier disconnect by hand: a drop after
-  /// it is not the user's choice.
+  /// it is not the user's choice. A takeover noted before this start is
+  /// dropped: the next open is a connection this app holds.
   Future<void> started(List<int> serverIds) async {
     _recordedThisProcess = true;
     _record(serverIds);
@@ -575,6 +576,7 @@ class ActiveConnection implements CarriedServers {
     unawaited(_hand.write(false));
     await _remember(serverIds: serverIds);
     unawaited(_processEnd.rememberBoot());
+    unawaited(forgetTunnelTaken());
   }
 
   /// The connect returned, so a reported drop is this session's own from here.

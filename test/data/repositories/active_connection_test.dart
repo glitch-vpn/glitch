@@ -21,6 +21,7 @@ import 'package:glitch/data/vpn/routing_plan.dart'
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:process_end/process_end.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
@@ -1117,6 +1118,44 @@ void main() {
       );
     });
   });
+
+  test(
+    'a tunnel that starts drops a takeover the toast has not shown',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      var taken = false;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(processEndChannel, (call) async {
+        switch (call.method) {
+          case 'noteTaken':
+            taken = true;
+            return null;
+          case 'forgetTaken':
+            taken = false;
+            return null;
+          case 'takeTaken':
+            return taken;
+          default:
+            return null;
+        }
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(processEndChannel, null),
+      );
+
+      await noteTunnelTaken();
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final connection = ActiveConnection(
+        FakeVpnService(),
+        SettingsRepository(db),
+      );
+      await connection.started(const [1]);
+
+      expect(await takeTunnelTaken(), isFalse);
+    },
+  );
 
   test('a later connect ends the disconnect by hand', () async {
     final db = AppDatabase.inMemory();

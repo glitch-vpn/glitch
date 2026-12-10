@@ -1,5 +1,5 @@
 name: process_end
-description: The boot count and process id stored while a tunnel is up.
+description: The boot count, the process id and a takeover flag stored while a tunnel is up.
 publish_to: none
 version: 0.0.1
 
