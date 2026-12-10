@@ -3,10 +3,50 @@
 #include <flutter/standard_method_codec.h>
 
 #include <optional>
+#include <string>
+
+#include <winsvc.h>
 
 #include "flutter/generated_plugin_registrant.h"
 
 namespace {
+
+// `absent` is a portable copy: the service is not installed, so the kill switch
+// has nothing to hold it and nothing to undo it. `stopped` is installed and
+// not running. `running` includes a start still pending, which can already
+// answer the app.
+std::string VpnServicePresence() {
+  const SC_HANDLE scm = ::OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
+  if (scm == nullptr) {
+    return "stopped";
+  }
+  const SC_HANDLE service =
+      ::OpenServiceW(scm, L"GlitchVpnCore", SERVICE_QUERY_STATUS);
+  if (service == nullptr) {
+    const DWORD error = ::GetLastError();
+    ::CloseServiceHandle(scm);
+    return error == ERROR_SERVICE_DOES_NOT_EXIST ? "absent" : "stopped";
+  }
+
+  SERVICE_STATUS_PROCESS status = {};
+  DWORD bytes_needed = 0;
+  const BOOL ok = ::QueryServiceStatusEx(
+      service, SC_STATUS_PROCESS_INFO, reinterpret_cast<LPBYTE>(&status),
+      sizeof(status), &bytes_needed);
+  ::CloseServiceHandle(service);
+  ::CloseServiceHandle(scm);
+  if (!ok) {
+    return "stopped";
+  }
+  switch (status.dwCurrentState) {
+    case SERVICE_RUNNING:
+    case SERVICE_START_PENDING:
+    case SERVICE_CONTINUE_PENDING:
+      return "running";
+    default:
+      return "stopped";
+  }
+}
 
 // Whether Settings > Accessibility > Visual effects > Animation effects is off.
 // Flutter's own `disableAnimations` does not follow it on Windows.
@@ -80,6 +120,21 @@ bool FlutterWindow::OnCreate() {
         animations_disabled_ = ClientAreaAnimationsDisabled();
         result->Success(flutter::EncodableValue(animations_disabled_));
       });
+  service_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(),
+          "io.github.glitchvpn/vpn_service",
+          &flutter::StandardMethodCodec::GetInstance());
+  service_channel_->SetMethodCallHandler(
+      [](const flutter::MethodCall<flutter::EncodableValue>& call,
+         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+             result) {
+        if (call.method_name() != "presence") {
+          result->NotImplemented();
+          return;
+        }
+        result->Success(flutter::EncodableValue(VpnServicePresence()));
+      });
   // An unelevated second instance can only restore this window and send a
   // link. Neither message takes a tray action.
   ::ChangeWindowMessageFilterEx(GetHandle(), WM_COPYDATA, MSGFLT_ALLOW,
@@ -100,6 +155,7 @@ bool FlutterWindow::OnCreate() {
 
 void FlutterWindow::OnDestroy() {
   tray_.reset();
+  service_channel_ = nullptr;
   device_channel_ = nullptr;
   link_channel_ = nullptr;
   if (flutter_controller_) {

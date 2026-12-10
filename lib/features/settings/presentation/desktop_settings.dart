@@ -22,7 +22,9 @@ import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
 import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
+import '../application/windows_kill_switch.dart';
 import 'hotspot_switch_row.dart';
+import 'windows_kill_switch_row.dart';
 import 'ping_address_panel.dart';
 import 'home_style_rows.dart';
 import 'settings_blocks.dart' show AdvancedSettingsRow;
@@ -62,9 +64,10 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
     final labels = context.t.settings;
     final advanced = widget.preferences.desktopAdvanced;
     final icons = tokens.icons;
-    // Simple's Connection holds the Wi-Fi hotspot's switch alone, so it exists
-    // where Windows has a hotspot.
+    // Simple's Connection holds the hotspot and, on Windows, the kill switch.
+    // The tab exists where either of those rows does, and in Advanced always.
     final hotspot = ref.watch(hotspotServiceProvider).isSupportedPlatform;
+    final killSwitch = ref.watch(windowsKillSwitchProvider).shown;
 
     final tabs = [
       GlitchTab(
@@ -72,7 +75,7 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
         icon: icons.settings,
         label: labels.tab.general,
       ),
-      if (advanced || hotspot)
+      if (advanced || hotspot || killSwitch)
         GlitchTab(
           id: _Tab.connection,
           icon: icons.info,
@@ -302,10 +305,22 @@ class _ConnectionTab extends ConsumerWidget {
     final hotspotBlock = GlitchSettingsGroup(
       children: const [HotspotSwitchRow()],
     );
-    if (!advanced) return hotspotBlock;
+    final killSwitch = ref.watch(windowsKillSwitchProvider).shown;
+    final killSwitchBlock = GlitchSettingsGroup(
+      children: const [WindowsKillSwitchRow(simple: true)],
+    );
+    if (!advanced) {
+      if (!killSwitch) return hotspotBlock;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.metrics.spacingLg,
+        children: [if (hotspot) hotspotBlock, killSwitchBlock],
+      );
+    }
 
     final connection = GlitchSettingsGroup(
       children: [
+        if (killSwitch) const WindowsKillSwitchRow(simple: false),
         SettingToggleRow(
           icon: icons.shareHwid,
           label: labels.hwid.title,

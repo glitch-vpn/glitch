@@ -29,6 +29,7 @@ import 'route_targets.dart';
 import 'routing_rules_service.dart';
 import 'session_records.dart';
 import 'server_relay.dart';
+import 'traffic_block.dart';
 
 sealed class ConnectFailure {
   const ConnectFailure();
@@ -282,6 +283,36 @@ class VpnService {
   Stream<void> get onLinkVerdicts => _verdictCache.onCached;
 
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
+
+  /// Event 601, including the replay when a status port is registered. A
+  /// disconnect does not end it: the block outlives the session.
+  Stream<TrafficBlockReport> get onTrafficBlockChanged =>
+      _core.onTrafficBlockChanged.map(TrafficBlockReport.fromPlugin);
+
+  /// The last 601, null until the service has reported one.
+  TrafficBlockReport? get trafficBlock {
+    final event = _core.trafficBlock;
+    return event == null ? null : TrafficBlockReport.fromPlugin(event);
+  }
+
+  /// Windows kill switch. [keepWithinSeconds] makes a turn-on wait to be kept;
+  /// [keepTrial] is that keep. The two are never sent together.
+  Future<TrafficBlockAnswer> setTrafficBlock({
+    required bool on,
+    int? keepWithinSeconds,
+    int? keepTrial,
+  }) async {
+    try {
+      final result = await GlitchVpnCore.setTrafficBlock(
+        on: on,
+        keepWithinSeconds: keepWithinSeconds,
+        keepTrial: keepTrial,
+      );
+      return TrafficBlockAnswer.fromPlugin(result);
+    } on PlatformException {
+      return TrafficBlockAnswer.failed;
+    }
+  }
 
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
 
