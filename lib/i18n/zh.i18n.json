@@ -795,6 +795,8 @@
       "off": "关闭",
       "windowsDescription": "VPN 关闭时无法上网",
       "unavailable": "VPN 服务未运行",
+      "needsRestart": "VPN 服务需要重启",
+      "serviceNotAutomatic": "VPN 服务不会自动启动",
       "confirm": {
         "title": "开启断网保护？",
         "body": "即使断开连接或重启，应用也只能通过 VPN 访问互联网。@:appName 也会在登录时启动。如果应用没有打开，请在“开始”菜单中搜索“断网保护”。",

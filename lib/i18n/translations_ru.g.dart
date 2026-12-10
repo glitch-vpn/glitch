@@ -1654,6 +1654,8 @@ class _Translations$settings$killSwitch$ru extends Translations$settings$killSwi
 	@override String get off => 'Выкл';
 	@override String get windowsDescription => 'Нет интернета, пока VPN выключен';
 	@override String get unavailable => 'Служба VPN не запущена';
+	@override String get needsRestart => 'Службе VPN нужен перезапуск';
+	@override String get serviceNotAutomatic => 'Служба VPN не запускается автоматически';
 	@override late final _Translations$settings$killSwitch$confirm$ru confirm = _Translations$settings$killSwitch$confirm$ru._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$ru launchOff = _Translations$settings$killSwitch$launchOff$ru._(_root);
 	@override String get connectFirst => 'Kill switch включён. Сначала подключитесь.';
@@ -3191,6 +3193,8 @@ extension on TranslationsRu {
 			'settings.killSwitch.off' => 'Выкл',
 			'settings.killSwitch.windowsDescription' => 'Нет интернета, пока VPN выключен',
 			'settings.killSwitch.unavailable' => 'Служба VPN не запущена',
+			'settings.killSwitch.needsRestart' => 'Службе VPN нужен перезапуск',
+			'settings.killSwitch.serviceNotAutomatic' => 'Служба VPN не запускается автоматически',
 			'settings.killSwitch.confirm.title' => 'Включить kill switch?',
 			'settings.killSwitch.confirm.body' => 'Приложения выходят в интернет только через VPN, даже после отключения или перезагрузки. ${_root.appName} также запускается при входе в систему. Если приложение не открылось, найдите в меню «Пуск» Kill switch.',
 			'settings.killSwitch.confirm.action' => 'Включить',

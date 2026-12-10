@@ -807,6 +807,8 @@
       "off": "Off",
       "windowsDescription": "No internet while the VPN is off",
       "unavailable": "The VPN service isn't running",
+      "needsRestart": "The VPN service needs a restart",
+      "serviceNotAutomatic": "The VPN service doesn't start automatically",
       "confirm": {
         "title": "Turn on kill switch?",
         "body": "Apps reach the internet only through the VPN, even after you disconnect or restart. @:appName also launches at sign-in. If the app doesn't open, search the Start menu for Kill switch.",

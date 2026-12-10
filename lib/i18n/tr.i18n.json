@@ -796,6 +796,8 @@
       "off": "Kapalı",
       "windowsDescription": "VPN kapalıyken internet yok",
       "unavailable": "VPN hizmeti çalışmıyor",
+      "needsRestart": "VPN hizmetinin yeniden başlatılması gerekiyor",
+      "serviceNotAutomatic": "VPN hizmeti otomatik olarak başlamıyor",
       "confirm": {
         "title": "Kill switch açılsın mı?",
         "body": "Uygulamalar, bağlantıyı kestiğinizde veya yeniden başlattığınızda bile internete yalnızca VPN üzerinden erişir. @:appName oturum açınca da başlar. Uygulama açılmazsa Başlat menüsünde Kill switch arayın.",

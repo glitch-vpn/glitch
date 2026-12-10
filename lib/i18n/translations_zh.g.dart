@@ -1582,6 +1582,8 @@ class _Translations$settings$killSwitch$zh extends Translations$settings$killSwi
 	@override String get off => '关闭';
 	@override String get windowsDescription => 'VPN 关闭时无法上网';
 	@override String get unavailable => 'VPN 服务未运行';
+	@override String get needsRestart => 'VPN 服务需要重启';
+	@override String get serviceNotAutomatic => 'VPN 服务不会自动启动';
 	@override late final _Translations$settings$killSwitch$confirm$zh confirm = _Translations$settings$killSwitch$confirm$zh._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$zh launchOff = _Translations$settings$killSwitch$launchOff$zh._(_root);
 	@override String get connectFirst => '断网保护已开启，请先连接。';
@@ -3104,6 +3106,8 @@ extension on TranslationsZh {
 			'settings.killSwitch.off' => '关闭',
 			'settings.killSwitch.windowsDescription' => 'VPN 关闭时无法上网',
 			'settings.killSwitch.unavailable' => 'VPN 服务未运行',
+			'settings.killSwitch.needsRestart' => 'VPN 服务需要重启',
+			'settings.killSwitch.serviceNotAutomatic' => 'VPN 服务不会自动启动',
 			'settings.killSwitch.confirm.title' => '开启断网保护？',
 			'settings.killSwitch.confirm.body' => '即使断开连接或重启，应用也只能通过 VPN 访问互联网。${_root.appName} 也会在登录时启动。如果应用没有打开，请在“开始”菜单中搜索“断网保护”。',
 			'settings.killSwitch.confirm.action' => '开启',

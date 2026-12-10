@@ -2762,6 +2762,12 @@ class Translations$settings$killSwitch$en {
 	/// en: 'The VPN service isn't running'
 	String get unavailable => 'The VPN service isn\'t running';
 
+	/// en: 'The VPN service needs a restart'
+	String get needsRestart => 'The VPN service needs a restart';
+
+	/// en: 'The VPN service doesn't start automatically'
+	String get serviceNotAutomatic => 'The VPN service doesn\'t start automatically';
+
 	late final Translations$settings$killSwitch$confirm$en confirm = Translations$settings$killSwitch$confirm$en.internal(_root);
 	late final Translations$settings$killSwitch$launchOff$en launchOff = Translations$settings$killSwitch$launchOff$en.internal(_root);
 
@@ -4877,6 +4883,8 @@ extension on Translations {
 			'settings.killSwitch.off' => 'Off',
 			'settings.killSwitch.windowsDescription' => 'No internet while the VPN is off',
 			'settings.killSwitch.unavailable' => 'The VPN service isn\'t running',
+			'settings.killSwitch.needsRestart' => 'The VPN service needs a restart',
+			'settings.killSwitch.serviceNotAutomatic' => 'The VPN service doesn\'t start automatically',
 			'settings.killSwitch.confirm.title' => 'Turn on kill switch?',
 			'settings.killSwitch.confirm.body' => 'Apps reach the internet only through the VPN, even after you disconnect or restart. ${_root.appName} also launches at sign-in. If the app doesn\'t open, search the Start menu for Kill switch.',
 			'settings.killSwitch.confirm.action' => 'Turn on',

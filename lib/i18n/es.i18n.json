@@ -807,6 +807,8 @@
       "off": "Desactivado",
       "windowsDescription": "Sin internet si la VPN está desactivada",
       "unavailable": "El servicio VPN no se está ejecutando",
+      "needsRestart": "El servicio VPN necesita reiniciarse",
+      "serviceNotAutomatic": "El servicio VPN no se inicia automáticamente",
       "confirm": {
         "title": "¿Activar Kill switch?",
         "body": "Las aplicaciones solo acceden a internet a través de la VPN, incluso después de desconectar o reiniciar. @:appName también se inicia al iniciar sesión. Si la aplicación no se abre, busca Kill switch en el menú Inicio.",
