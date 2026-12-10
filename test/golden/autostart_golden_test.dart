@@ -296,13 +296,7 @@ void main() {
   );
 
   // Design golden: GM3 goldens/autostart_gm3
-  settingsFrame(
-    'gm3',
-    'on, a Xiaomi with battery optimized and Autostart unread',
-    start: true,
-    battery: VpnBatteryState.optimized,
-    xiaomi: XiaomiAutostart.unknown,
-  );
+  settingsFrame('gm3', 'Start automatically on', start: true);
 
   // Design golden: GM6 goldens/autostart_gm6
   settingsFrame(
