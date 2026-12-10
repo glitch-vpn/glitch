@@ -7,6 +7,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
+export 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnConsentAnswer;
+
 import '../../core/utils/platform_channels.dart';
 import 'system_kill_switch.dart';
 
@@ -45,8 +47,8 @@ abstract interface class SystemConsents {
   /// earlier releases and other platforms have none to ask for.
   Future<bool> notificationPermissionIsAsked();
 
-  /// Raises Android's VPN consent dialog and answers whether it was given.
-  Future<bool> requestVpnConsent();
+  /// Raises Android's VPN consent dialog and answers what it did.
+  Future<VpnConsentAnswer> requestVpnConsent();
 
   /// Whether Android will show the exemption dialog. False when the permission
   /// is not held or the app is already exempt: the request intent starts
@@ -120,7 +122,8 @@ class PlatformSystemConsents implements SystemConsents {
   }
 
   @override
-  Future<bool> requestVpnConsent() => GlitchVpnCore.requestVpnPermission();
+  Future<VpnConsentAnswer> requestVpnConsent() =>
+      GlitchVpnCore.requestVpnPermission();
 
   @override
   Future<bool> canRequestBatteryExemption() async {

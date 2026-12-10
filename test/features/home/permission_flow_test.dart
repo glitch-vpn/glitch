@@ -16,6 +16,8 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/permission_schedule.dart';
+import 'package:glitch/core/ui/always_on_vpn_toast.dart';
+import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -186,7 +188,9 @@ void main() {
     testWidgets(
       'a declined system dialog ends there and shows it again next time',
       (tester) async {
-        final consents = FakeSystemConsents(vpnConsentAnswer: false);
+        final consents = FakeSystemConsents(
+          vpnConsentAnswer: VpnConsentAnswer.refused,
+        );
         final host = _Host(tester, consents: consents);
         await host.pump();
         await host.connect();
@@ -202,10 +206,10 @@ void main() {
       },
     );
 
-    testWidgets('a refusal shows nothing: the plugin has not said why', (
-      tester,
-    ) async {
-      final consents = FakeSystemConsents(vpnConsentAnswer: false);
+    testWidgets('a refusal shows nothing', (tester) async {
+      final consents = FakeSystemConsents(
+        vpnConsentAnswer: VpnConsentAnswer.refused,
+      );
       final host = _Host(tester, consents: consents);
       await host.pump();
       await host.connect();
@@ -216,6 +220,28 @@ void main() {
       expect(_RecordingHome.connects, 0);
       expect(await host.consentGranted(), isFalse);
     });
+
+    testWidgets(
+      'a consent closed at once shows VPN settings and does not connect',
+      (tester) async {
+        final consents = FakeSystemConsents(
+          vpnConsentAnswer: VpnConsentAnswer.closedAtOnce,
+        );
+        final host = _Host(tester, consents: consents);
+        await host.pump();
+        await host.connect();
+        await _tapLabel(tester, _labels.common.kContinue);
+
+        expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
+        expect(_RecordingHome.connects, 0);
+        expect(await host.consentGranted(), isFalse);
+        expect(host.returnedNull, isTrue);
+
+        await tester.tap(find.text(_labels.vpnConsent.vpnSettings));
+        await pumpFrames(tester);
+        expect(host.killSwitch.settingsOpened, 1);
+      },
+    );
 
     testWidgets('the always-on toast is what a reported reason shows', (
       tester,
@@ -235,7 +261,9 @@ void main() {
     testWidgets('a television has no VPN settings page to offer', (
       tester,
     ) async {
-      final consents = FakeSystemConsents(vpnConsentAnswer: false);
+      final consents = FakeSystemConsents(
+        vpnConsentAnswer: VpnConsentAnswer.closedAtOnce,
+      );
       final host = _Host(tester, consents: consents);
       await host.pump(mode: ShellMode.television);
       await host.connect();
@@ -243,7 +271,34 @@ void main() {
 
       expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
       expect(host.killSwitch.settingsOpened, 0);
+      expect(_RecordingHome.connects, 0);
+      expect(await host.consentGranted(), isFalse);
     });
+
+    testWidgets(
+      'a connect the plugin closes at once shows VPN settings and does not connect',
+      (tester) async {
+        final host = _Host(
+          tester,
+          consents: FakeSystemConsents(),
+          result: const Err(ConsentClosedAtOnce()),
+        );
+        await host.pump();
+        await tester.runAsync(
+          () =>
+              host.container
+                  .read(settingsRepositoryProvider)
+                  .markVpnConsentGranted(),
+        );
+        await host.connect();
+
+        expect(host.disclosure, findsNothing);
+        expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
+        expect(host.returnedNull, isTrue);
+        expect(_RecordingHome.connects, 1);
+        expect(await host.consentGranted(), isTrue);
+      },
+    );
 
     testWidgets('a later refusal is returned and shows nothing', (
       tester,

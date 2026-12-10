@@ -2,10 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/result.dart';
+import '../../../../core/ui/always_on_vpn_toast.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
@@ -74,7 +77,7 @@ List<Widget> tvAutostartRows(BuildContext context, WidgetRef ref) {
           onSelect:
               state.granted
                   ? null
-                  : () => ref.read(systemConsentsProvider).requestVpnConsent(),
+                  : () => unawaited(grantVpnAccess(context, ref)),
         ),
       ),
     );

@@ -9,10 +9,11 @@ import '../../../core/format/units.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_toast.dart';
+import '../../../core/ui/always_on_vpn_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/permission_screen.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/vpn/system_consents.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
@@ -69,7 +70,8 @@ class VpnDisclosureScreen extends StatelessWidget {
 /// declined, so nothing is connected, nothing is reported, and a declined
 /// dialog leaves the disclosure to be shown again. A granted dialog is recorded
 /// before the connect, so a connect that fails later does not bring the
-/// disclosure back.
+/// disclosure back. A dialog Android closes at once shows the always-on
+/// toast and is not recorded.
 Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   BuildContext context,
   WidgetRef ref,
@@ -85,28 +87,23 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   if (due) {
     if (!await showVpnDisclosure(context)) return null;
     if (!context.mounted) return null;
-    if (!await consents.requestVpnConsent()) return null;
-    await settings.markVpnConsentGranted();
+    switch (await consents.requestVpnConsent()) {
+      case VpnConsentAnswer.granted:
+        await settings.markVpnConsentGranted();
+      case VpnConsentAnswer.refused:
+        return null;
+      case VpnConsentAnswer.closedAtOnce:
+        if (context.mounted) showAlwaysOnElsewhere(context, ref);
+        return null;
+    }
   }
   if (!context.mounted) return null;
-  return ref.read(homeControllerProvider.notifier).connect();
-}
-
-/// OM14. Another app is always-on, so Android closes the consent before
-/// drawing it. The plugin reports that closure as its own result: a plain
-/// refusal is also a Cancel, and the activity is already paused before the
-/// consent exists. This is what that result shows. A television has no VPN
-/// settings page to open.
-void showAlwaysOnElsewhere(BuildContext context, WidgetRef ref) {
-  if (!context.mounted || context.shellMode.isTelevision) return;
-  if (!ref.read(systemConsentsProvider).asksVpnConsent) return;
-  final labels = context.t.vpnConsent;
-  GlitchToastMessenger.maybeOf(context)?.show(
-    type: GlitchToastType.warning,
-    title: labels.alwaysOnElsewhere,
-    actionLabel: labels.vpnSettings,
-    onAction: () => ref.read(systemKillSwitchProvider).openSettings(),
-  );
+  final result = await ref.read(homeControllerProvider.notifier).connect();
+  if (result case Err(failure: ConsentClosedAtOnce()) when context.mounted) {
+    showAlwaysOnElsewhere(context, ref);
+    return null;
+  }
+  return result;
 }
 
 /// K45's notifications' rationale, OM10 and OM12, at the first Connected; what

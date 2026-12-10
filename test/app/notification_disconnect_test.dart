@@ -19,6 +19,7 @@ import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
+import 'package:process_end/process_end.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
@@ -55,6 +56,7 @@ void main() {
     GlitchVpnCore.debugBackgroundDisconnect = null;
     await GlitchVpnCore.registerDisconnectPressedHandler(null);
     messenger.setMockMethodCallHandler(handDisconnectChannel, null);
+    messenger.setMockMethodCallHandler(processEndChannel, null);
     messenger.setMockMethodCallHandler(
       const MethodChannel('glitch_vpn_core'),
       null,
@@ -107,6 +109,61 @@ void main() {
       expect(second.read(activeConnectionProvider).disconnectedByHand, isTrue);
     },
   );
+
+  test('another VPN taking the tunnel is not a disconnect by hand', () async {
+    var takenNoted = false;
+    messenger.setMockMethodCallHandler(processEndChannel, (call) async {
+      if (call.method == 'noteTaken') takenNoted = true;
+      return null;
+    });
+    final db = AppDatabase.inMemory();
+    final first = makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(FakeVpnService())],
+    );
+    final active = first.read(activeConnectionProvider);
+    await active.started(const [1]);
+
+    adoptUiContainer(first);
+    await GlitchVpnCore.registerDisconnectPressedHandler(
+      onNotificationDisconnect,
+    );
+    await GlitchVpnCore.debugOnNativeCall(
+      const MethodCall('onDisconnectPressed', 'takenOver'),
+    );
+
+    expect(stored, isFalse);
+    expect(active.disconnectedByHand, isFalse);
+    expect(active.handedOver, isNull);
+    expect(takenNoted, isTrue);
+  });
+
+  test('a revoke is a disconnect by hand and shows no takeover', () async {
+    var takenNoted = false;
+    messenger.setMockMethodCallHandler(processEndChannel, (call) async {
+      if (call.method == 'noteTaken') takenNoted = true;
+      return null;
+    });
+    final db = AppDatabase.inMemory();
+    final first = makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(FakeVpnService())],
+    );
+    final active = first.read(activeConnectionProvider);
+    await active.started(const [1]);
+
+    adoptUiContainer(first);
+    await GlitchVpnCore.registerDisconnectPressedHandler(
+      onNotificationDisconnect,
+    );
+    await GlitchVpnCore.debugOnNativeCall(
+      const MethodCall('onDisconnectPressed', 'revoked'),
+    );
+
+    expect(stored, isTrue);
+    expect(active.disconnectedByHand, isTrue);
+    expect(takenNoted, isFalse);
+  });
 
   test('a headless disconnect is a disconnect by hand', () async {
     final db = AppDatabase.inMemory();

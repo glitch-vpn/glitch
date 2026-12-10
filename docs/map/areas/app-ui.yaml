@@ -99,6 +99,7 @@ areas:
       - test/golden/permission_screens_golden_test.dart
       - test/golden/goldens/permission_*
       - lib/core/ui/permission_screen.dart
+      - lib/core/ui/always_on_vpn_toast.dart
     tests:
       - flutter test test/core/ui/permission_screen_test.dart test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/golden/permission_screens_golden_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart
     checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-03]
@@ -131,6 +132,7 @@ areas:
       - test/support/scan_flow.dart
       - test/features/home/home_screen_test.dart
       - test/features/home/stopped_tunnel_notice_test.dart
+      - test/features/home/taken_tunnel_notice_test.dart
       - test/features/home/phone_home_layout_test.dart
       - test/features/home/play_home_test.dart
       - test/features/home/play_home_scroll_test.dart

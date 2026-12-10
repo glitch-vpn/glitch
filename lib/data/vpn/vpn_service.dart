@@ -56,6 +56,12 @@ final class VpnPermissionDenied extends ConnectFailure {
   const VpnPermissionDenied();
 }
 
+/// Android closed the consent before drawing it. Another app is the
+/// always-on VPN. A cancel is [VpnPermissionDenied].
+final class ConsentClosedAtOnce extends ConnectFailure {
+  const ConsentClosedAtOnce();
+}
+
 final class TunnelSetupFailed extends ConnectFailure {
   const TunnelSetupFailed({this.cause});
 
@@ -838,12 +844,14 @@ final class PingRunFailed {
   const PingRunFailed();
 }
 
-/// `DENIED` is what the Android side answers when the consent dialog is
-/// declined. Anything else means the tunnel never came up, which is the only
-/// other thing a throw out of `connect` can mean.
+/// `DENIED` is the consent dialog declined. `CONSENT_CLOSED_AT_ONCE` is
+/// Android closing it before drawing it, which is another app set as
+/// always-on. Anything else means the tunnel never came up, which is the
+/// only other thing a throw out of `connect` can mean.
 ConnectFailure _connectFailureOf(String code, VpnEngine engine) =>
     switch (code) {
       'DENIED' => const VpnPermissionDenied(),
+      'CONSENT_CLOSED_AT_ONCE' => const ConsentClosedAtOnce(),
       'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
       'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
       _ => const TunnelSetupFailed(),

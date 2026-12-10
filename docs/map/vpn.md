@@ -125,19 +125,20 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   Every system start writes one record of why it connected or declined, and a UI launch writes one
   only when Connect on launch is on. The last 20 are kept and shown in Logs at every level
   (`docs/map/data.md`, schema 49). A failed connect is recorded by its failure's kind only.
-  The notification's Disconnect is `onNotificationDisconnect` (`lib/app/notification_disconnect.dart`),
-  a top-level entry the plugin stores and runs when no isolate is up, and that the UI and a system
-  start both register. It runs the same stop as Home.
+  The notification's Disconnect, a revoke and another VPN taking the tunnel are
+  `onNotificationDisconnect` (`lib/app/notification_disconnect.dart`), a top-level entry the plugin
+  stores and runs when no isolate is up, and that the UI and a system start both register. It is told
+  which (`VpnDisconnectSource`). The notification's Disconnect and a revoke are the user's own stop,
+  the same as Home. Another VPN taking the tunnel ends the session without that record, and the toast
+  waits until the interface is open (`docs/map/app-ui.md`, *The permission screens*).
 - `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
-  `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`)
-  and the engine start codes. The service maps `DENIED` and the engine start codes, and the rest read as a tunnel that never came up.
-  `DENIED` is the same answer when the user cancels and when Android closes the consent before drawing
-  it, which is another app set as always-on. The activity is paused before the consent exists in both
-  cases, so the window cannot tell them apart. `showAlwaysOnElsewhere` is what the app calls once the
-  plugin reports the reason (`docs/map/app-ui.md`, *The permission screens*). `onRevoke` is delivered
-  as `onDisconnectPressed` with no argument, the same call
-  as the notification's Disconnect, so a revoke is not told apart until the plugin passes a source.
+  `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
+  `CONSENT_CLOSED_AT_ONCE`) and the engine start codes. The service maps `DENIED`,
+  `CONSENT_CLOSED_AT_ONCE` and the engine start codes, and the rest read as a tunnel that never came up.
+  `DENIED` is the user cancelling the consent. `CONSENT_CLOSED_AT_ONCE` is Android closing it before
+  drawing it, which is another app set as always-on. `showAlwaysOnElsewhere` shows that toast, and a
+  cancel shows nothing (`docs/map/app-ui.md`, *The permission screens*).
 - `VpnService.setInspector(on:)` wraps `setConnectionInspector`, which is opt-in, drives the Routing
   Inspector alone: it is on only while a recording the person started runs (`InspectorRecording`,
   `docs/map/app-ui.md`, *connection_info*), five minutes by the wall clock, and neither the app's hiding nor a
