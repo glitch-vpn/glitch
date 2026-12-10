@@ -39,6 +39,24 @@ countdown is 15 s, as Windows gives a display change. What it changes: the core'
 deadline and the keep, 601 says while a change waits for its keep; a design round draws NS25's steps, the countdown
 and the revert; the copywriter words them; B-0187 builds them.
 
+## Decided by the person, 2026-12-10 (q171–q173)
+- q171: the design is approved — NS25 (step 1 of 2, the onboarding's step bars over the icon), NS28 (step 2 in the same
+  card: «Keep kill switch on?», the seconds counted in the line without motion, Turn off where the focus lands so Enter
+  and Esc undo, then Keep), NS29 and NP42 (the revert: the switch back off and the toast «Kill switch is off. It was not
+  kept.»); no toast after Turn off. NS30 goes: there is no local networks row (K15).
+  Weighed: right; it is Windows' «Keep these display settings?» drawn in the app's own dialog, the default undoes, and
+  a count with no motion serves Reduce motion as is. What it changes: the designer removes NS30 and marks the frames
+  approved; the copywriter words the strings; B-0187 builds them.
+- q172: a revert the app did not see — the service restarted or the PC rebooted before Keep — shows NS29's toast once,
+  at the next open. The service keeps a one-time «not kept» mark and event 601 carries it once.
+  Weighed: right; that is exactly the moment someone believes they are protected and is not, and one toast is the
+  cheapest honest signal. What it changes: the core's fifth round stores the mark where `repair` also clears it.
+- q173: the revert toast is an ordinary toast: F8's 3 s, no Windows notification.
+  Weighed: right that it should not be a special toast — every toast behaves one way, and the row shows the state. But
+  F8's 3 s run while the window sits behind another one, so a revert while the person is in another window is gone
+  before they return. The better way, put to the person as q175: every toast's 3 s count only while the window is in
+  front, which fixes this case and every other toast raised in the background.
+
 ## Card
 Goal: Turning on the kill switch is kept only when the user confirms it within 15 s; with no answer, the core puts the block back as it was, and the app says so.
 Out of scope: detecting a remote session; the Wi-Fi sign-in (B-0698).
