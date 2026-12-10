@@ -1,0 +1,19 @@
+name: process_end
+description: The boot count and process id stored while a tunnel is up.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: ^3.7.2
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.github.glitchvpn.process_end
+        pluginClass: ProcessEndPlugin

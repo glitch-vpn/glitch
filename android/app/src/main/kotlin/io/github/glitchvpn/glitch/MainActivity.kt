@@ -102,7 +102,6 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleDevice)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUTOSTART_CHANNEL)
             .setMethodCallHandler(::handleAutostart)
-        ProcessEnd.register(flutterEngine.dartExecutor.binaryMessenger, this)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

@@ -492,14 +492,7 @@ class ActiveConnection implements CarriedServers {
   @override
   late final Future<void> restored;
 
-  final _stoppedWithoutDisconnect = Completer<bool>();
   final _systemStoppedTheTunnel = Completer<bool>();
-
-  /// Whether this launch found a session the previous process left and no
-  /// tunnel behind it. A Disconnect, an error and a revoke clear the record
-  /// while the process lives. A restart that brings the tunnel back is not
-  /// this: the tunnel is up.
-  Future<bool> get stoppedWithoutDisconnect => _stoppedWithoutDisconnect.future;
 
   /// Whether that session ended because the system killed the process. A
   /// reboot, an update, a force-stop, a crash and a release before Android 11
@@ -539,21 +532,14 @@ class ActiveConnection implements CarriedServers {
         _record(stored);
       } else if (stored != null) {
         // The id list is a delete guard and dies with the tunnel.
-        _noteStopped(true);
         _noteSystemStopped(systemKilledTheTunnel(await _processEnd.read()));
         await _remember(serverIds: null);
       }
     } on StoreFailure {
       // A store that cannot answer leaves no record to judge.
     } finally {
-      _noteStopped(false);
       _noteSystemStopped(false);
     }
-  }
-
-  void _noteStopped(bool stopped) {
-    if (_stoppedWithoutDisconnect.isCompleted) return;
-    _stoppedWithoutDisconnect.complete(stopped);
   }
 
   void _noteSystemStopped(bool stopped) {
@@ -576,9 +562,10 @@ class ActiveConnection implements CarriedServers {
   /// it as the new session dropping is what leaves a live server deletable.
   ///
   /// The record is stored before the core is asked, so a process that dies under
-  /// the tunnel finds it. The boot count is stored with that record, so a later
-  /// launch can tell a reboot from a kill. A start also ends an earlier
-  /// disconnect by hand: a drop after it is not the user's choice.
+  /// the tunnel finds it. The boot count and the process id are stored with
+  /// that record, so a later launch can tell a reboot from a kill of that
+  /// process. A start also ends an earlier disconnect by hand: a drop after
+  /// it is not the user's choice.
   Future<void> started(List<int> serverIds) async {
     _recordedThisProcess = true;
     _record(serverIds);
@@ -587,7 +574,7 @@ class ActiveConnection implements CarriedServers {
     // delivers this ahead of any later stop's write.
     unawaited(_hand.write(false));
     await _remember(serverIds: serverIds);
-    await _processEnd.rememberBoot();
+    unawaited(_processEnd.rememberBoot());
   }
 
   /// The connect returned, so a reported drop is this session's own from here.
