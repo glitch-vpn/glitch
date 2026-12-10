@@ -261,3 +261,35 @@ Status: approved 2026-12-09 B-0186
 - The phone and the tablet: no toast. Their «Start automatically» (K51) is not this pair: the kill switch there is
   Android's Always-on VPN, and Android starts the app's VPN at boot itself, whatever Start automatically says. The TV has
   neither row.
+
+## The keep (B-0701, proposal)
+
+- Why (the person, 2026-12-10, q170 and later that day): turned on from a remote session — Remote Desktop, or AnyDesk
+  and TeamViewer, which look local — the block with local networks off cuts that session, and the PC is then reachable
+  only from its own keyboard. So turning it on is kept only when the user confirms within 15 s, as Windows asks after
+  a display change; with no answer the block goes back as it was. The service holds the deadline
+  (`set_traffic_block` with a deadline, kept by a second call), so a closed or hung app, a service restart or a reboot
+  before the keep lets the block go too. The words are drafts until the copywriter.
+- Two steps, shown (NS25): the first run's step bars (K44; K16's StepSegments) over the dialog's icon, F13 «steps» —
+  the person asked that the first dialog say another follows, or show the steps. Rejected: a fourth sentence in the
+  body («You confirm it next») — the body is already three, and the bars say it before a word is read; labels under
+  the bars — the title names each step.
+- The second step is the same card (NS28): Turn on turns the block on at once — the row behind reads on — and the bars
+  fill, the title, body and buttons change; never a dialog over a dialog (F13). «Keep kill switch on?», «Turns off in
+  12 seconds unless you keep it.», Turn off on the left (Cancel's place, where the focus lands, so Enter and Esc undo)
+  and Keep, F1 primary. The countdown is the number in the body's words, in fg with tabular figures, once a second
+  and with no motion, so Reduce motion draws it as it is and a screen reader can read it. Rejected: a bar that drains
+  (a third bar shape under the step bars, and Reduce motion would need a still form of it); a count on the Keep button
+  (a label that changes width every second); the toast's 2 px timer along the card's foot (it reads as «goes away by
+  itself», which is the dialog's undo, not its intent).
+- The revert (NS29, NP42): the time runs out, the service puts the block back as it was, the row reads off, and the F8
+  warning toast «Kill switch is off. It was not kept.» says why — a silent revert would leave someone who turned it on
+  and walked away believing the PC protected. With no action: the switch is right under it. Turn off pressed raises no
+  toast, the user did it and the row shows it. Rejected: an error toast (nothing failed; the safeguard worked).
+- Local networks turned off while the block holds cut a session over the LAN the same way, and ask the same keep in
+  one step, with no bars (NS30): `lan` on surface2, «Keep local networks blocked?», «They open again in 12 seconds
+  unless you keep it.», Allow and Keep; its revert toast «Local networks are allowed. The change was not kept.»
+- Open: no control on the pages turns local networks off — «Kill switch» above keeps them reachable with no row — so
+  NS30 stands for whichever control the person settles on, and its words follow that control's term. Open too: what
+  the app says after a revert it did not see (the service reverted after a restart or a reboot, event 601), and
+  whether the revert toast keeps F8's 3 s timer while the window is in the background, where nobody reads it.

@@ -1,0 +1,6 @@
+// Area: settings | N-79 · Settings, flow N's step 79: the kill switch's keep on Windows (B-0701). The strings are the
+// design's documentation.
+
+XP.flows.N.steps.push(
+  { n: '79', name: 'Kill switch, the keep', rule: 'K15, B-0701, a proposal; the lines are drafts. Turned on from a remote session — Remote Desktop, AnyDesk, TeamViewer — the block can cut that session, and the PC is then reachable only from its own keyboard. So turning it on takes two steps, as Windows asks after a display change: NS25 shows them with the first run\'s step bars over the icon (K44, K16\'s StepSegments, F13 «steps»), and Turn on turns the block on at once; the same card then becomes the keep — «Keep kill switch on?», «Turns off in 15 seconds unless you keep it.» counting down once a second, Turn off and Keep (NS28). The service holds the deadline, so a closed or hung app, a service restart or a reboot before Keep still lets the block go. With no answer the row reads off again and the F8 warning toast «Kill switch is off. It was not kept.» says why (NS29, NP42); Turn off pressed raises none, the user did it. Turning local networks off while the block holds cuts a session over the LAN the same way and asks the same keep in one step, «Keep local networks blocked?», Allow and Keep (NS30). The phone and the TV have no keep: their kill switch is Android\'s.' },
+);

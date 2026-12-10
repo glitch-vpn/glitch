@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS27, NP1–NP41 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS30, NP1–NP42 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
@@ -444,5 +444,53 @@ Object.assign(XP.screens, {
         <ConnectionTab advanced killSwitch={{ on: true, state: 'focus' }} />
       </SettingsPage>
     </SettingsWindow>
+  ),
+});
+
+// The keep (K15, B-0701, proposal): Turn on in NS25 turns the block on at once and the same dialog becomes the second
+// step, counting 15 s down over Connection with the switch on (NS28); with no answer the service puts the block back,
+// the row reads off and the F8 warning toast says so (NS29, NP42). Local networks blocked while the switch holds ask the
+// same keep in one step (NS30).
+const WithKillSwitchToast = ({ toast, children }) => (
+  <div style={FILL}>
+    {children}
+    <div style={DESKTOP_TOAST_BOX}>
+      <Toast {...toast} />
+    </div>
+  </div>
+);
+
+Object.assign(XP.screens, {
+  NS28: () => (
+    <SettingsWindow tab="connection" dialog={<KillSwitchKeepDialog />}>
+      <SettingsPage>
+        <ConnectionTab killSwitch={{ on: true }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS29: () => (
+    <WithKillSwitchToast toast={KILL_SWITCH_TOASTS.notKept}>
+      <SettingsWindow tab="connection">
+        <SettingsPage>
+          <ConnectionTab killSwitch={{}} />
+        </SettingsPage>
+      </SettingsWindow>
+    </WithKillSwitchToast>
+  ),
+  NS30: () => (
+    <SettingsWindow tab="connection" dialog={<LocalNetworksKeepDialog />}>
+      <SettingsPage>
+        <ConnectionTab killSwitch={{ on: true }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP42: () => (
+    <WithKillSwitchToast toast={KILL_SWITCH_TOASTS.notKept}>
+      <SettingsWindow advanced tab="connection">
+        <SettingsPage>
+          <ConnectionTab advanced killSwitch={{}} />
+        </SettingsPage>
+      </SettingsWindow>
+    </WithKillSwitchToast>
   ),
 });
