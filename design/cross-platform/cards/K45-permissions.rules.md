@@ -27,7 +27,7 @@ Status: approved 2026-12-09 B-0151
 ## After a refusal
 
 - Once more — once (q88): at the first Connected of the next session, the same screen, the way out Don't ask again (OM12). Android allows one more ask after the first refusal, and a second refusal closes the request for good; Don't ask again names that honestly. After that the app does not ask on its own.
-- The row Status notification stays, first in Settings › Connection (OM13): the value is what Android holds (On or Off), ↗ opens the app's notification settings in Android — the permission belongs to the system, and after the second refusal there is no other way. Rejected: a switch on the row (the app cannot turn it on itself); the row only when Off (a setting that is there and then not); a reminder on Home (Home is for connecting).
+- The row VPN status stays, first in Settings › Connection (OM13), named as the app's channel in Android's notification settings (q164): the value is what Android holds (On or Off), ↗ opens the app's notification settings in Android — the permission belongs to the system, and after the second refusal there is no other way. Rejected: a switch on the row (the app cannot turn it on itself); the row only when Off (a setting that is there and then not); a reminder on Home (Home is for connecting).
 
 ## The system's dialogs
 
@@ -38,7 +38,7 @@ Status: approved 2026-12-09 B-0151
 
 - The card's status is B-0151's proposal for the sections from here on; everything above was approved on 2026-12-03 (B-0611) and 2026-12-04 (B-0651) and is unchanged.
 - Cancel in Android's dialog (OM9) shows nothing: Home stays Disconnected, which is what the user chose, and the next Connect shows the disclosure again. Rejected: a toast «VPN permission denied» — it restates the choice the user just made.
-- Android refusing with no dialog: while another app holds Always-on VPN, the system closes the consent before it is drawn (seen on MIUI, `AGENTS.local.md`), and Connect seems to do nothing. The app tells it from a real Cancel by its window never losing focus between the request and the answer, and shows a warning toast «Another app is set as always-on VPN» with VPN settings (OM14), Android's page (ACTION_VPN_SETTINGS) where Always-on is changed. Rejected: the disclosure's screen again (it would loop: Continue, nothing, Continue); a dialog of the app's (F13 is for destructive actions and confirmations that leave the app, and this one asks nothing).
+- Android refusing with no dialog: while another app holds Always-on VPN, the system closes the consent before it is drawn (seen on MIUI, `AGENTS.local.md`), and Connect seems to do nothing. The plugin tells it from a real Cancel: Android's consent closing within a second of being asked is reported as its own answer, and the app shows a warning toast «Another app is set as always-on VPN» with VPN settings (OM14), Android's page (ACTION_VPN_SETTINGS) where Always-on is changed. Rejected: the disclosure's screen again (it would loop: Continue, nothing, Continue); a dialog of the app's (F13 is for destructive actions and confirmations that leave the app, and this one asks nothing).
 - Another VPN app connecting takes the tunnel (onRevoke): Home falls to Disconnected and a warning toast «Another VPN app took over the connection» says why, once, with no action (OM15, TV166). If the app is in the background then, the toast waits for the next open. Rejected: Reconnect as the action — the user started the other app on purpose, and reconnecting takes the VPN back from it, behind a second consent; a notice in the centre (K46) — it is not news to keep.
 - The next Connect after a revoke needs Android's consent again, so the disclosure stands before it, as above.
 
@@ -59,7 +59,7 @@ Status: approved 2026-12-09 B-0151
 
 ## The overlap with K51 (approved 2026-12-09 B-0151)
 
-- The head of Connection now holds the status notification, Battery usage and on a Xiaomi Autostart, which K51 also lists under Start automatically. Proposal: under the switch only VPN access stays (it has no row elsewhere), and the head's rows turn warning-fg while the switch needs them (OM19). Rejected: both lists (one page saying Optimized twice); the head's rows only while the switch is off (rows that jump). The update window's check (K51) reads the same states either way. K51's frames are not redrawn here: that is the person's choice first.
+- The head of Connection now holds the status notification, Battery usage and on a Xiaomi Autostart, which K51 also lists under Start automatically. Decided by the person, 2026-12-09 (q160): under the switch only VPN access stays (it has no row elsewhere), and the head's rows turn warning-fg while the switch needs them (OM19; K51's GM2, GM3, GB1). Rejected: both lists (one page saying Optimized twice); the head's rows only while the switch is off (rows that jump). The update window's check (K51) reads the same states.
 
 ## Android TV (approved 2026-12-09 B-0151)
 
