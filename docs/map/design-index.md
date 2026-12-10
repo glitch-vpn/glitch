@@ -692,7 +692,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **HS5** `design/cross-platform/screens/H-desktop-hotspot.jsx:45` — H Wi-Fi hotspot · Desktop · simple · Did not start; built test/golden/goldens/hotspot_failed_reason_simple_dark.png
 - **HS6** `design/cross-platform/screens/H-desktop-hotspot.jsx:50` — H Wi-Fi hotspot · Desktop · simple · Network: the panel; built test/golden/goldens/hotspot_network_panel_simple_dark.png
 - **HS7** `design/cross-platform/screens/H-desktop-hotspot.jsx:55` — H Wi-Fi hotspot · Desktop · simple · Share Wi-Fi; unmarked
-- **HS8** `design/cross-platform/screens/H-desktop-hotspot.jsx:62` — H Wi-Fi hotspot · Desktop · simple · Running, VPN off, the kill switch on; proposal B-0701
+- **HS8** `design/cross-platform/screens/H-desktop-hotspot.jsx:62` — H Wi-Fi hotspot · Desktop · simple · Running, VPN off, the kill switch on; approved 2026-12-10 B-0701
 - **HP1** `design/cross-platform/screens/H-desktop-hotspot.jsx:67` — H Wi-Fi hotspot · Desktop · advanced · Running, devices on the network; built test/golden/goldens/hotspot_running_advanced_dark.png
 - **HP2** `design/cross-platform/screens/H-desktop-hotspot.jsx:72` — H Wi-Fi hotspot · Desktop · advanced · Network: the panel; built test/golden/goldens/hotspot_network_panel_short_password_advanced_dark.png
 - **LM1** `design/cross-platform/screens/L-play-home.jsx:6` — L Home with Play · Home with Play · phone · Not connected — a tap on Play connects to Amsterdam 1 (selected, surface3); a tap on the provider's name in the head opens the providers' sheet; a tap on a row selects the server; a tap on a country in the strip scrolls the list; built test/golden/goldens/play_home_lm1_dark.png

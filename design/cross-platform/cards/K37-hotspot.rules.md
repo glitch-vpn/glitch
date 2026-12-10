@@ -61,7 +61,7 @@
   thing already refused; off by default — a guest would slip past the VPN, unnoticed, on the first server change.
 - While the kill switch is on (K15) the guests too go out only through the VPN, so the switch is held on and disabled,
   with «Kill switch is on» as its line, as the hotspot's switch in Connection writes its reason (HS8; the person's
-  q179, 2026-12-10, proposal B-0701).
+  q179, 2026-12-10, approved 2026-12-10 B-0701).
 - Share Wi-Fi is secondary, not primary (the person's second review, 2026-11-16: a primary on this screen is
   too loud). The place is unchanged, at the end of the state row: the button shares what is on the air now,
   and it stands where the state says that; the action slot is now the same kind in every state — secondary,

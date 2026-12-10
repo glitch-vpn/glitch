@@ -33,7 +33,7 @@ XP.specs.K37 = () => (
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="Hotspot block on the screen — state, network one F19 summary row, one ›, block switch: default / 5 GHz, network row on hover / VPN off, block off, one band — no Band row, name at the 32-byte limit / VPN off, the kill switch on: the block switch held on, disabled, with its reason (proposal B-0701)">
+      <Specimen caption="Hotspot block on the screen — state, network one F19 summary row, one ›, block switch: default / 5 GHz, network row on hover / VPN off, block off, one band — no Band row, name at the 32-byte limit / VPN off, the kill switch on: the block switch held on, disabled, with its reason (approved 2026-12-10 B-0701)">
         <Stage platform="desktop" width={SETTINGS_COLUMN * 4 + 104} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock /></div>

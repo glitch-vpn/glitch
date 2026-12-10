@@ -72,6 +72,14 @@ and the revert; the copywriter words them; B-0187 builds them.
   Weighed: right; the count is a plural so the last second never reads «1 seconds», and the Russian toast says the
   change was not kept rather than that the switch failed. What it changes: the copywriter writes all six locales.
 
+## Decided by the person, 2026-12-10 (q180)
+- q180: HS8 is approved — the Wi-Fi hotspot with the VPN off and the kill switch on: «Block connections without VPN»
+  held on and disabled, with «Kill switch is on» / «Включён kill switch» (`hotspot.blockLockedByKillSwitch`) as its
+  reason, and the state «Running without internet».
+  Weighed: right; the locked switch with its reason shows the hold where the person looks, in K37's own style of
+  reasons, and the state tells the truth about the guests. What it changes: the string in six locales, and B-0187 greys
+  the switch from the kill switch's state.
+
 ## Card
 Goal: Turning on the kill switch is kept only when the user confirms it within 15 s; with no answer, the core puts the block back as it was, and the app says so.
 Out of scope: detecting a remote session; the Wi-Fi sign-in (B-0698).
