@@ -26,6 +26,13 @@ import '../support/fixtures.dart';
 import '../support/provider_container.dart';
 import '../support/seed_servers.dart';
 
+class _DisconnectThrows extends FakeVpnService {
+  @override
+  Future<void> disconnect() async {
+    throw StateError('the core refused the disconnect');
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -135,6 +142,30 @@ void main() {
     expect(stored, isFalse);
     expect(active.disconnectedByHand, isFalse);
     expect(active.handedOver, isNull);
+    expect(takenNoted, isTrue);
+  });
+
+  test('a takeover is noted before a disconnect that throws', () async {
+    var takenNoted = false;
+    messenger.setMockMethodCallHandler(processEndChannel, (call) async {
+      if (call.method == 'noteTaken') takenNoted = true;
+      return null;
+    });
+    GlitchVpnCore.debugBackgroundDisconnect = () async {};
+    final db = AppDatabase.inMemory();
+    final first = makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(_DisconnectThrows())],
+    );
+    adoptUiContainer(first);
+    await GlitchVpnCore.registerDisconnectPressedHandler(
+      onNotificationDisconnect,
+    );
+
+    await GlitchVpnCore.debugOnNativeCall(
+      const MethodCall('onDisconnectPressed', 'takenOver'),
+    );
+
     expect(takenNoted, isTrue);
   });
 

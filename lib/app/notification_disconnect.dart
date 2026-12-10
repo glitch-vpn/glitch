@@ -12,17 +12,19 @@ import 'app_container.dart';
 /// The notification's Disconnect, a revoke, and another VPN taking the tunnel.
 /// The first two are the user's own stop, the same as Home's, so a later start
 /// in this process does not connect over it. A takeover ends the session
-/// without that record and leaves the toast for the next open. The plugin
-/// keeps this function's handle and runs it when no isolate is up, on a
-/// container of that isolate's own when the interface has none.
+/// without that record and leaves the toast for the next open. The note is
+/// stored before the disconnect, so a disconnect that throws, or the plugin's
+/// limit on this function, does not lose it. The plugin keeps this function's
+/// handle and runs it when no isolate is up, on a container of that isolate's
+/// own when the interface has none.
 @pragma('vm:entry-point')
 Future<void> onNotificationDisconnect(VpnDisconnectSource source) {
   return withSystemStartContainer((container) async {
     final home = container.read(homeControllerProvider.notifier);
     switch (source) {
       case VpnDisconnectSource.takenOver:
-        await home.takenByAnotherVpn();
         await noteTunnelTaken();
+        await home.takenByAnotherVpn();
       case VpnDisconnectSource.notification:
       case VpnDisconnectSource.revoked:
         await home.disconnect();
