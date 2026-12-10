@@ -121,6 +121,7 @@ Type: files; Name: "{app}\glitch_vpn_core_plugin.dll"
 ; ============================================================================
 [Icons]
 Name: "{group}\{#MyAppName}";       Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\{cm:KillSwitchOffItem}"; Filename: "{app}\glitch_vpn_core_service.exe"; Parameters: "repair"; AfterInstall: SetShortcutRunAsAdministrator; Flags: createonlyiffileexists
 Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 ; ============================================================================
@@ -145,6 +146,10 @@ const
     Administrators with full control, inherited by children. }
   SERVICE_HOME_DESCRIPTOR = 'O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)';
   SDDL_REVISION_1 = 1;
+  { Second byte of the shortcut's LinkFlags dword at offset $14. Bit $20 is
+    SLDF_RUNAS_USER, which Explorer reads as Run as administrator. }
+  SHORTCUT_RUN_AS_ADMINISTRATOR_OFFSET = 21;
+  SHORTCUT_RUN_AS_ADMINISTRATOR_BIT = $20;
 
 // ---------------------------------------------------------------------------
 //  Service helpers
@@ -242,6 +247,44 @@ begin
     Exit;
   end;
   RunAndLog(ServiceBinary, 'repair', 'glitch_vpn_core_service.exe repair');
+end;
+
+procedure SetShortcutRunAsAdministrator;
+var
+  LinkPath: String;
+  Stream: TFileStream;
+  Flag: AnsiString;
+begin
+  LinkPath := ExpandConstant('{group}\') + CustomMessage('KillSwitchOffItem') + '.lnk';
+  try
+    Stream := TFileStream.Create(LinkPath, fmOpenReadWrite);
+    try
+      if Stream.Size <= SHORTCUT_RUN_AS_ADMINISTRATOR_OFFSET then
+      begin
+        Log('Shortcut is too short to mark Run as administrator: ' + LinkPath);
+        Exit;
+      end;
+      if Stream.Seek(SHORTCUT_RUN_AS_ADMINISTRATOR_OFFSET, soFromBeginning) <> SHORTCUT_RUN_AS_ADMINISTRATOR_OFFSET then
+      begin
+        Log('Could not reach the shortcut flag: ' + LinkPath);
+        Exit;
+      end;
+      SetLength(Flag, 1);
+      Stream.ReadBuffer(Flag, Length(Flag));
+      Flag[1] := Chr(Ord(Flag[1]) or SHORTCUT_RUN_AS_ADMINISTRATOR_BIT);
+      if Stream.Seek(SHORTCUT_RUN_AS_ADMINISTRATOR_OFFSET, soFromBeginning) <> SHORTCUT_RUN_AS_ADMINISTRATOR_OFFSET then
+      begin
+        Log('Could not reach the shortcut flag: ' + LinkPath);
+        Exit;
+      end;
+      Stream.WriteBuffer(Flag, Length(Flag));
+      Log('Shortcut runs as administrator: ' + LinkPath);
+    finally
+      Stream.Free;
+    end;
+  except
+    Log('Could not mark the shortcut Run as administrator: ' + GetExceptionMessage);
+  end;
 end;
 
 // ---------------------------------------------------------------------------

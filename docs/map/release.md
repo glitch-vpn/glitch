@@ -95,6 +95,8 @@ stops the app's processes by the path they run from. Before the service starts, 
 and on an update, the installer runs `sc sidtype GlitchVpnCore unrestricted` and `sc config
 GlitchVpnCore start= auto depend= BFE`, and logs each result. The service's own SID is in its token
 only after a start with that type, and the kill switch's boot-time filters are handed over from BFE.
+The Start menu item that turns the kill switch off runs `glitch_vpn_core_service.exe repair` as
+administrator. Its name in each installer language is the `KillSwitchOffItem` message.
 The uninstaller runs `glitch_vpn_core_service.exe repair` before it stops and deletes the
 service, so the kill switch's persistent and boot-time filters do not outlive it. The result is
 logged, and a failing repair does not stop the uninstall. It then deletes the home and
