@@ -30,18 +30,21 @@ const AUTOSTART_CASES = [
   { label: 'Both', system: 'Connects, even if the VPN was off', user: 'Connects' },
 ];
 
-// What the switch needs, as the system names each: its glyph, its label and the two states the app reads. A state that
-// cannot be read (MIUI's Autostart is a hidden app op) reads AUTOSTART_UNKNOWN.
+// What the switch needs, and the words of the states the app reads. Only the VPN consent stands under the switch, with its
+// glyph and label: it has no row anywhere else. The rest have their rows at the head of Settings › Connection (K45's
+// SystemStateGroup), which take their words from here (B-0151, q160). A state that cannot be read (MIUI's Autostart is a
+// hidden app op) reads AUTOSTART_UNKNOWN.
 const AUTOSTART_NEEDS = {
-  vpn: { icon: 'vpn_lock', label: 'VPN connection', granted: 'Allowed', missing: 'Not allowed' },
-  battery: { icon: 'bolt', label: 'Battery usage', granted: 'Unrestricted', missing: 'Optimized' },
-  notifications: { icon: 'notifications', label: 'Notifications', granted: 'On', missing: 'Off' },
-  miui: { icon: 'smartphone', label: 'Autostart', granted: 'On', missing: 'Off' },
+  vpn: { icon: 'vpn_lock', label: 'VPN access', granted: 'Allowed', missing: 'Not allowed' },
+  notifications: { granted: 'On', missing: 'Off' },
+  battery: { granted: 'Unrestricted', missing: 'Optimized' },
+  miui: { granted: 'On', missing: 'Off' },
 };
 const AUTOSTART_UNKNOWN = "Can't be checked";
+const autostartWord = (id, status) => (status === 'unknown' ? AUTOSTART_UNKNOWN : AUTOSTART_NEEDS[id][status]);
 
-// Which needs a system has: every Android phone and tablet three, a Xiaomi (MIUI, HyperOS) its Autostart too; a TV the VPN
-// consent alone — it runs on mains power, so Android never restricts its battery, and it has no shade to show a
+// Which needs a system has, for the update window's check and the head's colour: every Android phone and tablet three, a
+// Xiaomi (MIUI, HyperOS) its Autostart too; a TV the VPN consent alone — it runs on mains power, so Android never restricts its battery, and it has no shade to show a
 // notification in.
 const AUTOSTART_PLATFORM_NEEDS = {
   android: ['vpn', 'battery', 'notifications'],
@@ -61,26 +64,34 @@ const AUTOSTART_STATES = {
 // state counts as not granted.
 const autostartReady = (on, platform, states) => on && AUTOSTART_PLATFORM_NEEDS[platform].every((id) => states[id] === 'granted');
 
-// One need as a row under the switch: its glyph and label, the state read from the system as the second line. Granted is
-// a fact in muted-fg, not a target. Missing or unread is warning-fg — the colour of what keeps the tunnel from coming
-// back, as the update window then says — and the whole row is the way to grant it, ↗: Android's dialog for the VPN
-// consent and the battery, the app's notification settings, MIUI's Autostart page.
-// `status`: granted, missing or unknown; `state` the row's F19 look, which a TV's row sets under the D-pad.
-function AutostartNeedRow({ id, status = 'granted', density, state }) {
+// VPN access, the one row under the switch: its glyph and label, the state read from the system as the second line.
+// Granted is a fact in muted-fg, not a target. Missing is warning-fg — the colour of what keeps the tunnel from coming
+// back, as the update window then says — and the whole row is the way to grant it, ↗: Android's dialog.
+// `status`: granted or missing; `state` the row's F19 look, which a TV's row sets under the D-pad.
+function AutostartNeedRow({ id = 'vpn', status = 'granted', density, state }) {
   const need = AUTOSTART_NEEDS[id];
-  const word = status === 'unknown' ? AUTOSTART_UNKNOWN : need[status];
   const granted = status === 'granted';
   return (
     <SettingsGroupRow
       density={density}
       icon={need.icon}
       label={need.label}
-      description={word}
+      description={autostartWord(id, status)}
       tone={granted ? undefined : 'var(--warning-fg)'}
       trail={granted ? undefined : 'external'}
       state={granted ? 'calm' : state}
     />
   );
+}
+
+// The head of Settings › Connection (K45's SystemStateGroup) as the switch sees it: VPN status, Battery usage and on a
+// Xiaomi Autostart, each with the system's state; while the switch is on, a state that keeps the system from starting the
+// tunnel reads warning-fg there, so the one row per permission says what the switch is missing.
+function AutostartHead({ on = false, platform = 'android', states = AUTOSTART_STATES.granted }) {
+  const ids = AUTOSTART_PLATFORM_NEEDS[platform].filter((id) => id !== 'vpn');
+  const values = Object.fromEntries(ids.map((id) => [id, autostartWord(id, states[id])]));
+  const need = on ? ids.filter((id) => states[id] !== 'granted') : [];
+  return <SystemStateGroup xiaomi={platform === 'xiaomi'} values={values} need={need} />;
 }
 
 // The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3
@@ -95,21 +106,21 @@ function ConnectOnLaunchRow({ on = false, density, state }) {
 }
 
 // The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the
-// tunnel starts without a tap on Connect. Connect on launch first, then Start automatically with, while it is on, the
-// needs of the platform right under it — the rows stay next to the switch they belong to. `connect`: Connect on launch.
-function AutostartGroup({ connect = false, on = false, platform = 'android', states = AUTOSTART_STATES.granted, state, needState }) {
+// tunnel starts without a tap on Connect. Connect on launch first, then Start automatically with, while it is on, VPN
+// access right under it; the other permissions are the head's rows (AutostartHead). `connect`: Connect on launch.
+function AutostartGroup({ connect = false, on = false, states = AUTOSTART_STATES.granted, state }) {
   return (
     <SettingsGroup>
       <ConnectOnLaunchRow on={connect} />
       <AutostartSwitchRow on={on} state={state} />
-      {on && AUTOSTART_PLATFORM_NEEDS[platform].map((id) => <AutostartNeedRow key={id} id={id} status={states[id]} state={needState && needState[id]} />)}
+      {on && <AutostartNeedRow status={states.vpn} />}
     </SettingsGroup>
   );
 }
 
-// The TV's rows in Connection's plain list (K35): Connect on launch, then Start automatically, OK toggles each in place; under it, while it is on, each need
-// a row indented to the switch's label, so the list reads them as the switch's — OK on a missing one opens Android's
-// dialog. `focus`: 'connect', 'autostart' or a need's id.
+// The TV's rows in Connection's plain list (K35): Connect on launch, then Start automatically, OK toggles each in place;
+// under it, while it is on, VPN access, the TV's one need, indented to the switch's label so the list reads it as the
+// switch's — OK on it, missing, opens Android's dialog. `focus`: 'connect', 'autostart' or 'vpn'.
 const TV_NEED_INDENT = 28;
 
 function TvAutostartRows({ connect = false, on = false, states = AUTOSTART_STATES.granted, focus = null }) {
@@ -121,14 +132,13 @@ function TvAutostartRows({ connect = false, on = false, states = AUTOSTART_STATE
       <TvListRow on={focus === 'autostart'}>
         <AutostartSwitchRow on={on} density="desktop" />
       </TvListRow>
-      {on &&
-        AUTOSTART_PLATFORM_NEEDS.tv.map((id) => (
-          <div key={id} style={{ paddingLeft: TV_NEED_INDENT, display: 'flex', flexDirection: 'column' }}>
-            <TvListRow on={focus === id}>
-              <AutostartNeedRow id={id} status={states[id]} density="desktop" />
-            </TvListRow>
-          </div>
-        ))}
+      {on && (
+        <div style={{ paddingLeft: TV_NEED_INDENT, display: 'flex', flexDirection: 'column' }}>
+          <TvListRow on={focus === 'vpn'}>
+            <AutostartNeedRow status={states.vpn} density="desktop" />
+          </TvListRow>
+        </div>
+      )}
     </>
   );
 }
@@ -175,8 +185,8 @@ const AUTOSTART_TV_COLUMN = 480;
 
 XP.specs.K51 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Switch — own block in CONNECTION, off by default; under it, only while on, what it needs from the system · approved 2026-12-07 B-0672</span>
-    <Specimen caption="phone · Connect on launch first, no rows under it; Start automatically off / both on, all granted / Xiaomi: battery Optimized and MIUI Autostart unreadable — rows lead to the system ↗ / under cursor / found (after the update-window link)">
+    <span style={SPEC_HEAD}>Switch — own block in CONNECTION, off by default; under it, only while on, VPN access; the rest at the head · approved 2026-12-07 B-0672; VPN access alone under it, B-0151 q160</span>
+    <Specimen caption="phone · Connect on launch first, no rows under it; Start automatically off / under cursor / found (after the update-window link) · both on, all granted: the head muted, VPN access under the switch · Xiaomi, on: battery Optimized and MIUI Autostart unreadable read warning-fg at the head, ↗ to the system">
       <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           {autostartColumn(
@@ -186,8 +196,18 @@ XP.specs.K51 = () => (
               <AutostartGroup state="found" />
             </div>,
           )}
-          {autostartColumn(<AutostartGroup connect on />)}
-          {autostartColumn(<AutostartGroup on platform="xiaomi" states={AUTOSTART_STATES.xiaomi} needState={{ battery: 'hover' }} />)}
+          {autostartColumn(
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+              <AutostartHead on />
+              <AutostartGroup connect on />
+            </div>,
+          )}
+          {autostartColumn(
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+              <AutostartHead on platform="xiaomi" states={AUTOSTART_STATES.xiaomi} />
+              <AutostartGroup on states={AUTOSTART_STATES.xiaomi} />
+            </div>,
+          )}
         </div>
       </Stage>
     </Specimen>
@@ -253,10 +273,12 @@ Object.assign(window, {
   ConnectOnLaunchRow,
   AUTOSTART_NEEDS,
   AUTOSTART_UNKNOWN,
+  autostartWord,
   AUTOSTART_PLATFORM_NEEDS,
   AUTOSTART_STATES,
   autostartReady,
   AutostartNeedRow,
+  AutostartHead,
   AutostartSwitchRow,
   AutostartGroup,
   TvAutostartRows,
