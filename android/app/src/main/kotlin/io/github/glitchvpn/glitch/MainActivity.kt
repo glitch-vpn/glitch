@@ -15,6 +15,7 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.KeyEvent
@@ -416,6 +417,19 @@ class MainActivity : FlutterActivity() {
             "openAppBattery" -> {
                 openAppBattery()
                 result.success(null)
+            }
+            // The request intent starts without the permission and shows nothing,
+            // and it shows nothing when the app is already exempt.
+            "canRequestBatteryExemption" -> {
+                val held = checkSelfPermission(
+                    Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
+                if (!held) {
+                    result.success(false)
+                } else {
+                    val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+                    result.success(!power.isIgnoringBatteryOptimizations(packageName))
+                }
             }
             "osRelease" -> result.success(Build.VERSION.RELEASE)
             else -> result.notImplemented()

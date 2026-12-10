@@ -37,13 +37,16 @@ BatteryOffer batteryOfferFor({
   };
 }
 
-/// Opens [offer]. The exemption dialog is tried first; a flavour whose start
-/// fails, or a device with no such dialog, opens the app's battery page.
+/// Opens [offer]. The exemption dialog is Android's only when the permission
+/// is held and the app is not already exempt: the request intent starts
+/// either way and then shows nothing. Otherwise, and when the dialog cannot
+/// be started, the app's battery page opens.
 Future<void> openBatteryOffer(WidgetRef ref, BatteryOffer offer) async {
   final consents = ref.read(systemConsentsProvider);
   switch (offer) {
     case BatteryOffer.exemption:
-      if (!await consents.requestBatteryUnrestricted()) {
+      final dialog = await consents.canRequestBatteryExemption();
+      if (!dialog || !await consents.requestBatteryUnrestricted()) {
         await consents.openAppBatterySettings();
       }
     case BatteryOffer.page:

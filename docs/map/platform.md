@@ -72,6 +72,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   Android 11 (`getHistoricalProcessExitReasons`). A release before that answers that the reasons are
   unavailable. The toast for a tunnel the system killed is decided from those facts
   (`docs/map/app-ui.md`, *The permission screens*).
+- **The battery exemption dialog is the plugin's permission.** The app manifest does not declare
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; the plugin's does. `canRequestBatteryExemption` on
+  `io.github.glitchvpn/system_settings` is true only when that permission is held and
+  `PowerManager.isIgnoringBatteryOptimizations` is false. Otherwise the app opens its battery page:
+  the request intent starts without the permission and shows nothing.
 - **The device's name for the device link is `MainActivity`'s channel `io.github.glitchvpn/device`**:
   `deviceName` answers `Settings.Global` `device_name` (what the user set in Settings), or `Build.MODEL` when
   there is none; `platformDeviceName` (`lib/data/net/device_link/link_name.dart`) reads it, and the computer's

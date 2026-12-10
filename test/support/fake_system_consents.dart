@@ -34,6 +34,9 @@ class FakeSystemConsents implements SystemConsents {
   int batteryRequests = 0;
   int batteryPagesOpened = 0;
   bool batteryUnrestricted = true;
+
+  /// The permission is held and the app is not already exempt.
+  bool batteryExemptionAvailable = true;
   int promptsRaised = 0;
   int settingsOpened = 0;
   Map<NoticeChannel, ChannelSound> channels;
@@ -51,6 +54,9 @@ class FakeSystemConsents implements SystemConsents {
     await onVpnConsent?.call();
     return vpnConsentAnswer;
   }
+
+  @override
+  Future<bool> canRequestBatteryExemption() async => batteryExemptionAvailable;
 
   @override
   Future<bool> requestBatteryUnrestricted() async {
