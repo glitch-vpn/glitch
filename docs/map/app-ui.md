@@ -1369,9 +1369,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   out, then never; none on the television, before Android 13, once the notifications are allowed, or after Don't ask
   again. Every answer counts the ask; Continue raises Android's prompt through `SystemConsents`.
 - A consent Android closes before drawing it — another app is always-on — is a warning toast with VPN
-  settings (OM14). A Cancel, which takes the window, shows nothing. The television has no VPN settings
-  page, so it shows nothing either. A revoke (OM15, TV166) is not toasted: the plugin reports it as the
-  notification's Disconnect.
+  settings (OM14), shown by `showAlwaysOnElsewhere` once the plugin reports that reason. A plain
+  refusal is also a Cancel, and the activity is paused before the consent exists either way, so a
+  refusal shows nothing. The television has no VPN settings page, so it shows nothing either. A revoke
+  (OM15, TV166) is not toasted: the plugin reports it as the notification's Disconnect.
 - The next open after a tunnel the system killed, with no Disconnect in the process that held it, is a
   warning toast with Battery usage (OM16). The kill is Android's exit reason for the previous process
   (`ActivityManager.getHistoricalProcessExitReasons`, Android 11 and later): low memory, the freezer,

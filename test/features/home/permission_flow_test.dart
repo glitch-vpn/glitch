@@ -187,14 +187,6 @@ void main() {
       'a declined system dialog ends there and shows it again next time',
       (tester) async {
         final consents = FakeSystemConsents(vpnConsentAnswer: false);
-        consents.onVpnConsent = () async {
-          tester.binding.handleAppLifecycleStateChanged(
-            AppLifecycleState.inactive,
-          );
-          tester.binding.handleAppLifecycleStateChanged(
-            AppLifecycleState.resumed,
-          );
-        };
         final host = _Host(tester, consents: consents);
         await host.pump();
         await host.connect();
@@ -210,23 +202,35 @@ void main() {
       },
     );
 
-    testWidgets(
-      'a consent closed before it is drawn names the other always-on app',
-      (tester) async {
-        final consents = FakeSystemConsents(vpnConsentAnswer: false);
-        final host = _Host(tester, consents: consents);
-        await host.pump();
-        await host.connect();
-        await _tapLabel(tester, _labels.common.kContinue);
+    testWidgets('a refusal shows nothing: the plugin has not said why', (
+      tester,
+    ) async {
+      final consents = FakeSystemConsents(vpnConsentAnswer: false);
+      final host = _Host(tester, consents: consents);
+      await host.pump();
+      await host.connect();
+      await _tapLabel(tester, _labels.common.kContinue);
 
-        expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
-        await tester.tap(find.text(_labels.vpnConsent.vpnSettings));
-        await pumpFrames(tester);
-        expect(host.killSwitch.settingsOpened, 1);
-        expect(_RecordingHome.connects, 0);
-        expect(await host.consentGranted(), isFalse);
-      },
-    );
+      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
+      expect(host.killSwitch.settingsOpened, 0);
+      expect(_RecordingHome.connects, 0);
+      expect(await host.consentGranted(), isFalse);
+    });
+
+    testWidgets('the always-on toast is what a reported reason shows', (
+      tester,
+    ) async {
+      final host = _Host(tester, consents: FakeSystemConsents());
+      await host.pump();
+
+      showAlwaysOnElsewhere(tester.element(find.text('connect')), host.ref);
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
+      await tester.tap(find.text(_labels.vpnConsent.vpnSettings));
+      await pumpFrames(tester);
+      expect(host.killSwitch.settingsOpened, 1);
+    });
 
     testWidgets('a television has no VPN settings page to offer', (
       tester,
@@ -241,7 +245,7 @@ void main() {
       expect(host.killSwitch.settingsOpened, 0);
     });
 
-    testWidgets('a later connect Android closes the same way says so', (
+    testWidgets('a later refusal is returned and shows nothing', (
       tester,
     ) async {
       final host = _Host(
@@ -259,7 +263,8 @@ void main() {
       await host.connect();
 
       expect(host.disclosure, findsNothing);
-      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
+      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
+      expect(host.lastResult, isA<Err<void, ConnectFailure>>());
       expect(_RecordingHome.connects, 1);
     });
 

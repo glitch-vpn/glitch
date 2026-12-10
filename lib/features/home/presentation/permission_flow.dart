@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,7 +17,6 @@ import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/permission_schedule.dart';
-import 'consent_window.dart';
 
 /// K45's VPN disclosure, OM6, OB3 and TV129: a screen of its own right before
 /// Android's consent. True only for Continue; Not now and Back leave it false.
@@ -88,29 +85,18 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   if (due) {
     if (!await showVpnDisclosure(context)) return null;
     if (!context.mounted) return null;
-    final consent = await watchConsentWindow(consents.requestVpnConsent);
-    if (!consent.value) {
-      if (!consent.windowLeft && context.mounted) {
-        showAlwaysOnElsewhere(context, ref);
-      }
-      return null;
-    }
+    if (!await consents.requestVpnConsent()) return null;
     await settings.markVpnConsentGranted();
   }
   if (!context.mounted) return null;
-  final connected = await watchConsentWindow(
-    ref.read(homeControllerProvider.notifier).connect,
-  );
-  if (connected.value case Err(
-    :final failure,
-  ) when failure is VpnPermissionDenied && !connected.windowLeft) {
-    if (context.mounted) showAlwaysOnElsewhere(context, ref);
-  }
-  return connected.value;
+  return ref.read(homeControllerProvider.notifier).connect();
 }
 
-/// OM14. A Cancel leaves the window, so it shows nothing. A television has no
-/// VPN settings page to open.
+/// OM14. Another app is always-on, so Android closes the consent before
+/// drawing it. The plugin reports that closure as its own result: a plain
+/// refusal is also a Cancel, and the activity is already paused before the
+/// consent exists. This is what that result shows. A television has no VPN
+/// settings page to open.
 void showAlwaysOnElsewhere(BuildContext context, WidgetRef ref) {
   if (!context.mounted || context.shellMode.isTelevision) return;
   if (!ref.read(systemConsentsProvider).asksVpnConsent) return;
