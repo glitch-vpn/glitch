@@ -300,12 +300,12 @@ function TabletNotifyRationale({ again = false }) {
   );
 }
 
-// The row that stays, first in Settings › Connection: Status notification, the state Android holds as its value, and
+// The row that stays, first in Settings › Connection: VPN status, the state Android holds as its value, and
 // ↗ — the permission is Android's, so the row opens the app's notification settings there, on or off.
 function StatusNotificationGroup({ on = false }) {
   return (
     <SettingsGroup>
-      <SettingsGroupRow icon="notifications" label="Status notification" value={on ? 'On' : 'Off'} trail="external" />
+      <SettingsGroupRow icon="notifications" label="VPN status" value={on ? 'On' : 'Off'} trail="external" />
     </SettingsGroup>
   );
 }
@@ -356,7 +356,7 @@ function AndroidBatteryRequest() {
 // starting or keeping the tunnel while the user asked it to (`need`) reads warning-fg, as K51's rows do.
 // The words are the built strings of K51 (settings.autostart.*).
 const SYSTEM_STATE_ROWS = {
-  notifications: { icon: 'notifications', label: 'Status notification' },
+  notifications: { icon: 'notifications', label: 'VPN status' },
   battery: { icon: 'bolt', label: 'Battery usage' },
   miui: { icon: 'smartphone', label: 'Autostart' },
 };
