@@ -56,12 +56,10 @@ class ProcessEndPlugin : FlutterPlugin {
     private fun rememberBoot(context: Context) {
         val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
         // apply() returns before the disk write. A connect must not wait on it.
-        // A tunnel this app starts is not a takeover left to announce.
         preferences(context)
             .edit()
             .putInt(BOOT_COUNT, boot)
             .putInt(PROCESS_ID, Process.myPid())
-            .putBoolean(TAKEN, false)
             .apply()
     }
 
