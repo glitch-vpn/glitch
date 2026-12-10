@@ -166,7 +166,7 @@ UIKIT.cards.F13 = () => (
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>steps</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A confirmation that takes two steps (proposal B-0701, Cross-platform K15): the step indicator stands over the icon, the first run’s (K44) — one 4 bar per step, gap 8, sharing the width, the steps reached in accent-green, the rest surface3.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A confirmation that takes two steps (approved 2026-12-10 B-0701, Cross-platform K15): the step indicator stands over the icon, the first run’s (K44) — one 4 bar per step, gap 8, sharing the width, the steps reached in accent-green, the rest surface3.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>The second step replaces the first in the same card, never a dialog over a dialog: the bars fill, the title, body and buttons change, the card stays centred.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A keep (a change that undoes itself unless kept, as Windows asks after a display change): the title asks to keep it, the body counts the seconds down in words, the number in fg with tabular figures, once a second with no motion, so Reduce motion draws it as it is. Cancel’s place holds the undo («Turn off»), the verb is «Keep»; Esc and the focus’s Enter undo, and the time running out undoes too.</span>
             </div>
@@ -496,7 +496,7 @@ UIKIT.cards.F13 = () => (
     </div>
     <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Two steps, the second a keep with a countdown · Cross-platform K15, NS25 and NS28 · proposal B-0701</span>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Two steps, the second a keep with a countdown · Cross-platform K15, NS25 and NS28 · approved 2026-12-10 B-0701</span>
         <div style={{ position: 'relative', width: 928, height: 440, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'var(--overlay)' }} />
           <div style={{ position: 'relative' }}>

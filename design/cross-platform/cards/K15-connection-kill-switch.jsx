@@ -9,7 +9,7 @@ const KILL_SWITCH_WINDOWS = {
   icon: 'block',
   label: 'Kill switch',
   description: 'No internet while the VPN is off',
-  unavailable: 'The VPN service is not running',
+  unavailable: "The VPN service isn't running",
 };
 
 // The row: first in the connection block, the block simple keeps for it alone. `simple` keeps the one line under the label
@@ -43,7 +43,7 @@ const KILL_SWITCH_ON = {
 // «kill switch» finds.
 const KILL_SWITCH_START_ITEM = 'Turn off Glitch kill switch';
 
-// Turning it on takes two steps (B-0701, proposal): NS25 shows them with the first run's step bars over the icon (F13
+// Turning it on takes two steps (B-0701, approved 2026-12-10): NS25 shows them with the first run's step bars over the icon (F13
 // «steps»); Turn on turns the block on at once and the same card becomes the keep, the second step (NS28).
 const KillSwitchOnDialog = ({ desktop = true }) => (
   <Dialog tone="neutral" head={<StepSegments step={1} steps={2} />} icon={KILL_SWITCH_ON.icon} title={KILL_SWITCH_ON.title} body={KILL_SWITCH_ON.body} verb={KILL_SWITCH_ON.verb} desktop={desktop} />
@@ -61,16 +61,6 @@ const KILL_SWITCH_KEEP = {
   undo: 'Turn off',
   verb: 'Keep',
 };
-// Local networks turned off while the block holds cut a session over the LAN in the same way, so they ask the same keep,
-// in one step: nothing to explain first. Their control is not on the pages yet (the rules, «The keep»).
-const LOCAL_NETWORKS_KEEP = {
-  icon: 'lan',
-  title: 'Keep local networks blocked?',
-  body: (seconds) => <>They open again in <Countdown seconds={seconds} /> unless you keep it.</>,
-  undo: 'Allow',
-  verb: 'Keep',
-};
-
 const Countdown = ({ seconds }) => (
   <span style={{ color: 'var(--fg)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seconds === 1 ? '1 second' : `${seconds} seconds`}</span>
 );
@@ -79,9 +69,6 @@ const KillSwitchKeepDialog = ({ seconds = 12, desktop = true }) => (
   <Dialog tone="neutral" head={<StepSegments step={2} steps={2} />} icon={KILL_SWITCH_KEEP.icon} title={KILL_SWITCH_KEEP.title} body={KILL_SWITCH_KEEP.body(seconds)} cancel={KILL_SWITCH_KEEP.undo} verb={KILL_SWITCH_KEEP.verb} desktop={desktop} />
 );
 
-const LocalNetworksKeepDialog = ({ seconds = 12, desktop = true }) => (
-  <Dialog tone="neutral" icon={LOCAL_NETWORKS_KEEP.icon} title={LOCAL_NETWORKS_KEEP.title} body={LOCAL_NETWORKS_KEEP.body(seconds)} cancel={LOCAL_NETWORKS_KEEP.undo} verb={LOCAL_NETWORKS_KEEP.verb} desktop={desktop} />
-);
 
 // While it holds traffic: the line Home carries under K9's status (and the K5 details, the TV's hero), and the tray's
 // tooltip and menu. `block` 12 and body-s, both strong-muted: the setting doing its job, not a fault.
@@ -105,7 +92,6 @@ const KILL_SWITCH_TOASTS = {
   // The keep's time ran out (B-0701): the service put the block back as it was and the row reads off; a revert is never
   // silent, since someone who turned it on and left would believe the PC protected. Turn off pressed raises none.
   notKept: { tone: 'warning', title: 'Kill switch is off. It was not kept.' },
-  localNotKept: { tone: 'warning', title: 'Local networks are allowed. The change was not kept.' },
 };
 
 // The specimens K15's card shows for the kill switch.
@@ -135,23 +121,17 @@ function KillSwitchSpecimens() {
             <KillSwitchOnDialog />
           </Stage>
         </Specimen>
-        <Specimen caption="Step 2, the keep, in the same card — the block is on; 15 s counted down in the body; Turn off and Keep (proposal B-0701)">
+        <Specimen caption="Step 2, the keep, in the same card — the block is on; 15 s counted down in the body; Turn off and Keep (approved 2026-12-10 B-0701)">
           <Stage platform="desktop" width={536} padding={0} style={{ position: 'relative', height: 350, overflow: 'hidden' }}>
             <KillSwitchKeepDialog />
           </Stage>
         </Specimen>
-        <Specimen caption="The keep alone — local networks blocked while the switch holds; Allow and Keep (proposal B-0701)">
-          <Stage platform="desktop" width={536} padding={0} style={{ position: 'relative', height: 350, overflow: 'hidden' }}>
-            <LocalNetworksKeepDialog />
-          </Stage>
-        </Specimen>
-        <Specimen caption="Toasts · Windows — a refresh asked for while not connected / Launch at sign-in turned off while the switch is on: Show opens Connection, the focus on the row (q157, q166) / the keep ran out, the switch off / local networks allowed again (B-0701)">
+        <Specimen caption="Toasts · Windows — a refresh asked for while not connected / Launch at sign-in turned off while the switch is on: Show opens Connection, the focus on the row (q157, q166) / the keep ran out, the switch off (B-0701)">
           <Stage platform="desktop" width={480} padding={16}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
               <Toast tone={KILL_SWITCH_TOASTS.held.tone} title={KILL_SWITCH_TOASTS.held.title} />
               <Toast {...KILL_SWITCH_TOASTS.launch} />
               <Toast {...KILL_SWITCH_TOASTS.notKept} />
-              <Toast {...KILL_SWITCH_TOASTS.localNotKept} />
             </div>
           </Stage>
         </Specimen>
@@ -207,9 +187,7 @@ Object.assign(window, {
   KillSwitchOnDialog,
   KEEP_SECONDS,
   KILL_SWITCH_KEEP,
-  LOCAL_NETWORKS_KEEP,
   KillSwitchKeepDialog,
-  LocalNetworksKeepDialog,
   KILL_SWITCH_HOLDS,
   KillSwitchNote,
   KILL_SWITCH_TOASTS,

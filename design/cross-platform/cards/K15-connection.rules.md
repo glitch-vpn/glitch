@@ -207,7 +207,7 @@ Status: approved 2026-12-09 B-0186
   standing line under the row (noise once read, and an instruction for an emergency belongs to the moment it is
   learned); a toast (gone before the instruction is read); an OK-only notice (the user learns the consequence and
   cannot step back). Turning it off asks nothing: it gives the internet back.
-- Windows, the service not running: the toggle locked off at 0.4, «The VPN service is not running» as its line, as
+- Windows, the service not running: the toggle locked off at 0.4, «The VPN service isn't running» as its line, as
   the hotspot's locked row writes its reason. The app's own Windows traffic under the block — a refresh, a ping, a
   check — goes through the service and the tunnel; not connected, a request the user asked for gets the F8 warning
   toast «Kill switch is on. Connect first.», with no action (SS38), and what the app does on its own waits silently
@@ -262,12 +262,12 @@ Status: approved 2026-12-09 B-0186
   Android's Always-on VPN, and Android starts the app's VPN at boot itself, whatever Start automatically says. The TV has
   neither row.
 
-## The keep (B-0701, proposal)
+## The keep (B-0701, approved 2026-12-10, q171)
 
 - Why (the person, 2026-12-10, q170 and later that day): turned on from a remote session — Remote Desktop, or AnyDesk
-  and TeamViewer, which look local — the block with local networks off cuts that session, and the PC is then reachable
-  only from its own keyboard. So turning it on is kept only when the user confirms within 15 s, as Windows asks after
-  a display change; with no answer the block goes back as it was. The service holds the deadline
+  and TeamViewer, which look local — the block cuts that session when it comes over the internet, and the PC is
+  then reachable only from its own keyboard. So turning it on is kept only when the user confirms within 15 s, as
+  Windows asks after a display change; with no answer the block goes back as it was. The service holds the deadline
   (`set_traffic_block` with a deadline, kept by a second call), so a closed or hung app, a service restart or a reboot
   before the keep lets the block go too. The words are drafts until the copywriter.
 - Two steps, shown (NS25): the first run's step bars (K44; K16's StepSegments) over the dialog's icon, F13 «steps» —
@@ -286,10 +286,11 @@ Status: approved 2026-12-09 B-0186
   warning toast «Kill switch is off. It was not kept.» says why — a silent revert would leave someone who turned it on
   and walked away believing the PC protected. With no action: the switch is right under it. Turn off pressed raises no
   toast, the user did it and the row shows it. Rejected: an error toast (nothing failed; the safeguard worked).
-- Local networks turned off while the block holds cut a session over the LAN the same way, and ask the same keep in
-  one step, with no bars (NS30): `lan` on surface2, «Keep local networks blocked?», «They open again in 12 seconds
-  unless you keep it.», Allow and Keep; its revert toast «Local networks are allowed. The change was not kept.»
-- Open: no control on the pages turns local networks off — «Kill switch» above keeps them reachable with no row — so
-  NS30 stands for whichever control the person settles on, and its words follow that control's term. Open too: what
-  the app says after a revert it did not see (the service reverted after a restart or a reboot, event 601), and
-  whether the revert toast keeps F8's 3 s timer while the window is in the background, where nobody reads it.
+- Local networks have no row and stay reachable under the block («Kill switch» above), so the keep is asked only when
+  the switch turns on (the person, 2026-12-10, q171).
+- A revert the app did not see — the service reverted after a restart or a reboot (event 601) — shows NS29's toast
+  once, at the next open (q172).
+- The revert toast is an ordinary F8 toast, with F8's timer (q173).
+- In a portable build (the app with no service installed) the kill switch row is absent; where the service is installed
+  but not running, the row stays, disabled, with «The VPN service isn't running», as drawn (the person, 2026-12-10).
+
