@@ -60,10 +60,10 @@ Streams:
   - B-0279 private
   - [B-0154](backlog/B-0154-elevation-machine-without-service.md) `platform` Elevation on a machine without the service
   - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
+  - [B-0701](backlog/B-0701-kill-switch-asks-to-keep-it.md) `vpn` `app-ui` `design` `copy` Turning on the kill switch asks to keep it, and turns it off when nobody answers, in v1 (the person)
 - [B-0606](backlog/B-0606-tablet-home-server-search.md) `design` `app-ui` The tablet's Home has no server search
 
 ## Later
-- [B-0701](backlog/B-0701-kill-switch-asks-to-keep-it.md) `vpn` `app-ui` `design` Turning on the kill switch asks to keep it, and turns it off when nobody answers (the person)
 - [B-0698](backlog/B-0698-wifi-sign-in-under-kill-switch.md) `vpn` `app-ui` `design` Signing in to a public Wi-Fi while the kill switch holds — only if users ask (the person)
 - [B-0699](backlog/B-0699-one-way-to-point-at-a-row.md) `app-ui` `design` The app points at a row one way, with the focus ring
 - [B-0700](backlog/B-0700-focus-ring-corners-in-rounded-group.md) `design` `app-ui` The focus ring is square inside a rounded group
