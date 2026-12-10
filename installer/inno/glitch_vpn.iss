@@ -162,6 +162,18 @@ begin
   StringChangeEx(Result, #$201B, #$201B#$201B, True);
 end;
 
+procedure RunAndLog(const FileName, Params, Description: String);
+var
+  RC: Integer;
+begin
+  if not Exec(FileName, Params, '', SW_HIDE, ewWaitUntilTerminated, RC) then
+    Log(Description + ' could not start: ' + SysErrorMessage(RC))
+  else if RC <> 0 then
+    Log(Description + ' exited ' + IntToStr(RC))
+  else
+    Log(Description + ' succeeded');
+end;
+
 { Force-closes the app, whose window may only hide to the tray, and the earlier
   layout's executable, by the path they run from: another vendor's program of the
   same name is left alone. }
@@ -356,6 +368,14 @@ begin
          'description ' + SERVICE_NAME + ' "{#ServiceDescription}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
   end;
+
+  { The service SID is in the process token only after a start with this type,
+    and BFE hands the kill switch's boot-time filters to the service. Create and
+    update both reach this before that start. }
+  RunAndLog('sc.exe', 'sidtype ' + SERVICE_NAME + ' unrestricted',
+    'sc sidtype ' + SERVICE_NAME + ' unrestricted');
+  RunAndLog('sc.exe', 'config ' + SERVICE_NAME + ' start= auto depend= BFE',
+    'sc config ' + SERVICE_NAME + ' start= auto depend= BFE');
 
   Log('Starting service ' + SERVICE_NAME);
   Exec('sc.exe', 'start ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
