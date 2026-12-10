@@ -42,6 +42,22 @@ The core's kill switch (B-0179, on the core's `main` once reviewed, not tagged) 
 - The walk runs in B-0697's virtual machine, with a reboot and an uninstall, and measures whether traffic forwarded
   by the host (WSL2, Hyper-V, Docker NAT) escapes the block, which the connect and accept layers do not see.
 
+## Decided by the person, 2026-12-10 (q181, q182)
+- q181: the core's two refusals of a turn-on show as a warning toast (F8), with the switch left off:
+  `settings.killSwitch.needsRestart` «The VPN service needs a restart» / «Службе VPN нужен перезапуск» and
+  `settings.killSwitch.serviceNotAutomatic` «The VPN service doesn't start automatically» / «Служба VPN не запускается
+  автоматически»; no action, no «restart Windows».
+  Weighed: right; both come only from a service someone changed by hand, since the installer sets the SID type and the
+  automatic start before the first start, and a state line in the style of «The VPN service isn't running» says it
+  without promising a fix the app cannot make unelevated. What it changes: the strings in six locales; two toasts.
+- q182: the core, the sing-tun fork and the plugin are released only after this card's walk on a local build of the
+  app; B-0151 waits for that release too.
+  Weighed: right; the walk in the machine drove the service with a probe, not through the plugin's `setTrafficBlock`,
+  event 601 and the app's screens, which only this card's walk exercises, and one release instead of two keeps the
+  pins in step. What it changes: this card builds against the plugin's unreleased `traffic-block` branch through a
+  local override, its CI and B-0151's stay red until the release, and one batch tags the fork, the core and the plugin
+  and raises the app's pin in both pull requests.
+
 ## Card
 Goal: On Windows the user turns the kill switch on in Settings › Connection, keeps it within 15 s, and the app shows
 what the service holds everywhere it matters; the installer sets the service up for it and the uninstaller and the
