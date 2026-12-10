@@ -228,6 +228,22 @@ begin
   Sleep(1000);
 end;
 
+{ The kill switch's persistent and boot-time filters keep the machine offline
+  with no service left to remove them. A failing repair is logged and does not
+  stop the caller. }
+procedure RepairKillSwitchFilters;
+var
+  ServiceBinary: String;
+begin
+  ServiceBinary := ExpandConstant('{app}\glitch_vpn_core_service.exe');
+  if not FileExists(ServiceBinary) then
+  begin
+    Log('glitch_vpn_core_service.exe repair skipped: the service binary is absent');
+    Exit;
+  end;
+  RunAndLog(ServiceBinary, 'repair', 'glitch_vpn_core_service.exe repair');
+end;
+
 // ---------------------------------------------------------------------------
 //  Service home — %ProgramData%\GlitchVpnCore, reachable by SYSTEM and the
 //  Administrators alone. The service runs as LocalSystem and trusts what is in
@@ -544,6 +560,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
   begin
+    RepairKillSwitchFilters;
     if IsServiceInstalled then
     begin
       StopService;
