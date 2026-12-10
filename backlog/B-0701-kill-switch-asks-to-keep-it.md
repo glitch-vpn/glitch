@@ -7,9 +7,10 @@ Found: 2026-12-10, the person (q170), from B-0179's security review
 Related: B-0179, B-0186, B-0187
 
 ## What happens
-The kill switch with local networks off also refuses inbound connections. Turned on from a remote session — Remote
-Desktop, or a remote tool such as AnyDesk or TeamViewer, which looks like a local session — it cuts that session, and
-the PC can then be reached only from its own keyboard: the Start-menu item that turns it off is local too.
+With the VPN off, the kill switch refuses every connection outside the tunnel but the LAN's, inbound too. Turned on
+from a remote session that comes over the internet — Remote Desktop, or a remote tool such as AnyDesk or TeamViewer,
+which looks like a local session — it cuts that session, and the PC can then be reached only from its own keyboard:
+the Start-menu item that turns it off is local too.
 
 ## What should happen
 Turning it on asks to keep it, as Windows does after a display change: the switch turns on, a countdown of about ten
@@ -27,8 +28,8 @@ screen. What it costs: one more confirmation on a setting turned on once, a desi
 in six locales, and a core parameter.
 
 ## Decision, 2026-12-10, later the same day (the person)
-In v1: «the design round for the dialog is small, and the feature matters». The same confirmation applies when local
-networks are turned off while the block holds, since that cuts a session over the LAN in the same way.
+In v1: «the design round for the dialog is small, and the feature matters». Local networks have no row (K15): they
+stay reachable under the block, so the keep is asked only when the switch turns on.
 Weighed: right; the core's `set_traffic_block` is not released yet, so the deadline goes into its first release rather
 than into a change of a published contract and a second walk, and NS25 is drawn once, before B-0187 builds it. Three
 things the decision needs that the first answer did not say: the service holds the timer and reverts when the service
@@ -39,8 +40,7 @@ deadline and the keep, 601 says while a change waits for its keep; a design roun
 and the revert; the copywriter words them; B-0187 builds them.
 
 ## Card
-Goal: Turning on the kill switch, or turning local networks off while it holds, is kept only when the user confirms it
-within 15 s; with no answer, the core puts the block back as it was, and the app says so.
+Goal: Turning on the kill switch is kept only when the user confirms it within 15 s; with no answer, the core puts the block back as it was, and the app says so.
 Out of scope: detecting a remote session; the Wi-Fi sign-in (B-0698).
 Domains: vpn (the core's deadline and keep, event 601, in the fifth round of B-0179), design (NS25's steps, the
 countdown, the revert), copy (the strings), app-ui (B-0187 builds it).
@@ -56,5 +56,7 @@ fifth round reviewed and walked; B-0187 built against them.
 Base: oss at 46b779b5f
 
 ## Notes
-The walk is a Remote Desktop session into B-0697's machine: turn on with local networks off and check that the
-session comes back after the countdown.
+The walk in B-0697's machine: turn on with no keep and check that the block is gone after 15 s, the app shows the
+revert, and a service restart or a reboot inside the 15 s also leaves the block off. The host reaches the machine
+through Default Switch's private range, which the block lets through as the LAN, so a cut session is not what it
+measures.
