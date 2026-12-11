@@ -4,7 +4,7 @@ Domain: data, app-ui, vpn
 Kind: debt
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
-Related: B-0702, B-0703, B-0704, B-0406, B-0545
+Related: B-0702, B-0703, B-0704, B-0705, B-0706, B-0707, B-0708, B-0709, B-0710, B-0406, B-0545
 Milestone: B-0077 (M12)
 Depends on: B-0071
 Size: S
@@ -109,14 +109,46 @@ Auto across every provider (the default selection) and a group's Auto hand the c
 `connectPoolFor` → `narrowToEngine` → all links joined (`home_notifier.dart:782`, `vpn_service.dart:624`). The core
 gets a balancer of ~4 200 outbounds and probes them all. The person's decision is on B-0704.
 
+### Beyond the servers' path: the UI isolate and lists built whole
+
+2026-12-11, the person asked for the same sweep over the whole interface: what runs on the UI isolate and should
+not, and which lists build every row. Two read-only sweeps of `lib/`, checked at the source for the items below.
+
+Moving work to a worker is not free: the arguments are copied there and the result back, the store stays on the UI
+isolate (`app_database.dart:1000`), and events from the core arrive there. So an item moves to a worker only where
+the work is large and its input is plain data; elsewhere it is made to cost what changed.
+
+| What | Where | Measured or read | Verdict | Card |
+|---|---|---|---|---|
+| Share of Logs or the Inspector redacts every line twice | `record_share.dart:41` → `RecordRedactor.text` | 2 × 2 000 lines: 432 ms with 4 183 servers, 238 ms with 10 | worker, and a cheaper match of hosts and names | B-0705 |
+| The diagnostics report is encoded on every `bytes` read | `diagnostics_report.dart:92` | read | once, on a worker | B-0705 |
+| The rule groups' seven-table join, re-run on any write to rules, groups, providers or subscriptions, scopes × rules × hops rows | `rule_repository.dart:977` | read | narrower queries; the store stays | B-0706 |
+| Every rule-group emission settles every geo file, each reading all its tags and the join again; a rule write checks every tag | `geo_group_fetcher.dart:119`, `geo_pipeline.dart:272`, `geo_rule_validation.dart:83` | read | queries by tag, set-based updates | B-0706 |
+| A log line or a connection copies the 2 000-entry list; `visible` lowercases every entry per read | `logs_controller.dart:146`, `inspector_recording.dart:138`, `inspector_controller.dart:64` | read | a ring buffer, one publish per frame, a memoised view; stays on the UI isolate | B-0707 |
+| A geo file's bytes (≤ 150 MB) are captured into `Isolate.run` closures | `geo_pipeline.dart:616`, `:639`, `:696` | read | pass the path, as `reduceGeoFile` does | B-0708 |
+| SHA-256 of a download per chunk; text decoded and measured before its worker | `geo_transport.dart:376`, `app_update_downloader.dart:148`, `received_document.dart:93`, `subscription_client.dart:64`, `payload_limit.dart:16` | read | on a worker, from bytes | B-0708 |
+| Routing rules (thousands from a profile), the app picker (200–600 apps with icons), What applies, Standard routing's per-row scan of provider rules | `routing_rules_section.dart:494`, `app_picker_panel.dart:91`, `what_applies_panel.dart:343`, `standard_routing.dart:140` | read | lazy lists; per-row work once per build | B-0709 |
+| The config editor lays out the whole text per keystroke; a QR is encoded two or three times per build | `config_editor_body.dart:19`, `glitch_qr_code.dart:30` | read | the caps the highlighting has; one encode per text | B-0710 |
+
+Already lazy, checked: logs and the Inspector (`FollowingList`), licences, split tunnelling, the process picker,
+notifications, diagnostics, the routing import preview, the record-share preview, the phone's Play Home, the
+provider list, the country strip, and the TV's lists. Bounded and left as they are: hotspot devices (≤ 8), chain
+hops, the wizard's 14 countries, settings choices. Not checked: the store's key derivation on first open
+(`PRAGMA key` with a passphrase runs the cipher's key derivation on the UI isolate once per launch) — inferred, not
+measured; to measure on the phone with the rest of this card.
+
 ## Notes
 
-The work is split into three cards, each a pull request of its own:
+The servers' path is split into three cards, each a pull request of its own:
 
 - B-0702 (`data`, `vpn`): a write to the store costs what changed. Taken first; the largest gain.
 - B-0703 (`app-ui`): long lists build only the rows in view. Can run beside B-0702: it touches presentation only.
 - B-0704 (`data`, `vpn`): Auto pools the 50 best servers. After B-0702, which changes the same file
   (`active_connection.dart`).
+
+And, from the sweep of the whole interface (*Beyond the servers' path*), six more, each independent of the others:
+B-0705 (sharing records), B-0706 (rule groups and geo), B-0707 (Logs and the Inspector), B-0708 (large payloads on
+workers), B-0709 (routing lists), B-0710 (the config editor and QR codes).
 
 Not covered by any of them, and still this card's: the store on the UI isolate (measure the join on 4 000 rows on
 the phone once B-0702 has removed the double read; a card of its own if one read takes more than a frame); the ping

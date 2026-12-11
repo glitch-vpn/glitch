@@ -25,7 +25,8 @@ Play Home list, already lazy; the TV's held-arrow defect in lazy lists (B-0545).
 Domains:
 - app-ui, in three runs on one branch, each on the last one's commit:
   1. K10 and K11 (`lib/features/home/presentation/server_selection_panel.dart`). `ServerChoiceBody` (`:538`) and the
-     search results of `ProviderChoiceBody` (`:315`) build through `GlitchPanelContent.slivers`
+     search results of `ProviderChoiceBody` (`:315`), with their phone twin, K42's search
+     (`provider_pick_sheet.dart:158`, `_Results`), build through `GlitchPanelContent.slivers`
      (`lib/core/ui/glitch_container_route.dart:42`) with a builder list, the head, the search field and the Auto row
      staying as they are drawn. With them the per-row costs the same fix covers: `ServerGroup.servers`
      (`lib/data/repositories/server_group.dart:154`) computed once per group, not per access; `serverMatchesQuery`
@@ -40,7 +41,9 @@ Domains:
      draw from `homeControllerProvider` (`:177`, `:480`) instead of watching all of it; `_AutoLine` (`:266`) reads
      the best ping with `bestPingOf`, not a sort; `membersKeepingUnmarked` (`:165`) and `rankedMembers` (`:297`) run
      once per change of their inputs.
-  3. The settings pickers (`lib/features/settings/presentation/server_pick_body.dart:64`, `:182`) and the expanded
+  3. The settings pickers (`lib/features/settings/presentation/server_pick_body.dart:64`, `:182`), Send to TV's choice
+     of a config (`send_to_tv_step.dart:285`, `_ChoiceList`: one row per server of «My own servers», where a pasted list
+     of thousands lands) and the expanded
      left-out line (`lib/features/home/presentation/left_out_line.dart:143`) build lazily, the pickers sorting once
      per change of the servers, not per build.
 Contract: none. The mechanism is the panel's existing `GlitchPanelContent.slivers`, as the notification centre uses
