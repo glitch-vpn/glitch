@@ -32,7 +32,9 @@ Domains:
   links in order, with value equality — is what `_storedLinkChecks` (`data_providers.dart:475`) and `_leftOut`
   (`auto_left_out.dart:71`) watch, so a ping or a star does not recompute them. `serversLeftOutOfAuto` returns rows
   sorted by ping: settle the left-out ids from the links, then map them to the current rows, so the sort is over the
-  left-out few. 3. `vpnStoredRecords` (`data_providers.dart:76`) calls `rememberStored` only when the hosts, names or
+  left-out few. The same holds for `ruleSupport` (`lib/features/settings/application/rule_support.dart:19`), which
+  runs `sessionPoolFor` and `RoutingRulesService.assemble` for every rule group on each emission, and for What applies
+  (`what_applies_panel.dart:169`), which runs `sessionPoolFor` and `planRouting` in its build. 3. `vpnStoredRecords` (`data_providers.dart:76`) calls `rememberStored` only when the hosts, names or
   links it hands over changed (the same projection), and reads the join once: today it holds a second subscription
   to `watchProviders` beside `configGroupsProvider`. 4. A refresh (`_replaceServers`, `config_repository.dart:505`)
   skips the `UPDATE` of a row whose values are unchanged, and writes updates, deletes and inserts through a drift
