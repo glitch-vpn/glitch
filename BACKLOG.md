@@ -51,7 +51,10 @@ Streams:
   - B-0306 private
   - B-0458 private
   - B-0462 private
-  - [B-0169](backlog/B-0169-app-holds-up-at-scale.md) `data` `app-ui` The app holds up at scale
+  - [B-0169](backlog/B-0169-app-holds-up-at-scale.md) `data` `app-ui` `vpn` The app holds up at scale
+    - [B-0702](backlog/B-0702-store-write-costs-what-changed.md) `data` `vpn` A write to the store costs what changed, not every stored server
+    - [B-0703](backlog/B-0703-long-lists-build-rows-in-view.md) `app-ui` Long server lists build only the rows in view
+    - [B-0704](backlog/B-0704-auto-pools-fifty-best.md) `data` `vpn` Auto hands the core the 50 servers with the best ping
   - [B-0170](backlog/B-0170-release-cut-fork-no-secrets.md) `release` A release cut on a fork with no secrets
   - [B-0188](backlog/B-0188-windows-kill-switch-vm-test-plan.md) `platform` `vpn` The Windows kill switch is walked on a VM
   - [B-0380](backlog/B-0380-updates-through-a-server-walked-with-tunnel-windows.md) `vpn` `platform` `data` A download through a server is walked on Windows with a tunnel up
