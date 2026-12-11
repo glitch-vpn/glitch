@@ -266,7 +266,8 @@ never a `Claude-Session` link: it names a private session to readers who cannot 
 `.claude/settings.json` turns it off for Claude Code).
 
 Split by what changed, not by what file it was in: a defect and the clean-up it turned up are two
-commits. A task's branch comes off `main` and reaches it through a pull request. The pull request's title starts
+commits. A task's branch comes off `main`, is named after its card — `b0691`, with a word after it where one card has
+several (`b0686-explorations`) — and reaches it through a pull request. The pull request's title starts
 with its card's id in brackets — `[B-0691] Edit the config of a server the user added` — so the card and the pull
 request find each other; the commits carry no id (the person, 2026-12-09). One pull request is one task: its
 description follows `.github/pull_request_template.md` — the card's file linked, what changes, how it was checked,
