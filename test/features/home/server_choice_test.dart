@@ -81,29 +81,35 @@ void main() {
     ).copyWith(transport: const Value('xhttp'));
 
     test('matches the name in any case', () {
-      expect(serverMatchesQuery(server, 'amsterdam'), isTrue);
+      expect(serverMatchesQuery(server, queryWords('amsterdam')), isTrue);
     });
 
     test('reads the stored name and the drawn one', () {
       final hidden = savedServer(1, 'Ams\u200bter\u202edam');
 
-      expect(serverMatchesQuery(hidden, 'ams\u200bter'), isTrue);
-      expect(serverMatchesQuery(hidden, 'amsterdam'), isTrue);
+      expect(serverMatchesQuery(hidden, queryWords('ams\u200bter')), isTrue);
+      expect(serverMatchesQuery(hidden, queryWords('amsterdam')), isTrue);
     });
 
     test('matches the protocol, the transport and the country', () {
-      expect(serverMatchesQuery(server, ServerProtocol.vless.label), isTrue);
-      expect(serverMatchesQuery(server, 'xhttp'), isTrue);
-      expect(serverMatchesQuery(server, 'nl'), isTrue);
+      expect(
+        serverMatchesQuery(server, queryWords(ServerProtocol.vless.label)),
+        isTrue,
+      );
+      expect(serverMatchesQuery(server, queryWords('xhttp')), isTrue);
+      expect(serverMatchesQuery(server, queryWords('nl')), isTrue);
     });
 
     test('needs every word to match', () {
-      expect(serverMatchesQuery(server, 'amsterdam xhttp'), isTrue);
-      expect(serverMatchesQuery(server, 'amsterdam hysteria2'), isFalse);
+      expect(serverMatchesQuery(server, queryWords('amsterdam xhttp')), isTrue);
+      expect(
+        serverMatchesQuery(server, queryWords('amsterdam hysteria2')),
+        isFalse,
+      );
     });
 
     test('matches everything when it is empty', () {
-      expect(serverMatchesQuery(server, '  '), isTrue);
+      expect(serverMatchesQuery(server, queryWords('  ')), isTrue);
     });
   });
 

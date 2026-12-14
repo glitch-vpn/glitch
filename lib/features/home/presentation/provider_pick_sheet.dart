@@ -15,12 +15,14 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
 import 'open_provider_tile.dart';
 import 'provider_servers.dart';
+import 'server_choice_sliver.dart';
 import 'server_selection_panel.dart';
 
 /// K42's «Choose a provider» sheet on the phone: Auto across every provider,
@@ -31,10 +33,12 @@ Future<void> showProviderPick(BuildContext context) => showGlitchPanel<void>(
   context,
   mode: context.shellMode,
   builder:
-      (panelContext) => GlitchPanelContent(
+      (panelContext) => GlitchPanelContent.slivers(
         title: panelContext.t.serverSelection.chooseProvider,
         focusesField: false,
-        body: ProviderPickBody(onPicked: () => closeGlitchPanel(panelContext)),
+        slivers: [
+          ProviderPickBody(onPicked: () => closeGlitchPanel(panelContext)),
+        ],
       ),
 );
 
@@ -58,10 +62,12 @@ class _ProviderPickBodyState extends ConsumerState<ProviderPickBody>
     final stored = ref.watch(serverGroupsProvider(byLastUse: true));
 
     if (stored case AsyncValue(:final error?)) {
-      return StoreFailureCard(error: error);
+      return SliverToBoxAdapter(child: StoreFailureCard(error: error));
     }
     final loaded = stored.value;
-    if (loaded == null) return const Center(child: GlitchLoader());
+    if (loaded == null) {
+      return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
+    }
 
     final (:tiles, :openId, subscriptions: _) = watchShelf(
       context,
@@ -71,49 +77,57 @@ class _ProviderPickBodyState extends ConsumerState<ProviderPickBody>
     );
     final searching = _query.trim().isNotEmpty;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
-      children: [
-        GlitchSearchField(
-          placeholder: translations.serverSelection.search.all,
-          onChanged:
-              (query) => setState(() {
-                _query = query;
-                releaseHeldOrder();
-              }),
-        ),
-        if (searching)
-          _Results(
-            groups: loaded,
-            query: _query,
-            rankedByPing: rankedByPing,
-            onPicked: (group) {
-              ref.read(openProviderTileProvider.notifier).open(group.key);
-              widget.onPicked();
-            },
-          )
-        else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: tokens.metrics.listGap,
-            children: [
-              for (final tile in tiles)
-                RadioChoiceRow(
-                  name: tile.name,
-                  subtitle: ChoiceCaption(
-                    text: tile.meta,
-                    color: tile.metaColor,
-                  ),
-                  picked: tile.id == openId,
-                  onPicked: () {
-                    ref.read(openProviderTileProvider.notifier).open(tile.id);
-                    widget.onPicked();
-                  },
-                ),
-            ],
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: GlitchSearchField(
+            placeholder: translations.serverSelection.search.all,
+            onChanged:
+                (query) => setState(() {
+                  _query = query;
+                  releaseHeldOrder();
+                }),
           ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+          sliver:
+              searching
+                  ? _Results(
+                    groups: loaded,
+                    query: _query,
+                    rankedByPing: rankedByPing,
+                    onPicked: (group) {
+                      ref
+                          .read(openProviderTileProvider.notifier)
+                          .open(group.key);
+                      widget.onPicked();
+                    },
+                  )
+                  : SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: tokens.metrics.listGap,
+                      children: [
+                        for (final tile in tiles)
+                          RadioChoiceRow(
+                            name: tile.name,
+                            subtitle: ChoiceCaption(
+                              text: tile.meta,
+                              color: tile.metaColor,
+                            ),
+                            picked: tile.id == openId,
+                            onPicked: () {
+                              ref
+                                  .read(openProviderTileProvider.notifier)
+                                  .open(tile.id);
+                              widget.onPicked();
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+        ),
       ],
     );
   }
@@ -144,41 +158,66 @@ class _Results extends StatelessWidget {
       rankedByPing,
     );
     if (ranked.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingLg),
-        child: Center(
-          child: EmptyState(
-            title: translations.serverSelection.noResults,
-            mode: context.shellMode,
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingLg),
+          child: Center(
+            child: EmptyState(
+              title: translations.serverSelection.noResults,
+              mode: context.shellMode,
+            ),
           ),
         ),
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.listGap,
-      children: [
-        for (final country in countriesOf(
-          ranked,
-          Localizations.localeOf(context),
-        )) ...[
-          if (country.code.isNotEmpty)
-            CountryHead(country: country, background: tokens.colors.surface),
-          for (final server in country.servers)
-            ServerChoiceTile(
-              key: ValueKey(server.id),
-              server: server,
-              groupKey: groupOf[server.id]!.key,
-              own: false,
-              providerName: providerDisplayName(
-                translations,
-                groupOf[server.id]!.provider!,
-              ),
-              onPicked: () => onPicked(groupOf[server.id]!),
-            ),
-        ],
+    final lines = <_ResultLine>[
+      for (final country in countriesOf(
+        ranked,
+        Localizations.localeOf(context),
+      )) ...[
+        if (country.code.isNotEmpty) _CountryLine(country),
+        for (final server in country.servers) _ServerLine(server),
       ],
+    ];
+
+    return ServerChoiceSliver(
+      itemCount: lines.length,
+      gap: tokens.metrics.listGap,
+      itemBuilder: (context, index) {
+        final line = lines[index];
+        return switch (line) {
+          _CountryLine(:final country) => CountryHead(
+            country: country,
+            background: tokens.colors.surface,
+          ),
+          _ServerLine(:final server) => ServerChoiceTile(
+            key: ValueKey(server.id),
+            server: server,
+            groupKey: groupOf[server.id]!.key,
+            own: false,
+            providerName: providerDisplayName(
+              translations,
+              groupOf[server.id]!.provider!,
+            ),
+            onPicked: () => onPicked(groupOf[server.id]!),
+          ),
+        };
+      },
     );
   }
+}
+
+sealed class _ResultLine {}
+
+class _CountryLine extends _ResultLine {
+  _CountryLine(this.country);
+
+  final CountryServers country;
+}
+
+class _ServerLine extends _ResultLine {
+  _ServerLine(this.server);
+
+  final SavedServer server;
 }

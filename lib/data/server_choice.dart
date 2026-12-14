@@ -32,12 +32,22 @@ List<SavedServer> serversByPing(List<SavedServer> servers) {
   return [for (final (_, server) in ranked) server];
 }
 
-/// Whether [server] answers a search typed into K10 or K11: each word of
-/// [query] is part of its name (stored or drawn), protocol, transport or
-/// country code.
-bool serverMatchesQuery(SavedServer server, String query) {
-  final words = query.toLowerCase().split(RegExp(r'\s+'))
-    ..removeWhere((word) => word.isEmpty);
+final _queryWhitespace = RegExp(r'\s+');
+
+/// The words of a server search, lower case. Split once for a keystroke: a
+/// match against every server must not split the query again.
+List<String> queryWords(String query) {
+  if (query.trim().isEmpty) return const [];
+  return [
+    for (final word in query.toLowerCase().split(_queryWhitespace))
+      if (word.isNotEmpty) word,
+  ];
+}
+
+/// Whether [server] answers a search typed into K10 or K11: each of [words]
+/// is part of its name (stored or drawn), protocol, transport or country
+/// code. An empty [words] matches every server.
+bool serverMatchesQuery(SavedServer server, List<String> words) {
   if (words.isEmpty) return true;
 
   final haystack =

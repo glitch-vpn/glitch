@@ -145,9 +145,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// A search shows the groups that hold a match. Otherwise every group shows,
   /// Favourites empty too, so its place after Auto stays; the group of the
   /// user's own configs has no head to draw until it holds one.
-  bool _showsGroup(ServerGroup group, bool searching) =>
-      searching
-          ? group.servers.any((server) => serverMatchesQuery(server, _query))
+  bool _showsGroup(ServerGroup group, List<String> words) =>
+      words.isNotEmpty
+          ? group.servers.any((server) => serverMatchesQuery(server, words))
           : group.kind != ServerGroupKind.user || group.members.isNotEmpty;
 
   @override
@@ -175,7 +175,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final home = ref.watch(homeControllerProvider);
-    final searching = _query.trim().isNotEmpty;
+    final words = queryWords(_query);
+    final searching = words.isNotEmpty;
     ref.listen(serverGroupsProvider(), (_, groups) {
       final favourites = groups.value?.firstWhere(
         (group) => group.key == GroupKey.favourites,
@@ -286,7 +287,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                   ),
                                 ),
                               for (final group in groups)
-                                if (_showsGroup(group, searching))
+                                if (_showsGroup(group, words))
                                   Padding(
                                     padding: EdgeInsets.only(
                                       bottom: metrics.spacingXs,

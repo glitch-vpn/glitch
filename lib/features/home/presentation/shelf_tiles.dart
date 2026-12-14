@@ -312,6 +312,45 @@ Object chosenTileId(
 GroupKey? _chosenGroup(List<ServerGroup> groups, HomeState home) =>
     groups.where(home.choiceIsIn).map((group) => group.key).firstOrNull;
 
+/// [tiles] with [home]'s choice marked, the same list when the marks already
+/// match. The shelf's other facts come from the groups, not from [home].
+List<ShelfTile> tilesMarkedChosen(
+  List<ShelfTile> tiles,
+  List<ServerGroup> groups,
+  HomeState home,
+) {
+  final chosenGroup = _chosenGroup(groups, home);
+  var changed = false;
+  final marked = [
+    for (final tile in tiles)
+      _withChosen(
+        tile,
+        tile.id == autoTileId
+            ? home.selectedAllProviders
+            : tile.id == chosenGroup,
+        () => changed = true,
+      ),
+  ];
+  return changed ? marked : tiles;
+}
+
+ShelfTile _withChosen(ShelfTile tile, bool chosen, VoidCallback mark) {
+  if (tile.chosen == chosen) return tile;
+  mark();
+  return ShelfTile(
+    id: tile.id,
+    name: tile.name,
+    meta: tile.meta,
+    metaColor: tile.metaColor,
+    icon: tile.icon,
+    pingMilliseconds: tile.pingMilliseconds,
+    chosen: chosen,
+    nameFromData: tile.nameFromData,
+    wrapMeta: tile.wrapMeta,
+    menuItems: tile.menuItems,
+  );
+}
+
 ShelfTile _groupTile(
   BuildContext context,
   ServerGroup group,

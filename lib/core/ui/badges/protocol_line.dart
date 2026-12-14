@@ -85,17 +85,16 @@ class ProtocolLine extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final link = rawLink;
-    final isTlsProxy = link != null && isTlsProxyLink(protocol, link);
-    final protection =
-        link == null ? null : proxyLinkProtection(protocol, link);
-    final security = protection?.security;
+    final read = link == null ? null : _protectionOf(protocol, link);
+    final isTlsProxy = read?.isTlsProxy ?? false;
+    final security = read?.security;
     final displayedTransport = switch ((link, transport)) {
       (String(), 'splithttp') => 'xhttp',
       (String(), 'raw') => 'tcp',
       _ => transport,
     };
     final isUnencrypted =
-        protection?.isUnencrypted ??
+        read?.isUnencrypted ??
         (protocol == ServerProtocol.socks || protocol == ServerProtocol.http);
 
     final line = Text.rich(
@@ -193,4 +192,34 @@ class UnencryptedMark extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What a link says about its TLS layer, kept per protocol and link: a row
+/// builds again whenever its list does, and reading the link walks its query.
+class _LinkRead {
+  const _LinkRead({
+    required this.isTlsProxy,
+    required this.security,
+    required this.isUnencrypted,
+  });
+
+  final bool isTlsProxy;
+  final String? security;
+  final bool isUnencrypted;
+}
+
+final _linkReads = <(ServerProtocol, String), _LinkRead>{};
+
+_LinkRead _protectionOf(ServerProtocol protocol, String rawLink) {
+  final key = (protocol, rawLink);
+  final cached = _linkReads[key];
+  if (cached != null) return cached;
+  final protection = proxyLinkProtection(protocol, rawLink);
+  final read = _LinkRead(
+    isTlsProxy: protocol == ServerProtocol.http && !protection.isUnencrypted,
+    security: protection.security,
+    isUnencrypted: protection.isUnencrypted,
+  );
+  _linkReads[key] = read;
+  return read;
 }

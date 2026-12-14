@@ -59,7 +59,8 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
 
     final servers = [for (final entry in providers) ...entry.servers];
     final current = widget.current;
-    final searching = _query.trim().isNotEmpty;
+    final words = queryWords(_query);
+    final searching = words.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,7 +77,7 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
             if (searching)
               for (final server in serversByPing([
                 for (final server in servers)
-                  if (serverMatchesQuery(server, _query)) server,
+                  if (serverMatchesQuery(server, words)) server,
               ]))
                 serverPickRow(server, current, widget.onPicked)
             else ...[
@@ -167,7 +168,8 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
 
     final name = providerDisplayName(t, entry.provider);
     final current = widget.current;
-    final searching = _query.trim().isNotEmpty;
+    final words = queryWords(_query);
+    final searching = words.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,7 +199,7 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
               ),
             for (final server in serversByPing([
               for (final server in entry.servers)
-                if (!searching || serverMatchesQuery(server, _query)) server,
+                if (!searching || serverMatchesQuery(server, words)) server,
             ]))
               serverPickRow(server, current, widget.onPicked),
           ],

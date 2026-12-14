@@ -27,6 +27,11 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   final _drawn = <Object?, List<int>>{};
   Map<Object?, List<int>>? _held;
 
+  /// The order lists are held in, or null while they rank by ping. The same
+  /// map stays until a hold starts or ends, so a caller can tell the two apart
+  /// without reading the ids.
+  Map<Object?, List<int>>? get heldServerOrder => _held;
+
   @override
   void initState() {
     super.initState();
@@ -71,11 +76,12 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     List<GroupMember> members,
     String query,
   ) {
+    final words = queryWords(query);
     final memberOf = {for (final member in members) member.server.id: member};
     return [
       for (final server in rankedByPing(group, [
         for (final member in members)
-          if (serverMatchesQuery(member.server, query)) member.server,
+          if (serverMatchesQuery(member.server, words)) member.server,
       ]))
         memberOf[server.id]!,
     ];
@@ -109,10 +115,13 @@ List<SavedServer> serversMatchingIn(
   ServerGroup group,
   String query,
   RankedByPing rankedByPing,
-) => rankedByPing(group.key, [
-  for (final server in group.servers)
-    if (serverMatchesQuery(server, query)) server,
-]);
+) {
+  final words = queryWords(query);
+  return rankedByPing(group.key, [
+    for (final server in group.servers)
+      if (serverMatchesQuery(server, words)) server,
+  ]);
+}
 
 /// The servers of every provider that match [query], ranked as one list, and the
 /// provider's group each is found in.
@@ -126,11 +135,12 @@ serversMatchingEverywhere(
     for (final group in groups)
       if (group.provider != null) group,
   ];
+  final words = queryWords(query);
   return (
     ranked: rankedByPing('search', [
       for (final group in providerGroups)
         for (final server in group.servers)
-          if (serverMatchesQuery(server, query)) server,
+          if (serverMatchesQuery(server, words)) server,
     ]),
     groupOf: {
       for (final group in providerGroups)

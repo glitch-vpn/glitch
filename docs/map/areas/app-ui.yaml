@@ -146,6 +146,7 @@ areas:
       - test/golden/home_golden_test.dart
       - test/golden/screens_golden_test.dart
       - test/features/home/server_selection_panel_test.dart
+      - test/features/home/long_server_list_test.dart
       - test/features/home/servers_table_favourites_test.dart
       - test/features/home/server_choice_favourites_test.dart
       - test/support/favourites_harness.dart

@@ -127,17 +127,19 @@ void main() {
           await showPanelOverHost(
             tester,
             builder:
-                (panelContext) => GlitchPanelContent(
+                (panelContext) => GlitchPanelContent.slivers(
                   title: 'Choose a provider',
                   actions: providerChoiceActions(panelContext),
-                  body: ProviderChoiceBody(
-                    now: _now,
-                    onOpen: (_) {},
-                    onDetails: (_) {},
-                    onShare: (_) {},
-                    onSendToTv: (_) {},
-                    onPicked: () {},
-                  ),
+                  slivers: [
+                    ProviderChoiceBody(
+                      now: _now,
+                      onOpen: (_) {},
+                      onDetails: (_) {},
+                      onShare: (_) {},
+                      onSendToTv: (_) {},
+                      onPicked: () {},
+                    ),
+                  ],
                 ),
           );
           await precacheVisibleImages(tester, settle: false);
