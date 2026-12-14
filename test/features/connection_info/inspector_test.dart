@@ -8,18 +8,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/session_records.dart';
-import 'package:glitch/features/connection_info/application/inspector_controller.dart';
+import 'package:glitch/features/connection_info/application/inspector_controller.dart'
+    hide inspectorRuleGroups;
 import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
 import '../../support/inspector_tab.dart';
 import '../../support/pump_screen.dart';
+import '../../support/settle_recorded_frame.dart';
 
-Future<void> _flush() => Future<void>.delayed(Duration.zero);
+Future<void> _flush() => settleRecordedFrame();
 
 void main() {
   setUpAll(loadAppFonts);
@@ -296,5 +299,23 @@ void main() {
         RecordingPhase.recording,
       );
     });
+  });
+
+  test('a named target is the stored row with that id', () {
+    final targets = InspectorTargets(
+      providers: inspectorProviders,
+      ruleGroups: inspectorRuleGroups,
+    );
+
+    expect(
+      targets.of('s5'),
+      RouteTarget.server(serverId: 5, name: 'Amsterdam 1'),
+    );
+    expect(targets.of('s99'), RouteTarget.server(serverId: null, name: 's99'));
+    expect(targets.of('g3')?.providerId, 3);
+    expect(targets.of('g3')?.name, 'g3');
+    expect(targets.of('c9'), isNotNull);
+    expect(targets.of('c1'), isNull);
+    expect(targets.of('x'), isNull);
   });
 }

@@ -15,6 +15,7 @@ import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/provider_container.dart';
+import '../../support/settle_recorded_frame.dart';
 
 VpnLog _line(String message, {String component = 'proxy'}) => VpnLog(
   at: DateTime.utc(2026, 11, 11, 12, 47, 4),
@@ -58,7 +59,7 @@ void main() {
     container = build();
 
     service.emitLog(_line('second'));
-    await Future<void>.delayed(Duration.zero);
+    await settleRecordedFrame();
 
     expect(
       [for (final line in state().visible) line.message],
@@ -69,11 +70,11 @@ void main() {
   test('pause holds the list and resume brings back what came', () async {
     container = build();
     service.emitLog(_line('before'));
-    await Future<void>.delayed(Duration.zero);
+    await settleRecordedFrame();
 
     controller().togglePause();
     service.emitLog(_line('during'));
-    await Future<void>.delayed(Duration.zero);
+    await settleRecordedFrame();
     expect([for (final line in state().visible) line.message], ['before']);
     expect(state().paused, isTrue);
 
@@ -87,13 +88,13 @@ void main() {
   test('clear empties the list and the next line starts it again', () async {
     container = build();
     service.emitLog(_line('old'));
-    await Future<void>.delayed(Duration.zero);
+    await settleRecordedFrame();
 
     controller().clear();
     expect(state().visible, isEmpty);
 
     service.emitLog(_line('new'));
-    await Future<void>.delayed(Duration.zero);
+    await settleRecordedFrame();
     expect([for (final line in state().visible) line.message], ['new']);
   });
 
@@ -102,7 +103,7 @@ void main() {
     () async {
       container = build();
       service.emitLog(_line('old'));
-      await Future<void>.delayed(Duration.zero);
+      await settleRecordedFrame();
       controller().clear();
 
       // Leaving the screen disposes the controller; opening it listens anew.
@@ -110,7 +111,7 @@ void main() {
       expect(state().visible, isEmpty);
 
       service.emitLog(_line('new'));
-      await Future<void>.delayed(Duration.zero);
+      await settleRecordedFrame();
       container.invalidate(logsControllerProvider);
       expect([for (final line in state().visible) line.message], ['new']);
 
@@ -124,7 +125,7 @@ void main() {
     container = build();
     service.emitLog(_line('dial timeout', component: 'mihomo'));
     service.emitLog(_line('padding', component: 'Xray/Inbound'));
-    await Future<void>.delayed(Duration.zero);
+    await settleRecordedFrame();
 
     controller().setQuery('XRAY');
     expect([for (final line in state().visible) line.message], ['padding']);
@@ -141,7 +142,7 @@ void main() {
     for (var index = 0; index < LogsController.capacity + 3; index++) {
       service.emitLog(_line('line $index'));
     }
-    await Future<void>.delayed(Duration.zero);
+    await settleRecordedFrame();
 
     expect(state().visible, hasLength(LogsController.capacity));
     expect(state().visible.last.message, 'line ${LogsController.capacity + 2}');
@@ -248,7 +249,7 @@ void main() {
     await container
         .read(automaticStartRepositoryProvider)
         .recordConnected(AutomaticStartTrigger.boot);
-    await pumpEventQueue();
+    await settleRecordedFrame();
 
     expect(
       [for (final line in state().visible) line.message],
@@ -270,7 +271,7 @@ void main() {
     await container
         .read(automaticStartRepositoryProvider)
         .recordConnected(AutomaticStartTrigger.boot);
-    await pumpEventQueue();
+    await settleRecordedFrame();
 
     expect(state().level, LogLevelChoice.off);
     expect(
@@ -299,18 +300,18 @@ void main() {
     await container
         .read(automaticStartRepositoryProvider)
         .recordConnected(AutomaticStartTrigger.alwaysOn);
-    await pumpEventQueue();
+    await settleRecordedFrame();
 
     controller().clear();
     container.invalidate(logsControllerProvider);
-    await pumpEventQueue();
+    await settleRecordedFrame();
     expect(state().visible, isEmpty);
 
     moment = moment.add(const Duration(seconds: 1));
     await container
         .read(automaticStartRepositoryProvider)
         .recordDeclined(AutomaticStartTrigger.serviceRestart, 'no server');
-    await pumpEventQueue();
+    await settleRecordedFrame();
     expect(
       [for (final line in state().visible) line.message],
       ['did not connect by itself (service restart): no server'],
@@ -339,7 +340,7 @@ void main() {
     await container
         .read(automaticStartRepositoryProvider)
         .recordConnected(AutomaticStartTrigger.boot);
-    await pumpEventQueue();
+    await settleRecordedFrame();
 
     expect(
       [for (final line in state().visible) line.message],
@@ -357,7 +358,7 @@ void main() {
     await container
         .read(automaticStartRepositoryProvider)
         .recordConnected(AutomaticStartTrigger.connectOnLaunch);
-    await pumpEventQueue();
+    await settleRecordedFrame();
 
     final line = state().visible.single;
     final text = controller().textToShare(hideAppNames: true);

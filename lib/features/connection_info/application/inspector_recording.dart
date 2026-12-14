@@ -14,6 +14,8 @@ import '../../../core/time/clock.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
+import 'publish_on_frame.dart';
+import 'record_ring.dart';
 
 part 'inspector_recording.g.dart';
 
@@ -58,6 +60,8 @@ class InspectorRecording extends _$InspectorRecording {
 
   Timer? _timer;
   StreamSubscription<VpnConnEvent>? _subscription;
+  final _records = RecordRing<InspectorRecord>(inspectorCapacity);
+  late final PublishOnFrame _onFrame = PublishOnFrame(_publish);
 
   @override
   InspectorRecordingState build() {
@@ -75,6 +79,7 @@ class InspectorRecording extends _$InspectorRecording {
       _timer?.cancel();
       _subscription?.cancel();
     });
+    _records.clear();
     return const InspectorRecordingState();
   }
 
@@ -93,7 +98,7 @@ class InspectorRecording extends _$InspectorRecording {
     state = InspectorRecordingState(
       phase: RecordingPhase.recording,
       endsAt: endsAt,
-      records: state.records,
+      records: _records.toList(),
     );
     _subscription = service.onConnection.listen(_hear);
     _arm(endsAt);
@@ -106,16 +111,20 @@ class InspectorRecording extends _$InspectorRecording {
     unawaited(_subscription?.cancel());
     _timer = null;
     _subscription = null;
+    _onFrame.cancel();
     state = InspectorRecordingState(
       phase: RecordingPhase.stopped,
-      records: state.records,
+      records: _records.toList(),
     );
     unawaited(ref.read(vpnServiceProvider).setInspector(on: false));
   }
 
   /// Empties the buffer; a running recording keeps running.
-  void clear() =>
-      state = InspectorRecordingState(phase: state.phase, endsAt: state.endsAt);
+  void clear() {
+    _records.clear();
+    _onFrame.cancel();
+    state = InspectorRecordingState(phase: state.phase, endsAt: state.endsAt);
+  }
 
   void _arm(DateTime endsAt) {
     _timer?.cancel();
@@ -135,22 +144,23 @@ class InspectorRecording extends _$InspectorRecording {
     }
   }
 
+  void _publish() {
+    if (!ref.mounted) return;
+    state = InspectorRecordingState(
+      phase: state.phase,
+      endsAt: state.endsAt,
+      records: _records.toList(),
+    );
+  }
+
   void _hear(VpnConnEvent event) {
     final service = ref.read(vpnServiceProvider);
-    final grown = [
-      ...state.records,
+    _records.add(
       InspectorRecord(
         event: event,
         outcome: routeOutcomeOf(event, poolNames: service.sessionPoolNames),
       ),
-    ];
-    state = InspectorRecordingState(
-      phase: state.phase,
-      endsAt: state.endsAt,
-      records:
-          grown.length > inspectorCapacity
-              ? grown.sublist(grown.length - inspectorCapacity)
-              : grown,
     );
+    _onFrame.schedule();
   }
 }
