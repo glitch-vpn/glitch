@@ -11,6 +11,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/store_failure_card.dart';
@@ -22,7 +23,6 @@ import 'country_server_list.dart';
 import 'held_server_order.dart';
 import 'open_provider_tile.dart';
 import 'provider_servers.dart';
-import 'server_choice_sliver.dart';
 import 'server_selection_panel.dart';
 
 /// K42's «Choose a provider» sheet on the phone: Auto across every provider,
@@ -181,7 +181,7 @@ class _Results extends StatelessWidget {
       ],
     ];
 
-    return ServerChoiceSliver(
+    return GlitchLazySliver(
       itemCount: lines.length,
       gap: tokens.metrics.listGap,
       itemKey:
