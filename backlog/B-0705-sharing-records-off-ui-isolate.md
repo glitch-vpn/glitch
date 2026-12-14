@@ -47,3 +47,21 @@ Flows: the Logs and Inspector share sections of `docs/qa/` (named by `dart run t
 Done when: the redaction tests pass with the new matcher; a test shows Share builds its panel before the lines
 arrive; `report.md` has the 2 × 2 000-line time on 4 000 made-up servers before and after.
 Base: oss at the time of launch
+
+## Done
+
+The pull request for `b0705`, 14 Dec 2026. The redactor matches stored hosts with token and set lookups and a case-folded
+prefix trie for proxy names instead of compiling an alternation of every stored server; Share opens at once on its
+loader and redacts on a worker, the hidden-app lines only on the first toggle; the TV send and the diagnostics report
+redact, clip and encode on workers; Save and Share stay off while a report encodes. On 4 000 made-up servers and 2 × 2 000
+log lines: about 2 s on the UI isolate before (1.8 s of it compiling expressions), under 1 s after and none of it on the
+UI isolate. A security review fuzzed the new redactor against the old over 4 × 300 000 lines and 51 hostile cases: no
+line the old one masked is left unmasked. Share's failure toast reuses the device link's «Data can't be read» (B-0718).
+
+## Cost
+
+- builder: agy (Gemini 4 Neon medium) after a Claude run in agy stopped at its first shell search; two rounds, the last
+  commits made by the coordinator after agy refused a commit message.
+- reviewers: security-reviewer (Claude Code, Opus) twice, 123k then 136k tokens, one blocking finding (a host with a
+  non-ASCII capital was never masked) and two should-fix, all fixed; domain review in Cursor (Grok 4.7 high), one
+  should-fix (Save and Share during encoding), fixed.
