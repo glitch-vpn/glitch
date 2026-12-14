@@ -382,6 +382,147 @@ void main() {
       );
       expect(repository.replaced, isEmpty);
     });
+
+    for (final mode in [ShellMode.desktopAdvanced, ShellMode.mobile]) {
+      testWidgets('text of one group does not open in another on $mode', (
+        tester,
+      ) async {
+        await pumpPage(
+          tester,
+          mode: mode,
+          state: RoutingState(
+            groups: [
+              routingGroup(
+                id: 1,
+                position: 0,
+                isDefault: true,
+                rules: [
+                  ruleView(
+                    1,
+                    RuleKind.domain,
+                    'alpha.example',
+                    RuleOutcome.direct,
+                  ),
+                ],
+              ),
+              routingGroup(
+                id: 2,
+                position: 1,
+                label: 'Mine',
+                rules: [
+                  ruleView(
+                    2,
+                    RuleKind.domain,
+                    'beta.example',
+                    RuleOutcome.proxy,
+                    groupId: 2,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+
+        await tester.ensureVisible(find.text(labels.viewMode.text));
+        await tester.tap(find.text(labels.viewMode.text));
+        await pumpFrames(tester);
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .controller
+              .text,
+          contains('alpha.example'),
+        );
+
+        await tester.ensureVisible(find.text('Mine').first);
+        await tester.tap(find.text('Mine').first);
+        await pumpFrames(tester);
+        await tester.ensureVisible(find.text(labels.viewMode.text));
+        await tester.tap(find.text(labels.viewMode.text));
+        await pumpFrames(tester);
+        final opened =
+            tester
+                .widget<EditableText>(find.byType(EditableText))
+                .controller
+                .text;
+        expect(opened, contains('beta.example'));
+        expect(opened, isNot(contains('alpha.example')));
+
+        await tester.ensureVisible(find.text(common.save));
+        await tester.tap(find.text(common.save));
+        await pumpFrames(tester);
+        expect(repository.replaced, hasLength(1));
+        final (groupId, rules) = repository.replaced.single;
+        expect(groupId, 2);
+        expect(
+          [for (final rule in rules) (rule.outcome, rule.kind, rule.value)],
+          [(RuleOutcome.proxy, RuleKind.domain, 'beta.example')],
+        );
+      });
+    }
+
+    testWidgets('an unsaved line stays with its group', (tester) async {
+      await pumpPage(
+        tester,
+        state: RoutingState(
+          groups: [
+            routingGroup(
+              id: 1,
+              position: 0,
+              isDefault: true,
+              rules: [
+                ruleView(
+                  1,
+                  RuleKind.domain,
+                  'alpha.example',
+                  RuleOutcome.direct,
+                ),
+              ],
+            ),
+            routingGroup(
+              id: 2,
+              position: 1,
+              label: 'Mine',
+              rules: [
+                ruleView(
+                  2,
+                  RuleKind.domain,
+                  'beta.example',
+                  RuleOutcome.proxy,
+                  groupId: 2,
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+      await tester.tap(find.text(labels.viewMode.text));
+      await pumpFrames(tester);
+      await tester.enterText(
+        find.byType(EditableText),
+        'direct domain:edited.example',
+      );
+      await pumpFrames(tester);
+
+      await tester.tap(find.text('Mine').first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(labels.viewMode.text));
+      await pumpFrames(tester);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        contains('beta.example'),
+      );
+
+      await tester.tap(find.text(labels.userRules).first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(labels.viewMode.text));
+      await pumpFrames(tester);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'direct domain:edited.example',
+      );
+    });
   });
 
   testWidgets('Export saves the group as its profile', (tester) async {
