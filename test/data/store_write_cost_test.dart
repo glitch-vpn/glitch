@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
@@ -11,9 +11,11 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/config_blob.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch/features/home/application/auto_left_out.dart';
 import 'package:glitch/features/settings/application/rule_support.dart';
+import 'package:glitch/features/settings/application/server_group_choices.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/provider_container.dart';
@@ -21,9 +23,9 @@ import '../support/results.dart';
 
 const _serverCount = 4000;
 
-String _link(int index) {
+String _link(int index, {String? name}) {
   final host = 'server-$index.example.com';
-  final remark = index.isEven ? 'Shared' : 'Server-$index';
+  final remark = name ?? (index.isEven ? 'Shared' : 'Server-$index');
   return switch (index % 4) {
     0 => 'vless://11111111-2222-3333-4444-555555555555@$host:443#$remark',
     1 => 'ss://YWVzLTI1Ni1nY206aHVudGVyMg==@$host:443#$remark',
@@ -33,8 +35,14 @@ String _link(int index) {
 }
 
 class _Writes extends QueryInterceptor {
-  int updates = 0;
+  final updatedServerIds = <int>[];
   int joins = 0;
+
+  void _recordUpdate(String statement, List<Object?> arguments) {
+    if (statement.startsWith('UPDATE "servers"')) {
+      updatedServerIds.add(arguments.last as int);
+    }
+  }
 
   @override
   Future<int> runUpdate(
@@ -42,7 +50,7 @@ class _Writes extends QueryInterceptor {
     String statement,
     List<Object?> args,
   ) {
-    if (statement.startsWith('UPDATE "servers"')) updates++;
+    _recordUpdate(statement, args);
     return super.runUpdate(executor, statement, args);
   }
 
@@ -51,12 +59,12 @@ class _Writes extends QueryInterceptor {
     QueryExecutor executor,
     BatchedStatements statements,
   ) {
-    updates +=
-        statements.arguments.where((arguments) {
-          return statements.statements[arguments.statementIndex].startsWith(
-            'UPDATE "servers"',
-          );
-        }).length;
+    for (final arguments in statements.arguments) {
+      _recordUpdate(
+        statements.statements[arguments.statementIndex],
+        arguments.arguments,
+      );
+    }
     return super.runBatched(executor, statements);
   }
 
@@ -148,11 +156,11 @@ void main() {
       final parsed = parseConfigBlob(body);
       expect(parsed.servers, hasLength(_serverCount));
 
-      Future<void> refresh() async {
+      Future<void> refresh(List<ParsedServer> servers) async {
         expect(
           await configs.refreshServers(
             subscription.providerId,
-            parsed.servers,
+            servers,
             isConnected: (_) => false,
           ),
           isA<Ok>(),
@@ -164,12 +172,13 @@ void main() {
         await container.pump();
       }
 
-      await refresh();
+      await refresh(parsed.servers);
       var rowEmissions = 0;
       var verdictEmissions = 0;
       var leftOutEmissions = 0;
       var supportEmissions = 0;
       var previewEmissions = 0;
+      var groupChoiceEmissions = 0;
       container.listen(configGroupsProvider, (_, _) => rowEmissions++);
       container.listen(linkVerdictsProvider, (_, _) => verdictEmissions++);
       container.listen(
@@ -182,12 +191,23 @@ void main() {
         whatAppliesPlanProvider(selection),
         (_, _) => previewEmissions++,
       );
+      container.listen(
+        serverGroupChoicesProvider,
+        (_, _) => groupChoiceEmissions++,
+      );
       container.listen(vpnStoredRecordsProvider, (_, _) {});
       await container.read(linkVerdictsProvider.future);
       await settle();
       expect(configs.watches, 1);
       expect(vpn.checks, greaterThan(0));
       expect(vpn.stored, greaterThan(0));
+      expect(container.read(whatAppliesPlanProvider(selection)), isNotNull);
+      final groupChoices = container.read(serverGroupChoicesProvider);
+      expect(
+        groupChoices.map((choice) => choice.providerId),
+        contains(subscription.providerId),
+      );
+      final choicesBefore = groupChoiceEmissions;
       final servers =
           (await configs.loadProviders())
               .singleWhere(
@@ -215,6 +235,10 @@ void main() {
           ServerPing(serverId: server.id, alive: true, delayMs: 25),
       ]);
       await settle();
+      expect(
+        writes.updatedServerIds,
+        unorderedEquals(servers.map((server) => server.id)),
+      );
       await configs.toggleServerFavourite(servers.first.id);
       await settle();
       final after = (
@@ -237,6 +261,7 @@ void main() {
         before.$7,
       ));
       expect(writeJoins, 2);
+      expect(groupChoiceEmissions, choicesBefore);
       expect(container.read(storedLinkChecksProvider), same(checks));
       expect(
         container.read(leftOutServerIdsProvider(selection)),
@@ -245,10 +270,10 @@ void main() {
       expect(container.read(autoLeftOutProvider).servers.first.lastPingMs, 25);
       expect(cache.parse(link), same(firstParse));
 
-      writes.updates = 0;
-      await refresh();
+      writes.updatedServerIds.clear();
+      await refresh(parsed.servers);
       await settle();
-      expect(writes.updates, 0);
+      expect(writes.updatedServerIds, isEmpty);
 
       await (database.update(database.subscriptions)
         ..where((row) => row.providerId.equals(subscription.providerId))).write(
@@ -263,13 +288,41 @@ void main() {
         isNot(contains('fallback.example.net')),
       );
 
-      await configs.refreshServers(
-        subscription.providerId,
-        parsed.servers.skip(1).toList(),
-        isConnected: (_) => false,
+      const revisedNames = {1: 'Renamed-one', 4: 'Renamed-four'};
+      final revised = parseConfigBlob(
+        [
+          for (var index = 0; index < _serverCount; index++)
+            _link(index, name: revisedNames[index]),
+        ].join('\n'),
       );
+      await refresh(revised.servers);
+      await settle();
+      expect(
+        writes.updatedServerIds,
+        unorderedEquals(revisedNames.keys.map((index) => servers[index].id)),
+      );
+      final refreshed = (await configs.loadProvider(subscription.providerId))!;
+      expect(refreshed.servers, hasLength(_serverCount));
+      for (final MapEntry(key: index, value: name) in revisedNames.entries) {
+        expect(refreshed.servers[index].id, servers[index].id);
+        expect(refreshed.servers[index].name, name);
+      }
+
+      await refresh(revised.servers.skip(1).toList());
       await settle();
       expect(cache.parse(link), isNot(same(firstParse)));
+
+      valueOf(
+        await configs.renameProvider(
+          await configs.manualProviderId(),
+          'Renamed manual group',
+        ),
+      );
+      await settle();
+      expect(
+        container.read(serverGroupChoicesProvider).first.provider.name,
+        'Renamed manual group',
+      );
     },
   );
 }
