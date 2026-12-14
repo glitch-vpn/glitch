@@ -58,7 +58,8 @@ commands in a script on `C:` and run `wsl -d alpine -e sh /mnt/c/…`. Take a se
   into a `Format16bppRgb565` bitmap.
 - **Waiting for a reboot:** compare the guest's `LastBootUpTime` with the moment the restart was sent — a session can open
   before the old boot has gone down, and «booted in the last five minutes» matches the previous boot after a quick one.
-- **After restoring a checkpoint:** what was copied in since is gone, and so is the machine-wide execution policy: copy
+- **After restoring a checkpoint:** read `(Get-VM).State` and `Start-VM` if it is off — `clean` came back off on
+  14 Dec 2026, though a Standard checkpoint taken while running usually comes back running. What was copied in since is gone, and so is the machine-wide execution policy: copy
   the payload again and `Set-ExecutionPolicy -Scope LocalMachine Bypass -Force`.
 - **An unelevated run as the console user:** a scheduled task with `-LogonType Interactive -RunLevel Limited` running a
   script file (JSON passed on its command line loses its quotes).
