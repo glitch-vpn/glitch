@@ -41,7 +41,6 @@ void main() {
       view:
           view ??
           ruleView(1, RuleKind.domain, 'example.com', RuleOutcome.reject),
-      displayValue: 'example.com',
       support: support,
       engine: engine,
       checked: false,
