@@ -56,7 +56,6 @@ Streams:
     - [B-0705](backlog/B-0705-sharing-records-off-ui-isolate.md) `vpn` `app-ui` Sharing the Logs, the Inspector or a diagnostics report does not hold up the interface
     - [B-0706](backlog/B-0706-rule-groups-and-geo-cost-what-changed.md) `data` Rule groups and geo files cost what changed on each write
     - [B-0707](backlog/B-0707-logs-and-inspector-per-event-cost.md) `app-ui` A log line or a connection costs one entry, not the whole list
-    - [B-0708](backlog/B-0708-large-payloads-on-workers.md) `data` `vpn` Large files and payloads are read, hashed and decoded on a worker
     - [B-0709](backlog/B-0709-routing-lists-build-rows-in-view.md) `app-ui` Routing's long lists build the rows in view
     - [B-0710](backlog/B-0710-editor-and-qr-lay-out-once.md) `app-ui` The config editor and QR codes do their heavy layout once
   - [B-0170](backlog/B-0170-release-cut-fork-no-secrets.md) `release` A release cut on a fork with no secrets
@@ -173,6 +172,7 @@ Streams:
 
 ## Done
 
+- [B-0708](backlog/B-0708-large-payloads-on-workers.md) `data` `vpn` Large files and payloads are read, hashed and decoded on a worker
 - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
 - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
 - [B-0701](backlog/B-0701-kill-switch-asks-to-keep-it.md) `vpn` `app-ui` `design` `copy` Turning on the kill switch asks to keep it, and turns it off when nobody answers, in v1 (the person)

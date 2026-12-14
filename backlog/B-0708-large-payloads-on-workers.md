@@ -40,3 +40,19 @@ Flows: the geo and update sections `dart run tool/areas.dart --files` names.
 Done when: the geo, update and subscription tests pass; `report.md` holds the UI isolate's busiest frame while a
 made-up 50 MB geo file is built, before and after.
 Base: oss at the time of launch
+
+## Done
+
+The pull request for `b0708`, 14 Dec 2026. Building a geo file, hashing a downloaded geo file or app update, and
+decoding a subscription or a received document run on workers; a geo record is framed without boxing its bytes. On a
+made-up 50 MB geo file on this machine: the build went from about 505 ms to about 140 ms and a reuse from 73 to 22 ms.
+The worst lateness of a 1 ms timer on the UI isolate did not improve (about 10–13 ms before, 11–21 ms after): the
+protobuf work was already on a worker before this card, and the 20 ms turns are put down to garbage collection of the
+worker's large buffers on the shared heap. Not measured on the phone.
+
+## Cost
+
+- builder: Codex (`gpt-6.2-sol`, xhigh), one run, unable to run Flutter in its sandbox; Grok 4.7 high in Cursor
+  verified it and built the second round; agy (Gemini 4 Neon medium) the third, its commit made by the coordinator.
+- reviewers: security-reviewer (Claude Code) 81k tokens, 18 calls, 3 minutes, two nits; domain review in agy (Gemini
+  4 Neon High) twice: three should-fix and nits, then one should-fix in the tests. No blocking finding.
