@@ -51,7 +51,6 @@ Streams:
   - B-0458 private
   - B-0462 private
   - [B-0169](backlog/B-0169-app-holds-up-at-scale.md) `data` `app-ui` `vpn` The app holds up at scale
-    - [B-0702](backlog/B-0702-store-write-costs-what-changed.md) `data` `vpn` A write to the store costs what changed, not every stored server
     - [B-0703](backlog/B-0703-long-lists-build-rows-in-view.md) `app-ui` Long server lists build only the rows in view
     - [B-0704](backlog/B-0704-auto-pools-fifty-best.md) `data` `vpn` Auto hands the core the 50 servers with the best ping
     - [B-0705](backlog/B-0705-sharing-records-off-ui-isolate.md) `vpn` `app-ui` Sharing the Logs, the Inspector or a diagnostics report does not hold up the interface
@@ -172,6 +171,7 @@ Streams:
 
 ## Done
 
+- [B-0702](backlog/B-0702-store-write-costs-what-changed.md) `data` `vpn` A write to the store costs what changed, not every stored server
 - [B-0151](backlog/B-0151-androids-permission-consent-battery-paths.md) `platform` `app-ui` `copy` Android's permission, consent and battery paths
 - [B-0697](backlog/B-0697-windows-vm-for-walks.md) `repo` `platform` A Windows virtual machine for the walks the host must not take (the person)
 - [B-0186](backlog/B-0186-pages-draw-kill-switch-setting.md) `design` The pages draw the kill switch setting in Settings › Connection
