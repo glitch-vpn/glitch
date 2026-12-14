@@ -1125,6 +1125,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   under it the live node's name. The app holds no place text, only a server's name and country code, so the
   name stands where the design draws the location. The name slot keeps its height while disconnected.
   On Windows the held kill-switch line uses that slot (SS36), or sits under the name after an error (SS37).
+  While Home is collecting information, the status stands alone.
   In advanced details it follows the status and wraps onto the next row when necessary (SP28).
   The phone adds the session's timer beside the status and the traffic line under the location;
   the desktop leaves both to the status bar. The home draws no connection-info panel: the simple desktop's
@@ -1464,7 +1465,8 @@ bottom of the safe area and leaves the D-pad where it is (TV133).
   Couldn't reach GitHub, Automatic checks off. About reads the newest release notice, dismissed or not
   (`watchNewestVersion`), so the centre hiding a notice does not hide that a newer version is out.
 - The window is F13's news kind (`GlitchDialogTone.news` and `newsWarning`, `content:`; a tap on the scrim is Later,
-  `showGlitchDialog(scrimCancels:)`). `AppUpdateListener` runs the check at launch and on resume and then offers the
+  `showGlitchDialog(scrimCancels:)`). `refreshLifecycleProvider` runs the daily check with the foreground scheduler.
+  `AppUpdateListener` offers the
   window for the newest version the store holds, whoever found it, when it is newer than the running one and its window
   was not shown (`appUpdateShownVersion`); the notice keeps the release's notes (`NoticeItem.releaseNotes`), so a
   version the background job found opens with them. Check now and What's new open it at once. Update opens the Play
@@ -1610,7 +1612,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   since the tap that a new tap restarts from the frame the old one had reached), `shell_controller`,
   `shell_destination`, `shell_mode_provider`. `lib/app/window_sizer.dart` — holds the window to the shell's frame and gives the tree the shell it draws
   (`drawnShellModeProvider`): a larger shell only once the window has grown to it, a smaller one at once.
-  `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
+  `lib/app/refresh_lifecycle.dart` — foreground subscription and geo refreshes and the daily app update check.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
 - `lib/app/receive_from_tv/` — Receive from TV (K38): the flow, the panel and the opener provider; see *Receive from TV*.

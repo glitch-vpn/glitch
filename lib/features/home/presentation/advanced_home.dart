@@ -19,7 +19,7 @@ import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
-import '../../settings/application/windows_kill_switch.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'advanced_details.dart';
@@ -180,13 +180,15 @@ class ConnectedDetails extends ConsumerWidget {
     final phase = ref.watch(connectionPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
     if (phase != ConnectionPhase.connected) {
+      final collecting = ref.watch(homeCollectingProvider);
       return AdvancedDetails(
         phase: phase,
-        killSwitchHolds: ref.watch(windowsKillSwitchHoldsProvider),
+        killSwitchHolds:
+            !collecting && ref.watch(windowsKillSwitchHoldsProvider),
         title: connectionStatusWord(
           translations,
           phase,
-          collecting: ref.watch(homeCollectingProvider),
+          collecting: collecting,
         ),
       );
     }

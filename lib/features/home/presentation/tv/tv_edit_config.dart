@@ -142,7 +142,7 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
         report(result);
       case Ok(value: ServerConfigReplaced(:final server)):
         Navigator.of(context).pop();
-        measureServerWhenAddressMoved(home, widget.server, server);
+        home.measureServerWhenAddressMoved(widget.server, server);
         if (!connectedHere) return;
         messenger?.show(
           type: GlitchToastType.warning,

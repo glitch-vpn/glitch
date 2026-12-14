@@ -35,7 +35,7 @@ import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/settings/application/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, VpnNotificationTexts;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -319,11 +319,17 @@ void main() {
       await blocked.read(refreshSchedulerProvider).refreshDueNow();
       expect(transport.calls, isEmpty);
       expect((await subscriptions.read(id))!.lastFetchAt, isNull);
-      expect(await home.refreshSubscription(id), isA<Err>());
-      expect(await home.refreshEverySubscription(), isA<Err>());
       expect(
-        await home.addSubscription('https://second.example.com/sub'),
-        isA<Err>(),
+        failureOf(await home.refreshSubscription(id)),
+        isA<KillSwitchHolding>(),
+      );
+      expect(
+        failureOf(await home.refreshEverySubscription()),
+        isA<KillSwitchHolding>(),
+      );
+      expect(
+        failureOf(await home.addSubscription('https://second.example.com/sub')),
+        isA<KillSwitchHolding>(),
       );
       expect(transport.calls, isEmpty);
 
@@ -334,8 +340,14 @@ void main() {
       final server = groups.expand((group) => group.servers).single;
       expect(vpn.pingedLinks, isEmpty);
       expect(server.lastPingMs, isNull);
-      expect(await home.measureServerPing(server), isA<Err>());
-      expect(await home.measureEveryProviderPings(), isA<Err>());
+      expect(
+        failureOf(await home.measureServerPing(server)),
+        isA<KillSwitchHolding>(),
+      );
+      expect(
+        failureOf(await home.measureEveryProviderPings()),
+        isA<KillSwitchHolding>(),
+      );
       expect(vpn.pingedLinks, isEmpty);
     },
   );

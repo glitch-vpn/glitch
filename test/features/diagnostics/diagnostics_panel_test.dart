@@ -9,11 +9,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/features/diagnostics/application/report_files.dart';
 import 'package:glitch/features/diagnostics/presentation/diagnostics_panel.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 
@@ -41,9 +43,11 @@ void main() {
       late FakeDiagnosticsRun run;
       late FakeReportFiles files;
       late BuildContext host;
+      var starts = 0;
 
-      Future<void> open(WidgetTester tester) async {
+      Future<void> open(WidgetTester tester, {bool trafficHeld = false}) async {
         files = FakeReportFiles();
+        starts = 0;
         final pumped = await pumpPanelHost(
           tester,
           mode: mode,
@@ -57,11 +61,18 @@ void main() {
               (ref) async => const CoreVersions(core: '1.8.0'),
             ),
             reportFilesProvider.overrideWithValue(files),
+            if (trafficHeld)
+              windowsKillSwitchProvider.overrideWithValue(
+                const WindowsKillSwitchState(on: true, reported: true),
+              ),
             fakeDiagnosticsStarter(
               initial:
                   (provider) =>
                       sampleRun(count: provider.servers.length, checked: 0),
-              onStarted: (started) => run = started,
+              onStarted: (started) {
+                starts++;
+                run = started;
+              },
             ),
           ],
         );
@@ -85,6 +96,25 @@ void main() {
       }
 
       final title = find.text(_labels.diagnostics.title);
+
+      if (mode == ShellMode.desktopSimple) {
+        testWidgets(
+          'a held kill switch warns without starting diagnostics',
+          (tester) async {
+            await open(tester, trafficHeld: true);
+            await startRun(tester);
+            expect(starts, 0);
+            expect(
+              find.text(_labels.settings.killSwitch.connectFirst),
+              findsOneWidget,
+            );
+            final toast = tester.widget<GlitchToast>(find.byType(GlitchToast));
+            expect(toast.type, GlitchToastType.warning);
+            expect(toast.actionLabel, isNull);
+          },
+          variant: const TargetPlatformVariant({TargetPlatform.windows}),
+        );
+      }
 
       testWidgets('a pop during the run stops it and shows the result', (
         tester,

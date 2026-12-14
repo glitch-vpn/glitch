@@ -17,7 +17,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../i18n/translations.g.dart';
-import '../../settings/application/windows_kill_switch.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../application/diagnostics_controller.dart';
 import 'diagnostics_provider_step.dart';
 import 'diagnostics_result.dart';

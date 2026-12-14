@@ -17,7 +17,7 @@ import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/features/home/presentation/server_actions.dart';
-import 'package:glitch/features/settings/application/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/presentation/app_update_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
@@ -32,6 +32,25 @@ void main() {
   setUpAll(loadAppFonts);
   const windows = TargetPlatformVariant({TargetPlatform.windows});
   final words = AppLocale.en.buildSync();
+
+  for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {
+    testWidgets('collecting leaves out the held line on $mode', (tester) async {
+      await pumpHome(
+        tester,
+        mode: mode,
+        root: const HomeShell(animate: false),
+        overrides: [
+          ...homeOverrides(vpn: FakeVpnService()),
+          homeCollectingProvider.overrideWithValue(true),
+          windowsKillSwitchProvider.overrideWithValue(
+            const WindowsKillSwitchState(on: true, reported: true),
+          ),
+        ],
+      );
+      expect(find.text(words.home.status.collecting), findsOneWidget);
+      expect(find.text(words.home.killSwitchHolds), findsNothing);
+    }, variant: windows);
+  }
 
   for (final update in [false, true]) {
     testWidgets(

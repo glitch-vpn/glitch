@@ -12,10 +12,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/result.dart';
 import '../../core/time/clock.dart';
-import '../../features/settings/application/windows_kill_switch.dart';
 import '../data_providers.dart';
 import '../repositories/notice_repository.dart';
 import '../repositories/repository_failure.dart';
+import '../vpn/windows_kill_switch.dart';
 import 'app_update_checker.dart';
 import 'release_manifest.dart';
 
@@ -156,7 +156,9 @@ class AppUpdate extends _$AppUpdate {
   /// found it. The foreground shows the window for what it finds, so that
   /// version's notice arrives read.
   Future<void> checkDaily() async {
-    if (ref.read(windowsKillSwitchHoldsProvider)) return offerWaiting();
+    if (!ref.read(windowsAutomaticTrafficAllowedProvider)) {
+      return offerWaiting();
+    }
     final result = await ref
         .read(appUpdateCheckerProvider)
         .checkDaily(windowFollows: true);

@@ -20,7 +20,7 @@ import '../../../data/geo/geo_refresh_failure.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/geo_settings_controller.dart';
-import '../application/windows_kill_switch.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 
 /// The Geo files row's value: the older of the two fetch dates, or «Not
 /// downloaded yet» while either is missing.

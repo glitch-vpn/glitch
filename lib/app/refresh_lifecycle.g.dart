@@ -8,26 +8,20 @@ part of 'refresh_lifecycle.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Runs the subscription scheduler while the app is foregrounded and cancels its
-/// timer in the background, so no sweep of this timer starts there; on Android
-/// the periodic job (`BackgroundRefreshWorker`) refreshes what is due meanwhile.
-/// Watched from the composition root; nothing else reads it.
+/// The foreground sweep and daily check share a gate. Android's
+/// `BackgroundRefreshWorker` has its own lifecycle.
 
 @ProviderFor(refreshLifecycle)
 final refreshLifecycleProvider = RefreshLifecycleProvider._();
 
-/// Runs the subscription scheduler while the app is foregrounded and cancels its
-/// timer in the background, so no sweep of this timer starts there; on Android
-/// the periodic job (`BackgroundRefreshWorker`) refreshes what is due meanwhile.
-/// Watched from the composition root; nothing else reads it.
+/// The foreground sweep and daily check share a gate. Android's
+/// `BackgroundRefreshWorker` has its own lifecycle.
 
 final class RefreshLifecycleProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
-  /// Runs the subscription scheduler while the app is foregrounded and cancels its
-  /// timer in the background, so no sweep of this timer starts there; on Android
-  /// the periodic job (`BackgroundRefreshWorker`) refreshes what is due meanwhile.
-  /// Watched from the composition root; nothing else reads it.
+  /// The foreground sweep and daily check share a gate. Android's
+  /// `BackgroundRefreshWorker` has its own lifecycle.
   RefreshLifecycleProvider._()
     : super(
         from: null,
@@ -61,4 +55,4 @@ final class RefreshLifecycleProvider
   }
 }
 
-String _$refreshLifecycleHash() => r'7c294b15215868403c4adfb01335961ab3e34418';
+String _$refreshLifecycleHash() => r'06477cbe237e450e52a2e79eee71ccda225398be';

@@ -40,9 +40,15 @@ void main() {
   late ScriptedServer server;
   late Uri url;
   late int groupId;
+  var trafficHeld = false;
 
   setUp(() async {
-    stack = await GeoStack.open(harness, name: 'geo-settling');
+    trafficHeld = false;
+    stack = await GeoStack.open(
+      harness,
+      name: 'geo-settling',
+      trafficHeld: () => trafficHeld,
+    );
     server = await harness.extraServer();
     url = server.url('/geoip.dat');
     groupId = await harness.rules.defaultGroupId();
@@ -319,6 +325,31 @@ void main() {
         await stack.groupFetcher.idle;
       }
     }
+
+    test(
+      'a held block leaves a file due for a single download on restart',
+      () async {
+        await read('ru');
+        serve();
+        trafficHeld = true;
+        start();
+        stack.groupFetcher.scheduleDefaultGroup(onlyDue: true);
+        await settle();
+        expect(server.requests, isEmpty);
+        expect(
+          (await stack.repository.sourceByUrl(url.toString()))?.fetchedAt,
+          isNull,
+        );
+
+        await watching!.cancel();
+        trafficHeld = false;
+        start();
+        stack.groupFetcher.scheduleDefaultGroup(onlyDue: true);
+        await settle();
+        expect(server.requests, hasLength(1));
+        expect(await heldTags(), {'ru'});
+      },
+    );
 
     test(
       'a rule reading a category the file lacks starts a download',

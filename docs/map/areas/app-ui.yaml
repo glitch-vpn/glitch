@@ -335,8 +335,8 @@ areas:
       - lib/features/settings/presentation/kill_switch_row.dart
       - lib/features/settings/presentation/windows_kill_switch_row.dart
       - lib/features/settings/presentation/kill_switch_on_dialog.dart
-      - lib/features/settings/application/windows_kill_switch.dart
-      - lib/features/settings/application/windows_kill_switch.g.dart
+      - lib/data/vpn/windows_kill_switch.dart
+      - lib/data/vpn/windows_kill_switch.g.dart
       - test/features/settings/windows_kill_switch_test.dart
       - test/golden/kill_switch_windows_golden_test.dart
       - test/golden/goldens/settings_windows_kill_switch_*

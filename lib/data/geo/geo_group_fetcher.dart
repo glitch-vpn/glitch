@@ -233,14 +233,19 @@ class GeoGroupFetcher {
         download &&
         !await _triedWithoutResult(address) &&
         (!background || await _mayRunInBackground()) &&
-        !(_trafficHeld?.call() ?? false)) {
-      final refreshed = await _pipeline.refreshSource(
-        address,
-        kind,
-        owner: owner,
-      );
-      if (refreshed case Err(failure: GeoDatUnparseable())) {
-        _unparseableAt[address] = _nowUtc();
+        !(_trafficHeld?.call() ?? false) &&
+        _fetching.add(address)) {
+      try {
+        final refreshed = await _pipeline.refreshSource(
+          address,
+          kind,
+          owner: owner,
+        );
+        if (refreshed case Err(failure: GeoDatUnparseable())) {
+          _unparseableAt[address] = _nowUtc();
+        }
+      } finally {
+        _fetching.remove(address);
       }
     }
   }

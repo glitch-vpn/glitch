@@ -22,7 +22,7 @@ import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
 import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
-import '../application/windows_kill_switch.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import 'hotspot_switch_row.dart';
 import 'windows_kill_switch_row.dart';
 import 'ping_address_panel.dart';

@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ui/glitch_toast.dart';
-import '../features/settings/application/windows_kill_switch.dart';
+import '../data/vpn/windows_kill_switch.dart';
 import '../i18n/translations.g.dart';
 
 /// NS29: a revert the service reports, including the one 601 it sends at the
