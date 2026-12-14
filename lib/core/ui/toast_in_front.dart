@@ -20,9 +20,10 @@ class ToastInFront extends InheritedWidget {
     return scope!.inFront.value;
   }
 
-  /// The same value as [of], for a listener that has to run before a rebuild.
+  /// The listenable [of] reads. A listener on it runs in the turn the value
+  /// changes, and the lookup depends on the scope, so a new listenable is seen.
   static ValueListenable<bool> listenableOf(BuildContext context) {
-    final scope = context.getInheritedWidgetOfExactType<ToastInFront>();
+    final scope = context.dependOnInheritedWidgetOfExactType<ToastInFront>();
     assert(scope != null, 'No ToastInFront above this widget');
     return scope!.inFront;
   }
