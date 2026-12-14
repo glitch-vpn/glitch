@@ -88,8 +88,8 @@ Uint8List geoPrefixTags(Uint8List slice, String prefix) {
   while (offset < slice.length) {
     final record = _frame(slice, offset);
     final tag = _scan(slice, record.bodyStart, record.end).tag;
-    final body =
-        BytesBuilder()..add(_framed(utf8.encode('$prefix$tag'.toUpperCase())));
+    final body = BytesBuilder();
+    _addFrame(body, utf8.encode('$prefix$tag'.toUpperCase()));
 
     var field = record.bodyStart;
     while (field < record.end) {
@@ -101,14 +101,21 @@ Uint8List geoPrefixTags(Uint8List slice, String prefix) {
       field = end;
     }
 
-    out.add(_framed(body.toBytes()));
+    _addFrame(out, body.toBytes());
     offset = record.end;
   }
   return out.toBytes();
 }
 
 /// [body] as a `field #1, wire 2` frame, the shape [_frame] reads.
-List<int> _framed(List<int> body) => [0x0A, ..._varint(body.length), ...body];
+///
+/// Copied into [out]'s buffer: a list of the body's bytes would box every one
+/// of them on the isolate group's heap.
+void _addFrame(BytesBuilder out, List<int> body) {
+  out.addByte(0x0A);
+  out.add(_varint(body.length));
+  out.add(body);
+}
 
 List<int> _varint(int value) {
   final bytes = <int>[];
