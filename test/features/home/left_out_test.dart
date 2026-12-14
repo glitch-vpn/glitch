@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/country_flag.dart';
@@ -17,8 +18,11 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch/features/home/application/auto_left_out.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 import 'package:glitch/features/home/presentation/left_out_line.dart';
+import 'package:glitch/features/home/presentation/provider_list_area.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -29,7 +33,9 @@ import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/lazy_list_rows.dart';
 import '../../support/link_verdicts.dart';
+import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
+import '../../support/tv_harness.dart' show downTo, pressKeys, pumpHomeOver;
 
 final _labels = AppLocale.en.translations;
 
@@ -49,6 +55,27 @@ List<ProviderWithServers> _pool({int hysteriaServers = 2}) => [
           providerId: 2,
           ping: 900 - index * 100,
         ),
+    ],
+  ),
+];
+
+/// Favourites pooling two providers, with [hysteriaCount] of their servers
+/// left out of Auto by an engine that carries only the xray links.
+List<ProviderWithServers> _starredWithLeftOut(int hysteriaCount) => [
+  ProviderWithServers(
+    provider: manualProvider,
+    servers: [savedServer(1, 'Alpha', providerId: 1, favourite: true)],
+  ),
+  ProviderWithServers(
+    provider: subscriptionProvider(2, 'Remote'),
+    servers: [
+      savedServer(2, 'Beta', providerId: 2, favourite: true),
+      for (var index = 0; index < hysteriaCount; index++)
+        hysteriaServer(
+          10 + index,
+          'Hy$index',
+          providerId: 2,
+        ).copyWith(favourite: true),
     ],
   ),
 ];
@@ -352,6 +379,42 @@ void main() {
         );
       },
     );
+
+    testWidgets('an opened section leaves the list below it half its pane', (
+      tester,
+    ) async {
+      await pumpPlayHome(
+        tester,
+        groups: _starredWithLeftOut(400),
+        selection: const SelectedBalancer(GroupKey.favourites),
+        size: playTabletPortrait,
+      );
+      await tester.tap(find.textContaining('left out'));
+      await pumpFrames(tester);
+
+      expect(tester.takeException(), isNull);
+      final pane = tester.getRect(find.byType(ProviderListArea));
+      final list = tester.getRect(find.byType(CountryServerList));
+      expect(list.height, greaterThan(pane.height / 3));
+      expect(find.byType(LeftOutServerRow), findsWidgets);
+    });
+
+    testWidgets('on the television an opened section leaves the list room', (
+      tester,
+    ) async {
+      await pumpHomeOver(
+        tester,
+        groups: _starredWithLeftOut(400),
+        selection: const SelectedBalancer(GroupKey.favourites),
+      );
+      await downTo(tester, const TvSpot(TvZone.leftOut).toString());
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+      expect(tester.takeException(), isNull);
+      final list = tester.getRect(find.byType(CountryServerList));
+      expect(list.height, greaterThan(100));
+      expect(find.byType(LeftOutServerRow), findsWidgets);
+    });
 
     group('under the Automatic chip of Favourites', () {
       List<ProviderWithServers> starred() => [

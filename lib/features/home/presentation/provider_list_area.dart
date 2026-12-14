@@ -125,47 +125,52 @@ class ProviderListArea extends ConsumerWidget {
     }
     final leftOut = ref.watch(groupAutoLeftOutProvider(group.key)).servers;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.listGap,
-      children: [
-        if (leftOut.isNotEmpty) LeftOutBlock(servers: leftOut),
-        Expanded(
-          child: Row(
+    return LayoutBuilder(
+      builder:
+          (context, pane) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: TabletLayout.of(context).columnGap,
+            spacing: tokens.metrics.listGap,
             children: [
-              if (countryWidth case final width? when named.length > 1)
-                TabletCountryColumn(
-                  countries: named,
-                  inView: handlers.countryInView,
-                  firstCode: named.first.code,
-                  onTap: handlers.scrollToCountry,
-                  width: width,
-                  controller: handlers.countryScroll,
-                  bottomRoom: bottomRoom,
-                ),
+              if (leftOut.isNotEmpty)
+                LeftOutBlock(servers: leftOut, paneHeight: pane.maxHeight),
               Expanded(
-                child: NotificationListener<UserScrollNotification>(
-                  onNotification: handlers.onUserScroll,
-                  child: _PullToRefresh(
-                    onRefresh: handlers.refreshEverySubscription,
-                    child: CountryServerList(
-                      layout: layout,
-                      controller: handlers.listScroll,
-                      rowBuilder:
-                          (context, server) => rows.row(context, ref, server),
-                      room: 0,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      trailing: [SliverToBoxAdapter(child: room)],
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: TabletLayout.of(context).columnGap,
+                  children: [
+                    if (countryWidth case final width? when named.length > 1)
+                      TabletCountryColumn(
+                        countries: named,
+                        inView: handlers.countryInView,
+                        firstCode: named.first.code,
+                        onTap: handlers.scrollToCountry,
+                        width: width,
+                        controller: handlers.countryScroll,
+                        bottomRoom: bottomRoom,
+                      ),
+                    Expanded(
+                      child: NotificationListener<UserScrollNotification>(
+                        onNotification: handlers.onUserScroll,
+                        child: _PullToRefresh(
+                          onRefresh: handlers.refreshEverySubscription,
+                          child: CountryServerList(
+                            layout: layout,
+                            controller: handlers.listScroll,
+                            rowBuilder:
+                                (context, server) =>
+                                    rows.row(context, ref, server),
+                            room: 0,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            trailing: [SliverToBoxAdapter(child: room)],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
-      ],
     );
   }
 }
