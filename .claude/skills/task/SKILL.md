@@ -14,9 +14,10 @@ only where launching an agent would cost more.
 
 ## 1. The card
 
-Every task has a file in `backlog/` (the `backlog` skill says how one is made). A task the person asks
-for gets one too, straight into In progress. Its `## Card` section is what every agent of the task
-reads instead of a long brief:
+Every task has an issue (the `backlog` skill says how one is made). A task the person asks for gets one too,
+straight into In progress. Its `## Card` section, added to the issue's body, is what every agent of the task
+reads instead of a long brief; the coordinator saves the body as `card.md` in each agent's scratch folder
+(`backlog`, *Taking a card into work*):
 
 ```
 ## Card
@@ -149,7 +150,7 @@ agent a checkout without it. The prompt is short, because the agent type already
 and how to report:
 
 ```
-Card: backlog/B-xxxx-<slug>.md
+Card: <scratch folder>/card.md
 Domain: <domain>
 Base: oss at <sha> (reset to it if your worktree started elsewhere and has no commits)
 Your part: <the domain's line from the card, sharpened>
@@ -193,9 +194,9 @@ lines or fewer, and touches no high-risk area, the coordinator reads whole itsel
 The repository is `glitch-vpn/glitch`. A task's branch comes off `main`; the local branch `oss` tracks
 `origin/main`. The builder runs the tests `dart run tool/areas.dart --files <changed files>` names,
 with `flutter test --concurrency=2`. The coordinator pushes the branch and opens the pull request with
-`gh pr create`. The title starts with the card's id in brackets (`[B-0691] …`); the description follows
-`.github/pull_request_template.md`. One pull request is one task, and its last commit closes the card (`## Done`
-naming the pull request, the board's line moved to Done; §11). Builders never push.
+`gh pr create`. The branch is named after the issue, `<number>-<word>` (`142-portable-zip`), and the description
+follows `.github/pull_request_template.md`, whose first line `Closes #<number>` closes the card at the merge
+(`backlog`, *Closing*). One pull request is one task. Builders never push.
 
 CI (`.github/workflows/ci.yml`; `docs/map/release.md`, *What CI runs*) runs on the pull request's head,
 not on each commit: the generators' no-diff check, the analyzer, `dart run tool/areas.dart --check`,
@@ -245,8 +246,7 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
 
 - Every defect an agent reported and did not fix: the `backlog` skill — a security defect as a private
   card.
-- The card's item to Done on the board, with its commits.
-- The item's `## Cost`: for each agent its role, model and effort, its tokens, tool calls and minutes
+- The card's `## Done` and `## Cost`, as a comment on the issue at the merge (`backlog`, *Closing*). The cost: for each agent its role, model and effort, its tokens, tool calls and minutes
   from its notification, and how many blocking findings its review had. It is what step 2's size
   threshold and step 2a's table are tuned by.
 - Tell the person: what changed, what is verified and how, what is not, their checklists, decisions
@@ -270,21 +270,17 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
 
 One coordinating session holds every decision of its work in one context, and that context is what
 runs out first. Work that does not share screens, goldens or a device is split into streams, each run
-by a coordinating session of its own (the person, 2026-12-02). The board's *Streams* line names each
-stream, its cards and its device. A stream starts from that line and its cards: nothing a stream needs
-lives only in a session.
+by a coordinating session of its own (the person, 2026-12-02). A card's Stream field (home, core or tv) names
+its stream. A stream starts from its cards: nothing a
+stream needs lives only in a session.
 
-- **A session works its own stream.** It launches agents for its cards, edits their files and their
-  lines on the board, and files what it finds for another stream's code in Later, for that stream to take.
-- **One checkout, so no edit is left lying.** Sessions share the working tree: the board or a card is
-  edited and committed in one step (`git commit -- <paths>`), after `git status --short` shows no
-  uncommitted change of another session's in those paths. A new card takes its number from `ls backlog
-  backlog/private` at that moment and is committed at once.
+- **A session works its own stream.** It launches agents for its cards, edits their issues and their
+  place on the board, and files what it finds for another stream's code in Later, for that stream to take.
 - **Several pull requests at once.** Each stream's branch is pushed and its pull request opened on
   its own. A branch that conflicts after another merged is rebased onto `origin/main` and pushed
   again.
-- **One stream per device.** The phone, the stick and an emulator each belong to the stream the board
-  names, and no other stream's agent touches them.
+- **One stream per device.** The phone, the stick and an emulator each belong to one stream, and no
+  other stream's agent touches them.
 - **Goldens run on the pull request.** CI runs them on its head. The pull request's builder redraws
   an image CI reports moved and looks at every image it redraws (the `goldens` skill).
 - **The person's questions** are asked by the session whose stream they belong to, on a page of its
