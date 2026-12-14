@@ -167,6 +167,7 @@ areas:
       - test/golden/advanced_home_golden_test.dart
       - test/golden/goldens/advanced_home_*
       - test/golden/home_kill_switch_windows_golden_test.dart
+      - test/features/home/home_kill_switch_windows_test.dart
       - test/golden/goldens/home_kill_switch_*
       - test/features/home/subscription_summary_test.dart
       - test/features/home/every_provider_actions_test.dart
@@ -341,6 +342,8 @@ areas:
       - lib/features/settings/application/kill_switch_row_focus.g.dart
       - test/features/settings/windows_kill_switch_test.dart
       - test/features/settings/launch_off_toast_test.dart
+      - test/support/fake_windows_kill_switch.dart
+      - test/support/fake_windows_service_presence.dart
       - test/golden/kill_switch_windows_golden_test.dart
       - test/golden/kill_switch_launch_golden_test.dart
       - test/golden/goldens/settings_launch_off_toast_*
