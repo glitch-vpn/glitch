@@ -16,6 +16,7 @@ import '../../data/vpn/installed_apps_source.dart';
 import '../../data/vpn/session_records.dart' show EngineRefusalKind;
 import '../../data/vpn/vpn_service.dart';
 import '../../i18n/translations.g.dart';
+import '../ui/glitch_toast.dart';
 import '../utils/untrusted_input.dart';
 
 extension SubscriptionAddressWarningText on SubscriptionAddressWarning {
@@ -97,6 +98,40 @@ extension RepositoryFailureText on RepositoryFailure {
     RuleGroupNameEmpty() => t.providerGroup.nameEmpty,
     RuleGroupNameTaken() => t.routingImport.nameTaken,
     StoreUnavailable(:final failure) => failure.localized(t),
+  };
+
+  /// A hold is a warning. Every other repository failure is an error.
+  GlitchToastType get toastType => switch (this) {
+    KillSwitchHolding() => GlitchToastType.warning,
+    ProviderIsPermanent() ||
+    ProviderIsManaged() ||
+    ProviderNameEmpty() ||
+    ProviderMissing() ||
+    ServerNameEmpty() ||
+    ServerMissing() ||
+    ServerIsManaged() ||
+    ServerIsConnected() ||
+    ProviderIsConnected() ||
+    ServerGroupMissing() ||
+    ServerAlreadyInGroup() ||
+    SubscriptionUrlInvalid() ||
+    UrlSchemeUnsupported() ||
+    GeoSourceMissing() ||
+    RuleGroupMissing() ||
+    RuleGroupIsManaged() ||
+    RuleGroupScopeFixed() ||
+    RecordsOnlyInDefaultGroup() ||
+    RuleMissing() ||
+    RuleValueEmpty() ||
+    AppRuleCannotReject() ||
+    RuleEntryInvalid() ||
+    GeoAddressRefused() ||
+    ResolverListRefused() ||
+    DomainStrategyRefused() ||
+    RuleGroupIsDefault() ||
+    RuleGroupNameEmpty() ||
+    RuleGroupNameTaken() ||
+    StoreUnavailable() => GlitchToastType.error,
   };
 }
 

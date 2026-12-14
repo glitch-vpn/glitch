@@ -20,12 +20,14 @@ FailureReport<RepositoryFailure> repositoryFailureReporter(
 ) => _reporter(
   context,
   (failure, translations) => failure.localized(translations),
+  (failure) => failure.toastType,
 );
 
 FailureReport<ConnectFailure> connectFailureReporter(BuildContext context) =>
     _reporter(
       context,
       (failure, translations) => failure.localized(translations),
+      (_) => GlitchToastType.error,
     );
 
 FailureReport<GeoRefreshFailure> geoRefreshFailureReporter(
@@ -33,6 +35,7 @@ FailureReport<GeoRefreshFailure> geoRefreshFailureReporter(
 ) => _reporter(
   context,
   (failure, translations) => failure.localized(translations),
+  (_) => GlitchToastType.error,
 );
 
 /// Taken before the write is awaited, never after: a toast lives in the root
@@ -41,6 +44,7 @@ FailureReport<GeoRefreshFailure> geoRefreshFailureReporter(
 FailureReport<F> _reporter<F extends Object>(
   BuildContext context,
   String Function(F failure, Translations translations) localize,
+  GlitchToastType Function(F failure) toastType,
 ) {
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
@@ -51,10 +55,7 @@ FailureReport<F> _reporter<F extends Object>(
         return;
       case Err(:final failure):
         toasts?.show(
-          type:
-              failure is KillSwitchHolding
-                  ? GlitchToastType.warning
-                  : GlitchToastType.error,
+          type: toastType(failure),
           message: localize(failure, translations),
         );
     }
