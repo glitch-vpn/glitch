@@ -151,6 +151,7 @@ areas:
       - test/features/home/server_choice_favourites_test.dart
       - test/support/favourites_harness.dart
       - test/features/home/servers_table_test.dart
+      - test/features/home/servers_table_long_list_test.dart
       - test/features/home/servers_table_columns_test.dart
       - test/features/home/servers_table_text_scale_test.dart
       - lib/core/ui/table_column_layout.dart

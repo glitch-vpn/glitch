@@ -20,8 +20,10 @@ class TabStop {
   /// The element of the nearest [T] above the control, or null. Two groups of
   /// one type tell apart by their elements.
   Element? elementOf<T extends Widget>() {
+    final context = node.context;
+    if (context == null || !context.mounted) return null;
     Element? found;
-    node.context?.visitAncestorElements((ancestor) {
+    context.visitAncestorElements((ancestor) {
       if (ancestor.widget is T) {
         found = ancestor;
         return false;
