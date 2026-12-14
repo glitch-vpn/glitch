@@ -9,8 +9,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/core/ui/glitch_drawer.dart';
+import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/core/ui/glitch_search_field.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
@@ -49,7 +54,6 @@ void main() {
         ),
       );
 
-      final first = Stopwatch()..start();
       await _show(
         tester,
         (_) => GlitchPanelContent.slivers(
@@ -71,15 +75,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         pumps++;
       }
-      first.stop();
-      final firstTiles = _tileCount();
-      // ignore: avoid_print
-      print(
-        'MEASURE first ms=${first.elapsedMilliseconds} '
-        'tiles=$firstTiles '
-        'first=${find.text('n0000').evaluate().length} '
-        'last=${find.text('n3999').evaluate().length} pumps=$pumps',
-      );
       _expectInView(tester);
       expect(find.text('n0000'), findsOneWidget);
       expect(find.text('n3999'), findsNothing);
@@ -98,19 +93,11 @@ void main() {
         servers.first.copyWith(lastPingMs: const Value(12)),
         ...servers.skip(1),
       ];
-      final rebuild = Stopwatch()..start();
       groups.add([
         ProviderWithServers(provider: manualProvider, servers: saved),
       ]);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      rebuild.stop();
-      final rebuildTiles = _tileCount();
-      // ignore: avoid_print
-      print(
-        'MEASURE rebuild ms=${rebuild.elapsedMilliseconds} '
-        'tiles=$rebuildTiles',
-      );
       _expectInView(tester);
     },
     timeout: const Timeout(Duration(minutes: 5)),
@@ -137,7 +124,9 @@ void main() {
           ],
         ),
       );
+      expect(find.text('Favourites'), findsOneWidget);
       await _search(tester);
+      expect(find.text('Favourites'), findsNothing);
       _expectInView(tester);
       expect(find.text('n3999'), findsNothing);
       await _scrollToEnd(tester);
@@ -170,6 +159,291 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
+
+  testWidgets('the desktop drawer tabs past the first and last row', (
+    tester,
+  ) async {
+    final servers = [
+      for (var index = 0; index < 48; index++)
+        savedServer(index + 1, 'd${index.toString().padLeft(2, '0')}'),
+    ];
+    await pumpPanelHost(
+      tester,
+      mode: ShellMode.desktopSimple,
+      overrides: homeOverrides(
+        vpn: FakeVpnService(),
+        groups: [
+          ProviderWithServers(provider: manualProvider, servers: servers),
+        ],
+      ),
+    );
+    await _show(
+      tester,
+      (_) => GlitchPanelContent.slivers(
+        title: manualProvider.name,
+        focusesField: false,
+        slivers: [
+          ServerChoiceBody(
+            group: ProviderGroupKey(manualProvider.id),
+            now: _now,
+            onShare: (_) {},
+            onSendToTv: (_) {},
+            onPicked: () {},
+          ),
+        ],
+      ),
+    );
+    expect(find.byType(GlitchDrawer), findsOneWidget);
+    expect(find.text('d00'), findsOneWidget);
+
+    await _focusTile(tester, find.byType(ServerChoiceTile).first);
+    for (var step = 0; step < 6 && !_searchFocused(tester); step++) {
+      await _shiftTab(tester);
+      final name = _focusedName();
+      if (name != null) expect(name, 'd00');
+    }
+    expect(_searchFocused(tester), isTrue);
+
+    await _jumpUntil(tester, 'd47', toEnd: true);
+    expect(find.text('d00'), findsNothing);
+    await _focusTile(tester, _drawerClose);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    for (var pump = 0; pump < 30 && _focusedName() != 'd00'; pump++) {
+      await tester.pump();
+    }
+    expect(_focusedName(), 'd00');
+
+    await _jumpUntil(tester, 'd47', toEnd: true);
+    await _focusTile(tester, find.widgetWithText(ServerChoiceTile, 'd47'));
+    for (
+      var step = 0;
+      step < 6 && !_focusInside(tester, _drawerClose);
+      step++
+    ) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final name = _focusedName();
+      if (name != null) expect(name, 'd47');
+    }
+    expect(_focusInside(tester, _drawerClose), isTrue);
+
+    await _retreat(tester);
+    expect(find.text('d47'), findsNothing);
+    await _focusTile(tester, _drawerClose);
+    await _shiftTab(tester);
+    for (var pump = 0; pump < 40 && _focusedName() != 'd47'; pump++) {
+      await tester.pump();
+    }
+    expect(_focusedName(), 'd47');
+    expect(_focusedInMenu(), isTrue);
+
+    await _jumpUntil(tester, 'd00', toEnd: false);
+    await _focusTile(tester, find.byType(ServerChoiceTile).at(1));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(_focusedName(), 'd00');
+    expect(_focusedInMenu(), isTrue);
+  });
+
+  testWidgets('K42 arrowing through mixed row heights only scrolls onward', (
+    tester,
+  ) async {
+    const countries = [
+      'nl',
+      'de',
+      'fi',
+      'fr',
+      'se',
+      'no',
+      'pl',
+      'es',
+      'it',
+      'pt',
+      'gb',
+      'us',
+    ];
+    final servers = [
+      for (var country = 0; country < countries.length; country++)
+        for (var index = 0; index < 4; index++)
+          savedServer(
+            country * 4 + index + 1,
+            's$country$index',
+            countryCode: countries[country],
+          ),
+    ];
+    await pumpPanelHost(
+      tester,
+      overrides: homeOverrides(
+        vpn: FakeVpnService(),
+        groups: [
+          ProviderWithServers(provider: manualProvider, servers: servers),
+        ],
+      ),
+    );
+    await _show(
+      tester,
+      (_) => GlitchPanelContent.slivers(
+        title: 'Choose a provider',
+        focusesField: false,
+        slivers: [ProviderPickBody(onPicked: () {})],
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 's');
+    await tester.pump();
+    expect(find.byType(CountryHead), findsWidgets);
+    expect(find.text('s00'), findsOneWidget);
+
+    await _focusTile(tester, find.byType(ServerChoiceTile).first);
+    final pixels = <double>[_position(tester).pixels];
+    for (var step = 0; step < 24; step++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      for (var pump = 0; pump < 6; pump++) {
+        await tester.pump();
+      }
+      pixels.add(_position(tester).pixels);
+      expect(_focusedName(), isNotNull);
+    }
+    for (var index = 1; index < pixels.length; index++) {
+      expect(pixels[index], greaterThanOrEqualTo(pixels[index - 1] - 1));
+    }
+    expect(pixels.last, greaterThan(pixels.first));
+  });
+
+  testWidgets('a key repeat scrolls onward and a search stops the reveal', (
+    tester,
+  ) async {
+    final servers = [
+      for (var index = 0; index < 40; index++)
+        savedServer(index + 1, 'r${index.toString().padLeft(2, '0')}'),
+    ];
+    await pumpPanelHost(
+      tester,
+      overrides: homeOverrides(
+        vpn: FakeVpnService(),
+        groups: [
+          ProviderWithServers(provider: manualProvider, servers: servers),
+        ],
+      ),
+    );
+    await _show(
+      tester,
+      (_) => GlitchPanelContent.slivers(
+        title: manualProvider.name,
+        focusesField: false,
+        slivers: [
+          ServerChoiceBody(
+            group: ProviderGroupKey(manualProvider.id),
+            now: _now,
+            onShare: (_) {},
+            onSendToTv: (_) {},
+            onPicked: () {},
+          ),
+        ],
+      ),
+    );
+    expect(find.text('r00'), findsOneWidget);
+
+    await _focusTile(tester, find.byType(ServerChoiceTile).last);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    for (var repeat = 0; repeat < 16; repeat++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
+    final samples = <double>[];
+    for (var pump = 0; pump < 16; pump++) {
+      await tester.pump();
+      samples.add(_position(tester).pixels);
+    }
+    expect(tester.takeException(), isNull);
+    for (var index = 1; index < samples.length; index++) {
+      expect(samples[index], greaterThanOrEqualTo(samples[index - 1] - 1));
+    }
+    expect(_focusedName(), isNotNull);
+
+    await _jumpUntil(tester, 'r00', toEnd: false);
+    await _focusTile(tester, find.byType(ServerChoiceTile).last);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    final field = tester.widget<EditableText>(
+      find.byType(EditableText, skipOffstage: false),
+    );
+    field.focusNode.requestFocus();
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    await tester.pump();
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, field.focusNode);
+    expect(_focusedName(), isNull);
+
+    await _jumpUntil(tester, 'r00', toEnd: false);
+    final clearSearch =
+        tester
+            .widget<GlitchSearchField>(
+              find.byType(GlitchSearchField, skipOffstage: false),
+            )
+            .onChanged;
+    await _focusTile(tester, find.byType(ServerChoiceTile).last);
+    final built = _builtNames(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    clearSearch('zzz');
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ServerChoiceTile), findsNothing);
+    final name = _focusedName();
+    expect(name == null || built.contains(name), isTrue);
+  });
+
+  testWidgets('a row keeps its state when the list reorders', (tester) async {
+    final alpha = savedServer(1, 'Alpha').copyWith(lastPingMs: const Value(10));
+    final beta = savedServer(2, 'Beta').copyWith(lastPingMs: const Value(20));
+    final groups = StreamController<List<ProviderWithServers>>();
+    addTearDown(groups.close);
+    groups.add([
+      ProviderWithServers(provider: manualProvider, servers: [alpha, beta]),
+    ]);
+    await pumpPanelHost(
+      tester,
+      overrides: homeOverrides(
+        vpn: FakeVpnService(),
+        groupsStream: groups.stream,
+      ),
+    );
+    await _show(
+      tester,
+      (_) => GlitchPanelContent.slivers(
+        title: manualProvider.name,
+        focusesField: false,
+        slivers: [
+          ServerChoiceBody(
+            group: ProviderGroupKey(manualProvider.id),
+            now: _now,
+            onShare: (_) {},
+            onSendToTv: (_) {},
+            onPicked: () {},
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    final tile = find.widgetWithText(ServerChoiceTile, 'Alpha');
+    final state = tester.state(tile);
+
+    groups.add([
+      ProviderWithServers(
+        provider: manualProvider,
+        servers: [alpha.copyWith(lastPingMs: const Value(30)), beta],
+      ),
+    ]);
+    await tester.pump();
+
+    expect(
+      tester.getTopLeft(find.text('Beta')).dy,
+      lessThan(tester.getTopLeft(find.text('Alpha')).dy),
+    );
+    expect(
+      tester.state(find.widgetWithText(ServerChoiceTile, 'Alpha')),
+      same(state),
+    );
+  });
 }
 
 Future<void> _pumpChoice(WidgetTester tester) => pumpPanelHost(
@@ -192,8 +466,6 @@ Future<void> _search(WidgetTester tester) async {
   await tester.pump();
   expect(find.text('n0000'), findsOneWidget);
 }
-
-int _tileCount() => find.byType(ServerChoiceTile).evaluate().length;
 
 /// The rows a viewport can have built: the visible box, the cache on both
 /// sides of it, and a few rows of slack for a head or a partial row.
@@ -309,6 +581,83 @@ String? _focusedName() {
     return true;
   });
   return tile?.server.name;
+}
+
+Finder get _drawerClose => find.descendant(
+  of: find.byType(GlitchDrawer),
+  matching: find.bySemanticsLabel('Close'),
+);
+
+bool _searchFocused(WidgetTester tester) {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return false;
+  return context.findAncestorWidgetOfExactType<GlitchSearchField>() != null;
+}
+
+bool _focusedInMenu() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return false;
+  var found = false;
+  context.visitAncestorElements((element) {
+    if (element.widget is GlitchOptionsMenu) {
+      found = true;
+      return false;
+    }
+    return true;
+  });
+  return found;
+}
+
+bool _focusInside(WidgetTester tester, Finder finder) {
+  if (finder.evaluate().isEmpty) return false;
+  final target = tester.element(finder);
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return false;
+  if (context == target) return true;
+  var found = false;
+  context.visitAncestorElements((element) {
+    if (element == target) {
+      found = true;
+      return false;
+    }
+    return true;
+  });
+  return found;
+}
+
+Future<void> _shiftTab(WidgetTester tester) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.pump();
+}
+
+Future<void> _jumpUntil(
+  WidgetTester tester,
+  String name, {
+  required bool toEnd,
+}) async {
+  final position = _position(tester);
+  for (var step = 0; step < 30 && find.text(name).evaluate().isEmpty; step++) {
+    position.jumpTo(
+      toEnd ? position.maxScrollExtent : position.minScrollExtent,
+    );
+    await tester.pump();
+  }
+  expect(find.text(name), findsOneWidget);
+}
+
+Future<void> _retreat(WidgetTester tester) async {
+  final element = tester.element(find.byType(ServerChoiceTile).first);
+  final viewport =
+      element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
+  final position = _position(tester);
+  final retreat =
+      viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
+  position.jumpTo(
+    (position.maxScrollExtent - retreat).clamp(0.0, position.maxScrollExtent),
+  );
+  await tester.pump();
 }
 
 bool _contains(BuildContext ancestor, BuildContext descendant) {

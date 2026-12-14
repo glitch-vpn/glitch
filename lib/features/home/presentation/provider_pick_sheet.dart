@@ -184,6 +184,11 @@ class _Results extends StatelessWidget {
     return ServerChoiceSliver(
       itemCount: lines.length,
       gap: tokens.metrics.listGap,
+      itemKey:
+          (index) => switch (lines[index]) {
+            _ServerLine(:final server) => ValueKey(server.id),
+            _CountryLine() => null,
+          },
       itemBuilder: (context, index) {
         final line = lines[index];
         return switch (line) {
