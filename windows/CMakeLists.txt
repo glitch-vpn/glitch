@@ -107,3 +107,47 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# The Visual C++ runtime, app-local: a clean Windows has none, and the runner
+# and the plugins link it. The newest redistributable folder of the Visual
+# Studio that builds the app (the one VCToolsRedistDir names, else the one
+# found beside the compiler).
+set(VC_RUNTIME_DLLS vcruntime140.dll vcruntime140_1.dll msvcp140.dll)
+if(DEFINED ENV{VCToolsRedistDir})
+  file(TO_CMAKE_PATH "$ENV{VCToolsRedistDir}" VC_REDIST_DIR_FROM_ENV)
+  file(GLOB VC_REDIST_CRT_DIRS "${VC_REDIST_DIR_FROM_ENV}/x64/Microsoft.VC*.CRT")
+endif()
+if(NOT VC_REDIST_CRT_DIRS)
+  # <VS>/VC/Tools/MSVC/<version>/bin/Hostx64/x64/cl.exe -> <VS>/VC
+  get_filename_component(VC_INSTALL_DIR
+    "${CMAKE_CXX_COMPILER}/../../../../../../.." ABSOLUTE)
+  file(GLOB VC_REDIST_CRT_DIRS
+    "${VC_INSTALL_DIR}/Redist/MSVC/*/x64/Microsoft.VC*.CRT")
+  list(SORT VC_REDIST_CRT_DIRS COMPARE NATURAL ORDER DESCENDING)
+endif()
+set(VC_RUNTIME_DIR "")
+foreach(CRT_DIR IN LISTS VC_REDIST_CRT_DIRS)
+  set(CRT_COMPLETE TRUE)
+  foreach(DLL IN LISTS VC_RUNTIME_DLLS)
+    if(NOT EXISTS "${CRT_DIR}/${DLL}")
+      set(CRT_COMPLETE FALSE)
+    endif()
+  endforeach()
+  if(CRT_COMPLETE)
+    set(VC_RUNTIME_DIR "${CRT_DIR}")
+    break()
+  endif()
+endforeach()
+if(NOT VC_RUNTIME_DIR)
+  message(FATAL_ERROR
+    "The Visual C++ runtime (${VC_RUNTIME_DLLS}) was not found in "
+    "<Visual Studio>/VC/Redist/MSVC/<version>/x64/Microsoft.VC*.CRT, and an "
+    "app without it does not start on a clean Windows. Install Visual "
+    "Studio's \"Desktop development with C++\" workload, or run the build "
+    "from its Developer Command Prompt so VCToolsRedistDir is set.")
+endif()
+message(STATUS "Visual C++ runtime from ${VC_RUNTIME_DIR}")
+foreach(DLL IN LISTS VC_RUNTIME_DLLS)
+  install(FILES "${VC_RUNTIME_DIR}/${DLL}"
+    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime)
+endforeach()

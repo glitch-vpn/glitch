@@ -85,6 +85,13 @@ Output names carry it: `app-github-debug.apk`, `app-<abi>-github-release.apk`,
 (`HKCU\Software\Classes\glitch`). The service binary comes from the Windows build folder, which
 `[Files]` takes whole.
 
+The build brings the Visual C++ runtime: `windows/CMakeLists.txt` installs `vcruntime140.dll`,
+`vcruntime140_1.dll` and `msvcp140.dll` from the newest `VC/Redist/MSVC/<version>/x64/Microsoft.VC*.CRT` of the
+Visual Studio that builds the app (`VCToolsRedistDir`, else found beside the compiler) into the Release folder, so
+`[Files]` packs them and a copy run without installing has them, and the build fails when they are missing. A clean
+Windows has no runtime, and the app exits with `0xC0000135` without it. Their licence note is a catalogue row
+(`assets/licenses/vc-runtime.txt`).
+
 The service's home, `%ProgramData%\GlitchVpnCore`, is created by the installer with its descriptor
 already on it (`CreateDirectoryW` with an SDDL string, through Pascal Script's `external`), before the
 service first starts: only SYSTEM and the Administrators reach it, named by well-known SID aliases,
