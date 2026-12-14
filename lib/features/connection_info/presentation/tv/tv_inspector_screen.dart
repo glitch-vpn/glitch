@@ -92,8 +92,10 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
   }
 
   /// ← and → step the tabs; → from the last one reaches the button.
-  KeyEventResult _onTabsKey(KeyEvent event, InspectorState state) {
-    final current = _filters.indexOf(state.filter);
+  KeyEventResult _onTabsKey(KeyEvent event) {
+    final current = _filters.indexOf(
+      ref.read(inspectorControllerProvider).filter,
+    );
     final direction = tvDirectionOf(event);
     if (direction == TvDirection.down) return _enterList(_tabs);
     if (direction == TvDirection.right && current == _filters.length - 1) {
@@ -152,13 +154,7 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final fade = TvLayout.moreBelowFade * metrics.scale;
-    final state = ref.watch(inspectorControllerProvider);
-    final controller = ref.read(inspectorControllerProvider.notifier);
-    final recording = ref.watch(inspectorRecordingProvider);
-    final recorder = ref.read(inspectorRecordingProvider.notifier);
+    final metrics = context.tokens.metrics;
     ref.listen(inspectorControllerProvider.select((state) => state.isIdle), (
       _,
       isIdle,
@@ -167,8 +163,6 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
       // action left.
       if (isIdle && _tabs.hasFocus) _recordingButton.requestFocus();
     });
-    final keys = tvIdentityKeys(state.visible);
-    _walk.update(keys);
 
     return TvScreen(
       backLabel: context.t.navigation.info,
@@ -176,18 +170,14 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
       main: false,
       backFocusNode: _back,
       actions: [
-        Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: _onSendKey,
-          child: tvSendAction(
-            context,
-            focusNode: _send,
-            onSelect:
-                state.visible.isEmpty
-                    ? null
-                    : () => _sendRoutes(context, controller),
-          ),
+        _TvInspectorSend(
+          focusNode: _send,
+          onKey: _onSendKey,
+          onSend:
+              () => _sendRoutes(
+                context,
+                ref.read(inspectorControllerProvider.notifier),
+              ),
         ),
       ],
       child: TvFocusRoom.fading(
@@ -197,74 +187,194 @@ class _TvInspectorScreenState extends ConsumerState<_TvInspectorScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: metrics.spacingSm,
             children: [
-              Row(
-                children: [
-                  TvFocusBox(
-                    label: context.t.inspector.title,
-                    focusNode: _tabs,
-                    radius: metrics.roundControl,
-                    enabled: !state.isIdle,
-                    autofocus: !_opensIdle,
-                    onKeyEvent: (event) => _onTabsKey(event, state),
-                    builder:
-                        (context, focused) => const IgnorePointer(
-                          child: InspectorOutcomeTabs(fill: false),
-                        ),
-                  ),
-                  const Spacer(),
-                  RecordingStatus(recording: recording),
-                  SizedBox(width: metrics.spacingSm),
-                  TvFocusBox(
-                    label:
-                        recording.isRecording
-                            ? context.t.inspector.stopRecording
-                            : context.t.inspector.startRecording,
-                    focusNode: _recordingButton,
-                    radius: metrics.roundControl,
-                    autofocus: _opensIdle,
-                    onSelect:
-                        recording.isRecording ? recorder.stop : recorder.start,
-                    onKeyEvent: _onRecordingKey,
-                    builder:
-                        (context, focused) => IgnorePointer(
-                          child: RecordingButton(
-                            recording: recording.isRecording,
-                            onPressed: () {},
-                          ),
-                        ),
-                  ),
-                ],
+              _TvInspectorChrome(
+                tabs: _tabs,
+                recordingButton: _recordingButton,
+                opensIdle: _opensIdle,
+                onTabsKey: _onTabsKey,
+                onRecordingKey: _onRecordingKey,
               ),
               Expanded(
-                child: Focus(
-                  canRequestFocus: false,
-                  skipTraversal: true,
-                  onKeyEvent: _onListKey,
-                  child: TvLazyAnchor(
-                    walk: _walk,
-                    child: InspectorTable(
-                      state: state,
-                      resizable: false,
-                      bottomInset: fade,
-                      rowBuilder:
-                          (context, index, record) => TvLazyRow(
-                            walk: _walk,
-                            itemKey: keys[index],
-                            radius: metrics.roundCard,
-                            clearBelow: fade,
-                            builder:
-                                (context, focused) => InspectorRow(
-                                  record: record,
-                                  selected: false,
-                                  lifted: focused,
-                                ),
-                          ),
-                    ),
-                  ),
-                ),
+                child: _TvInspectorRows(walk: _walk, onListKey: _onListKey),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Send reads whether any row is shown. A new route does not rebuild it.
+class _TvInspectorSend extends ConsumerWidget {
+  const _TvInspectorSend({
+    required this.focusNode,
+    required this.onKey,
+    required this.onSend,
+  });
+
+  final FocusNode focusNode;
+  final KeyEventResult Function(FocusNode node, KeyEvent event) onKey;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final empty = ref.watch(
+      inspectorControllerProvider.select((state) => state.visible.isEmpty),
+    );
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: onKey,
+      child: tvSendAction(
+        context,
+        focusNode: focusNode,
+        onSelect: empty ? null : onSend,
+      ),
+    );
+  }
+}
+
+/// The tabs, the time left and the recording button. A new route does not
+/// rebuild them: the count is read only once the recording has stopped.
+class _TvInspectorChrome extends ConsumerWidget {
+  const _TvInspectorChrome({
+    required this.tabs,
+    required this.recordingButton,
+    required this.opensIdle,
+    required this.onTabsKey,
+    required this.onRecordingKey,
+  });
+
+  final FocusNode tabs;
+  final FocusNode recordingButton;
+  final bool opensIdle;
+  final KeyEventResult Function(KeyEvent event) onTabsKey;
+  final KeyEventResult Function(KeyEvent event) onRecordingKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metrics = context.tokens.metrics;
+    final idle = ref.watch(
+      inspectorControllerProvider.select((state) => state.isIdle),
+    );
+    final phase = ref.watch(
+      inspectorRecordingProvider.select((recording) => recording.phase),
+    );
+    final endsAt = ref.watch(
+      inspectorRecordingProvider.select((recording) => recording.endsAt),
+    );
+    final isRecording = ref.watch(
+      inspectorRecordingProvider.select((recording) => recording.isRecording),
+    );
+    final recorder = ref.read(inspectorRecordingProvider.notifier);
+
+    return Row(
+      children: [
+        TvFocusBox(
+          label: context.t.inspector.title,
+          focusNode: tabs,
+          radius: metrics.roundControl,
+          enabled: !idle,
+          autofocus: !opensIdle,
+          onKeyEvent: onTabsKey,
+          builder:
+              (context, focused) =>
+                  const IgnorePointer(child: InspectorOutcomeTabs(fill: false)),
+        ),
+        const Spacer(),
+        _TvRecordingStatus(
+          phase: phase,
+          endsAt: endsAt,
+          isRecording: isRecording,
+        ),
+        SizedBox(width: metrics.spacingSm),
+        TvFocusBox(
+          label:
+              isRecording
+                  ? context.t.inspector.stopRecording
+                  : context.t.inspector.startRecording,
+          focusNode: recordingButton,
+          radius: metrics.roundControl,
+          autofocus: opensIdle,
+          onSelect: isRecording ? recorder.stop : recorder.start,
+          onKeyEvent: onRecordingKey,
+          builder:
+              (context, focused) => IgnorePointer(
+                child: RecordingButton(
+                  recording: isRecording,
+                  onPressed: () {},
+                ),
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+/// [RecordingStatus] without the route list: the clock while recording, the
+/// count only after it stops.
+class _TvRecordingStatus extends ConsumerWidget {
+  const _TvRecordingStatus({
+    required this.phase,
+    required this.endsAt,
+    required this.isRecording,
+  });
+
+  final RecordingPhase phase;
+  final DateTime? endsAt;
+  final bool isRecording;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (isRecording && endsAt != null) return RecordingClock(endsAt: endsAt!);
+    if (phase != RecordingPhase.stopped) return const SizedBox.shrink();
+    final count = ref.watch(
+      inspectorRecordingProvider.select((recording) => recording.count),
+    );
+    if (count == 0) return const SizedBox.shrink();
+    return RecordingCount(count: count);
+  }
+}
+
+/// The rows. One read of the visible routes per build, for the keys and the list.
+class _TvInspectorRows extends ConsumerWidget {
+  const _TvInspectorRows({required this.walk, required this.onListKey});
+
+  final TvLazyWalk walk;
+  final KeyEventResult Function(FocusNode node, KeyEvent event) onListKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metrics = context.tokens.metrics;
+    final fade = TvLayout.moreBelowFade * metrics.scale;
+    final state = ref.watch(inspectorControllerProvider);
+    final keys = tvIdentityKeys(state.visible);
+    walk.update(keys);
+
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: onListKey,
+      child: TvLazyAnchor(
+        walk: walk,
+        child: InspectorTable(
+          state: state,
+          resizable: false,
+          bottomInset: fade,
+          rowBuilder:
+              (context, index, record) => TvLazyRow(
+                walk: walk,
+                itemKey: keys[index],
+                radius: metrics.roundCard,
+                clearBelow: fade,
+                builder:
+                    (context, focused) => InspectorRow(
+                      record: record,
+                      selected: false,
+                      lifted: focused,
+                    ),
+              ),
         ),
       ),
     );

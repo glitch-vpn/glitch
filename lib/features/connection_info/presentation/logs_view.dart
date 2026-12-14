@@ -210,7 +210,9 @@ class LogsToolbar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
-    final state = ref.watch(logsControllerProvider);
+    final paused = ref.watch(
+      logsControllerProvider.select((state) => state.paused),
+    );
     final controller = ref.read(logsControllerProvider.notifier);
     final box = InfoToolbar.controlHeight * tokens.metrics.scale;
 
@@ -224,11 +226,9 @@ class LogsToolbar extends ConsumerWidget {
           child: Center(
             child: GlitchButton.icon(
               icon:
-                  state.paused
-                      ? tokens.icons.resumeStream
-                      : tokens.icons.pauseStream,
+                  paused ? tokens.icons.resumeStream : tokens.icons.pauseStream,
               semanticLabel:
-                  state.paused
+                  paused
                       ? translations.stream.resume
                       : translations.stream.pause,
               onPressed: controller.togglePause,
