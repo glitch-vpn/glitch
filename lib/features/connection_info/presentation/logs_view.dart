@@ -60,8 +60,9 @@ class LogsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final touch = !context.shellMode.isDesktopScope;
-    final state = ref.watch(logsControllerProvider);
-    final lines = state.visible;
+    final lines = ref.watch(
+      logsControllerProvider.select((state) => state.visible),
+    );
 
     if (!touch) {
       return _LogsTable(
