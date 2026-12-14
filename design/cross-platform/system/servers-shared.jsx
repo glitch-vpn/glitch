@@ -196,10 +196,12 @@ const [SERVER_COLUMN, PING_COLUMN, PROTOCOL_COLUMN, UPDATED_COLUMN] = TABLE_COLU
 
 const LEFT_OUT_LINE = 32;
 
-function LeftOutLines({ servers, variant }) {
+// `focus` names the line the D-pad is on, where the lines are D-pad stops (the TV's alternative, TV169): surface2 and
+// the ring, as any TV row.
+function LeftOutLines({ servers, variant, focus = null }) {
   const table = variant === 'table';
   return servers.map((s) => (
-    <div key={s.name} style={{ height: LEFT_OUT_LINE, boxSizing: 'border-box', padding: table ? '0 16px 0 8px' : '0 12px', display: 'flex', alignItems: 'center', gap: table ? TABLE_GAP : 12, minWidth: 0, flexShrink: 0 }}>
+    <div key={s.name} style={{ height: LEFT_OUT_LINE, boxSizing: 'border-box', padding: table ? '0 16px 0 8px' : '0 12px', display: 'flex', alignItems: 'center', gap: table ? TABLE_GAP : 12, minWidth: 0, flexShrink: 0, ...(focus === s.name ? { borderRadius: 12, background: 'var(--surface2)', ...FOCUS_OUTLINE } : null) }}>
       <div style={{ flex: table ? `0 1 ${SERVER_COLUMN}px` : 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: table ? 8 : 12 }}>
         <span style={{ width: table ? 16 : 32, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
           <Flag code={s.flag} />
@@ -216,7 +218,9 @@ function LeftOutLines({ servers, variant }) {
   ));
 }
 
-function LeftOut({ servers = LEFT_OUT, expanded = false, variant = 'list', state }) {
+// `count` is the section's size where only some of its lines are drawn; `focused` the D-pad on the line (TV: surface2
+// and the ring, K32).
+function LeftOut({ servers = LEFT_OUT, count = servers.length, expanded = false, variant = 'list', state, focused = false }) {
   const table = variant === 'table';
   const glyph = table ? (expanded ? 'keyboard_arrow_down' : 'arrow_forward_ios') : expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down';
   const chevron = (
@@ -227,10 +231,10 @@ function LeftOut({ servers = LEFT_OUT, expanded = false, variant = 'list', state
   const tint = LIST_TINT[state] || 'transparent';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <div style={{ height: LEFT_OUT_LINE, boxSizing: 'border-box', padding: table ? '0 16px 0 0' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: table ? 0 : 12, background: state ? (table ? TABLE_TINT[state] : tint) : 'transparent' }}>
+      <div style={{ height: LEFT_OUT_LINE, boxSizing: 'border-box', padding: table ? '0 16px 0 0' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: table ? 0 : 12, background: focused ? 'var(--surface2)' : state ? (table ? TABLE_TINT[state] : tint) : 'transparent', ...(focused ? FOCUS_OUTLINE : null) }}>
         {table && chevron}
         {!table && <span style={{ width: 32, flexShrink: 0 }} />}
-        <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>{leftOutCount(servers.length)}</span>
+        <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>{leftOutCount(count)}</span>
         {!table && chevron}
       </div>
       {expanded && <LeftOutLines servers={servers} variant={variant} />}
@@ -277,6 +281,7 @@ Object.assign(window, {
   TrailingSlot,
   AutoRow,
   LeftOut,
+  LeftOutLines,
   SURFACE_STAGE,
   DRAWER_BODY,
   SHEET_BODY,

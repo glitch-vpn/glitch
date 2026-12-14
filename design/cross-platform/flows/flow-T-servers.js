@@ -1,4 +1,4 @@
-// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV162–TV164 · Android TV, the provider and the server on Home, the
+// Area: tv | TV8–TV17, TV167–TV169, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV162–TV164 · Android TV, the provider and the server on Home, the
 // options and delete, a subscription's details: flow T's rows of frames and their labels, drawn by
 // screens/T-tv-servers.jsx.
 // The strings are the design's documentation.
@@ -53,10 +53,19 @@ labels[162] = 'Edit config for Home router — OK on Edit config in its menu (TV
 labels[163] = 'The new config arrived — TV152\'s Server block without the text: the name stays the user\'s, the address is the new one; Save at the band\'s end in focus. D-pad: OK — the server is replaced in place and Home returns, the ring on its row; while connected to it, the toast «Applies on next connection» with Reconnect takes the focus (TV44); ← «Home» in the bar; Back — F13 «Discard changes?», Cancel in focus';
 labels[164] = 'What arrived cannot replace the server — three servers in one text: the listener closes and a new code opens with a full two minutes, the reason in danger-fg under the steps, as TV49 says a file did not read (also «unsupported format», «Already in My own servers»); another send replaces it. D-pad: as TV162';
 
+// A long left-out section under the Auto tile, paged by the D-pad (B-0703, a proposal for the person to choose between
+// TV167–TV168 and TV169).
+labels[167] = 'The Auto tile, a long left-out section opened (312 servers on a big subscription) — D-pad: ↓ from Auto onto the section\'s line: the shelf folds into its strip, the line stands at the top of the list area with the ring, the first rows under it. The rows only show a server and take no focus. OK folds the section; ↓ pages the rows (TV168); ↑ — Auto; ← — the mascot; Back — the shelf on Auto.';
+labels[168] = 'Paged down twice — chosen: the section\'s line stays pinned at the top of the list area and keeps the ring, the rows two pages on scroll under it into the area\'s fade, and the count stays named over them. Each ↓ moves the rows on by the area\'s height less one row, ↑ back; at the end the bottom fade gives way (as TV75), at the start the top fade goes. OK folds the section and the list returns to its start. Why: K32 asks that the ring always shows, the rows act on nothing, and a page per press crosses 312 rows in about 50 presses. Rejected: the line scrolling away with the rows (the focus would sit on a line off screen, with no ring), and TV169.';
+labels[169] = 'The alternative to TV168 — no pinned line: every left-out row is a D-pad stop with the ring, 8 between rows as K32\'s lists, and the line scrolls away with the rest; ↓ walks a row at a time, here on Bosphorus Ankara. Against it: OK on a row does nothing (a stop that acts on nothing), 312 rows take 312 presses or a held key, and a page of rows shows fewer servers for the gaps the ring needs. For it: one rule for every list on the TV, and a long name could run its marquee (K32) under the focus.';
+status.TV167 = 'proposal B-0703';
+status.TV168 = 'proposal B-0703';
+status.TV169 = 'proposal B-0703';
+
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
-  { name: 'Android TV · provider and server on Home', size: '960 × 540', note: 'K33. TV34, TV35 — ten subscriptions and more. TV73, TV74 — the list with no focus and with it again; TV75 — the end of the list.', w: '960px', h: '540px', r: '0px', frames: [8, 9, 73, 74, 75, 10, 11, 12, 13, 14, 15, 16, 17, 34, 35, 59].map(frame) },
+  { name: 'Android TV · provider and server on Home', size: '960 × 540', note: 'K33. TV34, TV35 — ten subscriptions and more. TV73, TV74 — the list with no focus and with it again; TV75 — the end of the list. TV167–TV169 — a long left-out section under Auto, paged (B-0703, a proposal).', w: '960px', h: '540px', r: '0px', frames: [8, 9, 73, 74, 75, 10, 11, 12, 13, 167, 168, 169, 14, 15, 16, 17, 34, 35, 59].map(frame) },
   { name: 'Android TV · options and delete', size: '960 × 540', note: 'K33: a long OK on your own server and on a provider tile, F13, where the focus lands.', w: '960px', h: '540px', r: '0px', frames: [50, 51, 52, 53, 54, 55, 56, 57, 58].map(frame) },
   { name: 'Android TV · edit an own server\'s config', size: '960 × 540', note: 'B-0691, a proposal: Edit config in an own server\'s menu (TV51) waits for the new config from another device and confirms it without its text (the K7 rules, «Edit config»).', w: '960px', h: '540px', r: '0px', frames: [162, 163, 164].map(frame) },
   { name: 'Android TV · subscription details', size: '960 × 540', note: 'K33: Details from the provider tile’s menu (TV55), a screen under Home.', w: '960px', h: '540px', r: '0px', frames: [63, 64, 65].map(frame) },
