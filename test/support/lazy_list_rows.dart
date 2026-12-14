@@ -125,3 +125,8 @@ Future<void> shiftTab(WidgetTester tester) async {
   await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
   await tester.pump();
 }
+
+Future<void> tabKey(WidgetTester tester) async {
+  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  await tester.pump();
+}

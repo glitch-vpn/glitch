@@ -27,6 +27,7 @@ import '../../support/advanced_home_harness.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/link_verdicts.dart';
 import '../../support/pump_screen.dart';
 
@@ -296,6 +297,59 @@ void main() {
         await tester.pump();
         expect(find.text(label), findsOneWidget);
         expect(find.text('Hy1'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Tab and Shift+Tab pass an opened left-out section of any length',
+      (tester) async {
+        final groups = [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'Alpha', providerId: 1)],
+          ),
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Remote'),
+            servers: [
+              for (var index = 0; index < 60; index++)
+                hysteriaServer(10 + index, 'Hy$index', providerId: 2),
+            ],
+          ),
+        ];
+        final label = _labels.serverSelection.auto.leftOut(n: 60);
+        await pumpAdvancedHome(
+          tester,
+          db: inMemoryStore(),
+          groups: groups,
+          extra: [
+            homeControllerProvider.overrideWith(
+              () => SelectedHomeController(const SelectedAllProviders()),
+            ),
+          ],
+        );
+        final toggle = find.text(label);
+        await focusInside(tester, toggle, deepest: true);
+        await tabKey(tester);
+        final nextWhenClosed = FocusManager.instance.primaryFocus!.rect;
+
+        await tester.tap(toggle);
+        await pumpFrames(tester);
+        await focusInside(tester, toggle, deepest: true);
+
+        await tabKey(tester);
+        await pumpFrames(tester);
+        final after = FocusManager.instance.primaryFocus!;
+        expect(after.rect.left, nextWhenClosed.left);
+        expect(after.rect.size, nextWhenClosed.size);
+
+        await shiftTab(tester);
+        await pumpFrames(tester);
+        final back = FocusManager.instance.primaryFocus!.context!;
+        expect(
+          containsContext(back, tester.element(toggle)) ||
+              containsContext(tester.element(toggle), back),
+          isTrue,
+        );
       },
     );
 
