@@ -291,7 +291,7 @@ class SubscriptionRefresher {
             at: now,
             state: SubscriptionState.transient,
             statusCode: _statusOf(response),
-            responseText: response.text,
+            responseText: await _responseText(response),
           ),
           (_) => RefreshOutcome(
             retryAfter: retryAfter,
@@ -310,7 +310,7 @@ class SubscriptionRefresher {
                     ? SubscriptionState.ended
                     : SubscriptionState.rejected,
             statusCode: _statusOf(response),
-            responseText: response.text,
+            responseText: await _responseText(response),
           ),
           (_) => RefreshOutcome(failure: fetchFailureOf(response.status)),
         );
@@ -584,7 +584,11 @@ class SubscriptionRefresher {
 
     // Read on a worker for the reason the subscription body is: it arrives under
     // the same 8 MB ceiling, and this runs on a sweep the user did not ask for.
-    final json = await parseOnWorker(response.text, _deliveredProfile);
+    final json = await parseBytesOnWorker(
+      response.body,
+      _deliveredProfile,
+      allowMalformed: true,
+    );
     if (json == null) return null;
     return (
       json: json,
@@ -608,8 +612,11 @@ class SubscriptionRefresher {
     final header = parseMetadataHeaders(response.headers);
     final status = response.status;
     if (status is StatusCode && (status.value == 200 || status.value == 402)) {
-      final text = response.text;
-      final body = await parseOnWorker(text, parseSubscriptionBody);
+      final body = await parseBytesOnWorker(
+        response.body,
+        parseSubscriptionBody,
+        allowMalformed: true,
+      );
       final parsed =
           body != null && !_signed(response.headers, body.metadata)
               ? withoutSignedOnlyServers(body)
@@ -653,6 +660,15 @@ class SubscriptionRefresher {
       ),
       parsed: null,
       metadata: mergeMetadata(header, SubscriptionMetadata.empty),
+    );
+  }
+
+  static Future<String?> _responseText(FetchResponse response) async {
+    if (response.body.isEmpty) return null;
+    return parseBytesOnWorker(
+      response.body,
+      (text) => text,
+      allowMalformed: true,
     );
   }
 }

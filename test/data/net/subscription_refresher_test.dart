@@ -2,11 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
@@ -166,6 +169,31 @@ void main() {
       expect(row.state, SubscriptionState.ok);
       expect(row.lastSuccessAt!.isAtSameMomentAs(now), isTrue);
     });
+
+    test(
+      'a malformed UTF-8 byte in a comment keeps readable servers',
+      () async {
+        final id = await create();
+        final bytes = Uint8List.fromList([
+          ...utf8.encode('$oneServerLink\n# '),
+          0xff,
+        ]);
+
+        await refresherWith([
+          FetchResponse(
+            status: const StatusCode(200),
+            everyHopOnUsersNetwork: false,
+            anyHopHttps: true,
+            body: bytes,
+          ),
+        ]).refresh(id);
+
+        expect((await serversOf(id)).map((server) => server.host), [
+          'one.example.com',
+        ]);
+        expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+      },
+    );
 
     test('a 402 raises the notice and keeps the servers', () async {
       final id = await create();

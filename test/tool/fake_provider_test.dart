@@ -26,6 +26,7 @@ import 'package:glitch/data/sources/subscription_metadata.dart';
 
 import '../../tool/fake_provider/scenarios.dart';
 import '../../tool/fake_provider/server.dart';
+import '../support/fake_transport.dart' show FetchResponseTestText;
 
 final _fixedNow = DateTime.utc(2026, 12, 4, 12, 0, 0);
 const _owner = ProviderOwner(1);

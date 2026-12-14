@@ -612,6 +612,15 @@ void main() {
     );
   });
 
+  test('a log body preserves UTF-8 text after the envelope header', () async {
+    final document = await readReceivedBytes(
+      _on(LinkDocumentKind.logs, 'Server: München'),
+    );
+
+    expect(document, isA<ReceivedLogs>());
+    expect((document as ReceivedLogs).text, 'Server: München');
+  });
+
   test('a document nested past what is readable is refused', () async {
     final nested = '${'[' * 200000}${']' * 200000}';
 

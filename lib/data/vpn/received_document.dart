@@ -93,15 +93,9 @@ String clippedToDocumentLimits(String text) {
 Future<ReceivedDocument?> readReceivedBytes(Uint8List bytes) async {
   final envelope = readLinkEnvelope(bytes);
   if (envelope == null) return null;
-  final String text;
-  try {
-    text = utf8.decode(envelope.body);
-  } on FormatException {
-    return null;
-  }
   final kind = envelope.kind;
-  return parseOnWorker<ReceivedDocument?>(
-    text,
+  return parseBytesOnWorker<ReceivedDocument?>(
+    envelope.body,
     (text) => readReceivedText(kind, text),
   );
 }

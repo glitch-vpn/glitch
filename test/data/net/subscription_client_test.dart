@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -263,7 +264,7 @@ void main() {
       final response = await transport().getForUser(urlOf(server, '/hop/0'));
 
       expect((response.status as StatusCode).value, 200);
-      expect(response.text, 'vless://token@example.com:443');
+      expect(response.body, utf8.encode('vless://token@example.com:443'));
     });
 
     test('give up on the sixth', () async {
@@ -293,7 +294,10 @@ void main() {
 
         final response = await transport().getForUser(urlOf(server));
 
-        expect(response.text, 'vless://token@elsewhere.example.com:443');
+        expect(
+          response.body,
+          utf8.encode('vless://token@elsewhere.example.com:443'),
+        );
         expect('$response', isNot(contains(urlOf(elsewhere).host)));
         expect('$response', isNot(contains('${elsewhere.port}')));
       },
@@ -335,7 +339,10 @@ void main() {
 
         final response = await transport().getForUser(publicOrigin(server));
 
-        expect(response.text, 'vless://token@mirror.example.com:443');
+        expect(
+          response.body,
+          utf8.encode('vless://token@mirror.example.com:443'),
+        );
       },
     );
 
@@ -376,7 +383,7 @@ void main() {
       final response = await transport().getForUser(urlOf(server));
 
       expect(method, 'GET');
-      expect(response.text, 'vless://token@example.com:443');
+      expect(response.body, utf8.encode('vless://token@example.com:443'));
     });
 
     test('is refused when it lands off http(s)', () async {
@@ -451,7 +458,10 @@ void main() {
 
         final response = await transport().getForUser(urlOf(server));
 
-        expect(response.text, 'vless://token@inside.example.com:443');
+        expect(
+          response.body,
+          utf8.encode('vless://token@inside.example.com:443'),
+        );
       },
     );
   });
@@ -641,7 +651,10 @@ void main() {
 
       final response = await transport().getForUser(urlOf(server));
 
-      expect(response.text, 'vless://token@example.com:443#🇩🇪 Germany');
+      expect(
+        response.body,
+        utf8.encode('vless://token@example.com:443#🇩🇪 Germany'),
+      );
     });
 
     test('repeats none of the body when it is described', () async {

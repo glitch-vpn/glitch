@@ -29,8 +29,13 @@ Uint8List writeLinkEnvelope(LinkDocumentKind kind, List<int> body) {
     0,
     (longest, name) => name.length > longest ? name.length : longest,
   );
-  final end = bytes.indexOf(_lineFeed);
-  if (end < 0 || end > longestName) return null;
+  final header = Uint8List.sublistView(
+    bytes,
+    0,
+    (longestName + 1).clamp(0, bytes.length),
+  );
+  final end = header.indexOf(_lineFeed);
+  if (end < 0) return null;
   final kind = _kindsByName[String.fromCharCodes(bytes.sublist(0, end))];
   if (kind == null) return null;
   return (kind: kind, body: Uint8List.sublistView(bytes, end + 1));
