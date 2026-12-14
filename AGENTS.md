@@ -30,8 +30,8 @@ diff to. A how-to for a situation — a kind of machine, a phone, a merge, the g
 skill in `.claude/skills/`, loaded when the situation comes up. Facts of this one machine and the person
 working on it — its paths, its SDKs, the phone on it, the agent tools and models they have and how they want
 them used — are in `AGENTS.local.md`, which is not committed: read it first where it exists. The `setup` skill
-asks for them and writes it. A defect not fixed now is in `BACKLOG.md`, filed through the `backlog`
-skill.
+asks for them and writes it. A defect not fixed now is an issue of the GitHub project «Backlog», filed
+through the `backlog` skill.
 
 Skills and agent roles live where Claude Code finds them: a skill is `.claude/skills/<name>/SKILL.md`,
 a role is `.claude/agents/<role>.md`. An agent of another tool reads that file itself wherever this text
@@ -51,7 +51,7 @@ launched: «you are right, because…» or «you are not right, because…», ag
 with the better way where there is one, and what the decision changes in what gets built (a limit of the platform, a
 second path it would open, a promise the interface could not keep). Agreement is worth something only when it is earned
 (the person, 2026-12-03; skipped and pointed out, 2026-12-07). The weighing is written down with the decision: a
-decision recorded on a card carries a `Weighed:` line (the `backlog` skill).
+decision recorded on a card, an issue, carries a `Weighed:` line (the `backlog` skill).
 
 ## How work runs
 
@@ -266,14 +266,12 @@ never a `Claude-Session` link: it names a private session to readers who cannot 
 `.claude/settings.json` turns it off for Claude Code).
 
 Split by what changed, not by what file it was in: a defect and the clean-up it turned up are two
-commits. A task's branch comes off `main`, is named after its card — `b0691`, with a word after it where one card has
-several (`b0686-explorations`) — and reaches it through a pull request. The pull request's title starts
-with its card's id in brackets — `[B-0691] Edit the config of a server the user added` — so the card and the pull
-request find each other; the commits carry no id (the person, 2026-12-09). One pull request is one task: its
-description follows `.github/pull_request_template.md` — the card's file linked, what changes, how it was checked,
-what was not — and its last commit closes the card, adding the card's `## Done` (which names the pull request, since a
-rebase merge gives the commits new hashes) and moving its line to Done on the board, so `main` never holds merged work
-under an open card (the person, 2026-12-09). It merges once CI is green (`docs/map/release.md`).
+commits. A task's branch comes off `main`, is named after its issue — `142-portable-zip` — and reaches it through a
+pull request. The pull request's title is the change in the product's words, and its description follows
+`.github/pull_request_template.md`: `Closes #142`, what changes, how it was checked, what was not. The merge closes
+the issue and the project moves it to Done, so `main` never holds merged work under an open card; the commits carry
+no id and none touches the board (`backlog` skill, *Closing*). One pull request is one task. It merges once CI is
+green (`docs/map/release.md`).
 
 ## Commands
 
