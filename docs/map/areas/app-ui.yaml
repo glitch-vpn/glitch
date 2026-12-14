@@ -429,9 +429,10 @@ areas:
       - test/support/fake_hotspot_service.dart
       - test/support/hotspot_host.dart
       - test/golden/hotspot_golden_test.dart
+      - test/golden/hotspot_kill_switch_golden_test.dart
       - test/golden/goldens/hotspot_*
     tests:
-      - flutter test test/features/hotspot test/golden/hotspot_golden_test.dart
+      - flutter test test/features/hotspot test/golden/hotspot_golden_test.dart test/golden/hotspot_kill_switch_golden_test.dart
     checks: [AF-01/shells]
     checklists: []
 

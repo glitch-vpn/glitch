@@ -153,11 +153,23 @@ class _HotspotBlock extends ConsumerWidget {
         ),
         GlitchSettingsRow(
           label: labels.blockWithoutVpn,
-          control: GlitchRowToggle(value: state.blockWithoutVpn),
-          onTap: () async {
-            final report = repositoryFailureReporter(context);
-            report(await service.setBlockWhileVpnOff(!state.blockWithoutVpn));
-          },
+          description:
+              state.blockHeldByKillSwitch
+                  ? labels.blockLockedByKillSwitch
+                  : null,
+          control:
+              state.blockHeldByKillSwitch
+                  ? const GlitchToggle(value: true, enabled: false)
+                  : GlitchRowToggle(value: state.blockWithoutVpn),
+          onTap:
+              state.blockHeldByKillSwitch
+                  ? null
+                  : () async {
+                    final report = repositoryFailureReporter(context);
+                    report(
+                      await service.setBlockWhileVpnOff(!state.blockWithoutVpn),
+                    );
+                  },
         ),
       ],
     );

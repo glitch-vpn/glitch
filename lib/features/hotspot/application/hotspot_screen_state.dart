@@ -5,6 +5,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show HotspotBandChoice;
 import '../../../data/live_session.dart';
@@ -49,6 +50,7 @@ class HotspotScreenState {
     required this.band,
     required this.bands,
     required this.blockWithoutVpn,
+    required this.blockHeldByKillSwitch,
     required this.devices,
     required this.canBlockMore,
   });
@@ -63,7 +65,13 @@ class HotspotScreenState {
 
   /// The bands the adapter offers, `auto` first.
   final List<HotspotBandChoice> bands;
+
+  /// The user's stored block. [blockHeldByKillSwitch] draws the row on top of
+  /// it and does not write it.
   final bool blockWithoutVpn;
+
+  /// The kill switch is on, so the block row is held on and locked.
+  final bool blockHeldByKillSwitch;
   final List<HotspotDevice> devices;
   final bool canBlockMore;
 
@@ -82,6 +90,7 @@ class HotspotScreenState {
       other.band == band &&
       listEquals(other.bands, bands) &&
       other.blockWithoutVpn == blockWithoutVpn &&
+      other.blockHeldByKillSwitch == blockHeldByKillSwitch &&
       listEquals(other.devices, devices) &&
       other.canBlockMore == canBlockMore;
 
@@ -94,6 +103,7 @@ class HotspotScreenState {
     band,
     Object.hashAll(bands),
     blockWithoutVpn,
+    blockHeldByKillSwitch,
     Object.hashAll(devices),
     canBlockMore,
   );
@@ -103,12 +113,14 @@ HotspotScreenState hotspotScreenStateOf({
   required HotspotSnapshot snapshot,
   required HotspotSettings settings,
   required bool tunnelUp,
+  bool killSwitchOn = false,
 }) {
+  final blocks = settings.blockWhileVpnOff || killSwitchOn;
   final look = switch (snapshot.status.phase) {
     HotspotPhase.on =>
       tunnelUp
           ? HotspotLook.running
-          : settings.blockWhileVpnOff
+          : blocks
           ? HotspotLook.withoutInternet
           : HotspotLook.withoutVpn,
     // A switch that is on with the plugin still `off` is a hotspot about to
@@ -124,6 +136,7 @@ HotspotScreenState hotspotScreenStateOf({
     band: settings.band,
     bands: snapshot.availability?.bands ?? const [HotspotBandChoice.auto],
     blockWithoutVpn: settings.blockWhileVpnOff,
+    blockHeldByKillSwitch: killSwitchOn,
     // A blocked device stands after the others, whatever order the plugin lists.
     devices: [
       for (final device in snapshot.devices)
@@ -144,5 +157,6 @@ HotspotScreenState? hotspotScreenState(Ref ref) {
     snapshot: ref.watch(reportedHotspotProvider),
     settings: settings,
     tunnelUp: ref.watch(connectionPhaseProvider) == ConnectionPhase.connected,
+    killSwitchOn: ref.watch(windowsKillSwitchProvider).on,
   );
 }

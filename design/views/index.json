@@ -1779,6 +1779,13 @@
         "light": "test/golden/goldens/hotspot_network_panel_simple_light.png"
       }
     },
+    "HS8": {
+      "status": "built test/golden/goldens/hotspot_kill_switch_held_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/hotspot_kill_switch_held_simple_dark.png",
+        "light": "test/golden/goldens/hotspot_kill_switch_held_simple_light.png"
+      }
+    },
     "IM1": {
       "status": "built test/golden/goldens/info_mobile_dark.png",
       "images": {
@@ -2535,6 +2542,20 @@
         "light": "test/golden/goldens/settings_windows_kill_switch_on_advanced_light.png"
       }
     },
+    "NP40": {
+      "status": "built test/golden/goldens/settings_launch_off_toast_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_launch_off_toast_advanced_dark.png",
+        "light": "test/golden/goldens/settings_launch_off_toast_advanced_light.png"
+      }
+    },
+    "NP41": {
+      "status": "built test/golden/goldens/settings_kill_switch_focused_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_kill_switch_focused_advanced_dark.png",
+        "light": "test/golden/goldens/settings_kill_switch_focused_advanced_light.png"
+      }
+    },
     "NP42": {
       "status": "built test/golden/goldens/settings_windows_kill_switch_not_kept_advanced_dark.png",
       "images": {
@@ -2645,6 +2666,20 @@
       "images": {
         "dark": "test/golden/goldens/settings_windows_kill_switch_on_dialog_simple_dark.png",
         "light": "test/golden/goldens/settings_windows_kill_switch_on_dialog_simple_light.png"
+      }
+    },
+    "NS26": {
+      "status": "built test/golden/goldens/settings_launch_off_toast_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_launch_off_toast_simple_dark.png",
+        "light": "test/golden/goldens/settings_launch_off_toast_simple_light.png"
+      }
+    },
+    "NS27": {
+      "status": "built test/golden/goldens/settings_kill_switch_focused_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_kill_switch_focused_simple_dark.png",
+        "light": "test/golden/goldens/settings_kill_switch_focused_simple_light.png"
       }
     },
     "NS28": {
