@@ -56,7 +56,6 @@ areas:
   - id: repo/plan
     what: The backlog and its cards, and the QA flows and checklists
     paths:
-      - BACKLOG.md
       - backlog/**
       - docs/qa/**
     tests: []
