@@ -17,6 +17,7 @@ areas:
   - id: data/app-update-check
     what: The daily check of the app's own release description, its notice and the state the window and About read
     paths:
+      - lib/data/net/download_file.dart
       - lib/data/updates/**
       - test/data/updates/**
     tests:

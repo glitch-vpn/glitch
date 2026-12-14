@@ -8,11 +8,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../net/address_policy.dart';
+import '../net/download_file.dart';
 import '../net/response_policy.dart';
 import '../net/routed_http_client.dart';
 import '../net/update_route.dart';
 import '../net/update_routes.dart';
-import 'chunked_sha256.dart';
 
 /// The most bytes a `.dat` may have: a file of exactly this many is kept, one
 /// byte more is refused.
@@ -37,9 +37,8 @@ final class GeoHttpBody extends GeoHttpResult {
   String toString() => 'GeoHttpBody(${bytes.length} bytes)';
 }
 
-/// The body of a `.dat` was streamed into [file] and hashed on the way, so no
-/// copy of it was ever held in memory. [bytes] and [sha256] describe the file as
-/// the address served it.
+/// The body of a `.dat` was streamed into [file] and hashed from disk. [bytes]
+/// and [sha256] describe the file as the address served it.
 final class GeoHttpDownloaded extends GeoHttpResult {
   const GeoHttpDownloaded({
     required this.file,
@@ -121,7 +120,7 @@ class GeoTransport {
   /// Streams the `.dat` into [destination], applying the stored validators as a
   /// conditional request so an unchanged file comes back [GeoHttpNotModified]
   /// with no body. A refused or failed transfer leaves [destination] deleted.
-  /// [onProgress] fires per chunk with the bytes read so far and the declared
+  /// [onProgress] reports the bytes read so far and the declared
   /// total, `-1` when the server omits `Content-Length`. [owner] is whose
   /// servers may carry the download if the route the user chose does not
   /// connect.
@@ -296,12 +295,7 @@ class GeoTransport {
           );
         }
 
-        final body = await _collect(
-          response,
-          maximumBytes,
-          total: declared,
-          onProgress: onProgress,
-        );
+        final body = await _collect(response, maximumBytes);
         return answered(
           GeoHttpBody(
             bytes: body,
@@ -329,12 +323,7 @@ class GeoTransport {
     await subscription.cancel();
   }
 
-  Future<Uint8List> _collect(
-    Stream<List<int>> body,
-    int maximumBytes, {
-    int total = -1,
-    void Function(int received, int total)? onProgress,
-  }) {
+  Future<Uint8List> _collect(Stream<List<int>> body, int maximumBytes) {
     final bytes = BytesBuilder(copy: false);
     final collected = Completer<Uint8List>();
     late final StreamSubscription<List<int>> chunks;
@@ -355,7 +344,6 @@ class GeoTransport {
         .listen(
           (chunk) {
             bytes.add(chunk);
-            onProgress?.call(bytes.length, total);
             if (bytes.length > maximumBytes) {
               fail(_GeoTooLarge(bytes.length), StackTrace.current);
             }
@@ -370,9 +358,8 @@ class GeoTransport {
     return collected.future.whenComplete(whole.cancel);
   }
 
-  /// Writes [body] to [destination] chunk by chunk, hashing as it goes, and
-  /// stops at the first byte past [maximumBytes]. A silence of [_stallTimeout]
-  /// or a transfer past [_totalTimeout] ends it.
+  /// Stops writing at the first byte past [maximumBytes]. A silence of
+  /// [_stallTimeout] or a transfer past [_totalTimeout] ends it.
   Future<({int bytes, String sha256})> _stream(
     Stream<List<int>> body,
     File destination,
@@ -380,7 +367,10 @@ class GeoTransport {
     int total = -1,
     void Function(int received, int total)? onProgress,
   }) async {
-    final hasher = ChunkedSha256();
+    final progress =
+        onProgress == null
+            ? null
+            : DownloadProgress((received) => onProgress(received, total));
     final file = await destination.open(mode: FileMode.write);
     final deadline = DateTime.now().add(_totalTimeout);
     var received = 0;
@@ -394,9 +384,8 @@ class GeoTransport {
         }
         received += chunk.length;
         if (received > maximumBytes) throw _GeoTooLarge(received);
-        hasher.add(chunk);
         await file.writeFrom(chunk);
-        onProgress?.call(received, total);
+        progress?.report(received);
       }
     } on Object {
       try {
@@ -407,7 +396,11 @@ class GeoTransport {
       rethrow;
     }
     await file.close();
-    return (bytes: received, sha256: hasher.close());
+    progress?.finish(received);
+    return (
+      bytes: received,
+      sha256: await hashDownloadedFile(destination.path),
+    );
   }
 
   TransportFailure _transportFailure(Object error) => switch (error) {

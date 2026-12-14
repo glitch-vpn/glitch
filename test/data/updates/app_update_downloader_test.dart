@@ -90,11 +90,16 @@ void main() {
       });
 
       final progress = <(int, int?)>[];
+      final reportedAt = <Duration>[];
+      final clock = Stopwatch()..start();
       final result = await downloadVerifiedApk(
         uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
         fileName: 'Glitch-1.4.0-arm64-v8a.apk',
         expectedSha256: expectedHash,
-        onProgress: (received, total) => progress.add((received, total)),
+        onProgress: (received, total) {
+          progress.add((received, total));
+          reportedAt.add(clock.elapsed);
+        },
         cancellation: DownloadCancellation(),
         cacheDirectory: tempDir,
         allowHttpForTesting: true,
@@ -106,6 +111,12 @@ void main() {
       expect(File(path).readAsBytesSync(), payload);
       expect(progress.first, (0, payload.length));
       expect(progress.last, (payload.length, payload.length));
+      for (var index = 2; index < reportedAt.length - 1; index++) {
+        expect(
+          reportedAt[index] - reportedAt[index - 1],
+          greaterThanOrEqualTo(const Duration(milliseconds: 90)),
+        );
+      }
     });
 
     test('deletes the file and fails on SHA-256 mismatch', () async {

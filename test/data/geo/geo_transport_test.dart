@@ -318,7 +318,7 @@ void main() {
         }
         await request.response.close();
       });
-      final slowDisk = _SlowDiskFile();
+      final slowDisk = _SlowDiskFile(File(p.join(scratch.path, 'slow.dat')));
 
       final result = await transport(
         maximumBytes: 16 * 1024,
@@ -328,6 +328,10 @@ void main() {
       expect(slowDisk.written, 8 * 1024);
       expect(slowDisk.mostWritesAtOnce, 1);
       expect(slowDisk.closed, isTrue);
+      expect(
+        (result as GeoHttpDownloaded).sha256,
+        sha256.convert(Uint8List(8 * 1024)).toString(),
+      );
     },
   );
 
@@ -427,12 +431,15 @@ void main() {
 
       final received = <int>[];
       final totals = <int>[];
+      final reportedAt = <Duration>[];
+      final clock = Stopwatch()..start();
       final result = await download(
         transport(),
         urlOf(server),
         onProgress: (r, t) {
           received.add(r);
           totals.add(t);
+          reportedAt.add(clock.elapsed);
         },
       );
 
@@ -441,6 +448,12 @@ void main() {
       expect(received.last, 30);
       for (var i = 1; i < received.length; i++) {
         expect(received[i], greaterThan(received[i - 1]));
+      }
+      for (var index = 1; index < reportedAt.length - 1; index++) {
+        expect(
+          reportedAt[index] - reportedAt[index - 1],
+          greaterThanOrEqualTo(const Duration(milliseconds: 90)),
+        );
       }
       expect(totals, everyElement(30));
     });
@@ -529,6 +542,9 @@ void main() {
 /// A destination whose writes take a while and which counts how many are open at
 /// once: a writer that does not wait for each one has several.
 class _SlowDiskFile implements File {
+  _SlowDiskFile(this._destination);
+
+  final File _destination;
   int written = 0;
   int mostWritesAtOnce = 0;
   bool closed = false;
@@ -536,22 +552,27 @@ class _SlowDiskFile implements File {
 
   @override
   Future<RandomAccessFile> open({FileMode mode = FileMode.read}) async =>
-      _SlowDisk(this);
+      _SlowDisk(this, await _destination.open(mode: mode));
 
   @override
-  Future<bool> exists() async => true;
+  String get path => _destination.path;
 
   @override
-  Future<FileSystemEntity> delete({bool recursive = false}) async => this;
+  Future<bool> exists() => _destination.exists();
+
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) =>
+      _destination.delete(recursive: recursive);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 class _SlowDisk implements RandomAccessFile {
-  _SlowDisk(this._file);
+  _SlowDisk(this._file, this._destination);
 
   final _SlowDiskFile _file;
+  final RandomAccessFile _destination;
 
   @override
   Future<RandomAccessFile> writeFrom(
@@ -564,13 +585,17 @@ class _SlowDisk implements RandomAccessFile {
       _file.mostWritesAtOnce = _file._open;
     }
     await Future<void>.delayed(const Duration(milliseconds: 20));
+    await _destination.writeFrom(buffer, start, end);
     _file.written += (end ?? buffer.length) - start;
     _file._open--;
     return this;
   }
 
   @override
-  Future<void> close() async => _file.closed = true;
+  Future<void> close() async {
+    await _destination.close();
+    _file.closed = true;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
