@@ -6,6 +6,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/shell/glitch_top_bar.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
@@ -69,9 +70,25 @@ void main() {
     WidgetTester tester,
     ThemeVariant variant, {
     required bool advanced,
+    bool header = false,
   }) => pumpScreen(
     tester,
-    framed(const SettingsScreen()),
+    framed(
+      header
+          ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GlitchTopBar(
+                mode:
+                    advanced
+                        ? ShellMode.desktopAdvanced
+                        : ShellMode.desktopSimple,
+              ),
+              const Expanded(child: SettingsScreen()),
+            ],
+          )
+          : const SettingsScreen(),
+    ),
     mode: advanced ? ShellMode.desktopAdvanced : ShellMode.desktopSimple,
     variant: variant,
     overrides: [
@@ -166,7 +183,7 @@ void main() {
     // Design golden: NS29 goldens/settings_windows_kill_switch_not_kept_simple
     testWidgets('not kept, simple, ${variant.key}', (tester) async {
       pinned = _Pinned(_off);
-      await pump(tester, variant.value, advanced: false);
+      await pump(tester, variant.value, advanced: false, header: true);
       await pumpFrames(tester);
       await openConnection(tester);
       GlitchToastMessenger.maybeOf(
@@ -203,7 +220,7 @@ void main() {
     // Design golden: NP42 goldens/settings_windows_kill_switch_not_kept_advanced
     testWidgets('not kept, advanced, ${variant.key}', (tester) async {
       pinned = _Pinned(_off);
-      await pump(tester, variant.value, advanced: true);
+      await pump(tester, variant.value, advanced: true, header: true);
       await pumpFrames(tester);
       await openConnection(tester);
       GlitchToastMessenger.maybeOf(
