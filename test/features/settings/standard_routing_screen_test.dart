@@ -176,7 +176,7 @@ void main() {
       final initial = projection('North');
       for (final entry in initial.listed) {
         expect(
-          initial.overriddenProvider(entry),
+          initial.overrides[StandardProjection.overrideKeyOf(entry)],
           _scannedOverride(initial, entry),
           reason: entry.value,
         );
