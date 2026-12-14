@@ -83,8 +83,15 @@ Headless agy refuses any command its user settings do not allow, and a refusal e
 may run, one per call: a compound command (`;`, `&&`, a pipe) matches no rule, and a command holding `<`, `>`, `$` or a
 backtick is refused too — inside quotes as well, so a `go test -run "A|B"` that joins two tests ends the run; the brief
 asks for one test name per `-run`. The git rules match the subcommand right after `git`, so `git -C <path> diff` is refused while `git diff` in the working directory passes; a reviewer of another repository's branch gets the diff written to a file in its scratch folder and reads it with its file tools (8 Dec 2026). Dart is full of `<` and `>`, so the brief tells the agent to search code with its own file
-tools, never `git grep` or a shell search. A commit message goes with `-m` flags, since agy writes only inside the
-directories its settings name.
+tools, never `git grep` or a shell search. «Its own file tools» is not enough: on 14 Dec 2026 a Claude and then a
+Gemini builder each reached for a PowerShell search within a minute and ended with nothing done. Name agy's tools in
+the brief — `grep_search`, `find_by_name`, `list_dir` and `view_file` — and say `run_command` is for the listed
+commands only, one alone per call. A Claude model in agy has no `grep_search`: it searches with `git grep` in the
+working directory, which agy allows, so a brief for one names that instead. A commit message goes with `-m` flags, since agy writes only inside the
+directories its settings name — and with none of `<`, `>`, `$` or a backtick in it, so code names go plain and the
+`Co-Authored-By` line goes without its angle brackets (`-m "Co-Authored-By: Claude Opus 5.5 noreply@anthropic.com"`),
+which the coordinator restores with an `--exec` rebase before pushing; a builder told to end with the line as written
+has its commit refused and the run ends uncommitted (14 Dec 2026).
 
 ## Cursor
 
