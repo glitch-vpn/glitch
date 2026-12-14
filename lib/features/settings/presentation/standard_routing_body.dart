@@ -317,7 +317,8 @@ class _EntryRow extends ConsumerWidget {
       ),
       _ => entry.value,
     };
-    final overridden = projection.overriddenProvider(entry);
+    final overridden =
+        projection.overrides[StandardProjection.overrideKeyOf(entry)];
 
     final Widget? status = switch (entry) {
       StandardEntry(geoFileMissing: true) => _StatusText(

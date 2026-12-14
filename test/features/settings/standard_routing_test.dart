@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/sources/rule_values.dart';
 import 'package:glitch/features/settings/application/add_rule_flow.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 
@@ -211,6 +212,178 @@ void main() {
     expect(standard.overriddenProvider(standard.listed.single), 'ACME');
   });
 
+  test(
+    'an override read from the map matches a scan of 5000 provider rules',
+    () {
+      const filler = 4997;
+      final groups = [
+        ruleGroupWithRules(
+          rules: [
+            routingRule(
+              1,
+              RuleKind.domain,
+              'first.example',
+              RuleOutcome.direct,
+            ),
+            routingRule(2, RuleKind.domain, 'same.example', RuleOutcome.direct),
+            routingRule(
+              3,
+              RuleKind.domain,
+              'later.example',
+              RuleOutcome.direct,
+            ),
+            routingRule(
+              4,
+              RuleKind.domain,
+              'only-disabled.example',
+              RuleOutcome.direct,
+            ),
+            routingRule(5, RuleKind.geoip, 'tr', RuleOutcome.direct),
+            routingRule(6, RuleKind.geosite, 'tr', RuleOutcome.direct),
+            routingRule(
+              7,
+              RuleKind.domain,
+              'blocked.example',
+              RuleOutcome.reject,
+            ),
+            for (var index = 0; index < 24; index++)
+              routingRule(
+                100 + index,
+                RuleKind.domain,
+                'user$index.example',
+                RuleOutcome.direct,
+              ),
+          ],
+        ),
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          providerId: 2,
+          name: 'North',
+          position: 1,
+          rules: [
+            routingRule(
+              1000,
+              RuleKind.domain,
+              'first.example',
+              RuleOutcome.proxy,
+              groupId: 2,
+            ),
+            routingRule(
+              1001,
+              RuleKind.domain,
+              'same.example',
+              RuleOutcome.direct,
+              groupId: 2,
+            ),
+            routingRule(
+              1002,
+              RuleKind.domain,
+              'later.example',
+              RuleOutcome.direct,
+              groupId: 2,
+            ),
+            for (var index = 0; index < filler; index++)
+              routingRule(
+                2000 + index,
+                RuleKind.domain,
+                'p$index.example',
+                RuleOutcome.proxy,
+                groupId: 2,
+              ),
+          ],
+        ),
+        ruleGroupWithRules(
+          id: 3,
+          provider: true,
+          providerId: 3,
+          name: 'South',
+          position: 2,
+          rules: [
+            routingRule(
+              8000,
+              RuleKind.domain,
+              'first.example',
+              RuleOutcome.reject,
+              groupId: 3,
+            ),
+            routingRule(
+              8001,
+              RuleKind.domain,
+              'later.example',
+              RuleOutcome.proxy,
+              groupId: 3,
+            ),
+            routingRule(
+              8002,
+              RuleKind.geosite,
+              'tr',
+              RuleOutcome.proxy,
+              groupId: 3,
+            ),
+            routingRule(
+              8003,
+              RuleKind.domain,
+              'blocked.example',
+              RuleOutcome.direct,
+              groupId: 3,
+            ),
+          ],
+        ),
+        ruleGroupWithRules(
+          id: 4,
+          provider: true,
+          providerId: 4,
+          name: 'Off',
+          position: 3,
+          enabled: false,
+          rules: [
+            routingRule(
+              9000,
+              RuleKind.domain,
+              'only-disabled.example',
+              RuleOutcome.proxy,
+              groupId: 4,
+            ),
+          ],
+        ),
+      ];
+      final standard = StandardProjection.read(
+        groups: groups,
+        mode: CatchAll.proxyAll,
+        appKind: RuleKind.app,
+      );
+
+      String? of(String value, StandardEntryKind kind) =>
+          standard.overriddenProvider(standard.holding(kind, value)!);
+
+      expect(of('first.example', StandardEntryKind.site), 'North');
+      expect(of('same.example', StandardEntryKind.site), isNull);
+      expect(of('later.example', StandardEntryKind.site), 'South');
+      expect(of('only-disabled.example', StandardEntryKind.site), isNull);
+      expect(of('tr', StandardEntryKind.country), 'South');
+      expect(of('blocked.example', StandardEntryKind.site), 'South');
+      for (final entry in [...standard.listed, ...standard.blocked]) {
+        expect(
+          standard.overriddenProvider(entry),
+          _scannedOverride(standard, entry),
+          reason: entry.value,
+        );
+      }
+
+      final providerFirst = StandardProjection.read(
+        groups: [groups[1], groups[0], groups[2]],
+        mode: CatchAll.proxyAll,
+        appKind: RuleKind.app,
+      );
+      expect(providerFirst.priority, StandardPriority.provider);
+      expect(
+        providerFirst.overriddenProvider(providerFirst.listed.first),
+        isNull,
+      );
+    },
+  );
+
   group('what the wizard reads', () {
     test('a site is its host', () {
       expect(readSite('https://www.Sberbank.ru/path?q=1'), 'sberbank.ru');
@@ -235,4 +408,28 @@ void main() {
       expect(countryChoices('ru').where((code) => code == 'ru'), hasLength(1));
     });
   });
+}
+
+/// The scan each row used to run: every rule of every enabled provider, the
+/// first opposite outcome winning.
+String? _scannedOverride(StandardProjection standard, StandardEntry entry) {
+  if (standard.priority != StandardPriority.mine) return null;
+  final keys = {
+    for (final (kind, value) in rulesOfEntry(
+      entry.kind,
+      entry.value,
+      standard.appKind,
+    ))
+      matcherKey(kind, value),
+  };
+  for (final provider in standard.providers) {
+    if (!provider.group.enabled) continue;
+    for (final rule in provider.rules) {
+      if (rule.outcome != entry.outcome &&
+          keys.contains(matcherKey(rule.kind, rule.value))) {
+        return provider.label;
+      }
+    }
+  }
+  return null;
 }
