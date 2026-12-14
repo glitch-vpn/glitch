@@ -58,8 +58,8 @@ labels[164] = 'What arrived cannot replace the server — three servers in one t
 labels[167] = 'The Auto tile, a long left-out section opened (312 servers on a big subscription) — D-pad: ↓ from Auto onto the section\'s line: the shelf folds into its strip, the line stands at the top of the list area with the ring whole, 8 under it as over it (K32), the first rows under that. The rows only show a server and take no focus. OK folds the section; ↓ pages the rows (TV168); ↑ — Auto; ← — the mascot; Back — the shelf on Auto.';
 labels[168] = 'Paged down twice — chosen: the section\'s line stays pinned at the top of the list area and keeps the ring, 8 under it as over it, and the rows two pages on scroll under that room into the area\'s fade, so no row reaches the ring, and the count stays named over them. Each ↓ moves the rows on by the area\'s height less one row, ↑ back; at the end the bottom fade gives way (as TV75), at the start the top fade goes. OK folds the section and the list returns to its start. Why: K32 asks that the ring always shows, the rows act on nothing, and a page per press crosses 312 rows in about 50 presses. Rejected: the line scrolling away with the rows (the focus would sit on a line off screen, with no ring), and TV169.';
 labels[169] = 'Rejected (the person chose TV168, 2026-12-14). The alternative to TV168 — no pinned line: every left-out row is a D-pad stop with the ring, 8 between rows as K32\'s lists, and the line scrolls away with the rest; ↓ walks a row at a time, here on Bosphorus Ankara. Against it: OK on a row does nothing (a stop that acts on nothing), 312 rows take 312 presses or a held key, and a page of rows shows fewer servers for the gaps the ring needs. For it: one rule for every list on the TV, and a long name could run its marquee (K32) under the focus.';
-status.TV167 = 'proposal B-0703';
-status.TV168 = 'proposal B-0703';
+status.TV167 = 'approved 2026-12-14 #63';
+status.TV168 = 'approved 2026-12-14 #63';
 status.TV169 = 'proposal B-0703';
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
