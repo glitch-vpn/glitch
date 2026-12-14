@@ -210,6 +210,11 @@ class _HeadDelegate extends SliverPersistentHeaderDelegate {
 /// The servers, each country under its head. The list scrolls under a pinned
 /// head, so the country in view is always named at the top.
 class CountryServerList extends StatelessWidget {
+  // The slivers are keyed, so a [leading] sliver that comes or goes does not
+  // hand the countries' state to its neighbour.
+  static const _leadingExtentKey = ValueKey('leadingExtent');
+  static const _countriesKey = ValueKey('countries');
+
   const CountryServerList({
     required this.layout,
     required this.controller,
@@ -220,7 +225,7 @@ class CountryServerList extends StatelessWidget {
     this.leading = const [],
     this.trailing = const [],
     this.physics,
-    this.countriesKey,
+    this.onLeadingExtent,
     this.keysReachEveryRow = false,
     super.key,
   });
@@ -254,21 +259,13 @@ class CountryServerList extends StatelessWidget {
   /// television's list takes its D-pad from the page and leaves this off.
   final bool keysReachEveryRow;
 
-  /// Marks where the first head begins, so a page that scrolls by
-  /// [CountryListLayout]'s offsets can add what [leading] takes
-  /// ([leadingExtent]).
-  final GlobalKey? countriesKey;
+  /// Told how far the scroll runs before the heads begin, which is what
+  /// [leading] takes, at every layout: a page that scrolls by
+  /// [CountryListLayout]'s offsets adds it. Called while the list is laid out,
+  /// so it records the number and starts nothing.
+  final ValueChanged<double>? onLeadingExtent;
 
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
-
-  /// How far the scroll runs before the heads begin: what [leading] takes, as
-  /// laid out last. Zero where the list has not been laid out.
-  static double leadingExtent(GlobalKey countriesKey) {
-    final render = countriesKey.currentContext?.findRenderObject();
-    return render is RenderSliver && render.attached
-        ? render.constraints.precedingScrollExtent
-        : 0;
-  }
 
   /// A country's rows, but for the list's very last, which carries no gap and
   /// stands apart.
@@ -304,8 +301,10 @@ class CountryServerList extends StatelessWidget {
       physics: physics,
       slivers: [
         ...leading,
+        if (onLeadingExtent case final report?)
+          _LeadingExtentSliver(key: _leadingExtentKey, onExtent: report),
         SliverPadding(
-          key: countriesKey,
+          key: _countriesKey,
           padding: EdgeInsets.fromLTRB(
             room + sideInset,
             room,
@@ -341,5 +340,33 @@ class CountryServerList extends StatelessWidget {
         ...trailing,
       ],
     );
+  }
+}
+
+class _LeadingExtentSliver extends LeafRenderObjectWidget {
+  const _LeadingExtentSliver({required this.onExtent, super.key});
+
+  final ValueChanged<double> onExtent;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderLeadingExtent(onExtent);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderLeadingExtent renderObject,
+  ) => renderObject.onExtent = onExtent;
+}
+
+class _RenderLeadingExtent extends RenderSliver {
+  _RenderLeadingExtent(this.onExtent);
+
+  ValueChanged<double> onExtent;
+
+  @override
+  void performLayout() {
+    geometry = SliverGeometry.zero;
+    onExtent(constraints.precedingScrollExtent);
   }
 }
