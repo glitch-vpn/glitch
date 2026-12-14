@@ -17,14 +17,18 @@ import '../../support/tv_harness.dart';
 
 Widget _line({FakeRemoteControls? fake, bool tv = false, List<String>? keys}) =>
     Scaffold(
-      body: LeftOutLine(
-        servers: [hysteriaServer(3, 'Hy1', providerId: 2)],
-        remote: tv ? const TvRemoteControls() : fake,
-        focusNode: tv ? FocusNode(debugLabel: 'left out') : null,
-        onKeyEvent: (event) {
-          keys?.add(event.logicalKey.keyLabel);
-          return KeyEventResult.ignored;
-        },
+      body: CustomScrollView(
+        slivers: [
+          LeftOutSliver(
+            servers: [hysteriaServer(3, 'Hy1', providerId: 2)],
+            remote: tv ? const TvRemoteControls() : fake,
+            focusNode: tv ? FocusNode(debugLabel: 'left out') : null,
+            onKeyEvent: (event) {
+              keys?.add(event.logicalKey.keyLabel);
+              return KeyEventResult.ignored;
+            },
+          ),
+        ],
       ),
     );
 

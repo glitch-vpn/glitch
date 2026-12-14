@@ -110,6 +110,22 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// [rankedMembers] kept until the members, the query or the held order change.
   final _keptRanked = <GroupKey, _KeptRanked>{};
 
+  /// The lines of the body, kept until the rows they draw change.
+  List<_BodyLine>? _keptLines;
+  List<Object?>? _lineStamp;
+
+  /// Sections whose left-out servers are open. The line widget unmounts when
+  /// its row leaves the cache, so the open section lives here.
+  bool _autoLeftOutOpen = false;
+  final _openGroups = <GroupKey>{};
+
+  void _toggleAutoLeftOut() =>
+      setState(() => _autoLeftOutOpen = !_autoLeftOutOpen);
+
+  void _toggleGroupLeftOut(GroupKey key) => setState(() {
+    if (!_openGroups.add(key)) _openGroups.remove(key);
+  });
+
   /// With no members left the head is inert and cannot be unfolded, so a fold
   /// is not taken then.
   void _toggleBuiltIn(ServerGroup group) => setState(() {
@@ -212,6 +228,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
   List<_BodyLine> _bodyLines({
     required List<ServerGroup> groups,
     required Map<GroupKey, List<GroupMember>> membersOf,
+    required Map<GroupKey, List<SavedServer>> leftOutByGroup,
+    required GlitchMetrics metrics,
     required List<String> words,
     required bool searching,
     required List<SavedServer> servers,
@@ -219,18 +237,71 @@ class _ServersTableState extends ConsumerState<ServersTable>
     required List<SavedServer> leftOut,
     required Map<int, SubscriptionWithProvider> subscriptions,
   }) {
+    final showAuto = !searching && servers.length > 1;
+    final showAutoLeftOut = showAuto && selectedAll && leftOut.isNotEmpty;
+    final stamp = <Object?>[
+      showAuto,
+      showAutoLeftOut,
+      _autoLeftOutOpen,
+      selectedAll,
+      leftOut,
+      subscriptions,
+      _query,
+      _renamingServerId,
+      _renamingProviderId,
+      _favouritesFolded,
+      _openGroups.length,
+      metrics.scale,
+      metrics.density,
+      heldServerOrder,
+      for (final group in groups)
+        if (_showsGroup(group, words)) ...[
+          group,
+          membersOf[group.key],
+          leftOutByGroup[group.key],
+          _openGroups.contains(group.key),
+        ],
+    ];
+    final kept = _keptLines;
+    final previous = _lineStamp;
+    if (kept != null &&
+        previous != null &&
+        previous.length == stamp.length &&
+        _sameStamp(previous, stamp)) {
+      return kept;
+    }
+
     final lines = <_BodyLine>[];
-    if (!searching && servers.length > 1) {
+    final rowExtent = metrics.control;
+    final leftOutExtent = LeftOutLine.height * metrics.scale;
+    if (showAuto) {
+      final autoExtent =
+          rowExtent +
+          (selectedAll ? metrics.spacing2xs : 0) +
+          (showAutoLeftOut ? leftOutExtent : 0) +
+          (_autoLeftOutOpen && showAutoLeftOut ? 0 : metrics.spacingXs);
       lines.add(
-        _BodyLine(const ValueKey('auto'), (context) {
+        _BodyLine(const ValueKey('auto'), autoExtent, (context) {
           return _AutoBlock(
             servers: servers,
             selected: selectedAll,
             leftOut: leftOut,
+            expanded: _autoLeftOutOpen,
+            onToggleLeftOut: _toggleAutoLeftOut,
+            padBottom: !(_autoLeftOutOpen && showAutoLeftOut),
             onTap: () => _pick((controller) => controller.selectAllProviders()),
           );
         }),
       );
+      if (_autoLeftOutOpen && showAutoLeftOut) {
+        _addLeftOutRows(
+          lines,
+          leftOut,
+          extent: leftOutExtent,
+          padLast: metrics.spacingXs,
+          keyOf: (server) => ValueKey(('auto-left-out', server.id)),
+        );
+      }
     }
     for (final group in groups) {
       if (!_showsGroup(group, words)) continue;
@@ -240,14 +311,25 @@ class _ServersTableState extends ConsumerState<ServersTable>
       final ranked =
           folded ? const <GroupMember>[] : _rankedOf(group.key, members);
       final provider = group.provider;
+      final groupLeftOut = leftOutByGroup[group.key] ?? const <SavedServer>[];
+      final leftOutOpen =
+          groupLeftOut.isNotEmpty && _openGroups.contains(group.key);
+      final headerLast = ranked.isEmpty && !leftOutOpen;
+      final headerExtent =
+          metrics.listRow +
+          (groupLeftOut.isNotEmpty ? leftOutExtent : 0) +
+          (headerLast ? metrics.spacingXs : 0);
       lines.add(
-        _BodyLine(ValueKey(('head', group.key)), (context) {
+        _BodyLine(ValueKey(('head', group.key)), headerExtent, (context) {
           return _GroupTable(
             group: group,
             members: members,
+            leftOut: groupLeftOut,
+            expanded: leftOutOpen,
+            onToggleLeftOut: () => _toggleGroupLeftOut(group.key),
             subscriptions: subscriptions,
             folded: folded,
-            padBottom: ranked.isEmpty,
+            padBottom: headerLast,
             renamingProvider:
                 provider != null && _renamingProviderId == provider.id,
             onToggle:
@@ -272,54 +354,102 @@ class _ServersTableState extends ConsumerState<ServersTable>
           );
         }),
       );
+      if (leftOutOpen) {
+        _addLeftOutRows(
+          lines,
+          groupLeftOut,
+          extent: leftOutExtent,
+          padLast: ranked.isEmpty ? metrics.spacingXs : 0,
+          keyOf: (server) => ValueKey(('left-out', group.key, server.id)),
+        );
+      }
       for (var index = 0; index < ranked.length; index++) {
         final member = ranked[index];
         final last = index == ranked.length - 1;
         lines.add(
-          _BodyLine(ValueKey((group.key, member.server.id)), (context) {
-            final row = _ServerRow(
-              server: member.server,
-              group: group.key,
-              owner: member.owner,
-              subscription: subscriptions[member.owner.id],
-              providerName:
-                  group.kind.namesOwnerOnRows
-                      ? providerDisplayName(context.t, member.owner)
-                      : null,
-              renamingServerId: _renamingServerId,
-              onPickServer:
-                  (id) => _pick(
-                    (controller) => controller.selectServer(
-                      id,
-                      pickedFrom: pickedFromOf(group.key),
+          _BodyLine(
+            ValueKey((group.key, member.server.id)),
+            rowExtent + (last ? metrics.spacingXs : 0),
+            (context) {
+              final row = _ServerRow(
+                server: member.server,
+                group: group.key,
+                owner: member.owner,
+                subscription: subscriptions[member.owner.id],
+                providerName:
+                    group.kind.namesOwnerOnRows
+                        ? providerDisplayName(context.t, member.owner)
+                        : null,
+                renamingServerId: _renamingServerId,
+                onPickServer:
+                    (id) => _pick(
+                      (controller) => controller.selectServer(
+                        id,
+                        pickedFrom: pickedFromOf(group.key),
+                      ),
                     ),
-                  ),
-              onStartRenameServer:
-                  (id) => setState(() => _renamingServerId = id),
-              onRenameServer: _renameServer,
-              onCancelRename: _stopRenaming,
-              onUnmarking:
-                  member.isReference
-                      ? () => setState(
-                        () => _unmarkedIds
-                            .putIfAbsent(group.key, () => {})
-                            .add(member.server.id),
-                      )
-                      : null,
-              heldUnstarred: member.heldUnstarred,
-            );
-            if (!last) return row;
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: context.tokens.metrics.spacingXs,
-              ),
-              child: row,
-            );
-          }),
+                onStartRenameServer:
+                    (id) => setState(() => _renamingServerId = id),
+                onRenameServer: _renameServer,
+                onCancelRename: _stopRenaming,
+                onUnmarking:
+                    member.isReference
+                        ? () => setState(
+                          () => _unmarkedIds
+                              .putIfAbsent(group.key, () => {})
+                              .add(member.server.id),
+                        )
+                        : null,
+                heldUnstarred: member.heldUnstarred,
+              );
+              if (!last) return row;
+              return Padding(
+                padding: EdgeInsets.only(
+                  bottom: context.tokens.metrics.spacingXs,
+                ),
+                child: row,
+              );
+            },
+          ),
         );
       }
     }
+    _keptLines = lines;
+    _lineStamp = stamp;
     return lines;
+  }
+
+  bool _sameStamp(List<Object?> previous, List<Object?> stamp) {
+    for (var index = 0; index < stamp.length; index++) {
+      final kept = previous[index];
+      final next = stamp[index];
+      if (!identical(kept, next) && kept != next) return false;
+    }
+    return true;
+  }
+
+  void _addLeftOutRows(
+    List<_BodyLine> lines,
+    List<SavedServer> servers, {
+    required double extent,
+    required double padLast,
+    required LocalKey Function(SavedServer server) keyOf,
+  }) {
+    for (var index = 0; index < servers.length; index++) {
+      final server = servers[index];
+      final last = index == servers.length - 1;
+      final pad = last ? padLast : 0.0;
+      lines.add(
+        _BodyLine(keyOf(server), extent + pad, (context) {
+          final row = LeftOutServerRow(
+            server: server,
+            placement: LeftOutPlacement.table,
+          );
+          if (pad == 0) return row;
+          return Padding(padding: EdgeInsets.only(bottom: pad), child: row);
+        }),
+      );
+    }
   }
 
   @override
@@ -363,12 +493,18 @@ class _ServersTableState extends ConsumerState<ServersTable>
         selectedAll
             ? ref.watch(autoLeftOutProvider).servers
             : const <SavedServer>[];
+    final leftOutByGroup = {
+      for (final group in groups)
+        group.key: ref.watch(groupAutoLeftOutProvider(group.key)).servers,
+    };
     final lines =
         serverCount == 0
             ? const <_BodyLine>[]
             : _bodyLines(
               groups: groups,
               membersOf: membersOf,
+              leftOutByGroup: leftOutByGroup,
+              metrics: metrics,
               words: words,
               searching: searching,
               servers: servers,
@@ -443,6 +579,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                               sliver: GlitchLazySliver(
                                 itemCount: lines.length,
                                 gap: 0,
+                                itemExtentAt: (index) => lines[index].extent,
                                 wrapsBeforeRows: false,
                                 itemKey: (index) => lines[index].key,
                                 itemBuilder:
@@ -512,6 +649,9 @@ class _GroupTable extends ConsumerWidget {
   const _GroupTable({
     required this.group,
     required this.members,
+    required this.leftOut,
+    required this.expanded,
+    required this.onToggleLeftOut,
     required this.subscriptions,
     required this.folded,
     required this.padBottom,
@@ -527,6 +667,9 @@ class _GroupTable extends ConsumerWidget {
 
   /// The group's members and the servers unstarred in this list.
   final List<GroupMember> members;
+  final List<SavedServer> leftOut;
+  final bool expanded;
+  final VoidCallback onToggleLeftOut;
   final Map<int, SubscriptionWithProvider> subscriptions;
   final bool folded;
 
@@ -626,7 +769,9 @@ class _GroupTable extends ConsumerWidget {
             onPickBalancer: group.servers.length > 1 ? onPickBalancer : null,
           ),
           LeftOutLine(
-            servers: ref.watch(groupAutoLeftOutProvider(group.key)).servers,
+            servers: leftOut,
+            expanded: expanded,
+            onToggle: onToggleLeftOut,
             placement: LeftOutPlacement.table,
           ),
         ],
@@ -921,26 +1066,37 @@ class _AutoBlock extends StatelessWidget {
     required this.servers,
     required this.selected,
     required this.leftOut,
+    required this.expanded,
+    required this.onToggleLeftOut,
+    required this.padBottom,
     required this.onTap,
   });
 
   final List<SavedServer> servers;
   final bool selected;
   final List<SavedServer> leftOut;
+  final bool expanded;
+  final VoidCallback onToggleLeftOut;
+  final bool padBottom;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
     return Padding(
-      padding: EdgeInsets.only(bottom: metrics.spacingXs),
+      padding: EdgeInsets.only(bottom: padBottom ? metrics.spacingXs : 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: metrics.spacing2xs,
         children: [
           _AutoLine(servers: servers, selected: selected, onTap: onTap),
           if (selected)
-            LeftOutLine(servers: leftOut, placement: LeftOutPlacement.table),
+            LeftOutLine(
+              servers: leftOut,
+              expanded: expanded,
+              onToggle: onToggleLeftOut,
+              placement: LeftOutPlacement.table,
+            ),
         ],
       ),
     );
@@ -1254,9 +1410,10 @@ class _TableLine extends StatelessWidget {
 }
 
 class _BodyLine {
-  const _BodyLine(this.key, this.build);
+  const _BodyLine(this.key, this.extent, this.build);
 
   final LocalKey key;
+  final double extent;
   final Widget Function(BuildContext context) build;
 }
 

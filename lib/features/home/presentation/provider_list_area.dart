@@ -58,11 +58,12 @@ class ProviderListArea extends ConsumerWidget {
     if (id == autoTileId) {
       return _PullToRefresh(
         onRefresh: handlers.refreshEverySubscription,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
-            room,
+        child: CustomScrollView(
+          controller: handlers.listScroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            LeftOutSliver(servers: ref.watch(autoLeftOutProvider).servers),
+            SliverToBoxAdapter(child: room),
           ],
         ),
       );
@@ -128,7 +129,7 @@ class ProviderListArea extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.listGap,
       children: [
-        if (leftOut.isNotEmpty) LeftOutLine(servers: leftOut),
+        if (leftOut.isNotEmpty) LeftOutBlock(servers: leftOut),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -183,7 +184,7 @@ class _PullToRefresh extends StatelessWidget {
     return GlitchRefreshIndicator(
       onRefresh: onRefresh,
       child:
-          child is CountryServerList
+          child is CountryServerList || child is ScrollView
               ? child
               : LayoutBuilder(
                 builder:

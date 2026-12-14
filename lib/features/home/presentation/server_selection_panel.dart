@@ -323,10 +323,11 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
         SliverPadding(
           padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
           sliver:
-              providers == null
-                  ? GlitchLazySliver(
+              providers ??
+                  GlitchLazySliver(
                     itemCount: found.length,
                     gap: tokens.metrics.listGap,
+                    itemExtent: tokens.metrics.listRowTall,
                     itemKey: (index) => ValueKey(found[index].server.id),
                     itemBuilder: (context, index) {
                       final (:group, :server) = found[index];
@@ -341,8 +342,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                         onPicked: widget.onPicked,
                       );
                     },
-                  )
-                  : SliverToBoxAdapter(child: providers),
+                  ),
         ),
       ],
     );
@@ -363,78 +363,98 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final favourites = groupIn(loaded, GroupKey.favourites)!;
     final servers = allServers(loaded);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.listGap,
-      children: [
-        if (servers.length > 1)
-          _AutoRow(
-            pingMilliseconds: bestPingOf(servers),
-            leadWidth: ChoiceRow.trailingSlot,
-            selected: home.selectedAllProviders,
-            leftOut: ref.watch(autoLeftOutProvider).servers,
-            onTap:
-                () => _pick(
-                  context,
-                  ref,
-                  widget.onPicked,
-                  (controller) => controller.selectAllProviders(),
-                ),
-          ),
-        FavouritesChoiceRow(
-          title: translations.serverSelection.favourites,
-          caption:
-              favourites.members.isEmpty
-                  ? translations.serverSelection.noFavourites
-                  : translations.serverSelection.serverCount(
-                    n: favourites.members.length,
+    final leftOut = ref.watch(autoLeftOutProvider).servers;
+    final showAuto = servers.length > 1;
+    final showLeftOut =
+        showAuto && home.selectedAllProviders && leftOut.isNotEmpty;
+    return SliverMainAxisGroup(
+      slivers: [
+        if (showAuto)
+          SliverToBoxAdapter(
+            child: _AutoRow(
+              pingMilliseconds: bestPingOf(servers),
+              leadWidth: ChoiceRow.trailingSlot,
+              selected: home.selectedAllProviders,
+              onTap:
+                  () => _pick(
+                    context,
+                    ref,
+                    widget.onPicked,
+                    (controller) => controller.selectAllProviders(),
                   ),
-          pingMilliseconds: bestPingOf(favourites.servers),
-          selected: home.choiceIsIn(favourites),
-          onTap:
-              favourites.members.isEmpty
-                  ? null
-                  : () => widget.onOpen((
-                    key: favourites.key,
-                    name: serverGroupTitle(translations, favourites),
-                  )),
-        ),
-        for (final group in providerGroups)
-          if (group.provider case final provider?)
-            _ProviderRow(
-              group: group,
-              provider: provider,
-              subscription: subscriptions[provider.id],
-              now: widget.now,
-              selected: home.choiceIsIn(group),
-              renaming: _renamingProviderId == provider.id,
-              onOpen: widget.onOpen,
-              onDetails: widget.onDetails,
-              onSendToTv:
-                  (name) => widget.onSendToTv(
-                    subscriptionSendChoice(
-                      ref.read(subscriptionRepositoryProvider),
-                      provider.id,
-                      name,
-                    ),
-                  ),
-              onRename: () => _rename(provider.id),
-              onRenamed: (name) => _commitRename(provider.id, name),
-              onRenameCancelled: () => _rename(null),
-              onDelete: (name) => deleteProvider(context, ref, provider, name),
             ),
+          ),
+        if (showLeftOut)
+          SliverPadding(
+            padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
+            sliver: LeftOutSliver(servers: leftOut),
+          ),
+        SliverPadding(
+          padding: EdgeInsets.only(top: showAuto ? tokens.metrics.listGap : 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: tokens.metrics.listGap,
+              children: [
+                FavouritesChoiceRow(
+                  title: translations.serverSelection.favourites,
+                  caption:
+                      favourites.members.isEmpty
+                          ? translations.serverSelection.noFavourites
+                          : translations.serverSelection.serverCount(
+                            n: favourites.members.length,
+                          ),
+                  pingMilliseconds: bestPingOf(favourites.servers),
+                  selected: home.choiceIsIn(favourites),
+                  onTap:
+                      favourites.members.isEmpty
+                          ? null
+                          : () => widget.onOpen((
+                            key: favourites.key,
+                            name: serverGroupTitle(translations, favourites),
+                          )),
+                ),
+                for (final group in providerGroups)
+                  if (group.provider case final provider?)
+                    _ProviderRow(
+                      group: group,
+                      provider: provider,
+                      subscription: subscriptions[provider.id],
+                      now: widget.now,
+                      selected: home.choiceIsIn(group),
+                      renaming: _renamingProviderId == provider.id,
+                      onOpen: widget.onOpen,
+                      onDetails: widget.onDetails,
+                      onSendToTv:
+                          (name) => widget.onSendToTv(
+                            subscriptionSendChoice(
+                              ref.read(subscriptionRepositoryProvider),
+                              provider.id,
+                              name,
+                            ),
+                          ),
+                      onRename: () => _rename(provider.id),
+                      onRenamed: (name) => _commitRename(provider.id, name),
+                      onRenameCancelled: () => _rename(null),
+                      onDelete:
+                          (name) =>
+                              deleteProvider(context, ref, provider, name),
+                    ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-/// K10 and K11's Auto row of a pool, and under it, while the pool is the choice,
-/// the line naming what its engine leaves out.
+/// K10 and K11's Auto row of a pool. The servers its engine leaves out follow
+/// it as their own sliver.
 class _AutoRow extends StatelessWidget {
   const _AutoRow({
     required this.pingMilliseconds,
     required this.selected,
-    required this.leftOut,
     required this.onTap,
     this.leadWidth = CountryFlag.rowWidth,
     this.trailingWidth,
@@ -442,26 +462,18 @@ class _AutoRow extends StatelessWidget {
 
   final int? pingMilliseconds;
   final bool selected;
-  final List<SavedServer> leftOut;
   final VoidCallback onTap;
   final double leadWidth;
   final double? trailingWidth;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: context.tokens.metrics.spacing2xs,
-    children: [
-      AutoChoiceRow(
-        title: context.t.serverSelection.auto.title,
-        pingMilliseconds: pingMilliseconds,
-        leadWidth: leadWidth,
-        trailingWidth: trailingWidth,
-        selected: selected,
-        onTap: onTap,
-      ),
-      if (selected && leftOut.isNotEmpty) LeftOutLine(servers: leftOut),
-    ],
+  Widget build(BuildContext context) => AutoChoiceRow(
+    title: context.t.serverSelection.auto.title,
+    pingMilliseconds: pingMilliseconds,
+    leadWidth: leadWidth,
+    trailingWidth: trailingWidth,
+    selected: selected,
+    onTap: onTap,
   );
 }
 
@@ -595,6 +607,10 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     final ranked = rankedMembers(group.key, members, _query);
     final autoSelected = home.selectedGroupAuto == group.key;
     final showAuto = !searching && group.servers.length > 1;
+    final autoLeftOut =
+        showAuto && autoSelected
+            ? ref.watch(groupAutoLeftOutProvider(group.key)).servers
+            : const <SavedServer>[];
     final head =
         !group.kind.hasSubscription
             ? ServerListHead(
@@ -644,7 +660,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
           padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
           sliver: SliverMainAxisGroup(
             slivers: [
-              if (showAuto)
+              if (showAuto) ...[
                 SliverToBoxAdapter(
                   child: _AutoRow(
                     pingMilliseconds: bestPingOf(group.servers),
@@ -656,8 +672,6 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                             )
                             : null,
                     selected: autoSelected,
-                    leftOut:
-                        ref.watch(groupAutoLeftOutProvider(group.key)).servers,
                     onTap:
                         () => _pick(
                           context,
@@ -667,6 +681,12 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                         ),
                   ),
                 ),
+                if (autoLeftOut.isNotEmpty)
+                  SliverPadding(
+                    padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
+                    sliver: LeftOutSliver(servers: autoLeftOut),
+                  ),
+              ],
               SliverPadding(
                 padding: EdgeInsets.only(
                   top: showAuto ? tokens.metrics.listGap : 0,
