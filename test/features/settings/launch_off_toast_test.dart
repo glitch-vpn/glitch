@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +30,13 @@ import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
+
+Stream<AppPreferences> _preferencesThen(
+  StreamController<AppPreferences> updates,
+) async* {
+  yield preferences();
+  yield* updates.stream;
+}
 
 class _HeldSwitch extends WindowsKillSwitch {
   _HeldSwitch(this.on, {this.service = WindowsServicePresence.running});
@@ -72,6 +81,7 @@ void main() {
     WidgetTester tester, {
     required Map<String, bool> stored,
     bool advanced = false,
+    Stream<AppPreferences>? preferencesStream,
   }) async {
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
@@ -96,7 +106,9 @@ void main() {
       overrides: [
         subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
         preferencesProvider.overrideWith(
-          (ref) => Stream.value(preferences(desktopAdvanced: advanced)),
+          (ref) =>
+              preferencesStream ??
+              Stream.value(preferences(desktopAdvanced: advanced)),
         ),
         appDatabaseProvider.overrideWithValue(db),
         settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
@@ -219,7 +231,7 @@ void main() {
   );
 
   testWidgets(
-    'Show opens Connection after General has gone',
+    'Show opens Connection and focuses the row from Routing',
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
     (tester) async {
       final stored = <String, bool>{
@@ -229,19 +241,49 @@ void main() {
       await pumpSettings(tester, stored: stored);
       await turnLaunchOff(tester);
 
-      // The toast covers the right-hand tabs, so the tap is the left edge of
-      // Connection, which the card does not reach.
-      final connection = tester.getRect(
-        find.text(_labels.settings.tab.connection),
-      );
-      await tester.tapAt(connection.topLeft + Offset(4, connection.height / 2));
+      final routing = tester.getRect(find.text(_labels.settings.routing.title));
+      await tester.tapAt(routing.topLeft + Offset(4, routing.height / 2));
       await pumpFrames(tester);
       expect(find.text(_labels.settings.launchAtSignIn), findsNothing);
+      expect(find.text(_labels.settings.routing.addRule), findsOneWidget);
 
       await tester.tap(find.text(_labels.common.show));
       await pumpFrames(tester);
 
       expect(killSwitchRow(), findsOneWidget);
+      expect(focusRing(within: killSwitchRow()), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Show leaves General when the kill switch row is absent',
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    (tester) async {
+      killSwitch = _HeldSwitch(true, service: WindowsServicePresence.absent);
+      final stored = <String, bool>{
+        'minimizeOnClose': true,
+        'launchAtSignIn': true,
+      };
+      final updates = StreamController<AppPreferences>();
+      addTearDown(updates.close);
+      await pumpSettings(
+        tester,
+        stored: stored,
+        preferencesStream: _preferencesThen(updates),
+      );
+      await turnLaunchOff(tester);
+      await tester.tap(find.text(_labels.common.show));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.launchAtSignIn), findsOneWidget);
+      expect(find.text(_labels.settings.tab.connection), findsNothing);
+
+      updates.add(preferences(desktopAdvanced: true));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.launchAtSignIn), findsOneWidget);
+      expect(find.text(_labels.settings.hwid.title), findsNothing);
+      expect(find.text(_labels.settings.tab.connection), findsOneWidget);
     },
   );
 

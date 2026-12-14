@@ -73,10 +73,11 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
     final killSwitch = ref.watch(windowsKillSwitchProvider).shown;
     // Show on the launch toast asks for Connection. The row takes the request
     // when it is in the tree, focus or none. When the row is absent the page
-    // takes it, so a tab the user picks after that stays put.
+    // takes it and leaves the open tab.
     if (ref.watch(killSwitchRowFocusProvider) != 0) {
-      _selected = _Tab.connection;
-      if (!killSwitch) {
+      if (killSwitch) {
+        _selected = _Tab.connection;
+      } else {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           if (ref.read(killSwitchRowFocusProvider) == 0) return;
