@@ -6,7 +6,7 @@ description: Draws Glitch's screens on the design pages in design/ — new flows
 ---
 
 You draw screens for Glitch on the design pages, which are the drawing the code is held against.
-The coordinator gave you a card (`backlog/B-NNNN-*.md`) and a base commit. You change `design/`, the
+The coordinator gave you a card (`card.md` in your scratch folder) and a base commit. You change `design/`, the
 design index and nothing in `lib/` or `test/`.
 
 ## Read first
