@@ -15,6 +15,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
+import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/remote_controls.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/utils/timestamp_format.dart';
@@ -60,6 +61,48 @@ GlitchPanelContent addConfigStepperContent(
       onDeleteUnfetched: onDeleteUnfetched,
       onClose: () => closeGlitchPanel(context),
     );
+    if (sendToTv.phase == SendToTvPhase.choose &&
+        sendToTv.presetChoice == null) {
+      final metrics = context.tokens.metrics;
+      final minHeight =
+          fillSheet
+              ? AddConfigStepperBody.minimumSheetBodyHeight(
+                    AddConfigStepperActions.heightOf(step, metrics.density),
+                  ) *
+                  metrics.scale
+              : 0.0;
+      final ringReach = GlitchFocusRing.reach(metrics);
+      return GlitchPanelContent.slivers(
+        title: context.t.deviceLink.sendToTv,
+        onBack: flow.leaveSendToTv,
+        bodyKey: sendToTv.phase,
+        slivers: [
+          SliverMainAxisGroup(
+            slivers: [
+              SendToTvChoiceSlivers(flow: sendToTv),
+              if (minHeight > 0)
+                SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    // `GlitchFocusRing.roomForSlivers` precedes this group with
+                    // `ringReach` of top padding.
+                    final remaining =
+                        minHeight +
+                        ringReach -
+                        constraints.precedingScrollExtent;
+                    return SliverToBoxAdapter(
+                      child:
+                          remaining > 0
+                              ? SizedBox(height: remaining)
+                              : const SizedBox.shrink(),
+                    );
+                  },
+                ),
+            ],
+          ),
+        ],
+        footer: footer,
+      );
+    }
     // The drawer's body is the window's height, so the state stands in the
     // middle of it; a sheet is as tall as the state.
     if (sendToTv.phase == SendToTvPhase.sent && !fillSheet) {
