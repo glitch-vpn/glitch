@@ -7,7 +7,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../app/windows_tray_settings.dart';
 import '../data_providers.dart';
 import '../live_session.dart';
 import 'traffic_block.dart';
@@ -111,21 +110,6 @@ class WindowsKillSwitchState {
   );
 }
 
-/// Turns «Launch at sign-in» on with the kill switch, so the General row reads
-/// on. Windows keeps that choice as the current user's Run entry.
-@Riverpod(keepAlive: true)
-Future<void> Function() killSwitchLaunchAtSignIn(Ref ref) {
-  final preferences = ref.watch(windowsTrayPreferencesProvider.notifier);
-  return () async {
-    // The row's first read can still be in flight. Setting before it lands
-    // lets that read put the row back to off. A failed read still writes.
-    await ref
-        .read(windowsTrayPreferencesProvider.future)
-        .then((_) {}, onError: (Object _, StackTrace _) {});
-    await preferences.set(WindowsTraySwitch.launchAtSignIn, true);
-  };
-}
-
 @Riverpod(keepAlive: true)
 class WindowsKillSwitch extends _$WindowsKillSwitch {
   /// A turn-off the user asked for. The service's not-kept mark on the same
@@ -136,6 +120,13 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   /// Bumped when a report proves the service is running, so a service-manager
   /// read that started earlier cannot put the row back to stopped over it.
   var _presenceGeneration = 0;
+
+  /// The service-manager read in flight. A newer ask shares it and is read
+  /// after this one, so the answer that lands is the latest.
+  Future<void>? _presenceRead;
+
+  /// A read was asked for while [_presenceRead] was in flight.
+  var _presenceReadAgain = false;
 
   @override
   WindowsKillSwitchState build() {
@@ -167,33 +158,55 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     return const WindowsKillSwitchState();
   }
 
-  /// Asks the service manager again. A report that lands while the read is in
-  /// flight wins, because that report already showed the service running.
-  Future<void> refreshServicePresence() async {
-    final generation = _presenceGeneration;
-    final value = await ref.read(windowsServicePresenceProvider).read();
-    if (!ref.mounted || generation != _presenceGeneration) return;
-    if (state.service == value) return;
-    state = WindowsKillSwitchState(
-      service: value,
-      on: state.on,
-      localNetworks: state.localNetworks,
-      error: state.error,
-      awaitingKeep: state.awaitingKeep,
-      trial: state.trial,
-      notKept: state.notKept,
-      reported: state.reported,
-      startedWithoutReport: state.startedWithoutReport,
-    );
+  /// Asks the service manager again. One read runs at a time. A read asked
+  /// while one is in flight replaces its answer, and a report that lands
+  /// during a read wins, because that report already showed the service
+  /// running.
+  Future<void> refreshServicePresence() {
+    final running = _presenceRead;
+    if (running != null) {
+      _presenceReadAgain = true;
+      return running;
+    }
+    final run = _readPresenceUntilCurrent();
+    _presenceRead = run;
+    return run.whenComplete(() {
+      if (identical(_presenceRead, run)) _presenceRead = null;
+    });
+  }
+
+  Future<void> _readPresenceUntilCurrent() async {
+    while (ref.mounted) {
+      _presenceReadAgain = false;
+      final generation = _presenceGeneration;
+      final value = await ref.read(windowsServicePresenceProvider).read();
+      if (!ref.mounted) return;
+      if (_presenceReadAgain || generation != _presenceGeneration) {
+        if (_presenceReadAgain) continue;
+        return;
+      }
+      if (state.service != value) {
+        state = WindowsKillSwitchState(
+          service: value,
+          on: state.on,
+          localNetworks: state.localNetworks,
+          error: state.error,
+          awaitingKeep: state.awaitingKeep,
+          trial: state.trial,
+          notKept: state.notKept,
+          reported: state.reported,
+          startedWithoutReport: state.startedWithoutReport,
+        );
+      }
+      if (_presenceReadAgain) continue;
+      return;
+    }
   }
 
   Future<TrafficBlockAnswer> turnOn() async {
     final answer = await ref
         .read(vpnServiceProvider)
         .setTrafficBlock(on: true, keepWithinSeconds: killSwitchKeepSeconds);
-    if (answer == TrafficBlockAnswer.applied) {
-      await ref.read(killSwitchLaunchAtSignInProvider)();
-    }
     if (answer == TrafficBlockAnswer.noService) _serviceGone();
     return answer;
   }

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_step_bars.dart';
@@ -16,6 +17,7 @@ import '../../../core/ui/glitch_toast.dart';
 import '../../../data/vpn/traffic_block.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
+import '../application/kill_switch_launch.dart';
 
 /// NS25, then NS28 in the same card: Turn on holds the block at once and the
 /// dialog becomes the keep. The count is 601's seconds, ticking once a second
@@ -121,9 +123,13 @@ class _KillSwitchOnDialogState extends ConsumerState<KillSwitchOnDialog> {
   Future<void> _turnOn() async {
     if (_sending || _closed) return;
     setState(() => _sending = true);
-    final answer = await ref.read(windowsKillSwitchProvider.notifier).turnOn();
+    final reportLaunch = repositoryFailureReporter(context);
+    final container = ProviderScope.containerOf(context);
+    final turnedOn = await turnOnKillSwitch(container);
+    final launchAtSignIn = turnedOn.launchAtSignIn;
+    if (launchAtSignIn != null) reportLaunch(launchAtSignIn);
     if (!mounted || _closed) return;
-    if (reportTrafficBlockAnswer(context, answer)) {
+    if (reportTrafficBlockAnswer(context, turnedOn.answer)) {
       _close();
       return;
     }
