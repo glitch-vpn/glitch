@@ -85,8 +85,8 @@ void main() {
     timeout: const Timeout(Duration(minutes: 5)),
   );
 
-  testWidgets('a search whose only match is the last server scans the group '
-      'once, and a rebuild scans none', (tester) async {
+  testWidgets('a search whose only match is the last server scans each group '
+      'at most twice, and a rebuild none', (tester) async {
     final reads = [0];
     final servers = [
       for (var index = 0; index < 600; index++)
