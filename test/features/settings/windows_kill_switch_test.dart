@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/window_seen.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
@@ -54,6 +55,20 @@ TrafficBlockEvent _event({
 final _startupUnfinished = vpnInitializationProvider.overrideWith(
   (ref) => Completer<Result<void, ConnectFailure>>().future,
 );
+
+/// A service-manager answer the test changes between reads.
+class _MutablePresence implements WindowsServicePresenceSource {
+  _MutablePresence(this.value);
+
+  WindowsServicePresence value;
+  var reads = 0;
+
+  @override
+  Future<WindowsServicePresence> read() async {
+    reads++;
+    return value;
+  }
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -345,6 +360,34 @@ void main() {
       expect(stateOf(box).service, WindowsServicePresence.running);
       expect(stateOf(box).on, isTrue);
     });
+
+    test(
+      'a later read shows the service stopped, and starting it shows it running',
+      () async {
+        final presence = _MutablePresence(WindowsServicePresence.running);
+        final box = container(presence: presence);
+        box.read(windowsKillSwitchProvider);
+        VpnTrafficBlockChannel.instance.emit(_event(on: true));
+        await pumpEventQueue();
+
+        presence.value = WindowsServicePresence.stopped;
+        await box
+            .read(windowsKillSwitchProvider.notifier)
+            .refreshServicePresence();
+
+        expect(stateOf(box).service, WindowsServicePresence.stopped);
+        expect(stateOf(box).on, isTrue);
+        expect(stateOf(box).shown, isTrue);
+
+        presence.value = WindowsServicePresence.running;
+        await box
+            .read(windowsKillSwitchProvider.notifier)
+            .refreshServicePresence();
+
+        expect(stateOf(box).service, WindowsServicePresence.running);
+        expect(stateOf(box).on, isTrue);
+      },
+    );
   });
 
   group('requests', () {
@@ -499,6 +542,7 @@ void main() {
     Future<void> pumpRow(
       WidgetTester tester, {
       required WindowsServicePresence presence,
+      WindowsServicePresenceSource? source,
       bool simple = true,
     }) => pumpScreen(
       tester,
@@ -506,7 +550,7 @@ void main() {
       mode: ShellMode.desktopSimple,
       overrides: [
         windowsServicePresenceProvider.overrideWithValue(
-          FakeWindowsServicePresence(presence),
+          source ?? FakeWindowsServicePresence(presence),
         ),
         killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
         _startupUnfinished,
@@ -514,6 +558,19 @@ void main() {
       settle: false,
       tickersEnabled: true,
     );
+
+    Future<void> onWindows(
+      WidgetTester tester,
+      Future<void> Function() body,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      try {
+        await body();
+        await tester.pumpWidget(const SizedBox());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    }
 
     testWidgets('off names the consequence and opens the confirmation', (
       tester,
@@ -600,6 +657,119 @@ void main() {
         findsNothing,
       );
       expect(requests, isEmpty);
+    });
+
+    testWidgets(
+      'a service that stops while Connection is open disables the row',
+      (tester) async {
+        await onWindows(tester, () async {
+          final presence = _MutablePresence(WindowsServicePresence.running);
+          await pumpRow(
+            tester,
+            presence: WindowsServicePresence.running,
+            source: presence,
+          );
+          await pumpFrames(tester);
+          VpnTrafficBlockChannel.instance.emit(_event(on: true));
+          await pumpFrames(tester);
+          expect(
+            tester.widget<GlitchToggle>(find.byType(GlitchToggle)).enabled,
+            isTrue,
+          );
+
+          presence.value = WindowsServicePresence.stopped;
+          await tester.pump(WindowsKillSwitchRow.serviceCheckInterval);
+          await pumpFrames(tester);
+
+          expect(
+            tester.widget<GlitchToggle>(find.byType(GlitchToggle)).enabled,
+            isFalse,
+          );
+          expect(
+            find.text(_labels.settings.killSwitch.unavailable),
+            findsOneWidget,
+          );
+        });
+      },
+    );
+
+    testWidgets(
+      'the row stays as it was while the window is behind, and updates when it comes back',
+      (tester) async {
+        await onWindows(tester, () async {
+          final presence = _MutablePresence(WindowsServicePresence.running);
+          await pumpRow(
+            tester,
+            presence: WindowsServicePresence.running,
+            source: presence,
+          );
+          await pumpFrames(tester);
+          VpnTrafficBlockChannel.instance.emit(_event(on: true));
+          await pumpFrames(tester);
+
+          final window = ProviderScope.containerOf(
+            tester.element(find.byType(WindowsKillSwitchRow)),
+          );
+          window.read(windowInFrontProvider.notifier).onWindowEvent('blur');
+          await pumpFrames(tester);
+
+          final readsWhileBehind = presence.reads;
+          presence.value = WindowsServicePresence.stopped;
+          await tester.pump(WindowsKillSwitchRow.serviceCheckInterval * 3);
+
+          expect(presence.reads, readsWhileBehind);
+          expect(
+            tester.widget<GlitchToggle>(find.byType(GlitchToggle)).enabled,
+            isTrue,
+          );
+
+          window.read(windowInFrontProvider.notifier).onWindowEvent('focus');
+          await pumpFrames(tester);
+
+          expect(presence.reads, greaterThan(readsWhileBehind));
+          expect(
+            tester.widget<GlitchToggle>(find.byType(GlitchToggle)).enabled,
+            isFalse,
+          );
+          expect(
+            find.text(_labels.settings.killSwitch.unavailable),
+            findsOneWidget,
+          );
+        });
+      },
+    );
+
+    testWidgets('a service that starts again enables the row', (tester) async {
+      await onWindows(tester, () async {
+        final presence = _MutablePresence(WindowsServicePresence.stopped);
+        await pumpRow(
+          tester,
+          presence: WindowsServicePresence.stopped,
+          source: presence,
+        );
+        await pumpFrames(tester);
+        expect(
+          find.text(_labels.settings.killSwitch.unavailable),
+          findsOneWidget,
+        );
+
+        presence.value = WindowsServicePresence.running;
+        await tester.pump(WindowsKillSwitchRow.serviceCheckInterval);
+        await pumpFrames(tester);
+
+        expect(
+          find.text(_labels.settings.killSwitch.unavailable),
+          findsNothing,
+        );
+        expect(
+          find.text(_labels.settings.killSwitch.windowsDescription),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<GlitchToggle>(find.byType(GlitchToggle)).enabled,
+          isTrue,
+        );
+      });
     });
 
     testWidgets('a portable copy draws no row', (tester) async {
