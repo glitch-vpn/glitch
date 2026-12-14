@@ -12,6 +12,9 @@ typedef LazyRowMeasure = ({int index, double offset, double extent});
 /// Scrolls a lazy list until the row at an index exists, then runs [start]'s
 /// `onBuilt`.
 ///
+/// A list that knows where each row starts says so through `offsetOf`, and the
+/// scroll goes straight there.
+///
 /// Each step reads where the built row nearest the index sits and which side
 /// of it the index is on, so a jump that lands past the row comes back
 /// instead of going on. A newer [start] or [cancel] drops the move. So does
@@ -38,6 +41,7 @@ class GlitchLazyRowReveal {
     required bool Function(int index) isBuilt,
     required LazyRowMeasure? Function(int index) nearest,
     required void Function() onBuilt,
+    double? Function(int index)? offsetOf,
     bool Function(FocusNode origin)? acceptFocus,
   }) {
     final generation = ++_generation;
@@ -51,6 +55,7 @@ class GlitchLazyRowReveal {
         position: position,
         isBuilt: isBuilt,
         nearest: nearest,
+        offsetOf: offsetOf,
         onBuilt: onBuilt,
         acceptFocus: acceptFocus,
         attempts: attempts,
@@ -80,6 +85,7 @@ class GlitchLazyRowReveal {
     required bool Function(int index) isBuilt,
     required LazyRowMeasure? Function(int index) nearest,
     required void Function() onBuilt,
+    required double? Function(int index)? offsetOf,
     required bool Function(FocusNode origin)? acceptFocus,
     required int attempts,
     required double? stalledAt,
@@ -109,6 +115,20 @@ class GlitchLazyRowReveal {
 
     final scroll = position();
     if (scroll == null || !scroll.hasContentDimensions) return;
+    final start = offsetOf?.call(index);
+    if (start != null) {
+      final exact = start.clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
+      if ((exact - scroll.pixels).abs() > 1) {
+        scroll.jumpTo(exact);
+        _afterNextFrame(() => later(origin, attempts + 1, null));
+        return;
+      }
+      // The row is in the laid-out range and the next layout builds it. One
+      // that a frame left unbuilt is not going to be.
+      if (stalledAt == exact) return;
+      _afterNextFrame(() => later(origin, attempts + 1, exact));
+      return;
+    }
     final place = nearest(index);
     final towardEnd = place == null ? index > 0 : index >= place.index;
     var target = _estimate(
