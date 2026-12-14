@@ -33,9 +33,9 @@ import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, VpnNotificationTexts;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
