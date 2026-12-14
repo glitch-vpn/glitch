@@ -997,7 +997,11 @@ components and the containers, and this file does not repeat them.
   built has no focus node, so the sliver takes Tab, Shift+Tab and the arrows itself and scrolls to the row
   through `GlitchLazyRowReveal`, the first row and the last included. Shift+Tab lands on a row's last stop,
   an arrow on the row, and a text field keeps the arrows. Every such list takes its keys from the sliver:
-  none keeps a copy. The table's body still wraps `GlitchRevealKeyboardFocus`, so a stop that is already
+  none keeps a copy. A key ends the move before it, a wrap onto the first or last row scrolls it in, and rows
+  that only display (`itemFocusable`: the left-out servers inside the table's list) are passed over whole.
+  Given `itemExtent` or `itemExtentAt` the list lays out only the rows in view when it jumps, and finds a
+  row at an offset by search over the offsets it holds (`SliverPrefixExtentList`), not by adding up the extents
+  before it. The table's body still wraps `GlitchRevealKeyboardFocus`, so a stop that is already
   built and sits above the viewport is brought into view, and its `wrapsBeforeRows` is off so Shift+Tab
   from the search leaves toward the page's order.
 - Tab finishes a group before it leaves it. Flutter orders a screen's controls by position alone, so
@@ -1239,7 +1243,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   stored servers, the engine mode and the build's engines; nothing is drawn when it is empty. A group whose
   pool spans providers (Favourites) has the same line under its Auto on every shell, from
   `groupAutoLeftOutProvider(key)`, which is empty unless that group's Auto is the choice; a provider's own
-  pool is not narrowed, so it leaves nothing out.
+  pool is not narrowed, so it leaves nothing out. Opened, the servers are rows of the list that holds the line
+  (`LeftOutSliver`; in the advanced table its own rows, which hold no stop), or, where the parent is a box
+  (`LeftOutBlock`), a viewport of at most half the `paneHeight` the caller gives it, so the list under it keeps
+  the rest.
   A ping is measured by the pulse: K11's summary for a subscription, `ServerListHead` (the count and the
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
