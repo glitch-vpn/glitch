@@ -748,7 +748,8 @@ refreshes, first subscription fetches, pings, update checks, geo-file refreshes 
 connect-first warning in that state. Automatic traffic waits for event 601, for the service manager to report the
 service absent or stopped, or for startup to finish with the plugin holding no report, which means the switch is
 not holding. When the switch is on, automatic traffic waits for the tunnel. The foreground refresh
-lifecycle restarts due subscription and geo work and the daily update check when traffic can pass again.
+lifecycle restarts due subscription and geo work and the daily update check when traffic can pass again, and a
+resume runs the daily check again while traffic can pass.
 A turn-on asks to be kept within 15 seconds; Keep sends that trial back;
 Turn off sends `on: false`. `needsRestart` and `notAutomatic` install nothing. Where the service is not
 installed the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy has no service,

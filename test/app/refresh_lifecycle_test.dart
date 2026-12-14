@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/refresh_lifecycle.dart';
 import 'package:glitch/data/data_providers.dart';
@@ -190,6 +191,75 @@ void main() {
         },
       );
     }
+
+    test(
+      'a resume checks for an update again while traffic can pass',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
+        final update = _RecordingUpdate();
+        final container = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(FakeVpnService()),
+            windowsServicePresenceProvider.overrideWithValue(
+              const _ServicePresence(WindowsServicePresence.absent),
+            ),
+            appUpdateProvider.overrideWith(() => update),
+          ],
+        );
+
+        container.listen(refreshLifecycleProvider, (_, _) {});
+        await pumpEventQueue();
+        expect(update.checks, 1);
+
+        final binding = TestWidgetsFlutterBinding.instance;
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await pumpEventQueue();
+
+        expect(update.checks, 2);
+      },
+    );
+
+    test(
+      'a resume leaves the daily check waiting while the switch holds',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
+        final vpn = _ReportingVpn();
+        vpn.initializing = Completer<void>();
+        addTearDown(vpn.blockReports.close);
+        final update = _RecordingUpdate();
+        final container = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(vpn),
+            windowsServicePresenceProvider.overrideWithValue(
+              const _ServicePresence(WindowsServicePresence.running),
+            ),
+            appUpdateProvider.overrideWith(() => update),
+          ],
+        );
+
+        container.listen(refreshLifecycleProvider, (_, _) {});
+        await pumpEventQueue();
+        vpn.reportBlock(on: true);
+        await pumpEventQueue();
+        expect(update.checks, 0);
+
+        final binding = TestWidgetsFlutterBinding.instance;
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await pumpEventQueue();
+
+        expect(update.checks, 0);
+      },
+    );
 
     test('fetches a due subscription once activated', () async {
       final db = AppDatabase.inMemory();

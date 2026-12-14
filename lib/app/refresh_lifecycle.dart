@@ -48,7 +48,17 @@ void refreshLifecycle(Ref ref) {
     reconcile(trafficAllowed);
   }, fireImmediately: true);
   final listener = AppLifecycleListener(
-    onResume: () => setForeground(true),
+    // Focus returns without a pause or a hide, and the sweep is already
+    // running. The daily check still runs; it skips what is not due.
+    onResume: () {
+      foreground = true;
+      final trafficAllowed = ref.read(windowsAutomaticTrafficAllowedProvider);
+      if (running && trafficAllowed) {
+        unawaited(ref.read(appUpdateProvider.notifier).checkDaily());
+      } else {
+        reconcile(trafficAllowed);
+      }
+    },
     onPause: () => setForeground(false),
     onHide: () => setForeground(false),
   );
