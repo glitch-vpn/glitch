@@ -668,12 +668,15 @@ class _TvHomeState extends ConsumerState<TvHome> {
   bool _pagesLeftOut(TvDirection direction) {
     if (!_listScroll.hasClients) return false;
     final position = _listScroll.position;
-    // The line holds at the top with its room, and the fade stands at the
-    // foot: a page is what lies between them, so no row is passed over.
+    // The line holds at the top with its room above and below, and the fade
+    // stands at the foot: a page is what lies between them, so no row is
+    // passed over.
     final scale = context.tokens.metrics.scale;
     final page =
         position.viewportDimension -
-        (TvLayout.focusRoom + LeftOutLine.height + TvLayout.lazyClearBelow) *
+        (2 * TvLayout.focusRoom +
+                LeftOutLine.height +
+                TvLayout.lazyClearBelow) *
             scale;
     switch (direction) {
       case TvDirection.down:
