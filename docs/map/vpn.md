@@ -215,8 +215,9 @@ passing them: `connect()` emits `VpnStatus.error` instead of connecting when one
 
 ### Choosing an engine
 
-A group runs on one engine, and `auto` picks the engine that carries every link in it, preferring xray
-when both do, so no link is ever dropped. The core itself decides what each engine carries through
+A group runs on one engine, and `auto` picks the engine that carries every link the group hands the
+core, preferring xray when both do. A balancing pool over 50 servers hands only the 50 with the best
+ping (below), so the engine is chosen over those, and a link the cap drops does not count. The core itself decides what each engine carries through
 `GlitchVpnCore.checkLinks` (`LinkCheckResult`: per-engine `carried` for a single outbound and
 `laterHop` for a hop after the first in a chain), and the app keeps no second copy of those rules.
 On xray a chain's first hop counts only when both are true (`engineCarriesFirstHop`): a hop xray
@@ -243,8 +244,8 @@ path. Diagnostics checks each relay's link under its own fingerprint and reports
 as a server error.
 
 `auto` counts an engine only when `engineCarriesAll` (`lib/data/vpn/engine_support.dart`) sees every
-link of the group carried by that engine: a group holding a link xray refuses runs on mihomo, and one
-holding a link neither carries runs on neither. A pinned engine is left as the user chose it, and a
+link the group hands the core carried by that engine: a group handing over a link xray refuses runs on
+mihomo, and one handing over a link neither carries runs on neither. A pinned engine is left as the user chose it, and a
 pool across providers leaves such a link out, as below.
 
 Auto across every provider, and Favourites' Auto (its members' links, across providers), pool links of any protocol, so the group-wide rule above cannot hold:
