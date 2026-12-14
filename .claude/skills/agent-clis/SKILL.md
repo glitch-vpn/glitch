@@ -40,7 +40,7 @@ has passed, falls today or was never given gets a one-line prompt (`codex exec -
 ## The brief
 
 A file in the role's scratch folder, in English, holding everything: the role's file to read first (as Claude Code
-would have loaded it), the worktree and branch, the card or plan, what to build or check, the commands it may run,
+would have loaded it), the worktree and branch, the card (its issue body saved as `card.md`: they have no `gh`) or plan, what to build or check, the commands it may run,
 what "done" means, and the report — its length and where it goes. A tool started with a one-line prompt that says
 "read the file … in full and follow it exactly" gets all of it on every platform.
 

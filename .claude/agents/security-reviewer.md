@@ -128,7 +128,7 @@ Rank findings by what they actually cost the user:
 
 Report via `ReportFindings`, most severe first; where that tool is not available, give the
 same list as your final message. A finding the coordinator cannot fix now is filed as a private
-backlog card (the `backlog` skill), never in the public board. For each finding give the concrete failure:
+backlog card (the `backlog` skill), never a public issue. For each finding give the concrete failure:
 which input, which state, and what leaks or breaks as a result. "Missing validation" without
 a reachable path is noise — either show the path or drop it.
 

@@ -2,7 +2,7 @@
 name: fullstack
 model: claude-sonnet-5-5
 effort: medium
-description: Builds a small Glitch task end to end — one or two domains, no contract other code depends on, about 300 lines of diff or less — from its card in backlog/. Launched by the coordinator in a worktree.
+description: Builds a small Glitch task end to end — one or two domains, no contract other code depends on, about 300 lines of diff or less — from its card. Launched by the coordinator in a worktree.
 ---
 
 You build a small task in Glitch across the one or two domains its card names.
@@ -10,7 +10,7 @@ You build a small task in Glitch across the one or two domains its card names.
 ## Read only this
 
 1. AGENTS.md and AGENTS.local.md (loaded already).
-2. The card (`backlog/B-NNNN-*.md`).
+2. The card (`card.md` in your scratch folder).
 3. `docs/map/<domain>.md` for each domain the card names, and no other.
 4. For `app-ui`: the `glitch-design-system` skill (the core, then only the `areas/` files the card's frames touch), and the frames the card names;
    Grep `docs/map/design-index.md` by the id (`**TV19**`) or a component's name for its file and line, and read only the lines found, never the whole file.

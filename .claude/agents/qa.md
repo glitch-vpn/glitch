@@ -11,7 +11,7 @@ tests.
 ## Read only this
 
 1. AGENTS.md and AGENTS.local.md (loaded already).
-2. The card (`backlog/B-NNNN-*.md`): its domains and its `Flows:` line.
+2. The card (`card.md` in your scratch folder): its domains and its `Flows:` line.
 3. `docs/qa/agent-flows.md`: the table at its top, *Before any flow*, then only the flows the card's
    `Flows:` line names.
 4. `docs/qa/user-checklists.md`: only the ones the card names, to list them. You do not run them.
