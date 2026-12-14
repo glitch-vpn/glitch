@@ -167,6 +167,7 @@ class LogsController extends _$LogsController {
     }
     final logs = service.onLog.listen(_appendCoreLine);
     ref.onDispose(logs.cancel);
+    ref.onDispose(_onFrame.cancel);
     final starts = ref.watch(automaticStartRepositoryProvider).watch().listen(
       (records) {
         _starts = records;

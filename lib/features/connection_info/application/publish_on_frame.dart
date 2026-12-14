@@ -12,22 +12,26 @@ class PublishOnFrame {
 
   final void Function() _publish;
   var _dirty = false;
-  var _armed = false;
+  int? _callbackId;
 
   void schedule() {
     _dirty = true;
-    if (_armed) return;
-    _armed = true;
-    final binding = SchedulerBinding.instance;
-    binding.scheduleFrameCallback((_) {
-      _armed = false;
+    if (_callbackId != null) return;
+    _callbackId = SchedulerBinding.instance.scheduleFrameCallback((_) {
+      _callbackId = null;
       if (!_dirty) return;
       _dirty = false;
       _publish();
     });
-    binding.scheduleFrame();
   }
 
-  /// Drops a publish already covered by a state written in this turn.
-  void cancel() => _dirty = false;
+  /// Left registered, the callback publishes after dispose or over a list
+  /// written in the same turn.
+  void cancel() {
+    _dirty = false;
+    final id = _callbackId;
+    if (id == null) return;
+    _callbackId = null;
+    SchedulerBinding.instance.cancelFrameCallbackWithId(id);
+  }
 }
