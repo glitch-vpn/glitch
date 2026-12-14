@@ -18,6 +18,9 @@ typedef LazyRowMeasure = ({int index, double offset, double extent});
 /// the list no longer having that index, or focus leaving for a text field or
 /// for a later key.
 class GlitchLazyRowReveal {
+  /// How many scroll steps one move takes before it gives up.
+  static const _stepLimit = 24;
+
   int _generation = 0;
 
   void cancel() => _generation++;
@@ -102,7 +105,7 @@ class GlitchLazyRowReveal {
       onBuilt();
       return;
     }
-    if (attempts > 24) return;
+    if (attempts > _stepLimit) return;
 
     final scroll = position();
     if (scroll == null || !scroll.hasContentDimensions) return;
