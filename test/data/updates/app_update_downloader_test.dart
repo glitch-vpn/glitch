@@ -68,8 +68,15 @@ void main() {
 
   group('downloadVerifiedApk', () {
     test('downloads, reports progress, and verifies SHA-256', () async {
+      // Three bursts of three chunks spaced 15 ms apart with 150 ms pauses:
+      // chunks inside a burst fall under the 100 ms interval, including the
+      // opening burst and the last chunk.
+      const bursts = 3;
+      const chunksPerBurst = 3;
+      const chunkBytes = 16 * 1024;
+      const totalChunks = bursts * chunksPerBurst;
       final payload = Uint8List.fromList(
-        List<int>.generate(256 * 1024, (i) => i % 251),
+        List<int>.generate(totalChunks * chunkBytes, (i) => i % 251),
       );
       final expectedHash = sha256.convert(payload).toString();
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -77,20 +84,23 @@ void main() {
       server.listen((request) async {
         request.response
           ..statusCode = HttpStatus.ok
-          ..contentLength = payload.length;
-        // Gaps longer than the progress interval, so a report between the
-        // first byte and the last is required.
-        const chunk = 64 * 1024;
-        var sent = 0;
-        for (var offset = 0; offset < payload.length; offset += chunk) {
-          if (sent > 0) {
+          ..contentLength = payload.length
+          ..bufferOutput = false;
+        var offset = 0;
+        for (var burst = 0; burst < bursts; burst++) {
+          if (burst > 0) {
             await Future<void>.delayed(const Duration(milliseconds: 150));
           }
-          final end =
-              offset + chunk > payload.length ? payload.length : offset + chunk;
-          request.response.add(payload.sublist(offset, end));
-          await request.response.flush();
-          sent++;
+          for (var chunk = 0; chunk < chunksPerBurst; chunk++) {
+            if (chunk > 0) {
+              await Future<void>.delayed(const Duration(milliseconds: 15));
+            }
+            request.response.add(
+              payload.sublist(offset, offset + chunkBytes),
+            );
+            await request.response.flush();
+            offset += chunkBytes;
+          }
         }
         await request.response.close();
       });
@@ -117,16 +127,21 @@ void main() {
       expect(File(path).readAsBytesSync(), payload);
       expect(progress.first, (0, payload.length));
       expect(progress.last, (payload.length, payload.length));
-      expect(reportedAt.length, greaterThanOrEqualTo(4));
+      expect(progress.length, greaterThanOrEqualTo(bursts + 1));
+      expect(progress.length, lessThan(totalChunks));
+      for (var i = 1; i < progress.length; i++) {
+        expect(progress[i].$1, greaterThan(progress[i - 1].$1));
+        expect(progress[i].$2, payload.length);
+      }
       var spaced = 0;
-      for (var index = 2; index < reportedAt.length - 1; index++) {
+      for (var index = 1; index < reportedAt.length - 1; index++) {
         expect(
           reportedAt[index] - reportedAt[index - 1],
           greaterThanOrEqualTo(const Duration(milliseconds: 90)),
         );
         spaced++;
       }
-      expect(spaced, greaterThan(0));
+      expect(spaced, greaterThanOrEqualTo(bursts - 1));
     });
 
     test('deletes the file and fails on SHA-256 mismatch', () async {

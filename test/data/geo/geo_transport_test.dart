@@ -414,18 +414,29 @@ void main() {
 
   group('download progress', () {
     test('reports a running total against the declared length', () async {
-      // Flushed chunks with a gap longer than the progress interval, so the
-      // client reads them apart and an intermediate report is required.
+      // Three bursts of three chunks spaced 15 ms apart with 150 ms pauses:
+      // chunks inside a burst fall under the 100 ms interval, including the
+      // last chunk.
+      const bursts = 3;
+      const chunksPerBurst = 3;
+      const chunkBytes = 10;
+      const totalChunks = bursts * chunksPerBurst;
+      const totalBytes = totalChunks * chunkBytes;
       final server = await serve((request) {
-        request.response.headers.contentLength = 40;
+        request.response.headers.contentLength = totalBytes;
         request.response.bufferOutput = false;
         () async {
-          for (var i = 0; i < 4; i++) {
-            if (i > 0) {
+          for (var burst = 0; burst < bursts; burst++) {
+            if (burst > 0) {
               await Future<void>.delayed(const Duration(milliseconds: 150));
             }
-            request.response.add(List.filled(10, 0x61));
-            await request.response.flush();
+            for (var chunk = 0; chunk < chunksPerBurst; chunk++) {
+              if (chunk > 0) {
+                await Future<void>.delayed(const Duration(milliseconds: 15));
+              }
+              request.response.add(List.filled(chunkBytes, 0x61));
+              await request.response.flush();
+            }
           }
           await request.response.close();
         }();
@@ -446,8 +457,9 @@ void main() {
       );
 
       expect(result, isA<GeoHttpDownloaded>());
-      expect(received, hasLength(greaterThanOrEqualTo(3)));
-      expect(received.last, 40);
+      expect(received.length, greaterThanOrEqualTo(bursts + 1));
+      expect(received.length, lessThan(totalChunks));
+      expect(received.last, totalBytes);
       expect(totals.last, received.last);
       for (var i = 1; i < received.length; i++) {
         expect(received[i], greaterThan(received[i - 1]));
@@ -460,8 +472,8 @@ void main() {
         );
         spaced++;
       }
-      expect(spaced, greaterThan(0));
-      expect(totals, everyElement(40));
+      expect(spaced, greaterThanOrEqualTo(bursts - 1));
+      expect(totals, everyElement(totalBytes));
     });
 
     test('reports -1 as the total when the length is undeclared', () async {
