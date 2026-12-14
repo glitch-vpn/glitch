@@ -103,6 +103,33 @@ void main() {
     },
   );
 
+  test(
+    'What\'s new with no release known stays unattempted while the block holds',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final blocked = ProviderContainer.test(
+        overrides: [
+          windowsKillSwitchProvider.overrideWithValue(
+            const WindowsKillSwitchState(on: true, reported: true),
+          ),
+          settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+          noticeRepositoryProvider.overrideWithValue(NoticeRepository(db)),
+          appUpdateCheckerProvider.overrideWithValue(checker),
+        ],
+      );
+      addTearDown(blocked.dispose);
+      final update = blocked.read(appUpdateProvider.notifier);
+
+      expect(failureOf(await update.showWindow()), isA<KillSwitchHolding>());
+
+      expect(checker.manualChecks, 0);
+      expect(blocked.read(appUpdateProvider).manualCheckMade, isFalse);
+      expect(blocked.read(appUpdateProvider).failed, isFalse);
+      expect(blocked.read(appUpdateProvider).checking, isFalse);
+    },
+  );
+
   test('the daily check offers a version\'s window once', () async {
     final notices = NoticeRepository(db);
     await notices.recordNewVersion('1.4.0', at: DateTime(2026, 12, 4));
