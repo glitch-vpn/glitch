@@ -41,6 +41,9 @@ class GlitchLazySliver extends StatefulWidget {
 }
 
 class _GlitchLazySliverState extends State<GlitchLazySliver> {
+  /// How many rows with no focus stop one move passes over before it gives up.
+  static const _emptyRowsSkipped = 8;
+
   final _slots = <int, BuildContext>{};
   final _reveal = GlitchLazyRowReveal();
 
@@ -183,7 +186,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   }) {
     final step = backward ? -1 : 1;
     var cursor = index;
-    for (var hop = 0; hop < 8; hop++) {
+    for (var hop = 0; hop < _emptyRowsSkipped; hop++) {
       if (!mounted || cursor < 0 || cursor >= widget.itemCount) return;
       if (!_moveContinues(origin)) return;
       final slot = _slots[cursor];
@@ -256,13 +259,12 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
   LazyRowMeasure? _nearest(int target) {
     int? index;
-    var distance = 1 << 30;
     for (final entry in _slots.entries) {
       if (!entry.value.mounted) continue;
-      final gap = (entry.key - target).abs();
-      if (gap >= distance) continue;
-      distance = gap;
-      index = entry.key;
+      if (index == null ||
+          (entry.key - target).abs() < (index - target).abs()) {
+        index = entry.key;
+      }
     }
     if (index == null) return null;
     final render = _slots[index]!.findRenderObject();
