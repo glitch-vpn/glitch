@@ -3,10 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
@@ -809,6 +811,28 @@ void main() {
     await pumpFrames(tester, frames: 12);
 
     expect(repository.copied, [(1, 'Mine')]);
+  });
+
+  testWidgets('Tab from the server button lands on Close', (tester) async {
+    await pumpPage(tester, selection: const SelectedAllProviders());
+    final onPage = find.text('.ru').evaluate().length;
+
+    await tester.tap(find.text(labels.preview.action));
+    await pumpFrames(tester, frames: 12);
+    expect(find.text('.ru').evaluate().length, greaterThan(onPage));
+
+    final change = find.text(AppLocale.en.translations.serverSelection.change);
+    Focus.of(tester.element(change)).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await pumpFrames(tester, frames: 8);
+
+    final close = find.descendant(
+      of: find.byType(GlitchDrawer),
+      matching: find.byIcon(GlitchIcons.close),
+    );
+    expect(close, findsOneWidget);
+    expect(FocusManager.instance.primaryFocus, Focus.of(tester.element(close)));
   });
 
   testWidgets('What applies picks a server as the home does', (tester) async {

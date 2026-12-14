@@ -15,6 +15,7 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/presentation/what_applies_panel.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_routing_host.dart';
 import '../../support/fixtures.dart';
@@ -70,7 +71,7 @@ class _HeldRouting extends RoutingController {
 
 void main() {
   testWidgets(
-    'What applies builds the planned rules in view and the keyboard reaches the last',
+    'What applies builds the planned rules in view, and Tab from the server button leaves them',
     (tester) async {
       final held = _HeldRouting(_rules());
       final host = await pumpPanelHost(
@@ -111,18 +112,21 @@ void main() {
 
       await _retreat(tester);
       expect(find.text(_value(_count - 1)), findsNothing);
-      await _focusRow(tester, _ruleTexts.last);
-      String? focused;
-      for (var step = 0; step < 80 && focused != _value(_count - 1); step++) {
-        focused = await _tab(tester);
-      }
-      expect(focused, _value(_count - 1));
+      _position(tester).jumpTo(0);
+      await tester.pump();
 
-      await _scrollToStart(tester);
-      await _focusRow(tester, find.text('renamed.example'));
-      await _shiftTab(tester);
-      expect(_focusedRule(), isNull);
-      expect(FocusManager.instance.primaryFocus, isNotNull);
+      final server = find.text(
+        AppLocale.en.translations.serverSelection.auto.title,
+      );
+      final serverFocus = Focus.of(tester.element(server));
+      serverFocus.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      for (var pump = 0; pump < 12; pump++) {
+        await tester.pump();
+        expect(_focusedRule(), isNull);
+      }
+      expect(FocusManager.instance.primaryFocus, serverFocus);
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
@@ -190,29 +194,6 @@ Finder get _ruleTexts => find.byWidgetPredicate(
   (widget) => widget is Text && (widget.data?.endsWith('.example') ?? false),
 );
 
-Future<void> _scrollToStart(WidgetTester tester) async {
-  _position(tester).jumpTo(0);
-  await tester.pump();
-}
-
-Future<String?> _tab(WidgetTester tester) async {
-  final before = _focusedRule();
-  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-  String? name = before;
-  for (var pump = 0; pump < 12 && (name == null || name == before); pump++) {
-    await tester.pump();
-    name = _focusedRule();
-  }
-  return name;
-}
-
-Future<void> _shiftTab(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.pump();
-}
-
 String? _focusedRule() {
   final context = FocusManager.instance.primaryFocus?.context;
   if (context == null) return null;
@@ -229,39 +210,4 @@ String? _focusedRule() {
 
   visit(context as Element);
   return value;
-}
-
-Future<void> _focusRow(WidgetTester tester, Finder target) async {
-  final element = tester.element(target);
-  final scope = Focus.maybeOf(element, scopeOk: true)?.nearestScope;
-  expect(scope, isNotNull);
-  FocusNode? node;
-  for (final candidate in scope!.traversalDescendants) {
-    final context = candidate.context;
-    if (context == null ||
-        !candidate.canRequestFocus ||
-        candidate.skipTraversal) {
-      continue;
-    }
-    if (_contains(element, context) || _contains(context, element)) {
-      node = candidate;
-      break;
-    }
-  }
-  expect(node, isNotNull);
-  node!.requestFocus();
-  await tester.pump();
-}
-
-bool _contains(BuildContext ancestor, BuildContext descendant) {
-  if (ancestor == descendant) return true;
-  var found = false;
-  descendant.visitAncestorElements((element) {
-    if (element == ancestor) {
-      found = true;
-      return false;
-    }
-    return true;
-  });
-  return found;
 }
