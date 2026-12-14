@@ -674,6 +674,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                 sliver: GlitchLazySliver(
                   itemCount: ranked.length,
                   gap: tokens.metrics.listGap,
+                  itemExtent: tokens.metrics.listRowTall,
                   itemKey: (index) => ValueKey(ranked[index].server.id),
                   itemBuilder: (context, index) {
                     final member = ranked[index];

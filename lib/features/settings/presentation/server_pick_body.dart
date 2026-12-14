@@ -86,6 +86,7 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
                   ? GlitchLazySliver(
                     itemCount: matches.length,
                     gap: tokens.metrics.listGap,
+                    itemExtent: tokens.metrics.listRowTall,
                     itemKey: (index) => ValueKey(matches[index].id),
                     itemBuilder:
                         (context, index) => serverPickRow(
@@ -236,6 +237,7 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
                 sliver: GlitchLazySliver(
                   itemCount: visible.length,
                   gap: tokens.metrics.listGap,
+                  itemExtent: tokens.metrics.listRowTall,
                   itemKey: (index) => ValueKey(visible[index].id),
                   itemBuilder:
                       (context, index) => serverPickRow(

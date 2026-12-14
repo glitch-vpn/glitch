@@ -241,6 +241,7 @@ class SendToTvChoiceSlivers extends ConsumerWidget {
           GlitchLazySliver(
             itemCount: ownServers.length,
             gap: tokens.metrics.listGap,
+            itemExtent: tokens.metrics.listRowTall,
             itemKey: (index) => ValueKey(ownServers[index].id),
             itemBuilder: (context, index) {
               final server = ownServers[index];
