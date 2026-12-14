@@ -230,23 +230,29 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       ],
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GlitchFocusGroup(child: head),
-        if (notes.isNotEmpty)
-          Padding(
-            padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: tokens.metrics.spacingXs,
-              children: notes,
-            ),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GlitchFocusGroup(child: head),
+              if (notes.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: tokens.metrics.spacingXs,
+                    children: notes,
+                  ),
+                ),
+              SizedBox(height: tokens.metrics.spacingSm),
+              GlitchFocusGroup(child: rows),
+              SizedBox(height: tokens.metrics.spacingLg),
+            ],
           ),
-        SizedBox(height: tokens.metrics.spacingSm),
-        GlitchFocusGroup(child: rows),
-        SizedBox(height: tokens.metrics.spacingLg),
-        GlitchFocusGroup(child: RoutingRulesSection(group: group)),
+        ),
+        RoutingRulesSection(group: group),
       ],
     );
   }

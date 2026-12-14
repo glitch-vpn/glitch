@@ -112,70 +112,72 @@ class TabletSettingsDetail extends ConsumerWidget {
     final shown = ref.watch(shownSettingsSectionProvider);
 
     return PreferencesScope(
-      builder:
-          (preferences) => Align(
-            alignment: Alignment.topLeft,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: settingsColumnWidth * metrics.scale,
-              ),
-              child: GlitchRevealKeyboardFocus(
-                child: SingleChildScrollView(
-                  // Each section is its own scroll, from its start.
-                  key: ValueKey(shown),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: metrics.spacingLg,
-                    children: switch (shown) {
-                      SettingsSection.interface => [
-                        GeneralBlock(advanced: preferences.desktopAdvanced),
-                        InterfaceBlock(
-                          preferences: preferences,
-                          readLauncherIdentity: readLauncherIdentity,
-                          selectLauncherIdentity: selectLauncherIdentity,
-                        ),
-                      ],
-                      SettingsSection.notifications => [
-                        const NotificationsBlock(),
-                        if (ref
-                            .watch(systemConsentsProvider)
-                            .offersStatusNotification)
-                          GlitchSection(
-                            title:
-                                context.t.settings.notifications.systemSection,
-                            children: const [SystemNotificationsBlock()],
-                          ),
-                      ],
-                      SettingsSection.connection => [
-                        if (ref
-                            .watch(systemConsentsProvider)
-                            .offersStatusNotification)
-                          const SystemStateRows(),
-                        const AutostartBlock(),
-                        ConnectionBlock(preferences: preferences),
-                      ],
-                      SettingsSection.routing => [
-                        RoutingSettingsBody(
-                          onOpenMode:
-                              () => ref
-                                  .read(
-                                    requestedSettingsSectionProvider.notifier,
-                                  )
-                                  .request(SettingsSection.interface),
-                        ),
-                      ],
-                      SettingsSection.about => [
-                        AboutTab(
-                          onCollectDiagnostics: onCollectDiagnostics,
-                          onReceiveFromTv: onReceiveFromTv,
-                        ),
-                      ],
-                    },
-                  ),
-                ),
-              ),
-            ),
+      builder: (preferences) {
+        void openMode() => ref
+            .read(requestedSettingsSectionProvider.notifier)
+            .request(SettingsSection.interface);
+        final frame = ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: settingsColumnWidth * metrics.scale,
           ),
+          child:
+              shown == SettingsSection.routing && preferences.desktopAdvanced
+                  ? RoutingSettingsBody(onOpenMode: openMode)
+                  : GlitchRevealKeyboardFocus(
+                    child: SingleChildScrollView(
+                      // Each section is its own scroll, from its start.
+                      key: ValueKey(shown),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: metrics.spacingLg,
+                        children: switch (shown) {
+                          SettingsSection.interface => [
+                            GeneralBlock(advanced: preferences.desktopAdvanced),
+                            InterfaceBlock(
+                              preferences: preferences,
+                              readLauncherIdentity: readLauncherIdentity,
+                              selectLauncherIdentity: selectLauncherIdentity,
+                            ),
+                          ],
+                          SettingsSection.notifications => [
+                            const NotificationsBlock(),
+                            if (ref
+                                .watch(systemConsentsProvider)
+                                .offersStatusNotification)
+                              GlitchSection(
+                                title:
+                                    context
+                                        .t
+                                        .settings
+                                        .notifications
+                                        .systemSection,
+                                children: const [SystemNotificationsBlock()],
+                              ),
+                          ],
+                          SettingsSection.connection => [
+                            if (ref
+                                .watch(systemConsentsProvider)
+                                .offersStatusNotification)
+                              const SystemStateRows(),
+                            const AutostartBlock(),
+                            ConnectionBlock(preferences: preferences),
+                          ],
+                          SettingsSection.routing => [
+                            RoutingSettingsBody(onOpenMode: openMode),
+                          ],
+                          SettingsSection.about => [
+                            AboutTab(
+                              onCollectDiagnostics: onCollectDiagnostics,
+                              onReceiveFromTv: onReceiveFromTv,
+                            ),
+                          ],
+                        },
+                      ),
+                    ),
+                  ),
+        );
+        return Align(alignment: Alignment.topLeft, child: frame);
+      },
     );
   }
 }

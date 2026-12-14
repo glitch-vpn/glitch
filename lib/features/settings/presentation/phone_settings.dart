@@ -18,6 +18,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/settings_section.dart';
 import 'notifications_section.dart';
+import 'advanced_routing.dart';
 import 'routing_settings_body.dart';
 import 'autostart_block.dart';
 import 'system_state_rows.dart';
@@ -214,18 +215,34 @@ class _Home extends ConsumerWidget {
 }
 
 /// K21: Routing as a pushed screen over the settings home.
-class _RoutingScreen extends StatelessWidget {
+class _RoutingScreen extends ConsumerWidget {
   const _RoutingScreen({required this.onBack});
 
   /// Leaving the screen lands on the home, where the Mode row is.
   final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final advanced = ref.watch(
+      preferencesProvider.select((value) => value.value?.desktopAdvanced),
+    );
+    final body = RoutingSettingsBody(onOpenMode: onBack);
+    final metrics = context.tokens.metrics;
     return GlitchPushedScreen(
       title: context.t.settings.routing.title,
       onBack: onBack,
-      body: _PageScroll(child: RoutingSettingsBody(onOpenMode: onBack)),
+      body:
+          advanced == true
+              ? RoutingPageInset(
+                padding: EdgeInsets.fromLTRB(
+                  metrics.spacingMd,
+                  metrics.spacingMd,
+                  metrics.spacingMd,
+                  BottomBarPlayScope.clearanceOf(context),
+                ),
+                child: body,
+              )
+              : _PageScroll(child: body),
     );
   }
 }

@@ -814,12 +814,7 @@ void main() {
     const screen = Size(390, 800);
     await pumpScreen(
       tester,
-      Scaffold(
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: advancedRoutingPage(),
-        ),
-      ),
+      Scaffold(body: advancedRoutingPage()),
       mode: ShellMode.mobile,
       size: screen,
       overrides: advancedRoutingOverrides(
