@@ -66,6 +66,25 @@ commands in a script on `C:` and run `wsl -d alpine -e sh /mnt/c/…`. Take a se
   block holds; time a short window (the keep's fifteen seconds) by counting the provider's filters in
   `netsh wfp show filters file=…` alone.
 
+## The app in it
+
+- A clean machine has no Visual C++ runtime, and the installer does not bring it yet (B-0714): run
+  `vc_redist.x64.exe /install /quiet` first, or `glitch.exe` exits with `0xC0000135`.
+- Drive the app through Marionette from the host with a profile build of `tool/qa/main_marionette.dart` (installed, or
+  copied in). Before the app starts, set machine variables so every start gets them, a start at sign-in too:
+  `FLUTTER_ENGINE_SWITCHES` `2`, `FLUTTER_ENGINE_SWITCH_1` `vm-service-port=18600`, `FLUTTER_ENGINE_SWITCH_2`
+  `disable-service-auth-codes`. Forward the port to the machine's Default Switch address (`netsh interface portproxy
+  add v4tov4 listenaddress=<that address> listenport=18600 connectaddress=127.0.0.1 connectport=18600`, which needs
+  `iphlpsvc`) and open it (`New-NetFirewallRule -Direction Inbound -Protocol TCP -LocalPort 18600 -Action Allow`).
+  Marionette's URI is then `ws://<that address>:18600/ws`, with no token. It keeps working while the kill switch holds,
+  since local networks stay reachable (2026-12-14, B-0187's walk).
+- Start the app as the console user through a scheduled task whose action is `explorer.exe "<path to glitch.exe>"`
+  (`-LogonType Interactive -RunLevel Limited`). An action that runs `glitch.exe` itself leaves a process with no window
+  and no VM service.
+- Marionette's `take-screenshots` fails in a profile build (`LateInitializationError`): take the machine's thumbnail at
+  1024×768 instead (at 1280×800 it comes back black). The tray icon, its menu and its tooltip are reached with
+  `Msvm_SyntheticMouse` (`SetAbsolutePosition`, then `ClickButton` 1 or 2).
+
 ## The core's service in it
 
 - Build on the host with mingw and the Flutter SDK's Dart headers (`CGO_CFLAGS=-I<flutter>/bin/cache/dart-sdk/include`),
