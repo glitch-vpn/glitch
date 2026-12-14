@@ -25,7 +25,7 @@ coordinating session that works the card (`task`, §12).
 An issue of `glitch-vpn/glitch`. Its labels are its domains (`app-ui`, `vpn`, `platform`, `data`, `release`,
 `design`, `copy`, `repo`, one or more of the `docs/map` domains) and its kind (`defect`, `idea`, `debt`,
 `decision`). The title is one line in the product's words. A card is known by its issue number, `#142`; a card
-moved from the old files keeps `B-NNNN:` at the start of its title, so an old reference finds it. A milestone's
+moved from the old files, open or closed, keeps `B-NNNN:` at the start of its title, so an old reference finds it. A milestone's
 cards are its sub-issues. The body:
 
 ```
@@ -51,8 +51,7 @@ changes in the build (AGENTS.md, *Weigh what the person decides*). A decision se
 ## Filing
 
 1. Search first, for the key words of the defect, the identifiers and paths it involves, and its domain, closed
-   cards included: `gh issue list -R glitch-vpn/glitch --state all --search "<words>"`. The cards closed before
-   the move are files in `backlog/`, an archive: `grep -il` them too, and never edit them.
+   cards included: `gh issue list -R glitch-vpn/glitch --state all --search "<words>"`.
 2. **The same defect** already filed: add what is new to its Evidence with the date, and nothing else. Do not file
    a second card.
 3. **A related one** (same cause suspected, same code, one blocks the other): file the new card and put each in the
@@ -78,7 +77,7 @@ No commit touches the board.
 
 The repository is public. A card about a way traffic leaves outside the tunnel, a leak of key material or a bypass
 of an address rule is a local file in `backlog/private/`, which git ignores, numbered on in the `B-NNNN` series (one
-more than the highest in `backlog/` and `backlog/private/`), with the sections above. The project holds a draft item
+more than the highest in `backlog/private/`, and never below `B-0721`, the first number no moved card holds), with the sections above. The project holds a draft item
 titled `B-NNNN private`, with no text, in the card's column. When the fix is merged, the card becomes a closed issue.
 
 A card the person asks to keep private — their business plans, for one — is kept there the same way and stays there.
