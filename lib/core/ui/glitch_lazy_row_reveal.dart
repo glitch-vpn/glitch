@@ -12,15 +12,20 @@ typedef LazyRowMeasure = ({int index, double offset, double extent});
 /// Scrolls a lazy list until the row at an index exists, then runs [start]'s
 /// `onBuilt`.
 ///
-/// The scroll moves toward that row by a built row's extent, and only toward
-/// it: a short estimate steps onward, and never back to where it was. A newer
-/// [start] or [cancel] drops the move. So does the list no longer having that
-/// index, or focus leaving for a text field or for a later key.
+/// Each step reads where the built row nearest the index sits and which side
+/// of it the index is on, so a jump that lands past the row comes back
+/// instead of going on. A newer [start] or [cancel] drops the move. So does
+/// the list no longer having that index, or focus leaving for a text field or
+/// for a later key.
 class GlitchLazyRowReveal {
   int _generation = 0;
 
   void cancel() => _generation++;
 
+  /// [acceptFocus] says whether a move may go on when focus is not on
+  /// [origin]: it is asked when the key's own traversal has landed on another
+  /// control, and when [origin] has scrolled out of the list and unmounted.
+  /// Without it, focus leaving [origin] ends the move.
   void start({
     required int index,
     required FocusNode origin,
@@ -33,8 +38,8 @@ class GlitchLazyRowReveal {
     bool Function(FocusNode origin)? acceptFocus,
   }) {
     final generation = ++_generation;
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _step(
+    void step(FocusNode origin, int attempts) {
+      _step(
         generation: generation,
         index: index,
         origin: origin,
@@ -45,10 +50,20 @@ class GlitchLazyRowReveal {
         nearest: nearest,
         onBuilt: onBuilt,
         acceptFocus: acceptFocus,
-        towardEnd: null,
-        attempts: 0,
-      ),
-    );
+        attempts: attempts,
+        later: step,
+      );
+    }
+
+    _afterNextFrame(() => step(origin, 0));
+  }
+
+  /// A frame that nothing else asked for does not come by itself, and the
+  /// move would wait for one.
+  static void _afterNextFrame(VoidCallback callback) {
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) => callback());
+    binding.scheduleFrame();
   }
 
   void _step({
@@ -62,19 +77,21 @@ class GlitchLazyRowReveal {
     required LazyRowMeasure? Function(int index) nearest,
     required void Function() onBuilt,
     required bool Function(FocusNode origin)? acceptFocus,
-    required bool? towardEnd,
     required int attempts,
+    required void Function(FocusNode origin, int attempts) later,
   }) {
     if (generation != _generation || !mounted()) return;
     final current = FocusManager.instance.primaryFocus;
-    if (current == null) return;
-    // The same key can move focus before this step runs. A text field taking
-    // the caret, or a change after the first step, is a different move.
+    // The origin's row leaves the tree when the scroll passes it, and focus
+    // goes with it: that is the scroll of this move, not another move.
+    final originGone = origin.context?.mounted != true;
     if (current != origin) {
-      if (attempts != 0 || acceptFocus == null || !acceptFocus(origin)) {
-        return;
-      }
-      origin = current;
+      // The same key can move focus before this step runs. A text field
+      // taking the caret, or a change after the first step, is a different
+      // move.
+      final sameMove = attempts == 0 || originGone;
+      if (!sameMove || acceptFocus == null || !acceptFocus(origin)) return;
+      if (current != null) origin = current;
     }
     final count = itemCount();
     if (index < 0 || index >= count) return;
@@ -87,66 +104,32 @@ class GlitchLazyRowReveal {
     final scroll = position();
     if (scroll == null || !scroll.hasContentDimensions) return;
     final place = nearest(index);
-    final movingTowardEnd =
-        towardEnd ?? (place == null ? index > 0 : index >= place.index);
+    final towardEnd = place == null ? index > 0 : index >= place.index;
     var target = _estimate(
       scroll,
       index: index,
       place: place,
-      towardEnd: movingTowardEnd,
+      towardEnd: towardEnd,
     );
     final opposite =
-        movingTowardEnd
-            ? target < scroll.pixels - 1
-            : target > scroll.pixels + 1;
+        towardEnd ? target < scroll.pixels - 1 : target > scroll.pixels + 1;
     final alreadyThere = (target - scroll.pixels).abs() <= 1;
     if (opposite || alreadyThere) {
       final extent = place?.extent ?? 0;
       if (extent <= 0) return;
-      target = (scroll.pixels + (movingTowardEnd ? extent : -extent)).clamp(
+      target = (scroll.pixels + (towardEnd ? extent : -extent)).clamp(
         scroll.minScrollExtent,
         scroll.maxScrollExtent,
       );
       // The scroll cannot move until the next layout grows its extent. Waiting
       // is still the same move: a newer key has already cancelled it.
       if ((target - scroll.pixels).abs() <= 1) {
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _step(
-            generation: generation,
-            index: index,
-            origin: origin,
-            mounted: mounted,
-            itemCount: itemCount,
-            position: position,
-            isBuilt: isBuilt,
-            nearest: nearest,
-            onBuilt: onBuilt,
-            acceptFocus: acceptFocus,
-            towardEnd: movingTowardEnd,
-            attempts: attempts + 1,
-          ),
-        );
+        _afterNextFrame(() => later(origin, attempts + 1));
         return;
       }
     }
     scroll.jumpTo(target);
-
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _step(
-        generation: generation,
-        index: index,
-        origin: origin,
-        mounted: mounted,
-        itemCount: itemCount,
-        position: position,
-        isBuilt: isBuilt,
-        nearest: nearest,
-        onBuilt: onBuilt,
-        acceptFocus: acceptFocus,
-        towardEnd: movingTowardEnd,
-        attempts: attempts + 1,
-      ),
-    );
+    _afterNextFrame(() => later(origin, attempts + 1));
   }
 
   double _estimate(
