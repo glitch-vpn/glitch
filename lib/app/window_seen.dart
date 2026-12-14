@@ -84,11 +84,16 @@ class WindowInFront extends _$WindowInFront with WindowListener {
   bool _focused = true;
   bool _resumed = true;
 
+  /// A blur or a focus has arrived, so a late answer from [isFocused] is stale.
+  bool _heardFocus = false;
+  int _focusQuery = 0;
+
   @override
   bool build() {
     if (hasDesktopWindow) {
       windowManager.addListener(this);
       ref.onDispose(() => windowManager.removeListener(this));
+      _readInitialFocus();
       return ref.watch(windowSeenProvider) && _focused;
     }
     _resumed = _appResumed(WidgetsBinding.instance.lifecycleState);
@@ -106,6 +111,17 @@ class WindowInFront extends _$WindowInFront with WindowListener {
   static bool _appResumed(AppLifecycleState? lifecycle) =>
       lifecycle == null || lifecycle == AppLifecycleState.resumed;
 
+  /// The window may already be behind another when this starts. A later blur
+  /// or focus wins over an answer that lands after it.
+  void _readInitialFocus() {
+    final query = ++_focusQuery;
+    windowManager.isFocused().then((focused) {
+      if (!ref.mounted || _heardFocus || query != _focusQuery) return;
+      _focused = focused;
+      _publish();
+    }, onError: (Object _, StackTrace _) {});
+  }
+
   @override
   void onWindowEvent(String eventName) {
     switch (eventName) {
@@ -116,6 +132,7 @@ class WindowInFront extends _$WindowInFront with WindowListener {
       default:
         return;
     }
+    _heardFocus = true;
     _publish();
   }
 
@@ -128,15 +145,39 @@ class WindowInFront extends _$WindowInFront with WindowListener {
 }
 
 /// Hands [windowInFrontProvider] to the toast layer. The layer lives in the
-/// kit and does not reach the window itself.
-class WindowInFrontScope extends ConsumerWidget {
+/// kit and does not reach the window itself. The notifier updates in the same
+/// turn as the provider, so a countdown stops before the next frame.
+class WindowInFrontScope extends ConsumerStatefulWidget {
   const WindowInFrontScope({required this.child, super.key});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      ToastInFront(inFront: ref.watch(windowInFrontProvider), child: child);
+  ConsumerState<WindowInFrontScope> createState() => _WindowInFrontScopeState();
+}
+
+class _WindowInFrontScopeState extends ConsumerState<WindowInFrontScope> {
+  final _inFront = ValueNotifier<bool>(true);
+  var _hasProviderValue = false;
+
+  @override
+  void dispose() {
+    _inFront.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<bool>(windowInFrontProvider, (previous, next) {
+      _inFront.value = next;
+    });
+    if (!_hasProviderValue) {
+      _hasProviderValue = true;
+      _inFront.value = ref.read(windowInFrontProvider);
+    }
+    ref.watch(windowInFrontProvider);
+    return ToastInFront(inFront: _inFront, child: widget.child);
+  }
 }
 
 /// Runs no animation below it while the window is not seen: every ticker under

@@ -1002,5 +1002,86 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       }
     });
+
+    testWidgets('on a phone a gap with no frame does not spend the toast', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        await pumpScreen(
+          tester,
+          _trigger(message: 'Waiting', duration: const Duration(seconds: 1)),
+          mode: ShellMode.mobile,
+        );
+        await _tapTrigger(tester);
+        await tester.pump(const Duration(milliseconds: 400));
+        final mid = progress(tester);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        await tester.binding.delayed(const Duration(seconds: 2));
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pump();
+
+        expect(find.byType(GlitchToast), findsOneWidget);
+        expect(progress(tester), closeTo(mid, 0.05));
+        await tester.pumpWidget(const SizedBox());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    desktop('a toast behind a newer one keeps the time it already spent', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        _trigger(message: 'Waiting', duration: const Duration(seconds: 1)),
+      );
+      await _tapTrigger(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      final mid = progress(tester);
+      expect(mid, lessThan(0.9));
+
+      final container = containerOf(tester);
+      container.read(windowInFrontProvider.notifier).onWindowEvent('blur');
+      GlitchToastMessenger.maybeOf(
+        tester.element(find.byType(GlitchToast)),
+      )!.show(
+        type: GlitchToastType.warning,
+        message: 'Newer',
+        duration: const Duration(seconds: 1),
+      );
+      await tester.binding.delayed(const Duration(seconds: 2));
+      await tester.pump();
+
+      await tester.tap(_dismiss);
+      await tester.pump();
+
+      expect(find.text('Waiting 0'), findsOneWidget);
+      expect(progress(tester), closeTo(mid, 0.05));
+    });
+  });
+
+  testWidgets('on the desktop a toast stands under the window header', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      await pumpScreen(tester, _trigger(), mode: ShellMode.desktopSimple);
+      await _tapTrigger(tester);
+
+      final metrics = tester.element(find.byType(GlitchToast)).tokens.metrics;
+      expect(
+        tester.getTopLeft(find.byType(GlitchToast)).dy,
+        metrics.windowHeader + metrics.spacingMd,
+      );
+      await tester.pumpWidget(const SizedBox());
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }
