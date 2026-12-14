@@ -208,12 +208,26 @@ class _LinkRead {
   final bool isUnencrypted;
 }
 
+/// Readings of links on screen. A link carries the server's credentials, so
+/// a subscription that was deleted does not leave every link it ever drew
+/// in the process: only the newest readings stay.
+const _linkReadLimit = 128;
+
 final _linkReads = <(ServerProtocol, String), _LinkRead>{};
+
+@visibleForTesting
+int get protocolLinkReadCount => _linkReads.length;
+
+@visibleForTesting
+void clearProtocolLinkReads() => _linkReads.clear();
 
 _LinkRead _protectionOf(ServerProtocol protocol, String rawLink) {
   final key = (protocol, rawLink);
-  final cached = _linkReads[key];
-  if (cached != null) return cached;
+  final cached = _linkReads.remove(key);
+  if (cached != null) {
+    _linkReads[key] = cached;
+    return cached;
+  }
   final protection = proxyLinkProtection(protocol, rawLink);
   final read = _LinkRead(
     isTlsProxy: protocol == ServerProtocol.http && !protection.isUnencrypted,
@@ -221,5 +235,8 @@ _LinkRead _protectionOf(ServerProtocol protocol, String rawLink) {
     isUnencrypted: protection.isUnencrypted,
   );
   _linkReads[key] = read;
+  while (_linkReads.length > _linkReadLimit) {
+    _linkReads.remove(_linkReads.keys.first);
+  }
   return read;
 }
