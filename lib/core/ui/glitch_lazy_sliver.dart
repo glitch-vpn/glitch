@@ -123,7 +123,10 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final tab = key == LogicalKeyboardKey.tab;
     final forward = key == LogicalKeyboardKey.arrowDown || (tab && !shift);
     final backward = key == LogicalKeyboardKey.arrowUp || (tab && shift);
-    if (!forward && !backward) return false;
+    final sideways =
+        key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowRight;
+    if (!forward && !backward && !sideways) return false;
     // A caret moves with the arrows: a rename in a row keeps them.
     if (!tab && _inTextField(focusContext)) return false;
     // The key belongs to the list whose row holds it. A neighbour, or a list
@@ -134,6 +137,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     _pointerTookFocus = false;
     _keysTaken++;
     _reveal.cancel();
+    // Left and Right move the focus within a row, or out of it, and are
+    // traversal's.
+    if (sideways) return false;
 
     final index = _indexOf(focusContext);
     if (index == null) {
