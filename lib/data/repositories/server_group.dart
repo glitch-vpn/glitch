@@ -153,9 +153,12 @@ class ServerGroup {
 
   /// The members' servers. A list of thousands is read from many rows, and
   /// building it on every read allocates it again, so the first read is kept.
-  /// The list sits beside the group: a const group cannot hold it.
+  /// The list sits beside the group: a const group cannot hold it. It cannot
+  /// be changed: the one list is shared by every reader.
   List<SavedServer> get servers =>
-      _serversOf[this] ??= [for (final member in members) member.server];
+      _serversOf[this] ??= List.unmodifiable([
+        for (final member in members) member.server,
+      ]);
 
   static final Expando<List<SavedServer>> _serversOf = Expando();
 
