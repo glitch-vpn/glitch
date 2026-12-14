@@ -1497,5 +1497,34 @@ void main() {
       expect(capped, VpnEngine.xray);
       expect(whole, VpnEngine.mihomo);
     });
+
+    test('a link that does not parse takes no place in the engine\'s pool', () {
+      final servers = [
+        _pinged(1, 1).copyWith(rawLink: 'not a link'),
+        for (var id = 2; id <= 50; id++) _pinged(id, 10),
+        for (var id = 51; id <= 60; id++)
+          _pinged(id, 500, protocol: ServerProtocol.hysteria2),
+      ];
+      final verdicts = stubLinkVerdicts([
+        for (final server in servers.skip(1)) server.rawLink,
+      ]);
+      const available = {VpnEngine.xray, VpnEngine.mihomo};
+
+      final handed = _session(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        _groups(servers),
+        available: available,
+        verdicts: verdicts,
+      );
+      final engine = autoPoolEngine(
+        servers,
+        EngineMode.auto,
+        verdicts: verdicts,
+        available: available,
+      );
+
+      expect(handed.serverIds, [for (var id = 2; id <= 51; id++) id]);
+      expect(engine, VpnEngine.mihomo);
+    });
   });
 }
