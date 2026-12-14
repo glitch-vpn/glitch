@@ -301,64 +301,59 @@ class _PreviewBody extends ConsumerWidget {
           itemKey: (index) => ValueKey(planned[index].rule.id),
           itemBuilder: (context, index) {
             final plannedRule = planned[index];
-            // The row is a tab stop. A rule the list has not built has no
-            // focus node, and Tab moves onto it from a row that has one.
-            return Focus(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: tokens.metrics.spacing2xs,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: tokens.metrics.spacingSm,
-                    children: [
-                      SizedBox(
-                        width: 96 * tokens.metrics.scale,
-                        child: Text(
-                          ruleKindLabel(t, plannedRule.rule.kind),
-                          style: tokens.typography.codeS.copyWith(
-                            color: colors.mutedFg,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          plannedRule.rule.value,
-                          style: tokens.typography.codeS.copyWith(
-                            color: colors.fg,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        fromOf(plannedRule.from) ?? '',
-                        style: tokens.typography.bodyS.copyWith(
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: tokens.metrics.spacing2xs,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: tokens.metrics.spacingSm,
+                  children: [
+                    SizedBox(
+                      width: 96 * tokens.metrics.scale,
+                      child: Text(
+                        ruleKindLabel(t, plannedRule.rule.kind),
+                        style: tokens.typography.codeS.copyWith(
                           color: colors.mutedFg,
                         ),
                       ),
-                    ],
-                  ),
-                  if (plannedRule.from.targets[plannedRule.rule.id]
-                      case final target?)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left:
-                            96 * tokens.metrics.scale +
-                            tokens.metrics.spacingSm,
-                      ),
-                      child: Row(
-                        spacing: tokens.metrics.spacingXs,
-                        children: [
-                          GlyphSlot(
-                            icon: tokens.icons.moveAddress,
-                            size: 12,
-                            color: colors.mutedFg,
-                          ),
-                          Expanded(child: RouteTargetLine(target: target)),
-                        ],
+                    ),
+                    Expanded(
+                      child: Text(
+                        plannedRule.rule.value,
+                        style: tokens.typography.codeS.copyWith(
+                          color: colors.fg,
+                        ),
                       ),
                     ),
-                ],
-              ),
+                    Text(
+                      fromOf(plannedRule.from) ?? '',
+                      style: tokens.typography.bodyS.copyWith(
+                        color: colors.mutedFg,
+                      ),
+                    ),
+                  ],
+                ),
+                if (plannedRule.from.targets[plannedRule.rule.id]
+                    case final target?)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left:
+                          96 * tokens.metrics.scale + tokens.metrics.spacingSm,
+                    ),
+                    child: Row(
+                      spacing: tokens.metrics.spacingXs,
+                      children: [
+                        GlyphSlot(
+                          icon: tokens.icons.moveAddress,
+                          size: 12,
+                          color: colors.mutedFg,
+                        ),
+                        Expanded(child: RouteTargetLine(target: target)),
+                      ],
+                    ),
+                  ),
+              ],
             );
           },
         ),
