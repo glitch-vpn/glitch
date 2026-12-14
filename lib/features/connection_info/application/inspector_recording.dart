@@ -78,6 +78,7 @@ class InspectorRecording extends _$InspectorRecording {
       lifecycle.dispose();
       _timer?.cancel();
       _subscription?.cancel();
+      _onFrame.cancel();
     });
     _records.clear();
     return const InspectorRecordingState();
