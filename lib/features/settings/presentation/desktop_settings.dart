@@ -66,16 +66,24 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
     final tokens = context.tokens;
     final labels = context.t.settings;
     final advanced = widget.preferences.desktopAdvanced;
-    // Show on the launch toast asks for Connection. The request stays until
-    // the row takes the focus, so a tab the user picks after that stays put.
-    if (ref.watch(killSwitchRowFocusProvider) != 0) {
-      _selected = _Tab.connection;
-    }
     final icons = tokens.icons;
     // Simple's Connection holds the hotspot and, on Windows, the kill switch.
     // The tab exists where either of those rows does, and in Advanced always.
     final hotspot = ref.watch(hotspotServiceProvider).isSupportedPlatform;
     final killSwitch = ref.watch(windowsKillSwitchProvider).shown;
+    // Show on the launch toast asks for Connection. The row takes the request
+    // when it is in the tree, focus or none. When the row is absent the page
+    // takes it, so a tab the user picks after that stays put.
+    if (ref.watch(killSwitchRowFocusProvider) != 0) {
+      _selected = _Tab.connection;
+      if (!killSwitch) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (ref.read(killSwitchRowFocusProvider) == 0) return;
+          ref.read(killSwitchRowFocusProvider.notifier).taken();
+        });
+      }
+    }
 
     final tabs = [
       GlitchTab(
@@ -280,6 +288,7 @@ class _WindowAndTraySettings extends ConsumerWidget {
                 stored == null
                     ? null
                     : () async {
+                      final container = ProviderScope.containerOf(context);
                       final turningLaunchOff =
                           setting == WindowsTraySwitch.launchAtSignIn && value;
                       final killSwitchOn =
@@ -302,7 +311,7 @@ class _WindowAndTraySettings extends ConsumerWidget {
                         type: GlitchToastType.warning,
                         message: warning,
                         actionLabel: context.t.common.show,
-                        onAction: () => openKillSwitchSetting(ref),
+                        onAction: () => openKillSwitchSetting(container),
                       );
                     },
           ),
