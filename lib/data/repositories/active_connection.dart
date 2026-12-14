@@ -180,13 +180,7 @@ const autoPoolSize = 50;
 ConnectPool autoPoolOf(ConnectPool pool) {
   if (pool.servers.length <= autoPoolSize) return pool;
 
-  final bestIds = _autoPoolIds([
-    for (final pooled in pool.servers) pooled.saved,
-  ]);
-  final servers = [
-    for (final pooled in pool.servers)
-      if (bestIds.contains(pooled.saved.id)) pooled,
-  ];
+  final servers = _bestPooled(pool.servers);
   final providers = [
     for (final provider in pool.providers)
       if (servers.any((pooled) => pooled.saved.providerId == provider.id))
@@ -387,15 +381,20 @@ ConnectPool? narrowToEngine(
   );
 }
 
-/// The ids [autoPoolOf] keeps. The whole list when it is already within
-/// [autoPoolSize].
-Set<int> _autoPoolIds(List<SavedServer> servers) {
-  if (servers.length <= autoPoolSize) {
-    return {for (final server in servers) server.id};
-  }
-  return {
-    for (final server in serversByPing(servers).take(autoPoolSize)) server.id,
+/// The servers [autoPoolOf] keeps, in the order of [servers]. Only parsed links
+/// are ranked, so a link that does not parse takes no place.
+List<PooledServer> _bestPooled(List<PooledServer> servers) {
+  if (servers.length <= autoPoolSize) return servers;
+  final bestIds = {
+    for (final saved in serversByPing([
+      for (final pooled in servers) pooled.saved,
+    ]).take(autoPoolSize))
+      saved.id,
   };
+  return [
+    for (final pooled in servers)
+      if (bestIds.contains(pooled.saved.id)) pooled,
+  ];
 }
 
 /// The engine an Auto row's pool of [servers] runs on, as the connect settles
@@ -409,15 +408,13 @@ VpnEngine autoPoolEngine(
   Set<VpnEngine> available = const {},
   String? fingerprint,
 }) {
-  final stored = servers.toList(growable: false);
-  final bestIds = _autoPoolIds(stored);
+  final pooled = _bestPooled([
+    for (final saved in servers)
+      if (parseLink(saved.rawLink) case LinkParsed(:final server))
+        PooledServer(saved: saved, parsed: asPoolLink(server)),
+  ]);
   final engine = poolEngine(
-    [
-      for (final saved in stored)
-        if (bestIds.contains(saved.id))
-          if (parseLink(saved.rawLink) case LinkParsed(:final server))
-            asPoolLink(server),
-    ],
+    [for (final kept in pooled) kept.parsed],
     available,
     mode,
     verdicts: verdicts,
