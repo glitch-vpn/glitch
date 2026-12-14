@@ -440,7 +440,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
       final last = index == servers.length - 1;
       final pad = last ? padLast : 0.0;
       lines.add(
-        _BodyLine(keyOf(server), extent + pad, (context) {
+        _BodyLine(keyOf(server), extent + pad, focusable: false, (context) {
           final row = LeftOutServerRow(
             server: server,
             placement: LeftOutPlacement.table,
@@ -580,6 +580,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                 itemCount: lines.length,
                                 gap: 0,
                                 itemExtentAt: (index) => lines[index].extent,
+                                itemFocusable:
+                                    (index) => lines[index].focusable,
                                 wrapsBeforeRows: false,
                                 itemKey: (index) => lines[index].key,
                                 itemBuilder:
@@ -1410,10 +1412,13 @@ class _TableLine extends StatelessWidget {
 }
 
 class _BodyLine {
-  const _BodyLine(this.key, this.extent, this.build);
+  const _BodyLine(this.key, this.extent, this.build, {this.focusable = true});
 
   final LocalKey key;
   final double extent;
+
+  /// Whether the line holds a control. A left-out server's line only displays.
+  final bool focusable;
   final Widget Function(BuildContext context) build;
 }
 

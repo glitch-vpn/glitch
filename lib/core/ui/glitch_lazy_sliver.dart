@@ -26,6 +26,7 @@ class GlitchLazySliver extends StatefulWidget {
     this.itemExtent,
     this.itemExtentAt,
     this.itemKey,
+    this.itemFocusable,
     this.wrapsBeforeRows = true,
     super.key,
   }) : assert(
@@ -48,6 +49,11 @@ class GlitchLazySliver extends StatefulWidget {
   /// The key of the row at [index], when the row carries one. A reorder finds
   /// the row by it, so the row's state stays with its item.
   final LocalKey? Function(int index)? itemKey;
+
+  /// Whether the row at [index] can hold a focus stop. A block of rows that
+  /// only display is passed over whole, built or not, since a move needs a row
+  /// it can land on.
+  final bool Function(int index)? itemFocusable;
 
   /// Shift+Tab on the first stop of the scope wraps to the last row. Off when
   /// that stop belongs to an order that continues outside the list.
@@ -133,8 +139,8 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     }
     if (tab && _readingStaysInList(focus, forward: forward)) return false;
 
-    final target = index + (forward ? 1 : -1);
-    if (target < 0 || target >= widget.itemCount) return false;
+    final target = _focusableFrom(index + (forward ? 1 : -1), forward ? 1 : -1);
+    if (target == null) return false;
     _goTo(
       target,
       backward: backward,
@@ -166,8 +172,11 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     }
     final neighbor = _rowOfNode(sorted[next]);
     if (neighbor == null) return false;
-    final wanted = forward ? 0 : widget.itemCount - 1;
-    if (wanted < 0 || neighbor == wanted) return false;
+    final wanted =
+        forward
+            ? _focusableFrom(0, 1)
+            : _focusableFrom(widget.itemCount - 1, -1);
+    if (wanted == null || neighbor == wanted) return false;
     _goTo(
       wanted,
       backward: !forward,
@@ -196,12 +205,17 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     required bool forward,
   }) {
     if (widget.itemCount == 0 || sorted.isEmpty) return false;
-    final wanted = forward ? 0 : widget.itemCount - 1;
+    final wanted =
+        forward
+            ? _focusableFrom(0, 1)
+            : _focusableFrom(widget.itemCount - 1, -1);
     final edge = forward ? sorted.first : sorted.last;
     final edgeIndex = _rowOfNode(edge);
     // An edge that is another control, or already the true first or last row,
     // is where traversal lands rightly.
-    if (edgeIndex == null || edgeIndex == wanted) return false;
+    if (wanted == null || edgeIndex == null || edgeIndex == wanted) {
+      return false;
+    }
     _goTo(
       wanted,
       backward: !forward,
@@ -225,7 +239,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final step = backward ? -1 : 1;
     var cursor = index;
     for (var hop = 0; hop < _emptyRowsSkipped; hop++) {
-      if (!mounted || cursor < 0 || cursor >= widget.itemCount) return;
+      final focusable = _focusableFrom(cursor, step);
+      if (!mounted || focusable == null) return;
+      cursor = focusable;
       if (!_moveContinues(origin)) return;
       final slot = _slots[cursor];
       if (slot == null || !slot.mounted) {
@@ -266,6 +282,15 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       }
       cursor += step;
     }
+  }
+
+  /// The first row from [index], going by [step], that can hold a focus stop.
+  int? _focusableFrom(int index, int step) {
+    final focusable = widget.itemFocusable;
+    for (var row = index; row >= 0 && row < widget.itemCount; row += step) {
+      if (focusable == null || focusable(row)) return row;
+    }
+    return null;
   }
 
   /// The header's close control and these rows share the drawer's group, and

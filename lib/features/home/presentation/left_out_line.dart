@@ -186,6 +186,7 @@ class _LeftOutSliverState extends State<LeftOutSliver> {
             itemCount: servers.length,
             gap: 0,
             itemExtent: extent,
+            itemFocusable: (_) => false,
             itemKey: (index) => ValueKey(servers[index].id),
             itemBuilder:
                 (context, index) => LeftOutServerRow(
@@ -255,6 +256,7 @@ class _LeftOutBlockState extends State<LeftOutBlock> {
                   itemCount: servers.length,
                   gap: 0,
                   itemExtent: extent,
+                  itemFocusable: (_) => false,
                   itemKey: (index) => ValueKey(servers[index].id),
                   itemBuilder:
                       (context, index) => LeftOutServerRow(
