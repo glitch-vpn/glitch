@@ -70,3 +70,20 @@ whole set rebuilt each time).
 
 `HomeController` re-reads the join with `loadProviders()` in nine places (`home_notifier.dart:487` and on). Leave
 them unless the measurement shows them on a path a user repeats; report the number either way.
+
+## Done
+
+The pull request for `b0702` (four commits), 14 Dec 2026. Measured on a made-up seed of 4 000 servers on this
+machine, synchronous work: one ping save 351 → 81 ms, a refresh of an unchanged body 565 → 53 ms with 4 000 row
+updates → 0, one read of the join about the same (62 → 74 ms, one sample). Ping and star saves make no
+`rememberStored` call and recompute none of the derived providers; What applies no longer rebuilds on them. The core's
+proxy names are kept exactly, checked against the old loop on more than 800 repeated and numbered remarks.
+`HomeController` still has nine `loadProviders()` call sites; Ping all now reads one provider at a time where it read
+all of them again. Not measured on the phone; the store on the UI isolate stays B-0169's.
+
+## Cost
+
+- builder: Codex (`gpt-6.2-sol`, xhigh), two rounds: the first about 28.4M input tokens (28.2M cached), 67k output,
+  34 minutes; the second ran out of its five-hour window after writing its commit and report.
+- reviewers: security-reviewer (Claude Code, Opus) 113k tokens, 28 calls, 4 minutes, nothing to fix; domain review in
+  agy (Gemini 4 Neon High), one should-fix and two nits, all fixed in the second round. No blocking finding.
