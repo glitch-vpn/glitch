@@ -150,6 +150,11 @@ const
     SLDF_RUNAS_USER, which Explorer reads as Run as administrator. }
   SHORTCUT_RUN_AS_ADMINISTRATOR_OFFSET = 21;
   SHORTCUT_RUN_AS_ADMINISTRATOR_BIT = $20;
+  { kRunKey and kRunValue in windows/runner/windows_tray.cpp. A release build
+    writes Glitch; a debug build writes GlitchDebug. }
+  RUN_KEY = 'Software\Microsoft\Windows\CurrentVersion\Run';
+  RUN_VALUE = 'Glitch';
+  RUN_VALUE_DEBUG = 'GlitchDebug';
 
 // ---------------------------------------------------------------------------
 //  Service helpers
@@ -196,6 +201,15 @@ begin
        'ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"',
        '', SW_HIDE, ewWaitUntilTerminated, RC);
   Sleep(1000);
+end;
+
+{ The app writes its own Run value, so the installer has none to remove. }
+procedure RemoveLaunchAtSignIn;
+begin
+  if RegDeleteValue(HKCU, RUN_KEY, RUN_VALUE) then
+    Log('Removed Run entry ' + RUN_VALUE);
+  if RegDeleteValue(HKCU, RUN_KEY, RUN_VALUE_DEBUG) then
+    Log('Removed Run entry ' + RUN_VALUE_DEBUG);
 end;
 
 function IsServiceInstalled: Boolean;
@@ -602,12 +616,16 @@ begin
     InstallAndStartService;
 end;
 
-{ Called during uninstall }
+{ Repair runs first, while the service binary is still there. A close request
+  only hides the window to the tray, so the process is ended before the service
+  and the files go, and the Run entry is removed while nothing remains to write it. }
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
   begin
     RepairKillSwitchFilters;
+    StopAppProcesses;
+    RemoveLaunchAtSignIn;
     if IsServiceInstalled then
     begin
       StopService;
