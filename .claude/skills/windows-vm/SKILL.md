@@ -69,8 +69,7 @@ commands in a script on `C:` and run `wsl -d alpine -e sh /mnt/c/…`. Take a se
 
 ## The app in it
 
-- A clean machine has no Visual C++ runtime, and the installer does not bring it yet (B-0714): run
-  `vc_redist.x64.exe /install /quiet` first, or `glitch.exe` exits with `0xC0000135`.
+- The app brings its Visual C++ runtime beside `glitch.exe` (B-0714), so a clean machine needs nothing installed first.
 - Drive the app through Marionette from the host with a profile build of `tool/qa/main_marionette.dart` (installed, or
   copied in). Before the app starts, set machine variables so every start gets them, a start at sign-in too:
   `FLUTTER_ENGINE_SWITCHES` `2`, `FLUTTER_ENGINE_SWITCH_1` `vm-service-port=18600`, `FLUTTER_ENGINE_SWITCH_2`
