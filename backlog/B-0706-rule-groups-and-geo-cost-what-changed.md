@@ -45,3 +45,20 @@ Done when: the repository and geo tests pass; a test with a made-up profile of 5
 no geo tag of an unnamed category; `report.md` holds the time of one rule edit and one refresh on that profile before
 and after.
 Base: oss at the time of launch
+
+## Done
+
+The pull request for `b0706`, 14 Dec 2026. Rule groups are read in four narrow queries stitched in Dart over one shared
+stream that hands a paused listener only the newest groups; a geo settle takes the emitted groups and skips an address
+whose categories, kind, owner and dial permission did not change; geo tag checks, shrinks and rule replacements are
+set-based and batched, chunked by one shared size; geo tags match without regard to case. On a made-up profile of
+5 000 rules and 1 800 geo tags: one rule edit 602 → 12 ms (5 400 → 0 geo tags read on a domain edit), one refresh
+655 → 46 ms. A lookup still scans every tag of its kind inside SQLite (B-0719).
+
+## Cost
+
+- builder: agy (Gemini 4 Neon medium), two rounds of about 10 and 27 minutes; co-author lines restored by the
+  coordinator.
+- reviewer: domain-reviewer (Claude Code, Opus, xhigh) twice, 223k then 242k tokens: one blocking (a paused listener
+  replayed every emission) and three should-fix (mixed-case tags never matched, optional parameters kept an old path,
+  stale docs), all fixed.
