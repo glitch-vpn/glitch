@@ -181,9 +181,15 @@ class _Results extends StatelessWidget {
       ],
     ];
 
+    final headHeight = CountryHead.heightIn(context);
     return GlitchLazySliver(
       itemCount: lines.length,
       gap: tokens.metrics.listGap,
+      itemExtentAt:
+          (index) => switch (lines[index]) {
+            _CountryLine() => headHeight,
+            _ServerLine() => tokens.metrics.listRowTall,
+          },
       itemKey:
           (index) => switch (lines[index]) {
             _ServerLine(:final server) => ValueKey(server.id),

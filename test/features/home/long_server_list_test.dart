@@ -29,6 +29,7 @@ import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/lazy_list_rows.dart';
 import '../../support/panel_host.dart';
+import '../../support/pump_screen.dart';
 
 const _count = 4000;
 final _now = DateTime.utc(2026, 8, 26);
@@ -159,6 +160,47 @@ void main() {
       expect(find.text('n3999'), findsOneWidget);
       _expectInView(tester);
       await _retreatAndReach(tester, 'n3999');
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
+
+  testWidgets(
+    'K42 results under country heads lay out the rows in view',
+    (tester) async {
+      const countries = ['nl', 'de', 'fi', 'fr', 'se', 'no', 'pl', 'es'];
+      final servers = [
+        for (var index = 0; index < _count; index++)
+          savedServer(
+            index + 1,
+            'n${index.toString().padLeft(4, '0')}',
+            countryCode: countries[index * countries.length ~/ _count],
+          ),
+      ];
+      await pumpPanelHost(
+        tester,
+        overrides: homeOverrides(
+          vpn: FakeVpnService(),
+          groups: [
+            ProviderWithServers(provider: manualProvider, servers: servers),
+          ],
+        ),
+      );
+      await _show(
+        tester,
+        (_) => GlitchPanelContent.slivers(
+          title: 'Choose a provider',
+          focusesField: false,
+          slivers: [ProviderPickBody(onPicked: () {})],
+        ),
+      );
+      await _search(tester);
+      expect(find.byType(CountryHead), findsWidgets);
+      expect(find.byType(SliverVariedExtentList), findsOneWidget);
+      _expectInView(tester);
+
+      await _scrollToEnd(tester);
+      expect(find.text('n3999'), findsOneWidget);
+      _expectInView(tester);
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
@@ -400,6 +442,44 @@ void main() {
     await tester.pump();
     expect(find.byType(InlineNameField), findsOneWidget);
     expect(focus.hasFocus, isTrue);
+  });
+
+  testWidgets('a country head takes the height the lists give it', (
+    tester,
+  ) async {
+    for (final textScale in [1.0, 1.6]) {
+      late double given;
+      await pumpScreen(
+        tester,
+        Builder(
+          builder: (context) {
+            final data = MediaQuery.of(context);
+            return MediaQuery(
+              data: data.copyWith(textScaler: TextScaler.linear(textScale)),
+              child: Builder(
+                builder: (context) {
+                  given = CountryHead.heightIn(context);
+                  return SingleChildScrollView(
+                    child: CountryHead(
+                      country: CountryServers(
+                        code: 'nl',
+                        name: 'Netherlands',
+                        servers: [savedServer(1, 's1')],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(CountryHead)).height,
+        closeTo(given, 0.01),
+        reason: 'text scale $textScale',
+      );
+    }
   });
 
   testWidgets('K42 arrowing through mixed row heights only scrolls onward', (
