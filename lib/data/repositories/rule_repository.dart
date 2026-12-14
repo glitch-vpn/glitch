@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -62,17 +63,36 @@ class RuleGroupWithRules {
 /// fewer than a million rules; the parser bounds no count, only the response
 /// (`maximumPayloadBytes`), and a larger profile would interleave the two.
 const _appListSortOffset = 1000000;
+const _maxInBatch = 400;
 
 class RuleRepository {
   RuleRepository(this._db);
 
   final AppDatabase _db;
+  final Set<MultiStreamController<List<RuleGroupWithRules>>> _groupWatchers =
+      {};
+  StreamSubscription<Set<TableUpdate>>? _groupUpdates;
+  List<RuleGroupWithRules>? _latestGroups;
+  var _loadingGroups = false;
+  var _reloadGroupsPending = false;
 
-  Stream<List<RuleGroupWithRules>> watchGroups() =>
-      _joined().watch().map(_group).reportingReadFailures();
+  Stream<List<RuleGroupWithRules>> watchGroups() => Stream.multi((controller) {
+    _groupWatchers.add(controller);
+    if (_latestGroups case final current?) {
+      controller.add(current);
+    }
+    if (_groupUpdates == null) {
+      _startWatchingGroups();
+    }
+    controller.onCancel = () {
+      _groupWatchers.remove(controller);
+      if (_groupWatchers.isEmpty) {
+        _stopWatchingGroups();
+      }
+    };
+  });
 
-  Future<List<RuleGroupWithRules>> loadGroups() =>
-      guardedRead(() async => _group(await _joined().get()));
+  Future<List<RuleGroupWithRules>> loadGroups() => guardedRead(_loadGroups);
 
   /// Whose servers may carry a download of what [groupId] names; null when no
   /// such group is stored, since there is then nothing to download.
@@ -116,7 +136,9 @@ class RuleRepository {
             ),
           );
       await _writeTarget(ruleId, outcome, target);
-      await recordGeoTagChecks(_db, groupId: groupId);
+      if (kind == RuleKind.geoip || kind == RuleKind.geosite) {
+        await recordGeoTagChecks(_db, groupId: groupId, ruleId: ruleId);
+      }
       return const Ok(null);
     }),
   );
@@ -158,7 +180,12 @@ class RuleRepository {
       if (outcome != null || target != null) {
         await _writeTarget(ruleId, finalOutcome, keptTarget);
       }
-      await recordGeoTagChecks(_db, groupId: rule.groupId);
+      final finalKind = kind ?? rule.kind;
+      if (finalKind == RuleKind.geoip ||
+          finalKind == RuleKind.geosite ||
+          rule.geoTagPresent != null) {
+        await recordGeoTagChecks(_db, groupId: rule.groupId, ruleId: ruleId);
+      }
       return const Ok(null);
     }),
   );
@@ -448,12 +475,17 @@ class RuleRepository {
         for (final (storedAt, lineAt) in kept) lined[storedAt].id: lineAt,
       };
 
-      await (_db.delete(_db.rules)..where(
-        (r) =>
-            r.groupId.equals(groupId) &
-            r.outcome.equalsValue(RuleOutcome.route).not() &
-            r.id.isNotIn(keptByStored.keys),
-      )).go();
+      final deletedIds = [
+        for (final rule in lined)
+          if (!keptByStored.containsKey(rule.id)) rule.id,
+      ];
+      for (var start = 0; start < deletedIds.length; start += _maxInBatch) {
+        final chunk = deletedIds.sublist(
+          start,
+          (start + _maxInBatch).clamp(0, deletedIds.length),
+        );
+        await (_db.delete(_db.rules)..where((r) => r.id.isIn(chunk))).go();
+      }
 
       // The rules in their new order: a stored id, or a line still to insert.
       final order = <Object>[];
@@ -475,24 +507,41 @@ class RuleRepository {
         order.add(rules[nextLine++]);
       }
 
+      final storedSortIndex = {
+        for (final rule in stored) rule.id: rule.sortIndex,
+      };
+      final updates = <(int, int)>[];
+      final inserts = <RulesCompanion>[];
       for (final (index, entry) in order.indexed) {
         if (entry is int) {
-          await (_db.update(_db.rules)..where(
-            (r) => r.id.equals(entry),
-          )).write(RulesCompanion(sortIndex: Value(index)));
+          if (storedSortIndex[entry] != index) {
+            updates.add((entry, index));
+          }
         } else if (entry is RuleSpec) {
-          await _db
-              .into(_db.rules)
-              .insert(
-                RulesCompanion.insert(
-                  groupId: groupId,
-                  kind: entry.kind,
-                  value: entry.value.trim(),
-                  outcome: entry.outcome,
-                  sortIndex: Value(index),
-                ),
-              );
+          inserts.add(
+            RulesCompanion.insert(
+              groupId: groupId,
+              kind: entry.kind,
+              value: entry.value.trim(),
+              outcome: entry.outcome,
+              sortIndex: Value(index),
+            ),
+          );
         }
+      }
+      if (updates.isNotEmpty || inserts.isNotEmpty) {
+        await _db.batch((batch) {
+          for (final (id, sortIndex) in updates) {
+            batch.update(
+              _db.rules,
+              RulesCompanion(sortIndex: Value(sortIndex)),
+              where: (r) => r.id.equals(id),
+            );
+          }
+          if (inserts.isNotEmpty) {
+            batch.insertAll(_db.rules, inserts);
+          }
+        });
       }
       await recordGeoTagChecks(_db, groupId: groupId);
 
@@ -772,9 +821,13 @@ class RuleRepository {
     if (clamped.isEmpty) return const Err(RuleGroupNameEmpty());
 
     final wanted = clamped.toLowerCase();
-    for (final entry in _group(await _joined().get())) {
-      if (entry.group.id == exceptGroupId) continue;
-      final label = entry.group.isDefault ? defaultGroupTitle : entry.label;
+    for (final row in await _groupHeaderQuery().get()) {
+      final group = row.readTable(_db.ruleGroups);
+      if (group.id == exceptGroupId) continue;
+      final label =
+          group.isDefault
+              ? defaultGroupTitle
+              : group.name ?? row.readTableOrNull(_db.providers)?.name;
       if (label?.trim().toLowerCase() == wanted) {
         return const Err(RuleGroupNameTaken());
       }
@@ -972,93 +1025,178 @@ class RuleRepository {
         return const Ok(null);
       });
 
+  void _startWatchingGroups() {
+    _groupUpdates = _db
+        .tableUpdates(
+          TableUpdateQuery.onAllTables([
+            _db.ruleGroups,
+            _db.providers,
+            _db.subscriptions,
+            _db.ruleGroupScopes,
+            _db.rules,
+            _db.ruleTargets,
+            _db.ruleTargetHops,
+          ]),
+        )
+        .listen(
+          (_) => _refreshWatchedGroups(),
+          onError: (Object error, StackTrace stackTrace) {
+            final failure = reportReadFailure(error, stackTrace);
+            for (final watcher in [..._groupWatchers]) {
+              watcher.addError(failure, stackTrace);
+            }
+          },
+        );
+    unawaited(_refreshWatchedGroups());
+  }
+
+  void _stopWatchingGroups() {
+    final subscription = _groupUpdates;
+    _groupUpdates = null;
+    _latestGroups = null;
+    _reloadGroupsPending = false;
+    if (subscription != null) unawaited(subscription.cancel());
+  }
+
+  Future<void> _refreshWatchedGroups() async {
+    if (_loadingGroups) {
+      _reloadGroupsPending = true;
+      return;
+    }
+    _loadingGroups = true;
+    try {
+      do {
+        _reloadGroupsPending = false;
+        try {
+          final groups = await _loadGroups();
+          if (_groupWatchers.isEmpty) return;
+          _latestGroups = groups;
+          for (final watcher in [..._groupWatchers]) {
+            watcher.add(groups);
+          }
+        } on Object catch (error, stackTrace) {
+          if (_groupWatchers.isEmpty) return;
+          final failure =
+              error is StoreFailure
+                  ? error
+                  : reportReadFailure(error, stackTrace);
+          for (final watcher in [..._groupWatchers]) {
+            watcher.addError(failure, stackTrace);
+          }
+        }
+      } while (_reloadGroupsPending && _groupWatchers.isNotEmpty);
+    } finally {
+      _loadingGroups = false;
+    }
+  }
+
+  Future<List<RuleGroupWithRules>> _loadGroups() async {
+    final groupRowsFuture = _groupHeaderQuery().get();
+    final ruleRowsFuture =
+        (_db.select(_db.rules)..orderBy([
+          (r) => OrderingTerm.asc(r.sortIndex),
+          (r) => OrderingTerm.asc(r.id),
+        ])).get();
+    final scopeRowsFuture = _db.select(_db.ruleGroupScopes).get();
+    final targetRowsFuture = _targetWithHopsQuery().get();
+
+    return _stitchGroups(
+      await groupRowsFuture,
+      await ruleRowsFuture,
+      await scopeRowsFuture,
+      await targetRowsFuture,
+    );
+  }
+
   /// The groups come in the user's order, one list for the user's own and the
   /// providers'.
-  JoinedSelectStatement<HasResultSet, dynamic> _joined() => _db
-    .select(_db.ruleGroups)
-    .join([
-      leftOuterJoin(
-        _db.providers,
-        _db.providers.id.equalsExp(_db.ruleGroups.providerId),
-      ),
-      leftOuterJoin(
-        _db.subscriptions,
-        _db.subscriptions.providerId.equalsExp(_db.ruleGroups.providerId),
-      ),
-      leftOuterJoin(
-        _db.ruleGroupScopes,
-        _db.ruleGroupScopes.groupId.equalsExp(_db.ruleGroups.id),
-      ),
-      leftOuterJoin(_db.rules, _db.rules.groupId.equalsExp(_db.ruleGroups.id)),
-      leftOuterJoin(
-        _db.ruleTargets,
-        _db.ruleTargets.ruleId.equalsExp(_db.rules.id),
-      ),
-      leftOuterJoin(
-        _db.ruleTargetHops,
-        _db.ruleTargetHops.ruleId.equalsExp(_db.rules.id),
-      ),
-    ])..orderBy([
-    OrderingTerm.asc(_db.ruleGroups.position),
-    OrderingTerm.asc(_db.ruleGroups.id),
-    OrderingTerm.asc(_db.rules.sortIndex),
-    OrderingTerm.asc(_db.rules.id),
-    OrderingTerm.asc(_db.ruleTargetHops.position),
-  ]);
+  JoinedSelectStatement<HasResultSet, dynamic> _groupHeaderQuery() =>
+      _db.select(_db.ruleGroups).join([
+        leftOuterJoin(
+          _db.providers,
+          _db.providers.id.equalsExp(_db.ruleGroups.providerId),
+        ),
+        leftOuterJoin(
+          _db.subscriptions,
+          _db.subscriptions.providerId.equalsExp(_db.ruleGroups.providerId),
+        ),
+      ])..orderBy([
+        OrderingTerm.asc(_db.ruleGroups.position),
+        OrderingTerm.asc(_db.ruleGroups.id),
+      ]);
 
-  List<RuleGroupWithRules> _group(List<TypedResult> rows) {
-    final order = <int, RuleGroup>{};
-    final names = <int, String?>{};
-    final origins = <int, Uri?>{};
-    final grouped = <int, List<RoutingRule>>{};
-    final targetRows = <int, RuleTarget>{};
-    final hopRows = <int, List<RuleTargetHop>>{};
-    final listed = <int>{};
-    final hopsListed = <(int, int)>{};
-    final scopes = <int, Set<int>>{};
+  JoinedSelectStatement<HasResultSet, dynamic> _targetWithHopsQuery() =>
+      _db.select(_db.ruleTargets).join([
+        leftOuterJoin(
+          _db.ruleTargetHops,
+          _db.ruleTargetHops.ruleId.equalsExp(_db.ruleTargets.ruleId),
+        ),
+      ])..orderBy([
+        OrderingTerm.asc(_db.ruleTargets.ruleId),
+        OrderingTerm.asc(_db.ruleTargetHops.position),
+      ]);
 
-    for (final row in rows) {
-      final group = row.readTable(_db.ruleGroups);
-      order.putIfAbsent(group.id, () => group);
-      names.putIfAbsent(
-        group.id,
-        () => row.readTableOrNull(_db.providers)?.name,
-      );
-      final subscriptionUrl = row.readTableOrNull(_db.subscriptions)?.url;
-      if (subscriptionUrl != null) {
-        origins.putIfAbsent(group.id, () => Uri.tryParse(subscriptionUrl));
+  List<RuleGroupWithRules> _stitchGroups(
+    List<TypedResult> groupRows,
+    List<RoutingRule> ruleRows,
+    List<RuleGroupScope> scopeRows,
+    List<TypedResult> targetRows,
+  ) {
+    final rulesByGroup = <int, List<RoutingRule>>{};
+    for (final rule in ruleRows) {
+      rulesByGroup.putIfAbsent(rule.groupId, () => []).add(rule);
+    }
+
+    final scopesByGroup = <int, Set<int>>{};
+    for (final scope in scopeRows) {
+      scopesByGroup.putIfAbsent(scope.groupId, () => {}).add(scope.providerId);
+    }
+
+    final targetsByRule = <int, RouteTarget>{};
+    if (targetRows.isNotEmpty) {
+      final rawTargets = <int, RuleTarget>{};
+      final hopsByRule = <int, List<RuleTargetHop>>{};
+      for (final row in targetRows) {
+        final target = row.readTable(_db.ruleTargets);
+        rawTargets.putIfAbsent(target.ruleId, () => target);
+        if (row.readTableOrNull(_db.ruleTargetHops) case final hop?) {
+          hopsByRule.putIfAbsent(target.ruleId, () => []).add(hop);
+        }
       }
-      final scope = row.readTableOrNull(_db.ruleGroupScopes);
-      final scopeIds = scopes.putIfAbsent(group.id, () => {});
-      if (scope != null) scopeIds.add(scope.providerId);
-      final rule = row.readTableOrNull(_db.rules);
-      final bucket = grouped.putIfAbsent(group.id, () => []);
-      if (rule == null) continue;
-      if (listed.add(rule.id)) bucket.add(rule);
-      if (row.readTableOrNull(_db.ruleTargets) case final target?) {
-        targetRows[rule.id] = target;
-      }
-      if (row.readTableOrNull(_db.ruleTargetHops) case final hop?
-          when hopsListed.add((hop.ruleId, hop.position))) {
-        hopRows.putIfAbsent(rule.id, () => []).add(hop);
+      for (final entry in rawTargets.entries) {
+        targetsByRule[entry.key] = _targetOf(
+          entry.value,
+          hopsByRule[entry.key] ?? const [],
+        );
       }
     }
 
     return [
-      for (final entry in order.entries)
-        RuleGroupWithRules(
-          group: entry.value,
-          providerName: names[entry.key],
-          subscriptionOrigin: origins[entry.key],
-          rules: grouped[entry.key] ?? const [],
-          serverGroupIds:
-              entry.value.scopedToServerGroups ? scopes[entry.key] : null,
-          targets: {
-            for (final rule in grouped[entry.key] ?? const <RoutingRule>[])
-              if (targetRows[rule.id] case final row?)
-                rule.id: _targetOf(row, hopRows[rule.id] ?? const []),
-          },
-        ),
+      for (final row in groupRows)
+        () {
+          final group = row.readTable(_db.ruleGroups);
+          final subscriptionUrl = row.readTableOrNull(_db.subscriptions)?.url;
+          final groupRules = rulesByGroup[group.id] ?? const <RoutingRule>[];
+          return RuleGroupWithRules(
+            group: group,
+            providerName: row.readTableOrNull(_db.providers)?.name,
+            subscriptionOrigin:
+                subscriptionUrl == null ? null : Uri.tryParse(subscriptionUrl),
+            rules: groupRules,
+            serverGroupIds:
+                group.scopedToServerGroups
+                    ? (scopesByGroup[group.id] ?? const <int>{})
+                    : null,
+            targets:
+                targetsByRule.isEmpty
+                    ? const {}
+                    : {
+                      for (final rule in groupRules)
+                        if (targetsByRule[rule.id] case final target?)
+                          rule.id: target,
+                    },
+          );
+        }(),
     ];
   }
 
