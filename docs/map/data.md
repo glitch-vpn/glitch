@@ -638,7 +638,7 @@ so overlapping writes cannot take one another's. A refresh that drops the chosen
 Auto and clears the Favourites mark with it. Route to and Download updates do not take a group whose kind is not
 `isOfferedAsRouteTarget`, Favourites among them: `setUpdateServer` throws `ArgumentError`. Auto across every
 provider and a group that pools several providers (`poolsAcrossProviders`) pool every member's servers, the user's
-own included. The balancer strategy is one
+own included. The connect hands the core at most the 50 best of that pool (`docs/map/vpn.md`, *Choosing an engine*). The balancer strategy is one
 per engine for the app, `app_settings.balancer_strategy` (xray's) and
 `mihomo_balancer_strategy` (null is the engine's own): every Auto, one provider's or the pool's,
 connects under the one of the engine it starts, and a pinned server under none. The schema-18 step adds

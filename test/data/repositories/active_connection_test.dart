@@ -33,6 +33,69 @@ List<ProviderWithServers> _groups(List<SavedServer> servers) => [
   ProviderWithServers(provider: manualProvider, servers: servers),
 ];
 
+/// [milliseconds] null is a server that was not measured. A negative value is a
+/// failed ping: both rank after every measured one.
+SavedServer _pinged(
+  int id,
+  int? milliseconds, {
+  int providerId = 1,
+  ServerProtocol protocol = ServerProtocol.vless,
+}) {
+  final server = savedServer(
+    id,
+    's$id',
+    providerId: providerId,
+    protocol: protocol,
+  );
+  if (milliseconds == null) return server;
+  return server.copyWith(lastPingMs: Value(milliseconds));
+}
+
+ConnectPool _session(
+  ServerSelection selection,
+  List<ProviderWithServers> groups, {
+  Set<VpnEngine> available = const {},
+  EngineMode mode = EngineMode.auto,
+  LinkVerdicts verdicts = LinkVerdicts.empty,
+  String? globalFingerprint,
+}) =>
+    sessionPoolFor(
+      selection,
+      groups,
+      available: available,
+      mode: mode,
+      verdicts: verdicts,
+      globalFingerprint: globalFingerprint,
+    )!;
+
+/// The connect's own sequence: [connectPoolFor], then [poolHandedOver].
+ConnectPool _connectHands(
+  ServerSelection selection,
+  List<ProviderWithServers> groups, {
+  Set<VpnEngine> available = const {},
+  EngineMode mode = EngineMode.auto,
+  LinkVerdicts verdicts = LinkVerdicts.empty,
+  String? globalFingerprint,
+  String? xrayBalancerStrategy,
+  String? mihomoBalancerStrategy,
+}) {
+  final pool =
+      connectPoolFor(
+        selection,
+        groups,
+        xrayBalancerStrategy: xrayBalancerStrategy,
+        mihomoBalancerStrategy: mihomoBalancerStrategy,
+      )!;
+  return poolHandedOver(
+    pool,
+    selection,
+    available: available,
+    mode: mode,
+    verdicts: verdicts,
+    fingerprint: pool.fingerprint ?? globalFingerprint,
+  )!;
+}
+
 SavedServer _onSharedEndpoint(int id, String name) => savedServer(
   id,
   name,
@@ -1175,5 +1238,232 @@ void main() {
     await pumpEventQueue();
 
     expect(connection.disconnectedByHand, isFalse);
+  });
+
+  group('Auto’s pool', () {
+    test('is the 50 best servers, in the store’s order', () {
+      final servers = [
+        for (var id = 1; id <= 51; id++) _pinged(id, id == 51 ? 1 : 100 + id),
+      ];
+      final selection = SelectedBalancer.ofProvider(manualProvider.id);
+      final groups = _groups(servers);
+
+      final handed = _connectHands(
+        selection,
+        groups,
+        xrayBalancerStrategy: 'leastping',
+        mihomoBalancerStrategy: 'url-test',
+      );
+
+      expect(handed.serverIds, [for (var id = 1; id <= 49; id++) id, 51]);
+      expect(handed.xrayBalancerStrategy, 'leastping');
+      expect(handed.mihomoBalancerStrategy, 'url-test');
+      expect(_session(selection, groups).serverIds, handed.serverIds);
+    });
+
+    test('is unchanged at 50 or fewer', () {
+      final servers = [for (var id = 1; id <= 50; id++) _pinged(id, 51 - id)];
+      final selection = SelectedBalancer.ofProvider(manualProvider.id);
+      final groups = _groups(servers);
+      final built =
+          connectPoolFor(selection, groups, xrayBalancerStrategy: 'leastping')!;
+
+      final handed = autoPoolOf(built);
+
+      expect(identical(handed, built), isTrue);
+      expect(_session(selection, groups).serverIds, [
+        for (var id = 1; id <= 50; id++) id,
+      ]);
+    });
+
+    test('takes unpinged servers after pinged ones', () {
+      final servers = [
+        for (var id = 1; id <= 48; id++) _pinged(id, null),
+        _pinged(49, -1),
+        _pinged(50, 30),
+        _pinged(51, 10),
+        _pinged(52, 20),
+      ];
+      final selection = SelectedBalancer.ofProvider(manualProvider.id);
+
+      expect(_session(selection, _groups(servers)).serverIds, [
+        for (var id = 1; id <= 47; id++) id,
+        50,
+        51,
+        52,
+      ]);
+    });
+
+    test('does not cap a pinned server', () {
+      final servers = [for (var id = 1; id <= 60; id++) _pinged(id, id)];
+      final selection = SelectedServer(60);
+
+      expect(_session(selection, _groups(servers)).serverIds, [60]);
+      expect(_connectHands(selection, _groups(servers)).serverIds, [60]);
+    });
+
+    test('follows the engine’s narrowing across providers', () {
+      final first = manualProvider.copyWith(fingerprint: const Value('chrome'));
+      final second = subscriptionProvider(
+        2,
+        'Other',
+      ).copyWith(fingerprint: const Value('firefox'));
+      final carriedWell = [
+        for (var id = 1; id <= 30; id++) _pinged(id, 20, providerId: 1),
+      ];
+      final leftOut = [
+        for (var id = 31; id <= 35; id++)
+          _pinged(id, 1, providerId: 1, protocol: ServerProtocol.hysteria2),
+      ];
+      final carriedWorse = [
+        for (var id = 36; id <= 65; id++) _pinged(id, 40, providerId: 2),
+      ];
+      final groups = [
+        ProviderWithServers(
+          provider: first,
+          servers: [...carriedWell, ...leftOut],
+        ),
+        ProviderWithServers(provider: second, servers: carriedWorse),
+      ];
+      final verdicts = stubLinkVerdicts([
+        for (final group in groups)
+          for (final server in group.servers) server.rawLink,
+      ]);
+      const selection = SelectedAllProviders();
+
+      final handed = _connectHands(
+        selection,
+        groups,
+        available: {VpnEngine.xray},
+        verdicts: verdicts,
+      );
+      final session = _session(
+        selection,
+        groups,
+        available: {VpnEngine.xray},
+        verdicts: verdicts,
+      );
+
+      expect(handed.serverIds, [
+        for (var id = 1; id <= 30; id++) id,
+        for (var id = 36; id <= 55; id++) id,
+      ]);
+      expect(handed.leftOut.map((pooled) => pooled.saved.id), [
+        31,
+        32,
+        33,
+        34,
+        35,
+      ]);
+      expect(handed.providers.map((provider) => provider.id), [1, 2]);
+      expect(handed.fingerprint, isNull);
+      expect(session.serverIds, handed.serverIds);
+      expect(session.leftOut.map((pooled) => pooled.saved.id), [
+        31,
+        32,
+        33,
+        34,
+        35,
+      ]);
+    });
+
+    test('drops a provider none of whose servers made the 50', () {
+      final first = manualProvider.copyWith(fingerprint: const Value('chrome'));
+      final second = subscriptionProvider(
+        2,
+        'Other',
+      ).copyWith(fingerprint: const Value('firefox'));
+      final groups = [
+        ProviderWithServers(
+          provider: first,
+          servers: [for (var id = 1; id <= 55; id++) _pinged(id, 10)],
+        ),
+        ProviderWithServers(
+          provider: second,
+          servers: [
+            for (var id = 101; id <= 110; id++) _pinged(id, 100, providerId: 2),
+          ],
+        ),
+      ];
+      const selection = SelectedAllProviders();
+      final verdicts = stubLinkVerdicts([
+        for (final group in groups)
+          for (final server in group.servers) server.rawLink,
+      ]);
+
+      final handed = _session(
+        selection,
+        groups,
+        available: {VpnEngine.xray, VpnEngine.mihomo},
+        verdicts: verdicts,
+      );
+
+      expect(handed.serverIds, [for (var id = 1; id <= 50; id++) id]);
+      expect(handed.providers.map((provider) => provider.id), [1]);
+      expect(handed.fingerprint, 'chrome');
+    });
+
+    test('is 50 servers out of four thousand', () {
+      const count = 4000;
+      final servers = [
+        for (var id = 1; id <= count; id++) _pinged(id, count + 1 - id),
+      ];
+      final selection = SelectedBalancer.ofProvider(manualProvider.id);
+
+      expect(autoPoolSize, 50);
+      expect(_session(selection, _groups(servers)).serverIds, [
+        for (var id = count - autoPoolSize + 1; id <= count; id++) id,
+      ]);
+    });
+
+    test('is the length the core reports for the pool it was handed', () {
+      final servers = [
+        for (var id = 1; id <= 51; id++) _pinged(id, id == 51 ? 1 : 100 + id),
+      ];
+      final selection = SelectedBalancer.ofProvider(manualProvider.id);
+      final pool = _session(selection, _groups(servers));
+
+      final live = resolveLiveConnection(
+        reportedPool(
+          servers: [
+            for (final (index, pooled) in pool.servers.indexed)
+              liveServer(pooled.saved.name, index: index),
+          ],
+        ),
+        pool.serverIds,
+        _groups(servers),
+      );
+
+      expect(pool.servers, hasLength(50));
+      expect(
+        live,
+        isA<LiveBalancedPool>().having((node) => node.count, 'count', 50),
+      );
+    });
+
+    test('is the id list a relaunch reads back', () async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final settings = SettingsRepository(db);
+      final servers = [
+        for (var id = 1; id <= 51; id++) _pinged(id, id == 51 ? 1 : 100 + id),
+      ];
+      final pool = _session(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        _groups(servers),
+      );
+      final active = ActiveConnection(FakeVpnService(), settings);
+      await active.started(pool.serverIds);
+      await active.recorded;
+
+      final restored = await relaunch(
+        settings,
+        FakeVpnService()
+          ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connected),
+      );
+
+      expect(await settings.readConnectedServerIds(), pool.serverIds);
+      expect(restored.handedOver, pool.serverIds);
+    });
   });
 }
