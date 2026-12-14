@@ -16,8 +16,8 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
 import '../../support/provider_container.dart';
 
-/// The goldens draw a few rows, so they cannot see a burst copy the whole
-/// list or rebuild the screen for every line.
+/// The goldens draw a few rows, so they cannot see a burst publish the list
+/// once per line.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -32,30 +32,27 @@ void main() {
     addTearDown(db.close);
   });
 
-  Future<ProviderContainer> pumpCounter(
-    WidgetTester tester,
-    Widget child,
-  ) async {
+  Future<ProviderContainer> pumpHost(WidgetTester tester) async {
     final container = makeContainer(db, overrides: inspectorOverrides(vpn));
     await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: child),
+      UncontrolledProviderScope(
+        container: container,
+        child: const SizedBox.shrink(),
+      ),
     );
-    // The automatic-start stream emits once after the controller listens.
-    await tester.pump(Duration.zero);
     return container;
   }
 
   testWidgets('ten thousand log lines keep the newest two thousand', (
     tester,
   ) async {
-    var builds = 0;
-    final container = await pumpCounter(
-      tester,
-      _LogBuilds(onBuild: () => builds++),
-    );
-    builds = 0;
+    var publications = 0;
+    final container = await pumpHost(tester);
+    container.listen(logsControllerProvider, (_, _) => publications++);
+    // The automatic-start stream emits once after the controller listens.
+    await tester.pump(Duration.zero);
+    publications = 0;
 
-    final watch = Stopwatch()..start();
     for (var index = 0; index < burst; index++) {
       vpn.emitLog(
         VpnLog(
@@ -67,9 +64,6 @@ void main() {
       );
     }
     await tester.pump(Duration.zero);
-    watch.stop();
-    // ignore: avoid_print
-    print('LOGS_10000_US ${watch.elapsedMicroseconds} builds $builds');
 
     final state = container.read(logsControllerProvider);
     expect(state.visible, hasLength(LogsController.capacity));
@@ -78,9 +72,9 @@ void main() {
       'line ${burst - LogsController.capacity}',
     );
     expect(state.visible.last.message, 'line ${burst - 1}');
-    expect(builds, 1);
+    expect(publications, 1);
 
-    builds = 0;
+    publications = 0;
     for (var index = 0; index < 40; index++) {
       vpn.emitLog(
         VpnLog(
@@ -92,7 +86,7 @@ void main() {
       );
     }
     await tester.pump(Duration.zero);
-    expect(builds, 1);
+    expect(publications, 1);
     expect(
       container.read(logsControllerProvider).visible.last.message,
       'more 39',
@@ -111,26 +105,20 @@ void main() {
   testWidgets('ten thousand connections keep the newest two thousand', (
     tester,
   ) async {
-    var builds = 0;
-    final container = await pumpCounter(
-      tester,
-      _InspectorBuilds(onBuild: () => builds++),
-    );
+    var publications = 0;
+    final container = await pumpHost(tester);
     await container.read(inspectorRecordingProvider.notifier).start();
+    container.listen(inspectorControllerProvider, (_, _) => publications++);
     try {
       await tester.pump(Duration.zero);
-      builds = 0;
+      publications = 0;
 
-      final watch = Stopwatch()..start();
       for (var index = 0; index < burst; index++) {
         vpn.emitConnection(
           connectionEvent(millisecond: 0, host: 'host-$index.example'),
         );
       }
       await tester.pump(Duration.zero);
-      watch.stop();
-      // ignore: avoid_print
-      print('INSPECTOR_10000_US ${watch.elapsedMicroseconds} builds $builds');
 
       final state = container.read(inspectorControllerProvider);
       expect(state.visible, hasLength(inspectorCapacity));
@@ -139,7 +127,7 @@ void main() {
         'host-${burst - inspectorCapacity}.example',
       );
       expect(state.visible.last.event.host, 'host-${burst - 1}.example');
-      expect(builds, 1);
+      expect(publications, 1);
       expect(identical(state.visible, state.records), isTrue);
 
       container.read(inspectorControllerProvider.notifier).search('host-999');
@@ -156,30 +144,4 @@ void main() {
       container.read(inspectorRecordingProvider.notifier).stop();
     }
   });
-}
-
-class _LogBuilds extends ConsumerWidget {
-  const _LogBuilds({required this.onBuild});
-
-  final void Function() onBuild;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    onBuild();
-    ref.watch(logsControllerProvider);
-    return const SizedBox.shrink();
-  }
-}
-
-class _InspectorBuilds extends ConsumerWidget {
-  const _InspectorBuilds({required this.onBuild});
-
-  final void Function() onBuild;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    onBuild();
-    ref.watch(inspectorControllerProvider);
-    return const SizedBox.shrink();
-  }
 }
