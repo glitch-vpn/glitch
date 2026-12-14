@@ -206,7 +206,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   }
 
   /// Tab or Shift+Tab at the edge of the scope. A wrap that would land on a
-  /// row inside the built window is sent to the true first or last row.
+  /// row is sent to the true first or last row, scrolled into view.
   bool _onWrap(
     FocusNode focus,
     List<FocusNode> sorted, {
@@ -219,11 +219,10 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
             : _focusableFrom(widget.itemCount - 1, -1);
     final edge = forward ? sorted.first : sorted.last;
     final edgeIndex = _rowOfNode(edge);
-    // An edge that is another control, or already the true first or last row,
-    // is where traversal lands rightly.
-    if (wanted == null || edgeIndex == null || edgeIndex == wanted) {
-      return false;
-    }
+    // An edge that is another control is where traversal lands rightly. One
+    // that is a row is taken here even when it is the true first or last: it
+    // can be built and outside the view, and traversal does not scroll to it.
+    if (wanted == null || edgeIndex == null) return false;
     _goTo(
       wanted,
       backward: !forward,

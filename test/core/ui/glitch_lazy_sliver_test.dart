@@ -252,6 +252,57 @@ void main() {
     expect(view.overlaps(tester.getRect(row)), isTrue);
   });
 
+  testWidgets(
+    'Shift+Tab from the head onto a last row already built scrolls it in',
+    (tester) async {
+      final head = FocusNode(debugLabel: 'head');
+      addTearDown(head.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Column(
+            children: [
+              Focus(
+                focusNode: head,
+                child: const SizedBox(height: 40, child: Text('head')),
+              ),
+              SizedBox(
+                height: 200,
+                child: CustomScrollView(
+                  slivers: [
+                    GlitchLazySliver(
+                      itemCount: 8,
+                      gap: 0,
+                      itemExtent: 40,
+                      itemBuilder:
+                          (_, index) => Focus(
+                            child: SizedBox(
+                              height: 40,
+                              child: Text('row $index'),
+                            ),
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final last = find.text('row 7', skipOffstage: false);
+      expect(last, findsOneWidget);
+      final view = tester.getRect(find.byType(CustomScrollView));
+      expect(view.overlaps(tester.getRect(last)), isFalse);
+
+      head.requestFocus();
+      await tester.pump();
+      await shiftTab(tester);
+      await tester.pump();
+
+      expect(view.overlaps(tester.getRect(last)), isTrue);
+      expect(FocusManager.instance.primaryFocus, isNot(head));
+    },
+  );
+
   testWidgets('a click before the first reveal frame keeps its focus', (
     tester,
   ) async {
