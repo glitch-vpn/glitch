@@ -683,7 +683,15 @@ class _LazySlot extends StatefulWidget {
   State<_LazySlot> createState() => _LazySlotState();
 }
 
-class _LazySlotState extends State<_LazySlot> {
+class _LazySlotState extends State<_LazySlot>
+    with AutomaticKeepAliveClientMixin<_LazySlot> {
+  bool _holdsFocus = false;
+
+  /// A row that holds the focus stays built while it scrolls out of the
+  /// cache: unbuilt, it would drop the focus back to the control before it.
+  @override
+  bool get wantKeepAlive => _holdsFocus;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -706,7 +714,18 @@ class _LazySlotState extends State<_LazySlot> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    super.build(context);
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (hasFocus) {
+        _holdsFocus = hasFocus;
+        updateKeepAlive();
+      },
+      child: widget.child,
+    );
+  }
 }
 
 /// The focus node of a text field belongs to its [EditableText], which is not

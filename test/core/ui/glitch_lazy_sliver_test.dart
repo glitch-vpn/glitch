@@ -528,6 +528,128 @@ void main() {
     },
   );
 
+  for (final layout in ['fixed extent', 'extent per row', 'no extent']) {
+    testWidgets('a row holding the focus stays built when it scrolls far away '
+        '($layout)', (tester) async {
+      final rows = [for (var index = 0; index < 400; index++) FocusNode()];
+      final star = FocusNode(debugLabel: 'star of row 3');
+      addTearDown(() {
+        for (final node in rows) {
+          node.dispose();
+        }
+        star.dispose();
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SizedBox(
+            height: 200,
+            child: CustomScrollView(
+              slivers: [
+                GlitchLazySliver(
+                  itemCount: rows.length,
+                  gap: 0,
+                  itemExtent: layout == 'fixed extent' ? 40 : null,
+                  itemExtentAt: layout == 'extent per row' ? (_) => 40 : null,
+                  itemBuilder:
+                      (_, index) => Row(
+                        children: [
+                          Focus(
+                            focusNode: rows[index],
+                            child: SizedBox(
+                              width: 80,
+                              height: 40,
+                              child: Text('row $index'),
+                            ),
+                          ),
+                          if (index == 3)
+                            Focus(
+                              focusNode: star,
+                              child: const SizedBox(width: 40, height: 40),
+                            ),
+                        ],
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      rows[3].requestFocus();
+      await tester.pump();
+      expect(rows[3].hasPrimaryFocus, isTrue);
+
+      tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .jumpTo(12000);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('row 3', skipOffstage: false), findsOneWidget);
+      expect(rows[3].hasPrimaryFocus, isTrue);
+
+      await tabKey(tester);
+      expect(star.hasPrimaryFocus, isTrue);
+    });
+  }
+
+  testWidgets('Tab goes on to the star of a focused row scrolled out of '
+      'the cache', (tester) async {
+    final rows = [for (var index = 0; index < 400; index++) FocusNode()];
+    final stars = [for (var index = 0; index < 400; index++) FocusNode()];
+    addTearDown(() {
+      for (final node in [...rows, ...stars]) {
+        node.dispose();
+      }
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          height: 200,
+          child: CustomScrollView(
+            slivers: [
+              GlitchLazySliver(
+                itemCount: rows.length,
+                gap: 0,
+                itemExtent: 40,
+                itemBuilder:
+                    (_, index) => Row(
+                      children: [
+                        Focus(
+                          focusNode: rows[index],
+                          child: SizedBox(
+                            width: 80,
+                            height: 40,
+                            child: Text('row $index'),
+                          ),
+                        ),
+                        Focus(
+                          focusNode: stars[index],
+                          child: const SizedBox(width: 40, height: 40),
+                        ),
+                      ],
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    rows[3].requestFocus();
+    await tester.pump();
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    for (var page = 0; page < 4; page++) {
+      position.jumpTo(position.pixels + 200);
+      await tester.pump();
+    }
+
+    await tabKey(tester);
+    await tester.pump();
+
+    expect(stars[3].hasPrimaryFocus, isTrue);
+  });
+
   testWidgets('Tab from a stop above a list that begins far down takes row 0', (
     tester,
   ) async {

@@ -999,6 +999,8 @@ components and the containers, and this file does not repeat them.
   an arrow on the row, and a text field keeps the arrows. Every such list takes its keys from the sliver:
   none keeps a copy. A key ends the move before it, a wrap onto the first or last row scrolls it in, and rows
   that only display (`itemFocusable`: the left-out servers inside the table's list) are passed over whole.
+  A row that holds the focus is kept built (`AutomaticKeepAliveClientMixin`) while it scrolls out of the cache, so a drag
+  of the list does not drop the focus back to the control before it.
   Given `itemExtent` or `itemExtentAt` the list lays out only the rows in view when it jumps, finds a
   row at an offset by search over the offsets it holds (`SliverPrefixExtentList`), not by adding up the extents
   before it, reports its exact end from the first layout, and scrolls straight to the start of a row it
