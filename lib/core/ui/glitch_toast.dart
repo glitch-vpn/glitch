@@ -13,6 +13,7 @@ import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
+import 'toast_in_front.dart';
 import 'tv_focus.dart';
 
 /// F8 colour-codes a toast by its ring and its left edge, in three kinds and no
@@ -1040,6 +1041,10 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   bool _leaving = false;
   bool _dismissed = false;
 
+  /// A drag, or the pointer resting on a push toast, holds the countdown
+  /// wherever the window is.
+  bool _gestureHoldsClock = false;
+
   @override
   void initState() {
     super.initState();
@@ -1059,16 +1064,41 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
           ..addListener(() => setState(() => _swipe = _settling.value))
           ..addStatusListener((status) {
             if (status != AnimationStatus.completed) return;
+            _gestureHoldsClock = false;
             if (_leaving) {
               _dismiss();
             } else {
-              _countdown.forward();
+              _runCountdown();
             }
           });
-    _countdown.forward();
     if (message.duration == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _stretchToLines());
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _runCountdown();
+  }
+
+  /// The bar moves only while [ToastInFront] says the window is in front. A
+  /// tree with no such widget, the gallery, lets it run. Stopping keeps the
+  /// value, and the next run continues for the time still left.
+  void _runCountdown() {
+    final inFront = ToastInFront.of(context);
+    if (_dismissed ||
+        _leaving ||
+        _gestureHoldsClock ||
+        _countdown.isCompleted) {
+      if (!inFront && _countdown.isAnimating) _countdown.stop();
+      return;
+    }
+    if (!inFront) {
+      if (_countdown.isAnimating) _countdown.stop();
+      return;
+    }
+    if (!_countdown.isAnimating) _countdown.forward();
   }
 
   /// On the desktop and the television the time grows with the lines the text
@@ -1089,7 +1119,9 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                 ? lines.clamp(1, GlitchToast.pushedMessageLines)
                 : lines,
       )
-      ..forward(from: 0);
+      ..stop()
+      ..value = 0;
+    _runCountdown();
   }
 
   int? _laidOutLines() {
@@ -1126,7 +1158,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   }
 
   void _resume() {
-    if (!_dismissed && !_countdown.isCompleted) _countdown.forward();
+    _gestureHoldsClock = false;
+    _runCountdown();
   }
 
   void _runTap() {
@@ -1137,6 +1170,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   }
 
   void _onDragStart(DragStartDetails details) {
+    _gestureHoldsClock = true;
     _countdown.stop();
     _release.stop();
     _leaving = false;
@@ -1175,7 +1209,13 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
         opacity: (1 - _swipe.abs()).clamp(0.0, 1.0),
         child: MouseRegion(
           // The timer of a push toast stands while the pointer is on it.
-          onEnter: message.pushed ? (_) => _countdown.stop() : null,
+          onEnter:
+              message.pushed
+                  ? (_) {
+                    _gestureHoldsClock = true;
+                    _countdown.stop();
+                  }
+                  : null,
           onExit: message.pushed ? (_) => _resume() : null,
           child: GestureDetector(
             onHorizontalDragStart: _onDragStart,

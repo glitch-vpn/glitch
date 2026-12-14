@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/connect_look_provider.dart';
+import 'package:glitch/app/window_seen.dart';
 import 'package:glitch/app/reduce_motion.dart';
 import 'package:glitch/app/route_observer.dart';
 import 'package:glitch/app/shell/tv_key_map.dart';
@@ -296,47 +297,49 @@ Future<void> pumpScreen(
                 (shellMode) => ShellModeScope(
                   mode: shellMode,
                   child: ContainerRegions(
-                    child: GlitchToastHost(
-                      child: Consumer(
-                        builder:
-                            (context, ref, _) => MaterialApp(
-                              navigatorObservers: [
-                                ref.watch(appRouteObserverProvider),
-                              ],
-                              debugShowCheckedModeBanner: false,
-                              // A desktop shell runs on a desktop platform: a text field
-                              // there draws no touch selection handle under its caret.
-                              // The television runs on Android, where the scroll
-                              // behaviour adds no scrollbar.
-                              theme: glitchTheme(
-                                variant,
-                                scale: shellMode.scaleFor(scale),
-                                density: shellMode.density,
-                              ).copyWith(
-                                platform:
-                                    shellMode.isDesktopScope &&
-                                            !shellMode.isTelevision
-                                        ? TargetPlatform.windows
-                                        : TargetPlatform.android,
-                              ),
-                              locale: locale.flutterLocale,
-                              builder:
-                                  (context, navigator) => GlitchToastLayer(
-                                    child: TvKeyMap(
-                                      enabled: shellMode.isTelevision,
-                                      child: navigator!,
+                    child: WindowInFrontScope(
+                      child: GlitchToastHost(
+                        child: Consumer(
+                          builder:
+                              (context, ref, _) => MaterialApp(
+                                navigatorObservers: [
+                                  ref.watch(appRouteObserverProvider),
+                                ],
+                                debugShowCheckedModeBanner: false,
+                                // A desktop shell runs on a desktop platform: a text field
+                                // there draws no touch selection handle under its caret.
+                                // The television runs on Android, where the scroll
+                                // behaviour adds no scrollbar.
+                                theme: glitchTheme(
+                                  variant,
+                                  scale: shellMode.scaleFor(scale),
+                                  density: shellMode.density,
+                                ).copyWith(
+                                  platform:
+                                      shellMode.isDesktopScope &&
+                                              !shellMode.isTelevision
+                                          ? TargetPlatform.windows
+                                          : TargetPlatform.android,
+                                ),
+                                locale: locale.flutterLocale,
+                                builder:
+                                    (context, navigator) => GlitchToastLayer(
+                                      child: TvKeyMap(
+                                        enabled: shellMode.isTelevision,
+                                        child: navigator!,
+                                      ),
                                     ),
-                                  ),
-                              // Widgets that run a ticker of their own — the glitch animator
-                              // above all — would leave `pumpAndSettle` waiting forever and would
-                              // capture a different frame on every run. Muting them is what a
-                              // route does when it goes offscreen, so nothing here has to know it
-                              // is a test.
-                              home: TickerMode(
-                                enabled: tickersEnabled,
-                                child: child,
+                                // Widgets that run a ticker of their own — the glitch animator
+                                // above all — would leave `pumpAndSettle` waiting forever and would
+                                // capture a different frame on every run. Muting them is what a
+                                // route does when it goes offscreen, so nothing here has to know it
+                                // is a test.
+                                home: TickerMode(
+                                  enabled: tickersEnabled,
+                                  child: child,
+                                ),
                               ),
-                            ),
+                        ),
                       ),
                     ),
                   ),

@@ -159,4 +159,50 @@ void main() {
     container.read(windowSeenProvider.notifier).onWindowEvent('blur');
     expect(container.read(windowSeenProvider), isTrue);
   });
+
+  desktopTest('a window behind another is seen and not in front', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+
+    expect(container.read(windowInFrontProvider), isTrue);
+    container.read(windowInFrontProvider.notifier).onWindowEvent('blur');
+    expect(container.read(windowSeenProvider), isTrue);
+    expect(container.read(windowInFrontProvider), isFalse);
+
+    container.read(windowInFrontProvider.notifier).onWindowEvent('focus');
+    expect(container.read(windowInFrontProvider), isTrue);
+  });
+
+  desktopTest('a minimised or hidden window is not in front', (tester) async {
+    final container = await pumpApp(tester);
+    final seen = container.read(windowSeenProvider.notifier);
+
+    seen.onWindowEvent('minimize');
+    expect(container.read(windowInFrontProvider), isFalse);
+    seen.onWindowEvent('restore');
+    expect(container.read(windowInFrontProvider), isTrue);
+
+    seen.onWindowEvent('hide');
+    expect(container.read(windowInFrontProvider), isFalse);
+    seen.onWindowEvent('show');
+    expect(container.read(windowInFrontProvider), isTrue);
+  });
+
+  testWidgets('a phone is in front only while it is resumed', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      final container = await pumpApp(tester);
+      expect(container.read(windowInFrontProvider), isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      expect(container.read(windowInFrontProvider), isFalse);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(container.read(windowInFrontProvider), isTrue);
+      await tester.pumpWidget(const SizedBox());
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 }
