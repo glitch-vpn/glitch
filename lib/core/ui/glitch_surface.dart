@@ -90,7 +90,6 @@ class GlitchSurface extends StatefulWidget {
 
   final bool autofocus;
 
-  /// Keyboard focus for this surface, when a caller needs to move onto it.
   final FocusNode? focusNode;
 
   /// Both are required where the design names the rungs, and where [calm] sits
