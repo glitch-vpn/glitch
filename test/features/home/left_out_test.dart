@@ -61,15 +61,17 @@ Future<void> _pumpPicker(
   FakeVpnService? vpn,
 }) => pumpHome(
   tester,
-  root: SingleChildScrollView(
-    child: ProviderChoiceBody(
-      now: DateTime(2026, 8, 26),
-      onOpen: (_) {},
-      onDetails: (_) {},
-      onShare: (_) {},
-      onSendToTv: (_) {},
-      onPicked: () {},
-    ),
+  root: CustomScrollView(
+    slivers: [
+      ProviderChoiceBody(
+        now: DateTime(2026, 8, 26),
+        onOpen: (_) {},
+        onDetails: (_) {},
+        onShare: (_) {},
+        onSendToTv: (_) {},
+        onPicked: () {},
+      ),
+    ],
   ),
   overrides: [
     ...homeOverrides(

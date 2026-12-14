@@ -214,10 +214,10 @@ void main() {
           tester,
           settle: settles,
           builder:
-              (panelContext) => GlitchPanelContent(
+              (panelContext) => GlitchPanelContent.slivers(
                 title: title,
                 onBack: () {},
-                body: body(panelContext),
+                slivers: [body(panelContext)],
               ),
         );
         await _settle(tester);

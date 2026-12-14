@@ -25,6 +25,7 @@ import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/server_group.dart';
+import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_choice.dart';
 import '../../../data/server_display_name.dart';
@@ -87,6 +88,17 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   static const _subpixel = 1.0;
 
   ProviderServersModel? model;
+
+  /// The model last built, and what it was built from. A ping updates
+  /// [HomeState] many times before the groups change; the sort and the
+  /// country layout stay as they are until the groups or the held order do.
+  ProviderServersModel? _cachedModel;
+  List<ServerGroup>? _cachedGroups;
+  Map<Object?, List<int>>? _cachedHeld;
+  Map<int, SubscriptionWithProvider>? _cachedSubscriptions;
+  DateTime? _cachedNow;
+  ServerSelection? _cachedSelection;
+  Object? _cachedStored;
 
   @override
   void initState() {
@@ -216,30 +228,92 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   );
 
   /// Works the page's model out from [ordered] groups by last use, and keeps it
-  /// as [model].
+  /// as [model]. The sort and the country layout run again when the groups or
+  /// the held order change, not on every [HomeState] change.
   ProviderServersModel buildModel(
     BuildContext context,
     List<ServerGroup> ordered,
   ) {
-    final (:subscriptions, :tiles, :openId) = watchShelf(
-      context,
-      ref,
-      ordered,
-      menuOf: _providerMenu,
-    );
-    final openGroup =
-        openId is GroupKey
-            ? ordered.firstWhere((group) => group.key == openId)
-            : null;
+    final subscriptions =
+        ref.watch(subscriptionsProvider).value ??
+        const <int, SubscriptionWithProvider>{};
+    final home = ref.watch(homeControllerProvider);
+    final now = ref.watch(statusBarMomentProvider);
+    final stored = ref.watch(openProviderTileProvider);
+    final cached = _cachedModel;
+    final sameFacts =
+        cached != null &&
+        identical(ordered, _cachedGroups) &&
+        identical(heldServerOrder, _cachedHeld) &&
+        identical(subscriptions, _cachedSubscriptions) &&
+        now == _cachedNow;
 
-    return model = ProviderServersModel(
+    if (sameFacts &&
+        home.selection == _cachedSelection &&
+        stored == _cachedStored) {
+      return model = cached;
+    }
+
+    if (sameFacts) {
+      final openId = openTileId(ordered, home, cached.tiles, stored: stored);
+      final tiles = tilesMarkedChosen(cached.tiles, ordered, home);
+      final layout =
+          openId == cached.openId
+              ? cached.layout
+              : _layoutOf(context, _groupOf(ordered, openId));
+      final next = ProviderServersModel(
+        tiles: tiles,
+        openId: openId,
+        groups: cached.groups,
+        subscriptions: cached.subscriptions,
+        allServers: cached.allServers,
+        layout: layout,
+      );
+      _remember(next, ordered, subscriptions, now, home.selection, stored);
+      return model = next;
+    }
+
+    final tiles = shelfTiles(
+      context,
+      groups: ordered,
+      subscriptions: subscriptions,
+      home: home,
+      now: now,
+      menuOf: (group, name) => _providerMenu(group, name, subscriptions),
+    );
+    final openId = openTileId(ordered, home, tiles, stored: stored);
+    final next = ProviderServersModel(
       tiles: tiles,
       openId: openId,
       groups: {for (final group in ordered) group.key: group},
       subscriptions: subscriptions,
       allServers: allServers(ordered),
-      layout: _layoutOf(context, openGroup),
+      layout: _layoutOf(context, _groupOf(ordered, openId)),
     );
+    _remember(next, ordered, subscriptions, now, home.selection, stored);
+    return model = next;
+  }
+
+  ServerGroup? _groupOf(List<ServerGroup> ordered, Object openId) =>
+      openId is GroupKey
+          ? ordered.firstWhere((group) => group.key == openId)
+          : null;
+
+  void _remember(
+    ProviderServersModel built,
+    List<ServerGroup> ordered,
+    Map<int, SubscriptionWithProvider> subscriptions,
+    DateTime now,
+    ServerSelection? selection,
+    Object? stored,
+  ) {
+    _cachedModel = built;
+    _cachedGroups = ordered;
+    _cachedHeld = heldServerOrder;
+    _cachedSubscriptions = subscriptions;
+    _cachedNow = now;
+    _cachedSelection = selection;
+    _cachedStored = stored;
   }
 
   /// Where the open group's heads and rows stand, which the countries column
@@ -602,6 +676,7 @@ class ProviderServerRows {
     required this.pinging,
     required this.pingButton,
     required this.namesProvider,
+    required this.ownerOf,
   });
 
   factory ProviderServerRows.watch(
@@ -630,6 +705,9 @@ class ProviderServerRows {
       pinging: pinging,
       pingButton: pingButton,
       namesProvider: namesProvider,
+      ownerOf: {
+        for (final member in group.members) member.server.id: member.owner,
+      },
     );
   }
 
@@ -650,11 +728,11 @@ class ProviderServerRows {
   /// results of a search across providers do.
   final bool namesProvider;
 
+  /// Each member's owner, built once for the list rather than once per row.
+  final Map<int, ConfigProvider> ownerOf;
+
   Widget row(BuildContext context, WidgetRef ref, SavedServer server) {
     final translations = context.t;
-    final ownerOf = {
-      for (final member in group.members) member.server.id: member.owner,
-    };
     final own = ownerOf[server.id]?.kind == ProviderKind.manual;
     void toggleFavourite() => toggleServerFavourite(context, ref, server);
 

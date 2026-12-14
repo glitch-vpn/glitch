@@ -191,40 +191,46 @@ void main() {
             builder:
                 (panelContext) =>
                     subject == 'own'
-                        ? GlitchPanelContent(
+                        ? GlitchPanelContent.slivers(
                           title: manualProvider.name,
                           onBack: () {},
-                          body: ServerChoiceBody(
-                            group: ProviderGroupKey(manualProvider.id),
-                            now: _now,
-                            onShare: (_) {},
-                            onSendToTv: (_) {},
-                            onPicked: () {},
-                          ),
+                          slivers: [
+                            ServerChoiceBody(
+                              group: ProviderGroupKey(manualProvider.id),
+                              now: _now,
+                              onShare: (_) {},
+                              onSendToTv: (_) {},
+                              onPicked: () {},
+                            ),
+                          ],
                         )
                         : servers
-                        ? GlitchPanelContent(
+                        ? GlitchPanelContent.slivers(
                           title: _example.name,
                           onBack: () {},
-                          body: ServerChoiceBody(
-                            group: ProviderGroupKey(_example.id),
-                            now: _now,
-                            onShare: (_) {},
-                            onSendToTv: (_) {},
-                            onPicked: () {},
-                          ),
+                          slivers: [
+                            ServerChoiceBody(
+                              group: ProviderGroupKey(_example.id),
+                              now: _now,
+                              onShare: (_) {},
+                              onSendToTv: (_) {},
+                              onPicked: () {},
+                            ),
+                          ],
                         )
-                        : GlitchPanelContent(
+                        : GlitchPanelContent.slivers(
                           title: 'Choose a provider',
                           actions: providerChoiceActions(panelContext),
-                          body: ProviderChoiceBody(
-                            now: _now,
-                            onOpen: (_) {},
-                            onDetails: (_) {},
-                            onShare: (_) {},
-                            onSendToTv: (_) {},
-                            onPicked: () {},
-                          ),
+                          slivers: [
+                            ProviderChoiceBody(
+                              now: _now,
+                              onOpen: (_) {},
+                              onDetails: (_) {},
+                              onShare: (_) {},
+                              onSendToTv: (_) {},
+                              onPicked: () {},
+                            ),
+                          ],
                         ),
           );
           // The flags load after the panel opens, and a frame is drawn at rest:

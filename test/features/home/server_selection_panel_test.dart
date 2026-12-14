@@ -48,15 +48,17 @@ Future<void> _pumpProviders(
 }) async {
   await pumpHome(
     tester,
-    root: SingleChildScrollView(
-      child: ProviderChoiceBody(
-        now: _now,
-        onOpen: onOpen ?? (_) {},
-        onDetails: (_) {},
-        onShare: (_) {},
-        onSendToTv: (_) {},
-        onPicked: onPicked ?? () {},
-      ),
+    root: CustomScrollView(
+      slivers: [
+        ProviderChoiceBody(
+          now: _now,
+          onOpen: onOpen ?? (_) {},
+          onDetails: (_) {},
+          onShare: (_) {},
+          onSendToTv: (_) {},
+          onPicked: onPicked ?? () {},
+        ),
+      ],
     ),
     overrides: homeOverrides(
       vpn: FakeVpnService(),

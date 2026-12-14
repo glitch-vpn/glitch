@@ -42,13 +42,13 @@ Future<LiveGroups> _pump(
 }) async {
   final live = LiveGroups(
     (tester) => ProviderScope.containerOf(
-      tester.element(find.byType(SingleChildScrollView)),
+      tester.element(find.byType(CustomScrollView)),
     ),
   );
   addTearDown(live.stream.close);
   await pumpHome(
     tester,
-    root: SingleChildScrollView(child: body),
+    root: CustomScrollView(slivers: [body]),
     mode: mode,
     overrides: homeOverrides(
       vpn: vpn ?? FakeVpnService(),
@@ -536,7 +536,7 @@ void main() {
   group('the favourites as a group', () {
     ProviderContainer containerOf(WidgetTester tester) =>
         ProviderScope.containerOf(
-          tester.element(find.byType(SingleChildScrollView)),
+          tester.element(find.byType(CustomScrollView)),
         );
 
     HomeState home(WidgetTester tester) =>

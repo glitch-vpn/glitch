@@ -151,9 +151,13 @@ class ServerGroup {
   /// The row of a group that has one, which is every group but Favourites.
   final ConfigProvider? provider;
 
-  List<SavedServer> get servers => [
-    for (final member in members) member.server,
-  ];
+  /// The members' servers. A list of thousands is read from many rows, and
+  /// building it on every read allocates it again, so the first read is kept.
+  /// The list sits beside the group: a const group cannot hold it.
+  List<SavedServer> get servers =>
+      _serversOf[this] ??= [for (final member in members) member.server];
+
+  static final Expando<List<SavedServer>> _serversOf = Expando();
 
   /// The members as each owner's slice, in the shape the connect's pool takes:
   /// what a group's Auto and Ping all send to the engine.

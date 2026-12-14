@@ -1221,8 +1221,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`data/server_choice.dart`). A pick stamps its group (`ConfigRepository.markSelectionUsed`), and
   `serverGroupsProvider(byLastUse: true)` holds the order the picker and the television shelf read (the advanced table
   reads the store's order, see below); a stamp the store
-  refuses is logged by the store-failure path and the pick goes on. The search of K10 runs across every
+  refuses is logged by the store-failure path and the pick goes on.   The search of K10 runs across every
   provider's servers and shows the matches as K11 rows; K11's runs inside the provider.
+  K10's search, K11's servers and K42's search build their rows through the panel's
+  slivers, only those in view; Tab and the arrows scroll a row that is not built into
+  view before it takes the focus.
   Under the Auto row, while it is the selection, `LeftOutLine` (`left_out_line.dart`) counts the servers
   the pool's engine cannot carry, collapsed until tapped and then naming them; the advanced table draws it
   under its Auto line (`LeftOutPlacement.table`). The set is `autoLeftOutProvider`

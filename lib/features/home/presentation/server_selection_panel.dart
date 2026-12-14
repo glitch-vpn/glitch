@@ -46,6 +46,7 @@ import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
 import 'share_server.dart';
 import 'subscription_details_body.dart';
+import 'server_choice_sliver.dart';
 import 'server_list_head.dart';
 import 'subscription_summary.dart';
 
@@ -119,38 +120,39 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
           body: ShareServerBody(server: server),
         );
       }
-      return GlitchPanelContent(
+      return GlitchPanelContent.slivers(
         title: group?.name ?? title,
         bodyKey: group?.key,
         focusesField: false,
         actions: group == null ? providerChoiceActions(panelContext) : null,
         onRefresh: refresh,
         onBack: group == null ? null : () => chosen.value = null,
-        body:
-            group == null
-                ? ProviderChoiceBody(
-                  now: moment,
-                  onOpen: (opened) => chosen.value = opened,
-                  onDetails: (opened) => detailed.value = opened,
-                  onShare: (server) => sharing.value = server,
-                  onEditConfig: editing.open,
-                  onSendToTv:
-                      (choice) => sendingToTv.open(
-                        newSendToTvFromOptions(panelContext, choice),
-                      ),
-                  onPicked: () => closeGlitchPanel(panelContext),
-                )
-                : ServerChoiceBody(
-                  group: group.key,
-                  now: moment,
-                  onShare: (server) => sharing.value = server,
-                  onEditConfig: editing.open,
-                  onSendToTv:
-                      (choice) => sendingToTv.open(
-                        newSendToTvFromOptions(panelContext, choice),
-                      ),
-                  onPicked: () => closeGlitchPanel(panelContext),
-                ),
+        slivers: [
+          group == null
+              ? ProviderChoiceBody(
+                now: moment,
+                onOpen: (opened) => chosen.value = opened,
+                onDetails: (opened) => detailed.value = opened,
+                onShare: (server) => sharing.value = server,
+                onEditConfig: editing.open,
+                onSendToTv:
+                    (choice) => sendingToTv.open(
+                      newSendToTvFromOptions(panelContext, choice),
+                    ),
+                onPicked: () => closeGlitchPanel(panelContext),
+              )
+              : ServerChoiceBody(
+                group: group.key,
+                now: moment,
+                onShare: (server) => sharing.value = server,
+                onEditConfig: editing.open,
+                onSendToTv:
+                    (choice) => sendingToTv.open(
+                      newSendToTvFromOptions(panelContext, choice),
+                    ),
+                onPicked: () => closeGlitchPanel(panelContext),
+              ),
+        ],
       );
     },
     onClosed: sendingToTv.close,
@@ -278,10 +280,12 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final stored = ref.watch(serverGroupsProvider(byLastUse: true));
 
     if (stored case AsyncValue(:final error?)) {
-      return StoreFailureCard(error: error);
+      return SliverToBoxAdapter(child: StoreFailureCard(error: error));
     }
     final loaded = stored.value;
-    if (loaded == null) return const Center(child: GlitchLoader());
+    if (loaded == null) {
+      return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
+    }
 
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
@@ -293,101 +297,115 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
         if (group.provider != null) group,
     ];
     final serverCount = allServers(loaded).length;
-    final searching = _query.trim().isNotEmpty;
+    final words = queryWords(_query);
+    final searching = words.isNotEmpty;
+    final found = <({ServerGroup group, SavedServer server})>[
+      if (searching)
+        for (final group in providerGroups)
+          for (final server in rankedByPing(group.key, [
+            for (final server in group.servers)
+              if (serverMatchesQuery(server, words)) server,
+          ]))
+            (group: group, server: server),
+    ];
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    final providers = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
+      spacing: tokens.metrics.listGap,
       children: [
-        GlitchSearchField(
-          placeholder: translations.serverSelection.search.all,
-          onChanged:
-              (query) => setState(() {
-                _query = query;
-                releaseHeldOrder();
-              }),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: tokens.metrics.listGap,
-          children: [
-            if (searching)
-              for (final group in providerGroups)
-                for (final server in rankedByPing(group.key, [
-                  for (final server in group.servers)
-                    if (serverMatchesQuery(server, _query)) server,
-                ]))
-                  ServerChoiceTile(
-                    key: ValueKey(server.id),
-                    server: server,
-                    groupKey: group.key,
-                    own: group.provider!.kind == ProviderKind.manual,
-                    onShare: widget.onShare,
-                    onEditConfig: widget.onEditConfig,
-                    onSendToTv: widget.onSendToTv,
-                    onPicked: widget.onPicked,
-                  )
-            else ...[
-              if (serverCount > 1)
-                _AutoRow(
-                  pingMilliseconds: bestPingOf(allServers(loaded)),
-                  leadWidth: ChoiceRow.trailingSlot,
-                  selected: home.selectedAllProviders,
-                  leftOut: ref.watch(autoLeftOutProvider).servers,
-                  onTap:
-                      () => _pick(
-                        context,
-                        ref,
-                        widget.onPicked,
-                        (controller) => controller.selectAllProviders(),
-                      ),
+        if (serverCount > 1)
+          _AutoRow(
+            pingMilliseconds: bestPingOf(allServers(loaded)),
+            leadWidth: ChoiceRow.trailingSlot,
+            selected: home.selectedAllProviders,
+            leftOut: ref.watch(autoLeftOutProvider).servers,
+            onTap:
+                () => _pick(
+                  context,
+                  ref,
+                  widget.onPicked,
+                  (controller) => controller.selectAllProviders(),
                 ),
-              FavouritesChoiceRow(
-                title: translations.serverSelection.favourites,
-                caption:
-                    favourites.members.isEmpty
-                        ? translations.serverSelection.noFavourites
-                        : translations.serverSelection.serverCount(
-                          n: favourites.members.length,
-                        ),
-                pingMilliseconds: bestPingOf(favourites.servers),
-                selected: home.choiceIsIn(favourites),
-                onTap:
-                    favourites.members.isEmpty
-                        ? null
-                        : () => widget.onOpen((
-                          key: favourites.key,
-                          name: serverGroupTitle(translations, favourites),
-                        )),
-              ),
-              for (final group in providerGroups)
-                if (group.provider case final provider?)
-                  _ProviderRow(
-                    group: group,
-                    provider: provider,
-                    subscription: subscriptions[provider.id],
-                    now: widget.now,
-                    selected: home.choiceIsIn(group),
-                    renaming: _renamingProviderId == provider.id,
-                    onOpen: widget.onOpen,
-                    onDetails: widget.onDetails,
-                    onSendToTv:
-                        (name) => widget.onSendToTv(
-                          subscriptionSendChoice(
-                            ref.read(subscriptionRepositoryProvider),
-                            provider.id,
-                            name,
-                          ),
-                        ),
-                    onRename: () => _rename(provider.id),
-                    onRenamed: (name) => _commitRename(provider.id, name),
-                    onRenameCancelled: () => _rename(null),
-                    onDelete:
-                        (name) => deleteProvider(context, ref, provider, name),
+          ),
+        FavouritesChoiceRow(
+          title: translations.serverSelection.favourites,
+          caption:
+              favourites.members.isEmpty
+                  ? translations.serverSelection.noFavourites
+                  : translations.serverSelection.serverCount(
+                    n: favourites.members.length,
                   ),
-            ],
-          ],
+          pingMilliseconds: bestPingOf(favourites.servers),
+          selected: home.choiceIsIn(favourites),
+          onTap:
+              favourites.members.isEmpty
+                  ? null
+                  : () => widget.onOpen((
+                    key: favourites.key,
+                    name: serverGroupTitle(translations, favourites),
+                  )),
+        ),
+        for (final group in providerGroups)
+          if (group.provider case final provider?)
+            _ProviderRow(
+              group: group,
+              provider: provider,
+              subscription: subscriptions[provider.id],
+              now: widget.now,
+              selected: home.choiceIsIn(group),
+              renaming: _renamingProviderId == provider.id,
+              onOpen: widget.onOpen,
+              onDetails: widget.onDetails,
+              onSendToTv:
+                  (name) => widget.onSendToTv(
+                    subscriptionSendChoice(
+                      ref.read(subscriptionRepositoryProvider),
+                      provider.id,
+                      name,
+                    ),
+                  ),
+              onRename: () => _rename(provider.id),
+              onRenamed: (name) => _commitRename(provider.id, name),
+              onRenameCancelled: () => _rename(null),
+              onDelete: (name) => deleteProvider(context, ref, provider, name),
+            ),
+      ],
+    );
+
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: GlitchSearchField(
+            placeholder: translations.serverSelection.search.all,
+            onChanged:
+                (query) => setState(() {
+                  _query = query;
+                  releaseHeldOrder();
+                }),
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+          sliver:
+              searching
+                  ? ServerChoiceSliver(
+                    itemCount: found.length,
+                    gap: tokens.metrics.listGap,
+                    itemBuilder: (context, index) {
+                      final (:group, :server) = found[index];
+                      return ServerChoiceTile(
+                        key: ValueKey(server.id),
+                        server: server,
+                        groupKey: group.key,
+                        own: group.provider!.kind == ProviderKind.manual,
+                        onShare: widget.onShare,
+                        onEditConfig: widget.onEditConfig,
+                        onSendToTv: widget.onSendToTv,
+                        onPicked: widget.onPicked,
+                      );
+                    },
+                  )
+                  : SliverToBoxAdapter(child: providers),
         ),
       ],
     );
@@ -541,12 +559,12 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     final stored = ref.watch(serverGroupsProvider());
 
     if (stored case AsyncValue(:final error?)) {
-      return StoreFailureCard(error: error);
+      return SliverToBoxAdapter(child: StoreFailureCard(error: error));
     }
     final loaded = stored.value;
     final group = loaded == null ? null : groupIn(loaded, widget.group);
     if (loaded == null || group == null) {
-      return const Center(child: GlitchLoader());
+      return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
     final title = serverGroupTitle(translations, group);
@@ -560,84 +578,112 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     final members = membersKeepingUnmarked(group, loaded, _unmarkedIds);
     final ranked = rankedMembers(group.key, members, _query);
     final autoSelected = home.selectedGroupAuto == group.key;
+    final showAuto = !searching && group.servers.length > 1;
+    final head =
+        !group.kind.hasSubscription
+            ? ServerListHead(
+              serverCount: members.length,
+              pingLabel:
+                  group.kind.labelsPingAll
+                      ? translations.serverSelection.pingAll
+                      : null,
+              measuring: home.pinging.contains(group.key),
+              onMeasurePings: () => measureGroupPings(context, ref, group.key),
+            )
+            : subscription != null && provider != null
+            ? SubscriptionSummary(
+              subscription: subscription,
+              now: widget.now,
+              serverCount: group.servers.length,
+              measuring: home.pinging.contains(group.key),
+              onMeasurePings: () => measureGroupPings(context, ref, group.key),
+              refreshing: home.refreshing.contains(provider.id),
+              onRefresh: () => refreshProvider(context, ref, provider.id),
+              onOpenAccount: _opener(subscription.webPageUrl),
+              onOpenSupport: _opener(subscription.supportUrl),
+            )
+            : null;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
-      children: [
-        if (!group.kind.hasSubscription)
-          ServerListHead(
-            serverCount: members.length,
-            pingLabel:
-                group.kind.labelsPingAll
-                    ? translations.serverSelection.pingAll
-                    : null,
-            measuring: home.pinging.contains(group.key),
-            onMeasurePings: () => measureGroupPings(context, ref, group.key),
-          )
-        else if (subscription != null && provider != null)
-          SubscriptionSummary(
-            subscription: subscription,
-            now: widget.now,
-            serverCount: group.servers.length,
-            measuring: home.pinging.contains(group.key),
-            onMeasurePings: () => measureGroupPings(context, ref, group.key),
-            refreshing: home.refreshing.contains(provider.id),
-            onRefresh: () => refreshProvider(context, ref, provider.id),
-            onOpenAccount: _opener(subscription.webPageUrl),
-            onOpenSupport: _opener(subscription.supportUrl),
+    return SliverMainAxisGroup(
+      slivers: [
+        if (head != null) SliverToBoxAdapter(child: head),
+        SliverPadding(
+          padding: EdgeInsets.only(
+            top: head == null ? 0 : tokens.metrics.spacingSm,
           ),
-        GlitchSearchField(
-          placeholder: translations.serverSelection.search.inProvider(
-            provider: title,
+          sliver: SliverToBoxAdapter(
+            child: GlitchSearchField(
+              placeholder: translations.serverSelection.search.inProvider(
+                provider: title,
+              ),
+              onChanged:
+                  (query) => setState(() {
+                    _query = query;
+                    releaseHeldOrder();
+                  }),
+            ),
           ),
-          onChanged:
-              (query) => setState(() {
-                _query = query;
-                releaseHeldOrder();
-              }),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: tokens.metrics.listGap,
-          children: [
-            if (!searching && group.servers.length > 1)
-              _AutoRow(
-                pingMilliseconds: bestPingOf(group.servers),
-                trailingWidth:
-                    context.shellMode.isDesktopScope
-                        ? ServerRowActions.width(tokens.metrics, dense: false)
-                        : null,
-                selected: autoSelected,
-                leftOut: ref.watch(groupAutoLeftOutProvider(group.key)).servers,
-                onTap:
-                    () => _pick(
-                      context,
-                      ref,
-                      widget.onPicked,
-                      (controller) => controller.selectGroupAuto(group.key),
-                    ),
+        SliverPadding(
+          padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              if (showAuto)
+                SliverToBoxAdapter(
+                  child: _AutoRow(
+                    pingMilliseconds: bestPingOf(group.servers),
+                    trailingWidth:
+                        context.shellMode.isDesktopScope
+                            ? ServerRowActions.width(
+                              tokens.metrics,
+                              dense: false,
+                            )
+                            : null,
+                    selected: autoSelected,
+                    leftOut:
+                        ref.watch(groupAutoLeftOutProvider(group.key)).servers,
+                    onTap:
+                        () => _pick(
+                          context,
+                          ref,
+                          widget.onPicked,
+                          (controller) => controller.selectGroupAuto(group.key),
+                        ),
+                  ),
+                ),
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  top: showAuto ? tokens.metrics.listGap : 0,
+                ),
+                sliver: ServerChoiceSliver(
+                  itemCount: ranked.length,
+                  gap: tokens.metrics.listGap,
+                  itemBuilder: (context, index) {
+                    final member = ranked[index];
+                    return ServerChoiceTile(
+                      key: ValueKey(member.server.id),
+                      server: member.server,
+                      groupKey: group.key,
+                      own: member.owner.kind == ProviderKind.manual,
+                      providerName:
+                          group.kind.namesOwnerOnRows
+                              ? providerDisplayName(translations, member.owner)
+                              : null,
+                      onShare: widget.onShare,
+                      onEditConfig: widget.onEditConfig,
+                      onSendToTv: widget.onSendToTv,
+                      onPicked: widget.onPicked,
+                      onUnmarking:
+                          () => setState(
+                            () => _unmarkedIds.add(member.server.id),
+                          ),
+                      heldUnstarred: member.heldUnstarred,
+                    );
+                  },
+                ),
               ),
-            for (final member in ranked)
-              ServerChoiceTile(
-                key: ValueKey(member.server.id),
-                server: member.server,
-                groupKey: group.key,
-                own: member.owner.kind == ProviderKind.manual,
-                providerName:
-                    group.kind.namesOwnerOnRows
-                        ? providerDisplayName(translations, member.owner)
-                        : null,
-                onShare: widget.onShare,
-                onEditConfig: widget.onEditConfig,
-                onSendToTv: widget.onSendToTv,
-                onPicked: widget.onPicked,
-                onUnmarking:
-                    () => setState(() => _unmarkedIds.add(member.server.id)),
-                heldUnstarred: member.heldUnstarred,
-              ),
-          ],
+            ],
+          ),
         ),
       ],
     );
