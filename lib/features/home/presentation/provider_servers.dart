@@ -12,7 +12,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tv_layout.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/theme/theme_variant.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -91,7 +93,8 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
 
   /// The model last built, and what it was built from. A ping updates
   /// [HomeState] many times before the groups change; the sort and the
-  /// country layout stay as they are until the groups or the held order do.
+  /// country layout stay until the groups, the held order, the theme, the
+  /// scale or the language change.
   ProviderServersModel? _cachedModel;
   List<ServerGroup>? _cachedGroups;
   Map<Object?, List<int>>? _cachedHeld;
@@ -99,6 +102,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   DateTime? _cachedNow;
   ServerSelection? _cachedSelection;
   Object? _cachedStored;
+  ThemeVariant? _cachedVariant;
+  double? _cachedScale;
+  GlitchDensity? _cachedDensity;
+  Locale? _cachedLocale;
 
   @override
   void initState() {
@@ -228,8 +235,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   );
 
   /// Works the page's model out from [ordered] groups by last use, and keeps it
-  /// as [model]. The sort and the country layout run again when the groups or
-  /// the held order change, not on every [HomeState] change.
+  /// as [model]. The sort and the country layout run again when the groups,
+  /// the held order, the theme, the scale or the language change, not on
+  /// every [HomeState] change. The tiles bake the theme's colours and the
+  /// locale's words, and the layout bakes the scale and the locale.
   ProviderServersModel buildModel(
     BuildContext context,
     List<ServerGroup> ordered,
@@ -240,13 +249,19 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     final home = ref.watch(homeControllerProvider);
     final now = ref.watch(statusBarMomentProvider);
     final stored = ref.watch(openProviderTileProvider);
+    final tokens = context.tokens;
+    final locale = Localizations.localeOf(context);
     final cached = _cachedModel;
     final sameFacts =
         cached != null &&
         identical(ordered, _cachedGroups) &&
         identical(heldServerOrder, _cachedHeld) &&
         identical(subscriptions, _cachedSubscriptions) &&
-        now == _cachedNow;
+        now == _cachedNow &&
+        tokens.variant == _cachedVariant &&
+        tokens.metrics.scale == _cachedScale &&
+        tokens.metrics.density == _cachedDensity &&
+        locale == _cachedLocale;
 
     if (sameFacts &&
         home.selection == _cachedSelection &&
@@ -269,7 +284,16 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         allServers: cached.allServers,
         layout: layout,
       );
-      _remember(next, ordered, subscriptions, now, home.selection, stored);
+      _remember(
+        next,
+        ordered,
+        subscriptions,
+        now,
+        home.selection,
+        stored,
+        tokens,
+        locale,
+      );
       return model = next;
     }
 
@@ -290,7 +314,16 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       allServers: allServers(ordered),
       layout: _layoutOf(context, _groupOf(ordered, openId)),
     );
-    _remember(next, ordered, subscriptions, now, home.selection, stored);
+    _remember(
+      next,
+      ordered,
+      subscriptions,
+      now,
+      home.selection,
+      stored,
+      tokens,
+      locale,
+    );
     return model = next;
   }
 
@@ -306,6 +339,8 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     DateTime now,
     ServerSelection? selection,
     Object? stored,
+    GlitchTokens tokens,
+    Locale locale,
   ) {
     _cachedModel = built;
     _cachedGroups = ordered;
@@ -314,6 +349,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     _cachedNow = now;
     _cachedSelection = selection;
     _cachedStored = stored;
+    _cachedVariant = tokens.variant;
+    _cachedScale = tokens.metrics.scale;
+    _cachedDensity = tokens.metrics.density;
+    _cachedLocale = locale;
   }
 
   /// Where the open group's heads and rows stand, which the countries column
