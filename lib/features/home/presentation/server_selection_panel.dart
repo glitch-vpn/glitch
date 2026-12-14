@@ -287,20 +287,13 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
-    final subscriptions =
-        ref.watch(subscriptionsProvider).value ??
-        const <int, SubscriptionWithProvider>{};
-    final home = ref.watch(homeControllerProvider);
-    final favourites = groupIn(loaded, GroupKey.favourites)!;
     final providerGroups = [
       for (final group in loaded)
         if (group.provider != null) group,
     ];
-    final serverCount = allServers(loaded).length;
     final words = queryWords(_query);
-    final searching = words.isNotEmpty;
     final found = <({ServerGroup group, SavedServer server})>[
-      if (searching)
+      if (words.isNotEmpty)
         for (final group in providerGroups)
           for (final server in rankedByPing(group.key, [
             for (final server in group.servers)
@@ -308,14 +301,75 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
           ]))
             (group: group, server: server),
     ];
+    // The provider rows, their pings and what Auto leaves out are discarded
+    // while a search is showing, so a keystroke does not build them.
+    final providers =
+        words.isEmpty
+            ? _providerList(context, ref, loaded, providerGroups)
+            : null;
 
-    final providers = Column(
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: GlitchSearchField(
+            placeholder: translations.serverSelection.search.all,
+            onChanged:
+                (query) => setState(() {
+                  _query = query;
+                  releaseHeldOrder();
+                }),
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+          sliver:
+              providers == null
+                  ? ServerChoiceSliver(
+                    itemCount: found.length,
+                    gap: tokens.metrics.listGap,
+                    itemKey: (index) => ValueKey(found[index].server.id),
+                    itemBuilder: (context, index) {
+                      final (:group, :server) = found[index];
+                      return ServerChoiceTile(
+                        key: ValueKey(server.id),
+                        server: server,
+                        groupKey: group.key,
+                        own: group.provider!.kind == ProviderKind.manual,
+                        onShare: widget.onShare,
+                        onEditConfig: widget.onEditConfig,
+                        onSendToTv: widget.onSendToTv,
+                        onPicked: widget.onPicked,
+                      );
+                    },
+                  )
+                  : SliverToBoxAdapter(child: providers),
+        ),
+      ],
+    );
+  }
+
+  Widget _providerList(
+    BuildContext context,
+    WidgetRef ref,
+    List<ServerGroup> loaded,
+    List<ServerGroup> providerGroups,
+  ) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final subscriptions =
+        ref.watch(subscriptionsProvider).value ??
+        const <int, SubscriptionWithProvider>{};
+    final home = ref.watch(homeControllerProvider);
+    final favourites = groupIn(loaded, GroupKey.favourites)!;
+    final servers = allServers(loaded);
+
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.listGap,
       children: [
-        if (serverCount > 1)
+        if (servers.length > 1)
           _AutoRow(
-            pingMilliseconds: bestPingOf(allServers(loaded)),
+            pingMilliseconds: bestPingOf(servers),
             leadWidth: ChoiceRow.trailingSlot,
             selected: home.selectedAllProviders,
             leftOut: ref.watch(autoLeftOutProvider).servers,
@@ -369,44 +423,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
               onRenameCancelled: () => _rename(null),
               onDelete: (name) => deleteProvider(context, ref, provider, name),
             ),
-      ],
-    );
-
-    return SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(
-          child: GlitchSearchField(
-            placeholder: translations.serverSelection.search.all,
-            onChanged:
-                (query) => setState(() {
-                  _query = query;
-                  releaseHeldOrder();
-                }),
-          ),
-        ),
-        SliverPadding(
-          padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
-          sliver:
-              searching
-                  ? ServerChoiceSliver(
-                    itemCount: found.length,
-                    gap: tokens.metrics.listGap,
-                    itemBuilder: (context, index) {
-                      final (:group, :server) = found[index];
-                      return ServerChoiceTile(
-                        key: ValueKey(server.id),
-                        server: server,
-                        groupKey: group.key,
-                        own: group.provider!.kind == ProviderKind.manual,
-                        onShare: widget.onShare,
-                        onEditConfig: widget.onEditConfig,
-                        onSendToTv: widget.onSendToTv,
-                        onPicked: widget.onPicked,
-                      );
-                    },
-                  )
-                  : SliverToBoxAdapter(child: providers),
-        ),
       ],
     );
   }
@@ -658,6 +674,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                 sliver: ServerChoiceSliver(
                   itemCount: ranked.length,
                   gap: tokens.metrics.listGap,
+                  itemKey: (index) => ValueKey(ranked[index].server.id),
                   itemBuilder: (context, index) {
                     final member = ranked[index];
                     return ServerChoiceTile(
