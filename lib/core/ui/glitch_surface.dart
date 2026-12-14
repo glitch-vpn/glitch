@@ -57,6 +57,7 @@ class GlitchSurface extends StatefulWidget {
     this.onLongPress,
     this.enabled = true,
     this.autofocus = false,
+    this.focusNode,
     this.hovered,
     this.pressed,
     this.selected = false,
@@ -88,6 +89,9 @@ class GlitchSurface extends StatefulWidget {
   final bool enabled;
 
   final bool autofocus;
+
+  /// Keyboard focus for this surface, when a caller needs to move onto it.
+  final FocusNode? focusNode;
 
   /// Both are required where the design names the rungs, and where [calm] sits
   /// off the ladder — the bottom bar's accent blue — because there is then
@@ -288,6 +292,7 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                     clipper: ShapeBorderClipper(shape: _hitShape(decoration)),
                     clipBehavior: Clip.none,
                     child: InkWell(
+                      focusNode: widget.focusNode,
                       onTap: widget.enabled ? widget.onTap : null,
                       onSecondaryTap:
                           widget.enabled ? widget.onSecondaryTap : null,

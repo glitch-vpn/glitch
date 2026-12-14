@@ -10,9 +10,11 @@ import '../../../app/windows_tray_settings.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/settings_column.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
+import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/data_providers.dart';
@@ -23,6 +25,7 @@ import 'about_tab.dart';
 import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
+import '../application/kill_switch_row_focus.dart';
 import 'hotspot_switch_row.dart';
 import 'windows_kill_switch_row.dart';
 import 'ping_address_panel.dart';
@@ -63,6 +66,11 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
     final tokens = context.tokens;
     final labels = context.t.settings;
     final advanced = widget.preferences.desktopAdvanced;
+    // Show on the launch toast asks for Connection. The request stays until
+    // the row takes the focus, so a tab the user picks after that stays put.
+    if (ref.watch(killSwitchRowFocusProvider) != 0) {
+      _selected = _Tab.connection;
+    }
     final icons = tokens.icons;
     // Simple's Connection holds the hotspot and, on Windows, the kill switch.
     // The tab exists where either of those rows does, and in Advanced always.
@@ -272,11 +280,29 @@ class _WindowAndTraySettings extends ConsumerWidget {
                 stored == null
                     ? null
                     : () async {
+                      final turningLaunchOff =
+                          setting == WindowsTraySwitch.launchAtSignIn && value;
+                      final killSwitchOn =
+                          ref.read(windowsKillSwitchProvider).on;
                       final report = repositoryFailureReporter(context);
-                      report(
-                        await ref
-                            .read(windowsTrayPreferencesProvider.notifier)
-                            .set(setting, !value),
+                      final result = await ref
+                          .read(windowsTrayPreferencesProvider.notifier)
+                          .set(setting, !value);
+                      report(result);
+                      if (!turningLaunchOff ||
+                          !killSwitchOn ||
+                          result is! Ok ||
+                          !context.mounted) {
+                        return;
+                      }
+                      final messenger = GlitchToastMessenger.maybeOf(context);
+                      final warning =
+                          context.t.settings.killSwitch.launchOff.title;
+                      messenger?.show(
+                        type: GlitchToastType.warning,
+                        message: warning,
+                        actionLabel: context.t.common.show,
+                        onAction: () => openKillSwitchSetting(ref),
                       );
                     },
           ),

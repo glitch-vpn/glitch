@@ -259,6 +259,7 @@ class GlitchSettingsRow extends StatelessWidget {
     this.control,
     this.trail,
     this.onTap,
+    this.focusNode,
     this.danger = false,
     this.enabled = true,
     this.child,
@@ -296,6 +297,9 @@ class GlitchSettingsRow extends StatelessWidget {
   final Widget? control;
   final GlitchRowTrail? trail;
   final VoidCallback? onTap;
+
+  /// The node a caller moves onto this row, so a key reaches [onTap].
+  final FocusNode? focusNode;
 
   /// Paints the icon and the label `danger`: the block's last row, which opens
   /// a dialog.
@@ -445,6 +449,7 @@ class GlitchSettingsRow extends StatelessWidget {
         hovered: fill,
         pressed: fill,
         onTap: enabled ? onTap : null,
+        focusNode: enabled ? focusNode : null,
         decoration: (fill, _) => BoxDecoration(color: fill),
         child:
             spotlight == null
