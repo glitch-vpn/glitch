@@ -71,7 +71,9 @@ class RefreshScheduler {
     Duration fallbackInterval = defaultRefreshInterval,
     Duration? Function() debugInterval = debugRefreshInterval,
     GeoGroupFetcher? geoFetcher,
+    bool Function()? trafficHeld,
   }) : _geoFetcher = geoFetcher,
+       _trafficHeld = trafficHeld,
        _subscriptions = subscriptions,
        _refresher = refresher,
        _notices = notices,
@@ -96,6 +98,7 @@ class RefreshScheduler {
   final Duration _fallbackInterval;
   final Duration? Function() _debugInterval;
   final GeoGroupFetcher? _geoFetcher;
+  final bool Function()? _trafficHeld;
 
   Timer? _timer;
   StreamSubscription<void>? _rulesWatch;
@@ -141,10 +144,15 @@ class RefreshScheduler {
   Future<void> refreshDueNow() async {
     final now = _nowUtc();
     // A provider's files ride on its own refresh; the user's groups have none.
-    _geoFetcher
-      ?..scheduleDefaultGroup(onlyDue: true)
-      ..scheduleImportedGroups(onlyDue: true);
-    for (final providerId in await _dueProviderIds(now)) {
+    final held = _trafficHeld?.call() ?? false;
+    if (!held) {
+      _geoFetcher
+        ?..scheduleDefaultGroup(onlyDue: true)
+        ..scheduleImportedGroups(onlyDue: true);
+    }
+    final due = held ? const <int>[] : await _dueProviderIds(now);
+    for (final providerId in due) {
+      if (_trafficHeld?.call() ?? false) break;
       if (!_inFlight.add(providerId)) continue;
       try {
         _recordBackoff(

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -12,19 +13,25 @@ import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/updates/app_update_checker.dart';
 import 'package:glitch/data/updates/release_manifest.dart';
+import 'package:glitch/features/settings/application/windows_kill_switch.dart';
 
 class _FakeChecker implements AppUpdateChecker {
   UpdateCheckResult daily = const UpdateCheckSkipped();
   UpdateCheckResult now = const UpdateCheckCurrent();
 
   Object? nowThrows;
+  int dailyChecks = 0;
+  int manualChecks = 0;
 
   @override
-  Future<UpdateCheckResult> checkDaily({bool windowFollows = false}) async =>
-      daily;
+  Future<UpdateCheckResult> checkDaily({bool windowFollows = false}) async {
+    dailyChecks++;
+    return daily;
+  }
 
   @override
   Future<UpdateCheckResult> checkNow({bool windowFollows = false}) async {
+    manualChecks++;
     if (nowThrows case final error?) throw error;
     return now;
   }
@@ -66,6 +73,32 @@ void main() {
 
   AppUpdateState state() => container.read(appUpdateProvider);
   AppUpdate notifier() => container.read(appUpdateProvider.notifier);
+
+  test(
+    'the Windows kill switch leaves both update checks unattempted',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final blocked = ProviderContainer.test(
+        overrides: [
+          windowsKillSwitchProvider.overrideWithValue(
+            const WindowsKillSwitchState(on: true, reported: true),
+          ),
+          settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+          noticeRepositoryProvider.overrideWithValue(NoticeRepository(db)),
+          appUpdateCheckerProvider.overrideWithValue(checker),
+        ],
+      );
+      final update = blocked.read(appUpdateProvider.notifier);
+      await update.checkDaily();
+      await update.checkNow();
+
+      expect(checker.dailyChecks, 0);
+      expect(checker.manualChecks, 0);
+      expect(blocked.read(appUpdateProvider).manualCheckMade, isFalse);
+      expect(blocked.read(appUpdateProvider).failed, isFalse);
+    },
+  );
 
   test('the daily check offers a version\'s window once', () async {
     final notices = NoticeRepository(db);

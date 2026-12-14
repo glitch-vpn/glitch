@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import 'package:glitch/core/ui/glitch_step_bars.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
@@ -100,7 +102,43 @@ void main() {
   WindowsKillSwitchState stateOf(ProviderContainer box) =>
       box.read(windowsKillSwitchProvider);
 
+  test('only Windows shows a reported block with no tunnel up', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final platform in [TargetPlatform.windows, TargetPlatform.android]) {
+      debugDefaultTargetPlatformOverride = platform;
+      for (final phase in ConnectionPhase.values) {
+        for (final on in [false, true]) {
+          final box = ProviderContainer.test(
+            overrides: [
+              connectionPhaseProvider.overrideWithValue(phase),
+              windowsKillSwitchProvider.overrideWithValue(
+                WindowsKillSwitchState(on: on, reported: true),
+              ),
+            ],
+          );
+          expect(
+            box.read(windowsKillSwitchHoldsProvider),
+            platform == TargetPlatform.windows &&
+                on &&
+                (phase == ConnectionPhase.disconnected ||
+                    phase == ConnectionPhase.error),
+            reason: '$platform, $phase, on=$on',
+          );
+        }
+      }
+    }
+  });
+
   group('event 601', () {
+    test('a block reported at startup is available on the first read', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      final box = container();
+      expect(box.read(windowsKillSwitchHoldsProvider), isTrue);
+      expect(stateOf(box).reported, isTrue);
+    });
+
     test('every field is the state, and the service is running', () async {
       final box = container();
       box.read(windowsKillSwitchProvider);

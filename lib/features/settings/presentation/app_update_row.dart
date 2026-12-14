@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/tv_settings_rows.dart';
@@ -98,6 +99,13 @@ class AppUpdateGroup extends ConsumerWidget {
     final look = AppUpdateRowLook.of(context, ref.watch(appUpdateViewProvider));
     final notifier = ref.read(appUpdateProvider.notifier);
 
+    Future<void> check() async {
+      final report = repositoryFailureReporter(context);
+      report(
+        await (look.opensWindow ? notifier.showWindow() : notifier.checkNow()),
+      );
+    }
+
     return GlitchSettingsGroup(
       children: [
         GlitchSettingsRow(
@@ -111,12 +119,7 @@ class AppUpdateGroup extends ConsumerWidget {
                 context.shellMode.isDesktopScope
                     ? GlitchButtonSize.regular
                     : GlitchButtonSize.compact,
-            onPressed:
-                look.phase == AppUpdateRowPhase.checking
-                    ? null
-                    : look.opensWindow
-                    ? notifier.showWindow
-                    : notifier.checkNow,
+            onPressed: look.phase == AppUpdateRowPhase.checking ? null : check,
           ),
         ),
       ],

@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
@@ -34,6 +35,7 @@ import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/settings/application/windows_kill_switch.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, VpnNotificationTexts;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -285,6 +287,57 @@ void main() {
         (delay) async => firstFetchWaits.add(delay),
       ),
     ],
+  );
+
+  test(
+    'a held Windows kill switch leaves subscription and ping records alone',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final blocked = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          subscriptionTransportProvider.overrideWithValue(transport),
+          windowsKillSwitchProvider.overrideWithValue(
+            const WindowsKillSwitchState(on: true, reported: true),
+          ),
+        ],
+      );
+      final subscriptions = blocked.read(subscriptionRepositoryProvider);
+      final id =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://panel.example.com/sub',
+            ),
+          ).providerId;
+      final home = blocked.read(homeControllerProvider.notifier);
+
+      await blocked.read(refreshSchedulerProvider).refreshDueNow();
+      expect(transport.calls, isEmpty);
+      expect((await subscriptions.read(id))!.lastFetchAt, isNull);
+      expect(await home.refreshSubscription(id), isA<Err>());
+      expect(await home.refreshEverySubscription(), isA<Err>());
+      expect(
+        await home.addSubscription('https://second.example.com/sub'),
+        isA<Err>(),
+      );
+      expect(transport.calls, isEmpty);
+
+      await home.addConfigs(oneServerLink);
+      await pumpEventQueue();
+      final groups =
+          await blocked.read(configRepositoryProvider).loadProviders();
+      final server = groups.expand((group) => group.servers).single;
+      expect(vpn.pingedLinks, isEmpty);
+      expect(server.lastPingMs, isNull);
+      expect(await home.measureServerPing(server), isA<Err>());
+      expect(await home.measureEveryProviderPings(), isA<Err>());
+      expect(vpn.pingedLinks, isEmpty);
+    },
   );
 
   test(

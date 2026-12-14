@@ -33,6 +33,7 @@ import '../../../data/vpn/session_geo.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
+import '../../settings/application/windows_kill_switch.dart';
 
 part 'home_notifier.g.dart';
 
@@ -426,6 +427,7 @@ class HomeController extends _$HomeController {
     void Function(int providerId)? onCreated,
     bool Function()? cancelled,
   }) async {
+    if (_trafficHeld) return const Err(KillSwitchHolding());
     final created = await ref
         .read(subscriptionRepositoryProvider)
         .createSubscription(url);
@@ -510,6 +512,7 @@ class HomeController extends _$HomeController {
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId,
   ) async {
+    if (_trafficHeld) return const Err(KillSwitchHolding());
     // A second tap while the first fetch is open would dial the provider again
     // and stack a second toast over the first one's.
     if (state.refreshing.contains(providerId)) {
@@ -544,6 +547,7 @@ class HomeController extends _$HomeController {
   /// refresh of that provider alone. A subscription already being refreshed is
   /// not dialled again.
   Future<Result<int, RepositoryFailure>> refreshEverySubscription() async {
+    if (_trafficHeld) return const Err(KillSwitchHolding());
     final List<ProviderWithServers> groups;
     try {
       groups = await ref.read(configRepositoryProvider).loadProviders();
@@ -556,6 +560,11 @@ class HomeController extends _$HomeController {
         if (group.provider.kind == ProviderKind.subscription)
           refreshSubscription(group.provider.id),
     ]);
+    for (final result in results) {
+      if (result case Err(failure: KillSwitchHolding())) {
+        return const Err(KillSwitchHolding());
+      }
+    }
     return Ok(
       results
           .where(
@@ -601,12 +610,12 @@ class HomeController extends _$HomeController {
   Future<Result<void, RepositoryFailure>> restoreServer(SavedServer server) =>
       ref.read(configRepositoryProvider).restoreServer(server);
 
-  /// Latency is measured through the links themselves and needs no tunnel, so
-  /// this works while disconnected. One run over every member of [key]'s group,
-  /// whichever providers own them, and the group is pinging until it ends.
+  /// One run through the links of every member of [key]'s group, whichever
+  /// providers own them, with the group pinging until it ends.
   Future<Result<void, RepositoryFailure>> measureGroupPings(
     GroupKey key,
   ) async {
+    if (_trafficHeld) return const Err(KillSwitchHolding());
     final List<SavedServer> servers;
     final configs = ref.read(configRepositoryProvider);
     try {
@@ -639,6 +648,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, RepositoryFailure>> measureServersPings(
     List<SavedServer> servers,
   ) async {
+    if (_trafficHeld) return const Err(KillSwitchHolding());
     final measured = [
       for (final server in servers)
         if (!state.pingingServers.contains(server.id)) server,
@@ -698,6 +708,7 @@ class HomeController extends _$HomeController {
   /// core is never asked for two runs at once. A run already open, over one
   /// provider or all of them, is not started again.
   Future<Result<void, RepositoryFailure>> measureEveryProviderPings() async {
+    if (_trafficHeld) return const Err(KillSwitchHolding());
     if (state.pingingEveryProvider || state.pinging.isNotEmpty) {
       return const Ok(null);
     }
@@ -722,6 +733,8 @@ class HomeController extends _$HomeController {
       state = state.copyWith(pingingEveryProvider: false);
     }
   }
+
+  bool get _trafficHeld => ref.read(windowsKillSwitchHoldsProvider);
 
   Future<Result<void, ConnectFailure>> connect() async {
     await _settleDefault();

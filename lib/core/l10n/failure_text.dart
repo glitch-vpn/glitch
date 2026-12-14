@@ -57,6 +57,7 @@ extension ParseFailureText on ParseFailure {
 
 extension RepositoryFailureText on RepositoryFailure {
   String localized(Translations t) => switch (this) {
+    KillSwitchHolding() => t.settings.killSwitch.connectFirst,
     ProviderIsPermanent(:final name) => t.providerGroup.permanent(name: name),
     ProviderIsManaged(:final name) => t.providerGroup.serverManaged(name: name),
     ProviderNameEmpty() => t.providerGroup.nameEmpty,

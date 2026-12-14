@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
 import '../../../core/l10n/failure_text.dart';
+import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -16,8 +17,10 @@ import '../../../core/utils/timestamp_format.dart';
 import '../../../data/db/tables.dart' show GeoTagKind;
 import '../../../data/geo/geo_defaults.dart';
 import '../../../data/geo/geo_refresh_failure.dart';
+import '../../../data/repositories/repository_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/geo_settings_controller.dart';
+import '../application/windows_kill_switch.dart';
 
 /// The Geo files row's value: the older of the two fetch dates, or «Not
 /// downloaded yet» while either is missing.
@@ -60,8 +63,17 @@ class GeoSettingsSection extends ConsumerWidget {
     ).notifier,
   );
 
-  Future<void> _refresh(WidgetRef ref, GeoTagKind kind) =>
-      _controller(ref).refresh(kind);
+  Future<void> _refresh(
+    BuildContext context,
+    WidgetRef ref,
+    GeoTagKind kind,
+  ) async {
+    if (ref.read(windowsKillSwitchHoldsProvider)) {
+      repositoryFailureReporter(context)(const Err(KillSwitchHolding()));
+      return;
+    }
+    await _controller(ref).refresh(kind);
+  }
 
   Future<void> _commit(
     BuildContext context,
@@ -102,7 +114,7 @@ class GeoSettingsSection extends ConsumerWidget {
         _Geodat(
           title: labels.geoip,
           view: state.geoip,
-          onRefresh: () => _refresh(ref, GeoTagKind.ip),
+          onRefresh: () => _refresh(context, ref, GeoTagKind.ip),
           onCommit:
               editable
                   ? (value) => _commit(context, ref, GeoTagKind.ip, value)
@@ -111,7 +123,7 @@ class GeoSettingsSection extends ConsumerWidget {
         _Geodat(
           title: labels.geosite,
           view: state.geosite,
-          onRefresh: () => _refresh(ref, GeoTagKind.site),
+          onRefresh: () => _refresh(context, ref, GeoTagKind.site),
           onCommit:
               editable
                   ? (value) => _commit(context, ref, GeoTagKind.site, value)

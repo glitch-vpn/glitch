@@ -8,6 +8,49 @@ part of 'windows_kill_switch.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+
+@ProviderFor(windowsKillSwitchHolds)
+final windowsKillSwitchHoldsProvider = WindowsKillSwitchHoldsProvider._();
+
+final class WindowsKillSwitchHoldsProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  WindowsKillSwitchHoldsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'windowsKillSwitchHoldsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$windowsKillSwitchHoldsHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return windowsKillSwitchHolds(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$windowsKillSwitchHoldsHash() =>
+    r'edcf28426336e5854e1927cfda5e01a9145d8298';
+
 /// Turns «Launch at sign-in» on with the kill switch, so the row in General
 /// reads on. The stored switch is what the sign-in registration follows.
 
@@ -96,7 +139,7 @@ final class WindowsKillSwitchProvider
   }
 }
 
-String _$windowsKillSwitchHash() => r'16d317ece7f4e7244df32fdef6015d44198e893b';
+String _$windowsKillSwitchHash() => r'33dd2793a28babdb54474ce1ef064d8665a8f346';
 
 abstract class _$WindowsKillSwitch extends $Notifier<WindowsKillSwitchState> {
   WindowsKillSwitchState build();
