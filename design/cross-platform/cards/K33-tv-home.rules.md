@@ -27,12 +27,6 @@
   surface2, the ring flush and growth to 1.04 (K32); open (focus has left into its list), surface3; the
   provider of the choice in force — check 16 at the end of the name.
 - Auto across every provider opens one Auto row and under it «N servers left out» (K10, opens on OK).
-- A long left-out section (a proposal, B-0703; TV167–TV169) is paged, since its rows only show a server and take
-  no focus: the D-pad stays on the section's line, ↓ moves the rows on by the area's height less one row, ↑ back.
-  Proposed: the line stays pinned at the top of the list area with the ring while the rows scroll under it into the
-  area's fade, so the ring always shows (K32) and the count stays named (TV167, TV168). The alternative for the
-  person: no pinned line, every row a D-pad stop with the ring and 8 between rows (TV169) — a stop that acts on
-  nothing, and a row per press.
   Favourites is a flat list of every provider's favourites, the provider on the second line, then the K8
   protocol (K11, B-0646; the provider yields), no country column; Favourites has Auto over its servers, with
   Ping all at the right (TV14, TV81). While that Auto is chosen, the Favourites tile has a check, as the
@@ -40,6 +34,12 @@
   selection: the choice remembers where it was made, and the check does not move to that server's provider
   tile (the person's decision, 2026-11-17: highlighting what the person did not choose is bad UX; flow S,
   step 22). Empty favourites — one row «No favourites», body muted, no picture.
+- A long left-out section (B-0703; TV167, TV168) is paged, since its rows only show a server and take no focus:
+  the D-pad stays on the section's line, ↓ moves the rows on by the area's height less one row, ↑ back. The line
+  stays pinned at the top of the list area with the ring and keeps 8 under it, as it has over it to Auto; the rows
+  scroll in a clip below that room into the area's fade, so no row reaches the ring, which stands whole (K32), and
+  the count stays named (the person's choice, 2026-12-14). Rejected: no pinned line, every row a D-pad stop with the
+  ring and 8 between rows (TV169) — a stop that acts on nothing, and a row per press.
 
 ## Many subscriptions (TV34, TV35)
 
