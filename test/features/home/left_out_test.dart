@@ -35,7 +35,8 @@ import '../../support/lazy_list_rows.dart';
 import '../../support/link_verdicts.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
-import '../../support/tv_harness.dart' show downTo, pressKeys, pumpHomeOver;
+import '../../support/tv_harness.dart'
+    show downTo, focusedSpot, pressKeys, pumpHomeOver, settleTv;
 
 final _labels = AppLocale.en.translations;
 
@@ -380,7 +381,96 @@ void main() {
       },
     );
 
-    testWidgets('an opened section leaves the list below it half its pane', (
+    testWidgets(
+      'Tab from the toolbar reaches the table past left-out rows filling the cache',
+      (tester) async {
+        final groups = [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'Alpha', providerId: 1)],
+          ),
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Remote'),
+            servers: [
+              for (var index = 0; index < 120; index++)
+                hysteriaServer(10 + index, 'Hy$index', providerId: 2),
+            ],
+          ),
+        ];
+        await pumpAdvancedHome(
+          tester,
+          db: inMemoryStore(),
+          groups: groups,
+          extra: [
+            homeControllerProvider.overrideWith(
+              () => SelectedHomeController(const SelectedAllProviders()),
+            ),
+          ],
+        );
+        await tester.tap(
+          find.text(_labels.serverSelection.auto.leftOut(n: 120)),
+        );
+        await pumpFrames(tester);
+        final position =
+            Scrollable.of(
+              tester.element(find.byType(LeftOutServerRow).first),
+            ).position;
+        position.jumpTo(1500);
+        await pumpFrames(tester);
+        expect(find.text('Alpha'), findsNothing);
+        expect(find.text(_labels.serverSelection.auto.title), findsNothing);
+
+        final scrollView = tester.getRect(find.byType(CustomScrollView).last);
+        await focusInside(tester, find.byType(EditableText), deepest: true);
+        var reached = false;
+        for (var tab = 0; tab < 8 && !reached; tab++) {
+          await tabKey(tester);
+          await pumpFrames(tester, frames: 8);
+          reached = scrollView.overlaps(
+            FocusManager.instance.primaryFocus!.rect,
+          );
+        }
+        expect(reached, isTrue);
+        expect(position.pixels, lessThan(300));
+      },
+    );
+
+    testWidgets(
+      'an opened section is rows of the list, one scroll carries it',
+      (tester) async {
+        await pumpPlayHome(
+          tester,
+          groups: _starredWithLeftOut(400),
+          selection: const SelectedBalancer(GroupKey.favourites),
+          size: playTabletPortrait,
+        );
+        await tester.tap(find.textContaining('left out'));
+        await pumpFrames(tester);
+
+        expect(tester.takeException(), isNull);
+        final pane = tester.getRect(find.byType(ProviderListArea));
+        expect(tester.getRect(find.byType(CountryServerList)), pane);
+        final scrolls = find.descendant(
+          of: find.byType(ProviderListArea),
+          matching: find.byType(Scrollable),
+        );
+        expect(scrolls, findsOneWidget);
+
+        final position = tester.state<ScrollableState>(scrolls).position;
+        final section =
+            LeftOutLine.height *
+            tester.element(find.byType(LeftOutLine)).tokens.metrics.scale *
+            401;
+        expect(position.maxScrollExtent, greaterThan(section - pane.height));
+        expect(find.text('Alpha'), findsNothing);
+        position.jumpTo(section);
+        await pumpFrames(tester);
+        expect(find.text('Alpha'), findsOneWidget);
+        expect(find.byType(LeftOutServerRow), findsNothing);
+      },
+    );
+
+    testWidgets('Tab from the line of an opened section reaches the servers', (
       tester,
     ) async {
       await pumpPlayHome(
@@ -391,30 +481,71 @@ void main() {
       );
       await tester.tap(find.textContaining('left out'));
       await pumpFrames(tester);
+      final line = find.byType(LeftOutLine);
+      await focusInside(tester, line, deepest: true);
+      expect(find.text('Alpha'), findsNothing);
 
-      expect(tester.takeException(), isNull);
-      final pane = tester.getRect(find.byType(ProviderListArea));
-      final list = tester.getRect(find.byType(CountryServerList));
-      expect(list.height, greaterThan(pane.height / 3));
-      expect(find.byType(LeftOutServerRow), findsWidgets);
-    });
+      await tabKey(tester);
+      await pumpFrames(tester, frames: 12);
 
-    testWidgets('on the television an opened section leaves the list room', (
-      tester,
-    ) async {
-      await pumpHomeOver(
-        tester,
-        groups: _starredWithLeftOut(400),
-        selection: const SelectedBalancer(GroupKey.favourites),
+      expect(find.text('Alpha'), findsOneWidget);
+      final focus = FocusManager.instance.primaryFocus!.context!;
+      expect(
+        find
+            .ancestor(of: find.text('Alpha'), matching: find.byType(Row))
+            .evaluate()
+            .any((element) => containsContext(element, focus)),
+        isTrue,
       );
-      await downTo(tester, const TvSpot(TvZone.leftOut).toString());
-      await pressKeys(tester, [LogicalKeyboardKey.select]);
-
-      expect(tester.takeException(), isNull);
-      final list = tester.getRect(find.byType(CountryServerList));
-      expect(list.height, greaterThan(100));
-      expect(find.byType(LeftOutServerRow), findsWidgets);
     });
+
+    testWidgets(
+      'on the television the remote pages through an opened section',
+      (tester) async {
+        await pumpHomeOver(
+          tester,
+          groups: _starredWithLeftOut(400),
+          selection: const SelectedBalancer(GroupKey.favourites),
+        );
+        await downTo(tester, const TvSpot(TvZone.leftOut).toString());
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(tester.takeException(), isNull);
+        final list = tester.getRect(find.byType(CountryServerList));
+        expect(list.height, greaterThan(100));
+        final position =
+            tester
+                .state<ScrollableState>(
+                  find.descendant(
+                    of: find.byType(CountryServerList),
+                    matching: find.byType(Scrollable),
+                  ),
+                )
+                .position;
+        expect(position.pixels, 0);
+
+        var pages = 0;
+        while (focusedSpot() == const TvSpot(TvZone.leftOut).toString() &&
+            pages < 150) {
+          await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+          await settleTv(tester);
+          pages++;
+        }
+        expect(pages, greaterThan(2));
+        expect(focusedSpot(), startsWith('TvSpot(TvZone.server'));
+        expect(
+          list.overlaps(FocusManager.instance.primaryFocus!.rect),
+          isTrue,
+          reason: 'the first server is in view',
+        );
+
+        await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+        await pumpFrames(tester, frames: 30);
+        expect(focusedSpot(), const TvSpot(TvZone.leftOut).toString());
+        expect(position.pixels, lessThan(LeftOutLine.height));
+        expect(find.byType(LeftOutServerRow), findsWidgets);
+      },
+    );
 
     group('under the Automatic chip of Favourites', () {
       List<ProviderWithServers> starred() => [

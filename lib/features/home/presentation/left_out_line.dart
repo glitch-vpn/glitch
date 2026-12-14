@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../data/server_display_name.dart';
@@ -194,84 +192,6 @@ class _LeftOutSliverState extends State<LeftOutSliver> {
                   server: servers[index],
                   placement: widget.placement,
                 ),
-          ),
-      ],
-    );
-  }
-}
-
-/// The left-out line where the parent is a box, not a sliver. Opened, the
-/// servers are the same lazy list, in a viewport as tall as they are until
-/// that would be taller than half of [paneHeight], so the list the pane holds
-/// below keeps the rest.
-class LeftOutBlock extends StatefulWidget {
-  const LeftOutBlock({
-    required this.servers,
-    required this.paneHeight,
-    this.placement = LeftOutPlacement.list,
-    this.remote,
-    this.focusNode,
-    this.onKeyEvent,
-    super.key,
-  });
-
-  final List<SavedServer> servers;
-
-  /// The height of the pane this block and the list under it share.
-  final double paneHeight;
-  final LeftOutPlacement placement;
-  final RemoteControls? remote;
-  final FocusNode? focusNode;
-  final KeyEventResult Function(KeyEvent event)? onKeyEvent;
-
-  @override
-  State<LeftOutBlock> createState() => _LeftOutBlockState();
-}
-
-class _LeftOutBlockState extends State<LeftOutBlock> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final servers = widget.servers;
-    final extent = LeftOutLine.height * context.tokens.metrics.scale;
-    final full = servers.length * extent;
-    final height = math.min(full, widget.paneHeight / 2);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LeftOutLine(
-          servers: servers,
-          expanded: _expanded,
-          onToggle: () => setState(() => _expanded = !_expanded),
-          placement: widget.placement,
-          remote: widget.remote,
-          focusNode: widget.focusNode,
-          onKeyEvent: widget.onKeyEvent,
-        ),
-        if (_expanded && servers.isNotEmpty)
-          SizedBox(
-            height: height,
-            child: CustomScrollView(
-              physics:
-                  height == full ? const NeverScrollableScrollPhysics() : null,
-              slivers: [
-                GlitchLazySliver(
-                  itemCount: servers.length,
-                  gap: 0,
-                  itemExtent: extent,
-                  itemFocusable: (_) => false,
-                  itemKey: (index) => ValueKey(servers[index].id),
-                  itemBuilder:
-                      (context, index) => LeftOutServerRow(
-                        key: ValueKey(servers[index].id),
-                        server: servers[index],
-                        placement: widget.placement,
-                      ),
-                ),
-              ],
-            ),
           ),
       ],
     );
