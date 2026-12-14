@@ -99,6 +99,7 @@ List<GroupMember> membersKeepingUnmarked(
   List<ServerGroup> every,
   Set<int> unmarkedIds,
 ) {
+  if (unmarkedIds.isEmpty) return group.members;
   final held = {for (final member in group.members) member.server.id};
   return [
     ...group.members,
