@@ -14,7 +14,7 @@ class KillSwitchRowFocus extends _$KillSwitchRowFocus {
   @override
   int build() => 0;
 
-  void point() => state++;
+  void request() => state++;
 
-  void taken() => state = 0;
+  void clear() => state = 0;
 }

@@ -20,11 +20,11 @@ import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
 import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../application/kill_switch_row_focus.dart';
 import 'hotspot_switch_row.dart';
 import 'windows_kill_switch_row.dart';
@@ -81,7 +81,7 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           if (ref.read(killSwitchRowFocusProvider) == 0) return;
-          ref.read(killSwitchRowFocusProvider.notifier).taken();
+          ref.read(killSwitchRowFocusProvider.notifier).clear();
         });
       }
     }
@@ -301,10 +301,10 @@ class _WindowAndTraySettings extends ConsumerWidget {
                       report(result);
                       if (!turningLaunchOff ||
                           !killSwitchOn ||
-                          result is! Ok ||
                           !context.mounted) {
                         return;
                       }
+                      if (result case Err()) return;
                       final messenger = GlitchToastMessenger.maybeOf(context);
                       final warning =
                           context.t.settings.killSwitch.launchOff.title;

@@ -8,13 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/shell/shell_controller.dart';
 import '../../../app/shell/shell_destination.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_interaction.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../data/vpn/windows_service_presence.dart';
 import '../../../i18n/translations.g.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../application/kill_switch_row_focus.dart';
 import '../application/settings_section.dart';
 import 'kill_switch_on_dialog.dart';
@@ -29,7 +28,7 @@ void openKillSwitchSetting(ProviderContainer container) {
   container
       .read(shellControllerProvider.notifier)
       .select(ShellDestination.settings);
-  container.read(killSwitchRowFocusProvider.notifier).point();
+  container.read(killSwitchRowFocusProvider.notifier).request();
 }
 
 /// The Windows kill switch in Settings › Connection (K15). The toggle is what
@@ -54,7 +53,7 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _takePoint());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _takeRequest());
   }
 
   @override
@@ -63,24 +62,24 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
     super.dispose();
   }
 
-  /// A point asked for before this row was built, and one asked while it is
-  /// on screen, both land here. The request is taken once, whether or not the
-  /// row can hold the focus.
-  void _takePoint() {
+  /// A request asked for before this row was built, and one asked while it is
+  /// on screen, both land here. The request is cleared once, whether or not
+  /// the row can hold the focus.
+  void _takeRequest() {
     if (!mounted || ref.read(killSwitchRowFocusProvider) == 0) return;
     if (_focus.context != null) {
       GlitchFocusVisibility.instance.showAlways();
       _focus.requestFocus();
       Scrollable.ensureVisible(_focus.context!);
     }
-    ref.read(killSwitchRowFocusProvider.notifier).taken();
+    ref.read(killSwitchRowFocusProvider.notifier).clear();
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen(killSwitchRowFocusProvider, (previous, next) {
       if (next == 0) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _takePoint());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeRequest());
     });
 
     final killSwitch = ref.watch(windowsKillSwitchProvider);
@@ -103,7 +102,7 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
       control:
           unavailable
               ? const GlitchToggle(value: false, enabled: false)
-              : _KillSwitchToggle(on: killSwitch.on),
+              : GlitchRowToggle(value: killSwitch.on),
       onTap:
           unavailable
               ? null
@@ -119,27 +118,6 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
                 }
                 await showKillSwitchOnDialog(context);
               },
-    );
-  }
-}
-
-/// The row draws the one focus ring. The toggle inside it keeps the row's
-/// hover and press and stays unfocused, so it does not draw a second ring.
-class _KillSwitchToggle extends StatelessWidget {
-  const _KillSwitchToggle({required this.on});
-
-  final bool on;
-
-  @override
-  Widget build(BuildContext context) {
-    final interaction = GlitchInteraction.of(context);
-    return GlitchInteractionScope(
-      interaction: GlitchInteraction(
-        hovered: interaction.hovered,
-        pressed: interaction.pressed,
-        focused: false,
-      ),
-      child: GlitchRowToggle(value: on),
     );
   }
 }

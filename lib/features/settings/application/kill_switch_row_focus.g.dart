@@ -51,7 +51,7 @@ final class KillSwitchRowFocusProvider
 }
 
 String _$killSwitchRowFocusHash() =>
-    r'c13bdb013ed6674a874b6eb1455cc727df0e2ac8';
+    r'd4cf003e1f8ed760e946f8efdb45700be6f56bca';
 
 /// A request to put the keyboard on the kill switch's row. Zero is none; the
 /// row that takes it sets it back to zero, so a later visit to Settings does

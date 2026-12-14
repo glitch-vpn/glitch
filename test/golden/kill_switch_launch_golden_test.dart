@@ -17,13 +17,14 @@ import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/settings/application/kill_switch_row_focus.dart';
-import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../support/fake_windows_kill_switch.dart';
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
 
@@ -35,10 +36,10 @@ const _on = WindowsKillSwitchState(
   reported: true,
 );
 
-class _Pinned extends WindowsKillSwitch {
-  @override
-  WindowsKillSwitchState build() => _on;
-}
+/// Launch at sign-in is Windows only, so the phone's frame is left out.
+final _desktopShells = Map.fromEntries(
+  goldenShells.entries.where((shell) => shell.value.isDesktopScope),
+);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -48,11 +49,6 @@ void main() {
 
   setUp(() => db = AppDatabase.inMemory());
   tearDown(() => db.close());
-
-  final shells = {
-    'simple': ShellMode.desktopSimple,
-    'advanced': ShellMode.desktopAdvanced,
-  };
 
   Future<void> pump(
     WidgetTester tester,
@@ -86,14 +82,14 @@ void main() {
       availableEnginesProvider.overrideWith(
         (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
       ),
-      windowsKillSwitchProvider.overrideWith(_Pinned.new),
+      windowsKillSwitchProvider.overrideWith(() => FakeWindowsKillSwitch(_on)),
     ],
     settle: false,
     tickersEnabled: true,
   );
 
   for (final variant in goldenVariants.entries) {
-    for (final shell in shells.entries) {
+    for (final shell in _desktopShells.entries) {
       final suffix = '${shell.key}_${variant.key}';
 
       // Design golden: NS26 goldens/settings_launch_off_toast_simple
@@ -156,7 +152,7 @@ void main() {
         final container = ProviderScope.containerOf(
           tester.element(find.byType(SettingsScreen)),
         );
-        container.read(killSwitchRowFocusProvider.notifier).point();
+        container.read(killSwitchRowFocusProvider.notifier).request();
         await pumpFrames(tester);
 
         await expectLater(
