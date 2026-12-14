@@ -740,8 +740,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 ### The Windows kill switch
 
 The block is the service's, applied at once and kept across disconnect, quit and reboot. `VpnService.setTrafficBlock`
-is the only call, and event 601 is the only state: `WindowsKillSwitch` (`lib/data/vpn/windows_kill_switch.dart`)
-holds on, the keep it is waiting for (the trial and the seconds left) and whether the service is there.
+is the only call, and event 601 is the only state of the switch: `WindowsKillSwitch`
+(`lib/data/vpn/windows_kill_switch.dart`) holds on, the keep it is waiting for (the trial and the seconds
+left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
 connection phase. Home and the tray show the block while disconnected or after an error. Manual subscription
 refreshes, first subscription fetches, pings, update checks, geo-file refreshes and diagnostics raise the
@@ -753,7 +754,9 @@ resume runs the daily check again while traffic can pass.
 A turn-on asks to be kept within 15 seconds; Keep sends that trial back;
 Turn off sends `on: false`. `needsRestart` and `notAutomatic` install nothing. Where the service is not
 installed the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy has no service,
-so it can neither hold the block nor undo it.
+so it can neither hold the block nor undo it. The plugin does not report the service stopping. While Connection
+is on screen and the window is in front, the row reads that channel every few seconds, and again when the
+window comes back in front, so a stopped service disables the row and a service that has started enables it.
 
 ### The Windows hotspot
 

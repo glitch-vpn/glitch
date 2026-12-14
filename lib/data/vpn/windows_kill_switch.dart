@@ -133,6 +133,10 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   /// about: they turned it off.
   var _turnedOffByUser = false;
 
+  /// Bumped when a report proves the service is running, so a service-manager
+  /// read that started earlier cannot put the row back to stopped over it.
+  var _presenceGeneration = 0;
+
   @override
   WindowsKillSwitchState build() {
     final vpn = ref.watch(vpnServiceProvider);
@@ -159,20 +163,28 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
       }
       return initial;
     }
-    final presence = ref.read(windowsServicePresenceProvider);
-    unawaited(
-      presence.read().then((value) {
-        // A 601 already proved the service is running. A slower read must not
-        // put the row back to stopped over it.
-        if (ref.mounted && !state.reported) {
-          state = WindowsKillSwitchState(
-            service: value,
-            startedWithoutReport: state.startedWithoutReport,
-          );
-        }
-      }),
-    );
+    unawaited(refreshServicePresence());
     return const WindowsKillSwitchState();
+  }
+
+  /// Asks the service manager again. A report that lands while the read is in
+  /// flight wins, because that report already showed the service running.
+  Future<void> refreshServicePresence() async {
+    final generation = _presenceGeneration;
+    final value = await ref.read(windowsServicePresenceProvider).read();
+    if (!ref.mounted || generation != _presenceGeneration) return;
+    if (state.service == value) return;
+    state = WindowsKillSwitchState(
+      service: value,
+      on: state.on,
+      localNetworks: state.localNetworks,
+      error: state.error,
+      awaitingKeep: state.awaitingKeep,
+      trial: state.trial,
+      notKept: state.notKept,
+      reported: state.reported,
+      startedWithoutReport: state.startedWithoutReport,
+    );
   }
 
   Future<TrafficBlockAnswer> turnOn() async {
@@ -219,6 +231,7 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   }
 
   void _applyReport(TrafficBlockReport report) {
+    _presenceGeneration++;
     final notKept = report.notKept && !_turnedOffByUser;
     if (report.on) _turnedOffByUser = false;
     state = _reportedState(report, notKept: notKept);
@@ -239,6 +252,7 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   );
 
   void _serviceGone() {
+    _presenceGeneration++;
     state = const WindowsKillSwitchState(
       service: WindowsServicePresence.stopped,
       reported: true,

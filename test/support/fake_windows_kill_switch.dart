@@ -36,4 +36,9 @@ class FakeWindowsKillSwitch extends WindowsKillSwitch {
     turnedOff = true;
     return TrafficBlockAnswer.applied;
   }
+
+  /// The test holds the service. A read here would ask the missing channel and
+  /// report it absent, which hides the row.
+  @override
+  Future<void> refreshServicePresence() async {}
 }

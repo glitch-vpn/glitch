@@ -2,11 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/shell_controller.dart';
 import '../../../app/shell/shell_destination.dart';
+import '../../../app/window_seen.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
@@ -38,6 +41,10 @@ void openKillSwitchSetting(ProviderContainer container) {
 class WindowsKillSwitchRow extends ConsumerStatefulWidget {
   const WindowsKillSwitchRow({required this.simple, super.key});
 
+  /// How often Connection asks the service manager while the window is in
+  /// front. The plugin reports the block, not that the service has stopped.
+  static const serviceCheckInterval = Duration(seconds: 2);
+
   /// Simple keeps the one line under the label. Advanced leaves it to the
   /// term, except the reason while the service is not running.
   final bool simple;
@@ -49,17 +56,42 @@ class WindowsKillSwitchRow extends ConsumerStatefulWidget {
 
 class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
   final _focus = FocusNode(debugLabel: 'kill switch');
+  Timer? _serviceCheck;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _takeRequest());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _takeRequest();
+      _watchService();
+    });
   }
 
   @override
   void dispose() {
+    _serviceCheck?.cancel();
     _focus.dispose();
     super.dispose();
+  }
+
+  /// Connection is on screen for as long as this row is mounted. The check
+  /// stops while the window is not the one in front, so it does not run when
+  /// nobody is looking.
+  void _watchService() {
+    _serviceCheck?.cancel();
+    _serviceCheck = null;
+    if (!ref.read(windowInFrontProvider)) return;
+    unawaited(
+      ref.read(windowsKillSwitchProvider.notifier).refreshServicePresence(),
+    );
+    _serviceCheck = Timer.periodic(WindowsKillSwitchRow.serviceCheckInterval, (
+      _,
+    ) {
+      unawaited(
+        ref.read(windowsKillSwitchProvider.notifier).refreshServicePresence(),
+      );
+    });
   }
 
   /// A request asked for before this row was built, and one asked while it is
@@ -80,6 +112,14 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
     ref.listen(killSwitchRowFocusProvider, (previous, next) {
       if (next == 0) return;
       WidgetsBinding.instance.addPostFrameCallback((_) => _takeRequest());
+    });
+    ref.listen(windowInFrontProvider, (previous, next) {
+      if (next) {
+        _watchService();
+      } else {
+        _serviceCheck?.cancel();
+        _serviceCheck = null;
+      }
     });
 
     final killSwitch = ref.watch(windowsKillSwitchProvider);
