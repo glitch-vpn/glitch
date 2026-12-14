@@ -987,11 +987,16 @@ components and the containers, and this file does not repeat them.
   carries the ring and publishes its hover and press (`GlitchInteraction`) for the toggle to read. A
   settings row leaves that toggle unfocused, so the row's ring is the only one. The tests find a ring
   through `test/support/focus_ring.dart`.
-- Settings are one `SingleChildScrollView`, built whole: a lazy list leaves the controls past its cache
+- Settings other than the advanced routing page are one `SingleChildScrollView`, built whole: a lazy list leaves the controls past its cache
   edge unbuilt, so Tab skips them or lands on stops that draw nothing. Flutter's traversal scrolls a
   stop only when it lies past the viewport's end, so `GlitchRevealKeyboardFocus` (`keyboard_focus.dart`) scrolls the stop Tab brings
   in from outside the list (or wraps to) into view. A long screen that must stay lazy scrolls to the
   focused control the same way.
+  The advanced routing page scrolls its rules in a `CustomScrollView` on every shell (`advanced_routing.dart`):
+  the phone and the tablet stack the groups and the selected group's rules in one scroll, and the desktop
+  scrolls the groups column whole beside the rules. Those rules are a `GlitchLazySliver`. A rule is a stop
+  whether or not the list has built it: the sliver scrolls an unbuilt row into view for Tab and Shift+Tab.
+  What applies lists its planned rules in the same sliver, and a planned rule is not a stop.
 - A long list of servers is a `GlitchLazySliver` (`glitch_lazy_sliver.dart`): Home's choice and provider
   sheet, the settings pickers, Send to TV's choice and the advanced home's servers table. A row that is not
   built has no focus node, so the sliver takes Tab, Shift+Tab and the arrows itself and scrolls to the row

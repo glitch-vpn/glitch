@@ -68,11 +68,16 @@ Future<({List<String> hidden, List<FocusNode> stops})> _walk(
   WidgetTester tester,
 ) async {
   final scroller = find.byType(SingleChildScrollView).first;
-  // Routing's desktop columns scroll apart, so a stop is on screen when any of
-  // the page's scrollers holds it.
+  // Routing's desktop columns scroll apart. The groups column is a
+  // SingleChildScrollView and the rules column a CustomScrollView, so a stop
+  // is on screen when any of the page's scrollers holds it.
   final viewports = [
-    for (final element in find.byType(SingleChildScrollView).evaluate())
-      tester.getRect(find.byWidget(element.widget)),
+    for (final finder in [
+      find.byType(SingleChildScrollView),
+      find.byType(CustomScrollView),
+    ])
+      for (final element in finder.evaluate())
+        tester.getRect(find.byWidget(element.widget)),
   ];
   // The desktop's tab strip stands above the page, outside its scroll.
   final strips = find.byWidgetPredicate((widget) => widget is GlitchTabStrip);
