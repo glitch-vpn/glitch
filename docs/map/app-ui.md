@@ -992,11 +992,14 @@ components and the containers, and this file does not repeat them.
   stop only when it lies past the viewport's end, so `GlitchRevealKeyboardFocus` (`keyboard_focus.dart`) scrolls the stop Tab brings
   in from outside the list (or wraps to) into view. A long screen that must stay lazy scrolls to the
   focused control the same way.
-- The advanced home's servers table body is a lazy list (`GlitchLazySliver`). A row that is not
-  built has no focus node; Tab and Shift+Tab reach it through `GlitchLazyRowReveal`, the first row
-  and the last included, and Shift+Tab from the search leaves toward the page's order. The body
-  still wraps `GlitchRevealKeyboardFocus`, so a stop that is already built and sits above the
-  viewport is brought into view.
+- A long list of servers is a `GlitchLazySliver` (`glitch_lazy_sliver.dart`): Home's choice and provider
+  sheet, the settings pickers, Send to TV's choice and the advanced home's servers table. A row that is not
+  built has no focus node, so the sliver takes Tab, Shift+Tab and the arrows itself and scrolls to the row
+  through `GlitchLazyRowReveal`, the first row and the last included. Shift+Tab lands on a row's last stop,
+  an arrow on the row, and a text field keeps the arrows. Every such list takes its keys from the sliver:
+  none keeps a copy. The table's body still wraps `GlitchRevealKeyboardFocus`, so a stop that is already
+  built and sits above the viewport is brought into view, and its `wrapsBeforeRows` is off so Shift+Tab
+  from the search leaves toward the page's order.
 - Tab finishes a group before it leaves it. Flutter orders a screen's controls by position alone, so
   beside each other two columns interleave. Every card, section, table, list and row that holds
   controls is a `GlitchFocusGroup` (`glitch_focus_group.dart`); `GlitchSection`, `GlitchSettingsGroup`,
