@@ -10,6 +10,7 @@ import 'package:glitch/features/home/presentation/taken_tunnel_notice.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:process_end/process_end.dart';
 
+import '../../support/app_lifecycle.dart';
 import '../../support/fake_system_consents.dart';
 import '../../support/pump_screen.dart';
 
@@ -70,8 +71,8 @@ void main() {
     expect(find.text(_labels.vpnConsent.taken), findsOneWidget);
     expect(taken, isFalse);
 
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    goToBackground(tester);
+    returnFromBackground(tester);
     await pumpFrames(tester);
     expect(find.text(_labels.vpnConsent.taken), findsOneWidget);
   });
@@ -80,14 +81,14 @@ void main() {
     tester,
   ) async {
     await pumpNotice(tester);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    goToBackground(tester);
 
     await noteTunnelTaken();
     await pumpFrames(tester);
     expect(find.text(_labels.vpnConsent.taken), findsNothing);
     expect(taken, isTrue);
 
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    returnFromBackground(tester);
     await pumpFrames(tester);
 
     expect(find.text(_labels.vpnConsent.taken), findsOneWidget);

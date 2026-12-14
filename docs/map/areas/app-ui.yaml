@@ -877,6 +877,7 @@ areas:
       - test/support/console.dart
       - test/support/copy_button.dart
       - test/support/semantics_expectations.dart
+      - test/support/app_lifecycle.dart
     tests:
       - flutter test test/golden
     checks: []

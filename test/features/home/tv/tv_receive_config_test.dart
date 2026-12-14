@@ -18,6 +18,7 @@ import 'package:glitch/data/net/device_link/link_listener.dart';
 import 'package:glitch/features/home/presentation/send_to_tv_step.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../../support/app_lifecycle.dart';
 import '../../../support/fake_listening_link.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/results.dart';
@@ -74,10 +75,7 @@ void main() {
       expect(find.text('K7Q-M2X'), findsOneWidget);
       expect(find.text(_t.deviceLink.closesIn(time: '2:00')), findsOneWidget);
       final code = tester.widget<GlitchQrCode>(find.byType(GlitchQrCode));
-      expect(
-        code.data,
-        'glitch://link/to-listener/192.168.1.24:41873/K7QM2X',
-      );
+      expect(code.data, 'glitch://link/to-listener/192.168.1.24:41873/K7QM2X');
       // Nothing but the way up takes the D-pad.
       expect(focusedSpot(), tvScreenBackLabel);
     });
@@ -129,16 +127,10 @@ void main() {
       await underAndroid(() async {
         final receiver = await _openTv19(tester);
 
-        tester.binding.handleAppLifecycleStateChanged(
-          AppLifecycleState.inactive,
-        );
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        goToBackground(tester);
         expect(receiver.latest.closed, isTrue);
         // Frames stop while paused; the person finds TV22 on return.
-        tester.binding.handleAppLifecycleStateChanged(
-          AppLifecycleState.resumed,
-        );
+        returnFromBackground(tester);
         await pumpFrames(tester);
 
         expect(receiver.latest.closed, isTrue);
@@ -465,12 +457,8 @@ void main() {
           if (leave == 'Back') {
             await pressBack(tester);
           } else {
-            tester.binding.handleAppLifecycleStateChanged(
-              AppLifecycleState.paused,
-            );
-            tester.binding.handleAppLifecycleStateChanged(
-              AppLifecycleState.resumed,
-            );
+            goToBackground(tester);
+            returnFromBackground(tester);
           }
           gate.complete();
           await pumpFrames(tester);
@@ -758,12 +746,8 @@ void main() {
           receiver.latest.peerArrives('Pixel 8');
           await pumpFrames(tester);
 
-          tester.binding.handleAppLifecycleStateChanged(
-            AppLifecycleState.paused,
-          );
-          tester.binding.handleAppLifecycleStateChanged(
-            AppLifecycleState.resumed,
-          );
+          goToBackground(tester);
+          returnFromBackground(tester);
           await pumpFrames(tester);
 
           expect(receiver.latest.closed, isTrue);
