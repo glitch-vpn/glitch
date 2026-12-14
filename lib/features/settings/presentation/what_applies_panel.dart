@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -47,14 +48,16 @@ Future<void> showWhatApplies(BuildContext context) {
     builder: (panelContext) {
       switch (step.value) {
         case _Preview():
-          return GlitchPanelContent(
+          return GlitchPanelContent.slivers(
             title: labels.title,
             bodyKey: 'preview',
             focusesField: false,
-            body: _PreviewBody(
-              pick: pick,
-              onChange: () => step.value = const _Providers(),
-            ),
+            slivers: [
+              _PreviewBody(
+                pick: pick,
+                onChange: () => step.value = const _Providers(),
+              ),
+            ],
           );
         case _Providers():
           return GlitchPanelContent.slivers(
@@ -188,29 +191,36 @@ class _PreviewBody extends ConsumerWidget {
     );
 
     if (!routingReady || !preferencesReady || !providersReady) {
-      return const Center(child: GlitchLoader());
+      return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
     final plan =
         resolved == null ? null : ref.watch(whatAppliesPlanProvider(selection));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingLg,
-      children: [
-        SelectServerButton(
-          mode: context.shellMode,
-          title: resolved?.title ?? t.settings.routing.route.chooseServer,
-          provider: resolved?.provider,
-          countryCode: resolved?.flag,
-          autoPicked: resolved?.auto ?? false,
-          balancing: selection?.choosesEveryProvider ?? false,
-          showsPing: false,
-          plate: true,
-          onPressed: onChange,
-        ),
-        if (plan != null)
-          ..._sections(context, plan, ref.watch(serverGroupChoicesProvider)),
+    final button = SelectServerButton(
+      mode: context.shellMode,
+      title: resolved?.title ?? t.settings.routing.route.chooseServer,
+      provider: resolved?.provider,
+      countryCode: resolved?.flag,
+      autoPicked: resolved?.auto ?? false,
+      balancing: selection?.choosesEveryProvider ?? false,
+      showsPing: false,
+      plate: true,
+      onPressed: onChange,
+    );
+    final gap = tokens.metrics.spacingLg;
+    final sections =
+        plan == null
+            ? const <Widget>[]
+            : _sections(context, plan, ref.watch(serverGroupChoicesProvider));
+
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(child: button),
+        for (final section in sections) ...[
+          SliverToBoxAdapter(child: SizedBox(height: gap)),
+          section,
+        ],
       ],
     );
   }
@@ -276,157 +286,188 @@ class _PreviewBody extends ConsumerWidget {
 
     final dns = plan.dns;
 
+    Widget rules(
+      String title,
+      List<PlannedRule> planned,
+    ) => SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Row(children: [Expanded(child: GlitchSectionTitle(title))]),
+        ),
+        SliverToBoxAdapter(child: SizedBox(height: tokens.metrics.spacingSm)),
+        GlitchLazySliver(
+          itemCount: planned.length,
+          gap: tokens.metrics.spacingSm,
+          itemKey: (index) => ValueKey(planned[index].rule.id),
+          itemBuilder: (context, index) {
+            final plannedRule = planned[index];
+            // The row is a tab stop. A rule the list has not built has no
+            // focus node, and Tab moves onto it from a row that has one.
+            return Focus(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: tokens.metrics.spacing2xs,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: tokens.metrics.spacingSm,
+                    children: [
+                      SizedBox(
+                        width: 96 * tokens.metrics.scale,
+                        child: Text(
+                          ruleKindLabel(t, plannedRule.rule.kind),
+                          style: tokens.typography.codeS.copyWith(
+                            color: colors.mutedFg,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          plannedRule.rule.value,
+                          style: tokens.typography.codeS.copyWith(
+                            color: colors.fg,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        fromOf(plannedRule.from) ?? '',
+                        style: tokens.typography.bodyS.copyWith(
+                          color: colors.mutedFg,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (plannedRule.from.targets[plannedRule.rule.id]
+                      case final target?)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        left:
+                            96 * tokens.metrics.scale +
+                            tokens.metrics.spacingSm,
+                      ),
+                      child: Row(
+                        spacing: tokens.metrics.spacingXs,
+                        children: [
+                          GlyphSlot(
+                            icon: tokens.icons.moveAddress,
+                            size: 12,
+                            color: colors.mutedFg,
+                          ),
+                          Expanded(child: RouteTargetLine(target: target)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+
     return [
-      section(preview.groups, [
-        if (plan.groups.isEmpty)
-          Text(
-            labels.noRules,
-            style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
-          ),
-        for (final (index, group) in plan.groups.indexed)
-          Row(
-            spacing: tokens.metrics.spacingSm,
-            children: [
-              SizedBox(
-                width: 16 * tokens.metrics.scale,
-                child: Text(
-                  '${index + 1}',
-                  style: tokens.typography.codeS.copyWith(
+      SliverToBoxAdapter(
+        child: section(preview.groups, [
+          if (plan.groups.isEmpty)
+            Text(
+              labels.noRules,
+              style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
+            ),
+          for (final (index, group) in plan.groups.indexed)
+            Row(
+              spacing: tokens.metrics.spacingSm,
+              children: [
+                SizedBox(
+                  width: 16 * tokens.metrics.scale,
+                  child: Text(
+                    '${index + 1}',
+                    style: tokens.typography.codeS.copyWith(
+                      color: colors.mutedFg,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    fromOf(group) ?? '',
+                    style: tokens.typography.rowTitle.copyWith(
+                      color: colors.fg,
+                    ),
+                  ),
+                ),
+                Text(
+                  groupScopeLabel(
+                    context.t,
+                    providerName: group.providerName,
+                    isProvider: group.group.providerId != null,
+                    serverGroupIds: group.serverGroupIds,
+                    choices: choices,
+                  ),
+                  style: tokens.typography.bodyS.copyWith(
                     color: colors.mutedFg,
                   ),
                 ),
-              ),
-              Expanded(
-                child: Text(
-                  fromOf(group) ?? '',
-                  style: tokens.typography.rowTitle.copyWith(color: colors.fg),
-                ),
-              ),
-              Text(
-                groupScopeLabel(
-                  context.t,
-                  providerName: group.providerName,
-                  isProvider: group.group.providerId != null,
-                  serverGroupIds: group.serverGroupIds,
-                  choices: choices,
-                ),
-                style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
-              ),
-            ],
+              ],
+            ),
+        ]),
+      ),
+      SliverToBoxAdapter(
+        child: section(labels.dns.title, [
+          line(
+            preview.throughVpn,
+            dns.servers.join(', '),
+            from: fromOf(dns.serversFrom),
           ),
-      ]),
-      section(labels.dns.title, [
-        line(
-          preview.throughVpn,
-          dns.servers.join(', '),
-          from: fromOf(dns.serversFrom),
-        ),
-        line(
-          preview.bypassVpn,
-          dns.directServers.join(', '),
-          from: fromOf(dns.directServersFrom),
-        ),
-        line(
-          labels.domainStrategy.label,
-          dns.domainStrategy,
-          from: fromOf(dns.domainStrategyFrom),
-        ),
-      ]),
+          line(
+            preview.bypassVpn,
+            dns.directServers.join(', '),
+            from: fromOf(dns.directServersFrom),
+          ),
+          line(
+            labels.domainStrategy.label,
+            dns.domainStrategy,
+            from: fromOf(dns.domainStrategyFrom),
+          ),
+        ]),
+      ),
       for (final outcome in [
         RuleOutcome.reject,
         RuleOutcome.direct,
         RuleOutcome.route,
         RuleOutcome.proxy,
       ])
-        if ((plan.rules[outcome] ?? const []).isNotEmpty)
-          section(
-            switch (outcome) {
-              RuleOutcome.reject => preview.block,
-              RuleOutcome.direct => preview.direct,
-              RuleOutcome.route => labels.route.title,
-              RuleOutcome.proxy => preview.proxy,
-            },
-            [
-              for (final planned in plan.rules[outcome]!)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: tokens.metrics.spacing2xs,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: tokens.metrics.spacingSm,
-                      children: [
-                        SizedBox(
-                          width: 96 * tokens.metrics.scale,
-                          child: Text(
-                            ruleKindLabel(t, planned.rule.kind),
-                            style: tokens.typography.codeS.copyWith(
-                              color: colors.mutedFg,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            planned.rule.value,
-                            style: tokens.typography.codeS.copyWith(
-                              color: colors.fg,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          fromOf(planned.from) ?? '',
-                          style: tokens.typography.bodyS.copyWith(
-                            color: colors.mutedFg,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (planned.from.targets[planned.rule.id]
-                        case final target?)
-                      Padding(
-                        padding: EdgeInsets.only(
-                          left:
-                              96 * tokens.metrics.scale +
-                              tokens.metrics.spacingSm,
-                        ),
-                        child: Row(
-                          spacing: tokens.metrics.spacingXs,
-                          children: [
-                            GlyphSlot(
-                              icon: tokens.icons.moveAddress,
-                              size: 12,
-                              color: colors.mutedFg,
-                            ),
-                            Expanded(child: RouteTargetLine(target: target)),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-      Row(
-        spacing: tokens.metrics.spacingXs,
-        children: [
-          Text(
-            preview.everythingElse,
-            style: tokens.typography.rowTitle.copyWith(color: colors.fg),
-          ),
-          GlyphSlot(
-            icon: tokens.icons.moveAddress,
-            size: 12,
-            color: colors.mutedFg,
-          ),
-          Text(
-            plan.catchAll == CatchAll.proxyAll ? preview.proxy : preview.direct,
-            style: tokens.typography.codeS.copyWith(
-              color:
-                  plan.catchAll == CatchAll.proxyAll
-                      ? colors.accentGreenFg
-                      : colors.accentBlueFg,
+        if (plan.rules[outcome] case final planned? when planned.isNotEmpty)
+          rules(switch (outcome) {
+            RuleOutcome.reject => preview.block,
+            RuleOutcome.direct => preview.direct,
+            RuleOutcome.route => labels.route.title,
+            RuleOutcome.proxy => preview.proxy,
+          }, planned),
+      SliverToBoxAdapter(
+        child: Row(
+          spacing: tokens.metrics.spacingXs,
+          children: [
+            Text(
+              preview.everythingElse,
+              style: tokens.typography.rowTitle.copyWith(color: colors.fg),
             ),
-          ),
-        ],
+            GlyphSlot(
+              icon: tokens.icons.moveAddress,
+              size: 12,
+              color: colors.mutedFg,
+            ),
+            Text(
+              plan.catchAll == CatchAll.proxyAll
+                  ? preview.proxy
+                  : preview.direct,
+              style: tokens.typography.codeS.copyWith(
+                color:
+                    plan.catchAll == CatchAll.proxyAll
+                        ? colors.accentGreenFg
+                        : colors.accentBlueFg,
+              ),
+            ),
+          ],
+        ),
       ),
     ];
   }
