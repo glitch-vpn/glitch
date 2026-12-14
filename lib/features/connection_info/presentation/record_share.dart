@@ -18,6 +18,7 @@ import '../../../core/ui/glitch_field_box.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
 import '../../../core/ui/glitch_record_preview.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../i18n/translations.g.dart';
@@ -40,33 +41,54 @@ Future<void> showRecordShare(
   required Future<List<String>> Function({required bool hideAppNames}) linesFor,
   required String filePrefix,
 }) {
+  final toasts = GlitchToastMessenger.maybeOf(context);
+  final failureText = context.t.deviceLink.unreadableData;
   final state = ValueNotifier<int>(0);
   var hideAppNames = false;
   List<String>? shown;
   List<String>? hidden;
   var loadingShown = false;
   var loadingHidden = false;
+  var failedShown = false;
+  var failedHidden = false;
   var closed = false;
 
   void load({required bool hide}) {
     if (hide) {
       if (hidden != null || loadingHidden) return;
       loadingHidden = true;
+      failedHidden = false;
     } else {
       if (shown != null || loadingShown) return;
       loadingShown = true;
+      failedShown = false;
     }
     unawaited(
-      linesFor(hideAppNames: hide).then((lines) {
-        if (hide) {
-          hidden = lines;
-          loadingHidden = false;
-        } else {
-          shown = lines;
-          loadingShown = false;
-        }
-        if (!closed) state.value++;
-      }),
+      linesFor(hideAppNames: hide).then(
+        (lines) {
+          if (hide) {
+            hidden = lines;
+            loadingHidden = false;
+          } else {
+            shown = lines;
+            loadingShown = false;
+          }
+          if (!closed) state.value++;
+        },
+        onError: (Object _, StackTrace _) {
+          if (hide) {
+            failedHidden = true;
+            loadingHidden = false;
+          } else {
+            failedShown = true;
+            loadingShown = false;
+          }
+          if (!closed) {
+            toasts?.show(type: GlitchToastType.error, message: failureText);
+            state.value++;
+          }
+        },
+      ),
     );
   }
 
@@ -78,15 +100,17 @@ Future<void> showRecordShare(
     rebuildOn: state,
     builder: (panelContext) {
       final lines = hideAppNames ? hidden : shown;
+      final failed = hideAppNames ? failedHidden : failedShown;
       return GlitchPanelContent(
         title: panelContext.t.serverSelection.share,
         focusesField: false,
         body: _ShareBody(
           lines: lines,
+          loading: lines == null && !failed,
           hideAppNames: hideAppNames,
           onToggle: () {
             hideAppNames = !hideAppNames;
-            if (hideAppNames) load(hide: true);
+            load(hide: hideAppNames);
             state.value++;
           },
         ),
@@ -127,15 +151,18 @@ GlitchPanelContent receivedRecordsContent({
 class _ShareBody extends StatelessWidget {
   const _ShareBody({
     required this.lines,
+    required this.loading,
     required bool this.hideAppNames,
     required VoidCallback this.onToggle,
   }) : peer = null;
 
   const _ShareBody.received({required this.lines, required LinkPeer this.peer})
-    : hideAppNames = null,
+    : loading = false,
+      hideAppNames = null,
       onToggle = null;
 
   final List<String>? lines;
+  final bool loading;
 
   /// Null draws no «Hide app names» row.
   final bool? hideAppNames;
@@ -182,13 +209,13 @@ class _ShareBody extends StatelessWidget {
           budget: budget == null ? null : budget - aboveField,
           minimumHeight: minimumPreviewHeight,
           stretching:
-              readyLines == null
+              loading
                   ? GlitchFieldBox(
                     minHeight: minimumPreviewHeight,
                     look: (_) => (fill: colors.bg, ring: colors.strongMuted),
                     child: const Center(child: GlitchButtonLoader()),
                   )
-                  : GlitchRecordPreview(lines: readyLines),
+                  : GlitchRecordPreview(lines: readyLines ?? const []),
           fixed: const SizedBox.shrink(),
         ),
       ],

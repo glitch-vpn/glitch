@@ -361,4 +361,54 @@ void main() {
       expect(gates, hasLength(2));
     },
   );
+
+  testWidgets(
+    'Share stops loading and shows an error toast when the worker fails',
+    (tester) async {
+      vpn.loggedLines.add(
+        VpnLog(
+          at: DateTime.utc(2026, 11, 11, 12, 47, 4),
+          level: VpnLogLevel.info,
+          component: 'mihomo',
+          message: 'line',
+        ),
+      );
+      await pumpScreen(
+        tester,
+        const ConnectionInfoPage(),
+        mode: ShellMode.desktopAdvanced,
+        overrides: [
+          ...inspectorOverrides(vpn),
+          offUiThreadProvider.overrideWithValue(
+            <T>(FutureOr<T> Function() computation) =>
+                Future<T>.error(StateError('worker failed')),
+          ),
+          connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
+            const ConnectionInfo(
+              phase: ConnectionPhase.disconnected,
+              node: null,
+              stats: null,
+              ipv4: AddressUnavailable(AddressPhrase.pending),
+              ipv6: AddressUnavailable(AddressPhrase.pending),
+            ),
+          ),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      await tester.tap(findIconButton('Share'));
+      await pumpFrames(tester);
+
+      expect(find.byType(GlitchButtonLoader), findsNothing);
+      expect(find.text("Data can't be read"), findsOneWidget);
+      for (final label in ['Copy', 'Share']) {
+        final button = tester.widget<GlitchButton>(
+          find.widgetWithText(GlitchButton, label),
+        );
+        expect(button.onPressed, isNull, reason: label);
+      }
+    },
+  );
 }
