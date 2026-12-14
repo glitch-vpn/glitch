@@ -24,7 +24,10 @@ A limit comes back on its own, and nobody should have to say so (the person, 202
 `AGENTS.local.md` when it resets, as the tool says it:
 
 - Codex logs `rate_limits` on every turn, each window with `resets_at` in Unix seconds, in its rollout file under
-  `~/.codex/sessions/<yyyy>/<mm>/<dd>/` (and in `--json` output); a workspace out of credits gives no time.
+  `~/.codex/sessions/<yyyy>/<mm>/<dd>/` (and in `--json` output). Its «Your workspace is out of credits» is most
+  often the five-hour window spent with no workspace credits to fall back on: the log's `primary` then reads
+  `used_percent` 100 with its `resets_at`, and `rate_limit_reached_type` `workspace_member_credits_depleted` (the
+  person, 2026-12-14). Only with the windows below 100% does the message mean the credits alone, with no time.
 - Cursor names a date with no hour ("return on 12/6/2026 when your usage resets").
 - agy names the hours left ("resets about 143 hours later"), and `agy usage` lists every limit at any time: per model
   family (Gemini; Claude and GPT) the weekly and the five-hour window, the share left and the reset in UTC.
