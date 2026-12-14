@@ -18,6 +18,7 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/ui/toast_in_front.dart';
 
 import '../../support/panel_host.dart' show pumpPanelHost;
 import '../../support/pump_screen.dart';
@@ -948,7 +949,9 @@ void main() {
 
       final container = containerOf(tester);
       container.read(windowSeenProvider.notifier).onWindowEvent('minimize');
-      await tester.pump();
+      expect(container.read(windowInFrontProvider), isFalse);
+      expect(progress(tester), closeTo(mid, 0.02));
+
       await tester.pump(const Duration(seconds: 2));
 
       expect(find.byType(GlitchToast), findsOneWidget);
@@ -963,6 +966,93 @@ void main() {
       await tester.pump();
       expect(find.byType(GlitchToast), findsNothing);
     });
+
+    desktop('a hidden window holds the timer until the window is back', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        _trigger(message: 'Waiting', duration: const Duration(seconds: 1)),
+      );
+      await _tapTrigger(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      final mid = progress(tester);
+
+      final container = containerOf(tester);
+      container.read(windowSeenProvider.notifier).onWindowEvent('hide');
+      expect(container.read(windowInFrontProvider), isFalse);
+      expect(progress(tester), closeTo(mid, 0.02));
+
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(progress(tester), closeTo(mid, 0.02));
+
+      container.read(windowSeenProvider.notifier).onWindowEvent('show');
+      await tester.pump();
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(progress(tester), closeTo(mid, 0.05));
+
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump();
+      expect(find.byType(GlitchToast), findsNothing);
+    });
+
+    desktop(
+      'a wrapped toast brought back in front keeps the time its lines have left',
+      (tester) async {
+        await pumpScreen(
+          tester,
+          _trigger(message: null, title: _longRussian),
+          mode: ShellMode.desktopSimple,
+        );
+        await _tapTrigger(tester);
+        await tester.pump();
+        final lines = _lines(tester, _longRussian);
+        expect(lines, greaterThan(1));
+        final full = GlitchToast.timeout(staysLonger: false, lines: lines);
+        final oneLine = GlitchToast.timeout(staysLonger: false, lines: 1);
+
+        await tester.pump(const Duration(milliseconds: 1500));
+        final mid = progress(tester);
+        expect(mid, closeTo(1 - 1500 / full.inMilliseconds, 0.05));
+
+        GlitchToastMessenger.maybeOf(
+          tester.element(find.byType(GlitchToast)),
+        )!.show(
+          type: GlitchToastType.warning,
+          message: 'Newer',
+          duration: const Duration(seconds: 30),
+        );
+        await tester.pump();
+        await tester.tap(_dismiss);
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          find.textContaining(_longRussian.substring(0, 12)),
+          findsOneWidget,
+        );
+        final resumed = progress(tester);
+        expect(resumed, closeTo(mid, 0.08));
+
+        final oneLineLeft = Duration(
+          microseconds: (oneLine.inMicroseconds * resumed).round(),
+        );
+        await tester.pump(oneLineLeft);
+        expect(
+          find.textContaining(_longRussian.substring(0, 12)),
+          findsOneWidget,
+        );
+        expect(
+          progress(tester),
+          closeTo(
+            resumed - oneLineLeft.inMicroseconds / full.inMicroseconds,
+            0.08,
+          ),
+        );
+      },
+    );
 
     testWidgets('on a phone the timer waits until the app is resumed', (
       tester,
@@ -1066,6 +1156,24 @@ void main() {
     });
   });
 
+  testWidgets('a listener sees a replaced in-front listenable', (tester) async {
+    final first = ValueNotifier<bool>(true);
+    final second = ValueNotifier<bool>(false);
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    final seen = <ValueListenable<bool>>[];
+
+    await tester.pumpWidget(
+      ToastInFront(inFront: first, child: _FrontProbe(onFront: seen.add)),
+    );
+    expect(seen, [first]);
+
+    await tester.pumpWidget(
+      ToastInFront(inFront: second, child: _FrontProbe(onFront: seen.add)),
+    );
+    expect(seen, [first, second]);
+  });
+
   testWidgets('on the desktop a toast stands under the window header', (
     tester,
   ) async {
@@ -1084,4 +1192,24 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+}
+
+class _FrontProbe extends StatefulWidget {
+  const _FrontProbe({required this.onFront});
+
+  final void Function(ValueListenable<bool> front) onFront;
+
+  @override
+  State<_FrontProbe> createState() => _FrontProbeState();
+}
+
+class _FrontProbeState extends State<_FrontProbe> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    widget.onFront(ToastInFront.listenableOf(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }

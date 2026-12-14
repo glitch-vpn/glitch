@@ -1128,8 +1128,9 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   }
 
   /// On the desktop and the television the time grows with the lines the text
-  /// laid out in, which only the first frame knows: the countdown restarts from
-  /// the full bar with the longer time, and the phone keeps its own.
+  /// laid out in, which only the first frame knows. A card that has not spent
+  /// any of its time starts from a full bar; one that has keeps that fraction.
+  /// The phone keeps its own time.
   void _stretchToLines() {
     if (!mounted || _dismissed) return;
     if (!(context.tokens.metrics.isDesktopScope || widget.message.remote)) {
@@ -1137,19 +1138,19 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     }
     final lines = _laidOutLines();
     if (lines == null) return;
-    _countdown.duration = GlitchToast.timeout(
-      staysLonger: widget.message.staysLonger,
-      lines:
-          widget.message.remote && widget.message.pushed
-              ? lines.clamp(1, GlitchToast.pushedMessageLines)
-              : lines,
-    );
+    // A running simulation keeps the duration it started with. Stopping and
+    // running again builds the time still left from the lines just measured.
+    _countdown
+      ..stop()
+      ..duration = GlitchToast.timeout(
+        staysLonger: widget.message.staysLonger,
+        lines:
+            widget.message.remote && widget.message.pushed
+                ? lines.clamp(1, GlitchToast.pushedMessageLines)
+                : lines,
+      );
     // A card rebuilt behind a newer toast already holds the time it spent.
-    if (widget.message.spent == 0) {
-      _countdown
-        ..stop()
-        ..value = 0;
-    }
+    if (widget.message.spent == 0) _countdown.value = 0;
     _runCountdown();
   }
 
