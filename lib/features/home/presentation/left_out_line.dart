@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../../data/server_display_name.dart';
 import '../../../core/theme/glitch_metrics.dart';
@@ -141,15 +142,141 @@ class _LeftOutLineState extends State<LeftOutLine> {
             builder: line,
           ),
         if (_expanded)
-          for (final server in widget.servers)
-            _LeftOutServer(server: server, placement: widget.placement),
+          _LazyLeftOutServers(
+            servers: widget.servers,
+            placement: widget.placement,
+          ),
+      ],
+    );
+  }
+}
+
+/// Builds only the left-out rows in the enclosing scroll view's viewport and
+/// cache, holding the total height constant so scrolling reaches the end in one
+/// pass without building every server.
+class _LazyLeftOutServers extends StatefulWidget {
+  const _LazyLeftOutServers({required this.servers, required this.placement});
+
+  final List<SavedServer> servers;
+  final LeftOutPlacement placement;
+
+  @override
+  State<_LazyLeftOutServers> createState() => _LazyLeftOutServersState();
+}
+
+class _LazyLeftOutServersState extends State<_LazyLeftOutServers> {
+  ScrollPosition? _position;
+  int? _first;
+  int? _last;
+  bool _syncScheduled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = Scrollable.maybeOf(context)?.position;
+    if (next != _position) {
+      _position?.removeListener(_onScroll);
+      _position = next;
+      _position?.addListener(_onScroll);
+    }
+    _scheduleSync();
+  }
+
+  @override
+  void didUpdateWidget(_LazyLeftOutServers oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.servers.length != oldWidget.servers.length) {
+      _scheduleSync();
+    }
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  void _scheduleSync() {
+    if (_syncScheduled) return;
+    _syncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncScheduled = false;
+      _syncRange();
+    });
+  }
+
+  void _onScroll() => _syncRange();
+
+  void _syncRange() {
+    if (!mounted) return;
+    final count = widget.servers.length;
+    if (count == 0) return;
+    final rowHeight = LeftOutLine.height * context.tokens.metrics.scale;
+    if (rowHeight <= 0) return;
+    final position = _position;
+    if (position == null ||
+        !position.hasPixels ||
+        !position.hasViewportDimension) {
+      return;
+    }
+    final render = context.findRenderObject();
+    if (render is! RenderBox || !render.attached || !render.hasSize) return;
+    final viewport = RenderAbstractViewport.maybeOf(render);
+    if (viewport == null) return;
+    final listTop = viewport.getOffsetToReveal(render, 0).offset;
+    const cache = RenderAbstractViewport.defaultCacheExtent;
+    final visibleTop = position.pixels - listTop - cache;
+    final visibleBottom =
+        position.pixels + position.viewportDimension - listTop + cache;
+    final first = (visibleTop / rowHeight).floor().clamp(0, count);
+    final last = (visibleBottom / rowHeight).ceil().clamp(first, count);
+    if (first != _first || last != _last) {
+      setState(() {
+        _first = first;
+        _last = last;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final count = widget.servers.length;
+    final rowHeight = LeftOutLine.height * context.tokens.metrics.scale;
+    final viewportHeight =
+        (_position != null && _position!.hasViewportDimension)
+            ? _position!.viewportDimension
+            : MediaQuery.sizeOf(context).height;
+    final initialCount = ((viewportHeight +
+                RenderAbstractViewport.defaultCacheExtent * 2) /
+            rowHeight)
+        .ceil()
+        .clamp(0, count);
+    final first = (_first ?? 0).clamp(0, count);
+    final last = (_last ?? initialCount).clamp(first, count);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (first > 0) SizedBox(height: first * rowHeight),
+        for (var index = first; index < last; index++)
+          _LeftOutServer(
+            key: ValueKey(widget.servers[index].id),
+            server: widget.servers[index],
+            placement: widget.placement,
+          ),
+        if (last < count) SizedBox(height: (count - last) * rowHeight),
       ],
     );
   }
 }
 
 class _LeftOutServer extends StatelessWidget {
-  const _LeftOutServer({required this.server, required this.placement});
+  const _LeftOutServer({
+    required this.server,
+    required this.placement,
+    super.key,
+  });
 
   final SavedServer server;
   final LeftOutPlacement placement;

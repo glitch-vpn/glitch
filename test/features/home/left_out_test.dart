@@ -5,7 +5,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/badges/protocol_line.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -293,5 +296,57 @@ void main() {
         expect(find.textContaining('left out'), findsNothing);
       });
     });
+
+    testWidgets(
+      'expanded list builds only the rows in view and scrolls to the last',
+      (tester) async {
+        const count = 4000;
+        final servers = [
+          for (var index = 0; index < count; index++)
+            hysteriaServer(
+              index + 1,
+              'lo${index.toString().padLeft(4, '0')}',
+              providerId: 2,
+            ),
+        ];
+        await pumpScreen(
+          tester,
+          Scaffold(
+            body: SingleChildScrollView(child: LeftOutLine(servers: servers)),
+          ),
+        );
+
+        await tester.tap(
+          find.text(_labels.serverSelection.auto.leftOut(n: count)),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        final rows = find.byType(ProtocolLine);
+        final built = rows.evaluate().length;
+        expect(built, greaterThan(0));
+        final element = tester.element(rows.first);
+        final position = Scrollable.of(element).position;
+        final rowHeight = LeftOutLine.height * element.tokens.metrics.scale;
+        final bound =
+            ((position.viewportDimension +
+                        RenderAbstractViewport.defaultCacheExtent * 2) /
+                    rowHeight)
+                .ceil() +
+            6;
+        expect(bound, lessThan(count ~/ 10));
+        expect(built, lessThan(bound));
+        expect(find.text('lo0000'), findsOneWidget);
+        expect(find.text('lo3999'), findsNothing);
+
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('lo3999'), findsOneWidget);
+        expect(find.byType(ProtocolLine).evaluate().length, lessThan(bound));
+      },
+      timeout: const Timeout(Duration(minutes: 5)),
+    );
   });
 }
