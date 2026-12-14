@@ -38,11 +38,14 @@ enum InspectorFilter {
 /// What the screen shows: the recording's routes, narrowed by the tab and the
 /// search, which live as long as the screen does.
 class InspectorState {
-  const InspectorState({
+  InspectorState({
     required this.recording,
     this.query = '',
     this.filter = InspectorFilter.all,
-  });
+  }) : visible = _matching(recording.records, query, filter),
+       reportsRule = recording.records.any(
+         (record) => record.event.engine == 'mihomo',
+       );
 
   final InspectorRecordingState recording;
   final String query;
@@ -62,20 +65,28 @@ class InspectorState {
   /// Oldest first, as the core reported them.
   List<InspectorRecord> get records => recording.records;
 
-  /// The rows the tab and the search leave.
-  List<InspectorRecord> get visible {
+  /// The rows the tab and the search leave. An empty search on All is
+  /// [records] itself, so a second read does not walk the hosts again.
+  final List<InspectorRecord> visible;
+
+  /// The RULE column exists only while the engine reports a rule: mihomo.
+  final bool reportsRule;
+
+  static List<InspectorRecord> _matching(
+    List<InspectorRecord> records,
+    String query,
+    InspectorFilter filter,
+  ) {
     final needle = query.trim().toLowerCase();
+    if (needle.isEmpty && filter == InspectorFilter.all) return records;
     return [
       for (final record in records)
         if (filter.admits(record.outcome) &&
-            record.event.host.toLowerCase().contains(needle))
+            (needle.isEmpty ||
+                record.event.host.toLowerCase().contains(needle)))
           record,
     ];
   }
-
-  /// The RULE column exists only while the engine reports a rule: mihomo.
-  bool get reportsRule =>
-      records.any((record) => record.event.engine == 'mihomo');
 }
 
 /// K24's list of routes: the session's [InspectorRecording] under the tab and
@@ -162,48 +173,62 @@ List<String> _redactConnectionLines(
 /// so a route a rule sent to a named server, group or chain is written by
 /// its name.
 class InspectorTargets {
-  const InspectorTargets({required this.providers, required this.ruleGroups});
+  InspectorTargets({
+    required List<ProviderWithServers> providers,
+    required List<RuleGroupWithRules> ruleGroups,
+  }) : _servers = _serversOf(providers),
+       _groups = {for (final entry in providers) entry.provider.id},
+       _providerNames = _targetsOf(ruleGroups, RuleTargetKind.providerName),
+       _chains = _targetsOf(ruleGroups, RuleTargetKind.chain);
 
-  final List<ProviderWithServers> providers;
-  final List<RuleGroupWithRules> ruleGroups;
+  final Map<int, RouteTarget> _servers;
+  final Set<int> _groups;
+  final Map<int, RouteTarget> _providerNames;
+  final Map<int, RouteTarget> _chains;
 
   /// Null when nothing stored answers to [coreId]; the id then reads as a
   /// target that is gone.
   RouteTarget? of(String coreId) {
     if (coreId.length < 2) return null;
     final number = int.tryParse(coreId.substring(1));
-    switch (coreId[0]) {
-      case 's':
-        final saved =
-            providers
-                .expand((entry) => entry.servers)
-                .where((server) => server.id == number)
-                .firstOrNull;
-        return RouteTarget.server(
-          serverId: saved?.id,
-          name: saved?.name ?? coreId,
-        );
-      case 'g':
-        final provider =
-            providers.where((entry) => entry.provider.id == number).firstOrNull;
-        return RouteTarget.group(
-          providerId: provider?.provider.id,
-          name: coreId,
-        );
-      case 'n':
-        return _ofRule(number, RuleTargetKind.providerName);
-      case 'c':
-        return _ofRule(number, RuleTargetKind.chain);
-    }
-    return null;
+    return switch (coreId[0]) {
+      's' =>
+        (number == null ? null : _servers[number]) ??
+            RouteTarget.server(serverId: null, name: coreId),
+      'g' => RouteTarget.group(
+        providerId: number != null && _groups.contains(number) ? number : null,
+        name: coreId,
+      ),
+      'n' => number == null ? null : _providerNames[number],
+      'c' => number == null ? null : _chains[number],
+      _ => null,
+    };
   }
 
-  RouteTarget? _ofRule(int? ruleId, RuleTargetKind kind) {
-    for (final group in ruleGroups) {
-      final target = group.targets[ruleId];
-      if (target != null && target.kind == kind) return target;
+  static Map<int, RouteTarget> _serversOf(List<ProviderWithServers> providers) {
+    final servers = <int, RouteTarget>{};
+    for (final server in providers.expand((entry) => entry.servers)) {
+      servers.putIfAbsent(
+        server.id,
+        () => RouteTarget.server(serverId: server.id, name: server.name),
+      );
     }
-    return null;
+    return servers;
+  }
+
+  static Map<int, RouteTarget> _targetsOf(
+    List<RuleGroupWithRules> groups,
+    RuleTargetKind kind,
+  ) {
+    final targets = <int, RouteTarget>{};
+    for (final group in groups) {
+      for (final entry in group.targets.entries) {
+        if (entry.value.kind == kind) {
+          targets.putIfAbsent(entry.key, () => entry.value);
+        }
+      }
+    }
+    return targets;
   }
 }
 

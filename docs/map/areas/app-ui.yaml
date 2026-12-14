@@ -529,6 +529,7 @@ areas:
       - test/support/inspector_host.dart
       - test/support/connection_info_fixtures.dart
       - test/support/inspector_tab.dart
+      - test/support/settle_recorded_frame.dart
       - test/golden/logs_golden_test.dart
       - test/golden/inspector_golden_test.dart
       - test/golden/goldens/logs_*

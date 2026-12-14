@@ -4,8 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
-import 'package:glitch/data/vpn/record_redaction.dart'
-    show inspectorCapacity;
+import 'package:glitch/data/vpn/record_redaction.dart' show inspectorCapacity;
 import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch/features/connection_info/application/logs_controller.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -14,6 +13,7 @@ import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
 import '../../support/provider_container.dart';
+import '../../support/settle_recorded_frame.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -34,7 +34,7 @@ void main() {
       final logs = container.listen(logsControllerProvider, (_, _) {});
       final inspector = container.listen(inspectorRecordingProvider, (_, _) {});
       await container.read(inspectorRecordingProvider.notifier).start();
-      await pumpEventQueue();
+      await settleRecordedFrame();
 
       logs.pause();
       inspector.pause();
@@ -64,10 +64,10 @@ void main() {
           ),
         );
       }
-      await pumpEventQueue();
+      await settleRecordedFrame();
       logs.resume();
       inspector.resume();
-      await pumpEventQueue();
+      await settleRecordedFrame();
 
       expect(
         container.read(logsControllerProvider).buffer,

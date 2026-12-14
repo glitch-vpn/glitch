@@ -13,17 +13,27 @@ import '../../../data/repositories/automatic_start_repository.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../data/vpn/vpn_service.dart';
+import 'publish_on_frame.dart';
+import 'record_ring.dart';
 
 part 'logs_controller.g.dart';
 
 /// What K23 draws: the lines the screen holds, the level, the search and
 /// whether the stream is held.
 class LogsState {
-  const LogsState({
+  LogsState({
     required this.buffer,
     required this.level,
     this.held,
     this.query = '',
+  }) : visible = linesMatching(held ?? buffer, query);
+
+  LogsState._({
+    required this.buffer,
+    required this.held,
+    required this.level,
+    required this.query,
+    required this.visible,
   });
 
   /// The newest lines, oldest first; it keeps growing while the stream is held.
@@ -35,12 +45,13 @@ class LogsState {
   final LogLevelChoice level;
   final String query;
 
+  /// The lines the list draws. An empty search is [buffer], or [held] while
+  /// paused, so a second read does not walk the lines again.
+  final List<VpnLog> visible;
+
   bool get paused => held != null;
 
-  /// The lines the list draws: the held ones or the live ones, narrowed by the
-  /// search over component and message.
-  List<VpnLog> get visible {
-    final source = held ?? buffer;
+  static List<VpnLog> linesMatching(List<VpnLog> source, String query) {
     final needle = query.trim().toLowerCase();
     if (needle.isEmpty) return source;
     return [
@@ -55,15 +66,36 @@ class LogsState {
     List<VpnLog>? buffer,
     LogLevelChoice? level,
     String? query,
-  }) => LogsState(
-    buffer: buffer ?? this.buffer,
-    held: held,
-    level: level ?? this.level,
-    query: query ?? this.query,
-  );
+  }) {
+    final nextBuffer = buffer ?? this.buffer;
+    final nextQuery = query ?? this.query;
+    final nextSource = held ?? nextBuffer;
+    final previousSource = held ?? this.buffer;
+    final sameLines =
+        identical(nextSource, previousSource) && nextQuery == this.query;
+    return LogsState._(
+      buffer: nextBuffer,
+      held: held,
+      level: level ?? this.level,
+      query: nextQuery,
+      visible: sameLines ? visible : linesMatching(nextSource, nextQuery),
+    );
+  }
 
-  LogsState withHeld(List<VpnLog>? held) =>
-      LogsState(buffer: buffer, held: held, level: level, query: query);
+  LogsState withHeld(List<VpnLog>? held) {
+    final nextSource = held ?? buffer;
+    final previousSource = this.held ?? buffer;
+    return LogsState._(
+      buffer: buffer,
+      held: held,
+      level: level,
+      query: query,
+      visible:
+          identical(nextSource, previousSource)
+              ? visible
+              : linesMatching(nextSource, query),
+    );
+  }
 }
 
 /// The last line Clear emptied the list of, held for the session so that
@@ -117,7 +149,8 @@ class LogsController extends _$LogsController {
   /// and the text.
   static const automaticStartComponent = '';
 
-  List<VpnLog> _coreLines = const [];
+  final _coreLines = RecordRing<VpnLog>(capacity);
+  late final PublishOnFrame _onFrame = PublishOnFrame(_publish);
   List<AutomaticStart> _starts = const [];
   Set<VpnLog> _startLines = const {};
   var _built = false;
@@ -125,16 +158,19 @@ class LogsController extends _$LogsController {
   @override
   LogsState build() {
     _built = false;
+    _coreLines.clear();
     final service = ref.watch(vpnServiceProvider);
-    _coreLines = ref
+    for (final line in ref
         .read(logsClearedMarkProvider.notifier)
-        .after(service.recentLogs);
+        .after(service.recentLogs)) {
+      _coreLines.add(line);
+    }
     final logs = service.onLog.listen(_appendCoreLine);
     ref.onDispose(logs.cancel);
     final starts = ref.watch(automaticStartRepositoryProvider).watch().listen(
       (records) {
         _starts = records;
-        if (_built) _publish();
+        if (_built) _onFrame.schedule();
       },
       // A store error leaves the core's lines on screen.
       onError: (Object _, StackTrace _) {},
@@ -145,15 +181,12 @@ class LogsController extends _$LogsController {
   }
 
   void _appendCoreLine(VpnLog line) {
-    final grown = [..._coreLines, line];
-    _coreLines =
-        grown.length > capacity
-            ? grown.sublist(grown.length - capacity)
-            : grown;
-    _publish();
+    _coreLines.add(line);
+    _onFrame.schedule();
   }
 
   void _publish() {
+    if (!_built || !ref.mounted) return;
     state = LogsState(
       buffer: _merged(),
       held: state.held,
@@ -176,7 +209,7 @@ class LogsController extends _$LogsController {
       startLines.add(_line(start));
     }
     _startLines = Set.of(startLines);
-    final merged = _byTime(_coreLines, startLines);
+    final merged = _byTime(_coreLines.toList(), startLines);
     if (merged.length <= capacity) return merged;
     return merged.sublist(merged.length - capacity);
   }
@@ -217,16 +250,28 @@ class LogsController extends _$LogsController {
 
   void setQuery(String query) => state = state.copyWith(query: query);
 
-  /// Pause holds the list where it is; Resume brings back what arrived since.
-  void togglePause() =>
-      state = state.withHeld(state.paused ? null : state.buffer);
+  /// Pause holds the list where it is; Resume brings back what arrived since,
+  /// including lines not yet published.
+  void togglePause() {
+    if (state.paused) {
+      _onFrame.cancel();
+      state = LogsState(
+        buffer: _merged(),
+        level: state.level,
+        query: state.query,
+      );
+      return;
+    }
+    state = state.withHeld(state.buffer);
+  }
 
   /// Empties the list with no dialog.
   void clear() {
-    if (state.buffer.isNotEmpty) {
-      final last = state.buffer.last;
+    final live = _merged();
+    if (live.isNotEmpty) {
+      final last = live.last;
       var newestClearedAt = last.at;
-      for (final line in state.buffer) {
+      for (final line in live) {
         if (line.at.isAfter(newestClearedAt)) newestClearedAt = line.at;
       }
       ref
@@ -237,7 +282,8 @@ class LogsController extends _$LogsController {
             automaticStart: _startLines.contains(last),
           );
     }
-    _coreLines = const [];
+    _coreLines.clear();
+    _onFrame.cancel();
     state = LogsState(
       buffer: _merged(),
       held: state.paused ? const [] : null,

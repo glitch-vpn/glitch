@@ -1513,11 +1513,11 @@ address out (host and the first two segments of that URL) in place of the link.
 ### Connection info, logs and the inspector
 
 The Routing Inspector switches the core's inspector on only while a recording the person started runs
-(`InspectorRecording`, *connection_info* below; `docs/map/vpn.md`, `setInspector`), whatever screen is open. Its detail panel says when the matched rule is not supported by the current
+(`InspectorRecording`, *connection_info* below; `docs/map/vpn.md`, `setInspector`), whatever screen is open. A route is appended to a ring, the newest 2000, and published at most once a frame. Its detail panel says when the matched rule is not supported by the current
 engine. Logs can be shared and the inspector shows visited hosts — both send user data off the device,
 so they redact by construction, before the string is built.
 
-Logs (K23): `LogsController` (`connection_info/application`) holds the newest 2000 lines (`VpnService.logCapacity`, also the plugin's ring) of `VpnService.onLog`,
+Logs (K23): `LogsController` (`connection_info/application`) holds the newest 2000 lines (`VpnService.logCapacity`, also the plugin's ring) of `VpnService.onLog`. A line is appended to a ring and the list is published at most once a frame. The lines are
 merged by time with the automatic starts the database keeps (`AutomaticStartRepository`, schema 49). A start is an Info line with no component — the time, `info` and the text — and it shows at every level, Off included. The level, the search and the pause are unchanged.
 Pause freezes the list while lines keep arriving; Resume shows them.
 Clear empties it, and `LogsClearedMark` (kept alive for the session) remembers the newest line it

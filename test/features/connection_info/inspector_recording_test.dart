@@ -17,8 +17,9 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
+import '../../support/settle_recorded_frame.dart';
 
-Future<void> _flush() => Future<void>.delayed(Duration.zero);
+Future<void> _flush() => settleRecordedFrame();
 
 void _hideAndReturn() {
   final binding = TestWidgetsFlutterBinding.instance;
