@@ -324,25 +324,25 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
           padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
           sliver:
               providers ??
-                  GlitchLazySliver(
-                    itemCount: found.length,
-                    gap: tokens.metrics.listGap,
-                    itemExtent: tokens.metrics.listRowTall,
-                    itemKey: (index) => ValueKey(found[index].server.id),
-                    itemBuilder: (context, index) {
-                      final (:group, :server) = found[index];
-                      return ServerChoiceTile(
-                        key: ValueKey(server.id),
-                        server: server,
-                        groupKey: group.key,
-                        own: group.provider!.kind == ProviderKind.manual,
-                        onShare: widget.onShare,
-                        onEditConfig: widget.onEditConfig,
-                        onSendToTv: widget.onSendToTv,
-                        onPicked: widget.onPicked,
-                      );
-                    },
-                  ),
+              GlitchLazySliver(
+                itemCount: found.length,
+                gap: tokens.metrics.listGap,
+                itemExtent: tokens.metrics.listRowTall,
+                itemKey: (index) => ValueKey(found[index].server.id),
+                itemBuilder: (context, index) {
+                  final (:group, :server) = found[index];
+                  return ServerChoiceTile(
+                    key: ValueKey(server.id),
+                    server: server,
+                    groupKey: group.key,
+                    own: group.provider!.kind == ProviderKind.manual,
+                    onShare: widget.onShare,
+                    onEditConfig: widget.onEditConfig,
+                    onSendToTv: widget.onSendToTv,
+                    onPicked: widget.onPicked,
+                  );
+                },
+              ),
         ),
       ],
     );
