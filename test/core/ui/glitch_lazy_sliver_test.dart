@@ -314,6 +314,99 @@ void main() {
     expect(find.text('row 3'), findsNothing);
   });
 
+  group('a Tab inside a row after an arrow key', () {
+    late List<FocusNode> mains;
+    late List<FocusNode> stars;
+
+    setUp(() {
+      mains = [for (var index = 0; index < 40; index++) FocusNode()];
+      stars = [for (var index = 0; index < 40; index++) FocusNode()];
+    });
+
+    tearDown(() {
+      for (final node in [...mains, ...stars]) {
+        node.dispose();
+      }
+    });
+
+    Future<void> pumpRows(WidgetTester tester, {required double cache}) =>
+        tester.pumpWidget(
+          MaterialApp(
+            home: Column(
+              children: [
+                SizedBox(
+                  height: 120,
+                  child: GlitchKeyboardFocus(
+                    builder:
+                        (context, _) => CustomScrollView(
+                          scrollCacheExtent: ScrollCacheExtent.pixels(cache),
+                          slivers: [
+                            GlitchLazySliver(
+                              itemCount: mains.length,
+                              gap: 0,
+                              itemExtent: 40,
+                              itemBuilder:
+                                  (_, index) => Row(
+                                    children: [
+                                      Focus(
+                                        focusNode: mains[index],
+                                        child: SizedBox(
+                                          width: 120,
+                                          height: 40,
+                                          child: Text('row $index'),
+                                        ),
+                                      ),
+                                      Focus(
+                                        focusNode: stars[index],
+                                        child: const SizedBox(
+                                          width: 40,
+                                          height: 40,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                            ),
+                          ],
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+    testWidgets('ends a reveal under way', (tester) async {
+      await pumpRows(tester, cache: 0);
+      mains[2].requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump();
+      }
+      expect(stars[2].hasPrimaryFocus, isTrue);
+      expect(find.text('row 3'), findsNothing);
+    });
+
+    testWidgets('is not undone by the arrow key\'s own refocus', (
+      tester,
+    ) async {
+      await pumpRows(tester, cache: 200);
+      mains[2].requestFocus();
+      await tester.pump();
+      // The arrow's own traversal lands on row 4, and the list puts the focus
+      // back on row 3 after the frame. The Tab comes first and moves on.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.idle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump();
+      }
+      expect(mains[3].hasPrimaryFocus, isFalse);
+      expect(stars[4].hasPrimaryFocus, isTrue);
+    });
+  });
+
   testWidgets('Shift+Tab in one list does not reveal the list beside it', (
     tester,
   ) async {

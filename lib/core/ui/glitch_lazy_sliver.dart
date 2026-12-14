@@ -79,6 +79,10 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   /// the key's trailing refocus both leave that focus where the pointer put it.
   bool _pointerTookFocus = false;
 
+  /// Counts the navigation keys this list took. A move that began before the
+  /// latest key is over, however it was going to end.
+  int _keysTaken = 0;
+
   @override
   void initState() {
     super.initState();
@@ -125,9 +129,11 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     // The key belongs to the list whose row holds it. A neighbour, or a list
     // nested in this one's row, handles its own.
     if (_inAnotherList(focusContext)) return false;
-    // A navigation key starts its own move. A pointer that holds the focus
-    // does not stop this key from taking it.
+    // A navigation key starts its own move, and ends the one under way. A
+    // pointer that holds the focus does not stop this key from taking it.
     _pointerTookFocus = false;
+    _keysTaken++;
+    _reveal.cancel();
 
     final index = _indexOf(focusContext);
     if (index == null) {
@@ -239,6 +245,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     required FocusNode origin,
   }) {
     final step = backward ? -1 : 1;
+    final key = _keysTaken;
     var cursor = index;
     for (var hop = 0; hop < _emptyRowsSkipped; hop++) {
       final focusable = _focusableFrom(cursor, step);
@@ -275,6 +282,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
         // built row. Put the focus back on the row this move asked for.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || node.context == null || _pointerTookFocus) return;
+          if (key != _keysTaken) return;
           final current = FocusManager.instance.primaryFocus;
           if (current == null || current == node) return;
           if (!_moveContinues(origin)) return;
