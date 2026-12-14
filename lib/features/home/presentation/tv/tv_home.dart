@@ -155,8 +155,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
   final _countryScroll = ScrollController();
 
   /// Where the countries begin in the list's scroll, after the left-out
-  /// section that stands before them.
-  final _countriesKey = GlobalKey();
+  /// section that stands before them, as the list laid it out last.
+  double _leadingExtent = 0;
 
   /// Tells a long OK on an own server's row or a provider's tile from a short
   /// one.
@@ -678,8 +678,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         final end =
             _model!.listId == autoTileId
                 ? position.maxScrollExtent
-                : CountryServerList.leadingExtent(_countriesKey) -
-                    position.viewportDimension;
+                : _leadingExtent - position.viewportDimension;
         if (position.pixels >= end - 1) return false;
         _scrollTo(_listScroll, (position.pixels + page).clamp(0.0, end));
         return true;
@@ -723,9 +722,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final layout = _model?.layout;
     if (spot.onServerRow && layout != null && _listScroll.hasClients) {
       final position = _listScroll.position;
-      final offset =
-          CountryServerList.leadingExtent(_countriesKey) +
-          layout.offsetOfServer(spot.key! as int);
+      final offset = _leadingExtent + layout.offsetOfServer(spot.key! as int);
       _listScroll.jumpTo(
         (offset - position.viewportDimension / 2).clamp(
           0,
@@ -853,11 +850,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   void _scrollListToCountry(String code) {
     final layout = _model?.layout;
     if (layout == null || !_listScroll.hasClients) return;
-    _scrollTo(
-      _listScroll,
-      CountryServerList.leadingExtent(_countriesKey) +
-          layout.offsetOfCountry(code),
-    );
+    _scrollTo(_listScroll, _leadingExtent + layout.offsetOfCountry(code));
   }
 
   void _scrollTo(ScrollController controller, double target) {
@@ -885,10 +878,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final scale = layout.scale;
     final room = TvLayout.focusRoom * scale;
     final position = _listScroll.position;
-    final top =
-        CountryServerList.leadingExtent(_countriesKey) +
-        room +
-        layout.offsetOfServer(serverId);
+    final top = _leadingExtent + room + layout.offsetOfServer(serverId);
     final bottom = top + layout.rowHeight;
     final keepAbove = layout.headExtent + room;
     // The scroll view reaches the ring's room below the area's foot, where
@@ -1586,7 +1576,7 @@ class _ListArea extends ConsumerWidget {
       _ => CountryServerList(
         layout: model.layout!,
         controller: state._listScroll,
-        countriesKey: state._countriesKey,
+        onLeadingExtent: (extent) => state._leadingExtent = extent,
         rowBuilder: row,
         leading: [
           if (model.hasLeftOutUnderAuto)
