@@ -78,13 +78,19 @@ void main() {
         request.response
           ..statusCode = HttpStatus.ok
           ..contentLength = payload.length;
-        // Send in multiple chunks to exercise progress reporting.
-        const chunk = 32 * 1024;
+        // Gaps longer than the progress interval, so a report between the
+        // first byte and the last is required.
+        const chunk = 64 * 1024;
+        var sent = 0;
         for (var offset = 0; offset < payload.length; offset += chunk) {
+          if (sent > 0) {
+            await Future<void>.delayed(const Duration(milliseconds: 150));
+          }
           final end =
               offset + chunk > payload.length ? payload.length : offset + chunk;
           request.response.add(payload.sublist(offset, end));
           await request.response.flush();
+          sent++;
         }
         await request.response.close();
       });
@@ -111,12 +117,16 @@ void main() {
       expect(File(path).readAsBytesSync(), payload);
       expect(progress.first, (0, payload.length));
       expect(progress.last, (payload.length, payload.length));
+      expect(reportedAt.length, greaterThanOrEqualTo(4));
+      var spaced = 0;
       for (var index = 2; index < reportedAt.length - 1; index++) {
         expect(
           reportedAt[index] - reportedAt[index - 1],
           greaterThanOrEqualTo(const Duration(milliseconds: 90)),
         );
+        spaced++;
       }
+      expect(spaced, greaterThan(0));
     });
 
     test('deletes the file and fails on SHA-256 mismatch', () async {
@@ -174,15 +184,14 @@ void main() {
         uri: Uri.http('127.0.0.1:${server.port}', '/update.apk'),
         fileName: fileName,
         expectedSha256: 'a' * 64,
-        onProgress: (received, _) {
-          if (received > 0) cancellation.cancel();
-        },
+        onProgress: (_, _) {},
         cancellation: cancellation,
         cacheDirectory: tempDir,
         allowHttpForTesting: true,
       );
 
       await firstChunkSent.future;
+      cancellation.cancel();
       final result = await downloadFuture;
       expect(result, isA<ApkDownloadCancelled>());
       expect(

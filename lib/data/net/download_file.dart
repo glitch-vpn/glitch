@@ -21,6 +21,7 @@ final class DownloadProgress {
   final void Function(int received) _publish;
   final _sinceLast = Stopwatch();
   int _lastReceived = 0;
+  bool _intervalStarted = false;
 
   void report(int received) {
     if (!_sinceLast.isRunning || _sinceLast.elapsed >= _interval) {
@@ -29,7 +30,10 @@ final class DownloadProgress {
   }
 
   void finish(int received) {
-    if (received == _lastReceived) return;
+    // The opening zero is a report: it starts the interval, so the next chunk
+    // does not publish again in the same moment.
+    if (_intervalStarted && received == _lastReceived) return;
+    _intervalStarted = true;
     _lastReceived = received;
     _sinceLast
       ..reset()

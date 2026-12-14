@@ -153,7 +153,7 @@ Future<ApkDownloadResult> downloadVerifiedApk({
     sink = out;
     var received = 0;
 
-    onProgress(0, reportedTotal);
+    progress.finish(0);
     await for (final chunk in response.timeout(apkDownloadTimeout)) {
       if (cancellation.isCancelled) {
         await out.close();
@@ -175,12 +175,11 @@ Future<ApkDownloadResult> downloadVerifiedApk({
     await out.flush();
     await out.close();
     sink = null;
-    progress.finish(received);
-
     if (cancellation.isCancelled) {
       await _deleteIfExists(target);
       return const ApkDownloadCancelled();
     }
+    progress.finish(received);
     if (received == 0 ||
         (declaredLength != null && received != declaredLength)) {
       await _deleteIfExists(target);
