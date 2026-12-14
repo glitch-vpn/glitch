@@ -198,6 +198,29 @@ void main() {
       expect(find.byTooltip('unencrypted'), findsOneWidget);
     });
 
+    testWidgets('keeps only the newest link readings', (tester) async {
+      clearProtocolLinkReads();
+      addTearDown(clearProtocolLinkReads);
+      await pumpScreen(
+        tester,
+        SingleChildScrollView(
+          child: Column(
+            children: [
+              for (var index = 0; index < 200; index++)
+                ProtocolLine(
+                  protocol: ServerProtocol.vless,
+                  rawLink: 'vless://id$index@example.invalid:443?security=none',
+                ),
+            ],
+          ),
+        ),
+      );
+
+      expect(protocolLinkReadCount, lessThanOrEqualTo(128));
+      expect(protocolLinkReadCount, greaterThan(0));
+      expect(find.text('vless', findRichText: true), findsWidgets);
+    });
+
     testWidgets('marks an http line that has no link', (tester) async {
       await pumpScreen(
         tester,
