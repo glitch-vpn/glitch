@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../i18n/translations.g.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'glyph_slot.dart';
@@ -40,6 +41,7 @@ class ConnectionStatus extends StatelessWidget {
     this.reconnecting = false,
     this.location,
     this.session,
+    this.killSwitchHolds = false,
     super.key,
   });
 
@@ -57,6 +59,7 @@ class ConnectionStatus extends StatelessWidget {
   /// traffic line is empty, since nothing passes.
   final bool reconnecting;
   final String? location;
+  final bool killSwitchHolds;
 
   /// Drawn on the phone only; null while there is no session.
   final SessionFigures? session;
@@ -112,19 +115,24 @@ class ConnectionStatus extends StatelessWidget {
           SizedBox(
             height: ConnectionStatus.locationHeight * metrics.scale,
             child: Center(
-              child:
-                  location == null
-                      ? null
-                      : Text(
-                        location!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.headline.copyWith(
-                          color: colors.fg,
-                        ),
-                      ),
+              child: switch (location) {
+                final name? => Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.headline.copyWith(color: colors.fg),
+                ),
+                null when killSwitchHolds && !isError =>
+                  const KillSwitchStatusLine(),
+                null => null,
+              },
             ),
           ),
+          if (killSwitchHolds && isError)
+            SizedBox(
+              height: ConnectionStatus.statusHeight * metrics.scale,
+              child: const Center(child: KillSwitchStatusLine()),
+            ),
           if (!mode.isDesktopScope)
             SizedBox(
               height: ConnectionStatus.trafficHeight * metrics.scale,
@@ -150,6 +158,36 @@ class ConnectionStatus extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class KillSwitchStatusLine extends StatelessWidget {
+  const KillSwitchStatusLine({super.key});
+
+  static const glyphSize = 12.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: tokens.metrics.spacingXs,
+      children: [
+        GlyphSlot(
+          icon: tokens.icons.blocked,
+          size: glyphSize,
+          color: tokens.colors.strongMuted,
+        ),
+        Flexible(
+          child: Text(
+            context.t.home.killSwitchHolds,
+            style: tokens.typography.bodyS.copyWith(
+              color: tokens.colors.strongMuted,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
+import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../data/live_session.dart';
@@ -48,6 +49,7 @@ class AdvancedDetails extends StatelessWidget {
     required this.title,
     this.reconnecting = false,
     this.session,
+    this.killSwitchHolds = false,
     super.key,
   });
 
@@ -66,6 +68,7 @@ class AdvancedDetails extends StatelessWidget {
   /// session's values, the last the session knew, are `muted-fg`.
   final bool reconnecting;
   final SessionDetails? session;
+  final bool killSwitchHolds;
 
   @override
   Widget build(BuildContext context) {
@@ -109,45 +112,54 @@ class AdvancedDetails extends StatelessWidget {
       _addressCell(context, labels.ipv6, session?.ipv6, muted: reconnecting),
     ];
 
+    final status = Row(
+      mainAxisSize: killSwitchHolds ? MainAxisSize.min : MainAxisSize.max,
+      spacing: metrics.spacingXs,
+      children: [
+        Opacity(
+          opacity: dotOpacity,
+          child: Container(
+            width: dotSize * metrics.scale,
+            height: dotSize * metrics.scale,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: switch (phase) {
+                ConnectionPhase.connected when reconnecting =>
+                  colors.accentYellow,
+                ConnectionPhase.connected => colors.accentGreen,
+                ConnectionPhase.connecting ||
+                ConnectionPhase.disconnecting => colors.accentYellow,
+                ConnectionPhase.error => colors.danger,
+                ConnectionPhase.disconnected => colors.divider,
+              },
+            ),
+          ),
+        ),
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tokens.typography.title.copyWith(color: colors.strongMuted),
+          ),
+        ),
+      ],
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: metrics.spacingLg,
       children: [
-        Row(
-          spacing: metrics.spacingXs,
-          children: [
-            Opacity(
-              opacity: dotOpacity,
-              child: Container(
-                width: dotSize * metrics.scale,
-                height: dotSize * metrics.scale,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: switch (phase) {
-                    ConnectionPhase.connected when reconnecting =>
-                      colors.accentYellow,
-                    ConnectionPhase.connected => colors.accentGreen,
-                    ConnectionPhase.connecting ||
-                    ConnectionPhase.disconnecting => colors.accentYellow,
-                    ConnectionPhase.error => colors.danger,
-                    ConnectionPhase.disconnected => colors.divider,
-                  },
-                ),
-              ),
-            ),
-            Flexible(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tokens.typography.title.copyWith(
-                  color: colors.strongMuted,
-                ),
-              ),
-            ),
-          ],
-        ),
+        if (killSwitchHolds)
+          Wrap(
+            spacing: metrics.spacingMd,
+            runSpacing: metrics.spacing2xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [status, const KillSwitchStatusLine()],
+          )
+        else
+          status,
         Table(
           defaultColumnWidth: const IntrinsicColumnWidth(),
           defaultVerticalAlignment: TableCellVerticalAlignment.top,

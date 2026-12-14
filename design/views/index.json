@@ -3186,6 +3186,13 @@
         "light": "test/golden/goldens/link_lost_home_advanced_still_power_comet_light.png"
       }
     },
+    "SP28": {
+      "status": "built test/golden/goldens/home_kill_switch_held_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/home_kill_switch_held_advanced_dark.png",
+        "light": "test/golden/goldens/home_kill_switch_held_advanced_light.png"
+      }
+    },
     "SP3": {
       "status": "built test/golden/goldens/share_server_advanced_dark.png",
       "images": {
@@ -3359,6 +3366,27 @@
       "images": {
         "dark": "test/golden/goldens/link_lost_home_simple_still_power_comet_dark.png",
         "light": "test/golden/goldens/link_lost_home_simple_still_power_comet_light.png"
+      }
+    },
+    "SS36": {
+      "status": "built test/golden/goldens/home_kill_switch_held_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/home_kill_switch_held_simple_dark.png",
+        "light": "test/golden/goldens/home_kill_switch_held_simple_light.png"
+      }
+    },
+    "SS37": {
+      "status": "built test/golden/goldens/home_kill_switch_error_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/home_kill_switch_error_simple_dark.png",
+        "light": "test/golden/goldens/home_kill_switch_error_simple_light.png"
+      }
+    },
+    "SS38": {
+      "status": "built test/golden/goldens/home_kill_switch_refresh_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/home_kill_switch_refresh_simple_dark.png",
+        "light": "test/golden/goldens/home_kill_switch_refresh_simple_light.png"
       }
     },
     "SS4": {
