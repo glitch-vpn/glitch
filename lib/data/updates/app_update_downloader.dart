@@ -5,10 +5,11 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+import '../net/download_file.dart';
 
 /// Safety cap for a single downloaded APK.
 const maxApkDownloadBytes = 256 * 1024 * 1024;
@@ -85,8 +86,8 @@ typedef ApkDownloadCallback =
       required DownloadCancellation cancellation,
     });
 
-/// Downloads [uri] into a private cache subdirectory, streams chunks to disk
-/// while hashing them with SHA-256, and deletes the file on any failure,
+/// Downloads [uri] into a private cache subdirectory, hashes the written APK
+/// with SHA-256, and deletes the file on any failure,
 /// cancellation, short read, or hash mismatch.
 Future<ApkDownloadResult> downloadVerifiedApk({
   required Uri uri,
@@ -145,8 +146,9 @@ Future<ApkDownloadResult> downloadVerifiedApk({
     }
     final reportedTotal = declaredLength ?? expectedSizeBytes;
 
-    final digestCollector = _SingleDigestSink();
-    final hashSink = sha256.startChunkedConversion(digestCollector);
+    final progress = DownloadProgress(
+      (received) => onProgress(received, reportedTotal),
+    );
     final out = target.openWrite();
     sink = out;
     var received = 0;
@@ -167,14 +169,13 @@ Future<ApkDownloadResult> downloadVerifiedApk({
         return const ApkDownloadNetworkFailed();
       }
       out.add(chunk);
-      hashSink.add(chunk);
-      onProgress(received, reportedTotal);
+      progress.report(received);
     }
 
     await out.flush();
     await out.close();
     sink = null;
-    hashSink.close();
+    progress.finish(received);
 
     if (cancellation.isCancelled) {
       await _deleteIfExists(target);
@@ -186,7 +187,11 @@ Future<ApkDownloadResult> downloadVerifiedApk({
       return const ApkDownloadNetworkFailed();
     }
 
-    final actualSha256 = digestCollector.digest?.toString().toLowerCase();
+    final actualSha256 = await hashDownloadedFile(target.path);
+    if (cancellation.isCancelled) {
+      await _deleteIfExists(target);
+      return const ApkDownloadCancelled();
+    }
     if (actualSha256 != expectedSha256.toLowerCase()) {
       await _deleteIfExists(target);
       return const ApkDownloadHashMismatch();
@@ -263,16 +268,4 @@ Future<void> _deleteIfExists(File file) async {
   } on Object {
     // Best-effort cleanup.
   }
-}
-
-class _SingleDigestSink implements Sink<Digest> {
-  Digest? digest;
-
-  @override
-  void add(Digest data) {
-    digest = data;
-  }
-
-  @override
-  void close() {}
 }
