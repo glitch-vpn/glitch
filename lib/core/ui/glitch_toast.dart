@@ -813,10 +813,10 @@ class _ToastLayer extends StatelessWidget {
                 Positioned(
                   left: 0,
                   right: 0,
-                  // On the desktop the toast stands 16 under the window header
-                  // (F8). On a phone the layer sits above every route, so the
-                  // status bar is only in the window's own view padding and
-                  // the toast stands 16 under that.
+                  // On the desktop the toast stands spacing-md under the window
+                  // header (F8). On a phone the layer sits above every route,
+                  // so the status bar is only in the window's own view padding
+                  // and the toast stands spacing-md under that.
                   top:
                       desktopScope
                           ? tokens.metrics.windowHeader +
@@ -1112,16 +1112,15 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   /// Stopping keeps the value, and the next run continues for the time still
   /// left.
   void _runCountdown() {
-    final inFront = _windowInFront?.value ?? ToastInFront.of(context);
+    final inFront = _windowInFront!.value;
+    if (!inFront) {
+      if (_countdown.isAnimating) _countdown.stop();
+      return;
+    }
     if (_dismissed ||
         _leaving ||
         _gestureHoldsClock ||
         _countdown.isCompleted) {
-      if (!inFront && _countdown.isAnimating) _countdown.stop();
-      return;
-    }
-    if (!inFront) {
-      if (_countdown.isAnimating) _countdown.stop();
       return;
     }
     if (!_countdown.isAnimating) _countdown.forward();

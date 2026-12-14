@@ -161,8 +161,13 @@ class WindowInFrontScope extends ConsumerStatefulWidget {
 }
 
 class _WindowInFrontScopeState extends ConsumerState<WindowInFrontScope> {
-  final _inFront = ValueNotifier<bool>(true);
-  var _hasProviderValue = false;
+  late final ValueNotifier<bool> _inFront;
+
+  @override
+  void initState() {
+    super.initState();
+    _inFront = ValueNotifier(ref.read(windowInFrontProvider));
+  }
 
   @override
   void dispose() {
@@ -175,11 +180,6 @@ class _WindowInFrontScopeState extends ConsumerState<WindowInFrontScope> {
     ref.listen<bool>(windowInFrontProvider, (previous, next) {
       _inFront.value = next;
     });
-    if (!_hasProviderValue) {
-      _hasProviderValue = true;
-      _inFront.value = ref.read(windowInFrontProvider);
-    }
-    ref.watch(windowInFrontProvider);
     return ToastInFront(inFront: _inFront, child: widget.child);
   }
 }

@@ -867,14 +867,9 @@ void main() {
   group('the timer runs only while the window is in front', () {
     void desktop(String name, Future<void> Function(WidgetTester) body) =>
         testWidgets(name, (tester) async {
-          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-          try {
-            await body(tester);
-            await tester.pumpWidget(const SizedBox());
-          } finally {
-            debugDefaultTargetPlatformOverride = null;
-          }
-        });
+          await body(tester);
+          await tester.pumpWidget(const SizedBox());
+        }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
     desktop('a toast raised behind another window waits, then runs', (
       tester,
