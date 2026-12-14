@@ -4,7 +4,7 @@ Domain: app-ui
 Kind: defect
 Weight: gets in the way
 Found: 2026-12-04, B-0651 (d) notification centre builder, `lib/features/notifications/presentation/notice_list.dart`
-Related: B-0651
+Related: B-0651, B-0713
 
 ## What happens
 A card built from `GlitchFocusGroup` inside a `SliverList` merges its × button into the card's own semantics label:
