@@ -10,6 +10,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
 
 import '../db/app_database.dart';
+import '../server_choice.dart';
 import '../sources/link_parser.dart';
 import '../sources/link_syntax.dart' show hostInCoreSpelling;
 import '../sources/parsed_server.dart';
@@ -168,11 +169,78 @@ ConnectPool? connectPoolFor(
   );
 }
 
-/// The pool the session [selection] makes connects to: [connectPoolFor], and
-/// under Auto across providers [narrowToEngine] over it, as the connect settles
-/// it. Null when nothing is selected, no link parses or no engine carries any.
-/// What reads the session a selection makes, such as the rule screens and the
-/// view of what applies, takes its pool here so it agrees with the connect.
+/// How many servers a balancing pool hands the core.
+const autoPoolSize = 50;
+
+/// At most [autoPoolSize] servers of a balancing pool: the best last ping in
+/// [serversByPing]'s order (measured before unmeasured and failed, the store's
+/// order among ties), handed over in the store's order so a position the core
+/// reports stays an index into that order. A pool of [autoPoolSize] or fewer
+/// is [pool]. Providers and the fingerprint are those of the servers kept.
+ConnectPool autoPoolOf(ConnectPool pool) {
+  if (pool.servers.length <= autoPoolSize) return pool;
+
+  final bestIds = {
+    for (final server in serversByPing([
+      for (final pooled in pool.servers) pooled.saved,
+    ]).take(autoPoolSize))
+      server.id,
+  };
+  final servers = [
+    for (final pooled in pool.servers)
+      if (bestIds.contains(pooled.saved.id)) pooled,
+  ];
+  final providers = [
+    for (final provider in pool.providers)
+      if (servers.any((pooled) => pooled.saved.providerId == provider.id))
+        provider,
+  ];
+  final fingerprints = {for (final provider in providers) provider.fingerprint};
+  return ConnectPool(
+    providers: providers,
+    servers: servers,
+    xrayBalancerStrategy: pool.xrayBalancerStrategy,
+    mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
+    // Missing the cap is not left out: that list is what the engine cannot carry.
+    leftOut: pool.leftOut,
+    fingerprint: fingerprints.length == 1 ? fingerprints.single : null,
+  );
+}
+
+/// What [selection] hands the core from a built [pool]: [narrowToEngine] when
+/// the selection spans providers, then [autoPoolOf] for a balancing selection.
+/// A pinned server is [pool] unchanged. Null when the narrowing leaves nothing
+/// an engine carries. The connect and [sessionPoolFor] both take the pool here.
+ConnectPool? poolHandedOver(
+  ConnectPool pool,
+  ServerSelection selection, {
+  required Set<VpnEngine> available,
+  required EngineMode mode,
+  required LinkVerdicts verdicts,
+  String? fingerprint,
+}) {
+  final settled =
+      selection.poolsAcrossProviders
+          ? narrowToEngine(
+            pool,
+            available: available,
+            mode: mode,
+            verdicts: verdicts,
+            fingerprint: fingerprint,
+          )
+          : pool;
+  if (settled == null) return null;
+  return switch (selection) {
+    SelectedServer() => settled,
+    SelectedBalancer() || SelectedAllProviders() => autoPoolOf(settled),
+  };
+}
+
+/// The pool the session [selection] makes connects to: [connectPoolFor], then
+/// [poolHandedOver]. Null when nothing is selected, no link parses or no
+/// engine carries any. What reads the session a selection makes, such as the
+/// rule screens and the view of what applies, takes its pool here so it
+/// agrees with the connect.
 ConnectPool? sessionPoolFor(
   ServerSelection selection,
   List<ProviderWithServers> groups, {
@@ -183,9 +251,10 @@ ConnectPool? sessionPoolFor(
   LinkParseResult Function(String) parse = parseLink,
 }) {
   final pool = connectPoolFor(selection, groups, parse: parse);
-  if (pool == null || !selection.poolsAcrossProviders) return pool;
-  return narrowToEngine(
+  if (pool == null) return null;
+  return poolHandedOver(
     pool,
+    selection,
     available: available,
     mode: mode,
     verdicts: verdicts,

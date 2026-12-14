@@ -225,7 +225,8 @@ The core refuses a raw `[Interface]` config that shares a pool, so `connectPoolF
 over as an `awg://` link. A pool that xray carries runs with `leastping`; one that needs mihomo runs
 with `url-test`, mihomo's least-ping, since it has no `leastping`. The choice is then intersected with
 `availableEngines()`, and mihomo is the fallback, since a solo build carries nothing else. The balancer
-hands the whole group to one `connect()`, links newline-separated.
+hands its pool to one `connect()`, links newline-separated. A balancing pool is at most 50 servers
+(`autoPoolSize` in `lib/data/repositories/active_connection.dart`, the one place that number is written).
 
 `LinkVerdictCache` (`lib/data/vpn/link_verdicts.dart`, held by `VpnService`) batches uncached links per
 fingerprint, caches verdicts in memory by `(link, fingerprint)` for the life of the process, shares
@@ -252,9 +253,17 @@ does over the pool's links, or the available one carrying the most links when no
 all, and leaves out the links it cannot carry (`carried == false`; unanswered links stay in the pool).
 A pinned engine keeps what it carries, by the same verdicts. The links left out are not in the connect's
 record of ids, so they take no position. The picker and the table name them before any connect
-(`autoLeftOut`, `lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`. A
-pool of several providers passes a fingerprint only when every provider names the same, and reads only
-the groups that apply to every provider of the pool (*Both rule sets always reach the engine*).
+(`autoLeftOut`, `lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`, over
+every server: the cap below does not add to that list.
+A balancing pool — a provider's Auto, Favourites' Auto and Auto across every provider, never a pinned
+server — then keeps at most 50 servers. They are the ones with the best last ping, measured before
+unmeasured and failed, the store's order among ties (`serversByPing`), handed over in the store's order.
+A pool of 50 or fewer is unchanged. Across providers the cap follows `narrowToEngine`, so the 50 are
+servers the engine carries. A provider none of whose servers made the 50 is not in the pool, and the
+fingerprint is recomputed from the providers that remain: one name when they agree, otherwise none.
+`sessionPoolFor` and the connect share `poolHandedOver`, which applies that cap. A pool of several providers passes a
+fingerprint only when every provider names the same, and reads only the groups that apply to every
+provider of the pool (*Both rule sets always reach the engine*).
 
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
@@ -515,14 +524,15 @@ One ordered list of groups, by `position` (`docs/map/data.md`), is read by every
 are in force is decided once, by `groupsInForce` in `lib/data/vpn/routing_plan.dart`, from the session's
 `ServerScope`. The scope is `serverScopeOf` over the session's pool for the connect, the rule support marks
 and the view of what applies alike; the last two take the pool from `sessionPoolFor`, the connect's own
-`connectPoolFor` then `narrowToEngine` (`lib/data/repositories/active_connection.dart`):
+`connectPoolFor` then `poolHandedOver`
+(`lib/data/repositories/active_connection.dart`):
 
 - an enabled provider's group on its own provider's servers (`ProviderServers`);
 - an enabled group of the user's own — the default one and each made from a routing link — on every server
   when it applies to «All servers», else on the servers of the providers in its set, the user's own servers
   being one (`RuleGroupWithRules.serverGroupIds`, `docs/map/data.md`); a set left empty applies nowhere;
 - under Auto across providers (`EveryProviderServers(providerIds)`, the providers `ConnectPool.providers`
-  takes servers from, after the engine narrowed it) a group is in force only if it applies to every one of
+  takes servers from, after the engine narrowed it and the pool was capped to the 50 best) a group is in force only if it applies to every one of
   those providers: «All servers», or a set holding them all, or a provider's group when the pool holds that
   provider alone, since the balancer may land on any of them;
 - in Standard the set is drawn nowhere and stays in force: a user's group applies to the servers it was set to,

@@ -4,7 +4,8 @@
 
 import 'dart:async';
 
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show PingResult;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show PingResult, VpnEngine;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -808,51 +809,56 @@ class HomeController extends _$HomeController {
       return const Err(ConfigsUnreadable());
     }
 
-    var pool = connectPoolFor(
+    final built = connectPoolFor(
       selection,
       groups,
       xrayBalancerStrategy: preferences.xrayBalancerStrategy,
       mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
       parse: ref.read(storedLinkCacheProvider).parse,
     );
-    if (pool == null) return const Err(NothingSelected());
+    if (built == null) return const Err(NothingSelected());
+    var available = const <VpnEngine>{};
+    var verdicts = LinkVerdicts.empty;
+    var fingerprint = built.fingerprint;
     if (selection.poolsAcrossProviders) {
       final vpn = ref.read(vpnServiceProvider);
       if (vpn.coreUnavailable) return const Err(CoreUnavailable());
       final cancelsAtStart = ref.read(sessionMoveProvider.notifier).cancels;
-      final available = await vpn.availableEngines();
-      final protocols = {
-        for (final pooled in pool.servers) pooled.parsed.protocol,
-      };
-      final wantedFingerprint = pool.fingerprint ?? preferences.tlsFingerprint;
+      available = await vpn.availableEngines();
+      fingerprint = built.fingerprint ?? preferences.tlsFingerprint;
       final checked = await vpn.ensureLinkVerdicts(
-        [for (final pooled in pool.servers) pooled.parsed.rawLink],
-        fingerprints: [wantedFingerprint],
+        [for (final pooled in built.servers) pooled.parsed.rawLink],
+        fingerprints: [fingerprint],
       );
       if (ref
           .read(sessionMoveProvider.notifier)
           .cancelledSince(cancelsAtStart)) {
         return const Ok(null);
       }
-      final LinkVerdicts verdicts;
       switch (checked) {
         case Ok(:final value):
           verdicts = value;
         case Err():
           return const Err(LinkCheckFailed());
       }
-      pool = narrowToEngine(
-        pool,
-        available: available,
-        mode: preferences.engineMode,
-        verdicts: verdicts,
-        fingerprint: wantedFingerprint,
+    }
+    final pool = poolHandedOver(
+      built,
+      selection,
+      available: available,
+      mode: preferences.engineMode,
+      verdicts: verdicts,
+      fingerprint: fingerprint,
+    );
+    if (pool == null) {
+      return Err(
+        NoEngineCarriesGroup(
+          protocols: {
+            for (final pooled in built.servers) pooled.parsed.protocol,
+          },
+          available: available,
+        ),
       );
-      if (pool == null) {
-        return Err(
-          NoEngineCarriesGroup(protocols: protocols, available: available),
-        );
-      }
     }
     await active.started(pool.serverIds);
 
