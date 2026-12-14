@@ -216,9 +216,12 @@ void main() {
                     ),
               ),
             ),
-            Focus(
-              focusNode: button,
-              child: const SizedBox(height: 40, child: Text('other')),
+            GestureDetector(
+              onTap: button.requestFocus,
+              child: Focus(
+                focusNode: button,
+                child: const SizedBox(height: 40, child: Text('other')),
+              ),
             ),
           ],
         ),
@@ -228,8 +231,12 @@ void main() {
     await tester.pump();
     await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
     await tester.tap(find.text('other'));
-    await tester.pump();
+    for (var frame = 0; frame < 4; frame++) {
+      await tester.pump();
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
     expect(button.hasPrimaryFocus, isTrue);
+    expect(find.text('row 3'), findsNothing);
   });
 
   testWidgets('Shift+Tab in one list does not reveal the list beside it', (
