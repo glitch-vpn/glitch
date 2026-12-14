@@ -140,7 +140,7 @@ final class WindowInFrontProvider
   }
 }
 
-String _$windowInFrontHash() => r'b40b8abcfc000c3a5828d665a662a7b4ffdee2fe';
+String _$windowInFrontHash() => r'005035bda694b7b597277370db099e4a314cc256';
 
 /// Whether the window is the one in front. A toast's timer reads this and
 /// nothing else: hidden, minimised or behind another window, it waits.

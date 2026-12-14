@@ -94,7 +94,11 @@ class WindowInFront extends _$WindowInFront with WindowListener {
       windowManager.addListener(this);
       ref.onDispose(() => windowManager.removeListener(this));
       _readInitialFocus();
-      return ref.watch(windowSeenProvider) && _focused;
+      // Listening publishes in the turn the window is hidden or minimised.
+      // A watch would rebuild on the next frame and ask again whether the
+      // window is focused.
+      ref.listen(windowSeenProvider, (_, _) => _publish());
+      return ref.read(windowSeenProvider) && _focused;
     }
     _resumed = _appResumed(WidgetsBinding.instance.lifecycleState);
     final lifecycle = AppLifecycleListener(
