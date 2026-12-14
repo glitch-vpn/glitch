@@ -5,10 +5,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/app_database.dart' show SavedServer;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/data/repositories/settings_repository.dart'
@@ -835,6 +837,30 @@ void main() {
   });
 
   group('what the app has stored', () {
+    test('keeps the redactor while its hosts and names are equal', () {
+      final service = VpnService(core: core);
+      final provider = subscriptionProvider(1, 'Remote');
+      final server = savedServer(1, 'Berlin');
+      void remember(SavedServer row, String host) => service.rememberStored(
+        providers: [
+          ProviderWithServers(provider: provider, servers: [row]),
+        ],
+        subscriptionHosts: {host},
+      );
+
+      remember(server, 'sub.example.org');
+      final first = service.recordRedactor;
+      remember(server.copyWith(lastPingMs: const Value(25)), 'sub.example.org');
+      expect(service.recordRedactor, same(first));
+
+      remember(server, 'fallback.example.org');
+      expect(service.recordRedactor, isNot(same(first)));
+      expect(
+        service.recordRedactor.text('via fallback.example.org').value,
+        isNot(contains('fallback.example.org')),
+      );
+    });
+
     test(
       'names and hosts count with no connect, as after a relaunch',
       () async {
