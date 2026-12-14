@@ -71,10 +71,13 @@ Map<int, GeoRuleStatus> validateGeoRules(
   return result;
 }
 
+const _maxInBatch = 400;
+
 /// Checks the `geoip:`/`geosite:` rules of the group [groupId] names, of every
 /// group that names [sourceUrl], or of every group when neither is given,
 /// against the stored inventory of its sources, and records
-/// each verdict on the rule (`Rules.geoTagPresent`). The writes that change a
+/// each verdict on the rule (`Rules.geoTagPresent`). When [ruleId] is given,
+/// only that rule is checked. The writes that change a
 /// rule, a group's geo addresses or a source's inventory call this, so the
 /// screen reads a verdict rather than working one out.
 ///
@@ -84,6 +87,7 @@ Future<void> recordGeoTagChecks(
   AppDatabase db, {
   int? groupId,
   String? sourceUrl,
+  int? ruleId,
 }) async {
   final groups =
       await (db.select(db.ruleGroups)..where((g) {
@@ -96,15 +100,51 @@ Future<void> recordGeoTagChecks(
 
   for (final group in groups) {
     final rules =
-        await (db.select(db.rules)
-          ..where((r) => r.groupId.equals(group.id))).get();
+        await (db.select(db.rules)..where((r) {
+          if (ruleId != null) return r.id.equals(ruleId);
+          return r.groupId.equals(group.id) &
+              (r.kind.isInValues(const [RuleKind.geoip, RuleKind.geosite]) |
+                  r.geoTagPresent.isNotNull());
+        })).get();
+    if (rules.isEmpty) continue;
 
-    final geoip = await _storedInventory(db, GeoTagKind.ip, group.geoipUrl);
-    final geosite = await _storedInventory(
-      db,
-      GeoTagKind.site,
-      group.geositeUrl,
-    );
+    final wantedIp = <String>{};
+    final wantedSite = <String>{};
+    for (final rule in rules) {
+      switch (rule.kind) {
+        case RuleKind.geoip:
+          wantedIp.add(geoRuleTag(rule.kind, rule.value));
+        case RuleKind.geosite:
+          wantedSite.add(geoRuleTag(rule.kind, rule.value));
+        case RuleKind.domain ||
+            RuleKind.full ||
+            RuleKind.keyword ||
+            RuleKind.regexp ||
+            RuleKind.app ||
+            RuleKind.process ||
+            RuleKind.ip:
+          break;
+      }
+    }
+
+    final geoip =
+        wantedIp.isEmpty
+            ? null
+            : await _storedInventoryForTags(
+              db,
+              GeoTagKind.ip,
+              group.geoipUrl,
+              wantedIp,
+            );
+    final geosite =
+        wantedSite.isEmpty
+            ? null
+            : await _storedInventoryForTags(
+              db,
+              GeoTagKind.site,
+              group.geositeUrl,
+              wantedSite,
+            );
     final verdicts = validateGeoRules(
       rules,
       geoipTags: geoip?.listed,
@@ -113,6 +153,9 @@ Future<void> recordGeoTagChecks(
       geositeHeldTags: geosite?.held,
     );
 
+    final toTrue = <int>[];
+    final toFalse = <int>[];
+    final toNull = <int>[];
     for (final rule in rules) {
       final recorded = switch (verdicts[rule.id]) {
         GeoRuleStatus.ok => true,
@@ -122,10 +165,30 @@ Future<void> recordGeoTagChecks(
         null => null,
       };
       if (recorded == rule.geoTagPresent) continue;
+      switch (recorded) {
+        case true:
+          toTrue.add(rule.id);
+        case false:
+          toFalse.add(rule.id);
+        case null:
+          toNull.add(rule.id);
+      }
+    }
 
-      await (db.update(db.rules)..where(
-        (r) => r.id.equals(rule.id),
-      )).write(RulesCompanion(geoTagPresent: Value(recorded)));
+    for (final (value, ids) in [
+      (true, toTrue),
+      (false, toFalse),
+      (null, toNull),
+    ]) {
+      for (var start = 0; start < ids.length; start += _maxInBatch) {
+        final chunk = ids.sublist(
+          start,
+          (start + _maxInBatch).clamp(0, ids.length),
+        );
+        await (db.update(db.rules)..where(
+          (r) => r.id.isIn(chunk),
+        )).write(RulesCompanion(geoTagPresent: Value(value)));
+      }
     }
   }
 }
@@ -147,13 +210,15 @@ GeoRuleStatus? recordedGeoStatus(RoutingRule rule) => switch (rule.kind) {
   RuleKind.ip => null,
 };
 
-/// The tags of [kind] stored for the source at [url], and the ones of them the
-/// held file carries, or null when the source has no row or no tags yet — the
-/// distinction the unknown state depends on.
-Future<({Set<String> listed, Set<String> held})?> _storedInventory(
+/// The matching tags of [kind] stored for the source at [url] among
+/// [wantedTags] (lower-cased), and the ones of them the held file carries, or
+/// null when the source has no row or no tags yet — the distinction the unknown
+/// state depends on.
+Future<({Set<String> listed, Set<String> held})?> _storedInventoryForTags(
   AppDatabase db,
   GeoTagKind kind,
   String? url,
+  Set<String> wantedTags,
 ) async {
   if (url == null) return null;
 
@@ -162,18 +227,41 @@ Future<({Set<String> listed, Set<String> held})?> _storedInventory(
         ..where((s) => s.url.equals(url))).getSingleOrNull();
   if (source == null) return null;
 
-  final tags =
-      await (db.select(db.geoTags)..where(
-        (t) => t.sourceId.equals(source.id) & t.kind.equalsValue(kind),
-      )).get();
-  if (tags.isEmpty) return null;
-  return (
-    listed: {for (final tag in tags) tag.tag},
-    held: {
-      for (final tag in tags)
-        if (tag.held) tag.tag,
-    },
-  );
+  final candidates = [
+    for (final tag in wantedTags) ...{tag, tag.toUpperCase()},
+  ];
+  final listed = <String>{};
+  final held = <String>{};
+  for (var start = 0; start < candidates.length; start += _maxInBatch) {
+    final chunk = candidates.sublist(
+      start,
+      (start + _maxInBatch).clamp(0, candidates.length),
+    );
+    final rows =
+        await (db.select(db.geoTags)..where(
+          (t) =>
+              t.sourceId.equals(source.id) &
+              t.kind.equalsValue(kind) &
+              t.tag.isIn(chunk),
+        )).get();
+    for (final row in rows) {
+      listed.add(row.tag);
+      if (row.held) held.add(row.tag);
+    }
+  }
+  if (listed.isNotEmpty) return (listed: listed, held: held);
+
+  final anyRow =
+      await (db.selectOnly(db.geoTags)
+            ..addColumns([const Constant(1)])
+            ..where(
+              db.geoTags.sourceId.equals(source.id) &
+                  db.geoTags.kind.equalsValue(kind),
+            )
+            ..limit(1))
+          .getSingleOrNull();
+  if (anyRow == null) return null;
+  return (listed: const <String>{}, held: const <String>{});
 }
 
 GeoRuleStatus _status(Set<String>? inventory, Set<String>? held, String tag) {

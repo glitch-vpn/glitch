@@ -30,6 +30,8 @@ class GeoTagSpec {
   final bool held;
 }
 
+const _maxInBatch = 400;
+
 class GeoRepository {
   GeoRepository(this._db);
 
@@ -126,10 +128,35 @@ class GeoRepository {
         sourceId,
         GeoSourcesCompanion(sha256: Value(sha256), bytes: Value(bytes)),
       );
-      for (final tag in await _tags(sourceId)) {
-        if (tag.held && !kept.contains(tag.tag.toLowerCase())) {
+      final keptLower = [for (final tag in kept) tag.toLowerCase()];
+      if (keptLower.isEmpty) {
+        await (_db.update(_db.geoTags)..where(
+          (t) => t.sourceId.equals(sourceId) & t.held.equals(true),
+        )).write(const GeoTagsCompanion(held: Value(false)));
+      } else if (keptLower.length <= _maxInBatch) {
+        await (_db.update(_db.geoTags)..where(
+          (t) =>
+              t.sourceId.equals(sourceId) &
+              t.held.equals(true) &
+              t.tag.lower().isNotIn(keptLower),
+        )).write(const GeoTagsCompanion(held: Value(false)));
+      } else {
+        final keptSet = keptLower.toSet();
+        final heldRows =
+            await (_db.select(_db.geoTags)..where(
+              (t) => t.sourceId.equals(sourceId) & t.held.equals(true),
+            )).get();
+        final dropIds = [
+          for (final tag in heldRows)
+            if (!keptSet.contains(tag.tag.toLowerCase())) tag.id,
+        ];
+        for (var start = 0; start < dropIds.length; start += _maxInBatch) {
+          final chunk = dropIds.sublist(
+            start,
+            (start + _maxInBatch).clamp(0, dropIds.length),
+          );
           await (_db.update(_db.geoTags)..where(
-            (t) => t.id.equals(tag.id),
+            (t) => t.id.isIn(chunk),
           )).write(const GeoTagsCompanion(held: Value(false)));
         }
       }
@@ -203,26 +230,67 @@ class GeoRepository {
   /// file lacks: what a download would add. A code the file never listed is not
   /// one, since no download gives it, nor is a listed one no engine reads
   /// (`isGeoCodeTag`), which no cut ever keeps.
-  Future<Set<String>> wantedButNotHeld(int sourceId, Set<String> wanted) =>
-      guardedRead(() async {
-        return {
-          for (final tag in await _tags(sourceId))
-            if (!tag.held &&
-                isGeoCodeTag(tag.tag) &&
-                wanted.contains(tag.tag.toLowerCase()))
-              tag.tag.toLowerCase(),
-        };
-      });
+  Future<Set<String>> wantedButNotHeld(
+    int sourceId,
+    Set<String> wanted, {
+    GeoTagKind? kind,
+  }) => guardedRead(() async {
+    final candidates = [
+      for (final tag in wanted)
+        if (isGeoCodeTag(tag)) ...{tag.toLowerCase(), tag.toUpperCase()},
+    ];
+    if (candidates.isEmpty) return const {};
+
+    final missing = <String>{};
+    for (var start = 0; start < candidates.length; start += _maxInBatch) {
+      final chunk = candidates.sublist(
+        start,
+        (start + _maxInBatch).clamp(0, candidates.length),
+      );
+      final rows =
+          await (_db.select(_db.geoTags)..where(
+            (t) =>
+                t.sourceId.equals(sourceId) &
+                (kind != null
+                    ? t.kind.equalsValue(kind)
+                    : t.kind.isInValues(GeoTagKind.values)) &
+                t.tag.isIn(chunk) &
+                t.held.equals(false),
+          )).get();
+      for (final row in rows) {
+        if (isGeoCodeTag(row.tag)) missing.add(row.tag.toLowerCase());
+      }
+    }
+    return missing;
+  });
 
   /// The codes the held file carries that none of [wanted] (lower-cased) reads.
-  Future<Set<String>> heldButNotWanted(int sourceId, Set<String> wanted) =>
-      guardedRead(() async {
-        return {
-          for (final tag in await _tags(sourceId))
-            if (tag.held && !wanted.contains(tag.tag.toLowerCase()))
-              tag.tag.toLowerCase(),
-        };
-      });
+  Future<Set<String>> heldButNotWanted(
+    int sourceId,
+    Set<String> wanted, {
+    GeoTagKind? kind,
+  }) => guardedRead(() async {
+    final wantedLower = {for (final tag in wanted) tag.toLowerCase()};
+    final wantedCandidates = [
+      for (final tag in wantedLower) ...{tag, tag.toUpperCase()},
+    ];
+    final rows =
+        await (_db.select(_db.geoTags)..where((t) {
+          final base =
+              t.sourceId.equals(sourceId) &
+              (kind != null ? t.kind.equalsValue(kind) : const Constant(true)) &
+              t.held.equals(true);
+          if (wantedCandidates.isNotEmpty &&
+              wantedCandidates.length <= _maxInBatch) {
+            return base & t.tag.isNotIn(wantedCandidates);
+          }
+          return base;
+        })).get();
+    return {
+      for (final tag in rows)
+        if (!wantedLower.contains(tag.tag.toLowerCase())) tag.tag.toLowerCase(),
+    };
+  });
 
   Future<bool> hasTag(int sourceId, GeoTagKind kind, String tag) => guardedRead(
     () async =>
