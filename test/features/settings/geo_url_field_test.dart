@@ -10,7 +10,9 @@ import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/data/db/tables.dart' show GeoTagKind;
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/presentation/geo_settings_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -30,6 +32,7 @@ GeoSourceView _view(String url, {bool builtIn = false}) => GeoSourceView(
 );
 
 /// Records the addresses the cards write instead of opening the store.
+/// [refreshes] records a geo-file refresh that got past the kill switch.
 class _RecordingGeoSettings extends GeoSettingsController {
   _RecordingGeoSettings(this.written, this.refreshes);
 
@@ -38,7 +41,10 @@ class _RecordingGeoSettings extends GeoSettingsController {
 
   @override
   Future<Result<void, KillSwitchHolding>> refresh(GeoTagKind kind) async {
-    if (refreshes != null) return const Err(KillSwitchHolding());
+    if (ref.read(windowsKillSwitchHoldsProvider)) {
+      return const Err(KillSwitchHolding());
+    }
+    refreshes?.add(kind);
     return const Ok(null);
   }
 
@@ -73,7 +79,8 @@ void main() {
   Future<List<(GeoTagKind, String)>> pump(
     WidgetTester tester, {
     String? geoipUrl = _geoipUrl,
-    List<GeoTagKind>? blockedRefreshes,
+    List<GeoTagKind>? refreshes,
+    bool killSwitchHolds = false,
   }) async {
     final written = <(GeoTagKind, String)>[];
     await pumpScreen(
@@ -87,12 +94,19 @@ void main() {
           editable: true,
         ),
       ),
-      mode:
-          blockedRefreshes == null ? ShellMode.mobile : ShellMode.desktopSimple,
+      mode: killSwitchHolds ? ShellMode.desktopSimple : ShellMode.mobile,
       overrides: [
         geoSettingsControllerProvider.overrideWith2(
-          (_) => _RecordingGeoSettings(written, blockedRefreshes),
+          (_) => _RecordingGeoSettings(written, refreshes),
         ),
+        if (killSwitchHolds) ...[
+          windowsKillSwitchProvider.overrideWithValue(
+            const WindowsKillSwitchState(on: true, reported: true),
+          ),
+          connectionPhaseProvider.overrideWithValue(
+            ConnectionPhase.disconnected,
+          ),
+        ],
       ],
       // Riverpod reschedules the async controller's rebuild on a ticker, and
       // the focused field's caret blinks for ever.
@@ -107,7 +121,7 @@ void main() {
     'a held kill switch warns without refreshing a geo file',
     (tester) async {
       final refreshes = <GeoTagKind>[];
-      await pump(tester, blockedRefreshes: refreshes);
+      await pump(tester, refreshes: refreshes, killSwitchHolds: true);
       final context = tester.element(find.byType(GeoSettingsSection));
       await tester.tap(find.byIcon(context.tokens.icons.refresh).first);
       await pumpFrames(tester);
