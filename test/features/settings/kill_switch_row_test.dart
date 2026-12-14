@@ -2,13 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/features/settings/presentation/kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/app_lifecycle.dart';
 import '../../support/fake_system_kill_switch.dart';
 import '../../support/pump_screen.dart';
 
@@ -61,8 +61,8 @@ void main() {
     final system = await pumpRow(tester, false);
 
     system.on = true;
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    goToBackground(tester);
+    returnFromBackground(tester);
     await tester.pump();
 
     expect(find.text(_labels.on), findsOneWidget);
