@@ -94,6 +94,35 @@ void main() {
   });
 
   group('mihomoPoolNames', () {
+    test('keeps the core order when numbered remarks occupy suffixes', () {
+      final remarks = [
+        'Twin (2)',
+        for (var index = 0; index < 800; index++) ...[
+          if (index % 3 == 0) 'Twin (${index + 5})',
+          if (index % 5 == 0) 'Twin (2)',
+          'Twin',
+        ],
+      ];
+      final taken = <String>{};
+      final expected = <String>[];
+      for (final remark in remarks) {
+        var candidate = remark;
+        for (var counter = 2; taken.contains(candidate); counter++) {
+          candidate = '$remark ($counter)';
+        }
+        taken.add(candidate);
+        expected.add(candidate);
+      }
+
+      final links = [
+        for (final (index, remark) in remarks.indexed)
+          _link(
+            'vless://u@$index.example.com:443#${Uri.encodeComponent(remark)}',
+          ),
+      ];
+      expect(mihomoPoolNames(links).toList(), expected);
+    });
+
     test('names the pool as the core does, with a counter on a repeat', () {
       final names = mihomoPoolNames([
         _link('vless://u@a.example.com:443#Twin'),

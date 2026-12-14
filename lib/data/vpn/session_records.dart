@@ -193,6 +193,7 @@ typedef _PoolName = ({String name, bool fromRemark});
 /// [fromRemark] is false for a `proxy-N` the core made up.
 List<_PoolName> _corePoolNames(Iterable<ProxyLink> links) {
   final taken = {..._reservedProxyNames};
+  final nextCounter = <String, int>{};
   final names = <_PoolName>[];
   var index = 0;
   for (final link in links) {
@@ -201,8 +202,12 @@ List<_PoolName> _corePoolNames(Iterable<ProxyLink> links) {
     final remark = _coreRemark(link.rawLink);
     final base = remark.isEmpty ? 'proxy-$position' : remark;
     var candidate = base;
-    for (var counter = 2; taken.contains(candidate); counter++) {
-      candidate = '$base ($counter)';
+    if (taken.contains(base)) {
+      var counter = nextCounter[base] ?? 2;
+      do {
+        candidate = '$base (${counter++})';
+      } while (taken.contains(candidate));
+      nextCounter[base] = counter;
     }
     taken.add(candidate);
     names.add((name: candidate, fromRemark: remark.isNotEmpty));
