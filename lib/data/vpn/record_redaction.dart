@@ -218,6 +218,132 @@ final _longToken = RegExp(r'(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_=-]{32,}');
 
 final _nameCharacter = RegExp(r'[A-Za-z0-9_-]');
 
+/// A host-shaped token for O(1) lookup in the stored host set: ASCII labels
+/// separated by dots, matching the original boundary rules (not preceded by
+/// `[A-Za-z0-9_-]`, not followed by `[A-Za-z0-9_-]` or `\.[A-Za-z0-9]`).
+final _hostToken = RegExp(r'[A-Za-z0-9_-]+(?:\.[A-Za-z0-9][A-Za-z0-9_-]*)*');
+final _plainHost = RegExp(r'^[a-z0-9_-]+(?:\.[a-z0-9][a-z0-9_-]*)*$');
+
+bool _isAsciiAlnum(int unit) =>
+    (unit >= 0x30 && unit <= 0x39) ||
+    (unit >= 0x41 && unit <= 0x5A) ||
+    (unit >= 0x61 && unit <= 0x7A);
+
+bool _isHostWordChar(int unit) =>
+    _isAsciiAlnum(unit) || unit == 0x5F || unit == 0x2D;
+
+int _lowerAscii(int unit) => unit >= 0x41 && unit <= 0x5A ? unit + 0x20 : unit;
+
+/// Prefix trie over UTF-16 code units for matching thousands of arbitrary names
+/// in O(text length) with leftmost, longest-match-first semantics.
+class _NameTrie {
+  _NameTrie(Set<String> names, {this.caseSensitive = true}) {
+    for (final name in names) {
+      if (name.isEmpty) continue;
+      final first = _unit(name.codeUnitAt(0));
+      var node =
+          first < 128
+              ? (_asciiRoot[first] ??= _TrieNode())
+              : ((_nonAsciiRoot ??= <int, _TrieNode>{})[first] ??= _TrieNode());
+      for (var i = 1; i < name.length; i++) {
+        final unit = _unit(name.codeUnitAt(i));
+        node = (node.children ??= <int, _TrieNode>{})[unit] ??= _TrieNode();
+      }
+      node.isTerminal = true;
+    }
+  }
+
+  final bool caseSensitive;
+  final List<_TrieNode?> _asciiRoot = List<_TrieNode?>.filled(128, null);
+  Map<int, _TrieNode>? _nonAsciiRoot;
+
+  int _unit(int codeUnit) => caseSensitive ? codeUnit : _lowerAscii(codeUnit);
+
+  /// Replaces every leftmost, longest match bounded by [isBoundaryBefore] and
+  /// [isBoundaryAfter] with [replacement]. Returns [input] unchanged when
+  /// nothing matches.
+  String replaceAll(
+    String input,
+    String replacement, {
+    required bool Function(String text, int start) isBoundaryBefore,
+    required bool Function(String text, int end) isBoundaryAfter,
+  }) {
+    final length = input.length;
+    StringBuffer? out;
+    var lastCopied = 0;
+    var i = 0;
+
+    while (i < length) {
+      if (!isBoundaryBefore(input, i)) {
+        i++;
+        continue;
+      }
+      final first = _unit(input.codeUnitAt(i));
+      var node = first < 128 ? _asciiRoot[first] : _nonAsciiRoot?[first];
+      if (node == null) {
+        i++;
+        continue;
+      }
+
+      var bestEnd = -1;
+      if (node.isTerminal && isBoundaryAfter(input, i + 1)) {
+        bestEnd = i + 1;
+      }
+      var j = i + 1;
+      while (j < length) {
+        final children = node!.children;
+        if (children == null) break;
+        node = children[_unit(input.codeUnitAt(j))];
+        if (node == null) break;
+        j++;
+        if (node.isTerminal && isBoundaryAfter(input, j)) {
+          bestEnd = j;
+        }
+      }
+
+      if (bestEnd != -1) {
+        out ??= StringBuffer();
+        out.write(input.substring(lastCopied, i));
+        out.write(replacement);
+        lastCopied = bestEnd;
+        i = bestEnd;
+      } else {
+        i++;
+      }
+    }
+
+    if (out == null) return input;
+    out.write(input.substring(lastCopied));
+    return out.toString();
+  }
+}
+
+class _TrieNode {
+  bool isTerminal = false;
+  Map<int, _TrieNode>? children;
+}
+
+bool _proxyBoundaryBefore(String text, int start) =>
+    start == 0 || !_isAsciiAlnum(text.codeUnitAt(start - 1));
+
+bool _proxyBoundaryAfter(String text, int end) =>
+    end == text.length || !_isAsciiAlnum(text.codeUnitAt(end));
+
+bool _hostBoundaryBefore(String text, int start) =>
+    start == 0 || !_isHostWordChar(text.codeUnitAt(start - 1));
+
+bool _hostBoundaryAfter(String text, int end) {
+  if (end == text.length) return true;
+  final next = text.codeUnitAt(end);
+  if (_isHostWordChar(next)) return false;
+  if (next == 0x2E &&
+      end + 1 < text.length &&
+      _isAsciiAlnum(text.codeUnitAt(end + 1))) {
+    return false;
+  }
+  return true;
+}
+
 /// Drops what follows a word in square brackets, nested brackets included:
 /// mihomo writes `GROUP[leaf]`, and a leaf is the name of a server.
 String _dropBracketedNames(String value) {
@@ -249,27 +375,95 @@ String _dropBracketedNames(String value) {
 /// way: a screen draws the core's own records, and only what this makes is
 /// shared or copied.
 class RecordRedactor {
-  RecordRedactor({
+  factory RecordRedactor({
     required Set<String> serverHosts,
     required Set<String> subscriptionHosts,
     required Set<String> proxyNames,
     required Set<String> poolProxyNames,
-  }) : _storedHosts = _storedHostPattern({
-         ...serverHosts,
-         ...subscriptionHosts,
-       }),
-       _poolProxyNames = poolProxyNames,
-       _proxyNamePattern = _proxyNamePatternOf(proxyNames);
+  }) {
+    final plainHosts = <String>{};
+    final ipv6Hosts = <String>{};
+    final otherHosts = <String>{};
+    var minHostLength = 0;
 
-  final RegExp? _storedHosts;
+    for (final raw in [...serverHosts, ...subscriptionHosts]) {
+      var host = raw.trim().toLowerCase();
+      if (host.startsWith('[') && host.endsWith(']')) {
+        host = host.substring(1, host.length - 1);
+      }
+      if (host.isEmpty) continue;
+      if (_plainHost.hasMatch(host)) {
+        plainHosts.add(host);
+        if (minHostLength == 0 || host.length < minHostLength) {
+          minHostLength = host.length;
+        }
+      } else if (host.contains(':')) {
+        ipv6Hosts.add(host);
+      } else {
+        otherHosts.add(host);
+      }
+    }
+
+    final cleanProxyNames = {
+      for (final name in proxyNames)
+        if (name.isNotEmpty) name,
+    };
+
+    return RecordRedactor._(
+      storedHosts: plainHosts,
+      minHostLength: minHostLength,
+      storedIpv6Hosts: ipv6Hosts,
+      storedOtherHosts: otherHosts,
+      proxyNames: cleanProxyNames,
+      poolProxyNames: Set<String>.of(poolProxyNames),
+    );
+  }
+
+  RecordRedactor._({
+    required Set<String> storedHosts,
+    required int minHostLength,
+    required Set<String> storedIpv6Hosts,
+    required Set<String> storedOtherHosts,
+    required Set<String> proxyNames,
+    required Set<String> poolProxyNames,
+  }) : _storedHosts = storedHosts,
+       _minHostLength = minHostLength,
+       _storedIpv6Hosts = storedIpv6Hosts,
+       _storedOtherHosts = storedOtherHosts,
+       _proxyNames = proxyNames,
+       _poolProxyNames = poolProxyNames;
+
+  final Set<String> _storedHosts;
+  final int _minHostLength;
+  final Set<String> _storedIpv6Hosts;
+  final Set<String> _storedOtherHosts;
+
+  /// Every name a stored link's proxy may carry (`mihomoProxyNames`): the
+  /// remarks of the links, which name servers and never leave, cut from text.
+  final Set<String> _proxyNames;
 
   /// What mihomo calls the live session's own pool (`VpnService.sessionPoolNames`),
   /// which decides whether an outbound reads as the pool.
   final Set<String> _poolProxyNames;
 
-  /// Every name a stored link's proxy may carry (`mihomoProxyNames`): the
-  /// remarks of the links, which name servers and never leave, cut from text.
-  final RegExp? _proxyNamePattern;
+  late final _NameTrie? _proxyTrie =
+      _proxyNames.isEmpty ? null : _NameTrie(_proxyNames);
+
+  late final _NameTrie? _otherHostTrie =
+      _storedOtherHosts.isEmpty
+          ? null
+          : _NameTrie(_storedOtherHosts, caseSensitive: false);
+
+  /// A copy carrying only the plain sets so a worker isolate does not pay to
+  /// copy built tries across the isolate boundary.
+  RecordRedactor detached() => RecordRedactor._(
+    storedHosts: _storedHosts,
+    minHostLength: _minHostLength,
+    storedIpv6Hosts: _storedIpv6Hosts,
+    storedOtherHosts: _storedOtherHosts,
+    proxyNames: _proxyNames,
+    poolProxyNames: _poolProxyNames,
+  );
 
   /// A log line as it may leave the device. [hideAppNames] false lets the
   /// process or package behind a line leave as the screen shows it; every
@@ -341,8 +535,16 @@ class RecordRedactor {
   /// Free text from the core: a log message, a refusal's reason. App and
   /// process names are masked unless [hideAppNames] is false.
   RedactedText text(String raw, {bool hideAppNames = true}) {
-    final named = _proxyNamePattern;
-    var out = named == null ? raw : raw.replaceAll(named, _proxyMark);
+    final proxyTrie = _proxyTrie;
+    var out =
+        proxyTrie == null
+            ? raw
+            : proxyTrie.replaceAll(
+              raw,
+              _proxyMark,
+              isBoundaryBefore: _proxyBoundaryBefore,
+              isBoundaryAfter: _proxyBoundaryAfter,
+            );
     out = _dropBracketedNames(out);
     out = out.replaceAllMapped(_url, (m) => _urlHead(m[0]!));
     out = _hideStoredHosts(out);
@@ -375,8 +577,57 @@ class RecordRedactor {
       .replaceAllMapped(_appField, (m) => '${m[1]}<app>');
 
   String _hideStoredHosts(String value) {
-    final pattern = _storedHosts;
-    return pattern == null ? value : value.replaceAll(pattern, _serverMark);
+    var out = value;
+    if (_storedHosts.isNotEmpty) {
+      out = out.replaceAllMapped(_hostToken, (match) {
+        final token = match[0]!;
+        if (token.length < _minHostLength) return token;
+        final lower = token.toLowerCase();
+        if (_storedHosts.contains(lower)) return _serverMark;
+        var dot = lower.indexOf('.');
+        while (dot >= 0) {
+          final start = dot + 1;
+          if (lower.length - start < _minHostLength) break;
+          if (_storedHosts.contains(lower.substring(start))) {
+            return '${token.substring(0, start)}$_serverMark';
+          }
+          dot = lower.indexOf('.', start);
+        }
+        return token;
+      });
+    }
+    if (_storedIpv6Hosts.isNotEmpty) {
+      out = out.replaceAllMapped(_ipv6, (match) {
+        final found = match[0]!;
+        final lead =
+            found.startsWith(':') && !found.startsWith('::') ? ':' : '';
+        final trail = found.endsWith(':') && !found.endsWith('::') ? ':' : '';
+        final start = match.start + lead.length;
+        final end = match.end - trail.length;
+        if (start >= end) return found;
+        if (!_hostBoundaryBefore(out, start) || !_hostBoundaryAfter(out, end)) {
+          return found;
+        }
+        final address = found.substring(
+          lead.length,
+          found.length - trail.length,
+        );
+        if (_storedIpv6Hosts.contains(address.toLowerCase())) {
+          return '$lead$_serverMark$trail';
+        }
+        return found;
+      });
+    }
+    final otherHostTrie = _otherHostTrie;
+    if (otherHostTrie != null) {
+      out = otherHostTrie.replaceAll(
+        out,
+        _serverMark,
+        isBoundaryBefore: _hostBoundaryBefore,
+        isBoundaryAfter: _hostBoundaryAfter,
+      );
+    }
+    return out;
   }
 
   /// Only a tag the core spells itself goes out; anything else is a name.
@@ -395,16 +646,6 @@ class RecordRedactor {
   };
 }
 
-RegExp? _proxyNamePatternOf(Set<String> names) {
-  final sorted =
-      names.where((name) => name.isNotEmpty).toList()
-        ..sort((a, b) => b.length.compareTo(a.length));
-  if (sorted.isEmpty) return null;
-  return RegExp(
-    '(?<![A-Za-z0-9])(?:${sorted.map(RegExp.escape).join('|')})(?![A-Za-z0-9])',
-  );
-}
-
 /// A URL keeps its scheme, host and port: userinfo, path, query and fragment
 /// are where a link carries its credentials and names. Userinfo runs to the
 /// last `@`, as the core's own scrubbing reads it, and a share link is dropped
@@ -420,27 +661,6 @@ String _urlHead(String url) {
     if (at >= 0 && at < end) end = at;
   }
   return '${url.substring(0, scheme + 3)}${authority.substring(0, end)}';
-}
-
-RegExp? _storedHostPattern(Set<String> hosts) {
-  final names =
-      hosts
-          .map((host) => host.trim().toLowerCase())
-          .map(
-            (host) =>
-                host.startsWith('[') && host.endsWith(']')
-                    ? host.substring(1, host.length - 1)
-                    : host,
-          )
-          .where((host) => host.isNotEmpty)
-          .toSet()
-          .toList()
-        ..sort((a, b) => b.length.compareTo(a.length));
-  if (names.isEmpty) return null;
-  return RegExp(
-    '(?<![A-Za-z0-9_-])(?:${names.map(RegExp.escape).join('|')})(?![A-Za-z0-9_-]|\\.[A-Za-z0-9])',
-    caseSensitive: false,
-  );
 }
 
 /// The lines as plain text, one per line, oldest first as given.
