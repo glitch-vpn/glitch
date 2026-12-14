@@ -97,10 +97,14 @@ GlitchVpnCore start= auto depend= BFE`, and logs each result. The service's own 
 only after a start with that type, and the kill switch's boot-time filters are handed over from BFE.
 The Start menu item that turns the kill switch off runs `glitch_vpn_core_service.exe repair` as
 administrator. Its name in each installer language is the `KillSwitchOffItem` message.
-The uninstaller runs `glitch_vpn_core_service.exe repair` before it stops and deletes the
-service, so the kill switch's persistent and boot-time filters do not outlive it. The result is
-logged, and a failing repair does not stop the uninstall. It then deletes the home and
-`HKLM\SOFTWARE\glitch_vpn_core`, where the service publishes its pipe names.
+The uninstaller runs `glitch_vpn_core_service.exe repair` while the service binary is still
+there, so the kill switch's persistent and boot-time filters do not outlive it. The result is
+logged, and a failing repair does not stop the uninstall. It then ends the app's processes
+by the path they run from: a close request only hides the window to the tray, and the
+process would keep its files. It removes the current user's Run entry, both names the app
+writes (`Glitch` for a release build, `GlitchDebug` for a debug build), then stops and
+deletes the service, the home and `HKLM\SOFTWARE\glitch_vpn_core`, where the service
+publishes its pipe names.
 An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll` and
 `glitch_vpn_core_plugin.dll`.
 
