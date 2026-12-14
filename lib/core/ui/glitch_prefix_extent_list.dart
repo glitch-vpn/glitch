@@ -81,6 +81,17 @@ class _RenderPrefixExtentList extends RenderSliverVariedExtentList {
     double itemExtent,
   ) => _offsets.last;
 
+  /// The total is known, so a layout never extrapolates it from the children
+  /// it holds.
+  @override
+  double estimateMaxScrollOffset(
+    SliverConstraints constraints, {
+    int? firstIndex,
+    int? lastIndex,
+    double? leadingScrollOffset,
+    double? trailingScrollOffset,
+  }) => _offsets.last;
+
   /// The child whose end is the first at or past [scrollOffset].
   int _indexAt(double scrollOffset) {
     if (scrollOffset == 0.0) return 0;
