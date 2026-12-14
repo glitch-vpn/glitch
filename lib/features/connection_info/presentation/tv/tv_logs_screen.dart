@@ -36,8 +36,6 @@ class _TvLogsScreen extends ConsumerStatefulWidget {
 }
 
 class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
-  static const _levels = LogLevelChoice.values;
-
   final _walk = TvLazyWalk();
 
   @override
@@ -67,23 +65,16 @@ class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final fade = TvLayout.moreBelowFade * metrics.scale;
-    final state = ref.watch(logsControllerProvider);
-    final controller = ref.read(logsControllerProvider.notifier);
-    final keys = tvIdentityKeys(state.visible);
-    _walk.update(keys);
+    final metrics = context.tokens.metrics;
 
     return TvScreen(
       backLabel: context.t.navigation.info,
       title: context.t.logs.title,
       main: false,
       actions: [
-        tvSendAction(
-          context,
-          onSelect:
-              state.visible.isEmpty ? null : () => _send(context, controller),
+        _TvLogsSend(
+          onSend:
+              () => _send(context, ref.read(logsControllerProvider.notifier)),
         ),
       ],
       child: TvFocusRoom.fading(
@@ -93,65 +84,108 @@ class _TvLogsScreenState extends ConsumerState<_TvLogsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: metrics.spacingSm,
             children: [
-              Row(
-                spacing: metrics.spacingSm,
-                children: [
-                  Text(
-                    context.t.logs.level,
-                    maxLines: 1,
-                    style: tokens.typography.label.copyWith(
-                      color: tokens.colors.mutedFg,
-                    ),
-                  ),
-                  TvFocusBox(
-                    label: context.t.logs.level,
-                    radius: metrics.roundControl,
-                    autofocus: true,
-                    onKeyEvent:
-                        (event) => tvStepThrough(
-                          event,
-                          current: _levels.indexOf(state.level),
-                          count: _levels.length,
-                          onStep: (next) => controller.setLevel(_levels[next]),
-                        ),
-                    builder:
-                        (context, focused) => IgnorePointer(
-                          child: LogLevelSegmented(
-                            selected: state.level,
-                            onSelected: (_) {},
-                          ),
-                        ),
-                  ),
-                ],
-              ),
+              const _TvLogsLevel(),
               const LogsTableHead(withComponent: false),
-              Expanded(
-                child: TvLazyAnchor(
-                  walk: _walk,
-                  child: FollowingList(
-                    items: state.visible,
-                    rowHeight: LogRow.height,
-                    rowText: LogRow.rowText(context),
-                    bottomInset: fade,
-                    rowBuilder:
-                        (context, index, line) => TvLazyRow(
-                          walk: _walk,
-                          itemKey: keys[index],
-                          radius: metrics.roundCard,
-                          clearBelow: fade,
-                          builder:
-                              (context, focused) => LogRow(
-                                line: line,
-                                lifted: focused,
-                                withComponent: false,
-                              ),
-                        ),
-                  ),
-                ),
-              ),
+              Expanded(child: _TvLogsRows(walk: _walk)),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Send reads whether any row is shown. A new line does not rebuild it.
+class _TvLogsSend extends ConsumerWidget {
+  const _TvLogsSend({required this.onSend});
+
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final empty = ref.watch(
+      logsControllerProvider.select((state) => state.visible.isEmpty),
+    );
+    return tvSendAction(context, onSelect: empty ? null : onSend);
+  }
+}
+
+/// The level. A new line does not rebuild it.
+class _TvLogsLevel extends ConsumerWidget {
+  const _TvLogsLevel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final level = ref.watch(
+      logsControllerProvider.select((state) => state.level),
+    );
+    final controller = ref.read(logsControllerProvider.notifier);
+    const levels = LogLevelChoice.values;
+
+    return Row(
+      spacing: metrics.spacingSm,
+      children: [
+        Text(
+          context.t.logs.level,
+          maxLines: 1,
+          style: tokens.typography.label.copyWith(color: tokens.colors.mutedFg),
+        ),
+        TvFocusBox(
+          label: context.t.logs.level,
+          radius: metrics.roundControl,
+          autofocus: true,
+          onKeyEvent:
+              (event) => tvStepThrough(
+                event,
+                current: levels.indexOf(level),
+                count: levels.length,
+                onStep: (next) => controller.setLevel(levels[next]),
+              ),
+          builder:
+              (context, focused) => IgnorePointer(
+                child: LogLevelSegmented(selected: level, onSelected: (_) {}),
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The rows. One read of the visible lines per build, for the keys and the list.
+class _TvLogsRows extends ConsumerWidget {
+  const _TvLogsRows({required this.walk});
+
+  final TvLazyWalk walk;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metrics = context.tokens.metrics;
+    final fade = TvLayout.moreBelowFade * metrics.scale;
+    final lines = ref.watch(
+      logsControllerProvider.select((state) => state.visible),
+    );
+    final keys = tvIdentityKeys(lines);
+    walk.update(keys);
+
+    return TvLazyAnchor(
+      walk: walk,
+      child: FollowingList(
+        items: lines,
+        rowHeight: LogRow.height,
+        rowText: LogRow.rowText(context),
+        bottomInset: fade,
+        rowBuilder:
+            (context, index, line) => TvLazyRow(
+              walk: walk,
+              itemKey: keys[index],
+              radius: metrics.roundCard,
+              clearBelow: fade,
+              builder:
+                  (context, focused) =>
+                      LogRow(line: line, lifted: focused, withComponent: false),
+            ),
       ),
     );
   }
