@@ -53,3 +53,15 @@ first.
   Weighed: right; the frames now draw what q160 decided and the code already builds, so the pages stop contradicting
   the goldens, and each permission has one place, where the user looks when autostart fails. What it changes: the
   three goldens follow the frames, and nothing else in the code.
+
+## Done
+
+Pull request #19, rebased onto `main` on 14 Dec 2026 and built against the VPN core plugin's v0.2.49, released with
+B-0187's batch after that card's walk (q182). Walked on the Redmi over six rounds before the rebase. The exception a
+route over Home throws when it pops is filed as B-0711.
+
+## Cost
+
+The build and its six rounds ran in the 9–10 Dec 2026 coordinating session; their costs were not recorded on the card.
+14 Dec 2026: the rebase onto `main` and the plugin's pin by the coordinator; one fix round for two tests in agy
+(`gemini-4-neon-medium`): about 183k tokens, 15 minutes, no blocking finding.
