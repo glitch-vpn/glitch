@@ -202,6 +202,44 @@ void main() {
       expect(gutter.style!.fontSize, 12);
       expect(gutter.textAlign, TextAlign.right);
     });
+    testWidgets('pastes 1 MB without laying out a gutter', (tester) async {
+      const line =
+          'vless://00000000-0000-4000-8000-000000000000@node.example.invalid:443'
+          '?security=tls#Node\n';
+      final bigList = line * 12000;
+      expect(bigList.length, greaterThan(1024 * 1024));
+
+      final controller = await pumpEditor(tester, '');
+
+      controller.text = bigList;
+      await tester.pump();
+      controller.text = '${bigList}a';
+      await tester.pump();
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && (widget.data ?? '').startsWith('1\n'),
+        ),
+        findsNothing,
+      );
+      expect(controller.text.length, bigList.length + 1);
+    });
+
+    testWidgets('stops the gutter above 64 KB even below 2000 lines', (
+      tester,
+    ) async {
+      final overBytes = List.filled(100, 'a' * 700).join('\n');
+      expect(overBytes.length, greaterThan(maximumHighlightedLength));
+
+      await pumpEditor(tester, overBytes);
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && (widget.data ?? '').startsWith('1\n'),
+        ),
+        findsNothing,
+      );
+    });
   });
 
   group('the colours', () {
@@ -243,15 +281,17 @@ void main() {
       expect(hasColouredRuns(tester), isFalse);
     });
 
-    testWidgets('stop above 2000 lines, and the numbers stay', (tester) async {
+    testWidgets('stop above 2000 lines, and the gutter stops with them', (
+      tester,
+    ) async {
       final text = '[Interface]\n${'A = 1\n' * 2000}A = 1';
       await pumpEditor(tester, text);
       expect(hasColouredRuns(tester), isFalse);
       expect(
         find.byWidgetPredicate(
-          (widget) => widget is Text && (widget.data ?? '').endsWith('\n2002'),
+          (widget) => widget is Text && (widget.data ?? '').startsWith('1\n'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
     });
 

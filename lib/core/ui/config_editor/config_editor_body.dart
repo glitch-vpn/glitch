@@ -165,6 +165,12 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
   List<(int, int)> _bounds = const [];
   List<ConfigSyntaxSpan> _spans = const [];
 
+  String? _wrappedText;
+  double? _wrappedWidth;
+  TextStyle? _wrappedStyle;
+  TextScaler? _wrappedScaler;
+  List<int> _wrappedCounts = const [];
+
   @override
   void initState() {
     super.initState();
@@ -209,6 +215,41 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
             : highlightConfig(text);
   }
 
+  void _clearAnalysis() {
+    if (_analyzedText == null && _wrappedText == null) return;
+    _analyzedText = null;
+    _folded.clear();
+    _ranges = const {};
+    _bounds = const [];
+    _spans = const [];
+    _wrappedText = null;
+    _wrappedCounts = const [];
+  }
+
+  List<int> _countsFor({
+    required String text,
+    required TextStyle style,
+    required double width,
+    required TextScaler textScaler,
+  }) {
+    if (_wrappedText == text &&
+        _wrappedWidth == width &&
+        _wrappedStyle == style &&
+        _wrappedScaler == textScaler) {
+      return _wrappedCounts;
+    }
+    _wrappedText = text;
+    _wrappedWidth = width;
+    _wrappedStyle = style;
+    _wrappedScaler = textScaler;
+    return _wrappedCounts = wrappedLineCounts(
+      text: text,
+      style: style,
+      width: width,
+      textScaler: textScaler,
+    );
+  }
+
   void _toggle(int line) {
     if (widget.focusNode.hasFocus) widget.focusNode.unfocus();
     setState(() {
@@ -246,7 +287,10 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
           listenable: widget.controller,
           builder: (context, _) {
             final text = widget.controller.text;
-            if (!text.contains('\n')) return widget.editor;
+            if (!text.contains('\n') || !isHighlightable(text)) {
+              _clearAnalysis();
+              return widget.editor;
+            }
             _analyze(text);
 
             final foldable = _ranges.isNotEmpty;
@@ -291,7 +335,7 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
                     )
                     : null;
 
-            final counts = wrappedLineCounts(
+            final counts = _countsFor(
               text: folded?.plainText ?? text,
               style: widget.textStyle,
               // The editable keeps the caret's width and one logical pixel
