@@ -2,11 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import 'glitch_lazy_row_reveal.dart';
+import 'keyboard_focus.dart';
 
 /// A sliver list whose rows build as they scroll into view.
 ///
@@ -19,14 +23,27 @@ class GlitchLazySliver extends StatefulWidget {
     required this.itemCount,
     required this.itemBuilder,
     required this.gap,
+    this.itemExtent,
+    this.itemExtentAt,
     this.itemKey,
     this.wrapsBeforeRows = true,
     super.key,
-  });
+  }) : assert(
+         itemExtent == null || itemExtentAt == null,
+         'Give one extent for every row, or an extent per row',
+       );
 
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final double gap;
+
+  /// The extent of every row, known before the row is built. A jump then
+  /// lays out the rows in view.
+  final double? itemExtent;
+
+  /// The extent of the row at an index, when the rows differ and each extent
+  /// is known before the row is built.
+  final double Function(int index)? itemExtentAt;
 
   /// The key of the row at [index], when the row carries one. A reorder finds
   /// the row by it, so the row's state stays with its item.
@@ -47,17 +64,32 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   final _slots = <int, BuildContext>{};
   final _reveal = GlitchLazyRowReveal();
 
+  /// Where each row key sits, built once for the rows this build was given.
+  Map<LocalKey, int> _indexByKey = const {};
+
+  /// A pointer took the focus while a reveal was in flight. The reveal and
+  /// the key's trailing refocus both leave that focus where the pointer put it.
+  bool _pointerTookFocus = false;
+
   @override
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onHardwareKey);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onHardwareKey);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     _reveal.cancel();
     super.dispose();
+  }
+
+  void _onPointer(PointerEvent event) {
+    if (event is! PointerDownEvent) return;
+    _pointerTookFocus = true;
+    _reveal.cancel();
   }
 
   void _note(int index, BuildContext slot, bool present) {
@@ -82,6 +114,12 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     if (!forward && !backward) return false;
     // A caret moves with the arrows: a rename in a row keeps them.
     if (!tab && _inTextField(focusContext)) return false;
+    // The key belongs to the list whose row holds it. A neighbour, or a list
+    // nested in this one's row, handles its own.
+    if (_inAnotherList(focusContext)) return false;
+    // A navigation key starts its own move. A pointer that holds the focus
+    // does not stop this key from taking it.
+    _pointerTookFocus = false;
 
     final index = _indexOf(focusContext);
     if (index == null) {
@@ -218,7 +256,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
         // Traversal of this same key runs after the handler and can land on a
         // built row. Put the focus back on the row this move asked for.
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || node.context == null) return;
+          if (!mounted || node.context == null || _pointerTookFocus) return;
           final current = FocusManager.instance.primaryFocus;
           if (current == null || current == node) return;
           if (!_moveContinues(origin)) return;
@@ -241,6 +279,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   /// on [origin], or traversal of this key or the scroll that unmounted
   /// [origin] took it elsewhere. The search taking the caret is a new move.
   bool _moveContinues(FocusNode origin) {
+    if (_pointerTookFocus) return false;
     final current = FocusManager.instance.primaryFocus;
     if (current == origin) return true;
     final currentContext = current?.context;
@@ -308,15 +347,27 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     return nodeContext != null && _indexOf(nodeContext) != null;
   }
 
+  /// The nearest row slot belongs to another list: this key is not ours.
+  bool _inAnotherList(BuildContext focusContext) {
+    var another = false;
+    focusContext.visitAncestorElements((element) {
+      final widget = element.widget;
+      if (widget is _LazySlot) {
+        another = widget.owner != this;
+        return false;
+      }
+      return true;
+    });
+    return another;
+  }
+
   int? _indexOf(BuildContext context) {
     int? index;
     context.visitAncestorElements((element) {
       final widget = element.widget;
-      if (widget is _LazySlot && widget.owner == this) {
-        index = widget.index;
-        return false;
-      }
-      return true;
+      if (widget is! _LazySlot) return true;
+      if (widget.owner == this) index = widget.index;
+      return false;
     });
     return index;
   }
@@ -334,23 +385,29 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   int? _itemIndexOf(Key key) {
     final itemKey = widget.itemKey;
     if (itemKey == null) return key is _SlotIndex ? key.index : null;
-    for (var index = 0; index < widget.itemCount; index++) {
-      if ((itemKey(index) ?? _SlotIndex(index)) == key) return index;
+    if (key is! LocalKey) return null;
+    return _indexByKey[key];
+  }
+
+  void _indexKeys() {
+    final itemKey = widget.itemKey;
+    if (itemKey == null) {
+      _indexByKey = const {};
+      return;
     }
-    return null;
+    final next = <LocalKey, int>{};
+    for (var index = 0; index < widget.itemCount; index++) {
+      final key = itemKey(index);
+      if (key != null) next[key] = index;
+    }
+    _indexByKey = next;
   }
 
   void _focus(FocusNode node, {required bool backward}) {
     node.requestFocus();
     final nodeContext = node.context;
     if (nodeContext == null || !nodeContext.mounted) return;
-    Scrollable.ensureVisible(
-      nodeContext,
-      alignmentPolicy:
-          backward
-              ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
-              : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-    );
+    bringScrollTargetIntoView(nodeContext);
   }
 
   Widget _item(BuildContext context, int index) {
@@ -364,20 +421,57 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     );
   }
 
+  double? _extentAt(int index) =>
+      widget.itemExtent ?? widget.itemExtentAt?.call(index);
+
   @override
   Widget build(BuildContext context) {
-    if (widget.gap == 0) {
-      return SliverList.builder(
+    _indexKeys();
+    final known = widget.itemExtent != null || widget.itemExtentAt != null;
+    if (!known) {
+      if (widget.gap == 0) {
+        return SliverList.builder(
+          itemCount: widget.itemCount,
+          findChildIndexCallback: _itemIndexOf,
+          itemBuilder: _item,
+        );
+      }
+      return SliverList.separated(
         itemCount: widget.itemCount,
+        findItemIndexCallback: _itemIndexOf,
+        separatorBuilder: (_, _) => SizedBox(height: widget.gap),
+        itemBuilder: _item,
+      );
+    }
+    if (widget.gap == 0 && widget.itemExtent != null) {
+      return SliverFixedExtentList.builder(
+        itemCount: widget.itemCount,
+        itemExtent: widget.itemExtent!,
         findChildIndexCallback: _itemIndexOf,
         itemBuilder: _item,
       );
     }
-    return SliverList.separated(
-      itemCount: widget.itemCount,
-      findItemIndexCallback: _itemIndexOf,
-      separatorBuilder: (_, _) => SizedBox(height: widget.gap),
-      itemBuilder: _item,
+    final gap = widget.gap;
+    final separated = gap != 0;
+    final childCount =
+        separated ? math.max(0, widget.itemCount * 2 - 1) : widget.itemCount;
+    return SliverVariedExtentList.builder(
+      itemCount: childCount,
+      findChildIndexCallback: (key) {
+        final index = _itemIndexOf(key);
+        if (index == null) return null;
+        return separated ? index * 2 : index;
+      },
+      itemExtentBuilder: (childIndex, _) {
+        if (separated && childIndex.isOdd) return gap;
+        final index = separated ? childIndex ~/ 2 : childIndex;
+        return _extentAt(index)!;
+      },
+      itemBuilder: (context, childIndex) {
+        if (separated && childIndex.isOdd) return SizedBox(height: gap);
+        final index = separated ? childIndex ~/ 2 : childIndex;
+        return _item(context, index);
+      },
     );
   }
 }

@@ -3,9 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/glitch_lazy_sliver.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
+
+const _rows = 4000;
 
 void main() {
   testWidgets('an arrow key in one list moves only that list', (tester) async {
@@ -42,5 +46,248 @@ void main() {
     await tester.pump();
 
     expect(nodes['a2']!.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('a jump to the last row lays out only the rows in view', (
+    tester,
+  ) async {
+    var builds = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CustomScrollView(
+          slivers: [
+            GlitchLazySliver(
+              itemCount: _rows,
+              gap: 0,
+              itemExtent: 40,
+              itemBuilder: (_, index) {
+                builds++;
+                return SizedBox(height: 40, child: Text('$index'));
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    builds = 0;
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pump();
+    expect(find.text('${_rows - 1}'), findsOneWidget);
+    expect(builds, lessThan(80));
+  });
+
+  testWidgets('a rebuild looks each row key up once', (tester) async {
+    var lookups = 0;
+    final revision = ValueNotifier(0);
+    addTearDown(revision.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ValueListenableBuilder<int>(
+          valueListenable: revision,
+          builder:
+              (context, _, _) => CustomScrollView(
+                slivers: [
+                  GlitchLazySliver(
+                    itemCount: _rows,
+                    gap: 0,
+                    itemExtent: 40,
+                    itemKey: (index) {
+                      lookups++;
+                      return ValueKey(index);
+                    },
+                    itemBuilder:
+                        (_, index) => SizedBox(
+                          key: ValueKey(index),
+                          height: 40,
+                          child: Text('$index'),
+                        ),
+                  ),
+                ],
+              ),
+        ),
+      ),
+    );
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pump();
+    lookups = 0;
+    revision.value++;
+    await tester.pump();
+    expect(lookups, lessThan(_rows * 3));
+  });
+
+  testWidgets('Shift+Tab onto a row below the viewport scrolls it into view', (
+    tester,
+  ) async {
+    final details = FocusNode(debugLabel: 'details');
+    addTearDown(details.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Column(
+          children: [
+            SizedBox(
+              height: 200,
+              child: GlitchKeyboardFocus(
+                builder:
+                    (context, _) => GlitchRevealKeyboardFocus(
+                      child: CustomScrollView(
+                        slivers: [
+                          GlitchLazySliver(
+                            itemCount: 30,
+                            gap: 0,
+                            itemExtent: 40,
+                            itemBuilder:
+                                (_, index) => Focus(
+                                  child: SizedBox(
+                                    height: 40,
+                                    child: Text('row $index'),
+                                  ),
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+              ),
+            ),
+            Focus(
+              focusNode: details,
+              child: const SizedBox(height: 40, child: Text('details')),
+            ),
+          ],
+        ),
+      ),
+    );
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    position.jumpTo(950);
+    await tester.pump();
+    details.requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+
+    final row = find.text('row 29');
+    expect(row, findsOneWidget);
+    final view = tester.getRect(find.byType(CustomScrollView));
+    expect(view.overlaps(tester.getRect(row)), isTrue);
+  });
+
+  testWidgets('a click before the first reveal frame keeps its focus', (
+    tester,
+  ) async {
+    final rows = [for (var index = 0; index < 40; index++) FocusNode()];
+    final button = FocusNode(debugLabel: 'button');
+    addTearDown(() {
+      button.dispose();
+      for (final node in rows) {
+        node.dispose();
+      }
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Column(
+          children: [
+            SizedBox(
+              height: 120,
+              child: GlitchKeyboardFocus(
+                builder:
+                    (context, _) => CustomScrollView(
+                      scrollCacheExtent: ScrollCacheExtent.pixels(0),
+                      slivers: [
+                        GlitchLazySliver(
+                          itemCount: rows.length,
+                          gap: 0,
+                          itemExtent: 40,
+                          itemBuilder:
+                              (_, index) => Focus(
+                                focusNode: rows[index],
+                                child: SizedBox(
+                                  height: 40,
+                                  child: Text('row $index'),
+                                ),
+                              ),
+                        ),
+                      ],
+                    ),
+              ),
+            ),
+            Focus(
+              focusNode: button,
+              child: const SizedBox(height: 40, child: Text('other')),
+            ),
+          ],
+        ),
+      ),
+    );
+    rows[2].requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    await tester.tap(find.text('other'));
+    await tester.pump();
+    expect(button.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('Shift+Tab in one list does not reveal the list beside it', (
+    tester,
+  ) async {
+    final nodes = {
+      for (final side in ['left', 'right'])
+        for (var row = 0; row < 40; row++)
+          '$side$row': FocusNode(debugLabel: '$side$row'),
+    };
+    addTearDown(() {
+      for (final node in nodes.values) {
+        node.dispose();
+      }
+    });
+    Widget side(String name) => Expanded(
+      child: CustomScrollView(
+        slivers: [
+          GlitchLazySliver(
+            itemCount: 40,
+            gap: 0,
+            itemExtent: 40,
+            itemBuilder:
+                (_, row) => Focus(
+                  focusNode: nodes['$name$row'],
+                  child: const SizedBox(height: 40),
+                ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          height: 160,
+          child: Row(children: [side('left'), side('right')]),
+        ),
+      ),
+    );
+    nodes['right2']!.requestFocus();
+    await tester.pump();
+    final left =
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels;
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+    await tester.pump();
+    expect(nodes['right1']!.hasPrimaryFocus, isTrue);
+    expect(
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels,
+      left,
+    );
   });
 }

@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -155,6 +158,41 @@ class _GlitchKeyboardFocusState extends State<GlitchKeyboardFocus> {
   );
 }
 
+/// Scrolls [target] into the viewport whichever side of it the target is on.
+///
+/// Traversal's own policy only scrolls one way: a stop that is already built
+/// just past the far edge keeps the focus and stays off screen. A target
+/// already in view is left where it is.
+void bringScrollTargetIntoView(BuildContext target) {
+  final object = target.findRenderObject();
+  if (object == null || !object.attached) return;
+  final viewport = RenderAbstractViewport.maybeOf(object);
+  final position = Scrollable.maybeOf(target)?.position;
+  if (viewport == null || position == null || !position.hasContentDimensions) {
+    return;
+  }
+  final pixels = position.pixels;
+  final min = position.minScrollExtent;
+  final max = position.maxScrollExtent;
+  final leading = viewport.getOffsetToReveal(object, 0).offset.clamp(min, max);
+  final trailing = viewport.getOffsetToReveal(object, 1).offset.clamp(min, max);
+  final showAtEnd = math.min(leading, trailing);
+  final showAtStart = math.max(leading, trailing);
+  if (pixels < showAtEnd - 1) {
+    Scrollable.ensureVisible(
+      target,
+      alignment: leading <= trailing ? 0 : 1,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+    );
+  } else if (pixels > showAtStart + 1) {
+    Scrollable.ensureVisible(
+      target,
+      alignment: leading >= trailing ? 0 : 1,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+    );
+  }
+}
+
 /// Scrolls the control Tab reaches into view when focus enters [child] from
 /// outside it, or wraps round to its first control.
 ///
@@ -170,10 +208,7 @@ class GlitchRevealKeyboardFocus extends StatelessWidget {
     if (!hasFocus || !GlitchFocusVisibility.instance.visible) return;
     final target = FocusManager.instance.primaryFocus?.context;
     if (target == null) return;
-    Scrollable.ensureVisible(
-      target,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-    );
+    bringScrollTargetIntoView(target);
   }
 
   @override
