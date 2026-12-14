@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -16,6 +18,7 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_picked.dart';
 import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -34,7 +37,6 @@ import '../../../core/ui/route_target_line.dart';
 import 'routing_changes.dart';
 import 'rule_form_sheet.dart';
 import 'rule_labels.dart';
-import '../../../core/ui/glitch_focus_group.dart';
 
 enum _Filter { all, errors, unsupported }
 
@@ -58,6 +60,10 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   final Set<int> _selected = {};
   bool _selecting = false;
 
+  /// What Text holds while Table is showing, so leaving Text keeps the
+  /// keystrokes already in the field.
+  String? _textDraft;
+
   RoutingGroupView get _group => widget.group;
 
   /// A rule that names a target that is gone is an error: it blocks what it
@@ -78,6 +84,10 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   @override
   void didUpdateWidget(RoutingRulesSection old) {
     super.didUpdateWidget(old);
+    if (old.group.id != widget.group.id ||
+        !_sameRules(old.group.rules, widget.group.rules)) {
+      _textDraft = null;
+    }
     if (old.group.id != widget.group.id) {
       _selected.clear();
       _selecting = false;
@@ -201,58 +211,77 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
               ],
             );
 
-    final children = <Widget>[header];
-
+    final gap = tokens.metrics.spacingXs;
     if (mode == RuleViewMode.text) {
-      children.add(_RulesText(group: _group));
-    } else {
-      final selecting = desktopScope ? _selected.isNotEmpty : _selecting;
-      if (selecting) {
-        children.add(
-          _SelectionBar(
-            count: _selected.length,
-            onCancel: desktopScope ? null : _cancelSelection,
-            onOutcome: _setOutcome,
-            onDelete: _deleteSelected,
-          ),
-        );
-      } else {
-        children.addAll([
-          GlitchButton.secondary(
-            label: labels.addRule,
-            icon: tokens.icons.add,
-            block: true,
-            onPressed: () => showRuleForm(context, groupId: _group.id),
-          ),
-          _FilterChips(
-            filter: _filter,
-            errors: errors,
-            unsupported: unsupported,
-            total: _group.rules.length,
-            onSelected: (filter) => setState(() => _filter = filter),
-          ),
-        ]);
-      }
-
-      children.add(
-        _RuleRows(
-          rules: shown,
-          group: _group,
-          support: support,
-          engines: report.engines,
-          selected: _selected,
-          showCheckboxes: desktopScope || _selecting,
-          onToggle: _toggleSelected,
-          onLongPress: _startSelecting,
-          onDelete: _deleteOne,
+      return SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: [
+            header,
+            _RulesText(
+              group: _group,
+              draft: _textDraft,
+              onDraft: (text) => _textDraft = text,
+            ),
+          ],
         ),
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingXs,
-      children: children,
+    final selecting = desktopScope ? _selected.isNotEmpty : _selecting;
+    final above = <Widget>[header];
+    if (selecting) {
+      above.add(
+        _SelectionBar(
+          count: _selected.length,
+          onCancel: desktopScope ? null : _cancelSelection,
+          onOutcome: _setOutcome,
+          onDelete: _deleteSelected,
+        ),
+      );
+    } else {
+      above.addAll([
+        GlitchButton.secondary(
+          label: labels.addRule,
+          icon: tokens.icons.add,
+          block: true,
+          onPressed: () => showRuleForm(context, groupId: _group.id),
+        ),
+        _FilterChips(
+          filter: _filter,
+          errors: errors,
+          unsupported: unsupported,
+          total: _group.rules.length,
+          onSelected: (filter) => setState(() => _filter = filter),
+        ),
+      ]);
+    }
+
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: above,
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.only(top: gap),
+          sliver: _RuleRows(
+            rules: shown,
+            group: _group,
+            support: support,
+            engines: report.engines,
+            selected: _selected,
+            showCheckboxes: desktopScope || _selecting,
+            onToggle: _toggleSelected,
+            onLongPress: _startSelecting,
+            onDelete: _deleteOne,
+          ),
+        ),
+      ],
     );
   }
 
@@ -454,7 +483,7 @@ class _SelectionBar extends StatelessWidget {
   }
 }
 
-class _RuleRows extends ConsumerWidget {
+class _RuleRows extends StatelessWidget {
   const _RuleRows({
     required this.rules,
     required this.group,
@@ -478,57 +507,54 @@ class _RuleRows extends ConsumerWidget {
   final ValueChanged<RoutingRule> onDelete;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
 
     if (group.rules.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
-        child: Text(
-          context.t.settings.routing.noRules,
-          style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
+          child: Text(
+            context.t.settings.routing.noRules,
+            style: tokens.typography.bodyS.copyWith(
+              color: tokens.colors.mutedFg,
+            ),
+          ),
         ),
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing:
-          context.shellMode.isDesktopScope
-              ? tokens.metrics.spacing2xs
-              : tokens.metrics.listGap,
-      children: [
-        for (final view in rules)
-          GlitchFocusGroup(
-            key: ValueKey(view.rule.id),
-            child: RuleRow(
-              view: view,
-              displayValue:
-                  view.rule.kind == RuleKind.app
-                      ? (ref
-                              .watch(installedAppLabelProvider(view.rule.value))
-                              .value ??
-                          view.rule.value)
-                      : view.rule.value,
-              support: support[view.rule.id] ?? RuleSupportState.supported,
-              engine: engines[view.rule.id],
-              checked: selected.contains(view.rule.id),
-              showCheckbox: showCheckboxes,
-              onToggle: () => onToggle(view.rule.id),
-              onLongPress: () => onLongPress(view.rule.id),
-              onTap:
-                  showCheckboxes
-                      ? () => onToggle(view.rule.id)
-                      : () => _open(context, ref, view.rule),
-              onDelete: () => onDelete(view.rule),
-              onEdit: () => _open(context, ref, view.rule),
-            ),
-          ),
-      ],
+    final gap =
+        context.shellMode.isDesktopScope
+            ? tokens.metrics.spacing2xs
+            : tokens.metrics.listGap;
+    return GlitchLazySliver(
+      itemCount: rules.length,
+      gap: gap,
+      itemKey: (index) => ValueKey(rules[index].rule.id),
+      itemBuilder: (context, index) {
+        final view = rules[index];
+        return RuleRow(
+          view: view,
+          displayValue: view.rule.value,
+          support: support[view.rule.id] ?? RuleSupportState.supported,
+          engine: engines[view.rule.id],
+          checked: selected.contains(view.rule.id),
+          showCheckbox: showCheckboxes,
+          onToggle: () => onToggle(view.rule.id),
+          onLongPress: () => onLongPress(view.rule.id),
+          onTap:
+              showCheckboxes
+                  ? () => onToggle(view.rule.id)
+                  : () => _open(context, view.rule),
+          onDelete: () => onDelete(view.rule),
+          onEdit: () => _open(context, view.rule),
+        );
+      },
     );
   }
 
-  void _open(BuildContext context, WidgetRef ref, RoutingRule rule) {
+  void _open(BuildContext context, RoutingRule rule) {
     showRuleForm(
       context,
       groupId: group.id,
@@ -583,6 +609,11 @@ class RuleRow extends ConsumerWidget {
     final desktopScope = context.shellMode.isDesktopScope;
     final rule = view.rule;
     final scale = tokens.metrics.scale;
+    final shownValue =
+        rule.kind == RuleKind.app
+            ? (ref.watch(installedAppLabelProvider(rule.value)).value ??
+                rule.value)
+            : displayValue;
     final targetGone =
         rule.outcome == RuleOutcome.route &&
         (support == RuleSupportState.targetMissing ||
@@ -634,7 +665,7 @@ class RuleRow extends ConsumerWidget {
     // The desktop's 24 chip and 16 text share a centre line on the first line.
     final lineOffset = desktopScope ? 4 * scale : 0.0;
     final valueText = Text(
-      displayValue,
+      shownValue,
       style: tokens.typography.codeS.copyWith(color: colors.fg),
     );
     final value = Expanded(
@@ -816,9 +847,14 @@ class _KindChip extends StatelessWidget {
 /// The rules as text (K16): one editor for the group, a line per rule in list
 /// order, saved with Save and put back by Cancel.
 class _RulesText extends ConsumerStatefulWidget {
-  const _RulesText({required this.group});
+  const _RulesText({required this.group, required this.onDraft, this.draft});
 
   final RoutingGroupView group;
+
+  /// Text held while Table is showing. Opening Text shows it again.
+  final String? draft;
+
+  final ValueChanged<String> onDraft;
 
   @override
   ConsumerState<_RulesText> createState() => _RulesTextState();
@@ -826,10 +862,17 @@ class _RulesText extends ConsumerStatefulWidget {
 
 class _RulesTextState extends ConsumerState<_RulesText>
     with WidgetsBindingObserver {
+  /// One parse of the whole text for a run of keystrokes.
+  static const _parseDelay = Duration(milliseconds: 250);
+
   late final TextEditingController _controller;
   final _focus = FocusNode();
   final _actionsKey = GlobalKey();
-  late String _seed;
+  late String _savedText;
+  late String _handledText;
+  late String _parsedText;
+  late RulesTextResult _parsed;
+  Timer? _parseTimer;
 
   List<RoutingRule> get _rules => [
     for (final view in widget.group.rules) view.rule,
@@ -838,8 +881,12 @@ class _RulesTextState extends ConsumerState<_RulesText>
   @override
   void initState() {
     super.initState();
-    _seed = rulesToText(_rules);
-    _controller = TextEditingController(text: _seed)..addListener(_onEdited);
+    _savedText = rulesToText(_rules);
+    final initial = widget.draft ?? _savedText;
+    _controller = TextEditingController(text: initial);
+    _apply(initial);
+    _handledText = initial;
+    _controller.addListener(_onEdited);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -859,20 +906,51 @@ class _RulesTextState extends ConsumerState<_RulesText>
   @override
   void didUpdateWidget(_RulesText oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final rulesChanged =
+        oldWidget.group.id != widget.group.id ||
+        !_sameRules(oldWidget.group.rules, widget.group.rules);
+    if (!rulesChanged) return;
     final text = rulesToText(_rules);
-    if (oldWidget.group.id != widget.group.id || text != _seed) {
-      _seed = text;
-      _controller.text = text;
+    if (oldWidget.group.id != widget.group.id || text != _savedText) {
+      _savedText = text;
+      _replace(text);
     }
   }
 
-  void _onEdited() => setState(() {});
+  void _apply(String text) {
+    _parsedText = text;
+    _parsed = parseRulesText(text);
+  }
 
-  void _cancel() => _controller.text = _seed;
+  void _replace(String text) {
+    _apply(text);
+    _handledText = text;
+    _parseTimer?.cancel();
+    if (_controller.text != text) _controller.text = text;
+  }
+
+  void _onEdited() {
+    final text = _controller.text;
+    if (text == _handledText) return;
+    _handledText = text;
+    widget.onDraft(text);
+    _parseTimer?.cancel();
+    if (text == _parsedText) return;
+    _parseTimer = Timer(_parseDelay, () {
+      if (!mounted || _controller.text != text) return;
+      setState(() => _apply(text));
+    });
+  }
+
+  void _cancel() => _controller.text = _savedText;
 
   Future<void> _save() async {
     final parsed = parseRulesText(_controller.text);
-    if (parsed.invalid.isNotEmpty) return;
+    _parseTimer?.cancel();
+    if (parsed.invalid.isNotEmpty) {
+      setState(() => _apply(_controller.text));
+      return;
+    }
     final report = repositoryFailureReporter(context);
     final result = await ref
         .read(routingControllerProvider.notifier)
@@ -886,6 +964,8 @@ class _RulesTextState extends ConsumerState<_RulesText>
 
   @override
   void dispose() {
+    _parseTimer?.cancel();
+    widget.onDraft(_controller.text);
     WidgetsBinding.instance.removeObserver(this);
     _focus.dispose();
     _controller
@@ -898,7 +978,7 @@ class _RulesTextState extends ConsumerState<_RulesText>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final t = context.t;
-    final invalid = parseRulesText(_controller.text).invalid;
+    final invalid = _parsed.invalid;
     final named =
         _rules.where((rule) => rule.outcome == RuleOutcome.route).length;
 
@@ -934,4 +1014,20 @@ class _RulesTextState extends ConsumerState<_RulesText>
       ],
     );
   }
+}
+
+bool _sameRules(List<RoutingRuleView> before, List<RoutingRuleView> after) {
+  if (identical(before, after)) return true;
+  if (before.length != after.length) return false;
+  for (var index = 0; index < before.length; index++) {
+    final left = before[index].rule;
+    final right = after[index].rule;
+    if (left.id != right.id ||
+        left.kind != right.kind ||
+        left.value != right.value ||
+        left.outcome != right.outcome) {
+      return false;
+    }
+  }
+  return true;
 }

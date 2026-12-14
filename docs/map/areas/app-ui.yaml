@@ -252,6 +252,7 @@ areas:
       - lib/features/settings/presentation/route_target_panel.dart
       - test/features/settings/rule_draft_controller_test.dart
       - test/features/settings/advanced_routing_test.dart
+      - test/features/settings/long_routing_rules_test.dart
       - test/features/settings/group_setting_panels_test.dart
       - test/features/settings/rule_form_sheet_test.dart
       - test/features/settings/rule_form_process_step_test.dart

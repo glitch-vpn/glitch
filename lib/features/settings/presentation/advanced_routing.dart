@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/keyboard_focus.dart';
@@ -19,7 +20,6 @@ import 'new_group_panel.dart';
 import 'routing_group_content.dart';
 import 'routing_groups_list.dart';
 import 'what_applies_panel.dart';
-import '../../../core/ui/glitch_focus_group.dart';
 
 /// K16's Advanced routing: one ordered list of groups with Catch All and FakeIp
 /// over it, and the selected group's content. The desktop draws the list in a
@@ -83,20 +83,44 @@ class _Loaded extends ConsumerWidget {
 
     final content =
         selected == null
-            ? const SizedBox.shrink()
+            ? const SliverToBoxAdapter(child: SizedBox.shrink())
             : RoutingGroupContent(group: selected);
 
     if (!desktopScope) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: tokens.metrics.spacingLg,
-        children: [
-          GlitchSettingsGroup(
-            children: [UngroupedSettings(preferences: preferences)],
+      return GlitchFocusGroup(
+        child: GlitchRevealKeyboardFocus(
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: RoutingPageInset.of(context),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: GlitchFocusGroup(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: tokens.metrics.spacingLg,
+                          children: [
+                            GlitchSettingsGroup(
+                              children: [
+                                UngroupedSettings(preferences: preferences),
+                              ],
+                            ),
+                            list,
+                          ],
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: EdgeInsets.only(top: tokens.metrics.spacingLg),
+                      sliver: content,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          list,
-          content,
-        ],
+        ),
       );
     }
 
@@ -141,9 +165,13 @@ class _Loaded extends ConsumerWidget {
         Expanded(
           child: GlitchFocusGroup(
             child: GlitchRevealKeyboardFocus(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(tokens.metrics.spacingLg),
-                child: content,
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.all(tokens.metrics.spacingLg),
+                    sliver: content,
+                  ),
+                ],
               ),
             ),
           ),
@@ -154,4 +182,22 @@ class _Loaded extends ConsumerWidget {
 
   static double groupsColumnWidth(double scale) =>
       (AdvancedRouting.groupsColumn + 24 + 12) * scale;
+}
+
+/// Padding the phone's routing screen puts inside the page scroll.
+class RoutingPageInset extends InheritedWidget {
+  const RoutingPageInset({
+    required this.padding,
+    required super.child,
+    super.key,
+  });
+
+  final EdgeInsets padding;
+
+  static EdgeInsets of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RoutingPageInset>()?.padding ??
+      EdgeInsets.zero;
+
+  @override
+  bool updateShouldNotify(RoutingPageInset old) => padding != old.padding;
 }
