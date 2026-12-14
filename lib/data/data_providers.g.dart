@@ -2052,8 +2052,14 @@ final class StoredLinkCacheProvider
 
 String _$storedLinkCacheHash() => r'd26787f45cbdfdc89cb767f3284b5f46d8c78edb';
 
+/// [capped] false for a reader that does not take the pool through
+/// [autoPoolOf], which then does not rebuild on a ping save.
+
 @ProviderFor(storedPoolSources)
 final storedPoolSourcesProvider = StoredPoolSourcesFamily._();
+
+/// [capped] false for a reader that does not take the pool through
+/// [autoPoolOf], which then does not rebuild on a ping save.
 
 final class StoredPoolSourcesProvider
     extends
@@ -2063,9 +2069,11 @@ final class StoredPoolSourcesProvider
           StoredPoolSources?
         >
     with $Provider<StoredPoolSources?> {
+  /// [capped] false for a reader that does not take the pool through
+  /// [autoPoolOf], which then does not rebuild on a ping save.
   StoredPoolSourcesProvider._({
     required StoredPoolSourcesFamily super.from,
-    required ({bool favourites, bool routeNames}) super.argument,
+    required ({bool favourites, bool routeNames, bool capped}) super.argument,
   }) : super(
          retry: null,
          name: r'storedPoolSourcesProvider',
@@ -2092,11 +2100,13 @@ final class StoredPoolSourcesProvider
 
   @override
   StoredPoolSources? create(Ref ref) {
-    final argument = this.argument as ({bool favourites, bool routeNames});
+    final argument =
+        this.argument as ({bool favourites, bool routeNames, bool capped});
     return storedPoolSources(
       ref,
       favourites: argument.favourites,
       routeNames: argument.routeNames,
+      capped: argument.capped,
     );
   }
 
@@ -2119,13 +2129,16 @@ final class StoredPoolSourcesProvider
   }
 }
 
-String _$storedPoolSourcesHash() => r'e1694a12798ec12ab2d0703f167d2254a5ae8fec';
+String _$storedPoolSourcesHash() => r'e9594408f0450350b00588a2ba0452e2101388ee';
+
+/// [capped] false for a reader that does not take the pool through
+/// [autoPoolOf], which then does not rebuild on a ping save.
 
 final class StoredPoolSourcesFamily extends $Family
     with
         $FunctionalFamilyOverride<
           StoredPoolSources?,
-          ({bool favourites, bool routeNames})
+          ({bool favourites, bool routeNames, bool capped})
         > {
   StoredPoolSourcesFamily._()
     : super(
@@ -2136,11 +2149,15 @@ final class StoredPoolSourcesFamily extends $Family
         isAutoDispose: true,
       );
 
+  /// [capped] false for a reader that does not take the pool through
+  /// [autoPoolOf], which then does not rebuild on a ping save.
+
   StoredPoolSourcesProvider call({
     required bool favourites,
     bool routeNames = false,
+    bool capped = true,
   }) => StoredPoolSourcesProvider._(
-    argument: (favourites: favourites, routeNames: routeNames),
+    argument: (favourites: favourites, routeNames: routeNames, capped: capped),
     from: this,
   );
 

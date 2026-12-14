@@ -256,9 +256,7 @@ void main() {
       expect(after, (
         before.$1 + 2,
         before.$2,
-        // The cap ranks by ping, so this projection rebuilds on the ping. The
-        // ids left out do not change. The star is not part of the comparison.
-        before.$3 + 1,
+        before.$3,
         before.$4 + 1,
         before.$5 + 1,
         before.$6,
