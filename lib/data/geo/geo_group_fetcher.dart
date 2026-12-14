@@ -4,6 +4,8 @@
 
 import 'dart:async';
 
+import 'package:collection/collection.dart' show SetEquality;
+
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
@@ -119,8 +121,21 @@ class GeoGroupFetcher {
   /// those; a change the user made downloads at once.
   StreamSubscription<void> watchRules() {
     var atStart = true;
+    Map<String, _WatchedGeoAddress>? settled;
     return _rules.watchGroups().listen((groups) {
-      _track(_settle(groups, background: atStart));
+      final current = _watchedAddressesOf(groups);
+      final toSettle =
+          settled == null
+              ? current
+              : {
+                for (final entry in current.entries)
+                  if (settled![entry.key] != entry.value)
+                    entry.key: entry.value,
+              };
+      settled = current;
+      if (toSettle.isNotEmpty) {
+        _track(_settle(groups, toSettle, background: atStart));
+      }
       atStart = false;
     }, onError: (Object _) {});
   }
@@ -175,44 +190,66 @@ class GeoGroupFetcher {
     }
   }
 
-  Future<void> _settle(
-    List<RuleGroupWithRules> groups, {
-    required bool background,
-  }) async {
-    try {
-      final named = <String>{};
-      for (final entry in groups) {
-        final group = entry.group;
-        final allowed = _allowedFor(entry);
-        for (final (url, kind) in [
-          (group.geoipUrl, GeoTagKind.ip),
-          (group.geositeUrl, GeoTagKind.site),
-        ]) {
-          final address = url?.trim();
-          if (address == null || address.isEmpty) continue;
-          named.add(address);
-          await _settleAddress(
-            address,
-            kind,
-            owner: updateOwnerOf(group.providerId),
-            download: allowed(address),
-            background: background,
+  Map<String, _WatchedGeoAddress> _watchedAddressesOf(
+    List<RuleGroupWithRules> groups,
+  ) {
+    final wanted = geoTagsWantedByUrl(groups);
+    final addresses = <String, _WatchedGeoAddress>{};
+    for (final entry in groups) {
+      final group = entry.group;
+      final allowed = _allowedFor(entry);
+      for (final (url, kind) in [
+        (group.geoipUrl, GeoTagKind.ip),
+        (group.geositeUrl, GeoTagKind.site),
+      ]) {
+        final address = url?.trim();
+        if (address == null || address.isEmpty) continue;
+        final download = allowed(address);
+        final owner = updateOwnerOf(group.providerId);
+        final existing = addresses[address];
+        if (existing == null || (!existing.download && download)) {
+          addresses[address] = _WatchedGeoAddress(
+            kind: kind,
+            owner: owner,
+            download: download,
+            wanted: wanted[address] ?? const {},
           );
         }
       }
+    }
 
-      // A group naming no address reads the built-in one, which no group names.
-      final wanted = geoTagsWantedByUrl(groups);
-      for (final (address, kind) in [
-        (defaultGeoipUrl, GeoTagKind.ip),
-        (defaultGeositeUrl, GeoTagKind.site),
-      ]) {
-        if (named.contains(address) || !wanted.containsKey(address)) continue;
+    // A group naming no address reads the built-in one, which no group names.
+    for (final (address, kind) in [
+      (defaultGeoipUrl, GeoTagKind.ip),
+      (defaultGeositeUrl, GeoTagKind.site),
+    ]) {
+      if (addresses.containsKey(address) || !wanted.containsKey(address)) {
+        continue;
+      }
+      addresses[address] = _WatchedGeoAddress(
+        kind: kind,
+        owner: const UserOwner(),
+        download: true,
+        wanted: wanted[address]!,
+      );
+    }
+    return addresses;
+  }
+
+  Future<void> _settle(
+    List<RuleGroupWithRules> groups,
+    Map<String, _WatchedGeoAddress> addresses, {
+    required bool background,
+  }) async {
+    try {
+      for (final entry in addresses.entries) {
+        final target = entry.value;
         await _settleAddress(
-          address,
-          kind,
-          owner: const UserOwner(),
-          download: true,
+          entry.key,
+          target.kind,
+          groups: groups,
+          owner: target.owner,
+          download: target.download,
           background: background,
         );
       }
@@ -224,11 +261,12 @@ class GeoGroupFetcher {
   Future<void> _settleAddress(
     String address,
     GeoTagKind kind, {
+    required List<RuleGroupWithRules> groups,
     required UpdateOwner owner,
     required bool download,
     required bool background,
   }) async {
-    final hold = await _pipeline.settleHeld(address, kind);
+    final hold = await _pipeline.settleHeld(address, kind, groups: groups);
     if (hold == GeoHold.needsDownload &&
         download &&
         !await _triedWithoutResult(address) &&
@@ -286,4 +324,29 @@ class GeoGroupFetcher {
     return fetchedAt == null ||
         _nowUtc().difference(fetchedAt) >= geoRecheckInterval;
   }
+}
+
+final class _WatchedGeoAddress {
+  const _WatchedGeoAddress({
+    required this.kind,
+    required this.owner,
+    required this.download,
+    required this.wanted,
+  });
+
+  final GeoTagKind kind;
+  final UpdateOwner owner;
+  final bool download;
+  final Set<String> wanted;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _WatchedGeoAddress &&
+      kind == other.kind &&
+      owner == other.owner &&
+      download == other.download &&
+      const SetEquality<String>().equals(wanted, other.wanted);
+
+  @override
+  int get hashCode => Object.hash(kind, owner, download, wanted.length);
 }

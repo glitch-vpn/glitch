@@ -13,6 +13,7 @@ import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
 
 import '../../support/geo_dat_fixtures.dart';
 import '../../support/geo_stack.dart';
@@ -339,6 +340,60 @@ void main() {
       expect(pipeline.refreshed, contains(defaultGeoipUrl));
       expect(pipeline.settled, isNot(contains(defaultGeositeUrl)));
     });
+
+    test(
+      'editing a non-geo rule does not settle again, while a new geo category does',
+      () async {
+        final pipeline = _RecordingPipeline();
+        final watching = GeoGroupFetcher(
+          pipeline: pipeline,
+          rules: harness.rules,
+          geo: geo,
+          nowUtc: () => harness.now,
+        );
+        final groupId = await harness.rules.defaultGroupId();
+        valueOf(
+          await harness.rules.setUserGeoUrls(
+            geoipUrl: 'https://user.example.com/geoip.dat',
+            geositeUrl: null,
+          ),
+        );
+        valueOf(
+          await harness.rules.addRule(
+            groupId: groupId,
+            kind: RuleKind.domain,
+            value: 'one.example',
+            outcome: RuleOutcome.proxy,
+          ),
+        );
+
+        final subscription = watching.watchRules();
+        addTearDown(subscription.cancel);
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await watching.idle;
+        expect(pipeline.settled, ['https://user.example.com/geoip.dat']);
+
+        pipeline.settled.clear();
+        final ruleId =
+            (await harness.rules.loadGroups()).single.rules.single.id;
+        valueOf(await harness.rules.updateRule(ruleId, value: 'two.example'));
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await watching.idle;
+        expect(pipeline.settled, isEmpty);
+
+        valueOf(
+          await harness.rules.addRule(
+            groupId: groupId,
+            kind: RuleKind.geoip,
+            value: 'ru',
+            outcome: RuleOutcome.direct,
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await watching.idle;
+        expect(pipeline.settled, ['https://user.example.com/geoip.dat']);
+      },
+    );
   });
 }
 
@@ -349,7 +404,11 @@ class _RecordingPipeline implements GeoPipeline {
   final Map<String, UpdateOwner> owners = {};
 
   @override
-  Future<GeoHold> settleHeld(String url, GeoTagKind kind) async {
+  Future<GeoHold> settleHeld(
+    String url,
+    GeoTagKind kind, {
+    List<RuleGroupWithRules>? groups,
+  }) async {
     settled.add(url);
     return GeoHold.needsDownload;
   }
