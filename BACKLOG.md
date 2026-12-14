@@ -70,6 +70,8 @@ Streams:
 - [B-0606](backlog/B-0606-tablet-home-server-search.md) `design` `app-ui` The tablet's Home has no server search
 
 ## Later
+- [B-0712](backlog/B-0712-android-home-line-after-lockdown.md) `app-ui` `platform` Home on Android does not say the system's lockdown blocks the internet
+- [B-0713](backlog/B-0713-notice-card-test-needs-date-locale.md) `app-ui` `repo` A notification card's test fails on a machine whose locale is not English
 - [B-0698](backlog/B-0698-wifi-sign-in-under-kill-switch.md) `vpn` `app-ui` `design` Signing in to a public Wi-Fi while the kill switch holds — only if users ask (the person)
 - [B-0699](backlog/B-0699-one-way-to-point-at-a-row.md) `app-ui` `design` The app points at a row one way, with the focus ring
 - [B-0700](backlog/B-0700-focus-ring-corners-in-rounded-group.md) `design` `app-ui` The focus ring is square inside a rounded group
