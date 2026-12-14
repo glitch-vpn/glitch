@@ -12,42 +12,15 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
-import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_transport.dart';
 import '../support/fake_vpn_service.dart';
+import '../support/fake_windows_service_presence.dart';
 import '../support/fixtures.dart';
 import '../support/provider_container.dart';
 import '../support/results.dart';
-
-class _ServicePresence implements WindowsServicePresenceSource {
-  const _ServicePresence(this.presence);
-
-  final WindowsServicePresence presence;
-
-  @override
-  Future<WindowsServicePresence> read() async => presence;
-}
-
-class _ReportingVpn extends FakeVpnService {
-  final blockReports = StreamController<TrafficBlockReport>.broadcast();
-
-  @override
-  Stream<TrafficBlockReport> get onTrafficBlockChanged => blockReports.stream;
-
-  void reportBlock({required bool on}) => blockReports.add(
-    TrafficBlockReport(
-      on: on,
-      localNetworks: false,
-      error: null,
-      awaitingKeep: null,
-      trial: null,
-      notKept: false,
-    ),
-  );
-}
 
 class _RecordingUpdate extends AppUpdate {
   int checks = 0;
@@ -73,7 +46,7 @@ void main() {
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
           final db = AppDatabase.inMemory();
           addTearDown(db.close);
-          final vpn = _ReportingVpn();
+          final vpn = FakeVpnService();
           // Startup has not finished, so a running service with no 601 still
           // holds automatic traffic. The fetch also waits for startup, so it
           // is released once the report is in.
@@ -97,7 +70,9 @@ void main() {
               subscriptionTransportProvider.overrideWithValue(transport),
               vpnServiceProvider.overrideWithValue(vpn),
               windowsServicePresenceProvider.overrideWithValue(
-                const _ServicePresence(WindowsServicePresence.running),
+                const FakeWindowsServicePresence(
+                  WindowsServicePresence.running,
+                ),
               ),
               appUpdateProvider.overrideWith(() => update),
             ],
@@ -159,7 +134,7 @@ void main() {
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
           final db = AppDatabase.inMemory();
           addTearDown(db.close);
-          final vpn = _ReportingVpn()..unavailable = failed;
+          final vpn = FakeVpnService()..unavailable = failed;
           addTearDown(vpn.blockReports.close);
           final update = _RecordingUpdate();
           final subscriptions = SubscriptionRepository(db);
@@ -177,7 +152,9 @@ void main() {
               subscriptionTransportProvider.overrideWithValue(transport),
               vpnServiceProvider.overrideWithValue(vpn),
               windowsServicePresenceProvider.overrideWithValue(
-                const _ServicePresence(WindowsServicePresence.running),
+                const FakeWindowsServicePresence(
+                  WindowsServicePresence.running,
+                ),
               ),
               appUpdateProvider.overrideWith(() => update),
             ],
@@ -205,7 +182,7 @@ void main() {
           overrides: [
             vpnServiceProvider.overrideWithValue(FakeVpnService()),
             windowsServicePresenceProvider.overrideWithValue(
-              const _ServicePresence(WindowsServicePresence.absent),
+              const FakeWindowsServicePresence(WindowsServicePresence.absent),
             ),
             appUpdateProvider.overrideWith(() => update),
           ],
@@ -231,7 +208,7 @@ void main() {
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final db = AppDatabase.inMemory();
         addTearDown(db.close);
-        final vpn = _ReportingVpn();
+        final vpn = FakeVpnService();
         vpn.initializing = Completer<void>();
         addTearDown(vpn.blockReports.close);
         final update = _RecordingUpdate();
@@ -240,7 +217,7 @@ void main() {
           overrides: [
             vpnServiceProvider.overrideWithValue(vpn),
             windowsServicePresenceProvider.overrideWithValue(
-              const _ServicePresence(WindowsServicePresence.running),
+              const FakeWindowsServicePresence(WindowsServicePresence.running),
             ),
             appUpdateProvider.overrideWith(() => update),
           ],

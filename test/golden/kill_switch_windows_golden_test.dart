@@ -14,13 +14,14 @@ import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
-import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/settings/presentation/kill_switch_on_dialog.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../support/fake_windows_kill_switch.dart';
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
 
@@ -42,26 +43,15 @@ const _keeping = WindowsKillSwitchState(
   reported: true,
 );
 
-/// Holds one kill-switch state. The pictures are of that state; the requests
-/// are the widget tests'.
-class _Pinned extends WindowsKillSwitch {
-  _Pinned(this.held);
-
-  final WindowsKillSwitchState held;
-
-  @override
-  WindowsKillSwitchState build() => held;
-}
-
 void main() {
   setUpAll(loadAppFonts);
 
   late AppDatabase db;
-  late _Pinned pinned;
+  late FakeWindowsKillSwitch pinned;
 
   setUp(() {
     db = AppDatabase.inMemory();
-    pinned = _Pinned(_off);
+    pinned = FakeWindowsKillSwitch(_off);
   });
 
   tearDown(() => db.close());
@@ -129,7 +119,7 @@ void main() {
 
     // Design golden: NS24 goldens/settings_windows_kill_switch_off_simple
     testWidgets('kill switch off, simple, ${variant.key}', (tester) async {
-      pinned = _Pinned(_off);
+      pinned = FakeWindowsKillSwitch(_off);
       await pump(tester, variant.value, advanced: false);
       await pumpFrames(tester);
       await openConnection(tester);
@@ -144,7 +134,7 @@ void main() {
 
     // Design golden: NS25 goldens/settings_windows_kill_switch_on_dialog_simple
     testWidgets('turn on, simple, ${variant.key}', (tester) async {
-      pinned = _Pinned(_off);
+      pinned = FakeWindowsKillSwitch(_off);
       await pump(tester, variant.value, advanced: false);
       await pumpFrames(tester);
       await openConnection(tester);
@@ -161,7 +151,7 @@ void main() {
     // Design golden: NS28 goldens/settings_windows_kill_switch_keep_simple
     testWidgets('keep, simple, ${variant.key}', (tester) async {
       // The switch is already on: the knob is drawn at rest, not mid-spring.
-      pinned = _Pinned(_keeping);
+      pinned = FakeWindowsKillSwitch(_keeping);
       await pump(tester, variant.value, advanced: false);
       await pumpFrames(tester);
       await openConnection(tester);
@@ -182,7 +172,7 @@ void main() {
 
     // Design golden: NS29 goldens/settings_windows_kill_switch_not_kept_simple
     testWidgets('not kept, simple, ${variant.key}', (tester) async {
-      pinned = _Pinned(_off);
+      pinned = FakeWindowsKillSwitch(_off);
       await pump(tester, variant.value, advanced: false, header: true);
       await pumpFrames(tester);
       await openConnection(tester);
@@ -205,7 +195,7 @@ void main() {
 
     // Design golden: NP39 goldens/settings_windows_kill_switch_on_advanced
     testWidgets('kill switch on, advanced, ${variant.key}', (tester) async {
-      pinned = _Pinned(_on);
+      pinned = FakeWindowsKillSwitch(_on);
       await pump(tester, variant.value, advanced: true);
       await pumpFrames(tester);
       await openConnection(tester);
@@ -219,7 +209,7 @@ void main() {
 
     // Design golden: NP42 goldens/settings_windows_kill_switch_not_kept_advanced
     testWidgets('not kept, advanced, ${variant.key}', (tester) async {
-      pinned = _Pinned(_off);
+      pinned = FakeWindowsKillSwitch(_off);
       await pump(tester, variant.value, advanced: true, header: true);
       await pumpFrames(tester);
       await openConnection(tester);

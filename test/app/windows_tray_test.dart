@@ -18,7 +18,6 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
-import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -51,10 +50,6 @@ class _TrayHome extends HomeController {
 
 class _TrayVpn extends FakeVpnService {
   final stopReported = Completer<void>();
-  final trafficReports = StreamController<TrafficBlockReport>.broadcast();
-
-  @override
-  Stream<TrafficBlockReport> get onTrafficBlockChanged => trafficReports.stream;
 
   int quits = 0;
   int sessionEnds = 0;
@@ -357,7 +352,7 @@ void main() {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       home = _TrayHome();
       vpn = _TrayVpn();
-      addTearDown(vpn.trafficReports.close);
+      addTearDown(vpn.blockReports.close);
       windowCalls = [];
       trayCalls = [];
       trayUpdates = [];
@@ -431,16 +426,7 @@ void main() {
         expect(trayUpdates.last['killSwitchHolds'], isNull);
         expect(trayUpdates.last['tooltip'], 'Glitch\nNot connected');
 
-        void report({required bool on}) => vpn.trafficReports.add(
-          TrafficBlockReport(
-            on: on,
-            localNetworks: false,
-            error: null,
-            awaitingKeep: null,
-            trial: null,
-            notKept: false,
-          ),
-        );
+        void report({required bool on}) => vpn.reportBlock(on: on);
 
         report(on: true);
         await pumpEventQueue();

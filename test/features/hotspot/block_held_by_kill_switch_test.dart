@@ -6,36 +6,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/hotspot/presentation/hotspot_screen.dart';
-import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_hotspot_service.dart';
+import '../../support/fake_windows_kill_switch.dart';
 import '../../support/hotspot_host.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
 
-class _HeldSwitch extends WindowsKillSwitch {
-  _HeldSwitch(this.on);
-
-  bool on;
-
-  @override
-  WindowsKillSwitchState build() => _held();
-
-  WindowsKillSwitchState _held() => WindowsKillSwitchState(
+FakeWindowsKillSwitch _heldSwitch(bool on) => FakeWindowsKillSwitch(
+  WindowsKillSwitchState(
     service: WindowsServicePresence.running,
     on: on,
     reported: true,
-  );
-
-  void setOn(bool value) {
-    on = value;
-    state = _held();
-  }
-}
+  ),
+);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -50,7 +39,7 @@ void main() {
   testWidgets(
     'the kill switch holds Block connections without VPN on and locked',
     (tester) async {
-      final killSwitch = _HeldSwitch(true);
+      final killSwitch = _heldSwitch(true);
       final service = FakeHotspotService.supported(snapshot: hotspotSnapshot());
       await pumpScreen(
         tester,
@@ -64,6 +53,8 @@ void main() {
           ),
           windowsKillSwitchProvider.overrideWith(() => killSwitch),
         ],
+        // The hotspot's providers rebuild on a ticker. Muted tickers leave
+        // the screen loading, and those rebuilds never settle.
         settle: false,
         tickersEnabled: true,
       );

@@ -17,14 +17,14 @@ import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
-import 'package:glitch/data/vpn/traffic_block.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/settings/application/settings_section.dart';
-import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
 import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';
@@ -38,41 +38,23 @@ Stream<AppPreferences> _preferencesThen(
   yield* updates.stream;
 }
 
-class _HeldSwitch extends WindowsKillSwitch {
-  _HeldSwitch(this.on, {this.service = WindowsServicePresence.running});
-
-  bool on;
-  final WindowsServicePresence service;
-  bool turnedOff = false;
-
-  @override
-  WindowsKillSwitchState build() => _held();
-
-  WindowsKillSwitchState _held() =>
-      WindowsKillSwitchState(service: service, on: on, reported: true);
-
-  void setOn(bool value) {
-    on = value;
-    state = _held();
-  }
-
-  @override
-  Future<TrafficBlockAnswer> turnOff() async {
-    turnedOff = true;
-    return TrafficBlockAnswer.applied;
-  }
-}
+FakeWindowsKillSwitch _switch({
+  required bool on,
+  WindowsServicePresence service = WindowsServicePresence.running,
+}) => FakeWindowsKillSwitch(
+  WindowsKillSwitchState(service: service, on: on, reported: true),
+);
 
 void main() {
   setUpAll(loadAppFonts);
   setUp(GlitchFocusVisibility.instance.reset);
 
   late AppDatabase db;
-  late _HeldSwitch killSwitch;
+  late FakeWindowsKillSwitch killSwitch;
 
   setUp(() {
     db = AppDatabase.inMemory();
-    killSwitch = _HeldSwitch(true);
+    killSwitch = _switch(on: true);
   });
 
   tearDown(() => db.close());
@@ -117,6 +99,8 @@ void main() {
         ),
         windowsKillSwitchProvider.overrideWith(() => killSwitch),
       ],
+      // Preferences and the engines rebuild on a ticker. Muted tickers leave
+      // the rows loading, and those rebuilds never settle.
       settle: false,
       tickersEnabled: true,
     );
@@ -162,7 +146,7 @@ void main() {
     'turning Launch at sign-in off while the kill switch is off is silent',
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
     (tester) async {
-      killSwitch = _HeldSwitch(false);
+      killSwitch = _switch(on: false);
       final stored = <String, bool>{
         'minimizeOnClose': true,
         'launchAtSignIn': true,
@@ -259,7 +243,7 @@ void main() {
     'Show leaves General when the kill switch row is absent',
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
     (tester) async {
-      killSwitch = _HeldSwitch(true, service: WindowsServicePresence.absent);
+      killSwitch = _switch(on: true, service: WindowsServicePresence.absent);
       final stored = <String, bool>{
         'minimizeOnClose': true,
         'launchAtSignIn': true,
@@ -291,7 +275,7 @@ void main() {
     'Show is finished when the kill switch row cannot take focus',
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
     (tester) async {
-      killSwitch = _HeldSwitch(true, service: WindowsServicePresence.stopped);
+      killSwitch = _switch(on: true, service: WindowsServicePresence.stopped);
       final stored = <String, bool>{
         'minimizeOnClose': true,
         'launchAtSignIn': true,

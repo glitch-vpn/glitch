@@ -23,6 +23,7 @@ import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/server_relay.dart';
+import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 
 import 'link_verdicts.dart';
@@ -386,4 +387,21 @@ class FakeVpnService extends VpnService {
       ),
     );
   }
+
+  /// Event 601. Empty until [reportBlock].
+  final blockReports = StreamController<TrafficBlockReport>.broadcast();
+
+  @override
+  Stream<TrafficBlockReport> get onTrafficBlockChanged => blockReports.stream;
+
+  void reportBlock({required bool on}) => blockReports.add(
+    TrafficBlockReport(
+      on: on,
+      localNetworks: false,
+      error: null,
+      awaitingKeep: null,
+      trial: null,
+      notKept: false,
+    ),
+  );
 }
