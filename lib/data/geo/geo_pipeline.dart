@@ -266,10 +266,17 @@ class GeoPipeline {
   /// of the file in place, and one it lacks is reported for a download to bring.
   /// The file the address served is not kept, so a category once cut out comes
   /// back only through a download.
-  Future<GeoHold> settleHeld(String url, GeoTagKind kind) =>
-      _exclusive(url, () => _settle(url, kind));
+  Future<GeoHold> settleHeld(
+    String url,
+    GeoTagKind kind, {
+    List<RuleGroupWithRules>? groups,
+  }) => _exclusive(url, () => _settle(url, kind, groups: groups));
 
-  Future<GeoHold> _settle(String url, GeoTagKind kind) async {
+  Future<GeoHold> _settle(
+    String url,
+    GeoTagKind kind, {
+    List<RuleGroupWithRules>? groups,
+  }) async {
     final source = await _repository.sourceByUrl(url);
     final held = source?.sha256;
     if (source == null || held == null) {
@@ -281,11 +288,22 @@ class GeoPipeline {
       return GeoHold.needsDownload;
     }
 
-    final wanted = await _wantedFrom(url);
-    if ((await _repository.wantedButNotHeld(source.id, wanted)).isNotEmpty) {
+    final wanted =
+        groups != null
+            ? geoTagsWantedByUrl(groups)[url] ?? const <String>{}
+            : await _wantedFrom(url);
+    if ((await _repository.wantedButNotHeld(
+      source.id,
+      wanted,
+      kind: kind,
+    )).isNotEmpty) {
       return GeoHold.needsDownload;
     }
-    if ((await _repository.heldButNotWanted(source.id, wanted)).isEmpty) {
+    if ((await _repository.heldButNotWanted(
+      source.id,
+      wanted,
+      kind: kind,
+    )).isEmpty) {
       return GeoHold.current;
     }
 

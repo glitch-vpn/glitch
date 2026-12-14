@@ -57,7 +57,11 @@ class GeoFetcher {
     // every category asked for, and a file refused for size has nothing held to
     // be current.
     final lacksWanted =
-        (await _repository.wantedButNotHeld(source.id, wanted)).isNotEmpty;
+        (await _repository.wantedButNotHeld(
+          source.id,
+          wanted,
+          kind: kind,
+        )).isNotEmpty;
     final revalidate =
         !lacksWanted && !source.refusedTooLarge && await _holdsFile(source);
 
