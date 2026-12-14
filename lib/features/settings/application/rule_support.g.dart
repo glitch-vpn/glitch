@@ -67,4 +67,81 @@ final class RuleSupportProvider
   }
 }
 
-String _$ruleSupportHash() => r'5fe735234f9a343c92e680bac6a10d71ef93059c';
+String _$ruleSupportHash() => r'938f450f4189bff39f75093c57a83f99e62d33b3';
+
+@ProviderFor(whatAppliesPlan)
+final whatAppliesPlanProvider = WhatAppliesPlanFamily._();
+
+final class WhatAppliesPlanProvider
+    extends $FunctionalProvider<RoutingPlan?, RoutingPlan?, RoutingPlan?>
+    with $Provider<RoutingPlan?> {
+  WhatAppliesPlanProvider._({
+    required WhatAppliesPlanFamily super.from,
+    required ServerSelection? super.argument,
+  }) : super(
+         retry: null,
+         name: r'whatAppliesPlanProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$whatAppliesPlanHash();
+
+  @override
+  String toString() {
+    return r'whatAppliesPlanProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<RoutingPlan?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RoutingPlan? create(Ref ref) {
+    final argument = this.argument as ServerSelection?;
+    return whatAppliesPlan(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RoutingPlan? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RoutingPlan?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WhatAppliesPlanProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$whatAppliesPlanHash() => r'98d69388aa71369413cdb91ffa329b4d60f9158d';
+
+final class WhatAppliesPlanFamily extends $Family
+    with $FunctionalFamilyOverride<RoutingPlan?, ServerSelection?> {
+  WhatAppliesPlanFamily._()
+    : super(
+        retry: null,
+        name: r'whatAppliesPlanProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  WhatAppliesPlanProvider call(ServerSelection? selection) =>
+      WhatAppliesPlanProvider._(argument: selection, from: this);
+
+  @override
+  String toString() => r'whatAppliesPlanProvider';
+}

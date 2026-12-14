@@ -147,7 +147,47 @@ final class VpnStoredRecordsProvider
   }
 }
 
-String _$vpnStoredRecordsHash() => r'd0631afaa68cca8af5a1bff020fb96ae5221ee2a';
+String _$vpnStoredRecordsHash() => r'bb06e8e20deff6481a15f4fe62cce0e48da5a521';
+
+@ProviderFor(_subscriptionHosts)
+final _subscriptionHostsProvider = _SubscriptionHostsProvider._();
+
+final class _SubscriptionHostsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Set<String>>,
+          Set<String>,
+          Stream<Set<String>>
+        >
+    with $FutureModifier<Set<String>>, $StreamProvider<Set<String>> {
+  _SubscriptionHostsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'_subscriptionHostsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$_subscriptionHostsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<Set<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Set<String>> create(Ref ref) {
+    return _subscriptionHosts(ref);
+  }
+}
+
+String _$_subscriptionHostsHash() =>
+    r'07c70b680a120bfb674e0ef0829164026f7f446e';
 
 @ProviderFor(installedAppsSource)
 final installedAppsSourceProvider = InstalledAppsSourceProvider._();
@@ -1929,6 +1969,185 @@ final class ConfigGroupsProvider
 
 String _$configGroupsHash() => r'd13a58d53db798be501bb3985e0b365348cbcb95';
 
+@ProviderFor(storedLinks)
+final storedLinksProvider = StoredLinksProvider._();
+
+final class StoredLinksProvider
+    extends $FunctionalProvider<StoredLinks?, StoredLinks?, StoredLinks?>
+    with $Provider<StoredLinks?> {
+  StoredLinksProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'storedLinksProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$storedLinksHash();
+
+  @$internal
+  @override
+  $ProviderElement<StoredLinks?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  StoredLinks? create(Ref ref) {
+    return storedLinks(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StoredLinks? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StoredLinks?>(value),
+    );
+  }
+}
+
+String _$storedLinksHash() => r'2c7b0ec098e170233ca956c52d6c1d4a188d97e6';
+
+@ProviderFor(storedLinkCache)
+final storedLinkCacheProvider = StoredLinkCacheProvider._();
+
+final class StoredLinkCacheProvider
+    extends
+        $FunctionalProvider<StoredLinkCache, StoredLinkCache, StoredLinkCache>
+    with $Provider<StoredLinkCache> {
+  StoredLinkCacheProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'storedLinkCacheProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$storedLinkCacheHash();
+
+  @$internal
+  @override
+  $ProviderElement<StoredLinkCache> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  StoredLinkCache create(Ref ref) {
+    return storedLinkCache(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StoredLinkCache value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StoredLinkCache>(value),
+    );
+  }
+}
+
+String _$storedLinkCacheHash() => r'd26787f45cbdfdc89cb767f3284b5f46d8c78edb';
+
+@ProviderFor(storedPoolSources)
+final storedPoolSourcesProvider = StoredPoolSourcesFamily._();
+
+final class StoredPoolSourcesProvider
+    extends
+        $FunctionalProvider<
+          StoredPoolSources?,
+          StoredPoolSources?,
+          StoredPoolSources?
+        >
+    with $Provider<StoredPoolSources?> {
+  StoredPoolSourcesProvider._({
+    required StoredPoolSourcesFamily super.from,
+    required ({bool favourites, bool routeNames}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'storedPoolSourcesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$storedPoolSourcesHash();
+
+  @override
+  String toString() {
+    return r'storedPoolSourcesProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<StoredPoolSources?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  StoredPoolSources? create(Ref ref) {
+    final argument = this.argument as ({bool favourites, bool routeNames});
+    return storedPoolSources(
+      ref,
+      favourites: argument.favourites,
+      routeNames: argument.routeNames,
+    );
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StoredPoolSources? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StoredPoolSources?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is StoredPoolSourcesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$storedPoolSourcesHash() => r'a2a5befc76a75df4fd68cde018fcc02d86a17404';
+
+final class StoredPoolSourcesFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          StoredPoolSources?,
+          ({bool favourites, bool routeNames})
+        > {
+  StoredPoolSourcesFamily._()
+    : super(
+        retry: null,
+        name: r'storedPoolSourcesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  StoredPoolSourcesProvider call({
+    required bool favourites,
+    bool routeNames = false,
+  }) => StoredPoolSourcesProvider._(
+    argument: (favourites: favourites, routeNames: routeNames),
+    from: this,
+  );
+
+  @override
+  String toString() => r'storedPoolSourcesProvider';
+}
+
 /// The groups in order, Favourites first: what the interface reads for every
 /// group of servers. The providers' groups keep the store's order, or with
 /// [byLastUse] the order the pickers show, last used first and never used last
@@ -2409,18 +2628,14 @@ final class _GlobalTlsFingerprintProvider
 String _$_globalTlsFingerprintHash() =>
     r'4c7c5a57251b110d7cc6f514a9938e6728a4208e';
 
-/// The links and fingerprints [linkVerdicts] asks the core about. A stored
-/// ping, a name or a fold leaves this equal, so those do not read the verdicts
-/// again.
+/// The links and fingerprints [linkVerdicts] asks the core about.
 
-@ProviderFor(_storedLinkChecks)
-final _storedLinkChecksProvider = _StoredLinkChecksProvider._();
+@ProviderFor(storedLinkChecks)
+final storedLinkChecksProvider = StoredLinkChecksProvider._();
 
-/// The links and fingerprints [linkVerdicts] asks the core about. A stored
-/// ping, a name or a fold leaves this equal, so those do not read the verdicts
-/// again.
+/// The links and fingerprints [linkVerdicts] asks the core about.
 
-final class _StoredLinkChecksProvider
+final class StoredLinkChecksProvider
     extends
         $FunctionalProvider<
           LinkCheckBatches?,
@@ -2428,22 +2643,20 @@ final class _StoredLinkChecksProvider
           LinkCheckBatches?
         >
     with $Provider<LinkCheckBatches?> {
-  /// The links and fingerprints [linkVerdicts] asks the core about. A stored
-  /// ping, a name or a fold leaves this equal, so those do not read the verdicts
-  /// again.
-  _StoredLinkChecksProvider._()
+  /// The links and fingerprints [linkVerdicts] asks the core about.
+  StoredLinkChecksProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'_storedLinkChecksProvider',
+        name: r'storedLinkChecksProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$_storedLinkChecksHash();
+  String debugGetCreateSourceHash() => _$storedLinkChecksHash();
 
   @$internal
   @override
@@ -2453,7 +2666,7 @@ final class _StoredLinkChecksProvider
 
   @override
   LinkCheckBatches? create(Ref ref) {
-    return _storedLinkChecks(ref);
+    return storedLinkChecks(ref);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -2465,7 +2678,7 @@ final class _StoredLinkChecksProvider
   }
 }
 
-String _$_storedLinkChecksHash() => r'2242bdec53b1d15b150821d0cb493a769a94eef6';
+String _$storedLinkChecksHash() => r'ca44ed6235a99d8cfb257e1bb8936a3a52c79600';
 
 /// The core's per-engine verdicts for every stored server under the
 /// fingerprints in use, cached in memory by `(link, fingerprint)`.
@@ -2512,7 +2725,7 @@ final class LinkVerdictsProvider
   }
 }
 
-String _$linkVerdictsHash() => r'd252fd13550ee0be2a424e8dc6646f69613a31f1';
+String _$linkVerdictsHash() => r'78e717e5c787033da99c6ec258c883c9aa9cd7c1';
 
 @ProviderFor(themeVariant)
 final themeVariantProvider = ThemeVariantProvider._();

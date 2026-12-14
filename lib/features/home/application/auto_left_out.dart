@@ -2,6 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderListenableSelect;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -11,6 +14,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
+import '../../../data/sources/link_parser.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/server_choice.dart';
@@ -31,9 +35,38 @@ List<SavedServer> serversLeftOutOfAuto(
   required LinkVerdicts verdicts,
   String? globalFingerprint,
   ServerSelection selection = const SelectedAllProviders(),
+}) => _rowsFor(
+  groups,
+  _leftOutIds(
+    groups,
+    available: available,
+    mode: mode,
+    verdicts: verdicts,
+    globalFingerprint: globalFingerprint,
+    selection: selection,
+  ),
+);
+
+List<SavedServer> _rowsFor(List<ProviderWithServers> groups, Set<int> ids) =>
+    ids.isEmpty
+        ? const []
+        : serversByPing([
+          for (final group in groups)
+            for (final server in group.servers)
+              if (ids.contains(server.id)) server,
+        ]);
+
+Set<int> _leftOutIds(
+  List<ProviderWithServers> groups, {
+  required Set<VpnEngine> available,
+  required EngineMode mode,
+  required LinkVerdicts verdicts,
+  required String? globalFingerprint,
+  required ServerSelection selection,
+  LinkParseResult Function(String) parse = parseLink,
 }) {
-  final pool = connectPoolFor(selection, groups);
-  if (pool == null) return const [];
+  final pool = connectPoolFor(selection, groups, parse: parse);
+  if (pool == null) return const {};
   final narrowed = narrowToEngine(
     pool,
     available: available,
@@ -41,8 +74,10 @@ List<SavedServer> serversLeftOutOfAuto(
     verdicts: verdicts,
     fingerprint: pool.fingerprint ?? globalFingerprint,
   );
-  if (narrowed == null) return const [];
-  return serversByPing([for (final pooled in narrowed.leftOut) pooled.saved]);
+  return {
+    for (final pooled in narrowed?.leftOut ?? const <PooledServer>[])
+      pooled.saved.id,
+  };
 }
 
 /// What [autoLeftOut] hands the widgets. The provider's type is this class and
@@ -52,6 +87,14 @@ class LeftOutServers {
   const LeftOutServers(this.servers);
 
   final List<SavedServer> servers;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LeftOutServers &&
+      const ListEquality<SavedServer>().equals(servers, other.servers);
+
+  @override
+  int get hashCode => servers.length;
 }
 
 @riverpod
@@ -64,22 +107,52 @@ LeftOutServers autoLeftOut(Ref ref) =>
 @riverpod
 LeftOutServers groupAutoLeftOut(Ref ref, GroupKey group) =>
     group.poolsAcrossProviders &&
-            ref.watch(homeControllerProvider).selectedGroupAuto == group
+            ref.watch(
+                  homeControllerProvider.select(
+                    (home) => home.selectedGroupAuto,
+                  ),
+                ) ==
+                group
         ? _leftOut(ref, SelectedBalancer(group))
         : const LeftOutServers([]);
 
 LeftOutServers _leftOut(Ref ref, ServerSelection selection) {
-  final groups = ref.watch(configGroupsProvider).value;
-  if (groups == null) return const LeftOutServers([]);
-  final preferences = ref.watch(preferencesProvider).value;
-  return LeftOutServers(
-    serversLeftOutOfAuto(
-      groups,
-      available: ref.watch(availableEnginesProvider).value ?? const {},
-      mode: preferences?.engineMode ?? EngineMode.auto,
-      verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
-      globalFingerprint: preferences?.tlsFingerprint,
-      selection: selection,
+  final ids = ref.watch(leftOutServerIdsProvider(selection));
+  if (ids.isEmpty) return const LeftOutServers([]);
+  return ref.watch(
+    configGroupsProvider.select(
+      (groups) => LeftOutServers(_rowsFor(groups.value ?? const [], ids)),
     ),
+  );
+}
+
+@riverpod
+Set<int> leftOutServerIds(Ref ref, ServerSelection selection) {
+  final groups =
+      ref
+          .watch(
+            storedPoolSourcesProvider(
+              favourites:
+                  selection == const SelectedBalancer(GroupKey.favourites),
+            ),
+          )
+          ?.groups;
+  if (groups == null) return const {};
+  final (mode, fingerprint) = ref.watch(
+    preferencesProvider.select(
+      (state) => (
+        state.value?.engineMode ?? EngineMode.auto,
+        state.value?.tlsFingerprint,
+      ),
+    ),
+  );
+  return _leftOutIds(
+    groups,
+    available: ref.watch(availableEnginesProvider).value ?? const {},
+    mode: mode,
+    verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
+    globalFingerprint: fingerprint,
+    selection: selection,
+    parse: ref.watch(storedLinkCacheProvider).parse,
   );
 }

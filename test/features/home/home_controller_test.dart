@@ -87,6 +87,10 @@ class _UnreadableConfigs extends ConfigRepository {
   _UnreadableConfigs(super.db, super.active);
 
   @override
+  Future<ProviderWithServers?> loadProvider(int providerId) async =>
+      throw const StoreUnreadable();
+
+  @override
   Future<List<ProviderWithServers>> loadProviders() async =>
       throw const StoreUnreadable();
 }

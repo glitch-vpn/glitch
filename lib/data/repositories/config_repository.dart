@@ -132,6 +132,13 @@ class ConfigRepository {
   Future<List<ProviderWithServers>> loadProviders() =>
       guardedRead(() async => _group(await _providersWithServers().get()));
 
+  Future<ProviderWithServers?> loadProvider(int providerId) =>
+      guardedRead(() async {
+        final query =
+            _providersWithServers()..where(_db.providers.id.equals(providerId));
+        return _group(await query.get()).singleOrNull;
+      });
+
   Future<int> manualProviderId() => guardedRead(_manualProviderId);
 
   JoinedSelectStatement<HasResultSet, dynamic> _providersWithServers() =>
@@ -217,7 +224,8 @@ class ConfigRepository {
           (max, s) => s.sortIndex > max ? s.sortIndex : max,
         );
 
-        final added = <SavedServer>[];
+        final inserts = <ServersCompanion>[];
+        final previousIndex = nextIndex;
         var duplicates = 0;
         final addedAt = DateTime.now();
 
@@ -226,27 +234,24 @@ class ConfigRepository {
             duplicates++;
             continue;
           }
-          nextIndex++;
-          added.add(
-            await _db
-                .into(_db.servers)
-                .insertReturning(
-                  ServersCompanion.insert(
-                    providerId: target,
-                    rawLink: server.rawLink,
-                    protocol: server.protocol,
-                    transport: Value(server.transport),
-                    name: server.name,
-                    host: server.host,
-                    port: server.port,
-                    countryCode: Value(server.countryCode),
-                    sortIndex: Value(nextIndex),
-                    addedAt: addedAt,
-                  ),
-                ),
-          );
+          inserts.add(_newServer(target, server, ++nextIndex, addedAt));
         }
 
+        final List<SavedServer> added;
+        if (inserts.isEmpty) {
+          added = const [];
+        } else {
+          await _db.batch((batch) => batch.insertAll(_db.servers, inserts));
+          added =
+              await (_db.select(_db.servers)
+                    ..where(
+                      (row) =>
+                          row.providerId.equals(target) &
+                          row.sortIndex.isBiggerThanValue(previousIndex),
+                    )
+                    ..orderBy([(row) => OrderingTerm.asc(row.sortIndex)]))
+                  .get();
+        }
         return AddConfigsResult(
           added: added,
           duplicates: duplicates,
@@ -513,63 +518,89 @@ class ConfigRepository {
       (max, s) => s.sortIndex > max ? s.sortIndex : max,
     );
 
+    final updates = <int, ServersCompanion>{};
+    final deletions = <int, SavedServer>{};
     for (final row in existing) {
       final fresh = incoming[row.rawLink] ?? incoming[renamed[row.rawLink]];
       if (fresh != null) {
-        await _writeServer(
-          row.id,
-          ServersCompanion(
+        final name = namedByProvider ? fresh.name : row.name;
+        final country =
+            namedByProvider
+                ? fresh.countryCode ?? row.countryCode
+                : row.countryCode;
+        if (row.rawLink != fresh.rawLink ||
+            row.transport != fresh.transport ||
+            row.name != name ||
+            row.countryCode != country ||
+            row.pendingRemoval) {
+          updates[row.id] = ServersCompanion(
             rawLink: Value(fresh.rawLink),
             transport: Value(fresh.transport),
-            name: namedByProvider ? Value(fresh.name) : const Value.absent(),
-            countryCode:
-                namedByProvider && fresh.countryCode != null
-                    ? Value(fresh.countryCode)
-                    : const Value.absent(),
+            name: Value(name),
+            countryCode: Value(country),
             pendingRemoval: const Value(false),
-          ),
-        );
-      } else if (isConnected(row)) {
-        if (!row.pendingRemoval) {
-          await _writeServer(
-            row.id,
-            const ServersCompanion(pendingRemoval: Value(true)),
           );
         }
+      } else if (isConnected(row)) {
+        if (!row.pendingRemoval) {
+          updates[row.id] = const ServersCompanion(pendingRemoval: Value(true));
+        }
       } else {
-        await _selectProviderAutoIfSelected(row);
-        await (_db.delete(_db.servers)..where((s) => s.id.equals(row.id))).go();
+        deletions[row.id] = row;
+      }
+    }
+
+    if (deletions.isNotEmpty) {
+      final settings =
+          await (_db.select(_db.appSettings)
+            ..where((row) => row.id.equals(settingsRowId))).getSingleOrNull();
+      if (deletions[settings?.selectedServerId] case final selected?) {
+        await _selectProviderAutoIfSelected(selected);
       }
     }
 
     final known = {...existing.map((s) => s.rawLink), ...renamed.values};
     final addedAt = DateTime.now();
-    for (final server in servers) {
-      if (!known.add(server.rawLink)) continue;
-      nextIndex++;
-      _announceSelectionMoved();
-      await _db
-          .into(_db.servers)
-          .insert(
-            ServersCompanion.insert(
-              providerId: providerId,
-              rawLink: server.rawLink,
-              protocol: server.protocol,
-              transport: Value(server.transport),
-              name: server.name,
-              host: server.host,
-              port: server.port,
-              countryCode: Value(server.countryCode),
-              sortIndex: Value(nextIndex),
-              addedAt: addedAt,
-            ),
-          );
+    final inserts = [
+      for (final server in servers)
+        if (known.add(server.rawLink))
+          _newServer(providerId, server, ++nextIndex, addedAt),
+    ];
+    if (updates.isNotEmpty || deletions.isNotEmpty || inserts.isNotEmpty) {
+      await _db.batch((batch) {
+        for (final MapEntry(key: id, value: values) in updates.entries) {
+          batch.update(_db.servers, values, where: (row) => row.id.equals(id));
+        }
+        for (final id in deletions.keys) {
+          batch.deleteWhere(_db.servers, (row) => row.id.equals(id));
+        }
+        batch.insertAll(_db.servers, inserts);
+      });
+      if (inserts.isNotEmpty) _announceSelectionMoved();
     }
 
     await _moveUpdateRoute();
     await _settleFavouritesChoice();
     return const Ok(null);
   }
+
+  ServersCompanion _newServer(
+    int providerId,
+    ParsedServer server,
+    int sortIndex,
+    DateTime addedAt,
+  ) => ServersCompanion.insert(
+    providerId: providerId,
+    rawLink: server.rawLink,
+    protocol: server.protocol,
+    transport: Value(server.transport),
+    name: server.name,
+    host: server.host,
+    port: server.port,
+    countryCode: Value(server.countryCode),
+    sortIndex: Value(sortIndex),
+    addedAt: addedAt,
+  );
 
   /// The rows of a provider's group a refresh renamed, as old link to new link.
   /// A row whose link the response dropped pairs with a new link only when
@@ -810,6 +841,7 @@ class ConfigRepository {
             'UPDATE servers SET favourite = NOT favourite WHERE id = ?',
             variables: [Variable.withInt(serverId)],
             updates: {_db.servers},
+            updateKind: UpdateKind.update,
           );
           if (touched == 0) return Err(ServerMissing(serverId));
           await _settleFavouritesChoice();

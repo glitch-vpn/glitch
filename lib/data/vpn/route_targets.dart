@@ -130,9 +130,10 @@ VpnEngine? sessionEngine({
 })
 routeTargetLinks(
   List<RuleGroupWithRules> groups,
-  List<ProviderWithServers> providers,
-) {
-  final lookup = _ServerLookup(providers);
+  List<ProviderWithServers> providers, {
+  LinkParseResult Function(String) parse = parseLink,
+}) {
+  final lookup = _ServerLookup(providers, parse);
   final named = <int>{};
   final firstHops = <int>{};
   final laterHops = <int>{};
@@ -191,8 +192,9 @@ ResolvedRoutes resolveRoutes({
   required List<ProviderWithServers> providers,
   required VpnEngine engine,
   required LinkVerdicts verdicts,
+  LinkParseResult Function(String) parse = parseLink,
 }) {
-  final lookup = _ServerLookup(providers);
+  final lookup = _ServerLookup(providers, parse);
   final servers = <String, VpnRouteServer>{};
   final routeGroups = <String, VpnRouteGroup>{};
   final chains = <String, VpnRouteChain>{};
@@ -329,7 +331,7 @@ ResolvedRoutes resolveRoutes({
 }
 
 class _ServerLookup {
-  _ServerLookup(List<ProviderWithServers> providers) {
+  _ServerLookup(List<ProviderWithServers> providers, this._parse) {
     for (final provider in providers) {
       _byProvider[provider.provider.id] = provider.servers;
       for (final saved in provider.servers) {
@@ -341,6 +343,7 @@ class _ServerLookup {
   final _byId = <int, SavedServer>{};
   final _byProvider = <int, List<SavedServer>>{};
   final _parsed = <int, ParsedServer?>{};
+  final LinkParseResult Function(String) _parse;
 
   List<SavedServer> serversOf(int providerId) =>
       _byProvider[providerId] ?? const [];
@@ -350,7 +353,7 @@ class _ServerLookup {
   ParsedServer? parsed(int id) => _parsed.putIfAbsent(id, () {
     final saved = _byId[id];
     if (saved == null) return null;
-    return switch (parseLink(saved.rawLink)) {
+    return switch (_parse(saved.rawLink)) {
       LinkParsed(:final server) => asPoolLink(server),
       _ => null,
     };

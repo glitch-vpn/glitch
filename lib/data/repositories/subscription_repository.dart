@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
@@ -83,6 +84,31 @@ class SubscriptionRepository {
 
   Stream<List<SubscriptionWithProvider>> watchAll() =>
       _joined().watch().map(_rows).reportingReadFailures();
+
+  Stream<Set<String>> watchHosts() {
+    final subscriptions = _db.subscriptions;
+    final addresses = [
+      subscriptions.url,
+      subscriptions.fallbackUrl,
+      subscriptions.autoroutingUrl,
+    ];
+    final query = _db.selectOnly(subscriptions)..addColumns(addresses);
+    return query
+        .watch()
+        .map((rows) {
+          final hosts = <String>{};
+          for (final row in rows) {
+            for (final column in addresses) {
+              final address = row.read(column);
+              final host = address == null ? null : Uri.tryParse(address)?.host;
+              if (host != null && host.isNotEmpty) hosts.add(host);
+            }
+          }
+          return hosts;
+        })
+        .distinct(const SetEquality<String>().equals)
+        .reportingReadFailures();
+  }
 
   Future<Subscription?> read(int providerId) =>
       guardedRead(() => _find(providerId));

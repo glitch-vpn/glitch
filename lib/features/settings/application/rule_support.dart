@@ -10,6 +10,8 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show RuleOutcome;
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/rule_repository.dart';
+import '../../../data/repositories/server_group.dart';
+import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/route_targets.dart';
@@ -27,7 +29,17 @@ part 'rule_support.g.dart';
 RuleSupportReport ruleSupport(Ref ref) {
   final groups = ref.watch(routingControllerProvider).value?.groups;
   final preferences = ref.watch(preferencesProvider).value;
-  final providers = ref.watch(configGroupsProvider).value;
+  final selection = preferences?.selection;
+  final providers =
+      ref
+          .watch(
+            storedPoolSourcesProvider(
+              favourites:
+                  selection == const SelectedBalancer(GroupKey.favourites),
+              routeNames: true,
+            ),
+          )
+          ?.groups;
   if (groups == null || preferences == null || providers == null) {
     return const RuleSupportReport(states: {}, engines: {});
   }
@@ -48,7 +60,7 @@ RuleSupportReport ruleSupport(Ref ref) {
   // The session the selection makes: the groups in force on it share one
   // engine and one set of the core's caps, as the connect settles them. A group
   // not in force is judged alone on the engine the settings ask for.
-  final selection = preferences.selection;
+  final parse = ref.watch(storedLinkCacheProvider).parse;
   final pool =
       selection == null
           ? null
@@ -59,6 +71,7 @@ RuleSupportReport ruleSupport(Ref ref) {
             mode: preferences.engineMode,
             verdicts: verdicts,
             globalFingerprint: preferences.tlsFingerprint,
+            parse: parse,
           );
   final inForce =
       pool == null
@@ -71,7 +84,7 @@ RuleSupportReport ruleSupport(Ref ref) {
     for (final pooled in pool?.servers ?? const <PooledServer>[]) pooled.parsed,
   ];
   final wantedFingerprint = pool?.fingerprint ?? preferences.tlsFingerprint;
-  final targets = routeTargetLinks(inForce, providers);
+  final targets = routeTargetLinks(inForce, providers, parse: parse);
   final sessionEngineChoice =
       sessionEngine(
         pool: poolServers,
@@ -90,6 +103,7 @@ RuleSupportReport ruleSupport(Ref ref) {
     providers: providers,
     engine: sessionEngineChoice,
     verdicts: verdicts,
+    parse: parse,
   );
   final inForceIds = {for (final group in inForce) group.group.id};
 
@@ -120,6 +134,7 @@ RuleSupportReport ruleSupport(Ref ref) {
                 providers: providers,
                 engine: engine,
                 verdicts: verdicts,
+                parse: parse,
               ),
     );
     for (final entry in assembled.ruleSupport) {
@@ -142,6 +157,40 @@ RuleSupportReport ruleSupport(Ref ref) {
     }
   }
   return RuleSupportReport(states: support, engines: engines);
+}
+
+@riverpod
+RoutingPlan? whatAppliesPlan(Ref ref, ServerSelection? selection) {
+  if (selection == null) return null;
+  final routing = ref.watch(routingControllerProvider).value;
+  final preferences = ref.watch(preferencesProvider).value;
+  final providers =
+      ref
+          .watch(
+            storedPoolSourcesProvider(
+              favourites:
+                  selection == const SelectedBalancer(GroupKey.favourites),
+            ),
+          )
+          ?.groups;
+  if (routing == null || preferences == null || providers == null) return null;
+  final pool = sessionPoolFor(
+    selection,
+    providers,
+    available: ref.watch(availableEnginesProvider).value ?? const {},
+    mode: preferences.engineMode,
+    verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
+    globalFingerprint: preferences.tlsFingerprint,
+    parse: ref.watch(storedLinkCacheProvider).parse,
+  );
+  if (pool == null) return null;
+  return planRouting(
+    groups: [for (final group in routing.groups) group.source],
+    scope: serverScopeOf(selection, pool),
+    depth: routingDepthOf(preferences),
+    preferences: preferences,
+    engine: engineFor(preferences.engineMode) ?? VpnEngine.xray,
+  );
 }
 
 /// What [ruleSupport] answers: each rule's state and the engine it was judged
