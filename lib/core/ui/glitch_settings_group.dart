@@ -385,9 +385,9 @@ class GlitchSettingsRow extends StatelessWidget {
         ),
         if (control case final trailingControl?) ...[
           SizedBox(width: inset),
-          focusNode == null
-              ? trailingControl
-              : _ControlUnderRowRing(child: trailingControl),
+          enabled && onTap != null
+              ? _ControlUnderRowRing(child: trailingControl)
+              : trailingControl,
         ],
         if (trail != null) ...[
           SizedBox(width: inset),
@@ -478,7 +478,8 @@ class GlitchSettingsRow extends StatelessWidget {
   }
 }
 
-/// The row draws the keyboard's ring. The control keeps the row's hover and
+/// The row draws the keyboard's ring whenever it can be tapped, with or
+/// without a focus node of its own. The control keeps the row's hover and
 /// press and stays unfocused, so it does not draw a second ring.
 class _ControlUnderRowRing extends StatelessWidget {
   const _ControlUnderRowRing({required this.child});

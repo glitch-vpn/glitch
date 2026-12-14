@@ -3,13 +3,17 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
+import 'package:glitch/core/ui/keyboard_focus.dart';
 
+import '../../support/focus_ring.dart';
 import '../../support/pump_screen.dart';
 
 bool _hasRing(Widget widget) =>
@@ -246,5 +250,37 @@ void main() {
     expect(dividers, findsNWidgets(2));
     // Dividers take no height of their own: three 48 rows.
     expect(tester.getSize(find.byType(GlitchSettingsGroup)).height, 3 * 48);
+  });
+
+  testWidgets('a focused toggle row draws the row ring only', (tester) async {
+    GlitchFocusVisibility.instance.reset();
+    addTearDown(GlitchFocusVisibility.instance.reset);
+    await pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 358,
+          child: GlitchSettingsGroup(
+            children: [
+              GlitchSettingsRow(
+                label: 'Launch at sign-in',
+                control: const GlitchRowToggle(value: false),
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      // The toggle keeps animation controllers, so the binding's tickers stay on.
+      tickersEnabled: true,
+    );
+
+    expect(focusRing(within: find.byType(GlitchSettingsRow)), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+
+    expect(focusRing(within: find.byType(GlitchSettingsRow)), findsOneWidget);
   });
 }
