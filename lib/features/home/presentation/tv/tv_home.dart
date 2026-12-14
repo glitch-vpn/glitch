@@ -1541,40 +1541,46 @@ class _ListArea extends ConsumerWidget {
 
     return Stack(
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: TvLayout.rowGap * scale,
-          children: [
-            if (model.hasLeftOutUnderAuto)
-              LeftOutBlock(
-                servers: model.leftOut,
-                remote: _remote,
-                focusNode: hub.node(const TvSpot(TvZone.leftOut)),
-                onKeyEvent:
-                    (event) =>
-                        state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
-              ),
-            Expanded(
-              child: Row(
+        LayoutBuilder(
+          builder:
+              (context, pane) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: TvLayout.columnGap * scale,
+                spacing: TvLayout.rowGap * scale,
                 children: [
-                  if (model.hasColumn)
-                    TvCountryColumn(
-                      countries: model.countries,
-                      inView: state._countryInView,
-                      firstCode: model.namedCountries.firstOrNull?.code,
-                      folded: folded,
-                      hub: hub,
-                      onKeyEvent: state._onKeyEvent,
-                      onEnter: actions.onEnterCountry,
-                      controller: state._countryScroll,
+                  if (model.hasLeftOutUnderAuto)
+                    LeftOutBlock(
+                      servers: model.leftOut,
+                      paneHeight: pane.maxHeight,
+                      remote: _remote,
+                      focusNode: hub.node(const TvSpot(TvZone.leftOut)),
+                      onKeyEvent:
+                          (event) => state._onKeyEvent(
+                            const TvSpot(TvZone.leftOut),
+                            event,
+                          ),
                     ),
-                  Expanded(child: TvFocusRoom(child: list)),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: TvLayout.columnGap * scale,
+                      children: [
+                        if (model.hasColumn)
+                          TvCountryColumn(
+                            countries: model.countries,
+                            inView: state._countryInView,
+                            firstCode: model.namedCountries.firstOrNull?.code,
+                            folded: folded,
+                            hub: hub,
+                            onKeyEvent: state._onKeyEvent,
+                            onEnter: actions.onEnterCountry,
+                            controller: state._countryScroll,
+                          ),
+                        Expanded(child: TvFocusRoom(child: list)),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ],
         ),
         TvMoreBelow(scroll: state._listScroll),
       ],
