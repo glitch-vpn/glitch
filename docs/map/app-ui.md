@@ -1256,7 +1256,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   never a viewport of their own: `LeftOutSliver`, which the tablet's, the desktop's and the television's provider
   list take as `CountryServerList.leading` (the advanced table has them as its own lines, which hold no stop), so
   one scroll carries the line, its servers and the list under them. The television reads the rows by paging, with
-  the line held at the top of the scroll (`LeftOutSliver.pinnedRoom`) so its ring stays on screen: ↓ and ↑ on the
+  the line held at the top of the scroll (`LeftOutSliver.pinnedRoom`, the ring's room above and below it, the rows fading in under it) so its ring stays on screen and whole: ↓ and ↑ on the
   line move the list a page while the section has more that way, then go on to the stop beyond it. The list's
   offsets add what the section takes, which `CountryServerList` reports as `onLeadingExtent` at every layout; a
   section that closes under the D-pad returns the list to the line. `CountryServerList` keys its own slivers,

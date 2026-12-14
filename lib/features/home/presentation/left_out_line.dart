@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/server_display_name.dart';
+import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
@@ -154,9 +155,10 @@ class LeftOutSliver extends StatefulWidget {
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
   /// Holds the line at the top of the scroll while the section's rows pass
-  /// under it, with this much room above the line for its focus ring. A remote
-  /// that pages through the rows keeps its focus on the line, so the line
-  /// stays in view. Left null, the line scrolls away with the rows.
+  /// under it, with this much room above and below the line for its focus
+  /// ring, and the rows fading in under the room below. A remote that pages
+  /// through the rows keeps its focus on the line, so the line stays in view.
+  /// Left null, the line scrolls away with the rows.
   final double? pinnedRoom;
 
   @override
@@ -191,6 +193,7 @@ class _LeftOutSliverState extends State<LeftOutSliver> {
             delegate: _PinnedLineDelegate(
               room: room,
               extent: extent,
+              fade: TvLayout.moreBelowFade * tokens.metrics.scale,
               background: tokens.colors.bg,
               line: line,
             ),
@@ -220,29 +223,57 @@ class _PinnedLineDelegate extends SliverPersistentHeaderDelegate {
   const _PinnedLineDelegate({
     required this.room,
     required this.extent,
+    required this.fade,
     required this.background,
     required this.line,
   });
 
   final double room;
   final double extent;
+  final double fade;
   final Color background;
   final Widget line;
 
   @override
-  double get minExtent => room + extent;
+  double get minExtent => room + extent + room;
 
   @override
-  double get maxExtent => room + extent;
+  double get maxExtent => room + extent + room;
 
   @override
   Widget build(
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) => ColoredBox(
-    color: background,
-    child: Padding(padding: EdgeInsets.only(top: room), child: line),
+  ) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned.fill(
+        child: ColoredBox(
+          color: background,
+          child: Padding(padding: EdgeInsets.only(top: room), child: line),
+        ),
+      ),
+      // Held at the top, the rows pass under it.
+      if (shrinkOffset >= maxExtent)
+        Positioned(
+          left: 0,
+          right: 0,
+          top: maxExtent,
+          height: fade,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [background, background.withValues(alpha: 0)],
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
   );
 
   @override

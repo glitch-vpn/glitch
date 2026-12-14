@@ -13,10 +13,12 @@ import 'package:glitch/data/repositories/config_repository.dart'
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/home_harness.dart' show CountingRefresh;
+import '../support/fixtures.dart';
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
@@ -532,5 +534,44 @@ void main() {
     );
     await pressKeys(tester, [_right, _down, _down, _down]);
     await settleTv(tester);
+  });
+
+  // TV168: Favourites' long left-out section opened and paged down twice, the
+  // D-pad on its line, which the list holds at the top with the ring's room
+  // below it as above: no row reaches the ring.
+  // Design golden: TV168 goldens/tv_home_tv168
+  _frames('tv168', 'a left-out section paged, the line focused', (
+    tester,
+    variant,
+  ) async {
+    await pumpHomeOver(
+      tester,
+      variant: variant,
+      groups: [
+        ProviderWithServers(
+          provider: manualProvider,
+          servers: [savedServer(1, 'Alpha', providerId: 1, favourite: true)],
+        ),
+        ProviderWithServers(
+          provider: subscriptionProvider(2, 'Remote'),
+          servers: [
+            savedServer(2, 'Beta', providerId: 2, favourite: true),
+            for (var index = 0; index < 120; index++)
+              hysteriaServer(
+                10 + index,
+                'Hy$index',
+                providerId: 2,
+              ).copyWith(favourite: true),
+          ],
+        ),
+      ],
+      selection: const SelectedBalancer(GroupKey.favourites),
+    );
+    await downTo(tester, const TvSpot(TvZone.leftOut).toString());
+    await pressKeys(tester, [_select]);
+    for (var page = 0; page < 2; page++) {
+      await pressKeys(tester, [_down]);
+      await pumpFrames(tester, frames: 40);
+    }
   });
 }
