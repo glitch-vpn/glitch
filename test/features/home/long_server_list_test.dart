@@ -15,6 +15,7 @@ import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/inline_name_field.dart';
+import 'package:glitch/core/ui/glitch_prefix_extent_list.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/features/home/presentation/country_server_list.dart';
@@ -195,7 +196,7 @@ void main() {
       );
       await _search(tester);
       expect(find.byType(CountryHead), findsWidgets);
-      expect(find.byType(SliverVariedExtentList), findsOneWidget);
+      expect(find.byType(SliverPrefixExtentList), findsOneWidget);
       _expectInView(tester);
 
       await _scrollToEnd(tester);

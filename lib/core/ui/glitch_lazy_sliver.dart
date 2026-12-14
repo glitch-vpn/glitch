@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/services.dart';
 
 import 'glitch_lazy_row_reveal.dart';
 import 'keyboard_focus.dart';
+import 'glitch_prefix_extent_list.dart';
 
 /// A sliver list whose rows build as they scroll into view.
 ///
@@ -480,23 +482,29 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final separated = gap != 0;
     final childCount =
         separated ? math.max(0, widget.itemCount * 2 - 1) : widget.itemCount;
-    return SliverVariedExtentList.builder(
-      itemCount: childCount,
-      findChildIndexCallback: (key) {
-        final index = _itemIndexOf(key);
-        if (index == null) return null;
-        return separated ? index * 2 : index;
-      },
-      itemExtentBuilder: (childIndex, _) {
-        if (separated && childIndex.isOdd) return gap;
-        final index = separated ? childIndex ~/ 2 : childIndex;
-        return _extentAt(index)!;
-      },
-      itemBuilder: (context, childIndex) {
-        if (separated && childIndex.isOdd) return SizedBox(height: gap);
-        final index = separated ? childIndex ~/ 2 : childIndex;
-        return _item(context, index);
-      },
+    final offsets = Float64List(childCount + 1);
+    for (var childIndex = 0; childIndex < childCount; childIndex++) {
+      final extent =
+          separated && childIndex.isOdd
+              ? gap
+              : _extentAt(separated ? childIndex ~/ 2 : childIndex)!;
+      offsets[childIndex + 1] = offsets[childIndex] + extent;
+    }
+    return SliverPrefixExtentList(
+      offsets: offsets,
+      delegate: SliverChildBuilderDelegate(
+        (context, childIndex) {
+          if (separated && childIndex.isOdd) return SizedBox(height: gap);
+          final index = separated ? childIndex ~/ 2 : childIndex;
+          return _item(context, index);
+        },
+        childCount: childCount,
+        findChildIndexCallback: (key) {
+          final index = _itemIndexOf(key);
+          if (index == null) return null;
+          return separated ? index * 2 : index;
+        },
+      ),
     );
   }
 }

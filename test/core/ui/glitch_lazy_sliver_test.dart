@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/glitch_lazy_sliver.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 
+import '../../support/lazy_list_rows.dart';
+
 const _rows = 4000;
 
 void main() {
@@ -76,6 +78,79 @@ void main() {
     await tester.pump();
     expect(find.text('${_rows - 1}'), findsOneWidget);
     expect(builds, lessThan(80));
+  });
+
+  testWidgets('rows of one height with a gap end where the last row does', (
+    tester,
+  ) async {
+    var builds = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CustomScrollView(
+          slivers: [
+            GlitchLazySliver(
+              itemCount: _rows,
+              gap: 8,
+              itemExtent: 40,
+              itemBuilder: (_, index) {
+                builds++;
+                return SizedBox(height: 40, child: Text('$index'));
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.text('1')).dy -
+          tester.getTopLeft(find.text('0')).dy,
+      48,
+    );
+    builds = 0;
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    await jumpUntilVisible(tester, position, '${_rows - 1}');
+    expect(find.text('${_rows - 1}'), findsOneWidget);
+    expect(builds, lessThan(160));
+    final viewport = tester.getSize(find.byType(CustomScrollView)).height;
+    expect(position.maxScrollExtent + viewport, _rows * 48 - 8);
+  });
+
+  testWidgets('a layout at the end of the list reads no row extents', (
+    tester,
+  ) async {
+    var reads = 0;
+    double extentOf(int index) {
+      reads++;
+      return index % 7 == 0 ? 30 : 40;
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CustomScrollView(
+          slivers: [
+            GlitchLazySliver(
+              itemCount: _rows,
+              gap: 8,
+              itemExtentAt: extentOf,
+              itemBuilder:
+                  (_, index) => SizedBox(
+                    height: index % 7 == 0 ? 30 : 40,
+                    child: Text('$index'),
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    reads = 0;
+    await jumpUntilVisible(tester, position, '${_rows - 1}');
+    position.jumpTo(position.pixels - 5);
+    await tester.pump();
+    expect(find.text('${_rows - 1}'), findsOneWidget);
+    expect(reads, 0);
   });
 
   testWidgets('a rebuild looks each row key up once', (tester) async {
