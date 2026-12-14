@@ -269,13 +269,13 @@ class GeoPipeline {
   Future<GeoHold> settleHeld(
     String url,
     GeoTagKind kind, {
-    List<RuleGroupWithRules>? groups,
+    required List<RuleGroupWithRules> groups,
   }) => _exclusive(url, () => _settle(url, kind, groups: groups));
 
   Future<GeoHold> _settle(
     String url,
     GeoTagKind kind, {
-    List<RuleGroupWithRules>? groups,
+    required List<RuleGroupWithRules> groups,
   }) async {
     final source = await _repository.sourceByUrl(url);
     final held = source?.sha256;
@@ -288,10 +288,7 @@ class GeoPipeline {
       return GeoHold.needsDownload;
     }
 
-    final wanted =
-        groups != null
-            ? geoTagsWantedByUrl(groups)[url] ?? const <String>{}
-            : await _wantedFrom(url);
+    final wanted = geoTagsWantedByUrl(groups)[url] ?? const <String>{};
     if ((await _repository.wantedButNotHeld(
       source.id,
       wanted,
@@ -394,9 +391,9 @@ class GeoPipeline {
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
   }) async {
-    final geoip = await _resolveHalf(geoipFiles);
+    final geoip = await _resolveHalf(geoipFiles, GeoTagKind.ip);
     if (geoip case Err(:final failure)) return Err(failure);
-    final geosite = await _resolveHalf(geositeFiles);
+    final geosite = await _resolveHalf(geositeFiles, GeoTagKind.site);
     if (geosite case Err(:final failure)) return Err(failure);
     final geoipResolved =
         (geoip as Ok<_ResolvedHalf, GeoPipelineFailure>).value;
@@ -554,6 +551,7 @@ class GeoPipeline {
 
   Future<Result<_ResolvedHalf, GeoPipelineFailure>> _resolveHalf(
     List<GeoFileTags> files,
+    GeoTagKind kind,
   ) async {
     final unreadable = <GeoPipelineFailure>[];
     final requested = <_ResolvedFile?>[];
@@ -587,7 +585,11 @@ class GeoPipeline {
       }
 
       final wanted = {for (final tag in file.tags) tag.toLowerCase()};
-      final waiting = await _repository.wantedButNotHeld(source.id, wanted);
+      final waiting = await _repository.wantedButNotHeld(
+        source.id,
+        wanted,
+        kind: kind,
+      );
       if (waiting.isNotEmpty) {
         final cause = GeoTagWaiting(source.id);
         unreadable.add(cause);

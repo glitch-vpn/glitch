@@ -13,6 +13,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_blob_store.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_fetcher.dart';
+import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/geo/geo_rule_validation.dart';
@@ -23,6 +24,7 @@ import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 
+import '../../support/geo_dat_fixtures.dart';
 import '../../support/results.dart';
 
 class _RecordingInterceptor extends QueryInterceptor {
@@ -97,6 +99,28 @@ class _RecordingInterceptor extends QueryInterceptor {
       }
     }
     return executor.runBatched(statements);
+  }
+}
+
+class _GatedRuleGroupsInterceptor extends QueryInterceptor {
+  _GatedRuleGroupsInterceptor({required this.shouldHold, required this.gate});
+
+  final bool Function() shouldHold;
+  final Future<void> Function() gate;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    if (shouldHold() &&
+        (statement.contains('FROM "rule_groups"') ||
+            statement.contains('FROM rule_groups')) &&
+        statement.contains('LEFT OUTER JOIN')) {
+      await gate();
+    }
+    return executor.runSelect(statement, args);
   }
 }
 
@@ -242,6 +266,213 @@ void main() {
       }
       expect((await rules.watchGroups().first).single.rules, hasLength(1));
     });
+
+    test('a paused watcher receives only the newest state on resume', () async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final rules = RuleRepository(db);
+      final defaultGroupId = await rules.defaultGroupId();
+
+      final emissions = <int>[];
+      final sub = rules.watchGroups().listen(
+        (groups) => emissions.add(groups.single.rules.length),
+      );
+      addTearDown(sub.cancel);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(emissions, [0]);
+
+      sub.pause();
+      for (var i = 0; i < 20; i++) {
+        valueOf(
+          await rules.addRule(
+            groupId: defaultGroupId,
+            kind: RuleKind.domain,
+            value: 'paused$i.example',
+            outcome: RuleOutcome.proxy,
+          ),
+        );
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(emissions, [0]);
+
+      sub.resume();
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(emissions, [0, 20]);
+    });
+
+    test(
+      'a watcher joining during a reload does not receive stale pre-write groups',
+      () async {
+        final gate = Completer<void>();
+        var holdRuleGroupsRead = false;
+        final interceptor = _GatedRuleGroupsInterceptor(
+          shouldHold: () => holdRuleGroupsRead,
+          gate: () => gate.future,
+        );
+        final db = AppDatabase(
+          NativeDatabase.memory().interceptWith(interceptor),
+        );
+        addTearDown(db.close);
+        final rules = RuleRepository(db);
+        final defaultGroupId = await rules.defaultGroupId();
+
+        final firstEmissions = <int>[];
+        final firstSub = rules.watchGroups().listen(
+          (groups) => firstEmissions.add(groups.single.rules.length),
+        );
+        addTearDown(firstSub.cancel);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(firstEmissions, [0]);
+
+        // Write a rule, then hold the triggered reload mid-flight.
+        holdRuleGroupsRead = true;
+        valueOf(
+          await rules.addRule(
+            groupId: defaultGroupId,
+            kind: RuleKind.domain,
+            value: 'fresh.example',
+            outcome: RuleOutcome.proxy,
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        final lateEmissions = <int>[];
+        final lateSub = rules.watchGroups().listen(
+          (groups) => lateEmissions.add(groups.single.rules.length),
+        );
+        addTearDown(lateSub.cancel);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(lateEmissions, isEmpty);
+
+        holdRuleGroupsRead = false;
+        gate.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        expect(lateEmissions, [1]);
+      },
+    );
+  });
+
+  group('mixed-case geo tag matching', () {
+    test(
+      'matches mixed-case stored tags across repository, validation, and buildAssets',
+      () async {
+        final db = AppDatabase.inMemory();
+        final tempDir = await Directory.systemTemp.createTemp('glitch-mixed-');
+        addTearDown(() async {
+          await db.close();
+          if (await tempDir.exists()) await tempDir.delete(recursive: true);
+        });
+
+        final rules = RuleRepository(db);
+        final geo = GeoRepository(db);
+        final blobs = GeoBlobStore(() async => tempDir);
+        final pipeline = GeoPipeline(
+          fetcher: _StubGeoFetcher(),
+          blobStore: blobs,
+          repository: geo,
+          rules: rules,
+          cacheDirectory: () async => tempDir,
+        );
+
+        const geositeUrl = 'https://provider.example/geosite.dat';
+        final defaultGroupId = await rules.defaultGroupId();
+        valueOf(
+          await rules.setUserGeoUrls(geoipUrl: null, geositeUrl: geositeUrl),
+        );
+        final source = valueOf(await geo.ensureSource(geositeUrl));
+        final scratch = await blobs.createScratch();
+        final bytes = datOf([record('Ru-Held')]);
+        await scratch.writeAsBytes(bytes);
+        final sha = 'a' * 64;
+        await blobs.adopt(scratch, sha);
+        blobs.release(sha);
+
+        valueOf(
+          await geo.recordFetch(
+            source.id,
+            sha256: sha,
+            bytes: bytes.length,
+            at: DateTime.utc(2026, 12, 14),
+            tags: const [
+              GeoTagSpec(
+                kind: GeoTagKind.site,
+                tag: 'Ru-Held',
+                entries: 1,
+                bytes: 10,
+                held: true,
+              ),
+              GeoTagSpec(
+                kind: GeoTagKind.site,
+                tag: 'Ru-Blocked',
+                entries: 1,
+                bytes: 10,
+                held: false,
+              ),
+            ],
+          ),
+        );
+
+        expect(
+          await geo.wantedButNotHeld(source.id, const {
+            'ru-blocked',
+          }, kind: GeoTagKind.site),
+          {'ru-blocked'},
+        );
+        expect(
+          await geo.heldButNotWanted(source.id, const {
+            'ru-held',
+          }, kind: GeoTagKind.site),
+          isEmpty,
+        );
+        expect(
+          await geo.heldButNotWanted(
+            source.id,
+            const {},
+            kind: GeoTagKind.site,
+          ),
+          {'ru-held'},
+        );
+
+        valueOf(
+          await rules.addRule(
+            groupId: defaultGroupId,
+            kind: RuleKind.geosite,
+            value: 'ru-held',
+            outcome: RuleOutcome.direct,
+          ),
+        );
+        valueOf(
+          await rules.addRule(
+            groupId: defaultGroupId,
+            kind: RuleKind.geosite,
+            value: 'ru-blocked',
+            outcome: RuleOutcome.reject,
+          ),
+        );
+
+        final storedRules = (await rules.loadGroups()).single.rules;
+        final heldRule = storedRules.firstWhere((r) => r.value == 'ru-held');
+        final blockedRule = storedRules.firstWhere(
+          (r) => r.value == 'ru-blocked',
+        );
+        expect(recordedGeoStatus(heldRule), GeoRuleStatus.ok);
+        expect(
+          recordedGeoStatus(blockedRule),
+          GeoRuleStatus.unknownNoInventory,
+        );
+
+        final built = await pipeline.buildAssets(
+          geositeFiles: [
+            const GeoFileTags(
+              url: geositeUrl,
+              tags: {'ru-held', 'ru-blocked'},
+              userMustHoldTags: {'ru-blocked'},
+            ),
+          ],
+        );
+        expect(failureOf(built), isA<GeoTagWaiting>());
+      },
+    );
   });
 
   group('geo settle and tag lookups', () {

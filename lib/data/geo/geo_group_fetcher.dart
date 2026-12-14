@@ -114,11 +114,13 @@ class GeoGroupFetcher {
     background: onlyDue,
   );
 
-  /// Settles the held files of every group now and each time the groups or
-  /// their rules change, until the subscription is cancelled. The scheduler
-  /// holds it for as long as it runs. The settle at the start is one nobody
-  /// asked for, so its downloads wait for the network the user allows for
-  /// those; a change the user made downloads at once.
+  /// Settles every group's geo addresses at start and settles an address again
+  /// only when its wanted categories, kind, owner or dial permission change,
+  /// until the subscription is cancelled. A failed download is retried on the
+  /// scheduler's tick or a provider refresh, not on the next rule write. The
+  /// scheduler holds it for as long as it runs. The settle at the start is one
+  /// nobody asked for, so its downloads wait for the network the user allows
+  /// for those; a change the user made downloads at once.
   StreamSubscription<void> watchRules() {
     var atStart = true;
     Map<String, _WatchedGeoAddress>? settled;

@@ -238,7 +238,7 @@ void main() {
 
       var settled = false;
       final second = pipeline
-          .settleHeld(geoipUrl, GeoTagKind.ip)
+          .settleHeld(geoipUrl, GeoTagKind.ip, groups: const [])
           .then((_) => settled = true);
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(settled, isFalse);

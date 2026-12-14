@@ -5,6 +5,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import '../db/sql_chunks.dart';
 import '../db/tables.dart';
 
 /// Whether a `geoip:`/`geosite:` rule names a tag its group's geo file carries.
@@ -70,8 +71,6 @@ Map<int, GeoRuleStatus> validateGeoRules(
   }
   return result;
 }
-
-const _maxInBatch = 400;
 
 /// Checks the `geoip:`/`geosite:` rules of the group [groupId] names, of every
 /// group that names [sourceUrl], or of every group when neither is given,
@@ -180,11 +179,7 @@ Future<void> recordGeoTagChecks(
       (false, toFalse),
       (null, toNull),
     ]) {
-      for (var start = 0; start < ids.length; start += _maxInBatch) {
-        final chunk = ids.sublist(
-          start,
-          (start + _maxInBatch).clamp(0, ids.length),
-        );
+      for (final chunk in chunksOf(ids)) {
         await (db.update(db.rules)..where(
           (r) => r.id.isIn(chunk),
         )).write(RulesCompanion(geoTagPresent: Value(value)));
@@ -227,22 +222,16 @@ Future<({Set<String> listed, Set<String> held})?> _storedInventoryForTags(
         ..where((s) => s.url.equals(url))).getSingleOrNull();
   if (source == null) return null;
 
-  final candidates = [
-    for (final tag in wantedTags) ...{tag, tag.toUpperCase()},
-  ];
+  final wantedList = wantedTags.toList();
   final listed = <String>{};
   final held = <String>{};
-  for (var start = 0; start < candidates.length; start += _maxInBatch) {
-    final chunk = candidates.sublist(
-      start,
-      (start + _maxInBatch).clamp(0, candidates.length),
-    );
+  for (final chunk in chunksOf(wantedList)) {
     final rows =
         await (db.select(db.geoTags)..where(
           (t) =>
               t.sourceId.equals(source.id) &
               t.kind.equalsValue(kind) &
-              t.tag.isIn(chunk),
+              t.tag.lower().isIn(chunk),
         )).get();
     for (final row in rows) {
       listed.add(row.tag);
