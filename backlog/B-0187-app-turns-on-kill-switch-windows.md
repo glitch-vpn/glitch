@@ -83,3 +83,27 @@ Flows: the kill switch's walk in B-0697's machine (B-0188), with a reboot, an up
 Done when: the installer and the app build; the tests the areas name pass; the walk in the machine shows each frame's
 state and every refusal; CI green with the plugin and the core released and pinned.
 Base: oss at 35bdeaea9
+
+## Done
+
+The pull request after #19 (B-0151), on `main` once it merges. Part 1 (the installer) and part 2 (the row, the dialog
+and the keep) came from the 10 Dec 2026 session; part 3 (Home's and the tray's line, the app's own traffic held, the
+launch-at-sign-in toast, the hotspot's held switch, a toast's time in front, every desktop toast under the header) and
+the uninstaller's end of a running app were built on 14 Dec 2026. Walked in the walk machine (B-0697) on a profile
+build of the released core (v0.2.45, with the sing-tun fork's v0.4.30-glitch.1) and plugin (v0.2.49): the install,
+every state of the row, both refusals, a session through a real server, a restart with the switch on, an update over,
+the Start-menu way out, an uninstall with the app open and in the tray, a copy with no service. Not walked: the
+hotspot's held switch (the machine has no Wi-Fi adapter). Filed along the way: B-0712 to B-0717.
+
+## Cost
+
+14 Dec 2026, part 3 and after, by role (Cursor reports no token counts):
+- builders: Codex (`gpt-6.2-sol`, xhigh) part A, one round and most of a second before its five-hour window ran out;
+  Grok 4.7 high in Cursor: part B (three rounds), part A's third round, the lifecycle tests, the style findings, the
+  walk's two defects, the last review's findings, the uninstaller — about ten runs of 10–40 minutes each.
+- reviewers: Gemini 4 Neon High in agy, five reviews (part A twice, part B's second round, the late rounds); GPT in
+  Codex, part B's first review; Claude Opus in agy stopped at its five-hour limit after about 100 steps. Blocking
+  findings: part A 2 then 1, part B 2 then 1, none after.
+- style-reviewer (Claude Code): 151k tokens, 18 calls, 2.5 minutes; 8 should-fix, no blocking.
+- qa (Claude Code, Opus, medium): part 1 234k tokens, 143 calls, 24 minutes; part 2 190k, 104 calls, 19 minutes;
+  the uninstall again 141k, 61 calls, 11 minutes.

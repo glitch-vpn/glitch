@@ -160,3 +160,9 @@ offers no simple per-adapter route that would let guests out past the sink. What
 and a string; the app greys the choice from the switch's state (B-0187); nothing more in the core.
 
 The walk runs in the Windows virtual machine of B-0697, never on the host.
+
+## Done
+
+Released in libglitchcore v0.2.45 (14 Dec 2026), built against the sing-tun fork's v0.4.30-glitch.1, and consumed by
+the plugin's v0.2.49; walked through the app in the walk machine with B-0187 (see its `## Done`). B-0458 stays open on
+its own.
