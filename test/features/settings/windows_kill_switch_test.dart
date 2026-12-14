@@ -20,14 +20,15 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
-import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/features/settings/presentation/windows_kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_traffic_block_channel.dart';
 
+import '../../support/fake_windows_service_presence.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
@@ -52,18 +53,6 @@ TrafficBlockEvent _event({
 final _startupUnfinished = vpnInitializationProvider.overrideWith(
   (ref) => Completer<Result<void, ConnectFailure>>().future,
 );
-
-class _Presence implements WindowsServicePresenceSource {
-  _Presence(this.value) : held = null;
-
-  _Presence.held(this.held) : value = WindowsServicePresence.stopped;
-
-  final WindowsServicePresence value;
-  final Completer<WindowsServicePresence>? held;
-
-  @override
-  Future<WindowsServicePresence> read() async => held?.future ?? value;
-}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -100,7 +89,8 @@ void main() {
     final box = ProviderContainer(
       overrides: [
         windowsServicePresenceProvider.overrideWithValue(
-          presence ?? _Presence(WindowsServicePresence.running),
+          presence ??
+              FakeWindowsServicePresence(WindowsServicePresence.running),
         ),
         killSwitchLaunchAtSignInProvider.overrideWithValue(() async {
           launches++;
@@ -154,7 +144,7 @@ void main() {
         () async {
           debugDefaultTargetPlatformOverride = TargetPlatform.windows;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
-          final box = container(presence: _Presence(presence));
+          final box = container(presence: FakeWindowsServicePresence(presence));
           expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
 
           await pumpEventQueue();
@@ -182,7 +172,7 @@ void main() {
         debugDefaultTargetPlatformOverride = TargetPlatform.windows;
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final box = container(
-          presence: _Presence(WindowsServicePresence.running),
+          presence: FakeWindowsServicePresence(WindowsServicePresence.running),
           initialization: initialization,
         );
 
@@ -204,7 +194,7 @@ void main() {
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final presence = Completer<WindowsServicePresence>();
         final box = container(
-          presence: _Presence.held(presence),
+          presence: FakeWindowsServicePresence.held(presence),
           initialization: Future.value(const Ok(null)),
         );
         box.read(windowsKillSwitchProvider);
@@ -246,7 +236,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final box = container(
-        presence: _Presence(WindowsServicePresence.running),
+        presence: FakeWindowsServicePresence(WindowsServicePresence.running),
       );
 
       expect(box.read(windowsAutomaticTrafficAllowedProvider), isTrue);
@@ -343,7 +333,7 @@ void main() {
 
     test('a 601 wins over a slower read that says stopped', () async {
       final gate = Completer<WindowsServicePresence>();
-      final box = container(presence: _Presence.held(gate));
+      final box = container(presence: FakeWindowsServicePresence.held(gate));
       box.read(windowsKillSwitchProvider);
       VpnTrafficBlockChannel.instance.emit(_event(on: true));
       await pumpEventQueue();
@@ -432,7 +422,7 @@ void main() {
 
     test('an installed service that is not running shows the row', () async {
       final box = container(
-        presence: _Presence(WindowsServicePresence.stopped),
+        presence: FakeWindowsServicePresence(WindowsServicePresence.stopped),
       );
       box.read(windowsKillSwitchProvider);
       await pumpEventQueue();
@@ -443,7 +433,9 @@ void main() {
     });
 
     test('a portable copy has no row', () async {
-      final box = container(presence: _Presence(WindowsServicePresence.absent));
+      final box = container(
+        presence: FakeWindowsServicePresence(WindowsServicePresence.absent),
+      );
       box.read(windowsKillSwitchProvider);
       await pumpEventQueue();
 
@@ -463,7 +455,9 @@ void main() {
       WindowsKillSwitchRow(simple: simple),
       mode: ShellMode.desktopSimple,
       overrides: [
-        windowsServicePresenceProvider.overrideWithValue(_Presence(presence)),
+        windowsServicePresenceProvider.overrideWithValue(
+          FakeWindowsServicePresence(presence),
+        ),
         killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
         _startupUnfinished,
       ],
@@ -575,7 +569,7 @@ void main() {
         mode: ShellMode.desktopSimple,
         overrides: [
           windowsServicePresenceProvider.overrideWithValue(
-            _Presence(WindowsServicePresence.running),
+            FakeWindowsServicePresence(WindowsServicePresence.running),
           ),
           killSwitchLaunchAtSignInProvider.overrideWithValue(() async {
             launches++;
@@ -783,7 +777,7 @@ void main() {
         mode: ShellMode.desktopSimple,
         overrides: [
           windowsServicePresenceProvider.overrideWithValue(
-            _Presence(WindowsServicePresence.absent),
+            FakeWindowsServicePresence(WindowsServicePresence.absent),
           ),
           killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
           _startupUnfinished,
@@ -805,7 +799,7 @@ void main() {
         mode: ShellMode.desktopSimple,
         overrides: [
           windowsServicePresenceProvider.overrideWithValue(
-            _Presence(WindowsServicePresence.running),
+            FakeWindowsServicePresence(WindowsServicePresence.running),
           ),
           killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
           _startupUnfinished,
@@ -848,7 +842,7 @@ void main() {
               (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
             ),
             windowsServicePresenceProvider.overrideWithValue(
-              _Presence(WindowsServicePresence.running),
+              FakeWindowsServicePresence(WindowsServicePresence.running),
             ),
             killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
             _startupUnfinished,

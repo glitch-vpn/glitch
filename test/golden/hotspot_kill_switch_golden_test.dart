@@ -3,11 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/hotspot/presentation/hotspot_screen.dart';
-import 'package:glitch/data/vpn/windows_kill_switch.dart';
 
 import '../support/fake_hotspot_service.dart';
+import '../support/fake_windows_kill_switch.dart';
 import '../support/hotspot_host.dart';
 import '../support/pump_screen.dart';
 
@@ -16,11 +17,6 @@ const _on = WindowsKillSwitchState(
   on: true,
   reported: true,
 );
-
-class _Pinned extends WindowsKillSwitch {
-  @override
-  WindowsKillSwitchState build() => _on;
-}
 
 /// The hotspot is Windows only, so the phone's frame is left out.
 final _desktopShells = Map.fromEntries(
@@ -50,7 +46,9 @@ void main() {
               tunnelUp: false,
               settings: storedHotspotSettings(blockWhileVpnOff: false),
             ),
-            windowsKillSwitchProvider.overrideWith(_Pinned.new),
+            windowsKillSwitchProvider.overrideWith(
+              () => FakeWindowsKillSwitch(_on),
+            ),
           ],
           settle: false,
           tickersEnabled: true,
