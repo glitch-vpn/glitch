@@ -278,4 +278,20 @@ void main() {
       );
     }
   });
+
+  test('bytes are computed once and reused', () {
+    final report = DiagnosticsReport.of(_run(), _context);
+    final first = report.bytes;
+    final second = report.bytes;
+    expect(identical(first, second), isTrue);
+  });
+
+  test('encodeBytes encodes once on a worker and caches for bytes', () async {
+    final report = DiagnosticsReport.of(_run(), _context);
+    final first = await report.encodeBytes();
+    final second = await report.encodeBytes();
+    expect(identical(first, second), isTrue);
+    expect(identical(first, report.bytes), isTrue);
+    expect(utf8.decode(first), contains('"format": "glitch-diagnostics"'));
+  });
 }
