@@ -14,6 +14,7 @@ import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../data/data_providers.dart';
@@ -51,7 +52,11 @@ class SendToTvBody extends ConsumerWidget {
     ),
     SendToTvPhase.choose =>
       flow.presetChoice == null
-          ? _ConfigChoice(flow: flow)
+          ? CustomScrollView(
+            shrinkWrap: true,
+            primary: false,
+            slivers: [SendToTvChoiceSlivers(flow: flow)],
+          )
           : _WithPresetChoice(flow: flow, child: LinkPeerLine.to(flow.peer)),
     SendToTvPhase.sent => SendToTvSent(flow: flow),
   };
@@ -168,8 +173,10 @@ class _ServerCaption extends StatelessWidget {
   );
 }
 
-class _ConfigChoice extends ConsumerWidget {
-  const _ConfigChoice({required this.flow});
+/// K38's choice of what to send to the TV, as slivers so «My own servers»
+/// builds only the rows in view.
+class SendToTvChoiceSlivers extends ConsumerWidget {
+  const SendToTvChoiceSlivers({required this.flow, super.key});
 
   final SendToTvFlow flow;
 
@@ -181,61 +188,80 @@ class _ConfigChoice extends ConsumerWidget {
         ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[];
     final subscriptions = ref.read(subscriptionRepositoryProvider);
 
-    final subscriptionRows = <Widget>[];
-    final ownRows = <Widget>[];
+    final subscriptionGroups = <ProviderWithServers>[];
+    final ownServers = <SavedServer>[];
     for (final group in groups) {
       switch (group.provider.kind) {
         case ProviderKind.subscription:
-          final name = providerDisplayName(translations, group.provider);
-          subscriptionRows.add(
-            _ChoiceOption(
-              choice: subscriptionSendChoice(
-                subscriptions,
-                group.provider.id,
-                name,
-              ),
-              flow: flow,
-              subtitle: _SubscriptionCaption(group: group),
-            ),
-          );
+          subscriptionGroups.add(group);
         case ProviderKind.manual:
-          for (final server in group.servers) {
-            ownRows.add(
-              _ChoiceOption(
-                choice: serverSendChoice(server),
-                flow: flow,
-                subtitle: _ServerCaption(server: server),
-              ),
-            );
-          }
+          ownServers.addAll(group.servers);
       }
     }
 
     final keys = sendChoiceKeys(groups);
     WidgetsBinding.instance.addPostFrameCallback((_) => flow.retain(keys));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingLg,
-      children: [
-        LinkPeerLine.to(flow.peer),
-        if (subscriptionRows.isNotEmpty)
-          GlitchSection(
-            title: translations.statusBar.subscriptions,
-            spacing: tokens.metrics.spacingSm,
-            children: [_ChoiceList(rows: subscriptionRows)],
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(child: LinkPeerLine.to(flow.peer)),
+        if (subscriptionGroups.isNotEmpty)
+          SliverPadding(
+            padding: EdgeInsets.only(top: tokens.metrics.spacingLg),
+            sliver: SliverToBoxAdapter(
+              child: GlitchSection(
+                title: translations.statusBar.subscriptions,
+                spacing: tokens.metrics.spacingSm,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: tokens.metrics.listGap,
+                    children: [
+                      for (final group in subscriptionGroups)
+                        _ChoiceOption(
+                          choice: subscriptionSendChoice(
+                            subscriptions,
+                            group.provider.id,
+                            providerDisplayName(translations, group.provider),
+                          ),
+                          flow: flow,
+                          subtitle: _SubscriptionCaption(group: group),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
-        if (ownRows.isNotEmpty)
-          GlitchSection(
-            title: translations.serverSelection.myOwnServers,
-            spacing: tokens.metrics.spacingSm,
-            children: [_ChoiceList(rows: ownRows)],
+        if (ownServers.isNotEmpty) ...[
+          GlitchSectionTitleSliver(
+            translations.serverSelection.myOwnServers,
+            top: tokens.metrics.spacingLg,
           ),
+          GlitchLazySliver(
+            itemCount: ownServers.length,
+            gap: tokens.metrics.listGap,
+            itemKey: (index) => ValueKey(ownServers[index].id),
+            itemBuilder: (context, index) {
+              final server = ownServers[index];
+              return _ChoiceOption(
+                choice: serverSendChoice(server),
+                flow: flow,
+                subtitle: _ServerCaption(server: server),
+              );
+            },
+          ),
+        ],
         if (flow.tooLarge)
-          Text(
-            translations.deviceLink.tooLarge,
-            style: tokens.typography.bodyS.copyWith(
-              color: tokens.colors.dangerFg,
+          SliverPadding(
+            padding: EdgeInsets.only(top: tokens.metrics.spacingLg),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                translations.deviceLink.tooLarge,
+                style: tokens.typography.bodyS.copyWith(
+                  color: tokens.colors.dangerFg,
+                ),
+              ),
             ),
           ),
       ],
@@ -274,19 +300,6 @@ Future<Result<String, RepositoryFailure>> _readSubscriptionAddress(
   } on StoreFailure catch (failure) {
     return Err(StoreUnavailable(failure));
   }
-}
-
-class _ChoiceList extends StatelessWidget {
-  const _ChoiceList({required this.rows});
-
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: context.tokens.metrics.listGap,
-    children: rows,
-  );
 }
 
 /// One config as K16's choice row.

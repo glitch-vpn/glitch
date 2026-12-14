@@ -5,11 +5,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/app_icons.dart';
+import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
@@ -647,4 +651,137 @@ void main() {
 
     expect(find.text(_labels.to(name: isolatedName(_tvName))), findsOneWidget);
   });
+
+  testWidgets(
+    'choice builds only the own-server rows in view and scrolls to the last',
+    (tester) async {
+      const count = 4000;
+      final ownServers = [
+        for (var index = 0; index < count; index++)
+          savedServer(index + 1, 'own${index.toString().padLeft(4, '0')}'),
+      ];
+      final tv = FakeSendingLink();
+      final flow = _flow(FakeLinkOpener.sending(Ok(tv)));
+      final host = await pumpPanelHost(
+        tester,
+        overrides: overrides([
+          ProviderWithServers(provider: manualProvider, servers: ownServers),
+        ]),
+      );
+      unawaited(showAddConfigPanel(host.context, flow: flow));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      flow.openSendToTv();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final sendToTv = flow.sendToTv!;
+      sendToTv.form.address.text = '192.168.1.24:41873';
+      sendToTv.form.code.text = 'K7Q-M2X';
+      await sendToTv.connect();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final rows = find.byType(RadioChoiceRow);
+      final initialCount = rows.evaluate().length;
+      expect(initialCount, greaterThan(0));
+      final firstElement = tester.element(rows.first);
+      final viewport =
+          firstElement.findAncestorRenderObjectOfType<RenderViewportBase>()!;
+      final stride =
+          tester.renderObject<RenderBox>(rows.first).size.height +
+          firstElement.tokens.metrics.listGap;
+      final bound =
+          ((viewport.size.height +
+                      RenderAbstractViewport.defaultCacheExtent * 2) /
+                  stride)
+              .ceil() +
+          6;
+      expect(bound, lessThan(count ~/ 10));
+      expect(initialCount, lessThan(bound));
+      expect(find.text('own0000'), findsOneWidget);
+      expect(find.text('own3999'), findsNothing);
+
+      final position = Scrollable.of(firstElement).position;
+      for (
+        var step = 0;
+        step < 30 && find.text('own3999').evaluate().isEmpty;
+        step++
+      ) {
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+      }
+      expect(find.text('own3999'), findsOneWidget);
+      expect(find.byType(RadioChoiceRow).evaluate().length, lessThan(bound));
+
+      // Retreat past the cache and step to the last row with the keyboard.
+      final retreat =
+          viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
+      position.jumpTo(
+        (position.maxScrollExtent - retreat).clamp(
+          0.0,
+          position.maxScrollExtent,
+        ),
+      );
+      await tester.pump();
+      expect(find.text('own3999'), findsNothing);
+
+      final lastRow = tester.element(find.byType(RadioChoiceRow).last);
+      final scope = Focus.maybeOf(lastRow, scopeOk: true)!.nearestScope!;
+      FocusNode? node;
+      for (final candidate in scope.traversalDescendants) {
+        final ctx = candidate.context;
+        if (ctx == null ||
+            !candidate.canRequestFocus ||
+            candidate.skipTraversal) {
+          continue;
+        }
+        var inside = ctx == lastRow;
+        if (!inside) {
+          ctx.visitAncestorElements((ancestor) {
+            if (ancestor == lastRow) {
+              inside = true;
+              return false;
+            }
+            return true;
+          });
+        }
+        if (inside) {
+          node = candidate;
+          break;
+        }
+      }
+      node!.requestFocus();
+      await tester.pump();
+
+      String? focusedName() {
+        final ctx = FocusManager.instance.primaryFocus?.context;
+        if (ctx == null) return null;
+        RadioChoiceRow? row;
+        ctx.visitAncestorElements((ancestor) {
+          if (ancestor.widget case final RadioChoiceRow found) {
+            row = found;
+            return false;
+          }
+          return true;
+        });
+        return row?.name;
+      }
+
+      String? focused = focusedName();
+      for (var step = 0; step < 50 && focused != 'own3999'; step++) {
+        final before = focused;
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        for (
+          var pump = 0;
+          pump < 12 && (focused == null || focused == before);
+          pump++
+        ) {
+          await tester.pump();
+          focused = focusedName();
+        }
+      }
+      expect(focused, 'own3999');
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
 }
