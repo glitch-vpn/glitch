@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/vpn/installed_apps_source.dart';
@@ -88,21 +89,24 @@ class AppPickerBody extends ConsumerWidget {
             AppPickerReady(:final apps) when apps.isEmpty => _Note(
               labels.appPicker.empty,
             ),
-            AppPickerReady(:final apps, :final icons) => SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: metrics.listGap,
-                children: [
-                  for (final app in apps)
-                    AppChoiceRow(
+            AppPickerReady(:final apps, :final icons) => CustomScrollView(
+              primary: false,
+              slivers: [
+                GlitchLazySliver(
+                  itemCount: apps.length,
+                  gap: metrics.listGap,
+                  itemKey: (index) => ValueKey(apps[index].value),
+                  itemBuilder: (context, index) {
+                    final app = apps[index];
+                    return AppChoiceRow(
                       app: app,
                       checked: null,
                       icon: icons[app.iconKey],
                       onTap: () => onSelected(app),
-                    ),
-                ],
-              ),
+                    );
+                  },
+                ),
+              ],
             ),
           },
         ),
