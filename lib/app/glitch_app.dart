@@ -92,32 +92,34 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
             (context, shellMode) => ShellModeScope(
               mode: shellMode,
               child: ContainerRegions(
-                child: GlitchToastHost(
-                  child: MaterialApp(
-                    title: context.t.appName,
-                    theme: glitchTheme(
-                      themeVariant,
-                      scale: shellMode.scaleFor(interfaceScale),
-                      density: shellMode.density,
-                    ),
-                    locale: flutterLocale,
-                    supportedLocales: AppLocaleUtils.supportedLocales,
-                    localizationsDelegates:
-                        GlobalMaterialLocalizations.delegates,
-                    navigatorObservers: [navigatorObserver],
-                    builder:
-                        (context, navigator) => GlitchNavigationBar(
-                          child: GlitchToastLayer(
-                            child: TvKeyMap(
-                              enabled: shellMode.isTelevision,
-                              child: navigator!,
+                child: WindowInFrontScope(
+                  child: GlitchToastHost(
+                    child: MaterialApp(
+                      title: context.t.appName,
+                      theme: glitchTheme(
+                        themeVariant,
+                        scale: shellMode.scaleFor(interfaceScale),
+                        density: shellMode.density,
+                      ),
+                      locale: flutterLocale,
+                      supportedLocales: AppLocaleUtils.supportedLocales,
+                      localizationsDelegates:
+                          GlobalMaterialLocalizations.delegates,
+                      navigatorObservers: [navigatorObserver],
+                      builder:
+                          (context, navigator) => GlitchNavigationBar(
+                            child: GlitchToastLayer(
+                              child: TvKeyMap(
+                                enabled: shellMode.isTelevision,
+                                child: navigator!,
+                              ),
                             ),
                           ),
-                        ),
-                    home: const OsLinkListener(
-                      child: UpdateRouteResetListener(
-                        child: KillSwitchNotKeptListener(
-                          child: FirstRunGate(child: HomeShell()),
+                      home: const OsLinkListener(
+                        child: UpdateRouteResetListener(
+                          child: KillSwitchNotKeptListener(
+                            child: FirstRunGate(child: HomeShell()),
+                          ),
                         ),
                       ),
                     ),

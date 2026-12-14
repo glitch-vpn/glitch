@@ -4,9 +4,12 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/window_seen.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
@@ -853,4 +856,151 @@ void main() {
       });
     }
   }
+
+  double progress(WidgetTester tester) =>
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).progress;
+
+  ProviderContainer containerOf(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(GlitchToast)));
+
+  group('the timer runs only while the window is in front', () {
+    void desktop(String name, Future<void> Function(WidgetTester) body) =>
+        testWidgets(name, (tester) async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+          try {
+            await body(tester);
+            await tester.pumpWidget(const SizedBox());
+          } finally {
+            debugDefaultTargetPlatformOverride = null;
+          }
+        });
+
+    desktop('a toast raised behind another window waits, then runs', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        _trigger(message: 'Waiting', duration: const Duration(seconds: 1)),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.text('show')),
+      );
+      container.read(windowInFrontProvider.notifier).onWindowEvent('blur');
+      await tester.pump();
+
+      await _tapTrigger(tester);
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(progress(tester), 1);
+
+      container.read(windowInFrontProvider.notifier).onWindowEvent('focus');
+      await tester.pump();
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(progress(tester), closeTo(1, 0.05));
+
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(find.byType(GlitchToast), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump();
+      expect(find.byType(GlitchToast), findsNothing);
+    });
+
+    desktop('a toast in front pauses while the window is behind another '
+        'and finishes after it returns', (tester) async {
+      await pumpScreen(
+        tester,
+        _trigger(message: 'Waiting', duration: const Duration(seconds: 1)),
+      );
+      await _tapTrigger(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      final mid = progress(tester);
+      expect(mid, lessThan(1));
+
+      final container = containerOf(tester);
+      container.read(windowInFrontProvider.notifier).onWindowEvent('blur');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(progress(tester), closeTo(mid, 0.02));
+
+      container.read(windowInFrontProvider.notifier).onWindowEvent('focus');
+      await tester.pump();
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(progress(tester), closeTo(mid, 0.05));
+
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump();
+      expect(find.byType(GlitchToast), findsNothing);
+    });
+
+    desktop('a minimised window holds the timer until the window is back', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        _trigger(message: 'Waiting', duration: const Duration(seconds: 1)),
+      );
+      await _tapTrigger(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      final mid = progress(tester);
+
+      final container = containerOf(tester);
+      container.read(windowSeenProvider.notifier).onWindowEvent('minimize');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(progress(tester), closeTo(mid, 0.02));
+
+      container.read(windowSeenProvider.notifier).onWindowEvent('restore');
+      await tester.pump();
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(progress(tester), closeTo(mid, 0.05));
+
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump();
+      expect(find.byType(GlitchToast), findsNothing);
+    });
+
+    testWidgets('on a phone the timer waits until the app is resumed', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        await pumpScreen(
+          tester,
+          _trigger(message: 'Waiting', duration: const Duration(seconds: 1)),
+          mode: ShellMode.mobile,
+        );
+        await _tapTrigger(tester);
+        await tester.pump(const Duration(milliseconds: 400));
+        final mid = progress(tester);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 2));
+
+        expect(find.byType(GlitchToast), findsOneWidget);
+        expect(progress(tester), closeTo(mid, 0.02));
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pump();
+        expect(find.byType(GlitchToast), findsOneWidget);
+        expect(progress(tester), closeTo(mid, 0.05));
+
+        await tester.pump(const Duration(milliseconds: 800));
+        await tester.pump();
+        expect(find.byType(GlitchToast), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  });
 }
