@@ -65,7 +65,10 @@ void main() {
 
       expect(
         texts.keys,
-        unorderedEquals([..._shippedEverywhere, if (windows) 'Wintun']),
+        unorderedEquals([
+          ..._shippedEverywhere,
+          if (windows) ...['Wintun', 'Microsoft Visual C++ Runtime'],
+        ]),
         reason: 'the registry holds what the build ships, and no more',
       );
       for (final MapEntry(:key, :value) in texts.entries) {
@@ -88,7 +91,8 @@ void main() {
     for (final component in licensedComponents) {
       if (component.licence == null) continue;
       final named = identifyLicence(texts[component.name]!);
-      if (component.name == 'Wintun') {
+      if (component.name == 'Wintun' ||
+          component.name == 'Microsoft Visual C++ Runtime') {
         expect(named, isNull, reason: 'a licence of its own, named in full');
       } else {
         expect(

@@ -153,6 +153,15 @@ const licensedComponents = <LicensedComponent>[
     assets: ['assets/licenses/wintun.txt'],
     windowsOnly: true,
   ),
+  // vcruntime140.dll, vcruntime140_1.dll and msvcp140.dll in the Windows build,
+  // copied by `windows/CMakeLists.txt` from the Visual Studio that builds it.
+  LicensedComponent(
+    name: 'Microsoft Visual C++ Runtime',
+    licence: 'Microsoft Software License Terms',
+    group: LicenceGroup.core,
+    assets: ['assets/licenses/vc-runtime.txt'],
+    windowsOnly: true,
+  ),
   LicensedComponent(
     name: 'Tektur',
     licence: 'OFL-1.1',
