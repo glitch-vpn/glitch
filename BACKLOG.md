@@ -54,6 +54,7 @@ Streams:
     - [B-0703](backlog/B-0703-long-lists-build-rows-in-view.md) `app-ui` Long server lists build only the rows in view
     - [B-0705](backlog/B-0705-sharing-records-off-ui-isolate.md) `vpn` `app-ui` Sharing the Logs, the Inspector or a diagnostics report does not hold up the interface
     - [B-0706](backlog/B-0706-rule-groups-and-geo-cost-what-changed.md) `data` Rule groups and geo files cost what changed on each write
+    - [B-0708](backlog/B-0708-large-payloads-on-workers.md) `data` `vpn` Large files and payloads are read, hashed and decoded on a worker
     - [B-0707](backlog/B-0707-logs-and-inspector-per-event-cost.md) `app-ui` A log line or a connection costs one entry, not the whole list
     - [B-0709](backlog/B-0709-routing-lists-build-rows-in-view.md) `app-ui` Routing's long lists build the rows in view
   - [B-0170](backlog/B-0170-release-cut-fork-no-secrets.md) `release` A release cut on a fork with no secrets
@@ -172,6 +173,7 @@ Streams:
 
 ## Done
 
+- [B-0707](backlog/B-0707-logs-and-inspector-per-event-cost.md) `app-ui` A log line or a connection costs one entry, not the whole list
 - [B-0714](backlog/B-0714-installer-lacks-vc-runtime.md) `release` `platform` On a clean Windows the installed app does not start: the installer brings no VC++ runtime
 - [B-0704](backlog/B-0704-auto-pools-fifty-best.md) `data` `vpn` Auto hands the core the 50 servers with the best ping
 - [B-0706](backlog/B-0706-rule-groups-and-geo-cost-what-changed.md) `data` Rule groups and geo files cost what changed on each write

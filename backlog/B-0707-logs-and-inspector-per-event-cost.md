@@ -39,3 +39,16 @@ Flows: the Logs and Inspector sections `dart run tool/areas.dart --files` names.
 Done when: the logs and inspector tests pass; a test feeds 10 000 lines and shows the state holds the last 2 000 in
 order and the widgets rebuilt once per pumped frame; `report.md` holds the time to take 10 000 lines before and after.
 Base: oss at the time of launch
+
+## Done
+
+The pull request for `b0707`, 14 Dec 2026. A log line or a connection writes one slot of a ring and asks for one frame;
+the list the screens draw is copied once per frame, a paused search keeps its lines, a closed screen cancels its pending
+frame, and the toolbar and the television's chrome rebuild only for what they draw. 10 000 events then one frame, same
+harness: the Logs 496 → 75 ms, the Inspector 415 → 228 ms. Not measured on the phone or the TV.
+
+## Cost
+
+- builder: Grok 4.7 high in Cursor, two rounds.
+- reviewer: domain review in agy (Gemini 4 Neon High), three should-fix and two nits, all fixed; the coordinator read the
+  second round's code.
