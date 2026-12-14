@@ -414,16 +414,18 @@ void main() {
 
   group('download progress', () {
     test('reports a running total against the declared length', () async {
-      // Dripped in three flushed chunks with a gap between, so the client reads
-      // them as separate chunks rather than one coalesced body.
+      // Flushed chunks with a gap longer than the progress interval, so the
+      // client reads them apart and an intermediate report is required.
       final server = await serve((request) {
-        request.response.headers.contentLength = 30;
+        request.response.headers.contentLength = 40;
         request.response.bufferOutput = false;
         () async {
-          for (var i = 0; i < 3; i++) {
+          for (var i = 0; i < 4; i++) {
+            if (i > 0) {
+              await Future<void>.delayed(const Duration(milliseconds: 150));
+            }
             request.response.add(List.filled(10, 0x61));
             await request.response.flush();
-            await Future<void>.delayed(const Duration(milliseconds: 20));
           }
           await request.response.close();
         }();
@@ -444,18 +446,22 @@ void main() {
       );
 
       expect(result, isA<GeoHttpDownloaded>());
-      expect(received, hasLength(greaterThanOrEqualTo(2)));
-      expect(received.last, 30);
+      expect(received, hasLength(greaterThanOrEqualTo(3)));
+      expect(received.last, 40);
+      expect(totals.last, received.last);
       for (var i = 1; i < received.length; i++) {
         expect(received[i], greaterThan(received[i - 1]));
       }
+      var spaced = 0;
       for (var index = 1; index < reportedAt.length - 1; index++) {
         expect(
           reportedAt[index] - reportedAt[index - 1],
           greaterThanOrEqualTo(const Duration(milliseconds: 90)),
         );
+        spaced++;
       }
-      expect(totals, everyElement(30));
+      expect(spaced, greaterThan(0));
+      expect(totals, everyElement(40));
     });
 
     test('reports -1 as the total when the length is undeclared', () async {
