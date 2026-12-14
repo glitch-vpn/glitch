@@ -51,6 +51,49 @@ final class WindowsKillSwitchHoldsProvider
 String _$windowsKillSwitchHoldsHash() =>
     r'edcf28426336e5854e1927cfda5e01a9145d8298';
 
+@ProviderFor(windowsAutomaticTrafficAllowed)
+final windowsAutomaticTrafficAllowedProvider =
+    WindowsAutomaticTrafficAllowedProvider._();
+
+final class WindowsAutomaticTrafficAllowedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  WindowsAutomaticTrafficAllowedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'windowsAutomaticTrafficAllowedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$windowsAutomaticTrafficAllowedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return windowsAutomaticTrafficAllowed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$windowsAutomaticTrafficAllowedHash() =>
+    r'73fa81afe56c451af0bcecc315044c86c2752ded';
+
 /// Turns «Launch at sign-in» on with the kill switch, so the row in General
 /// reads on. The stored switch is what the sign-in registration follows.
 
@@ -139,7 +182,7 @@ final class WindowsKillSwitchProvider
   }
 }
 
-String _$windowsKillSwitchHash() => r'33dd2793a28babdb54474ce1ef064d8665a8f346';
+String _$windowsKillSwitchHash() => r'97d851e1f22e93d456ccc02a078d9488c28223c0';
 
 abstract class _$WindowsKillSwitch extends $Notifier<WindowsKillSwitchState> {
   WindowsKillSwitchState build();

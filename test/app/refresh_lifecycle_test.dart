@@ -2,17 +2,60 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/refresh_lifecycle.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/vpn/traffic_block.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_transport.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/provider_container.dart';
 import '../support/results.dart';
+
+class _ServicePresence implements WindowsServicePresenceSource {
+  const _ServicePresence(this.presence);
+
+  final WindowsServicePresence presence;
+
+  @override
+  Future<WindowsServicePresence> read() async => presence;
+}
+
+class _ReportingVpn extends FakeVpnService {
+  final blockReports = StreamController<TrafficBlockReport>.broadcast();
+
+  @override
+  Stream<TrafficBlockReport> get onTrafficBlockChanged => blockReports.stream;
+
+  void reportBlock({required bool on}) => blockReports.add(
+    TrafficBlockReport(
+      on: on,
+      localNetworks: false,
+      error: null,
+      awaitingKeep: null,
+      trial: null,
+      notKept: false,
+    ),
+  );
+}
+
+class _RecordingUpdate extends AppUpdate {
+  int checks = 0;
+
+  @override
+  Future<void> checkDaily() async {
+    checks++;
+  }
+}
 
 void main() {
   // AppLifecycleListener reaches for WidgetsBinding.instance; a plain test keeps
@@ -21,6 +64,86 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('the refresh lifecycle', () {
+    for (final on in [false, true]) {
+      test(
+        'waits for event 601, then resumes once with the switch ${on ? 'on' : 'off'}',
+        () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          final db = AppDatabase.inMemory();
+          addTearDown(db.close);
+          final vpn = _ReportingVpn();
+          addTearDown(vpn.blockReports.close);
+          final update = _RecordingUpdate();
+          final subscriptions = SubscriptionRepository(db);
+          final providerId =
+              valueOf(
+                await subscriptions.createSubscription(
+                  'https://panel.example.com/sub',
+                ),
+              ).providerId;
+          final transport = FakeSubscriptionTransport([
+            fetchResponse(200, body: oneServerLink),
+          ]);
+          final container = makeContainer(
+            db,
+            overrides: [
+              subscriptionTransportProvider.overrideWithValue(transport),
+              vpnServiceProvider.overrideWithValue(vpn),
+              windowsServicePresenceProvider.overrideWithValue(
+                const _ServicePresence(WindowsServicePresence.running),
+              ),
+              appUpdateProvider.overrideWith(() => update),
+            ],
+          );
+
+          container.listen(refreshLifecycleProvider, (_, _) {});
+          await pumpEventQueue();
+          expect(transport.calls, isEmpty);
+          expect((await subscriptions.read(providerId))!.lastFetchAt, isNull);
+          expect(update.checks, 0);
+
+          vpn.reportBlock(on: on);
+          await container.pump();
+          await pumpEventQueue();
+          if (on) {
+            expect(transport.calls, isEmpty);
+            expect(update.checks, 0);
+            vpn.emit(VpnStatus.connecting);
+            await pumpEventQueue();
+            expect(transport.calls, isEmpty);
+            expect(update.checks, 0);
+            vpn.emit(VpnStatus.connected);
+            await container.pump();
+            await pumpEventQueue();
+          }
+          expect(transport.calls, hasLength(1));
+          expect(update.checks, 1);
+
+          vpn.reportBlock(on: on);
+          await pumpEventQueue();
+          expect(transport.calls, hasLength(1));
+          expect(update.checks, 1);
+
+          vpn.reportBlock(on: true);
+          vpn.emit(VpnStatus.disconnected);
+          await pumpEventQueue();
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://other.example.com/sub',
+            ),
+          );
+          expect(transport.calls, hasLength(1));
+          expect(update.checks, 1);
+          vpn.reportBlock(on: false);
+          await container.pump();
+          await pumpEventQueue();
+          expect(transport.calls, hasLength(2));
+          expect(update.checks, 2);
+        },
+      );
+    }
+
     test('fetches a due subscription once activated', () async {
       final db = AppDatabase.inMemory();
       addTearDown(db.close);
@@ -40,6 +163,7 @@ void main() {
         overrides: [
           subscriptionTransportProvider.overrideWithValue(transport),
           vpnServiceProvider.overrideWithValue(FakeVpnService()),
+          appUpdateProvider.overrideWith(_RecordingUpdate.new),
         ],
       );
 

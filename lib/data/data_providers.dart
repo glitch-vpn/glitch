@@ -16,7 +16,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import '../core/time/clock.dart';
-import '../features/settings/application/windows_kill_switch.dart';
 import 'db/app_database.dart';
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
@@ -55,6 +54,7 @@ import 'vpn/running_processes.dart';
 import 'vpn/system_consents.dart';
 import 'vpn/system_kill_switch.dart';
 import 'vpn/vpn_service.dart';
+import 'vpn/windows_kill_switch.dart';
 
 part 'data_providers.g.dart';
 
@@ -346,7 +346,8 @@ RefreshScheduler refreshScheduler(Ref ref) {
     notices: ref.watch(noticeRepositoryProvider),
     nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),
-    trafficHeld: () => !ref.mounted || ref.read(windowsKillSwitchHoldsProvider),
+    trafficHeld:
+        () => !ref.mounted || !ref.read(windowsAutomaticTrafficAllowedProvider),
   );
   ref.onDispose(scheduler.stop);
   return scheduler;
@@ -395,7 +396,8 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
   geo: ref.watch(geoRepositoryProvider),
   nowUtc: () => DateTime.now().toUtc(),
   backgroundAllowed: ref.watch(backgroundGateProvider),
-  trafficHeld: () => !ref.mounted || ref.read(windowsKillSwitchHoldsProvider),
+  trafficHeld:
+      () => !ref.mounted || !ref.read(windowsAutomaticTrafficAllowedProvider),
 );
 
 @riverpod

@@ -6,10 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/data/db/tables.dart' show GeoTagKind;
+import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/presentation/geo_settings_section.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -27,9 +33,16 @@ GeoSourceView _view(String url, {bool builtIn = false}) => GeoSourceView(
 
 /// Records the addresses the cards write instead of opening the store.
 class _RecordingGeoSettings extends GeoSettingsController {
-  _RecordingGeoSettings(this.written);
+  _RecordingGeoSettings(this.written, this.refreshes);
 
   final List<(GeoTagKind, String)> written;
+  final List<GeoTagKind>? refreshes;
+
+  @override
+  Future<Result<void, GeoRefreshFailure>> refresh(GeoTagKind kind) async {
+    refreshes?.add(kind);
+    return const Ok(null);
+  }
 
   @override
   Future<GeoSettingsState> build({
@@ -62,6 +75,7 @@ void main() {
   Future<List<(GeoTagKind, String)>> pump(
     WidgetTester tester, {
     String? geoipUrl = _geoipUrl,
+    List<GeoTagKind>? blockedRefreshes,
   }) async {
     final written = <(GeoTagKind, String)>[];
     await pumpScreen(
@@ -75,10 +89,16 @@ void main() {
           editable: true,
         ),
       ),
+      mode:
+          blockedRefreshes == null ? ShellMode.mobile : ShellMode.desktopSimple,
       overrides: [
         geoSettingsControllerProvider.overrideWith2(
-          (_) => _RecordingGeoSettings(written),
+          (_) => _RecordingGeoSettings(written, blockedRefreshes),
         ),
+        if (blockedRefreshes != null)
+          windowsKillSwitchProvider.overrideWithValue(
+            const WindowsKillSwitchState(on: true, reported: true),
+          ),
       ],
       // Riverpod reschedules the async controller's rebuild on a ticker, and
       // the focused field's caret blinks for ever.
@@ -88,6 +108,27 @@ void main() {
     await pumpFrames(tester);
     return written;
   }
+
+  testWidgets(
+    'a held kill switch warns without refreshing a geo file',
+    (tester) async {
+      final refreshes = <GeoTagKind>[];
+      await pump(tester, blockedRefreshes: refreshes);
+      final context = tester.element(find.byType(GeoSettingsSection));
+      await tester.tap(find.byIcon(context.tokens.icons.refresh).first);
+      await pumpFrames(tester);
+
+      expect(refreshes, isEmpty);
+      expect(
+        find.text(context.t.settings.killSwitch.connectFirst),
+        findsOneWidget,
+      );
+      final toast = tester.widget<GlitchToast>(find.byType(GlitchToast));
+      expect(toast.type, GlitchToastType.warning);
+      expect(toast.actionLabel, isNull);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.windows}),
+  );
 
   // A golden cannot see a write. Enter leaves the field and leaving commits, so
   // a commit of its own on Enter wrote the address twice.

@@ -14,7 +14,7 @@ import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
-import 'package:glitch/features/settings/application/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/presentation/kill_switch_on_dialog.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';

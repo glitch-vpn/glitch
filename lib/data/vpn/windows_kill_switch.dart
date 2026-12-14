@@ -7,10 +7,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../data/data_providers.dart';
-import '../../../data/live_session.dart';
-import '../../../data/vpn/traffic_block.dart';
-import '../../../data/vpn/windows_service_presence.dart';
+import '../data_providers.dart';
+import '../live_session.dart';
+import 'traffic_block.dart';
+import 'windows_service_presence.dart';
 
 part 'windows_kill_switch.g.dart';
 
@@ -28,11 +28,20 @@ bool windowsKillSwitchHolds(Ref ref) {
   };
 }
 
+@riverpod
+bool windowsAutomaticTrafficAllowed(Ref ref) {
+  if (defaultTargetPlatform != TargetPlatform.windows) return true;
+  final killSwitch = ref.watch(windowsKillSwitchProvider);
+  if (!killSwitch.known) return false;
+  return !killSwitch.on ||
+      ref.watch(connectionPhaseProvider) == ConnectionPhase.connected;
+}
+
 /// The kill switch as event 601 reports it, and whether the service is there
 /// to hold it. The row and the dialog read this, never the request just sent.
 class WindowsKillSwitchState {
   const WindowsKillSwitchState({
-    this.service = WindowsServicePresence.absent,
+    this.service,
     this.on = false,
     this.localNetworks = false,
     this.error,
@@ -42,7 +51,7 @@ class WindowsKillSwitchState {
     this.reported = false,
   });
 
-  final WindowsServicePresence service;
+  final WindowsServicePresence? service;
   final bool on;
   final bool localNetworks;
   final String? error;
@@ -53,6 +62,11 @@ class WindowsKillSwitchState {
   /// A 601 has arrived, so the service is running whatever the service manager
   /// last said.
   final bool reported;
+
+  bool get known =>
+      reported ||
+      service == WindowsServicePresence.absent ||
+      service == WindowsServicePresence.stopped;
 
   bool get shown =>
       service == WindowsServicePresence.stopped ||
@@ -110,31 +124,23 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     ref.onDispose(subscription.cancel);
     final current = vpn.trafficBlock;
     if (current != null) {
-      if (!current.notKept) return _reportedState(current, notKept: false);
-      // The broadcast stream does not replay. The toast attaches after this
-      // build, so the report lands as a later state.
-      Future<void>(() {
-        if (ref.mounted && !state.reported) _applyReport(current);
-      });
+      final initial = _reportedState(current, notKept: false);
+      if (current.notKept) {
+        // The toast listener attaches after this build.
+        Future<void>(() {
+          if (ref.mounted && identical(state, initial)) _applyReport(current);
+        });
+      }
+      return initial;
     }
     final presence = ref.read(windowsServicePresenceProvider);
     unawaited(
       presence.read().then((value) {
-        if (!ref.mounted) return;
-        final held = state;
         // A 601 already proved the service is running. A slower read must not
         // put the row back to stopped over it.
-        if (held.reported) return;
-        state = WindowsKillSwitchState(
-          service: value,
-          on: held.on,
-          localNetworks: held.localNetworks,
-          error: held.error,
-          awaitingKeep: held.awaitingKeep,
-          trial: held.trial,
-          notKept: held.notKept,
-          reported: held.reported,
-        );
+        if (ref.mounted && !state.reported) {
+          state = WindowsKillSwitchState(service: value);
+        }
       }),
     );
     return const WindowsKillSwitchState();

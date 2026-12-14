@@ -10,8 +10,7 @@ import 'app_update_window.dart';
 import 'route_observer.dart';
 
 /// Puts the «new version» window over the home once per version, as soon as
-/// nothing else is open, and runs the daily check at launch and whenever the
-/// app comes back to the front.
+/// nothing else is open.
 class AppUpdateListener extends ConsumerStatefulWidget {
   const AppUpdateListener({required this.child, super.key});
 
@@ -26,7 +25,6 @@ class _AppUpdateListenerState extends ConsumerState<AppUpdateListener>
   bool _showing = false;
   ModalRoute<void>? _route;
   late final RouteObserver<ModalRoute<void>> _observer;
-  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
@@ -35,12 +33,9 @@ class _AppUpdateListenerState extends ConsumerState<AppUpdateListener>
     ref.listenManual(
       appUpdateProvider.select((state) => state.offer?.version),
       (_, _) => _offer(),
+      fireImmediately: true,
     );
-    _lifecycle = AppLifecycleListener(onResume: _checkDaily);
-    _checkDaily();
   }
-
-  void _checkDaily() => ref.read(appUpdateProvider.notifier).checkDaily();
 
   @override
   void didChangeDependencies() {
@@ -80,7 +75,6 @@ class _AppUpdateListenerState extends ConsumerState<AppUpdateListener>
 
   @override
   void dispose() {
-    _lifecycle.dispose();
     _observer.unsubscribe(this);
     super.dispose();
   }

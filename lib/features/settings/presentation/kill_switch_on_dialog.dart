@@ -15,7 +15,7 @@ import '../../../core/ui/glitch_step_bars.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/vpn/traffic_block.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/windows_kill_switch.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 
 /// NS25, then NS28 in the same card: Turn on holds the block at once and the
 /// dialog becomes the keep. The count is 601's seconds, ticking once a second

@@ -10,7 +10,7 @@ import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../data/vpn/windows_service_presence.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/windows_kill_switch.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import 'kill_switch_on_dialog.dart';
 
 /// The Windows kill switch in Settings › Connection (K15). The toggle is what

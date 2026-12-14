@@ -19,7 +19,7 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
-import 'package:glitch/features/settings/application/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/features/settings/presentation/windows_kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -130,6 +130,24 @@ void main() {
   });
 
   group('event 601', () {
+    for (final presence in WindowsServicePresence.values) {
+      test(
+        'automatic traffic waits for the service manager to report ${presence.name}',
+        () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          final box = container(presence: _Presence(presence));
+          expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+
+          await pumpEventQueue();
+          expect(
+            box.read(windowsAutomaticTrafficAllowedProvider),
+            presence != WindowsServicePresence.running,
+          );
+        },
+      );
+    }
+
     test('a block reported at startup is available on the first read', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);

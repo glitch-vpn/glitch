@@ -33,7 +33,7 @@ import '../../../data/vpn/session_geo.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
-import '../../settings/application/windows_kill_switch.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 
 part 'home_notifier.g.dart';
 
@@ -407,6 +407,7 @@ class HomeController extends _$HomeController {
   /// happens beside the add, so a refused or failed one leaves the badges as
   /// they are and the add unaffected.
   Future<void> _measureAfterAdd(int providerId) async {
+    if (!ref.read(windowsAutomaticTrafficAllowedProvider)) return;
     try {
       await measureGroupPings(ProviderGroupKey(providerId));
     } on Object {
@@ -642,6 +643,15 @@ class HomeController extends _$HomeController {
   Future<Result<void, RepositoryFailure>> measureServerPing(
     SavedServer server,
   ) => measureServersPings([server]);
+
+  void measureServerWhenAddressMoved(
+    SavedServer previous,
+    SavedServer current,
+  ) {
+    if (previous.host == current.host && previous.port == current.port) return;
+    if (!ref.read(windowsAutomaticTrafficAllowedProvider)) return;
+    unawaited(measureServerPing(current));
+  }
 
   /// The latency of [servers] alone, for one server's «Check ping». A server a
   /// run is already open on is left out of this one.

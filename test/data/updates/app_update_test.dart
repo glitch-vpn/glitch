@@ -9,11 +9,14 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/updates/app_update_checker.dart';
 import 'package:glitch/data/updates/release_manifest.dart';
-import 'package:glitch/features/settings/application/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
+
+import '../../support/results.dart';
 
 class _FakeChecker implements AppUpdateChecker {
   UpdateCheckResult daily = const UpdateCheckSkipped();
@@ -91,7 +94,7 @@ void main() {
       );
       final update = blocked.read(appUpdateProvider.notifier);
       await update.checkDaily();
-      await update.checkNow();
+      expect(failureOf(await update.checkNow()), isA<KillSwitchHolding>());
 
       expect(checker.dailyChecks, 0);
       expect(checker.manualChecks, 0);
