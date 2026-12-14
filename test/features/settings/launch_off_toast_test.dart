@@ -30,19 +30,17 @@ import '../../support/pump_screen.dart';
 final _labels = AppLocale.en.buildSync();
 
 class _HeldSwitch extends WindowsKillSwitch {
-  _HeldSwitch(this.on);
+  _HeldSwitch(this.on, {this.service = WindowsServicePresence.running});
 
   bool on;
+  final WindowsServicePresence service;
   bool turnedOff = false;
 
   @override
   WindowsKillSwitchState build() => _held();
 
-  WindowsKillSwitchState _held() => WindowsKillSwitchState(
-    service: WindowsServicePresence.running,
-    on: on,
-    reported: true,
-  );
+  WindowsKillSwitchState _held() =>
+      WindowsKillSwitchState(service: service, on: on, reported: true);
 
   void setOn(bool value) {
     on = value;
@@ -209,14 +207,63 @@ void main() {
       );
       expect(find.text(_labels.settings.launchAtSignIn), findsNothing);
       expect(killSwitchRow(), findsOneWidget);
-      expect(focusRing(within: killSwitchRow()), findsWidgets);
+      expect(focusRing(within: killSwitchRow()), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 2));
-      expect(focusRing(within: killSwitchRow()), findsWidgets);
+      expect(focusRing(within: killSwitchRow()), findsOneWidget);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await pumpFrames(tester);
       expect(killSwitch.turnedOff, isTrue);
+    },
+  );
+
+  testWidgets(
+    'Show opens Connection after General has gone',
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    (tester) async {
+      final stored = <String, bool>{
+        'minimizeOnClose': true,
+        'launchAtSignIn': true,
+      };
+      await pumpSettings(tester, stored: stored);
+      await turnLaunchOff(tester);
+
+      // The toast covers the right-hand tabs, so the tap is the left edge of
+      // Connection, which the card does not reach.
+      final connection = tester.getRect(
+        find.text(_labels.settings.tab.connection),
+      );
+      await tester.tapAt(connection.topLeft + Offset(4, connection.height / 2));
+      await pumpFrames(tester);
+      expect(find.text(_labels.settings.launchAtSignIn), findsNothing);
+
+      await tester.tap(find.text(_labels.common.show));
+      await pumpFrames(tester);
+
+      expect(killSwitchRow(), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Show is finished when the kill switch row cannot take focus',
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    (tester) async {
+      killSwitch = _HeldSwitch(true, service: WindowsServicePresence.stopped);
+      final stored = <String, bool>{
+        'minimizeOnClose': true,
+        'launchAtSignIn': true,
+      };
+      await pumpSettings(tester, stored: stored);
+      await turnLaunchOff(tester);
+      await tester.tap(find.text(_labels.common.show));
+      await pumpFrames(tester);
+
+      final general = tester.getRect(find.text(_labels.settings.tab.general));
+      await tester.tapAt(general.topLeft + Offset(4, general.height / 2));
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.settings.launchAtSignIn), findsOneWidget);
     },
   );
 }

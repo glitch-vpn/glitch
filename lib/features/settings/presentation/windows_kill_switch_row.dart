@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/shell/shell_controller.dart';
 import '../../../app/shell/shell_destination.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_interaction.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
@@ -21,12 +22,14 @@ import 'kill_switch_on_dialog.dart';
 /// Opens Settings on Connection and moves the keyboard onto the kill switch's
 /// row. The ring is the one the keyboard draws, and it stays while the focus
 /// does.
-void openKillSwitchSetting(WidgetRef ref) {
-  ref
+void openKillSwitchSetting(ProviderContainer container) {
+  container
       .read(requestedSettingsSectionProvider.notifier)
       .request(SettingsSection.connection);
-  ref.read(shellControllerProvider.notifier).select(ShellDestination.settings);
-  ref.read(killSwitchRowFocusProvider.notifier).point();
+  container
+      .read(shellControllerProvider.notifier)
+      .select(ShellDestination.settings);
+  container.read(killSwitchRowFocusProvider.notifier).point();
 }
 
 /// The Windows kill switch in Settings › Connection (K15). The toggle is what
@@ -61,13 +64,15 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
   }
 
   /// A point asked for before this row was built, and one asked while it is
-  /// on screen, both land here. Taking it clears the request.
+  /// on screen, both land here. The request is taken once, whether or not the
+  /// row can hold the focus.
   void _takePoint() {
     if (!mounted || ref.read(killSwitchRowFocusProvider) == 0) return;
-    if (_focus.context == null) return;
-    GlitchFocusVisibility.instance.showAlways();
-    _focus.requestFocus();
-    Scrollable.ensureVisible(_focus.context!);
+    if (_focus.context != null) {
+      GlitchFocusVisibility.instance.showAlways();
+      _focus.requestFocus();
+      Scrollable.ensureVisible(_focus.context!);
+    }
     ref.read(killSwitchRowFocusProvider.notifier).taken();
   }
 
@@ -98,7 +103,7 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
       control:
           unavailable
               ? const GlitchToggle(value: false, enabled: false)
-              : GlitchRowToggle(value: killSwitch.on),
+              : _KillSwitchToggle(on: killSwitch.on),
       onTap:
           unavailable
               ? null
@@ -114,6 +119,27 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
                 }
                 await showKillSwitchOnDialog(context);
               },
+    );
+  }
+}
+
+/// The row draws the one focus ring. The toggle inside it keeps the row's
+/// hover and press and stays unfocused, so it does not draw a second ring.
+class _KillSwitchToggle extends StatelessWidget {
+  const _KillSwitchToggle({required this.on});
+
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    final interaction = GlitchInteraction.of(context);
+    return GlitchInteractionScope(
+      interaction: GlitchInteraction(
+        hovered: interaction.hovered,
+        pressed: interaction.pressed,
+        focused: false,
+      ),
+      child: GlitchRowToggle(value: on),
     );
   }
 }
