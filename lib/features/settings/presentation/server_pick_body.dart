@@ -13,7 +13,6 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/server_choice.dart';
@@ -51,33 +50,7 @@ class ProviderPickBody extends ConsumerStatefulWidget {
 
 class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
   String _query = '';
-  List<ProviderWithServers>? _cachedProviders;
-  List<SavedServer> _sortedServers = const [];
-  int? _bestPing;
-  String? _cachedQuery;
-  List<SavedServer> _matches = const [];
-
-  void _syncServers(List<ProviderWithServers> providers) {
-    if (identical(providers, _cachedProviders)) return;
-    _cachedProviders = providers;
-    _sortedServers = serversByPing([
-      for (final entry in providers) ...entry.servers,
-    ]);
-    _bestPing = bestPingOf(_sortedServers);
-    _cachedQuery = null;
-    _matches = const [];
-  }
-
-  List<SavedServer> _matchingServers(List<String> words) {
-    if (_query != _cachedQuery) {
-      _cachedQuery = _query;
-      _matches = [
-        for (final server in _sortedServers)
-          if (serverMatchesQuery(server, words)) server,
-      ];
-    }
-    return _matches;
-  }
+  final _ranked = _RankedServers();
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +61,15 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
-    _syncServers(providers);
+    _ranked.sync(
+      providers,
+      () => [for (final entry in providers) ...entry.servers],
+    );
     final current = widget.current;
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
-    final matches = searching ? _matchingServers(words) : const <SavedServer>[];
+    final matches =
+        searching ? _ranked.matching(_query, words) : const <SavedServer>[];
 
     return SliverMainAxisGroup(
       slivers: [
@@ -123,10 +100,10 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
                       spacing: tokens.metrics.listGap,
                       children: [
                         if (widget.allowsAllProviders &&
-                            _sortedServers.length > 1)
+                            _ranked.sorted.length > 1)
                           AutoChoiceRow(
                             title: t.serverSelection.auto.title,
-                            pingMilliseconds: _bestPing,
+                            pingMilliseconds: _ranked.bestPing,
                             leadWidth: ChoiceRow.trailingSlot,
                             selected: current is SelectedAllProviders,
                             onTap:
@@ -202,33 +179,7 @@ class ServerPickBody extends ConsumerStatefulWidget {
 
 class ServerPickBodyState extends ConsumerState<ServerPickBody> {
   String _query = '';
-  List<SavedServer>? _cachedServers;
-  List<SavedServer> _sortedServers = const [];
-  int? _bestPing;
-  String? _cachedQuery;
-  List<SavedServer> _visible = const [];
-
-  void _syncServers(List<SavedServer> servers) {
-    if (identical(servers, _cachedServers)) return;
-    _cachedServers = servers;
-    _sortedServers = serversByPing(servers);
-    _bestPing = bestPingOf(_sortedServers);
-    _cachedQuery = null;
-  }
-
-  List<SavedServer> _visibleServers(List<String> words) {
-    if (_query != _cachedQuery) {
-      _cachedQuery = _query;
-      _visible =
-          words.isEmpty
-              ? _sortedServers
-              : [
-                for (final server in _sortedServers)
-                  if (serverMatchesQuery(server, words)) server,
-              ];
-    }
-    return _visible;
-  }
+  final _ranked = _RankedServers();
 
   @override
   Widget build(BuildContext context) {
@@ -243,12 +194,12 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
-    _syncServers(entry.servers);
+    _ranked.sync(entry.servers, () => entry.servers);
     final name = providerDisplayName(t, entry.provider);
     final current = widget.current;
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
-    final visible = _visibleServers(words);
+    final visible = _ranked.matching(_query, words);
     final showAuto =
         widget.allowsProviderAuto && !searching && entry.servers.length > 1;
 
@@ -268,7 +219,7 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
                 SliverToBoxAdapter(
                   child: AutoChoiceRow(
                     title: t.serverSelection.auto.title,
-                    pingMilliseconds: _bestPing,
+                    pingMilliseconds: _ranked.bestPing,
                     selected:
                         current is SelectedBalancer &&
                         current.group == ProviderGroupKey(entry.provider.id),
@@ -299,5 +250,37 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
         ),
       ],
     );
+  }
+}
+
+/// A pick list's servers in ping order, and the ones a query keeps. Each is
+/// worked out once, until the servers or the query change.
+class _RankedServers {
+  Object? _source;
+  List<SavedServer> sorted = const [];
+  int? bestPing;
+  String? _query;
+  List<SavedServer> _matches = const [];
+
+  void sync(Object source, List<SavedServer> Function() servers) {
+    if (identical(source, _source)) return;
+    _source = source;
+    sorted = serversByPing(servers());
+    bestPing = bestPingOf(sorted);
+    _query = null;
+  }
+
+  List<SavedServer> matching(String query, List<String> words) {
+    if (query != _query) {
+      _query = query;
+      _matches =
+          words.isEmpty
+              ? sorted
+              : [
+                for (final server in sorted)
+                  if (serverMatchesQuery(server, words)) server,
+              ];
+    }
+    return _matches;
   }
 }
