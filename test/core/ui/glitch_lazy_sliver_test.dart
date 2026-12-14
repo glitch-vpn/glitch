@@ -153,6 +153,34 @@ void main() {
     expect(reads, 0);
   });
 
+  testWidgets('the first layout reports the exact end of rows that differ', (
+    tester,
+  ) async {
+    // Ten tall rows lead 3,990 short ones: a mean of the rows in the cache
+    // would put the end tens of thousands of pixels off.
+    double extentOf(int index) => index < 10 ? 120 : 40;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CustomScrollView(
+          slivers: [
+            GlitchLazySliver(
+              itemCount: _rows,
+              gap: 0,
+              itemExtentAt: extentOf,
+              itemBuilder:
+                  (_, index) =>
+                      SizedBox(height: extentOf(index), child: Text('$index')),
+            ),
+          ],
+        ),
+      ),
+    );
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    final viewport = tester.getSize(find.byType(CustomScrollView)).height;
+    expect(position.maxScrollExtent + viewport, 10 * 120 + (_rows - 10) * 40);
+  });
+
   testWidgets('a rebuild looks each row key up once', (tester) async {
     var lookups = 0;
     final revision = ValueNotifier(0);
