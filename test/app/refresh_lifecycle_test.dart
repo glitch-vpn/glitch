@@ -73,6 +73,11 @@ void main() {
           final db = AppDatabase.inMemory();
           addTearDown(db.close);
           final vpn = _ReportingVpn();
+          // Startup has not finished, so a running service with no 601 still
+          // holds automatic traffic. The fetch also waits for startup, so it
+          // is released once the report is in.
+          final startup = Completer<void>();
+          vpn.initializing = startup;
           addTearDown(vpn.blockReports.close);
           final update = _RecordingUpdate();
           final subscriptions = SubscriptionRepository(db);
@@ -104,6 +109,7 @@ void main() {
           expect(update.checks, 0);
 
           vpn.reportBlock(on: on);
+          startup.complete();
           await container.pump();
           await pumpEventQueue();
           if (on) {
@@ -140,6 +146,47 @@ void main() {
           await pumpEventQueue();
           expect(transport.calls, hasLength(2));
           expect(update.checks, 2);
+        },
+      );
+    }
+
+    for (final failed in [false, true]) {
+      test(
+        'a ${failed ? 'failed' : 'finished'} start with no report resumes the sweep',
+        () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          final db = AppDatabase.inMemory();
+          addTearDown(db.close);
+          final vpn = _ReportingVpn()..unavailable = failed;
+          addTearDown(vpn.blockReports.close);
+          final update = _RecordingUpdate();
+          final subscriptions = SubscriptionRepository(db);
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://panel.example.com/sub',
+            ),
+          );
+          final transport = FakeSubscriptionTransport([
+            fetchResponse(200, body: oneServerLink),
+          ]);
+          final container = makeContainer(
+            db,
+            overrides: [
+              subscriptionTransportProvider.overrideWithValue(transport),
+              vpnServiceProvider.overrideWithValue(vpn),
+              windowsServicePresenceProvider.overrideWithValue(
+                const _ServicePresence(WindowsServicePresence.running),
+              ),
+              appUpdateProvider.overrideWith(() => update),
+            ],
+          );
+
+          container.listen(refreshLifecycleProvider, (_, _) {});
+          await pumpEventQueue();
+
+          expect(transport.calls, hasLength(1));
+          expect(update.checks, 1);
         },
       );
     }
