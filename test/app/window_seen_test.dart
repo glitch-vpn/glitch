@@ -213,6 +213,38 @@ void main() {
     expect(container.read(windowInFrontProvider), isTrue);
   });
 
+  desktopTest('hiding and showing asks once whether the window is focused', (
+    tester,
+  ) async {
+    var focusedQueries = 0;
+    const channel = MethodChannel('window_manager');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method == 'isFocused') focusedQueries += 1;
+      return call.method == 'isFocused' ? true : null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+
+    final container = await pumpApp(tester);
+    container.read(windowInFrontProvider);
+    await tester.pump();
+    expect(focusedQueries, 1);
+
+    final seen = container.read(windowSeenProvider.notifier);
+    seen.onWindowEvent('minimize');
+    seen.onWindowEvent('restore');
+    seen.onWindowEvent('hide');
+    seen.onWindowEvent('show');
+    await tester.pump();
+    expect(focusedQueries, 1);
+  });
+
   testWidgets('a phone is in front only while it is resumed', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     try {
