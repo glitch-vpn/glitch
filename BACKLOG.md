@@ -71,7 +71,6 @@ Streams:
 - [B-0715](backlog/B-0715-first-fetch-fails-fresh-windows-roots.md) `data` `platform` On a fresh Windows the first subscription fetch fails «TLS handshake failed»
 - [B-0716](backlog/B-0716-table-home-wider-than-small-screen.md) `platform` `app-ui` On a 1024×768 screen the advanced Home's window is wider than the screen
 - [B-0712](backlog/B-0712-android-home-line-after-lockdown.md) `app-ui` `platform` Home on Android does not say the system's lockdown blocks the internet
-- [B-0713](backlog/B-0713-notice-card-test-needs-date-locale.md) `app-ui` `repo` A notification card's test fails on a machine whose locale is not English
 - [B-0698](backlog/B-0698-wifi-sign-in-under-kill-switch.md) `vpn` `app-ui` `design` Signing in to a public Wi-Fi while the kill switch holds — only if users ask (the person)
 - [B-0699](backlog/B-0699-one-way-to-point-at-a-row.md) `app-ui` `design` The app points at a row one way, with the focus ring
 - [B-0700](backlog/B-0700-focus-ring-corners-in-rounded-group.md) `design` `app-ui` The focus ring is square inside a rounded group
@@ -173,6 +172,7 @@ Streams:
 
 ## Done
 
+- [B-0713](backlog/B-0713-notice-card-test-needs-date-locale.md) `app-ui` `repo` A notification card's test fails once its notice is a week old
 - [B-0707](backlog/B-0707-logs-and-inspector-per-event-cost.md) `app-ui` A log line or a connection costs one entry, not the whole list
 - [B-0714](backlog/B-0714-installer-lacks-vc-runtime.md) `release` `platform` On a clean Windows the installed app does not start: the installer brings no VC++ runtime
 - [B-0704](backlog/B-0704-auto-pools-fifty-best.md) `data` `vpn` Auto hands the core the 50 servers with the best ping
