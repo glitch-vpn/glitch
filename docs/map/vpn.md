@@ -173,7 +173,9 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   proxy, as the core reads it. A remark that does not decode is used as written, and naming never
   throws. The masked set and the hosts cover every stored server and the hosts of every stored
   subscription, told by `vpnStoredRecordsProvider` through `rememberStored`, and the last connect's
-  servers, so a relaunch over a live tunnel hides the same. `routeOutcomeOf` reads an outbound in
+  servers, so a relaunch over a live tunnel hides the same. The stored side watches the hosts, names
+  and links from the shared config state and the subscription hosts. The redactor keeps its patterns
+  until the effective hosts or names change. `routeOutcomeOf` reads an outbound in
   xray's and mihomo's spellings and turns `rt-`/`rb-`/`rg-`/`rc-` tags back into the ids
   `resolveRoutes` made.
 - `getCoreVersions()` never throws: a field of `CoreVersions` (`xrayCore`, `mihomo`) is

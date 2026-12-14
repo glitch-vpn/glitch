@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -312,6 +313,9 @@ class VpnService {
   var _sessionServerHosts = const <String>{};
   var _sessionProxyNames = const <String>{};
   var _sessionPoolNames = const <String>{};
+  var _redactedHosts = const <String>{};
+  var _redactedNames = const <String>{};
+  var _redactedPoolNames = const <String>{};
   var _redactor = RecordRedactor(
     serverHosts: {},
     subscriptionHosts: {},
@@ -359,10 +363,22 @@ class VpnService {
   }
 
   void _rebuildRedactor() {
+    final hosts = {..._storedServerHosts, ..._sessionServerHosts};
+    final allHosts = {...hosts, ..._subscriptionHosts};
+    final names = {..._storedProxyNames, ..._sessionProxyNames};
+    const equality = SetEquality<String>();
+    if (equality.equals(_redactedHosts, allHosts) &&
+        equality.equals(_redactedNames, names) &&
+        equality.equals(_redactedPoolNames, _sessionPoolNames)) {
+      return;
+    }
+    _redactedHosts = allHosts;
+    _redactedNames = names;
+    _redactedPoolNames = _sessionPoolNames;
     _redactor = RecordRedactor(
-      serverHosts: {..._storedServerHosts, ..._sessionServerHosts},
+      serverHosts: hosts,
       subscriptionHosts: _subscriptionHosts,
-      proxyNames: {..._storedProxyNames, ..._sessionProxyNames},
+      proxyNames: names,
       poolProxyNames: _sessionPoolNames,
     );
   }
