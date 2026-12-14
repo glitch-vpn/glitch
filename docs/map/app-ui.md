@@ -1250,10 +1250,13 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   stored servers, the engine mode and the build's engines; nothing is drawn when it is empty. A group whose
   pool spans providers (Favourites) has the same line under its Auto on every shell, from
   `groupAutoLeftOutProvider(key)`, which is empty unless that group's Auto is the choice; a provider's own
-  pool is not narrowed, so it leaves nothing out. Opened, the servers are rows of the list that holds the line
-  (`LeftOutSliver`; in the advanced table its own rows, which hold no stop), or, where the parent is a box
-  (`LeftOutBlock`), a viewport of at most half the `paneHeight` the caller gives it, so the list under it keeps
-  the rest.
+  pool is not narrowed, so it leaves nothing out. Opened, the servers are rows of the list that holds the line,
+  never a viewport of their own: `LeftOutSliver`, which the tablet's, the desktop's and the television's provider
+  list take as `CountryServerList.leading` (the advanced table has them as its own lines, which hold no stop), so
+  one scroll carries the line, its servers and the list under them. The television reads the rows by paging: ↓ and
+  ↑ on the line move the list a page while the section has more that way, then go on to the stop beyond it, and the
+  list's offsets add what the section takes (`CountryServerList.leadingExtent`, read from the sliver where the
+  countries begin).
   A ping is measured by the pulse: K11's summary for a subscription, `ServerListHead` (the count and the
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a

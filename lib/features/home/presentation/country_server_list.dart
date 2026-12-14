@@ -5,10 +5,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../../core/l10n/country_names.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/measure_line_width.dart';
 import '../../../data/db/app_database.dart';
 
@@ -218,6 +220,8 @@ class CountryServerList extends StatelessWidget {
     this.leading = const [],
     this.trailing = const [],
     this.physics,
+    this.countriesKey,
+    this.keysReachEveryRow = false,
     super.key,
   });
 
@@ -244,7 +248,49 @@ class CountryServerList extends StatelessWidget {
   /// row: the phone's page is one scroll from its provider's head to its foot.
   final List<Widget> leading;
   final List<Widget> trailing;
+
+  /// Tab and the arrows scroll to a row that is not built and take the focus
+  /// there, as in every long list of servers ([GlitchLazySliver]). The
+  /// television's list takes its D-pad from the page and leaves this off.
+  final bool keysReachEveryRow;
+
+  /// Marks where the first head begins, so a page that scrolls by
+  /// [CountryListLayout]'s offsets can add what [leading] takes
+  /// ([leadingExtent]).
+  final GlobalKey? countriesKey;
+
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
+
+  /// How far the scroll runs before the heads begin: what [leading] takes, as
+  /// laid out last. Zero where the list has not been laid out.
+  static double leadingExtent(GlobalKey countriesKey) {
+    final render = countriesKey.currentContext?.findRenderObject();
+    return render is RenderSliver && render.attached
+        ? render.constraints.precedingScrollExtent
+        : 0;
+  }
+
+  /// A country's rows, but for the list's very last, which carries no gap and
+  /// stands apart.
+  Widget _rows(CountryServers country, {required bool last}) {
+    final count = country.servers.length - (last ? 1 : 0);
+    Widget row(BuildContext context, int index) => Padding(
+      padding: EdgeInsets.only(bottom: TvLayout.rowGap * layout.scale),
+      child: rowBuilder(context, country.servers[index]),
+    );
+    if (keysReachEveryRow) {
+      return GlitchLazySliver(
+        itemCount: count,
+        gap: 0,
+        itemExtent: layout.rowExtent,
+        itemBuilder: row,
+      );
+    }
+    return SliverFixedExtentList(
+      itemExtent: layout.rowExtent,
+      delegate: SliverChildBuilderDelegate(row, childCount: count),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -259,6 +305,7 @@ class CountryServerList extends StatelessWidget {
       slivers: [
         ...leading,
         SliverPadding(
+          key: countriesKey,
           padding: EdgeInsets.fromLTRB(
             room + sideInset,
             room,
@@ -278,20 +325,7 @@ class CountryServerList extends StatelessWidget {
                           country: country,
                         ),
                       ),
-                    SliverFixedExtentList(
-                      itemExtent: layout.rowExtent,
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) => Padding(
-                          padding: EdgeInsets.only(
-                            bottom: TvLayout.rowGap * layout.scale,
-                          ),
-                          child: rowBuilder(context, country.servers[index]),
-                        ),
-                        childCount:
-                            country.servers.length -
-                            (groupIndex == lastIndex ? 1 : 0),
-                      ),
-                    ),
+                    _rows(country, last: groupIndex == lastIndex),
                     if (groupIndex == lastIndex)
                       SliverToBoxAdapter(
                         child: SizedBox(
