@@ -1,4 +1,4 @@
-# B-0713: A notification card's test fails on a machine whose locale is not English
+# B-0713: A notification card's test fails once its notice is a week old
 
 Domain: app-ui, repo
 Kind: defect
@@ -29,3 +29,10 @@ branch at `de9804180`.
 Suspected: the date format follows the machine's locale, which is `ru` here and `en_US` on the CI runner, and only the
 English data is loaded without `initializeDateFormatting`. Not checked whether the app itself initialises it on
 start, so whether a Russian-locale user sees the same exception is open.
+
+## Done
+
+Not the locale: the test handed the list a fixed moment but let the card read the clock, so once the notice was a
+week old the card formatted a date the test had loaded no locale data for, on every machine. Fixed in #19 (B-0151) by
+giving the card the same fixed moment, as the television test beside it does; the app itself loads the date data
+through `GlobalMaterialLocalizations`.
