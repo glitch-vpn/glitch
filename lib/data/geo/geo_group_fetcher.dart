@@ -42,9 +42,9 @@ class GeoGroupFetcher {
     required GeoRepository geo,
     required DateTime Function() nowUtc,
     BackgroundDownloadGate? backgroundAllowed,
-    bool Function()? trafficHeld,
+    bool Function()? windowsAutomaticTrafficAllowed,
   }) : _backgroundAllowed = backgroundAllowed,
-       _trafficHeld = trafficHeld,
+       _windowsAutomaticTrafficAllowed = windowsAutomaticTrafficAllowed,
        _pipeline = pipeline,
        _rules = rules,
        _geo = geo,
@@ -57,7 +57,7 @@ class GeoGroupFetcher {
 
   /// Asked before a fetch nobody asked for; null lets every one run.
   final BackgroundDownloadGate? _backgroundAllowed;
-  final bool Function()? _trafficHeld;
+  final bool Function()? _windowsAutomaticTrafficAllowed;
 
   /// The addresses a scheduled fetch is running for, so a second schedule for
   /// one is dropped rather than queued behind it.
@@ -157,7 +157,7 @@ class GeoGroupFetcher {
           final named = url?.trim();
           if (named == null || named.isEmpty || !allowed(named)) continue;
           if (onlyDue && !await _due(named)) continue;
-          if (_trafficHeld?.call() ?? false) return;
+          if (!(_windowsAutomaticTrafficAllowed?.call() ?? true)) return;
           if (!_fetching.add(named)) continue;
           try {
             await _pipeline.refreshSource(
@@ -233,7 +233,7 @@ class GeoGroupFetcher {
         download &&
         !await _triedWithoutResult(address) &&
         (!background || await _mayRunInBackground()) &&
-        !(_trafficHeld?.call() ?? false) &&
+        (_windowsAutomaticTrafficAllowed?.call() ?? true) &&
         _fetching.add(address)) {
       try {
         final refreshed = await _pipeline.refreshSource(

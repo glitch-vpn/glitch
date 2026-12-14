@@ -31,7 +31,7 @@ class GeoStack {
     SubscriptionHarness harness, {
     required String name,
     BackgroundDownloadGate? backgroundAllowed,
-    bool Function()? trafficHeld,
+    bool Function()? windowsAutomaticTrafficAllowed,
   }) async {
     final cache = await Directory.systemTemp.createTemp(name);
     final repository = GeoRepository(harness.db);
@@ -65,7 +65,7 @@ class GeoStack {
         geo: repository,
         nowUtc: () => harness.now,
         backgroundAllowed: backgroundAllowed,
-        trafficHeld: trafficHeld,
+        windowsAutomaticTrafficAllowed: windowsAutomaticTrafficAllowed,
       ),
     );
   }

@@ -346,8 +346,8 @@ RefreshScheduler refreshScheduler(Ref ref) {
     notices: ref.watch(noticeRepositoryProvider),
     nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),
-    trafficHeld:
-        () => !ref.mounted || !ref.read(windowsAutomaticTrafficAllowedProvider),
+    windowsAutomaticTrafficAllowed:
+        () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
   );
   ref.onDispose(scheduler.stop);
   return scheduler;
@@ -396,8 +396,8 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
   geo: ref.watch(geoRepositoryProvider),
   nowUtc: () => DateTime.now().toUtc(),
   backgroundAllowed: ref.watch(backgroundGateProvider),
-  trafficHeld:
-      () => !ref.mounted || !ref.read(windowsAutomaticTrafficAllowedProvider),
+  windowsAutomaticTrafficAllowed:
+      () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
 );
 
 @riverpod

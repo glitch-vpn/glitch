@@ -71,9 +71,9 @@ class RefreshScheduler {
     Duration fallbackInterval = defaultRefreshInterval,
     Duration? Function() debugInterval = debugRefreshInterval,
     GeoGroupFetcher? geoFetcher,
-    bool Function()? trafficHeld,
+    bool Function()? windowsAutomaticTrafficAllowed,
   }) : _geoFetcher = geoFetcher,
-       _trafficHeld = trafficHeld,
+       _windowsAutomaticTrafficAllowed = windowsAutomaticTrafficAllowed,
        _subscriptions = subscriptions,
        _refresher = refresher,
        _notices = notices,
@@ -98,7 +98,7 @@ class RefreshScheduler {
   final Duration _fallbackInterval;
   final Duration? Function() _debugInterval;
   final GeoGroupFetcher? _geoFetcher;
-  final bool Function()? _trafficHeld;
+  final bool Function()? _windowsAutomaticTrafficAllowed;
 
   Timer? _timer;
   StreamSubscription<void>? _rulesWatch;
@@ -144,15 +144,15 @@ class RefreshScheduler {
   Future<void> refreshDueNow() async {
     final now = _nowUtc();
     // A provider's files ride on its own refresh; the user's groups have none.
-    final held = _trafficHeld?.call() ?? false;
-    if (!held) {
+    final allowed = _windowsAutomaticTrafficAllowed?.call() ?? true;
+    if (allowed) {
       _geoFetcher
         ?..scheduleDefaultGroup(onlyDue: true)
         ..scheduleImportedGroups(onlyDue: true);
     }
-    final due = held ? const <int>[] : await _dueProviderIds(now);
+    final due = allowed ? await _dueProviderIds(now) : const <int>[];
     for (final providerId in due) {
-      if (_trafficHeld?.call() ?? false) break;
+      if (!(_windowsAutomaticTrafficAllowed?.call() ?? true)) break;
       if (!_inFlight.add(providerId)) continue;
       try {
         _recordBackoff(
