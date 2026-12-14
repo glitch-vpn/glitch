@@ -745,8 +745,9 @@ holds on, the keep it is waiting for (the trial and the seconds left) and whethe
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
 connection phase. Home and the tray show the block while disconnected or after an error. Manual subscription
 refreshes, first subscription fetches, pings, update checks, geo-file refreshes and diagnostics raise the
-connect-first warning in that state. Automatic traffic waits for event 601 or for service presence to report an
-absent or stopped service. When the switch is on, automatic traffic waits for the tunnel. The foreground refresh
+connect-first warning in that state. Automatic traffic waits for event 601, for the service manager to report the
+service absent or stopped, or for startup to finish with the plugin holding no report, which means the switch is
+not holding. When the switch is on, automatic traffic waits for the tunnel. The foreground refresh
 lifecycle restarts due subscription and geo work and the daily update check when traffic can pass again.
 A turn-on asks to be kept within 15 seconds; Keep sends that trial back;
 Turn off sends `on: false`. `needsRestart` and `notAutomatic` install nothing. Where the service is not

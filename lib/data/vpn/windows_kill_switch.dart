@@ -49,6 +49,7 @@ class WindowsKillSwitchState {
     this.trial,
     this.notKept = false,
     this.reported = false,
+    this.heldNoReport = false,
   });
 
   final WindowsServicePresence? service;
@@ -63,8 +64,13 @@ class WindowsKillSwitchState {
   /// last said.
   final bool reported;
 
+  /// Startup finished and the plugin held no 601, so the switch is not
+  /// holding. A later 601 replaces this.
+  final bool heldNoReport;
+
   bool get known =>
       reported ||
+      heldNoReport ||
       service == WindowsServicePresence.absent ||
       service == WindowsServicePresence.stopped;
 
@@ -85,7 +91,8 @@ class WindowsKillSwitchState {
       other.awaitingKeep == awaitingKeep &&
       other.trial == trial &&
       other.notKept == notKept &&
-      other.reported == reported;
+      other.reported == reported &&
+      other.heldNoReport == heldNoReport;
 
   @override
   int get hashCode => Object.hash(
@@ -97,6 +104,7 @@ class WindowsKillSwitchState {
     trial,
     notKept,
     reported,
+    heldNoReport,
   );
 }
 
@@ -122,6 +130,16 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     final vpn = ref.watch(vpnServiceProvider);
     final subscription = vpn.onTrafficBlockChanged.listen(_applyReport);
     ref.onDispose(subscription.cancel);
+    if (defaultTargetPlatform == TargetPlatform.windows) {
+      // Startup can finish with no 601: the core did not start, the service
+      // died while starting, or the pipe refused the client. The plugin then
+      // holds no report, and the switch is not holding.
+      // Read, not watch: a watch rebuilds when startup finishes, and that
+      // return would replace a 601 already applied from the stream.
+      ref
+          .read(vpnInitializationProvider.future)
+          .whenComplete(_noteStartupWithoutReport);
+    }
     final current = vpn.trafficBlock;
     if (current != null) {
       final initial = _reportedState(current, notKept: false);
@@ -139,7 +157,10 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
         // A 601 already proved the service is running. A slower read must not
         // put the row back to stopped over it.
         if (ref.mounted && !state.reported) {
-          state = WindowsKillSwitchState(service: value);
+          state = WindowsKillSwitchState(
+            service: value,
+            heldNoReport: state.heldNoReport,
+          );
         }
       }),
     );
@@ -174,6 +195,16 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
         .setTrafficBlock(on: false);
     if (answer == TrafficBlockAnswer.noService) _serviceGone();
     return answer;
+  }
+
+  void _noteStartupWithoutReport() {
+    if (!ref.mounted || state.reported || state.heldNoReport) return;
+    final held = ref.read(vpnServiceProvider).trafficBlock;
+    if (held != null) {
+      _applyReport(held);
+      return;
+    }
+    state = WindowsKillSwitchState(service: state.service, heldNoReport: true);
   }
 
   void _applyReport(TrafficBlockReport report) {

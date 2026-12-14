@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/app/kill_switch_not_kept.dart';
 import 'package:glitch/core/ui/glitch_step_bars.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
@@ -18,6 +19,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/traffic_block.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
@@ -45,6 +47,10 @@ TrafficBlockEvent _event({
   awaitingKeep: awaitingKeep,
   trial: trial,
   notKept: notKept,
+);
+
+final _startupUnfinished = vpnInitializationProvider.overrideWith(
+  (ref) => Completer<Result<void, ConnectFailure>>().future,
 );
 
 class _Presence implements WindowsServicePresenceSource {
@@ -84,7 +90,13 @@ void main() {
     VpnTrafficBlockChannel.instance.debugClear();
   });
 
-  ProviderContainer container({WindowsServicePresenceSource? presence}) {
+  /// Startup left unfinished, so a test does not treat a missing 601 as "the
+  /// switch is not holding" unless it passes [initialization].
+  ProviderContainer container({
+    WindowsServicePresenceSource? presence,
+    Future<Result<void, ConnectFailure>>? initialization,
+    ConnectionPhase? phase,
+  }) {
     final box = ProviderContainer(
       overrides: [
         windowsServicePresenceProvider.overrideWithValue(
@@ -93,6 +105,12 @@ void main() {
         killSwitchLaunchAtSignInProvider.overrideWithValue(() async {
           launches++;
         }),
+        vpnInitializationProvider.overrideWith(
+          (ref) =>
+              initialization ??
+              Completer<Result<void, ConnectFailure>>().future,
+        ),
+        if (phase != null) connectionPhaseProvider.overrideWithValue(phase),
       ],
     );
     addTearDown(box.dispose);
@@ -147,6 +165,92 @@ void main() {
         },
       );
     }
+
+    for (final (name, initialization) in [
+      (
+        'a finished start with no report is not holding',
+        Future<Result<void, ConnectFailure>>.value(const Ok(null)),
+      ),
+      (
+        'a failed start with no report is not holding',
+        Future<Result<void, ConnectFailure>>.value(
+          const Err(CoreUnavailable()),
+        ),
+      ),
+    ]) {
+      test(name, () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final box = container(
+          presence: _Presence(WindowsServicePresence.running),
+          initialization: initialization,
+        );
+
+        expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+
+        await pumpEventQueue();
+
+        expect(stateOf(box).known, isTrue);
+        expect(stateOf(box).on, isFalse);
+        expect(stateOf(box).reported, isFalse);
+        expect(box.read(windowsAutomaticTrafficAllowedProvider), isTrue);
+      });
+    }
+
+    test(
+      'a running service is still shown after a start that held no report',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final presence = Completer<WindowsServicePresence>();
+        final box = container(
+          presence: _Presence.held(presence),
+          initialization: Future.value(const Ok(null)),
+        );
+        box.read(windowsKillSwitchProvider);
+        await pumpEventQueue();
+        expect(stateOf(box).known, isTrue);
+        expect(stateOf(box).shown, isFalse);
+
+        presence.complete(WindowsServicePresence.running);
+        await pumpEventQueue();
+
+        expect(stateOf(box).service, WindowsServicePresence.running);
+        expect(stateOf(box).shown, isTrue);
+        expect(stateOf(box).on, isFalse);
+        expect(stateOf(box).known, isTrue);
+        expect(box.read(windowsAutomaticTrafficAllowedProvider), isTrue);
+      },
+    );
+
+    test('a later report replaces a start that held none', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final box = container(
+        initialization: Future.value(const Ok(null)),
+        phase: ConnectionPhase.disconnected,
+      );
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+      await pumpEventQueue();
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isTrue);
+
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await pumpEventQueue();
+
+      expect(stateOf(box).on, isTrue);
+      expect(stateOf(box).reported, isTrue);
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+    });
+
+    test('other platforms do not wait on the kill switch', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final box = container(
+        presence: _Presence(WindowsServicePresence.running),
+      );
+
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isTrue);
+    });
 
     test('a block reported at startup is available on the first read', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
@@ -361,6 +465,7 @@ void main() {
       overrides: [
         windowsServicePresenceProvider.overrideWithValue(_Presence(presence)),
         killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+        _startupUnfinished,
       ],
       settle: false,
       tickersEnabled: true,
@@ -475,6 +580,7 @@ void main() {
           killSwitchLaunchAtSignInProvider.overrideWithValue(() async {
             launches++;
           }),
+          _startupUnfinished,
         ],
         settle: false,
         tickersEnabled: true,
@@ -680,6 +786,7 @@ void main() {
             _Presence(WindowsServicePresence.absent),
           ),
           killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+          _startupUnfinished,
         ],
         settle: false,
         tickersEnabled: true,
@@ -701,6 +808,7 @@ void main() {
             _Presence(WindowsServicePresence.running),
           ),
           killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+          _startupUnfinished,
         ],
         settle: false,
         tickersEnabled: true,
@@ -743,6 +851,7 @@ void main() {
               _Presence(WindowsServicePresence.running),
             ),
             killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+            _startupUnfinished,
           ],
           settle: false,
           tickersEnabled: true,
