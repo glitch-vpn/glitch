@@ -108,6 +108,14 @@ void main() {
     );
   });
 
+  test('the servers of a group are one list that cannot be changed', () {
+    final group = serverGroupsOf(sources()).last;
+    final servers = group.servers;
+
+    expect(identical(servers, group.servers), isTrue);
+    expect(() => servers.add(servers.first), throwsUnsupportedError);
+  });
+
   test('a key reads the kind of a built-in group, and a provider has none', () {
     expect(GroupKey.favourites.builtInKind, ServerGroupKind.favourites);
     expect(GroupKey.favourites.isOfferedAsRouteTarget, isFalse);
