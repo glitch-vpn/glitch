@@ -20,6 +20,7 @@ class GlitchLazySliver extends StatefulWidget {
     required this.itemBuilder,
     required this.gap,
     this.itemKey,
+    this.wrapsBeforeRows = true,
     super.key,
   });
 
@@ -30,6 +31,10 @@ class GlitchLazySliver extends StatefulWidget {
   /// The key of the row at [index], when the row carries one. A reorder finds
   /// the row by it, so the row's state stays with its item.
   final LocalKey? Function(int index)? itemKey;
+
+  /// Shift+Tab on the first stop of the scope wraps to the last row. Off when
+  /// that stop belongs to an order that continues outside the list.
+  final bool wrapsBeforeRows;
 
   @override
   State<GlitchLazySliver> createState() => _GlitchLazySliverState();
@@ -65,7 +70,6 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final focus = FocusManager.instance.primaryFocus;
     final focusContext = focus?.context;
     if (focus == null || focusContext == null || !mounted) return false;
-    if (!_inListGroup(focusContext)) return false;
 
     final key = event.logicalKey;
     final shift = HardwareKeyboard.instance.isShiftPressed;
@@ -79,6 +83,11 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final index = _indexOf(focusContext);
     if (index == null) {
       if (!tab) return false;
+      // A stop beside the list in another group, the details column after
+      // it, only enters the list backwards, onto its last row.
+      if (!_inListGroup(focusContext)) {
+        return backward && _fromOutside(focus, forward: false, wraps: false);
+      }
       return _fromOutside(focus, forward: forward);
     }
     if (tab && _readingStaysInList(focus, forward: forward)) return false;
@@ -99,12 +108,19 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   /// a built row and skip the rows that are not built is taken here instead.
   /// Only the next stop in order counts: one that is another control is
   /// traversal's.
-  bool _fromOutside(FocusNode focus, {required bool forward}) {
+  bool _fromOutside(
+    FocusNode focus, {
+    required bool forward,
+    bool wraps = true,
+  }) {
     final sorted = _sorted(focus);
     final place = sorted.indexOf(focus);
     if (place < 0) return false;
     final next = place + (forward ? 1 : -1);
     if (next < 0 || next >= sorted.length) {
+      if (!wraps || (!forward && _leavesBeforeRows(sorted, place))) {
+        return false;
+      }
       return _onWrap(focus, sorted, forward: forward);
     }
     final neighbor = _rowOfNode(sorted[next]);
@@ -119,6 +135,16 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       origin: focus,
     );
     return true;
+  }
+
+  /// Shift+Tab on the scope's first stop, with rows after it, goes on out of
+  /// the list when [GlitchLazySliver.wrapsBeforeRows] is off.
+  bool _leavesBeforeRows(List<FocusNode> sorted, int place) {
+    if (widget.wrapsBeforeRows) return false;
+    for (var after = place + 1; after < sorted.length; after++) {
+      if (_rowOfNode(sorted[after]) != null) return true;
+    }
+    return false;
   }
 
   /// Tab or Shift+Tab at the edge of the scope. A wrap that would land on a
@@ -312,21 +338,30 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     );
   }
 
+  Widget _item(BuildContext context, int index) {
+    final child = widget.itemBuilder(context, index);
+    return _LazySlot(
+      key: _keyAt(index, child.key),
+      index: index,
+      onSlot: _note,
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.gap == 0) {
+      return SliverList.builder(
+        itemCount: widget.itemCount,
+        findChildIndexCallback: _itemIndexOf,
+        itemBuilder: _item,
+      );
+    }
     return SliverList.separated(
       itemCount: widget.itemCount,
       findItemIndexCallback: _itemIndexOf,
       separatorBuilder: (_, _) => SizedBox(height: widget.gap),
-      itemBuilder: (context, index) {
-        final child = widget.itemBuilder(context, index);
-        return _LazySlot(
-          key: _keyAt(index, child.key),
-          index: index,
-          onSlot: _note,
-          child: child,
-        );
-      },
+      itemBuilder: _item,
     );
   }
 }
@@ -401,7 +436,10 @@ class _LazySlotState extends State<_LazySlot> {
   Widget build(BuildContext context) => widget.child;
 }
 
+/// The focus node of a text field belongs to its [EditableText], which is not
+/// its own ancestor.
 bool _inTextField(BuildContext context) =>
+    context.widget is EditableText ||
     context.findAncestorWidgetOfExactType<EditableText>() != null;
 
 int? _indexOf(BuildContext context) {
