@@ -71,7 +71,7 @@ class _GalleryAppState extends State<GalleryApp> {
     return ShellModeScope(
       mode: ShellMode.mobile,
       child: ToastInFront(
-        inFront: const AlwaysInFront(true),
+        inFront: const AlwaysInFront(),
         child: GlitchToastHost(
           child: MaterialApp(
             title: 'Glitch gallery',

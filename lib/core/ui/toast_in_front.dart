@@ -14,14 +14,8 @@ class ToastInFront extends InheritedWidget {
 
   final ValueListenable<bool> inFront;
 
-  static bool of(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<ToastInFront>();
-    assert(scope != null, 'No ToastInFront above this widget');
-    return scope!.inFront.value;
-  }
-
-  /// The listenable [of] reads. A listener on it runs in the turn the value
-  /// changes, and the lookup depends on the scope, so a new listenable is seen.
+  /// A listener runs in the turn the value changes. The lookup depends on the
+  /// scope, so a new listenable is seen.
   static ValueListenable<bool> listenableOf(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ToastInFront>();
     assert(scope != null, 'No ToastInFront above this widget');
@@ -35,10 +29,10 @@ class ToastInFront extends InheritedWidget {
 
 /// A fixed answer, for a tree that has no window of its own.
 class AlwaysInFront implements ValueListenable<bool> {
-  const AlwaysInFront(this.value);
+  const AlwaysInFront();
 
   @override
-  final bool value;
+  bool get value => true;
 
   @override
   void addListener(VoidCallback listener) {}
