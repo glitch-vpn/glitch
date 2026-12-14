@@ -292,6 +292,7 @@ void WindowsTray::HandleCall(
     }
     tooltip_ = WideText(*args, "tooltip");
     status_ = MenuLabel(WideText(*args, "status"));
+    kill_switch_holds_ = MenuLabel(WideText(*args, "killSwitchHolds"));
     action_label_ = MenuLabel(WideText(*args, "action"));
     show_label_ = MenuLabel(WideText(*args, "showWindow"));
     quit_label_ = MenuLabel(WideText(*args, "quit"));
@@ -406,6 +407,9 @@ void WindowsTray::OpenMenu(POINT position) {
   if (!menu) return;
   const bool disconnects = action_disconnects_;
   AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status_.c_str());
+  if (!kill_switch_holds_.empty()) {
+    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, kill_switch_holds_.c_str());
+  }
   AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   AppendMenuW(menu, MF_STRING | (action_enabled_ ? MF_ENABLED : MF_GRAYED),
               kConnectionCommand, action_label_.c_str());

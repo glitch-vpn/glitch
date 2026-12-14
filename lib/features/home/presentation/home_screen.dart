@@ -29,6 +29,7 @@ import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import '../../../data/server_choice.dart';
 import '../application/subscription_status.dart';
+import '../../settings/application/windows_kill_switch.dart';
 import 'add_config_panel.dart';
 import 'advanced_home.dart';
 import 'connect_press.dart';
@@ -187,6 +188,9 @@ class _ConnectSection extends ConsumerWidget {
         SizedBox(height: metrics.spacingLg),
         ConnectionStatus(
           mode: context.shellMode,
+          killSwitchHolds:
+              context.shellMode.isDesktopScope &&
+              ref.watch(windowsKillSwitchHoldsProvider),
           collecting: collecting,
           status: connectionStatusWord(
             translations,

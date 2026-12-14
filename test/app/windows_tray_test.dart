@@ -18,6 +18,7 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -50,6 +51,11 @@ class _TrayHome extends HomeController {
 
 class _TrayVpn extends FakeVpnService {
   final stopReported = Completer<void>();
+  final trafficReports = StreamController<TrafficBlockReport>.broadcast();
+
+  @override
+  Stream<TrafficBlockReport> get onTrafficBlockChanged => trafficReports.stream;
+
   int quits = 0;
   int sessionEnds = 0;
 
@@ -344,14 +350,17 @@ void main() {
     late _TrayVpn vpn;
     late List<String> windowCalls;
     late List<String> trayCalls;
+    late List<Map<Object?, Object?>> trayUpdates;
 
     setUp(() {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       home = _TrayHome();
       vpn = _TrayVpn();
+      addTearDown(vpn.trafficReports.close);
       windowCalls = [];
       trayCalls = [];
+      trayUpdates = [];
       messenger.setMockMethodCallHandler(_windowManagerChannel, (call) async {
         windowCalls.add(call.method);
         return null;
@@ -369,6 +378,9 @@ void main() {
     }) async {
       messenger.setMockMethodCallHandler(windowsTrayChannel, (call) async {
         trayCalls.add(call.method);
+        if (call.method == 'update') {
+          trayUpdates.add(call.arguments as Map<Object?, Object?>);
+        }
         return switch (call.method) {
           'update' when !hasIcon => throw PlatformException(code: 'NO_ICON'),
           'update' || 'showFirstCloseNotice' => true,
@@ -409,6 +421,48 @@ void main() {
 
     Future<void> trayAction(String name) =>
         send(windowsTrayChannel, MethodCall(name));
+
+    test(
+      'the native menu and tooltip show a reported block while held',
+      () async {
+        final container = await start();
+        final phase = container.read(_phaseProvider.notifier);
+        final line = words.home.killSwitchHolds;
+        expect(trayUpdates.last['killSwitchHolds'], isNull);
+        expect(trayUpdates.last['tooltip'], 'Glitch\nNot connected');
+
+        void report({required bool on}) => vpn.trafficReports.add(
+          TrafficBlockReport(
+            on: on,
+            localNetworks: false,
+            error: null,
+            awaitingKeep: null,
+            trial: null,
+            notKept: false,
+          ),
+        );
+
+        report(on: true);
+        await pumpEventQueue();
+        expect(trayUpdates.last['killSwitchHolds'], line);
+        expect(trayUpdates.last['tooltip'], 'Glitch\nNot connected\n$line');
+
+        phase.report(ConnectionPhase.connecting);
+        await pumpEventQueue();
+        expect(trayUpdates.last['killSwitchHolds'], isNull);
+        expect(trayUpdates.last['tooltip'], isNot(contains(line)));
+
+        phase.report(ConnectionPhase.error);
+        await pumpEventQueue();
+        expect(trayUpdates.last['killSwitchHolds'], line);
+        expect(trayUpdates.last['tooltip'], 'Glitch\nConnection failed\n$line');
+
+        report(on: false);
+        await pumpEventQueue();
+        expect(trayUpdates.last['killSwitchHolds'], isNull);
+        expect(trayUpdates.last['tooltip'], 'Glitch\nConnection failed');
+      },
+    );
 
     test('connect and disconnect honor the state and quit guards', () async {
       final container = await start();

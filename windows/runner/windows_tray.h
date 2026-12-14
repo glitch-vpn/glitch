@@ -34,6 +34,7 @@ class WindowsTray {
   bool action_disconnects_ = false;
   int icon_state_ = 0;
   std::wstring tooltip_;
+  std::wstring kill_switch_holds_;
   std::wstring status_;
   std::wstring action_label_;
   std::wstring show_label_;

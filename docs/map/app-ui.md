@@ -1123,8 +1123,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - **K9** (`core/ui/connection_status.dart`) is the line under the mascot: the status word
   (`connectionInfo.state.*`, and `home.status.notConnected` for disconnected; `danger` on an error), and
   under it the live node's name. The app holds no place text, only a server's name and country code, so the
-  name stands where the design draws the location; nothing is shown while disconnected, and the line keeps
-  its height. The phone adds the session's timer beside the status and the traffic line under the location;
+  name stands where the design draws the location. The name slot keeps its height while disconnected.
+  On Windows the held kill-switch line uses that slot (SS36), or sits under the name after an error (SS37).
+  In advanced details it follows the status and wraps onto the next row when necessary (SP28).
+  The phone adds the session's timer beside the status and the traffic line under the location;
   the desktop leaves both to the status bar. The home draws no connection-info panel: the simple desktop's
   Details is the status bar's, and the phone's detail is the Info destination.
   **The start** (`coreCollectingProvider`, SM9; the status line, the TV hero and the details read it

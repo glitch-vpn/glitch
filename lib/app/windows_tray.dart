@@ -14,6 +14,7 @@ import '../data/data_providers.dart';
 import '../data/live_session.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
+import '../features/settings/application/windows_kill_switch.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
 import 'windows_tray_settings.dart';
@@ -34,6 +35,7 @@ typedef TrayMenu =
     ({
       WindowsTrayIcon icon,
       String status,
+      String? killSwitchHolds,
       String tooltip,
       String action,
       bool actionEnabled,
@@ -47,6 +49,7 @@ TrayMenu trayMenu(
   Translations translations, {
   bool starting = false,
   bool failed = false,
+  bool holdsTraffic = false,
 }) {
   final words = translations.tray;
   final poolSize = connection.poolSize;
@@ -91,10 +94,16 @@ TrayMenu trayMenu(
       connection.hasServers && !starting,
     ),
   };
+  final killSwitchLine =
+      holdsTraffic ? translations.home.killSwitchHolds : null;
   return (
     icon: icon,
     status: status,
-    tooltip: words.tooltip(status: status),
+    killSwitchHolds: killSwitchLine,
+    tooltip: [
+      words.tooltip(status: status),
+      if (killSwitchLine != null) killSwitchLine,
+    ].join('\n'),
     action: disconnects ? words.disconnect : words.connect,
     actionEnabled: enabled,
     actionDisconnects: disconnects,
@@ -292,6 +301,7 @@ class _WindowsTray {
         if (previous?.phase != next.phase) _failed = false;
         _refresh();
       });
+      _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
       await _publish();
     });
     return _hasIcon;
@@ -311,6 +321,7 @@ class _WindowsTray {
       t,
       starting: _starting,
       failed: _failed,
+      holdsTraffic: _ref.read(windowsKillSwitchHoldsProvider),
     );
     if (_hasIcon && _lastMenu == menu) return;
     _lastMenu = menu;
@@ -318,6 +329,7 @@ class _WindowsTray {
         await windowsTrayChannel.invokeMethod<bool>('update', {
           'icon': menu.icon.name,
           'status': menu.status,
+          'killSwitchHolds': menu.killSwitchHolds,
           'tooltip': menu.tooltip,
           'action': menu.action,
           'actionEnabled': menu.actionEnabled,

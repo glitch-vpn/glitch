@@ -742,7 +742,12 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 The block is the service's, applied at once and kept across disconnect, quit and reboot. `VpnService.setTrafficBlock`
 is the only call, and event 601 is the only state: `WindowsKillSwitch` (`lib/features/settings/application/windows_kill_switch.dart`)
 holds on, the keep it is waiting for (the trial and the seconds left) and whether the service is there.
-The row and the dialog read that. A turn-on asks to be kept within 15 seconds; Keep sends that trial back;
+The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
+connection phase. Home and the tray show the block while disconnected or after an error. Manual subscription
+refreshes, first subscription fetches, pings, update checks, geo-file refreshes and diagnostics raise the
+connect-first warning in that state. Scheduled refreshes, geo downloads, automatic pings and daily update checks
+leave their records alone while the block holds.
+A turn-on asks to be kept within 15 seconds; Keep sends that trial back;
 Turn off sends `on: false`. `needsRestart` and `notAutomatic` install nothing. Where the service is not
 installed the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy has no service,
 so it can neither hold the block nor undo it.
