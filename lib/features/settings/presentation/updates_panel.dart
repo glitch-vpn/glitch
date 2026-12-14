@@ -84,39 +84,43 @@ Future<void> showUpdatesPanel(BuildContext context) {
             ),
           );
         case _Providers():
-          return GlitchPanelContent(
+          return GlitchPanelContent.slivers(
             title: panel.t.serverSelection.chooseProvider,
             bodyKey: 'providers',
             focusesField: false,
             onBack: () => step.value = const _Choices(),
-            body: _Pick(
-              builder:
-                  (ref, current) => ProviderPickBody(
-                    current: current,
-                    onPicked: (selection) => select(ref, selection),
-                    onOpen:
-                        (provider) =>
-                            step.value = _Servers(
-                              provider.id,
-                              providerDisplayName(panel.t, provider),
-                            ),
-                  ),
-            ),
+            slivers: [
+              _Pick(
+                builder:
+                    (ref, current) => ProviderPickBody(
+                      current: current,
+                      onPicked: (selection) => select(ref, selection),
+                      onOpen:
+                          (provider) =>
+                              step.value = _Servers(
+                                provider.id,
+                                providerDisplayName(panel.t, provider),
+                              ),
+                    ),
+              ),
+            ],
           );
         case _Servers(:final providerId, :final providerName):
-          return GlitchPanelContent(
+          return GlitchPanelContent.slivers(
             title: providerName,
             bodyKey: 'servers:$providerId',
             focusesField: false,
             onBack: () => step.value = const _Providers(),
-            body: _Pick(
-              builder:
-                  (ref, current) => ServerPickBody(
-                    providerId: providerId,
-                    current: current,
-                    onPicked: (selection) => select(ref, selection),
-                  ),
-            ),
+            slivers: [
+              _Pick(
+                builder:
+                    (ref, current) => ServerPickBody(
+                      providerId: providerId,
+                      current: current,
+                      onPicked: (selection) => select(ref, selection),
+                    ),
+              ),
+            ],
           );
       }
     },
