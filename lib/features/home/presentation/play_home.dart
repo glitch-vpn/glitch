@@ -243,9 +243,7 @@ class _PlayPage extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           top,
-          SliverToBoxAdapter(
-            child: LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
-          ),
+          LeftOutSliver(servers: ref.watch(autoLeftOutProvider).servers),
           bottom,
         ],
       );

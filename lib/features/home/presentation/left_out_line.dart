@@ -2,8 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 import '../../../data/server_display_name.dart';
 import '../../../core/theme/glitch_metrics.dart';
@@ -16,6 +17,7 @@ import '../../../core/ui/remote_controls.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../core/ui/choice_rows.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/table_column_layout.dart';
 import 'table_columns.dart';
 
@@ -26,9 +28,11 @@ enum LeftOutPlacement { list, table }
 /// K10 and K12's line under the Auto row naming how many servers the pool's
 /// engine leaves out, collapsed until tapped; opened, the servers by name with
 /// their protocol. Nothing is drawn when [servers] is empty.
-class LeftOutLine extends StatefulWidget {
+class LeftOutLine extends StatelessWidget {
   const LeftOutLine({
     required this.servers,
+    required this.expanded,
+    required this.onToggle,
     this.placement = LeftOutPlacement.list,
     this.remote,
     this.focusNode,
@@ -39,6 +43,8 @@ class LeftOutLine extends StatefulWidget {
   static const height = 32.0;
 
   final List<SavedServer> servers;
+  final bool expanded;
+  final VoidCallback onToggle;
   final LeftOutPlacement placement;
 
   /// Makes the line a stop for a remote: OK expands it, and every other key
@@ -49,35 +55,26 @@ class LeftOutLine extends StatefulWidget {
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
   @override
-  State<LeftOutLine> createState() => _LeftOutLineState();
-}
-
-class _LeftOutLineState extends State<LeftOutLine> {
-  bool _expanded = false;
-
-  @override
   Widget build(BuildContext context) {
-    if (widget.servers.isEmpty) return const SizedBox.shrink();
+    if (servers.isEmpty) return const SizedBox.shrink();
 
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final table = widget.placement == LeftOutPlacement.table;
+    final table = placement == LeftOutPlacement.table;
     final icons = tokens.icons;
 
     final glyph = GlyphSlot(
       icon:
           table
-              ? (_expanded ? icons.chevronDown : icons.expand)
-              : (_expanded ? icons.chevronUp : icons.chevronDown),
+              ? (expanded ? icons.chevronDown : icons.expand)
+              : (expanded ? icons.chevronUp : icons.chevronDown),
       size: GlitchMetrics.chevronGlyphSize,
       box: ChoiceRow.trailingSlot,
       color: colors.mutedFg,
     );
-    final label = context.t.serverSelection.auto.leftOut(
-      n: widget.servers.length,
-    );
-    void toggle() => setState(() => _expanded = !_expanded);
+    final label = context.t.serverSelection.auto.leftOut(n: servers.length);
+    void toggle() => onToggle();
     final count = Expanded(
       child: Text(
         label,
@@ -88,7 +85,7 @@ class _LeftOutLineState extends State<LeftOutLine> {
     );
 
     Widget line(bool lifted) => Semantics(
-      expanded: _expanded,
+      expanded: expanded,
       child: GlitchSurface(
         calm:
             table
@@ -124,155 +121,158 @@ class _LeftOutLineState extends State<LeftOutLine> {
         ),
       ),
     );
-    final remote = widget.remote;
+    final remote = this.remote;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (remote == null)
-          line(false)
-        else
-          remote.stop(
-            label: label,
-            radius: null,
-            focusNode: widget.focusNode,
-            onSelect: toggle,
-            onKeyEvent: widget.onKeyEvent,
-            builder: line,
-          ),
-        if (_expanded)
-          _LazyLeftOutServers(
-            servers: widget.servers,
-            placement: widget.placement,
-          ),
-      ],
+    if (remote == null) return line(false);
+    return remote.stop(
+      label: label,
+      radius: null,
+      focusNode: focusNode,
+      onSelect: toggle,
+      onKeyEvent: onKeyEvent,
+      builder: line,
     );
   }
 }
 
-/// Builds only the left-out rows in the enclosing scroll view's viewport and
-/// cache, holding the total height constant so scrolling reaches the end in one
-/// pass without building every server.
-class _LazyLeftOutServers extends StatefulWidget {
-  const _LazyLeftOutServers({required this.servers, required this.placement});
+/// The left-out line and, while it is open, its servers, in the scroll view
+/// that hosts this sliver. Opening it stays with this sliver, so scrolling the
+/// line away does not fold the servers.
+class LeftOutSliver extends StatefulWidget {
+  const LeftOutSliver({
+    required this.servers,
+    this.placement = LeftOutPlacement.list,
+    this.remote,
+    this.focusNode,
+    this.onKeyEvent,
+    super.key,
+  });
 
   final List<SavedServer> servers;
   final LeftOutPlacement placement;
+  final RemoteControls? remote;
+  final FocusNode? focusNode;
+  final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
   @override
-  State<_LazyLeftOutServers> createState() => _LazyLeftOutServersState();
+  State<LeftOutSliver> createState() => _LeftOutSliverState();
 }
 
-class _LazyLeftOutServersState extends State<_LazyLeftOutServers> {
-  ScrollPosition? _position;
-  int? _first;
-  int? _last;
-  bool _syncScheduled = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final next = Scrollable.maybeOf(context)?.position;
-    if (next != _position) {
-      _position?.removeListener(_onScroll);
-      _position = next;
-      _position?.addListener(_onScroll);
-    }
-    _scheduleSync();
-  }
-
-  @override
-  void didUpdateWidget(_LazyLeftOutServers oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.servers.length != oldWidget.servers.length) {
-      _scheduleSync();
-    }
-  }
-
-  @override
-  void dispose() {
-    _position?.removeListener(_onScroll);
-    super.dispose();
-  }
-
-  void _scheduleSync() {
-    if (_syncScheduled) return;
-    _syncScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _syncScheduled = false;
-      _syncRange();
-    });
-  }
-
-  void _onScroll() => _syncRange();
-
-  void _syncRange() {
-    if (!mounted) return;
-    final count = widget.servers.length;
-    if (count == 0) return;
-    final rowHeight = LeftOutLine.height * context.tokens.metrics.scale;
-    if (rowHeight <= 0) return;
-    final position = _position;
-    if (position == null ||
-        !position.hasPixels ||
-        !position.hasViewportDimension) {
-      return;
-    }
-    final render = context.findRenderObject();
-    if (render is! RenderBox || !render.attached || !render.hasSize) return;
-    final viewport = RenderAbstractViewport.maybeOf(render);
-    if (viewport == null) return;
-    final listTop = viewport.getOffsetToReveal(render, 0).offset;
-    const cache = RenderAbstractViewport.defaultCacheExtent;
-    final visibleTop = position.pixels - listTop - cache;
-    final visibleBottom =
-        position.pixels + position.viewportDimension - listTop + cache;
-    final first = (visibleTop / rowHeight).floor().clamp(0, count);
-    final last = (visibleBottom / rowHeight).ceil().clamp(first, count);
-    if (first != _first || last != _last) {
-      setState(() {
-        _first = first;
-        _last = last;
-      });
-    }
-  }
+class _LeftOutSliverState extends State<LeftOutSliver> {
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
-    final count = widget.servers.length;
-    final rowHeight = LeftOutLine.height * context.tokens.metrics.scale;
-    final viewportHeight =
-        (_position != null && _position!.hasViewportDimension)
-            ? _position!.viewportDimension
-            : MediaQuery.sizeOf(context).height;
-    final initialCount = ((viewportHeight +
-                RenderAbstractViewport.defaultCacheExtent * 2) /
-            rowHeight)
-        .ceil()
-        .clamp(0, count);
-    final first = (_first ?? 0).clamp(0, count);
-    final last = (_last ?? initialCount).clamp(first, count);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (first > 0) SizedBox(height: first * rowHeight),
-        for (var index = first; index < last; index++)
-          _LeftOutServer(
-            key: ValueKey(widget.servers[index].id),
-            server: widget.servers[index],
+    final servers = widget.servers;
+    if (servers.isEmpty) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+    final extent = LeftOutLine.height * context.tokens.metrics.scale;
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: LeftOutLine(
+            servers: servers,
+            expanded: _expanded,
+            onToggle: () => setState(() => _expanded = !_expanded),
             placement: widget.placement,
+            remote: widget.remote,
+            focusNode: widget.focusNode,
+            onKeyEvent: widget.onKeyEvent,
           ),
-        if (last < count) SizedBox(height: (count - last) * rowHeight),
+        ),
+        if (_expanded)
+          GlitchLazySliver(
+            itemCount: servers.length,
+            gap: 0,
+            itemExtent: extent,
+            itemKey: (index) => ValueKey(servers[index].id),
+            itemBuilder:
+                (context, index) => LeftOutServerRow(
+                  key: ValueKey(servers[index].id),
+                  server: servers[index],
+                  placement: widget.placement,
+                ),
+          ),
       ],
     );
   }
 }
 
-class _LeftOutServer extends StatelessWidget {
-  const _LeftOutServer({
+/// The left-out line where the parent is a box, not a sliver. Opened, the
+/// servers are the same lazy list, in a viewport as tall as they are until
+/// that would be taller than the screen.
+class LeftOutBlock extends StatefulWidget {
+  const LeftOutBlock({
+    required this.servers,
+    this.placement = LeftOutPlacement.list,
+    this.remote,
+    this.focusNode,
+    this.onKeyEvent,
+    super.key,
+  });
+
+  final List<SavedServer> servers;
+  final LeftOutPlacement placement;
+  final RemoteControls? remote;
+  final FocusNode? focusNode;
+  final KeyEventResult Function(KeyEvent event)? onKeyEvent;
+
+  @override
+  State<LeftOutBlock> createState() => _LeftOutBlockState();
+}
+
+class _LeftOutBlockState extends State<LeftOutBlock> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final servers = widget.servers;
+    final extent = LeftOutLine.height * context.tokens.metrics.scale;
+    final full = servers.length * extent;
+    final height = math.min(full, MediaQuery.sizeOf(context).height);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LeftOutLine(
+          servers: servers,
+          expanded: _expanded,
+          onToggle: () => setState(() => _expanded = !_expanded),
+          placement: widget.placement,
+          remote: widget.remote,
+          focusNode: widget.focusNode,
+          onKeyEvent: widget.onKeyEvent,
+        ),
+        if (_expanded && servers.isNotEmpty)
+          SizedBox(
+            height: height,
+            child: CustomScrollView(
+              physics:
+                  height == full ? const NeverScrollableScrollPhysics() : null,
+              slivers: [
+                GlitchLazySliver(
+                  itemCount: servers.length,
+                  gap: 0,
+                  itemExtent: extent,
+                  itemKey: (index) => ValueKey(servers[index].id),
+                  itemBuilder:
+                      (context, index) => LeftOutServerRow(
+                        key: ValueKey(servers[index].id),
+                        server: servers[index],
+                        placement: widget.placement,
+                      ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class LeftOutServerRow extends StatelessWidget {
+  const LeftOutServerRow({
     required this.server,
     required this.placement,
     super.key,

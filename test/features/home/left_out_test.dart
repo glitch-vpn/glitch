@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/badges/protocol_line.dart';
+import 'package:glitch/core/ui/glitch_lazy_sliver.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -247,6 +249,56 @@ void main() {
       expect(find.text('Hy1'), findsNWidgets(2));
     });
 
+    testWidgets(
+      'an opened left-out section stays open after its row leaves the cache',
+      (tester) async {
+        final groups = [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [
+              for (var index = 0; index < 100; index++)
+                savedServer(100 + index, 'fill$index', providerId: 1),
+            ],
+          ),
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Remote'),
+            servers: [
+              hysteriaServer(1, 'Hy1', providerId: 2),
+              hysteriaServer(2, 'Hy2', providerId: 2),
+            ],
+          ),
+        ];
+        final label = _labels.serverSelection.auto.leftOut(n: 2);
+        await pumpAdvancedHome(
+          tester,
+          db: inMemoryStore(),
+          groups: groups,
+          extra: [
+            homeControllerProvider.overrideWith(
+              () => SelectedHomeController(const SelectedAllProviders()),
+            ),
+          ],
+        );
+
+        await tester.tap(find.text(label));
+        await pumpFrames(tester);
+        expect(find.text('Hy1'), findsOneWidget);
+
+        final position =
+            Scrollable.of(
+              tester.element(find.byType(CountryFlag).first),
+            ).position;
+        position.jumpTo(position.maxScrollExtent);
+        await tester.pump();
+        expect(find.text(label), findsNothing);
+
+        position.jumpTo(0);
+        await tester.pump();
+        expect(find.text(label), findsOneWidget);
+        expect(find.text('Hy1'), findsOneWidget);
+      },
+    );
+
     group('under the Automatic chip of Favourites', () {
       List<ProviderWithServers> starred() => [
         for (final group in _pool())
@@ -312,7 +364,7 @@ void main() {
         await pumpScreen(
           tester,
           Scaffold(
-            body: SingleChildScrollView(child: LeftOutLine(servers: servers)),
+            body: CustomScrollView(slivers: [LeftOutSliver(servers: servers)]),
           ),
         );
 
@@ -322,6 +374,7 @@ void main() {
         await tester.pump();
         await tester.pump();
 
+        expect(find.byType(GlitchLazySliver), findsOneWidget);
         final rows = find.byType(ProtocolLine);
         final built = rows.evaluate().length;
         expect(built, greaterThan(0));

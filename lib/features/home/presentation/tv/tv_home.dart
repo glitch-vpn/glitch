@@ -1516,16 +1516,21 @@ class _ListArea extends ConsumerWidget {
     );
 
     final list = switch (id) {
-      autoTileId => SingleChildScrollView(
+      autoTileId => CustomScrollView(
         controller: state._listScroll,
-        padding: EdgeInsets.all(TvLayout.focusRoom * scale),
-        child: LeftOutLine(
-          servers: model.autoLeftOut,
-          remote: _remote,
-          focusNode: hub.node(const TvSpot(TvZone.leftOut)),
-          onKeyEvent:
-              (event) => state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
-        ),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.all(TvLayout.focusRoom * scale),
+            sliver: LeftOutSliver(
+              servers: model.autoLeftOut,
+              remote: _remote,
+              focusNode: hub.node(const TvSpot(TvZone.leftOut)),
+              onKeyEvent:
+                  (event) =>
+                      state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
+            ),
+          ),
+        ],
       ),
       _ => CountryServerList(
         layout: model.layout!,
@@ -1541,7 +1546,7 @@ class _ListArea extends ConsumerWidget {
           spacing: TvLayout.rowGap * scale,
           children: [
             if (model.hasLeftOutUnderAuto)
-              LeftOutLine(
+              LeftOutBlock(
                 servers: model.leftOut,
                 remote: _remote,
                 focusNode: hub.node(const TvSpot(TvZone.leftOut)),

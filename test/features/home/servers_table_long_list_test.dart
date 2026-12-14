@@ -13,11 +13,13 @@ import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/pump_screen.dart';
 
 /// The goldens show a handful of rows, so they cannot see a table that builds
@@ -81,43 +83,82 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
+
+  testWidgets('a refused ping of every server drops the held order', (
+    tester,
+  ) async {
+    final slow = savedServer(1, 'Slow');
+    final fast = savedServer(2, 'Fast');
+    final groups = StreamController<List<ProviderWithServers>>();
+    addTearDown(groups.close);
+    groups.add([
+      ProviderWithServers(provider: manualProvider, servers: [slow, fast]),
+    ]);
+    final vpn = FakeVpnService()..pingGate = Completer<void>();
+    await pumpAdvancedHome(
+      tester,
+      db: inMemoryStore(),
+      groups: const [],
+      groupsStream: groups.stream,
+      vpn: vpn,
+    );
+    var pumps = 0;
+    while (find.text('Slow').evaluate().isEmpty && pumps < 40) {
+      await tester.pump(const Duration(milliseconds: 100));
+      pumps++;
+    }
+
+    final notifier = advancedHomeContainer(
+      tester,
+    ).read(homeControllerProvider.notifier);
+    final pending = notifier.measureServerPing(fast);
+    await tester.pump();
+    groups.add([
+      ProviderWithServers(
+        provider: manualProvider,
+        servers: [slow, fast.copyWith(lastPingMs: const Value(12))],
+      ),
+    ]);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(
+      tester.getTopLeft(find.text('Slow')).dy,
+      lessThan(tester.getTopLeft(find.text('Fast')).dy),
+    );
+
+    vpn.pingGate!.complete();
+    vpn.pingRunFailed = true;
+    await pending;
+    await tester.pump();
+    expect(
+      tester.getTopLeft(find.text('Slow')).dy,
+      lessThan(tester.getTopLeft(find.text('Fast')).dy),
+    );
+
+    await notifier.measureEveryProviderPings();
+    await tester.pump();
+    expect(
+      tester.getTopLeft(find.text('Fast')).dy,
+      lessThan(tester.getTopLeft(find.text('Slow')).dy),
+    );
+  });
 }
 
-/// The server rows a viewport can have built: the visible box, the cache on
-/// both sides of it, and a few rows of slack for a head or a partial row.
 void _expectInView(WidgetTester tester) {
-  final rows = find.byType(CountryFlag);
-  final count = rows.evaluate().length;
-  expect(count, greaterThan(0));
-  final element = tester.element(rows.first);
-  final viewport = element.findAncestorRenderObjectOfType<RenderViewportBase>();
-  expect(viewport, isNotNull);
-  final height = viewport!.size.height;
-  expect(height.isFinite, isTrue);
-  final row = tester.renderObject<RenderBox>(rows.first);
-  final stride = row.size.height;
-  expect(stride, greaterThan(0));
-  final cacheExtent = RenderAbstractViewport.defaultCacheExtent;
-  const rowsOfSlack = 8;
-  final bound = ((height + cacheExtent * 2) / stride).ceil() + rowsOfSlack;
-  expect(bound, lessThan(_count ~/ 10));
-  expect(count, lessThan(bound));
+  expectRowsFitTheViewport(
+    tester,
+    rows: find.byType(CountryFlag),
+    total: _count,
+    rowsOfSlack: 8,
+    strideOf: (row) => (row.renderObject! as RenderBox).size.height,
+  );
 }
 
 ScrollPosition _position(WidgetTester tester) =>
-    Scrollable.of(tester.element(find.byType(CountryFlag).first)).position;
+    scrollPositionOf(tester, find.byType(CountryFlag));
 
-Future<void> _scrollToEnd(WidgetTester tester) async {
-  final position = _position(tester);
-  for (
-    var step = 0;
-    step < 30 && find.text('n3999').evaluate().isEmpty;
-    step++
-  ) {
-    position.jumpTo(position.maxScrollExtent);
-    await tester.pump();
-  }
-}
+Future<void> _scrollToEnd(WidgetTester tester) =>
+    jumpUntilVisible(tester, _position(tester), 'n3999');
 
 Future<void> _retreatAndReach(
   WidgetTester tester,
@@ -128,8 +169,7 @@ Future<void> _retreatAndReach(
   final viewport =
       element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
   final position = _position(tester);
-  final retreat =
-      viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
+  final retreat = cacheSpan(viewport);
   final target =
       backward
           ? retreat.clamp(0.0, position.maxScrollExtent)
@@ -171,34 +211,8 @@ Future<void> _focusServer(WidgetTester tester, String name) async {
   );
 }
 
-Future<void> _focusFlag(WidgetTester tester, Finder flag) async {
-  final element = tester.element(flag);
-  final scope = Focus.maybeOf(element, scopeOk: true)?.nearestScope;
-  expect(scope, isNotNull);
-  FocusNode? node;
-  var depth = -1;
-  for (final candidate in scope!.traversalDescendants) {
-    final context = candidate.context;
-    if (context == null ||
-        !candidate.canRequestFocus ||
-        candidate.skipTraversal) {
-      continue;
-    }
-    // The row's focus node wraps the flag; a control inside the flag is the
-    // other way around. The deepest of those is the row, not the page.
-    if (!_contains(context, element) && !_contains(element, context)) {
-      continue;
-    }
-    final candidateDepth = _depth(context);
-    if (candidateDepth > depth) {
-      depth = candidateDepth;
-      node = candidate;
-    }
-  }
-  expect(node, isNotNull);
-  node!.requestFocus();
-  await tester.pump();
-}
+Future<void> _focusFlag(WidgetTester tester, Finder flag) =>
+    focusInside(tester, flag, deepest: true);
 
 Future<void> _tab(WidgetTester tester, {required bool backward}) async {
   final before = FocusManager.instance.primaryFocus;
@@ -256,25 +270,4 @@ String? _serverNameIn(Element root) {
 
   visit(root);
   return name;
-}
-
-int _depth(BuildContext context) {
-  var depth = 0;
-  context.visitAncestorElements((_) {
-    depth++;
-    return true;
-  });
-  return depth;
-}
-
-bool _contains(BuildContext ancestor, BuildContext descendant) {
-  var found = false;
-  descendant.visitAncestorElements((element) {
-    if (element == ancestor) {
-      found = true;
-      return false;
-    }
-    return true;
-  });
-  return found;
 }
