@@ -134,6 +134,8 @@ Set<int> leftOutServerIds(Ref ref, ServerSelection selection) {
             storedPoolSourcesProvider(
               favourites:
                   selection == const SelectedBalancer(GroupKey.favourites),
+              // The engine leaves a link out by what it is, not by its ping.
+              capped: false,
             ),
           )
           ?.groups;
