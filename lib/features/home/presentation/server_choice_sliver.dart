@@ -12,8 +12,8 @@ import '../../../core/ui/glitch_lazy_row_reveal.dart';
 ///
 /// A row that is not built has no focus node. Tab, Shift+Tab and the arrows
 /// move onto it through [GlitchLazyRowReveal], and from the list's ends onto
-/// the stops before and after it. Crossing backwards lands on the row's last
-/// stop.
+/// the stops before and after it. Shift+Tab lands on the row's last stop, as
+/// reading backwards does; an arrow key lands on the row itself.
 class ServerChoiceSliver extends StatefulWidget {
   const ServerChoiceSliver({
     required this.itemCount,
@@ -73,6 +73,8 @@ class _ServerChoiceSliverState extends State<ServerChoiceSliver> {
     final forward = key == LogicalKeyboardKey.arrowDown || (tab && !shift);
     final backward = key == LogicalKeyboardKey.arrowUp || (tab && shift);
     if (!forward && !backward) return false;
+    // A caret moves with the arrows: a rename in a row keeps them.
+    if (!tab && _inTextField(focusContext)) return false;
 
     final index = _indexOf(focusContext);
     if (index == null) {
@@ -83,58 +85,59 @@ class _ServerChoiceSliverState extends State<ServerChoiceSliver> {
 
     final target = index + (forward ? 1 : -1);
     if (target < 0 || target >= widget.itemCount) return false;
-    _goTo(target, backward: backward, origin: focus);
+    _goTo(target, backward: backward, lastStop: tab && backward, origin: focus);
     return true;
   }
 
   /// A key on a stop before or after the rows. Traversal that would land on
   /// a built row and skip the rows that are not built is taken here instead.
+  /// Only the next stop in order counts: one that is another control is
+  /// traversal's.
   bool _fromOutside(FocusNode focus, {required bool forward}) {
     final sorted = _sorted(focus);
     final place = sorted.indexOf(focus);
     if (place < 0) return false;
-    final neighbor = _rowFrom(sorted, place, forward: forward);
-    if (neighbor == null) {
+    final next = place + (forward ? 1 : -1);
+    if (next < 0 || next >= sorted.length) {
       return _onWrap(focus, sorted, forward: forward);
     }
-    if (forward) {
-      if (neighbor == 0) return false;
-      _goTo(0, backward: false, origin: focus);
-      return true;
-    }
-    final last = widget.itemCount - 1;
-    if (last < 0 || neighbor == last) return false;
-    _goTo(last, backward: true, origin: focus);
+    final neighbor = _rowOfNode(sorted[next]);
+    if (neighbor == null) return false;
+    final wanted = forward ? 0 : widget.itemCount - 1;
+    if (wanted < 0 || neighbor == wanted) return false;
+    _goTo(wanted, backward: !forward, lastStop: !forward, origin: focus);
     return true;
   }
 
-  /// Tab or Shift+Tab at the edge of the scope. A wrap that would land inside
-  /// the built window is sent to the true first or last row.
+  /// Tab or Shift+Tab at the edge of the scope. A wrap that would land on a
+  /// row inside the built window is sent to the true first or last row.
   bool _onWrap(
     FocusNode focus,
     List<FocusNode> sorted, {
     required bool forward,
   }) {
-    if (widget.itemCount == 0) return false;
+    if (widget.itemCount == 0 || sorted.isEmpty) return false;
     final wanted = forward ? 0 : widget.itemCount - 1;
-    final edge = sorted.isEmpty ? null : (forward ? sorted.first : sorted.last);
-    final edgeContext = edge?.context;
-    final edgeIndex = edgeContext == null ? null : _indexOf(edgeContext);
-    // The edge stop is already the true first or last row, so traversal can
-    // land on it. Any other wrap would land inside the built window.
-    if (edge != focus && edgeIndex == wanted) return false;
-    _goTo(wanted, backward: !forward, origin: focus);
+    final edge = forward ? sorted.first : sorted.last;
+    final edgeIndex = _rowOfNode(edge);
+    // An edge that is another control, or already the true first or last row,
+    // is where traversal lands rightly.
+    if (edgeIndex == null || edgeIndex == wanted) return false;
+    _goTo(wanted, backward: !forward, lastStop: !forward, origin: focus);
     return true;
   }
 
-  void _goTo(int index, {required bool backward, required FocusNode origin}) {
+  void _goTo(
+    int index, {
+    required bool backward,
+    required bool lastStop,
+    required FocusNode origin,
+  }) {
     final step = backward ? -1 : 1;
     var cursor = index;
     for (var hop = 0; hop < 8; hop++) {
       if (!mounted || cursor < 0 || cursor >= widget.itemCount) return;
-      final current = FocusManager.instance.primaryFocus;
-      if (current == null) return;
-      if (current != origin && !_sameKeyStillMoving(origin)) return;
+      if (!_moveContinues(origin)) return;
       final slot = _slots[cursor];
       if (slot == null || !slot.mounted) {
         _reveal.start(
@@ -145,12 +148,18 @@ class _ServerChoiceSliverState extends State<ServerChoiceSliver> {
           position: _position,
           isBuilt: _built,
           nearest: _nearest,
-          onBuilt: () => _goTo(cursor, backward: backward, origin: origin),
-          acceptFocus: _sameKeyStillMoving,
+          onBuilt:
+              () => _goTo(
+                cursor,
+                backward: backward,
+                lastStop: lastStop,
+                origin: origin,
+              ),
+          acceptFocus: _moveContinues,
         );
         return;
       }
-      final node = backward ? _lastFocusable(slot) : _firstFocusable(slot);
+      final node = lastStop ? _lastFocusable(slot) : _firstFocusable(slot);
       if (node != null) {
         _focus(node, backward: backward);
         // Traversal of this same key runs after the handler and can land on a
@@ -159,7 +168,7 @@ class _ServerChoiceSliverState extends State<ServerChoiceSliver> {
           if (!mounted || node.context == null) return;
           final current = FocusManager.instance.primaryFocus;
           if (current == null || current == node) return;
-          if (current != origin && !_sameKeyStillMoving(origin)) return;
+          if (!_moveContinues(origin)) return;
           _focus(node, backward: backward);
         });
         return;
@@ -175,20 +184,17 @@ class _ServerChoiceSliverState extends State<ServerChoiceSliver> {
     return group != null && FocusTraversalGroup.maybeOf(focusContext) == group;
   }
 
-  /// Traversal of the key that started the move lands on a built row. A focus
-  /// change onto the search, or onto nothing, is a different move.
-  bool _sameKeyStillMoving(FocusNode origin) {
+  /// Whether the move that started on [origin] still owns the focus: it is
+  /// on [origin], or traversal of this key or the scroll that unmounted
+  /// [origin] took it elsewhere. The search taking the caret is a new move.
+  bool _moveContinues(FocusNode origin) {
     final current = FocusManager.instance.primaryFocus;
+    if (current == origin) return true;
     final currentContext = current?.context;
-    if (current == null || current == origin || currentContext == null) {
-      return false;
+    if (current == null || currentContext == null) {
+      return origin.context?.mounted != true;
     }
-    // The search taking the caret is a new move. Traversal of this key can
-    // land on another control of the panel before the row is built.
-    if (currentContext.findAncestorWidgetOfExactType<EditableText>() != null) {
-      return false;
-    }
-    return true;
+    return !_inTextField(currentContext);
   }
 
   ScrollPosition? _position() => Scrollable.maybeOf(context)?.position;
@@ -236,21 +242,6 @@ class _ServerChoiceSliverState extends State<ServerChoiceSliver> {
     ];
   }
 
-  int? _rowFrom(List<FocusNode> sorted, int place, {required bool forward}) {
-    final step = forward ? 1 : -1;
-    for (
-      var index = place + step;
-      index >= 0 && index < sorted.length;
-      index += step
-    ) {
-      final nodeContext = sorted[index].context;
-      if (nodeContext == null) continue;
-      final row = _indexOf(nodeContext);
-      if (row != null) return row;
-    }
-    return null;
-  }
-
   /// Whether the next stop in reading order is still one of these rows. Tab
   /// inside a row, from its name to its star, must not scroll.
   bool _readingStaysInList(FocusNode current, {required bool forward}) {
@@ -263,6 +254,11 @@ class _ServerChoiceSliverState extends State<ServerChoiceSliver> {
     if (next < 0 || next >= sorted.length) return false;
     final nodeContext = sorted[next].context;
     return nodeContext != null && _indexOf(nodeContext) != null;
+  }
+
+  int? _rowOfNode(FocusNode node) {
+    final nodeContext = node.context;
+    return nodeContext == null ? null : _indexOf(nodeContext);
   }
 
   LocalKey _keyAt(int index, Key? childKey) =>
@@ -380,6 +376,9 @@ class _ChoiceSlotState extends State<_ChoiceSlot> {
   @override
   Widget build(BuildContext context) => widget.child;
 }
+
+bool _inTextField(BuildContext context) =>
+    context.findAncestorWidgetOfExactType<EditableText>() != null;
 
 int? _indexOf(BuildContext context) {
   int? index;
