@@ -44,7 +44,9 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         (state) => state.pinging.isNotEmpty || state.pingingEveryProvider,
       ),
       (_, measuring) {
-        if (measuring) _held = null;
+        if (!measuring || _held == null) return;
+        _held = null;
+        setState(() {});
       },
     );
   }
