@@ -9,6 +9,7 @@ import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/permission_screen.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -34,6 +35,7 @@ void main() {
         mode: ShellMode.mobile,
         extraOverrides: [
           systemConsentsProvider.overrideWithValue(FakeSystemConsents()),
+          vpnConsentProvider.overrideWith((ref) async => false),
         ],
       );
 
@@ -53,6 +55,7 @@ void main() {
       tester,
       extraOverrides: [
         systemConsentsProvider.overrideWithValue(FakeSystemConsents()),
+        vpnConsentProvider.overrideWith((ref) async => false),
       ],
     );
 
