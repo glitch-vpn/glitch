@@ -233,7 +233,10 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     if (forward) {
       return _sideOf(focus) < 0 && (other == null || _sideOf(other) >= 0);
     }
-    final after = !_inListGroup(focusContext) || _sideOf(focus) > 0;
+    // A stop in another group that cannot be placed stands beside the list,
+    // the details after it; one that can be placed stands where it is.
+    final side = _sideOf(focus);
+    final after = side > 0 || (side == 0 && !_inListGroup(focusContext));
     return after && (other == null || _sideOf(other) < 0);
   }
 

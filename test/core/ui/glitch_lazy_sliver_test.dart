@@ -446,6 +446,88 @@ void main() {
     });
   });
 
+  testWidgets(
+    'Shift+Tab from a stop in a group above the list stays above it',
+    (tester) async {
+      final first = FocusNode(debugLabel: 'first');
+      final scan = FocusNode(debugLabel: 'scan');
+      final rows = [for (var index = 0; index < 40; index++) FocusNode()];
+      addTearDown(() {
+        first.dispose();
+        scan.dispose();
+        for (final node in rows) {
+          node.dispose();
+        }
+      });
+      const displayRows = 100;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Column(
+            children: [
+              FocusTraversalGroup(
+                child: Row(
+                  children: [
+                    Focus(
+                      focusNode: first,
+                      child: const SizedBox(width: 80, height: 40),
+                    ),
+                    Focus(
+                      focusNode: scan,
+                      child: const SizedBox(width: 80, height: 40),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 160,
+                child: FocusTraversalGroup(
+                  child: CustomScrollView(
+                    slivers: [
+                      GlitchLazySliver(
+                        itemCount: displayRows + rows.length,
+                        gap: 0,
+                        itemExtent: 40,
+                        itemFocusable: (index) => index >= displayRows,
+                        itemBuilder:
+                            (_, index) =>
+                                index < displayRows
+                                    ? SizedBox(
+                                      height: 40,
+                                      child: Text('row $index'),
+                                    )
+                                    : Focus(
+                                      focusNode: rows[index - displayRows],
+                                      child: SizedBox(
+                                        height: 40,
+                                        child: Text('row $index'),
+                                      ),
+                                    ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .jumpTo(1500);
+      await tester.pump();
+      scan.requestFocus();
+      await tester.pump();
+
+      await shiftTab(tester);
+      for (var frame = 0; frame < 12; frame++) {
+        await tester.pump();
+      }
+
+      expect(first.hasPrimaryFocus, isTrue);
+    },
+  );
+
   testWidgets('Tab from a stop above a list that begins far down takes row 0', (
     tester,
   ) async {
