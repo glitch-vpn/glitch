@@ -101,14 +101,14 @@ final class WindowsAutomaticTrafficAllowedProvider
 String _$windowsAutomaticTrafficAllowedHash() =>
     r'73fa81afe56c451af0bcecc315044c86c2752ded';
 
-/// Turns «Launch at sign-in» on with the kill switch, so the row in General
-/// reads on. The stored switch is what the sign-in registration follows.
+/// Turns «Launch at sign-in» on with the kill switch, so the General row reads
+/// on. Windows keeps that choice as the current user's Run entry.
 
 @ProviderFor(killSwitchLaunchAtSignIn)
 final killSwitchLaunchAtSignInProvider = KillSwitchLaunchAtSignInProvider._();
 
-/// Turns «Launch at sign-in» on with the kill switch, so the row in General
-/// reads on. The stored switch is what the sign-in registration follows.
+/// Turns «Launch at sign-in» on with the kill switch, so the General row reads
+/// on. Windows keeps that choice as the current user's Run entry.
 
 final class KillSwitchLaunchAtSignInProvider
     extends
@@ -118,8 +118,8 @@ final class KillSwitchLaunchAtSignInProvider
           Future<void> Function()
         >
     with $Provider<Future<void> Function()> {
-  /// Turns «Launch at sign-in» on with the kill switch, so the row in General
-  /// reads on. The stored switch is what the sign-in registration follows.
+  /// Turns «Launch at sign-in» on with the kill switch, so the General row reads
+  /// on. Windows keeps that choice as the current user's Run entry.
   KillSwitchLaunchAtSignInProvider._()
     : super(
         from: null,
@@ -155,7 +155,7 @@ final class KillSwitchLaunchAtSignInProvider
 }
 
 String _$killSwitchLaunchAtSignInHash() =>
-    r'82785e73227c5d0224661b98e3611a991e4140fe';
+    r'7cf8a93dfdb946e856051a1698b6441a8c86c783';
 
 @ProviderFor(WindowsKillSwitch)
 final windowsKillSwitchProvider = WindowsKillSwitchProvider._();

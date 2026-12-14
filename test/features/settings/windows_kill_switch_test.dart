@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/app/kill_switch_not_kept.dart';
@@ -357,6 +358,55 @@ void main() {
         '{"on":true,"localNetworks":true,"keepWithinSeconds":15}',
       ]);
       expect(launches, 1);
+    });
+
+    test('turning on turns Launch at sign-in on', () async {
+      final stored = <String, bool>{
+        'minimizeOnClose': true,
+        'launchAtSignIn': false,
+        'firstCloseNotified': false,
+      };
+      final messenger =
+          TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(windowsTrayChannel, (call) async {
+        switch (call.method) {
+          case 'readSettings':
+            return stored;
+          case 'setLaunchAtSignIn':
+            stored['launchAtSignIn'] = call.arguments as bool;
+            return null;
+          default:
+            throw MissingPluginException();
+        }
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(windowsTrayChannel, null),
+      );
+
+      final database = AppDatabase.inMemory();
+      addTearDown(database.close);
+      final box = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          windowsServicePresenceProvider.overrideWithValue(
+            const FakeWindowsServicePresence(WindowsServicePresence.running),
+          ),
+          vpnInitializationProvider.overrideWith(
+            (ref) => Completer<Result<void, ConnectFailure>>().future,
+          ),
+        ],
+      );
+      addTearDown(box.dispose);
+
+      final answer =
+          await box.read(windowsKillSwitchProvider.notifier).turnOn();
+
+      expect(answer, TrafficBlockAnswer.applied);
+      expect(
+        (await box.read(windowsTrayPreferencesProvider.future)).launchAtSignIn,
+        isTrue,
+      );
+      expect(stored['launchAtSignIn'], isTrue);
     });
 
     test('a refused turn-on does not launch at sign-in', () async {
