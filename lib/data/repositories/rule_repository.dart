@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
+import '../db/sql_chunks.dart';
 import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
@@ -63,7 +64,6 @@ class RuleGroupWithRules {
 /// fewer than a million rules; the parser bounds no count, only the response
 /// (`maximumPayloadBytes`), and a larger profile would interleave the two.
 const _appListSortOffset = 1000000;
-const _maxInBatch = 400;
 
 class RuleRepository {
   RuleRepository(this._db);
@@ -71,6 +71,8 @@ class RuleRepository {
   final AppDatabase _db;
   final Set<MultiStreamController<List<RuleGroupWithRules>>> _groupWatchers =
       {};
+  final Set<MultiStreamController<List<RuleGroupWithRules>>>
+  _missedWhilePaused = {};
   StreamSubscription<Set<TableUpdate>>? _groupUpdates;
   List<RuleGroupWithRules>? _latestGroups;
   var _loadingGroups = false;
@@ -79,13 +81,25 @@ class RuleRepository {
   Stream<List<RuleGroupWithRules>> watchGroups() => Stream.multi((controller) {
     _groupWatchers.add(controller);
     if (_latestGroups case final current?) {
-      controller.add(current);
+      if (controller.isPaused) {
+        _missedWhilePaused.add(controller);
+      } else {
+        controller.add(current);
+      }
     }
     if (_groupUpdates == null) {
       _startWatchingGroups();
     }
+    controller.onResume = () {
+      if (_missedWhilePaused.remove(controller)) {
+        if (_latestGroups case final current?) {
+          controller.add(current);
+        }
+      }
+    };
     controller.onCancel = () {
       _groupWatchers.remove(controller);
+      _missedWhilePaused.remove(controller);
       if (_groupWatchers.isEmpty) {
         _stopWatchingGroups();
       }
@@ -479,11 +493,7 @@ class RuleRepository {
         for (final rule in lined)
           if (!keptByStored.containsKey(rule.id)) rule.id,
       ];
-      for (var start = 0; start < deletedIds.length; start += _maxInBatch) {
-        final chunk = deletedIds.sublist(
-          start,
-          (start + _maxInBatch).clamp(0, deletedIds.length),
-        );
+      for (final chunk in chunksOf(deletedIds)) {
         await (_db.delete(_db.rules)..where((r) => r.id.isIn(chunk))).go();
       }
 
@@ -1039,11 +1049,16 @@ class RuleRepository {
           ]),
         )
         .listen(
-          (_) => _refreshWatchedGroups(),
+          (_) {
+            _latestGroups = null;
+            _refreshWatchedGroups();
+          },
           onError: (Object error, StackTrace stackTrace) {
             final failure = reportReadFailure(error, stackTrace);
             for (final watcher in [..._groupWatchers]) {
-              watcher.addError(failure, stackTrace);
+              if (!watcher.isPaused) {
+                watcher.addError(failure, stackTrace);
+              }
             }
           },
         );
@@ -1055,6 +1070,7 @@ class RuleRepository {
     _groupUpdates = null;
     _latestGroups = null;
     _reloadGroupsPending = false;
+    _missedWhilePaused.clear();
     if (subscription != null) unawaited(subscription.cancel());
   }
 
@@ -1072,7 +1088,12 @@ class RuleRepository {
           if (_groupWatchers.isEmpty) return;
           _latestGroups = groups;
           for (final watcher in [..._groupWatchers]) {
-            watcher.add(groups);
+            if (watcher.isPaused) {
+              _missedWhilePaused.add(watcher);
+            } else {
+              _missedWhilePaused.remove(watcher);
+              watcher.add(groups);
+            }
           }
         } on Object catch (error, stackTrace) {
           if (_groupWatchers.isEmpty) return;
@@ -1081,7 +1102,9 @@ class RuleRepository {
                   ? error
                   : reportReadFailure(error, stackTrace);
           for (final watcher in [..._groupWatchers]) {
-            watcher.addError(failure, stackTrace);
+            if (!watcher.isPaused) {
+              watcher.addError(failure, stackTrace);
+            }
           }
         }
       } while (_reloadGroupsPending && _groupWatchers.isNotEmpty);
