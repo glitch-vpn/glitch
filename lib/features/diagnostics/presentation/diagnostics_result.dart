@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,8 +104,10 @@ class DiagnosticsSummary extends StatelessWidget {
 /// The footer of step 3: «Open provider support», only when the provider set an
 /// address, then Save and Share. Desktop has Save as the main button, the phone
 /// Share. [onHandedOver] runs once the report has gone to a file or a share
-/// target; a dialog the user closed hands nothing over.
-class DiagnosticsResultActions extends ConsumerWidget {
+/// target; a dialog the user closed hands nothing over. Both buttons stay off
+/// while the report is encoding or being handed over, so a second tap cannot
+/// clear the share folder out from under the first.
+class DiagnosticsResultActions extends ConsumerStatefulWidget {
   const DiagnosticsResultActions({
     required this.report,
     required this.onHandedOver,
@@ -119,30 +123,57 @@ class DiagnosticsResultActions extends ConsumerWidget {
   final String? supportUrl;
   final Future<void> Function(String url) openUrl;
 
-  Future<void> _save(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<DiagnosticsResultActions> createState() =>
+      _DiagnosticsResultActionsState();
+}
+
+class _DiagnosticsResultActionsState
+    extends ConsumerState<DiagnosticsResultActions> {
+  var _busy = false;
+
+  void _save() {
+    if (_busy) return;
+    setState(() => _busy = true);
+    unawaited(_finishSave());
+  }
+
+  Future<void> _finishSave() async {
     final toasts = GlitchToastMessenger.maybeOf(context);
     final failureText = context.t.diagnostics.saveFailed;
     final offUiThread = ref.read(offUiThreadProvider);
     final files = ref.read(reportFilesProvider);
     try {
-      final bytes = await report.encodeBytes(offUiThread: offUiThread);
-      final handedOver = await files.save(report.fileName, bytes);
-      if (handedOver) onHandedOver();
+      final bytes = await widget.report.encodeBytes(offUiThread: offUiThread);
+      final handedOver = await files.save(widget.report.fileName, bytes);
+      if (handedOver) widget.onHandedOver();
     } on PlatformException {
       toasts?.show(type: GlitchToastType.error, message: failureText);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _share(WidgetRef ref) async {
+  void _share() {
+    if (_busy) return;
+    setState(() => _busy = true);
+    unawaited(_finishShare());
+  }
+
+  Future<void> _finishShare() async {
     final offUiThread = ref.read(offUiThreadProvider);
     final files = ref.read(reportFilesProvider);
-    final bytes = await report.encodeBytes(offUiThread: offUiThread);
-    final handedOver = await files.share(report.fileName, bytes);
-    if (handedOver) onHandedOver();
+    try {
+      final bytes = await widget.report.encodeBytes(offUiThread: offUiThread);
+      final handedOver = await files.share(widget.report.fileName, bytes);
+      if (handedOver) widget.onHandedOver();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final t = context.t;
@@ -154,7 +185,7 @@ class DiagnosticsResultActions extends ConsumerWidget {
       label: t.common.save,
       icon: tokens.icons.download,
       block: true,
-      onPressed: () => _save(context, ref),
+      onPressed: _busy ? null : _save,
     );
     final shareButton = (desktopScope
         ? GlitchButton.secondary
@@ -162,9 +193,9 @@ class DiagnosticsResultActions extends ConsumerWidget {
       label: t.serverSelection.share,
       icon: tokens.icons.share,
       block: true,
-      onPressed: () => _share(ref),
+      onPressed: _busy ? null : _share,
     );
-    final support = supportUrl;
+    final support = widget.supportUrl;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -176,7 +207,7 @@ class DiagnosticsResultActions extends ConsumerWidget {
             child: GlitchButton.link(
               label: t.diagnostics.openProviderSupport,
               external: true,
-              onPressed: () => openUrl(support),
+              onPressed: () => widget.openUrl(support),
             ),
           ),
         Row(

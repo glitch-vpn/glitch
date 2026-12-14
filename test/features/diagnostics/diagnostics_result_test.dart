@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/utils/off_ui_thread.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/features/diagnostics/application/report_files.dart';
@@ -251,6 +252,61 @@ void main() {
       expect(files.shared, hasLength(1));
       expect(identical(files.saved.single.$2, files.shared.single.$2), isTrue);
     });
+
+    testWidgets(
+      'Save and Share stay disabled while encoding so a second tap is ignored',
+      (tester) async {
+        final files = FakeReportFiles();
+        final gate = Completer<void>();
+        await pumpScreen(
+          tester,
+          Material(
+            child: DiagnosticsResultActions(
+              report: sampleReport(sampleRun(count: 3)),
+              onHandedOver: () {},
+              openUrl: (_) async {},
+            ),
+          ),
+          overrides: [
+            reportFilesProvider.overrideWithValue(files),
+            offUiThreadProvider.overrideWithValue(<T>(
+              FutureOr<T> Function() computation,
+            ) async {
+              await gate.future;
+              return await computation();
+            }),
+          ],
+        );
+
+        await tester.tap(find.text(_t.serverSelection.share));
+        await tester.pump();
+
+        for (final label in [_t.common.save, _t.serverSelection.share]) {
+          final button = tester.widget<GlitchButton>(
+            find.widgetWithText(GlitchButton, label),
+          );
+          expect(button.onPressed, isNull, reason: '$label off while encoding');
+        }
+
+        // A second tap before encoding finishes starts no second share.
+        await tester.tap(
+          find.text(_t.serverSelection.share),
+          warnIfMissed: false,
+        );
+        await tester.pump();
+
+        gate.complete();
+        await pumpFrames(tester);
+
+        expect(files.shared, hasLength(1));
+        for (final label in [_t.common.save, _t.serverSelection.share]) {
+          final button = tester.widget<GlitchButton>(
+            find.widgetWithText(GlitchButton, label),
+          );
+          expect(button.onPressed, isNotNull, reason: '$label back on');
+        }
+      },
+    );
   });
 
   group('discard dialog', () {
