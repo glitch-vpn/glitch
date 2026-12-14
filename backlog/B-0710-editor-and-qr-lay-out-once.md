@@ -33,3 +33,17 @@ Flows: the add-config and share sections `dart run tool/areas.dart --files` name
 Done when: the config editor and QR tests pass; a test pastes 1 MB and shows one layout of the gutter per keystroke at
 most; goldens unchanged in CI.
 Base: oss at the time of launch
+
+## Done
+
+The pull request for `b0710`, 14 Dec 2026. The editor's gutter is laid out under the same caps as the highlighting and
+its wrapped line counts are kept per text, width, style and scale; a QR code is encoded once per payload and drawn with
+`QrImageView.withQr`, and whether a payload fits is counted in bytes against Version 40-L's 2 953 instead of building a
+code to find out. Same harness before and after: a 1 MB paste and a keystroke 740 / 685 ms → 432 / 406 ms; a long
+link's QR, ten checks of whether it fits 275 → 0 ms, ten parent rebuilds 647 → 6 ms.
+
+## Cost
+
+- builder: agy (Gemini 4 Neon medium), one run of about 10 minutes; its commits' co-author lines restored by the
+  coordinator.
+- review: the coordinator read the code diff whole (about 110 lines, no high-risk area); one name changed.

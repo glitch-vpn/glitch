@@ -57,7 +57,6 @@ Streams:
     - [B-0706](backlog/B-0706-rule-groups-and-geo-cost-what-changed.md) `data` Rule groups and geo files cost what changed on each write
     - [B-0707](backlog/B-0707-logs-and-inspector-per-event-cost.md) `app-ui` A log line or a connection costs one entry, not the whole list
     - [B-0709](backlog/B-0709-routing-lists-build-rows-in-view.md) `app-ui` Routing's long lists build the rows in view
-    - [B-0710](backlog/B-0710-editor-and-qr-lay-out-once.md) `app-ui` The config editor and QR codes do their heavy layout once
   - [B-0170](backlog/B-0170-release-cut-fork-no-secrets.md) `release` A release cut on a fork with no secrets
   - [B-0188](backlog/B-0188-windows-kill-switch-vm-test-plan.md) `platform` `vpn` The Windows kill switch is walked on a VM
   - [B-0380](backlog/B-0380-updates-through-a-server-walked-with-tunnel-windows.md) `vpn` `platform` `data` A download through a server is walked on Windows with a tunnel up
@@ -172,6 +171,7 @@ Streams:
 
 ## Done
 
+- [B-0710](backlog/B-0710-editor-and-qr-lay-out-once.md) `app-ui` The config editor and QR codes do their heavy layout once
 - [B-0708](backlog/B-0708-large-payloads-on-workers.md) `data` `vpn` Large files and payloads are read, hashed and decoded on a worker
 - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
 - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
