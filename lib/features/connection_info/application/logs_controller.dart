@@ -188,12 +188,7 @@ class LogsController extends _$LogsController {
 
   void _publish() {
     if (!_built || !ref.mounted) return;
-    state = LogsState(
-      buffer: _merged(),
-      held: state.held,
-      level: state.level,
-      query: state.query,
-    );
+    state = state.copyWith(buffer: _merged());
   }
 
   LogsState _view(List<VpnLog> buffer) =>
