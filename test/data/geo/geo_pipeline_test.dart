@@ -61,39 +61,18 @@ class _FakeGeoFetcher implements GeoFetcher {
   }
 }
 
-/// An in-memory blob store keyed by content digest, matching what the real one
-/// does on disk so the pipeline reads exactly what a fetch would have written.
-class _FakeGeoBlobStore implements GeoBlobStore {
-  final Map<String, Uint8List> blobs = {};
+class _PathOnlyBlobStore extends GeoBlobStore {
+  _PathOnlyBlobStore(super.baseDirectory);
 
-  String seed(Uint8List bytes) {
+  Future<String> seed(Uint8List bytes) async {
     final digest = sha256.convert(bytes).toString();
-    blobs[digest] = bytes;
+    await (await fileFor(digest)).writeAsBytes(bytes);
     return digest;
   }
 
   @override
-  Future<Uint8List?> read(String digest) async => blobs[digest];
-
-  @override
-  Future<File> fileFor(String digest) async => throw UnimplementedError();
-
-  @override
-  Future<File> createScratch() async => throw UnimplementedError();
-
-  @override
-  Future<void> adopt(File scratch, String digest) async =>
-      throw UnimplementedError();
-
-  @override
-  void release(String digest) => throw UnimplementedError();
-
-  @override
-  Future<void> discard(File scratch) async => throw UnimplementedError();
-
-  @override
-  Future<void> sweepExcept(Set<String> keep) async =>
-      blobs.removeWhere((digest, _) => !keep.contains(digest));
+  Future<Uint8List?> read(String digest) async =>
+      throw StateError('Geo builds should pass blob paths to the worker');
 }
 
 void main() {
@@ -105,7 +84,7 @@ void main() {
   late AppDatabase db;
   late GeoRepository repository;
   late _FakeGeoFetcher fetcher;
-  late _FakeGeoBlobStore blobs;
+  late _PathOnlyBlobStore blobs;
   late Directory cache;
   late GeoPipeline pipeline;
 
@@ -113,8 +92,8 @@ void main() {
     db = AppDatabase.inMemory();
     repository = GeoRepository(db);
     fetcher = _FakeGeoFetcher();
-    blobs = _FakeGeoBlobStore();
     cache = await Directory.systemTemp.createTemp('geo_pipeline_');
+    blobs = _PathOnlyBlobStore(() async => cache);
     pipeline = GeoPipeline(
       fetcher: fetcher,
       blobStore: blobs,
@@ -161,7 +140,7 @@ void main() {
   /// the pipeline needs before it can slice.
   Future<int> fetched(String url, Uint8List content) async {
     final source = valueOf(await repository.ensureSource(url));
-    final sha = blobs.seed(content);
+    final sha = await blobs.seed(content);
     namespaces[url] = geoNamespaceOf(sha);
     valueOf(
       await repository.recordFetch(
@@ -537,11 +516,10 @@ void main() {
             'https://example.com/gone.dat',
             datOf([record('us')]),
           );
-          blobs.blobs.remove(
-            valueOf(
-              await repository.ensureSource('https://example.com/gone.dat'),
-            ).sha256,
+          final gone = valueOf(
+            await repository.ensureSource('https://example.com/gone.dat'),
           );
+          await (await blobs.fileFor(gone.sha256!)).delete();
 
           final result = await pipeline.buildAssets(
             geoipFiles: [
@@ -1091,10 +1069,10 @@ void main() {
       'a filesystem failure building the pair is reported as unwritable',
       () async {
         await fetched(geoipUrl, datOf([record('ru'), record('us')]));
-        // Make the versions parent a plain file, so creating the staging
+        // Make the versions directory a plain file, so creating the staging
         // directory under it throws rather than the pipeline letting the
         // FileSystemException escape.
-        File(p.join(cache.path, 'geo')).createSync();
+        File(versionsDir().path).createSync();
 
         final result = await pipeline.buildAssets(
           geoipFiles: [
@@ -1112,12 +1090,13 @@ void main() {
       final content = datOf([record('ru'), record('us')]);
       final id = await fetched(geoipUrl, content);
       final digest = sha256.convert(content).toString();
-      expect(blobs.blobs, contains(digest));
+      final blob = await blobs.fileFor(digest);
+      expect(await blob.exists(), isTrue);
 
       await pipeline.pruneUnreferencedSources(const {});
 
       expect(await repository.sourceByUrl(geoipUrl), isNull);
-      expect(blobs.blobs, isNot(contains(digest)));
+      expect(await blob.exists(), isFalse);
       expect(await repository.tags(id), isEmpty);
     });
 
@@ -1132,7 +1111,7 @@ void main() {
       await pipeline.pruneUnreferencedSources({geositeUrl});
 
       expect(await repository.sourceByUrl(geoipUrl), isNull);
-      expect(blobs.blobs, isNot(contains(digest)));
+      expect(await (await blobs.fileFor(digest)).exists(), isFalse);
     });
 
     test('keeps a source that is still named', () async {
@@ -1142,7 +1121,8 @@ void main() {
       await pipeline.pruneUnreferencedSources({geoipUrl});
 
       expect(await repository.sourceByUrl(geoipUrl), isNotNull);
-      expect(blobs.blobs, contains(sha256.convert(content).toString()));
+      final blob = await blobs.fileFor(sha256.convert(content).toString());
+      expect(await blob.exists(), isTrue);
     });
 
     test('leaves bytes a surviving source shares', () async {
@@ -1155,7 +1135,7 @@ void main() {
 
       expect(await repository.sourceByUrl(geoipUrl), isNull);
       expect(await repository.sourceByUrl(geositeUrl), isNotNull);
-      expect(blobs.blobs, contains(digest));
+      expect(await (await blobs.fileFor(digest)).exists(), isTrue);
     });
   });
 
