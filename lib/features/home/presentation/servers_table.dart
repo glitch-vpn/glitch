@@ -110,6 +110,14 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// [rankedMembers] kept until the members, the query or the held order change.
   final _keptRanked = <GroupKey, _KeptRanked>{};
 
+  /// Every server and the groups that show for the query, kept until the
+  /// groups or the query change: a build asks for both, and a search scans
+  /// each group's servers to tell.
+  List<ServerGroup>? _readGroups;
+  String? _readQuery;
+  List<SavedServer> _servers = const [];
+  List<ServerGroup> _shownGroups = const [];
+
   /// The lines of the body, kept until the rows they draw change.
   List<_BodyLine>? _keptLines;
   List<Object?>? _lineStamp;
@@ -174,6 +182,17 @@ class _ServersTableState extends ConsumerState<ServersTable>
           ? group.servers.any((server) => serverMatchesQuery(server, words))
           : group.kind != ServerGroupKind.user || group.members.isNotEmpty;
 
+  void _readServers(List<ServerGroup> groups, List<String> words) {
+    if (identical(_readGroups, groups) && _readQuery == _query) return;
+    _readGroups = groups;
+    _readQuery = _query;
+    _servers = allServers(groups);
+    _shownGroups = [
+      for (final group in groups)
+        if (_showsGroup(group, words)) group,
+    ];
+  }
+
   List<GroupMember> _membersOf(ServerGroup group, List<ServerGroup> groups) {
     final unmarked = _unmarkedIds[group.key];
     final cached = _keptMembers[group.key];
@@ -226,11 +245,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
   }
 
   List<_BodyLine> _bodyLines({
-    required List<ServerGroup> groups,
     required Map<GroupKey, List<GroupMember>> membersOf,
     required Map<GroupKey, List<SavedServer>> leftOutByGroup,
     required GlitchMetrics metrics,
-    required List<String> words,
     required bool searching,
     required List<SavedServer> servers,
     required bool selectedAll,
@@ -254,13 +271,12 @@ class _ServersTableState extends ConsumerState<ServersTable>
       metrics.scale,
       metrics.density,
       heldServerOrder,
-      for (final group in groups)
-        if (_showsGroup(group, words)) ...[
-          group,
-          membersOf[group.key],
-          leftOutByGroup[group.key],
-          _openGroups.contains(group.key),
-        ],
+      for (final group in _shownGroups) ...[
+        group,
+        membersOf[group.key],
+        leftOutByGroup[group.key],
+        _openGroups.contains(group.key),
+      ],
     ];
     final kept = _keptLines;
     final previous = _lineStamp;
@@ -303,8 +319,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
         );
       }
     }
-    for (final group in groups) {
-      if (!_showsGroup(group, words)) continue;
+    for (final group in _shownGroups) {
       final members = membersOf[group.key]!;
       final folded =
           !searching && (group.provider?.folded ?? _favouritesFolded);
@@ -487,7 +502,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
         setState(() => _favouritesFolded = false);
       }
     });
-    final servers = allServers(groups);
+    _readServers(groups, words);
+    final servers = _servers;
     final serverCount = servers.length;
     final leftOut =
         selectedAll
@@ -501,11 +517,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
         serverCount == 0
             ? const <_BodyLine>[]
             : _bodyLines(
-              groups: groups,
               membersOf: membersOf,
               leftOutByGroup: leftOutByGroup,
               metrics: metrics,
-              words: words,
               searching: searching,
               servers: servers,
               selectedAll: selectedAll,
