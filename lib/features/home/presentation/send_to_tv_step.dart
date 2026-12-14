@@ -175,19 +175,24 @@ class _ServerCaption extends StatelessWidget {
 
 /// K38's choice of what to send to the TV, as slivers so «My own servers»
 /// builds only the rows in view.
-class SendToTvChoiceSlivers extends ConsumerWidget {
+class SendToTvChoiceSlivers extends ConsumerStatefulWidget {
   const SendToTvChoiceSlivers({required this.flow, super.key});
 
   final SendToTvFlow flow;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final translations = context.t;
-    final groups =
-        ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[];
-    final subscriptions = ref.read(subscriptionRepositoryProvider);
+  ConsumerState<SendToTvChoiceSlivers> createState() =>
+      _SendToTvChoiceSliversState();
+}
 
+class _SendToTvChoiceSliversState extends ConsumerState<SendToTvChoiceSlivers> {
+  List<ProviderWithServers>? _groups;
+  List<ProviderWithServers> _subscriptionGroups = const [];
+  List<SavedServer> _ownServers = const [];
+  Set<SendChoiceKey> _keys = const {};
+
+  void _sync(List<ProviderWithServers> groups) {
+    if (identical(_groups, groups)) return;
     final subscriptionGroups = <ProviderWithServers>[];
     final ownServers = <SavedServer>[];
     for (final group in groups) {
@@ -198,9 +203,24 @@ class SendToTvChoiceSlivers extends ConsumerWidget {
           ownServers.addAll(group.servers);
       }
     }
+    _groups = groups;
+    _subscriptionGroups = subscriptionGroups;
+    _ownServers = ownServers;
+    _keys = sendChoiceKeys(groups);
+  }
 
-    final keys = sendChoiceKeys(groups);
-    WidgetsBinding.instance.addPostFrameCallback((_) => flow.retain(keys));
+  @override
+  Widget build(BuildContext context) {
+    final flow = widget.flow;
+    final tokens = context.tokens;
+    final translations = context.t;
+    final groups =
+        ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[];
+    final subscriptions = ref.read(subscriptionRepositoryProvider);
+    _sync(groups);
+    final subscriptionGroups = _subscriptionGroups;
+    final ownServers = _ownServers;
+    WidgetsBinding.instance.addPostFrameCallback((_) => flow.retain(_keys));
 
     return SliverMainAxisGroup(
       slivers: [
