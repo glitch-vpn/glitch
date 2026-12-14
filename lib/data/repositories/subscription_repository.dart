@@ -261,9 +261,9 @@ class SubscriptionRepository {
   );
 
   /// [statusCode] and [responseText] are what the host answered, when it
-  /// answered. A definitive refusal, a 4xx other than 408 and 429, notes
+  /// answered. A definitive refusal, a 4xx other than 402, 408 and 429, notes
   /// `updateRefused` with them; a network error, a 5xx and the two temporary
-  /// 4xx note nothing.
+  /// 4xx note nothing. 402 is the subscription's own end.
   Future<Result<void, RepositoryFailure>> applyFailure(
     int providerId, {
     required DateTime at,
@@ -282,7 +282,7 @@ class SubscriptionRepository {
           providerId,
           SubscriptionsCompanion(state: Value(state), lastFetchAt: Value(at)),
         );
-        if (statusCode != null && _isDefinitiveRefusal(statusCode)) {
+        if (statusCode != null && isDefinitiveRefusal(statusCode)) {
           await _notices.recordUpdateRefused(
             providerId,
             statusCode: statusCode,
@@ -295,7 +295,7 @@ class SubscriptionRepository {
     );
   }
 
-  static bool _isDefinitiveRefusal(int statusCode) =>
+  static bool isDefinitiveRefusal(int statusCode) =>
       statusCode >= 400 &&
       statusCode < 500 &&
       statusCode != 402 &&

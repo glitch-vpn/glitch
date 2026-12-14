@@ -735,6 +735,39 @@ void main() {
       final row = (await subscriptions.read(id))!;
       expect(row.state, SubscriptionState.transient);
     });
+
+    test('a refused page is stored as its text', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(
+          403,
+          body:
+              '<html><head><style>p { color: red }</style></head>\n'
+              '<body> <b>Blocked</b>\n  for you <script>x()</script></body></html>',
+        ),
+      ]).refresh(id);
+
+      final notice =
+          (await storedNotices(db, kind: NoticeKind.updateRefused)).single;
+      expect(notice.statusCode, 403);
+      expect(notice.body, 'Blocked for you');
+    });
+
+    test('a transient page is not kept', () async {
+      final id = await create();
+
+      for (final status in const [408, 429, 500]) {
+        await refresherWith([
+          fetchResponse(status, body: '<html><body>Later</body></html>'),
+        ]).refresh(id);
+      }
+      await refresherWith([
+        fetchResponse(200, body: '<html><body>Sign in</body></html>'),
+      ]).refresh(id);
+
+      expect(await storedNotices(db, kind: NoticeKind.updateRefused), isEmpty);
+    });
   });
 
   group('whose servers may carry a download', () {
