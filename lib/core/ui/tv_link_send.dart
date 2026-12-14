@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -14,6 +15,7 @@ import '../../data/vpn/received_document.dart' show clippedToDocumentLimits;
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import '../utils/isolated_name.dart';
+import '../utils/off_ui_thread.dart';
 import 'glitch_button.dart';
 import 'glitch_toggle.dart';
 import 'sending_listener_opener.dart';
@@ -29,7 +31,8 @@ const _remote = TvRemoteControls();
 /// What a sending screen hands over: the body, the bytes the phone's own Save or
 /// Share of the same thing writes, for either position of «Hide app names»
 /// (which a body with no names ignores).
-typedef LinkBodyWriter = Uint8List Function({required bool hideAppNames});
+typedef LinkBodyWriter =
+    FutureOr<Uint8List> Function({required bool hideAppNames});
 
 /// TV29, TV30 and TV33: the television sends [item] to a phone or computer that
 /// proves the code. [backLabel] names the screen it returns to.
@@ -68,20 +71,27 @@ Future<void> pushTvTextSend(
   required LinkDocumentKind kind,
   required String backLabel,
   required OutgoingItem item,
-  required String Function({required bool hideAppNames}) textFor,
-}) => pushTvLinkSend(
-  context,
-  kind: kind,
-  backLabel: backLabel,
-  item: item,
-  offersHideAppNames: true,
-  write:
-      ({required hideAppNames}) => Uint8List.fromList(
-        utf8.encode(
-          clippedToDocumentLimits(textFor(hideAppNames: hideAppNames)),
-        ),
-      ),
-);
+  required FutureOr<String> Function({required bool hideAppNames}) textFor,
+}) {
+  final offUiThread = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(offUiThreadProvider);
+  return pushTvLinkSend(
+    context,
+    kind: kind,
+    backLabel: backLabel,
+    item: item,
+    offersHideAppNames: true,
+    write: ({required hideAppNames}) async {
+      final text = await textFor(hideAppNames: hideAppNames);
+      return offUiThread(() => _encodeDocumentText(text));
+    },
+  );
+}
+
+Uint8List _encodeDocumentText(String text) =>
+    Uint8List.fromList(utf8.encode(clippedToDocumentLimits(text)));
 
 /// Send, the band's action on a screen that opens [pushTvLinkSend]: the
 /// primary one holds the D-pad where the screen opens on it, the secondary
@@ -172,7 +182,7 @@ class _TvLinkSendState extends ConsumerState<_TvLinkSend> {
           () => opener(
             () async => writeLinkEnvelope(
               widget.kind,
-              widget.write(hideAppNames: _hideAppNames.value),
+              await widget.write(hideAppNames: _hideAppNames.value),
             ),
           ),
       onOutcome: (sent) async {

@@ -254,7 +254,8 @@ void main() {
       open:
           (context, ref) => showRecordShare(
             context,
-            linesFor: ref.read(logsControllerProvider.notifier).shareLines,
+            linesFor:
+                ref.read(logsControllerProvider.notifier).shareLinesLoader(),
             filePrefix: logsShareFilePrefix,
           ),
     );
@@ -299,7 +300,9 @@ void main() {
             (context, ref) => showRecordShare(
               context,
               linesFor:
-                  ref.read(inspectorControllerProvider.notifier).shareLines,
+                  ref
+                      .read(inspectorControllerProvider.notifier)
+                      .shareLinesLoader(),
               filePrefix: routesShareFilePrefix,
             ),
       );
@@ -352,7 +355,7 @@ void main() {
       open:
           (context, ref) => showRecordShare(
             context,
-            linesFor: ({required hideAppNames}) => [tooLong, ''],
+            linesFor: ({required hideAppNames}) async => [tooLong, ''],
             filePrefix: logsShareFilePrefix,
           ),
     );
@@ -373,7 +376,7 @@ void main() {
     );
   });
 
-  testWidgets('the sheet redacts both lists once when it opens', (
+  testWidgets('the sheet redacts visible lines on open and hidden on toggle', (
     tester,
   ) async {
     final cache = Directory.systemTemp.createTempSync('record_share_once');
@@ -389,7 +392,7 @@ void main() {
       open:
           (context, ref) => showRecordShare(
             context,
-            linesFor: ({required hideAppNames}) {
+            linesFor: ({required hideAppNames}) async {
               calls++;
               return [hideAppNames ? 'hidden name' : 'chrome.exe'];
             },
@@ -399,7 +402,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await pumpFrames(tester);
 
-    expect(calls, 2);
+    expect(calls, 1);
     expect(find.textContaining('chrome.exe'), findsWidgets);
 
     await tester.tap(find.text('Hide app names'));
@@ -407,6 +410,12 @@ void main() {
 
     expect(calls, 2);
     expect(find.textContaining('hidden name'), findsWidgets);
+
+    await tester.tap(find.text('Hide app names'));
+    await pumpFrames(tester);
+
+    expect(calls, 2);
+    expect(find.textContaining('chrome.exe'), findsWidgets);
   });
 }
 

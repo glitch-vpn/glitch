@@ -2,10 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/utils/off_ui_thread.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/features/diagnostics/application/report_files.dart';
 import 'package:glitch/features/diagnostics/presentation/diagnostics_result.dart';
@@ -211,6 +214,42 @@ void main() {
         supportUrl: '',
       );
       expect(find.text(_t.diagnostics.openProviderSupport), findsNothing);
+    });
+
+    testWidgets('Save and Share encode report bytes off the UI thread once', (
+      tester,
+    ) async {
+      final files = FakeReportFiles();
+      var workerCalls = 0;
+      await pumpScreen(
+        tester,
+        Material(
+          child: DiagnosticsResultActions(
+            report: sampleReport(sampleRun(count: 3)),
+            onHandedOver: () {},
+            openUrl: (_) async {},
+          ),
+        ),
+        overrides: [
+          reportFilesProvider.overrideWithValue(files),
+          offUiThreadProvider.overrideWithValue(<T>(
+            FutureOr<T> Function() computation,
+          ) async {
+            workerCalls++;
+            return await computation();
+          }),
+        ],
+      );
+
+      await tester.tap(find.text(_t.common.save));
+      await tester.pump();
+      await tester.tap(find.text(_t.serverSelection.share));
+      await tester.pump();
+
+      expect(workerCalls, 1);
+      expect(files.saved, hasLength(1));
+      expect(files.shared, hasLength(1));
+      expect(identical(files.saved.single.$2, files.shared.single.$2), isTrue);
     });
   });
 

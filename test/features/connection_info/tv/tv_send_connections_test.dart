@@ -177,6 +177,8 @@ void main() {
       expect(shown, contains('chrome.exe'));
       expect(shown, contains('telegram.exe'));
 
+      sender.latest.peerArrives(null);
+      await pumpFrames(tester);
       await pressKeys(tester, [_select]);
       expect(
         tester.widget<GlitchRowToggle>(find.byType(GlitchRowToggle)).value,

@@ -798,6 +798,8 @@ areas:
       - lib/core/time/**
       - lib/core/utils/timestamp_format.dart
       - lib/core/utils/open_url.dart
+      - lib/core/utils/off_ui_thread.dart
+      - lib/core/utils/off_ui_thread.g.dart
       - test/core/format/**
       - test/core/utils/timestamp_format_test.dart
       - test/core/format/**

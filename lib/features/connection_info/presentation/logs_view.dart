@@ -156,7 +156,7 @@ class LogsStreamActions extends ConsumerWidget {
           onPressed:
               () => showRecordShare(
                 context,
-                linesFor: controller.shareLines,
+                linesFor: controller.shareLinesLoader(),
                 filePrefix: logsShareFilePrefix,
               ),
         ),
@@ -249,7 +249,7 @@ class LogsToolbar extends ConsumerWidget {
               onPressed:
                   () => showRecordShare(
                     context,
-                    linesFor: controller.shareLines,
+                    linesFor: controller.shareLinesLoader(),
                     filePrefix: logsShareFilePrefix,
                   ),
             ),

@@ -2,8 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/utils/off_ui_thread.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -103,40 +105,58 @@ class InspectorController extends _$InspectorController {
 
   /// The rows the tab and the search show, through the redactor, one string
   /// per row. The joined text is built when it leaves.
-  List<String> shareLines({required bool hideAppNames}) => _redactedLines(
-    state.visible,
-    hideAppNames: hideAppNames,
-    redactor: ref.read(vpnServiceProvider).recordRedactor,
-  );
+  List<String> shareLines({required bool hideAppNames}) =>
+      _redactConnectionLines(
+        [for (final record in state.visible) record.event],
+        hideAppNames: hideAppNames,
+        redactor: ref.read(vpnServiceProvider).recordRedactor,
+      );
 
   /// [shareLines] as one string.
   String textToShare({required bool hideAppNames}) =>
       shareLines(hideAppNames: hideAppNames).join('\n');
 
-  /// [textToShare] over the rows shown now. The rows and the redactor are
-  /// the ones from this call: a television send runs the closure later,
-  /// after this controller can be gone.
-  String Function({required bool hideAppNames}) shareSnapshot() {
-    final records = List.of(state.visible);
-    final redactor = ref.read(vpnServiceProvider).recordRedactor;
-    return ({required hideAppNames}) => _redactedLines(
-      records,
-      hideAppNames: hideAppNames,
-      redactor: redactor,
-    ).join('\n');
+  /// Snapshots the rows shown now and returns a loader that redacts them on a
+  /// worker isolate for either position of «Hide app names».
+  Future<List<String>> Function({required bool hideAppNames})
+  shareLinesLoader() {
+    final events = [for (final record in state.visible) record.event];
+    final redactor = ref.read(vpnServiceProvider).recordRedactor.detached();
+    final offUiThread = ref.read(offUiThreadProvider);
+    return ({required hideAppNames}) => offUiThread(
+      () => _redactConnectionLines(
+        events,
+        hideAppNames: hideAppNames,
+        redactor: redactor,
+      ),
+    );
   }
 
-  List<String> _redactedLines(
-    List<InspectorRecord> records, {
-    required bool hideAppNames,
-    required RecordRedactor redactor,
-  }) => [
-    for (final record in records)
-      routesShareText([
-        redactor.connection(record.event, hideAppNames: hideAppNames),
-      ]),
-  ];
+  /// [textToShare] over the rows shown now, redacted on a worker isolate. The
+  /// rows and the redactor are the ones from this call: a television send runs
+  /// the closure later, after this controller can be gone.
+  Future<String> Function({required bool hideAppNames}) shareSnapshot() {
+    final events = [for (final record in state.visible) record.event];
+    final redactor = ref.read(vpnServiceProvider).recordRedactor.detached();
+    final offUiThread = ref.read(offUiThreadProvider);
+    return ({required hideAppNames}) => offUiThread(
+      () => _redactConnectionLines(
+        events,
+        hideAppNames: hideAppNames,
+        redactor: redactor,
+      ).join('\n'),
+    );
+  }
 }
+
+List<String> _redactConnectionLines(
+  List<VpnConnEvent> events, {
+  required bool hideAppNames,
+  required RecordRedactor redactor,
+}) => [
+  for (final event in events)
+    routesShareText([redactor.connection(event, hideAppNames: hideAppNames)]),
+];
 
 /// What the stored servers and rules say a core id (`s12`, `g3`, `n7`, `c9`) is,
 /// so a route a rule sent to a named server, group or chain is written by

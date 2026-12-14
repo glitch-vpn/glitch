@@ -42,7 +42,7 @@ class InspectorShareButton extends ConsumerWidget {
               ? null
               : () => showRecordShare(
                 context,
-                linesFor: controller.shareLines,
+                linesFor: controller.shareLinesLoader(),
                 filePrefix: routesShareFilePrefix,
               ),
     );
