@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'diagnostics.dart';
@@ -78,6 +79,8 @@ final class DiagnosticsReport {
 
   final DateTime _createdAt;
   final Map<String, Object?> _json;
+  Uint8List? _bytes;
+  Future<Uint8List>? _encoding;
 
   String get fileName {
     String two(int value) => value.toString().padLeft(2, '0');
@@ -89,10 +92,31 @@ final class DiagnosticsReport {
     return 'glitch-diagnostics-$date-$time.json';
   }
 
-  Uint8List get bytes => Uint8List.fromList(
-    utf8.encode(const JsonEncoder.withIndent('  ').convert(_json)),
-  );
+  /// The UTF-8 JSON bytes of the report, encoded once and reused.
+  Uint8List get bytes => _bytes ??= _encodeReportJson(_json);
+
+  /// Encodes the report's JSON on a worker isolate once and caches the result.
+  Future<Uint8List> encodeBytes({
+    Future<Uint8List> Function(Uint8List Function())? offUiThread,
+  }) {
+    final cached = _bytes;
+    if (cached != null) return Future<Uint8List>.value(cached);
+    final inFlight = _encoding;
+    if (inFlight != null) return inFlight;
+    final json = _json;
+    final run = (offUiThread != null
+            ? offUiThread(() => _encodeReportJson(json))
+            : Isolate.run(() => _encodeReportJson(json)))
+        .then((encoded) => _bytes ??= encoded)
+        .whenComplete(() => _encoding = null);
+    _encoding = run;
+    return run;
+  }
 }
+
+Uint8List _encodeReportJson(Map<String, Object?> json) => Uint8List.fromList(
+  utf8.encode(const JsonEncoder.withIndent('  ').convert(json)),
+);
 
 /// `scheme://host:port`, the port explicit: a path, query, fragment or
 /// userinfo of the user's address may carry a token.
