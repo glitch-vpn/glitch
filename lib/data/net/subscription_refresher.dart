@@ -11,6 +11,7 @@ import '../db/tables.dart';
 import '../geo/geo_group_fetcher.dart';
 import '../repositories/carried_servers.dart';
 import '../repositories/config_repository.dart';
+import '../repositories/notice_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -663,11 +664,16 @@ class SubscriptionRefresher {
     );
   }
 
-  static Future<String?> _responseText(FetchResponse response) async {
-    if (response.body.isEmpty) return null;
+  Future<String?> _responseText(FetchResponse response) {
+    final status = _statusOf(response);
+    if (status == null ||
+        !SubscriptionRepository.isDefinitiveRefusal(status) ||
+        response.body.isEmpty) {
+      return Future<String?>.value(null);
+    }
     return parseBytesOnWorker(
       response.body,
-      (text) => text,
+      refusalNoticeText,
       allowMalformed: true,
     );
   }

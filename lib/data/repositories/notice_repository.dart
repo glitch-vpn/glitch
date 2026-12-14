@@ -374,13 +374,7 @@ class NoticeRepository {
     String? responseText,
     required DateTime at,
   }) => _db.transaction(() {
-    final text =
-        responseText == null
-            ? ''
-            : clampedForDisplay(
-              _withoutMarkup(responseText),
-              maximum: Notices.refusedTextLimit,
-            );
+    final text = responseText == null ? '' : refusalNoticeText(responseText);
     return _insert(
       kind: NoticeKind.updateRefused,
       providerId: providerId,
@@ -432,18 +426,6 @@ class NoticeRepository {
           ..where((n) => n.kind.equals(NoticeKind.newVersion.name))).go();
         return const Ok(null);
       });
-
-  /// An error page is markup: its text without the tags, and without the
-  /// scripts and styles whose content is not text at all.
-  static String _withoutMarkup(String html) =>
-      html.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' ');
-
-  static final _scriptOrStyle = RegExp(
-    r'<(script|style)\b[^>]*>.*?</\1\s*>',
-    caseSensitive: false,
-    dotAll: true,
-  );
-  static final _tag = RegExp(r'<[^>]*>');
 
   Future<bool> _hasStandingRefusalToPay(int providerId) async =>
       (await _standing(
@@ -610,3 +592,18 @@ class NoticeRepository {
               ..where(_db.appSettings.announcementsEnabled.equals(true)),
           ));
 }
+
+/// An error page is markup: its text without the tags, and without the
+/// scripts and styles whose content is not text at all, cut to what a refusal
+/// notice keeps.
+String refusalNoticeText(String html) => clampedForDisplay(
+  html.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' '),
+  maximum: Notices.refusedTextLimit,
+);
+
+final _scriptOrStyle = RegExp(
+  r'<(script|style)\b[^>]*>.*?</\1\s*>',
+  caseSensitive: false,
+  dotAll: true,
+);
+final _tag = RegExp(r'<[^>]*>');
