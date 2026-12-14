@@ -441,25 +441,27 @@ class GeoPipeline {
     try {
       await staging.create(recursive: true);
       if (hasGeoip) {
-        switch (await _sliceHalf(geoipHalf, GeoTagKind.ip)) {
+        switch (await _writeHalf(
+          geoipHalf,
+          GeoTagKind.ip,
+          p.join(staging.path, 'geoip.dat'),
+        )) {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
-            geoipTags = value.tags;
-            await File(
-              p.join(staging.path, 'geoip.dat'),
-            ).writeAsBytes(value.bytes, flush: true);
+            geoipTags = value;
         }
       }
       if (hasGeosite) {
-        switch (await _sliceHalf(geositeHalf, GeoTagKind.site)) {
+        switch (await _writeHalf(
+          geositeHalf,
+          GeoTagKind.site,
+          p.join(staging.path, 'geosite.dat'),
+        )) {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
-            geositeTags = value.tags;
-            await File(
-              p.join(staging.path, 'geosite.dat'),
-            ).writeAsBytes(value.bytes, flush: true);
+            geositeTags = value;
         }
       }
 
@@ -557,8 +559,8 @@ class GeoPipeline {
         continue;
       }
 
-      final bytes = await _blobs.read(sha);
-      if (bytes == null) {
+      final blob = await _blobs.fileFor(sha);
+      if (!await blob.exists()) {
         final cause = GeoBlobMissing(source.id);
         unreadable.add(cause);
         requested.add(null);
@@ -580,7 +582,7 @@ class GeoPipeline {
       final resolvedFile = _ResolvedFile(
         namespace: geoNamespaceOf(sha),
         sourceId: source.id,
-        bytes: bytes,
+        path: blob.path,
         sha256: sha,
         tags: file.tags,
         waiting: waiting,
@@ -597,13 +599,17 @@ class GeoPipeline {
     );
   }
 
-  /// Each file is sliced to the requested tags it holds and its tags renamed into
-  /// the file's own namespace ([geoNamespaceOf]), so a file that will not parse is
-  /// named by its source, then the slices are merged and the result re-read. The
-  /// tags returned are what the merged file holds, the one set the rules are
-  /// held to; a tag of one file is never the tag of another.
-  Future<Result<({Uint8List bytes, Set<String> tags}), GeoPipelineFailure>>
-  _sliceHalf(List<_ResolvedFile> half, GeoTagKind kind) async {
+  static Future<Result<Set<String>, GeoPipelineFailure>> _writeHalf(
+    List<_ResolvedFile> half,
+    GeoTagKind kind,
+    String destination,
+  ) => Isolate.run(() => _sliceAndMerge(half, kind, destination));
+
+  static Result<Set<String>, GeoPipelineFailure> _sliceAndMerge(
+    List<_ResolvedFile> half,
+    GeoTagKind kind,
+    String destination,
+  ) {
     final clash = indexOfNamespaceClash([
       for (final file in half) (namespace: file.namespace, sha256: file.sha256),
     ]);
@@ -613,37 +619,31 @@ class GeoPipeline {
     final held = <Set<String>>[];
     for (final file in half) {
       try {
-        final (:slice, :tags) = await Isolate.run(() {
-          final inventory = _inventoryTags(file.bytes, kind);
-          final requested = file.tags.where(isGeoCodeTag).toSet();
-          final wanted = {for (final tag in requested) tag.toLowerCase()};
-          return (
-            slice: geoPrefixTags(
-              geoSlice(file.bytes, requested, ensureCn: false),
-              file.namespace,
-            ),
-            tags: {
-              for (final tag in inventory.intersection(wanted))
-                '${file.namespace}$tag',
-            },
-          );
+        final bytes = File(file.path).readAsBytesSync();
+        final inventory = _inventoryTags(bytes, kind);
+        final requested = file.tags.where(isGeoCodeTag).toSet();
+        final wanted = {for (final tag in requested) tag.toLowerCase()};
+        slices.add(
+          geoPrefixTags(
+            geoSlice(bytes, requested, ensureCn: false),
+            file.namespace,
+          ),
+        );
+        held.add({
+          for (final tag in inventory.intersection(wanted))
+            '${file.namespace}$tag',
         });
-        slices.add(slice);
-        held.add(tags);
       } on Object {
         return Err(GeoDatUnparseable(file.sourceId));
       }
     }
 
     final expected = {for (final tags in held) ...tags};
-    final (:merged, :sound) = await Isolate.run(() {
-      final out = geoMerge(slices, ensureCn: true);
-      return (
-        merged: out,
-        sound: geoSliceIsSound(out, expected, ensureCn: true),
-      );
-    });
-    if (sound) return Ok((bytes: merged, tags: {...expected, 'cn'}));
+    final merged = geoMerge(slices, ensureCn: true);
+    if (geoSliceIsSound(merged, expected, ensureCn: true)) {
+      File(destination).writeAsBytesSync(merged, flush: true);
+      return Ok({...expected, 'cn'});
+    }
 
     // The file whose slice re-reads to other than the tags it holds is named.
     final unsound = [
@@ -662,11 +662,13 @@ class GeoPipeline {
   ) async {
     try {
       final geoipTags =
-          geoip == null ? <String>{} : await _tagsIn(geoip.file, GeoTagKind.ip);
+          geoip == null
+              ? <String>{}
+              : await _tagsIn(geoip.file.path, GeoTagKind.ip);
       final geositeTags =
           geosite == null
               ? <String>{}
-              : await _tagsIn(geosite.file, GeoTagKind.site);
+              : await _tagsIn(geosite.file.path, GeoTagKind.site);
       if (geoip != null && !_carriesNamespaces(geoipTags, geoip.files)) {
         return null;
       }
@@ -693,10 +695,8 @@ class GeoPipeline {
     return tags.contains('cn') && !foreign && !missing;
   }
 
-  Future<Set<String>> _tagsIn(File file, GeoTagKind kind) async {
-    final bytes = await file.readAsBytes();
-    return Isolate.run(() => _inventoryTags(bytes, kind));
-  }
+  static Future<Set<String>> _tagsIn(String path, GeoTagKind kind) =>
+      Isolate.run(() => _inventoryTags(File(path).readAsBytesSync(), kind));
 
   /// The lower-cased tags of [bytes] a code can be written for; a record whose
   /// raw tag the engines could not seek is not counted.
@@ -761,7 +761,7 @@ class _ResolvedFile {
   const _ResolvedFile({
     required this.namespace,
     required this.sourceId,
-    required this.bytes,
+    required this.path,
     required this.sha256,
     required this.tags,
     required this.waiting,
@@ -770,7 +770,7 @@ class _ResolvedFile {
   /// What its tags are called in the merged file ([geoNamespaceOf]).
   final String namespace;
   final int sourceId;
-  final Uint8List bytes;
+  final String path;
   final String sha256;
   final Set<String> tags;
 
