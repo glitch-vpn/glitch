@@ -10,9 +10,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_button_loader.dart';
 import 'package:glitch/core/ui/glitch_record_preview.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/core/ui/text_sharer.dart';
+import 'package:glitch/core/utils/off_ui_thread.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
 import 'package:glitch/features/connection_info/application/record_share_file.dart';
@@ -262,4 +264,101 @@ void main() {
     await pumpFrames(tester);
     expect(preview(tester), contains('[ProcessName(<app>)]'));
   });
+
+  testWidgets(
+    'Share builds its panel before lines arrive and computes hidden-apps only '
+    'when the toggle is first turned',
+    (tester) async {
+      final gates = <Completer<void>>[];
+      vpn.loggedLines.add(
+        VpnLog(
+          at: DateTime.utc(2026, 11, 11, 12, 47, 4),
+          level: VpnLogLevel.info,
+          component: 'mihomo',
+          message:
+              '[TCP] 192.0.2.44:51234(chrome.exe) --> a.example.com:443 '
+              'match ProcessName(chrome.exe)',
+        ),
+      );
+
+      await pumpScreen(
+        tester,
+        const ConnectionInfoPage(),
+        mode: ShellMode.desktopAdvanced,
+        overrides: [
+          ...inspectorOverrides(vpn),
+          offUiThreadProvider.overrideWithValue(<T>(
+            FutureOr<T> Function() computation,
+          ) async {
+            final gate = Completer<void>();
+            gates.add(gate);
+            await gate.future;
+            return await computation();
+          }),
+          connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
+            const ConnectionInfo(
+              phase: ConnectionPhase.disconnected,
+              node: null,
+              stats: null,
+              ipv4: AddressUnavailable(AddressPhrase.pending),
+              ipv6: AddressUnavailable(AddressPhrase.pending),
+            ),
+          ),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      await tester.tap(findIconButton('Share'));
+      await pumpFrames(tester);
+
+      // Panel is already open in its loading state; only visible-apps started.
+      expect(find.text('Hide app names'), findsOneWidget);
+      expect(find.byType(GlitchButtonLoader), findsOneWidget);
+      expect(find.byType(GlitchRecordPreview), findsNothing);
+      expect(gates, hasLength(1));
+      for (final label in ['Copy', 'Share']) {
+        final button = tester.widget<GlitchButton>(
+          find.widgetWithText(GlitchButton, label),
+        );
+        expect(
+          button.onPressed,
+          isNull,
+          reason: '$label disabled while loading',
+        );
+      }
+
+      // Complete visible-apps redaction.
+      gates.first.complete();
+      await pumpFrames(tester);
+
+      expect(find.byType(GlitchButtonLoader), findsNothing);
+      expect(preview(tester), contains('ProcessName(chrome.exe)'));
+      expect(gates, hasLength(1), reason: 'hidden-apps not computed yet');
+
+      // Flipping the toggle starts hidden-apps redaction on a worker.
+      await tester.tap(find.text('Hide app names'));
+      await pumpFrames(tester);
+
+      expect(gates, hasLength(2));
+      expect(find.byType(GlitchButtonLoader), findsOneWidget);
+      expect(find.byType(GlitchRecordPreview), findsNothing);
+
+      gates[1].complete();
+      await pumpFrames(tester);
+
+      expect(preview(tester), contains('ProcessName(<app>)'));
+      expect(preview(tester), isNot(contains('chrome')));
+
+      // Toggling back and forth reuses cached results without new workers.
+      await tester.tap(find.text('Hide app names'));
+      await pumpFrames(tester);
+      expect(preview(tester), contains('ProcessName(chrome.exe)'));
+      await tester.tap(find.text('Hide app names'));
+      await pumpFrames(tester);
+      expect(preview(tester), contains('ProcessName(<app>)'));
+      expect(gates, hasLength(2));
+    },
+  );
 }

@@ -13,6 +13,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/utils/off_ui_thread.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../data/vpn/diagnostics_report.dart';
@@ -121,10 +122,11 @@ class DiagnosticsResultActions extends ConsumerWidget {
   Future<void> _save(BuildContext context, WidgetRef ref) async {
     final toasts = GlitchToastMessenger.maybeOf(context);
     final failureText = context.t.diagnostics.saveFailed;
+    final offUiThread = ref.read(offUiThreadProvider);
+    final files = ref.read(reportFilesProvider);
     try {
-      final handedOver = await ref
-          .read(reportFilesProvider)
-          .save(report.fileName, report.bytes);
+      final bytes = await report.encodeBytes(offUiThread: offUiThread);
+      final handedOver = await files.save(report.fileName, bytes);
       if (handedOver) onHandedOver();
     } on PlatformException {
       toasts?.show(type: GlitchToastType.error, message: failureText);
@@ -132,9 +134,10 @@ class DiagnosticsResultActions extends ConsumerWidget {
   }
 
   Future<void> _share(WidgetRef ref) async {
-    final handedOver = await ref
-        .read(reportFilesProvider)
-        .share(report.fileName, report.bytes);
+    final offUiThread = ref.read(offUiThreadProvider);
+    final files = ref.read(reportFilesProvider);
+    final bytes = await report.encodeBytes(offUiThread: offUiThread);
+    final handedOver = await files.share(report.fileName, bytes);
     if (handedOver) onHandedOver();
   }
 

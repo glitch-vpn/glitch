@@ -19,6 +19,7 @@ import '../../../../core/ui/tv_link_send.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
+import '../../../../core/utils/off_ui_thread.dart';
 import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/net/device_link/link_envelope.dart';
 import '../../../../data/repositories/config_repository.dart'
@@ -175,6 +176,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
     final t = context.t;
     final (:answering, :checked) = diagnosticsCounts(progress);
     final providerName = providerDisplayName(t, provider.provider);
+    final offUiThread = ref.read(offUiThreadProvider);
     unawaited(
       pushTvLinkSend(
         context,
@@ -187,7 +189,9 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
               '$providerName, '
               '${t.diagnostics.answering(n: checked, answering: answering)}',
         ),
-        write: ({required hideAppNames}) => report.bytes,
+        write:
+            ({required hideAppNames}) =>
+                report.encodeBytes(offUiThread: offUiThread),
         onDelivered:
             ref.read(diagnosticsControllerProvider.notifier).markHandedOver,
       ),

@@ -4,13 +4,16 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/utils/off_ui_thread.dart';
 import '../../../core/utils/share_cache.dart';
+
+export '../../../core/utils/off_ui_thread.dart'
+    show OffUiThread, runOffUiThread;
 
 part 'record_share_file.g.dart';
 
@@ -25,13 +28,6 @@ const routesShareFilePrefix = 'routes';
 /// and mid-line, and a paste target may keep less. 64 KB stays inside what
 /// arrives whole.
 const clipboardCopyByteLimit = 64 * 1024;
-
-typedef OffUiThread = Future<T> Function<T>(FutureOr<T> Function() computation);
-
-/// [computation] on another isolate. A full log is hundreds of kilobytes, and
-/// joining it on the UI thread freezes the sheet.
-Future<T> runOffUiThread<T>(FutureOr<T> Function() computation) =>
-    Isolate.run(computation);
 
 /// The newest whole lines whose UTF-8 form fits [byteLimit], oldest first
 /// inside what is kept. A line longer than the limit on its own is left out,
@@ -168,4 +164,5 @@ bool _shortEnoughToCopyHere(List<String> lines) {
 }
 
 @Riverpod(keepAlive: true)
-RecordShareTarget recordShareTarget(Ref ref) => RecordShareTarget();
+RecordShareTarget recordShareTarget(Ref ref) =>
+    RecordShareTarget(offUiThread: ref.watch(offUiThreadProvider));

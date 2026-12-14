@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/utils/off_ui_thread.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/automatic_start_repository.dart';
 import '../../../data/vpn/record_redaction.dart';
@@ -248,7 +249,7 @@ class LogsController extends _$LogsController {
   /// The lines on screen, each through the redactor, so a raw line never
   /// becomes share text. One string per line: the joined text is built when
   /// it leaves.
-  List<String> shareLines({required bool hideAppNames}) => _redactedLines(
+  List<String> shareLines({required bool hideAppNames}) => _redactLogLines(
     state.visible,
     hideAppNames: hideAppNames,
     redactor: ref.read(vpnServiceProvider).recordRedactor,
@@ -258,25 +259,44 @@ class LogsController extends _$LogsController {
   String textToShare({required bool hideAppNames}) =>
       shareLines(hideAppNames: hideAppNames).join('\n');
 
-  /// [textToShare] over the lines on screen now. The lines and the redactor
-  /// are the ones from this call: a television send runs the closure later,
-  /// after this controller can be gone.
-  String Function({required bool hideAppNames}) shareSnapshot() {
-    final lines = List.of(state.visible);
-    final redactor = ref.read(vpnServiceProvider).recordRedactor;
-    return ({required hideAppNames}) => _redactedLines(
-      lines,
-      hideAppNames: hideAppNames,
-      redactor: redactor,
-    ).join('\n');
+  /// Snapshots the lines on screen now and returns a loader that redacts them
+  /// on a worker isolate for either position of «Hide app names».
+  Future<List<String>> Function({required bool hideAppNames})
+  shareLinesLoader() {
+    final lines = List<VpnLog>.of(state.visible);
+    final redactor = ref.read(vpnServiceProvider).recordRedactor.detached();
+    final offUiThread = ref.read(offUiThreadProvider);
+    return ({required hideAppNames}) => offUiThread(
+      () => _redactLogLines(
+        lines,
+        hideAppNames: hideAppNames,
+        redactor: redactor,
+      ),
+    );
   }
 
-  List<String> _redactedLines(
-    List<VpnLog> lines, {
-    required bool hideAppNames,
-    required RecordRedactor redactor,
-  }) => [
-    for (final line in lines)
-      shareText([redactor.log(line, hideAppNames: hideAppNames)]),
-  ];
+  /// [textToShare] over the lines on screen now, redacted on a worker isolate.
+  /// The lines and the redactor are the ones from this call: a television send
+  /// runs the closure later, after this controller can be gone.
+  Future<String> Function({required bool hideAppNames}) shareSnapshot() {
+    final lines = List<VpnLog>.of(state.visible);
+    final redactor = ref.read(vpnServiceProvider).recordRedactor.detached();
+    final offUiThread = ref.read(offUiThreadProvider);
+    return ({required hideAppNames}) => offUiThread(
+      () => _redactLogLines(
+        lines,
+        hideAppNames: hideAppNames,
+        redactor: redactor,
+      ).join('\n'),
+    );
+  }
 }
+
+List<String> _redactLogLines(
+  List<VpnLog> lines, {
+  required bool hideAppNames,
+  required RecordRedactor redactor,
+}) => [
+  for (final line in lines)
+    shareText([redactor.log(line, hideAppNames: hideAppNames)]),
+];

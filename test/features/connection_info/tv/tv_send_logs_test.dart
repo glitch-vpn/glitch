@@ -17,8 +17,7 @@ import 'package:glitch/core/utils/untrusted_input.dart'
     show maximumDocumentLine;
 import 'package:glitch/data/net/device_link/link_envelope.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
-import 'package:glitch/data/vpn/received_document.dart'
-    show readReceivedText;
+import 'package:glitch/data/vpn/received_document.dart' show readReceivedText;
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
@@ -199,6 +198,8 @@ void main() {
       expect(hidden, isNot(contains('chrome.exe')));
       expect(hidden, contains('<app>'));
 
+      sender.latest.peerArrives(null);
+      await pumpFrames(tester);
       await pressKeys(tester, [_select]);
       final shown = _text(await sender.peerAsks('Pixel 8'));
 

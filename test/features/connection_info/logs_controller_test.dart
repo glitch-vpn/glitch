@@ -193,9 +193,9 @@ void main() {
 
     local.dispose();
 
-    expect(snapshot(hideAppNames: true), expected);
+    expect(await snapshot(hideAppNames: true), expected);
     expect(
-      snapshot(hideAppNames: true),
+      await snapshot(hideAppNames: true),
       isNot(contains('sub.provider.example')),
     );
   });

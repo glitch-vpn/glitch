@@ -215,9 +215,12 @@ void main() {
 
       local.dispose();
 
-      expect(snapshot(hideAppNames: true), expected);
+      expect(await snapshot(hideAppNames: true), expected);
       for (final record in shown) {
-        expect(snapshot(hideAppNames: true), isNot(contains(record.event.src)));
+        expect(
+          await snapshot(hideAppNames: true),
+          isNot(contains(record.event.src)),
+        );
       }
     });
   });

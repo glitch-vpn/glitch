@@ -26,6 +26,7 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/external_input_hold.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/utils/off_ui_thread.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
 import 'package:glitch/data/data_providers.dart'
     show appDatabaseProvider, appVersionProvider, hotspotServiceProvider;
@@ -287,6 +288,11 @@ Future<void> pumpScreen(
           ),
           appUpdateViewProvider.overrideWithValue(appUpdate),
           appUpdateProvider.overrideWith(_QuietAppUpdate.new),
+          if (!_overrides(overrides, offUiThreadProvider))
+            offUiThreadProvider.overrideWithValue(
+              <T>(FutureOr<T> Function() computation) async =>
+                  await computation(),
+            ),
           ...overrides,
         ],
         child: TranslationProvider(
