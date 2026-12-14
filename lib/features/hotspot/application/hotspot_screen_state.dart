@@ -5,12 +5,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show HotspotBandChoice;
 import '../../../data/live_session.dart';
 import '../../../data/repositories/hotspot_repository.dart';
 import '../../../data/vpn/hotspot_service.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 
 part 'hotspot_screen_state.g.dart';
 
@@ -113,7 +113,7 @@ HotspotScreenState hotspotScreenStateOf({
   required HotspotSnapshot snapshot,
   required HotspotSettings settings,
   required bool tunnelUp,
-  bool killSwitchOn = false,
+  required bool killSwitchOn,
 }) {
   final blocks = settings.blockWhileVpnOff || killSwitchOn;
   final look = switch (snapshot.status.phase) {
