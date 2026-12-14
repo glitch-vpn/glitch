@@ -467,6 +467,21 @@ void main() {
       expect(find.text('row 3'), findsNothing);
     });
 
+    testWidgets('ends a reveal under way when Right moves the focus', (
+      tester,
+    ) async {
+      await pumpRows(tester, cache: 0);
+      mains[2].requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump();
+      }
+      expect(stars[2].hasPrimaryFocus, isTrue);
+      expect(find.text('row 3'), findsNothing);
+    });
+
     testWidgets('is not undone by the arrow key\'s own refocus', (
       tester,
     ) async {
