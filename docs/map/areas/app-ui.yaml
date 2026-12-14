@@ -340,6 +340,8 @@ areas:
       - lib/data/vpn/windows_kill_switch.g.dart
       - lib/features/settings/application/kill_switch_row_focus.dart
       - lib/features/settings/application/kill_switch_row_focus.g.dart
+      - lib/features/settings/application/kill_switch_launch.dart
+      - lib/features/settings/application/kill_switch_launch.g.dart
       - test/features/settings/windows_kill_switch_test.dart
       - test/features/settings/launch_off_toast_test.dart
       - test/support/fake_windows_kill_switch.dart

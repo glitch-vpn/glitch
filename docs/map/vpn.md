@@ -752,7 +752,10 @@ not holding. When the switch is on, automatic traffic waits for the tunnel. The 
 lifecycle restarts due subscription and geo work and the daily update check when traffic can pass again, and a
 resume runs the daily check again while traffic can pass.
 A turn-on asks to be kept within 15 seconds; Keep sends that trial back;
-Turn off sends `on: false`. `needsRestart` and `notAutomatic` install nothing. Where the service is not
+Turn off sends `on: false`. Launch at sign-in is turned on with a turn-on the
+service accepts, from the settings screen (`kill_switch_launch.dart`), and a
+write that does not save is reported there; the switch stays as event 601
+reports it. `needsRestart` and `notAutomatic` install nothing. Where the service is not
 installed the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy has no service,
 so it can neither hold the block nor undo it. The plugin does not report the service stopping. While Connection
 is on screen and the window is in front, the row reads that channel every few seconds, and again when the

@@ -101,62 +101,6 @@ final class WindowsAutomaticTrafficAllowedProvider
 String _$windowsAutomaticTrafficAllowedHash() =>
     r'73fa81afe56c451af0bcecc315044c86c2752ded';
 
-/// Turns «Launch at sign-in» on with the kill switch, so the General row reads
-/// on. Windows keeps that choice as the current user's Run entry.
-
-@ProviderFor(killSwitchLaunchAtSignIn)
-final killSwitchLaunchAtSignInProvider = KillSwitchLaunchAtSignInProvider._();
-
-/// Turns «Launch at sign-in» on with the kill switch, so the General row reads
-/// on. Windows keeps that choice as the current user's Run entry.
-
-final class KillSwitchLaunchAtSignInProvider
-    extends
-        $FunctionalProvider<
-          Future<void> Function(),
-          Future<void> Function(),
-          Future<void> Function()
-        >
-    with $Provider<Future<void> Function()> {
-  /// Turns «Launch at sign-in» on with the kill switch, so the General row reads
-  /// on. Windows keeps that choice as the current user's Run entry.
-  KillSwitchLaunchAtSignInProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'killSwitchLaunchAtSignInProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$killSwitchLaunchAtSignInHash();
-
-  @$internal
-  @override
-  $ProviderElement<Future<void> Function()> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  Future<void> Function() create(Ref ref) {
-    return killSwitchLaunchAtSignIn(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Future<void> Function() value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<Future<void> Function()>(value),
-    );
-  }
-}
-
-String _$killSwitchLaunchAtSignInHash() =>
-    r'7cf8a93dfdb946e856051a1698b6441a8c86c783';
-
 @ProviderFor(WindowsKillSwitch)
 final windowsKillSwitchProvider = WindowsKillSwitchProvider._();
 
@@ -189,7 +133,7 @@ final class WindowsKillSwitchProvider
   }
 }
 
-String _$windowsKillSwitchHash() => r'eaef6a0019ae5e92cb6f387e92880def2d1aaab2';
+String _$windowsKillSwitchHash() => r'47f16e4ec1d4ca1bc5adf873a1d76a4fdfb4ba86';
 
 abstract class _$WindowsKillSwitch extends $Notifier<WindowsKillSwitchState> {
   WindowsKillSwitchState build();

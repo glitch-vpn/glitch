@@ -14,6 +14,8 @@ import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/app/kill_switch_not_kept.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/core/ui/glitch_step_bars.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
@@ -24,6 +26,7 @@ import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
+import 'package:glitch/features/settings/application/kill_switch_launch.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/features/settings/presentation/windows_kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -70,6 +73,18 @@ class _MutablePresence implements WindowsServicePresenceSource {
   }
 }
 
+/// Each read stays open until the test completes it, in the order they started.
+class _HeldPresence implements WindowsServicePresenceSource {
+  final pending = <Completer<WindowsServicePresence>>[];
+
+  @override
+  Future<WindowsServicePresence> read() {
+    final gate = Completer<WindowsServicePresence>();
+    pending.add(gate);
+    return gate.future;
+  }
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -110,6 +125,7 @@ void main() {
         ),
         killSwitchLaunchAtSignInProvider.overrideWithValue(() async {
           launches++;
+          return const Ok(null);
         }),
         vpnInitializationProvider.overrideWith(
           (ref) =>
@@ -361,6 +377,31 @@ void main() {
       expect(stateOf(box).on, isTrue);
     });
 
+    test('a slower service read cannot overwrite a newer one', () async {
+      final presence = _HeldPresence();
+      final box = container(presence: presence);
+      box.read(windowsKillSwitchProvider);
+      await pumpEventQueue();
+      expect(presence.pending, hasLength(1));
+
+      final first =
+          box.read(windowsKillSwitchProvider.notifier).refreshServicePresence();
+      final second =
+          box.read(windowsKillSwitchProvider.notifier).refreshServicePresence();
+      expect(presence.pending, hasLength(1));
+
+      presence.pending[0].complete(WindowsServicePresence.running);
+      await pumpEventQueue();
+      expect(presence.pending, hasLength(2));
+      expect(stateOf(box).service, isNull);
+
+      presence.pending[1].complete(WindowsServicePresence.stopped);
+      await first;
+      await second;
+
+      expect(stateOf(box).service, WindowsServicePresence.stopped);
+    });
+
     test(
       'a later read shows the service stopped, and starting it shows it running',
       () async {
@@ -393,10 +434,10 @@ void main() {
   group('requests', () {
     test('turning on asks to be kept and launches at sign-in', () async {
       final box = container();
-      final answer =
-          await box.read(windowsKillSwitchProvider.notifier).turnOn();
+      final turnedOn = await turnOnKillSwitch(box);
 
-      expect(answer, TrafficBlockAnswer.applied);
+      expect(turnedOn.answer, TrafficBlockAnswer.applied);
+      expect(turnedOn.launchAtSignIn, isA<Ok<void, RepositoryFailure>>());
       expect(requests, [
         '{"on":true,"localNetworks":true,"keepWithinSeconds":15}',
       ]);
@@ -409,12 +450,16 @@ void main() {
         'launchAtSignIn': false,
         'firstCloseNotified': false,
       };
+      final firstRead = Completer<Map<String, bool>>();
+      var reads = 0;
       final messenger =
           TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(windowsTrayChannel, (call) async {
         switch (call.method) {
           case 'readSettings':
-            return stored;
+            reads++;
+            if (reads == 1) return firstRead.future;
+            return Map<String, bool>.from(stored);
           case 'setLaunchAtSignIn':
             stored['launchAtSignIn'] = call.arguments as bool;
             return null;
@@ -441,10 +486,23 @@ void main() {
       );
       addTearDown(box.dispose);
 
-      final answer =
-          await box.read(windowsKillSwitchProvider.notifier).turnOn();
+      // The General row's read is already in flight. The write waits for it,
+      // so this read cannot put Launch at sign-in back to off afterwards.
+      final openingRead = box.read(windowsTrayPreferencesProvider.future);
+      final turningOn = turnOnKillSwitch(box);
+      await pumpEventQueue();
+      expect(stored['launchAtSignIn'], isFalse);
 
-      expect(answer, TrafficBlockAnswer.applied);
+      firstRead.complete({
+        'minimizeOnClose': true,
+        'launchAtSignIn': false,
+        'firstCloseNotified': false,
+      });
+      final turnedOn = await turningOn;
+      await openingRead;
+
+      expect(turnedOn.answer, TrafficBlockAnswer.applied);
+      expect(turnedOn.launchAtSignIn, isA<Ok<void, RepositoryFailure>>());
       expect(
         (await box.read(windowsTrayPreferencesProvider.future)).launchAtSignIn,
         isTrue,
@@ -455,12 +513,46 @@ void main() {
     test('a refused turn-on does not launch at sign-in', () async {
       code = TrafficBlockResult.needsRestart.code;
       final box = container();
-      final answer =
-          await box.read(windowsKillSwitchProvider.notifier).turnOn();
+      final turnedOn = await turnOnKillSwitch(box);
 
-      expect(answer, TrafficBlockAnswer.needsRestart);
+      expect(turnedOn.answer, TrafficBlockAnswer.needsRestart);
+      expect(turnedOn.launchAtSignIn, isNull);
       expect(launches, 0);
     });
+
+    test(
+      'a failed Launch at sign-in write is returned and the switch is not turned back off',
+      () async {
+        final box = ProviderContainer(
+          overrides: [
+            windowsServicePresenceProvider.overrideWithValue(
+              const FakeWindowsServicePresence(WindowsServicePresence.running),
+            ),
+            killSwitchLaunchAtSignInProvider.overrideWithValue(
+              () async => const Err(StoreUnavailable(StoreUnwritable())),
+            ),
+            vpnInitializationProvider.overrideWith(
+              (ref) => Completer<Result<void, ConnectFailure>>().future,
+            ),
+          ],
+        );
+        addTearDown(box.dispose);
+
+        final turnedOn = await turnOnKillSwitch(box);
+
+        expect(turnedOn.answer, TrafficBlockAnswer.applied);
+        expect(
+          turnedOn.launchAtSignIn,
+          const Err<void, RepositoryFailure>(
+            StoreUnavailable(StoreUnwritable()),
+          ),
+        );
+        expect(requests, [
+          '{"on":true,"localNetworks":true,"keepWithinSeconds":15}',
+        ]);
+        expect(stateOf(box).on, isFalse);
+      },
+    );
 
     test('no service leaves the row unavailable and the switch off', () async {
       code = TrafficBlockResult.noService.code;
@@ -552,7 +644,9 @@ void main() {
         windowsServicePresenceProvider.overrideWithValue(
           source ?? FakeWindowsServicePresence(presence),
         ),
-        killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+        killSwitchLaunchAtSignInProvider.overrideWithValue(
+          () async => const Ok(null),
+        ),
         _startupUnfinished,
       ],
       settle: false,
@@ -782,7 +876,10 @@ void main() {
   });
 
   group('dialog', () {
-    Future<void> open(WidgetTester tester) async {
+    Future<void> open(
+      WidgetTester tester, {
+      Future<Result<void, RepositoryFailure>> Function()? launch,
+    }) async {
       await pumpScreen(
         tester,
         const WindowsKillSwitchRow(simple: true),
@@ -791,9 +888,13 @@ void main() {
           windowsServicePresenceProvider.overrideWithValue(
             FakeWindowsServicePresence(WindowsServicePresence.running),
           ),
-          killSwitchLaunchAtSignInProvider.overrideWithValue(() async {
-            launches++;
-          }),
+          killSwitchLaunchAtSignInProvider.overrideWithValue(
+            launch ??
+                () async {
+                  launches++;
+                  return const Ok(null);
+                },
+          ),
           _startupUnfinished,
         ],
         settle: false,
@@ -852,6 +953,34 @@ void main() {
       );
       expect(Focus.of(turnOff).hasFocus, isTrue);
     });
+
+    testWidgets(
+      'a failed Launch at sign-in write is reported and the switch stays',
+      (tester) async {
+        await open(
+          tester,
+          launch: () async => const Err(StoreUnavailable(StoreUnwritable())),
+        );
+        await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+        await pumpFrames(tester);
+
+        expect(find.text(_labels.storeFailure.notSaved), findsOneWidget);
+        expect(
+          find.text(_labels.settings.killSwitch.confirm.title),
+          findsOneWidget,
+        );
+        expect(requests, [
+          '{"on":true,"localNetworks":true,"keepWithinSeconds":15}',
+        ]);
+
+        VpnTrafficBlockChannel.instance.emit(_event(on: true));
+        await pumpFrames(tester);
+        expect(
+          tester.widget<GlitchToggle>(find.byType(GlitchToggle)).value,
+          isTrue,
+        );
+      },
+    );
 
     testWidgets('the count steps once a second with no other motion', (
       tester,
@@ -999,7 +1128,9 @@ void main() {
           windowsServicePresenceProvider.overrideWithValue(
             FakeWindowsServicePresence(WindowsServicePresence.absent),
           ),
-          killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+          killSwitchLaunchAtSignInProvider.overrideWithValue(
+            () async => const Ok(null),
+          ),
           _startupUnfinished,
         ],
         settle: false,
@@ -1021,7 +1152,9 @@ void main() {
           windowsServicePresenceProvider.overrideWithValue(
             FakeWindowsServicePresence(WindowsServicePresence.running),
           ),
-          killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+          killSwitchLaunchAtSignInProvider.overrideWithValue(
+            () async => const Ok(null),
+          ),
           _startupUnfinished,
         ],
         settle: false,
@@ -1064,7 +1197,9 @@ void main() {
             windowsServicePresenceProvider.overrideWithValue(
               FakeWindowsServicePresence(WindowsServicePresence.running),
             ),
-            killSwitchLaunchAtSignInProvider.overrideWithValue(() async {}),
+            killSwitchLaunchAtSignInProvider.overrideWithValue(
+              () async => const Ok(null),
+            ),
             _startupUnfinished,
           ],
           settle: false,
