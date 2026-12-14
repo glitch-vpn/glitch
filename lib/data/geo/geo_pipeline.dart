@@ -618,8 +618,16 @@ class GeoPipeline {
     final slices = <Uint8List>[];
     final held = <Set<String>>[];
     for (final file in half) {
+      final Uint8List bytes;
       try {
-        final bytes = File(file.path).readAsBytesSync();
+        bytes = File(file.path).readAsBytesSync();
+      } on PathNotFoundException {
+        return Err(GeoBlobMissing(file.sourceId));
+      } on FileSystemException {
+        return const Err(GeoAssetsUnwritable());
+      }
+
+      try {
         final inventory = _inventoryTags(bytes, kind);
         final requested = file.tags.where(isGeoCodeTag).toSet();
         final wanted = {for (final tag in requested) tag.toLowerCase()};
