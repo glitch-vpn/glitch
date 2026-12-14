@@ -128,6 +128,9 @@ components and the containers, and this file does not repeat them.
   until its eye is pressed or it fails to read.
 - Block is disabled once `canBlockMore` is false; the pages draw no words for the limit, so `hotspot.blockLimit`
   is the disabled button's tooltip. The panel's limits are `HotspotService`'s constants, held to the plugin's checks by a test.
+- While the kill switch is on, «Block connections without VPN» is held on and disabled, with
+  `hotspot.blockLockedByKillSwitch` as its line. The stored block is not written; it shows again when the
+  kill switch is off. The screen reads `windowsKillSwitchProvider` from `lib/data/vpn/windows_kill_switch.dart`.
 - A screen test gives `pumpScreen` a `FakeHotspotService.supported(...)` as `hotspot:`; without one every screen
   sees an unsupported service, whatever machine the test runs on.
 
