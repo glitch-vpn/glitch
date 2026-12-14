@@ -24,6 +24,7 @@ import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_search_field.dart';
@@ -102,6 +103,13 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// Servers unmarked in each group, kept by [membersKeepingUnmarked].
   final _unmarkedIds = <GroupKey, Set<int>>{};
 
+  /// [membersKeepingUnmarked] kept until the group, the groups or the
+  /// unmarked ids change.
+  final _keptMembers = <GroupKey, _KeptMembers>{};
+
+  /// [rankedMembers] kept until the members, the query or the held order change.
+  final _keptRanked = <GroupKey, _KeptRanked>{};
+
   /// With no members left the head is inert and cannot be unfolded, so a fold
   /// is not taken then.
   void _toggleBuiltIn(ServerGroup group) => setState(() {
@@ -150,6 +158,170 @@ class _ServersTableState extends ConsumerState<ServersTable>
           ? group.servers.any((server) => serverMatchesQuery(server, words))
           : group.kind != ServerGroupKind.user || group.members.isNotEmpty;
 
+  List<GroupMember> _membersOf(ServerGroup group, List<ServerGroup> groups) {
+    final unmarked = _unmarkedIds[group.key];
+    final cached = _keptMembers[group.key];
+    if (cached != null &&
+        identical(cached.group, group) &&
+        identical(cached.groups, groups) &&
+        _sameUnmarked(cached.unmarked, unmarked)) {
+      return cached.members;
+    }
+    final ids = unmarked ?? const <int>{};
+    final members = membersKeepingUnmarked(group, groups, ids);
+    _keptMembers[group.key] = _KeptMembers(
+      group: group,
+      groups: groups,
+      unmarked: unmarked == null ? const <int>{} : Set<int>.of(unmarked),
+      members: members,
+    );
+    return members;
+  }
+
+  /// A folded group's rows are not drawn, so they are not ranked.
+  List<GroupMember> _rankedOf(GroupKey key, List<GroupMember> members) {
+    final held = heldServerOrder;
+    final cached = _keptRanked[key];
+    if (cached != null &&
+        identical(cached.members, members) &&
+        cached.query == _query &&
+        identical(cached.held, held)) {
+      return cached.ranked;
+    }
+    final ranked = rankedMembers(key, members, _query);
+    _keptRanked[key] = _KeptRanked(
+      members: members,
+      query: _query,
+      held: held,
+      ranked: ranked,
+    );
+    return ranked;
+  }
+
+  void _dropStaleGroups(Iterable<GroupKey> keys) {
+    final live = keys.toSet();
+    _keptMembers.removeWhere((key, _) => !live.contains(key));
+    _keptRanked.removeWhere((key, _) => !live.contains(key));
+  }
+
+  bool _sameUnmarked(Set<int> cached, Set<int>? current) {
+    if (current == null) return cached.isEmpty;
+    return cached.length == current.length && cached.containsAll(current);
+  }
+
+  List<_BodyLine> _bodyLines({
+    required List<ServerGroup> groups,
+    required Map<GroupKey, List<GroupMember>> membersOf,
+    required List<String> words,
+    required bool searching,
+    required List<SavedServer> servers,
+    required bool selectedAll,
+    required List<SavedServer> leftOut,
+    required Map<int, SubscriptionWithProvider> subscriptions,
+  }) {
+    final lines = <_BodyLine>[];
+    if (!searching && servers.length > 1) {
+      lines.add(
+        _BodyLine(const ValueKey('auto'), (context) {
+          return _AutoBlock(
+            servers: servers,
+            selected: selectedAll,
+            leftOut: leftOut,
+            onTap: () => _pick((controller) => controller.selectAllProviders()),
+          );
+        }),
+      );
+    }
+    for (final group in groups) {
+      if (!_showsGroup(group, words)) continue;
+      final members = membersOf[group.key]!;
+      final folded =
+          !searching && (group.provider?.folded ?? _favouritesFolded);
+      final ranked =
+          folded ? const <GroupMember>[] : _rankedOf(group.key, members);
+      final provider = group.provider;
+      lines.add(
+        _BodyLine(ValueKey(('head', group.key)), (context) {
+          return _GroupTable(
+            group: group,
+            members: members,
+            subscriptions: subscriptions,
+            folded: folded,
+            padBottom: ranked.isEmpty,
+            renamingProvider:
+                provider != null && _renamingProviderId == provider.id,
+            onToggle:
+                () => switch (provider) {
+                  final provider? => _toggle(provider),
+                  null => _toggleBuiltIn(group),
+                },
+            onPickBalancer:
+                () => _pick(
+                  (controller) => controller.selectGroupAuto(group.key),
+                ),
+            onStartRenameProvider: switch (provider) {
+              final provider? =>
+                () => setState(() => _renamingProviderId = provider.id),
+              null => null,
+            },
+            onRenameProvider: switch (provider) {
+              final provider? => (name) => _renameProvider(provider.id, name),
+              null => null,
+            },
+            onCancelRename: _stopRenaming,
+          );
+        }),
+      );
+      for (var index = 0; index < ranked.length; index++) {
+        final member = ranked[index];
+        final last = index == ranked.length - 1;
+        lines.add(
+          _BodyLine(ValueKey((group.key, member.server.id)), (context) {
+            final row = _ServerRow(
+              server: member.server,
+              group: group.key,
+              owner: member.owner,
+              subscription: subscriptions[member.owner.id],
+              providerName:
+                  group.kind.namesOwnerOnRows
+                      ? providerDisplayName(context.t, member.owner)
+                      : null,
+              renamingServerId: _renamingServerId,
+              onPickServer:
+                  (id) => _pick(
+                    (controller) => controller.selectServer(
+                      id,
+                      pickedFrom: pickedFromOf(group.key),
+                    ),
+                  ),
+              onStartRenameServer:
+                  (id) => setState(() => _renamingServerId = id),
+              onRenameServer: _renameServer,
+              onCancelRename: _stopRenaming,
+              onUnmarking:
+                  member.isReference
+                      ? () => setState(
+                        () => _unmarkedIds
+                            .putIfAbsent(group.key, () => {})
+                            .add(member.server.id),
+                      )
+                      : null,
+              heldUnstarred: member.heldUnstarred,
+            );
+            if (!last) return row;
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: context.tokens.metrics.spacingXs,
+              ),
+              child: row,
+            );
+          }),
+        );
+      }
+    }
+    return lines;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -162,19 +334,17 @@ class _ServersTableState extends ConsumerState<ServersTable>
     }
     final groups = stored.value;
     if (groups == null) return const Center(child: GlitchLoader());
+    _dropStaleGroups([for (final group in groups) group.key]);
     final membersOf = {
-      for (final group in groups)
-        group.key: membersKeepingUnmarked(
-          group,
-          groups,
-          _unmarkedIds[group.key] ?? const {},
-        ),
+      for (final group in groups) group.key: _membersOf(group, groups),
     };
 
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
-    final home = ref.watch(homeControllerProvider);
+    final selectedAll = ref.watch(
+      homeControllerProvider.select((home) => home.selectedAllProviders),
+    );
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
     ref.listen(serverGroupsProvider(), (_, groups) {
@@ -187,7 +357,25 @@ class _ServersTableState extends ConsumerState<ServersTable>
         setState(() => _favouritesFolded = false);
       }
     });
-    final serverCount = allServers(groups).length;
+    final servers = allServers(groups);
+    final serverCount = servers.length;
+    final leftOut =
+        selectedAll
+            ? ref.watch(autoLeftOutProvider).servers
+            : const <SavedServer>[];
+    final lines =
+        serverCount == 0
+            ? const <_BodyLine>[]
+            : _bodyLines(
+              groups: groups,
+              membersOf: membersOf,
+              words: words,
+              searching: searching,
+              servers: servers,
+              selectedAll: selectedAll,
+              leftOut: leftOut,
+              subscriptions: subscriptions,
+            );
 
     // The search and the body take explicit places: by position alone, rows
     // scrolled above the search field would come before it.
@@ -246,130 +434,23 @@ class _ServersTableState extends ConsumerState<ServersTable>
                         ),
                       )
                       : GlitchRevealKeyboardFocus(
-                        child: SingleChildScrollView(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: metrics.spacingSm,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (!searching && serverCount > 1)
-                                Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: metrics.spacingXs,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    spacing: metrics.spacing2xs,
-                                    children: [
-                                      _AutoLine(
-                                        servers: serversByPing(
-                                          allServers(groups),
-                                        ),
-                                        selected: home.selectedAllProviders,
-                                        onTap:
-                                            () => _pick(
-                                              (controller) =>
-                                                  controller
-                                                      .selectAllProviders(),
-                                            ),
-                                      ),
-                                      if (home.selectedAllProviders)
-                                        LeftOutLine(
-                                          servers:
-                                              ref
-                                                  .watch(autoLeftOutProvider)
-                                                  .servers,
-                                          placement: LeftOutPlacement.table,
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              for (final group in groups)
-                                if (_showsGroup(group, words))
-                                  Padding(
-                                    padding: EdgeInsets.only(
-                                      bottom: metrics.spacingXs,
-                                    ),
-                                    child: _GroupTable(
-                                      group: group,
-                                      members: membersOf[group.key]!,
-                                      ranked: rankedMembers(
-                                        group.key,
-                                        membersOf[group.key]!,
-                                        _query,
-                                      ),
-                                      subscriptions: subscriptions,
-                                      folded:
-                                          !searching &&
-                                          (group.provider?.folded ??
-                                              _favouritesFolded),
-                                      renamingProvider:
-                                          group.provider != null &&
-                                          _renamingProviderId ==
-                                              group.provider!.id,
-                                      renamingServerId: _renamingServerId,
-                                      onToggle:
-                                          () => switch (group.provider) {
-                                            final provider? => _toggle(
-                                              provider,
-                                            ),
-                                            null => _toggleBuiltIn(group),
-                                          },
-                                      onKeepUnmarked:
-                                          (id) => setState(
-                                            () => _unmarkedIds
-                                                .putIfAbsent(
-                                                  group.key,
-                                                  () => {},
-                                                )
-                                                .add(id),
-                                          ),
-                                      onPickBalancer:
-                                          () => _pick(
-                                            (controller) => controller
-                                                .selectGroupAuto(group.key),
-                                          ),
-                                      onPickServer:
-                                          (id) => _pick(
-                                            (controller) =>
-                                                controller.selectServer(
-                                                  id,
-                                                  pickedFrom: pickedFromOf(
-                                                    group.key,
-                                                  ),
-                                                ),
-                                          ),
-                                      onStartRenameProvider: switch (group
-                                          .provider) {
-                                        final provider? =>
-                                          () => setState(
-                                            () =>
-                                                _renamingProviderId =
-                                                    provider.id,
-                                          ),
-                                        null => null,
-                                      },
-                                      onRenameProvider: switch (group
-                                          .provider) {
-                                        final provider? =>
-                                          (name) => _renameProvider(
-                                            provider.id,
-                                            name,
-                                          ),
-                                        null => null,
-                                      },
-                                      onStartRenameServer:
-                                          (id) => setState(
-                                            () => _renamingServerId = id,
-                                          ),
-                                      onRenameServer: _renameServer,
-                                      onCancelRename: _stopRenaming,
-                                    ),
-                                  ),
-                            ],
-                          ),
+                        child: CustomScrollView(
+                          slivers: [
+                            SliverPadding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: metrics.spacingSm,
+                              ),
+                              sliver: GlitchLazySliver(
+                                itemCount: lines.length,
+                                gap: 0,
+                                wrapsBeforeRows: false,
+                                itemKey: (index) => lines[index].key,
+                                itemBuilder:
+                                    (context, index) =>
+                                        lines[index].build(context),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
             ),
@@ -423,27 +504,22 @@ class ServersTableHead extends StatelessWidget {
   }
 }
 
-/// A group of servers: its head and, unfolded, its lines. A provider's group
-/// and Favourites are this one widget; what differs is asked of the group's
-/// kind. The group the tunnel runs through is told by its selected Automatic
-/// chip alone.
+/// A group's head. Its lines are built beside it, so a long group builds the
+/// ones in view. A provider's group and Favourites are this one widget; what
+/// differs is asked of the group's kind. The group the tunnel runs through is
+/// told by its selected Automatic chip alone.
 class _GroupTable extends ConsumerWidget {
   const _GroupTable({
     required this.group,
     required this.members,
-    required this.ranked,
     required this.subscriptions,
     required this.folded,
+    required this.padBottom,
     required this.renamingProvider,
-    required this.renamingServerId,
     required this.onToggle,
-    required this.onKeepUnmarked,
     required this.onPickBalancer,
-    required this.onPickServer,
     required this.onStartRenameProvider,
     required this.onRenameProvider,
-    required this.onStartRenameServer,
-    required this.onRenameServer,
     required this.onCancelRename,
   });
 
@@ -451,23 +527,18 @@ class _GroupTable extends ConsumerWidget {
 
   /// The group's members and the servers unstarred in this list.
   final List<GroupMember> members;
-
-  /// [members] that match the search, fastest first.
-  final List<GroupMember> ranked;
   final Map<int, SubscriptionWithProvider> subscriptions;
   final bool folded;
+
+  /// The gap under the group, when this head is its last line.
+  final bool padBottom;
   final bool renamingProvider;
-  final int? renamingServerId;
   final VoidCallback onToggle;
-  final void Function(int serverId) onKeepUnmarked;
   final VoidCallback onPickBalancer;
-  final ValueChanged<int> onPickServer;
 
   /// Null for a group with no row of its own to rename.
   final VoidCallback? onStartRenameProvider;
   final ValueChanged<String>? onRenameProvider;
-  final ValueChanged<int> onStartRenameServer;
-  final void Function(int serverId, String name) onRenameServer;
   final VoidCallback onCancelRename;
 
   @override
@@ -478,9 +549,23 @@ class _GroupTable extends ConsumerWidget {
     final subscription = provider == null ? null : subscriptions[provider.id];
     final empty = members.isEmpty;
     final inert = group.key.isBuiltIn && empty;
-    final home = ref.watch(homeControllerProvider);
+    final chipSelected = ref.watch(
+      homeControllerProvider.select(
+        (home) => home.selectedGroupAuto == group.key,
+      ),
+    );
+    final measuring = ref.watch(
+      homeControllerProvider.select((home) => home.pinging.contains(group.key)),
+    );
+    final refreshingId = provider?.id;
+    final refreshing = ref.watch(
+      homeControllerProvider.select(
+        (home) =>
+            refreshingId != null && home.refreshing.contains(refreshingId),
+      ),
+    );
 
-    return GlitchFocusGroup(
+    final head = GlitchFocusGroup(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -502,16 +587,15 @@ class _GroupTable extends ConsumerWidget {
               ),
               _ => null,
             },
-            chipSelected: home.selectedGroupAuto == group.key,
+            chipSelected: chipSelected,
             pingLabel:
                 group.kind.labelsPingAll
                     ? translations.serverSelection.pingAll
                     : translations.serverSelection.summary.checkPing,
-            measuring: home.pinging.contains(group.key),
+            measuring: measuring,
             onMeasurePings:
                 empty ? null : () => measureGroupPings(context, ref, group.key),
-            refreshing:
-                provider != null && home.refreshing.contains(provider.id),
+            refreshing: refreshing,
             onRefresh:
                 provider != null && group.kind.hasSubscription
                     ? () => refreshProvider(context, ref, provider.id)
@@ -545,30 +629,13 @@ class _GroupTable extends ConsumerWidget {
             servers: ref.watch(groupAutoLeftOutProvider(group.key)).servers,
             placement: LeftOutPlacement.table,
           ),
-          if (!folded)
-            for (final member in ranked)
-              _ServerRow(
-                server: member.server,
-                group: group.key,
-                owner: member.owner,
-                subscription: subscriptions[member.owner.id],
-                providerName:
-                    group.kind.namesOwnerOnRows
-                        ? providerDisplayName(translations, member.owner)
-                        : null,
-                renamingServerId: renamingServerId,
-                onPickServer: onPickServer,
-                onStartRenameServer: onStartRenameServer,
-                onRenameServer: onRenameServer,
-                onCancelRename: onCancelRename,
-                onUnmarking:
-                    member.isReference
-                        ? () => onKeepUnmarked(member.server.id)
-                        : null,
-                heldUnstarred: member.heldUnstarred,
-              ),
         ],
       ),
+    );
+    if (!padBottom) return head;
+    return Padding(
+      padding: EdgeInsets.only(bottom: context.tokens.metrics.spacingXs),
+      child: head,
     );
   }
 }
@@ -847,8 +914,41 @@ class _AutoChip extends StatelessWidget {
   }
 }
 
+/// K12's Auto line, with the gap under it and the left-out line when Auto
+/// across providers is the choice.
+class _AutoBlock extends StatelessWidget {
+  const _AutoBlock({
+    required this.servers,
+    required this.selected,
+    required this.leftOut,
+    required this.onTap,
+  });
+
+  final List<SavedServer> servers;
+  final bool selected;
+  final List<SavedServer> leftOut;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    return Padding(
+      padding: EdgeInsets.only(bottom: metrics.spacingXs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: metrics.spacing2xs,
+        children: [
+          _AutoLine(servers: servers, selected: selected, onTap: onTap),
+          if (selected)
+            LeftOutLine(servers: leftOut, placement: LeftOutPlacement.table),
+        ],
+      ),
+    );
+  }
+}
+
 /// K12's Auto line shares the ping, protocol and action columns with servers.
-/// [servers] is every server, fastest first.
+/// The ping is [bestPingOf]; the protocol is that server's.
 class _AutoLine extends StatelessWidget {
   const _AutoLine({
     required this.servers,
@@ -865,7 +965,8 @@ class _AutoLine extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final translations = context.t;
-    final first = servers.firstOrNull;
+    final ping = bestPingOf(servers);
+    final fastest = _serverAtBestPing(servers, ping);
 
     return _TableLine(
       height: tokens.metrics.control,
@@ -883,21 +984,32 @@ class _AutoLine extends StatelessWidget {
           ),
         ],
       ),
-      pingMilliseconds: bestPingOf(servers),
+      pingMilliseconds: ping,
       protocol:
-          first == null
+          fastest == null
               ? null
               : ProtocolLine(
-                protocol: first.protocol,
-                rawLink: first.rawLink,
+                protocol: fastest.protocol,
+                rawLink: fastest.rawLink,
                 compact: true,
-                transport: first.transport,
+                transport: fastest.transport,
               ),
       updated: '-',
       selected: selected,
       onTap: onTap,
     );
   }
+}
+
+/// The server whose ping [best] is, the earliest in [servers] when several
+/// share it. [best] null is none measured, and the earliest server stands in
+/// the protocol column.
+SavedServer? _serverAtBestPing(List<SavedServer> servers, int? best) {
+  if (best == null) return servers.firstOrNull;
+  for (final server in servers) {
+    if (server.lastPingMs == best) return server;
+  }
+  return null;
 }
 
 /// K12's server line: no ring at rest, and every column, the actions cell
@@ -1139,4 +1251,39 @@ class _TableLine extends StatelessWidget {
       ),
     );
   }
+}
+
+class _BodyLine {
+  const _BodyLine(this.key, this.build);
+
+  final LocalKey key;
+  final Widget Function(BuildContext context) build;
+}
+
+class _KeptMembers {
+  const _KeptMembers({
+    required this.group,
+    required this.groups,
+    required this.unmarked,
+    required this.members,
+  });
+
+  final ServerGroup group;
+  final List<ServerGroup> groups;
+  final Set<int> unmarked;
+  final List<GroupMember> members;
+}
+
+class _KeptRanked {
+  const _KeptRanked({
+    required this.members,
+    required this.query,
+    required this.held,
+    required this.ranked,
+  });
+
+  final List<GroupMember> members;
+  final String query;
+  final Map<Object?, List<int>>? held;
+  final List<GroupMember> ranked;
 }
