@@ -54,9 +54,8 @@ areas:
     checklists: []
 
   - id: repo/plan
-    what: The backlog and its cards, and the QA flows and checklists
+    what: The QA flows and checklists
     paths:
-      - backlog/**
       - docs/qa/**
     tests: []
     checks: []
