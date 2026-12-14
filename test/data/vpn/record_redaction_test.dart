@@ -690,4 +690,111 @@ void main() {
     expect(shown[1].message.value, contains('<server>:443'));
     expect(shown[1].message.value, isNot(contains('fra1.vpn-example.net')));
   });
+
+  group('non-plain and colon stored hosts', () {
+    test(
+      'non-ASCII hosts are masked regardless of case in logs, report and inspector',
+      () {
+        final redactor = RecordRedactor(
+          serverHosts: {'Пример.рф', 'über.example.de'},
+          subscriptionHosts: {'Подписка.пример.рф'},
+          proxyNames: const {},
+          poolProxyNames: const {},
+        );
+        expect(
+          redactor
+              .log(_line('dial Пример.рф and ПРИМЕР.РФ and ÜBER.EXAMPLE.DE'))
+              .message
+              .value,
+          'dial <server> and <server> and <server>',
+        );
+        expect(
+          redactor
+              .reportLog(
+                _line('fetch Подписка.пример.рф and пример.рф'),
+                keepHosts: const {},
+              )
+              .message
+              .value,
+          'fetch <server> and <server>',
+        );
+        final shared = redactor.connection(
+          _connection(host: 'Пример.рф', rule: 'Domain(ПРИМЕР.РФ)'),
+        );
+        expect(shared.host.value, '<server>');
+        expect(shared.rule.value, 'Domain(<server>)');
+      },
+    );
+
+    test('a non-plain host is masked whole when its suffix is also stored', () {
+      final redactor = RecordRedactor(
+        serverHosts: {'*.wild.example.com', 'example.com'},
+        subscriptionHosts: const {},
+        proxyNames: const {},
+        poolProxyNames: const {},
+      );
+      expect(
+        redactor
+            .log(_line('match *.wild.example.com and example.com'))
+            .message
+            .value,
+        'match <server> and <server>',
+      );
+      final shared = redactor.connection(
+        _connection(
+          host: '*.wild.example.com',
+          rule: 'Domain(*.WILD.EXAMPLE.COM)',
+        ),
+      );
+      expect(shared.host.value, '<server>');
+      expect(shared.rule.value, 'Domain(<server>)');
+    });
+
+    test(
+      'colon hosts, zone ids and host:port are masked in inspector fields',
+      () {
+        final redactor = RecordRedactor(
+          serverHosts: {'2001:db8::1', 'fe80::1%eth0', 'edge.example.org:8443'},
+          subscriptionHosts: const {},
+          proxyNames: const {},
+          poolProxyNames: const {},
+        );
+        expect(
+          redactor.connection(_connection(host: '2001:db8::1:443')).host.value,
+          '<server>:443',
+        );
+        expect(
+          redactor
+              .connection(
+                _connection(
+                  host: 'fe80::1%eth0',
+                  rule: 'IP(FE80::1%ETH0) and dial:2001:DB8::1',
+                ),
+              )
+              .host
+              .value,
+          '<server>',
+        );
+        expect(
+          redactor
+              .connection(
+                _connection(
+                  host: 'edge.example.org:8443',
+                  rule: 'IP(FE80::1%ETH0) and dial:2001:DB8::1',
+                ),
+              )
+              .rule
+              .value,
+          'IP(<server>) and dial:<server>',
+        );
+        expect(
+          redactor
+              .connection(_connection(host: 'edge.example.org:8443'))
+              .host
+              .value,
+          '<server>',
+        );
+      },
+    );
+  });
 }

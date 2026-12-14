@@ -218,9 +218,9 @@ final _longToken = RegExp(r'(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_=-]{32,}');
 
 final _nameCharacter = RegExp(r'[A-Za-z0-9_-]');
 
-/// A host-shaped token for O(1) lookup in the stored host set: ASCII labels
-/// separated by dots, matching the original boundary rules (not preceded by
-/// `[A-Za-z0-9_-]`, not followed by `[A-Za-z0-9_-]` or `\.[A-Za-z0-9]`).
+/// A host-shaped token for lookup in the stored host set: ASCII labels
+/// separated by dots, not preceded by `[A-Za-z0-9_-]` and not followed by
+/// `[A-Za-z0-9_-]` or `\.[A-Za-z0-9]`.
 final _hostToken = RegExp(r'[A-Za-z0-9_-]+(?:\.[A-Za-z0-9][A-Za-z0-9_-]*)*');
 final _plainHost = RegExp(r'^[a-z0-9_-]+(?:\.[a-z0-9][a-z0-9_-]*)*$');
 
@@ -229,35 +229,27 @@ bool _isAsciiAlnum(int unit) =>
     (unit >= 0x41 && unit <= 0x5A) ||
     (unit >= 0x61 && unit <= 0x7A);
 
-bool _isHostWordChar(int unit) =>
-    _isAsciiAlnum(unit) || unit == 0x5F || unit == 0x2D;
-
-int _lowerAscii(int unit) => unit >= 0x41 && unit <= 0x5A ? unit + 0x20 : unit;
-
 /// Prefix trie over UTF-16 code units for matching thousands of arbitrary names
 /// in O(text length) with leftmost, longest-match-first semantics.
 class _NameTrie {
-  _NameTrie(Set<String> names, {this.caseSensitive = true}) {
+  _NameTrie(Set<String> names) {
     for (final name in names) {
       if (name.isEmpty) continue;
-      final first = _unit(name.codeUnitAt(0));
+      final first = name.codeUnitAt(0);
       var node =
           first < 128
               ? (_asciiRoot[first] ??= _TrieNode())
               : ((_nonAsciiRoot ??= <int, _TrieNode>{})[first] ??= _TrieNode());
       for (var i = 1; i < name.length; i++) {
-        final unit = _unit(name.codeUnitAt(i));
+        final unit = name.codeUnitAt(i);
         node = (node.children ??= <int, _TrieNode>{})[unit] ??= _TrieNode();
       }
       node.isTerminal = true;
     }
   }
 
-  final bool caseSensitive;
   final List<_TrieNode?> _asciiRoot = List<_TrieNode?>.filled(128, null);
   Map<int, _TrieNode>? _nonAsciiRoot;
-
-  int _unit(int codeUnit) => caseSensitive ? codeUnit : _lowerAscii(codeUnit);
 
   /// Replaces every leftmost, longest match bounded by [isBoundaryBefore] and
   /// [isBoundaryAfter] with [replacement]. Returns [input] unchanged when
@@ -278,7 +270,7 @@ class _NameTrie {
         i++;
         continue;
       }
-      final first = _unit(input.codeUnitAt(i));
+      final first = input.codeUnitAt(i);
       var node = first < 128 ? _asciiRoot[first] : _nonAsciiRoot?[first];
       if (node == null) {
         i++;
@@ -293,7 +285,7 @@ class _NameTrie {
       while (j < length) {
         final children = node!.children;
         if (children == null) break;
-        node = children[_unit(input.codeUnitAt(j))];
+        node = children[input.codeUnitAt(j)];
         if (node == null) break;
         j++;
         if (node.isTerminal && isBoundaryAfter(input, j)) {
@@ -329,19 +321,13 @@ bool _proxyBoundaryBefore(String text, int start) =>
 bool _proxyBoundaryAfter(String text, int end) =>
     end == text.length || !_isAsciiAlnum(text.codeUnitAt(end));
 
-bool _hostBoundaryBefore(String text, int start) =>
-    start == 0 || !_isHostWordChar(text.codeUnitAt(start - 1));
-
-bool _hostBoundaryAfter(String text, int end) {
-  if (end == text.length) return true;
-  final next = text.codeUnitAt(end);
-  if (_isHostWordChar(next)) return false;
-  if (next == 0x2E &&
-      end + 1 < text.length &&
-      _isAsciiAlnum(text.codeUnitAt(end + 1))) {
-    return false;
-  }
-  return true;
+RegExp? _nonPlainHostPatternOf(Set<String> hosts) {
+  if (hosts.isEmpty) return null;
+  final sorted = hosts.toList()..sort((a, b) => b.length.compareTo(a.length));
+  return RegExp(
+    '(?<![A-Za-z0-9_-])(?:${sorted.map(RegExp.escape).join('|')})(?![A-Za-z0-9_-]|\\.[A-Za-z0-9])',
+    caseSensitive: false,
+  );
 }
 
 /// Drops what follows a word in square brackets, nested brackets included:
@@ -382,8 +368,7 @@ class RecordRedactor {
     required Set<String> poolProxyNames,
   }) {
     final plainHosts = <String>{};
-    final ipv6Hosts = <String>{};
-    final otherHosts = <String>{};
+    final nonPlainHosts = <String>{};
     var minHostLength = 0;
 
     for (final raw in [...serverHosts, ...subscriptionHosts]) {
@@ -397,10 +382,8 @@ class RecordRedactor {
         if (minHostLength == 0 || host.length < minHostLength) {
           minHostLength = host.length;
         }
-      } else if (host.contains(':')) {
-        ipv6Hosts.add(host);
       } else {
-        otherHosts.add(host);
+        nonPlainHosts.add(host);
       }
     }
 
@@ -412,8 +395,7 @@ class RecordRedactor {
     return RecordRedactor._(
       storedHosts: plainHosts,
       minHostLength: minHostLength,
-      storedIpv6Hosts: ipv6Hosts,
-      storedOtherHosts: otherHosts,
+      storedNonPlainHosts: nonPlainHosts,
       proxyNames: cleanProxyNames,
       poolProxyNames: Set<String>.of(poolProxyNames),
     );
@@ -422,21 +404,18 @@ class RecordRedactor {
   RecordRedactor._({
     required Set<String> storedHosts,
     required int minHostLength,
-    required Set<String> storedIpv6Hosts,
-    required Set<String> storedOtherHosts,
+    required Set<String> storedNonPlainHosts,
     required Set<String> proxyNames,
     required Set<String> poolProxyNames,
   }) : _storedHosts = storedHosts,
        _minHostLength = minHostLength,
-       _storedIpv6Hosts = storedIpv6Hosts,
-       _storedOtherHosts = storedOtherHosts,
+       _storedNonPlainHosts = storedNonPlainHosts,
        _proxyNames = proxyNames,
        _poolProxyNames = poolProxyNames;
 
   final Set<String> _storedHosts;
   final int _minHostLength;
-  final Set<String> _storedIpv6Hosts;
-  final Set<String> _storedOtherHosts;
+  final Set<String> _storedNonPlainHosts;
 
   /// Every name a stored link's proxy may carry (`mihomoProxyNames`): the
   /// remarks of the links, which name servers and never leave, cut from text.
@@ -449,18 +428,16 @@ class RecordRedactor {
   late final _NameTrie? _proxyTrie =
       _proxyNames.isEmpty ? null : _NameTrie(_proxyNames);
 
-  late final _NameTrie? _otherHostTrie =
-      _storedOtherHosts.isEmpty
-          ? null
-          : _NameTrie(_storedOtherHosts, caseSensitive: false);
+  late final RegExp? _nonPlainHostPattern = _nonPlainHostPatternOf(
+    _storedNonPlainHosts,
+  );
 
   /// A copy carrying only the plain sets so a worker isolate does not pay to
   /// copy built tries across the isolate boundary.
   RecordRedactor detached() => RecordRedactor._(
     storedHosts: _storedHosts,
     minHostLength: _minHostLength,
-    storedIpv6Hosts: _storedIpv6Hosts,
-    storedOtherHosts: _storedOtherHosts,
+    storedNonPlainHosts: _storedNonPlainHosts,
     proxyNames: _proxyNames,
     poolProxyNames: _poolProxyNames,
   );
@@ -578,6 +555,10 @@ class RecordRedactor {
 
   String _hideStoredHosts(String value) {
     var out = value;
+    final nonPlain = _nonPlainHostPattern;
+    if (nonPlain != null) {
+      out = out.replaceAll(nonPlain, _serverMark);
+    }
     if (_storedHosts.isNotEmpty) {
       out = out.replaceAllMapped(_hostToken, (match) {
         final token = match[0]!;
@@ -595,37 +576,6 @@ class RecordRedactor {
         }
         return token;
       });
-    }
-    if (_storedIpv6Hosts.isNotEmpty) {
-      out = out.replaceAllMapped(_ipv6, (match) {
-        final found = match[0]!;
-        final lead =
-            found.startsWith(':') && !found.startsWith('::') ? ':' : '';
-        final trail = found.endsWith(':') && !found.endsWith('::') ? ':' : '';
-        final start = match.start + lead.length;
-        final end = match.end - trail.length;
-        if (start >= end) return found;
-        if (!_hostBoundaryBefore(out, start) || !_hostBoundaryAfter(out, end)) {
-          return found;
-        }
-        final address = found.substring(
-          lead.length,
-          found.length - trail.length,
-        );
-        if (_storedIpv6Hosts.contains(address.toLowerCase())) {
-          return '$lead$_serverMark$trail';
-        }
-        return found;
-      });
-    }
-    final otherHostTrie = _otherHostTrie;
-    if (otherHostTrie != null) {
-      out = otherHostTrie.replaceAll(
-        out,
-        _serverMark,
-        isBoundaryBefore: _hostBoundaryBefore,
-        isBoundaryAfter: _hostBoundaryAfter,
-      );
     }
     return out;
   }
