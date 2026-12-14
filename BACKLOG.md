@@ -52,7 +52,6 @@ Streams:
   - B-0462 private
   - [B-0169](backlog/B-0169-app-holds-up-at-scale.md) `data` `app-ui` `vpn` The app holds up at scale
     - [B-0703](backlog/B-0703-long-lists-build-rows-in-view.md) `app-ui` Long server lists build only the rows in view
-    - [B-0704](backlog/B-0704-auto-pools-fifty-best.md) `data` `vpn` Auto hands the core the 50 servers with the best ping
     - [B-0705](backlog/B-0705-sharing-records-off-ui-isolate.md) `vpn` `app-ui` Sharing the Logs, the Inspector or a diagnostics report does not hold up the interface
     - [B-0706](backlog/B-0706-rule-groups-and-geo-cost-what-changed.md) `data` Rule groups and geo files cost what changed on each write
     - [B-0707](backlog/B-0707-logs-and-inspector-per-event-cost.md) `app-ui` A log line or a connection costs one entry, not the whole list
@@ -173,6 +172,7 @@ Streams:
 
 ## Done
 
+- [B-0704](backlog/B-0704-auto-pools-fifty-best.md) `data` `vpn` Auto hands the core the 50 servers with the best ping
 - [B-0706](backlog/B-0706-rule-groups-and-geo-cost-what-changed.md) `data` Rule groups and geo files cost what changed on each write
 - [B-0705](backlog/B-0705-sharing-records-off-ui-isolate.md) `vpn` `app-ui` Sharing the Logs, the Inspector or a diagnostics report does not hold up the interface
 - [B-0710](backlog/B-0710-editor-and-qr-lay-out-once.md) `app-ui` The config editor and QR codes do their heavy layout once

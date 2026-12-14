@@ -61,3 +61,18 @@ Done when:
 - `flutter analyze` is clean; `dart run build_runner build --delete-conflicting-outputs` leaves no diff.
 - `docs/map/vpn.md`, where it describes the pool of Auto, says it is capped and how it is chosen.
 Base: oss at B-0702's merge commit (it changes `active_connection.dart` too)
+
+## Done
+
+The pull request for `b0704`, 14 Dec 2026. Auto hands the core at most the 50 servers of its pool with the best ping,
+in the store's order (unmeasured and failed servers after the measured ones, so a fresh subscription still connects);
+a pinned server and a pool of 50 or fewer are unchanged; the engine is chosen over the servers handed; the rule
+screens and What applies rank by the same pings as the connect, and a pool the cap leaves whole still recomputes
+nothing on a ping save. A test drives the controller's connect over 4 000 made-up servers and checks the 50 handed.
+
+## Cost
+
+- builder: Grok 4.7 high in Cursor, two rounds; a third round of docs and two nits in agy (Claude Opus medium, about
+  3 minutes) after agy's Gemini window ran out mid-start.
+- reviewer: domain-reviewer (Claude Code, Opus, xhigh) twice, 158k then 175k tokens: one blocking (the rule screens
+  capped on stale pings while the connect read fresh ones) and two should-fix, all fixed.
