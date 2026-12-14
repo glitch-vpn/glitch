@@ -60,9 +60,10 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   final Set<int> _selected = {};
   bool _selecting = false;
 
-  /// What Text holds while Table is showing, so leaving Text keeps the
-  /// keystrokes already in the field.
-  String? _textDraft;
+  /// Unsaved text of Text mode, keyed by the group it belongs to. A field
+  /// that still matches that group's saved rules is absent, so closing one
+  /// group's editor cannot fill another's.
+  final Map<int, String> _textDrafts = {};
 
   RoutingGroupView get _group => widget.group;
 
@@ -84,9 +85,9 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   @override
   void didUpdateWidget(RoutingRulesSection old) {
     super.didUpdateWidget(old);
-    if (old.group.id != widget.group.id ||
+    if (old.group.id == widget.group.id &&
         !_sameRules(old.group.rules, widget.group.rules)) {
-      _textDraft = null;
+      _textDrafts.remove(widget.group.id);
     }
     if (old.group.id != widget.group.id) {
       _selected.clear();
@@ -97,6 +98,14 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
       if (_selected.isEmpty && context.shellMode.isDesktopScope == false) {
         _selecting = false;
       }
+    }
+  }
+
+  void _keepTextDraft(int groupId, String? text) {
+    if (text == null) {
+      _textDrafts.remove(groupId);
+    } else {
+      _textDrafts[groupId] = text;
     }
   }
 
@@ -220,9 +229,11 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
           children: [
             header,
             _RulesText(
+              // The field's controller and saved text belong to this group.
+              key: ValueKey(_group.id),
               group: _group,
-              draft: _textDraft,
-              onDraft: (text) => _textDraft = text,
+              draft: _textDrafts[_group.id],
+              onDraft: _keepTextDraft,
             ),
           ],
         ),
@@ -847,14 +858,20 @@ class _KindChip extends StatelessWidget {
 /// The rules as text (K16): one editor for the group, a line per rule in list
 /// order, saved with Save and put back by Cancel.
 class _RulesText extends ConsumerStatefulWidget {
-  const _RulesText({required this.group, required this.onDraft, this.draft});
+  const _RulesText({
+    required this.group,
+    required this.onDraft,
+    this.draft,
+    super.key,
+  });
 
   final RoutingGroupView group;
 
   /// Text held while Table is showing. Opening Text shows it again.
   final String? draft;
 
-  final ValueChanged<String> onDraft;
+  /// [text] is null when the field matches the group's saved rules.
+  final void Function(int groupId, String? text) onDraft;
 
   @override
   ConsumerState<_RulesText> createState() => _RulesTextState();
@@ -906,15 +923,11 @@ class _RulesTextState extends ConsumerState<_RulesText>
   @override
   void didUpdateWidget(_RulesText oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final rulesChanged =
-        oldWidget.group.id != widget.group.id ||
-        !_sameRules(oldWidget.group.rules, widget.group.rules);
-    if (!rulesChanged) return;
+    if (_sameRules(oldWidget.group.rules, widget.group.rules)) return;
     final text = rulesToText(_rules);
-    if (oldWidget.group.id != widget.group.id || text != _savedText) {
-      _savedText = text;
-      _replace(text);
-    }
+    if (text == _savedText) return;
+    _savedText = text;
+    _replace(text);
   }
 
   void _apply(String text) {
@@ -929,11 +942,16 @@ class _RulesTextState extends ConsumerState<_RulesText>
     if (_controller.text != text) _controller.text = text;
   }
 
+  void _publishDraft() {
+    final text = _controller.text;
+    widget.onDraft(widget.group.id, text == _savedText ? null : text);
+  }
+
   void _onEdited() {
     final text = _controller.text;
     if (text == _handledText) return;
     _handledText = text;
-    widget.onDraft(text);
+    _publishDraft();
     _parseTimer?.cancel();
     if (text == _parsedText) return;
     _parseTimer = Timer(_parseDelay, () {
@@ -965,7 +983,7 @@ class _RulesTextState extends ConsumerState<_RulesText>
   @override
   void dispose() {
     _parseTimer?.cancel();
-    widget.onDraft(_controller.text);
+    _publishDraft();
     WidgetsBinding.instance.removeObserver(this);
     _focus.dispose();
     _controller
