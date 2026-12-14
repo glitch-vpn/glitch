@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
 import '../../../core/l10n/failure_text.dart';
-import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -17,10 +16,8 @@ import '../../../core/utils/timestamp_format.dart';
 import '../../../data/db/tables.dart' show GeoTagKind;
 import '../../../data/geo/geo_defaults.dart';
 import '../../../data/geo/geo_refresh_failure.dart';
-import '../../../data/repositories/repository_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/geo_settings_controller.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 
 /// The Geo files row's value: the older of the two fetch dates, or «Not
 /// downloaded yet» while either is missing.
@@ -68,11 +65,7 @@ class GeoSettingsSection extends ConsumerWidget {
     WidgetRef ref,
     GeoTagKind kind,
   ) async {
-    if (ref.read(windowsKillSwitchHoldsProvider)) {
-      repositoryFailureReporter(context)(const Err(KillSwitchHolding()));
-      return;
-    }
-    await _controller(ref).refresh(kind);
+    repositoryFailureReporter(context)(await _controller(ref).refresh(kind));
   }
 
   Future<void> _commit(

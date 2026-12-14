@@ -51,7 +51,7 @@ final class DiagnosticsControllerProvider
 }
 
 String _$diagnosticsControllerHash() =>
-    r'b444dbe68e2984c28b98c735ebf261534dd18980';
+    r'd20d6548cbd4841693ec8e9bfc6e045942c41eff';
 
 /// The diagnostics wizard's state. A run checks through relays and leaves the
 /// user's connection alone; this controller only starts it and stops it. A run

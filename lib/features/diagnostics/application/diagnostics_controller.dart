@@ -8,13 +8,16 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show CoreVersions, VpnEngine;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/result.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_client.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/repository_failure.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../data/vpn/diagnostics_report.dart';
 import '../../../data/vpn/engine_support.dart' show EngineMode;
 import '../../../data/vpn/routing_plan.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import 'diagnostics_starter.dart';
 import 'os_description.dart';
 
@@ -82,19 +85,25 @@ class DiagnosticsController extends _$DiagnosticsController {
   }
 
   /// Starts a run over [provider]'s servers with the user's check list.
-  /// [providerName] is what the report calls the provider.
-  Future<void> run(
+  /// [providerName] is what the report calls the provider. A kill switch that
+  /// is holding answers [KillSwitchHolding] and starts nothing.
+  Future<Result<void, KillSwitchHolding>> run(
     ProviderWithServers provider, {
     required String providerName,
   }) async {
+    if (ref.read(windowsKillSwitchHoldsProvider)) {
+      return const Err(KillSwitchHolding());
+    }
     switch (state) {
       case DiagnosticsRunning() || DiagnosticsFinished():
-        return;
+        return const Ok(null);
       case DiagnosticsSteps():
         break;
     }
     final preferences = ref.read(preferencesProvider).value;
-    if (preferences == null || preferences.checkAddresses.isEmpty) return;
+    if (preferences == null || preferences.checkAddresses.isEmpty) {
+      return const Ok(null);
+    }
 
     state = DiagnosticsRunning(provider: provider);
     final run = ref.read(diagnosticsStarterProvider)(
@@ -124,6 +133,7 @@ class DiagnosticsController extends _$DiagnosticsController {
             ),
           ),
     );
+    return const Ok(null);
   }
 
   /// Ends the run at once; the result follows with what was collected. Does

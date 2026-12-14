@@ -14,6 +14,7 @@ import '../../../data/geo/geo_pipeline.dart' show GeoPipeline, GeoTransfer;
 import '../../../data/geo/geo_refresh_failure.dart';
 import '../../../data/repositories/geo_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 
 part 'geo_settings_controller.g.dart';
 
@@ -220,7 +221,10 @@ class GeoSettingsController extends _$GeoSettingsController {
     );
   }
 
-  Future<Result<void, GeoRefreshFailure>> refresh(GeoTagKind kind) async {
+  Future<Result<void, KillSwitchHolding>> refresh(GeoTagKind kind) async {
+    if (ref.read(windowsKillSwitchHoldsProvider)) {
+      return const Err(KillSwitchHolding());
+    }
     final current = state.value;
     if (current == null) return const Ok(null);
 
@@ -269,7 +273,7 @@ class GeoSettingsController extends _$GeoSettingsController {
           ),
         ),
       );
-      return outcome;
+      return const Ok(null);
     } finally {
       if (_refreshing.remove(kind)) _showDownload(kind);
     }

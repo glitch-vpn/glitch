@@ -7,17 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
-import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_step_bars.dart';
 import '../../../core/ui/link_form.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/repositories/repository_failure.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../i18n/translations.g.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../application/diagnostics_controller.dart';
 import 'diagnostics_provider_step.dart';
 import 'diagnostics_result.dart';
@@ -121,16 +118,12 @@ GlitchPanelContent _content(
       footer: _ExitGuard(
         container: container,
         child: DiagnosticsRunFooter(
-          onRun: (provider) {
-            if (container.read(windowsKillSwitchHoldsProvider)) {
-              repositoryFailureReporter(context)(
-                const Err(KillSwitchHolding()),
-              );
-              return;
-            }
-            controller.run(
-              provider,
-              providerName: providerDisplayName(t, provider.provider),
+          onRun: (provider) async {
+            repositoryFailureReporter(context)(
+              await controller.run(
+                provider,
+                providerName: providerDisplayName(t, provider.provider),
+              ),
             );
           },
         ),
