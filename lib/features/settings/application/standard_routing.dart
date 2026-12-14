@@ -87,6 +87,7 @@ class StandardProjection {
     required this.defaultGroupId,
     required this.providers,
     required this.priority,
+    required this.overrides,
     required this.providerSetsDns,
     required this.customDnsServers,
     required this.appKind,
@@ -108,6 +109,14 @@ class StandardProjection {
   final int defaultGroupId;
   final List<RuleGroupWithRules> providers;
   final StandardPriority priority;
+
+  /// The provider an entry overrides, keyed by [overrideKeyOf]. Built with the
+  /// projection, so a row reads its entry.
+  final Map<String, String> overrides;
+
+  /// What a row asks with: the entry's outcome and its kind and value.
+  static String overrideKeyOf(StandardEntry entry) =>
+      '${entry.outcome.name}:${entry.key}';
 
   /// Whether some provider's group carries resolvers, which is what «Provider»
   /// chooses.
@@ -137,27 +146,8 @@ class StandardProjection {
   /// The provider whose rule the user's [entry] overrides: a provider group in
   /// force says the opposite of the entry about the same thing, and the user's
   /// rules are read first.
-  String? overriddenProvider(StandardEntry entry) {
-    if (priority != StandardPriority.mine) return null;
-    final keys = {
-      for (final (kind, value) in rulesOfEntry(
-        entry.kind,
-        entry.value,
-        appKind,
-      ))
-        matcherKey(kind, value),
-    };
-    for (final provider in providers) {
-      if (!provider.group.enabled) continue;
-      for (final rule in provider.rules) {
-        if (rule.outcome != entry.outcome &&
-            keys.contains(matcherKey(rule.kind, rule.value))) {
-          return provider.label;
-        }
-      }
-    }
-    return null;
-  }
+  String? overriddenProvider(StandardEntry entry) =>
+      overrides[overrideKeyOf(entry)];
 
   /// The entries of Standard's four kinds among [rules], whatever their list.
   static List<StandardEntry> entriesOf(
@@ -210,16 +200,24 @@ class StandardProjection {
             ? StandardPriority.provider
             : StandardPriority.mine;
 
+    final listed = [
+      for (final entry in entries)
+        if (entry.outcome == listedOutcome) entry,
+    ];
+    final blocked = [
+      for (final entry in entries)
+        if (entry.outcome == RuleOutcome.reject) entry,
+    ];
     return StandardProjection(
       mode: mode,
-      listed: [
-        for (final entry in entries)
-          if (entry.outcome == listedOutcome) entry,
-      ],
-      blocked: [
-        for (final entry in entries)
-          if (entry.outcome == RuleOutcome.reject) entry,
-      ],
+      listed: listed,
+      blocked: blocked,
+      overrides: _overridesOf(
+        priority: priority,
+        entries: [...listed, ...blocked],
+        providers: providers,
+        appKind: appKind,
+      ),
       adsRuleIds: adsRuleIds,
       hiddenRuleCount: hidden,
       appCount:
@@ -299,6 +297,65 @@ class StandardProjection {
     }
     return entries;
   }
+}
+
+/// One provider rule that can override an entry, in the order the groups are read.
+typedef _ProviderHit = ({int order, String? label, RuleOutcome outcome});
+
+/// Provider labels keyed by [StandardProjection.overrideKeyOf]. A disabled
+/// provider is left out. The first opposite outcome, in group order, wins;
+/// a match whose provider has no label is no label, and a later provider
+/// does not replace it.
+Map<String, String> _overridesOf({
+  required StandardPriority priority,
+  required List<StandardEntry> entries,
+  required List<RuleGroupWithRules> providers,
+  required RuleKind appKind,
+}) {
+  if (priority != StandardPriority.mine || entries.isEmpty) return const {};
+  final hits = <String, List<_ProviderHit>>{};
+  var order = 0;
+  for (final provider in providers) {
+    if (!provider.group.enabled) continue;
+    for (final rule in provider.rules) {
+      (hits[matcherKey(rule.kind, rule.value)] ??= []).add((
+        order: order,
+        label: provider.label,
+        outcome: rule.outcome,
+      ));
+      order++;
+    }
+  }
+
+  final labels = <String, String>{};
+  for (final entry in entries) {
+    final label = _firstOverride(entry, hits, appKind);
+    if (label != null) labels[StandardProjection.overrideKeyOf(entry)] = label;
+  }
+  return labels;
+}
+
+String? _firstOverride(
+  StandardEntry entry,
+  Map<String, List<_ProviderHit>> hits,
+  RuleKind appKind,
+) {
+  int? bestOrder;
+  String? bestLabel;
+  var found = false;
+  for (final (kind, value) in rulesOfEntry(entry.kind, entry.value, appKind)) {
+    final matched = hits[matcherKey(kind, value)];
+    if (matched == null) continue;
+    for (final hit in matched) {
+      if (bestOrder != null && hit.order >= bestOrder) break;
+      if (hit.outcome == entry.outcome) continue;
+      bestOrder = hit.order;
+      bestLabel = hit.label;
+      found = true;
+      break;
+    }
+  }
+  return found ? bestLabel : null;
 }
 
 /// The rules one addition writes into the default group, one per matcher.

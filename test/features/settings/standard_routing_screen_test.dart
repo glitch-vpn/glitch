@@ -2,10 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/sources/rule_values.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/standard_routing_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -116,4 +119,124 @@ void main() {
     expect(find.textContaining('.example'), findsNWidgets(10));
     expect(find.textContaining('more rule'), findsOneWidget);
   });
+
+  testWidgets(
+    'a row reads the override a scan of 5000 provider rules would name',
+    (tester) async {
+      const rules = 5000;
+      const entries = 16;
+      StandardProjection projection(String provider) => StandardProjection.read(
+        mode: CatchAll.proxyAll,
+        appKind: RuleKind.app,
+        groups: [
+          ruleGroupWithRules(
+            rules: [
+              routingRule(
+                1,
+                RuleKind.domain,
+                'hit.example',
+                RuleOutcome.direct,
+              ),
+              for (var index = 0; index < entries - 1; index++)
+                routingRule(
+                  2 + index,
+                  RuleKind.domain,
+                  'miss$index.example',
+                  RuleOutcome.direct,
+                ),
+            ],
+          ),
+          ruleGroupWithRules(
+            id: 2,
+            provider: true,
+            providerId: 2,
+            name: provider,
+            position: 1,
+            rules: [
+              for (var index = 0; index < rules - 1; index++)
+                routingRule(
+                  100 + index,
+                  RuleKind.domain,
+                  'p$index.example',
+                  RuleOutcome.proxy,
+                  groupId: 2,
+                ),
+              routingRule(
+                100 + rules,
+                RuleKind.domain,
+                'hit.example',
+                RuleOutcome.proxy,
+                groupId: 2,
+              ),
+            ],
+          ),
+        ],
+      );
+
+      final initial = projection('North');
+      for (final entry in initial.listed) {
+        expect(
+          initial.overriddenProvider(entry),
+          _scannedOverride(initial, entry),
+          reason: entry.value,
+        );
+      }
+
+      late void Function(StandardProjection) publish;
+      await pumpScreen(
+        tester,
+        Scaffold(
+          body: SingleChildScrollView(
+            child: StandardRoutingBody(onOpenMode: () {}),
+          ),
+        ),
+        overrides: [
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(preferences()),
+          ),
+          standardRoutingProvider.overrideWith((ref) {
+            final updates = StreamController<StandardProjection>();
+            ref.onDispose(updates.close);
+            publish = updates.add;
+            updates.add(initial);
+            return updates.stream;
+          }),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+      expect(find.text('Overrides North rule'), findsOneWidget);
+      expect(find.text('miss0.example'), findsOneWidget);
+
+      publish(projection('South'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Overrides South rule'), findsOneWidget);
+      expect(find.text('Overrides North rule'), findsNothing);
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+}
+
+String? _scannedOverride(StandardProjection standard, StandardEntry entry) {
+  if (standard.priority != StandardPriority.mine) return null;
+  final keys = {
+    for (final (kind, value) in rulesOfEntry(
+      entry.kind,
+      entry.value,
+      standard.appKind,
+    ))
+      matcherKey(kind, value),
+  };
+  for (final provider in standard.providers) {
+    if (!provider.group.enabled) continue;
+    for (final rule in provider.rules) {
+      if (rule.outcome != entry.outcome &&
+          keys.contains(matcherKey(rule.kind, rule.value))) {
+        return provider.label;
+      }
+    }
+  }
+  return null;
 }
