@@ -13,6 +13,7 @@ import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/server_choice.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 
 import '../../support/advanced_home_harness.dart';
@@ -83,6 +84,58 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
+
+  testWidgets('a search whose only match is the last server scans the group '
+      'once, and a rebuild scans none', (tester) async {
+    final reads = [0];
+    final servers = [
+      for (var index = 0; index < 600; index++)
+        _ReadCounted(
+          savedServer(index + 1, 'n${index.toString().padLeft(4, '0')}'),
+          reads,
+        ),
+    ];
+    final groups = StreamController<List<ProviderWithServers>>();
+    addTearDown(groups.close);
+    groups.add([
+      ProviderWithServers(provider: manualProvider, servers: servers),
+    ]);
+    await pumpAdvancedHome(
+      tester,
+      db: inMemoryStore(),
+      groups: const [],
+      groupsStream: groups.stream,
+    );
+    var pumps = 0;
+    while (find.text('n0000').evaluate().isEmpty && pumps < 40) {
+      await tester.pump(const Duration(milliseconds: 100));
+      pumps++;
+    }
+
+    final words = queryWords('n0599');
+    reads[0] = 0;
+    for (final server in servers) {
+      serverMatchesQuery(server, words);
+    }
+    final onePass = reads[0];
+
+    reads[0] = 0;
+    await tester.enterText(find.byType(EditableText), 'n0599');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(CountryFlag), findsOneWidget);
+    // The match is the group's last server: the group shows and its rows are
+    // ranked, which is two scans, and the rows in view read their names.
+    expect(reads[0], lessThanOrEqualTo(onePass * 2 + 20));
+
+    reads[0] = 0;
+    await advancedHomeContainer(
+      tester,
+    ).read(homeControllerProvider.notifier).selectAllProviders();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(reads[0], lessThan(20));
+  });
 
   testWidgets('a refused ping of every server drops the held order', (
     tester,
@@ -270,4 +323,31 @@ String? _serverNameIn(Element root) {
 
   visit(root);
   return name;
+}
+
+/// A server that counts how often its name is read, which every match of a
+/// search does.
+class _ReadCounted extends SavedServer {
+  _ReadCounted(SavedServer base, this.reads)
+    : super(
+        id: base.id,
+        providerId: base.providerId,
+        rawLink: base.rawLink,
+        protocol: base.protocol,
+        name: base.name,
+        host: base.host,
+        port: base.port,
+        sortIndex: base.sortIndex,
+        addedAt: base.addedAt,
+        pendingRemoval: base.pendingRemoval,
+        favourite: base.favourite,
+      );
+
+  final List<int> reads;
+
+  @override
+  String get name {
+    reads[0]++;
+    return super.name;
+  }
 }
