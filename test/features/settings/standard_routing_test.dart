@@ -209,7 +209,12 @@ void main() {
       appKind: RuleKind.app,
     );
 
-    expect(standard.overriddenProvider(standard.listed.single), 'ACME');
+    expect(
+      standard.overrides[StandardProjection.overrideKeyOf(
+        standard.listed.single,
+      )],
+      'ACME',
+    );
   });
 
   test(
@@ -354,8 +359,10 @@ void main() {
         appKind: RuleKind.app,
       );
 
-      String? of(String value, StandardEntryKind kind) =>
-          standard.overriddenProvider(standard.holding(kind, value)!);
+      String? of(String value, StandardEntryKind kind) {
+        final entry = standard.holding(kind, value)!;
+        return standard.overrides[StandardProjection.overrideKeyOf(entry)];
+      }
 
       expect(of('first.example', StandardEntryKind.site), 'North');
       expect(of('same.example', StandardEntryKind.site), isNull);
@@ -365,7 +372,7 @@ void main() {
       expect(of('blocked.example', StandardEntryKind.site), 'South');
       for (final entry in [...standard.listed, ...standard.blocked]) {
         expect(
-          standard.overriddenProvider(entry),
+          standard.overrides[StandardProjection.overrideKeyOf(entry)],
           _scannedOverride(standard, entry),
           reason: entry.value,
         );
@@ -378,7 +385,9 @@ void main() {
       );
       expect(providerFirst.priority, StandardPriority.provider);
       expect(
-        providerFirst.overriddenProvider(providerFirst.listed.first),
+        providerFirst.overrides[StandardProjection.overrideKeyOf(
+          providerFirst.listed.first,
+        )],
         isNull,
       );
     },

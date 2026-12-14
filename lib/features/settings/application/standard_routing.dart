@@ -143,12 +143,6 @@ class StandardProjection {
     return null;
   }
 
-  /// The provider whose rule the user's [entry] overrides: a provider group in
-  /// force says the opposite of the entry about the same thing, and the user's
-  /// rules are read first.
-  String? overriddenProvider(StandardEntry entry) =>
-      overrides[overrideKeyOf(entry)];
-
   /// The entries of Standard's four kinds among [rules], whatever their list.
   static List<StandardEntry> entriesOf(
     List<RoutingRule> rules,
