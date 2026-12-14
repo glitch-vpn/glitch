@@ -576,4 +576,118 @@ void main() {
       },
     );
   });
+
+  test('scale: 4000 servers with prefix hosts and names over 2x2000 lines', () {
+    const prefixes = [
+      'ams',
+      'fra',
+      'nyc',
+      'sfo',
+      'sin',
+      'tyo',
+      'lon',
+      'par',
+      'mad',
+      'waw',
+      'hel',
+      'sto',
+      'zrh',
+      'vie',
+      'prg',
+      'bud',
+      'sof',
+      'ath',
+      'ist',
+      'dxb',
+    ];
+    final serverHosts = <String>{
+      for (var i = 0; i < 4000; i++)
+        '${prefixes[i % prefixes.length]}$i.vpn-example.net',
+      'edge.vpn-example.net',
+      'edge.vpn-example.net.cdn.example.org',
+      '198.51.100.7',
+      '[2001:db8:9::1]',
+    };
+    final subscriptionHosts = <String>{
+      for (var i = 0; i < 10; i++) 'sub$i.provider-example.org',
+    };
+    final proxyNames = <String>{
+      for (var i = 0; i < 4000; i++)
+        '${prefixes[i % prefixes.length].toUpperCase()} Node $i',
+      'DE Node',
+      'DE Node Premium',
+      'DE Node Premium Plus',
+      'Alpha',
+      'Alpha-1',
+    };
+    final redactor = RecordRedactor(
+      serverHosts: serverHosts,
+      subscriptionHosts: subscriptionHosts,
+      proxyNames: proxyNames,
+      poolProxyNames: const {'DE Node'},
+    );
+
+    // Prefix matching: longest match must win, never leaving a tail.
+    expect(
+      redactor
+          .log(
+            _line(
+              'using DE Node Premium Plus and DE Node Premium and DE Node '
+              'and Alpha-1 and Alpha',
+            ),
+          )
+          .message
+          .value,
+      'using <proxy> and <proxy> and <proxy> and <proxy> and <proxy>',
+    );
+    expect(
+      redactor
+          .log(
+            _line(
+              'dial edge.vpn-example.net.cdn.example.org and edge.vpn-example.net '
+              'and sub.edge.vpn-example.net and my-edge.vpn-example.net '
+              'and edge.vpn-example.net.other.org and [2001:DB8:9::1]:443',
+            ),
+          )
+          .message
+          .value,
+      'dial <server> and <server> and sub.<server> and my-edge.vpn-example.net '
+      'and edge.vpn-example.net.other.org and [<server>]:443',
+    );
+
+    // Detached copy produces identical output.
+    final detached = redactor.detached();
+    expect(
+      detached
+          .log(_line('using DE Node Premium on edge.vpn-example.net'))
+          .message
+          .value,
+      'using <proxy> on <server>',
+    );
+
+    final lines = [
+      for (var i = 0; i < 2000; i++)
+        _line(
+          i.isEven
+              ? '[TCP] 192.0.2.44:51234(chrome.exe) --> www.example.com:443 '
+                  'match ProcessName(chrome.exe) using ${prefixes[i % prefixes.length].toUpperCase()} Node ${i % 4000}'
+              : 'from 203.0.*.*:51234 accepted tcp:${prefixes[i % prefixes.length]}${i % 4000}.vpn-example.net:443 '
+                  '[tun >> proxy] email: 11111111-2222-3333-4444-555555555555',
+          component: i.isEven ? 'mihomo' : 'xray',
+        ),
+    ];
+
+    final shown = [
+      for (final line in lines) redactor.log(line, hideAppNames: false),
+    ];
+    final hidden = [
+      for (final line in lines) redactor.log(line, hideAppNames: true),
+    ];
+
+    expect(shown.first.message.value, isNot(contains('Node 0')));
+    expect(shown.first.message.value, contains('(chrome.exe)'));
+    expect(hidden.first.message.value, isNot(contains('chrome')));
+    expect(shown[1].message.value, contains('<server>:443'));
+    expect(shown[1].message.value, isNot(contains('fra1.vpn-example.net')));
+  });
 }
