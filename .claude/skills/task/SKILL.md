@@ -279,8 +279,8 @@ stream needs lives only in a session.
 - **Several pull requests at once.** Each stream's branch is pushed and its pull request opened on
   its own. A branch that conflicts after another merged is rebased onto `origin/main` and pushed
   again.
-- **One stream per device.** The phone, the stick and an emulator each belong to one stream, and no
-  other stream's agent touches them.
+- **One stream per device.** The phone and the Windows machine belong to home, the stick to tv; an emulator
+  belongs to the stream that started it, and no other stream's agent touches them.
 - **Goldens run on the pull request.** CI runs them on its head. The pull request's builder redraws
   an image CI reports moved and looks at every image it redraws (the `goldens` skill).
 - **The person's questions** are asked by the session whose stream they belong to, on a page of its
