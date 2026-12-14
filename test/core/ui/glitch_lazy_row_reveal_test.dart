@@ -183,4 +183,33 @@ void main() {
     expect(reached, [1500]);
     expect(fixture.built(1500), isTrue);
   });
+
+  testWidgets('a scroll clamped on a layout that does not grow gives up', (
+    tester,
+  ) async {
+    final fixture = await _pump(tester);
+    fixture.outside.requestFocus();
+    await tester.pump();
+
+    var steps = 0;
+    fixture.reveal.start(
+      index: _count - 1,
+      origin: fixture.outside,
+      mounted: () => true,
+      itemCount: () => _count,
+      position: () => fixture.controller.position,
+      // The row never counts as built, so the scroll ends clamped at the end.
+      isBuilt: (_) => false,
+      nearest: (index) {
+        steps++;
+        return fixture.nearest(index);
+      },
+      onBuilt: () => fail('the row was never built'),
+      acceptFocus: (_) => true,
+    );
+    await _runScheduledFrames(tester);
+
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(steps, lessThan(12));
+  });
 }

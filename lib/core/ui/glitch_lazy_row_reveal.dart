@@ -38,7 +38,7 @@ class GlitchLazyRowReveal {
     bool Function(FocusNode origin)? acceptFocus,
   }) {
     final generation = ++_generation;
-    void step(FocusNode origin, int attempts) {
+    void step(FocusNode origin, int attempts, double? stalledAt) {
       _step(
         generation: generation,
         index: index,
@@ -51,11 +51,12 @@ class GlitchLazyRowReveal {
         onBuilt: onBuilt,
         acceptFocus: acceptFocus,
         attempts: attempts,
+        stalledAt: stalledAt,
         later: step,
       );
     }
 
-    _afterNextFrame(() => step(origin, 0));
+    _afterNextFrame(() => step(origin, 0, null));
   }
 
   /// A frame that nothing else asked for does not come by itself, and the
@@ -78,7 +79,9 @@ class GlitchLazyRowReveal {
     required void Function() onBuilt,
     required bool Function(FocusNode origin)? acceptFocus,
     required int attempts,
-    required void Function(FocusNode origin, int attempts) later,
+    required double? stalledAt,
+    required void Function(FocusNode origin, int attempts, double? stalledAt)
+    later,
   }) {
     if (generation != _generation || !mounted()) return;
     final current = FocusManager.instance.primaryFocus;
@@ -121,15 +124,19 @@ class GlitchLazyRowReveal {
         scroll.minScrollExtent,
         scroll.maxScrollExtent,
       );
-      // The scroll cannot move until the next layout grows its extent. Waiting
-      // is still the same move: a newer key has already cancelled it.
+      // The scroll cannot move until a layout grows its extent. Waiting one
+      // frame is still the same move, since a newer key has already cancelled
+      // it; an extent that the frame left as it was is not going to grow.
       if ((target - scroll.pixels).abs() <= 1) {
-        _afterNextFrame(() => later(origin, attempts + 1));
+        final edge =
+            towardEnd ? scroll.maxScrollExtent : scroll.minScrollExtent;
+        if (stalledAt == edge) return;
+        _afterNextFrame(() => later(origin, attempts + 1, edge));
         return;
       }
     }
     scroll.jumpTo(target);
-    _afterNextFrame(() => later(origin, attempts + 1));
+    _afterNextFrame(() => later(origin, attempts + 1, null));
   }
 
   double _estimate(
