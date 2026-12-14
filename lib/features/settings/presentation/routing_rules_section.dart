@@ -547,7 +547,6 @@ class _RuleRows extends StatelessWidget {
         final view = rules[index];
         return RuleRow(
           view: view,
-          displayValue: view.rule.value,
           support: support[view.rule.id] ?? RuleSupportState.supported,
           engine: engines[view.rule.id],
           checked: selected.contains(view.rule.id),
@@ -583,7 +582,6 @@ class _RuleRows extends StatelessWidget {
 class RuleRow extends ConsumerWidget {
   const RuleRow({
     required this.view,
-    required this.displayValue,
     required this.support,
     required this.engine,
     required this.checked,
@@ -599,7 +597,6 @@ class RuleRow extends ConsumerWidget {
   static const kindColumn = 72.0;
 
   final RoutingRuleView view;
-  final String displayValue;
   final RuleSupportState support;
 
   /// The engine that judged the rule; names who ignores it.
@@ -624,7 +621,7 @@ class RuleRow extends ConsumerWidget {
         rule.kind == RuleKind.app
             ? (ref.watch(installedAppLabelProvider(rule.value)).value ??
                 rule.value)
-            : displayValue;
+            : rule.value;
     final targetGone =
         rule.outcome == RuleOutcome.route &&
         (support == RuleSupportState.targetMissing ||
