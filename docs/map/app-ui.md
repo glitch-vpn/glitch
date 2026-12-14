@@ -999,11 +999,18 @@ components and the containers, and this file does not repeat them.
   an arrow on the row, and a text field keeps the arrows. Every such list takes its keys from the sliver:
   none keeps a copy. A key ends the move before it, a wrap onto the first or last row scrolls it in, and rows
   that only display (`itemFocusable`: the left-out servers inside the table's list) are passed over whole.
-  Given `itemExtent` or `itemExtentAt` the list lays out only the rows in view when it jumps, and finds a
+  Given `itemExtent` or `itemExtentAt` the list lays out only the rows in view when it jumps, finds a
   row at an offset by search over the offsets it holds (`SliverPrefixExtentList`), not by adding up the extents
-  before it. The table's body still wraps `GlitchRevealKeyboardFocus`, so a stop that is already
-  built and sits above the viewport is brought into view, and its `wrapsBeforeRows` is off so Shift+Tab
-  from the search leaves toward the page's order.
+  before it, reports its exact end from the first layout, and scrolls straight to the start of a row it
+  reveals (`GlitchLazyRowReveal`'s `offsetOf`); without extents it steps from the nearest row built.
+  A key from a stop before or after the list enters it when the rows built are all display-only: the list places
+  itself between the two stops by their scroll offsets in its own scroll, by their traversal orders, or by where
+  the scroll view stands on screen. Left and Right end a move under way as Down and Tab do. The table's body
+  still wraps `GlitchRevealKeyboardFocus`, so a stop that is already built and sits above the viewport is
+  brought into view, and its `wrapsBeforeRows` is off so Shift+Tab from the search leaves toward the page's
+  order. The tablet's and the desktop's provider list (`CountryServerList.keysReachEveryRow`) is such a list too,
+  so Tab from a left-out line reaches the servers past a long section; the television's takes its D-pad from the
+  page and is not.
 - Tab finishes a group before it leaves it. Flutter orders a screen's controls by position alone, so
   beside each other two columns interleave. Every card, section, table, list and row that holds
   controls is a `GlitchFocusGroup` (`glitch_focus_group.dart`); `GlitchSection`, `GlitchSettingsGroup`,

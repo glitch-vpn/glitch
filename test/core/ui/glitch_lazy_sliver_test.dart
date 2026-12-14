@@ -446,6 +446,62 @@ void main() {
     });
   });
 
+  testWidgets('Tab from a stop above a list that begins far down takes row 0', (
+    tester,
+  ) async {
+    final line = FocusNode(debugLabel: 'line');
+    final rows = [for (var index = 0; index < 20; index++) FocusNode()];
+    addTearDown(() {
+      line.dispose();
+      for (final node in rows) {
+        node.dispose();
+      }
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            height: 200,
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Focus(
+                    focusNode: line,
+                    child: const SizedBox(height: 3000, child: Text('line')),
+                  ),
+                ),
+                GlitchLazySliver(
+                  itemCount: rows.length,
+                  gap: 0,
+                  itemExtent: 40,
+                  itemBuilder:
+                      (_, index) => Focus(
+                        focusNode: rows[index],
+                        child: SizedBox(height: 40, child: Text('row $index')),
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    line.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    for (var frame = 0; frame < 8; frame++) {
+      await tester.pump();
+    }
+    expect(rows.first.hasPrimaryFocus, isTrue);
+    expect(
+      tester
+          .getRect(find.byType(CustomScrollView))
+          .overlaps(tester.getRect(find.text('row 0'))),
+      isTrue,
+    );
+  });
+
   testWidgets('a click before the first reveal frame keeps its focus', (
     tester,
   ) async {

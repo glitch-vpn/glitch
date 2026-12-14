@@ -75,6 +75,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   /// Where each row key sits, built once for the rows this build was given.
   Map<LocalKey, int> _indexByKey = const {};
 
+  /// Where each child starts, for rows that differ in extent.
+  Float64List? _offsets;
+
   /// A pointer took the focus while a reveal was in flight. The reveal and
   /// the key's trailing refocus both leave that focus where the pointer put it.
   bool _pointerTookFocus = false;
@@ -218,30 +221,65 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
   /// Whether the rows lie between [focus] and [other], the next stop in the
   /// direction of the key or null past the end of the order, judging by where
-  /// the stops stand on the screen: no row of a block that only displays has a
-  /// focus node to place the list in the order.
+  /// the stops stand: no row of a block that only displays has a focus node to
+  /// place the list in the order.
   bool _rowsBetween(
     FocusNode focus,
     FocusNode? other, {
     required bool forward,
   }) {
-    final render = context.findRenderObject();
-    final geometry = render is RenderSliver ? render.geometry : null;
     final focusContext = focus.context;
+    if (focusContext == null) return false;
+    if (forward) {
+      return _sideOf(focus) < 0 && (other == null || _sideOf(other) >= 0);
+    }
+    final after = !_inListGroup(focusContext) || _sideOf(focus) > 0;
+    return after && (other == null || _sideOf(other) < 0);
+  }
+
+  /// Where [node] stands against the rows: -1 before them, 1 after them, 0
+  /// where it cannot be told. In the list's own scroll that is by scroll
+  /// offset, which holds for a list below the viewport too. Elsewhere the
+  /// traversal orders the screen gives both decide, and without them where
+  /// the scroll view stands on the screen.
+  int _sideOf(FocusNode node) {
+    final render = context.findRenderObject();
+    final nodeContext = node.context;
+    final nodeRender = nodeContext?.findRenderObject();
     if (render is! RenderSliver ||
         !render.attached ||
-        geometry == null ||
-        focusContext == null) {
-      return false;
+        nodeContext == null ||
+        nodeRender == null) {
+      return 0;
     }
-    final top =
-        MatrixUtils.transformPoint(render.getTransformTo(null), Offset.zero).dy;
-    final bottom = top + geometry.paintExtent;
-    bool above(FocusNode node) => node.rect.bottom <= top + 1;
-    bool below(FocusNode node) => node.rect.top >= bottom - 1;
-    if (forward) return above(focus) && (other == null || !above(other));
-    final after = !_inListGroup(focusContext) || below(focus);
-    return after && (other == null || above(other));
+    final viewport = RenderAbstractViewport.maybeOf(render);
+    if (viewport == null) return 0;
+    if (RenderAbstractViewport.maybeOf(nodeRender) == viewport) {
+      final start = render.constraints.precedingScrollExtent;
+      final end = start + (render.geometry?.scrollExtent ?? 0);
+      final nodeHeight = nodeRender is RenderBox ? nodeRender.size.height : 0;
+      final offset = viewport.getOffsetToReveal(nodeRender, 0).offset;
+      if (offset + nodeHeight <= start + 1) return -1;
+      if (offset >= end - 1) return 1;
+      return 0;
+    }
+    final mine = FocusTraversalOrder.maybeOf(context);
+    final theirs = FocusTraversalOrder.maybeOf(nodeContext);
+    if (mine != null && theirs != null) {
+      if (mine.runtimeType != theirs.runtimeType) return 0;
+      return theirs.compareTo(mine).sign;
+    }
+    if (mine != null || theirs != null) return 0;
+    final RenderObject scrollView = viewport;
+    if (scrollView is! RenderBox) return 0;
+    final area = MatrixUtils.transformRect(
+      scrollView.getTransformTo(null),
+      Offset.zero & scrollView.size,
+    );
+    final rect = node.rect;
+    if (rect.bottom <= area.top + 1) return -1;
+    if (rect.top >= area.bottom - 1) return 1;
+    return 0;
   }
 
   /// Shift+Tab on the scope's first stop, with rows after it, goes on out of
@@ -307,6 +345,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
           position: _position,
           isBuilt: _built,
           nearest: _nearest,
+          offsetOf: _offsetOfRow,
           onBuilt:
               () => _goTo(
                 cursor,
@@ -325,12 +364,24 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
         if (!keyInFlight) return;
         // Traversal of this same key runs after the handler and can land on a
         // built row. Put the focus back on the row this move asked for.
+        final landed = cursor;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || node.context == null || _pointerTookFocus) return;
-          if (key != _keysTaken) return;
+          if (!mounted || _pointerTookFocus || key != _keysTaken) return;
           final current = FocusManager.instance.primaryFocus;
           if (current == null || current == node) return;
           if (!_moveContinues(origin)) return;
+          // The traversal's own scroll can take the row out of the tree, and
+          // the move then starts over from where the view now stands.
+          if (!_built(landed)) {
+            _goTo(
+              landed,
+              backward: backward,
+              lastStop: lastStop,
+              keyInFlight: false,
+              origin: origin,
+            );
+            return;
+          }
           _focus(node, backward: backward);
         });
         return;
@@ -397,6 +448,22 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       offset: viewport.getOffsetToReveal(render, 0).offset,
       extent: render.size.height + widget.gap,
     );
+  }
+
+  /// Where the row at [index] starts in the scroll, for rows whose extents
+  /// are known, which is exact where an estimate from the rows built is not.
+  double? _offsetOfRow(int index) {
+    final render = context.findRenderObject();
+    if (render is! RenderSliver || !render.attached) return null;
+    final double start;
+    if (widget.itemExtent case final extent?) {
+      start = index * (extent + widget.gap);
+    } else if (_offsets case final offsets?) {
+      start = offsets[widget.gap != 0 ? index * 2 : index];
+    } else {
+      return null;
+    }
+    return render.constraints.precedingScrollExtent + start;
   }
 
   List<FocusNode> _sorted(FocusNode focus) {
@@ -507,6 +574,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   @override
   Widget build(BuildContext context) {
     _indexKeys();
+    _offsets = null;
     final known = widget.itemExtent != null || widget.itemExtentAt != null;
     if (!known) {
       if (widget.gap == 0) {
@@ -543,6 +611,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
               : _extentAt(separated ? childIndex ~/ 2 : childIndex)!;
       offsets[childIndex + 1] = offsets[childIndex] + extent;
     }
+    _offsets = offsets;
     return SliverPrefixExtentList(
       offsets: offsets,
       delegate: SliverChildBuilderDelegate(
