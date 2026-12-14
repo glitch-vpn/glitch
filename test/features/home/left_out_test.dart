@@ -24,6 +24,8 @@ import 'package:glitch/features/home/presentation/provider_list_area.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/core/layout/tv_layout.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/features/home/presentation/tv/tv_server_list.dart'
+    show TvAutoRow;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -63,7 +65,10 @@ List<ProviderWithServers> _pool({int hysteriaServers = 2}) => [
 
 /// Favourites pooling two providers, with [hysteriaCount] of their servers
 /// left out of Auto by an engine that carries only the xray links.
-List<ProviderWithServers> _starredWithLeftOut(int hysteriaCount) => [
+List<ProviderWithServers> _starredWithLeftOut(
+  int hysteriaCount, {
+  int regularCount = 0,
+}) => [
   ProviderWithServers(
     provider: manualProvider,
     servers: [savedServer(1, 'Alpha', providerId: 1, favourite: true)],
@@ -72,6 +77,8 @@ List<ProviderWithServers> _starredWithLeftOut(int hysteriaCount) => [
     provider: subscriptionProvider(2, 'Remote'),
     servers: [
       savedServer(2, 'Beta', providerId: 2, favourite: true),
+      for (var index = 0; index < regularCount; index++)
+        savedServer(1000 + index, 'Reg$index', providerId: 2, favourite: true),
       for (var index = 0; index < hysteriaCount; index++)
         hysteriaServer(
           10 + index,
@@ -81,6 +88,16 @@ List<ProviderWithServers> _starredWithLeftOut(int hysteriaCount) => [
     ],
   ),
 ];
+
+ScrollPosition _listPosition(WidgetTester tester) =>
+    tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(CountryServerList),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
 
 LinkVerdicts _verdictsFor(List<ProviderWithServers> groups) =>
     stubLinkVerdicts([
@@ -514,15 +531,7 @@ void main() {
         expect(tester.takeException(), isNull);
         final list = tester.getRect(find.byType(CountryServerList));
         expect(list.height, greaterThan(100));
-        final position =
-            tester
-                .state<ScrollableState>(
-                  find.descendant(
-                    of: find.byType(CountryServerList),
-                    matching: find.byType(Scrollable),
-                  ),
-                )
-                .position;
+        final position = _listPosition(tester);
         expect(position.pixels, 0);
 
         var pages = 0;
@@ -573,18 +582,40 @@ void main() {
           expect(rect.top, greaterThanOrEqualTo(list.top + room - 0.5));
           expect(rect.bottom, lessThanOrEqualTo(list.bottom - room + 0.5));
         }
-        final position =
-            tester
-                .state<ScrollableState>(
-                  find.descendant(
-                    of: find.byType(CountryServerList),
-                    matching: find.byType(Scrollable),
-                  ),
-                )
-                .position;
+        final position = _listPosition(tester);
         expect(position.pixels, greaterThan(LeftOutLine.height * 6));
       },
     );
+
+    testWidgets('on the television closing the section brings its line back', (
+      tester,
+    ) async {
+      await pumpHomeOver(
+        tester,
+        groups: _starredWithLeftOut(400, regularCount: 60),
+        selection: const SelectedBalancer(GroupKey.favourites),
+      );
+      await downTo(tester, const TvSpot(TvZone.leftOut).toString());
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+      final position = _listPosition(tester);
+      for (var page = 0; page < 4; page++) {
+        await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+        await settleTv(tester);
+      }
+      expect(position.pixels, greaterThan(LeftOutLine.height * 4));
+
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+      await settleTv(tester);
+
+      expect(focusedSpot(), const TvSpot(TvZone.leftOut).toString());
+      expect(position.pixels, lessThan(LeftOutLine.height));
+      expect(find.byType(LeftOutLine), findsOneWidget);
+
+      await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+      await settleTv(tester);
+      expect(focusedSpot(), TvAutoRow.spot.toString());
+      expect(position.pixels, lessThan(LeftOutLine.height));
+    });
 
     group('under the Automatic chip of Favourites', () {
       List<ProviderWithServers> starred() => [
