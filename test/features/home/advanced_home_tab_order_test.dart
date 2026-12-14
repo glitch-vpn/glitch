@@ -115,7 +115,7 @@ void main() {
 
     final body = find.descendant(
       of: find.byType(ServersTable),
-      matching: find.byType(SingleChildScrollView),
+      matching: find.byType(CustomScrollView),
     );
     for (final offset in [0.0, 400.0, 100000.0]) {
       final position =
