@@ -10,10 +10,8 @@ import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/data/db/tables.dart' show GeoTagKind;
-import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
-import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/presentation/geo_settings_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -39,8 +37,8 @@ class _RecordingGeoSettings extends GeoSettingsController {
   final List<GeoTagKind>? refreshes;
 
   @override
-  Future<Result<void, GeoRefreshFailure>> refresh(GeoTagKind kind) async {
-    refreshes?.add(kind);
+  Future<Result<void, KillSwitchHolding>> refresh(GeoTagKind kind) async {
+    if (refreshes != null) return const Err(KillSwitchHolding());
     return const Ok(null);
   }
 
@@ -95,10 +93,6 @@ void main() {
         geoSettingsControllerProvider.overrideWith2(
           (_) => _RecordingGeoSettings(written, blockedRefreshes),
         ),
-        if (blockedRefreshes != null)
-          windowsKillSwitchProvider.overrideWithValue(
-            const WindowsKillSwitchState(on: true, reported: true),
-          ),
       ],
       // Riverpod reschedules the async controller's rebuild on a ticker, and
       // the focused field's caret blinks for ever.

@@ -13,9 +13,9 @@ import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/check_addresses.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/diagnostics/application/report_files.dart';
 import 'package:glitch/features/diagnostics/presentation/diagnostics_panel.dart';
-import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 
@@ -45,7 +45,10 @@ void main() {
       late BuildContext host;
       var starts = 0;
 
-      Future<void> open(WidgetTester tester, {bool trafficHeld = false}) async {
+      Future<void> open(
+        WidgetTester tester, {
+        bool killSwitchOn = false,
+      }) async {
         files = FakeReportFiles();
         starts = 0;
         final pumped = await pumpPanelHost(
@@ -61,7 +64,7 @@ void main() {
               (ref) async => const CoreVersions(core: '1.8.0'),
             ),
             reportFilesProvider.overrideWithValue(files),
-            if (trafficHeld)
+            if (killSwitchOn)
               windowsKillSwitchProvider.overrideWithValue(
                 const WindowsKillSwitchState(on: true, reported: true),
               ),
@@ -101,7 +104,7 @@ void main() {
         testWidgets(
           'a held kill switch warns without starting diagnostics',
           (tester) async {
-            await open(tester, trafficHeld: true);
+            await open(tester, killSwitchOn: true);
             await startRun(tester);
             expect(starts, 0);
             expect(

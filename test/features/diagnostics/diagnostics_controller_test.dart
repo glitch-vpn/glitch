@@ -4,10 +4,14 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/diagnostics/application/diagnostics_controller.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 
@@ -17,14 +21,19 @@ import '../../support/fake_diagnostics_run.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/provider_container.dart';
+import '../../support/results.dart';
 
 void main() {
   late AppDatabase db;
   late FakeDiagnosticsRun run;
+  var started = 0;
   late ProviderContainer container;
   late ProviderSubscription<DiagnosticsState> wizard;
 
-  setUp(() => db = AppDatabase.inMemory());
+  setUp(() {
+    db = AppDatabase.inMemory();
+    started = 0;
+  });
   tearDown(() => db.close());
 
   /// The container with a fake run behind the starter, and the wizard listened
@@ -32,6 +41,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     List<String> checkAddresses = const ['https://example.com/ping'],
+    List<Override> extra = const [],
   }) async {
     container = makeContainer(
       db,
@@ -51,12 +61,17 @@ void main() {
           initial:
               (provider) =>
                   sampleRun(count: provider.servers.length, checked: 0),
-          onStarted: (started) => run = started,
+          onStarted: (startedRun) {
+            run = startedRun;
+            started++;
+          },
         ),
+        ...extra,
       ],
     );
     container.listen(preferencesProvider, (_, _) {});
     container.listen(coreVersionsProvider, (_, _) {});
+    container.listen(windowsKillSwitchHoldsProvider, (_, _) {});
     await tester.pump();
     wizard = container.listen(diagnosticsControllerProvider, (_, _) {});
   }
@@ -184,5 +199,33 @@ void main() {
     await tester.idle();
 
     expect(run.stops, 1);
+  });
+
+  testWidgets('a held kill switch returns the hold and starts nothing', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      await open(
+        tester,
+        extra: [
+          windowsKillSwitchProvider.overrideWithValue(
+            const WindowsKillSwitchState(on: true, reported: true),
+          ),
+        ],
+      );
+      await tester.pump();
+      await tester.idle();
+
+      final outcome = await controller().run(
+        groupOf(manualProvider, 3),
+        providerName: 'Example Provider',
+      );
+
+      expect(failureOf(outcome), isA<KillSwitchHolding>());
+      expect(started, 0);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }

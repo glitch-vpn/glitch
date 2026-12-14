@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
@@ -17,7 +18,9 @@ import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 
 import '../../support/provider_container.dart';
@@ -266,7 +269,7 @@ void main() {
       gate.complete();
       final outcome = await pending;
 
-      expect(outcome, isA<Ok<void, GeoRefreshFailure>>());
+      expect(outcome, isA<Ok<void, KillSwitchHolding>>());
       final settled = container.read(args).value!;
       expect(settled.geoip.download, isNull);
       expect(settled.geoip.fetchedAt!.isAtSameMomentAs(landed), isTrue);
@@ -461,7 +464,7 @@ void main() {
           .read(args.notifier)
           .refresh(GeoTagKind.ip);
 
-      expect(outcome, isA<Ok<void, GeoRefreshFailure>>());
+      expect(outcome, isA<Ok<void, KillSwitchHolding>>());
       expect(pipeline.calls, 0);
       expect(container.read(args).value!.geoip.download!.received, 3);
     });
@@ -532,7 +535,11 @@ void main() {
           .read(args.notifier)
           .refresh(GeoTagKind.ip);
 
-      expect((outcome as Err).failure, isA<GeoRefreshTooLarge>());
+      expect(outcome, isA<Ok<void, KillSwitchHolding>>());
+      expect(
+        container.read(args).value!.geoip.failure,
+        isA<GeoRefreshTooLarge>(),
+      );
       expect(container.read(args).value!.geoip.download, isNull);
     },
   );
@@ -579,5 +586,34 @@ void main() {
         await (db.select(db.ruleGroups)
           ..where((g) => g.providerId.isNull())).getSingle();
     expect(group.geoipUrl, isNull);
+  });
+
+  test('a held kill switch refreshes nothing', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    const url = 'https://example.com/geoip.dat';
+    await recordFetch(url, DateTime.utc(2026));
+    final pipeline = _FakePipeline(const Ok(GeoNotModified(1)));
+    final container = makeContainer(
+      db,
+      overrides: [
+        geoPipelineProvider.overrideWithValue(pipeline),
+        windowsKillSwitchProvider.overrideWithValue(
+          const WindowsKillSwitchState(on: true, reported: true),
+        ),
+      ],
+    );
+    final args = geoSettingsControllerProvider(
+      groupId: 1,
+      geoipUrl: url,
+      geositeUrl: null,
+    );
+    container.listen(args, (_, _) {});
+    await container.read(args.future);
+
+    final outcome = await container.read(args.notifier).refresh(GeoTagKind.ip);
+
+    expect(failureOf(outcome), isA<KillSwitchHolding>());
+    expect(pipeline.calls, 0);
   });
 }
