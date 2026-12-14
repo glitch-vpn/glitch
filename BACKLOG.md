@@ -172,6 +172,7 @@ Streams:
 
 ## Done
 
+- [B-0714](backlog/B-0714-installer-lacks-vc-runtime.md) `release` `platform` On a clean Windows the installed app does not start: the installer brings no VC++ runtime
 - [B-0704](backlog/B-0704-auto-pools-fifty-best.md) `data` `vpn` Auto hands the core the 50 servers with the best ping
 - [B-0706](backlog/B-0706-rule-groups-and-geo-cost-what-changed.md) `data` Rule groups and geo files cost what changed on each write
 - [B-0705](backlog/B-0705-sharing-records-off-ui-isolate.md) `vpn` `app-ui` Sharing the Logs, the Inspector or a diagnostics report does not hold up the interface
