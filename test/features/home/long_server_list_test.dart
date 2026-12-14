@@ -27,6 +27,7 @@ import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/panel_host.dart';
 
 const _count = 4000;
@@ -682,27 +683,16 @@ Future<void> _search(WidgetTester tester) async {
   expect(find.text('n0000'), findsOneWidget);
 }
 
-/// The rows a viewport can have built: the visible box, the cache on both
-/// sides of it, and a few rows of slack for a head or a partial row.
 void _expectInView(WidgetTester tester) {
-  final tiles = find.byType(ServerChoiceTile);
-  final count = tiles.evaluate().length;
-  expect(count, greaterThan(0));
-  final element = tester.element(tiles.first);
-  final viewport = element.findAncestorRenderObjectOfType<RenderViewportBase>();
-  expect(viewport, isNotNull);
-  final height = viewport!.size.height;
-  expect(height.isFinite, isTrue);
-  final tile = tester.renderObject<RenderBox>(tiles.first);
-  final stride =
-      tile.size.height + tester.element(tiles.first).tokens.metrics.listGap;
-  expect(stride, greaterThan(0));
-  final cacheExtent = RenderAbstractViewport.defaultCacheExtent;
-  // A head, a separator and a row that is only partly in the cache.
-  const rowsOfSlack = 6;
-  final bound = ((height + cacheExtent * 2) / stride).ceil() + rowsOfSlack;
-  expect(bound, lessThan(_count ~/ 10));
-  expect(count, lessThan(bound));
+  expectRowsFitTheViewport(
+    tester,
+    rows: find.byType(ServerChoiceTile),
+    total: _count,
+    strideOf:
+        (row) =>
+            (row.renderObject! as RenderBox).size.height +
+            row.tokens.metrics.listGap,
+  );
 }
 
 Set<String> _builtNames(WidgetTester tester) => {
@@ -711,28 +701,17 @@ Set<String> _builtNames(WidgetTester tester) => {
 };
 
 ScrollPosition _position(WidgetTester tester) =>
-    Scrollable.of(tester.element(find.byType(ServerChoiceTile).first)).position;
+    scrollPositionOf(tester, find.byType(ServerChoiceTile));
 
-Future<void> _scrollToEnd(WidgetTester tester) async {
-  final position = _position(tester);
-  for (
-    var step = 0;
-    step < 30 && find.text('n3999').evaluate().isEmpty;
-    step++
-  ) {
-    position.jumpTo(position.maxScrollExtent);
-    await tester.pump();
-  }
-}
+Future<void> _scrollToEnd(WidgetTester tester) =>
+    jumpUntilVisible(tester, _position(tester), 'n3999');
 
 Future<void> _retreatAndReach(WidgetTester tester, String name) async {
   final element = tester.element(find.byType(ServerChoiceTile).first);
   final viewport =
       element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
   final position = _position(tester);
-  // Past the cache on both sides of the viewport, so the last row is not built.
-  final retreat =
-      viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
+  final retreat = cacheSpan(viewport);
   position.jumpTo(
     (position.maxScrollExtent - retreat).clamp(0.0, position.maxScrollExtent),
   );
@@ -747,30 +726,8 @@ Future<void> _retreatAndReach(WidgetTester tester, String name) async {
   expect(focused, name);
 }
 
-Future<void> _focusTile(WidgetTester tester, Finder tile) async {
-  final element = tester.element(tile);
-  final scope = Focus.maybeOf(element, scopeOk: true)?.nearestScope;
-  expect(scope, isNotNull);
-  FocusNode? node;
-  var top = double.infinity;
-  for (final candidate in scope!.traversalDescendants) {
-    final context = candidate.context;
-    if (context == null ||
-        !candidate.canRequestFocus ||
-        candidate.skipTraversal) {
-      continue;
-    }
-    if (!_contains(element, context)) continue;
-    final dy = candidate.rect.top;
-    if (dy < top) {
-      top = dy;
-      node = candidate;
-    }
-  }
-  expect(node, isNotNull);
-  node!.requestFocus();
-  await tester.pump();
-}
+Future<void> _focusTile(WidgetTester tester, Finder tile) =>
+    focusInside(tester, tile);
 
 Future<String?> _arrowDown(WidgetTester tester) async {
   final before = _focusedName();
@@ -845,25 +802,14 @@ bool _focusInside(WidgetTester tester, Finder finder) {
   return found;
 }
 
-Future<void> _shiftTab(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.pump();
-}
+Future<void> _shiftTab(WidgetTester tester) => shiftTab(tester);
 
 Future<void> _jumpUntil(
   WidgetTester tester,
   String name, {
   required bool toEnd,
 }) async {
-  final position = _position(tester);
-  for (var step = 0; step < 30 && find.text(name).evaluate().isEmpty; step++) {
-    position.jumpTo(
-      toEnd ? position.maxScrollExtent : position.minScrollExtent,
-    );
-    await tester.pump();
-  }
+  await jumpUntilVisible(tester, _position(tester), name, toEnd: toEnd);
   expect(find.text(name), findsOneWidget);
 }
 
@@ -872,22 +818,9 @@ Future<void> _retreat(WidgetTester tester) async {
   final viewport =
       element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
   final position = _position(tester);
-  final retreat =
-      viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
+  final retreat = cacheSpan(viewport);
   position.jumpTo(
     (position.maxScrollExtent - retreat).clamp(0.0, position.maxScrollExtent),
   );
   await tester.pump();
-}
-
-bool _contains(BuildContext ancestor, BuildContext descendant) {
-  var found = false;
-  descendant.visitAncestorElements((element) {
-    if (element == ancestor) {
-      found = true;
-      return false;
-    }
-    return true;
-  });
-  return found;
 }

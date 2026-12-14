@@ -19,6 +19,7 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/features/settings/presentation/server_pick_body.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/panel_host.dart';
 
 const _count = 4000;
@@ -174,23 +175,15 @@ void main() {
 }
 
 void _expectInView(WidgetTester tester) {
-  final rows = find.byType(ServerChoiceRow);
-  final count = rows.evaluate().length;
-  expect(count, greaterThan(0));
-  final element = tester.element(rows.first);
-  final viewport = element.findAncestorRenderObjectOfType<RenderViewportBase>();
-  expect(viewport, isNotNull);
-  final height = viewport!.size.height;
-  expect(height.isFinite, isTrue);
-  final tile = tester.renderObject<RenderBox>(rows.first);
-  final stride =
-      tile.size.height + tester.element(rows.first).tokens.metrics.listGap;
-  expect(stride, greaterThan(0));
-  const cacheExtent = RenderAbstractViewport.defaultCacheExtent;
-  const rowsOfSlack = 6;
-  final bound = ((height + cacheExtent * 2) / stride).ceil() + rowsOfSlack;
-  expect(bound, lessThan(_count ~/ 10));
-  expect(count, lessThan(bound));
+  expectRowsFitTheViewport(
+    tester,
+    rows: find.byType(ServerChoiceRow),
+    total: _count,
+    strideOf:
+        (row) =>
+            (row.renderObject! as RenderBox).size.height +
+            row.tokens.metrics.listGap,
+  );
 }
 
 Set<String> _builtNames(WidgetTester tester) => {
@@ -199,27 +192,17 @@ Set<String> _builtNames(WidgetTester tester) => {
 };
 
 ScrollPosition _position(WidgetTester tester) =>
-    Scrollable.of(tester.element(find.byType(ServerChoiceRow).first)).position;
+    scrollPositionOf(tester, find.byType(ServerChoiceRow));
 
-Future<void> _scrollToEnd(WidgetTester tester) async {
-  final position = _position(tester);
-  for (
-    var step = 0;
-    step < 30 && find.text('s3999').evaluate().isEmpty;
-    step++
-  ) {
-    position.jumpTo(position.maxScrollExtent);
-    await tester.pump();
-  }
-}
+Future<void> _scrollToEnd(WidgetTester tester) =>
+    jumpUntilVisible(tester, _position(tester), 's3999');
 
 Future<void> _retreatAndReach(WidgetTester tester, String name) async {
   final element = tester.element(find.byType(ServerChoiceRow).first);
   final viewport =
       element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
   final position = _position(tester);
-  final retreat =
-      viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
+  final retreat = cacheSpan(viewport);
   position.jumpTo(
     (position.maxScrollExtent - retreat).clamp(0.0, position.maxScrollExtent),
   );
@@ -234,30 +217,8 @@ Future<void> _retreatAndReach(WidgetTester tester, String name) async {
   expect(focused, name);
 }
 
-Future<void> _focusRow(WidgetTester tester, Finder target) async {
-  final element = tester.element(target);
-  final scope = Focus.maybeOf(element, scopeOk: true)?.nearestScope;
-  expect(scope, isNotNull);
-  FocusNode? node;
-  var top = double.infinity;
-  for (final candidate in scope!.traversalDescendants) {
-    final context = candidate.context;
-    if (context == null ||
-        !candidate.canRequestFocus ||
-        candidate.skipTraversal) {
-      continue;
-    }
-    if (!_contains(element, context)) continue;
-    final dy = candidate.rect.top;
-    if (dy < top) {
-      top = dy;
-      node = candidate;
-    }
-  }
-  expect(node, isNotNull);
-  node!.requestFocus();
-  await tester.pump();
-}
+Future<void> _focusRow(WidgetTester tester, Finder target) =>
+    focusInside(tester, target);
 
 Future<String?> _arrowDown(WidgetTester tester) async {
   final before = _focusedName();
@@ -290,22 +251,4 @@ Finder get _drawerClose => find.descendant(
   matching: find.bySemanticsLabel('Close'),
 );
 
-Future<void> _shiftTab(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.pump();
-}
-
-bool _contains(BuildContext ancestor, BuildContext descendant) {
-  if (ancestor == descendant) return true;
-  var found = false;
-  descendant.visitAncestorElements((element) {
-    if (element == ancestor) {
-      found = true;
-      return false;
-    }
-    return true;
-  });
-  return found;
-}
+Future<void> _shiftTab(WidgetTester tester) => shiftTab(tester);

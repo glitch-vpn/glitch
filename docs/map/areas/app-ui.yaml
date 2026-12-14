@@ -147,6 +147,7 @@ areas:
       - test/golden/screens_golden_test.dart
       - test/features/home/server_selection_panel_test.dart
       - test/features/home/long_server_list_test.dart
+      - test/support/lazy_list_rows.dart
       - test/features/home/servers_table_favourites_test.dart
       - test/features/home/server_choice_favourites_test.dart
       - test/support/favourites_harness.dart
@@ -254,6 +255,7 @@ areas:
       - test/features/settings/rule_form_sheet_test.dart
       - test/features/settings/rule_form_process_step_test.dart
       - test/features/settings/long_server_pick_test.dart
+      - test/support/lazy_list_rows.dart
       - test/features/settings/rule_drawer_test.dart
       - test/features/settings/rule_type_choices_test.dart
       - test/features/settings/route_rules_test.dart
