@@ -2,11 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/country_names.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../data/db/app_database.dart';
 
 /// A provider's servers of one country, by best ping like the list is.
@@ -128,6 +131,18 @@ class CountryHead extends StatelessWidget {
   const CountryHead({required this.country, this.background, super.key});
 
   final CountryServers country;
+
+  /// The height a head takes at the context's text scale: the taller of its
+  /// two lines and the room under them. A list that knows it need not build
+  /// the heads between a jump and its target.
+  static double heightIn(BuildContext context) {
+    final tokens = context.tokens;
+    final line = math.max(
+      lineHeightOf(context, tokens.typography.overline),
+      lineHeightOf(context, tokens.typography.codeS),
+    );
+    return line + TvLayout.rowGap * tokens.metrics.scale;
+  }
 
   /// The ground the head stands on: the page's `bg`, or a sheet's own fill.
   final Color? background;
