@@ -74,39 +74,38 @@ class RouteToFlow {
 
     switch (step.value) {
       case _Home():
-        return GlitchPanelContent(
+        return GlitchPanelContent.slivers(
           title: t.title,
           bodyKey: 'home',
           focusesField: false,
           onBack: onBack,
-          body: _RouteHome(
-            mode: mode,
-            hops: hops,
-            step: step,
-            onChosen: onChosen,
-          ),
+          slivers: [
+            _RouteHome(mode: mode, hops: hops, step: step, onChosen: onChosen),
+          ],
           footer:
               mode.value == RuleTargetKind.chain
                   ? _ChainDone(hops: hops, onDone: onChosen)
                   : null,
         );
       case _Providers(:final hop):
-        return GlitchPanelContent(
+        return GlitchPanelContent.slivers(
           title: panelContext.t.serverSelection.chooseProvider,
           bodyKey: 'providers:$hop',
           focusesField: false,
           onBack: () => step.value = const _Home(),
-          body: ProviderPickBody(
-            current: null,
-            allowsAllProviders: false,
-            allowsProviderAuto: hop == null,
-            onPicked: (selection) {
-              if (selection is SelectedServer) {
-                _picked(selection, hop, hops, step, onChosen, panelContext);
-              }
-            },
-            onOpen: (provider) => step.value = _Servers(provider.id, hop),
-          ),
+          slivers: [
+            ProviderPickBody(
+              current: null,
+              allowsAllProviders: false,
+              allowsProviderAuto: hop == null,
+              onPicked: (selection) {
+                if (selection is SelectedServer) {
+                  _picked(selection, hop, hops, step, onChosen, panelContext);
+                }
+              },
+              onOpen: (provider) => step.value = _Servers(provider.id, hop),
+            ),
+          ],
         );
       case _Servers(:final providerId, :final hop):
         final providers =
@@ -118,7 +117,7 @@ class RouteToFlow {
             providers
                 .where((entry) => entry.provider.id == providerId)
                 .firstOrNull;
-        return GlitchPanelContent(
+        return GlitchPanelContent.slivers(
           title:
               provider == null
                   ? panelContext.t.serverSelection.chooseProvider
@@ -126,14 +125,22 @@ class RouteToFlow {
           bodyKey: 'servers:$providerId:$hop',
           focusesField: false,
           onBack: () => step.value = _Providers(hop),
-          body: ServerPickBody(
-            providerId: providerId,
-            current: null,
-            allowsProviderAuto: hop == null,
-            onPicked:
-                (selection) =>
-                    _picked(selection, hop, hops, step, onChosen, panelContext),
-          ),
+          slivers: [
+            ServerPickBody(
+              providerId: providerId,
+              current: null,
+              allowsProviderAuto: hop == null,
+              onPicked:
+                  (selection) => _picked(
+                    selection,
+                    hop,
+                    hops,
+                    step,
+                    onChosen,
+                    panelContext,
+                  ),
+            ),
+          ],
         );
     }
   }
@@ -229,32 +236,44 @@ class _RouteHome extends ConsumerWidget {
     final tokens = context.tokens;
     final t = context.t.settings.routing.route;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
-      children: [
-        GlitchSegmented<RuleTargetKind>(
-          selected: mode.value,
-          onSelected: (kind) => mode.value = kind,
-          options: [
-            GlitchSegment(value: RuleTargetKind.server, label: t.server),
-            GlitchSegment(value: RuleTargetKind.chain, label: t.chain),
-          ],
-        ),
-        if (mode.value == RuleTargetKind.chain)
-          _ChainEditor(
-            hops: hops,
-            onPick: (index) => step.value = _Providers(index),
-          )
-        else
-          ProviderPickBody(
-            current: null,
-            allowsAllProviders: false,
-            onPicked:
-                (selection) =>
-                    _picked(selection, null, hops, step, onChosen, context),
-            onOpen: (provider) => step.value = _Servers(provider.id, null),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: GlitchSegmented<RuleTargetKind>(
+            selected: mode.value,
+            onSelected: (kind) => mode.value = kind,
+            options: [
+              GlitchSegment(value: RuleTargetKind.server, label: t.server),
+              GlitchSegment(value: RuleTargetKind.chain, label: t.chain),
+            ],
           ),
+        ),
+        SliverPadding(
+          padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+          sliver:
+              mode.value == RuleTargetKind.chain
+                  ? SliverToBoxAdapter(
+                    child: _ChainEditor(
+                      hops: hops,
+                      onPick: (index) => step.value = _Providers(index),
+                    ),
+                  )
+                  : ProviderPickBody(
+                    current: null,
+                    allowsAllProviders: false,
+                    onPicked:
+                        (selection) => _picked(
+                          selection,
+                          null,
+                          hops,
+                          step,
+                          onChosen,
+                          context,
+                        ),
+                    onOpen:
+                        (provider) => step.value = _Servers(provider.id, null),
+                  ),
+        ),
       ],
     );
   }

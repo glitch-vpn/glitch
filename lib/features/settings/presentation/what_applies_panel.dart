@@ -57,34 +57,38 @@ Future<void> showWhatApplies(BuildContext context) {
             ),
           );
         case _Providers():
-          return GlitchPanelContent(
+          return GlitchPanelContent.slivers(
             title: panelContext.t.serverSelection.chooseProvider,
             bodyKey: 'providers',
             focusesField: false,
             onBack: () => step.value = const _Preview(),
-            body: ProviderPickBody(
-              current: pick.value,
-              onPicked: (selection) {
-                pick.value = selection;
-                step.value = const _Preview();
-              },
-              onOpen: (provider) => step.value = _Servers(provider.id),
-            ),
+            slivers: [
+              ProviderPickBody(
+                current: pick.value,
+                onPicked: (selection) {
+                  pick.value = selection;
+                  step.value = const _Preview();
+                },
+                onOpen: (provider) => step.value = _Servers(provider.id),
+              ),
+            ],
           );
         case _Servers(:final providerId):
-          return GlitchPanelContent(
+          return GlitchPanelContent.slivers(
             title: panelContext.t.serverSelection.chooseProvider,
             bodyKey: 'servers:$providerId',
             focusesField: false,
             onBack: () => step.value = const _Providers(),
-            body: ServerPickBody(
-              providerId: providerId,
-              current: pick.value,
-              onPicked: (selection) {
-                pick.value = selection;
-                step.value = const _Preview();
-              },
-            ),
+            slivers: [
+              ServerPickBody(
+                providerId: providerId,
+                current: pick.value,
+                onPicked: (selection) {
+                  pick.value = selection;
+                  step.value = const _Preview();
+                },
+              ),
+            ],
           );
       }
     },

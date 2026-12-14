@@ -8,10 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/server_choice.dart';
@@ -49,66 +51,111 @@ class ProviderPickBody extends ConsumerStatefulWidget {
 
 class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
   String _query = '';
+  List<ProviderWithServers>? _cachedProviders;
+  List<SavedServer> _sortedServers = const [];
+  int? _bestPing;
+  String? _cachedQuery;
+  List<SavedServer> _matches = const [];
+
+  void _syncServers(List<ProviderWithServers> providers) {
+    if (identical(providers, _cachedProviders)) return;
+    _cachedProviders = providers;
+    _sortedServers = serversByPing([
+      for (final entry in providers) ...entry.servers,
+    ]);
+    _bestPing = bestPingOf(_sortedServers);
+    _cachedQuery = null;
+    _matches = const [];
+  }
+
+  List<SavedServer> _matchingServers(List<String> words) {
+    if (_query != _cachedQuery) {
+      _cachedQuery = _query;
+      _matches = [
+        for (final server in _sortedServers)
+          if (serverMatchesQuery(server, words)) server,
+      ];
+    }
+    return _matches;
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final t = context.t;
     final providers = ref.watch(configGroupsProvider).value;
-    if (providers == null) return const Center(child: GlitchLoader());
+    if (providers == null) {
+      return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
+    }
 
-    final servers = [for (final entry in providers) ...entry.servers];
+    _syncServers(providers);
     final current = widget.current;
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
+    final matches = searching ? _matchingServers(words) : const <SavedServer>[];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
-      children: [
-        GlitchSearchField(
-          placeholder: t.serverSelection.search.all,
-          onChanged: (query) => setState(() => _query = query),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: GlitchSearchField(
+            placeholder: t.serverSelection.search.all,
+            onChanged: (query) => setState(() => _query = query),
+          ),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: tokens.metrics.listGap,
-          children: [
-            if (searching)
-              for (final server in serversByPing([
-                for (final server in servers)
-                  if (serverMatchesQuery(server, words)) server,
-              ]))
-                serverPickRow(server, current, widget.onPicked)
-            else ...[
-              if (widget.allowsAllProviders && servers.length > 1)
-                AutoChoiceRow(
-                  title: t.serverSelection.auto.title,
-                  pingMilliseconds: bestPingOf(servers),
-                  leadWidth: ChoiceRow.trailingSlot,
-                  selected: current is SelectedAllProviders,
-                  onTap: () => widget.onPicked(const SelectedAllProviders()),
-                ),
-              for (final entry in providers)
-                ProviderChoiceRow(
-                  name: providerDisplayName(t, entry.provider),
-                  fact: t.serverSelection.serverCount(n: entry.servers.length),
-                  pingMilliseconds: bestPingOf(entry.servers),
-                  menuItems: const [],
-                  selected: switch (current) {
-                    SelectedBalancer(
-                      group: ProviderGroupKey(:final providerId),
-                    ) =>
-                      providerId == entry.provider.id,
-                    SelectedServer(:final serverId) => entry.servers.any(
-                      (server) => server.id == serverId,
+        SliverPadding(
+          padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+          sliver:
+              searching
+                  ? GlitchLazySliver(
+                    itemCount: matches.length,
+                    gap: tokens.metrics.listGap,
+                    itemKey: (index) => ValueKey(matches[index].id),
+                    itemBuilder:
+                        (context, index) => serverPickRow(
+                          matches[index],
+                          current,
+                          widget.onPicked,
+                        ),
+                  )
+                  : SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: tokens.metrics.listGap,
+                      children: [
+                        if (widget.allowsAllProviders &&
+                            _sortedServers.length > 1)
+                          AutoChoiceRow(
+                            title: t.serverSelection.auto.title,
+                            pingMilliseconds: _bestPing,
+                            leadWidth: ChoiceRow.trailingSlot,
+                            selected: current is SelectedAllProviders,
+                            onTap:
+                                () => widget.onPicked(
+                                  const SelectedAllProviders(),
+                                ),
+                          ),
+                        for (final entry in providers)
+                          ProviderChoiceRow(
+                            name: providerDisplayName(t, entry.provider),
+                            fact: t.serverSelection.serverCount(
+                              n: entry.servers.length,
+                            ),
+                            pingMilliseconds: bestPingOf(entry.servers),
+                            menuItems: const [],
+                            selected: switch (current) {
+                              SelectedBalancer(
+                                group: ProviderGroupKey(:final providerId),
+                              ) =>
+                                providerId == entry.provider.id,
+                              SelectedServer(:final serverId) => entry.servers
+                                  .any((server) => server.id == serverId),
+                              _ => false,
+                            },
+                            onOpen: () => widget.onOpen(entry.provider),
+                          ),
+                      ],
                     ),
-                    _ => false,
-                  },
-                  onOpen: () => widget.onOpen(entry.provider),
-                ),
-            ],
-          ],
+                  ),
         ),
       ],
     );
@@ -121,6 +168,7 @@ Widget serverPickRow(
   ServerSelection? current,
   ValueChanged<ServerSelection> onPicked,
 ) => ServerChoiceRow(
+  key: ValueKey(server.id),
   name: serverDisplayName(server),
   protocol: server.protocol,
   rawLink: server.rawLink,
@@ -154,6 +202,33 @@ class ServerPickBody extends ConsumerStatefulWidget {
 
 class ServerPickBodyState extends ConsumerState<ServerPickBody> {
   String _query = '';
+  List<SavedServer>? _cachedServers;
+  List<SavedServer> _sortedServers = const [];
+  int? _bestPing;
+  String? _cachedQuery;
+  List<SavedServer> _visible = const [];
+
+  void _syncServers(List<SavedServer> servers) {
+    if (identical(servers, _cachedServers)) return;
+    _cachedServers = servers;
+    _sortedServers = serversByPing(servers);
+    _bestPing = bestPingOf(_sortedServers);
+    _cachedQuery = null;
+  }
+
+  List<SavedServer> _visibleServers(List<String> words) {
+    if (_query != _cachedQuery) {
+      _cachedQuery = _query;
+      _visible =
+          words.isEmpty
+              ? _sortedServers
+              : [
+                for (final server in _sortedServers)
+                  if (serverMatchesQuery(server, words)) server,
+              ];
+    }
+    return _visible;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -164,45 +239,63 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
         providers
             ?.where((entry) => entry.provider.id == widget.providerId)
             .firstOrNull;
-    if (entry == null) return const Center(child: GlitchLoader());
+    if (entry == null) {
+      return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
+    }
 
+    _syncServers(entry.servers);
     final name = providerDisplayName(t, entry.provider);
     final current = widget.current;
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
+    final visible = _visibleServers(words);
+    final showAuto =
+        widget.allowsProviderAuto && !searching && entry.servers.length > 1;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
-      children: [
-        GlitchSearchField(
-          placeholder: t.serverSelection.search.inProvider(provider: name),
-          onChanged: (query) => setState(() => _query = query),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: GlitchSearchField(
+            placeholder: t.serverSelection.search.inProvider(provider: name),
+            onChanged: (query) => setState(() => _query = query),
+          ),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: tokens.metrics.listGap,
-          children: [
-            if (widget.allowsProviderAuto &&
-                !searching &&
-                entry.servers.length > 1)
-              AutoChoiceRow(
-                title: t.serverSelection.auto.title,
-                pingMilliseconds: bestPingOf(entry.servers),
-                selected:
-                    current is SelectedBalancer &&
-                    current.group == ProviderGroupKey(entry.provider.id),
-                onTap:
-                    () => widget.onPicked(
-                      SelectedBalancer.ofProvider(entry.provider.id),
-                    ),
+        SliverPadding(
+          padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              if (showAuto)
+                SliverToBoxAdapter(
+                  child: AutoChoiceRow(
+                    title: t.serverSelection.auto.title,
+                    pingMilliseconds: _bestPing,
+                    selected:
+                        current is SelectedBalancer &&
+                        current.group == ProviderGroupKey(entry.provider.id),
+                    onTap:
+                        () => widget.onPicked(
+                          SelectedBalancer.ofProvider(entry.provider.id),
+                        ),
+                  ),
+                ),
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  top: showAuto ? tokens.metrics.listGap : 0,
+                ),
+                sliver: GlitchLazySliver(
+                  itemCount: visible.length,
+                  gap: tokens.metrics.listGap,
+                  itemKey: (index) => ValueKey(visible[index].id),
+                  itemBuilder:
+                      (context, index) => serverPickRow(
+                        visible[index],
+                        current,
+                        widget.onPicked,
+                      ),
+                ),
               ),
-            for (final server in serversByPing([
-              for (final server in entry.servers)
-                if (!searching || serverMatchesQuery(server, words)) server,
-            ]))
-              serverPickRow(server, current, widget.onPicked),
-          ],
+            ],
+          ),
         ),
       ],
     );
