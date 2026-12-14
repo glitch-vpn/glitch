@@ -166,9 +166,10 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   }
 
   /// A key on a stop before or after the rows. Traversal that would land on
-  /// a built row and skip the rows that are not built is taken here instead.
-  /// Only the next stop in order counts: one that is another control is
-  /// traversal's.
+  /// a built row and skip the rows that are not built is taken here instead,
+  /// and so is traversal that would step over rows none of which is built, a
+  /// block of rows that only display having filled the cache. A next stop that
+  /// is another control, with no rows between it and this one, is traversal's.
   bool _fromOutside(
     FocusNode focus, {
     required bool forward,
@@ -182,23 +183,65 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       if (!wraps || (!forward && _leavesBeforeRows(sorted, place))) {
         return false;
       }
+      if (_rowsBetween(focus, null, forward: forward)) {
+        return _enter(focus, forward: forward);
+      }
       return _onWrap(focus, sorted, forward: forward);
     }
     final neighbor = _rowOfNode(sorted[next]);
-    if (neighbor == null) return false;
-    final wanted =
-        forward
-            ? _focusableFrom(0, 1)
-            : _focusableFrom(widget.itemCount - 1, -1);
+    if (neighbor == null) {
+      return _rowsBetween(focus, sorted[next], forward: forward) &&
+          _enter(focus, forward: forward);
+    }
+    final wanted = _nearestFocusable(forward: forward);
     if (wanted == null || neighbor == wanted) return false;
+    return _enter(focus, forward: forward);
+  }
+
+  /// The row a move onto the list from [forward] lands on: its first that can
+  /// focus going forward, its last going back.
+  int? _nearestFocusable({required bool forward}) =>
+      forward ? _focusableFrom(0, 1) : _focusableFrom(widget.itemCount - 1, -1);
+
+  bool _enter(FocusNode origin, {required bool forward}) {
+    final wanted = _nearestFocusable(forward: forward);
+    if (wanted == null) return false;
     _goTo(
       wanted,
       backward: !forward,
       lastStop: !forward,
       keyInFlight: true,
-      origin: focus,
+      origin: origin,
     );
     return true;
+  }
+
+  /// Whether the rows lie between [focus] and [other], the next stop in the
+  /// direction of the key or null past the end of the order, judging by where
+  /// the stops stand on the screen: no row of a block that only displays has a
+  /// focus node to place the list in the order.
+  bool _rowsBetween(
+    FocusNode focus,
+    FocusNode? other, {
+    required bool forward,
+  }) {
+    final render = context.findRenderObject();
+    final geometry = render is RenderSliver ? render.geometry : null;
+    final focusContext = focus.context;
+    if (render is! RenderSliver ||
+        !render.attached ||
+        geometry == null ||
+        focusContext == null) {
+      return false;
+    }
+    final top =
+        MatrixUtils.transformPoint(render.getTransformTo(null), Offset.zero).dy;
+    final bottom = top + geometry.paintExtent;
+    bool above(FocusNode node) => node.rect.bottom <= top + 1;
+    bool below(FocusNode node) => node.rect.top >= bottom - 1;
+    if (forward) return above(focus) && (other == null || !above(other));
+    final after = !_inListGroup(focusContext) || below(focus);
+    return after && (other == null || above(other));
   }
 
   /// Shift+Tab on the scope's first stop, with rows after it, goes on out of
@@ -219,10 +262,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     required bool forward,
   }) {
     if (widget.itemCount == 0 || sorted.isEmpty) return false;
-    final wanted =
-        forward
-            ? _focusableFrom(0, 1)
-            : _focusableFrom(widget.itemCount - 1, -1);
+    final wanted = _nearestFocusable(forward: forward);
     final edge = forward ? sorted.first : sorted.last;
     final edgeIndex = _rowOfNode(edge);
     // An edge that is another control is where traversal lands rightly. One
