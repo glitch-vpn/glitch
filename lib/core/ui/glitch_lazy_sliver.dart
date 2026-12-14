@@ -178,6 +178,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     required bool forward,
     bool wraps = true,
   }) {
+    if (_nextInOwnGroup(focus, forward: forward)) return false;
     final sorted = _sorted(focus);
     final place = sorted.indexOf(focus);
     if (place < 0) return false;
@@ -199,6 +200,32 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final wanted = _nearestFocusable(forward: forward);
     if (wanted == null || neighbor == wanted) return false;
     return _enter(focus, forward: forward);
+  }
+
+  /// Whether [focus], a stop in a group of its own beside the list, has a
+  /// stop after it (before it, going back) in that group: traversal finishes a
+  /// group before it leaves it, so the key is its.
+  bool _nextInOwnGroup(FocusNode focus, {required bool forward}) {
+    final focusContext = focus.context;
+    final scope = focus.nearestScope;
+    if (focusContext == null || scope == null || _inListGroup(focusContext)) {
+      return false;
+    }
+    final group = FocusTraversalGroup.maybeOf(focusContext);
+    final own = [
+      for (final node in scope.traversalDescendants)
+        if (node.canRequestFocus &&
+            !node.skipTraversal &&
+            node.context != null &&
+            FocusTraversalGroup.maybeOf(node.context!) == group)
+          node,
+    ];
+    final policy = FocusTraversalGroup.of(focusContext);
+    // ignore: invalid_use_of_protected_member
+    final ordered = policy.sortDescendants(own, focus).toList();
+    final place = ordered.indexOf(focus);
+    if (place < 0) return false;
+    return forward ? place < ordered.length - 1 : place > 0;
   }
 
   /// The row a move onto the list from [forward] lands on: its first that can

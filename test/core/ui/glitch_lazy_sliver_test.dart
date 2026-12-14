@@ -650,6 +650,79 @@ void main() {
     expect(stars[3].hasPrimaryFocus, isTrue);
   });
 
+  testWidgets('Shift+Tab from the second stop of a group beside the list '
+      'reaches the first stop of that group', (tester) async {
+    final connect = FocusNode(debugLabel: 'connect');
+    final selector = FocusNode(debugLabel: 'selector');
+    final rows = [for (var index = 0; index < 400; index++) FocusNode()];
+    addTearDown(() {
+      connect.dispose();
+      selector.dispose();
+      for (final node in rows) {
+        node.dispose();
+      }
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Row(
+          children: [
+            Expanded(
+              child: FocusTraversalGroup(
+                child: CustomScrollView(
+                  slivers: [
+                    GlitchLazySliver(
+                      itemCount: rows.length,
+                      gap: 0,
+                      itemExtent: 40,
+                      itemBuilder:
+                          (_, index) => Focus(
+                            focusNode: rows[index],
+                            child: SizedBox(
+                              height: 40,
+                              child: Text('row $index'),
+                            ),
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            FocusTraversalGroup(
+              child: SizedBox(
+                width: 120,
+                child: Column(
+                  children: [
+                    Focus(
+                      focusNode: connect,
+                      child: const SizedBox(height: 40, child: Text('connect')),
+                    ),
+                    const SizedBox(height: 60),
+                    Focus(
+                      focusNode: selector,
+                      child: const SizedBox(
+                        height: 40,
+                        child: Text('selector'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    selector.requestFocus();
+    await tester.pump();
+
+    await shiftTab(tester);
+    for (var frame = 0; frame < 8; frame++) {
+      await tester.pump();
+    }
+
+    expect(connect.hasPrimaryFocus, isTrue);
+  });
+
   testWidgets('Tab from a stop above a list that begins far down takes row 0', (
     tester,
   ) async {
