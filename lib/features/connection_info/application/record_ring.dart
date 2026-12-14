@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
+
 /// The newest [capacity] items, oldest first. Adding past the cap drops the
 /// oldest without sliding the rest along; [toList] is the copy a reader takes.
 class RecordRing<T> {
@@ -18,6 +20,10 @@ class RecordRing<T> {
 
   bool get isEmpty => _length == 0;
 
+  /// A cleared ring drops the entries, so length alone cannot show one still held.
+  @visibleForTesting
+  bool get retainsEntries => _slots.any((entry) => entry != null);
+
   void add(T item) {
     if (_length < capacity) {
       _slots[(_start + _length) % capacity] = item;
@@ -29,6 +35,7 @@ class RecordRing<T> {
   }
 
   void clear() {
+    _slots.fillRange(0, capacity, null);
     _start = 0;
     _length = 0;
   }
