@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 
@@ -603,7 +604,7 @@ class GlitchToastMessenger {
 }
 
 class _ToastMessage {
-  const _ToastMessage({
+  _ToastMessage({
     required this.type,
     required this.title,
     required this.message,
@@ -628,6 +629,10 @@ class _ToastMessage {
   final Color? iconColor;
   final bool remote;
   final Duration? duration;
+
+  /// Fraction of the countdown already spent. The card writes it when a newer
+  /// toast replaces it with the shape behind, and the next card starts there.
+  double spent = 0;
 
   bool get pushed => body != null;
 
@@ -808,12 +813,16 @@ class _ToastLayer extends StatelessWidget {
                 Positioned(
                   left: 0,
                   right: 0,
-                  // The layer sits above every route and every `SafeArea` in
-                  // one, so the status bar is only in the window's own view
-                  // padding — nothing here has consumed it.
+                  // On the desktop the toast stands 16 under the window header
+                  // (F8). On a phone the layer sits above every route, so the
+                  // status bar is only in the window's own view padding and
+                  // the toast stands 16 under that.
                   top:
-                      MediaQuery.viewPaddingOf(context).top +
-                      tokens.metrics.spacingMd,
+                      desktopScope
+                          ? tokens.metrics.windowHeader +
+                              tokens.metrics.spacingMd
+                          : MediaQuery.viewPaddingOf(context).top +
+                              tokens.metrics.spacingMd,
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: tokens.metrics.spacingMd,
@@ -1044,21 +1053,25 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   /// A drag, or the pointer resting on a push toast, holds the countdown
   /// wherever the window is.
   bool _gestureHoldsClock = false;
+  ValueListenable<bool>? _windowInFront;
 
   @override
   void initState() {
     super.initState();
     final message = widget.message;
-    _countdown = AnimationController(
-      vsync: this,
-      // A timer, not motion: reduced motion must not cut the time it shows.
-      animationBehavior: AnimationBehavior.preserve,
-      duration:
-          message.duration ??
-          GlitchToast.timeout(staysLonger: message.staysLonger, lines: 1),
-    )..addStatusListener((status) {
-      if (status == AnimationStatus.completed) _dismiss();
-    });
+    _countdown =
+        AnimationController(
+            vsync: this,
+            // A timer, not motion: reduced motion must not cut the time it shows.
+            animationBehavior: AnimationBehavior.preserve,
+            duration:
+                message.duration ??
+                GlitchToast.timeout(staysLonger: message.staysLonger, lines: 1),
+          )
+          ..value = message.spent
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed) _dismiss();
+          });
     _release =
         AnimationController(vsync: this, duration: GlitchToast.swipeSettle)
           ..addListener(() => setState(() => _swipe = _settling.value))
@@ -1079,14 +1092,27 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final front = ToastInFront.listenableOf(context);
+    if (!identical(front, _windowInFront)) {
+      _windowInFront?.removeListener(_onFront);
+      _windowInFront = front;
+      front.addListener(_onFront);
+    }
     _runCountdown();
   }
 
-  /// The bar moves only while [ToastInFront] says the window is in front. A
-  /// tree with no such widget, the gallery, lets it run. Stopping keeps the
-  /// value, and the next run continues for the time still left.
+  /// The notifier fires in the same turn the window leaves the front, before
+  /// a frame, so the countdown stops with its value where it is.
+  void _onFront() {
+    if (!mounted) return;
+    _runCountdown();
+  }
+
+  /// The bar moves only while [ToastInFront] says the window is in front.
+  /// Stopping keeps the value, and the next run continues for the time still
+  /// left.
   void _runCountdown() {
-    final inFront = ToastInFront.of(context);
+    final inFront = _windowInFront?.value ?? ToastInFront.of(context);
     if (_dismissed ||
         _leaving ||
         _gestureHoldsClock ||
@@ -1111,16 +1137,19 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
     }
     final lines = _laidOutLines();
     if (lines == null) return;
-    _countdown
-      ..duration = GlitchToast.timeout(
-        staysLonger: widget.message.staysLonger,
-        lines:
-            widget.message.remote && widget.message.pushed
-                ? lines.clamp(1, GlitchToast.pushedMessageLines)
-                : lines,
-      )
-      ..stop()
-      ..value = 0;
+    _countdown.duration = GlitchToast.timeout(
+      staysLonger: widget.message.staysLonger,
+      lines:
+          widget.message.remote && widget.message.pushed
+              ? lines.clamp(1, GlitchToast.pushedMessageLines)
+              : lines,
+    );
+    // A card rebuilt behind a newer toast already holds the time it spent.
+    if (widget.message.spent == 0) {
+      _countdown
+        ..stop()
+        ..value = 0;
+    }
     _runCountdown();
   }
 
@@ -1139,6 +1168,8 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    widget.message.spent = _countdown.value;
+    _windowInFront?.removeListener(_onFront);
     _release.dispose();
     _countdown.dispose();
     super.dispose();

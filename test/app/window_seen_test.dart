@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -172,6 +173,29 @@ void main() {
 
     container.read(windowInFrontProvider.notifier).onWindowEvent('focus');
     expect(container.read(windowInFrontProvider), isTrue);
+  });
+
+  desktopTest('a window that opens behind another starts out of front', (
+    tester,
+  ) async {
+    const channel = MethodChannel('window_manager');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      (call) async => call.method == 'isFocused' ? false : null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(windowInFrontProvider);
+    await tester.pump();
+
+    expect(container.read(windowInFrontProvider), isFalse);
   });
 
   desktopTest('a minimised or hidden window is not in front', (tester) async {

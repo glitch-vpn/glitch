@@ -1026,7 +1026,11 @@ components and the containers, and this file does not repeat them.
   countdown), and the phone keeps 3 s and 5 s. The time counts only while the
   window is in front (`windowInFrontProvider`, handed to the layer by
   `WindowInFrontScope`): behind another window, minimised or in the tray it
-  waits with the timer still, and on a phone the window is in front while the app is resumed. On the phone it fills the
+  waits with the timer still, a gap with no frame does not count, and a toast
+  that goes behind a newer one keeps the time it has already spent. On a phone
+  the window is in front while the app is resumed. On the desktop a toast stands
+  `spacingMd` under the window header; on a phone, `spacingMd` under the status
+  bar. On the phone it fills the
   column, its text wraps up to `GlitchToast.maxLines` (6) and ends in «…», the × on the first line and the
   action under the text: 48 tall for a short message, 86 with an action. A `message` takes the text before
   a `title`. The toasts behind the newest are `GlitchToastBehind` shapes cut to its height. `GlitchToastMessenger.maybeOf` is null

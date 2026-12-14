@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/shell/glitch_top_bar.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -56,10 +57,21 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     ShellMode mode,
-    ThemeVariant variant,
-  ) => pumpScreen(
+    ThemeVariant variant, {
+    bool header = false,
+  }) => pumpScreen(
     tester,
-    framed(const SettingsScreen()),
+    framed(
+      header
+          ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GlitchTopBar(mode: mode),
+              const Expanded(child: SettingsScreen()),
+            ],
+          )
+          : const SettingsScreen(),
+    ),
     mode: mode,
     variant: variant,
     overrides: [
@@ -105,7 +117,7 @@ void main() {
             () => messenger.setMockMethodCallHandler(windowsTrayChannel, null),
           );
 
-          await pump(tester, shell.value, variant.value);
+          await pump(tester, shell.value, variant.value, header: true);
           await pumpFrames(tester);
 
           final launch = find.text(_labels.settings.launchAtSignIn);
