@@ -22,6 +22,7 @@ import 'package:glitch/features/home/presentation/country_server_list.dart';
 import 'package:glitch/features/home/presentation/left_out_line.dart';
 import 'package:glitch/features/home/presentation/provider_list_area.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch/core/layout/tv_layout.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -544,6 +545,44 @@ void main() {
         expect(focusedSpot(), const TvSpot(TvZone.leftOut).toString());
         expect(position.pixels, lessThan(LeftOutLine.height));
         expect(find.byType(LeftOutServerRow), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'on the television the line holds in view while the section pages',
+      (tester) async {
+        await pumpHomeOver(
+          tester,
+          groups: _starredWithLeftOut(400),
+          selection: const SelectedBalancer(GroupKey.favourites),
+        );
+        await downTo(tester, const TvSpot(TvZone.leftOut).toString());
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        final list = tester.getRect(find.byType(CountryServerList));
+        final room =
+            TvLayout.focusRoom *
+            tester.element(find.byType(LeftOutLine)).tokens.metrics.scale;
+        for (var page = 0; page < 6; page++) {
+          await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+          await settleTv(tester);
+          expect(focusedSpot(), const TvSpot(TvZone.leftOut).toString());
+          final line = find.byType(LeftOutLine);
+          expect(line, findsOneWidget, reason: 'page $page');
+          final rect = tester.getRect(line);
+          expect(rect.top, greaterThanOrEqualTo(list.top + room - 0.5));
+          expect(rect.bottom, lessThanOrEqualTo(list.bottom - room + 0.5));
+        }
+        final position =
+            tester
+                .state<ScrollableState>(
+                  find.descendant(
+                    of: find.byType(CountryServerList),
+                    matching: find.byType(Scrollable),
+                  ),
+                )
+                .position;
+        expect(position.pixels, greaterThan(LeftOutLine.height * 6));
       },
     );
 

@@ -143,6 +143,7 @@ class LeftOutSliver extends StatefulWidget {
     this.remote,
     this.focusNode,
     this.onKeyEvent,
+    this.pinnedRoom,
     super.key,
   });
 
@@ -151,6 +152,12 @@ class LeftOutSliver extends StatefulWidget {
   final RemoteControls? remote;
   final FocusNode? focusNode;
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
+
+  /// Holds the line at the top of the scroll while the section's rows pass
+  /// under it, with this much room above the line for its focus ring. A remote
+  /// that pages through the rows keeps its focus on the line, so the line
+  /// stays in view. Left null, the line scrolls away with the rows.
+  final double? pinnedRoom;
 
   @override
   State<LeftOutSliver> createState() => _LeftOutSliverState();
@@ -165,20 +172,31 @@ class _LeftOutSliverState extends State<LeftOutSliver> {
     if (servers.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
     }
-    final extent = LeftOutLine.height * context.tokens.metrics.scale;
+    final tokens = context.tokens;
+    final extent = LeftOutLine.height * tokens.metrics.scale;
+    final line = LeftOutLine(
+      servers: servers,
+      expanded: _expanded,
+      onToggle: () => setState(() => _expanded = !_expanded),
+      placement: widget.placement,
+      remote: widget.remote,
+      focusNode: widget.focusNode,
+      onKeyEvent: widget.onKeyEvent,
+    );
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(
-          child: LeftOutLine(
-            servers: servers,
-            expanded: _expanded,
-            onToggle: () => setState(() => _expanded = !_expanded),
-            placement: widget.placement,
-            remote: widget.remote,
-            focusNode: widget.focusNode,
-            onKeyEvent: widget.onKeyEvent,
-          ),
-        ),
+        if (widget.pinnedRoom case final room?)
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _PinnedLineDelegate(
+              room: room,
+              extent: extent,
+              background: tokens.colors.bg,
+              line: line,
+            ),
+          )
+        else
+          SliverToBoxAdapter(child: line),
         if (_expanded)
           GlitchLazySliver(
             itemCount: servers.length,
@@ -196,6 +214,39 @@ class _LeftOutSliverState extends State<LeftOutSliver> {
       ],
     );
   }
+}
+
+class _PinnedLineDelegate extends SliverPersistentHeaderDelegate {
+  const _PinnedLineDelegate({
+    required this.room,
+    required this.extent,
+    required this.background,
+    required this.line,
+  });
+
+  final double room;
+  final double extent;
+  final Color background;
+  final Widget line;
+
+  @override
+  double get minExtent => room + extent;
+
+  @override
+  double get maxExtent => room + extent;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) => ColoredBox(
+    color: background,
+    child: Padding(padding: EdgeInsets.only(top: room), child: line),
+  );
+
+  @override
+  bool shouldRebuild(_PinnedLineDelegate oldDelegate) => true;
 }
 
 class LeftOutServerRow extends StatelessWidget {

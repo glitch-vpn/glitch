@@ -668,9 +668,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
   bool _pagesLeftOut(TvDirection direction) {
     if (!_listScroll.hasClients) return false;
     final position = _listScroll.position;
+    // The line holds at the top with its room, and the fade stands at the
+    // foot: a page is what lies between them, so no row is passed over.
+    final scale = context.tokens.metrics.scale;
     final page =
         position.viewportDimension -
-        LeftOutLine.height * context.tokens.metrics.scale;
+        (TvLayout.focusRoom + LeftOutLine.height + TvLayout.lazyClearBelow) *
+            scale;
     switch (direction) {
       case TvDirection.down:
         // The section's end is the list's own end under Auto, and where the
@@ -1561,8 +1565,9 @@ class _ListArea extends ConsumerWidget {
         controller: state._listScroll,
         slivers: [
           SliverPadding(
-            padding: EdgeInsets.all(room),
+            padding: EdgeInsets.fromLTRB(room, 0, room, room),
             sliver: LeftOutSliver(
+              pinnedRoom: room,
               servers: model.autoLeftOut,
               remote: _remote,
               focusNode: hub.node(const TvSpot(TvZone.leftOut)),
@@ -1583,11 +1588,12 @@ class _ListArea extends ConsumerWidget {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
                 room,
-                room,
+                0,
                 room,
                 (TvLayout.rowGap - TvLayout.focusRoom) * scale,
               ),
               sliver: LeftOutSliver(
+                pinnedRoom: room,
                 servers: model.leftOut,
                 remote: _remote,
                 focusNode: hub.node(const TvSpot(TvZone.leftOut)),

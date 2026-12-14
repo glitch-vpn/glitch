@@ -1253,11 +1253,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   pool is not narrowed, so it leaves nothing out. Opened, the servers are rows of the list that holds the line,
   never a viewport of their own: `LeftOutSliver`, which the tablet's, the desktop's and the television's provider
   list take as `CountryServerList.leading` (the advanced table has them as its own lines, which hold no stop), so
-  one scroll carries the line, its servers and the list under them. The television reads the rows by paging: ↓ and
-  ↑ on the line move the list a page while the section has more that way, then go on to the stop beyond it, and the
-  list's offsets add what the section takes, which `CountryServerList` reports as `onLeadingExtent` at every
-  layout. `CountryServerList` keys its own slivers, so a `leading` one that goes does not hand the countries' state to
-  a neighbour.
+  one scroll carries the line, its servers and the list under them. The television reads the rows by paging, with
+  the line held at the top of the scroll (`LeftOutSliver.pinnedRoom`) so its ring stays on screen: ↓ and ↑ on the
+  line move the list a page while the section has more that way, then go on to the stop beyond it. The list's
+  offsets add what the section takes, which `CountryServerList` reports as `onLeadingExtent` at every layout. `CountryServerList` keys its own slivers,
+  so a `leading` one that goes does not hand the countries' state to a neighbour.
   A ping is measured by the pulse: K11's summary for a subscription, `ServerListHead` (the count and the
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
