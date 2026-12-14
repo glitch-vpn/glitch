@@ -308,6 +308,19 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     return nodeContext != null && _indexOf(nodeContext) != null;
   }
 
+  int? _indexOf(BuildContext context) {
+    int? index;
+    context.visitAncestorElements((element) {
+      final widget = element.widget;
+      if (widget is _LazySlot && widget.owner == this) {
+        index = widget.index;
+        return false;
+      }
+      return true;
+    });
+    return index;
+  }
+
   int? _rowOfNode(FocusNode node) {
     final nodeContext = node.context;
     return nodeContext == null ? null : _indexOf(nodeContext);
@@ -345,6 +358,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     return _LazySlot(
       key: _keyAt(index, child.key),
       index: index,
+      owner: this,
       onSlot: _note,
       child: child,
     );
@@ -399,12 +413,17 @@ class _SlotIndex extends LocalKey {
 class _LazySlot extends StatefulWidget {
   const _LazySlot({
     required this.index,
+    required this.owner,
     required this.onSlot,
     required this.child,
     super.key,
   });
 
   final int index;
+
+  /// The list the row belongs to: a key reaching a row of another list, or of
+  /// a list inside this one's row, is not this list's.
+  final State owner;
   final void Function(int index, BuildContext slot, bool present) onSlot;
   final Widget child;
 
@@ -443,19 +462,6 @@ class _LazySlotState extends State<_LazySlot> {
 bool _inTextField(BuildContext context) =>
     context.widget is EditableText ||
     context.findAncestorWidgetOfExactType<EditableText>() != null;
-
-int? _indexOf(BuildContext context) {
-  int? index;
-  context.visitAncestorElements((element) {
-    final widget = element.widget;
-    if (widget is _LazySlot) {
-      index = widget.index;
-      return false;
-    }
-    return true;
-  });
-  return index;
-}
 
 FocusNode? _firstFocusable(BuildContext root) =>
     _edgeFocusable(root, first: true);
