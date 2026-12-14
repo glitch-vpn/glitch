@@ -60,6 +60,35 @@ Future<void> _tapTrigger(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// A control filling the desktop toast's row, including the part under the card.
+Widget _controlInToastRow({required VoidCallback onTap}) => Builder(
+  builder: (context) {
+    final metrics = context.tokens.metrics;
+    return Stack(
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: metrics.windowHeader + metrics.spacingMd,
+          height: metrics.toast,
+          child: TextButton(
+            key: const Key('toast-row'),
+            // The theme's minimum tap target would reach outside the row.
+            style: TextButton.styleFrom(
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: EdgeInsets.zero,
+            ),
+            onPressed: onTap,
+            child: const SizedBox.expand(),
+          ),
+        ),
+        _trigger(),
+      ],
+    );
+  },
+);
+
 /// The move that crosses the touch slop is what the recogniser spends on
 /// accepting the gesture, so the toast only reliably sees what follows it.
 Future<TestGesture> _dragBy(WidgetTester tester, double distance) async {
@@ -1187,6 +1216,44 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  // A golden shows the card over its row and cannot tell which widget a tap
+  // beside the card reaches.
+  testWidgets(
+    'a tap beside the desktop toast reaches the control under it and a tap '
+    'on the card does not',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      var taps = 0;
+      try {
+        await pumpScreen(
+          tester,
+          _controlInToastRow(onTap: () => taps++),
+          mode: ShellMode.desktopSimple,
+        );
+        await _tapTrigger(tester);
+
+        final card = tester.getRect(find.byType(GlitchToast));
+        final row = tester.getRect(find.byKey(const Key('toast-row')));
+        final beside = Offset(card.left / 2, card.center.dy);
+        expect(row.contains(beside), isTrue);
+        expect(card.contains(beside), isFalse);
+        expect(row.contains(card.center), isTrue);
+
+        await tester.tapAt(beside);
+        await tester.pump();
+        expect(taps, 1);
+
+        await tester.tapAt(card.center);
+        await tester.pump();
+        expect(taps, 1);
+
+        await tester.pumpWidget(const SizedBox());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    },
+  );
 }
 
 class _FrontProbe extends StatefulWidget {
