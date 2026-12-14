@@ -15,6 +15,7 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../core/ui/store_failure_card.dart';
@@ -46,7 +47,6 @@ import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
 import 'share_server.dart';
 import 'subscription_details_body.dart';
-import 'server_choice_sliver.dart';
 import 'server_list_head.dart';
 import 'subscription_summary.dart';
 
@@ -324,7 +324,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
           padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
           sliver:
               providers == null
-                  ? ServerChoiceSliver(
+                  ? GlitchLazySliver(
                     itemCount: found.length,
                     gap: tokens.metrics.listGap,
                     itemKey: (index) => ValueKey(found[index].server.id),
@@ -671,7 +671,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                 padding: EdgeInsets.only(
                   top: showAuto ? tokens.metrics.listGap : 0,
                 ),
-                sliver: ServerChoiceSliver(
+                sliver: GlitchLazySliver(
                   itemCount: ranked.length,
                   gap: tokens.metrics.listGap,
                   itemKey: (index) => ValueKey(ranked[index].server.id),
