@@ -687,7 +687,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
         _scrollTo(_listScroll, (position.pixels + page).clamp(0.0, end));
         return true;
       case TvDirection.up:
-        if (position.pixels <= 1) return false;
+        // Below the section the offset is the countries': Up there is for the
+        // stop above, not for a page back through rows that are not on screen.
+        final inSection =
+            _model!.listId == autoTileId || position.pixels <= _leadingExtent;
+        if (position.pixels <= 1 || !inSection) return false;
         _scrollTo(
           _listScroll,
           (position.pixels - page).clamp(0.0, position.pixels),
@@ -696,6 +700,19 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvDirection.left || TvDirection.right:
         return false;
     }
+  }
+
+  /// A section that closes leaves the offset where it was, which is among the
+  /// servers below it: with the D-pad on the line, the list goes back to it.
+  void _onLeadingExtent(double extent) {
+    final shrank = extent < _leadingExtent;
+    _leadingExtent = extent;
+    if (!shrank) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_listScroll.hasClients) return;
+      if (_hub.current?.zone != TvZone.leftOut) return;
+      _scrollTo(_listScroll, 0);
+    });
   }
 
   /// CH+ and CH−: the next and the previous country.
@@ -1581,7 +1598,7 @@ class _ListArea extends ConsumerWidget {
       _ => CountryServerList(
         layout: model.layout!,
         controller: state._listScroll,
-        onLeadingExtent: (extent) => state._leadingExtent = extent,
+        onLeadingExtent: state._onLeadingExtent,
         rowBuilder: row,
         leading: [
           if (model.hasLeftOutUnderAuto)
