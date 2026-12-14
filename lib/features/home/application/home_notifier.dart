@@ -607,18 +607,24 @@ class HomeController extends _$HomeController {
   Future<Result<void, RepositoryFailure>> measureGroupPings(
     GroupKey key,
   ) async {
-    final List<ProviderWithServers> sources;
+    final List<SavedServer> servers;
+    final configs = ref.read(configRepositoryProvider);
     try {
-      sources = await ref.read(configRepositoryProvider).loadProviders();
+      servers = switch (key) {
+        ProviderGroupKey(:final providerId) =>
+          (await configs.loadProvider(providerId))?.servers ?? const [],
+        FavouritesGroupKey() =>
+          serverGroupFor(key, await configs.loadProviders())?.servers ??
+              const [],
+      };
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
-    final group = serverGroupFor(key, sources);
-    if (group == null || group.servers.isEmpty) return const Ok(null);
+    if (servers.isEmpty) return const Ok(null);
 
     state = state.copyWith(pinging: {...state.pinging, key});
     try {
-      return await _measureLinks(group.servers);
+      return await _measureLinks(servers);
     } finally {
       state = state.copyWith(pinging: {...state.pinging}..remove(key));
     }
@@ -784,6 +790,7 @@ class HomeController extends _$HomeController {
       groups,
       xrayBalancerStrategy: preferences.xrayBalancerStrategy,
       mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
+      parse: ref.read(storedLinkCacheProvider).parse,
     );
     if (pool == null) return const Err(NothingSelected());
     if (selection.poolsAcrossProviders) {

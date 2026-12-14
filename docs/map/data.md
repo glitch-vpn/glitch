@@ -22,6 +22,14 @@ listened to the same way by its controller, which keeps its own capped list.
 A service that owns a `ValueListenable` (`HotspotService.snapshot`) is held the same way: a keep-alive
 notifier (`ReportedHotspot`) adopts the listenable's value as its state and removes its listener on dispose.
 
+### Stored links drive pool calculations
+
+`configGroupsProvider` owns the provider-and-server join. Link checks compare the ordered links and
+fingerprints per provider, and pool calculations also track server ids. Favourites pools track stars,
+and named routes track the names they can target. The parse cache keeps exact link text and drops links
+that leave the store. Auto decides which ids its engine leaves out, then sorts those rows by their
+current pings. A subscription refresh batches server writes and skips rows whose stored values match.
+
 ### Where a server comes from
 
 A provider is a source of servers, and every server came from one:

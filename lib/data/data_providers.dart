@@ -5,7 +5,10 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderListenableSelect;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,7 +17,6 @@ import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import '../core/time/clock.dart';
 import 'db/app_database.dart';
-import 'db/tables.dart' show ProviderKind;
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
 import 'geo/geo_group_fetcher.dart';
@@ -41,6 +43,7 @@ import 'repositories/hotspot_repository.dart';
 import 'repositories/notice_pusher.dart';
 import 'repositories/notice_repository.dart';
 import 'repositories/settings_repository.dart';
+import 'repositories/stored_configs.dart';
 import 'repositories/table_column_widths.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/update_route_resetter.dart';
@@ -75,31 +78,44 @@ VpnService vpnService(Ref ref) =>
 @Riverpod(keepAlive: true)
 void vpnStoredRecords(Ref ref) {
   final service = ref.watch(vpnServiceProvider);
-  final subscriptions = ref.watch(subscriptionRepositoryProvider);
-  final watching = ref.watch(configRepositoryProvider).watchProviders().listen((
-    providers,
-  ) async {
-    final hosts = <String>{};
-    for (final entry in providers) {
-      if (entry.provider.kind != ProviderKind.subscription) continue;
-      try {
-        final row = await subscriptions.read(entry.provider.id);
-        for (final address in [
-          row?.url,
-          row?.fallbackUrl,
-          row?.autoroutingUrl,
-        ]) {
-          final host = address == null ? null : Uri.tryParse(address)?.host;
-          if (host != null && host.isNotEmpty) hosts.add(host);
-        }
-      } catch (_) {
-        // A subscription that cannot be read is hidden by what is stored
-        // of its servers; the next change of the providers asks again.
-      }
-    }
-    service.rememberStored(providers: providers, subscriptionHosts: hosts);
-  }, onError: (Object _) {});
-  ref.onDispose(watching.cancel);
+  final sources = ref.watch(
+    configGroupsProvider.select(
+      (groups) => groups.value == null ? null : _StoredNames(groups.value!),
+    ),
+  );
+  final hosts = ref.watch(
+    _subscriptionHostsProvider.select(
+      (hosts) => hosts.value ?? (hosts.hasError ? const <String>{} : null),
+    ),
+  );
+  if (sources == null || hosts == null) return;
+  service.rememberStored(providers: sources.groups, subscriptionHosts: hosts);
+}
+
+@riverpod
+Stream<Set<String>> _subscriptionHosts(Ref ref) =>
+    ref.watch(subscriptionRepositoryProvider).watchHosts();
+
+typedef _StoredName = ({String host, String name, String rawLink});
+
+final class _StoredNames {
+  _StoredNames(this.groups)
+    : names = [
+        for (final group in groups)
+          for (final server in group.servers)
+            (host: server.host, name: server.name, rawLink: server.rawLink),
+      ];
+
+  final List<ProviderWithServers> groups;
+  final List<_StoredName> names;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _StoredNames &&
+      const ListEquality<_StoredName>().equals(names, other.names);
+
+  @override
+  int get hashCode => names.length;
 }
 
 @Riverpod(keepAlive: true)
@@ -383,6 +399,42 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
 Stream<List<ProviderWithServers>> configGroups(Ref ref) =>
     ref.watch(configRepositoryProvider).watchProviders();
 
+@riverpod
+StoredLinks? storedLinks(Ref ref) => ref.watch(
+  configGroupsProvider.select(
+    (groups) => groups.value == null ? null : StoredLinks(groups.value!),
+  ),
+);
+
+@Riverpod(keepAlive: true)
+StoredLinkCache storedLinkCache(Ref ref) {
+  final cache = StoredLinkCache();
+  ref.listen(
+    storedLinksProvider,
+    (_, links) => cache.retain(links),
+    fireImmediately: true,
+  );
+  return cache;
+}
+
+@riverpod
+StoredPoolSources? storedPoolSources(
+  Ref ref, {
+  required bool favourites,
+  bool routeNames = false,
+}) => ref.watch(
+  configGroupsProvider.select(
+    (groups) =>
+        groups.value == null
+            ? null
+            : StoredPoolSources(
+              groups.value!,
+              favourites: favourites,
+              routeNames: routeNames,
+            ),
+  ),
+);
+
 /// The groups in order, Favourites first: what the interface reads for every
 /// group of servers. The providers' groups keep the store's order, or with
 /// [byLastUse] the order the pickers show, last used first and never used last
@@ -468,16 +520,18 @@ Future<Set<VpnEngine>> availableEngines(Ref ref) =>
 String? _globalTlsFingerprint(Ref ref) =>
     ref.watch(preferencesProvider).value?.tlsFingerprint;
 
-/// The links and fingerprints [linkVerdicts] asks the core about. A stored
-/// ping, a name or a fold leaves this equal, so those do not read the verdicts
-/// again.
+/// The links and fingerprints [linkVerdicts] asks the core about.
 @Riverpod(keepAlive: true)
-LinkCheckBatches? _storedLinkChecks(Ref ref) {
-  final groups = ref.watch(configGroupsProvider).value;
+LinkCheckBatches? storedLinkChecks(Ref ref) {
+  final links = ref.watch(storedLinksProvider);
   final globalFingerprint = ref.watch(_globalTlsFingerprintProvider);
-  if (groups == null) return null;
+  if (links == null) return null;
   return LinkCheckBatches(
-    linkCheckBatchesFor(groups, globalFingerprint: globalFingerprint),
+    linkCheckBatchesFor(
+      links,
+      globalFingerprint: globalFingerprint,
+      parse: ref.watch(storedLinkCacheProvider).parse,
+    ),
   );
 }
 
@@ -486,7 +540,7 @@ LinkCheckBatches? _storedLinkChecks(Ref ref) {
 @Riverpod(keepAlive: true)
 Future<LinkVerdicts> linkVerdicts(Ref ref) async {
   final vpn = ref.watch(vpnServiceProvider);
-  final batches = ref.watch(_storedLinkChecksProvider);
+  final batches = ref.watch(storedLinkChecksProvider);
   // A connect that stores verdicts after this read failed replaces the error.
   var failed = false;
   final laterCheck = vpn.onLinkVerdicts.listen((_) {

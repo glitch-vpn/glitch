@@ -201,6 +201,7 @@ areas:
       - lib/data/repositories/route_target.dart
       - lib/data/repositories/geo_repository.dart
       - lib/data/repositories/settings_repository.dart
+      - lib/data/repositories/stored_configs.dart
       - lib/data/repositories/automatic_start_repository.dart
       - test/data/repositories/automatic_start_repository_test.dart
       - lib/data/repositories/active_connection.dart
@@ -250,6 +251,7 @@ areas:
       - test/data/exit_country_learning_test.dart
       - test/data/first_run_done_provider_test.dart
       - test/data/hidden_streams_test.dart
+      - test/data/store_write_cost_test.dart
       - test/support/results.dart
       - test/support/provider_container.dart
     tests:

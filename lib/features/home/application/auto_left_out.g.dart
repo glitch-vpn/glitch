@@ -118,7 +118,7 @@ final class GroupAutoLeftOutProvider
   }
 }
 
-String _$groupAutoLeftOutHash() => r'3a0f30c0072d3315ecc73852d71681033bb9d587';
+String _$groupAutoLeftOutHash() => r'476cffee5802d7d15bcf5e4bce4cac9acbc4cf1f';
 
 /// What a group's Auto leaves out, once that Auto is the choice: the pool of a
 /// group that spans providers is narrowed to one engine as Auto across all is,
@@ -144,4 +144,81 @@ final class GroupAutoLeftOutFamily extends $Family
 
   @override
   String toString() => r'groupAutoLeftOutProvider';
+}
+
+@ProviderFor(leftOutServerIds)
+final leftOutServerIdsProvider = LeftOutServerIdsFamily._();
+
+final class LeftOutServerIdsProvider
+    extends $FunctionalProvider<Set<int>, Set<int>, Set<int>>
+    with $Provider<Set<int>> {
+  LeftOutServerIdsProvider._({
+    required LeftOutServerIdsFamily super.from,
+    required ServerSelection super.argument,
+  }) : super(
+         retry: null,
+         name: r'leftOutServerIdsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$leftOutServerIdsHash();
+
+  @override
+  String toString() {
+    return r'leftOutServerIdsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<Set<int>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<int> create(Ref ref) {
+    final argument = this.argument as ServerSelection;
+    return leftOutServerIds(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<int>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LeftOutServerIdsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$leftOutServerIdsHash() => r'96cfdab32ad792eb3c0da789725b16ee307e2ff6';
+
+final class LeftOutServerIdsFamily extends $Family
+    with $FunctionalFamilyOverride<Set<int>, ServerSelection> {
+  LeftOutServerIdsFamily._()
+    : super(
+        retry: null,
+        name: r'leftOutServerIdsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  LeftOutServerIdsProvider call(ServerSelection selection) =>
+      LeftOutServerIdsProvider._(argument: selection, from: this);
+
+  @override
+  String toString() => r'leftOutServerIdsProvider';
 }

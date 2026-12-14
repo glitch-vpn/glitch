@@ -24,6 +24,7 @@ import 'config_repository.dart';
 import 'server_group.dart';
 import 'server_selection.dart';
 import 'settings_repository.dart';
+import 'stored_configs.dart';
 import 'store_failure.dart';
 
 /// Which exit node the tunnel is carrying traffic through, as the core reports
@@ -115,6 +116,7 @@ ConnectPool? connectPoolFor(
   List<ProviderWithServers> groups, {
   String? xrayBalancerStrategy,
   String? mihomoBalancerStrategy,
+  LinkParseResult Function(String) parse = parseLink,
 }) {
   final List<ProviderWithServers> chosen;
   final bool balances;
@@ -148,7 +150,7 @@ ConnectPool? connectPoolFor(
   for (final group in chosen) {
     final before = servers.length;
     for (final saved in group.servers) {
-      if (parseLink(saved.rawLink) case LinkParsed(:final server)) {
+      if (parse(saved.rawLink) case LinkParsed(:final server)) {
         servers.add(PooledServer(saved: saved, parsed: asPoolLink(server)));
       }
     }
@@ -178,8 +180,9 @@ ConnectPool? sessionPoolFor(
   required EngineMode mode,
   required LinkVerdicts verdicts,
   String? globalFingerprint,
+  LinkParseResult Function(String) parse = parseLink,
 }) {
-  final pool = connectPoolFor(selection, groups);
+  final pool = connectPoolFor(selection, groups, parse: parse);
   if (pool == null || !selection.poolsAcrossProviders) return pool;
   return narrowToEngine(
     pool,
@@ -219,20 +222,21 @@ ParsedServer asPoolLink(ParsedServer server) {
 /// for named route targets and for an engine that does not list a setting's
 /// name), each provider's own fingerprint, and [globalFingerprint].
 Map<String, Set<String>> linkCheckBatchesFor(
-  List<ProviderWithServers> groups, {
+  StoredLinks stored, {
   String? globalFingerprint,
+  LinkParseResult Function(String) parse = parseLink,
 }) {
   final batches = <String, Set<String>>{};
-  for (final group in groups) {
+  for (final group in stored.groups) {
     final links = <String>[
-      for (final saved in group.servers)
-        if (parseLink(saved.rawLink) case LinkParsed(:final server))
+      for (final link in group.links)
+        if (parse(link) case LinkParsed(:final server))
           asPoolLink(server).rawLink,
     ];
     if (links.isEmpty) continue;
     final fingerprints = effectiveFingerprintsFor([
       null,
-      group.provider.fingerprint,
+      group.fingerprint,
       globalFingerprint,
     ]);
     for (final fingerprint in fingerprints) {

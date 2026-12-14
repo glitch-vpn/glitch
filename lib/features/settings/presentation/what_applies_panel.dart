@@ -4,7 +4,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -19,16 +18,13 @@ import '../../../data/db/tables.dart';
 import '../../../data/server_display_name.dart';
 import '../../../data/repositories/rule_repository.dart'
     show RuleGroupWithRules;
-import '../../../data/repositories/active_connection.dart'
-    show serverScopeOf, sessionPoolFor;
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
-import '../../../data/vpn/engine_support.dart';
-import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
+import '../application/rule_support.dart';
 import '../application/server_group_choices.dart';
 import 'applies_to.dart';
 import 'rule_labels.dart';
@@ -169,38 +165,30 @@ class _PreviewBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final t = context.t;
-    final routing = ref.watch(routingControllerProvider).value;
-    final preferences = ref.watch(preferencesProvider).value;
-    final providers = ref.watch(configGroupsProvider).value;
+    final routingReady = ref.watch(
+      routingControllerProvider.select((state) => state.hasValue),
+    );
+    final (preferencesReady, storedSelection) = ref.watch(
+      preferencesProvider.select(
+        (state) => (state.hasValue, state.value?.selection),
+      ),
+    );
+    final selection = pick.value ?? storedSelection;
+    final (providersReady, resolved) = ref.watch(
+      configGroupsProvider.select(
+        (state) => (
+          state.hasValue,
+          _resolve(selection, state.value ?? const [], t),
+        ),
+      ),
+    );
 
-    if (routing == null || preferences == null || providers == null) {
+    if (!routingReady || !preferencesReady || !providersReady) {
       return const Center(child: GlitchLoader());
     }
 
-    final selection = pick.value ?? preferences.selection;
-    final resolved = _resolve(selection, providers, t);
-    final pool =
-        selection == null
-            ? null
-            : sessionPoolFor(
-              selection,
-              providers,
-              available: ref.watch(availableEnginesProvider).value ?? const {},
-              mode: preferences.engineMode,
-              verdicts:
-                  ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
-              globalFingerprint: preferences.tlsFingerprint,
-            );
     final plan =
-        resolved == null || pool == null
-            ? null
-            : planRouting(
-              groups: [for (final group in routing.groups) group.source],
-              scope: serverScopeOf(selection!, pool),
-              depth: routingDepthOf(preferences),
-              preferences: preferences,
-              engine: engineFor(preferences.engineMode) ?? VpnEngine.xray,
-            );
+        resolved == null ? null : ref.watch(whatAppliesPlanProvider(selection));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

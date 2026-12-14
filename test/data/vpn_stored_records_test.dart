@@ -49,7 +49,7 @@ void main() {
         );
     final container = makeContainer(db);
     final service = container.read(vpnServiceProvider);
-    container.read(vpnStoredRecordsProvider);
+    container.listen(vpnStoredRecordsProvider, (_, _) {});
 
     final redactor = await Stream.periodic(
       const Duration(milliseconds: 20),
