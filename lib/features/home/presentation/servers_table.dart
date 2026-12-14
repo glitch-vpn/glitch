@@ -113,8 +113,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// Every server and the groups that show for the query, kept until the
   /// groups or the query change: a build asks for both, and a search scans
   /// each group's servers to tell.
-  List<ServerGroup>? _readGroups;
-  String? _readQuery;
+  List<ServerGroup>? _keptGroups;
+  String? _keptQuery;
   List<SavedServer> _servers = const [];
   List<ServerGroup> _shownGroups = const [];
 
@@ -182,10 +182,10 @@ class _ServersTableState extends ConsumerState<ServersTable>
           ? group.servers.any((server) => serverMatchesQuery(server, words))
           : group.kind != ServerGroupKind.user || group.members.isNotEmpty;
 
-  void _readServers(List<ServerGroup> groups, List<String> words) {
-    if (identical(_readGroups, groups) && _readQuery == _query) return;
-    _readGroups = groups;
-    _readQuery = _query;
+  void _keepShown(List<ServerGroup> groups, List<String> words) {
+    if (identical(_keptGroups, groups) && _keptQuery == _query) return;
+    _keptGroups = groups;
+    _keptQuery = _query;
     _servers = allServers(groups);
     _shownGroups = [
       for (final group in groups)
@@ -502,7 +502,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
         setState(() => _favouritesFolded = false);
       }
     });
-    _readServers(groups, words);
+    _keepShown(groups, words);
     final servers = _servers;
     final serverCount = servers.length;
     final leftOut =
