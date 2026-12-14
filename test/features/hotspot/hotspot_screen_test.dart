@@ -440,6 +440,7 @@ void main() {
           snapshot: snapshot,
           settings: storedHotspotSettings(blockWhileVpnOff: block),
           tunnelUp: tunnelUp,
+          killSwitchOn: false,
         ).look;
 
     test('running is told by the tunnel and the block switch', () {
@@ -463,6 +464,7 @@ void main() {
         ),
         settings: settings,
         tunnelUp: true,
+        killSwitchOn: false,
       );
 
       expect(state.devices.map((device) => device.blocked), [
@@ -478,6 +480,7 @@ void main() {
         snapshot: hotspotSnapshot(),
         settings: settings,
         tunnelUp: true,
+        killSwitchOn: false,
       );
 
       expect(state.devicesOnNetwork, 3);
