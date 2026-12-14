@@ -10,6 +10,10 @@ sealed class RepositoryFailure {
   const RepositoryFailure();
 }
 
+final class KillSwitchHolding extends RepositoryFailure {
+  const KillSwitchHolding();
+}
+
 /// The store refused the change. The exception behind it stringifies with the
 /// statement and every value bound to it — for `servers`, whole config links —
 /// so only the reported kind crosses the boundary.

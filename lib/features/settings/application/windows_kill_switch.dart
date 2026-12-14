@@ -4,9 +4,11 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
+import '../../../data/live_session.dart';
 import '../../../data/vpn/traffic_block.dart';
 import '../../../data/vpn/windows_service_presence.dart';
 
@@ -15,6 +17,16 @@ part 'windows_kill_switch.g.dart';
 /// How long the service holds a turn-on before it puts the block back, the
 /// same window Windows gives a display change.
 const killSwitchKeepSeconds = 15;
+
+@riverpod
+bool windowsKillSwitchHolds(Ref ref) {
+  if (defaultTargetPlatform != TargetPlatform.windows) return false;
+  if (!ref.watch(windowsKillSwitchProvider).on) return false;
+  return switch (ref.watch(connectionPhaseProvider)) {
+    ConnectionPhase.disconnected || ConnectionPhase.error => true,
+    _ => false,
+  };
+}
 
 /// The kill switch as event 601 reports it, and whether the service is there
 /// to hold it. The row and the dialog read this, never the request just sent.
@@ -98,10 +110,11 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     ref.onDispose(subscription.cancel);
     final current = vpn.trafficBlock;
     if (current != null) {
+      if (!current.notKept) return _reportedState(current, notKept: false);
       // The broadcast stream does not replay. The toast attaches after this
       // build, so the report lands as a later state.
       Future<void>(() {
-        if (ref.mounted) _applyReport(current);
+        if (ref.mounted && !state.reported) _applyReport(current);
       });
     }
     final presence = ref.read(windowsServicePresenceProvider);
@@ -160,17 +173,22 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   void _applyReport(TrafficBlockReport report) {
     final notKept = report.notKept && !_turnedOffByUser;
     if (report.on) _turnedOffByUser = false;
-    state = WindowsKillSwitchState(
-      service: WindowsServicePresence.running,
-      on: report.on,
-      localNetworks: report.localNetworks,
-      error: report.error,
-      awaitingKeep: report.awaitingKeep,
-      trial: report.trial,
-      notKept: notKept,
-      reported: true,
-    );
+    state = _reportedState(report, notKept: notKept);
   }
+
+  WindowsKillSwitchState _reportedState(
+    TrafficBlockReport report, {
+    required bool notKept,
+  }) => WindowsKillSwitchState(
+    service: WindowsServicePresence.running,
+    on: report.on,
+    localNetworks: report.localNetworks,
+    error: report.error,
+    awaitingKeep: report.awaitingKeep,
+    trial: report.trial,
+    notKept: notKept,
+    reported: true,
+  );
 
   void _serviceGone() {
     state = const WindowsKillSwitchState(

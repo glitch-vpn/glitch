@@ -1679,7 +1679,7 @@ final class RefreshSchedulerProvider
   }
 }
 
-String _$refreshSchedulerHash() => r'6d4604230fbdf94b66308705882e95f7a69a4274';
+String _$refreshSchedulerHash() => r'84eb65ade90ea1e45abc9f127f96021e67725c2c';
 
 @ProviderFor(ruleRepository)
 final ruleRepositoryProvider = RuleRepositoryProvider._();
@@ -1926,7 +1926,7 @@ final class GeoGroupFetcherProvider
   }
 }
 
-String _$geoGroupFetcherHash() => r'1cbd726b62de967bbcbdfad4075745ec1b8ecb03';
+String _$geoGroupFetcherHash() => r'9a16ddae3719cc0334e023cef9376149a09518c0';
 
 @ProviderFor(configGroups)
 final configGroupsProvider = ConfigGroupsProvider._();

@@ -16,6 +16,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import '../core/time/clock.dart';
+import '../features/settings/application/windows_kill_switch.dart';
 import 'db/app_database.dart';
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
@@ -345,6 +346,7 @@ RefreshScheduler refreshScheduler(Ref ref) {
     notices: ref.watch(noticeRepositoryProvider),
     nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),
+    trafficHeld: () => !ref.mounted || ref.read(windowsKillSwitchHoldsProvider),
   );
   ref.onDispose(scheduler.stop);
   return scheduler;
@@ -393,6 +395,7 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
   geo: ref.watch(geoRepositoryProvider),
   nowUtc: () => DateTime.now().toUtc(),
   backgroundAllowed: ref.watch(backgroundGateProvider),
+  trafficHeld: () => !ref.mounted || ref.read(windowsKillSwitchHoldsProvider),
 );
 
 @riverpod

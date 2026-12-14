@@ -10,9 +10,12 @@ import 'package:flutter/services.dart' show appFlavor;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/result.dart';
 import '../../core/time/clock.dart';
+import '../../features/settings/application/windows_kill_switch.dart';
 import '../data_providers.dart';
 import '../repositories/notice_repository.dart';
+import '../repositories/repository_failure.dart';
 import 'app_update_checker.dart';
 import 'release_manifest.dart';
 
@@ -153,6 +156,7 @@ class AppUpdate extends _$AppUpdate {
   /// found it. The foreground shows the window for what it finds, so that
   /// version's notice arrives read.
   Future<void> checkDaily() async {
+    if (ref.read(windowsKillSwitchHoldsProvider)) return offerWaiting();
     final result = await ref
         .read(appUpdateCheckerProvider)
         .checkDaily(windowFollows: true);
@@ -199,8 +203,11 @@ class AppUpdate extends _$AppUpdate {
   }
 
   /// «Check now»: the window opens at once on what it finds.
-  Future<void> checkNow() async {
-    if (state.checking) return;
+  Future<Result<void, KillSwitchHolding>> checkNow() async {
+    if (ref.read(windowsKillSwitchHoldsProvider)) {
+      return const Err(KillSwitchHolding());
+    }
+    if (state.checking) return const Ok(null);
     state = state.copyWith(
       checking: true,
       failed: false,
@@ -227,17 +234,18 @@ class AppUpdate extends _$AppUpdate {
           state = state.copyWith(checking: false);
       }
     }
+    return const Ok(null);
   }
 
   /// «What's new»: the window again for the version waiting, read again when
   /// the app was restarted since it was found.
-  Future<void> showWindow() async {
+  Future<Result<void, KillSwitchHolding>> showWindow() async {
     final release = state.release;
     if (release != null) {
       state = state.copyWith(offer: release);
-      return;
+      return const Ok(null);
     }
-    await checkNow();
+    return checkNow();
   }
 
   /// The window has been put up: it is not offered again for this version.

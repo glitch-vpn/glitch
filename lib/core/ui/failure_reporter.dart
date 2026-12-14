@@ -51,7 +51,10 @@ FailureReport<F> _reporter<F extends Object>(
         return;
       case Err(:final failure):
         toasts?.show(
-          type: GlitchToastType.error,
+          type:
+              failure is KillSwitchHolding
+                  ? GlitchToastType.warning
+                  : GlitchToastType.error,
           message: localize(failure, translations),
         );
     }
