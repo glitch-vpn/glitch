@@ -14,6 +14,8 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/core/ui/inline_name_field.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/features/home/presentation/country_server_list.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -208,10 +210,18 @@ void main() {
     expect(find.text('d00'), findsNothing);
     await _focusTile(tester, _drawerClose);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    for (var pump = 0; pump < 30 && _focusedName() != 'd00'; pump++) {
-      await tester.pump();
+    await tester.pump();
+    // The controls above the rows come before the first row.
+    expect(_focusedName(), isNull);
+    expect(_focusInside(tester, _drawerClose), isFalse);
+    for (var step = 0; step < 6 && _focusedName() != 'd00'; step++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      for (var pump = 0; pump < 8; pump++) {
+        await tester.pump();
+      }
     }
     expect(_focusedName(), 'd00');
+    expect(_focusedInMenu(), isFalse);
 
     await _jumpUntil(tester, 'd47', toEnd: true);
     await _focusTile(tester, find.widgetWithText(ServerChoiceTile, 'd47'));
@@ -242,7 +252,153 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pump();
     expect(_focusedName(), 'd00');
-    expect(_focusedInMenu(), isTrue);
+    expect(_focusedInMenu(), isFalse);
+
+    await _jumpUntil(tester, 'd47', toEnd: true);
+    await _focusTile(tester, find.byType(ServerChoiceTile).first);
+    final before = _focusedName()!;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    String? after;
+    for (
+      var pump = 0;
+      pump < 12 && (after == null || after == before);
+      pump++
+    ) {
+      await tester.pump();
+      after = _focusedName();
+    }
+    expect(after, isNotNull);
+    expect(after!.compareTo(before), lessThan(0));
+    expect(_focusedInMenu(), isFalse);
+  });
+
+  testWidgets('Tab and Shift+Tab step onto the stops next to the list', (
+    tester,
+  ) async {
+    final servers = [
+      for (var index = 0; index < 48; index++)
+        savedServer(index + 1, 'd${index.toString().padLeft(2, '0')}'),
+    ];
+    await pumpPanelHost(
+      tester,
+      mode: ShellMode.desktopSimple,
+      overrides: homeOverrides(
+        vpn: FakeVpnService(),
+        groups: [
+          ProviderWithServers(provider: manualProvider, servers: servers),
+        ],
+      ),
+    );
+    await _show(
+      tester,
+      (_) => GlitchPanelContent.slivers(
+        title: 'Choose a provider',
+        focusesField: false,
+        onBack: () {},
+        slivers: [
+          ProviderChoiceBody(
+            now: _now,
+            onOpen: (_) {},
+            onDetails: (_) {},
+            onShare: (_) {},
+            onSendToTv: (_) {},
+            onPicked: () {},
+          ),
+        ],
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 'd');
+    await tester.pump();
+    expect(find.text('d00'), findsOneWidget);
+    expect(_searchFocused(tester), isTrue);
+
+    // The order is the search, the rows, Back and Close.
+    await _shiftTab(tester);
+    expect(_focusInside(tester, _drawerClose), isTrue);
+    await _shiftTab(tester);
+    expect(_focusInside(tester, _drawerBack), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(_focusInside(tester, _drawerClose), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(_searchFocused(tester), isTrue);
+
+    await _jumpUntil(tester, 'd47', toEnd: true);
+    await _retreat(tester);
+    expect(find.text('d47'), findsNothing);
+    await _focusTile(tester, _drawerClose);
+    await _shiftTab(tester);
+    expect(_focusInside(tester, _drawerBack), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(_focusInside(tester, _drawerClose), isTrue);
+  });
+
+  testWidgets('an arrow key in a row being renamed moves the caret', (
+    tester,
+  ) async {
+    final servers = [
+      for (var index = 0; index < 6; index++)
+        savedServer(index + 1, 'm${index.toString().padLeft(2, '0')}'),
+    ];
+    await pumpPanelHost(
+      tester,
+      mode: ShellMode.desktopSimple,
+      overrides: homeOverrides(
+        vpn: FakeVpnService(),
+        groups: [
+          ProviderWithServers(provider: manualProvider, servers: servers),
+        ],
+      ),
+    );
+    await _show(
+      tester,
+      (_) => GlitchPanelContent.slivers(
+        title: manualProvider.name,
+        focusesField: false,
+        slivers: [
+          ServerChoiceBody(
+            group: ProviderGroupKey(manualProvider.id),
+            now: _now,
+            onShare: (_) {},
+            onSendToTv: (_) {},
+            onPicked: () {},
+          ),
+        ],
+      ),
+    );
+    await _focusTile(tester, find.widgetWithText(ServerChoiceTile, 'm01'));
+    await tester.tap(
+      find
+          .descendant(
+            of: find.widgetWithText(ServerChoiceTile, 'm01'),
+            matching: find.byType(GlitchOptionsMenu),
+          )
+          .first,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text(AppLocale.en.translations.home.rename));
+    for (var frame = 0; frame < 6; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final field = find.descendant(
+      of: find.byType(InlineNameField),
+      matching: find.byType(EditableText),
+    );
+    expect(field, findsOneWidget);
+    final focus = tester.widget<EditableText>(field).focusNode;
+    // The field autofocuses in a screen; this panel's scope holds no focus yet.
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(find.byType(InlineNameField), findsOneWidget);
+    expect(focus.hasFocus, isTrue);
   });
 
   testWidgets('K42 arrowing through mixed row heights only scrolls onward', (
@@ -586,6 +742,11 @@ String? _focusedName() {
 Finder get _drawerClose => find.descendant(
   of: find.byType(GlitchDrawer),
   matching: find.bySemanticsLabel('Close'),
+);
+
+Finder get _drawerBack => find.descendant(
+  of: find.byType(GlitchDrawer),
+  matching: find.bySemanticsLabel('Back'),
 );
 
 bool _searchFocused(WidgetTester tester) {
