@@ -51,6 +51,7 @@ void main() {
           reach: 8,
           onUpdate: (_) {},
         ),
+        overrides: [noticeMomentProvider.overrideWithValue(_now)],
       );
 
       _expectOwnNode(tester, _centre.dismiss, tap: true);
