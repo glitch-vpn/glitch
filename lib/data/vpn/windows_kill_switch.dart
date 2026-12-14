@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../app/windows_tray_settings.dart';
 import '../data_providers.dart';
 import '../live_session.dart';
 import 'traffic_block.dart';
@@ -110,13 +111,18 @@ class WindowsKillSwitchState {
   );
 }
 
-/// Turns «Launch at sign-in» on with the kill switch, so the row in General
-/// reads on. The stored switch is what the sign-in registration follows.
+/// Turns «Launch at sign-in» on with the kill switch, so the General row reads
+/// on. Windows keeps that choice as the current user's Run entry.
 @Riverpod(keepAlive: true)
 Future<void> Function() killSwitchLaunchAtSignIn(Ref ref) {
-  final repository = ref.watch(settingsRepositoryProvider);
+  final preferences = ref.watch(windowsTrayPreferencesProvider.notifier);
   return () async {
-    await repository.setStartWithSystem(true);
+    // The row's first read can still be in flight. Setting before it lands
+    // lets that read put the row back to off. A failed read still writes.
+    await ref
+        .read(windowsTrayPreferencesProvider.future)
+        .then((_) {}, onError: (Object _, StackTrace _) {});
+    await preferences.set(WindowsTraySwitch.launchAtSignIn, true);
   };
 }
 
