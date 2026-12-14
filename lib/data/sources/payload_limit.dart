@@ -32,7 +32,10 @@ Future<R?> parseOnWorker<R>(
   String input,
   R Function(String) parse, {
   Duration deadline = parseDeadline,
-}) => _parseOnWorker(input, parse, false, deadline);
+}) {
+  if (input.length > maximumPayloadBytes) return Future<R?>.value(null);
+  return _parseOnWorker(input, parse, false, deadline);
+}
 
 Future<R?> parseBytesOnWorker<R>(
   Uint8List input,
