@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
 import '../db/app_database.dart';
+import '../db/sql_chunks.dart';
 import '../db/tables.dart';
 import '../geo/geo_file_tags.dart' show isGeoCodeTag;
 import '../geo/geo_rule_validation.dart';
@@ -29,8 +30,6 @@ class GeoTagSpec {
   /// Whether the held file carries this record.
   final bool held;
 }
-
-const _maxInBatch = 400;
 
 class GeoRepository {
   GeoRepository(this._db);
@@ -133,7 +132,7 @@ class GeoRepository {
         await (_db.update(_db.geoTags)..where(
           (t) => t.sourceId.equals(sourceId) & t.held.equals(true),
         )).write(const GeoTagsCompanion(held: Value(false)));
-      } else if (keptLower.length <= _maxInBatch) {
+      } else if (keptLower.length <= sqlInClauseChunkSize) {
         await (_db.update(_db.geoTags)..where(
           (t) =>
               t.sourceId.equals(sourceId) &
@@ -150,11 +149,7 @@ class GeoRepository {
           for (final tag in heldRows)
             if (!keptSet.contains(tag.tag.toLowerCase())) tag.id,
         ];
-        for (var start = 0; start < dropIds.length; start += _maxInBatch) {
-          final chunk = dropIds.sublist(
-            start,
-            (start + _maxInBatch).clamp(0, dropIds.length),
-          );
+        for (final chunk in chunksOf(dropIds)) {
           await (_db.update(_db.geoTags)..where(
             (t) => t.id.isIn(chunk),
           )).write(const GeoTagsCompanion(held: Value(false)));
@@ -233,28 +228,22 @@ class GeoRepository {
   Future<Set<String>> wantedButNotHeld(
     int sourceId,
     Set<String> wanted, {
-    GeoTagKind? kind,
+    required GeoTagKind kind,
   }) => guardedRead(() async {
-    final candidates = [
+    final wantedLower = [
       for (final tag in wanted)
-        if (isGeoCodeTag(tag)) ...{tag.toLowerCase(), tag.toUpperCase()},
+        if (isGeoCodeTag(tag)) tag.toLowerCase(),
     ];
-    if (candidates.isEmpty) return const {};
+    if (wantedLower.isEmpty) return const {};
 
     final missing = <String>{};
-    for (var start = 0; start < candidates.length; start += _maxInBatch) {
-      final chunk = candidates.sublist(
-        start,
-        (start + _maxInBatch).clamp(0, candidates.length),
-      );
+    for (final chunk in chunksOf(wantedLower)) {
       final rows =
           await (_db.select(_db.geoTags)..where(
             (t) =>
                 t.sourceId.equals(sourceId) &
-                (kind != null
-                    ? t.kind.equalsValue(kind)
-                    : t.kind.isInValues(GeoTagKind.values)) &
-                t.tag.isIn(chunk) &
+                t.kind.equalsValue(kind) &
+                t.tag.lower().isIn(chunk) &
                 t.held.equals(false),
           )).get();
       for (final row in rows) {
@@ -268,21 +257,18 @@ class GeoRepository {
   Future<Set<String>> heldButNotWanted(
     int sourceId,
     Set<String> wanted, {
-    GeoTagKind? kind,
+    required GeoTagKind kind,
   }) => guardedRead(() async {
     final wantedLower = {for (final tag in wanted) tag.toLowerCase()};
-    final wantedCandidates = [
-      for (final tag in wantedLower) ...{tag, tag.toUpperCase()},
-    ];
     final rows =
         await (_db.select(_db.geoTags)..where((t) {
           final base =
               t.sourceId.equals(sourceId) &
-              (kind != null ? t.kind.equalsValue(kind) : const Constant(true)) &
+              t.kind.equalsValue(kind) &
               t.held.equals(true);
-          if (wantedCandidates.isNotEmpty &&
-              wantedCandidates.length <= _maxInBatch) {
-            return base & t.tag.isNotIn(wantedCandidates);
+          if (wantedLower.isNotEmpty &&
+              wantedLower.length <= sqlInClauseChunkSize) {
+            return base & t.tag.lower().isNotIn(wantedLower);
           }
           return base;
         })).get();

@@ -112,7 +112,7 @@ class _FakePipeline implements GeoPipeline {
   Future<GeoHold> settleHeld(
     String url,
     GeoTagKind kind, {
-    List<RuleGroupWithRules>? groups,
+    required List<RuleGroupWithRules> groups,
   }) => throw UnimplementedError();
 
   @override

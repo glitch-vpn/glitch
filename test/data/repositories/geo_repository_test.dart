@@ -257,7 +257,11 @@ void main() {
       final source = await heldRuUs();
 
       expect(
-        await repository.wantedButNotHeld(source.id, {'ru', 'de', 'nowhere'}),
+        await repository.wantedButNotHeld(source.id, {
+          'ru',
+          'de',
+          'nowhere',
+        }, kind: GeoTagKind.ip),
         {'de'},
       );
     });
@@ -275,13 +279,23 @@ void main() {
         ),
       ]);
 
-      expect(await repository.wantedButNotHeld(source.id, {tooLong}), isEmpty);
+      expect(
+        await repository.wantedButNotHeld(source.id, {
+          tooLong,
+        }, kind: GeoTagKind.ip),
+        isEmpty,
+      );
     });
 
     test('a category held that no rule reads is held-not-wanted', () async {
       final source = await heldRuUs();
 
-      expect(await repository.heldButNotWanted(source.id, {'ru'}), {'us'});
+      expect(
+        await repository.heldButNotWanted(source.id, {
+          'ru',
+        }, kind: GeoTagKind.ip),
+        {'us'},
+      );
     });
 
     test('shrinking records the new file and the tags it carries', () async {

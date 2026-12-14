@@ -134,23 +134,23 @@ void main() {
     );
   }
 
+  Future<GeoHold> settle() async => stack.pipeline.settleHeld(
+    url.toString(),
+    GeoTagKind.ip,
+    groups: await harness.rules.loadGroups(),
+  );
+
   group('settleHeld', () {
     test('a file with exactly what is read is current', () async {
       await read('ru');
       serve();
       await fetch();
 
-      expect(
-        await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-        GeoHold.current,
-      );
+      expect(await settle(), GeoHold.current);
     });
 
     test('an address never fetched needs a download', () async {
-      expect(
-        await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-        GeoHold.needsDownload,
-      );
+      expect(await settle(), GeoHold.needsDownload);
     });
 
     test('a category read that the file lacks needs a download', () async {
@@ -160,10 +160,7 @@ void main() {
 
       await read('us');
 
-      expect(
-        await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-        GeoHold.needsDownload,
-      );
+      expect(await settle(), GeoHold.needsDownload);
     });
 
     test('a category the file never listed does not', () async {
@@ -173,10 +170,7 @@ void main() {
 
       await read('nowhere');
 
-      expect(
-        await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-        GeoHold.current,
-      );
+      expect(await settle(), GeoHold.current);
     });
 
     test('removing a rule cuts its category out without the network', () async {
@@ -188,10 +182,7 @@ void main() {
       expect(await heldTags(), {'ru', 'us'});
 
       await forget('us');
-      final hold = await stack.pipeline.settleHeld(
-        url.toString(),
-        GeoTagKind.ip,
-      );
+      final hold = await settle();
 
       expect(hold, GeoHold.shrunk);
       expect(server.requests, hasLength(1));
@@ -213,14 +204,11 @@ void main() {
       serve();
       await fetch();
       await forget('us');
-      await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip);
+      await settle();
 
       await read('us');
 
-      expect(
-        await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-        GeoHold.needsDownload,
-      );
+      expect(await settle(), GeoHold.needsDownload);
       serve();
       await fetch();
       expect(await heldTags(), {'ru', 'us'});
@@ -238,10 +226,7 @@ void main() {
         ).fileFor((await source()).sha256!)).path,
       ).writeAsBytes(const [0x0A]);
 
-      expect(
-        await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-        GeoHold.needsDownload,
-      );
+      expect(await settle(), GeoHold.needsDownload);
       expect((await heldTags()), {'ru', 'us'});
     });
 
@@ -262,19 +247,13 @@ void main() {
       test('under the ceiling is fetched at once', () async {
         await refuse(60 * 1024 * 1024);
 
-        expect(
-          await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-          GeoHold.needsDownload,
-        );
+        expect(await settle(), GeoHold.needsDownload);
       });
 
       test('over the ceiling is left alone', () async {
         await refuse(maximumGeoBytes + 1);
 
-        expect(
-          await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-          GeoHold.current,
-        );
+        expect(await settle(), GeoHold.current);
       });
     });
   });
@@ -284,10 +263,7 @@ void main() {
       await read('ru');
       await storeWhole();
 
-      final hold = await stack.pipeline.settleHeld(
-        url.toString(),
-        GeoTagKind.ip,
-      );
+      final hold = await settle();
 
       expect(hold, GeoHold.shrunk);
       expect(await heldBytes(), datOf([record('ru', entries: 4)]));
@@ -295,16 +271,13 @@ void main() {
         (await source()).upstreamSha256,
         sha256.convert(upstream).toString(),
       );
-      expect(
-        await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip),
-        GeoHold.current,
-      );
+      expect(await settle(), GeoHold.current);
     });
 
     test('is cut to nothing where no rule reads the address', () async {
       await storeWhole();
 
-      await stack.pipeline.settleHeld(url.toString(), GeoTagKind.ip);
+      await settle();
 
       expect(await heldBytes(), isEmpty);
       expect(await heldTags(), isEmpty);
