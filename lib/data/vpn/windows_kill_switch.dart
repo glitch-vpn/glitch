@@ -18,6 +18,8 @@ part 'windows_kill_switch.g.dart';
 /// same window Windows gives a display change.
 const killSwitchKeepSeconds = 15;
 
+/// Unknown state and connecting are not a hold here.
+/// [windowsAutomaticTrafficAllowed] is false for both.
 @riverpod
 bool windowsKillSwitchHolds(Ref ref) {
   if (defaultTargetPlatform != TargetPlatform.windows) return false;
@@ -49,7 +51,7 @@ class WindowsKillSwitchState {
     this.trial,
     this.notKept = false,
     this.reported = false,
-    this.heldNoReport = false,
+    this.startedWithoutReport = false,
   });
 
   final WindowsServicePresence? service;
@@ -66,11 +68,11 @@ class WindowsKillSwitchState {
 
   /// Startup finished and the plugin held no 601, so the switch is not
   /// holding. A later 601 replaces this.
-  final bool heldNoReport;
+  final bool startedWithoutReport;
 
   bool get known =>
       reported ||
-      heldNoReport ||
+      startedWithoutReport ||
       service == WindowsServicePresence.absent ||
       service == WindowsServicePresence.stopped;
 
@@ -92,7 +94,7 @@ class WindowsKillSwitchState {
       other.trial == trial &&
       other.notKept == notKept &&
       other.reported == reported &&
-      other.heldNoReport == heldNoReport;
+      other.startedWithoutReport == startedWithoutReport;
 
   @override
   int get hashCode => Object.hash(
@@ -104,7 +106,7 @@ class WindowsKillSwitchState {
     trial,
     notKept,
     reported,
-    heldNoReport,
+    startedWithoutReport,
   );
 }
 
@@ -159,7 +161,7 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
         if (ref.mounted && !state.reported) {
           state = WindowsKillSwitchState(
             service: value,
-            heldNoReport: state.heldNoReport,
+            startedWithoutReport: state.startedWithoutReport,
           );
         }
       }),
@@ -198,13 +200,16 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   }
 
   void _noteStartupWithoutReport() {
-    if (!ref.mounted || state.reported || state.heldNoReport) return;
+    if (!ref.mounted || state.reported || state.startedWithoutReport) return;
     final held = ref.read(vpnServiceProvider).trafficBlock;
     if (held != null) {
       _applyReport(held);
       return;
     }
-    state = WindowsKillSwitchState(service: state.service, heldNoReport: true);
+    state = WindowsKillSwitchState(
+      service: state.service,
+      startedWithoutReport: true,
+    );
   }
 
   void _applyReport(TrafficBlockReport report) {

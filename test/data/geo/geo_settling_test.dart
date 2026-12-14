@@ -40,14 +40,14 @@ void main() {
   late ScriptedServer server;
   late Uri url;
   late int groupId;
-  var trafficHeld = false;
+  var windowsAutomaticTrafficAllowed = true;
 
   setUp(() async {
-    trafficHeld = false;
+    windowsAutomaticTrafficAllowed = true;
     stack = await GeoStack.open(
       harness,
       name: 'geo-settling',
-      trafficHeld: () => trafficHeld,
+      windowsAutomaticTrafficAllowed: () => windowsAutomaticTrafficAllowed,
     );
     server = await harness.extraServer();
     url = server.url('/geoip.dat');
@@ -331,7 +331,7 @@ void main() {
       () async {
         await read('ru');
         serve();
-        trafficHeld = true;
+        windowsAutomaticTrafficAllowed = false;
         start();
         stack.groupFetcher.scheduleDefaultGroup(onlyDue: true);
         await settle();
@@ -342,7 +342,7 @@ void main() {
         );
 
         await watching!.cancel();
-        trafficHeld = false;
+        windowsAutomaticTrafficAllowed = true;
         start();
         stack.groupFetcher.scheduleDefaultGroup(onlyDue: true);
         await settle();

@@ -8,13 +8,20 @@ part of 'windows_kill_switch.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Unknown state and connecting are not a hold here.
+/// [windowsAutomaticTrafficAllowed] is false for both.
 
 @ProviderFor(windowsKillSwitchHolds)
 final windowsKillSwitchHoldsProvider = WindowsKillSwitchHoldsProvider._();
 
+/// Unknown state and connecting are not a hold here.
+/// [windowsAutomaticTrafficAllowed] is false for both.
+
 final class WindowsKillSwitchHoldsProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
+  /// Unknown state and connecting are not a hold here.
+  /// [windowsAutomaticTrafficAllowed] is false for both.
   WindowsKillSwitchHoldsProvider._()
     : super(
         from: null,
@@ -182,7 +189,7 @@ final class WindowsKillSwitchProvider
   }
 }
 
-String _$windowsKillSwitchHash() => r'd37634a4082e84b4fccaf45156a1ed17cef322e7';
+String _$windowsKillSwitchHash() => r'3ac39746291648c8834b0bb5c56cbec4550632e1';
 
 abstract class _$WindowsKillSwitch extends $Notifier<WindowsKillSwitchState> {
   WindowsKillSwitchState build();
