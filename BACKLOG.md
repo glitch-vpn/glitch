@@ -70,6 +70,10 @@ Streams:
 - [B-0606](backlog/B-0606-tablet-home-server-search.md) `design` `app-ui` The tablet's Home has no server search
 
 ## Later
+- [B-0714](backlog/B-0714-installer-lacks-vc-runtime.md) `release` `platform` On a clean Windows the installed app does not start: the installer brings no VC++ runtime
+- [B-0715](backlog/B-0715-first-fetch-fails-fresh-windows-roots.md) `data` `platform` On a fresh Windows the first subscription fetch fails «TLS handshake failed»
+- [B-0716](backlog/B-0716-table-home-wider-than-small-screen.md) `platform` `app-ui` On a 1024×768 screen the advanced Home's window is wider than the screen
+- [B-0717](backlog/B-0717-desktop-toast-covers-settings-tabs.md) `design` `app-ui` A desktop toast stands over Settings' tab strip and takes the taps meant for it — waits on the person
 - [B-0712](backlog/B-0712-android-home-line-after-lockdown.md) `app-ui` `platform` Home on Android does not say the system's lockdown blocks the internet
 - [B-0713](backlog/B-0713-notice-card-test-needs-date-locale.md) `app-ui` `repo` A notification card's test fails on a machine whose locale is not English
 - [B-0698](backlog/B-0698-wifi-sign-in-under-kill-switch.md) `vpn` `app-ui` `design` Signing in to a public Wi-Fi while the kill switch holds — only if users ask (the person)
