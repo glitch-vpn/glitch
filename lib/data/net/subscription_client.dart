@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -60,8 +59,6 @@ class FetchResponse {
   final Duration? retryAfter;
   final Map<String, String> headers;
   final Uint8List body;
-
-  String get text => utf8.decode(body, allowMalformed: true);
 
   @override
   String toString() => 'FetchResponse($status, ${body.length} bytes)';

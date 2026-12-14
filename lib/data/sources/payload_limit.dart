@@ -4,6 +4,7 @@
 
 import 'dart:convert';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 /// The most text the app reads as one payload: a subscription's body, a paste
 /// and a link's payload alike. They are lists of links, hundreds of KB at most,
@@ -31,22 +32,42 @@ Future<R?> parseOnWorker<R>(
   String input,
   R Function(String) parse, {
   Duration deadline = parseDeadline,
-}) async {
-  if (exceedsPayloadLimit(input)) return null;
+}) => _parseOnWorker(input, parse, false, deadline);
 
+Future<R?> parseBytesOnWorker<R>(
+  Uint8List input,
+  R Function(String) parse, {
+  bool allowMalformed = false,
+  Duration deadline = parseDeadline,
+}) async {
+  if (input.length > maximumPayloadBytes) return null;
+  return _parseOnWorker(
+    TransferableTypedData.fromList([input]),
+    parse,
+    allowMalformed,
+    deadline,
+  );
+}
+
+Future<R?> _parseOnWorker<R>(
+  Object input,
+  R Function(String) parse,
+  bool allowMalformed,
+  Duration deadline,
+) async {
   final replies = ReceivePort();
   Isolate? worker;
   try {
     worker = await Isolate.spawn(
       _read<R>,
-      (input, parse, replies.sendPort),
+      (input, parse, allowMalformed, replies.sendPort),
       onError: replies.sendPort,
       onExit: replies.sendPort,
     );
     final reply = await replies.first.timeout(deadline);
     // A result is the one reply of a single element; an error is two and an
     // exit with nothing before it is null.
-    return reply is List && reply.length == 1 ? reply.single as R : null;
+    return reply is List && reply.length == 1 ? reply.single as R? : null;
   } on Object {
     return null;
   } finally {
@@ -55,7 +76,18 @@ Future<R?> parseOnWorker<R>(
   }
 }
 
-void _read<R>((String, R Function(String), SendPort) job) {
-  final (input, parse, replies) = job;
-  replies.send([parse(input)]);
+void _read<R>((Object, R Function(String), bool, SendPort) job) {
+  final (input, parse, allowMalformed, replies) = job;
+  final text = switch (input) {
+    TransferableTypedData() => utf8.decode(
+      input.materialize().asUint8List(),
+      allowMalformed: allowMalformed,
+    ),
+    _ => input as String,
+  };
+  final result =
+      (input is String || allowMalformed) && exceedsPayloadLimit(text)
+          ? null
+          : parse(text);
+  Isolate.exit(replies, [result]);
 }

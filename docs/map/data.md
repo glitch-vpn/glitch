@@ -599,9 +599,9 @@ Parsers are pure functions over strings, live in `lib/data/sources/`, and are te
 payloads, redacted of live keys. A parse failure becomes a readable error on that entry and never
 drops a subscription silently. A Clash or mihomo document is read whole before a blob is split into
 lines; a blob that merely contains `proxies:` falls back to the line reader. A subscription body, a
-paste and a deep link's payload are each parsed on a worker isolate (`parseOnWorker`,
-`lib/data/sources/payload_limit.dart`) under the same 8 MB cap, the boundary that keeps a hostile
-input off the UI; one over the cap reads as unreadable, and a test that calls `addConfigs` inside
+paste and a deep link's payload are each parsed on a worker isolate (`payload_limit.dart`) under
+the same 8 MB cap. Subscription and received-document bytes are decoded there too. A payload over
+the cap reads as unreadable, and a test that calls `addConfigs` inside
 `testWidgets` runs it in `tester.runAsync`, since the test clock never completes a worker.
 `loadYaml` recurses once per level and overflows the stack at a depth that differs by host, so a loaded
 document nested past `clashMaxNesting` is refused on every host, and an overflow below it is refused as

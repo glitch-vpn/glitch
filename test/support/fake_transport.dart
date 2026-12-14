@@ -10,6 +10,10 @@ import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
 
+extension FetchResponseTestText on FetchResponse {
+  String get text => utf8.decode(body, allowMalformed: true);
+}
+
 typedef FetchCall =
     ({
       Uri url,
