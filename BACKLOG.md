@@ -8,7 +8,7 @@ closed. Only a coordinating session edits this, and only its own stream's lines 
 
 Streams:
 - **home** — B-0075 (M11: the app lives on its machine), B-0685 waiting on the social preview. The phone and Windows.
-- **core** — B-0179 with B-0458.
+- **core** — B-0458.
 - **tv** — B-0473 (camera reads wait on the person). The stick.
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — first, in v1 (the person)
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
@@ -62,18 +62,14 @@ Streams:
   - [B-0170](backlog/B-0170-release-cut-fork-no-secrets.md) `release` A release cut on a fork with no secrets
   - [B-0188](backlog/B-0188-windows-kill-switch-vm-test-plan.md) `platform` `vpn` The Windows kill switch is walked on a VM
   - [B-0380](backlog/B-0380-updates-through-a-server-walked-with-tunnel-windows.md) `vpn` `platform` `data` A download through a server is walked on Windows with a tunnel up
-  - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0279 private
   - [B-0154](backlog/B-0154-elevation-machine-without-service.md) `platform` Elevation on a machine without the service
-  - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
-  - [B-0701](backlog/B-0701-kill-switch-asks-to-keep-it.md) `vpn` `app-ui` `design` `copy` Turning on the kill switch asks to keep it, and turns it off when nobody answers, in v1 (the person)
 - [B-0606](backlog/B-0606-tablet-home-server-search.md) `design` `app-ui` The tablet's Home has no server search
 
 ## Later
 - [B-0714](backlog/B-0714-installer-lacks-vc-runtime.md) `release` `platform` On a clean Windows the installed app does not start: the installer brings no VC++ runtime
 - [B-0715](backlog/B-0715-first-fetch-fails-fresh-windows-roots.md) `data` `platform` On a fresh Windows the first subscription fetch fails «TLS handshake failed»
 - [B-0716](backlog/B-0716-table-home-wider-than-small-screen.md) `platform` `app-ui` On a 1024×768 screen the advanced Home's window is wider than the screen
-- [B-0717](backlog/B-0717-desktop-toast-covers-settings-tabs.md) `design` `app-ui` A desktop toast stands over Settings' tab strip and takes the taps meant for it — waits on the person
 - [B-0712](backlog/B-0712-android-home-line-after-lockdown.md) `app-ui` `platform` Home on Android does not say the system's lockdown blocks the internet
 - [B-0713](backlog/B-0713-notice-card-test-needs-date-locale.md) `app-ui` `repo` A notification card's test fails on a machine whose locale is not English
 - [B-0698](backlog/B-0698-wifi-sign-in-under-kill-switch.md) `vpn` `app-ui` `design` Signing in to a public Wi-Fi while the kill switch holds — only if users ask (the person)
@@ -177,6 +173,10 @@ Streams:
 
 ## Done
 
+- [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
+- [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
+- [B-0701](backlog/B-0701-kill-switch-asks-to-keep-it.md) `vpn` `app-ui` `design` `copy` Turning on the kill switch asks to keep it, and turns it off when nobody answers, in v1 (the person)
+- [B-0717](backlog/B-0717-desktop-toast-covers-settings-tabs.md) `design` `app-ui` A desktop toast stands over Settings' tab strip and takes the taps meant for it — waits on the person
 - [B-0702](backlog/B-0702-store-write-costs-what-changed.md) `data` `vpn` A write to the store costs what changed, not every stored server
 - [B-0151](backlog/B-0151-androids-permission-consent-battery-paths.md) `platform` `app-ui` `copy` Android's permission, consent and battery paths
 - [B-0697](backlog/B-0697-windows-vm-for-walks.md) `repo` `platform` A Windows virtual machine for the walks the host must not take (the person)

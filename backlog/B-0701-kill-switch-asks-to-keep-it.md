@@ -101,3 +101,8 @@ The walk in B-0697's machine: turn on with no keep and check that the block is g
 revert, and a service restart or a reboot inside the 15 s also leaves the block off. The host reaches the machine
 through Default Switch's private range, which the block lets through as the LAN, so a cut session is not what it
 measures.
+
+## Done
+
+Drawn and worded in #16; built in B-0187 (the dialog's two steps, the 15-second keep, the revert and its toast, also at
+the next open) and walked in the walk machine with it, on the released core v0.2.45 and plugin v0.2.49.

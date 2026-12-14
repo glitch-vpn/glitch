@@ -30,3 +30,8 @@ the header, and its last round checks that the toast's layer takes no click besi
 ## Notes
 Where a click lands outside the toast's card but inside its row is not yet measured: if the toast's layer takes it, that
 part is a defect whatever the decision.
+
+## Done
+
+Built in B-0187's pull request: every desktop app toast stands under the header, and a test proves a click beside a
+toast's card reaches the control under it while a click on the card stays the toast's.
