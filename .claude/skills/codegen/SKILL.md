@@ -46,3 +46,7 @@ misleading: run what the change needs, together. The table of what each change n
   second run started beside it, left the lock behind. Stop only your own `dart` processes for that
   tree, delete its `.dart_tool/build`, and run once. It takes under a minute here (2026-11-23).
   A `--build-filter` run is no substitute: a partial regeneration leaves `flutter analyze` misleading.
+  The same hang, with no lock and no other run, follows a rebase or merge that brings in a `.g.dart` built in
+  another worktree for a source new to this one: the tree's asset graph does not know the file as its own output,
+  and `--delete-conflicting-outputs` stops at `drift_dev (lazy)` on `<file>.g.dart.types.temp.dart` and waits for
+  good. Delete the tree's `.dart_tool/build` and run once (2026-12-14, B-0187's two branches joined).
