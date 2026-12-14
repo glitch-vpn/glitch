@@ -436,6 +436,7 @@ StoredPoolSources? storedPoolSources(
               groups.value!,
               favourites: favourites,
               routeNames: routeNames,
+              poolCap: autoPoolSize,
             ),
   ),
 );

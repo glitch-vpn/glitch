@@ -261,9 +261,9 @@ unmeasured and failed, the store's order among ties (`serversByPing`), handed ov
 A pool of 50 or fewer is unchanged. Across providers the cap follows `narrowToEngine`, so the 50 are
 servers the engine carries. A provider none of whose servers made the 50 is not in the pool, and the
 fingerprint is recomputed from the providers that remain: one name when they agree, otherwise none.
-`sessionPoolFor` and the connect share `poolHandedOver`, which applies that cap. A pool of several providers passes a
-fingerprint only when every provider names the same, and reads only the groups that apply to every
-provider of the pool (*Both rule sets always reach the engine*).
+`sessionPoolFor` and the connect share `poolHandedOver`, which applies that cap.
+A pool of several providers passes a fingerprint only when every provider names the same, and reads
+only the groups that apply to every provider of the pool (*Both rule sets always reach the engine*).
 
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.

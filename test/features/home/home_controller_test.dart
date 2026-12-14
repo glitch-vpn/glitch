@@ -1320,6 +1320,41 @@ void main() {
     ]);
   });
 
+  test('Auto connects through the 50 best servers of its pool', () async {
+    const count = 4000;
+    await controller().addConfigs(
+      List.generate(
+        count,
+        (index) =>
+            'vless://11111111-2222-3333-4444-555555555555@server-$index.example.com:443#S$index',
+      ).join('\n'),
+    );
+    await pumpEventQueue();
+    final servers = await db.select(db.servers).get();
+    expect(servers, hasLength(count));
+    servers.sort((a, b) => a.sortIndex.compareTo(b.sortIndex));
+    final best = servers.sublist(count - 50);
+    expect(
+      await container.read(configRepositoryProvider).savePings([
+        for (final server in servers.take(count - 50))
+          ServerPing(serverId: server.id, alive: true, delayMs: 100),
+        for (final server in best)
+          ServerPing(serverId: server.id, alive: true, delayMs: 10),
+      ]),
+      isA<Ok>(),
+    );
+
+    await controller().selectGroupAuto(
+      ProviderGroupKey(servers.first.providerId),
+    );
+    expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+    expect(
+      vpn.connected!.map((server) => server.rawLink),
+      best.map((server) => server.rawLink),
+    );
+  });
+
   test(
     'a provider’s own fingerprint reaches the core with its servers',
     () async {
