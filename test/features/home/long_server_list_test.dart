@@ -548,6 +548,65 @@ void main() {
     expect(name == null || built.contains(name), isTrue);
   });
 
+  testWidgets('a click after the reveal keeps the focus it moved', (
+    tester,
+  ) async {
+    final servers = _servers();
+    await pumpPanelHost(
+      tester,
+      overrides: homeOverrides(
+        vpn: FakeVpnService(),
+        groups: [
+          ProviderWithServers(provider: manualProvider, servers: servers),
+        ],
+      ),
+    );
+    await _show(
+      tester,
+      (_) => GlitchPanelContent.slivers(
+        title: manualProvider.name,
+        focusesField: false,
+        slivers: [
+          ServerChoiceBody(
+            group: ProviderGroupKey(manualProvider.id),
+            now: _now,
+            onShare: (_) {},
+            onSendToTv: (_) {},
+            onPicked: () {},
+          ),
+        ],
+      ),
+    );
+    // The last row that is built, off screen in the cache too, so the row
+    // after it is not built.
+    await _focusTile(
+      tester,
+      find.byType(ServerChoiceTile, skipOffstage: false).last,
+    );
+    final origin = _focusedName();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    for (var pump = 0; pump < 12 && _focusedName() == origin; pump++) {
+      await tester.pump();
+    }
+    final revealed = _focusedName();
+    expect(revealed, isNot(origin));
+
+    // A click in the frame after the reveal lands on a row that is not the
+    // revealed one.
+    final clicked = find.byWidgetPredicate(
+      (widget) =>
+          widget is ServerChoiceTile &&
+          widget.server.name != revealed &&
+          widget.server.name != origin,
+    );
+    await _focusTile(tester, clicked.first);
+    final stayed = _focusedName();
+    await tester.pump();
+    await tester.pump();
+    expect(stayed, isNot(revealed));
+    expect(_focusedName(), stayed);
+  });
+
   testWidgets('a row keeps its state when the list reorders', (tester) async {
     final alpha = savedServer(1, 'Alpha').copyWith(lastPingMs: const Value(10));
     final beta = savedServer(2, 'Beta').copyWith(lastPingMs: const Value(20));

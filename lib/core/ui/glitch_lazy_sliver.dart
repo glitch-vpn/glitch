@@ -85,7 +85,13 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
     final target = index + (forward ? 1 : -1);
     if (target < 0 || target >= widget.itemCount) return false;
-    _goTo(target, backward: backward, lastStop: tab && backward, origin: focus);
+    _goTo(
+      target,
+      backward: backward,
+      lastStop: tab && backward,
+      keyInFlight: true,
+      origin: focus,
+    );
     return true;
   }
 
@@ -105,7 +111,13 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     if (neighbor == null) return false;
     final wanted = forward ? 0 : widget.itemCount - 1;
     if (wanted < 0 || neighbor == wanted) return false;
-    _goTo(wanted, backward: !forward, lastStop: !forward, origin: focus);
+    _goTo(
+      wanted,
+      backward: !forward,
+      lastStop: !forward,
+      keyInFlight: true,
+      origin: focus,
+    );
     return true;
   }
 
@@ -123,14 +135,24 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     // An edge that is another control, or already the true first or last row,
     // is where traversal lands rightly.
     if (edgeIndex == null || edgeIndex == wanted) return false;
-    _goTo(wanted, backward: !forward, lastStop: !forward, origin: focus);
+    _goTo(
+      wanted,
+      backward: !forward,
+      lastStop: !forward,
+      keyInFlight: true,
+      origin: focus,
+    );
     return true;
   }
 
+  /// [keyInFlight] says the key's own traversal has yet to run, and may land
+  /// on another row. A move that went on after a reveal has no traversal left
+  /// and leaves a click's focus where it is.
   void _goTo(
     int index, {
     required bool backward,
     required bool lastStop,
+    required bool keyInFlight,
     required FocusNode origin,
   }) {
     final step = backward ? -1 : 1;
@@ -153,6 +175,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
                 cursor,
                 backward: backward,
                 lastStop: lastStop,
+                keyInFlight: false,
                 origin: origin,
               ),
           acceptFocus: _moveContinues,
@@ -162,6 +185,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       final node = lastStop ? _lastFocusable(slot) : _firstFocusable(slot);
       if (node != null) {
         _focus(node, backward: backward);
+        if (!keyInFlight) return;
         // Traversal of this same key runs after the handler and can land on a
         // built row. Put the focus back on the row this move asked for.
         WidgetsBinding.instance.addPostFrameCallback((_) {
