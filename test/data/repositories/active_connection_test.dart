@@ -1465,5 +1465,37 @@ void main() {
       expect(await settings.readConnectedServerIds(), pool.serverIds);
       expect(restored.handedOver, pool.serverIds);
     });
+
+    test('the engine is the one the capped pool runs on', () {
+      final servers = [
+        for (var id = 1; id <= 50; id++) _pinged(id, 10),
+        for (var id = 51; id <= 60; id++)
+          _pinged(id, 500, protocol: ServerProtocol.hysteria2),
+      ];
+      final verdicts = stubLinkVerdicts([
+        for (final server in servers) server.rawLink,
+      ]);
+      const available = {VpnEngine.xray, VpnEngine.mihomo};
+
+      final capped = autoPoolEngine(
+        servers,
+        EngineMode.auto,
+        verdicts: verdicts,
+        available: available,
+      );
+      final whole = poolEngine(
+        [
+          for (final saved in servers)
+            if (parseLink(saved.rawLink) case LinkParsed(:final server))
+              asPoolLink(server),
+        ],
+        available,
+        EngineMode.auto,
+        verdicts: verdicts,
+      );
+
+      expect(capped, VpnEngine.xray);
+      expect(whole, VpnEngine.mihomo);
+    });
   });
 }

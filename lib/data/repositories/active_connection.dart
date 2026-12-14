@@ -169,7 +169,7 @@ ConnectPool? connectPoolFor(
   );
 }
 
-/// How many servers a balancing pool hands the core.
+/// At most how many servers a balancing pool hands the core.
 const autoPoolSize = 50;
 
 /// At most [autoPoolSize] servers of a balancing pool: the best last ping in
@@ -180,12 +180,9 @@ const autoPoolSize = 50;
 ConnectPool autoPoolOf(ConnectPool pool) {
   if (pool.servers.length <= autoPoolSize) return pool;
 
-  final bestIds = {
-    for (final server in serversByPing([
-      for (final pooled in pool.servers) pooled.saved,
-    ]).take(autoPoolSize))
-      server.id,
-  };
+  final bestIds = _autoPoolIds([
+    for (final pooled in pool.servers) pooled.saved,
+  ]);
   final servers = [
     for (final pooled in pool.servers)
       if (bestIds.contains(pooled.saved.id)) pooled,
@@ -390,29 +387,44 @@ ConnectPool? narrowToEngine(
   );
 }
 
+/// The ids [autoPoolOf] keeps. The whole list when it is already within
+/// [autoPoolSize].
+Set<int> _autoPoolIds(List<SavedServer> servers) {
+  if (servers.length <= autoPoolSize) {
+    return {for (final server in servers) server.id};
+  }
+  return {
+    for (final server in serversByPing(servers).take(autoPoolSize)) server.id,
+  };
+}
+
 /// The engine an Auto row's pool of [servers] runs on, as the connect settles
-/// it: [poolEngine] over the build's [available] engines, xray when none carries
-/// a link. [available] is empty while the build's engines are unknown, which
-/// keeps every engine a candidate.
+/// it: [poolEngine] over the servers [autoPoolOf] would hand the core, in the
+/// store's order, xray when none carries a link. [available] is empty while the
+/// build's engines are unknown, which keeps every engine a candidate.
 VpnEngine autoPoolEngine(
   Iterable<SavedServer> servers,
   EngineMode mode, {
   required LinkVerdicts verdicts,
   Set<VpnEngine> available = const {},
   String? fingerprint,
-}) =>
-    poolEngine(
-      [
-        for (final saved in servers)
+}) {
+  final stored = servers.toList(growable: false);
+  final bestIds = _autoPoolIds(stored);
+  final engine = poolEngine(
+    [
+      for (final saved in stored)
+        if (bestIds.contains(saved.id))
           if (parseLink(saved.rawLink) case LinkParsed(:final server))
             asPoolLink(server),
-      ],
-      available,
-      mode,
-      verdicts: verdicts,
-      fingerprint: fingerprint,
-    ) ??
-    VpnEngine.xray;
+    ],
+    available,
+    mode,
+    verdicts: verdicts,
+    fingerprint: fingerprint,
+  );
+  return engine ?? VpnEngine.xray;
+}
 
 /// The engine a pool of [parsed] links runs on, null when [mode] pins one that
 /// [available] lacks or none carries any link. When no engine carries them all,

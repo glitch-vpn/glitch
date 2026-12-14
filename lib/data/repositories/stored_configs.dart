@@ -63,25 +63,48 @@ final class StoredLinkCache {
 }
 
 /// The rows a pool or route calculation needs, compared by the fields it reads.
+///
+/// A pool larger than [poolCap] also compares last ping, because the cap ranks
+/// by it. A pool of [poolCap] or fewer does not, so a ping save leaves a screen
+/// that watches this value as it is.
 final class StoredPoolSources {
   const StoredPoolSources(
     this.groups, {
     required this.favourites,
     required this.routeNames,
+    required this.poolCap,
   });
 
   final List<ProviderWithServers> groups;
   final bool favourites;
   final bool routeNames;
 
+  /// How many servers a balancing pool keeps. Last ping is compared only when
+  /// the servers this value pools exceed it.
+  final int poolCap;
+
+  /// Whether the cap drops servers, so the ranking's ping is part of the value.
+  /// A favourites pool ranks only its starred servers.
+  bool get _capRanksByPing {
+    var pooled = 0;
+    for (final group in groups) {
+      for (final server in group.servers) {
+        if (!favourites || server.favourite) pooled++;
+      }
+    }
+    return pooled > poolCap;
+  }
+
   @override
   bool operator ==(Object other) {
     if (other is! StoredPoolSources ||
         favourites != other.favourites ||
         routeNames != other.routeNames ||
+        poolCap != other.poolCap ||
         groups.length != other.groups.length) {
       return false;
     }
+    final ranksByPing = _capRanksByPing;
     for (var index = 0; index < groups.length; index++) {
       final group = groups[index];
       final next = other.groups[index];
@@ -96,7 +119,10 @@ final class StoredPoolSources {
         if (server.id != nextServer.id ||
             server.rawLink != nextServer.rawLink ||
             (favourites && server.favourite != nextServer.favourite) ||
-            (routeNames && server.name != nextServer.name)) {
+            (routeNames && server.name != nextServer.name) ||
+            (ranksByPing &&
+                (!favourites || server.favourite) &&
+                server.lastPingMs != nextServer.lastPingMs)) {
           return false;
         }
       }
@@ -105,5 +131,19 @@ final class StoredPoolSources {
   }
 
   @override
-  int get hashCode => Object.hash(groups.length, favourites, routeNames);
+  int get hashCode {
+    // A pool the cap leaves whole ignores ping, so two readings of it share a
+    // hash however the pings moved.
+    if (!_capRanksByPing) {
+      return Object.hash(groups.length, favourites, routeNames, poolCap);
+    }
+    var hash = Object.hash(groups.length, favourites, routeNames, poolCap);
+    for (final group in groups) {
+      for (final server in group.servers) {
+        if (favourites && !server.favourite) continue;
+        hash = Object.hash(hash, server.id, server.lastPingMs);
+      }
+    }
+    return hash;
+  }
 }

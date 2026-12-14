@@ -28,7 +28,9 @@ notifier (`ReportedHotspot`) adopts the listenable's value as its state and remo
 fingerprints per provider, and pool calculations also track server ids. Favourites pools track stars,
 and named routes track the names they can target. The parse cache keeps exact link text and drops links
 that leave the store. Auto decides which ids its engine leaves out, then sorts those rows by their
-current pings. A subscription refresh batches server writes and skips rows whose stored values match.
+current pings. A pool the cap cuts also tracks each server's last ping, the field the cap ranks by.
+A pool the cap leaves whole does not, so a ping save recomputes nothing for it. A subscription
+refresh batches server writes and skips rows whose stored values match.
 
 ### Where a server comes from
 
@@ -638,8 +640,9 @@ so overlapping writes cannot take one another's. A refresh that drops the chosen
 Auto and clears the Favourites mark with it. Route to and Download updates do not take a group whose kind is not
 `isOfferedAsRouteTarget`, Favourites among them: `setUpdateServer` throws `ArgumentError`. Auto across every
 provider and a group that pools several providers (`poolsAcrossProviders`) pool every member's servers, the user's
-own included. The connect hands the core at most the 50 best of that pool (`docs/map/vpn.md`, *Choosing an engine*). The balancer strategy is one
-per engine for the app, `app_settings.balancer_strategy` (xray's) and
+own included. The connect hands the core at most the 50 best of that pool
+(`docs/map/vpn.md`, *Choosing an engine*).
+The balancer strategy is one per engine for the app, `app_settings.balancer_strategy` (xray's) and
 `mihomo_balancer_strategy` (null is the engine's own): every Auto, one provider's or the pool's,
 connects under the one of the engine it starts, and a pinned server under none. The schema-18 step adds
 mihomo's; the first column keeps its SQL name. The schema-15 step collapsed the former
