@@ -254,18 +254,13 @@ function MoreAbove({ height = 36 }) {
 // rows on by the area's height less one row, ↑ back, and the D-pad stays on the section's line.
 // `page` 'top': the section at its start, its line focused at the top of the area, the first rows under it (TV167).
 // 'pinned': paged down; the line stays at the area's top with the ring and the rows scroll under it into MoreAbove's
-// fade, so the ring always shows (K32) and the count stays named over the rows (TV168).
-// 'rows': the alternative, TV169 — no pinned line: every row is a D-pad stop with the ring, the line scrolled away
-// with the rest; `focus` names the row the D-pad is on. As stops the rows keep K32's 8 between them, which holds the ring.
+// fade, so the ring always shows (K32) and the count stays named over the rows (TV168; the person's choice,
+// 2026-12-14). In both the line keeps K32's 8 under it, as it has over it to Auto: the rows scroll in a clip that
+// starts below that room, so no row reaches the ring and it stands whole, 6 clear of the rows.
+// 'rows': the rejected alternative, TV169 — no pinned line: every row is a D-pad stop with the ring, the line scrolled
+// away with the rest; `focus` names the row the D-pad is on. As stops the rows keep K32's 8 between them.
 // `servers` are the lines drawn; `count` the section's size, which its line names.
 function TvLeftOutPages({ servers, count, page = 'top', focus = null }) {
-  if (page === 'top') {
-    return (
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <LeftOut servers={servers} count={count} expanded focused />
-      </div>
-    );
-  }
   if (page === 'rows') {
     return (
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -273,18 +268,22 @@ function TvLeftOutPages({ servers, count, page = 'top', focus = null }) {
       </div>
     );
   }
+  const pinned = page === 'pinned';
   return (
-    <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+    <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: LEFT_OUT_RING_ROOM }}>
       <LeftOut servers={[]} count={count} expanded focused />
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', marginTop: -LEFT_OUT_PAGE_CUT }}>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: pinned ? -LEFT_OUT_PAGE_CUT : 0 }}>
           <LeftOutLines servers={servers} />
         </div>
-        <MoreAbove />
+        {pinned && <MoreAbove />}
       </div>
     </div>
   );
 }
+
+// The room under the focused line: K32's 8 between rows, which holds the flush ring (2) and 6 clear of the rows.
+const LEFT_OUT_RING_ROOM = 8;
 
 // How far the top row of a paged section has gone up under the pinned line: half a line, so the fade has a row to
 // lie on and says there are rows above.
