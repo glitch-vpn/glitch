@@ -305,10 +305,7 @@
     "auto": {
       "title": "Otomatik",
       "chip": "Otomatik",
-      "allProviders": "Tüm sağlayıcılar",
-      "leftOut": {
-        "other": "$n sunucu hariç tutuldu"
-      }
+      "allProviders": "Tüm sağlayıcılar"
     },
     "meta": {
       "trafficEnded": "trafik bitti",
