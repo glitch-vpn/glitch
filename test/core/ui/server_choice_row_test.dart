@@ -26,6 +26,7 @@ void main() {
           name: 'Alpha',
           protocol: ServerProtocol.vless,
           rawLink: 'vless://alpha',
+          serverId: 1,
           pingMilliseconds: 40,
           onTap: () {},
           end: ServerRowEnd.pointer,
@@ -87,6 +88,7 @@ void main() {
             protocol: ServerProtocol.vless,
             rawLink: 'vless://alpha',
             transport: 'xhttp',
+            serverId: 1,
             pingMilliseconds: 40,
             onTap: () {},
             end:

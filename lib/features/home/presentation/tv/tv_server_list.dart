@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/ping_badge.dart';
+import '../../../../core/ui/badges/server_ping_badge.dart';
 import '../../../../core/ui/badges/protocol_line.dart';
 import '../../../../core/ui/choice_rows.dart';
 import '../../../../core/ui/country_flag.dart';
@@ -246,8 +247,9 @@ class _TvServerRowState extends State<TvServerRow> {
                                             PingBadge.loaderHeight *
                                             metrics.scale,
                                       )
-                                      : PingBadge(
-                                        milliseconds: server.lastPingMs,
+                                      : ServerPingBadge(
+                                        serverId: server.id,
+                                        storedMilliseconds: server.lastPingMs,
                                       ),
                             ),
                           ),

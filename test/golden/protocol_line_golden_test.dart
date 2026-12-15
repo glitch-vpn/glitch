@@ -159,6 +159,7 @@ void main() {
                             protocol: protocol,
                             transport: transport,
                             rawLink: link,
+                            serverId: 1,
                             pingMilliseconds: ping,
                             provider: provider,
                             favourite: (on: provider != null, onToggle: () {}),

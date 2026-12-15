@@ -17,6 +17,7 @@ import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/inline_name_field.dart';
 import 'package:glitch/core/utils/timestamp_format.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -36,6 +37,24 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('the servers table', () {
+    testWidgets('a server line shows the run\'s ping before the store is '
+        'written', (tester) async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta'],
+      );
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+      final server = store.groups.first.servers.single;
+      expect(find.text('42'), findsNothing);
+
+      advancedHomeContainer(tester).read(unstoredPingsProvider.notifier).add([
+        ServerPing(serverId: server.id, alive: true, delayMs: 42),
+      ]);
+      await tester.pump();
+
+      expect(find.text('42'), findsOneWidget);
+    });
+
     testWidgets('lists the groups with their counts and every server', (
       tester,
     ) async {

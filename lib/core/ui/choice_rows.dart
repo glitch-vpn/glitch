@@ -8,6 +8,7 @@ import '../../i18n/translations.g.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
+import 'badges/server_ping_badge.dart';
 import 'badges/protocol_line.dart';
 import 'country_flag.dart';
 import 'glitch_button.dart';
@@ -594,6 +595,7 @@ class ServerChoiceRow extends StatefulWidget {
     required this.name,
     required this.protocol,
     required this.rawLink,
+    required this.serverId,
     required this.pingMilliseconds,
     required this.onTap,
     this.transport,
@@ -659,6 +661,7 @@ class ServerChoiceRow extends StatefulWidget {
 
   /// The row stands on the page, not in a container ([ChoiceRow.onPage]).
   final bool onPage;
+  final int serverId;
   final int? pingMilliseconds;
   final VoidCallback onTap;
   final bool selected;
@@ -724,6 +727,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
                 favourite: favourite!.on,
                 onToggleFavourite: favourite.onToggle,
                 onPing: onPing!,
+                serverId: widget.serverId,
                 pingMilliseconds: widget.pingMilliseconds,
                 pinging: widget.pinging,
                 pendingPing: widget.pendingPing,
@@ -736,7 +740,10 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
                     bars: 3,
                     height: PingBadge.loaderHeight * tokens.metrics.scale,
                   )
-                  : PingBadge(milliseconds: widget.pingMilliseconds),
+                  : ServerPingBadge(
+                    serverId: widget.serverId,
+                    storedMilliseconds: widget.pingMilliseconds,
+                  ),
             ),
             if (favourite != null && desktop)
               ServerRowActions(

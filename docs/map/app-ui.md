@@ -1309,7 +1309,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   and any other server waits for the open run to end, which it never stops, then runs alone. The
   pulse's loader reads `pingingEveryProvider` alone, a group's reads its own run
   (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). A run keeps its results in memory
-  (`UnstoredPings`, which `serverGroups` shows over the stored numbers) and publishes them at most
+  (`UnstoredPings`; the groups stay the store's, and a server's ping badge reads that server's result over the stored number) and publishes them at most
   every `pingShowWindow`, never once per result; the store is written once when the run ends,
   however it ends, and a run that delivered nothing writes nothing. A row in an open run shows the loader
   until its result arrives (`GroupPing.awaits`, `HomeState.serverAwaitsPing`), a result that is not

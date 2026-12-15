@@ -152,6 +152,7 @@ Widget serverPickRow(
   rawLink: server.rawLink,
   transport: server.transport,
   countryCode: server.countryCode,
+  serverId: server.id,
   pingMilliseconds: server.lastPingMs,
   selected: current is SelectedServer && current.serverId == server.id,
   onTap: () => onPicked(SelectedServer(server.id)),

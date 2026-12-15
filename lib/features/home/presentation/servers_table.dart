@@ -17,6 +17,7 @@ import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/resizable_table.dart';
 import '../../../core/ui/table_column_layout.dart';
 import '../../../core/ui/badges/ping_badge.dart';
+import '../../../core/ui/badges/server_ping_badge.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_focus_group.dart';
@@ -1151,6 +1152,7 @@ class _ServerLineState extends State<_ServerLine> {
         ],
       ),
       spanned: widget.renaming,
+      serverId: server.id,
       pingMilliseconds: server.lastPingMs,
       pinging: widget.pinging,
       protocol: ProtocolLine(
@@ -1188,6 +1190,7 @@ class _TableLine extends StatelessWidget {
     required this.onTap,
     this.onSecondaryTap,
     this.actions,
+    this.serverId,
     this.pinging = false,
     this.spanned = false,
   });
@@ -1197,6 +1200,10 @@ class _TableLine extends StatelessWidget {
 
   /// What fills the server column.
   final Widget leadCell;
+
+  /// The server whose stored ping [pingMilliseconds] is. Null on a line that
+  /// draws a group's best ping, which stays the store's number during a run.
+  final int? serverId;
   final int? pingMilliseconds;
 
   /// The loader stands in the ping column while this server's own ping runs
@@ -1255,10 +1262,17 @@ class _TableLine extends StatelessWidget {
                                 bars: 3,
                                 height: PingBadge.loaderHeight * metrics.scale,
                               )
-                              : PingBadge(
-                                milliseconds: pingMilliseconds,
-                                showUnit: false,
-                              ),
+                              : switch (serverId) {
+                                final int id? => ServerPingBadge(
+                                  serverId: id,
+                                  storedMilliseconds: pingMilliseconds,
+                                  showUnit: false,
+                                ),
+                                null => PingBadge(
+                                  milliseconds: pingMilliseconds,
+                                  showUnit: false,
+                                ),
+                              },
                     ),
                   ),
                   columns.cell(

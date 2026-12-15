@@ -6,7 +6,6 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:collection/collection.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect, ProviderSubscription;
@@ -452,25 +451,28 @@ StoredPoolSources? storedPoolSources(
 /// with a tie keeping the store's. Loading while the stored groups load, and an
 /// error when they failed to read.
 ///
+/// A ping run's results stay out of these groups. Applying one would copy
+/// every server, and a large run delivers a result a few times a second. The
+/// badge of one server reads [UnstoredPingsView.of] for that server.
+///
 /// Not `whenData`: a stream that fails before its first value is loading with
 /// the error attached, and `whenData` hands that on as plain loading.
 @riverpod
 AsyncValue<List<ServerGroup>> serverGroups(Ref ref, {bool byLastUse = false}) {
-  final unstored = ref.watch(unstoredPingsProvider);
   return switch (ref.watch(configGroupsProvider)) {
     AsyncValue(:final error?, :final stackTrace) => AsyncError(
       error,
       stackTrace ?? StackTrace.current,
     ),
     AsyncValue(:final value?) => AsyncData(
-      serverGroupsOf(unstored.overlay(byLastUse ? _byLastUse(value) : value)),
+      serverGroupsOf(byLastUse ? _byLastUse(value) : value),
     ),
     _ => const AsyncLoading(),
   };
 }
 
 /// What a ping run has measured that the store has not shown yet, held until
-/// it does and read by [serverGroups] over the stored numbers.
+/// it does. A server's ping reads [of] and draws it over the stored number.
 final class UnstoredPingsView {
   const UnstoredPingsView._(this._byServer);
 
@@ -478,25 +480,13 @@ final class UnstoredPingsView {
 
   bool get isEmpty => _byServer.isEmpty;
 
-  /// [groups] with each server this holds a result for showing that result.
-  List<ProviderWithServers> overlay(List<ProviderWithServers> groups) {
-    if (_byServer.isEmpty) return groups;
-    return [
-      for (final group in groups)
-        ProviderWithServers(
-          provider: group.provider,
-          servers: [
-            for (final server in group.servers)
-              switch (_byServer[server.id]) {
-                final ping? => server.copyWith(
-                  alive: Value(ping.alive),
-                  lastPingMs: Value(ping.alive ? ping.delayMs : null),
-                ),
-                null => server,
-              },
-          ],
-        ),
-    ];
+  /// The delay the run holds for [serverId], or null when it holds none.
+  /// [milliseconds] is null when the server did not answer: that is a result,
+  /// and the row draws it instead of the stored ping.
+  ({int? milliseconds})? of(int serverId) {
+    final ping = _byServer[serverId];
+    if (ping == null) return null;
+    return (milliseconds: ping.alive ? ping.delayMs : null);
   }
 }
 

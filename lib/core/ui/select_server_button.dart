@@ -9,6 +9,7 @@ import '../layout/shell_mode.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
+import 'badges/server_ping_badge.dart';
 import 'country_flag.dart';
 import 'glitch_button.dart';
 import 'glitch_surface.dart';
@@ -28,6 +29,7 @@ class SelectServerButton extends StatelessWidget {
     this.provider,
     this.autoPicked = false,
     this.balancing = false,
+    this.serverId,
     this.pingMilliseconds,
     this.showsPing = true,
     this.plate = false,
@@ -57,6 +59,10 @@ class SelectServerButton extends StatelessWidget {
   /// The button names a balancer rather than a node: no flag exists for a
   /// pool, so `vpn_lock` stands in the flag's slot.
   final bool balancing;
+
+  /// The server whose ping this button draws. Null when the ping is a pool's
+  /// best, which stays the store's number during a run.
+  final int? serverId;
   final int? pingMilliseconds;
 
   /// False while no server is chosen, since there is nothing to measure.
@@ -132,7 +138,14 @@ class SelectServerButton extends StatelessWidget {
                 ],
               ),
             ),
-            if (showsPing) PingBadge(milliseconds: pingMilliseconds),
+            if (showsPing)
+              switch (serverId) {
+                final int id? => ServerPingBadge(
+                  serverId: id,
+                  storedMilliseconds: pingMilliseconds,
+                ),
+                null => PingBadge(milliseconds: pingMilliseconds),
+              },
             if (desktopScope)
               GlitchButton.secondary(
                 label: context.t.serverSelection.change,

@@ -774,6 +774,7 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
       transport: server.transport,
       countryCode: server.countryCode,
       provider: widget.providerName,
+      serverId: server.id,
       pingMilliseconds: server.lastPingMs,
       pinging: ref.watch(
         homeControllerProvider.select(

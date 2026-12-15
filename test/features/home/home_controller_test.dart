@@ -586,23 +586,35 @@ void main() {
         .lastPingMs;
   }
 
-  test('a result is shown within the window while no write has reached the '
-      'store', () async {
+  test('the groups stay stored while a run delivers results, and change once '
+      'when it is written', () async {
     final held = await heldGroup();
     held.home.pingShowWindow = const Duration(milliseconds: 40);
-    final shown = held.other.listen(serverGroupsProvider(), (_, _) {});
+    var groupUpdates = 0;
+    final shown = held.other.listen(serverGroupsProvider(), (_, _) {
+      groupUpdates++;
+    });
     addTearDown(shown.close);
+    await pumpEventQueue();
+    expect(held.other.read(serverGroupsProvider()).hasValue, isTrue);
+    // The first value is the groups loading, before the run.
+    groupUpdates = 0;
     final measuring = held.home.measureGroupPings(
       ProviderGroupKey(held.servers.first.providerId),
     );
     await pumpEventQueue();
+    expect(groupUpdates, 0);
     expect(shownPing(held.other, held.servers[0].id), isNull);
 
     vpn.emitPing(index: 0, alive: true, delayMs: 11);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     await pumpEventQueue();
 
-    expect(shownPing(held.other, held.servers[0].id), 11);
+    expect(groupUpdates, 0);
+    expect(shownPing(held.other, held.servers[0].id), isNull);
+    expect(held.other.read(unstoredPingsProvider).of(held.servers[0].id), (
+      milliseconds: 11,
+    ));
     expect(held.batches, isEmpty);
     final stored =
         (await held.other.read(configRepositoryProvider).loadProviders())
@@ -618,11 +630,23 @@ void main() {
     vpn.emitPing(index: 2, alive: false);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     await pumpEventQueue();
-    expect(shownPing(held.other, held.servers[1].id), 22);
+    expect(groupUpdates, 0);
+    expect(held.other.read(unstoredPingsProvider).of(held.servers[1].id), (
+      milliseconds: 22,
+    ));
+    expect(held.other.read(unstoredPingsProvider).of(held.servers[2].id), (
+      milliseconds: null,
+    ));
     expect(held.batches, isEmpty);
 
     vpn.endPingRun();
     await measuring;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await pumpEventQueue();
+    expect(groupUpdates, 1);
+    expect(shownPing(held.other, held.servers[0].id), 11);
+    expect(shownPing(held.other, held.servers[1].id), 22);
+    expect(shownPing(held.other, held.servers[2].id), isNull);
     expect(held.batches, [
       [held.servers[0].id, held.servers[1].id, held.servers[2].id],
     ]);
