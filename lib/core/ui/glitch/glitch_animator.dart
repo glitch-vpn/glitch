@@ -15,7 +15,8 @@ import '../../theme/theme_variant.dart';
 import '../svg_raster.dart';
 import 'glitch_effect_state.dart';
 
-/// The wordmark and mascot share one raster-backed glitch effect.
+/// The wordmark and the mascot share one raster-backed glitch effect, and
+/// every one that is stepping shares one clock.
 class GlitchAnimator extends StatefulWidget {
   const GlitchAnimator({
     required this.assetPath,
@@ -89,7 +90,8 @@ typedef _RasterRequest =
     });
 
 class _GlitchAnimatorState extends State<GlitchAnimator> {
-  Timer? _stepTimer;
+  late final VoidCallback _onStep = _step;
+  bool _onClock = false;
   late GlitchEffectState _effectState;
   final _repaint = _RepaintNotifier();
 
@@ -146,15 +148,20 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
     _syncRaster();
   }
 
+  void _step() {
+    if (!_onClock) return;
+    _effectState.step();
+    _repaint.notify();
+  }
+
   void _syncMotion() {
-    if (_animating && _baseImage != null) {
-      _stepTimer ??= Timer.periodic(GlitchEffectState.stepInterval, (_) {
-        _effectState.step();
-        _repaint.notify();
-      });
+    final stepping = _animating && _baseImage != null;
+    if (stepping == _onClock) return;
+    _onClock = stepping;
+    if (stepping) {
+      _glitchStepClock.add(_onStep);
     } else {
-      _stepTimer?.cancel();
-      _stepTimer = null;
+      _glitchStepClock.remove(_onStep);
     }
   }
 
@@ -256,7 +263,10 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
 
   @override
   void dispose() {
-    _stepTimer?.cancel();
+    if (_onClock) {
+      _onClock = false;
+      _glitchStepClock.remove(_onStep);
+    }
     _repaint.dispose();
     _disposeNextFrame(_baseImage);
     _baseImage = null;
@@ -449,3 +459,30 @@ class _GlitchPainter extends CustomPainter {
 class _RepaintNotifier extends ChangeNotifier {
   void notify() => notifyListeners();
 }
+
+/// One timer for every glitch that is on screen. It runs while at least one
+/// is stepping and stops when the last one leaves, so they paint together.
+class _GlitchStepClock {
+  final List<VoidCallback> _listeners = [];
+  Timer? _timer;
+
+  void add(VoidCallback onStep) {
+    if (_listeners.contains(onStep)) return;
+    _listeners.add(onStep);
+    _timer ??= Timer.periodic(GlitchEffectState.stepInterval, (_) {
+      for (final listener in List<VoidCallback>.of(_listeners)) {
+        listener();
+      }
+    });
+  }
+
+  void remove(VoidCallback onStep) {
+    _listeners.remove(onStep);
+    if (_listeners.isEmpty) {
+      _timer?.cancel();
+      _timer = null;
+    }
+  }
+}
+
+final _glitchStepClock = _GlitchStepClock();
