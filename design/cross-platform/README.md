@@ -235,8 +235,8 @@ Each card's rules are in `.rules.md` beside it. The Receive frames open K28's re
 
 | File | Holds |
 |---|---|
-| `data/servers-samples.js` | The providers, a provider's servers, the favourites, the servers Auto leaves out, the advanced table's groups, the user's own servers to share, and the frames' choices |
-| `system/servers-shared.jsx` | What the servers' cards share: the picked green and the selected row, the flag, a row's options and their menu, the list row, the rename field, the Auto row, the servers a pool leaves out, the cards' stages |
+| `data/servers-samples.js` | The providers, a provider's servers, the favourites, the advanced table's groups, the user's own servers to share, and the frames' choices |
+| `system/servers-shared.jsx` | What the servers' cards share: the picked green and the selected row, the flag, a row's options and their menu, the list row, the rename field, the Auto row, the cards' stages |
 | `cards/K8-ping-protocol.jsx` | K8, ping and protocol: the protocol's colour, the protocol line, the mark of a server that sends in the clear |
 | `cards/K9-mascot-status.jsx` | K9, the status under the mascot: the shell area's card, drawn with the servers' pieces and on the homes here |
 | `cards/K10-provider-choice.jsx` | K10, the provider choice: a provider's row and its one fact, Favourites, the head's actions, the list |

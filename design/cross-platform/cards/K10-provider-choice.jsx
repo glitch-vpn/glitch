@@ -107,19 +107,12 @@ function ListHeadActions({ refreshing = false, pinging = false, pingState = 'cal
 // container's header carries the two icon-btns of `ListHeadActions`, only where the list is Home's.
 // `favourites` draws the Favourites row after Auto, only in Home's list: 'some', or 'empty' for none; `selected`
 // 'Favourites' is its Auto chosen, or a server picked from them: the choice carries the group it was picked from.
-function ProviderList({ providers = PROVIDERS, selected = 'Example VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, favourites = null }) {
+function ProviderList({ providers = PROVIDERS, selected = 'Example VPN', menu = null, renaming = null, auto = true, touch = false, favourites = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
       <Field type="search" placeholder="Search by name, protocol or country" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
-        {!auto ? null : leftOut ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-            <AutoRow selected={selected === 'Auto'} />
-            <LeftOut expanded={leftOut === 'open'} />
-          </div>
-        ) : (
-          <AutoRow selected={selected === 'Auto'} />
-        )}
+        {auto && <AutoRow selected={selected === 'Auto'} />}
         {favourites && <FavouritesRow empty={favourites === 'empty'} selected={selected === FAVOURITES} />}
         {providers.map((p) => (
           <ProviderRow key={p.name} {...p} selected={selected === p.name} menuOpen={menu === p.name} rename={renaming === p.name} touch={touch} />

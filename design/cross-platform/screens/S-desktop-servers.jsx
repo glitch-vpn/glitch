@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS16, SS19–SS32, SS36–SS38, SP1–SP25, SP28 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS5, SS7–SS16, SS19–SS32, SS36–SS38, SP1–SP3, SP5–SP25, SP28 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -12,14 +12,6 @@
 const ProviderDrawer = ({ favourites = 'some', selected = 'Example VPN' }) => (
   <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
     <ProviderList selected={selected} favourites={favourites} />
-  </RightDrawer>
-);
-
-// SS6, SM8: Auto across all providers is the selection and its engine leaves out links it cannot carry;
-// the Auto row's line under it lists them (opened here).
-const LeftOutDrawer = () => (
-  <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
-    <ProviderList selected="Auto" leftOut="open" favourites="some" />
   </RightDrawer>
 );
 
@@ -72,7 +64,6 @@ Object.assign(XP.screens, {
   SS4: () => <SimpleServerHome drawer={<ServerDrawer />} />,
   SS5: () => <SimpleServerHome drawer={<ShareDrawer back />} />,
 
-  SS6: () => <SimpleServerHome drawer={<LeftOutDrawer />} />,
   SS7: () => <SimpleServerHome state="connected" mode="proxy" />,
   // The status's address, a link, has opened K22's drawer with the address and the credentials; the URL just copied.
   SS8: () => <SimpleServerHome state="connected" mode="proxy" drawer={<ProxyAccessDrawer copied="url" />} />,
@@ -89,7 +80,6 @@ Object.assign(XP.screens, {
   SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" />,
   SP3: () => <AdvancedServerHome groups={[OWN_TABLE_GROUP, ...TABLE_GROUPS]} drawer={<ShareDrawer />} />,
 
-  SP4: () => <AdvancedServerHome autoSelected leftOut="open" />,
   SP5: () => <AdvancedServerHome connected inUse="StreamGuard VPN" mode="proxy" />,
   SP6: () => <AdvancedServerHome connected inUse="StreamGuard VPN" mode="proxy" modeMenu />,
   SP7: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel', { menuOpen: true }))} />,

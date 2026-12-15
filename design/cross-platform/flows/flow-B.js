@@ -14,7 +14,7 @@ const tabletLabels = {
   2: 'Home, connected — Auto is selected (surface3), Amsterdam 1 is the tunnel\'s node («Connected»); the bell has an unread dot',
   3: 'A tap on Germany in the countries column — the list has moved to Germany, the column stays; the country in view is surface3',
   4: 'The Favourites tile — Favourites\' Auto is pinned under the head, as a provider\'s, with no strategy caption (a tap selects it); below, the favourites of every provider, the provider and the protocol on the second line; a tap on ★ removes it; no countries column and no ⋮',
-  5: 'The Auto tile — the row for Auto across all providers, with Update all and Ping all to its right, and the «left out» line open',
+  5: 'The Auto tile — the row for Auto across all providers, with Update all and Ping all to its right, and nothing under it',
   6: 'A long press on Amsterdam 2 — the row is pressed, and under it the F18 menu: Remove from favourites, Check ping; an own server also has Rename, Edit config, Share, Send to TV and Delete',
   7: 'Ping all is running (#725, a proposal) — the button reads «Stop» with the ring gauge of the share measured in the icon\'s slot, named «Stop ping, 1,800 of 4,241», and holds Ping all\'s width; a tap ends the run; a loader in the ping slot of the ones not measured yet, each giving way to its number or n/a as it lands; the row order does not change; a stopped run leaves the ones not reached as they were',
   8: 'Ten subscriptions, the shelf under a finger — the row has moved by two and a half tiles, cut tiles on both sides, the thumb visible while the row moves; Example VPN (open) is halfway off to the left',
@@ -48,7 +48,7 @@ const tabletLabels = {
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
 const status = {
   TB1: 'approved 2026-12-01 B-0477', TB2: 'approved 2026-12-01 B-0477', TB3: 'approved 2026-12-01 B-0477', TB4: 'approved 2026-12-03 B-0646',
-  TB5: 'approved 2026-12-01 B-0477', TB6: 'approved 2026-12-01 B-0477', TB7: 'approved 2026-12-15 #725', TB8: 'approved 2026-12-01 B-0477',
+  TB5: 'approved 2026-12-15 #735', TB6: 'approved 2026-12-01 B-0477', TB7: 'approved 2026-12-15 #725', TB8: 'approved 2026-12-01 B-0477',
   TB9: 'approved 2026-12-01 B-0477', TB10: 'approved 2026-12-01 B-0477', TB11: 'approved 2026-12-01 B-0477', TB12: 'approved 2026-12-01 B-0477',
   TB13: 'approved 2026-12-01 B-0477', TB14: 'approved 2026-12-01 B-0477', TB15: 'approved 2026-12-01 B-0477', TB16: 'approved 2026-12-01 B-0477',
   TB17: 'approved 2026-12-01 B-0477',

@@ -57,7 +57,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
 // favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false }) {
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -68,7 +68,7 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
             <ServersToolbar placeholder={SEARCH_ALL} />
             <ServersTableHead />
             <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' }}>
-              <ServersTableBody groups={groups} inUse={inUse} leftOut={leftOut} autoSelected={autoSelected} favourites={favourites} />
+              <ServersTableBody groups={groups} inUse={inUse} autoSelected={autoSelected} favourites={favourites} />
             </div>
           </div>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>

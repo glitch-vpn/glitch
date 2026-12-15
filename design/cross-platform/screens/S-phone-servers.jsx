@@ -1,4 +1,4 @@
-// Area: servers | SM1–SM23, SM27–SM46, SM54 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
+// Area: servers | SM1–SM7, SM9–SM23, SM27–SM46, SM54 · Server selection on the phone: choose-provider (K10), then the same F6 sheet without × swaps in
 // choose-server (K11) with ←. SM5 shares a server of the user's own (K29), replacing My own servers' list with ←.
 // Favourites and one server's ping (B-0471, B-0472): SM14–SM22; Favourites' Auto is the choice in SM19 and SM20,
 // a server picked from the favourites keeps Favourites selected in SM21 and SM22. The home is
@@ -7,12 +7,6 @@
 const ProviderSheet = ({ favourites = 'some', selected = 'Example VPN' }) => (
   <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
     <ProviderList selected={selected} favourites={favourites} />
-  </Sheet>
-);
-
-const LeftOutSheet = () => (
-  <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
-    <ProviderList selected="Auto" leftOut="open" favourites="some" />
   </Sheet>
 );
 
@@ -77,7 +71,6 @@ Object.assign(XP.screens, {
   SM5: () => <MobileServerHome sheet={<ShareSheet />} />,
   SM6: () => <MobileServerHome subscription={false} />,
   SM7: () => <MobileServerHome state="connected" subscription={false} />,
-  SM8: () => <MobileServerHome sheet={<LeftOutSheet />} />,
   SM9: () => <MobileServerHome state="collecting" />,
   SM10: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet waiting={OWN_WAITING} />} />,
   SM11: () => <MobileServerHome subscription={false} sheet={<RenameSheet />} />,
