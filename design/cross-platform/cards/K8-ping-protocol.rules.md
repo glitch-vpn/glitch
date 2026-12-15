@@ -25,6 +25,9 @@ Status: approved 2026-12-07 B-0675
   its number or n/a; the order holds as it does now (by ping at the list's opening; no re-sort under the finger or the
   focus). A stopped run leaves the rows it did not reach as they were before it, their old number or none; the
   measured ones keep their new number. Update cannot be stopped and keeps F1's loading.
+- Round 2 (the person, 2026-12-15: a still stop says nothing of a run that goes and will end) weighs three looks for
+  the running button, to pick one before the frames are redrawn: a flowing brand border, a ring gauge of the share
+  measured round a small stop, and a filling plate; live in `design/explorations/725-ping-stop.html`.
 - On the TV the focus stays on the button through the start, the stop and a run that ends by itself (TV15); Back does
   not stop the measurement.
 - Rejected: a loader that turns into the stop under the pointer and in focus — a finger has no hover, so on the
