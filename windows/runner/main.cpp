@@ -27,9 +27,14 @@ void ForwardToFirstInstance(bool sign_in, const std::string& link) {
   if (sign_in && link.empty()) return;
   HWND existing_window =
       ::FindWindowW(GlitchWindowClassName().c_str(), nullptr);
+  const bool same_copy = existing_window != nullptr;
+  if (!existing_window) existing_window = FindRunningGlitchWindow();
   if (!existing_window) return;
+  DWORD process_id = 0;
+  ::GetWindowThreadProcessId(existing_window, &process_id);
+  if (process_id) ::AllowSetForegroundWindow(process_id);
   ::PostMessageW(existing_window, kGlitchVpnRestoreMessage, 0, 0);
-  if (!link.empty() && link.size() <= kGlitchVpnLinkMaxBytes) {
+  if (same_copy && !link.empty() && link.size() <= kGlitchVpnLinkMaxBytes) {
     COPYDATASTRUCT data = {};
     data.dwData = kGlitchVpnLinkCopyData;
     data.cbData = static_cast<DWORD>(link.size());

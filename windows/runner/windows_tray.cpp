@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <filesystem>
 #include <string_view>
 
 #include "resource.h"
@@ -47,6 +48,7 @@ constexpr wchar_t kRunValue[] = L"Glitch";
 #endif
 constexpr wchar_t kMinimizeValue[] = L"MinimizeToTrayOnClose";
 constexpr wchar_t kNoticeValue[] = L"FirstTrayCloseNotified";
+constexpr wchar_t kTraySettingsSection[] = L"Tray";
 
 // The VPN stop in VpnService.stopForQuit can use up to three seconds. Leave
 // time for the rest of Flutter's exit lifecycle before Windows ends the session.
@@ -82,6 +84,31 @@ bool WriteSetting(const wchar_t* key, const wchar_t* name, DWORD type,
                           : RegDeleteValueW(opened, name);
   RegCloseKey(opened);
   return status == ERROR_SUCCESS || (!value && status == ERROR_FILE_NOT_FOUND);
+}
+
+std::filesystem::path PortableTraySettingsFile() {
+  return std::filesystem::path(PortableDataDirectory()) / L"tray.ini";
+}
+
+bool ReadTrayFlag(const wchar_t* name, bool fallback) {
+  if (PortableDataDirectory().empty()) {
+    return ReadFlag(kSettingsKey, name, fallback) != 0;
+  }
+  return GetPrivateProfileIntW(kTraySettingsSection, name, fallback,
+                               PortableTraySettingsFile().c_str()) != 0;
+}
+
+bool WriteTrayFlag(const wchar_t* name, bool enabled) {
+  if (PortableDataDirectory().empty()) {
+    const DWORD value = enabled;
+    return WriteSetting(kSettingsKey, name, REG_DWORD, &value, sizeof(value));
+  }
+  const auto file = PortableTraySettingsFile();
+  std::error_code error;
+  std::filesystem::create_directories(file.parent_path(), error);
+  return !error && WritePrivateProfileStringW(
+                       kTraySettingsSection, name, enabled ? L"1" : L"0",
+                       file.c_str());
 }
 
 std::wstring SignInCommand() {
@@ -236,10 +263,10 @@ void WindowsTray::HandleCall(
   if (method == "readSettings") {
     result->Success(EncodableValue(EncodableMap{
         {EncodableValue("minimizeOnClose"),
-         EncodableValue(ReadFlag(kSettingsKey, kMinimizeValue, 1) != 0)},
+         EncodableValue(ReadTrayFlag(kMinimizeValue, true))},
         {EncodableValue("launchAtSignIn"), EncodableValue(LaunchAtSignIn())},
         {EncodableValue("firstCloseNotified"),
-         EncodableValue(ReadFlag(kSettingsKey, kNoticeValue, 0) != 0)},
+         EncodableValue(ReadTrayFlag(kNoticeValue, false))},
     }));
     return;
   }
@@ -262,10 +289,9 @@ void WindowsTray::HandleCall(
                                                   sizeof(wchar_t)));
       }
     } else {
-      const DWORD value = *enabled;
-      written = WriteSetting(kSettingsKey, method == "setMinimizeOnClose"
-                                              ? kMinimizeValue : kNoticeValue,
-                             REG_DWORD, &value, sizeof(value));
+      written = WriteTrayFlag(
+          method == "setMinimizeOnClose" ? kMinimizeValue : kNoticeValue,
+          *enabled);
     }
     if (written) {
       result->Success();
