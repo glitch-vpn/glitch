@@ -755,6 +755,26 @@ class HomeController extends _$HomeController {
     return waiting.result.future;
   }
 
+  /// A run that starts ahead of a queued «Check ping» measures [serverIds]
+  /// itself, so the check no longer asks for them and the rows keep one loader.
+  void _dropQueuedChecks(Set<int> serverIds) {
+    final queued = _nextServers;
+    if (queued == null) return;
+    final dropped = {
+      for (final server in queued.servers)
+        if (serverIds.contains(server.id)) server.id,
+    };
+    if (dropped.isEmpty) return;
+    queued.servers.removeWhere((server) => dropped.contains(server.id));
+    if (queued.servers.isEmpty) {
+      _dismiss(queued);
+      _nextServers = null;
+    }
+    state = state.copyWith(
+      pingingServers: {...state.pingingServers}..removeAll(dropped),
+    );
+  }
+
   /// Answers the presses of a run that will not open.
   void _dismiss(_PingRequest? request) {
     if (request != null && !request.result.isCompleted) {
@@ -843,6 +863,7 @@ class HomeController extends _$HomeController {
   ) async {
     final ids = {for (final server in request.servers) server.id};
     try {
+      if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
       return await _measureLinks(request.servers);
     } finally {
       if (ref.mounted) {
@@ -917,7 +938,9 @@ class HomeController extends _$HomeController {
       if (!ref.mounted || session.stopRequested || servers.isEmpty) {
         return const Ok(null);
       }
-      _setGroupWaiting(key, {for (final server in servers) server.id});
+      final measured = {for (final server in servers) server.id};
+      _setGroupWaiting(key, measured);
+      _dropQueuedChecks(measured);
       return await _measureLinks(
         servers,
         session: session,
