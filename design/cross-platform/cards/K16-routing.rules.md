@@ -151,8 +151,8 @@
 - A rule's value is not cut (F2, «Width and wrapping»): it wraps at a token boundary (/ . : ,), the row grows by
   lines of 16, and the checkbox, the type, the outbound and the actions stay on the first line. An error under
   the row starts at the type's column. The budget is the row's width, and it is not cut.
-  Open (#737): the same rows with the value on one line and an ellipsis are drawn beside these, live, in
-  `design/explorations/737-rule-row.html`, for the person to choose.
+  Variant A was chosen 2026-12-15, heights measured: the value wraps, and the list measures each row. The
+  same rows on one line with an ellipsis stay in `design/explorations/737-rule-row.html`.
 - Adding and editing on the desktop are an F12 drawer with the phone's form (K21, NM24–NM26). An F1 secondary
   «Add rule» with + at the full width, under the Rules heading's row (it is absent in a selection), opens an empty
   «Add rule». A pencil on a rule's row opens «Edit rule» with its values. Type — an F1 secondary 32 (the desktop
