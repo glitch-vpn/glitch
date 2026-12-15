@@ -128,10 +128,7 @@ bool FlutterWindow::OnCreate() {
       [](const flutter::MethodCall<flutter::EncodableValue>& call,
          std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
              result) {
-        if (call.method_name() == "portable") {
-          result->Success(
-              flutter::EncodableValue(!PortableDataDirectory().empty()));
-        } else if (call.method_name() == "presence") {
+        if (call.method_name() == "presence") {
           result->Success(flutter::EncodableValue(VpnServicePresence()));
         } else {
           result->NotImplemented();

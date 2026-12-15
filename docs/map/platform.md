@@ -229,7 +229,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   manager: `absent` for a portable copy or when `GlitchVpnCore` is not installed, `stopped` when it is installed and not running
   (and when the manager cannot be asked), `running` while it is running or starting. Dart is
   `lib/data/vpn/windows_service_presence.dart`. A test has no runner, so the channel is missing and the
-  service reads as absent. The same channel answers `portable` from the runner's marker check.
+  service reads as absent.
 - **The `device` channel serves the system's animation setting.** The runner (`windows/runner/flutter_window.cpp`)
   answers `systemAnimationsDisabled` from `SPI_GETCLIENTAREAANIMATION` and, on each `WM_SETTINGCHANGE`,
   pushes `systemAnimationsDisabledChanged` when the value differs from the last one. Flutter's embedder does not

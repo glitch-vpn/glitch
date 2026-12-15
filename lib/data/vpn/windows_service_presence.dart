@@ -9,14 +9,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'windows_service_presence.g.dart';
 
-/// Whether the installer's `GlitchVpnCore` service is on this machine.
+/// Whether the current copy can use the installer's `GlitchVpnCore` service.
 ///
-/// A portable copy has no service installed, so it can neither hold the kill
-/// switch nor undo it. An installed service that is not running can, once it
-/// is started.
+/// A portable copy sees the service as absent, even when it runs on this PC.
 enum WindowsServicePresence { absent, stopped, running }
 
-/// Reads [WindowsServicePresence] from the service manager.
+/// Reads [WindowsServicePresence] for this copy of the app.
 abstract interface class WindowsServicePresenceSource {
   Future<WindowsServicePresence> read();
 }

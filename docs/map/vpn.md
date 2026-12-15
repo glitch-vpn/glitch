@@ -668,8 +668,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   `geoip.dat` and `geosite.dat` into a folder of each start's own under `%ProgramData%\GlitchVpnCore`
   and refuses a folder that lacks either file, sits off a local drive, or is reached through a junction
   or a symlink anywhere on its path — so a profile relocated through a junction gets every geo connect
-  refused under the service. Keep the files under `getApplicationCacheDirectory()`, which is
-  LocalAppData and stays on the machine.
+  refused under the service. An installed copy's cache is in LocalAppData. A portable copy
+  uses `userdata\cache` beside the executable and its core reads the files in-process.
   `getApplicationSupportDirectory()` is RoamingAppData and can be redirected to a share the service
   cannot reach. A machine-wide folder every user can write is not the fix: the service builds routes
   from these files, so any local account could steer another user's traffic.
@@ -765,8 +765,8 @@ Turn off sends `on: false`. Launch at sign-in is turned on with a turn-on the
 service accepts, from the settings screen (`kill_switch_launch.dart`), and a
 write that does not save is reported there; the switch stays as event 601
 reports it. `needsRestart` and `notAutomatic` install nothing. Where the service is not
-installed the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy has no service,
-so it can neither hold the block nor undo it. The plugin does not report the service stopping. While Connection
+installed the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy treats the
+service as absent even when it is running. The plugin does not report the service stopping. While Connection
 is on screen and the window is in front, the row reads that channel every few seconds, and again when the
 window comes back in front, so a stopped service disables the row and a service that has started enables it.
 
