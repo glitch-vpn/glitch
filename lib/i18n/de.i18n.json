@@ -325,7 +325,7 @@
     },
     "pingAll": "Ping für alle messen",
     "stop": "Stopp",
-    "stopPing": "Ping stoppen",
+    "stopPing": "Ping stoppen, $measured von $total",
     "updateAll": "Alle aktualisieren",
     "updateAllFailed": {
       "one": "$n Abo konnte nicht aktualisiert werden",

@@ -435,7 +435,7 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	);
 	@override String get pingAll => '全部测试延迟';
 	@override String get stop => '停止';
-	@override String get stopPing => '停止测试延迟';
+	@override String stopPing({required Object measured, required Object total}) => '停止测试延迟，${measured}/${total}';
 	@override String get updateAll => '全部更新';
 	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${n} 个订阅更新失败',
@@ -2779,7 +2779,7 @@ extension on TranslationsZh {
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个服务器', ), 
 			'serverSelection.pingAll' => '全部测试延迟',
 			'serverSelection.stop' => '停止',
-			'serverSelection.stopPing' => '停止测试延迟',
+			'serverSelection.stopPing' => ({required Object measured, required Object total}) => '停止测试延迟，${measured}/${total}',
 			'serverSelection.updateAll' => '全部更新',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个订阅更新失败', ), 
 			'serverSelection.summary.limitReached' => '限额（已用尽）',

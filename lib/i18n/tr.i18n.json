@@ -319,7 +319,7 @@
     },
     "pingAll": "Tüm ping'leri ölç",
     "stop": "Durdur",
-    "stopPing": "Ping ölçümünü durdur",
+    "stopPing": "Ping ölçümünü durdur, $total içinde $measured",
     "updateAll": "Tümünü güncelle",
     "updateAllFailed": {
       "other": "$n abonelik güncellenemedi"
