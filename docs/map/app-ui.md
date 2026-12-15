@@ -1298,8 +1298,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
   together, one toast only when some could not be updated, with their count) and pulse
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
-  Each shows the loader while its work runs, and a run already open is not started again
-  (`HomeState.refreshing`, `pinging`, `pingingEveryProvider`). On the phone the sheet's body is pulled down
+  Each shows the loader while its work runs. A refresh already open is not started again
+  (`HomeState.refreshing`). A ping already open stops: a second press on a group's Ping all ends
+  that group's run, and a second press on the ping of every provider ends the run before the
+  providers not yet reached (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). On the phone the sheet's body is pulled down
   to refresh every subscription: `GlitchPanelContent.onRefresh`, drawn as a `RefreshIndicator` by
   `GlitchSheet` alone.
 - **An app's icon** is `AppIcon` (`core/ui/app_icon.dart`): the installed app's artwork clipped to a circle

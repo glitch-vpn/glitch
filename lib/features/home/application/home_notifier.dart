@@ -167,11 +167,21 @@ class RefreshRefusals {
 /// own.
 GroupKey? pickedFromOf(GroupKey group) => group.isBuiltIn ? group : null;
 
+/// An open ping of one group's servers. [stop] ends the core's run and stores
+/// what has already arrived.
+class GroupPing {
+  GroupPing({required this.stop, required this.done});
+
+  final void Function() stop;
+  final Future<void> done;
+}
+
 class HomeState {
   const HomeState({
     this.selection,
     this.refreshing = const {},
     this.pinging = const {},
+    this.groupPings = const {},
     this.pingingServers = const {},
     this.pingingEveryProvider = false,
   });
@@ -179,6 +189,9 @@ class HomeState {
   final ServerSelection? selection;
   final Set<int> refreshing;
   final Set<GroupKey> pinging;
+
+  /// The open ping of each group, so a second press can stop that run.
+  final Map<GroupKey, GroupPing> groupPings;
 
   /// Servers whose own ping is running, the one button of a television row.
   final Set<int> pingingServers;
@@ -230,12 +243,14 @@ class HomeState {
   HomeState copyWith({
     Set<int>? refreshing,
     Set<GroupKey>? pinging,
+    Map<GroupKey, GroupPing>? groupPings,
     Set<int>? pingingServers,
     bool? pingingEveryProvider,
   }) => HomeState(
     selection: selection,
     refreshing: refreshing ?? this.refreshing,
     pinging: pinging ?? this.pinging,
+    groupPings: groupPings ?? this.groupPings,
     pingingServers: pingingServers ?? this.pingingServers,
     pingingEveryProvider: pingingEveryProvider ?? this.pingingEveryProvider,
   );
@@ -244,6 +259,7 @@ class HomeState {
     selection: selection,
     refreshing: refreshing,
     pinging: pinging,
+    groupPings: groupPings,
     pingingServers: pingingServers,
     pingingEveryProvider: pingingEveryProvider,
   );
@@ -263,6 +279,9 @@ class HomeController extends _$HomeController {
   /// result at a time, and writes whatever remains when it ends.
   @visibleForTesting
   Duration groupPingSaveWindow = const Duration(milliseconds: 300);
+
+  var _stopEveryProvider = false;
+  GroupKey? _everyProviderGroup;
 
   @override
   HomeState build() {
@@ -416,6 +435,9 @@ class HomeController extends _$HomeController {
   /// they are and the add unaffected.
   Future<void> _measureAfterAdd(int providerId) async {
     if (!ref.read(windowsAutomaticTrafficAllowedProvider)) return;
+    // A run already open is left to finish. Calling the group's ping would
+    // stop it, and a second run would ask the core for two at once.
+    if (state.pinging.isNotEmpty || state.pingingEveryProvider) return;
     try {
       await measureGroupPings(ProviderGroupKey(providerId));
     } on Object {
@@ -620,32 +642,60 @@ class HomeController extends _$HomeController {
       ref.read(configRepositoryProvider).restoreServer(server);
 
   /// One run through the links of every member of [key]'s group, whichever
-  /// providers own them, with the group pinging until it ends.
+  /// providers own them. A second call while that run is open stops it: what
+  /// has arrived is stored, and the servers not yet measured keep the latency
+  /// they had.
   Future<Result<void, RepositoryFailure>> measureGroupPings(
     GroupKey key,
   ) async {
+    final open = state.groupPings[key];
+    if (open != null) {
+      open.stop();
+      await open.done;
+      _endGroupPing(key, open.done);
+      return const Ok(null);
+    }
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
-    final List<SavedServer> servers;
-    final configs = ref.read(configRepositoryProvider);
-    try {
-      servers = switch (key) {
-        ProviderGroupKey(:final providerId) =>
-          (await configs.loadProvider(providerId))?.servers ?? const [],
-        FavouritesGroupKey() =>
-          serverGroupFor(key, await configs.loadProviders())?.servers ??
-              const [],
-      };
-    } on StoreFailure catch (failure) {
-      return Err(StoreUnavailable(failure));
-    }
-    if (servers.isEmpty) return const Ok(null);
 
-    state = state.copyWith(pinging: {...state.pinging, key});
+    final session = _GroupPingSession();
+    state = state.copyWith(
+      pinging: {...state.pinging, key},
+      groupPings: {
+        ...state.groupPings,
+        key: GroupPing(stop: session.stop, done: session.done.future),
+      },
+    );
     try {
-      return await _measureLinks(servers);
+      final List<SavedServer> servers;
+      final configs = ref.read(configRepositoryProvider);
+      try {
+        servers = switch (key) {
+          ProviderGroupKey(:final providerId) =>
+            (await configs.loadProvider(providerId))?.servers ?? const [],
+          FavouritesGroupKey() =>
+            serverGroupFor(key, await configs.loadProviders())?.servers ??
+                const [],
+        };
+      } on StoreFailure catch (failure) {
+        return Err(StoreUnavailable(failure));
+      }
+      if (session.stopRequested || servers.isEmpty) return const Ok(null);
+      return await _measureLinks(servers, session: session);
     } finally {
-      state = state.copyWith(pinging: {...state.pinging}..remove(key));
+      session.complete();
+      _endGroupPing(key, session.done.future);
     }
+  }
+
+  /// Drops [key]'s run once that run is the one still open. A stop and the
+  /// run's own end both call it, and whichever lands second leaves a newer
+  /// run alone.
+  void _endGroupPing(GroupKey key, Future<void> done) {
+    if (!identical(state.groupPings[key]?.done, done)) return;
+    state = state.copyWith(
+      pinging: {...state.pinging}..remove(key),
+      groupPings: {...state.groupPings}..remove(key),
+    );
   }
 
   Future<Result<void, RepositoryFailure>> measureServerPing(
@@ -689,20 +739,29 @@ class HomeController extends _$HomeController {
   /// run ends: every write re-reads the servers. A refused run stores nothing,
   /// so the badges keep what they showed.
   Future<Result<void, RepositoryFailure>> _measureLinks(
-    List<SavedServer> servers,
-  ) async {
+    List<SavedServer> servers, {
+    _GroupPingSession? session,
+  }) async {
     final AppPreferences preferences;
     try {
       preferences = await ref.read(settingsRepositoryProvider).read();
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
+    if (session?.stopRequested ?? false) return const Ok(null);
 
-    return _ArrivingPings(
+    final arriving = _ArrivingPings(
       servers: servers,
       window: groupPingSaveWindow,
       save: ref.read(configRepositoryProvider).savePings,
-    ).collect(
+      done: session?.done,
+    );
+    session?.attach(arriving);
+    if (session?.stopRequested ?? false) {
+      arriving.stop();
+      return const Ok(null);
+    }
+    return arriving.collect(
       ref
           .read(vpnServiceProvider)
           .measurePings(
@@ -714,15 +773,26 @@ class HomeController extends _$HomeController {
   }
 
   /// Measures every provider's servers, one provider after another, so the
-  /// core is never asked for two runs at once. A run already open, over one
-  /// provider or all of them, is not started again.
+  /// core is never asked for two runs at once. A second call stops the run
+  /// and leaves the providers not yet reached as they were. A group's own
+  /// run already open is left alone.
   Future<Result<void, RepositoryFailure>> measureEveryProviderPings() async {
-    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
-    if (state.pingingEveryProvider || state.pinging.isNotEmpty) {
+    if (state.pingingEveryProvider) {
+      _stopEveryProvider = true;
+      final key = _everyProviderGroup;
+      final open = key == null ? null : state.groupPings[key];
+      if (key != null && open != null) {
+        open.stop();
+        await open.done;
+        _endGroupPing(key, open.done);
+      }
       return const Ok(null);
     }
+    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+    if (state.pinging.isNotEmpty) return const Ok(null);
 
     state = state.copyWith(pingingEveryProvider: true);
+    _stopEveryProvider = false;
     try {
       final List<ProviderWithServers> groups;
       try {
@@ -732,13 +802,17 @@ class HomeController extends _$HomeController {
       }
 
       for (final group in groups) {
-        final measured = await measureGroupPings(
-          ProviderGroupKey(group.provider.id),
-        );
+        if (_stopEveryProvider) break;
+        final key = ProviderGroupKey(group.provider.id);
+        _everyProviderGroup = key;
+        final measured = await measureGroupPings(key);
+        if (_stopEveryProvider) break;
         if (measured case Err()) return measured;
       }
       return const Ok(null);
     } finally {
+      _everyProviderGroup = null;
+      _stopEveryProvider = false;
       state = state.copyWith(pingingEveryProvider: false);
     }
   }
@@ -1117,9 +1191,11 @@ class _ArrivingPings {
       Iterable<ServerPing> pings,
     )
     save,
+    Completer<void>? done,
   }) : _servers = servers,
        _window = window,
-       _save = save;
+       _save = save,
+       _done = done ?? Completer<void>();
 
   final List<SavedServer> _servers;
   final Duration _window;
@@ -1130,24 +1206,39 @@ class _ArrivingPings {
 
   final _buffer = <ServerPing>[];
   final _seen = <int>{};
-  final _done = Completer<void>();
+  final Completer<void> _done;
   Timer? _windowTimer;
   Future<void>? _saving;
+  StreamSubscription<PingResult>? _subscription;
   var _closed = false;
+  var _stopRequested = false;
   var _refused = false;
   RepositoryFailure? _saveFailure;
   Object? _unexpected;
 
+  /// Ends the run. Results already taken are stored; nothing after is.
+  void stop() {
+    _stopRequested = true;
+    final subscription = _subscription;
+    if (subscription == null) {
+      if (!_done.isCompleted) _done.complete();
+      return;
+    }
+    unawaited(subscription.cancel().whenComplete(_finish));
+  }
+
   Future<Result<void, RepositoryFailure>> collect(
     Stream<PingResult> results,
   ) async {
-    final subscription = results.listen(
+    if (_stopRequested) return const Ok(null);
+    _subscription = results.listen(
       _take,
       onError: _fail,
       onDone: () => unawaited(_finish()),
     );
+    if (_stopRequested) stop();
     await _done.future;
-    await subscription.cancel();
+    await _subscription?.cancel();
     if (_unexpected != null) throw _unexpected!;
     if (_saveFailure case final failure?) return Err(failure);
     return const Ok(null);
@@ -1212,5 +1303,32 @@ class _ArrivingPings {
     if (!_refused && _saveFailure == null) await _write();
     _buffer.clear();
     if (!_done.isCompleted) _done.complete();
+  }
+}
+
+/// The handle a group's run publishes so a second press can stop it before
+/// the links have been read, and after.
+class _GroupPingSession {
+  final done = Completer<void>();
+  var stopRequested = false;
+  _ArrivingPings? _arriving;
+
+  void attach(_ArrivingPings arriving) {
+    _arriving = arriving;
+    if (stopRequested) arriving.stop();
+  }
+
+  void stop() {
+    stopRequested = true;
+    final arriving = _arriving;
+    if (arriving == null) {
+      if (!done.isCompleted) done.complete();
+      return;
+    }
+    arriving.stop();
+  }
+
+  void complete() {
+    if (!done.isCompleted) done.complete();
   }
 }
