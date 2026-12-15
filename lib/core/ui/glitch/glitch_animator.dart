@@ -78,22 +78,6 @@ class GlitchAnimator extends StatefulWidget {
   State<GlitchAnimator> createState() => _GlitchAnimatorState();
 }
 
-/// Supplies the reference phases for golden captures that drive other widgets.
-@visibleForTesting
-class GlitchSnapshotScope extends InheritedWidget {
-  const GlitchSnapshotScope({
-    required this.start,
-    required super.child,
-    super.key,
-  });
-
-  final VoidCallback Function(void Function(double) advance) start;
-
-  @override
-  bool updateShouldNotify(GlitchSnapshotScope oldWidget) =>
-      oldWidget.start != start;
-}
-
 typedef _RasterRequest =
     ({
       String assetPath,
@@ -105,8 +89,7 @@ typedef _RasterRequest =
     });
 
 class _GlitchAnimatorState extends State<GlitchAnimator> {
-  GlitchSnapshotScope? _snapshotScope;
-  VoidCallback? _stopMotion;
+  Timer? _stepTimer;
   late GlitchEffectState _effectState;
   final _repaint = _RepaintNotifier();
 
@@ -159,36 +142,19 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
       _tickerModeEnabled = enabled;
       if (!_animating) _resetEffectState();
     }
-    final snapshotScope =
-        context.dependOnInheritedWidgetOfExactType<GlitchSnapshotScope>();
-    if (_snapshotScope?.start != snapshotScope?.start) {
-      _stopMotion?.call();
-      _stopMotion = null;
-    }
-    _snapshotScope = snapshotScope;
     _syncMotion();
     _syncRaster();
   }
 
   void _syncMotion() {
-    if (!_animating || _baseImage == null) {
-      _stopMotion?.call();
-      _stopMotion = null;
-      return;
-    }
-    if (_stopMotion != null) return;
-
-    if (_snapshotScope case final snapshot?) {
-      _stopMotion = snapshot.start((elapsedMilliseconds) {
-        _effectState.update(elapsedMilliseconds);
-        _repaint.notify();
-      });
-    } else {
-      final timer = Timer.periodic(GlitchEffectState.stepInterval, (_) {
+    if (_animating && _baseImage != null) {
+      _stepTimer ??= Timer.periodic(GlitchEffectState.stepInterval, (_) {
         _effectState.step();
         _repaint.notify();
       });
-      _stopMotion = timer.cancel;
+    } else {
+      _stepTimer?.cancel();
+      _stepTimer = null;
     }
   }
 
@@ -290,7 +256,7 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
 
   @override
   void dispose() {
-    _stopMotion?.call();
+    _stepTimer?.cancel();
     _repaint.dispose();
     _disposeNextFrame(_baseImage);
     _baseImage = null;
@@ -321,7 +287,6 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
             onDarkSurface: widget.onDarkSurface,
             baseColor: widget.baseColor,
             tokenScale: context.tokens.metrics.scale,
-            animated: _animating && _snapshotScope == null,
             repaint: _repaint,
           ),
         ),
@@ -338,7 +303,6 @@ class _GlitchPainter extends CustomPainter {
     required this.onDarkSurface,
     required this.baseColor,
     required this.tokenScale,
-    required this.animated,
     required Listenable repaint,
   }) : _pinkPaint = _channel(GlitchColors.brandPink, onDarkSurface),
        _greenPaint = _channel(GlitchColors.brandGreen, onDarkSurface),
@@ -356,7 +320,6 @@ class _GlitchPainter extends CustomPainter {
   final bool onDarkSurface;
   final Color? baseColor;
   final double tokenScale;
-  final bool animated;
 
   final Paint _pinkPaint;
   final Paint _greenPaint;
@@ -367,9 +330,6 @@ class _GlitchPainter extends CustomPainter {
       Paint()
         ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
         ..blendMode = onDarkSurface ? BlendMode.plus : BlendMode.multiply;
-
-  static final _sourcePaint = Paint();
-  static final _erasePaint = Paint()..blendMode = BlendMode.dstOut;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -393,7 +353,7 @@ class _GlitchPainter extends CustomPainter {
     final splitBlue = state.splitBlue * effectMultiplier;
 
     final slices =
-        !animated || state.activeSlices.isEmpty
+        state.activeSlices.isEmpty
             ? state.activeSlices
             : (state.activeSlices.toList()..sort((a, b) => a.y.compareTo(b.y)));
 
@@ -445,18 +405,6 @@ class _GlitchPainter extends CustomPainter {
       canvas.drawImage(baseImage, Offset(offsetX, offsetY), layerPaint);
       return;
     }
-    if (!animated) {
-      _drawHeldSlices(
-        canvas,
-        offsetX,
-        offsetY,
-        layerPaint,
-        slices,
-        effectMultiplier,
-      );
-      return;
-    }
-
     final width = baseImage.width.toDouble();
     final height = baseImage.height.toDouble();
     void drawBand(double top, double bottom, double shift) {
@@ -475,53 +423,17 @@ class _GlitchPainter extends CustomPainter {
       final sliceTop = slice.y * height;
       final sliceBottom = sliceTop + slice.height * height;
       drawBand(top, sliceTop, 0);
-      drawBand(sliceTop, sliceBottom, slice.offsetX * effectMultiplier);
       top = sliceBottom;
     }
     drawBand(top, height, 0);
-  }
-
-  // Held artwork keeps the antialiasing of the erased slice edges. Its repaint
-  // boundary retains this composition until an input to the painter changes.
-  void _drawHeldSlices(
-    Canvas canvas,
-    double offsetX,
-    double offsetY,
-    Paint layerPaint,
-    List<SliceData> slices,
-    double effectMultiplier,
-  ) {
-    final config = effectState.config;
-    final margin =
-        (config.maxSliceOffset + config.maxExtraOffset * 2) * effectMultiplier;
-    final width = baseImage.width + margin * 2;
-    final height = baseImage.height.toDouble();
-    canvas
-      ..saveLayer(
-        Rect.fromLTWH(-margin, -margin, width, height + margin * 2),
-        layerPaint,
-      )
-      ..translate(offsetX, offsetY)
-      ..drawImage(baseImage, Offset.zero, _sourcePaint);
-
-    Rect boundsOf(SliceData slice) => Rect.fromLTWH(
-      -margin - offsetX,
-      slice.y * height,
-      width,
-      slice.height * height,
-    );
     for (final slice in slices) {
-      canvas.drawRect(boundsOf(slice), _erasePaint);
+      final sliceTop = slice.y * height;
+      drawBand(
+        sliceTop,
+        sliceTop + slice.height * height,
+        slice.offsetX * effectMultiplier,
+      );
     }
-    for (final slice in slices) {
-      canvas
-        ..save()
-        ..clipRect(boundsOf(slice))
-        ..translate(slice.offsetX * effectMultiplier, 0)
-        ..drawImage(baseImage, Offset.zero, _sourcePaint)
-        ..restore();
-    }
-    canvas.restore();
   }
 
   @override
@@ -531,8 +443,7 @@ class _GlitchPainter extends CustomPainter {
       old.enableChromaticAberration != enableChromaticAberration ||
       old.onDarkSurface != onDarkSurface ||
       old.baseColor != baseColor ||
-      old.tokenScale != tokenScale ||
-      old.animated != animated;
+      old.tokenScale != tokenScale;
 }
 
 class _RepaintNotifier extends ChangeNotifier {

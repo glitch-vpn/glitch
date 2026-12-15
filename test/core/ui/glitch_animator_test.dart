@@ -2,11 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/theme/glitch_theme.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch/glitch_animator.dart';
 import 'package:glitch/core/ui/glitch/glitch_effect_state.dart';
@@ -50,6 +55,169 @@ Size _renderedSize(WidgetTester tester) {
   return tester.getSize(find.byType(GlitchAnimator));
 }
 
+Finder _art() => find.descendant(
+  of: find.byType(GlitchAnimator),
+  matching: find.byType(CustomPaint),
+);
+
+// The layer reference keeps the fractional cut edges of the artwork. Its
+// bounds and channel offsets are in image pixels for a 1x capture.
+List<(Offset, Paint)> _referenceLayers(
+  GlitchEffectState frame,
+  GlitchTokens tokens,
+) {
+  final driftX = frame.danceX + frame.glitchOffsetX;
+  final driftY = frame.danceY + frame.glitchOffsetY;
+  Paint channel(Color color) =>
+      Paint()
+        ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
+        ..blendMode =
+            tokens.variant.isDark ? BlendMode.plus : BlendMode.multiply;
+  return [
+    (
+      Offset(
+        driftX + frame.aberrationY + frame.splitBlue,
+        driftY - frame.aberrationX,
+      ),
+      channel(GlitchColors.brandBlue),
+    ),
+    (
+      Offset(
+        driftX - frame.aberrationX + frame.splitGreen,
+        driftY - frame.aberrationY,
+      ),
+      channel(GlitchColors.brandGreen),
+    ),
+    (
+      Offset(
+        driftX + frame.aberrationX + frame.splitRed,
+        driftY + frame.aberrationY,
+      ),
+      channel(GlitchColors.brandPink),
+    ),
+    (
+      Offset.zero,
+      Paint()
+        ..colorFilter = ColorFilter.mode(tokens.colors.fg, BlendMode.srcIn),
+    ),
+  ];
+}
+
+void _paintLayerReference(
+  Canvas canvas,
+  ui.Image source,
+  GlitchEffectState frame,
+  List<(Offset, Paint)> layers,
+) {
+  final plain = Paint();
+  final erase = Paint()..blendMode = BlendMode.dstOut;
+  final margin = frame.config.maxSliceOffset + frame.config.maxExtraOffset * 2;
+  final layerWidth = source.width + margin * 2;
+  final layerBounds = Rect.fromLTWH(
+    -margin,
+    -margin,
+    layerWidth,
+    source.height + margin * 2,
+  );
+
+  for (final (offset, paint) in layers) {
+    if (frame.activeSlices.isEmpty) {
+      canvas.drawImage(source, offset, paint);
+      continue;
+    }
+    canvas
+      ..saveLayer(layerBounds, paint)
+      ..translate(offset.dx, offset.dy)
+      ..drawImage(source, Offset.zero, plain);
+    Rect boundsOf(SliceData slice) => Rect.fromLTWH(
+      -margin - offset.dx,
+      slice.y * source.height,
+      layerWidth,
+      slice.height * source.height,
+    );
+    for (final slice in frame.activeSlices) {
+      canvas.drawRect(boundsOf(slice), erase);
+    }
+    for (final slice in frame.activeSlices) {
+      canvas
+        ..save()
+        ..clipRect(boundsOf(slice))
+        ..translate(slice.offsetX, 0)
+        ..drawImage(source, Offset.zero, plain)
+        ..restore();
+    }
+    canvas.restore();
+  }
+}
+
+Future<ByteData> _framePixels({
+  required int width,
+  required int height,
+  required double padding,
+  required Color background,
+  required void Function(Canvas) paint,
+}) async {
+  final recorder = ui.PictureRecorder();
+  paint(
+    Canvas(recorder)
+      ..drawColor(background, BlendMode.src)
+      ..translate(padding, padding),
+  );
+  final picture = recorder.endRecording();
+  try {
+    final image = await picture.toImage(width, height);
+    try {
+      return (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    picture.dispose();
+  }
+}
+
+void _expectMatchingArtwork(
+  ByteData direct,
+  ByteData layered,
+  int width,
+  Set<int> edgeRows,
+  int step,
+) {
+  var interiorDifference = 0;
+  var largestError = '';
+  var edgeDifference = 0;
+  var changedEdgeChannels = 0;
+  for (var pixel = 0; pixel < direct.lengthInBytes; pixel += 4) {
+    final isSliceEdge = edgeRows.contains(pixel ~/ (width * 4));
+    for (var channel = 0; channel < 4; channel++) {
+      final difference =
+          (direct.getUint8(pixel + channel) - layered.getUint8(pixel + channel))
+              .abs();
+      if (isSliceEdge) {
+        edgeDifference += difference;
+        if (difference > 0) changedEdgeChannels++;
+      } else if (difference > interiorDifference) {
+        interiorDifference = difference;
+        largestError =
+            '(${pixel ~/ 4 % width}, ${pixel ~/ (width * 4)}), '
+            'channel $channel: ${direct.getUint8(pixel + channel)} vs '
+            '${layered.getUint8(pixel + channel)}';
+      }
+    }
+  }
+  expect(
+    interiorDifference,
+    lessThanOrEqualTo(3),
+    reason:
+        'only offscreen colour rounding away from cuts, step $step at $largestError',
+  );
+  expect(
+    edgeDifference,
+    lessThanOrEqualTo(30 * changedEdgeChannels),
+    reason: 'antialiasing at cut edges',
+  );
+}
+
 void main() {
   // A golden cannot see frames the wordmark schedules while Home is idle.
   testWidgets('schedules a frame only when the effect steps', (tester) async {
@@ -90,13 +258,95 @@ void main() {
     await settleRaster(tester);
     await tester.pump(GlitchEffectState.stepInterval);
 
-    final art = find.descendant(
-      of: find.byType(GlitchAnimator),
-      matching: find.byType(CustomPaint),
-    );
+    final art = _art();
     expect(art, paints..something((method, _) => method == #drawImageRect));
     expect(art, paintsExactlyCountTimes(#saveLayer, 0));
   });
+
+  // The reference also covers pixels between slices, where a gap or a tint
+  // applied twice would differ even away from the antialiased edges.
+  for (final (name, asset, height, config, seed) in [
+    ('wordmark', _logoAsset, 48.0, GlitchEffectConfig.logo, 3),
+    ('mascot', _mascotAsset, 300.0, GlitchEffectConfig.mascot, 7),
+  ]) {
+    for (final variant in [ThemeVariant.dark, ThemeVariant.lightNeutral]) {
+      testWidgets(
+        'the $name keeps its channel colours and slices in ${variant.name}',
+        (tester) async {
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final frame = GlitchEffectState(config: config, seed: seed);
+          final tokens = GlitchTokens.of(variant);
+          late ui.Image source;
+          await _pumpAnimator(
+            tester,
+            GlitchAnimator(
+              assetPath: asset,
+              height: height,
+              heldFrame: frame,
+              baseColor: tokens.colors.fg,
+              onDarkSurface: variant.isDark,
+              rasterize: (assetPath, plan) async {
+                final image = await rasterizeSvg(assetPath, plan);
+                source = image.clone();
+                return image;
+              },
+            ),
+            theme: glitchTheme(variant),
+          );
+          await settleRaster(tester);
+          final size = _renderedSize(tester);
+          addTearDown(source.dispose);
+          final painter = tester.widget<CustomPaint>(_art()).painter!;
+
+          const padding = 160.0;
+          final width = source.width + padding.toInt() * 2;
+          final renderedHeight = source.height + padding.toInt() * 2;
+          Future<ByteData> pixels(void Function(Canvas) paint) async =>
+              (await tester.runAsync(
+                () => _framePixels(
+                  width: width,
+                  height: renderedHeight,
+                  padding: padding,
+                  background: tokens.colors.bg,
+                  paint: paint,
+                ),
+              ))!;
+
+          var samples = 0;
+          var nextSliceSample = 0;
+          for (var step = 0; step < 600 && samples < 3; step++) {
+            frame.step();
+            if (step != 0 &&
+                (step < nextSliceSample || frame.activeSlices.isEmpty)) {
+              continue;
+            }
+            expect(_art(), paintsExactlyCountTimes(#saveLayer, 0));
+            final layers = _referenceLayers(frame, tokens);
+            final direct = await pixels(
+              (canvas) => painter.paint(canvas, size),
+            );
+            final layered = await pixels(
+              (canvas) => _paintLayerReference(canvas, source, frame, layers),
+            );
+            final edgeRows = <int>{};
+            for (final (offset, _) in layers) {
+              for (final slice in frame.activeSlices) {
+                for (final edge in [slice.y, slice.y + slice.height]) {
+                  final row = padding + offset.dy + edge * source.height;
+                  edgeRows.addAll([row.floor() - 1, row.floor(), row.ceil()]);
+                }
+              }
+            }
+            _expectMatchingArtwork(direct, layered, width, edgeRows, step);
+            if (frame.activeSlices.isNotEmpty) nextSliceSample = step + 40;
+            samples++;
+          }
+          expect(samples, 3);
+        },
+      );
+    }
+  }
 
   // A second raster of the same art produces the same pixels in a golden.
   testWidgets('only rasterises again when a source input changes', (
