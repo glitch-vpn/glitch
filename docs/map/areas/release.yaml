@@ -6,7 +6,7 @@
 domain: release
 areas:
   - id: release/workflow
-    what: The release workflow — the APK, the AAB to Play, the Windows installer, the draft release
+    what: The release workflow — the APK, the AAB to Play, the Windows installer and portable ZIP, the draft release
     paths:
       - .github/workflows/**
     tests: []
