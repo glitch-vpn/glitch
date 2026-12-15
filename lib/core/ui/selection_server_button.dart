@@ -51,6 +51,7 @@ class SelectionServerButton extends StatelessWidget {
       countryCode: saved.countryCode,
       provider: providerName,
       autoPicked: balancer,
+      serverId: saved.id,
       pingMilliseconds: saved.lastPingMs,
       plate: plate,
       onPressed: onPressed,

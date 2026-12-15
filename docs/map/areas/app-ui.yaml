@@ -596,6 +596,7 @@ areas:
       - lib/core/ui/subscription_tones.dart
       - lib/core/ui/config_editor/**
       - test/core/ui/ping_badge_test.dart
+      - test/core/ui/server_ping_badge_test.dart
       - test/core/ui/protocol_line_test.dart
       - test/golden/protocol_line_golden_test.dart
       - test/golden/goldens/protocol_line_*

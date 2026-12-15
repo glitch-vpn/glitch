@@ -780,6 +780,7 @@ class ProviderServerRows {
           namesProvider || group.kind.namesOwnerOnRows
               ? providerDisplayName(translations, ownerOf[server.id]!)
               : null,
+      serverId: server.id,
       pingMilliseconds: server.lastPingMs,
       pinging: home.pingingServers.contains(server.id),
       pendingPing: home.serverAwaitsPing(group.key, server.id),

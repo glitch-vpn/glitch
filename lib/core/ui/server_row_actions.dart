@@ -9,6 +9,7 @@ import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
+import 'badges/server_ping_badge.dart';
 import 'glitch_button.dart';
 import 'glitch_interaction.dart';
 import 'glitch_loader.dart';
@@ -150,6 +151,7 @@ class PointerServerRowContent extends StatelessWidget {
     required this.favourite,
     required this.onToggleFavourite,
     required this.onPing,
+    required this.serverId,
     required this.pingMilliseconds,
     this.pinging = false,
     this.pendingPing = false,
@@ -167,6 +169,7 @@ class PointerServerRowContent extends StatelessWidget {
   final bool favourite;
   final VoidCallback onToggleFavourite;
   final VoidCallback onPing;
+  final int serverId;
   final int? pingMilliseconds;
 
   /// The server's own ping runs: the pulse shows the loader, or the ping's slot
@@ -205,7 +208,10 @@ class PointerServerRowContent extends StatelessWidget {
                             bars: 3,
                             height: PingBadge.loaderHeight * metrics.scale,
                           )
-                          : PingBadge(milliseconds: pingMilliseconds),
+                          : ServerPingBadge(
+                            serverId: serverId,
+                            storedMilliseconds: pingMilliseconds,
+                          ),
                 ),
               ),
             ),
