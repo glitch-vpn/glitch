@@ -55,8 +55,8 @@ GENERATED = re.compile(re.escape(jsx.GENERATED_BY) + r'(\w+\.py)')
 RULES_FROM = re.compile(r"rulesFrom\('([^']+)'\)")
 # A card's or a frame's status (design/cross-platform/README.md, *Status*); views/model.js reads the same grammar.
 STATUS_GRAMMAR = {
-    'proposal': re.compile(r'^proposal(?: (B-\d{4}))?$'),
-    'approved': re.compile(r'^approved (\d{4}-\d{2}-\d{2}) (B-\d{4})$'),
+    'proposal': re.compile(r'^proposal(?: (B-\d{4}|#\d+))?$'),
+    'approved': re.compile(r'^approved (\d{4}-\d{2}-\d{2}) (B-\d{4}|#\d+)$'),
     'built': re.compile(r'^built (\S.*)$'),
 }
 RULES_STATUS = re.compile(r'^Status: (.*)$')
@@ -94,7 +94,7 @@ def status_text(value, owner):
         return 'unmarked'
     value = value.strip()
     if not any(grammar.match(value) for grammar in STATUS_GRAMMAR.values()):
-        raise SystemExit('%s: status «%s» does not read as proposal [B-NNNN], approved YYYY-MM-DD B-NNNN or built '
+        raise SystemExit('%s: status «%s» does not read as proposal [B-NNNN | #N], approved YYYY-MM-DD B-NNNN | #N or built '
                          '<golden>' % (owner, value))
     return value
 

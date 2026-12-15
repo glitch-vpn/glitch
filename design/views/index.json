@@ -3977,6 +3977,13 @@
         "light": "test/golden/goldens/tv_edit_config_tv164_neutral.png"
       }
     },
+    "TV168": {
+      "status": "built test/golden/goldens/tv_home_tv168_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_home_tv168_dark.png",
+        "light": "test/golden/goldens/tv_home_tv168_neutral.png"
+      }
+    },
     "TV18": {
       "status": "built test/golden/goldens/tv_add_tv18_dark.png",
       "images": {
