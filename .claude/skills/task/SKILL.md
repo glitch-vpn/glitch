@@ -256,7 +256,10 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
   through progress messages: each with what it is about, the options, a recommendation, and the link to
   the frame on the comparison page where it can be seen. They can go on one private page (an Artifact)
   with a place to answer each, the design's renders or the app's screenshots beside every UI question;
-  once an answer is recorded on its card, the question leaves the page (the person, 2026-11-24).
+  once an answer is recorded on its card, the question leaves the page (the person, 2026-11-24). A question
+  about what the interface draws or how it moves goes to them only with its visual proposal — the frames, and
+  for motion a live page of the options (`design/explorations/`) — so the designer draws it before it is asked
+  (the person, 2026-12-15).
 - At the end of a long run, before stopping, every question that came up during it and is still open
   is written out again in one list — the ones already asked mid-run too, since a question in a
   progress message is a question lost. Each says: the context (what the code or the product does today,
