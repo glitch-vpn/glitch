@@ -4,51 +4,48 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/features/home/application/auto_left_out.dart';
-import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/features/home/presentation/tv/tv_server_list.dart'
+    show TvAutoRow;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../../../support/fake_vpn_service.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 
-// K33: Auto across all providers opens one row Auto and under it the row «N
-// servers left out», which OK expands.
-
 const _down = LogicalKeyboardKey.arrowDown;
-const _up = LogicalKeyboardKey.arrowUp;
-const _left = LogicalKeyboardKey.arrowLeft;
-const _right = LogicalKeyboardKey.arrowRight;
-const _select = LogicalKeyboardKey.select;
-
-String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('down from Auto reaches the line, OK expands it, up leaves it', (
+  testWidgets('Auto across providers says nothing about servers left out', (
     tester,
   ) async {
     await pumpHomeOver(
       tester,
-      extraOverrides: [
-        autoLeftOutProvider.overrideWithValue(
-          LeftOutServers([savedServer(90, 'Legacy node', countryCode: 'nl')]),
+      groups: [
+        ProviderWithServers(
+          provider: manualProvider,
+          servers: [savedServer(1, 'Alpha', providerId: 1)],
+        ),
+        ProviderWithServers(
+          provider: subscriptionProvider(2, 'Remote'),
+          servers: [
+            savedServer(2, 'Beta', providerId: 2),
+            hysteriaServer(3, 'Hy1', providerId: 2),
+          ],
         ),
       ],
+      selection: const SelectedAllProviders(),
+      vpn: FakeVpnService(engines: const {VpnEngine.xray}),
     );
-    await pressKeys(tester, [_right, _left, _left]);
+    await pressKeys(tester, [LogicalKeyboardKey.arrowRight, _down, _down]);
     await settleTv(tester);
-    await pressKeys(tester, [_down, _down]);
 
-    expect(focusedSpot(), _at(TvZone.leftOut));
-    expect(find.text('Legacy node'), findsNothing);
-
-    await pressKeys(tester, [_select]);
-
-    expect(find.text('Legacy node'), findsOneWidget);
-    expect(focusedSpot(), _at(TvZone.leftOut));
-
-    await pressKeys(tester, [_up]);
-    expect(focusedSpot(), _at(TvZone.auto));
+    expect(focusedSpot(), TvAutoRow.spot.toString());
+    expect(find.textContaining('left out'), findsNothing);
+    expect(find.text('Hy1'), findsNothing);
   });
 }

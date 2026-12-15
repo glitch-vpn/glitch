@@ -40,12 +40,10 @@ import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
 import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
-import '../../application/auto_left_out.dart';
 import '../../application/home_notifier.dart';
 import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
-import '../left_out_line.dart';
 import '../pool_pane.dart';
 import '../shelf_tiles.dart';
 import '../server_actions.dart'
@@ -105,8 +103,6 @@ class _Model {
     required this.groups,
     required this.subscriptions,
     required this.allServers,
-    required this.autoLeftOut,
-    required this.groupLeftOut,
   });
 
   final List<ShelfTile> tiles;
@@ -115,11 +111,6 @@ class _Model {
 
   final Map<int, SubscriptionWithProvider> subscriptions;
   final List<SavedServer> allServers;
-
-  /// What the engine leaves out of Auto across every provider, and of each
-  /// group whose pool is narrowed as that one is.
-  final List<SavedServer> autoLeftOut;
-  final Map<GroupKey, List<SavedServer>> groupLeftOut;
 
   // What the listed tile holds; set by `_describe`.
   Object listId = autoTileId;
@@ -130,16 +121,6 @@ class _Model {
   bool hasColumn = false;
   bool hasUpdate = false;
   bool hasServers = false;
-
-  List<SavedServer> get leftOut => switch (listId) {
-    final GroupKey key => groupLeftOut[key] ?? const [],
-    _ => autoLeftOut,
-  };
-
-  /// The line under a group's pinned Auto; under Auto across every provider it
-  /// is the whole list.
-  bool get hasLeftOutUnderAuto =>
-      listId is GroupKey && hasAuto && leftOut.isNotEmpty;
 
   List<CountryServers> get countries => layout?.countries ?? const [];
 
@@ -153,10 +134,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
   final _hub = TvFocusHub();
   final _listScroll = ScrollController();
   final _countryScroll = ScrollController();
-
-  /// Where the countries begin in the list's scroll, after the left-out
-  /// section that stands before them, as the list laid it out last.
-  double _leadingExtent = 0;
 
   /// Tells a long OK on an own server's row or a provider's tile from a short
   /// one.
@@ -267,11 +244,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
       groups: groups,
       subscriptions: subscriptions,
       allServers: every,
-      autoLeftOut: ref.watch(autoLeftOutProvider).servers,
-      groupLeftOut: {
-        for (final key in groups.keys)
-          key: ref.watch(groupAutoLeftOutProvider(key)).servers,
-      },
     );
     final listed = _listedId ?? model.chosenId;
     _describe(
@@ -522,13 +494,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvDirection.up => _shelf,
           TvDirection.down => _belowAuto(),
         };
-      case TvZone.leftOut:
-        return switch (direction) {
-          TvDirection.left => const TvSpot(TvZone.connect),
-          TvDirection.up => TvAutoRow.spot,
-          TvDirection.down when model.listId != autoTileId => _rowInView(),
-          _ => null,
-        };
       case TvZone.country:
         final codes = [
           for (final country in model.namedCountries) country.code,
@@ -597,18 +562,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   TvSpot _aboveList() {
     final model = _model!;
-    if (model.hasLeftOutUnderAuto) return const TvSpot(TvZone.leftOut);
     return model.hasAuto ? TvAutoRow.spot : _firstPoolAction ?? _shelf;
   }
 
-  TvSpot? _belowAuto() {
-    final model = _model!;
-    if (model.leftOut.isNotEmpty &&
-        (model.listId == autoTileId || model.hasLeftOutUnderAuto)) {
-      return const TvSpot(TvZone.leftOut);
-    }
-    return _rowInView();
-  }
+  TvSpot? _belowAuto() => _rowInView();
 
   TvSpot? _rowInView() {
     final model = _model!;
@@ -651,71 +608,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
     }
     final direction = tvDirectionOf(event);
     if (direction == null) return KeyEventResult.ignored;
-    if (spot.zone == TvZone.leftOut && _pagesLeftOut(direction)) {
-      return KeyEventResult.handled;
-    }
     final next = _move(spot, direction);
     if (next != null) _go(next);
     // An arrow with nowhere to go stays: the default traversal would wander
     // to whatever lies nearest.
     return KeyEventResult.handled;
-  }
-
-  /// The rows of an opened left-out section only display, so the remote reads
-  /// them by scrolling: ↓ and ↑ on the line move the list a page while the
-  /// section has more to show that way, and go on to the stop beyond when it
-  /// has not.
-  bool _pagesLeftOut(TvDirection direction) {
-    if (!_listScroll.hasClients) return false;
-    final position = _listScroll.position;
-    // The line holds at the top with its room above and below, and the fade
-    // stands at the foot: a page is what lies between them, so no row is
-    // passed over.
-    final scale = context.tokens.metrics.scale;
-    final page =
-        position.viewportDimension -
-        (2 * TvLayout.focusRoom +
-                LeftOutLine.height +
-                TvLayout.lazyClearBelow) *
-            scale;
-    switch (direction) {
-      case TvDirection.down:
-        // The section's end is the list's own end under Auto, and where the
-        // countries begin under a group.
-        final end =
-            _model!.listId == autoTileId
-                ? position.maxScrollExtent
-                : _leadingExtent - position.viewportDimension;
-        if (position.pixels >= end - 1) return false;
-        _scrollTo(_listScroll, (position.pixels + page).clamp(0.0, end));
-        return true;
-      case TvDirection.up:
-        // Below the section the offset is the countries': Up there is for the
-        // stop above, not for a page back through rows that are not on screen.
-        final inSection =
-            _model!.listId == autoTileId || position.pixels <= _leadingExtent;
-        if (position.pixels <= 1 || !inSection) return false;
-        _scrollTo(
-          _listScroll,
-          (position.pixels - page).clamp(0.0, position.pixels),
-        );
-        return true;
-      case TvDirection.left || TvDirection.right:
-        return false;
-    }
-  }
-
-  /// A section that closes leaves the offset where it was, which is among the
-  /// servers below it: with the D-pad on the line, the list goes back to it.
-  void _onLeadingExtent(double extent) {
-    final shrank = extent < _leadingExtent;
-    _leadingExtent = extent;
-    if (!shrank) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_listScroll.hasClients) return;
-      if (_hub.current?.zone != TvZone.leftOut) return;
-      _scrollTo(_listScroll, 0);
-    });
   }
 
   /// CH+ and CH−: the next and the previous country.
@@ -746,7 +643,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final layout = _model?.layout;
     if (spot.onServerRow && layout != null && _listScroll.hasClients) {
       final position = _listScroll.position;
-      final offset = _leadingExtent + layout.offsetOfServer(spot.key! as int);
+      final offset = layout.offsetOfServer(spot.key! as int);
       _listScroll.jumpTo(
         (offset - position.viewportDimension / 2).clamp(
           0,
@@ -847,7 +744,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvZone.update ||
           TvZone.ping ||
           TvZone.auto ||
-          TvZone.leftOut ||
           TvZone.addConfig ||
           TvZone.retry:
         _listedNow();
@@ -874,7 +770,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   void _scrollListToCountry(String code) {
     final layout = _model?.layout;
     if (layout == null || !_listScroll.hasClients) return;
-    _scrollTo(_listScroll, _leadingExtent + layout.offsetOfCountry(code));
+    _scrollTo(_listScroll, layout.offsetOfCountry(code));
   }
 
   void _scrollTo(ScrollController controller, double target) {
@@ -902,7 +798,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final scale = layout.scale;
     final room = TvLayout.focusRoom * scale;
     final position = _listScroll.position;
-    final top = _leadingExtent + room + layout.offsetOfServer(serverId);
+    final top = room + layout.offsetOfServer(serverId);
     final bottom = top + layout.rowHeight;
     final keepAbove = layout.headExtent + room;
     // The scroll view reaches the ring's room below the area's foot, where
@@ -958,7 +854,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.update ||
           TvZone.ping ||
           TvZone.auto ||
-          TvZone.leftOut ||
           TvZone.country ||
           TvZone.server ||
           TvZone.favourite ||
@@ -1579,50 +1474,15 @@ class _ListArea extends ConsumerWidget {
               : null,
     );
 
-    final room = TvLayout.focusRoom * scale;
     final list = switch (id) {
       autoTileId => CustomScrollView(
         controller: state._listScroll,
-        slivers: [
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(room, 0, room, room),
-            sliver: LeftOutSliver(
-              pinnedRoom: room,
-              servers: model.autoLeftOut,
-              remote: _remote,
-              focusNode: hub.node(const TvSpot(TvZone.leftOut)),
-              onKeyEvent:
-                  (event) =>
-                      state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
-            ),
-          ),
-        ],
+        slivers: const [],
       ),
       _ => CountryServerList(
         layout: model.layout!,
         controller: state._listScroll,
-        onLeadingExtent: state._onLeadingExtent,
         rowBuilder: row,
-        leading: [
-          if (model.hasLeftOutUnderAuto)
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                room,
-                0,
-                room,
-                (TvLayout.rowGap - TvLayout.focusRoom) * scale,
-              ),
-              sliver: LeftOutSliver(
-                pinnedRoom: room,
-                servers: model.leftOut,
-                remote: _remote,
-                focusNode: hub.node(const TvSpot(TvZone.leftOut)),
-                onKeyEvent:
-                    (event) =>
-                        state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
-              ),
-            ),
-        ],
       ),
     };
 

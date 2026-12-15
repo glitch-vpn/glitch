@@ -19,14 +19,12 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/auto_left_out.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'add_config_panel.dart';
 import 'country_server_list.dart';
 import 'country_strip.dart';
 import 'held_server_order.dart';
-import 'left_out_line.dart';
 import 'play_status_head.dart';
 import 'play_home_desktop.dart';
 import 'play_home_portrait.dart';
@@ -241,11 +239,7 @@ class _PlayPage extends ConsumerWidget {
       scroll = CustomScrollView(
         controller: handlers.listScroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          top,
-          LeftOutSliver(servers: ref.watch(autoLeftOutProvider).servers),
-          bottom,
-        ],
+        slivers: [top, bottom],
       );
     } else if (group == null) {
       scroll = const SizedBox.shrink();
