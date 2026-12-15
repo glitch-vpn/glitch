@@ -51,6 +51,22 @@ Future<void> jumpUntilVisible(
   }
 }
 
+/// Jumps back from the end by the viewport and its cache, so the last of
+/// [rows] is no longer built.
+Future<void> retreatPastCache(WidgetTester tester, Finder rows) async {
+  final element = tester.element(rows.first);
+  final viewport =
+      element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
+  final position = Scrollable.of(element).position;
+  position.jumpTo(
+    (position.maxScrollExtent - cacheSpan(viewport)).clamp(
+      0.0,
+      position.maxScrollExtent,
+    ),
+  );
+  await tester.pump();
+}
+
 /// How far past the viewport the cache reaches, on both sides.
 double cacheSpan(RenderViewportBase viewport) =>
     viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
