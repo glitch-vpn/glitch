@@ -2,13 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/window_seen.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/theme/glitch_theme.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
@@ -38,6 +41,22 @@ Future<void> _pumpAnimator(
     home: TickerMode(enabled: enabled, child: Center(child: animator)),
   ),
 );
+
+Future<Uint8List> _boundaryRgba(WidgetTester tester) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.descendant(
+      of: find.byType(GlitchAnimator),
+      matching: find.byType(RepaintBoundary),
+    ),
+  );
+  final bytes = await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    image.dispose();
+    return data!.buffer.asUint8List();
+  });
+  return bytes!;
+}
 
 Future<bool> _drawsFrame(WidgetTester tester, Duration elapsed) async {
   final scheduler = SchedulerBinding.instance;
@@ -560,6 +579,71 @@ void main() {
 
       expect(await _drawsFrame(tester, GlitchEffectState.stepInterval), isTrue);
     });
+  });
+
+  testWidgets('a paused app stops the steps until it is resumed', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      const animator = GlitchAnimator(
+        assetPath: _logoAsset,
+        width: 116,
+        seed: 3,
+      );
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: _theme,
+            themeAnimationDuration: Duration.zero,
+            home: const WindowSeenTickers(child: Center(child: animator)),
+          ),
+        ),
+      );
+      await settleRaster(tester);
+      expect(await _drawsFrame(tester, GlitchEffectState.stepInterval), isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(
+        await _drawsFrame(tester, const Duration(milliseconds: 500)),
+        isFalse,
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      final held = await _boundaryRgba(tester);
+      expect(
+        await _drawsFrame(tester, const Duration(milliseconds: 49)),
+        isFalse,
+      );
+      expect(
+        await _drawsFrame(tester, const Duration(milliseconds: 1)),
+        isTrue,
+      );
+
+      await _pumpAnimator(
+        tester,
+        const GlitchAnimator(
+          assetPath: _logoAsset,
+          width: 116,
+          seed: 3,
+          animate: false,
+        ),
+      );
+      await settleRaster(tester);
+      expect(await _boundaryRgba(tester), held);
+    } finally {
+      tester.binding.resetInternalState();
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('stops scheduling frames in a muted subtree', (tester) async {

@@ -152,6 +152,17 @@ void main() {
     expect(container.read(windowSeenProvider), isTrue);
   });
 
+  desktopTest('a visible unfocused window stays seen', (tester) async {
+    final container = await pumpApp(tester);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(container.read(windowSeenProvider), isTrue);
+    expect(animating(tester), isTrue);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  });
+
   desktopTest('a window event that means nothing leaves it seen', (
     tester,
   ) async {
@@ -243,6 +254,46 @@ void main() {
     seen.onWindowEvent('show');
     await tester.pump();
     expect(focusedQueries, 1);
+  });
+
+  testWidgets('a phone is unseen while inactive or paused', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      final container = await pumpApp(tester);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(animating(tester), isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      await tester.pump();
+      expect(container.read(windowSeenProvider), isFalse);
+      expect(
+        TickerMode.valuesOf(tester.element(find.byType(_Spinner))).enabled,
+        isFalse,
+      );
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(container.read(windowSeenProvider), isTrue);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      expect(container.read(windowSeenProvider), isFalse);
+      expect(
+        TickerMode.valuesOf(tester.element(find.byType(_Spinner))).enabled,
+        isFalse,
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpWidget(const SizedBox());
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('a phone is in front only while it is resumed', (tester) async {
