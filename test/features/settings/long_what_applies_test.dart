@@ -5,7 +5,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
@@ -19,6 +18,7 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_routing_host.dart';
 import '../../support/fixtures.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/panel_host.dart';
 
 /// The goldens show a few planned rules, so they cannot see that a long plan
@@ -95,22 +95,19 @@ void main() {
       unawaited(showWhatApplies(host.context));
       await _untilRules(tester);
 
-      final first = _measure(tester, 'first build');
+      _expectRulesFit(tester);
       held.replace(_rules(first: 'renamed.example'));
       await tester.pump();
-      final renamed = _measure(tester, 'after one rule');
+      _expectRulesFit(tester);
 
       expect(find.text('renamed.example'), findsOneWidget);
       expect(find.text(_value(_count - 1)), findsNothing);
-      expect(first.rows, lessThan(first.bound));
-      expect(renamed.rows, lessThan(renamed.bound));
 
-      await _scrollToEnd(tester);
+      await jumpUntilVisible(tester, _position(tester), _value(_count - 1));
       expect(find.text(_value(_count - 1)), findsOneWidget);
-      final atEnd = _measure(tester, 'scrolled to the last');
-      expect(atEnd.rows, lessThan(atEnd.bound));
+      _expectRulesFit(tester);
 
-      await _retreat(tester);
+      await retreatPastCache(tester, _ruleTexts);
       expect(find.text(_value(_count - 1)), findsNothing);
       _position(tester).jumpTo(0);
       await tester.pump();
@@ -138,57 +135,21 @@ Future<void> _untilRules(WidgetTester tester) async {
   }
 }
 
-int _built(WidgetTester tester) =>
-    find
-        .byWidgetPredicate(
-          (widget) =>
-              widget is Text && (widget.data?.endsWith('.example') ?? false),
-        )
-        .evaluate()
-        .length;
+int _built(WidgetTester tester) => _ruleTexts.evaluate().length;
 
-({int rows, int bound}) _measure(WidgetTester tester, String when) {
-  final rows = find.byWidgetPredicate(
-    (widget) => widget is Text && (widget.data?.endsWith('.example') ?? false),
-  );
-  final count = rows.evaluate().length;
-  expect(count, greaterThan(0), reason: when);
-  final element = tester.element(rows.first);
-  final viewport =
-      element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
-  final tile = tester.renderObject<RenderBox>(rows.first);
-  final stride = tile.size.height + element.tokens.metrics.spacingSm;
-  const cacheExtent = RenderAbstractViewport.defaultCacheExtent;
-  const rowsOfSlack = 8;
-  final bound =
-      ((viewport.size.height + cacheExtent * 2) / stride).ceil() + rowsOfSlack;
-  return (rows: count, bound: bound);
-}
+void _expectRulesFit(WidgetTester tester) => expectRowsFitTheViewport(
+  tester,
+  rows: _ruleTexts,
+  total: _count,
+  rowsOfSlack: 8,
+  strideOf:
+      (row) =>
+          (row.renderObject! as RenderBox).size.height +
+          row.tokens.metrics.spacingSm,
+);
 
 ScrollPosition _position(WidgetTester tester) =>
-    Scrollable.of(tester.element(_ruleTexts.first)).position;
-
-Future<void> _scrollToEnd(WidgetTester tester) async {
-  final last = _value(_count - 1);
-  final position = _position(tester);
-  for (var step = 0; step < 40 && find.text(last).evaluate().isEmpty; step++) {
-    position.jumpTo(position.maxScrollExtent);
-    await tester.pump();
-  }
-}
-
-Future<void> _retreat(WidgetTester tester) async {
-  final element = tester.element(_ruleTexts.first);
-  final viewport =
-      element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
-  final position = Scrollable.of(element).position;
-  final retreat =
-      viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
-  position.jumpTo(
-    (position.maxScrollExtent - retreat).clamp(0.0, position.maxScrollExtent),
-  );
-  await tester.pump();
-}
+    scrollPositionOf(tester, _ruleTexts);
 
 Finder get _ruleTexts => find.byWidgetPredicate(
   (widget) => widget is Text && (widget.data?.endsWith('.example') ?? false),

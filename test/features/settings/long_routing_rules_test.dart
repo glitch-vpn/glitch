@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ import 'package:glitch/features/settings/presentation/routing_rules_section.dart
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_routing_host.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/pump_screen.dart';
 
 const _rules = 5000;
@@ -55,8 +57,9 @@ String _value(int index) => 'r${index.toString().padLeft(4, '0')}.example';
 /// and behind it, at the shortest row the table draws.
 int _rowBound(Size viewport) {
   const shortestRow = 24.0;
-  const cacheExtent = 250.0;
-  return ((viewport.height + cacheExtent * 2) / shortestRow).ceil();
+  return ((viewport.height + RenderAbstractViewport.defaultCacheExtent * 2) /
+          shortestRow)
+      .ceil();
 }
 
 void main() {
@@ -110,15 +113,11 @@ void main() {
         expect(find.text(_value(_rules)), findsNothing);
         debugOnRebuildDirtyWidget = previous;
 
-        final scroll = _rulesScroll(tester);
-        for (
-          var step = 0;
-          step < 8 && find.text(_value(_rules)).evaluate().isEmpty;
-          step++
-        ) {
-          scroll.position.jumpTo(scroll.position.maxScrollExtent);
-          await tester.pump();
-        }
+        final position = scrollPositionOf(
+          tester,
+          find.byType(RoutingRulesSection),
+        );
+        await jumpUntilVisible(tester, position, _value(_rules));
         expect(find.text(_value(_rules)), findsOneWidget);
         expect(find.text('Beta'), findsNothing);
         expect(find.byType(RuleRow).evaluate().length, lessThan(bound));
@@ -128,7 +127,6 @@ void main() {
           step < 6 && find.text(_value(_rules)).evaluate().isNotEmpty;
           step++
         ) {
-          final position = scroll.position;
           position.jumpTo(
             (position.pixels - 200).clamp(
               position.minScrollExtent,
@@ -138,7 +136,7 @@ void main() {
           await tester.pump();
         }
         expect(find.text(_value(_rules)), findsNothing);
-        await _requestFocus(tester, find.byType(RuleRow).last);
+        await focusInside(tester, find.byType(RuleRow).last);
         final last = _value(_rules);
         for (var step = 0; step < 24 && _focusedValue(tester) != last; step++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -152,12 +150,12 @@ void main() {
         }
         expect(_focusedValue(tester), last);
 
-        scroll.position.jumpTo(scroll.position.minScrollExtent);
+        position.jumpTo(position.minScrollExtent);
         await tester.pump();
         expect(find.text('Beta'), findsOneWidget);
         expect(find.byType(RuleRow).evaluate().length, lessThan(bound));
-        await _requestFocus(tester, find.byType(RuleRow).at(1));
-        await _shiftTab(tester);
+        await focusInside(tester, find.byType(RuleRow).at(1));
+        await shiftTab(tester);
         for (
           var pump = 0;
           pump < 30 && _focusedValue(tester) != _package;
@@ -199,65 +197,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(error), findsOneWidget);
   });
-}
-
-ScrollableState _rulesScroll(WidgetTester tester) {
-  final section = tester.element(find.byType(RoutingRulesSection));
-  ScrollableState? scroll;
-  section.visitAncestorElements((element) {
-    if (element is StatefulElement && element.state is ScrollableState) {
-      scroll = element.state as ScrollableState;
-      return false;
-    }
-    return true;
-  });
-  expect(scroll, isNotNull);
-  return scroll!;
-}
-
-Future<void> _requestFocus(WidgetTester tester, Finder finder) async {
-  final element = tester.element(finder);
-  final scope = Focus.maybeOf(element, scopeOk: true)?.nearestScope;
-  expect(scope, isNotNull);
-  FocusNode? node;
-  var top = double.infinity;
-  for (final candidate in scope!.traversalDescendants) {
-    final context = candidate.context;
-    if (context == null ||
-        !candidate.canRequestFocus ||
-        candidate.skipTraversal) {
-      continue;
-    }
-    if (!_contains(element, context)) continue;
-    final dy = candidate.rect.top;
-    if (dy < top) {
-      top = dy;
-      node = candidate;
-    }
-  }
-  expect(node, isNotNull);
-  node!.requestFocus();
-  await tester.pump();
-}
-
-Future<void> _shiftTab(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.pump();
-}
-
-bool _contains(BuildContext ancestor, BuildContext descendant) {
-  if (ancestor == descendant) return true;
-  var found = false;
-  descendant.visitAncestorElements((element) {
-    if (element == ancestor) {
-      found = true;
-      return false;
-    }
-    return true;
-  });
-  return found;
 }
 
 String? _focusedValue(WidgetTester tester) {

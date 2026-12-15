@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +14,7 @@ import 'package:glitch/features/settings/presentation/app_choice_row.dart';
 import 'package:glitch/features/settings/presentation/app_picker_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/lazy_list_rows.dart';
 import '../../support/panel_host.dart';
 
 /// The goldens show a handful of apps, so they cannot see that a long list
@@ -93,7 +93,7 @@ void main() {
             ),
       );
 
-      final first = _measure(tester);
+      final first = _expectFitAndCount(tester);
       final notifier =
           ProviderScope.containerOf(
                 tester.element(find.byType(AppPickerBody)),
@@ -101,24 +101,21 @@ void main() {
               as _ListedPicker;
       notifier.renameFirst('Renamed');
       await tester.pump();
-      final renamed = _measure(tester);
+      final renamed = _expectFitAndCount(tester);
 
       expect(find.text('Renamed'), findsOneWidget);
       expect(find.text('App 599'), findsNothing);
-      expect(first.rows, lessThan(first.bound));
       expect(first.icons, greaterThan(0));
       expect(first.icons, lessThanOrEqualTo(first.rows));
-      expect(renamed.rows, lessThan(renamed.bound));
       expect(renamed.icons, lessThanOrEqualTo(renamed.rows));
 
-      await _scrollToEnd(tester);
+      await jumpUntilVisible(tester, _position(tester), 'App 599');
       expect(find.text('App 599'), findsOneWidget);
-      final atEnd = _measure(tester);
-      expect(atEnd.rows, lessThan(atEnd.bound));
+      _expectFitAndCount(tester);
 
-      await _retreat(tester);
+      await retreatPastCache(tester, find.byType(AppChoiceRow));
       expect(find.text('App 599'), findsNothing);
-      await _focusRow(tester, find.byType(AppChoiceRow).last);
+      await focusInside(tester, find.byType(AppChoiceRow).last);
       String? focused;
       for (var step = 0; step < 80 && focused != 'App 599'; step++) {
         focused = await _tab(tester);
@@ -126,8 +123,8 @@ void main() {
       expect(focused, 'App 599');
 
       await _scrollToStart(tester);
-      await _focusRow(tester, find.byType(AppChoiceRow).first);
-      await _shiftTab(tester);
+      await focusInside(tester, find.byType(AppChoiceRow).first);
+      await shiftTab(tester);
       expect(_focusedApp(), isNull);
       expect(
         _focusHolds(
@@ -146,9 +143,19 @@ void main() {
   );
 }
 
-({int rows, int icons, int bound}) _measure(WidgetTester tester) {
+/// The rows built and the icons decoded, once the rows are seen to fit the
+/// viewport and its cache.
+({int rows, int icons}) _expectFitAndCount(WidgetTester tester) {
   final rows = find.byType(AppChoiceRow);
-  final count = rows.evaluate().length;
+  expectRowsFitTheViewport(
+    tester,
+    rows: rows,
+    total: _count,
+    strideOf:
+        (row) =>
+            (row.renderObject! as RenderBox).size.height +
+            row.tokens.metrics.listGap,
+  );
   final icons =
       find
           .descendant(
@@ -157,73 +164,14 @@ void main() {
           )
           .evaluate()
           .length;
-  final element = tester.element(rows.first);
-  final viewport =
-      element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
-  final tile = tester.renderObject<RenderBox>(rows.first);
-  final stride = tile.size.height + element.tokens.metrics.listGap;
-  const cacheExtent = RenderAbstractViewport.defaultCacheExtent;
-  const rowsOfSlack = 6;
-  final bound =
-      ((viewport.size.height + cacheExtent * 2) / stride).ceil() + rowsOfSlack;
-  return (rows: count, icons: icons, bound: bound);
+  return (rows: rows.evaluate().length, icons: icons);
 }
 
 ScrollPosition _position(WidgetTester tester) =>
-    Scrollable.of(tester.element(find.byType(AppChoiceRow).first)).position;
-
-Future<void> _scrollToEnd(WidgetTester tester) async {
-  final position = _position(tester);
-  for (
-    var step = 0;
-    step < 30 && find.text('App 599').evaluate().isEmpty;
-    step++
-  ) {
-    position.jumpTo(position.maxScrollExtent);
-    await tester.pump();
-  }
-}
+    scrollPositionOf(tester, find.byType(AppChoiceRow));
 
 Future<void> _scrollToStart(WidgetTester tester) async {
   _position(tester).jumpTo(0);
-  await tester.pump();
-}
-
-Future<void> _retreat(WidgetTester tester) async {
-  final element = tester.element(find.byType(AppChoiceRow).first);
-  final viewport =
-      element.findAncestorRenderObjectOfType<RenderViewportBase>()!;
-  final position = _position(tester);
-  final retreat =
-      viewport.size.height + RenderAbstractViewport.defaultCacheExtent * 2;
-  position.jumpTo(
-    (position.maxScrollExtent - retreat).clamp(0.0, position.maxScrollExtent),
-  );
-  await tester.pump();
-}
-
-Future<void> _focusRow(WidgetTester tester, Finder target) async {
-  final element = tester.element(target);
-  final scope = Focus.maybeOf(element, scopeOk: true)?.nearestScope;
-  expect(scope, isNotNull);
-  FocusNode? node;
-  var top = double.infinity;
-  for (final candidate in scope!.traversalDescendants) {
-    final context = candidate.context;
-    if (context == null ||
-        !candidate.canRequestFocus ||
-        candidate.skipTraversal) {
-      continue;
-    }
-    if (!_contains(element, context)) continue;
-    final dy = candidate.rect.top;
-    if (dy < top) {
-      top = dy;
-      node = candidate;
-    }
-  }
-  expect(node, isNotNull);
-  node!.requestFocus();
   await tester.pump();
 }
 
@@ -236,13 +184,6 @@ Future<String?> _tab(WidgetTester tester) async {
     name = _focusedApp();
   }
   return name;
-}
-
-Future<void> _shiftTab(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.pump();
 }
 
 String? _focusedApp() {
@@ -271,18 +212,5 @@ bool _focusHolds(String text) {
   }
 
   visit(context as Element);
-  return found;
-}
-
-bool _contains(BuildContext ancestor, BuildContext descendant) {
-  if (ancestor == descendant) return true;
-  var found = false;
-  descendant.visitAncestorElements((element) {
-    if (element == ancestor) {
-      found = true;
-      return false;
-    }
-    return true;
-  });
   return found;
 }
