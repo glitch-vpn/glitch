@@ -233,6 +233,9 @@ class Translations$connectFailure$en {
 	/// en: 'Another VPN core is already running'
 	String get coreConflict => 'Another VPN core is already running';
 
+	/// en: 'The installed Glitch's service holds the VPN adapter. Stop GlitchVpnCore to connect'
+	String get adapterHeld => 'The installed Glitch\'s service holds the VPN adapter. Stop GlitchVpnCore to connect';
+
 	/// en: 'The tunnel was not prepared'
 	String get tunnelNotPrepared => 'The tunnel was not prepared';
 
@@ -4358,6 +4361,7 @@ extension on Translations {
 			'connectFailure.invalidOptions' => 'The engine rejected the connection options',
 			'connectFailure.invalidConfig' => 'The server config is not valid for the engine',
 			'connectFailure.coreConflict' => 'Another VPN core is already running',
+			'connectFailure.adapterHeld' => 'The installed Glitch\'s service holds the VPN adapter. Stop GlitchVpnCore to connect',
 			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
 			'connectFailure.other' => 'The connection could not be started',
 			'connectionInfo.title' => 'Connection info',
@@ -4832,9 +4836,9 @@ extension on Translations {
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
-			'settings.tab.about' => 'About',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.about' => 'About',
 			'settings.aboutSection' => 'About',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',

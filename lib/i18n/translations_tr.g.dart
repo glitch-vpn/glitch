@@ -156,6 +156,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get invalidOptions => 'Motor bağlantı seçeneklerini reddetti';
 	@override String get invalidConfig => 'Sunucu yapılandırması motor için geçersiz';
 	@override String get coreConflict => 'Başka bir VPN çekirdeği zaten çalışıyor';
+	@override String get adapterHeld => 'Yüklü Glitch\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun';
 	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
 	@override String get other => 'Bağlantı başlatılamadı';
 }
@@ -2581,6 +2582,7 @@ extension on TranslationsTr {
 			'connectFailure.invalidOptions' => 'Motor bağlantı seçeneklerini reddetti',
 			'connectFailure.invalidConfig' => 'Sunucu yapılandırması motor için geçersiz',
 			'connectFailure.coreConflict' => 'Başka bir VPN çekirdeği zaten çalışıyor',
+			'connectFailure.adapterHeld' => 'Yüklü Glitch\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun',
 			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
 			'connectFailure.other' => 'Bağlantı başlatılamadı',
 			'connectionInfo.title' => 'Bağlantı bilgisi',
@@ -3055,9 +3057,9 @@ extension on TranslationsTr {
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
-			'settings.tab.about' => 'Hakkında',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.about' => 'Hakkında',
 			'settings.aboutSection' => 'Hakkında',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',

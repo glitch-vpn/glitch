@@ -43,6 +43,7 @@
     "invalidOptions": "引擎拒绝了连接选项",
     "invalidConfig": "服务器配置对该引擎无效",
     "coreConflict": "另一个 VPN 内核已在运行",
+    "adapterHeld": "已安装的 Glitch 的服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接",
     "tunnelNotPrepared": "隧道尚未准备好",
     "other": "无法开始连接"
   },
