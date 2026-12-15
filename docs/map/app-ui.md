@@ -1643,7 +1643,11 @@ marks when a provider's import or several servers arrive from outside; a link th
 ### Its tests
 
 UI work ships with goldens: the `goldens` skill. Widget tests pump through `test/support/pump_screen.dart`
-(`pumpScreen`) and the home screen through `test/support/home_harness.dart`.
+(`pumpScreen`) and the home screen through `test/support/home_harness.dart`. `pumpScreen` awaits
+`pendingRasterLoads` (`lib/core/ui/svg_raster.dart`) after it pumps, so a golden draws the wordmark's and
+the mascot's raster; a golden of the vector that stands in until then passes `raster: false`. The step
+clock schedules a frame for as long as a glitch is stepping, so the harness settles the tree before that
+raster arrives and pumps once after it.
 
 - A drift query stream outlives the widget tree and trips the pending-timer check: hand the widget a
   plain stream even where a real database backs the test. Open one database per file, or drift warns

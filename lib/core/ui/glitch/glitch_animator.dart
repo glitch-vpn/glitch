@@ -75,6 +75,11 @@ class GlitchAnimator extends StatefulWidget {
   /// switches the animation off or on without rebuilding the raster.
   final GlitchEffectState? heldFrame;
 
+  /// False leaves the vector standing in and starts no raster. A golden of
+  /// that stand-in sets this for its pump.
+  @visibleForTesting
+  static bool loadRasters = true;
+
   @override
   State<GlitchAnimator> createState() => _GlitchAnimatorState();
 }
@@ -195,7 +200,10 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
     );
     if (request == _rasterRequest) return;
     _rasterRequest = request;
-    unawaited(_loadImage(request));
+    if (!GlitchAnimator.loadRasters) return;
+    final load = _loadImage(request);
+    recordRasterLoad(load);
+    unawaited(load);
   }
 
   /// The raster is cut for one device pixel ratio and laid out at the logical

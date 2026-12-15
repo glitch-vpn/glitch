@@ -238,6 +238,53 @@ void _expectMatchingArtwork(
 }
 
 void main() {
+  // A golden cannot see a raster that arrives only on a fast machine. The
+  // load can finish in the pump's trailing microtasks, after that pump has
+  // drawn the vector.
+  testWidgets('the harness draws the raster the pump left scheduled', (
+    tester,
+  ) async {
+    final finishedBefore = finishedRasterLoads;
+    await _pumpAnimator(
+      tester,
+      const GlitchAnimator(
+        assetPath: _logoAsset,
+        width: 116,
+        seed: 3,
+        animate: false,
+      ),
+    );
+    expect(
+      pendingRasterLoads.isNotEmpty || finishedRasterLoads > finishedBefore,
+      isTrue,
+    );
+    expect(find.byType(SvgPicture), findsOneWidget);
+
+    await settleRaster(tester);
+
+    expect(pendingRasterLoads, isEmpty);
+    expect(find.byType(SvgPicture), findsNothing);
+  });
+
+  // A golden of the vector stand-in sets this; otherwise the harness draws
+  // the raster.
+  testWidgets('the vector stands in when no raster is loaded', (tester) async {
+    GlitchAnimator.loadRasters = false;
+    addTearDown(() => GlitchAnimator.loadRasters = true);
+    await _pumpAnimator(
+      tester,
+      const GlitchAnimator(
+        assetPath: _logoAsset,
+        width: 116,
+        seed: 3,
+        animate: false,
+      ),
+    );
+
+    expect(pendingRasterLoads, isEmpty);
+    expect(find.byType(SvgPicture), findsOneWidget);
+  });
+
   // A golden cannot see frames the wordmark schedules while Home is idle.
   testWidgets('schedules a frame only when the effect steps', (tester) async {
     await _pumpAnimator(

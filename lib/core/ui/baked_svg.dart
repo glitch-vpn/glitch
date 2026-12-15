@@ -59,7 +59,7 @@ class _BakeRequestdSvgState extends State<BakedSvg> {
     if (request == _requested) return;
     _requested = request;
     final generation = ++_generation;
-    request.render().then<void>(
+    final load = request.render().then<void>(
       (image) {
         if (!mounted || generation != _generation) {
           image?.dispose();
@@ -77,6 +77,7 @@ class _BakeRequestdSvgState extends State<BakedSvg> {
         debugPrint('BakedSvg: failed to bake ${widget.assetPath}: $error');
       },
     );
+    recordRasterLoad(load);
   }
 
   /// The raster thread may still be reading the image this frame.

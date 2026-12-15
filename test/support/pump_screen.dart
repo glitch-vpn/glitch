@@ -25,7 +25,9 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/external_input_hold.dart';
+import 'package:glitch/core/ui/glitch/glitch_animator.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/ui/svg_raster.dart';
 import 'package:glitch/core/utils/off_ui_thread.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
 import 'package:glitch/data/data_providers.dart'
@@ -36,6 +38,7 @@ import 'package:glitch/data/updates/app_update.dart'
 import 'package:glitch/i18n/translations.g.dart';
 
 import 'fake_hotspot_service.dart';
+import 'settle_raster.dart';
 
 /// The update state of a screen under test: the shell's listener asks for the
 /// daily check at launch, which a test never lets reach the network or the
@@ -230,6 +233,10 @@ Future<void> pumpScreen(
   /// spinner, which never lets `pumpAndSettle` finish.
   bool settle = true,
 
+  /// False leaves the vector that stands in for the wordmark and the mascot
+  /// until their raster arrives. A golden of that vector passes false.
+  bool raster = true,
+
   /// True for a test that drives an interaction and needs the implicit
   /// animation behind it to land: muted tickers freeze it where it started.
   bool tickersEnabled = false,
@@ -265,99 +272,120 @@ Future<void> pumpScreen(
     await LocaleSettings.setLocale(locale);
   });
 
-  await tester.pumpWidget(
-    _BlurredShadows(
-      child: ProviderScope(
-        overrides: [
-          // Logs reads the automatic-start table. A screen that names no
-          // database gets an empty one, so that read does not open the
-          // encrypted file.
-          if (!_overrides(overrides, appDatabaseProvider))
-            appDatabaseProvider.overrideWith((ref) {
-              final database = AppDatabase.inMemory();
-              ref.onDispose(database.close);
-              return database;
-            }),
-          appVersionProvider.overrideWithValue(appVersion),
-          if (reduceMotion case final look?)
-            reduceMotionProvider.overrideWithValue(look),
-          if (connectLook case final choice?)
-            connectLookChoiceProvider.overrideWithValue(choice),
-          hotspotServiceProvider.overrideWith(
-            (ref) => hotspot ?? FakeHotspotService(),
-          ),
-          appUpdateViewProvider.overrideWithValue(appUpdate),
-          appUpdateProvider.overrideWith(_QuietAppUpdate.new),
-          if (!_overrides(overrides, offUiThreadProvider))
-            offUiThreadProvider.overrideWithValue(
-              <T>(FutureOr<T> Function() computation) async =>
-                  await computation(),
+  final previousLoad = GlitchAnimator.loadRasters;
+  GlitchAnimator.loadRasters = raster;
+  try {
+    await tester.pumpWidget(
+      _BlurredShadows(
+        child: ProviderScope(
+          overrides: [
+            // Logs reads the automatic-start table. A screen that names no
+            // database gets an empty one, so that read does not open the
+            // encrypted file.
+            if (!_overrides(overrides, appDatabaseProvider))
+              appDatabaseProvider.overrideWith((ref) {
+                final database = AppDatabase.inMemory();
+                ref.onDispose(database.close);
+                return database;
+              }),
+            appVersionProvider.overrideWithValue(appVersion),
+            if (reduceMotion case final look?)
+              reduceMotionProvider.overrideWithValue(look),
+            if (connectLook case final choice?)
+              connectLookChoiceProvider.overrideWithValue(choice),
+            hotspotServiceProvider.overrideWith(
+              (ref) => hotspot ?? FakeHotspotService(),
             ),
-          ...overrides,
-        ],
-        child: TranslationProvider(
-          child: _WindowedApp(
-            device: windowDevice,
-            mode: mode,
-            builder:
-                (shellMode) => ShellModeScope(
-                  mode: shellMode,
-                  child: ContainerRegions(
-                    child: WindowInFrontScope(
-                      child: GlitchToastHost(
-                        child: Consumer(
-                          builder:
-                              (context, ref, _) => MaterialApp(
-                                navigatorObservers: [
-                                  ref.watch(appRouteObserverProvider),
-                                ],
-                                debugShowCheckedModeBanner: false,
-                                // A desktop shell runs on a desktop platform: a text field
-                                // there draws no touch selection handle under its caret.
-                                // The television runs on Android, where the scroll
-                                // behaviour adds no scrollbar.
-                                theme: glitchTheme(
-                                  variant,
-                                  scale: shellMode.scaleFor(scale),
-                                  density: shellMode.density,
-                                ).copyWith(
-                                  platform:
-                                      shellMode.isDesktopScope &&
-                                              !shellMode.isTelevision
-                                          ? TargetPlatform.windows
-                                          : TargetPlatform.android,
-                                ),
-                                locale: locale.flutterLocale,
-                                builder:
-                                    (context, navigator) => GlitchToastLayer(
-                                      child: TvKeyMap(
-                                        enabled: shellMode.isTelevision,
-                                        child: navigator!,
+            appUpdateViewProvider.overrideWithValue(appUpdate),
+            appUpdateProvider.overrideWith(_QuietAppUpdate.new),
+            if (!_overrides(overrides, offUiThreadProvider))
+              offUiThreadProvider.overrideWithValue(
+                <T>(FutureOr<T> Function() computation) async =>
+                    await computation(),
+              ),
+            ...overrides,
+          ],
+          child: TranslationProvider(
+            child: _WindowedApp(
+              device: windowDevice,
+              mode: mode,
+              builder:
+                  (shellMode) => ShellModeScope(
+                    mode: shellMode,
+                    child: ContainerRegions(
+                      child: WindowInFrontScope(
+                        child: GlitchToastHost(
+                          child: Consumer(
+                            builder:
+                                (context, ref, _) => MaterialApp(
+                                  navigatorObservers: [
+                                    ref.watch(appRouteObserverProvider),
+                                  ],
+                                  debugShowCheckedModeBanner: false,
+                                  // A desktop shell runs on a desktop platform: a text field
+                                  // there draws no touch selection handle under its caret.
+                                  // The television runs on Android, where the scroll
+                                  // behaviour adds no scrollbar.
+                                  theme: glitchTheme(
+                                    variant,
+                                    scale: shellMode.scaleFor(scale),
+                                    density: shellMode.density,
+                                  ).copyWith(
+                                    platform:
+                                        shellMode.isDesktopScope &&
+                                                !shellMode.isTelevision
+                                            ? TargetPlatform.windows
+                                            : TargetPlatform.android,
+                                  ),
+                                  locale: locale.flutterLocale,
+                                  builder:
+                                      (context, navigator) => GlitchToastLayer(
+                                        child: TvKeyMap(
+                                          enabled: shellMode.isTelevision,
+                                          child: navigator!,
+                                        ),
                                       ),
-                                    ),
-                                // Muting motion holds seeded artwork at a reproducible frame.
-                                home: TickerMode(
-                                  enabled: tickersEnabled,
-                                  child: child,
+                                  // Muting motion holds seeded artwork at a reproducible frame.
+                                  home: TickerMode(
+                                    enabled: tickersEnabled,
+                                    child: child,
+                                  ),
                                 ),
-                              ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+            ),
           ),
         ),
       ),
-    ),
-  );
-  if (settle) {
-    await tester.pumpAndSettle();
-  } else {
-    await tester.pump(const Duration(milliseconds: 100));
+    );
+    final finishedBefore = finishedRasterLoads;
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // The step clock starts once the raster is drawn and schedules a frame
+    // forever, so a settle after that never returns. Settle first, then wait.
+    final loaded =
+        raster
+            ? await awaitPendingRasters(tester, finishedBefore: finishedBefore)
+            : false;
+    final clockRunning =
+        loaded && tickersEnabled && _glitchKeepsStepping(tester);
+    await precacheVisibleImages(tester, settle: settle && !clockRunning);
+  } finally {
+    GlitchAnimator.loadRasters = previousLoad;
   }
-  await precacheVisibleImages(tester, settle: settle);
 }
+
+/// True when a visible glitch keeps scheduling frames once its raster is
+/// drawn. A held frame and `animate: false` do not.
+bool _glitchKeepsStepping(WidgetTester tester) => tester
+    .widgetList<GlitchAnimator>(find.byType(GlitchAnimator))
+    .any((animator) => animator.animate && animator.heldFrame == null);
 
 /// Decodes the flags of [countryCodes] into the image cache, so a frame that
 /// shows them draws them whichever test of the file runs first.

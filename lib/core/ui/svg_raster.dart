@@ -2,10 +2,36 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+/// In-flight SVG rasters. A test awaits them inside `runAsync`, which is the
+/// only place a widget test runs real async work; a release build never
+/// records one, so this stays empty.
+@visibleForTesting
+final Set<Future<void>> pendingRasterLoads = <Future<void>>{};
+
+/// How many registered rasters have finished. A release build leaves this at
+/// zero. A load can finish in a pump's trailing microtasks, after that pump
+/// has already drawn the vector, so the harness compares this with the value
+/// it saw before the pump and paints one more frame.
+@visibleForTesting
+int finishedRasterLoads = 0;
+
+void recordRasterLoad(Future<void> load) {
+  if (!kDebugMode) return;
+  pendingRasterLoads.add(load);
+  unawaited(
+    load.whenComplete(() {
+      pendingRasterLoads.remove(load);
+      finishedRasterLoads++;
+    }),
+  );
+}
 
 /// Where an SVG lands in the image [rasterizeSvg] cuts, in pixels.
 class SvgRasterPlan {
