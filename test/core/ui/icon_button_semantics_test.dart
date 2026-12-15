@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/glitch_top_bar.dart';
@@ -58,6 +60,44 @@ void main() {
           reason: '${button.icon}',
         );
       }
+      semantics.dispose();
+    });
+  }
+
+  for (final (name, button) in <(String, GlitchButton)>[
+    (
+      'an icon button',
+      GlitchButton.icon(
+        icon: Icons.close,
+        semanticLabel: 'Close it',
+        onPressed: noop,
+      ),
+    ),
+    (
+      'a worded button that names itself',
+      GlitchButton.secondary(
+        label: 'Stop',
+        icon: Icons.close,
+        semanticLabel: 'Stop ping, 1 of 2',
+        onPressed: noop,
+      ),
+    ),
+  ]) {
+    testWidgets('$name with a semantic label can be tapped and focused', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpScreen(tester, button, size: const Size(393, 400));
+
+      final label = button.semanticLabel!;
+      final node = tester.getSemantics(find.bySemanticsLabel(label));
+      expect(node.label, label);
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(
+        node.getSemanticsData().flagsCollection.isFocused,
+        isNot(Tristate.none),
+      );
+      tester.semantics.tap(find.semantics.byLabel(label));
       semantics.dispose();
     });
   }
