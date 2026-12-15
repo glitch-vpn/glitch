@@ -120,6 +120,32 @@ class _PingBatches extends ConfigRepository {
   }
 }
 
+/// Holds each [savePings] open so a test can see two batches in flight.
+class _GatedPingWrites extends ConfigRepository {
+  _GatedPingWrites(super.db, super.active);
+
+  final batches = <List<int>>[];
+  final gates = <Completer<void>>[];
+  var inFlight = 0;
+  var maxInFlight = 0;
+  final started = Completer<void>();
+
+  @override
+  Future<Result<void, RepositoryFailure>> savePings(
+    Iterable<ServerPing> pings,
+  ) async {
+    inFlight++;
+    if (inFlight > maxInFlight) maxInFlight = inFlight;
+    batches.add([for (final ping in pings) ping.serverId]);
+    final gate = Completer<void>();
+    gates.add(gate);
+    if (!started.isCompleted) started.complete();
+    await gate.future;
+    inFlight--;
+    return super.savePings(pings);
+  }
+}
+
 class _UnwritableSettings extends SettingsRepository {
   _UnwritableSettings(super.db);
 
@@ -623,6 +649,7 @@ void main() {
       await held.home.measureGroupPings(key);
       await measuring;
 
+      expect(vpn.pingSubscriptionCancelled, isTrue);
       expect(held.other.read(homeControllerProvider).pinging, isEmpty);
       expect(held.batches, [
         [held.servers[0].id],
@@ -653,10 +680,10 @@ void main() {
   );
 
   test(
-    'a row waits until its result arrives, and a stop clears the rest',
+    'a row waits until its result is stored, and a stop clears the rest',
     () async {
       final held = await heldGroup();
-      held.home.groupPingSaveWindow = const Duration(seconds: 30);
+      held.home.groupPingSaveWindow = const Duration(milliseconds: 40);
       final key = ProviderGroupKey(held.servers.first.providerId);
       final measuring = held.home.measureGroupPings(key);
       await pumpEventQueue();
@@ -672,22 +699,32 @@ void main() {
         isTrue,
       );
 
+      var updates = 0;
+      final subscription = held.other.listen(
+        homeControllerProvider,
+        (_, _) => updates++,
+      );
       vpn.emitPing(index: 0, alive: true, delayMs: 9);
-      await pumpEventQueue();
-      expect(waiting(), {held.servers[1].id, held.servers[2].id});
-
       vpn.emitPing(index: 2, alive: false);
       await pumpEventQueue();
+      expect(waiting(), {for (final server in held.servers) server.id});
+      expect(updates, 0);
+
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await pumpEventQueue();
       expect(waiting(), {held.servers[1].id});
+      expect(updates, 1);
       expect(
         held.other
             .read(homeControllerProvider)
             .serverAwaitsPing(key, held.servers[2].id),
         isFalse,
       );
+      subscription.close();
 
       await held.home.measureGroupPings(key);
       await measuring;
+      expect(vpn.pingSubscriptionCancelled, isTrue);
       expect(held.other.read(homeControllerProvider).groupPings, isEmpty);
       expect(
         held.other
@@ -695,6 +732,291 @@ void main() {
             .serverAwaitsPing(null, held.servers[1].id),
         isFalse,
       );
+    },
+  );
+
+  test('a run that fails after results stores what arrived', () async {
+    final held = await heldGroup();
+    held.home.groupPingSaveWindow = const Duration(seconds: 30);
+    final measuring = held.home.measureGroupPings(
+      ProviderGroupKey(held.servers.first.providerId),
+    );
+    await pumpEventQueue();
+
+    vpn.emitPing(index: 0, alive: true, delayMs: 12);
+    vpn.failPingRun();
+    await measuring;
+
+    expect(held.batches, [
+      [held.servers[0].id],
+    ]);
+    final stored =
+        (await held.other.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers;
+    expect(
+      stored.firstWhere((server) => server.id == held.servers[0].id).lastPingMs,
+      12,
+    );
+    expect(
+      stored.firstWhere((server) => server.id == held.servers[1].id).lastPingMs,
+      isNull,
+    );
+  });
+
+  test('a write still in flight is not joined by another', () async {
+    vpn.holdPingRun = false;
+    vpn.endPingRun();
+    _GatedPingWrites? writes;
+    final other = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        configRepositoryProvider.overrideWith((ref) {
+          writes = _GatedPingWrites(
+            ref.watch(appDatabaseProvider),
+            ref.watch(carriedServersProvider),
+          );
+          return writes!;
+        }),
+      ],
+    );
+    addTearDown(() async {
+      final open = writes;
+      if (open == null) return;
+      for (final gate in open.gates) {
+        if (!gate.isCompleted) gate.complete();
+      }
+      await pumpEventQueue();
+    });
+    final home = other.read(homeControllerProvider.notifier);
+    await home.addConfigs(
+      'vless://uuid@a.example.com:443#A\n'
+      'vless://uuid@b.example.com:443#B',
+    );
+    await pumpEventQueue();
+    final gated = writes!;
+    gated.batches.clear();
+    home.groupPingSaveWindow = const Duration(milliseconds: 20);
+    vpn.holdPingRun = true;
+    final servers =
+        (await other.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers;
+
+    final measuring = home.measureGroupPings(
+      ProviderGroupKey(servers.first.providerId),
+    );
+    await pumpEventQueue();
+    vpn.emitPing(index: 0, alive: true, delayMs: 10);
+    await gated.started.future.timeout(const Duration(seconds: 2));
+    vpn.emitPing(index: 1, alive: true, delayMs: 20);
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    await pumpEventQueue();
+
+    expect(gated.maxInFlight, 1);
+    expect(gated.gates, hasLength(1));
+
+    vpn.endPingRun();
+    var ended = false;
+    unawaited(measuring.whenComplete(() => ended = true));
+    await pumpEventQueue();
+    expect(ended, isFalse);
+    gated.gates.single.complete();
+    await pumpEventQueue();
+    if (gated.gates.length > 1) gated.gates.last.complete();
+    await measuring;
+    expect(ended, isTrue);
+    expect(gated.batches, [
+      [servers[0].id],
+      [servers[1].id],
+    ]);
+  });
+
+  test(
+    'ping all on another group stops the open run instead of running beside it',
+    () async {
+      vpn.holdPingRun = false;
+      final other = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          subscriptionTransportProvider.overrideWithValue(
+            FakeSubscriptionTransport([
+              fetchResponse(200, body: oneServerLink),
+            ]),
+          ),
+        ],
+      );
+      final subscriptions = other.read(subscriptionRepositoryProvider);
+      final notifier = other.read(homeControllerProvider.notifier);
+      final firstId =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://one.example.com/sub',
+            ),
+          ).providerId;
+      final secondId =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://two.example.com/sub',
+            ),
+          ).providerId;
+      await notifier.refreshSubscription(firstId);
+      await notifier.refreshSubscription(secondId);
+      await pumpEventQueue();
+      expect(other.read(homeControllerProvider).pinging, isEmpty);
+      vpn.pingedLinks.clear();
+      vpn.pingCancelCount = 0;
+      vpn.holdPingRun = true;
+
+      final firstKey = ProviderGroupKey(firstId);
+      final secondKey = ProviderGroupKey(secondId);
+      final first = notifier.measureGroupPings(firstKey);
+      await pumpEventQueue();
+      expect(vpn.pingedLinks, hasLength(1));
+
+      final second = notifier.measureGroupPings(secondKey);
+      await pumpEventQueue();
+
+      expect(vpn.pingCancelCount, 1);
+      expect(other.read(homeControllerProvider).pinging, {secondKey});
+      expect(other.read(homeControllerProvider).groupPings.keys, {secondKey});
+
+      vpn.endPingRun();
+      await second;
+      await first;
+      expect(vpn.pingedLinks, hasLength(2));
+    },
+  );
+
+  test(
+    'ping all while every provider is pinging stops that run and keeps its own',
+    () async {
+      vpn.holdPingRun = false;
+      final other = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          subscriptionTransportProvider.overrideWithValue(
+            FakeSubscriptionTransport([
+              fetchResponse(200, body: oneServerLink),
+            ]),
+          ),
+        ],
+      );
+      final subscriptions = other.read(subscriptionRepositoryProvider);
+      final notifier = other.read(homeControllerProvider.notifier);
+      final firstId =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://one.example.com/sub',
+            ),
+          ).providerId;
+      final secondId =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://two.example.com/sub',
+            ),
+          ).providerId;
+      await notifier.refreshSubscription(firstId);
+      await notifier.refreshSubscription(secondId);
+      await pumpEventQueue();
+      vpn.pingedLinks.clear();
+      vpn.pingCancelCount = 0;
+      vpn.holdPingRun = true;
+
+      final every = notifier.measureEveryProviderPings();
+      await pumpEventQueue();
+      expect(other.read(homeControllerProvider).pingingEveryProvider, isTrue);
+      final open = other.read(homeControllerProvider).pinging.single;
+      final otherKey = ProviderGroupKey(
+        open == ProviderGroupKey(firstId) ? secondId : firstId,
+      );
+
+      final own = notifier.measureGroupPings(otherKey);
+      await pumpEventQueue();
+
+      expect(vpn.pingCancelCount, 1);
+      expect(other.read(homeControllerProvider).pingingEveryProvider, isFalse);
+      expect(other.read(homeControllerProvider).pinging, {otherKey});
+
+      vpn.endPingRun();
+      await own;
+      await every;
+      expect(vpn.pingCancelCount, 1);
+    },
+  );
+
+  test(
+    'disposing mid-run stores what arrived and does not write again',
+    () async {
+      final held = await heldGroup();
+      held.home.groupPingSaveWindow = const Duration(milliseconds: 40);
+      final measuring = held.home.measureGroupPings(
+        ProviderGroupKey(held.servers.first.providerId),
+      );
+      await pumpEventQueue();
+      vpn.emitPing(index: 0, alive: true, delayMs: 8);
+      await pumpEventQueue();
+      expect(held.batches, isEmpty);
+
+      held.other.dispose();
+      await measuring.timeout(const Duration(seconds: 2));
+      expect(held.batches, [
+        [held.servers[0].id],
+      ]);
+
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await pumpEventQueue();
+      expect(held.batches, [
+        [held.servers[0].id],
+      ]);
+    },
+  );
+
+  test('a cancel that fails still ends the run', () async {
+    final held = await heldGroup();
+    held.home.groupPingSaveWindow = const Duration(seconds: 30);
+    vpn.pingCancelThrows = true;
+    final key = ProviderGroupKey(held.servers.first.providerId);
+    final measuring = held.home.measureGroupPings(key);
+    await pumpEventQueue();
+
+    vpn.emitPing(index: 0, alive: true, delayMs: 4);
+    await pumpEventQueue();
+    await held.home.measureGroupPings(key);
+    await measuring;
+
+    expect(vpn.pingSubscriptionCancelled, isTrue);
+    expect(held.other.read(homeControllerProvider).pinging, isEmpty);
+    expect(held.batches, [
+      [held.servers[0].id],
+    ]);
+  });
+
+  test(
+    'a server added during an open run does not stop it or start another',
+    () async {
+      final held = await heldGroup();
+      final key = ProviderGroupKey(held.servers.first.providerId);
+      final measuring = held.home.measureGroupPings(key);
+      await pumpEventQueue();
+      final runs = vpn.pingedLinks.length;
+      final cancels = vpn.pingCancelCount;
+
+      await held.home.addConfigs('vless://uuid@d.example.com:443#D');
+      await pumpEventQueue();
+
+      expect(vpn.pingCancelCount, cancels);
+      expect(vpn.pingedLinks, hasLength(runs));
+      expect(
+        held.other.read(homeControllerProvider).groupPings.containsKey(key),
+        isTrue,
+      );
+
+      vpn.endPingRun();
+      await measuring;
     },
   );
 
@@ -2636,13 +2958,13 @@ void main() {
       expect(other.read(homeControllerProvider).pingingEveryProvider, isTrue);
       expect(pings.pingedLinks, hasLength(1));
       await notifier.measureEveryProviderPings();
+      expect(pings.pingSubscriptionCancelled, isTrue);
       expect(pings.pingedLinks, hasLength(1));
-
-      pings.pingGate!.complete();
       await run;
 
-      expect(pings.pingedLinks, hasLength(1));
       expect(other.read(homeControllerProvider).pingingEveryProvider, isFalse);
+      pings.pingGate!.complete();
+      await pumpEventQueue();
     });
   });
 

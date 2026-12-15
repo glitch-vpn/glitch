@@ -168,9 +168,8 @@ class RefreshRefusals {
 GroupKey? pickedFromOf(GroupKey group) => group.isBuiltIn ? group : null;
 
 /// An open ping of one group's servers. [stop] ends the core's run and stores
-/// what has already arrived. [waiting] is the servers whose result has not
-/// arrived, so a row can show its loader apart from a server that answered
-/// and was not alive.
+/// what has already arrived. [waiting] is the servers whose result is not
+/// stored yet, so a row keeps its loader until that write lands.
 class GroupPing {
   GroupPing({required this.stop, required this.done, this.waiting = const {}});
 
@@ -297,6 +296,8 @@ class HomeController extends _$HomeController {
 
   var _stopEveryProvider = false;
   GroupKey? _everyProviderGroup;
+  final _openSessions = <_GroupPingSession>[];
+  final _openArrivals = <_ArrivingPings>[];
 
   @override
   HomeState build() {
@@ -310,9 +311,22 @@ class HomeController extends _$HomeController {
         .selectionInputChanges
         .listen((_) => unawaited(_followStoredSelection()));
     ref.onDispose(moves.cancel);
+    ref.onDispose(_endOpenPings);
     _restored = false;
     unawaited(_restoreSelection());
     return const HomeState();
+  }
+
+  /// Subscriptions and timers end with the controller. What arrived is stored
+  /// when the store is still open; the state is not touched once it is gone.
+  void _endOpenPings() {
+    _stopEveryProvider = true;
+    for (final session in [..._openSessions]) {
+      session.stop();
+    }
+    for (final arriving in [..._openArrivals]) {
+      arriving.stop();
+    }
   }
 
   /// A tunnel that dies on its own carries nothing any more, so the guard over
@@ -657,22 +671,59 @@ class HomeController extends _$HomeController {
       ref.read(configRepositoryProvider).restoreServer(server);
 
   /// One run through the links of every member of [key]'s group, whichever
-  /// providers own them. A second call while that run is open stops it: what
-  /// has arrived is stored, and the servers not yet measured keep the latency
-  /// they had.
+  /// providers own them. Ping all on the group whose run is open stops it.
+  /// Ping all on another group, or while every provider is being pinged,
+  /// stops that open run and starts this one. What has arrived is stored,
+  /// and the servers not yet measured keep the latency they had.
+  /// [measureEveryProviderPings] does not come through here, or it would
+  /// stop the group it is about to measure.
   Future<Result<void, RepositoryFailure>> measureGroupPings(
     GroupKey key,
   ) async {
+    if (!ref.mounted) return const Ok(null);
     final open = state.groupPings[key];
     if (open != null) {
-      open.stop();
-      await open.done;
-      _endGroupPing(key, open.done);
+      if (state.pingingEveryProvider) _stopEveryProvider = true;
+      await _stopGroupRun(key, open);
       return const Ok(null);
     }
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+    if (state.pingingEveryProvider ||
+        state.pinging.isNotEmpty ||
+        state.groupPings.isNotEmpty) {
+      await _stopOpenGroupRuns();
+      if (!ref.mounted) return const Ok(null);
+    }
+    return _startGroupPing(key);
+  }
+
+  Future<void> _stopGroupRun(GroupKey key, GroupPing open) async {
+    open.stop();
+    await open.done;
+    if (ref.mounted) _endGroupPing(key, open.done);
+  }
+
+  Future<void> _stopOpenGroupRuns() async {
+    _stopEveryProvider = true;
+    final runs = Map<GroupKey, GroupPing>.of(state.groupPings);
+    for (final run in runs.values) {
+      run.stop();
+    }
+    for (final entry in runs.entries) {
+      await entry.value.done;
+      if (ref.mounted) _endGroupPing(entry.key, entry.value.done);
+    }
+  }
+
+  Future<Result<void, RepositoryFailure>> _startGroupPing(GroupKey key) async {
+    if (!ref.mounted) return const Ok(null);
+    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
 
     final session = _GroupPingSession();
+    _openSessions.add(session);
+    unawaited(
+      session.done.future.whenComplete(() => _openSessions.remove(session)),
+    );
     state = state.copyWith(
       pinging: {...state.pinging, key},
       groupPings: {
@@ -694,20 +745,23 @@ class HomeController extends _$HomeController {
       } on StoreFailure catch (failure) {
         return Err(StoreUnavailable(failure));
       }
-      if (session.stopRequested || servers.isEmpty) return const Ok(null);
+      if (!ref.mounted || session.stopRequested || servers.isEmpty) {
+        return const Ok(null);
+      }
       _setGroupWaiting(key, {for (final server in servers) server.id});
       return await _measureLinks(
         servers,
         session: session,
-        onArrived: (serverId) => _dropAwaitedServer(key, serverId),
+        onStored: (serverIds) => _dropAwaitedServers(key, serverIds),
       );
     } finally {
       session.complete();
-      _endGroupPing(key, session.done.future);
+      if (ref.mounted) _endGroupPing(key, session.done.future);
     }
   }
 
   void _setGroupWaiting(GroupKey key, Set<int> waiting) {
+    if (!ref.mounted) return;
     final open = state.groupPings[key];
     if (open == null) return;
     state = state.copyWith(
@@ -715,14 +769,14 @@ class HomeController extends _$HomeController {
     );
   }
 
-  void _dropAwaitedServer(GroupKey key, int serverId) {
+  void _dropAwaitedServers(GroupKey key, Set<int> serverIds) {
+    if (!ref.mounted) return;
     final open = state.groupPings[key];
-    if (open == null || !open.waiting.contains(serverId)) return;
+    if (open == null) return;
+    final waiting = {...open.waiting}..removeAll(serverIds);
+    if (waiting.length == open.waiting.length) return;
     state = state.copyWith(
-      groupPings: {
-        ...state.groupPings,
-        key: open.withWaiting({...open.waiting}..remove(serverId)),
-      },
+      groupPings: {...state.groupPings, key: open.withWaiting(waiting)},
     );
   }
 
@@ -730,6 +784,7 @@ class HomeController extends _$HomeController {
   /// run's own end both call it, and whichever lands second leaves a newer
   /// run alone.
   void _endGroupPing(GroupKey key, Future<void> done) {
+    if (!ref.mounted) return;
     if (!identical(state.groupPings[key]?.done, done)) return;
     state = state.copyWith(
       pinging: {...state.pinging}..remove(key),
@@ -767,20 +822,23 @@ class HomeController extends _$HomeController {
     try {
       return await _measureLinks(measured);
     } finally {
-      state = state.copyWith(
-        pingingServers: {...state.pingingServers}..removeAll(ids),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          pingingServers: {...state.pingingServers}..removeAll(ids),
+        );
+      }
     }
   }
 
   /// One run through the links of [servers], stored as the results arrive. A
   /// batch is written on [groupPingSaveWindow], and whatever remains when the
-  /// run ends: every write re-reads the servers. A refused run stores nothing,
-  /// so the badges keep what they showed.
+  /// run ends: every write re-reads the servers. One write is in flight at a
+  /// time. A refusal that delivered nothing stores nothing, so the badges
+  /// keep what they showed; results that arrived before a failure are stored.
   Future<Result<void, RepositoryFailure>> _measureLinks(
     List<SavedServer> servers, {
     _GroupPingSession? session,
-    void Function(int serverId)? onArrived,
+    void Function(Set<int> serverIds)? onStored,
   }) async {
     final AppPreferences preferences;
     try {
@@ -788,14 +846,21 @@ class HomeController extends _$HomeController {
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
-    if (session?.stopRequested ?? false) return const Ok(null);
+    if (!ref.mounted || (session?.stopRequested ?? false)) {
+      return const Ok(null);
+    }
 
     final arriving = _ArrivingPings(
       servers: servers,
       window: groupPingSaveWindow,
       save: ref.read(configRepositoryProvider).savePings,
+      mounted: () => ref.mounted,
       done: session?.done,
-      onArrived: onArrived,
+      onStored: onStored,
+    );
+    _openArrivals.add(arriving);
+    unawaited(
+      arriving.finished.whenComplete(() => _openArrivals.remove(arriving)),
     );
     session?.attach(arriving);
     if (session?.stopRequested ?? false) {
@@ -843,18 +908,20 @@ class HomeController extends _$HomeController {
       }
 
       for (final group in groups) {
-        if (_stopEveryProvider) break;
+        if (_stopEveryProvider || !ref.mounted) break;
         final key = ProviderGroupKey(group.provider.id);
         _everyProviderGroup = key;
-        final measured = await measureGroupPings(key);
-        if (_stopEveryProvider) break;
+        final measured = await _startGroupPing(key);
+        if (_stopEveryProvider || !ref.mounted) break;
         if (measured case Err()) return measured;
       }
       return const Ok(null);
     } finally {
       _everyProviderGroup = null;
       _stopEveryProvider = false;
-      state = state.copyWith(pingingEveryProvider: false);
+      if (ref.mounted) {
+        state = state.copyWith(pingingEveryProvider: false);
+      }
     }
   }
 
@@ -1222,8 +1289,9 @@ class HomeController extends _$HomeController {
 }
 
 /// Stores a run's results as they arrive. A batch goes out at most once per
-/// window, and whatever is still held is written when the stream ends. A
-/// refusal writes nothing.
+/// window, and one write is in flight: results that arrive during it wait
+/// for the next window. Whatever is still held is written when the run ends,
+/// including when it fails. A refusal that delivered nothing writes nothing.
 class _ArrivingPings {
   _ArrivingPings({
     required List<SavedServer> servers,
@@ -1232,13 +1300,15 @@ class _ArrivingPings {
       Iterable<ServerPing> pings,
     )
     save,
+    required bool Function() mounted,
     Completer<void>? done,
-    void Function(int serverId)? onArrived,
+    void Function(Set<int> serverIds)? onStored,
   }) : _servers = servers,
        _window = window,
        _save = save,
+       _mounted = mounted,
        _done = done ?? Completer<void>(),
-       _onArrived = onArrived;
+       _onStored = onStored;
 
   final List<SavedServer> _servers;
   final Duration _window;
@@ -1246,7 +1316,8 @@ class _ArrivingPings {
     Iterable<ServerPing> pings,
   )
   _save;
-  final void Function(int serverId)? _onArrived;
+  final bool Function() _mounted;
+  final void Function(Set<int> serverIds)? _onStored;
 
   final _buffer = <ServerPing>[];
   final _seen = <int>{};
@@ -1255,44 +1326,73 @@ class _ArrivingPings {
   Future<void>? _saving;
   StreamSubscription<PingResult>? _subscription;
   var _closed = false;
+  var _finishing = false;
+  var _streamDone = false;
   var _stopRequested = false;
-  var _refused = false;
   RepositoryFailure? _saveFailure;
   Object? _unexpected;
 
+  Future<void> get finished => _done.future;
+
   /// Ends the run. Results already taken are stored; nothing after is.
   void stop() {
+    if (_closed || _finishing) return;
     _stopRequested = true;
+    _windowTimer?.cancel();
+    _windowTimer = null;
     final subscription = _subscription;
     if (subscription == null) {
-      if (!_done.isCompleted) _done.complete();
+      unawaited(_finish());
       return;
     }
-    unawaited(subscription.cancel().whenComplete(_finish));
+    _subscription = null;
+    unawaited(_cancel(subscription));
+  }
+
+  Future<void> _cancel(StreamSubscription<PingResult> subscription) async {
+    try {
+      await subscription.cancel();
+    } on Object {
+      // A cancel the plugin refused still ends the run.
+    }
+    await _finish();
   }
 
   Future<Result<void, RepositoryFailure>> collect(
     Stream<PingResult> results,
   ) async {
-    if (_stopRequested) return const Ok(null);
+    if (_stopRequested || _closed) return const Ok(null);
     _subscription = results.listen(
       _take,
       onError: _fail,
-      onDone: () => unawaited(_finish()),
+      onDone: () {
+        _streamDone = true;
+        unawaited(_finish());
+      },
     );
     if (_stopRequested) stop();
     await _done.future;
-    await _subscription?.cancel();
+    final subscription = _subscription;
+    _subscription = null;
+    // A stream that has already ended is not cancelled. That cancel future
+    // does not finish, and it would hold the run open after the probe is done.
+    if (subscription != null && !_streamDone) {
+      try {
+        await subscription.cancel();
+      } on Object {
+        // The plugin refused the cancel. The run has ended.
+      }
+    }
     if (_unexpected != null) throw _unexpected!;
     if (_saveFailure case final failure?) return Err(failure);
     return const Ok(null);
   }
 
   void _take(PingResult result) {
-    if (_closed || result.index < 0 || result.index >= _servers.length) return;
+    if (_closed || _stopRequested) return;
+    if (result.index < 0 || result.index >= _servers.length) return;
     if (!_seen.add(result.index)) return;
     final server = _servers[result.index];
-    _onArrived?.call(server.id);
     _buffer.add(
       ServerPing(
         serverId: server.id,
@@ -1304,20 +1404,22 @@ class _ArrivingPings {
   }
 
   void _fail(Object error, StackTrace _) {
-    _refused = true;
     if (error is! PingRunFailed) _unexpected = error;
   }
 
   void _arm() {
-    if (_windowTimer != null || _closed || _buffer.isEmpty || _refused) return;
+    if (_windowTimer != null || _closed || _buffer.isEmpty || _saving != null) {
+      return;
+    }
     _windowTimer = Timer(_window, () {
       _windowTimer = null;
+      if (_closed) return;
       final write = _write();
       _saving = write;
       unawaited(
         write.whenComplete(() {
           if (identical(_saving, write)) _saving = null;
-          if (_saveFailure != null) {
+          if (_saveFailure != null || _unexpected != null) {
             unawaited(_finish());
             return;
           }
@@ -1328,24 +1430,43 @@ class _ArrivingPings {
   }
 
   Future<void> _write() async {
-    if (_buffer.isEmpty || _refused || _saveFailure != null) return;
+    if (_buffer.isEmpty || _saveFailure != null) return;
     final batch = List<ServerPing>.of(_buffer);
     _buffer.clear();
-    final saved = await _save(batch);
-    if (saved case Err(:final failure)) _saveFailure = failure;
+    try {
+      switch (await _save(batch)) {
+        case Ok():
+          if (_mounted()) {
+            _onStored?.call({for (final ping in batch) ping.serverId});
+          }
+        case Err(:final failure):
+          _saveFailure = failure;
+      }
+    } on Object catch (error) {
+      // A closed store throws. Once the controller is gone there is nowhere
+      // to report it, so the batch is dropped.
+      if (_mounted()) _unexpected ??= error;
+    }
   }
 
   Future<void> _finish() async {
-    if (_closed) {
+    if (_closed || _finishing) {
       await _done.future;
       return;
     }
+    _finishing = true;
     _closed = true;
     _windowTimer?.cancel();
     _windowTimer = null;
     final inFlight = _saving;
     if (inFlight != null) await inFlight;
-    if (!_refused && _saveFailure == null) await _write();
+    if (_saveFailure == null) {
+      try {
+        await _write();
+      } on Object catch (error) {
+        _unexpected ??= error;
+      }
+    }
     _buffer.clear();
     if (!_done.isCompleted) _done.complete();
   }

@@ -1299,12 +1299,15 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   together, one toast only when some could not be updated, with their count) and pulse
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
   Each shows the loader while its work runs. A refresh already open is not started again
-  (`HomeState.refreshing`). A ping already open stops: a second press on a group's Ping all ends
-  that group's run, and a second press on the ping of every provider ends the run before the
-  providers not yet reached (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). A row in an
-  open run shows the loader until its own result arrives (`GroupPing.waiting`,
-  `HomeState.serverAwaitsPing`); a result that is not alive clears that row's loader, and stopping the run
-  clears the rows still waiting. On the phone the sheet's body is pulled down
+  (`HomeState.refreshing`). A ping already open stops: Ping all on the group whose run is open ends
+  it, and Ping all on another group ends the open run, a group's or the ping of every provider,
+  and starts that group. The ping of every provider measures one provider after another without
+  that stop, and a second press on it ends the run before the providers not yet reached
+  (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). A row in an open run shows the loader
+  until its result is stored (`GroupPing.waiting`, `HomeState.serverAwaitsPing`); a result that is
+  not alive clears that row's loader when the batch is written, and stopping the run clears the
+  rows still waiting. The choice tile and the table row read that waiting set, as the provider
+  list and the television do. On the phone the sheet's body is pulled down
   to refresh every subscription: `GlitchPanelContent.onRefresh`, drawn as a `RefreshIndicator` by
   `GlitchSheet` alone.
 - **An app's icon** is `AppIcon` (`core/ui/app_icon.dart`): the installed app's artwork clipped to a circle

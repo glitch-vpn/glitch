@@ -342,7 +342,10 @@ class FakeVpnService extends VpnService {
         await controller.close();
       },
       onCancel: () {
-        if (!ended) pingSubscriptionCancelled = true;
+        if (ended) return;
+        pingSubscriptionCancelled = true;
+        pingCancelCount++;
+        if (pingCancelThrows) throw StateError('cancel refused');
       },
     );
     return controller.stream;
@@ -354,6 +357,12 @@ class FakeVpnService extends VpnService {
 
   /// The latest run's subscription was cancelled.
   bool pingSubscriptionCancelled = false;
+
+  /// How many ping subscriptions this fake has cancelled.
+  int pingCancelCount = 0;
+
+  /// The next cancel completes with an error, as a plugin cancel can.
+  bool pingCancelThrows = false;
 
   StreamController<PingResult>? _heldPing;
 
@@ -375,7 +384,11 @@ class FakeVpnService extends VpnService {
         );
       },
       onCancel: () async {
-        if (!ended) pingSubscriptionCancelled = true;
+        if (!ended) {
+          pingSubscriptionCancelled = true;
+          pingCancelCount++;
+        }
+        if (pingCancelThrows) throw StateError('cancel refused');
         await source?.cancel();
       },
     );
@@ -401,6 +414,14 @@ class FakeVpnService extends VpnService {
   void endPingRun() {
     final held = _heldPing;
     if (held == null || held.isClosed) return;
+    held.close();
+  }
+
+  /// The open held run fails after whatever [emitPing] already delivered.
+  void failPingRun() {
+    final held = _heldPing;
+    if (held == null || held.isClosed) return;
+    held.addError(const PingRunFailed());
     held.close();
   }
 
