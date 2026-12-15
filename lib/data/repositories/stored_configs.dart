@@ -65,8 +65,8 @@ final class StoredLinkCache {
 /// The rows a pool or route calculation needs, compared by the fields it reads.
 ///
 /// A pool larger than [poolCap] also compares last ping, because the cap ranks
-/// by it. A pool of [poolCap] or fewer does not, nor does a value with no
-/// [poolCap], so a ping save leaves a screen that watches this value as it is.
+/// by it. A pool of [poolCap] or fewer does not, so a ping save leaves a screen
+/// that watches this value as it is.
 final class StoredPoolSources {
   const StoredPoolSources(
     this.groups, {
@@ -80,22 +80,19 @@ final class StoredPoolSources {
   final bool routeNames;
 
   /// How many servers a balancing pool keeps. Last ping is compared only when
-  /// the servers this value pools exceed it. Null for a reader that does not
-  /// cap the pool.
-  final int? poolCap;
+  /// the servers this value pools exceed it.
+  final int poolCap;
 
   /// Whether the cap drops servers, so the ranking's ping is part of the value.
   /// A favourites pool ranks only its starred servers.
   bool get _capRanksByPing {
-    final cap = poolCap;
-    if (cap == null) return false;
     var pooled = 0;
     for (final group in groups) {
       for (final server in group.servers) {
         if (!favourites || server.favourite) pooled++;
       }
     }
-    return pooled > cap;
+    return pooled > poolCap;
   }
 
   @override
