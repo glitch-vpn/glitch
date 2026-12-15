@@ -25,10 +25,9 @@ import '../application/home_notifier.dart';
 import 'pool_pane_head.dart' show WholeFact;
 import 'shelf_tiles.dart' show autoTileId;
 
-/// Whether the open tile's Update and its Ping all run, which the television's
-/// pane and the tablet's both show on their buttons. The Auto tile stands for
-/// every provider.
-({bool updating, bool pinging}) poolRunsOf(
+/// Whether the open tile's Update runs, which the television's pane and the
+/// tablet's both show on their button. The Auto tile stands for every provider.
+({bool updating}) poolRunsOf(
   HomeState home, {
   required Object id,
   required ServerGroup? group,
@@ -39,11 +38,6 @@ import 'shelf_tiles.dart' show autoTileId;
       final provider? => home.refreshing.contains(provider.id),
       null => false,
     },
-  },
-  pinging: switch (id) {
-    autoTileId => home.pingingEveryProvider,
-    final GroupKey key => home.pinging.contains(key),
-    _ => false,
   },
 );
 
