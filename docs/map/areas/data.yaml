@@ -14,6 +14,17 @@ areas:
     checklists: [UC-06]
     risk: high
 
+  - id: data/app-folders
+    what: Application support and cache directories for installed and portable copies
+    paths:
+      - lib/data/app_folders.dart
+      - lib/data/app_folders.g.dart
+      - test/data/app_folders_test.dart
+    tests:
+      - flutter test test/data/app_folders_test.dart
+    checks: [AF-01/launch]
+    checklists: [UC-03]
+
   - id: data/app-update-check
     what: The daily check of the app's own release description, its notice and the state the window and About read
     paths:

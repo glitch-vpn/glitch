@@ -54,4 +54,4 @@ final class RecordShareTargetProvider
   }
 }
 
-String _$recordShareTargetHash() => r'2b839cb86ee994f364dcbef17f2ef20da246edb5';
+String _$recordShareTargetHash() => r'1734cd9f46d7df9f2e363d585032940179a5013a';

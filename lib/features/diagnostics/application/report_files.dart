@@ -6,11 +6,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/utils/platform_channels.dart';
 import '../../../core/utils/share_cache.dart';
+import '../../../data/app_folders.dart';
 
 part 'report_files.g.dart';
 
@@ -30,7 +30,7 @@ abstract interface class ReportFiles {
 class SystemReportFiles implements ReportFiles {
   const SystemReportFiles({
     bool? savesThroughSystemDocuments,
-    CacheDirectory cacheDirectory = getApplicationCacheDirectory,
+    required CacheDirectory cacheDirectory,
     ShareSheet shareSheet = systemShareSheet,
   }) : _savesThroughSystemDocuments = savesThroughSystemDocuments,
        _cacheDirectory = cacheDirectory,
@@ -81,4 +81,6 @@ class SystemReportFiles implements ReportFiles {
 }
 
 @Riverpod(keepAlive: true)
-ReportFiles reportFiles(Ref ref) => const SystemReportFiles();
+ReportFiles reportFiles(Ref ref) => SystemReportFiles(
+  cacheDirectory: ref.watch(appFoldersProvider).cacheDirectory,
+);

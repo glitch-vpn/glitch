@@ -14,10 +14,8 @@ import 'temp_suffix.dart';
 /// scratch file is adopted under it and reading takes it, and adopting content
 /// already there is a no-op.
 ///
-/// Lives under [getApplicationCacheDirectory] on the app — LocalAppData on
-/// Windows, which the LocalSystem service can reach and which does not roam.
-/// The directory resolver is injected so the store carries no plugin channel of
-/// its own and a test can point it at a scratch directory.
+/// Lives in the app's cache. For an installed Windows copy this is LocalAppData,
+/// which the LocalSystem service can reach and which does not roam.
 class GeoBlobStore {
   GeoBlobStore(this._baseDirectory);
 

@@ -744,12 +744,14 @@ refresh added afterwards is not in the tunnel.
 - Schema 50 drops `app_settings.vpn_consent_granted`. Whether the VPN disclosure is due is
   `GlitchVpnCore.vpnPermissionGranted`, read by `vpnConsentProvider`
   (`docs/map/app-ui.md`, *The permission screens*).
-- Key material never lands in a plain column: secure storage or an encrypted column.
+- Key material of an installed copy never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement
   stringifies with the key in it, and one on a write stringifies with the bound `raw_link`, a whole
   config, AmneziaWG private key included. The key lives only in `flutter_secure_storage` (the Android
   Keystore, DPAPI), which is what makes a stolen `glitch.db` inert; logging it undoes that.
+  A portable copy's database has no key (the person, 2026-12-15), so anyone with the drive can read it;
+  a password the user sets comes as a card of its own.
 - So the statement never leaves its closure — `setup:` turns the exception into
   `DatabaseKeyRejected` — and no raw store error is logged or shown: only a type name and sqlite's
   result code (`_describe` in `lib/data/repositories/store_failure.dart`), and, after the code, a

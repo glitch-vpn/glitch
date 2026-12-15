@@ -27,6 +27,7 @@ import 'core/l10n/plural_resolvers.dart';
 import 'core/layout/shell_mode.dart';
 import 'core/result.dart';
 import 'core/utils/share_cache.dart';
+import 'data/app_folders.dart';
 import 'data/data_providers.dart';
 import 'features/licences/data/component_licences.dart';
 import 'i18n/translations.g.dart';
@@ -62,7 +63,11 @@ Future<void> main([List<String> arguments = const []]) async {
   await container.read(isTelevisionProvider.future);
   await container.read(isWeakDeviceProvider.future);
   await container.read(systemAnimationsDisabledProvider.notifier).firstAnswer;
-  unawaited(clearSharedCache());
+  unawaited(
+    clearSharedCache(
+      cacheDirectory: container.read(appFoldersProvider).cacheDirectory,
+    ),
+  );
   unawaited(onUiLaunch(container));
   unawaited(_registerSystemStart(container));
 

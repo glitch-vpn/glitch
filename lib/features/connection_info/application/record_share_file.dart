@@ -6,11 +6,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/utils/off_ui_thread.dart';
 import '../../../core/utils/share_cache.dart';
+import '../../../data/app_folders.dart';
 
 export '../../../core/utils/off_ui_thread.dart'
     show OffUiThread, runOffUiThread;
@@ -89,11 +89,11 @@ String recordShareFileName(String prefix, DateTime at) {
 /// cannot be driven there.
 class RecordShareTarget {
   RecordShareTarget({
-    CacheDirectory? cacheDirectory,
+    required CacheDirectory cacheDirectory,
     ShareSheet? shareSheet,
     DateTime Function()? clock,
     OffUiThread? offUiThread,
-  }) : _cacheDirectory = cacheDirectory ?? getApplicationCacheDirectory,
+  }) : _cacheDirectory = cacheDirectory,
        _shareSheet = shareSheet,
        _clock = clock ?? DateTime.now,
        _offUiThread = offUiThread ?? runOffUiThread;
@@ -164,5 +164,7 @@ bool _shortEnoughToCopyHere(List<String> lines) {
 }
 
 @Riverpod(keepAlive: true)
-RecordShareTarget recordShareTarget(Ref ref) =>
-    RecordShareTarget(offUiThread: ref.watch(offUiThreadProvider));
+RecordShareTarget recordShareTarget(Ref ref) => RecordShareTarget(
+  cacheDirectory: ref.watch(appFoldersProvider).cacheDirectory,
+  offUiThread: ref.watch(offUiThreadProvider),
+);

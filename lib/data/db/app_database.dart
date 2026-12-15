@@ -9,10 +9,10 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
 import '../../core/theme/theme_variant.dart';
+import '../app_folders.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
 import '../sources/parsed_server.dart';
@@ -1000,11 +1000,17 @@ class AppDatabase extends _$AppDatabase {
 const databaseKeyReadTimeout = Duration(seconds: 60);
 
 QueryExecutor openEncryptedDatabase({
+  AppFolders folders = const AppFolders(),
   FlutterSecureStorage storage = const FlutterSecureStorage(),
 }) {
   return LazyDatabase(() async {
-    final directory = await getApplicationSupportDirectory();
+    final directory = await folders.supportDirectory();
     final file = File(p.join(directory.path, 'glitch.db'));
+    // A portable copy's database has no key, so anyone with the drive can read it.
+    if (folders.portableDataDirectory != null) {
+      return NativeDatabase(file, setup: _portableDatabaseSetup());
+    }
+
     // A platform channel that never answers would otherwise leave every query
     // pending forever, which reads as a spinner that never resolves.
     final key = await DatabaseKey(storage).obtain().timeout(
@@ -1020,6 +1026,11 @@ QueryExecutor openEncryptedDatabase({
   });
 }
 
+DatabaseSetup _portableDatabaseSetup() => (database) {
+  requireCipher(database);
+  _waitForTheOtherConnection(database);
+};
+
 DatabaseSetup encryptedDatabaseSetup(String key) => (database) {
   requireCipher(database);
   try {
@@ -1027,10 +1038,14 @@ DatabaseSetup encryptedDatabaseSetup(String key) => (database) {
   } on SqliteException catch (error) {
     throw DatabaseKeyRejected(error.extendedResultCode);
   }
+  _waitForTheOtherConnection(database);
+};
+
+void _waitForTheOtherConnection(Database database) {
   // The background refresh holds a second connection to the file; a write that
   // meets the other's waits for it instead of failing with SQLITE_BUSY.
   database.execute('PRAGMA busy_timeout = 5000');
-};
+}
 
 /// A sqlite3 without the cipher layer accepts `PRAGMA key` and ignores it, so
 /// the key alone proves nothing. `PRAGMA cipher` exists only in
