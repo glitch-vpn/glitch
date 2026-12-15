@@ -72,11 +72,32 @@ const BUTTON_SIZE = {
   compact: { height: 'var(--control-compact)', padding: '0 var(--control-pad-compact)', label: { ...T.labelS, whiteSpace: 'nowrap' } },
 };
 
+// UI-kit F1 — stop: a run the button started is going, and a press stops it (Ping all). The button keeps its look and
+// every state of its resting self, since it is pressable, unlike `loading`; the glyph is `stop` at 12 in the icon's 16
+// slot (a filled square at 16 outweighs the line glyphs beside it), and a labelled button reads «Stop». A labelled
+// button holds the width of the wider of its two faces, so nothing beside it moves when the run starts or ends. The
+// progress is the rows' own: each waiting row keeps the F1 loader in its ping slot until its result lands.
+const STOP_GLYPH = 12;
+const STOP_LABEL = 'Stop';
+
+// One face of a button, icon and label; two faces share one grid cell where a button holds the wider one's width.
+const ButtonFace = ({ icon, glyph = 16, label, labelStyle, hidden = false }) => (
+  <span aria-hidden={hidden || undefined} style={{ gridArea: '1 / 1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, visibility: hidden ? 'hidden' : undefined }}>
+    {icon && (
+      <span style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <Icon name={icon} size={glyph} />
+      </span>
+    )}
+    {label && <span style={labelStyle}>{label}</span>}
+  </span>
+);
+
 // Radius 8, gap 8, icon 16. size: regular — label (Tektur 500 14/20); compact — label-s (Tektur 500
 // 12/16), the CTAs of toasts and the inbox (F8). Heights by platform, BUTTON_SIZE.
 // state: calm | hover | pressed | focus | loading | disabled. `block` stretches to the parent width.
-// `copied`: for 1s after a copy the icon is check in accent-green and the label stays.
-function ButtonBox({ look, label, icon, state, square, block, size = 'regular', copied = false, style }) {
+// `copied`: for 1s after a copy the icon is check in accent-green and the label stays. `stop`: the run it started is
+// going (STOP_GLYPH above), in any state but loading and disabled.
+function ButtonBox({ look, label, icon, state, square, block, size = 'regular', copied = false, stop = false, style }) {
   const metrics = BUTTON_SIZE[size];
   return (
     <div
@@ -99,6 +120,11 @@ function ButtonBox({ look, label, icon, state, square, block, size = 'regular', 
     >
       {state === 'loading' && !copied ? (
         <Loader bars={square ? 3 : 4} />
+      ) : stop ? (
+        <span style={{ display: 'inline-grid' }}>
+          <ButtonFace icon={icon} label={label} labelStyle={metrics.label} hidden />
+          <ButtonFace icon="stop" glyph={STOP_GLYPH} label={label && STOP_LABEL} labelStyle={metrics.label} />
+        </span>
       ) : (
         <>
           {icon && <Icon name={copied ? 'check' : icon} size={16} color={copied ? COPIED.color : undefined} />}
@@ -116,9 +142,10 @@ function BtnPrimary({ label, icon, state = 'calm', block = false, size, style })
 
 const COPIED = { color: 'var(--accent-green-fg)' };
 
-// UI-kit F1 — btn-secondary. `copied` on a button with copy: the confirmation in place of a toast.
-function BtnSecondary({ label, icon, state = 'calm', block = false, size, copied = false, style }) {
-  return <ButtonBox look={SECONDARY_LOOK} label={label} icon={icon} state={state} block={block} size={size} copied={copied} style={style} />;
+// UI-kit F1 — btn-secondary. `copied` on a button with copy: the confirmation in place of a toast. `stop`: the run it
+// started is going and a press stops it; `label` and `icon` stay its resting face, whose width it holds.
+function BtnSecondary({ label, icon, state = 'calm', block = false, size, copied = false, stop = false, style }) {
+  return <ButtonBox look={SECONDARY_LOOK} label={label} icon={icon} state={state} block={block} size={size} copied={copied} stop={stop} style={style} />;
 }
 
 // UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the
@@ -173,8 +200,9 @@ const ICON_BTN_BOX = { ghost: 'var(--icon-btn)', dense: 'var(--icon-btn-dense)',
 // screen headers, the sheet's and the drawer's ← and ×), a row's actions, a toolbar's. `tonal` for the
 // one that floats over content or stands alone; `dense` inside a table row or a field.
 // state: calm | hover | pressed | focus | loading | disabled. `copied`: for 1s after a copy the icon is
-// check in accent-green, the confirmation in place of a toast.
-function IconBtn({ icon, state = 'calm', copied = false, tonal = false, dense = false, glyph = 16, style }) {
+// check in accent-green, the confirmation in place of a toast. `stop`: the run it started is going and a press stops
+// it — `stop` at STOP_GLYPH in the icon's place, in any state but loading and disabled.
+function IconBtn({ icon, state = 'calm', copied = false, stop = false, tonal = false, dense = false, glyph = 16, style }) {
   const box = ICON_BTN_BOX[tonal ? 'tonal' : dense ? 'dense' : 'ghost'];
   const look = tonal ? ICON_BTN_TONAL_LOOK : ICON_BTN_LOOK;
   return (
@@ -195,7 +223,7 @@ function IconBtn({ icon, state = 'calm', copied = false, tonal = false, dense = 
         ...style,
       }}
     >
-      {state === 'loading' && !copied ? <Loader bars={3} /> : <Icon name={copied ? 'check' : icon} size={glyph} />}
+      {state === 'loading' && !copied ? <Loader bars={3} /> : stop ? <Icon name="stop" size={STOP_GLYPH} /> : <Icon name={copied ? 'check' : icon} size={glyph} />}
     </div>
   );
 }

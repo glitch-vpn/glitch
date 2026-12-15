@@ -16,7 +16,7 @@ Status: approved 2026-12-01 B-0605
 ## Reduce motion, and what moves
 
 - Nothing in the button moves, in any state and in any mode: connecting is a yellow contour and the glyph, with no loader, no spin and no pulse. Under Reduce motion (K40) Play is the same (LM11); the only thing that changes is the wordmark in the header — it stands still.
-- On the page, only these move: the scroll under a finger, the pill's passage between tabs (F17), and the F1 loaders in Update, in Ping all and in a row's ping — they stay smooth inside the mode too, as K40 decided. The dots of «Collecting information» stand still in the mode (K9).
+- On the page, only these move: the scroll under a finger, the pill's passage between tabs (F17), and the F1 loaders in Update and in a row's ping (Ping all's own button is a still stop while it runs, K8) — they stay smooth inside the mode too, as K40 decided. The dots of «Collecting information» stand still in the mode (K9).
 
 ## The bottom bar
 

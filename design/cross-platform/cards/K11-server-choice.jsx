@@ -102,9 +102,9 @@ const SUMMARY_ACTION_GAP = 16;
 // K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar
 // and value · status and refill · F1 ghost icon-btns (Account, Support | refresh, ping) · the server count
 // at the left and «Updated at …» at the right. The icon-btns at the right are reset (refresh now; the
-// loader while the fetch runs) and pulse (measure ping). state: normal | unlimited | reached | refill |
-// payment | insecure.
-function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false }) {
+// loader while the fetch runs) and pulse (measure ping; while the run goes, `pinging`, F1's stop, which ends it: K8,
+// proposal #725). state: normal | unlimited | reached | refill | payment | insecure.
+function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false, pinging = false }) {
   const s = SUMMARY[state];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexShrink: 0 }}>
@@ -129,7 +129,7 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
         </div>
         <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
           <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
-          <IconBtn icon="pulse" />
+          <IconBtn icon="pulse" stop={pinging} />
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
@@ -142,12 +142,12 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
 
 // K11 — the head of My own servers and of Favourites, in the summary's place: they have no subscription, so only its
 // last facts stay — the server count in body-s muted-fg at the left and pulse (measure ping; Ping all for Favourites)
-// at the right, an F1 ghost icon-btn (32 on the phone, 28 in the drawer) on the line's centre.
-function ServerCountHead({ count = '5 servers' }) {
+// at the right, an F1 ghost icon-btn (32 on the phone, 28 in the drawer) on the line's centre; `pinging`, F1's stop.
+function ServerCountHead({ count = '5 servers', pinging = false }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 0, flexShrink: 0 }}>
       <span style={SUMMARY_TEXT('var(--muted-fg)')}>{count}</span>
-      <IconBtn icon="pulse" />
+      <IconBtn icon="pulse" stop={pinging} />
     </div>
   );
 }
@@ -163,13 +163,15 @@ const FAVOURITES = 'Favourites';
 // the starred servers. The Favourites list (`provider` 'Favourites') starts with its single-line Auto (K39), as a
 // provider's list does. A row unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
 // finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state;
-// `menuUp` opens that row's options above it.
-function ServerList({ provider = 'Example VPN', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
+// `menuUp` opens that row's options above it. `waiting`: Ping all runs (proposal #725) — the head's pulse is F1's stop,
+// and the rows it names, not measured yet, keep the loader in their ping slot; the order holds until the list is left.
+function ServerList({ provider = 'Example VPN', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, waiting = null, longPress = null }) {
   const favouriteList = provider === FAVOURITES;
   const own = (s) => mine || Boolean(s.own);
+  const pingAll = Boolean(waiting);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} /> : <SubscriptionSummary state={summary} />)}
+      {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} pinging={pingAll} /> : <SubscriptionSummary state={summary} pinging={pingAll} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
         <AutoRow ping={favouriteList ? Math.min(...servers.map((s) => s.ping ?? Infinity)) : undefined} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />
@@ -187,7 +189,7 @@ function ServerList({ provider = 'Example VPN', summary = 'refill', servers = SE
             home={home}
             desktop={desktop}
             favourite={home && (favouriteList ? !s.unmarked : favourites.includes(s.name))}
-            pinging={pinging === s.name}
+            pinging={pinging === s.name || (pingAll && waiting.includes(s.name))}
             longPress={longPress === s.name}
           />
         ))}
@@ -204,6 +206,7 @@ const SUMMARY_STATES = [
   ['payment required', 'payment'],
   ['insecure', 'insecure'],
   ['refreshing', 'normal', true],
+  ['Ping all runs', 'normal', false, true],
 ];
 
 XP.specs.K11 = () => (
@@ -213,7 +216,7 @@ XP.specs.K11 = () => (
         columns={[`subscription summary · ${DRAWER_BODY}`]}
         labelWidth={120}
         align="start"
-        rows={SUMMARY_STATES.map(([label, s, refreshing]) => specRow(label, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><SubscriptionSummary state={s} refreshing={refreshing} /></Stage>))}
+        rows={SUMMARY_STATES.map(([label, s, refreshing, pinging]) => specRow(label, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><SubscriptionSummary state={s} refreshing={refreshing} pinging={pinging} /></Stage>))}
       />
       <SpecGrid
         columns={[`server row · ${DRAWER_BODY}`]}

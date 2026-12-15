@@ -9,6 +9,33 @@ Status: approved 2026-12-07 B-0675
 - No reading — «n/a» in danger.
 - In the advanced table the number stands alone, with no «ms», aligned right in a column of 56.
 
+## Ping all runs · proposal, #725
+
+- Ping all of a subscription of thousands of servers takes a minute or two, and its results land as they come. While
+  it runs, the button that started it is F1's stop, and a press (OK on the TV, Play/Pause there too) ends the run.
+  One look on every shell: the phone's and the desktop's provider choice head (K10), the summary and the count head of
+  a server list (K11, SM10), the advanced table's toolbar and group heads (K5, K12), the tablet's head (TB7, K36,
+  LB1) and the TV's button beside Auto (TV15, TV83).
+- The stop is the same F1 button in its resting look and states (hover, pressed, focus): `stop` 12 in the icon's
+  16 slot. Where Ping all is in words (the tablet's head, LB1) the label is «Stop» and the button holds the width of
+  the wider of «Ping all» and «Stop» in the locale, so Update and ⋮ beside it do not move when the run starts or
+  ends. An icon button's tooltip and accessibility name is «Stop ping». No hint line, no count: the rows show the
+  progress.
+- The rows: each one not measured yet keeps the F1 loader in its ping slot until its own result lands, then shows
+  its number or n/a; the order holds as it does now (by ping at the list's opening; no re-sort under the finger or the
+  focus). A stopped run leaves the rows it did not reach as they were before it, their old number or none; the
+  measured ones keep their new number. Update cannot be stopped and keeps F1's loading.
+- On the TV the focus stays on the button through the start, the stop and a run that ends by itself (TV15); Back does
+  not stop the measurement.
+- Rejected: a loader that turns into the stop under the pointer and in focus — a finger has no hover, so on the
+  phone and the tablet the stop would be a hidden press, and on the TV the focus stays on the button, so its loader
+  would never show; a stop inside a progress ring — 24 across in a 28–32 button, the loudest thing in a head of quiet
+  ghost actions, off the icon scale, and its last part creeps through the dead servers' timeouts and reads as stuck;
+  the loader beside the stop in one button — two glyphs do not fit a 28 icon button; `stop` at 16 — a filled square
+  outweighs the line glyphs beside it (pulse, reset, ⋮); a label «Stop ping» on the tablet — longer than «Ping all»
+  in most locales and it would widen the button; the app's other running jobs say «Stop» (Diagnostics, Start
+  recording).
+
 ## Protocol
 
 - code-s, «vless xhttp»: the protocol in its own colour, one space, the transport in muted-fg, no mark between them. A transport
