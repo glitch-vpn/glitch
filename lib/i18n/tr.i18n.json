@@ -43,6 +43,7 @@
     "invalidOptions": "Motor bağlantı seçeneklerini reddetti",
     "invalidConfig": "Sunucu yapılandırması motor için geçersiz",
     "coreConflict": "Başka bir VPN çekirdeği zaten çalışıyor",
+    "adapterHeld": "Yüklü Glitch'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore'u durdurun",
     "tunnelNotPrepared": "Tünel hazırlanmadı",
     "other": "Bağlantı başlatılamadı"
   },
