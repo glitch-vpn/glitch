@@ -595,9 +595,11 @@ class HomeController extends _$HomeController {
         Err(:final failure) => Err(failure),
       };
     } finally {
-      state = state.copyWith(
-        refreshing: {...state.refreshing}..remove(providerId),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          refreshing: {...state.refreshing}..remove(providerId),
+        );
+      }
     }
   }
 
