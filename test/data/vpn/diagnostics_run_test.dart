@@ -456,6 +456,26 @@ void main() {
     });
   });
 
+  test('stopping during the ping cancels that ping', () {
+    fakeAsync((async) {
+      final harness = _Harness(servers: 1);
+      harness.vpn.pingGate = Completer<void>();
+      harness.start();
+      _settle(async);
+      expect(harness.vpn.pingedLinks, hasLength(1));
+      expect(harness.vpn.pingSubscriptionCancelled, isFalse);
+
+      var stopped = false;
+      harness.run.stop().then((_) => stopped = true);
+      _settle(async);
+
+      expect(stopped, isTrue);
+      expect(harness.vpn.pingSubscriptionCancelled, isTrue);
+      harness.vpn.pingGate!.complete();
+      _settle(async);
+    });
+  });
+
   test('stop in the middle of a check ends the run and tidies up', () {
     fakeAsync((async) {
       final harness = _Harness();
