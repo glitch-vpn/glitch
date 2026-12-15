@@ -29,6 +29,8 @@ class GlitchButton extends StatefulWidget {
     required this.onPressed,
     this.label,
     this.icon,
+    this.iconChild,
+    this.reserveLabel,
     this.semanticLabel,
     this.size = GlitchButtonSize.regular,
     this.block = false,
@@ -82,6 +84,9 @@ class GlitchButton extends StatefulWidget {
     required String label,
     required VoidCallback? onPressed,
     IconData? icon,
+    Widget? iconChild,
+    String? reserveLabel,
+    String? semanticLabel,
     GlitchButtonSize size = GlitchButtonSize.regular,
     bool block = false,
     bool loading = false,
@@ -95,6 +100,9 @@ class GlitchButton extends StatefulWidget {
          type: GlitchButtonType.secondary,
          label: label,
          icon: icon,
+         iconChild: iconChild,
+         reserveLabel: reserveLabel,
+         semanticLabel: semanticLabel,
          onPressed: onPressed,
          size: size,
          block: block,
@@ -165,6 +173,7 @@ class GlitchButton extends StatefulWidget {
     required IconData icon,
     required String semanticLabel,
     required VoidCallback? onPressed,
+    Widget? iconChild,
     bool tonal = false,
     bool dense = false,
     bool danger = false,
@@ -179,6 +188,7 @@ class GlitchButton extends StatefulWidget {
   }) : this._(
          type: GlitchButtonType.iconButton,
          icon: icon,
+         iconChild: iconChild,
          semanticLabel: semanticLabel,
          onPressed: onPressed,
          tonal: tonal,
@@ -291,6 +301,13 @@ class GlitchButton extends StatefulWidget {
   final GlitchButtonType type;
   final String? label;
   final IconData? icon;
+
+  /// Drawn in the icon's slot in place of [icon]. The stop gauge uses it.
+  final Widget? iconChild;
+
+  /// Laid out with [label] and not shown, so the button keeps the wider
+  /// face's width. Ping all holds «Stop» this way.
+  final String? reserveLabel;
 
   /// What a screen reader says for an icon-only button, which has no label.
   final String? semanticLabel;
@@ -406,7 +423,9 @@ class _GlitchButtonState extends State<GlitchButton> {
                 : _ButtonBody(
                   type: widget.type,
                   label: widget.label,
+                  reserveLabel: widget.reserveLabel,
                   icon: widget.icon,
+                  iconChild: widget.iconChild,
                   tonal: widget.tonal,
                   picked: widget.picked,
                   dense: widget.dense,
@@ -441,6 +460,7 @@ class _GlitchButtonState extends State<GlitchButton> {
     final button = Semantics(
       button: true,
       label: widget.semanticLabel,
+      excludeSemantics: widget.semanticLabel != null,
       enabled: widget.onPressed != null,
       child:
           state == GlitchButtonState.disabled
@@ -504,7 +524,9 @@ class _ButtonBody extends StatelessWidget {
   const _ButtonBody({
     required this.type,
     required this.label,
+    required this.reserveLabel,
     required this.icon,
+    required this.iconChild,
     required this.tonal,
     required this.picked,
     required this.dense,
@@ -518,7 +540,9 @@ class _ButtonBody extends StatelessWidget {
 
   final GlitchButtonType type;
   final String? label;
+  final String? reserveLabel;
   final IconData? icon;
+  final Widget? iconChild;
   final bool tonal;
   final bool picked;
   final bool dense;
@@ -639,7 +663,24 @@ class _ButtonBody extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       spacing: metrics.spacingXs,
                       children: [
-                        if (glyph != null)
+                        if (iconChild != null)
+                          SizedBox.square(
+                            dimension:
+                                (type == GlitchButtonType.iconButton
+                                    ? glyphSize
+                                    : GlitchButton.iconSize) *
+                                scale,
+                            child: IconTheme(
+                              data: IconThemeData(
+                                color:
+                                    copied
+                                        ? colors.accentGreenFg
+                                        : contentColor,
+                              ),
+                              child: iconChild!,
+                            ),
+                          )
+                        else if (glyph != null)
                           GlyphSlot(
                             icon: glyph,
                             size:
@@ -650,13 +691,7 @@ class _ButtonBody extends StatelessWidget {
                           ),
                         if (label case final label?)
                           Flexible(
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                              style: labelStyle.copyWith(color: contentColor),
-                            ),
+                            child: _heldLabel(label, labelStyle, contentColor),
                           ),
                       ],
                     ),
@@ -665,6 +700,35 @@ class _ButtonBody extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// [label] over an unshown [reserveLabel], so the slot is the wider of the
+  /// two and the other face does not move the neighbours when it appears.
+  Widget _heldLabel(String label, TextStyle style, Color color) {
+    final shown = Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: style.copyWith(color: color),
+    );
+    final reserve = reserveLabel;
+    if (reserve == null) return shown;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        ExcludeSemantics(
+          child: Visibility(
+            visible: false,
+            maintainSize: true,
+            maintainState: true,
+            maintainAnimation: true,
+            child: Text(reserve, maxLines: 1, softWrap: false, style: style),
+          ),
+        ),
+        shown,
+      ],
     );
   }
 }
