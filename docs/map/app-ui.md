@@ -316,8 +316,8 @@ components and the containers, and this file does not repeat them.
 - **The shelf's tiles are groups** (`serverGroupsProvider`): Auto across every provider, then Favourites, then the
   providers by last use; a tile's id is its `GroupKey` (Auto's is `'auto'`). Only data-derived names can run on
   focus. The shelf's Auto can wrap its scope caption to a second line. One list serves any group: a pinned
-  Auto under the head when it has more than one server, chosen by `selectGroupAuto(key)`, the left-out line under
-  it where the group's pool is narrowed, and the rows by ping, each picking with `pickedFromOf(key)`. A group
+  Auto under the head when it has more than one server, chosen by `selectGroupAuto(key)`, and the rows by ping,
+  each picking with `pickedFromOf(key)`. A group
   whose pool spans providers (`poolsAcrossProviders`) is one flat list with no countries column and names each
   row's owner (`namesOwnerOnRows`). The Auto control and its refresh and ping actions share a line (TV81–TV83).
   Each action takes focus independently on the right. A group with no subscription offers ping alone.
@@ -1002,22 +1002,20 @@ components and the containers, and this file does not repeat them.
   built has no focus node, so the sliver takes Tab, Shift+Tab and the arrows itself and scrolls to the row
   through `GlitchLazyRowReveal`, the first row and the last included. Shift+Tab lands on a row's last stop,
   an arrow on the row, and a text field keeps the arrows. Every such list takes its keys from the sliver:
-  none keeps a copy. A key ends the move before it, a wrap onto the first or last row scrolls it in, and rows
-  that only display (`itemFocusable`: the left-out servers inside the table's list) are passed over whole.
+  none keeps a copy. A key ends the move before it, and a wrap onto the first or last row scrolls it in.
   A row that holds the focus is kept built (`AutomaticKeepAliveClientMixin`) while it scrolls out of the cache, so a drag
   of the list does not drop the focus back to the control before it.
   Given `itemExtent` or `itemExtentAt` the list lays out only the rows in view when it jumps, finds a
   row at an offset by search over the offsets it holds (`SliverPrefixExtentList`), not by adding up the extents
   before it, reports its exact end from the first layout, and scrolls straight to the start of a row it
   reveals (`GlitchLazyRowReveal`'s `offsetOf`); without extents it steps from the nearest row built.
-  A key from a stop before or after the list enters it when the rows built are all display-only: the list places
+  A key from a stop before or after the list enters it when the rows between them are not built: the list places
   itself between the two stops by their scroll offsets in its own scroll, by their traversal orders, or by where
   the scroll view stands on screen. Left and Right end a move under way as Down and Tab do. The table's body
   still wraps `GlitchRevealKeyboardFocus`, so a stop that is already built and sits above the viewport is
   brought into view, and its `wrapsBeforeRows` is off so Shift+Tab from the search leaves toward the page's
-  order. The tablet's and the desktop's provider list (`CountryServerList.keysReachEveryRow`) is such a list too,
-  so Tab from a left-out line reaches the servers past a long section; the television's takes its D-pad from the
-  page and is not.
+  order. The tablet's and the desktop's provider list (`CountryServerList.keysReachEveryRow`) is such a list too;
+  the television's takes its D-pad from the page and is not.
 - Tab finishes a group before it leaves it. Flutter orders a screen's controls by position alone, so
   beside each other two columns interleave. Every card, section, table, list and row that holds
   controls is a `GlitchFocusGroup` (`glitch_focus_group.dart`); `GlitchSection`, `GlitchSettingsGroup`,
@@ -1250,22 +1248,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   K10's search, K11's servers and K42's search build their rows through the panel's
   slivers, only those in view; Tab and the arrows scroll a row that is not built into
   view before it takes the focus.
-  Under the Auto row, while it is the selection, `LeftOutLine` (`left_out_line.dart`) counts the servers
-  the pool's engine cannot carry, collapsed until tapped and then naming them; the advanced table draws it
-  under its Auto line (`LeftOutPlacement.table`). The set is `autoLeftOutProvider`
-  (`application/auto_left_out.dart`), the connect's own `narrowToEngine` taken before a connect from the
-  stored servers, the engine mode and the build's engines; nothing is drawn when it is empty. A group whose
-  pool spans providers (Favourites) has the same line under its Auto on every shell, from
-  `groupAutoLeftOutProvider(key)`, which is empty unless that group's Auto is the choice; a provider's own
-  pool is not narrowed, so it leaves nothing out. Opened, the servers are rows of the list that holds the line,
-  never a viewport of their own: `LeftOutSliver`, which the tablet's, the desktop's and the television's provider
-  list take as `CountryServerList.leading` (the advanced table has them as its own lines, which hold no stop), so
-  one scroll carries the line, its servers and the list under them. The television reads the rows by paging, with
-  the line held at the top of the scroll (`LeftOutSliver.pinnedRoom`, the ring's room above and below it, the rows fading in under it) so its ring stays on screen and whole: ↓ and ↑ on the
-  line move the list a page while the section has more that way, then go on to the stop beyond it. The list's
-  offsets add what the section takes, which `CountryServerList` reports as `onLeadingExtent` at every layout; a
-  section that closes under the D-pad returns the list to the line. `CountryServerList` keys its own slivers,
-  so a `leading` one that goes does not hand the countries' state to a neighbour.
+  `CountryServerList` keys its slivers, so a leading one that comes or goes does not hand the countries' state
+  to a neighbour.
   A ping is measured by the pulse: K11's summary for a subscription, `ServerListHead` (the count and the
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
@@ -1274,12 +1258,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `ServerChoiceBody(group: GroupKey)` serves a provider's group and Favourites alike, reading
   `serverGroupsProvider` (`data/repositories/server_group.dart`); what differs is the group's kind, never
   a second body. A kind without a subscription draws `ServerListHead` (the count and the pulse, «Ping all»
-  for Favourites) in the summary's place, `namesOwnerOnRows` puts each member's provider in the protocol
-  line's place, and `poolsAcrossProviders` gives the Auto row its left-out line
-  (`groupAutoLeftOutProvider`, the connect's own narrowing taken for that group). Every group has an Auto
+  for Favourites) in the summary's place, and `namesOwnerOnRows` puts each member's provider in the protocol
+  line's place. Every group has an Auto
   row chosen by `HomeController.selectGroupAuto(key)`; Ping all is `measureGroupPings` (a provider's run
   stays keyed by its provider, a group of several providers' servers is one run over its links). K10's
-  `FavouritesChoiceRow` stands after Auto and its left-out line, only in Home's choice; with none it reads
+  `FavouritesChoiceRow` stands after Auto, only in Home's choice; with none it reads
   «No favourites» and takes no press. The choice remembers where it was made (`SelectedServer.pickedFrom`):
   a row is marked by `HomeState.choiceIsIn(group)` and a server row by `choosesServerIn(group, id)`, so a
   server picked from Favourites marks the Favourites row and its row in that list, and not its provider's;

@@ -955,7 +955,7 @@ representable. The read asserts (§3.5): a line outside a table is a wiring bug,
 defaults.
 
 Where it lives: `TableColumnLayout.resolve` and `TableColumnLayoutScope` in `core/ui/table_column_layout.dart`,
-mounted by `ResizableTable` and read by `GlitchTableHead`, `_TableLine` and `_LeftOutServer`'s table branch.
+mounted by `ResizableTable` and read by `GlitchTableHead` and `_TableLine`.
 
 ### 3.15 A value being dragged lives in state until the store echoes it
 
@@ -1032,7 +1032,7 @@ overlay does is in `docs/map/app-ui.md`; its field is a `TvTypingField`, which s
 takes the arrows and OK out of the app's D-pad order.
 
 Where it lives: `RemoteControls` in `core/ui/remote_controls.dart`, `TvRemoteControls` in
-`core/ui/tv_remote_controls.dart`, taken by `LeftOutLine`, `AddConfigStepperBody` and the diagnostics
+`core/ui/tv_remote_controls.dart`, taken by `AddConfigStepperBody` and the diagnostics
 steps; `FakeRemoteControls` in `test/support/` stands in for it in tests.
 
 
