@@ -21,6 +21,10 @@ dart run tool/fake_provider/main.dart --port 18580
 adb -s <serial> reverse tcp:18580 tcp:18580
 ```
 
+The provider does not serve an arbitrary file as a subscription. To serve a list of links as a subscription body,
+run `python -I -m http.server <port> --bind 127.0.0.1` from a folder holding only that file and reach it through
+`adb reverse`; delete the folder after, since such a list holds live credentials.
+
 Every request is logged on stdout in one line. Open `http://127.0.0.1:18580/` for a live index.
 
 ## Walking automatic refresh

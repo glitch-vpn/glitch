@@ -66,9 +66,15 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
 - For a [fake-provider refresh walk](../../../docs/qa/fake-provider.md), add
   `--dart-define=GLITCH_REFRESH_MINUTES=2` to the `flutter build apk` line above or to `flutter run`
   on Windows.
-- Android TV: a Marionette tap on the TV's side rail does nothing (seen on the stick, 2026-11-24). Drive
-  the TV with D-pad keys, `adb shell input keyevent`, and read it through Marionette's listing and
-  screenshots.
+- Android TV: a Marionette tap, by text or by coordinates, does nothing on the stick (2026-11-24, 2026-12-15).
+  Drive the TV with D-pad keys, `adb shell input keyevent`, about 5 s apart (some are still lost), and read it
+  through Marionette's listing and screenshots.
+- A walk with thousands of servers runs on a profile build, not a debug one: a debug build keeps every emitted
+  Riverpod state through the DevTools hook (`RiverpodDevtool.instance.frames`), so a 4 000-server list grows the
+  heap by about 1 GB per ping run and the 1 GB TV stick's low-memory killer ends the app. In a profile build
+  Marionette's screenshots fail (`LateInitializationError`) while its taps work: take screenshots with
+  `adb exec-out screencap`.
+- A hot restart of the Windows debug app leaves a black window: restart the app whole.
 - The CLI is `dart pub global activate marionette_cli`, once; `--uri ws://127.0.0.1:<port>/<token>=/ws`.
 
 ## PowerShell 5.1
@@ -129,6 +135,8 @@ before the first connection is only in the `flutter run` output.
 
 ## Traps on the phone
 
+- `press-back-button` on the phone's Home sends the app to the background, which recreates the activity and
+  resets the chosen group.
 - `scroll-to` and `swipe` do not move the phone's Settings list: `adb shell input swipe 540 1800 540
   400` does.
 - A multi-line field (a check address, a rule) set with `enter-text` falls out of step with Gboard: its
