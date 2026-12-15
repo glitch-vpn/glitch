@@ -204,6 +204,43 @@ void main() {
       });
     });
 
+    test('reads every app label in one listing', () async {
+      answerAndroidListing(const [
+        AndroidAppInfo(packageName: 'com.android.chrome', appName: 'Chrome'),
+        AndroidAppInfo(
+          packageName: 'org.telegram.messenger',
+          appName: 'Telegram',
+        ),
+      ]);
+
+      expect(await source().labels(), {
+        'com.android.chrome': 'Chrome',
+        'org.telegram.messenger': 'Telegram',
+      });
+      verify(
+        () => core.appsListing(
+          any(),
+          query: any(named: 'query'),
+          launchableOnly: false,
+          limit: null,
+        ),
+      ).called(1);
+      verifyNever(() => core.appsLabel(any()));
+    });
+
+    test('answers no labels when the listing throws', () async {
+      when(
+        () => core.appsListing(
+          any(),
+          query: any(named: 'query'),
+          launchableOnly: any(named: 'launchableOnly'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenThrow(Exception('died'));
+
+      expect(await source().labels(), isEmpty);
+    });
+
     test('reports a failed read as a core error', () async {
       when(
         () => core.appsInstalled(any()),
@@ -340,6 +377,18 @@ void main() {
       when(() => core.appIcons(any())).thenThrow(Exception('no icons'));
 
       expect(await source().icons(const [r'C:\chrome.exe']), isEmpty);
+    });
+
+    test('has no app labels', () async {
+      expect(await source().labels(), isEmpty);
+      verifyNever(
+        () => core.appsListing(
+          any(),
+          query: any(named: 'query'),
+          launchableOnly: any(named: 'launchableOnly'),
+          limit: any(named: 'limit'),
+        ),
+      );
     });
   });
 

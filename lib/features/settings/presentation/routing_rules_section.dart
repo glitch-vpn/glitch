@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -527,14 +528,15 @@ class _RuleRows extends ConsumerStatefulWidget {
 
 class _RuleRowsState extends ConsumerState<_RuleRows> {
   final _heightCache = RuleRowHeightCache();
-  double? _cachedWidth;
-  TextScaler? _cachedTextScaler;
-  double? _cachedScale;
-  Widget? _cachedSliver;
+
+  /// Kept while the rules, their labels, the width, the scales, whether the
+  /// checkbox shows, the reasons and the route names are unchanged, so a
+  /// rebuild that changes none of them measures nothing.
+  _RuleExtentInputs? _extentInputs;
+  List<double>? _extents;
 
   @override
   Widget build(BuildContext context) {
-    _cachedSliver = null;
     final tokens = context.tokens;
 
     if (widget.group.rules.isEmpty) {
@@ -555,53 +557,73 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
         context.shellMode.isDesktopScope
             ? tokens.metrics.spacing2xs
             : tokens.metrics.listGap;
+    final hasAppRule = widget.rules.any(
+      (view) => view.rule.kind == RuleKind.app,
+    );
+    final labels =
+        hasAppRule
+            ? (ref.watch(installedAppLabelsProvider).value ??
+                const <String, String>{})
+            : const <String, String>{};
     final hasRouted = widget.rules.any(
       (view) => view.rule.outcome == RuleOutcome.route && view.target != null,
     );
-    final providers =
+    final names =
         hasRouted
-            ? (ref.watch(configGroupsProvider).value ??
-                const <ProviderWithServers>[])
-            : const <ProviderWithServers>[];
+            ? ref.watch(
+              configGroupsProvider.select(
+                (state) => _RoutedTargetNames(state.value ?? const []),
+              ),
+            )
+            : _RoutedTargetNames.empty;
     final textScaler = MediaQuery.textScalerOf(context);
     final scale = tokens.metrics.scale;
+    final locale = Localizations.localeOf(context);
+    final textDirection = Directionality.of(context);
 
     return SliverLayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.crossAxisExtent;
-        if (_cachedSliver != null && _cachedWidth == width) {
-          return _cachedSliver!;
-        }
-        if (_cachedWidth != width ||
-            _cachedTextScaler != textScaler ||
-            _cachedScale != scale) {
+        final inputs = _RuleExtentInputs(
+          rules: widget.rules,
+          labels: labels,
+          width: width,
+          textScaler: textScaler,
+          scale: scale,
+          showCheckboxes: widget.showCheckboxes,
+          support: widget.support,
+          engines: widget.engines,
+          names: names,
+          locale: locale,
+          textDirection: textDirection,
+        );
+        if (_extents == null || _extentInputs != inputs) {
           _heightCache.clear();
-          _cachedWidth = width;
-          _cachedTextScaler = textScaler;
-          _cachedScale = scale;
+          _extents = [
+            for (final view in widget.rules)
+              RuleRow.measureHeight(
+                context: context,
+                view: view,
+                support:
+                    widget.support[view.rule.id] ?? RuleSupportState.supported,
+                engine: widget.engines[view.rule.id],
+                showCheckbox: widget.showCheckboxes,
+                availableWidth: width,
+                appLabel:
+                    view.rule.kind == RuleKind.app
+                        ? labels[view.rule.value]
+                        : null,
+                providers: names.providers,
+                cache: _heightCache,
+              ),
+          ];
+          _extentInputs = inputs;
         }
-        final sliver = GlitchLazySliver(
+        final extents = _extents!;
+        return GlitchLazySliver(
           itemCount: widget.rules.length,
           gap: gap,
-          itemExtentAt: (index) {
-            final view = widget.rules[index];
-            final appLabel =
-                view.rule.kind == RuleKind.app
-                    ? ref.read(installedAppLabelProvider(view.rule.value)).value
-                    : null;
-            return RuleRow.measureHeight(
-              context: context,
-              view: view,
-              support:
-                  widget.support[view.rule.id] ?? RuleSupportState.supported,
-              engine: widget.engines[view.rule.id],
-              showCheckbox: widget.showCheckboxes,
-              availableWidth: width,
-              appLabel: appLabel,
-              providers: providers,
-              cache: _heightCache,
-            );
-          },
+          itemExtentAt: (index) => extents[index],
           itemKey: (index) => ValueKey(widget.rules[index].rule.id),
           itemBuilder: (context, index) {
             final view = widget.rules[index];
@@ -610,6 +632,10 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
               support:
                   widget.support[view.rule.id] ?? RuleSupportState.supported,
               engine: widget.engines[view.rule.id],
+              appLabel:
+                  view.rule.kind == RuleKind.app
+                      ? labels[view.rule.value]
+                      : null,
               checked: widget.selected.contains(view.rule.id),
               showCheckbox: widget.showCheckboxes,
               onToggle: () => widget.onToggle(view.rule.id),
@@ -623,8 +649,6 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
             );
           },
         );
-        _cachedSliver = sliver;
-        return sliver;
       },
     );
   }
@@ -643,8 +667,125 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
   }
 }
 
-/// Caches [TextPainter] measurements for [RuleRow.measureHeight] so scrolling
-/// measures each distinct value once per width and text scale.
+/// What a row's height reads from the stored groups: the provider's name and
+/// each server's name, address and flag. A ping writes none of these, so a
+/// ping batch does not measure the list again.
+final class _RoutedTargetNames {
+  _RoutedTargetNames(this.providers) : _fingerprint = _of(providers);
+
+  _RoutedTargetNames._empty() : providers = const [], _fingerprint = '';
+
+  static final empty = _RoutedTargetNames._empty();
+
+  final List<ProviderWithServers> providers;
+  final String _fingerprint;
+
+  static void _field(StringBuffer buffer, Object? value) {
+    final text = value?.toString() ?? '';
+    buffer
+      ..write(text.length)
+      ..write(':')
+      ..write(text)
+      ..write(';');
+  }
+
+  static String _of(List<ProviderWithServers> providers) {
+    final buffer = StringBuffer();
+    for (final group in providers) {
+      final provider = group.provider;
+      _field(buffer, provider.id);
+      _field(buffer, provider.kind.index);
+      _field(buffer, provider.name);
+      for (final server in group.servers) {
+        _field(buffer, server.id);
+        _field(buffer, server.countryCode);
+        _field(buffer, server.name);
+        _field(buffer, server.host);
+        _field(buffer, server.port);
+      }
+      buffer.write('|');
+    }
+    return buffer.toString();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _RoutedTargetNames && other._fingerprint == _fingerprint;
+
+  @override
+  int get hashCode => _fingerprint.hashCode;
+}
+
+/// The inputs of [RuleRow.measureHeight] for one group. Compared by value so a
+/// rebuild that changes none of them keeps the extents it already has.
+final class _RuleExtentInputs {
+  _RuleExtentInputs({
+    required this.rules,
+    required this.labels,
+    required this.width,
+    required this.textScaler,
+    required this.scale,
+    required this.showCheckboxes,
+    required this.support,
+    required this.engines,
+    required this.names,
+    required this.locale,
+    required this.textDirection,
+  });
+
+  final List<RoutingRuleView> rules;
+  final Map<String, String> labels;
+  final double width;
+  final TextScaler textScaler;
+  final double scale;
+  final bool showCheckboxes;
+  final Map<int, RuleSupportState> support;
+  final Map<int, VpnEngine> engines;
+  final _RoutedTargetNames names;
+  final Locale locale;
+  final TextDirection textDirection;
+
+  static const _rules = ListEquality<RoutingRuleView>();
+  static const _labels = MapEquality<String, String>();
+  static const _support = MapEquality<int, RuleSupportState>();
+  static const _engines = MapEquality<int, VpnEngine>();
+
+  @override
+  bool operator ==(Object other) =>
+      other is _RuleExtentInputs &&
+      width == other.width &&
+      scale == other.scale &&
+      showCheckboxes == other.showCheckboxes &&
+      locale == other.locale &&
+      textDirection == other.textDirection &&
+      textScaler == other.textScaler &&
+      names == other.names &&
+      _rules.equals(rules, other.rules) &&
+      _labels.equals(labels, other.labels) &&
+      _support.equals(support, other.support) &&
+      _engines.equals(engines, other.engines);
+
+  @override
+  int get hashCode => Object.hash(
+    width,
+    scale,
+    showCheckboxes,
+    locale,
+    textDirection,
+    textScaler,
+    names,
+    _rules.hash(rules),
+    _labels.hash(labels),
+    _support.hash(support),
+    _engines.hash(engines),
+  );
+}
+
+/// Sizes [RuleRow.measureHeight] has already laid out.
+///
+/// The rules list forces each row to the height [RuleRow.measureHeight]
+/// returned, so a change to [RuleRow] that [RuleRow.measureHeight] does not
+/// copy overflows the row. `rule_row_height_test` holds the two together.
 class RuleRowHeightCache {
   final _sizes = <(String, double, TextScaler, TextStyle, int?), Size>{};
 
@@ -690,8 +831,14 @@ class RuleRow extends ConsumerWidget {
     required this.onTap,
     required this.onDelete,
     required this.onEdit,
+    this.appLabel,
     super.key,
   });
+
+  /// The installed name of an app rule, from the list's one label read. Null
+  /// shows the package: the lookup has not answered, or the app is not
+  /// installed.
+  final String? appLabel;
 
   static const kindColumn = 72.0;
   static const _desktopLineOffset = 4.0;
@@ -701,9 +848,6 @@ class RuleRow extends ConsumerWidget {
   static const _desktopOutcomeMaxWidth = 200.0;
   static const _touchOutcomeMaxWidth = 128.0;
   static const _checkboxReasonIndent = 24.0;
-
-  /// Matches `CountryFlag.row`'s height (12).
-  static const _flagRowHeight = 12.0;
 
   /// Measures the height [RuleRow] lays out to inside [availableWidth], using
   /// the same text styles, column widths, paddings and left-out reason line.
@@ -791,7 +935,7 @@ class RuleRow extends ConsumerWidget {
           scale;
       final parts = targetParts(t, providers, routed);
       final partRowHeight = math.max(
-        _flagRowHeight * scale,
+        CountryFlag.rowHeight * scale,
         measureText(' ', codeStyle, double.infinity, maxLines: 1).height,
       );
       if (routed.kind != RuleTargetKind.chain) {
@@ -942,10 +1086,7 @@ class RuleRow extends ConsumerWidget {
     final rule = view.rule;
     final scale = tokens.metrics.scale;
     final shownValue =
-        rule.kind == RuleKind.app
-            ? (ref.watch(installedAppLabelProvider(rule.value)).value ??
-                rule.value)
-            : rule.value;
+        rule.kind == RuleKind.app ? (appLabel ?? rule.value) : rule.value;
     final targetGone = _isTargetMissing(view, support);
     final dimmed =
         support != RuleSupportState.supported &&

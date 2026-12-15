@@ -34,7 +34,7 @@ class _DeviceWithHiddenApps extends InstalledAppsSource {
   _DeviceWithHiddenApps()
     : super(core: _FakeCore(), platform: RoutingPlatform.android);
 
-  static const labels = {
+  static const known = {
     'com.android.chrome': 'Chrome',
     'com.example.late': 'Late Arrival',
   };
@@ -46,12 +46,12 @@ class _DeviceWithHiddenApps extends InstalledAppsSource {
   }) async => const Ok([]);
 
   @override
-  Future<String?> label(String package) async => labels[package];
+  Future<String?> label(String package) async => known[package];
 
   @override
   Future<Map<String, Uint8List>> icons(List<String> keys) async => {
     for (final key in keys)
-      if (labels.containsKey(key)) key: _artwork,
+      if (known.containsKey(key)) key: _artwork,
   };
 }
 

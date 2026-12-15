@@ -234,6 +234,56 @@ final class InstalledAppLabelFamily extends $Family
   String toString() => r'installedAppLabelProvider';
 }
 
+/// Every installed app's label, one listing, kept so a rules list measures a
+/// row and draws it from the same name. Empty where the platform lists no apps.
+
+@ProviderFor(installedAppLabels)
+final installedAppLabelsProvider = InstalledAppLabelsProvider._();
+
+/// Every installed app's label, one listing, kept so a rules list measures a
+/// row and draws it from the same name. Empty where the platform lists no apps.
+
+final class InstalledAppLabelsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, String>>,
+          Map<String, String>,
+          FutureOr<Map<String, String>>
+        >
+    with
+        $FutureModifier<Map<String, String>>,
+        $FutureProvider<Map<String, String>> {
+  /// Every installed app's label, one listing, kept so a rules list measures a
+  /// row and draws it from the same name. Empty where the platform lists no apps.
+  InstalledAppLabelsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'installedAppLabelsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$installedAppLabelsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, String>> create(Ref ref) {
+    return installedAppLabels(ref);
+  }
+}
+
+String _$installedAppLabelsHash() =>
+    r'1c09b2702ddd32e91b9b7cafcd17d44ce277d8cd';
+
 /// One app's artwork by its package, for an `app` rule's mark; null where the
 /// source has none, so the mark stays its plain disc. One call per package,
 /// cached by the provider family, rather than a listing of the device.

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -261,6 +263,7 @@ void main() {
                                   view: entry.view,
                                   support: entry.support,
                                   engine: entry.engine,
+                                  appLabel: entry.appLabel,
                                   checked: false,
                                   showCheckbox: showCheckbox,
                                   onToggle: () {},
@@ -283,15 +286,9 @@ void main() {
               configGroupsProvider.overrideWith(
                 (ref) => Stream.value(providers),
               ),
-              installedAppLabelProvider(
-                _longAppPackage,
-              ).overrideWith((ref) => _longAppLabel),
               installedAppIconProvider(
                 _longAppPackage,
               ).overrideWith((ref) async => null),
-              installedAppLabelProvider(
-                _shortAppPackage,
-              ).overrideWith((ref) => _shortAppLabel),
               installedAppIconProvider(
                 _shortAppPackage,
               ).overrideWith((ref) async => null),
@@ -317,4 +314,153 @@ void main() {
       }
     }
   }
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+    testWidgets(
+      'an app rule on $mode stays as tall as its label when the label arrives late',
+      (tester) async {
+        final arrived = Completer<Map<String, String>>();
+        final errors = <FlutterErrorDetails>[];
+        final previous = FlutterError.onError;
+        FlutterError.onError = errors.add;
+        addTearDown(() => FlutterError.onError = previous);
+
+        await pumpScreen(
+          tester,
+          framed(advancedRoutingPage()),
+          mode: mode,
+          overrides: [
+            ...advancedRoutingOverrides(
+              repository: recordingRuleRepository(),
+              state: _lateLabelState(),
+            ),
+            installedAppLabelsProvider.overrideWith((ref) => arrived.future),
+            installedAppIconProvider(
+              _lateLongPackage,
+            ).overrideWith((ref) async => null),
+            installedAppIconProvider(
+              _lateShortPackage,
+            ).overrideWith((ref) async => null),
+          ],
+          settle: false,
+          tickersEnabled: true,
+        );
+        await pumpFrames(tester, frames: 8);
+        FlutterError.onError = previous;
+
+        _expectExtentMatchesLabel(tester, 1, null);
+        _expectExtentMatchesLabel(tester, 2, null);
+
+        FlutterError.onError = errors.add;
+        arrived.complete({
+          _lateLongPackage: _lateShortLabel,
+          _lateShortPackage: _lateLongLabel,
+        });
+        await pumpFrames(tester, frames: 8);
+        FlutterError.onError = previous;
+
+        expect(find.text(_lateShortLabel), findsOneWidget);
+        expect(find.text(_lateLongLabel), findsOneWidget);
+        _expectExtentMatchesLabel(
+          tester,
+          1,
+          _lateShortLabel,
+          requireDifference: mode == ShellMode.mobile,
+        );
+        _expectExtentMatchesLabel(
+          tester,
+          2,
+          _lateLongLabel,
+          requireDifference: mode == ShellMode.mobile,
+        );
+        expect(
+          errors.where(
+            (details) => details.exceptionAsString().contains('overflowed'),
+          ),
+          isEmpty,
+        );
+      },
+    );
+  }
+}
+
+const _lateLongPackage =
+    'com.google.android.apps.maps.navigation.offline.tiles';
+const _lateShortLabel = 'Maps';
+const _lateShortPackage = 'a.b';
+const _lateLongLabel =
+    'Example Bank Business Payments and Cards International Edition Plus';
+
+RoutingState _lateLabelState() => RoutingState(
+  groups: [
+    routingGroup(
+      id: 1,
+      position: 0,
+      isDefault: true,
+      rules: [
+        ruleView(
+          1,
+          RuleKind.app,
+          _lateLongPackage,
+          RuleOutcome.direct,
+          groupId: 1,
+        ),
+        ruleView(
+          2,
+          RuleKind.app,
+          _lateShortPackage,
+          RuleOutcome.direct,
+          groupId: 1,
+        ),
+        ruleView(
+          3,
+          RuleKind.domain,
+          'example.com',
+          RuleOutcome.direct,
+          groupId: 1,
+        ),
+      ],
+    ),
+  ],
+);
+
+/// The sliver forces the row to the height it measured. [label] is the name
+/// the row is showing: null while the lookup is still pending.
+void _expectExtentMatchesLabel(
+  WidgetTester tester,
+  int id,
+  String? label, {
+  bool requireDifference = false,
+}) {
+  final finder = find.byWidgetPredicate(
+    (widget) => widget is RuleRow && widget.view.rule.id == id,
+  );
+  final row = tester.widget<RuleRow>(finder);
+  expect(row.appLabel, label, reason: 'rule $id');
+  final size = tester.getSize(finder);
+  final forLabel = RuleRow.measureHeight(
+    context: tester.element(finder),
+    view: row.view,
+    support: row.support,
+    engine: row.engine,
+    showCheckbox: row.showCheckbox,
+    availableWidth: size.width,
+    appLabel: label,
+  );
+  if (label != null && requireDifference) {
+    final forPackage = RuleRow.measureHeight(
+      context: tester.element(finder),
+      view: row.view,
+      support: row.support,
+      engine: row.engine,
+      showCheckbox: row.showCheckbox,
+      availableWidth: size.width,
+    );
+    expect(
+      forLabel,
+      isNot(closeTo(forPackage, 0.01)),
+      reason: 'rule $id label and package need different heights',
+    );
+  }
+  expect(size.height, closeTo(forLabel, 0.01), reason: 'rule $id');
 }
