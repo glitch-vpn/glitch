@@ -262,6 +262,8 @@ class VpnService {
   final RoutingPlatform _platform;
   final InstalledAppsSource _installedAppsSource;
   Set<VpnEngine>? _available;
+  late final Future<Result<void, ConnectFailure>> _initialization =
+      _initialize();
   VpnEngine? _sessionEngineChoice;
   bool _unavailable = false;
   bool _initialized = false;
@@ -439,6 +441,7 @@ class VpnService {
   LogLevelChoice get logLevel => _logLevel;
 
   Future<void> setLogLevel(LogLevelChoice level) async {
+    if (await initialize() case Err()) return;
     _logLevel = level;
     await _setLogsVerbosity(level.verbosity);
   }
@@ -485,15 +488,16 @@ class VpnService {
   /// The answer is a value rather than a throw because a library that will not
   /// load fails here before anything is watching, where a raised error reaches
   /// nobody who can report it.
-  Future<Result<void, ConnectFailure>> initialize() async {
+  Future<Result<void, ConnectFailure>> initialize() => _initialization;
+
+  Future<Result<void, ConnectFailure>> _initialize() async {
     try {
       await _initializeCore();
     } catch (_) {
       _unavailable = true;
       return const Err(CoreUnavailable());
     }
-    _unavailable = false;
-    if (!_initialized) await _silenceCore();
+    await _silenceCore();
     _initialized = true;
     return const Ok(null);
   }
@@ -548,6 +552,7 @@ class VpnService {
   Future<Set<VpnEngine>> availableEngines() async {
     final known = _available;
     if (known != null) return known;
+    if (await initialize() case Err()) return const {};
 
     final engines = await _readLinkedEngines();
     if (engines.isEmpty) return engines;
@@ -601,6 +606,11 @@ class VpnService {
       return null;
     }
 
+    final initialization = await initialize();
+    if (abandoned() case final failure?) return failure;
+    if (initialization case final Err<void, ConnectFailure> failure) {
+      return failure;
+    }
     final available = await availableEngines();
     if (abandoned() case final failure?) return failure;
     final protocols = servers.map((s) => s.protocol).toSet();
