@@ -641,8 +641,8 @@ class ServerChoiceRow extends StatefulWidget {
   /// ping button's where [onPing] puts one on the row.
   final bool pinging;
 
-  /// A run over the server's provider is open and this server has no number
-  /// yet: the loader holds the ping's slot.
+  /// The server is still waiting in an open ping of its group: the loader
+  /// holds the ping's slot until that result is stored.
   final bool pendingPing;
 
   /// The tunnel runs through this server: a green dot and «Connected» take the
