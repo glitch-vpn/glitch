@@ -42,6 +42,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
@@ -1224,6 +1225,85 @@ void main() {
 
     await pass(const Duration(milliseconds: 800));
     expect(held.batches, hasLength(1));
+  });
+
+  test('«Check ping» queued behind a run that then measures its server is '
+      'not measured twice', () async {
+    final groups = await subscriptionGroups(2);
+    final secondGroup = (await groups.other
+            .read(configRepositoryProvider)
+            .loadProviders())
+        .firstWhere(
+          (group) => ProviderGroupKey(group.provider.id) == groups.keys[1],
+        );
+    final server = secondGroup.servers.single;
+    final first = groups.home.measureGroupPings(groups.keys[0]);
+    await pumpEventQueue();
+
+    final check = groups.home.measureServerPing(server);
+    await pumpEventQueue();
+    expect(groups.other.read(homeControllerProvider).pingingServers, {
+      server.id,
+    });
+
+    final second = groups.home.measureGroupPings(groups.keys[1]);
+    await pumpEventQueue();
+    final state = groups.other.read(homeControllerProvider);
+    expect(state.pingingServers, isEmpty);
+    expect(state.serverAwaitsPing(null, server.id), isTrue);
+
+    vpn.endPingRun();
+    await Future.wait([first, second, check]);
+    expect(vpn.pingedLinks, hasLength(2));
+  });
+
+  test('a «Check ping» that waited out a run does not dial while the Windows '
+      'kill switch holds', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final killSwitch = FakeWindowsKillSwitch(
+      const WindowsKillSwitchState(on: false, reported: true),
+    );
+    vpn.holdPingRun = false;
+    final other = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        windowsKillSwitchProvider.overrideWith(() => killSwitch),
+      ],
+    );
+    final home = other.read(homeControllerProvider.notifier);
+    await home.addConfigs(
+      'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+    );
+    await pumpEventQueue();
+    final key = ProviderGroupKey(
+      (await other.read(configRepositoryProvider).loadProviders())
+          .single
+          .provider
+          .id,
+    );
+    vpn.pingedLinks.clear();
+    vpn.holdPingRun = true;
+    final group = home.measureGroupPings(key);
+    await pumpEventQueue();
+    await home.addConfigs('vless://uuid@c.example.com:443#C');
+    await pumpEventQueue();
+    final added = (await other.read(configRepositoryProvider).loadProviders())
+        .single
+        .servers
+        .firstWhere((server) => server.rawLink.contains('c.example.com'));
+    final check = home.measureServerPing(added);
+    await pumpEventQueue();
+    expect(other.read(homeControllerProvider).pingingServers, {added.id});
+
+    killSwitch.setOn(true);
+    vpn.endPingRun();
+    await group;
+
+    expect(failureOf(await check), isA<KillSwitchHolding>());
+    expect(vpn.pingedLinks, hasLength(1));
+    expect(other.read(homeControllerProvider).pingingServers, isEmpty);
   });
 
   test(
