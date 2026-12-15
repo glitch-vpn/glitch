@@ -2853,6 +2853,13 @@
         "light": "test/golden/goldens/home_select_server_mobile_light.png"
       }
     },
+    "SM10": {
+      "status": "built test/golden/goldens/ping_all_running_sm10_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/ping_all_running_sm10_dark.png",
+        "light": "test/golden/goldens/ping_all_running_sm10_light.png"
+      }
+    },
     "SM14": {
       "status": "built test/golden/goldens/server_favourites_list_mobile_dark.png",
       "images": {
@@ -3588,6 +3595,13 @@
         "light": "test/golden/goldens/tablet_home_tb6_light.png"
       }
     },
+    "TB7": {
+      "status": "built test/golden/goldens/ping_all_running_tb7_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/ping_all_running_tb7_dark.png",
+        "light": "test/golden/goldens/ping_all_running_tb7_light.png"
+      }
+    },
     "TB9": {
       "status": "built test/golden/goldens/tablet_home_tb9_dark.png",
       "images": {
@@ -3859,6 +3873,13 @@
       "images": {
         "dark": "test/golden/goldens/app_update_tv_tv147_dark.png",
         "light": "test/golden/goldens/app_update_tv_tv147_neutral.png"
+      }
+    },
+    "TV15": {
+      "status": "built test/golden/goldens/ping_all_running_tv15_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/ping_all_running_tv15_dark.png",
+        "light": "test/golden/goldens/ping_all_running_tv15_neutral.png"
       }
     },
     "TV152": {
