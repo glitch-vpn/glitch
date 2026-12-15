@@ -28,7 +28,6 @@ class GlitchLazySliver extends StatefulWidget {
     this.itemExtent,
     this.itemExtentAt,
     this.itemKey,
-    this.itemFocusable,
     this.wrapsBeforeRows = true,
     super.key,
   }) : assert(
@@ -51,11 +50,6 @@ class GlitchLazySliver extends StatefulWidget {
   /// The key of the row at [index], when the row carries one. A reorder finds
   /// the row by it, so the row's state stays with its item.
   final LocalKey? Function(int index)? itemKey;
-
-  /// Whether the row at [index] can hold a focus stop. A block of rows that
-  /// only display is passed over whole, built or not, since a move needs a row
-  /// it can land on.
-  final bool Function(int index)? itemFocusable;
 
   /// Shift+Tab on the first stop of the scope wraps to the last row. Off when
   /// that stop belongs to an order that continues outside the list.
@@ -156,7 +150,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     }
     if (tab && _readingStaysInList(focus, forward: forward)) return false;
 
-    final target = _focusableFrom(index + (forward ? 1 : -1), forward ? 1 : -1);
+    final target = _rowAt(index + (forward ? 1 : -1));
     if (target == null) return false;
     _goTo(
       target,
@@ -169,10 +163,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   }
 
   /// A key on a stop before or after the rows. Traversal that would land on
-  /// a built row and skip the rows that are not built is taken here instead,
-  /// and so is traversal that would step over rows none of which is built, a
-  /// block of rows that only display having filled the cache. A next stop that
-  /// is another control, with no rows between it and this one, is traversal's.
+  /// a built row and skip the rows that are not built is taken here instead.
+  /// A next stop that is another control, with no rows between it and this
+  /// one, is traversal's.
   bool _fromOutside(
     FocusNode focus, {
     required bool forward,
@@ -228,10 +221,10 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     return forward ? place < ordered.length - 1 : place > 0;
   }
 
-  /// The row a move onto the list from [forward] lands on: its first that can
-  /// focus going forward, its last going back.
+  /// The row a move onto the list from [forward] lands on: its first going
+  /// forward, its last going back.
   int? _nearestFocusable({required bool forward}) =>
-      forward ? _focusableFrom(0, 1) : _focusableFrom(widget.itemCount - 1, -1);
+      forward ? _rowAt(0) : _rowAt(widget.itemCount - 1);
 
   bool _enter(FocusNode origin, {required bool forward}) {
     final wanted = _nearestFocusable(forward: forward);
@@ -248,8 +241,8 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
   /// Whether the rows lie between [focus] and [other], the next stop in the
   /// direction of the key or null past the end of the order, judging by where
-  /// the stops stand: no row of a block that only displays has a focus node to
-  /// place the list in the order.
+  /// the stops stand: a row that is not built has no focus node to place the
+  /// list in the order.
   bool _rowsBetween(
     FocusNode focus,
     FocusNode? other, {
@@ -361,7 +354,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final key = _keysTaken;
     var cursor = index;
     for (var hop = 0; hop < _emptyRowsSkipped; hop++) {
-      final focusable = _focusableFrom(cursor, step);
+      final focusable = _rowAt(cursor);
       if (!mounted || focusable == null) return;
       cursor = focusable;
       if (!_moveContinues(origin)) return;
@@ -420,14 +413,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     }
   }
 
-  /// The first row from [index], going by [step], that can hold a focus stop.
-  int? _focusableFrom(int index, int step) {
-    final focusable = widget.itemFocusable;
-    for (var row = index; row >= 0 && row < widget.itemCount; row += step) {
-      if (focusable == null || focusable(row)) return row;
-    }
-    return null;
-  }
+  /// The row at [index], when the list has one there.
+  int? _rowAt(int index) =>
+      index < 0 || index >= widget.itemCount ? null : index;
 
   /// The header's close control and these rows share the drawer's group, and
   /// not always one focus scope.

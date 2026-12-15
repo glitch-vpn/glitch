@@ -29,7 +29,6 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/auto_left_out.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import '../application/send_to_tv_flow.dart' show SendChoice;
@@ -40,7 +39,6 @@ import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/server_row_actions.dart';
 import 'edit_config_panel.dart';
 import 'every_provider_actions.dart';
-import 'left_out_line.dart';
 import 'held_server_order.dart';
 import 'server_actions.dart';
 import 'send_to_tv_from_options.dart';
@@ -363,10 +361,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final favourites = groupIn(loaded, GroupKey.favourites)!;
     final servers = allServers(loaded);
 
-    final leftOut = ref.watch(autoLeftOutProvider).servers;
     final showAuto = servers.length > 1;
-    final showLeftOut =
-        showAuto && home.selectedAllProviders && leftOut.isNotEmpty;
     return SliverMainAxisGroup(
       slivers: [
         if (showAuto)
@@ -383,11 +378,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                     (controller) => controller.selectAllProviders(),
                   ),
             ),
-          ),
-        if (showLeftOut)
-          SliverPadding(
-            padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
-            sliver: LeftOutSliver(servers: leftOut),
           ),
         SliverPadding(
           padding: EdgeInsets.only(top: showAuto ? tokens.metrics.listGap : 0),
@@ -607,10 +597,6 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     final ranked = rankedMembers(group.key, members, _query);
     final autoSelected = home.selectedGroupAuto == group.key;
     final showAuto = !searching && group.servers.length > 1;
-    final autoLeftOut =
-        showAuto && autoSelected
-            ? ref.watch(groupAutoLeftOutProvider(group.key)).servers
-            : const <SavedServer>[];
     final head =
         !group.kind.hasSubscription
             ? ServerListHead(
@@ -681,11 +667,6 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                         ),
                   ),
                 ),
-                if (autoLeftOut.isNotEmpty)
-                  SliverPadding(
-                    padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
-                    sliver: LeftOutSliver(servers: autoLeftOut),
-                  ),
               ],
               SliverPadding(
                 padding: EdgeInsets.only(

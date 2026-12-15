@@ -15,7 +15,6 @@ import 'package:glitch/data/sources/config_blob.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
-import 'package:glitch/features/home/application/auto_left_out.dart';
 import 'package:glitch/features/settings/application/rule_support.dart';
 import 'package:glitch/features/settings/application/server_group_choices.dart';
 
@@ -177,17 +176,11 @@ void main() {
       await refresh(parsed.servers);
       var rowEmissions = 0;
       var verdictEmissions = 0;
-      var leftOutEmissions = 0;
       var supportEmissions = 0;
       var previewEmissions = 0;
       var groupChoiceEmissions = 0;
       container.listen(configGroupsProvider, (_, _) => rowEmissions++);
       container.listen(linkVerdictsProvider, (_, _) => verdictEmissions++);
-      container.listen(
-        leftOutServerIdsProvider(selection),
-        (_, _) => leftOutEmissions++,
-      );
-      container.listen(autoLeftOutProvider, (_, _) {});
       container.listen(ruleSupportProvider, (_, _) => supportEmissions++);
       container.listen(
         whatAppliesPlanProvider(selection),
@@ -219,7 +212,6 @@ void main() {
       final before = (
         rowEmissions,
         verdictEmissions,
-        leftOutEmissions,
         supportEmissions,
         previewEmissions,
         vpn.checks,
@@ -227,7 +219,6 @@ void main() {
       );
       final joinsBefore = writes.joins;
       final checks = container.read(storedLinkChecksProvider);
-      final leftOut = container.read(leftOutServerIdsProvider(selection));
       final link = servers.first.rawLink;
       final cache = container.read(storedLinkCacheProvider);
       final firstParse = cache.parse(link);
@@ -246,7 +237,6 @@ void main() {
       final after = (
         rowEmissions,
         verdictEmissions,
-        leftOutEmissions,
         supportEmissions,
         previewEmissions,
         vpn.checks,
@@ -256,17 +246,14 @@ void main() {
       expect(after, (
         before.$1 + 2,
         before.$2,
-        before.$3,
+        before.$3 + 1,
         before.$4 + 1,
-        before.$5 + 1,
+        before.$5,
         before.$6,
-        before.$7,
       ));
       expect(writeJoins, 2);
       expect(groupChoiceEmissions, choicesBefore);
       expect(container.read(storedLinkChecksProvider), same(checks));
-      expect(container.read(leftOutServerIdsProvider(selection)), leftOut);
-      expect(container.read(autoLeftOutProvider).servers.first.lastPingMs, 25);
       expect(cache.parse(link), same(firstParse));
 
       writes.updatedServerIds.clear();
@@ -281,7 +268,7 @@ void main() {
         ),
       );
       await settle();
-      expect(vpn.stored, before.$7 + 1);
+      expect(vpn.stored, before.$6 + 1);
       expect(
         vpn.recordRedactor.text('dial fallback.example.net').value,
         isNot(contains('fallback.example.net')),

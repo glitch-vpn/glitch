@@ -5,7 +5,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 import '../../../core/l10n/country_names.dart';
 import '../../../core/layout/tv_layout.dart';
@@ -212,7 +211,6 @@ class _HeadDelegate extends SliverPersistentHeaderDelegate {
 class CountryServerList extends StatelessWidget {
   // The slivers are keyed, so a [leading] sliver that comes or goes does not
   // hand the countries' state to its neighbour.
-  static const _leadingExtentKey = ValueKey('leadingExtent');
   static const _countriesKey = ValueKey('countries');
 
   const CountryServerList({
@@ -225,7 +223,6 @@ class CountryServerList extends StatelessWidget {
     this.leading = const [],
     this.trailing = const [],
     this.physics,
-    this.onLeadingExtent,
     this.keysReachEveryRow = false,
     super.key,
   });
@@ -258,12 +255,6 @@ class CountryServerList extends StatelessWidget {
   /// there, as in every long list of servers ([GlitchLazySliver]). The
   /// television's list takes its D-pad from the page and leaves this off.
   final bool keysReachEveryRow;
-
-  /// Told how far the scroll runs before the heads begin, which is what
-  /// [leading] takes, at every layout: a page that scrolls by
-  /// [CountryListLayout]'s offsets adds it. Called while the list is laid out,
-  /// so it records the number and starts nothing.
-  final ValueChanged<double>? onLeadingExtent;
 
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
 
@@ -301,8 +292,6 @@ class CountryServerList extends StatelessWidget {
       physics: physics,
       slivers: [
         ...leading,
-        if (onLeadingExtent case final report?)
-          _LeadingExtentSliver(key: _leadingExtentKey, onExtent: report),
         SliverPadding(
           key: _countriesKey,
           padding: EdgeInsets.fromLTRB(
@@ -340,33 +329,5 @@ class CountryServerList extends StatelessWidget {
         ...trailing,
       ],
     );
-  }
-}
-
-class _LeadingExtentSliver extends LeafRenderObjectWidget {
-  const _LeadingExtentSliver({required this.onExtent, super.key});
-
-  final ValueChanged<double> onExtent;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderLeadingExtent(onExtent);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderLeadingExtent renderObject,
-  ) => renderObject.onExtent = onExtent;
-}
-
-class _RenderLeadingExtent extends RenderSliver {
-  _RenderLeadingExtent(this.onExtent);
-
-  ValueChanged<double> onExtent;
-
-  @override
-  void performLayout() {
-    geometry = SliverGeometry.zero;
-    onExtent(constraints.precedingScrollExtent);
   }
 }

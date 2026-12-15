@@ -12,9 +12,7 @@ import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/auto_left_out.dart';
 import 'country_server_list.dart';
-import 'left_out_line.dart';
 import 'pool_pane.dart';
 import 'provider_servers.dart';
 import 'shelf_tiles.dart';
@@ -61,10 +59,7 @@ class ProviderListArea extends ConsumerWidget {
         child: CustomScrollView(
           controller: handlers.listScroll,
           physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            LeftOutSliver(servers: ref.watch(autoLeftOutProvider).servers),
-            SliverToBoxAdapter(child: room),
-          ],
+          slivers: [SliverToBoxAdapter(child: room)],
         ),
       );
     }
@@ -123,8 +118,6 @@ class ProviderListArea extends ConsumerWidget {
         ],
       );
     }
-    final leftOut = ref.watch(groupAutoLeftOutProvider(group.key)).servers;
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: TabletLayout.of(context).columnGap,
@@ -151,13 +144,6 @@ class ProviderListArea extends ConsumerWidget {
                 room: 0,
                 physics: const AlwaysScrollableScrollPhysics(),
                 keysReachEveryRow: true,
-                leading: [
-                  if (leftOut.isNotEmpty)
-                    SliverPadding(
-                      padding: EdgeInsets.only(bottom: tokens.metrics.listGap),
-                      sliver: LeftOutSliver(servers: leftOut),
-                    ),
-                ],
                 trailing: [SliverToBoxAdapter(child: room)],
               ),
             ),
