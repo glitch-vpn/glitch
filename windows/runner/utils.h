@@ -13,6 +13,7 @@ void CreateAndAttachConsole();
 std::string Utf8FromUtf16(const wchar_t* utf16_string);
 
 std::wstring ExecutablePath();
+std::wstring ExtendedLengthPath(const std::wstring& path);
 const std::wstring& PortableDataDirectory();
 std::wstring ShortExecutablePath(const std::wstring& executable);
 bool SameExecutablePath(const std::wstring& first, const std::wstring& second);

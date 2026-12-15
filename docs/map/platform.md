@@ -298,7 +298,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   A dead process is a separate case: the service's pipe-close handler must stop the session owned
   by that pipe.
 - Launch at sign-in is off by default. Its value is the current user's Windows Run entry: the
-  executable path and `--tray`. Windows limits the entire command to 260 characters, so a path
+  executable path and `--tray`. Each portable copy uses an entry named from its executable path.
+  Windows limits the entire command to 260 characters, so a path
   that does not fit is shortened if the filesystem supplies a short name. The runner loads Flutter
   data relative to the executable, independent of Explorer's working directory. A sign-in launch
   does not open a window or connect; any elevation is deferred to an explicit connection. An

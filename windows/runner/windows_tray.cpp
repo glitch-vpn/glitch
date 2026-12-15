@@ -7,7 +7,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <cstring>
+#include <cwchar>
 #include <filesystem>
 #include <string_view>
 
@@ -87,7 +89,8 @@ bool WriteSetting(const wchar_t* key, const wchar_t* name, DWORD type,
 }
 
 std::filesystem::path PortableTraySettingsFile() {
-  return std::filesystem::path(PortableDataDirectory()) / L"tray.ini";
+  const auto file = std::filesystem::path(PortableDataDirectory()) / L"tray.ini";
+  return ExtendedLengthPath(file.wstring());
 }
 
 bool ReadTrayFlag(const wchar_t* name, bool fallback) {
@@ -133,13 +136,31 @@ std::wstring SignInCommand() {
   return command.size() <= kRunCommandLimit ? command : std::wstring{};
 }
 
+std::wstring SignInValueName() {
+  if (PortableDataDirectory().empty()) return kRunValue;
+
+  auto executable = ExecutablePath();
+  CharLowerBuffW(executable.data(), static_cast<DWORD>(executable.size()));
+  // FNV-1a over the path's UTF-16 code units keeps the name stable across builds.
+  std::uint64_t hash = 14695981039346656037ULL;
+  for (const wchar_t character : executable) {
+    hash ^= static_cast<std::uint64_t>(character);
+    hash *= 1099511628211ULL;
+  }
+  wchar_t suffix[17];
+  swprintf_s(suffix, ARRAYSIZE(suffix), L"%016llx",
+             static_cast<unsigned long long>(hash));
+  return L"Glitch Portable " + std::wstring(suffix);
+}
+
 bool LaunchAtSignIn() {
   const auto executable = ExecutablePath();
   if (executable.empty()) return false;
   wchar_t command[kRunCommandLimit + 1] = {};
   DWORD size = sizeof(command);
-  if (RegGetValueW(HKEY_CURRENT_USER, kRunKey, kRunValue, RRF_RT_REG_SZ,
-                   nullptr, command, &size) != ERROR_SUCCESS || !*command) {
+  if (RegGetValueW(HKEY_CURRENT_USER, kRunKey, SignInValueName().c_str(),
+                   RRF_RT_REG_SZ, nullptr, command, &size) != ERROR_SUCCESS ||
+      !*command) {
     return false;
   }
   int count = 0;
@@ -283,7 +304,7 @@ void WindowsTray::HandleCall(
       const auto command = SignInCommand();
       written = !*enabled || !command.empty();
       if (written) {
-        written = WriteSetting(kRunKey, kRunValue, REG_SZ,
+        written = WriteSetting(kRunKey, SignInValueName().c_str(), REG_SZ,
                                *enabled ? command.c_str() : nullptr,
                                static_cast<DWORD>((command.size() + 1) *
                                                   sizeof(wchar_t)));
