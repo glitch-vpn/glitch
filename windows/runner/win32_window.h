@@ -9,6 +9,7 @@
 
 // A build finds its own window without opening the process that owns it.
 const std::wstring& GlitchWindowClassName();
+HWND FindRunningGlitchWindow();
 
 // The name a user reads. Also appName in lib/i18n, clientName in
 // lib/core/client_name.dart, app_name in

@@ -220,12 +220,16 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 
 ### Windows
 
-- **The `vpn_service` channel tells an installed service from a portable copy.** The runner
+- **A portable copy has a file named `portable` beside `glitch.exe`.** Dart and the runner read
+  the marker at startup. The copy keeps its data in `userdata` beside the executable and uses
+  its in-process core even when the machine's service is running. Minimize to tray on close and
+  the first-close notice live in `userdata\tray.ini`. Launch at sign-in uses the copy's own path.
+- **The `vpn_service` channel reports the service available to this copy.** The runner
   (`windows/runner/flutter_window.cpp`) answers `presence` on `io.github.glitchvpn/vpn_service` from the service
-  manager: `absent` when `GlitchVpnCore` is not installed, `stopped` when it is installed and not running
+  manager: `absent` for a portable copy or when `GlitchVpnCore` is not installed, `stopped` when it is installed and not running
   (and when the manager cannot be asked), `running` while it is running or starting. Dart is
   `lib/data/vpn/windows_service_presence.dart`. A test has no runner, so the channel is missing and the
-  service reads as absent.
+  service reads as absent. The same channel answers `portable` from the runner's marker check.
 - **The `device` channel serves the system's animation setting.** The runner (`windows/runner/flutter_window.cpp`)
   answers `systemAnimationsDisabled` from `SPI_GETCLIENTAREAANIMATION` and, on each `WM_SETTINGCHANGE`,
   pushes `systemAnimationsDisabledChanged` when the value differs from the last one. Flutter's embedder does not
@@ -272,7 +276,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   because the app installs for everyone. A window's class starts with `GlitchVpnDesktopWindow`
   and includes the executable's file identity. A second instance can find it without opening the
   first process, which may be elevated. A debug build and an installed copy have different file
-  identities and do not forward to each other. The single-instance mutex is
+  identities. A second launch restores the running copy's window and forwards links only to
+  a window with the same executable identity. The single-instance mutex is
   `Local\GlitchDesktopInstance`, per session: a `Global\` name could be taken first by another
   user and stop the app from starting.
 - The Windows tray is native (`windows/runner/windows_tray.cpp`): Windows draws the menu and the

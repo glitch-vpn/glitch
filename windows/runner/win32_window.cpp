@@ -4,13 +4,17 @@
 #include <flutter_windows.h>
 #include <shobjidl.h>
 
+#include <string_view>
+
 #include "resource.h"
 #include "utils.h"
 
 namespace {
 
+constexpr wchar_t kGlitchWindowClassPrefix[] = L"GlitchVpnDesktopWindow.";
+
 std::wstring WindowClassForExecutable() {
-  const std::wstring prefix = L"GlitchVpnDesktopWindow.";
+  const std::wstring prefix = kGlitchWindowClassPrefix;
   const std::wstring executable = ExecutablePath();
   const HANDLE file = CreateFileW(
       executable.c_str(), FILE_READ_ATTRIBUTES,
@@ -109,6 +113,23 @@ void RestoreWindowFromTray(HWND hwnd) {
 const std::wstring& GlitchWindowClassName() {
   static const std::wstring name = WindowClassForExecutable();
   return name;
+}
+
+HWND FindRunningGlitchWindow() {
+  HWND found = nullptr;
+  ::EnumWindows(
+      [](HWND window, LPARAM result) -> BOOL {
+        wchar_t name[256];
+        const int length = ::GetClassNameW(window, name, ARRAYSIZE(name));
+        const std::wstring_view class_name(name, static_cast<size_t>(length));
+        if (class_name.find(kGlitchWindowClassPrefix) != 0) {
+          return TRUE;
+        }
+        *reinterpret_cast<HWND*>(result) = window;
+        return FALSE;
+      },
+      reinterpret_cast<LPARAM>(&found));
+  return found;
 }
 
 // Manages the Win32Window's window class registration.
