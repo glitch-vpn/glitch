@@ -39,7 +39,8 @@ class PingAllButton extends ConsumerWidget {
   /// An icon button leaves this false.
   final bool labelled;
 
-  /// The resting tooltip and, on an icon button, its accessibility name.
+  /// The resting word on a labelled button, else the icon button's tooltip and
+  /// accessibility name.
   final String restingName;
 
   final VoidCallback? onPressed;
@@ -95,6 +96,8 @@ class PingAllButton extends ConsumerWidget {
               focusNode: focusNode,
               onPressed: onPressed,
             );
-    return Tooltip(message: name, child: button);
+    return labelled && !running
+        ? button
+        : Tooltip(message: name, child: button);
   }
 }
