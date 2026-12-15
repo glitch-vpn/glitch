@@ -227,12 +227,16 @@ class VpnService {
     CoreVersionsReader? readCoreVersions,
     RoutingPlatform? platform,
     InstalledAppsSource? installedAppsSource,
+    bool useWindowsService = true,
     Future<void> Function()? initializeCore,
     Future<void> Function(int level)? setLogsVerbosity,
     Future<void> Function(int lines)? setLogRingLength,
     Future<void> Function(bool on)? setConnectionInspector,
   }) : _core = core ?? GlitchVpnCore.instance,
-       _initializeCore = initializeCore ?? GlitchVpnCore.initialize,
+       _initializeCore =
+           initializeCore ??
+           (() =>
+               GlitchVpnCore.initialize(useWindowsService: useWindowsService)),
        _setLogsVerbosity = setLogsVerbosity ?? GlitchVpnCore.setLogsVerbosity,
        _setLogRingLength =
            setLogRingLength ??
@@ -854,7 +858,7 @@ class VpnService {
           links,
           engine: engine,
           probeUrl: probeUrl,
-        ),
+        ).toList(),
       );
     } on PlatformException catch (error) {
       if (error.code != 'PING_FAILED') rethrow;

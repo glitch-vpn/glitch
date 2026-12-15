@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../app_folders.dart';
 import '../data_providers.dart';
 import '../live_session.dart';
 import 'traffic_block.dart';
@@ -130,6 +131,11 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
 
   @override
   WindowsKillSwitchState build() {
+    if (ref.watch(portableDataDirectoryProvider) != null) {
+      return const WindowsKillSwitchState(
+        service: WindowsServicePresence.absent,
+      );
+    }
     final vpn = ref.watch(vpnServiceProvider);
     final subscription = vpn.onTrafficBlockChanged.listen(_applyReport);
     ref.onDispose(subscription.cancel);
@@ -163,6 +169,7 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   /// during a read wins, because that report already showed the service
   /// running.
   Future<void> refreshServicePresence() {
+    if (ref.read(portableDataDirectoryProvider) != null) return Future.value();
     final running = _presenceRead;
     if (running != null) {
       _presenceReadAgain = true;

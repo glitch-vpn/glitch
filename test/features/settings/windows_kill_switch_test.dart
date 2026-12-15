@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +19,7 @@ import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/core/ui/glitch_step_bars.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
+import 'package:glitch/data/app_folders.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/live_session.dart';
@@ -617,7 +619,7 @@ void main() {
       expect(stateOf(box).on, isFalse);
     });
 
-    test('a portable copy has no row', () async {
+    test('a copy without the service has no row', () async {
       final box = container(
         presence: FakeWindowsServicePresence(WindowsServicePresence.absent),
       );
@@ -636,11 +638,16 @@ void main() {
       required WindowsServicePresence presence,
       WindowsServicePresenceSource? source,
       bool simple = true,
+      bool portable = false,
     }) => pumpScreen(
       tester,
       WindowsKillSwitchRow(simple: simple),
       mode: ShellMode.desktopSimple,
       overrides: [
+        if (portable)
+          portableDataDirectoryProvider.overrideWithValue(
+            Directory('userdata'),
+          ),
         windowsServicePresenceProvider.overrideWithValue(
           source ?? FakeWindowsServicePresence(presence),
         ),
@@ -866,12 +873,32 @@ void main() {
       });
     });
 
-    testWidgets('a portable copy draws no row', (tester) async {
+    testWidgets('a copy without the service draws no row', (tester) async {
       await pumpRow(tester, presence: WindowsServicePresence.absent);
       await pumpFrames(tester);
 
       expect(find.text(_labels.settings.killSwitch.title), findsNothing);
       expect(find.byType(GlitchToggle), findsNothing);
+    });
+
+    testWidgets('a portable copy hides the row with a service running', (
+      tester,
+    ) async {
+      await onWindows(tester, () async {
+        final source = _MutablePresence(WindowsServicePresence.running);
+        VpnTrafficBlockChannel.instance.emit(_event(on: true));
+        await pumpRow(
+          tester,
+          presence: source.value,
+          source: source,
+          portable: true,
+        );
+        await pumpFrames(tester);
+
+        expect(find.text(_labels.settings.killSwitch.title), findsNothing);
+        expect(find.byType(GlitchToggle), findsNothing);
+        expect(source.reads, 0);
+      });
     });
   });
 
