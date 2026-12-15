@@ -70,8 +70,10 @@ AppDatabase appDatabase(Ref ref) {
 }
 
 @Riverpod(keepAlive: true)
-VpnService vpnService(Ref ref) =>
-    VpnService(installedAppsSource: ref.watch(installedAppsSourceProvider));
+VpnService vpnService(Ref ref) => VpnService(
+  installedAppsSource: ref.watch(installedAppsSourceProvider),
+  useWindowsService: ref.watch(portableDataDirectoryProvider) == null,
+);
 
 /// Tells [VpnService] every stored server and the hosts its subscriptions are
 /// fetched from, so what a refusal or a shared record hides does not depend on

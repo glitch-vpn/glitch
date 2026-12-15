@@ -8,14 +8,13 @@
 #include <winsvc.h>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "utils.h"
 
 namespace {
 
-// `absent` is a portable copy: the service is not installed, so the kill switch
-// has nothing to hold it and nothing to undo it. `stopped` is installed and
-// not running. `running` includes a start still pending, which can already
-// answer the app.
+// `running` includes a start still pending, which can already answer the app.
 std::string VpnServicePresence() {
+  if (!PortableDataDirectory().empty()) return "absent";
   const SC_HANDLE scm = ::OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (scm == nullptr) {
     return "stopped";
@@ -129,11 +128,14 @@ bool FlutterWindow::OnCreate() {
       [](const flutter::MethodCall<flutter::EncodableValue>& call,
          std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
              result) {
-        if (call.method_name() != "presence") {
+        if (call.method_name() == "portable") {
+          result->Success(
+              flutter::EncodableValue(!PortableDataDirectory().empty()));
+        } else if (call.method_name() == "presence") {
+          result->Success(flutter::EncodableValue(VpnServicePresence()));
+        } else {
           result->NotImplemented();
-          return;
         }
-        result->Success(flutter::EncodableValue(VpnServicePresence()));
       });
   // An unelevated second instance can only restore this window and send a
   // link. Neither message takes a tray action.

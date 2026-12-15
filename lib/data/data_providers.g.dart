@@ -89,7 +89,7 @@ final class VpnServiceProvider
   }
 }
 
-String _$vpnServiceHash() => r'ad4f61c8f84b5fa13e76b3feb44ad05954d47ac3';
+String _$vpnServiceHash() => r'7c58137f87a695e067c9ee8a7198082e637110b9';
 
 /// Tells [VpnService] every stored server and the hosts its subscriptions are
 /// fetched from, so what a refusal or a shared record hides does not depend on
