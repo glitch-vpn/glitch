@@ -113,8 +113,8 @@ Every card and frame can carry one status, which says whether it binds the code 
 
 | Status | Written | Means |
 |---|---|---|
-| `proposal B-0477` | `proposal`, then the card that asks for the review, if one does | Drawn for the person to look at; no code is built from it |
-| `approved 2026-11-25 B-0577` | `approved`, the person's date, the card that records the answer | The person approved it; the code is held to it |
+| `proposal #735` | `proposal`, then the card that asks for the review, if one does: its issue (`#735`) or its older backlog id (`B-0477`) | Drawn for the person to look at; no code is built from it |
+| `approved 2026-11-25 B-0577` | `approved`, the person's date, the card that records the answer, `#N` or `B-NNNN` | The person approved it; the code is held to it |
 | `built test/golden/goldens/…png` | `built`, then its golden | In the code, with the golden that shows it |
 
 - **A card's status** is a line under the title of the `.rules.md` beside the file that registers it

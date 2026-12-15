@@ -21,12 +21,12 @@ const KIND_NAME = { card: 'card', area: 'area', step: 'step', row: 'frame row', 
 
 // ── Status ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// A card's or a frame's status, as design/cross-platform/README.md, *Status*, writes it: `proposal [B-NNNN]`,
-// `approved YYYY-MM-DD B-NNNN` or `built <golden>`. tool/design/design_index.py reads the same grammar. A status
+// A card's or a frame's status, as design/cross-platform/README.md, *Status*, writes it: `proposal [#N | B-NNNN]`,
+// `approved YYYY-MM-DD #N` (or `B-NNNN`) or `built <golden>`. tool/design/design_index.py reads the same grammar. A status
 // that does not read is unmarked, as no status is: neither ever reads as approved.
 const STATUS_GRAMMAR = {
-  proposal: /^proposal(?: (B-\d{4}))?$/,
-  approved: /^approved (\d{4}-\d{2}-\d{2}) (B-\d{4})$/,
+  proposal: /^proposal(?: (B-\d{4}|#\d+))?$/,
+  approved: /^approved (\d{4}-\d{2}-\d{2}) (B-\d{4}|#\d+)$/,
   built: /^built (\S.*)$/,
 };
 const STATUS_FILTERS = [
