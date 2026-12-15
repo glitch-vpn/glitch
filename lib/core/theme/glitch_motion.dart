@@ -23,6 +23,15 @@ abstract final class GlitchMotion {
   /// The curve of F14's drawer, F16's press and F17's flow.
   static const sharedCurve = Cubic(0.32, 0.72, 0, 1);
 
+  /// F1's stop gauge (Ping all): the arc eases to the share measured as a
+  /// batch of results lands. `design/tokens.css` has no duration for it; the
+  /// page states 300 ms (`F1-buttons.jsx`, K8 «Ping all runs»).
+  static const gaugeEase = Duration(milliseconds: 300);
+
+  /// One lap of that arc, linear, so a wait between results still reads as
+  /// moving. The page's `gl-turn` keyframe is 2 s (`design/tokens.css`).
+  static const gaugeTurn = Duration(seconds: 2);
+
   /// The damped spring of F16 and F17, ζ 0.6 and ω 16.
   static const spring = SpringDescription(
     mass: 1,
