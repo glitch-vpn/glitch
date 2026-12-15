@@ -253,9 +253,7 @@ Auto across every provider, and Favourites' Auto (its members' links, across pro
 does over the pool's links, or the available one carrying the most links when none carries them
 all, and leaves out the links it cannot carry (`carried == false`; unanswered links stay in the pool).
 A pinned engine keeps what it carries, by the same verdicts. The links left out are not in the connect's
-record of ids, so they take no position. The picker and the table name them before any connect
-(`autoLeftOut`, `lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`, over
-every server: the cap below does not add to that list.
+record of ids, so they take no position.
 A balancing pool — a provider's Auto, Favourites' Auto and Auto across every provider, never a pinned
 server — then keeps at most 50 servers. They are the ones with the best last ping, measured before
 unmeasured and failed, the store's order among ties (`serversByPing`), handed over in the store's order.
