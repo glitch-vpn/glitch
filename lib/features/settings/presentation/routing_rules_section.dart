@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/app_icon.dart';
+import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
@@ -24,6 +26,7 @@ import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/route_target.dart';
 import '../../../data/sources/rule_content.dart';
 import '../../../data/sources/rule_text.dart';
@@ -575,6 +578,37 @@ class _RuleRows extends StatelessWidget {
   }
 }
 
+/// Caches [TextPainter] measurements for [RuleRow.measureHeight] so scrolling
+/// measures each distinct value once per width and text scale.
+class RuleRowHeightCache {
+  final _sizes = <(String, double, TextScaler, TextStyle, int?), Size>{};
+
+  Size measure(
+    String text,
+    TextStyle style, {
+    required double maxWidth,
+    required TextScaler textScaler,
+    required TextDirection textDirection,
+    int? maxLines,
+  }) {
+    final key = (text, maxWidth, textScaler, style, maxLines);
+    final cached = _sizes[key];
+    if (cached != null) return cached;
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: textDirection,
+      textScaler: textScaler,
+      maxLines: maxLines,
+    )..layout(maxWidth: maxWidth);
+    final size = painter.size;
+    painter.dispose();
+    _sizes[key] = size;
+    return size;
+  }
+
+  void clear() => _sizes.clear();
+}
+
 /// A rule of the table. Desktop: a 32 line on no fill, the checkbox, the type,
 /// the value and the outcome in its accent. Phone: a `surface2` row from 40 with
 /// the type in a 72 column. A rule the engine does not carry is dimmed and says
@@ -595,6 +629,231 @@ class RuleRow extends ConsumerWidget {
   });
 
   static const kindColumn = 72.0;
+  static const _desktopLineOffset = 4.0;
+  static const _desktopMinLineHeight = 24.0;
+  static const _touchMinLineHeight = 32.0;
+  static const _appIconSize = 16.0;
+  static const _desktopOutcomeMaxWidth = 200.0;
+  static const _touchOutcomeMaxWidth = 128.0;
+  static const _checkboxReasonIndent = 24.0;
+
+  /// Matches `CountryFlag.row`'s height (12).
+  static const _flagRowHeight = 12.0;
+
+  /// Measures the height [RuleRow] lays out to inside [availableWidth], using
+  /// the same text styles, column widths, paddings and left-out reason line.
+  static double measureHeight({
+    required BuildContext context,
+    required RoutingRuleView view,
+    required RuleSupportState support,
+    required VpnEngine? engine,
+    required bool showCheckbox,
+    required double availableWidth,
+    String? appLabel,
+    List<ProviderWithServers> providers = const [],
+    RuleRowHeightCache? cache,
+  }) {
+    final tokens = context.tokens;
+    final t = context.t;
+    final desktopScope = context.shellMode.isDesktopScope;
+    final scale = tokens.metrics.scale;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final textDirection = Directionality.of(context);
+    final defaultStyle = DefaultTextStyle.of(context).style;
+    final codeStyle = defaultStyle.merge(tokens.typography.codeS);
+    final bodyStyle = defaultStyle.merge(tokens.typography.bodyS);
+    final rule = view.rule;
+
+    Size measureText(
+      String text,
+      TextStyle style,
+      double maxWidth, {
+      int? maxLines,
+    }) {
+      if (cache != null) {
+        return cache.measure(
+          text,
+          style,
+          maxWidth: maxWidth,
+          textScaler: textScaler,
+          textDirection: textDirection,
+          maxLines: maxLines,
+        );
+      }
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: textDirection,
+        textScaler: textScaler,
+        maxLines: maxLines,
+      )..layout(maxWidth: maxWidth);
+      final size = painter.size;
+      painter.dispose();
+      return size;
+    }
+
+    final horizontalPadding =
+        (desktopScope ? tokens.metrics.spacingXs : tokens.metrics.spacingSm) *
+        2;
+    final verticalPadding = tokens.metrics.spacing2xs * 2;
+    final innerWidth = math.max(0.0, availableWidth - horizontalPadding);
+    final rowGap = tokens.metrics.spacingXs;
+    final lineOffset = desktopScope ? _desktopLineOffset * scale : 0.0;
+
+    final checkboxWidth = showCheckbox ? GlitchCheckbox.boxSize * scale : 0.0;
+    final checkboxHeight =
+        showCheckbox ? lineOffset + GlitchCheckbox.boxSize * scale : 0.0;
+
+    final tagWidth = kindColumn * scale;
+    final tagHeight =
+        desktopScope
+            ? tokens.metrics.controlCompact
+            : measureText(
+              ruleKindLabel(t, rule.kind),
+              codeStyle,
+              tagWidth,
+            ).height;
+
+    final actionsWidth =
+        desktopScope ? 2 * tokens.metrics.iconButtonDense : 0.0;
+    final actionsHeight = desktopScope ? tokens.metrics.iconButtonDense : 0.0;
+
+    final routed = rule.outcome == RuleOutcome.route ? view.target : null;
+    final double outcomeWidth;
+    final double outcomeHeight;
+    if (routed != null) {
+      final maxOutcomeWidth =
+          (desktopScope ? _desktopOutcomeMaxWidth : _touchOutcomeMaxWidth) *
+          scale;
+      final parts = targetParts(t, providers, routed);
+      final partRowHeight = math.max(
+        _flagRowHeight * scale,
+        measureText(' ', codeStyle, double.infinity, maxLines: 1).height,
+      );
+      if (routed.kind != RuleTargetKind.chain) {
+        final part = parts.single;
+        final iconWidth =
+            (part.isMissing || part.isGroup
+                ? CountryFlag.rowGlyphSize
+                : CountryFlag.rowWidth) *
+            scale;
+        final labelWidth =
+            measureText(
+              part.text,
+              codeStyle,
+              double.infinity,
+              maxLines: 1,
+            ).width;
+        outcomeWidth = math.min(
+          maxOutcomeWidth,
+          iconWidth + tokens.metrics.spacing2xs + labelWidth,
+        );
+        outcomeHeight = lineOffset + partRowHeight;
+      } else {
+        var widest = 0.0;
+        for (final (index, part) in parts.indexed) {
+          final numberWidth =
+              measureText(
+                '${index + 1}',
+                codeStyle,
+                double.infinity,
+                maxLines: 1,
+              ).width;
+          final iconWidth =
+              (part.isMissing || part.isGroup
+                  ? CountryFlag.rowGlyphSize
+                  : CountryFlag.rowWidth) *
+              scale;
+          final labelWidth =
+              measureText(
+                part.text,
+                codeStyle,
+                double.infinity,
+                maxLines: 1,
+              ).width;
+          final rowWidth = math.min(
+            maxOutcomeWidth,
+            numberWidth +
+                tokens.metrics.spacing2xs +
+                iconWidth +
+                tokens.metrics.spacing2xs +
+                labelWidth,
+          );
+          if (rowWidth > widest) widest = rowWidth;
+        }
+        outcomeWidth = widest;
+        outcomeHeight = lineOffset + parts.length * partRowHeight;
+      }
+    } else {
+      final outcomeSize = measureText(
+        ruleOutcomeLabel(t, rule.outcome),
+        codeStyle,
+        double.infinity,
+      );
+      outcomeWidth = outcomeSize.width;
+      outcomeHeight = lineOffset + outcomeSize.height;
+    }
+
+    final childCount = 3 + (showCheckbox ? 1 : 0) + (desktopScope ? 2 : 0);
+    final valueColumnWidth = math.max(
+      0.0,
+      innerWidth -
+          checkboxWidth -
+          tagWidth -
+          outcomeWidth -
+          actionsWidth -
+          rowGap * (childCount - 1),
+    );
+    final shownValue =
+        rule.kind == RuleKind.app ? (appLabel ?? rule.value) : rule.value;
+    final valueTextWidth =
+        rule.kind == RuleKind.app
+            ? math.max(
+              0.0,
+              valueColumnWidth -
+                  _appIconSize * scale -
+                  tokens.metrics.spacingXs,
+            )
+            : valueColumnWidth;
+    final valueTextHeight =
+        measureText(shownValue, codeStyle, valueTextWidth).height;
+    final valueHeight =
+        lineOffset +
+        (rule.kind == RuleKind.app
+            ? math.max(_appIconSize * scale, valueTextHeight)
+            : valueTextHeight);
+
+    final lineHeight = math.max(
+      math.max(checkboxHeight, tagHeight),
+      math.max(valueHeight, math.max(outcomeHeight, actionsHeight)),
+    );
+    final minLineHeight =
+        (desktopScope ? _desktopMinLineHeight : _touchMinLineHeight) * scale;
+    final topHeight = math.max(minLineHeight, lineHeight);
+
+    final reason = _ruleRowReason(
+      t: t,
+      view: view,
+      support: support,
+      engine: engine,
+    );
+    final reasonHeight =
+        reason == null
+            ? 0.0
+            : measureText(
+                  reason,
+                  bodyStyle,
+                  math.max(
+                    0.0,
+                    innerWidth -
+                        (kindColumn +
+                                (showCheckbox ? _checkboxReasonIndent : 0)) *
+                            scale,
+                  ),
+                ).height +
+                tokens.metrics.spacing2xs;
+
+    return verticalPadding + topHeight + reasonHeight;
+  }
 
   final RoutingRuleView view;
   final RuleSupportState support;
@@ -622,43 +881,16 @@ class RuleRow extends ConsumerWidget {
             ? (ref.watch(installedAppLabelProvider(rule.value)).value ??
                 rule.value)
             : rule.value;
-    final targetGone =
-        rule.outcome == RuleOutcome.route &&
-        (support == RuleSupportState.targetMissing ||
-            (view.target?.isMissing ?? false));
+    final targetGone = _isTargetMissing(view, support);
     final dimmed =
         support != RuleSupportState.supported &&
         support != RuleSupportState.targetMissing;
-    final isChain =
-        rule.outcome == RuleOutcome.route &&
-        view.target?.kind == RuleTargetKind.chain;
-    final reason = switch ((view.isInvalid, support)) {
-      (true, _) =>
-        rule.kind == RuleKind.geoip
-            ? t.settings.routing.invalid.geoip
-            : t.settings.routing.invalid.geosite,
-      _ when targetGone => missingTargetReason(
-        t,
-        view.target ?? const RouteTarget.server(serverId: null, name: ''),
-      ),
-      (_, RuleSupportState.geoFileMissing) =>
-        t.settings.routing.entryLeftOut.geoMissing,
-      (_, RuleSupportState.notCarried)
-          when rule.outcome != RuleOutcome.route &&
-              defaultRoutingPlatform() == RoutingPlatform.android =>
-        t.settings.routing.entryLeftOut.android,
-      (_, RuleSupportState.notCarried) when engine != null && isChain => t
-          .settings
-          .routing
-          .entryLeftOut
-          .chainEngine(engine: engineName(engine!)),
-      (_, RuleSupportState.notCarried) when engine != null => t
-          .settings
-          .routing
-          .entryLeftOut
-          .engine(engine: engineName(engine!)),
-      _ => null,
-    };
+    final reason = _ruleRowReason(
+      t: t,
+      view: view,
+      support: support,
+      engine: engine,
+    );
 
     final tag = SizedBox(
       width: kindColumn * scale,
@@ -671,7 +903,7 @@ class RuleRow extends ConsumerWidget {
               ),
     );
     // The desktop's 24 chip and 16 text share a centre line on the first line.
-    final lineOffset = desktopScope ? 4 * scale : 0.0;
+    final lineOffset = desktopScope ? _desktopLineOffset * scale : 0.0;
     final valueText = Text(
       shownValue,
       style: tokens.typography.codeS.copyWith(color: colors.fg),
@@ -686,7 +918,7 @@ class RuleRow extends ConsumerWidget {
                   spacing: tokens.metrics.spacingXs,
                   children: [
                     AppIcon(
-                      size: 16,
+                      size: _appIconSize,
                       artwork:
                           ref.watch(installedAppIconProvider(rule.value)).value,
                     ),
@@ -706,7 +938,11 @@ class RuleRow extends ConsumerWidget {
           routed != null
               ? ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: (desktopScope ? 200 : 128) * scale,
+                  maxWidth:
+                      (desktopScope
+                          ? _desktopOutcomeMaxWidth
+                          : _touchOutcomeMaxWidth) *
+                      scale,
                 ),
                 child: RouteTargetLine(target: routed),
               )
@@ -765,14 +1001,18 @@ class RuleRow extends ConsumerWidget {
         children: [
           ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: (desktopScope ? 24 : 32) * scale,
+              minHeight:
+                  (desktopScope ? _desktopMinLineHeight : _touchMinLineHeight) *
+                  scale,
             ),
             child: Align(alignment: Alignment.centerLeft, child: line),
           ),
           if (reason case final text?)
             Padding(
               padding: EdgeInsets.only(
-                left: (kindColumn + (showCheckbox ? 24 : 0)) * scale,
+                left:
+                    (kindColumn + (showCheckbox ? _checkboxReasonIndent : 0)) *
+                    scale,
                 bottom: tokens.metrics.spacing2xs,
               ),
               child: Text(
@@ -1029,6 +1269,51 @@ class _RulesTextState extends ConsumerState<_RulesText>
       ],
     );
   }
+}
+
+bool _isTargetMissing(RoutingRuleView view, RuleSupportState support) =>
+    view.rule.outcome == RuleOutcome.route &&
+    (support == RuleSupportState.targetMissing ||
+        (view.target?.isMissing ?? false));
+
+String? _ruleRowReason({
+  required Translations t,
+  required RoutingRuleView view,
+  required RuleSupportState support,
+  required VpnEngine? engine,
+}) {
+  final rule = view.rule;
+  final targetGone = _isTargetMissing(view, support);
+  final isChain =
+      rule.outcome == RuleOutcome.route &&
+      view.target?.kind == RuleTargetKind.chain;
+  return switch ((view.isInvalid, support)) {
+    (true, _) =>
+      rule.kind == RuleKind.geoip
+          ? t.settings.routing.invalid.geoip
+          : t.settings.routing.invalid.geosite,
+    _ when targetGone => missingTargetReason(
+      t,
+      view.target ?? const RouteTarget.server(serverId: null, name: ''),
+    ),
+    (_, RuleSupportState.geoFileMissing) =>
+      t.settings.routing.entryLeftOut.geoMissing,
+    (_, RuleSupportState.notCarried)
+        when rule.outcome != RuleOutcome.route &&
+            defaultRoutingPlatform() == RoutingPlatform.android =>
+      t.settings.routing.entryLeftOut.android,
+    (_, RuleSupportState.notCarried) when engine != null && isChain => t
+        .settings
+        .routing
+        .entryLeftOut
+        .chainEngine(engine: engineName(engine)),
+    (_, RuleSupportState.notCarried) when engine != null => t
+        .settings
+        .routing
+        .entryLeftOut
+        .engine(engine: engineName(engine)),
+    _ => null,
+  };
 }
 
 bool _sameRules(List<RoutingRuleView> before, List<RoutingRuleView> after) {
