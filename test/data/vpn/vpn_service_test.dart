@@ -4,12 +4,20 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/app_folders.dart';
+import 'package:glitch/data/data_providers.dart'
+    show
+        availableEnginesProvider,
+        vpnInitializationProvider,
+        vpnServiceProvider;
 import 'package:glitch/data/db/app_database.dart' show SavedServer;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/check_addresses.dart';
@@ -42,13 +50,16 @@ class _CoreSpy extends Mock implements GlitchVpnCore {}
 /// `availableEngines()` asks the loaded binary through a static, so what a build
 /// links is fixed by overriding it rather than by the injected core.
 class _Build extends VpnService {
-  _Build(this.engines, {required super.core, super.installedAppsSource});
+  _Build(this.engines, {required super.core, super.installedAppsSource})
+    : super(initializeCore: _initializeMockCore);
 
   final Set<VpnEngine> engines;
 
   @override
   Future<Set<VpnEngine>> availableEngines() async => engines;
 }
+
+Future<void> _initializeMockCore() async {}
 
 /// An installed-apps read that answers [packages], or fails when it is null.
 class _InstalledPackages extends InstalledAppsSource {
@@ -235,6 +246,7 @@ void main() {
   test(
     'quit refuses new connects and connects still choosing an engine',
     () async {
+      final readingEngines = Completer<void>();
       final engines = Completer<Set<VpnEngine>>();
       final ready = Completer<Result<void, ConnectFailure>>();
       final reports = VpnStatusChannel.instance;
@@ -243,7 +255,11 @@ void main() {
       when(() => core.disconnect()).thenAnswer((_) async {});
       final service = VpnService(
         core: core,
-        readLinkedEngines: () => engines.future,
+        initializeCore: _initializeMockCore,
+        readLinkedEngines: () {
+          readingEngines.complete();
+          return engines.future;
+        },
       );
       Future<Result<void, ConnectFailure>> connect() => service.connect(
         servers: [_server(ServerProtocol.vless)],
@@ -251,6 +267,7 @@ void main() {
       );
 
       final preparing = connect();
+      await readingEngines.future;
       final quitting = service.stopForQuit(ready.future);
       engines.complete({VpnEngine.xray});
       expect(failureOf(await preparing), isA<TunnelSetupFailed>());
@@ -627,6 +644,7 @@ void main() {
       var reads = 0;
       final service = VpnService(
         core: core,
+        initializeCore: _initializeMockCore,
         readLinkedEngines: () async {
           reads++;
           return reads == 1 ? const {} : const {VpnEngine.mihomo};
@@ -799,6 +817,79 @@ void main() {
       expect(calls, ['logs 2', 'inspector true']);
       expect(service.logLevel, LogLevelChoice.debug);
     });
+  });
+
+  group('portable core initialization', () {
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      GlitchVpnCore.debugRegisterStatus = (_) {};
+      GlitchVpnCore.debugActiveEngine = () => '';
+    });
+
+    tearDown(() {
+      GlitchVpnCore.debugRegisterStatus = null;
+      GlitchVpnCore.debugActiveEngine = null;
+      GlitchVpnCore.debugWindowsInitialization = null;
+      GlitchVpnCore.debugCapabilitiesJsonProvider = null;
+      GlitchVpnCore.debugResetCapabilitiesCache();
+      GlitchVpnCore.debugResetInitialization();
+    });
+
+    ProviderContainer portableApp() => ProviderContainer.test(
+      overrides: [
+        portableDataDirectoryProvider.overrideWithValue(Directory('userdata')),
+      ],
+    );
+
+    test('an early engine lookup waits for in-process startup', () async {
+      final serviceChoices = <bool>[];
+      final ready = Completer<void>();
+      var capabilityReads = 0;
+      GlitchVpnCore.debugWindowsInitialization = (
+        isDebug: false,
+        setUseServiceIPC: serviceChoices.add,
+        initialize: () => ready.future,
+      );
+      GlitchVpnCore.debugCapabilitiesJsonProvider = () async {
+        capabilityReads++;
+        return '{"engines":["xray"]}';
+      };
+      final container = portableApp();
+      final engines = container.read(availableEnginesProvider.future);
+      await pumpEventQueue();
+      expect(serviceChoices, [false]);
+      expect(capabilityReads, 0);
+
+      final startup = container.read(vpnInitializationProvider.future);
+      ready.complete();
+      expect(await startup, isA<Ok<void, ConnectFailure>>());
+      expect(await engines, {VpnEngine.xray});
+      expect(serviceChoices, [false]);
+    });
+
+    test(
+      'engine lookups never select the service after startup fails',
+      () async {
+        final serviceChoices = <bool>[];
+        GlitchVpnCore.debugWindowsInitialization = (
+          isDebug: false,
+          setUseServiceIPC: serviceChoices.add,
+          initialize: () async => throw StateError('Core is unavailable'),
+        );
+        final container = portableApp();
+
+        expect(
+          await container.read(vpnInitializationProvider.future),
+          isA<Err<void, ConnectFailure>>(),
+        );
+        expect(await container.read(availableEnginesProvider.future), isEmpty);
+        expect(
+          await container.read(vpnServiceProvider).availableEngines(),
+          isEmpty,
+        );
+        expect(serviceChoices, [false]);
+      },
+    );
   });
 
   group('a session on mihomo', () {
