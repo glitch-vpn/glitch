@@ -190,7 +190,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
       return _rowsBetween(focus, sorted[next], forward: forward) &&
           _enter(focus, forward: forward);
     }
-    final wanted = _nearestFocusable(forward: forward);
+    final wanted = _entryRow(forward: forward);
     if (wanted == null || neighbor == wanted) return false;
     return _enter(focus, forward: forward);
   }
@@ -223,11 +223,11 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
   /// The row a move onto the list from [forward] lands on: its first going
   /// forward, its last going back.
-  int? _nearestFocusable({required bool forward}) =>
+  int? _entryRow({required bool forward}) =>
       forward ? _rowAt(0) : _rowAt(widget.itemCount - 1);
 
   bool _enter(FocusNode origin, {required bool forward}) {
-    final wanted = _nearestFocusable(forward: forward);
+    final wanted = _entryRow(forward: forward);
     if (wanted == null) return false;
     _goTo(
       wanted,
@@ -323,7 +323,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     required bool forward,
   }) {
     if (widget.itemCount == 0 || sorted.isEmpty) return false;
-    final wanted = _nearestFocusable(forward: forward);
+    final wanted = _entryRow(forward: forward);
     final edge = forward ? sorted.first : sorted.last;
     final edgeIndex = _rowOfNode(edge);
     // An edge that is another control is where traversal lands rightly. One
@@ -354,9 +354,7 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
     final key = _keysTaken;
     var cursor = index;
     for (var hop = 0; hop < _emptyRowsSkipped; hop++) {
-      final focusable = _rowAt(cursor);
-      if (!mounted || focusable == null) return;
-      cursor = focusable;
+      if (!mounted || _rowAt(cursor) == null) return;
       if (!_moveContinues(origin)) return;
       final slot = _slots[cursor];
       if (slot == null || !slot.mounted) {
