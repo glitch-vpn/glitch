@@ -247,51 +247,6 @@ function MoreBelow({ height = 36 }) {
   return <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height, background: 'linear-gradient(to bottom, transparent, var(--bg))', pointerEvents: 'none', zIndex: 2 }} />;
 }
 
-// The same fade at the top of a scroller whose rows go up under a line pinned over them (TvLeftOutPages).
-function MoreAbove({ height = 36 }) {
-  return <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height, background: 'linear-gradient(to top, transparent, var(--bg))', pointerEvents: 'none', zIndex: 2 }} />;
-}
-
-// The Auto tile's left-out section as the D-pad pages it (proposal B-0703, TV167–TV169). The section's rows only show a
-// server and take no focus, so a long one (hundreds of links on a big subscription) is crossed by pages: ↓ moves the
-// rows on by the area's height less one row, ↑ back, and the D-pad stays on the section's line.
-// `page` 'top': the section at its start, its line focused at the top of the area, the first rows under it (TV167).
-// 'pinned': paged down; the line stays at the area's top with the ring and the rows scroll under it into MoreAbove's
-// fade, so the ring always shows (K32) and the count stays named over the rows (TV168; the person's choice,
-// 2026-12-14). In both the line keeps K32's 8 under it, as it has over it to Auto: the rows scroll in a clip that
-// starts below that room, so no row reaches the ring and it stands whole, 6 clear of the rows.
-// 'rows': the rejected alternative, TV169 — no pinned line: every row is a D-pad stop with the ring, the line scrolled
-// away with the rest; `focus` names the row the D-pad is on. As stops the rows keep K32's 8 between them.
-// `servers` are the lines drawn; `count` the section's size, which its line names.
-function TvLeftOutPages({ servers, count, page = 'top', focus = null }) {
-  if (page === 'rows') {
-    return (
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <LeftOutLines servers={servers} focus={focus} />
-      </div>
-    );
-  }
-  const pinned = page === 'pinned';
-  return (
-    <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: LEFT_OUT_RING_ROOM }}>
-      <LeftOut servers={[]} count={count} expanded focused />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', marginTop: pinned ? -LEFT_OUT_PAGE_CUT : 0 }}>
-          <LeftOutLines servers={servers} />
-        </div>
-        {pinned && <MoreAbove />}
-      </div>
-    </div>
-  );
-}
-
-// The room under the focused line: K32's 8 between rows, which holds the flush ring (2) and 6 clear of the rows.
-const LEFT_OUT_RING_ROOM = 8;
-
-// How far the top row of a paged section has gone up under the pinned line: half a line, so the fade has a row to
-// lie on and says there are rows above.
-const LEFT_OUT_PAGE_CUT = 16;
-
 // The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the
 // servers; or the servers alone (`columns` false: Auto's tile, Favourites). Favourites has an Auto like a provider's,
 // over its servers, pinned the same way when `auto` names its `pool`; Auto's tile pins none. The Auto row does
@@ -345,7 +300,5 @@ Object.assign(window, {
   TvCountryColumn,
   TvServerList,
   MoreBelow,
-  MoreAbove,
-  TvLeftOutPages,
   TvListArea,
 });

@@ -1,5 +1,5 @@
 // Area: servers | K10–K12, K29 · The servers' samples several files share: the providers, a provider's servers, the favourites,
-// the servers Auto leaves out, the advanced table's groups, and the user's own servers to share.
+// the advanced table's groups, and the user's own servers to share.
 
 const PROVIDERS = [
   { name: 'My own servers', count: '30 servers', ping: 87, mine: true },
@@ -23,12 +23,6 @@ const FAVOURITE_SERVERS = [
   { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 87 },
   { flag: 'tr', name: 'Mira Istanbul', provider: 'SecureNet VPN', protocol: { transport: 'hysteria2' }, ping: 410 },
   { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Example VPN', protocol: { transport: 'vless', network: 'xhttp' }, ping: 720 },
-];
-
-const LEFT_OUT = [
-  { flag: 'de', name: 'Kaspar Frankfurt', protocol: { transport: 'wg' } },
-  { flag: 'tr', name: 'Mira Istanbul', protocol: { transport: 'hysteria2' } },
-  { flag: 'us', name: 'Nordlys Chicago', protocol: { transport: 'hysteria2' } },
 ];
 
 // The providers' groups in the order their subscriptions were added. A pick never moves a group: the one
@@ -138,7 +132,6 @@ Object.assign(window, {
   PROVIDERS,
   SERVERS,
   FAVOURITE_SERVERS,
-  LEFT_OUT,
   TABLE_GROUPS,
   OWN_TABLE_GROUP,
   FAVOURITE_TABLE_ROWS,

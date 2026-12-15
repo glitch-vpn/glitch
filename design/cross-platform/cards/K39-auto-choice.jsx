@@ -4,7 +4,7 @@ XP.specs.K39 = () => (
   <Spec>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-md)' }}>
       <Specimen caption="Phone · choosing a provider, K10">
-        {sheetStage(<><AutoRow selected /><LeftOut /></>)}
+        {sheetStage(<AutoRow selected />)}
       </Specimen>
       <Specimen caption="Desktop · simple · a provider's servers, K11">
         {drawerStage(<AutoRow lead={16} trailing={false} selected />)}
@@ -15,7 +15,6 @@ XP.specs.K39 = () => (
         <>
           <ServersTableHead />
           <TableAutoRow selected />
-          <LeftOut variant="table" />
         </>,
       )}
     </Specimen>

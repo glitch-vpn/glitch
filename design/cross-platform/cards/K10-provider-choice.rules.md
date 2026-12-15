@@ -36,7 +36,7 @@
 
 ## Favourites (B-0471)
 
-- The row sits straight after Auto (and after the excluded row under it), before the providers — only in the choice for Home; in Route to
+- The row sits straight after Auto, before the providers — only in the choice for Home; in Route to
   (K16) and Download updates (K15) it is absent. The order is the same as the TV and tablet tiles (K33, K36): Auto, Favourites,
   providers.
 - star 16 centred in a column of 32 — as vpn_lock on Auto; «Favourites» over the server count, body-s muted-fg; the best ping

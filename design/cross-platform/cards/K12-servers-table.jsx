@@ -191,17 +191,10 @@ const GROUP_GAP = 8;
 // K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. `inUse` names the
 // group the connection runs through, Favourites too; `collapsed` lists the groups drawn as their header only. `favourites`: the
 // Favourites group's lines, 'empty' for its head alone, null to leave it out of a specimen.
-function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [], autoSelected = false, leftOut = null, favourites = null }) {
+function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [], autoSelected = false, favourites = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_GAP, minWidth: 0 }}>
-      {leftOut ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-          <TableAutoRow selected={autoSelected} />
-          <LeftOut variant="table" expanded={leftOut === 'open'} />
-        </div>
-      ) : (
-        <TableAutoRow selected={autoSelected} />
-      )}
+      <TableAutoRow selected={autoSelected} />
       {favourites && <FavouritesGroup empty={favourites === 'empty'} rows={favourites === 'empty' ? [] : favourites} expanded={!collapsed.includes(FAVOURITES)} chip={inUse === FAVOURITES ? 'selected' : 'default'} />}
       {groups.map((g) => (
         <TableGroup key={g.name} {...g} chip={inUse === g.name ? 'selected' : 'default'} expanded={!collapsed.includes(g.name)} />

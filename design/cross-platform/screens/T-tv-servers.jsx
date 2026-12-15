@@ -1,4 +1,4 @@
-// Area: tv | TV8–TV17, TV167–TV169, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV81–TV83 · Android TV, choosing a provider and a server on Home,
+// Area: tv | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75, TV81–TV83 · Android TV, choosing a provider and a server on Home,
 // a server's or a provider's options and delete, a subscription's details (K33). The choice in force is Example VPN's
 // Auto and the tunnel runs through its node Amsterdam 1, as on TV4.
 
@@ -87,7 +87,7 @@ XP.screens.TV12 = () => (
   </TvHome>
 );
 
-// The Auto tile's pane: the head, its one row, the pool across every provider, and under it what that pool leaves out.
+// The Auto tile's pane: the head and its one row, the pool across every provider.
 function AutoTilePane({ children, ...props }) {
   return (
     <TvPoolPane
@@ -103,45 +103,11 @@ function AutoTilePane({ children, ...props }) {
   );
 }
 
-// TV13 the Auto tile: its one row, the pool across every provider, and what that pool leaves out.
+// TV13 the Auto tile: its one row, the pool across every provider, and nothing under it: the list fits whole, so the
+// fade gives way.
 XP.screens.TV13 = () => (
   <TvHome state="connected" tileFocus="auto">
-    <AutoTilePane>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <LeftOut expanded />
-      </div>
-    </AutoTilePane>
-  </TvHome>
-);
-
-// A long left-out section on a big subscription, paged by the D-pad (proposal B-0703; TvLeftOutPages). The shelf has
-// folded into its strip, as for any spot in the list.
-// TV167 ↓ from Auto onto the section's line, opened: the line with the ring at the area's top, the first rows under it.
-XP.screens.TV167 = () => (
-  <TvHome state="connected" scrolled open="auto">
-    <AutoTilePane>
-      <TvLeftOutPages servers={TV_LEFT_OUT_FIRST} count={TV_LEFT_OUT_COUNT} />
-    </AutoTilePane>
-  </TvHome>
-);
-
-// TV168 ↓ twice: two pages on, the line pinned at the area's top with the ring, the rows from further down going up
-// under it into the fade.
-XP.screens.TV168 = () => (
-  <TvHome state="connected" scrolled open="auto">
-    <AutoTilePane>
-      <TvLeftOutPages page="pinned" servers={TV_LEFT_OUT_DEEP} count={TV_LEFT_OUT_COUNT} />
-    </AutoTilePane>
-  </TvHome>
-);
-
-// TV169 the alternative to TV167–TV168: no pinned line, every row a D-pad stop; ↓ has walked down the rows, the line
-// has scrolled away with them, and the ring is on the row the D-pad stands on.
-XP.screens.TV169 = () => (
-  <TvHome state="connected" scrolled open="auto">
-    <AutoTilePane>
-      <TvLeftOutPages page="rows" servers={TV_LEFT_OUT_DEEP} focus="Bosphorus Ankara" />
-    </AutoTilePane>
+    <AutoTilePane end />
   </TvHome>
 );
 

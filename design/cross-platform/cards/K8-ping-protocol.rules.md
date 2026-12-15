@@ -69,7 +69,7 @@ Status: approved 2026-12-07 B-0675
 ## An unencrypted server
 
 - A socks:// or http:// proxy sends the login and every destination address in the clear. Such a server is marked everywhere its
-  protocol is shown: a list row (K11, and the ones excluded under Auto in K10, K12), a table row (K12), the connection
+  protocol is shown: a list row (K11), a table row (K12), the connection
   details (K5, K22), a server row in F19 (link confirmation, Share K29). https:// is not marked.
 - The mark is its own slot, 8 after the protocol line, with no divider: warning 12 in warning-mark, and 4 on a word
   body-s in warning-fg — the colours of every warning about an unprotected channel (an http link in F2, an http subscription in K11). The mark does not

@@ -167,39 +167,7 @@ const TV_ALL_PACKAGES = [
   ...TV_APPS.slice(2),
 ];
 
-// The Auto tile's left-out section on a big subscription (TV167–TV169): 312 links the pool's engine cannot carry, of
-// which the frames draw the first page and a page further down.
-const TV_LEFT_OUT_COUNT = 312;
-const leftOutServer = (flag, name, transport) => ({ flag, name, protocol: { transport } });
-const TV_LEFT_OUT_FIRST = [
-  leftOutServer('de', 'Kaspar Frankfurt', 'wg'),
-  leftOutServer('tr', 'Mira Istanbul', 'hysteria2'),
-  leftOutServer('us', 'Nordlys Chicago', 'hysteria2'),
-  leftOutServer('nl', 'Vela Amsterdam', 'awg'),
-  leftOutServer('fi', 'Orava Helsinki', 'tuic'),
-  leftOutServer('gb', 'Kestrel Manchester', 'wg'),
-  leftOutServer('de', 'Spree Berlin', 'awg'),
-  leftOutServer('fi', 'Fjord Tampere', 'hysteria2'),
-  leftOutServer('nl', 'Lumen Utrecht', 'tuic'),
-  leftOutServer('us', 'Sol Phoenix', 'wg'),
-];
-const TV_LEFT_OUT_DEEP = [
-  leftOutServer('us', 'Harbor Seattle 2', 'hysteria2'),
-  leftOutServer('gb', 'Thames London 3', 'tuic'),
-  leftOutServer('nl', 'Polder Rotterdam', 'wg'),
-  leftOutServer('de', 'Rhein Cologne 2', 'awg'),
-  leftOutServer('tr', 'Bosphorus Ankara', 'hysteria2'),
-  leftOutServer('fi', 'Aura Oulu', 'wg'),
-  leftOutServer('us', 'Mesa Denver', 'tuic'),
-  leftOutServer('de', 'Isar Munich 2', 'awg'),
-  leftOutServer('gb', 'Clyde Glasgow', 'hysteria2'),
-  leftOutServer('nl', 'Haven Eindhoven', 'wg'),
-];
-
 Object.assign(window, {
-  TV_LEFT_OUT_COUNT,
-  TV_LEFT_OUT_FIRST,
-  TV_LEFT_OUT_DEEP,
   TV_TILES,
   TV_MANY_TILES,
   TV_SPEEDY_SUBSCRIPTION,

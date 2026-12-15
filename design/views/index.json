@@ -171,7 +171,6 @@
         "cards/K15-connection-mode.jsx",
         "cards/K15-connection-kill-switch.jsx",
         "cards/K16-routing-outcomes.jsx",
-        "cards/K16-routing-groups.jsx",
         "cards/K16-routing-rules.jsx",
         "cards/K21-phone-routing.jsx",
         "system/add-shared.jsx",
@@ -245,7 +244,6 @@
         "cards/K15-connection-kill-switch.jsx",
         "cards/K15-connection.jsx",
         "cards/K16-routing-outcomes.jsx",
-        "cards/K16-routing-groups.jsx",
         "cards/K16-routing-rules.jsx",
         "cards/K20-about.jsx",
         "cards/K21-phone-routing.jsx",
@@ -480,7 +478,6 @@
         "cards/K15-connection.jsx",
         "cards/K16-routing-outcomes.jsx",
         "cards/K16-routing-add-rule.jsx",
-        "cards/K16-routing-groups.jsx",
         "cards/K16-routing-rules.jsx",
         "cards/K20-about.jsx",
         "cards/K21-phone-routing.jsx",
@@ -559,7 +556,6 @@
         "cards/K37-hotspot.jsx",
         "cards/K16-routing-outcomes.jsx",
         "cards/K16-routing-standard.jsx",
-        "cards/K16-routing-groups.jsx",
         "cards/K16-routing-rules.jsx",
         "cards/K20-about.jsx",
         "cards/K21-phone-routing.jsx",
@@ -3095,13 +3091,6 @@
         "light": "test/golden/goldens/home_select_server_mobile_connected_own_light.png"
       }
     },
-    "SM8": {
-      "status": "built test/golden/goldens/left_out_mobile_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/left_out_mobile_dark.png",
-        "light": "test/golden/goldens/left_out_mobile_light.png"
-      }
-    },
     "SP1": {
       "status": "built test/golden/goldens/advanced_home_favourites_dark.png",
       "images": {
@@ -3233,13 +3222,6 @@
       "images": {
         "dark": "test/golden/goldens/share_server_advanced_dark.png",
         "light": "test/golden/goldens/share_server_advanced_light.png"
-      }
-    },
-    "SP4": {
-      "status": "built test/golden/goldens/left_out_advanced_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/left_out_advanced_dark.png",
-        "light": "test/golden/goldens/left_out_advanced_light.png"
       }
     },
     "SP7": {
@@ -3436,13 +3418,6 @@
       "images": {
         "dark": "test/golden/goldens/share_server_simple_dark.png",
         "light": "test/golden/goldens/share_server_simple_light.png"
-      }
-    },
-    "SS6": {
-      "status": "built test/golden/goldens/left_out_simple_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/left_out_simple_dark.png",
-        "light": "test/golden/goldens/left_out_simple_light.png"
       }
     },
     "SS9": {
@@ -3975,13 +3950,6 @@
       "images": {
         "dark": "test/golden/goldens/tv_edit_config_tv164_dark.png",
         "light": "test/golden/goldens/tv_edit_config_tv164_neutral.png"
-      }
-    },
-    "TV168": {
-      "status": "built test/golden/goldens/tv_home_tv168_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/tv_home_tv168_dark.png",
-        "light": "test/golden/goldens/tv_home_tv168_neutral.png"
       }
     },
     "TV18": {

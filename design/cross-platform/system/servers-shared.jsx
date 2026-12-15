@@ -1,6 +1,6 @@
 // Area: servers | K8–K12, K29 · What the servers' cards share: the picked green and the selected row, the flag, a row's options
-// and their menu, the list row and its two lines, the rename field, the trailing slot, the Auto row, the servers
-// a pool leaves out, and the cards' stages. Ping, Menu, Field and the buttons are the UI-kit's replicas (system/F*.jsx); the
+// and their menu, the list row and its two lines, the rename field, the trailing slot, the Auto row and the
+// cards' stages. Ping, Menu, Field and the buttons are the UI-kit's replicas (system/F*.jsx); the
 // rows here and in the cards are what the screens are built from.
 
 // The picked green of a control — a segment, a filter chip, the Automatic chip, the chosen rule type:
@@ -180,67 +180,9 @@ function AutoRow({ ping = 87, lead = 32, trailing = true, state, selected = fals
   );
 }
 
-// K10 / K12 — what a pool leaves out. Under Auto across all providers one engine runs the whole pool and
-// the links it cannot carry are left out; the count sits under the Auto row as a plain line, the links by
-// name open under it. Not a card or a warning: a secondary fact, body-s muted-fg, like a note in the
-// content. `list` (simple, phone) is a 32 line in the Auto row's columns with the F19 glyph at the right
-// (keyboard_arrow_up 12 opened, keyboard_arrow_down collapsed) in the 32 trailing slot; `table` (advanced) is the
-// same line in the group head's columns, the chevron at the left in 32. A left-out link is a 32 line: flag
-// 16, the name in body-s strong-muted, the K8 protocol line at the right. Draft copy, pending the person.
-
-const leftOutCount = (n) => `${n} ${n === 1 ? 'server' : 'servers'} left out`;
-
-// The advanced table's columns and the gap between them (K12), which the left-out lines under its Auto line keep.
+// The advanced table's columns and the gap between them (K12).
 const TABLE_GAP = 24;
 const [SERVER_COLUMN, PING_COLUMN, PROTOCOL_COLUMN, UPDATED_COLUMN] = TABLE_COLUMNS.map((c) => c.width);
-
-const LEFT_OUT_LINE = 32;
-
-// `focus` names the line the D-pad is on, where the lines are D-pad stops (the TV's alternative, TV169): surface2 and
-// the ring, as any TV row.
-function LeftOutLines({ servers, variant, focus = null }) {
-  const table = variant === 'table';
-  return servers.map((s) => (
-    <div key={s.name} style={{ height: LEFT_OUT_LINE, boxSizing: 'border-box', padding: table ? '0 16px 0 8px' : '0 12px', display: 'flex', alignItems: 'center', gap: table ? TABLE_GAP : 12, minWidth: 0, flexShrink: 0, ...(focus === s.name ? { borderRadius: 12, background: 'var(--surface2)', ...FOCUS_OUTLINE } : null) }}>
-      <div style={{ flex: table ? `0 1 ${SERVER_COLUMN}px` : 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: table ? 8 : 12 }}>
-        <span style={{ width: table ? 16 : 32, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-          <Flag code={s.flag} />
-        </span>
-        <span style={{ ...T.bodyS, color: 'var(--strong-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{s.name}</span>
-      </div>
-      {table && <span style={{ width: PING_COLUMN, flexShrink: 0 }} />}
-      <span style={{ width: table ? PROTOCOL_COLUMN : undefined, flexShrink: 0, display: 'flex', justifyContent: table ? 'flex-start' : 'flex-end', minWidth: 0 }}>
-        <ProtocolLine {...s.protocol} />
-      </span>
-      {!table && <span style={{ width: 32, flexShrink: 0 }} />}
-      {table && <span style={{ width: UPDATED_COLUMN + TABLE_GAP + TABLE_ACTIONS, flexShrink: 0 }} />}
-    </div>
-  ));
-}
-
-// `count` is the section's size where only some of its lines are drawn; `focused` the D-pad on the line (TV: surface2
-// and the ring, K32).
-function LeftOut({ servers = LEFT_OUT, count = servers.length, expanded = false, variant = 'list', state, focused = false }) {
-  const table = variant === 'table';
-  const glyph = table ? (expanded ? 'keyboard_arrow_down' : 'arrow_forward_ios') : expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down';
-  const chevron = (
-    <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-      <Icon name={glyph} size={12} color="var(--muted-fg)" />
-    </span>
-  );
-  const tint = LIST_TINT[state] || 'transparent';
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <div style={{ height: LEFT_OUT_LINE, boxSizing: 'border-box', padding: table ? '0 16px 0 0' : '0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: table ? 0 : 12, background: focused ? 'var(--surface2)' : state ? (table ? TABLE_TINT[state] : tint) : 'transparent', ...(focused ? FOCUS_OUTLINE : null) }}>
-        {table && chevron}
-        {!table && <span style={{ width: 32, flexShrink: 0 }} />}
-        <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>{leftOutCount(count)}</span>
-        {!table && chevron}
-      </div>
-      {expanded && <LeftOutLines servers={servers} variant={variant} />}
-    </div>
-  );
-}
 
 const SURFACE_STAGE = { background: 'var(--surface)' };
 const DRAWER_BODY = 504;
@@ -280,8 +222,6 @@ Object.assign(window, {
   RowRename,
   TrailingSlot,
   AutoRow,
-  LeftOut,
-  LeftOutLines,
   SURFACE_STAGE,
   DRAWER_BODY,
   SHEET_BODY,

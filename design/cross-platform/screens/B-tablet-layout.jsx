@@ -51,14 +51,13 @@ XP.screens.TB4 = () => (
   </TabletHome>
 );
 
-// TB5 the Auto tile: the pool across every provider, and what that pool leaves out, opened.
+// TB5 the Auto tile: its one row, the pool across every provider, and nothing under it: the list fits whole.
 XP.screens.TB5 = () => (
   <TabletHome state="connected" open="auto">
     <TvPaneHead name="Auto" update="Update all" facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Balancing across 142 servers</span>} />
-    <TvListArea columns={false}>
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <TvListArea columns={false} end>
+      <div style={{ flex: 1, minWidth: 0 }}>
         <TvAutoRow />
-        <LeftOut expanded />
       </div>
     </TvListArea>
   </TabletHome>
