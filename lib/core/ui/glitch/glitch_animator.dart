@@ -80,6 +80,11 @@ class GlitchAnimator extends StatefulWidget {
   @visibleForTesting
   static bool loadRasters = true;
 
+  /// How long a test holds a cut raster before installing it. The capture must
+  /// not depend on that wait. The app leaves it at zero.
+  @visibleForTesting
+  static Duration rasterDelay = Duration.zero;
+
   @override
   State<GlitchAnimator> createState() => _GlitchAnimatorState();
 }
@@ -96,6 +101,11 @@ typedef _RasterRequest =
 
 class _GlitchAnimatorState extends State<GlitchAnimator> {
   late final VoidCallback _onStep = _step;
+
+  /// The zone that mounted this animator. The step clock is armed here, so a
+  /// raster that finishes in some other zone cannot put the steps on wall time.
+  final Zone _clockZone = Zone.current;
+
   bool _onClock = false;
   late GlitchEffectState _effectState;
   final _repaint = _RepaintNotifier();
@@ -154,7 +164,7 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
   }
 
   void _step() {
-    if (!_onClock) return;
+    if (!_onClock || !_animating) return;
     _effectState.step();
     _repaint.notify();
   }
@@ -164,7 +174,7 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
     if (stepping == _onClock) return;
     _onClock = stepping;
     if (stepping) {
-      _glitchStepClock.add(_onStep);
+      _glitchStepClock.add(_onStep, _clockZone);
     } else {
       _glitchStepClock.remove(_onStep);
     }
@@ -243,6 +253,26 @@ class _GlitchAnimatorState extends State<GlitchAnimator> {
       if (!mounted || generation != _rasterGeneration) {
         image.dispose();
         return;
+      }
+
+      // A test holds the cut bitmap for [GlitchAnimator.rasterDelay] before
+      // it is installed, and checks the capture does not depend on that wait.
+      // The completer is created on the root zone: one created in the zone
+      // that started this load queues its completion where the wait never
+      // drains it. The step clock starts at install, on [_clockZone].
+      final delay = GlitchAnimator.rasterDelay;
+      if (delay > Duration.zero) {
+        final gate = Zone.root.run(() => Completer<void>());
+        Zone.root.run(() {
+          Timer(delay, () {
+            if (!gate.isCompleted) gate.complete();
+          });
+        });
+        await gate.future;
+        if (!mounted || generation != _rasterGeneration) {
+          image.dispose();
+          return;
+        }
       }
 
       final previousBase = _baseImage;
@@ -474,14 +504,18 @@ class _GlitchStepClock {
   final List<VoidCallback> _listeners = [];
   Timer? _timer;
 
-  void add(VoidCallback onStep) {
+  void add(VoidCallback onStep, Zone clockZone) {
     if (_listeners.contains(onStep)) return;
     _listeners.add(onStep);
-    _timer ??= Timer.periodic(GlitchEffectState.stepInterval, (_) {
-      for (final listener in List<VoidCallback>.of(_listeners)) {
-        listener();
-      }
-    });
+    // Armed in the zone that mounted the animator, not the zone that happens
+    // to be current when its raster completes. See [_GlitchAnimatorState].
+    _timer ??= clockZone.run(
+      () => Timer.periodic(GlitchEffectState.stepInterval, (_) {
+        for (final listener in List<VoidCallback>.of(_listeners)) {
+          listener();
+        }
+      }),
+    );
   }
 
   void remove(VoidCallback onStep) {

@@ -83,6 +83,12 @@ const allThemeVariants = <String, ThemeVariant>{
 /// pulled in by packages are covered too.
 Future<void> loadAppFonts() async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // A suite proves a slow raster paints the same frame: pass
+  // --dart-define=GLITCH_RASTER_DELAY_MS=700. Nothing sets this otherwise.
+  const delayMs = String.fromEnvironment('GLITCH_RASTER_DELAY_MS');
+  if (delayMs.isNotEmpty) {
+    GlitchAnimator.rasterDelay = Duration(milliseconds: int.parse(delayMs));
+  }
 
   final manifest =
       jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
@@ -186,6 +192,10 @@ Future<void> pumpFrames(WidgetTester tester, {int frames = 8}) async {
   for (var frame = 0; frame < frames; frame++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
+  // A frame pumped above can ask for a raster at the size layout just
+  // settled on. Left in flight, it lands during whatever real time is left
+  // before the capture, which is not the same on every machine.
+  await finishPendingPaints(tester);
 }
 
 /// Done on the system keyboard.
@@ -361,18 +371,28 @@ Future<void> pumpScreen(
         ),
       ),
     );
-    final finishedBefore = finishedRasterLoads;
     if (settle) {
       await tester.pumpAndSettle();
-    } else {
+    } else if (raster && pendingRasterLoads.isNotEmpty) {
+      // The first frame already asked for a raster. Install it before any
+      // time passes, and do not paint yet: a pump here would start a ticker
+      // in time to take the steps below, which a quick decode never does.
+      await awaitPendingRasters(
+        tester,
+        finishedBefore: finishedRasterLoads,
+        paint: false,
+      );
+    }
+    if (!settle) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    // The step clock starts once the raster is drawn and schedules a frame
-    // forever, so a settle after that never returns. Settle first, then wait.
+    final finishedBefore = finishedRasterLoads;
     final loaded =
         raster
             ? await awaitPendingRasters(tester, finishedBefore: finishedBefore)
             : false;
+    // A stepping glitch never goes idle, so precache must not settle while
+    // its clock is running.
     final clockRunning =
         loaded && tickersEnabled && _glitchKeepsStepping(tester);
     await precacheVisibleImages(tester, settle: settle && !clockRunning);
@@ -416,17 +436,59 @@ Future<void> preloadFlags(Iterable<String> countryCodes) async {
 /// Resolved through the provider rather than `precacheImage`, which keeps a
 /// reference to the element that requested it and asserts once the tree has
 /// rebuilt underneath it.
+///
+/// A wordmark or mascot raster asked for after the screen's first pump — a
+/// panel that grew, a rebuild at another size — is awaited here too. Left to
+/// the decode's real-time window, it would land on one machine and not on
+/// another, and the same golden would draw two ways.
 Future<void> precacheVisibleImages(
   WidgetTester tester, {
   required bool settle,
 }) async {
+  for (var pass = 0; pass < 5; pass++) {
+    final finishedBefore = finishedRasterLoads;
+    final decoded = await _decodeVisibleImages(tester);
+    final rastered = await awaitPendingRasters(
+      tester,
+      finishedBefore: finishedBefore,
+    );
+    if (!decoded && !rastered) return;
+    if (settle && pendingRasterLoads.isEmpty) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
+    if (pendingRasterLoads.isEmpty) return;
+  }
+}
+
+/// Paints a raster that is still in flight, then any further one that paint
+/// asks for. When nothing is in flight this leaves the frame as it stands.
+/// Asset images stay with [precacheVisibleImages]. Joining a widget's own
+/// image stream here would paint an icon the capture leaves as its placeholder.
+Future<void> finishPendingPaints(WidgetTester tester) async {
+  for (var pass = 0; pass < 5; pass++) {
+    final finishedBefore = finishedRasterLoads;
+    final rastered = await awaitPendingRasters(
+      tester,
+      finishedBefore: finishedBefore,
+    );
+    if (!rastered || pendingRasterLoads.isEmpty) return;
+  }
+}
+
+/// Decodes every visible [Image] under an empty configuration, so the decode
+/// does not join the stream the widget itself is waiting on. Joining that
+/// stream paints an icon the capture leaves as its placeholder. Returns
+/// whether any image was found.
+Future<bool> _decodeVisibleImages(WidgetTester tester) async {
   final providers =
       find
           .byType(Image)
           .evaluate()
           .map((element) => (element.widget as Image).image)
           .toList();
-  if (providers.isEmpty) return;
+  if (providers.isEmpty) return false;
 
   await tester.runAsync(() async {
     for (final provider in providers) {
@@ -446,11 +508,7 @@ Future<void> precacheVisibleImages(
       await decoded.future;
     }
   });
-  if (settle) {
-    await tester.pumpAndSettle();
-  } else {
-    await tester.pump();
-  }
+  return true;
 }
 
 /// Draws the subtree with real, blurred shadows. The binding turns them off

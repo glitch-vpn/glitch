@@ -693,6 +693,32 @@ void main() {
     }
   });
 
+  testWidgets(
+    'a slow raster draws the same stepped frame',
+    (tester) async {
+      addTearDown(() => GlitchAnimator.rasterDelay = Duration.zero);
+
+      Future<Uint8List> stepped(Duration delay) async {
+        // The same animator configuration updates the state already on screen,
+        // so the next capture would continue stepping the first one.
+        await tester.pumpWidget(const SizedBox.shrink());
+        GlitchAnimator.rasterDelay = delay;
+        await _pumpAnimator(
+          tester,
+          const GlitchAnimator(assetPath: _logoAsset, width: 116, seed: 3),
+        );
+        await settleRaster(tester).timeout(const Duration(seconds: 5));
+        await tester.pump(GlitchEffectState.stepInterval * 3);
+        return _boundaryRgba(tester);
+      }
+
+      final quick = await stepped(Duration.zero);
+      final slow = await stepped(const Duration(milliseconds: 700));
+      expect(slow, quick);
+    },
+    timeout: const Timeout(Duration(seconds: 20)),
+  );
+
   testWidgets('two animators schedule one frame per step', (tester) async {
     const half = Duration(milliseconds: 25);
     const first = GlitchAnimator(

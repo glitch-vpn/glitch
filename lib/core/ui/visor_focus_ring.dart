@@ -7,6 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'svg_raster.dart';
+
 /// F4's focus: the F1 ring in the visor's own shape, not a box round the dog.
 /// It is the band between the visor's silhouette (frame and lens) grown by
 /// [clear] and grown by [clear] + [thickness], so it stands [clear] off the
@@ -92,7 +94,7 @@ class _VisorFocusRingState extends State<VisorFocusRing> {
     if (request == _requested) return;
     _requested = request;
     final generation = ++_generation;
-    _bake(
+    final load = _bake(
       frameAsset: widget.frameAsset,
       lensAsset: widget.lensAsset,
       color: widget.color,
@@ -121,6 +123,9 @@ class _VisorFocusRingState extends State<VisorFocusRing> {
         debugPrint('VisorFocusRing: failed to bake: $error');
       },
     );
+    // The harness awaits the same registry the other rasters use, so a slow
+    // bake cannot land on a later frame than a quick one.
+    recordRasterLoad(load);
   }
 
   /// The raster thread may still be reading the image this frame.

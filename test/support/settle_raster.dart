@@ -17,14 +17,43 @@ import 'package:glitch/core/ui/svg_raster.dart';
 Future<bool> awaitPendingRasters(
   WidgetTester tester, {
   required int finishedBefore,
+
+  /// False installs the raster and leaves the frame for the caller to draw.
+  /// A pump here would build that frame before the caller's elapsed pump, so
+  /// a ticker that starts on the build would take those steps only when the
+  /// decode was the one being waited on.
+  bool paint = true,
 }) async {
-  final pending = pendingRasterLoads.toList();
-  if (pending.isNotEmpty) {
-    await tester.runAsync(() => Future.wait(pending));
+  var arrived = false;
+  for (var pass = 0; pass < 5; pass++) {
+    final pending = pendingRasterLoads.toList();
+    if (pending.isNotEmpty) {
+      await tester.runAsync(() => Future.wait(pending));
+    }
+    // A load that finished in the previous frame's trailing microtasks has
+    // left the pending set and still needs a frame. So does one this wait
+    // just installed.
+    final ready =
+        pending.isNotEmpty ||
+        finishedRasterLoads != finishedBefore ||
+        pendingRasterLoads.isNotEmpty;
+    if (!ready) return arrived;
+    arrived = true;
+    if (!paint) {
+      if (pendingRasterLoads.isEmpty) return true;
+      finishedBefore = finishedRasterLoads;
+      continue;
+    }
+    final finishedAtFrame = finishedRasterLoads;
+    await tester.pump();
+    // The frame paints what was ready. A raster it requested, or one that
+    // finished while it was drawing, is not on that frame yet.
+    if (pendingRasterLoads.isEmpty && finishedRasterLoads == finishedAtFrame) {
+      return true;
+    }
+    finishedBefore = finishedAtFrame;
   }
-  if (pending.isEmpty && finishedRasterLoads == finishedBefore) return false;
-  await tester.pump();
-  return true;
+  return arrived;
 }
 
 /// A vector that never registers a load still waits to decode. A registered
