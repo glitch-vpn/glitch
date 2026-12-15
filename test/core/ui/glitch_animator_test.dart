@@ -646,6 +646,52 @@ void main() {
     }
   });
 
+  testWidgets('two animators schedule one frame per step', (tester) async {
+    const half = Duration(milliseconds: 25);
+    const first = GlitchAnimator(
+      key: ValueKey('wordmark'),
+      assetPath: _logoAsset,
+      width: 116,
+      seed: 3,
+    );
+    const second = GlitchAnimator(
+      key: ValueKey('mascot'),
+      assetPath: _mascotAsset,
+      height: 80,
+      seed: 9,
+    );
+
+    Widget column(List<Widget> children) => MaterialApp(
+      theme: _theme,
+      themeAnimationDuration: Duration.zero,
+      home: Column(mainAxisSize: MainAxisSize.min, children: children),
+    );
+
+    await tester.pumpWidget(column(const [first]));
+    await settleRaster(tester);
+    expect(await _drawsFrame(tester, GlitchEffectState.stepInterval), isTrue);
+    expect(await _drawsFrame(tester, half), isFalse);
+
+    await tester.pumpWidget(column(const [first, second]));
+    await settleRaster(tester);
+    expect(
+      find.descendant(
+        of: find.byType(GlitchAnimator),
+        matching: find.byType(CustomPaint),
+      ),
+      findsNWidgets(2),
+    );
+
+    var frames = 0;
+    const slice = Duration(milliseconds: 5);
+    var elapsed = Duration.zero;
+    while (elapsed < const Duration(milliseconds: 100)) {
+      if (await _drawsFrame(tester, slice)) frames += 1;
+      elapsed += slice;
+    }
+    expect(frames, 2);
+  });
+
   testWidgets('stops scheduling frames in a muted subtree', (tester) async {
     const animator = GlitchAnimator(assetPath: _logoAsset, width: 116, seed: 3);
     await _pumpAnimator(tester, animator);

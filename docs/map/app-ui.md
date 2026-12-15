@@ -1227,9 +1227,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   SVG. Hover and press ease the track and the contour. The simple
   desktop's Home stands the stack in the middle of the body with Power Comet instead of at the top.
 - **The wordmark and the connected mascot share `GlitchAnimator`.** Each rasterises its SVG for the theme, interface
-  scale, size and pixel ratio. Its own repaint boundary paints the image bands and their colour channels at 20 steps
-  per second, taking three reference steps per paint so the effect's timing carries across. Reduce motion holds the
-  designed frames (K40 and F4), and a muted `TickerMode` also stops scheduling frames.
+  scale, size and pixel ratio. One step clock paints every visible glitch's image bands and colour channels, at 20
+  steps per second however many are showing, taking three reference steps per paint so the effect's timing carries
+  across. Reduce motion holds the designed frames (K40 and F4), and a muted `TickerMode` also stops scheduling frames.
 - **The mascot's silhouettes are baked, not drawn live.** `BakedSvg`
   (`core/ui/baked_svg.dart`) draws the dog and the visor's parts, with no stroke outside the silhouettes, from an image cut once
   per size, colour and pixel ratio, with the vector standing in until it exists. A silhouette that stays
