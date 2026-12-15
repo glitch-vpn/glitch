@@ -156,6 +156,14 @@ void main() {
           '[xray] Failed to start: invalid config conflict',
           EngineRefusalKind.startFailed,
         ),
+        (
+          '[Xray] Failed to start: quoted error "adapter held"',
+          EngineRefusalKind.startFailed,
+        ),
+        (
+          '[Xray] Adapter held: open tun: the Glitch VPN adapter is held by another process',
+          EngineRefusalKind.adapterHeld,
+        ),
         ('[Xray] Failed to stop: timed out', EngineRefusalKind.other),
         // The plugin.
         ('core conflict', EngineRefusalKind.coreConflict),

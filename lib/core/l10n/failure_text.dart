@@ -225,6 +225,7 @@ extension ConnectFailureText on ConnectFailure {
       EngineRefusalKind.startFailed ||
       EngineRefusalKind.other => t.connectFailure.other,
       EngineRefusalKind.coreConflict => t.connectFailure.coreConflict,
+      EngineRefusalKind.adapterHeld => t.connectFailure.adapterHeld,
       EngineRefusalKind.tunnelNotPrepared => t.connectFailure.tunnelNotPrepared,
     },
     CoreUnavailable() => t.connectFailure.coreUnavailable,
