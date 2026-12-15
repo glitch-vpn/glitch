@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ping all while it runs</title>
+<link rel="icon" href="data:,">
+<style>
+/* The token values of design/tokens.css this page reads, in the four themes. */
+:root{--brand-blue:#27c8f7;--brand-pink:#f941a4;--brand-green:#54fb43;--brand-gold:#ffc43d}
+:root,[data-theme="dark"]{--bg:#000;--surface:#1c1c1c;--surface2:#212121;--surface3:#2d2d2d;--fg:#fefef1;--strong-muted:#d5d5c9;--muted-fg:#b4b2ab;--border:#3a3a3a;--divider:#818181;--focus:#d5d5c9;--accent-green-fg:#54fb43;color-scheme:dark}
+[data-theme="light-neutral"]{--bg:#fff;--surface:#f7f7f7;--surface2:#ececec;--surface3:#dedede;--fg:#1c1c1c;--strong-muted:#3d3d3d;--muted-fg:#616161;--border:#cfcfcf;--divider:#9a9a9a;--focus:#3d3d3d;--accent-green-fg:#20693c;color-scheme:light}
+[data-theme="light-rose"]{--bg:#fffafa;--surface:#faf1f1;--surface2:#f0e4e3;--surface3:#e3d3d2;--fg:#1c1212;--strong-muted:#433535;--muted-fg:#685857;--border:#d2bfbe;--divider:#9c8686;--focus:#433535;--accent-green-fg:#20693c;color-scheme:light}
+[data-theme="light-cyan"]{--bg:#f9fcfe;--surface:#eef4f6;--surface2:#dfe8eb;--surface3:#cddade;--fg:#0b171b;--strong-muted:#2e3c40;--muted-fg:#4f5f65;--border:#b7c7cc;--divider:#7c8e94;--focus:#2e3c40;--accent-green-fg:#20693c;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--surface2);color:var(--fg);font:14px/20px "Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:24px 24px 48px}
+h1{font:500 20px/28px Tektur,"Segoe UI",system-ui,sans-serif;margin:0 0 4px}
+p.lead{margin:0 0 16px;color:var(--muted-fg);font-size:12px;line-height:16px;max-width:880px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+button.ctl{font:500 14px/20px Tektur,"Segoe UI",system-ui,sans-serif;color:var(--fg);background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:40px;padding:0 16px;cursor:pointer}
+button.ctl:hover{background:var(--surface)}
+button.ctl[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--fg)}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.readout{font:12px/16px "JetBrains Mono",Consolas,monospace;color:var(--muted-fg);margin:0 0 24px;min-height:16px}
+.readout b{color:var(--fg);font-weight:400}
+section.variant{background:var(--surface);border-radius:12px;padding:16px;margin-bottom:24px}
+section.variant h2{font:500 16px/24px Tektur,"Segoe UI",system-ui,sans-serif;margin:0 0 4px;display:flex;gap:12px;align-items:center}
+section.variant h2 .tag{font:500 12px/16px Tektur,"Segoe UI",system-ui,sans-serif;color:var(--accent-green-fg);box-shadow:inset 0 0 0 1px var(--accent-green-fg);border-radius:4px;padding:0 8px;height:24px;display:inline-flex;align-items:center}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 16px;font-size:12px;line-height:16px;color:var(--muted-fg)}
+.notes b{display:block;color:var(--strong-muted);font-weight:500;margin-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tile .cap{font:500 12px/16px Tektur,"Segoe UI",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-fg)}
+.stage{background:var(--bg);border-radius:12px;padding:16px;min-height:72px;display:flex;align-items:center}
+
+/* The shells' heads, drawn as the frames draw them (K11, K12, TB7, TV15). */
+.row{display:flex;align-items:center;gap:12px;width:100%;min-width:0}
+.phone{background:var(--surface);border-radius:12px;padding:0 16px;height:48px;width:100%}
+.count{font-size:12px;line-height:16px;color:var(--muted-fg);white-space:nowrap}
+.title{font:400 16px/24px Tektur,"Segoe UI",system-ui,sans-serif;white-space:nowrap}
+.name{font:500 14px/20px Tektur,"Segoe UI",system-ui,sans-serif;color:var(--strong-muted);white-space:nowrap}
+.rule{flex:1;min-width:16px;height:1px;background:var(--border)}
+.spacer{flex:1}
+.group{box-shadow:inset 0 0 0 1px var(--border);border-radius:8px;height:56px;padding:0 16px 0 8px;width:100%}
+.chev{width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chip{height:24px;padding:0 8px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--strong-muted);font:500 12px/16px Tektur,"Segoe UI",system-ui,sans-serif;display:inline-flex;align-items:center;white-space:nowrap;color:var(--strong-muted)}
+.tv{zoom:1.25}
+.auto{flex:1;height:40px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;gap:8px;padding:0 12px;font:500 14px/20px "Fira Sans",system-ui,sans-serif;min-width:0}
+.ms{margin-left:auto;font:12px/16px "JetBrains Mono",Consolas,monospace;color:var(--accent-green-fg)}
+.ms span{color:var(--muted-fg)}
+
+/* F1: the ghost icon button and the secondary, with the press that stops the run. */
+.btn{position:relative;flex-shrink:0;border:0;padding:0;margin:0;background:transparent;color:var(--fg);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit}
+.btn.icon{width:32px;height:32px}
+.btn.icon:hover{background:var(--surface2)}
+.btn.icon:active{background:var(--surface3)}
+[data-platform="desktop"] .btn.icon{width:28px;height:28px}
+.btn.tvbtn{width:40px;height:40px;outline:2px solid var(--focus);outline-offset:0}
+.btn.word{height:40px;padding:0 16px;box-shadow:inset 0 0 0 1px var(--border);font:500 14px/20px Tektur,"Segoe UI",system-ui,sans-serif}
+.btn.word:hover{background:var(--surface);box-shadow:1px 0 0 0 #f941a4,-1px 0 0 0 #54fb43,0 1px 0 0 #27c8f7,0 -1px 0 0 #ffc43d}
+.btn.word.running{box-shadow:inset 0 0 0 1px var(--border)}
+.faces{display:inline-grid;position:relative;z-index:1}
+.face{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.face[hidden]{display:inline-flex;visibility:hidden}
+.slot{width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.slot svg{display:block}
+
+/* 1 · the flowing border: the brand's four colours running round the button's own contour. */
+.flow{position:absolute;inset:0;border-radius:8px;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--turn,0deg),var(--brand-blue),var(--brand-gold),var(--brand-pink),var(--brand-green),var(--brand-blue));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.btn.word.running.v1{box-shadow:none}
+.btn.tvbtn .flow{inset:2px;border-radius:6px}
+
+/* 3 · the filling plate: what is measured fills the button from its start; what is still to go is hatched,
+   and the hatch slides while the run waits. */
+.plate{position:absolute;inset:0;border-radius:8px;overflow:hidden;pointer-events:none}
+.plate .done{position:absolute;left:0;top:0;bottom:0;background:var(--surface3)}
+.plate .todo{position:absolute;top:0;bottom:0;right:0;background-image:repeating-linear-gradient(135deg,var(--surface3) 0 2px,transparent 2px 6px)}
+.plate .edge{position:absolute;top:0;bottom:0;width:1px;background:var(--divider)}
+.btn.word.running.v3{box-shadow:inset 0 0 0 1px var(--border)}
+</style>
+</head>
+<body>
+<main>
+<h1>Ping all while it runs: three looks for the stop</h1>
+<p class="lead">#725, round 2. The person found the plain stop square static for a run that is long but bound to end (2026-12-15) and asked for a flowing gradient border and two more ideas of the designer's own. Each look is still the button that started the run, and a press (OK on the TV) stops it; each is one look on every shell: the phone's head (K11, SM10), the desktop table's group head (K12), the tablet's worded button (TB7) and the TV's focused button (TV15). The run is simulated as #725 delivers it: the live servers answer in the first second or two, the dead ones time out in waves every 5 s. Press any of the buttons to stop the run; Replay starts it again.</p>
+<div class="bar">
+  <button class="ctl" id="replay" type="button">Replay</button>
+  <button class="ctl" id="profile" type="button">Run: 4,241 links, a phone or a desktop</button>
+  <button class="ctl" id="speed" type="button" aria-pressed="false">Speed ×4</button>
+  <button class="ctl" id="motion" type="button" aria-pressed="false">Reduce motion</button>
+  <button class="ctl" id="theme" type="button">Theme: Dark</button>
+</div>
+<p class="readout" id="readout"></p>
+<div id="variants"></div>
+</main>
+<script>
+(function () {
+  // The glyphs' outlines, from assets/icons_src/ (the app's icon font is built from them).
+  var GLYPH = {
+    pulse: { box: '0 0 24 24', d: 'M8.43 24C8.15 24 7.905 23.925 7.695 23.775C7.485 23.625 7.34 23.42 7.26 23.16L4.2 13.2H1.2C0.86 13.2 0.575 13.085 0.345 12.855C0.115 12.625 0 12.34 0 12C0 11.66 0.115 11.375 0.345 11.145C0.575 10.915 0.86 10.8 1.2 10.8H5.1C5.36 10.8 5.595 10.875 5.805 11.025C6.015 11.175 6.16 11.38 6.24 11.64L8.22 18.09L12.03 0.96C12.09 0.68 12.23 0.45 12.45 0.27C12.67 0.09 12.92 0 13.2 0C13.48 0 13.73 0.085 13.95 0.255C14.17 0.425 14.31 0.65 14.37 0.93L16.98 12.21L18.66 6.84C18.74 6.58 18.885 6.375 19.095 6.225C19.305 6.075 19.54 6 19.8 6C20.06 6 20.29 6.07 20.49 6.21C20.69 6.35 20.84 6.54 20.94 6.78L22.44 10.8H22.8C23.14 10.8 23.425 10.915 23.655 11.145C23.885 11.375 24 11.66 24 12C24 12.34 23.885 12.625 23.655 12.855C23.425 13.085 23.14 13.2 22.8 13.2H21.6C21.34 13.2 21.11 13.13 20.91 12.99C20.71 12.85 20.56 12.66 20.46 12.42L19.89 10.89L17.94 17.16C17.86 17.42 17.71 17.63 17.49 17.79C17.27 17.95 17.02 18.02 16.74 18C16.46 17.98 16.22 17.885 16.02 17.715C15.82 17.545 15.69 17.33 15.63 17.07L13.2 6.63L9.57 23.07C9.51 23.35 9.375 23.57 9.165 23.73C8.955 23.89 8.71 23.98 8.43 24Z' },
+    stop: { box: '0 0 24 24', d: 'M0 20V4Q0 2.35 1.175 1.175T4 0H20Q21.65 0 22.825 1.175T24 4V20Q24 21.65 22.825 22.825T20 24H4Q2.35 24 1.175 22.825T0 20Z' },
+    reset: { box: '0 0 21 24', d: 'M9.10569 24C6.48238 23.6748 4.30894 22.5312 2.58537 20.5691C0.861789 18.607 0 16.3035 0 13.6585C0 12.2276 0.281843 10.8564 0.845528 9.54471C1.40921 8.23306 2.21138 7.08943 3.25203 6.11382L5.10569 7.96748C4.28184 8.70461 3.65854 9.56098 3.23577 10.5366C2.81301 11.5122 2.60163 12.5528 2.60163 13.6585C2.60163 15.5664 3.20867 17.252 4.42276 18.7154C5.63686 20.1789 7.19783 21.0732 9.10569 21.3984V24ZM11.7073 24V21.3984C13.5935 21.0515 15.1491 20.1518 16.374 18.6992C17.5989 17.2466 18.2114 15.5664 18.2114 13.6585C18.2114 11.4905 17.4526 9.6477 15.935 8.13008C14.4173 6.61247 12.5745 5.85366 10.4065 5.85366H10.3089L11.7398 7.28455L9.9187 9.10569L5.36585 4.55285L9.9187 0L11.7398 1.82114L10.3089 3.25203H10.4065C13.3117 3.25203 15.7724 4.26016 17.7886 6.27642C19.8049 8.29268 20.813 10.7534 20.813 13.6585C20.813 16.2818 19.9512 18.5745 18.2276 20.5366C16.5041 22.4986 14.3306 23.6531 11.7073 24Z' },
+    more: { box: '0 0 6 24', d: 'M3 24C2.175 24 1.46875 23.7063 0.88125 23.1188C0.29375 22.5312 0 21.825 0 21C0 20.175 0.29375 19.4688 0.88125 18.8813C1.46875 18.2938 2.175 18 3 18C3.825 18 4.53125 18.2938 5.11875 18.8813C5.70625 19.4688 6 20.175 6 21C6 21.825 5.70625 22.5312 5.11875 23.1188C4.53125 23.7063 3.825 24 3 24ZM3 15C2.175 15 1.46875 14.7063 0.88125 14.1188C0.29375 13.5313 0 12.825 0 12C0 11.175 0.29375 10.4688 0.88125 9.88125C1.46875 9.29375 2.175 9 3 9C3.825 9 4.53125 9.29375 5.11875 9.88125C5.70625 10.4688 6 11.175 6 12C6 12.825 5.70625 13.5313 5.11875 14.1188C4.53125 14.7063 3.825 15 3 15ZM3 6C2.175 6 1.46875 5.70625 0.88125 5.11875C0.29375 4.53125 0 3.825 0 3C0 2.175 0.29375 1.46875 0.88125 0.88125C1.46875 0.29375 2.175 0 3 0C3.825 0 4.53125 0.29375 5.11875 0.88125C5.70625 1.46875 6 2.175 6 3C6 3.825 5.70625 4.53125 5.11875 5.11875C4.53125 5.70625 3.825 6 3 6Z' },
+    down: { box: '0 0 24 15', d: 'M11.1928 13.9641C10.9417 13.8744 10.7085 13.722 10.4933 13.5067L0.591928 3.60538C0.197309 3.21076 0 2.70852 0 2.09865C0 1.48879 0.197309 0.986547 0.591928 0.591928C0.986547 0.197309 1.48879 0 2.09865 0C2.70852 0 3.21076 0.197309 3.60538 0.591928L12 8.98655L20.3946 0.591928C20.7892 0.197309 21.2915 0 21.9013 0C22.5112 0 23.0135 0.197309 23.4081 0.591928C23.8027 0.986547 24 1.48879 24 2.09865C24 2.70852 23.8027 3.21076 23.4081 3.60538L13.5067 13.5067C13.2915 13.722 13.0583 13.8744 12.8072 13.9641C12.5561 14.0538 12.287 14.0987 12 14.0987C11.713 14.0987 11.4439 14.0538 11.1928 13.9641Z' },
+    globe: { box: '0 0 24 24', d: 'M7.32 23.055C5.86 22.425 4.59 21.57 3.51 20.49C2.43 19.41 1.575 18.14 0.945 16.68C0.315 15.22 0 13.66 0 12C0 10.34 0.315 8.78 0.945 7.32C1.575 5.86 2.43 4.59 3.51 3.51C4.59 2.43 5.86 1.575 7.32 0.945C8.78 0.315 10.34 0 12 0C13.66 0 15.22 0.315 16.68 0.945C18.14 1.575 19.41 2.43 20.49 3.51C21.57 4.59 22.425 5.86 23.055 7.32C23.685 8.78 24 10.34 24 12C24 13.66 23.685 15.22 23.055 16.68C22.425 18.14 21.57 19.41 20.49 20.49C19.41 21.57 18.14 22.425 16.68 23.055C15.22 23.685 13.66 24 12 24C10.34 24 8.78 23.685 7.32 23.055ZM10.8 21.54V19.2C10.14 19.2 9.575 18.965 9.105 18.495C8.635 18.025 8.4 17.46 8.4 16.8V15.6L2.64 9.84C2.58 10.2 2.525 10.56 2.475 10.92C2.425 11.28 2.4 11.64 2.4 12C2.4 14.42 3.195 16.54 4.785 18.36C6.375 20.18 8.38 21.24 10.8 21.54ZM19.08 18.48C19.9 17.58 20.525 16.575 20.955 15.465C21.385 14.355 21.6 13.2 21.6 12C21.6 10.04 21.055 8.25 19.965 6.63C18.875 5.01 17.42 3.84 15.6 3.12V3.6C15.6 4.26 15.365 4.825 14.895 5.295C14.425 5.765 13.86 6 13.2 6H10.8V8.4C10.8 8.74 10.685 9.025 10.455 9.255C10.225 9.485 9.94 9.6 9.6 9.6H7.2V12H14.4C14.74 12 15.025 12.115 15.255 12.345C15.485 12.575 15.6 12.86 15.6 13.2V16.8H16.8C17.32 16.8 17.79 16.955 18.21 17.265C18.63 17.575 18.92 17.98 19.08 18.48Z' }
+  };
+  var SVG = 'http://www.w3.org/2000/svg';
+  // An icon of `size` on its longest side, as <glitch-icon> sizes one.
+  function icon(name, size) {
+    var g = GLYPH[name], b = g.box.split(' ').map(Number), k = size / Math.max(b[2], b[3]);
+    return '<svg width="' + (b[2] * k).toFixed(2) + '" height="' + (b[3] * k).toFixed(2) + '" viewBox="' + g.box + '" aria-hidden="true"><path fill="currentColor" d="' + g.d + '"/></svg>';
+  }
+
+  // ---- The run. Live servers answer within the first two seconds; the dead ones time out in waves every 5 s.
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var PROFILES = [
+    { id: 'desktop', label: 'Run: 4,241 links, a phone or a desktop', total: 4241, live: 1800, liveFrom: 0.25, liveTo: 2, wave: 5, waveMin: 120, waveMax: 190, spread: 0.35, seed: 7 },
+    { id: 'tv', label: 'Run: 4,241 links, the TV stick', total: 4241, live: 1800, liveFrom: 0.6, liveTo: 7, wave: 5, waveMin: 40, waveMax: 70, spread: 0.6, seed: 11 },
+    { id: 'small', label: 'Run: 24 links, a small group', total: 24, live: 10, liveFrom: 0.2, liveTo: 0.9, wave: 1.7, waveMin: 14, waveMax: 14, spread: 0.25, seed: 3 }
+  ];
+  function schedule(p) {
+    var r = rng(p.seed), times = [];
+    for (var i = 0; i < p.live; i++) { var x = r(); times.push(p.liveFrom + (p.liveTo - p.liveFrom) * x * x); }
+    var dead = p.total - p.live, k = 1;
+    while (dead > 0) {
+      var n = Math.min(dead, Math.round(p.waveMin + (p.waveMax - p.waveMin) * r()));
+      for (var j = 0; j < n; j++) times.push(p.wave * k + p.spread * r());
+      dead -= n; k++;
+    }
+    times.sort(function (a, b) { return a - b; });
+    return times;
+  }
+  PROFILES.forEach(function (p) { p.times = schedule(p); p.end = p.times[p.times.length - 1]; });
+  function measuredAt(p, t) { var lo = 0, hi = p.times.length; while (lo < hi) { var m = (lo + hi) >> 1; if (p.times[m] <= t) lo = m + 1; else hi = m; } return lo; }
+
+  var q = new URLSearchParams(location.search);
+  var still = q.has('still');
+  var profile = PROFILES.filter(function (p) { return p.id === q.get('run'); })[0] || PROFILES[0];
+  var state = { running: true, runT: still ? parseFloat(q.get('t') || '0') : 0, animT: still ? parseFloat(q.get('a') || '0') : 0, speed: 1, reduce: q.get('rm') === '1', stoppedAt: null };
+  if (still && q.get('t') === 'rest') { state.running = false; state.runT = 0; }
+
+  var THEMES = [['dark', 'Dark'], ['light-neutral', 'Light Neutral'], ['light-rose', 'Light Rose'], ['light-cyan', 'Light Cyan']];
+  var theme = THEMES.filter(function (t) { return t[0] === q.get('theme'); })[0] || THEMES[0];
+  document.documentElement.setAttribute('data-theme', theme[0]);
+
+  var fmt = function (n) { return n.toLocaleString('en-US'); };
+
+  // ---- The three looks. Each returns the running face's glyph and its decoration on the button.
+  var VARIANTS = [
+    {
+      id: 'v1', title: '1 · The flowing border', tag: null,
+      notes: [
+        ['What moves', 'The brand’s four colours (brand-blue, gold, pink, green, the visor’s own cycle, gl-visor-frame) run round the button’s contour, a 2 px ring, one lap in 3 s, while the run goes. The glyph is the stop square 12, as in round 1. On the tablet the ring takes the place of the secondary’s 1 px border; on the TV it stands inside the flush focus ring.'],
+        ['What it says', 'That the run is going, and that a press stops it. Not how far it is: the rows’ own loaders and numbers are the progress. The flow never pauses, so the gaps between the dead servers’ waves never look stuck.'],
+        ['Reduce motion, and the cost', 'The ring stands still: the four colours fixed round the contour, a look no resting button has (the secondary’s hover is four 1 px offsets, not a 2 px ring). Cost: four brand colours turning for 80 s, or minutes on the TV, is the loudest thing in a head of quiet ghost actions; in the light themes the gold arc is faint on white.']
+      ]
+    },
+    {
+      id: 'v2', title: '2 · The ring gauge', tag: 'Recommended',
+      notes: [
+        ['What moves', 'In the icon’s 16 slot, a ring 16 across (2 px, its track in border) with the stop square 6 inside it: the arc in fg is the share measured, measured of total, and it lengthens in a 300 ms ease as results land; the whole arc turns, a lap in 2 s, so it is alive between waves. The platform’s own idiom for a job that can be stopped: Google Play’s install, Chrome’s download.'],
+        ['What it says', 'How far the run is, at a glance and on every shell, and that a press stops it. The arc leaps on the live servers in the first seconds and then steps with each wave; it starts at a short arc so the turn shows before the first result. The tooltip and the accessibility name carry the numbers: «Stop ping, 1,800 of 4,241».'],
+        ['Reduce motion, and the cost', 'The arc stands from the top and grows in steps with no ease; between waves it waits, which reads as a gauge, not as a hang, since the share is shown. Cost: the stop square is 6, smaller than round 1’s 12; it reads as the press because the ring around it is the known figure. Round 1 rejected a 24 ring around the stop as loud: this one stays in the 16 slot, in fg, with no colour.']
+      ]
+    },
+    {
+      id: 'v3', title: '3 · The filling plate', tag: null,
+      notes: [
+        ['What moves', 'The button’s own plate is the progress bar: the share measured fills it from its start in surface3, its edge a 1 px divider line, and the rest still to go is hatched, the hatch sliding one stripe in 0.6 s while the run goes. The glyph is the stop square 12 over it; a labelled button reads «Stop» over the fill.'],
+        ['What it says', 'How far the run is, and that a press stops it: the fill steps with each wave and the sliding hatch says the rest is being waited for. A desktop’s Steam or Finder idiom, a progress bar that is also the button.'],
+        ['Reduce motion, and the cost', 'The hatch stands still; the fill still steps. Cost: a fill in a 28 or 32 ghost button is a few pixels wide per tenth, and its surface3 is the pressed button’s colour, so a half-filled button can read as half pressed; the hatch is busy at that size.']
+      ]
+    }
+  ];
+
+  // ---- The heads. `slot` is where the Ping all button goes.
+  var SHELLS = [
+    { id: 'phone', cap: 'Phone: the server list’s head (K11, SM10)', html: function (count) { return '<div class="row phone"><span class="count">' + count + '</span><span class="spacer"></span><i data-slot></i></div>'; }, kind: 'icon' },
+    { id: 'desktop', cap: 'Desktop: the table’s group head (K12)', desktop: true, html: function (count) { return '<div class="row group"><span class="chev">' + icon('down', 12) + '</span><span class="name">SecureNet Pro</span><span class="count">' + count + '</span><span class="rule"></span><button class="btn icon" type="button" title="Update">' + icon('reset', 16) + '</button><i data-slot></i><span class="chip">Automatic</span><button class="btn icon" type="button" title="More">' + icon('more', 16) + '</button></div>'; }, kind: 'icon' },
+    { id: 'tablet', cap: 'Tablet: the worded button (TB7)', html: function () { return '<div class="row"><span class="title">Example VPN</span><span class="spacer"></span><button class="btn word" type="button"><span class="faces"><span class="face"><span class="slot">' + icon('reset', 16) + '</span>Update</span></span></button><i data-slot></i><button class="btn icon" type="button" title="More">' + icon('more', 16) + '</button></div>'; }, kind: 'word' },
+    { id: 'tv', cap: 'TV: the focused button beside Auto (TV15)', html: function () { return '<div class="tv row" style="gap:12px"><div class="auto"><span class="slot">' + icon('globe', 16) + '</span>Auto<span class="ms">87<span>ms</span></span></div><button class="btn icon" type="button" title="Update">' + icon('reset', 16) + '</button><i data-slot></i></div>'; }, kind: 'tv' }
+  ];
+
+  var buttons = [];
+  function makeButton(variant, kind) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + (kind === 'word' ? 'word' : kind === 'tv' ? 'tvbtn' : 'icon') + ' ' + variant.id;
+    var deco = document.createElement('span');
+    deco.style.display = 'contents';
+    b.appendChild(deco);
+    var faces = document.createElement('span');
+    faces.className = 'faces';
+    var rest = document.createElement('span'); rest.className = 'face';
+    rest.innerHTML = '<span class="slot">' + icon('pulse', 16) + '</span>' + (kind === 'word' ? '<span>Ping all</span>' : '');
+    var run = document.createElement('span'); run.className = 'face';
+    run.innerHTML = '<span class="slot run-glyph"></span>' + (kind === 'word' ? '<span>Stop</span>' : '');
+    faces.appendChild(rest); faces.appendChild(run);
+    b.appendChild(faces);
+    b.addEventListener('click', function () { if (state.running) stop(); else replay(); });
+    var self = { el: b, variant: variant, kind: kind, rest: rest, run: run, deco: deco, glyph: run.querySelector('.run-glyph'), shown: null, arc: 0 };
+    if (variant.id === 'v1') {
+      self.glyph.innerHTML = icon('stop', 12);
+      deco.innerHTML = '<span class="flow"></span>';
+      self.flow = deco.firstChild;
+    } else if (variant.id === 'v2') {
+      self.glyph.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--border)" stroke-width="2"/><circle class="arc" cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><rect x="5" y="5" width="6" height="6" rx="1.2" fill="currentColor"/></svg>';
+      self.arcEl = self.glyph.querySelector('.arc');
+    } else {
+      self.glyph.innerHTML = icon('stop', 12);
+      deco.innerHTML = '<span class="plate"><span class="done"></span><span class="todo"></span><span class="edge"></span></span>';
+      self.done = deco.querySelector('.done'); self.todo = deco.querySelector('.todo'); self.edge = deco.querySelector('.edge');
+    }
+    buttons.push(self);
+    return b;
+  }
+
+  var host = document.getElementById('variants');
+  VARIANTS.forEach(function (v) {
+    var s = document.createElement('section'); s.className = 'variant'; s.id = v.id;
+    s.innerHTML = '<h2>' + v.title + (v.tag ? '<span class="tag">' + v.tag + '</span>' : '') + '</h2><div class="notes">' + v.notes.map(function (n) { return '<div><b>' + n[0] + '</b>' + n[1] + '</div>'; }).join('') + '</div><div class="tiles"></div>';
+    var tiles = s.querySelector('.tiles');
+    SHELLS.forEach(function (sh) {
+      var t = document.createElement('div'); t.className = 'tile';
+      t.innerHTML = '<div class="cap">' + sh.cap + '</div><div class="stage"' + (sh.desktop ? ' data-platform="desktop"' : '') + '>' + sh.html('<span class="cnt"></span>') + '</div>';
+      var slot = t.querySelector('[data-slot]');
+      slot.replaceWith(makeButton(v, sh.kind));
+      tiles.appendChild(t);
+    });
+    host.appendChild(s);
+  });
+
+  // ---- Drawing a moment.
+  function draw() {
+    var p = profile, t = state.runT, measured = state.running ? measuredAt(p, t) : 0, share = measured / p.total;
+    document.querySelectorAll('.cnt').forEach(function (c) { c.textContent = fmt(p.total) + ' servers'; });
+    var a = state.reduce ? 0 : state.animT;
+    buttons.forEach(function (b) {
+      var on = state.running;
+      if (b.shown !== on) {
+        b.shown = on;
+        b.rest.hidden = on; b.run.hidden = !on;
+        b.deco.style.display = on ? 'contents' : 'none';
+        b.el.classList.toggle('running', on);
+        b.arc = 0;
+      }
+      b.el.title = on ? 'Stop ping' : 'Ping all';
+      b.el.setAttribute('aria-label', on ? 'Stop ping, ' + fmt(measured) + ' of ' + fmt(p.total) : 'Ping all');
+      if (!on) return;
+      if (b.flow) b.flow.style.setProperty('--turn', ((a / 3) * 360 % 360).toFixed(1) + 'deg');
+      if (b.arcEl) {
+        // The arc eases toward the share in 300 ms; under Reduce motion it jumps. A short arc stands before the first result.
+        var target = Math.max(share, 0.08);
+        b.arc = state.reduce || still ? target : b.arc + (target - b.arc) * Math.min(1, frameDt / 0.1);
+        b.arcEl.setAttribute('stroke-dasharray', (b.arc * 100).toFixed(2) + ' 100');
+        var turn = state.reduce ? -90 : -90 + (a / 2) * 360;
+        b.arcEl.setAttribute('transform', 'rotate(' + (turn % 360).toFixed(1) + ' 8 8)');
+      }
+      if (b.done) {
+        var w = (share * 100).toFixed(2) + '%';
+        b.done.style.width = w; b.todo.style.left = w; b.edge.style.left = 'calc(' + w + ' - 0.5px)';
+        b.edge.style.display = share > 0 && share < 1 ? '' : 'none';
+        b.todo.style.backgroundPosition = ((a / 0.6) * 8.485 % 8.485).toFixed(2) + 'px 0';
+      }
+    });
+    var r = document.getElementById('readout');
+    r.innerHTML = state.running
+      ? 'The run: <b>' + t.toFixed(1) + ' s</b> of about ' + Math.ceil(p.end) + ' s, <b>' + fmt(measured) + '</b> of ' + fmt(p.total) + ' measured, ' + fmt(p.total - measured) + ' waiting'
+      : (state.stoppedAt != null ? 'Stopped at ' + state.stoppedAt.toFixed(1) + ' s: the rows not reached keep what they had. Replay, or press a button, to run again.' : 'Not running: press a button, or Replay.');
+  }
+
+  var last = performance.now(), frameDt = 0;
+  function frame(now) {
+    frameDt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!still) {
+      state.animT += frameDt;
+      if (state.running) {
+        state.runT += frameDt * state.speed;
+        if (state.runT > profile.end + 0.4) { state.running = false; state.stoppedAt = null; }
+      }
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function replay() { state.running = true; state.runT = 0; state.stoppedAt = null; }
+  function stop() { state.stoppedAt = state.runT; state.running = false; }
+
+  document.getElementById('replay').addEventListener('click', replay);
+  var profileBtn = document.getElementById('profile');
+  profileBtn.textContent = profile.label;
+  profileBtn.addEventListener('click', function () {
+    profile = PROFILES[(PROFILES.indexOf(profile) + 1) % PROFILES.length];
+    profileBtn.textContent = profile.label; replay();
+  });
+  var speedBtn = document.getElementById('speed');
+  speedBtn.addEventListener('click', function () { state.speed = state.speed === 1 ? 4 : 1; speedBtn.setAttribute('aria-pressed', String(state.speed === 4)); });
+  var motionBtn = document.getElementById('motion');
+  motionBtn.setAttribute('aria-pressed', String(state.reduce));
+  motionBtn.addEventListener('click', function () { state.reduce = !state.reduce; motionBtn.setAttribute('aria-pressed', String(state.reduce)); });
+  var themeBtn = document.getElementById('theme');
+  themeBtn.textContent = 'Theme: ' + theme[1];
+  themeBtn.addEventListener('click', function () {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    document.documentElement.setAttribute('data-theme', theme[0]);
+    themeBtn.textContent = 'Theme: ' + theme[1];
+  });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
