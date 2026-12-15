@@ -1308,10 +1308,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   anyway, storing what arrived. «Check ping» of a server the open run still waits on starts nothing,
   and any other server waits for the open run to end, which it never stops, then runs alone. The
   pulse's loader reads `pingingEveryProvider` alone, a group's reads its own run
-  (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). A row in an open run shows the loader
-  until its result is stored (`GroupPing.waiting`, `HomeState.serverAwaitsPing`); a result that is
-  not alive clears that row's loader when the batch is written, and stopping the run clears the
-  rows still waiting. The choice tile and the table row read that waiting set, as the provider
+  (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). A run keeps its results in memory
+  (`UnstoredPings`, which `serverGroups` shows over the stored numbers) and publishes them at most
+  every `pingShowWindow`, never once per result; the store is written once when the run ends,
+  however it ends, and a run that delivered nothing writes nothing. A row in an open run shows the loader
+  until its result arrives (`GroupPing.awaits`, `HomeState.serverAwaitsPing`), a result that is not
+  alive clears it too, and stopping the run clears the rows still waiting. The choice tile and the table row read that waiting set, as the provider
   list and the television do. On the phone the sheet's body is pulled down
   to refresh every subscription: `GlitchPanelContent.onRefresh`, drawn as a `RefreshIndicator` by
   `GlitchSheet` alone.

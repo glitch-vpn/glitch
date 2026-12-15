@@ -9,6 +9,15 @@ development documentation only.
 
 ## Rules and traps
 
+### A long job keeps its results in memory and writes the store once
+
+The store lives on the UI isolate, and a write to `servers` re-reads every stored server and everything
+derived from them, so a job that produces results over time (a ping run, anything like it) cannot write as
+they arrive: a write per result stutters the phone on a large run. The job
+keeps what it produces in memory, shows it from there, and writes the store once when it ends. A ping run
+keeps its results in `UnstoredPings` (`data_providers.dart`); `serverGroups` shows them over the stored
+numbers, a few updates a second at most, and drops each one after the store's own servers show it.
+
 ### A live stream is held as state, never relayed to a screen
 
 Flutter pauses the listener of a screen another route covers or a tab hides, and Riverpod then pauses a
