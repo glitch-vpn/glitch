@@ -1,8 +1,8 @@
 name: Release
 
-# A `v*` tag builds the APKs (the `github` flavour), the AAB (the `play` flavour) and the Windows
-# installer and attaches the APKs, the installer, their SHA-256 sums and `release.json` to a draft
-# GitHub release whose body comes from releases/<version>.json; Play's «What's new» is a workflow
+# A `v*` tag builds the APKs (the `github` flavour), the AAB (the `play` flavour), the Windows
+# installer and the portable ZIP. It attaches the APKs, installer, ZIP, SHA-256 sums and `release.json`
+# to a draft GitHub release whose body comes from releases/<version>.json. Play's «What's new» is a workflow
 # artefact. Nothing leaves GitHub. A tag with a `-` suffix (`v0.0.0-ci.1`) makes a draft pre-release
 # and never reads the signing secrets.
 #
@@ -191,8 +191,15 @@ jobs:
         run: |
           $version = $env:GITHUB_REF_NAME.Substring(1)
           $release = 'build/windows/x64/runner/Release'
-          New-Item -ItemType File -Path "$release/portable" -Force | Out-Null
-          & "$env:SystemRoot/System32/tar.exe" -a -cf "dist/Glitch-$version-portable.zip" -C $release .
+          $staging = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
+          New-Item -ItemType Directory -Path $staging | Out-Null
+          # Same names as lib/data/app_folders.dart, windows/runner/utils.cpp,
+          # and installer/inno/glitch_vpn.iss.
+          Get-ChildItem -LiteralPath $release -Force |
+            Where-Object { $_.Name -notin @('portable', 'userdata') } |
+            Copy-Item -Destination $staging -Recurse -Force
+          New-Item -ItemType File -Path "$staging/portable" | Out-Null
+          & "$env:SystemRoot/System32/tar.exe" -a -cf "dist/Glitch-$version-portable.zip" -C $staging .
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
