@@ -324,6 +324,8 @@
       "other": "$n servidores"
     },
     "pingAll": "Medir ping de todos",
+    "stop": "Detener",
+    "stopPing": "Detener ping",
     "updateAll": "Actualizar todo",
     "updateAllFailed": {
       "one": "No se pudo actualizar $n suscripción",

@@ -318,6 +318,8 @@
       "other": "$n 个服务器"
     },
     "pingAll": "全部测试延迟",
+    "stop": "停止",
+    "stopPing": "停止测试延迟",
     "updateAll": "全部更新",
     "updateAllFailed": {
       "other": "$n 个订阅更新失败"

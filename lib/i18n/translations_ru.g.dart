@@ -450,6 +450,8 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 		other: '${n} сервера',
 	);
 	@override String get pingAll => 'Пинг всех';
+	@override String get stop => 'Стоп';
+	@override String get stopPing => 'Остановить пинг';
 	@override String get updateAll => 'Обновить все';
 	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: 'Не удалось обновить ${n} подписок',
@@ -2863,6 +2865,8 @@ extension on TranslationsRu {
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} серверов', one: '${n} сервер', few: '${n} сервера', many: '${n} серверов', other: '${n} сервера', ), 
 			'serverSelection.pingAll' => 'Пинг всех',
+			'serverSelection.stop' => 'Стоп',
+			'serverSelection.stopPing' => 'Остановить пинг',
 			'serverSelection.updateAll' => 'Обновить все',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Не удалось обновить ${n} подписок', one: 'Не удалось обновить ${n} подписку', few: 'Не удалось обновить ${n} подписки', many: 'Не удалось обновить ${n} подписок', other: 'Не удалось обновить ${n} подписки', ), 
 			'serverSelection.summary.limitReached' => 'Лимит (исчерпан)',
@@ -3141,10 +3145,10 @@ extension on TranslationsRu {
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
-			'settings.tab.about' => 'О приложении',
-			'settings.aboutSection' => 'О приложении',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.about' => 'О приложении',
+			'settings.aboutSection' => 'О приложении',
 			'settings.engine.title' => 'Движок',
 			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
