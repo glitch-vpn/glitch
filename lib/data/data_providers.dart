@@ -6,9 +6,10 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:collection/collection.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show ProviderListenableSelect;
+    show ProviderListenableSelect, ProviderSubscription;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -454,17 +455,114 @@ StoredPoolSources? storedPoolSources(
 /// Not `whenData`: a stream that fails before its first value is loading with
 /// the error attached, and `whenData` hands that on as plain loading.
 @riverpod
-AsyncValue<List<ServerGroup>> serverGroups(Ref ref, {bool byLastUse = false}) =>
-    switch (ref.watch(configGroupsProvider)) {
-      AsyncValue(:final error?, :final stackTrace) => AsyncError(
-        error,
-        stackTrace ?? StackTrace.current,
-      ),
-      AsyncValue(:final value?) => AsyncData(
-        serverGroupsOf(byLastUse ? _byLastUse(value) : value),
-      ),
-      _ => const AsyncLoading(),
-    };
+AsyncValue<List<ServerGroup>> serverGroups(Ref ref, {bool byLastUse = false}) {
+  final unstored = ref.watch(unstoredPingsProvider);
+  return switch (ref.watch(configGroupsProvider)) {
+    AsyncValue(:final error?, :final stackTrace) => AsyncError(
+      error,
+      stackTrace ?? StackTrace.current,
+    ),
+    AsyncValue(:final value?) => AsyncData(
+      serverGroupsOf(unstored.overlay(byLastUse ? _byLastUse(value) : value)),
+    ),
+    _ => const AsyncLoading(),
+  };
+}
+
+/// What a ping run has measured that the store has not shown yet, held until
+/// it does and read by [serverGroups] over the stored numbers.
+final class UnstoredPingsView {
+  const UnstoredPingsView._(this._byServer);
+
+  final Map<int, ServerPing> _byServer;
+
+  bool get isEmpty => _byServer.isEmpty;
+
+  /// [groups] with each server this holds a result for showing that result.
+  List<ProviderWithServers> overlay(List<ProviderWithServers> groups) {
+    if (_byServer.isEmpty) return groups;
+    return [
+      for (final group in groups)
+        ProviderWithServers(
+          provider: group.provider,
+          servers: [
+            for (final server in group.servers)
+              switch (_byServer[server.id]) {
+                final ping? => server.copyWith(
+                  alive: Value(ping.alive),
+                  lastPingMs: Value(ping.alive ? ping.delayMs : null),
+                ),
+                null => server,
+              },
+          ],
+        ),
+    ];
+  }
+}
+
+/// The results of the ping run in progress, then of the write that ends it
+/// until the store has shown them. Every change is one new view, which the
+/// run makes a few times a second at most, never once per result.
+@Riverpod(keepAlive: true)
+class UnstoredPings extends _$UnstoredPings {
+  final _byServer = <int, ServerPing>{};
+  final _written = <int>{};
+  ProviderSubscription<AsyncValue<List<ProviderWithServers>>>? _watching;
+
+  @override
+  UnstoredPingsView build() => UnstoredPingsView._(_byServer);
+
+  void add(Iterable<ServerPing> pings) {
+    for (final ping in pings) {
+      _byServer[ping.serverId] = ping;
+    }
+    state = UnstoredPingsView._(_byServer);
+  }
+
+  /// The store took these results: they stay on show until its servers do.
+  /// The stored servers are watched only until then.
+  void markStored(Iterable<int> serverIds) {
+    _written.addAll(serverIds);
+    _watching ??= ref.listen(configGroupsProvider, (_, groups) {
+      final stored = groups.value;
+      if (stored != null) _dropShown(stored);
+    });
+  }
+
+  /// The store refused these results, so nothing is left to show for them.
+  void discard(Iterable<int> serverIds) {
+    _byServer.removeWhere((id, _) => serverIds.contains(id));
+    _written.removeAll(serverIds);
+    state = UnstoredPingsView._(_byServer);
+  }
+
+  /// Drops what the store now shows, and what its servers no longer include.
+  void _dropShown(List<ProviderWithServers> stored) {
+    if (_written.isEmpty) return;
+    final unseen = {..._written};
+    final shown = <int>{};
+    for (final group in stored) {
+      for (final server in group.servers) {
+        if (!unseen.remove(server.id)) continue;
+        final ping = _byServer[server.id];
+        if (ping != null &&
+            server.alive == ping.alive &&
+            server.lastPingMs == (ping.alive ? ping.delayMs : null)) {
+          shown.add(server.id);
+        }
+      }
+    }
+    final gone = {...shown, ...unseen};
+    if (gone.isEmpty) return;
+    _byServer.removeWhere((id, _) => gone.contains(id));
+    _written.removeAll(gone);
+    if (_written.isEmpty) {
+      _watching?.close();
+      _watching = null;
+    }
+    state = UnstoredPingsView._(_byServer);
+  }
+}
 
 List<ProviderWithServers> _byLastUse(List<ProviderWithServers> groups) {
   final ranked =

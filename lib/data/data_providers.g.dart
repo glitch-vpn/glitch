@@ -2154,6 +2154,10 @@ final class StoredPoolSourcesFamily extends $Family
 /// with a tie keeping the store's. Loading while the stored groups load, and an
 /// error when they failed to read.
 ///
+/// A ping run's results stay out of these groups. Applying one would copy
+/// every server, and a large run delivers a result a few times a second. The
+/// badge of one server reads [UnstoredPingsView.of] for that server.
+///
 /// Not `whenData`: a stream that fails before its first value is loading with
 /// the error attached, and `whenData` hands that on as plain loading.
 
@@ -2165,6 +2169,10 @@ final serverGroupsProvider = ServerGroupsFamily._();
 /// [byLastUse] the order the pickers show, last used first and never used last
 /// with a tie keeping the store's. Loading while the stored groups load, and an
 /// error when they failed to read.
+///
+/// A ping run's results stay out of these groups. Applying one would copy
+/// every server, and a large run delivers a result a few times a second. The
+/// badge of one server reads [UnstoredPingsView.of] for that server.
 ///
 /// Not `whenData`: a stream that fails before its first value is loading with
 /// the error attached, and `whenData` hands that on as plain loading.
@@ -2182,6 +2190,10 @@ final class ServerGroupsProvider
   /// [byLastUse] the order the pickers show, last used first and never used last
   /// with a tie keeping the store's. Loading while the stored groups load, and an
   /// error when they failed to read.
+  ///
+  /// A ping run's results stay out of these groups. Applying one would copy
+  /// every server, and a large run delivers a result a few times a second. The
+  /// badge of one server reads [UnstoredPingsView.of] for that server.
   ///
   /// Not `whenData`: a stream that fails before its first value is loading with
   /// the error attached, and `whenData` hands that on as plain loading.
@@ -2239,13 +2251,17 @@ final class ServerGroupsProvider
   }
 }
 
-String _$serverGroupsHash() => r'01615a8f45b127d5720b6b76f2d100d57b20b17b';
+String _$serverGroupsHash() => r'f7ffd10437a485cc7cf971e57268fc5c48856a87';
 
 /// The groups in order, Favourites first: what the interface reads for every
 /// group of servers. The providers' groups keep the store's order, or with
 /// [byLastUse] the order the pickers show, last used first and never used last
 /// with a tie keeping the store's. Loading while the stored groups load, and an
 /// error when they failed to read.
+///
+/// A ping run's results stay out of these groups. Applying one would copy
+/// every server, and a large run delivers a result a few times a second. The
+/// badge of one server reads [UnstoredPingsView.of] for that server.
 ///
 /// Not `whenData`: a stream that fails before its first value is loading with
 /// the error attached, and `whenData` hands that on as plain loading.
@@ -2267,6 +2283,10 @@ final class ServerGroupsFamily extends $Family
   /// with a tie keeping the store's. Loading while the stored groups load, and an
   /// error when they failed to read.
   ///
+  /// A ping run's results stay out of these groups. Applying one would copy
+  /// every server, and a large run delivers a result a few times a second. The
+  /// badge of one server reads [UnstoredPingsView.of] for that server.
+  ///
   /// Not `whenData`: a stream that fails before its first value is loading with
   /// the error attached, and `whenData` hands that on as plain loading.
 
@@ -2275,6 +2295,72 @@ final class ServerGroupsFamily extends $Family
 
   @override
   String toString() => r'serverGroupsProvider';
+}
+
+/// The results of the ping run in progress, then of the write that ends it
+/// until the store has shown them. Every change is one new view, which the
+/// run makes a few times a second at most, never once per result.
+
+@ProviderFor(UnstoredPings)
+final unstoredPingsProvider = UnstoredPingsProvider._();
+
+/// The results of the ping run in progress, then of the write that ends it
+/// until the store has shown them. Every change is one new view, which the
+/// run makes a few times a second at most, never once per result.
+final class UnstoredPingsProvider
+    extends $NotifierProvider<UnstoredPings, UnstoredPingsView> {
+  /// The results of the ping run in progress, then of the write that ends it
+  /// until the store has shown them. Every change is one new view, which the
+  /// run makes a few times a second at most, never once per result.
+  UnstoredPingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'unstoredPingsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$unstoredPingsHash();
+
+  @$internal
+  @override
+  UnstoredPings create() => UnstoredPings();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UnstoredPingsView value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UnstoredPingsView>(value),
+    );
+  }
+}
+
+String _$unstoredPingsHash() => r'7157ede0821684cd6ba76f1779013d6ec22679f7';
+
+/// The results of the ping run in progress, then of the write that ends it
+/// until the store has shown them. Every change is one new view, which the
+/// run makes a few times a second at most, never once per result.
+
+abstract class _$UnstoredPings extends $Notifier<UnstoredPingsView> {
+  UnstoredPingsView build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<UnstoredPingsView, UnstoredPingsView>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<UnstoredPingsView, UnstoredPingsView>,
+              UnstoredPingsView,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
 }
 
 /// The providers that have a server, which is what a diagnostics run can be
