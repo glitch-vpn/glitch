@@ -113,6 +113,7 @@ void main() {
       EngineRefusalKind.invalidOptions: labels.invalidOptions,
       EngineRefusalKind.invalidConfig: labels.invalidConfig,
       EngineRefusalKind.coreConflict: labels.coreConflict,
+      EngineRefusalKind.adapterHeld: labels.adapterHeld,
       EngineRefusalKind.tunnelNotPrepared: labels.tunnelNotPrepared,
       EngineRefusalKind.other: labels.other,
       EngineRefusalKind.startFailed: labels.other,
