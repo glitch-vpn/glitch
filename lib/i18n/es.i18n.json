@@ -309,11 +309,7 @@
     "auto": {
       "title": "Auto",
       "chip": "Automático",
-      "allProviders": "Todos los proveedores",
-      "leftOut": {
-        "one": "$n servidor excluido",
-        "other": "$n servidores excluidos"
-      }
+      "allProviders": "Todos los proveedores"
     },
     "meta": {
       "trafficEnded": "tráfico agotado",

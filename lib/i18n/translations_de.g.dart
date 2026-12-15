@@ -1206,10 +1206,6 @@ class _Translations$serverSelection$auto$de extends Translations$serverSelection
 	@override String get title => 'Auto';
 	@override String get chip => 'Automatisch';
 	@override String get allProviders => 'Alle Anbieter';
-	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: '${n} Server ausgeschlossen',
-		other: '${n} Server ausgeschlossen',
-	);
 }
 
 // Path: serverSelection.meta
@@ -2795,7 +2791,6 @@ extension on TranslationsDe {
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatisch',
 			'serverSelection.auto.allProviders' => 'Alle Anbieter',
-			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Server ausgeschlossen', other: '${n} Server ausgeschlossen', ), 
 			'serverSelection.meta.trafficEnded' => 'Traffic aufgebraucht',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} von ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Server', other: '${n} Server', ), 
@@ -3080,9 +3075,9 @@ extension on TranslationsDe {
 			'settings.comingSoon' => 'Noch nicht verfügbar',
 			'settings.tab.general' => 'Allgemein',
 			'settings.tab.connection' => 'Verbindung',
+			'settings.tab.about' => 'Über',
 			_ => null,
 		} ?? switch (path) {
-			'settings.tab.about' => 'Über',
 			'settings.aboutSection' => 'Über',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',

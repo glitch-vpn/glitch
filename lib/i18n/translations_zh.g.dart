@@ -1193,9 +1193,6 @@ class _Translations$serverSelection$auto$zh extends Translations$serverSelection
 	@override String get title => '自动';
 	@override String get chip => '自动';
 	@override String get allProviders => '所有提供商';
-	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '已排除 ${n} 个服务器',
-	);
 }
 
 // Path: serverSelection.meta
@@ -2773,7 +2770,6 @@ extension on TranslationsZh {
 			'serverSelection.auto.title' => '自动',
 			'serverSelection.auto.chip' => '自动',
 			'serverSelection.auto.allProviders' => '所有提供商',
-			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已排除 ${n} 个服务器', ), 
 			'serverSelection.meta.trafficEnded' => '流量已用尽',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个服务器', ), 
@@ -3058,9 +3054,9 @@ extension on TranslationsZh {
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
+			'settings.tab.about' => '关于',
 			_ => null,
 		} ?? switch (path) {
-			'settings.tab.about' => '关于',
 			'settings.aboutSection' => '关于',
 			'settings.engine.title' => '引擎',
 			'settings.engine.auto' => '自动',

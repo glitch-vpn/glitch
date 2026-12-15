@@ -305,10 +305,7 @@
     "auto": {
       "title": "自动",
       "chip": "自动",
-      "allProviders": "所有提供商",
-      "leftOut": {
-        "other": "已排除 $n 个服务器"
-      }
+      "allProviders": "所有提供商"
     },
     "meta": {
       "trafficEnded": "流量已用尽",

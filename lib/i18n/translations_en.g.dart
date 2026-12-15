@@ -2131,12 +2131,6 @@ class Translations$serverSelection$auto$en {
 
 	/// en: 'All providers'
 	String get allProviders => 'All providers';
-
-	/// en: '(one) {$n server left out} (other) {$n servers left out}'
-	String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} server left out',
-		other: '${n} servers left out',
-	);
 }
 
 // Path: serverSelection.meta
@@ -4554,7 +4548,6 @@ extension on Translations {
 			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Automatic',
 			'serverSelection.auto.allProviders' => 'All providers',
-			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server left out', other: '${n} servers left out', ), 
 			'serverSelection.meta.trafficEnded' => 'traffic ended',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} of ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server', other: '${n} servers', ), 
@@ -4839,9 +4832,9 @@ extension on Translations {
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
+			'settings.tab.about' => 'About',
 			_ => null,
 		} ?? switch (path) {
-			'settings.tab.about' => 'About',
 			'settings.aboutSection' => 'About',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',

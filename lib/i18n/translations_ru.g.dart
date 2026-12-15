@@ -1245,13 +1245,6 @@ class _Translations$serverSelection$auto$ru extends Translations$serverSelection
 	@override String get title => 'Авто';
 	@override String get chip => 'Автоматически';
 	@override String get allProviders => 'Все провайдеры';
-	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		zero: 'Исключено ${n} серверов',
-		one: 'Исключён ${n} сервер',
-		few: 'Исключено ${n} сервера',
-		many: 'Исключено ${n} серверов',
-		other: 'Исключено ${n} сервера',
-	);
 }
 
 // Path: serverSelection.meta
@@ -2860,7 +2853,6 @@ extension on TranslationsRu {
 			'serverSelection.auto.title' => 'Авто',
 			'serverSelection.auto.chip' => 'Автоматически',
 			'serverSelection.auto.allProviders' => 'Все провайдеры',
-			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Исключено ${n} серверов', one: 'Исключён ${n} сервер', few: 'Исключено ${n} сервера', many: 'Исключено ${n} серверов', other: 'Исключено ${n} сервера', ), 
 			'serverSelection.meta.trafficEnded' => 'трафик исчерпан',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} серверов', one: '${n} сервер', few: '${n} сервера', many: '${n} серверов', other: '${n} сервера', ), 
@@ -3145,9 +3137,9 @@ extension on TranslationsRu {
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
+			'settings.tab.about' => 'О приложении',
 			_ => null,
 		} ?? switch (path) {
-			'settings.tab.about' => 'О приложении',
 			'settings.aboutSection' => 'О приложении',
 			'settings.engine.title' => 'Движок',
 			'settings.engine.auto' => 'АВТО',
