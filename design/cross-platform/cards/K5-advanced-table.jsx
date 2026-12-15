@@ -24,9 +24,9 @@ const TABLE_COLUMNS = [
 
 // K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes
 // every subscription, pulse pings every server; tooltips «Update all» and «Ping all». While the update
-// runs reset shows the loader; while the ping runs pulse is F1's stop, tooltip «Stop ping», and a press ends it
-// (K8, proposal #725). A table with no servers has no such pair: there is nothing to refresh
-// or ping. F2 allows one icon-btn beside a field; the toolbar's two are an exception to it.
+// runs reset shows the loader; while the ping runs pulse is F1's stop, the gauge at the run's share, tooltip
+// «Stop ping, 1,800 of 4,241», and a press ends it (K8, proposal #725). A table with no servers has no such pair:
+// there is nothing to refresh or ping. F2 allows one icon-btn beside a field; the toolbar's two are an exception to it.
 function ServersToolbar({ placeholder, refreshing = false, pinging = false }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
@@ -171,6 +171,11 @@ XP.specs.K5 = () => (
         <Stage width={672} padding={12} platform="desktop" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <ServersToolbar />
           <ServersTableHead />
+        </Stage>
+      </Specimen>
+      <Specimen caption="the toolbar — Ping all runs: pulse is F1's stop, «Stop ping, 1,800 of 4,241» (proposal #725), 648">
+        <Stage width={672} padding={12} platform="desktop">
+          <ServersToolbar pinging />
         </Stage>
       </Specimen>
       <Specimen caption="advanced-mode-details — no connection, 392">

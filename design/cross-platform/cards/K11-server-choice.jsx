@@ -102,9 +102,9 @@ const SUMMARY_ACTION_GAP = 16;
 // K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar
 // and value · status and refill · F1 ghost icon-btns (Account, Support | refresh, ping) · the server count
 // at the left and «Updated at …» at the right. The icon-btns at the right are reset (refresh now; the
-// loader while the fetch runs) and pulse (measure ping; while the run goes, `pinging`, F1's stop, which ends it: K8,
-// proposal #725). state: normal | unlimited | reached | refill | payment | insecure.
-function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false, pinging = false }) {
+// loader while the fetch runs) and pulse (measure ping; while the run goes, `pinging`, F1's stop at `run`, which ends
+// it: K8, proposal #725). state: normal | unlimited | reached | refill | payment | insecure.
+function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false, pinging = false, run }) {
   const s = SUMMARY[state];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexShrink: 0 }}>
@@ -129,7 +129,7 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
         </div>
         <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
           <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
-          <IconBtn icon="pulse" stop={pinging} />
+          <IconBtn icon="pulse" stop={pinging} run={run} />
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
@@ -142,12 +142,13 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
 
 // K11 — the head of My own servers and of Favourites, in the summary's place: they have no subscription, so only its
 // last facts stay — the server count in body-s muted-fg at the left and pulse (measure ping; Ping all for Favourites)
-// at the right, an F1 ghost icon-btn (32 on the phone, 28 in the drawer) on the line's centre; `pinging`, F1's stop.
-function ServerCountHead({ count = '5 servers', pinging = false }) {
+// at the right, an F1 ghost icon-btn (32 on the phone, 28 in the drawer) on the line's centre; `pinging`, F1's stop at
+// `run`.
+function ServerCountHead({ count = '5 servers', pinging = false, run }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 0, flexShrink: 0 }}>
       <span style={SUMMARY_TEXT('var(--muted-fg)')}>{count}</span>
-      <IconBtn icon="pulse" stop={pinging} />
+      <IconBtn icon="pulse" stop={pinging} run={run} />
     </div>
   );
 }
@@ -164,14 +165,15 @@ const FAVOURITES = 'Favourites';
 // provider's list does. A row unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
 // finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state;
 // `menuUp` opens that row's options above it. `waiting`: Ping all runs (proposal #725) — the head's pulse is F1's stop,
-// and the rows it names, not measured yet, keep the loader in their ping slot; the order holds until the list is left.
+// its gauge at the rows measured of the list, and the rows it names, not measured yet, keep the loader in their ping slot; the order holds until the list is left.
 function ServerList({ provider = 'Example VPN', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, menuUp = false, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, waiting = null, longPress = null }) {
   const favouriteList = provider === FAVOURITES;
   const own = (s) => mine || Boolean(s.own);
   const pingAll = Boolean(waiting);
+  const run = pingAll ? { measured: servers.length - waiting.length, total: servers.length } : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} pinging={pingAll} /> : <SubscriptionSummary state={summary} pinging={pingAll} />)}
+      {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} pinging={pingAll} run={run} /> : <SubscriptionSummary state={summary} pinging={pingAll} run={run} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
         <AutoRow ping={favouriteList ? Math.min(...servers.map((s) => s.ping ?? Infinity)) : undefined} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />

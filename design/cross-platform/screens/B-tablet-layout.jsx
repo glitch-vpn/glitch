@@ -76,8 +76,8 @@ XP.screens.TB6 = () => (
   </TabletHome>
 );
 
-// TB7 Ping all running: its button is F1's stop, «Stop» at Ping all's width; the loader in the ping slot of each server
-// not measured yet (K8, proposal #725).
+// TB7 Ping all running: its button is F1's stop, «Stop» with the gauge in the icon's slot at Ping all's width; the
+// loader in the ping slot of each server not measured yet (K8, proposal #725).
 XP.screens.TB7 = () => (
   <TabletHome state="connected">
     <TabletHomeList connected="Amsterdam 1" head={{ busy: 'ping' }} list={{ pending: ['Amsterdam 3', 'Rotterdam 1', 'Rotterdam 2', 'Frankfurt 1'] }} />

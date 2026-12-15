@@ -30,8 +30,8 @@ const FavouritesSheet = ({ servers = FAVOURITE_SERVERS, selected = null }) => (
   </Sheet>
 );
 
-// SM10: My own servers: the head in the summary's place, with pulse; Ping all runs (proposal #725): pulse is F1's stop,
-// and the three not measured yet keep the loader in their ping slot while the first two have their new numbers.
+// SM10: My own servers: the head in the summary's place, with pulse; Ping all runs (proposal #725): pulse is F1's stop at
+// 2 of 5, and the three not measured yet keep the loader in their ping slot while the first two have their new numbers.
 // longPress: the row held, its options (SM23); menuUp: they open above it, where the sheet ends sooner (F18 place).
 const OWN_WAITING = OWN_SERVERS.slice(2).map((s) => s.name);
 const OwnServersSheet = ({ longPress = null, menuUp = false, waiting = null }) => (
