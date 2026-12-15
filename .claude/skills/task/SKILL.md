@@ -80,7 +80,9 @@ Pass `effort` on a launch where this table differs from the type's own:
 | reading and rewriting: a map, an area file, moving text | `effort: "low"` | the same |
 | continuing a branch after a second blocking review | — | `effort: "high"` |
 
-**Spend.** At most three agents run at once. A separate reviewer goes to a branch that touches a
+**Spend.** How many agents run at once is set by the machine's free memory, not by a count (the person,
+2026-12-14 and 2026-12-15): `AGENTS.local.md` gives this machine's numbers — what a builder costs, the headroom to
+keep, and no more than two Flutter builders in their test phase at once. Reviews, design and reads are light. A separate reviewer goes to a branch that touches a
 high-risk area, the core or the plugin (both public), or what leaves outside the tunnel; any other
 branch the coordinator reads whole against its card and runs its tests. The goldens run in CI on the
 pull request (§8). No golden pass runs on this machine.
