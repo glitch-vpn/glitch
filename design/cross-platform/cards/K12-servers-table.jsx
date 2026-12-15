@@ -127,8 +127,8 @@ function AutoChip({ state = 'default' }) {
 // K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s),
 // a 1px border rule over the rest, reset (refresh the subscription now, a subscription's group only;
 // the loader while the fetch runs) and pulse (measure the group's pings), F1 ghost icon-btns 28, the
-// chip and ⋮; gap 12. `pinging`: the group's Ping all runs and pulse is F1's stop, tooltip «Stop ping», which ends it
-// (K8, proposal #725); `pingState` is the stop's own state.
+// chip and ⋮; gap 12. `pinging`: the group's Ping all runs and pulse is F1's stop, the gauge at the group's share,
+// tooltip «Stop ping, 1,800 of 4,241», which ends it (K8, proposal #725); `pingState` is the stop's own state.
 function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false, refreshing = false, pinging = false, pingState = 'calm' }) {
   return (
     <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>

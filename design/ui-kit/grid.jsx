@@ -23,6 +23,23 @@ const bar = (height, color, delay) => (
 );
 const mascotBar = (color, delay, still = false) => <div style={{ height: 12, width: 4, background: color, animation: still ? 'none' : `gl-bar 0.5s ease-in-out ${delay}s infinite` }} />;
 
+// F1 stop's gauge in the icon's 16 slot: a ring 16 across, stroke 2, its track in border, the arc in the text colour the
+// share done from the top, the stop square 6 inside. `turn`: the arc turns a lap in 2 s, drawn a quarter lap on so a
+// still render shows it moved; without it, Reduce motion's form, it stands from the top.
+function StopGauge({ share, turn = true }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
+      <circle cx="8" cy="8" r="7" fill="none" stroke="var(--border)" strokeWidth="2" />
+      <g transform="rotate(-90 8 8)">
+        <g style={turn ? { transformOrigin: '8px 8px', animation: 'gl-turn 2s linear -0.5s infinite' } : undefined}>
+          <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" pathLength="100" strokeDasharray={`${(share * 100).toFixed(1)} 100`} />
+        </g>
+      </g>
+      <rect x="5" y="5" width="6" height="6" rx="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 function ButtonSpecimen({ c }) {
   return (
     <div style={{ height: c.h, width: c.w, padding: c.pad, borderRadius: c.r, background: c.bg, boxShadow: c.sh, outline: c.ol, outlineOffset: 2, color: c.col, display: 'flex', gap: c.gap, alignItems: 'center', justifyContent: 'center' }}>
@@ -34,6 +51,7 @@ function ButtonSpecimen({ c }) {
           {bar(7, 'var(--accent-green)', 0.45)}
         </div>
       )}
+      {c.gauge && <StopGauge {...c.gauge} />}
       {c.hasIcon && <glitch-icon name={c.icon} size={c.isz || '16'} style={{ color: c.ic }} />}
       {c.hasLabel && <span style={{ fontFamily: c.ff, fontWeight: c.fw, fontSize: c.fs, lineHeight: c.lh, whiteSpace: 'nowrap', textDecoration: c.td, textDecorationThickness: '1px', textUnderlineOffset: '3px' }}>{c.text}</span>}
       {c.hasTrail && <glitch-icon name="arrow_outward" size="12" />}

@@ -169,7 +169,7 @@ XP.screens.TV14 = () => (
   </TvHome>
 );
 
-// TV15 Ping all is running: the button is F1's stop and keeps the ring, OK ends the run (K8, proposal #725); the servers
+// TV15 Ping all is running: the button is F1's stop, its gauge at the run's share, and keeps the ring, OK ends the run (K8, proposal #725); the servers
 // not measured yet show the loader.
 XP.screens.TV15 = () => (
   <TvHome state="connected">

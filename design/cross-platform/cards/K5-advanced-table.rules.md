@@ -7,7 +7,8 @@ Status: approved 2026-11-30 B-0595
 - Search is the desktop F2 search field (UI-kit), 32: a surface2 fill, no ring, radius 8; placeholder «Search by name,
   protocol or country». 8 after it, two F1 ghost icon-btn 28 on one axis: reset — update every subscription, pulse —
   ping every server, tips «Update all» and «Ping all»; while the update runs reset shows a loader in the icon's place, and
-  while the ping runs pulse is F1's stop, tip «Stop ping», which ends it (K8 «Ping all runs», a proposal, #725). F2
+  while the ping runs pulse is F1's stop, the ring gauge of the share measured, tip «Stop ping, 1,800 of 4,241»,
+  which ends it (K8 «Ping all runs», a proposal, #725). F2
   allows one icon-btn on a field; two in the table's toolbar are the exception. With no servers there is no pair — one field.
 - Header 24, a border along the bottom, overline (Tektur 500 12/16, +8%, uppercase), muted-fg: Server 208 · ping 56
   to the right · Protocol 120 · Updated 80 to the right, gap 24, insets 8 / 104 — on the right a gap of 24, the K12 row-action cell (a star

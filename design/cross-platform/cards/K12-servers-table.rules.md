@@ -38,7 +38,8 @@
   own servers has none), and while the request runs a loader stands in the icon's place; pulse — ping the group's servers; both are F1 ghost
   icon-btn 28, tips «Update» and «Check ping»; the chip; ⋮ → the provider's options (on My own servers, the options of one's own configs).
   gap 12. Every group has pulse, one's own servers included: advanced has no other place to take a reading.
-- While a group's ping runs its pulse is F1's stop, tip «Stop ping», and a click ends the run; the lines not measured
+- While a group's ping runs its pulse is F1's stop, the ring gauge of the group's share measured, tip
+  «Stop ping, 1,800 of 4,241», and a click ends the run; the lines not measured
   yet keep the loader at the ping column's edge until their own result lands, and the order holds (K8 «Ping all runs»,
   a proposal, #725; specimens «Ping all runs», «runs · hover», «runs · the lines»).
 - Collapsed — the header only. 8 between groups.

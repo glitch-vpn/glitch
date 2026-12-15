@@ -12,32 +12,49 @@ Status: approved 2026-12-07 B-0675
 ## Ping all runs · proposal, #725
 
 - Ping all of a subscription of thousands of servers takes a minute or two, and its results land as they come. While
-  it runs, the button that started it is F1's stop, and a press (OK on the TV, Play/Pause there too) ends the run.
-  One look on every shell: the phone's and the desktop's provider choice head (K10), the summary and the count head of
-  a server list (K11, SM10), the advanced table's toolbar and group heads (K5, K12), the tablet's head (TB7, K36,
-  LB1) and the TV's button beside Auto (TV15, TV83).
-- The stop is the same F1 button in its resting look and states (hover, pressed, focus): `stop` 12 in the icon's
-  16 slot. Where Ping all is in words (the tablet's head, LB1) the label is «Stop» and the button holds the width of
-  the wider of «Ping all» and «Stop» in the locale, so Update and ⋮ beside it do not move when the run starts or
-  ends. An icon button's tooltip and accessibility name is «Stop ping». No hint line, no count: the rows show the
-  progress.
+  it runs, the button that started it is F1's stop, the ring gauge (the person's choice of three, 2026-12-15), and a
+  press (OK on the TV, Play/Pause there too) ends the run. One look on every shell: the phone's and the desktop's
+  provider choice head (K10), the summary and the count head of a server list (K11, SM10), the advanced table's
+  toolbar and group heads (K5, K12), the tablet's head (TB7, K36, LB1) and the TV's button beside Auto (TV15, TV83).
+- The stop is the same F1 button in its resting look and states (hover, pressed, focus); in the icon's 16 slot stands
+  the gauge: a ring 16 across, stroke 2, its track in border, with the stop square 6 inside, both in the button's text
+  colour and no hue, so a quiet head stays quiet. Where Ping all is in words (the tablet's head, LB1) the label is
+  «Stop» with the gauge in the icon's slot, and the button holds the width of the wider of «Ping all» and «Stop» in
+  the locale, so Update and ⋮ beside it do not move when the run starts or ends.
+- What the arc measures: the links measured of the run's total, from the top, clockwise — results that came back with
+  a number and those that came back n/a alike, since both are done. The total is the set the run started with: the
+  group's servers, or every server for the toolbar's and Auto's Ping all. Before the first result a short arc of 8 %
+  stands, so the turn shows from the start. The frames draw the run at about 40 % (1,800 of 4,241; SM10's own
+  2 of 5).
+- How it moves: the arc eases forward in 300 ms as each batch of results lands, and the whole arc turns a lap in 2 s
+  while the run goes, so the waits between the dead servers' timeout waves never read as stuck. With Reduce motion
+  the arc stands from the top, grows in steps with no ease and does not turn; between waves it waits, which reads as
+  a gauge, since the share is shown.
+- Its tooltip and accessibility name carry the count: «Stop ping, 1,800 of 4,241» — the count is part of the string,
+  in the locale's digit grouping, and the worded button's name is the same string, beginning with its label. The name
+  is read when the button takes focus and is not announced as the count changes (no live region): results land
+  many times a second. No hint line and no count beside the button: the rows show each result.
+- A press ends the run: the probes in flight end, the links not started are not measured, and the button is Ping all
+  again at once, with the focus left on it (the TV, a keyboard). A run that ends by itself closes the ring and the
+  button is Ping all again; the faces swap in F1's 200 ms state change, at once under Reduce motion. A press of Ping
+  all after a stop starts a new run from nothing.
 - The rows: each one not measured yet keeps the F1 loader in its ping slot until its own result lands, then shows
   its number or n/a; the order holds as it does now (by ping at the list's opening; no re-sort under the finger or the
   focus). A stopped run leaves the rows it did not reach as they were before it, their old number or none; the
   measured ones keep their new number. Update cannot be stopped and keeps F1's loading.
-- Round 2 (the person, 2026-12-15: a still stop says nothing of a run that goes and will end) weighs three looks for
-  the running button, to pick one before the frames are redrawn: a flowing brand border, a ring gauge of the share
-  measured round a small stop, and a filling plate; live in `design/explorations/725-ping-stop.html`.
 - On the TV the focus stays on the button through the start, the stop and a run that ends by itself (TV15); Back does
   not stop the measurement.
-- Rejected: a loader that turns into the stop under the pointer and in focus — a finger has no hover, so on the
+- The three looks weighed are live in `design/explorations/725-ping-stop.html`. Rejected: the brand's four colours
+  flowing round the button's contour — the loudest thing on screen for a minute and more, in a head of quiet ghost
+  actions, and its gold faint on white; the button's plate filling as a progress bar — its surface3 is the pressed
+  state's fill, so a half-run button reads as half pressed, and a 28 button gives a few pixels a tenth; round 1's
+  still stop square 12 — it said neither that the run goes nor how far, and a button that only changes its glyph
+  reads as idle; a loader that turns into the stop under the pointer and in focus — a finger has no hover, so on the
   phone and the tablet the stop would be a hidden press, and on the TV the focus stays on the button, so its loader
-  would never show; a stop inside a progress ring — 24 across in a 28–32 button, the loudest thing in a head of quiet
-  ghost actions, off the icon scale, and its last part creeps through the dead servers' timeouts and reads as stuck;
-  the loader beside the stop in one button — two glyphs do not fit a 28 icon button; `stop` at 16 — a filled square
-  outweighs the line glyphs beside it (pulse, reset, ⋮); a label «Stop ping» on the tablet — longer than «Ping all»
-  in most locales and it would widen the button; the app's other running jobs say «Stop» (Diagnostics, Start
-  recording).
+  would never show; a ring 24 across round the stop — off the icon scale and louder than the line glyphs beside it,
+  where the gauge stays in the 16 slot; the count in words beside the button — a second status where the rows show
+  it; a label «Stop ping» on the tablet — longer than «Ping all» in most locales and it would widen the button; the
+  app's other running jobs say «Stop» (Diagnostics, Start recording).
 
 ## Protocol
 

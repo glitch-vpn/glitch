@@ -143,8 +143,8 @@
   the rows, like a Leanback side menu — it would cover flags and names just as ↑↓ on countries is scrolling
   the list. The tablet (K36) does not fold: a finger has no focus, and a column narrowing under a scroll
   would pull a country out from under the next tap; its pinned provider Auto is the same (TB3).
-- Ping all (and Play/Pause) measures every server on the tile: the button becomes F1's stop, named «Stop ping»,
-  and a loader stands in the ping slot of those not yet measured until each one's result lands. OK on the stop (or
+- Ping all (and Play/Pause) measures every server on the tile: the button becomes F1's stop, the ring gauge of the share
+  measured, named «Stop ping, 1,800 of 4,241», and a loader stands in the ping slot of those not yet measured until each one's result lands. OK on the stop (or
   Play/Pause) ends the run and the focus stays on the button; the servers not reached keep what they showed before
   (K8 «Ping all runs», a proposal, #725; TV15). The list does not re-sort during or after: the row under focus stays.
   Update is a loader in the button and «Updating…» in the facts row; an error is a standing F5 warning under

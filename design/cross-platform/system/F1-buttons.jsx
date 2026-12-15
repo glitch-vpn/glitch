@@ -72,20 +72,42 @@ const BUTTON_SIZE = {
   compact: { height: 'var(--control-compact)', padding: '0 var(--control-pad-compact)', label: { ...T.labelS, whiteSpace: 'nowrap' } },
 };
 
-// UI-kit F1 — stop: a run the button started is going, and a press stops it (Ping all). The button keeps its look and
-// every state of its resting self, since it is pressable, unlike `loading`; the glyph is `stop` at 12 in the icon's 16
-// slot (a filled square at 16 outweighs the line glyphs beside it), and a labelled button reads «Stop». A labelled
-// button holds the width of the wider of its two faces, so nothing beside it moves when the run starts or ends. The
-// progress is the rows' own: each waiting row keeps the F1 loader in its ping slot until its result lands.
-const STOP_GLYPH = 12;
+// UI-kit F1 — stop: a run the button started is going, and a press stops it (Ping all, proposal #725). The button keeps
+// its look and every state of its resting self, since it is pressable, unlike `loading`. In the icon's 16 slot stands
+// the gauge: a ring 16 across (stroke 2, its track in border) with the stop square 6 inside, both in the button's text
+// colour; its arc is the share of the run done, `run.measured` of `run.total`, from the top. It eases forward 300 ms as
+// results land and the arc turns a lap in 2 s, so the waits between the dead servers' waves never look stuck; before
+// the first result a short arc of 8 % stands, so the turn shows from the start. `still` (Reduce motion): the arc stands
+// from the top, grows in steps and does not turn. A labelled button reads «Stop» and holds the width of the wider of
+// its two faces, so nothing beside it moves when the run starts or ends. The name and tooltip carry the count,
+// `stopPingName`. The frames draw the run at PING_RUN, about 40 %.
 const STOP_LABEL = 'Stop';
+const PING_RUN = { measured: 1800, total: 4241 };
+const GAUGE_FIRST_ARC = 0.08;
+const stopPingName = ({ measured, total }) => `Stop ping, ${measured.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`;
+
+function PingGauge({ run = PING_RUN, still = false }) {
+  const share = Math.max(run.measured / run.total, GAUGE_FIRST_ARC);
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
+      <circle cx="8" cy="8" r="7" fill="none" stroke="var(--border)" strokeWidth="2" />
+      <g transform="rotate(-90 8 8)">
+        <g style={still ? undefined : { transformOrigin: '8px 8px', animation: 'gl-turn 2s linear infinite' }}>
+          <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" pathLength="100" strokeDasharray={`${(share * 100).toFixed(1)} 100`} />
+        </g>
+      </g>
+      <rect x="5" y="5" width="6" height="6" rx="1" fill="currentColor" />
+    </svg>
+  );
+}
 
 // One face of a button, icon and label; two faces share one grid cell where a button holds the wider one's width.
-const ButtonFace = ({ icon, glyph = 16, label, labelStyle, hidden = false }) => (
+// `glyph`: what stands in the icon's 16 slot in place of the icon (the gauge).
+const ButtonFace = ({ icon, glyph, label, labelStyle, hidden = false }) => (
   <span aria-hidden={hidden || undefined} style={{ gridArea: '1 / 1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, visibility: hidden ? 'hidden' : undefined }}>
-    {icon && (
+    {(icon || glyph) && (
       <span style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <Icon name={icon} size={glyph} />
+        {glyph || <Icon name={icon} size={16} />}
       </span>
     )}
     {label && <span style={labelStyle}>{label}</span>}
@@ -96,12 +118,14 @@ const ButtonFace = ({ icon, glyph = 16, label, labelStyle, hidden = false }) => 
 // 12/16), the CTAs of toasts and the inbox (F8). Heights by platform, BUTTON_SIZE.
 // state: calm | hover | pressed | focus | loading | disabled. `block` stretches to the parent width.
 // `copied`: for 1s after a copy the icon is check in accent-green and the label stays. `stop`: the run it started is
-// going (STOP_GLYPH above), in any state but loading and disabled.
-function ButtonBox({ look, label, icon, state, square, block, size = 'regular', copied = false, stop = false, style }) {
+// going (PingGauge above, at `run`), in any state but loading and disabled.
+function ButtonBox({ look, label, icon, state, square, block, size = 'regular', copied = false, stop = false, run = PING_RUN, style }) {
   const metrics = BUTTON_SIZE[size];
   return (
     <div
       data-ctl="button"
+      aria-label={stop ? stopPingName(run) : undefined}
+      title={stop ? stopPingName(run) : undefined}
       style={{
         height: metrics.height,
         width: square ? metrics.height : block ? '100%' : undefined,
@@ -123,7 +147,7 @@ function ButtonBox({ look, label, icon, state, square, block, size = 'regular', 
       ) : stop ? (
         <span style={{ display: 'inline-grid' }}>
           <ButtonFace icon={icon} label={label} labelStyle={metrics.label} hidden />
-          <ButtonFace icon="stop" glyph={STOP_GLYPH} label={label && STOP_LABEL} labelStyle={metrics.label} />
+          <ButtonFace glyph={<PingGauge run={run} />} label={label && STOP_LABEL} labelStyle={metrics.label} />
         </span>
       ) : (
         <>
@@ -143,9 +167,10 @@ function BtnPrimary({ label, icon, state = 'calm', block = false, size, style })
 const COPIED = { color: 'var(--accent-green-fg)' };
 
 // UI-kit F1 — btn-secondary. `copied` on a button with copy: the confirmation in place of a toast. `stop`: the run it
-// started is going and a press stops it; `label` and `icon` stay its resting face, whose width it holds.
-function BtnSecondary({ label, icon, state = 'calm', block = false, size, copied = false, stop = false, style }) {
-  return <ButtonBox look={SECONDARY_LOOK} label={label} icon={icon} state={state} block={block} size={size} copied={copied} stop={stop} style={style} />;
+// started is going and a press stops it, `run` how far it is; `label` and `icon` stay its resting face, whose width it
+// holds.
+function BtnSecondary({ label, icon, state = 'calm', block = false, size, copied = false, stop = false, run, style }) {
+  return <ButtonBox look={SECONDARY_LOOK} label={label} icon={icon} state={state} block={block} size={size} copied={copied} stop={stop} run={run} style={style} />;
 }
 
 // UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the
@@ -201,13 +226,15 @@ const ICON_BTN_BOX = { ghost: 'var(--icon-btn)', dense: 'var(--icon-btn-dense)',
 // one that floats over content or stands alone; `dense` inside a table row or a field.
 // state: calm | hover | pressed | focus | loading | disabled. `copied`: for 1s after a copy the icon is
 // check in accent-green, the confirmation in place of a toast. `stop`: the run it started is going and a press stops
-// it — `stop` at STOP_GLYPH in the icon's place, in any state but loading and disabled.
-function IconBtn({ icon, state = 'calm', copied = false, stop = false, tonal = false, dense = false, glyph = 16, style }) {
+// it — PingGauge at `run` in the icon's place, named and tipped with the count, in any state but loading and disabled.
+function IconBtn({ icon, state = 'calm', copied = false, stop = false, run = PING_RUN, tonal = false, dense = false, glyph = 16, style }) {
   const box = ICON_BTN_BOX[tonal ? 'tonal' : dense ? 'dense' : 'ghost'];
   const look = tonal ? ICON_BTN_TONAL_LOOK : ICON_BTN_LOOK;
   return (
     <div
       data-ctl="button"
+      aria-label={stop ? stopPingName(run) : undefined}
+      title={stop ? stopPingName(run) : undefined}
       style={{
         width: box,
         height: box,
@@ -223,7 +250,7 @@ function IconBtn({ icon, state = 'calm', copied = false, stop = false, tonal = f
         ...style,
       }}
     >
-      {state === 'loading' && !copied ? <Loader bars={3} /> : stop ? <Icon name="stop" size={STOP_GLYPH} /> : <Icon name={copied ? 'check' : icon} size={glyph} />}
+      {state === 'loading' && !copied ? <Loader bars={3} /> : stop ? <PingGauge run={run} /> : <Icon name={copied ? 'check' : icon} size={glyph} />}
     </div>
   );
 }
@@ -276,6 +303,9 @@ function BtnLink({ label, icon, external = false, code = false, state = 'calm', 
 Object.assign(window, {
   ring,
   Loader,
+  PingGauge,
+  PING_RUN,
+  stopPingName,
   BtnPrimary,
   BtnSecondary,
   BtnSecondaryIcon,

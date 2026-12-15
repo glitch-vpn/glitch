@@ -89,8 +89,9 @@ const SEARCH_GAP = 12;
 // The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the
 // header row beside the title, before the close, 16 apart on the phone so the 48 hit areas meet and 8
 // on the desktop. reset refreshes every subscription, pulse pings every server; the other stays. While the update
-// runs reset shows the loader; while the ping runs pulse is F1's stop, which ends it. Tooltips: «Update all», «Ping
-// all», and «Stop ping» on the stop. `pingState` is the stop's own state (hover, focus).
+// runs reset shows the loader; while the ping runs pulse is F1's stop, its gauge at the run's share, which ends it.
+// Tooltips: «Update all», «Ping all», and «Stop ping, 1,800 of 4,241» on the stop. `pingState` is the stop's own state
+// (hover, focus).
 function ListHeadActions({ refreshing = false, pinging = false, pingState = 'calm', gap = SUMMARY_ACTION_GAP }) {
   return (
     <div style={{ display: 'flex', gap }}>

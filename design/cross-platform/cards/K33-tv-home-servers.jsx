@@ -116,7 +116,8 @@ function TvAutoRow({ ping = 87, focused = false, selected = false, density }) {
 }
 
 // Update and Ping all beside the pool's Auto. `busy`: the one that runs — Update shows the loader; Ping all is F1's
-// stop, named «Stop ping», and OK on it ends the run with the focus left on it (K8, proposal #725).
+// stop, the gauge at the run's share, named «Stop ping, 1,800 of 4,241», and OK on it ends the run with the focus
+// left on it (K8, proposal #725).
 function TvAutoBar({ update, ping, focus, busy, children }) {
   const actions = [
     ...(update ? [{ id: 'update', icon: 'reset', label: update }] : []),
@@ -126,7 +127,7 @@ function TvAutoBar({ update, ping, focus, busy, children }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', paddingRight: FOCUS_ROOM }}>
       <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
       {actions.map(({ id, icon, label }) => (
-        <div key={id} role="button" aria-label={busy === id && id === 'ping' ? 'Stop ping' : label}>
+        <div key={id} role="button" aria-label={busy === id && id === 'ping' ? stopPingName(PING_RUN) : label}>
           <IconBtn icon={icon} stop={busy === id && id === 'ping'} state={busy === id && id !== 'ping' ? 'loading' : focus === id ? 'focus' : 'calm'} style={{ width: LIST_ROW, height: LIST_ROW, ...(busy === id && focus === id ? TV_FOCUS : {}) }} />
         </div>
       ))}
