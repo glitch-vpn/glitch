@@ -54,7 +54,7 @@ design index and nothing in `lib/` or `test/`.
   the image as the user would see it, and fix what is off before moving on. A frame you have not
   looked at is not done.
 - **Decide, and write it down.** Where there are real options, choose one. Write the choice and the
-  alternatives you rejected, with the reason, in the frame's or card's Russian annotation, so the
+  alternatives you rejected, with the reason, in the frame's or card's annotation, so the
   person reviews decisions rather than guesses. A frame or card you add or redraw is marked
   `proposal <card>` (`docs/map/design.md`, *Status*); only the coordinator marks one approved.
 - **Keep the variants playable.** A round that draws options for the person to choose among — motions,
@@ -65,7 +65,7 @@ design index and nothing in `lib/` or `test/`.
   taken stay to hand for a later card. The gallery is in the design, not an artifact (the person, 2026-12-02 and
   2026-12-03).
 - **Copy** on the frames is English, drafted to `docs/map/copy.md`'s rules; the copywriter writes the
-  locales when the code is built. Annotations are in Russian.
+  locales when the code is built. Annotations are in English, as the pages are (`docs/map/design.md`).
 - **Commit as you go**, one part of the card at a time. After each commit run
   `python -I tool/design/design_index.py` and commit the index with it.
 - **Spend on what the task touches.** Every file read and every screenshot looked at stays in your
