@@ -27,7 +27,7 @@ Shell cards, from flow S's K-card rules:
   (`enable-light`: `main-dark-theme` and `light_mode`; `enable-dark`: `main-light-theme` and
   `dark_mode`; those two colours do not depend on the active theme). On the phone the F5 bottom
   navigation stands in a 120 container instead, always three items.
-- **K9 status:** desktop simple — under the mascot, centred: the status in body-s `muted-fg`, 8 under
+- **K9 status** (with the kill switch holding and no tunnel up, one more line, «Internet blocked by kill switch»: Flow S step 29, SS36–SS38, SP28, SM54; `areas/settings.md`, K15): desktop simple — under the mascot, centred: the status in body-s `muted-fg`, 8 under
   it the server's name in headline 20/28 `fg`; mobile — «Connected» in body-s `muted-fg`, 8 on the
   timer code-s `accent-green`, 8 under it the name in headline, 8 under that the traffic in code-s
   `strong-muted` (`arrow_downward` 12 and the value, 24, `arrow_upward` 12 and the value). The status

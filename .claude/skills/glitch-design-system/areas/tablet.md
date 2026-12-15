@@ -19,6 +19,9 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
 | small landscape | 960 × 600 | TB17, TB25 |
 | Home in Reduce motion, the still mascot | 1280 × 800 | TB26–TB29 |
 | Home with Power Comet and Reduce motion | 1280 × 800 | TB20–TB23 |
+| Home, the link lost | 1280 × 800 | TB30–TB33 |
+| Edit config (B-0691, approved 2026-12-09) | 1280 × 800 | TB34, TB35 |
+| About, the Telegram group (B-0687, approved 2026-12-09) | 1280 × 800 | TB36 (flow N) |
 
 - **K36 when the layout applies:** the window from 840 wide and 480 high (the window classes «expanded» and
   «medium»); otherwise the phone's shell. The window decides, not the device: a tablet in portrait (800), a
@@ -61,7 +64,7 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   stand in the band, as in the phone's header, and at the end of a shelf of ten subscriptions the «+» would
   be four screens of swipe away. The order as on the TV: Auto, Favourites, the providers by last use. The
   provider's options (Account, Support, Details, Delete — K10's F18 menu) are the ⋮ in the head after Update
-  and Ping all, and the same menu on a long press on a tile. Pulling the list down updates all
+  and Ping all, and the same menu on a long press on a tile. While Ping all runs (TB7, K8 «Ping all runs», #725) its button reads «Stop» with the ring gauge of the share measured in the icon's slot, named «Stop ping, 1,800 of 4,241», at Ping all's width so Update and ⋮ do not move; a tap ends the run, a loader stands in the ping slot of the servers not measured yet, and the order holds. The Auto tile (TB5) is its one row with Update all and Ping all to its right and nothing under it (#735). Pulling the list down updates all
   subscriptions, as on the phone (K10, K11): the indicator's circle over the list, under the head. The empty
   Home (K3): the mascot at 60 % and not pressable, the empty state with «Add configuration» in main, no shelf
   (TB9).
@@ -74,7 +77,7 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   tunnel up it reconnects), a tap on ★ goes into favourites and back at once, no toast; a tap on the pulse —
   a loader in the button, the number comes into the ping slot. A long press on a row opens an F18 menu under
   it, right-aligned over the buttons: the same in words («Add to favourites» or «Remove from favourites»,
-  «Check ping»), and for a server of the user's own also Rename, Share and Delete (K11). The menu is the way for
+  «Check ping»), and for a server of the user's own also Rename, Edit config, Share, Send to TV and Delete (K11; TB34, seven items fit only above the last row; Edit config opens K7's editor filled with the server's config in the touch drawer, TB35, flow S step 28). The menu is the way for
   TalkBack and for those who do not recognise the glyphs; the buttons the quick way. The strings are drafts
   for the copywriter. Rejected: buttons only on the selected row (to mark a server it would have to be
   selected, and selecting reconnects); a long press only (the favourite hidden, while the person asked for

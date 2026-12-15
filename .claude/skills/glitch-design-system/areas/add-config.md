@@ -112,3 +112,16 @@ the F6 sheet without × on the phone.
   without ← (AP10). Under step 4 of the stepper the same details come 24 under the facts grid, the
   address inside them and masked, the link line above the name not drawn; the container's body scrolls
   and Done stays behind the details (AS10, AM12; advanced is not drawn, it is as simple).
+
+- **Edit config (K7, flow S step 28; B-0691, approved 2026-12-09):** a server of the user's own (My own servers) has «Edit config» in its options after Rename (K11, K12, K36; on the TV K33); a subscription's
+  server has none — its next update would overwrite the edit. It opens K7's editor filled with what the server holds, titled «Edit config», in the container Share takes from the same options: the
+  phone's sheet without × and ← back to My own servers (SM47), the simple desktop's drawer with ← (SS33), a drawer of its own over the advanced table (SP26), the tablet's touch drawer (TB35).
+  Under the field: Paste (puts the clipboard in place of the text) and Save (F1 secondary, `check`, full width) in Add's place; no QR, no Supported formats, no Send to TV. Save is off while the
+  text is the server's own and on after a change (SM48). Save reads the text as Add does and replaces the server where it stands: its name (the user's — a name the text carries is not taken), star,
+  place in the list and whatever points at it stay; the container closes with no toast, and the ping re-measures if the address moved. A refused Save keeps the editor open, the ring `danger` and one
+  body-s `danger-fg` line under the field: «unsupported format» (SM49, SS34), «3 servers found, keep one» (SM50), «Already in My own servers» (SM51); the line goes once the text changes. The edited
+  server is the one connected: the container closes and K16's toast «Applies on next connection» with «Reconnect» rises (SM52, SS35, SP27; on the TV it takes the focus, TV44). Closing with a changed
+  text not saved (×, Esc, the scrim, a swipe, Back) opens F13 «Discard changes?» — «The server keeps its config.», Cancel · Discard (danger), icon `edit_note` (SM53). The TV has no editor (B-0648: a
+  room sees the screen, and a D-pad cannot type sixteen lines): Edit config there is a screen under Home waiting for the new config from another device, naming the server (TV162); what arrives is
+  confirmed without its text, the name the user's and the address the new one, with Save in focus (TV163); a text that cannot replace the server closes that code and opens a new one with a full two
+  minutes, the reason in `danger-fg` (TV164). Rejected: a form per protocol; the server's name as the title; a «Server updated» toast; a QR beside Paste.

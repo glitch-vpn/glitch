@@ -116,6 +116,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   at any window width (centred in the area under the top-bar), tablet in both orientations 358, as on
   the phone (centred on screen). Height by content, no inner scroll — if
   it does not fit, it is not a dialog.
+- **steps** (approved 2026-12-10, B-0701): a confirmation of two steps shows the step indicator (K44's, K16's `StepSegments`) over the icon, and the second step replaces the first in the
+  same card; a keep counts its seconds down in the body's words (see F13 in `areas/components.md`).
 - **icon** box 40, radius 8, glyph 24; destructive `accent-pink` on `accent-bg-pink`; neutral `fg` on
   `surface2`.
 - **title** title 16/24, a question with a verb (“Delete device?”, «Stop adding?»), ≤ 2
@@ -151,7 +153,7 @@ Flutter `SpringDescription(mass: 1, stiffness: 256, damping: 19.2)`.
 
 **Component motion:** F1 state transitions 200ms ease. Loader bars `scaleY 1 → 0.25 → 1`, 0.9s
 ease-in-out, delays 0 / 0.15 / 0.3 / 0.45s; the visor loader 0.5s. In Reduce motion (K40) the loaders stay smooth; the Home's mascot stands still (F4 `still`: connecting shows four bars at full height) and Power Comet has no loader and never moves, connecting included: it is a flat contour in the state's colour, and nothing on Home moves at rest (`areas/shell.md`, K40). F4 hover: frame colour cycle 3s,
-label glitch shadow 0.3s. K42's Play glyph morphs play ↔ stop in 200 ms on `stateCurve` (ease), its colours following, the error's break crossfading; at once under Reduce motion (B-0619, approved 2026-12-03, q83; `areas/servers.md`). Field caret and F15 caret blink 1s. F1 «copied»: `check` for 1s, then the icon returns. F18 menu: in 150ms ease-out (opacity,
+label glitch shadow 0.3s. K42's Play glyph morphs play ↔ stop in 200 ms on `stateCurve` (ease), its colours following, the error's break crossfading; at once under Reduce motion (B-0619, approved 2026-12-03, q83; `areas/servers.md`). F1's stop (Ping all running, a proposal, #725): the gauge's arc eases forward 300 ms as each batch of results lands and the whole arc turns a lap in 2 s (`gl-turn`, linear, infinite); under Reduce motion it stands from the top, grows in steps with no ease and does not turn; the faces swap in the 200 ms state change, at once under Reduce motion (K8 «Ping all runs»). Field caret and F15 caret blink 1s. F1 «copied»: `check` for 1s, then the icon returns. F18 menu: in 150ms ease-out (opacity,
 scale .96 → 1 from the anchor's corner), out 100ms ease-in (opacity).
 
 ### F11 — Notifications

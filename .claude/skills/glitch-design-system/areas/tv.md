@@ -24,6 +24,7 @@ named in the rules of K32–K35.
 | Home with Power Comet and the still wordmark | TV87–TV92 (TV87 idle, TV88 connecting, TV89 connected, TV90 error, each with the D-pad on the button; TV91 the D-pad on a tile, TV92 in the list: the button at rest without a ring) | K40, K33 |
 | provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more), TV59 (a long name under the D-pad), TV73–TV75 (unfocused list and end), TV81–TV83 (localized shelf and pool actions beside Auto) | K33, K32 |
 | options and delete | TV50–TV58 | K33 |
+| edit an own server's config (B-0691, approved 2026-12-09) | TV162–TV164 (a screen under Home that waits for the new config from another device; no editor on a TV) | K33, K7 |
 | a subscription's details | TV63–TV65 | K33 |
 | the focus at the main column's edges | TV104 (the first tile), TV105 (the last, Add) | K32 |
 | link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served), TV84–TV86 (step 4 added subscription, outside link confirmation) | K34 (the back band: K32) |
@@ -165,7 +166,7 @@ named in the rules of K32–K35.
   shelf is the list's tabs. ←→ along the shelf, ↓ into the list (to the row in force, else the first), OK =
   ↓. Tile states: rest `surface`; focus `surface2`, the flush ring and 1.04 (K32); open (focus went into its list) `surface3`;
   the provider of the choice in force — a `check` 16 at the end of its name. Auto across all providers
-  opens one row Auto and under it the row «N servers left out» (K10, OK expands it). Favourites is a flat
+  opens one row Auto and nothing under it (#735). Favourites is a flat
   list of the favourites of all providers, the provider as the second line, with no countries column. Its Auto
   is pinned under the head with the ping button beside it (TV81). An empty Favourites is one line «No favourites» in body `muted-fg`, no
   illustration.
@@ -231,7 +232,9 @@ named in the rules of K32–K35.
   when ↑↓ over countries scrolls the list and the eye is on it). The tablet (K36) does not fold: a finger
   has no focus, and a column that narrows under scrolling would take countries from under the next tap; the
   provider's pinned Auto is the tablet's too (TB3). **Ping all** (and Play/Pause) measures every server of
-  the tile: a loader in the button, a loader in the ping slot of those not yet measured. The list is not
+  the tile: the button becomes F1's stop, the ring gauge of the share measured, named «Stop ping, 1,800 of 4,241», and a loader stands in the ping slot of
+  those not yet measured until each one's result lands. OK on the stop (or Play/Pause) ends the run and the focus stays on the button; the servers not
+  reached keep what they showed before (K8 «Ping all runs», a proposal, #725; TV15). The list is not
   re-sorted during or after: the row under focus does not move. **Update** — a loader in the button,
   «Updating…» in the head's second line; an error is a permanent F5 warning under the head (a toast without an action has nothing to press, and
   would go while the person looks for it; a toast with an action on a TV takes the focus and stays until OK or Back, K35, TV44), focus stays on Update. An empty provider is K3's empty state with no
@@ -263,7 +266,7 @@ named in the rules of K32–K35.
   the head of the open tile. On a provider's server, at Auto, and on the Auto, Favourites, My own servers and «+»
   tiles a long OK opens nothing: a row is worked by its buttons, and a group is neither deleted nor renamed. The
   tablet (K36) keeps its ⋮ in the head: a finger has no focus that would replace it.
-- **K33 what the menu holds:** an own server — Rename (the K34 typing overlay with the name), Share (a screen
+- **K33 what the menu holds:** an own server — Rename (the K34 typing overlay with the name), Edit config (approved 2026-12-09, B-0691: a screen under Home, TV162, that waits for the new config from another device, since a TV has no editor — flow S step 28), Share (a screen
   under Home: K29's code for a phone's camera and the whole link, with no Copy and no Share, which a TV has nowhere
   to put; the focus on the back button, TV58), Delete. A provider — Details (the subscription's details as a screen
   under Home, TV63–TV65, below) and Delete. A subscription is not renamed: its name is the provider's (B-0204).
@@ -478,7 +481,7 @@ named in the rules of K32–K35.
   TLS fingerprint), Routing in Standard (Routing
   mode, Ads and trackers, Split tunneling, DNS server: the ready ones and an own address, Custom), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
-  copying, then Collect diagnostics and the licences' row). Connection holds the connection mode and TLS fingerprint (below): VPN
+  copying, then the Telegram group's address written out in `code-s` to read, with no focus, since a TV has no browser to hand it to (TV165, B-0687, approved 2026-12-09), then Collect diagnostics and the licences' row). Connection holds the connection mode and TLS fingerprint (below): VPN
   and Proxy (K15), a row with its value whose choice opens in place (TV108), and in Proxy the Proxy row, which opens the proxy's panel as a
   screen under Settings (TV42, TV43);
   the Kill switch cannot
