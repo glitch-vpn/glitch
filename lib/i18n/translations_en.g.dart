@@ -776,8 +776,8 @@ class Translations$serverSelection$en {
 	/// en: 'Stop'
 	String get stop => 'Stop';
 
-	/// en: 'Stop ping'
-	String get stopPing => 'Stop ping';
+	/// en: 'Stop ping, $measured of $total'
+	String stopPing({required Object measured, required Object total}) => 'Stop ping, ${measured} of ${total}';
 
 	/// en: 'Update all'
 	String get updateAll => 'Update all';
@@ -4560,7 +4560,7 @@ extension on Translations {
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server', other: '${n} servers', ), 
 			'serverSelection.pingAll' => 'Ping all',
 			'serverSelection.stop' => 'Stop',
-			'serverSelection.stopPing' => 'Stop ping',
+			'serverSelection.stopPing' => ({required Object measured, required Object total}) => 'Stop ping, ${measured} of ${total}',
 			'serverSelection.updateAll' => 'Update all',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} subscription couldn\'t be updated', other: '${n} subscriptions couldn\'t be updated', ), 
 			'serverSelection.summary.limitReached' => 'Limit (reached)',

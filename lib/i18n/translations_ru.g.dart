@@ -451,7 +451,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	);
 	@override String get pingAll => 'Пинг всех';
 	@override String get stop => 'Стоп';
-	@override String get stopPing => 'Остановить пинг';
+	@override String stopPing({required Object measured, required Object total}) => 'Остановить пинг, ${measured} из ${total}';
 	@override String get updateAll => 'Обновить все';
 	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: 'Не удалось обновить ${n} подписок',
@@ -2866,7 +2866,7 @@ extension on TranslationsRu {
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} серверов', one: '${n} сервер', few: '${n} сервера', many: '${n} серверов', other: '${n} сервера', ), 
 			'serverSelection.pingAll' => 'Пинг всех',
 			'serverSelection.stop' => 'Стоп',
-			'serverSelection.stopPing' => 'Остановить пинг',
+			'serverSelection.stopPing' => ({required Object measured, required Object total}) => 'Остановить пинг, ${measured} из ${total}',
 			'serverSelection.updateAll' => 'Обновить все',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Не удалось обновить ${n} подписок', one: 'Не удалось обновить ${n} подписку', few: 'Не удалось обновить ${n} подписки', many: 'Не удалось обновить ${n} подписок', other: 'Не удалось обновить ${n} подписки', ), 
 			'serverSelection.summary.limitReached' => 'Лимит (исчерпан)',

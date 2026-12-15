@@ -325,7 +325,7 @@
     },
     "pingAll": "Ping all",
     "stop": "Stop",
-    "stopPing": "Stop ping",
+    "stopPing": "Stop ping, $measured of $total",
     "updateAll": "Update all",
     "updateAllFailed": {
       "one": "$n subscription couldn't be updated",

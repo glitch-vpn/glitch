@@ -343,7 +343,7 @@
     },
     "pingAll": "Пинг всех",
     "stop": "Стоп",
-    "stopPing": "Остановить пинг",
+    "stopPing": "Остановить пинг, $measured из $total",
     "updateAll": "Обновить все",
     "updateAllFailed": {
       "zero": "Не удалось обновить $n подписок",

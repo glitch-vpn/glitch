@@ -325,7 +325,7 @@
     },
     "pingAll": "Medir ping de todos",
     "stop": "Detener",
-    "stopPing": "Detener ping",
+    "stopPing": "Detener ping, $measured de $total",
     "updateAll": "Actualizar todo",
     "updateAllFailed": {
       "one": "No se pudo actualizar $n suscripción",

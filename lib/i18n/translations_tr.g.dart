@@ -435,7 +435,7 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	);
 	@override String get pingAll => 'Tüm ping\'leri ölç';
 	@override String get stop => 'Durdur';
-	@override String get stopPing => 'Ping ölçümünü durdur';
+	@override String stopPing({required Object total, required Object measured}) => 'Ping ölçümünü durdur, ${total} içinde ${measured}';
 	@override String get updateAll => 'Tümünü güncelle';
 	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} abonelik güncellenemedi',
@@ -2780,7 +2780,7 @@ extension on TranslationsTr {
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu', ), 
 			'serverSelection.pingAll' => 'Tüm ping\'leri ölç',
 			'serverSelection.stop' => 'Durdur',
-			'serverSelection.stopPing' => 'Ping ölçümünü durdur',
+			'serverSelection.stopPing' => ({required Object total, required Object measured}) => 'Ping ölçümünü durdur, ${total} içinde ${measured}',
 			'serverSelection.updateAll' => 'Tümünü güncelle',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} abonelik güncellenemedi', ), 
 			'serverSelection.summary.limitReached' => 'Sınır (doldu)',

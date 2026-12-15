@@ -439,7 +439,7 @@ class _Translations$serverSelection$de extends Translations$serverSelection$en {
 	);
 	@override String get pingAll => 'Ping für alle messen';
 	@override String get stop => 'Stopp';
-	@override String get stopPing => 'Ping stoppen';
+	@override String stopPing({required Object measured, required Object total}) => 'Ping stoppen, ${measured} von ${total}';
 	@override String get updateAll => 'Alle aktualisieren';
 	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: '${n} Abo konnte nicht aktualisiert werden',
@@ -2801,7 +2801,7 @@ extension on TranslationsDe {
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Server', other: '${n} Server', ), 
 			'serverSelection.pingAll' => 'Ping für alle messen',
 			'serverSelection.stop' => 'Stopp',
-			'serverSelection.stopPing' => 'Ping stoppen',
+			'serverSelection.stopPing' => ({required Object measured, required Object total}) => 'Ping stoppen, ${measured} von ${total}',
 			'serverSelection.updateAll' => 'Alle aktualisieren',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Abo konnte nicht aktualisiert werden', other: '${n} Abos konnten nicht aktualisiert werden', ), 
 			'serverSelection.summary.limitReached' => 'Limit (erreicht)',
