@@ -24,6 +24,7 @@ import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -497,7 +498,7 @@ class _SelectionBar extends StatelessWidget {
   }
 }
 
-class _RuleRows extends StatelessWidget {
+class _RuleRows extends ConsumerStatefulWidget {
   const _RuleRows({
     required this.rules,
     required this.group,
@@ -521,10 +522,22 @@ class _RuleRows extends StatelessWidget {
   final ValueChanged<RoutingRule> onDelete;
 
   @override
+  ConsumerState<_RuleRows> createState() => _RuleRowsState();
+}
+
+class _RuleRowsState extends ConsumerState<_RuleRows> {
+  final _heightCache = RuleRowHeightCache();
+  double? _cachedWidth;
+  TextScaler? _cachedTextScaler;
+  double? _cachedScale;
+  Widget? _cachedSliver;
+
+  @override
   Widget build(BuildContext context) {
+    _cachedSliver = null;
     final tokens = context.tokens;
 
-    if (group.rules.isEmpty) {
+    if (widget.group.rules.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
@@ -542,27 +555,76 @@ class _RuleRows extends StatelessWidget {
         context.shellMode.isDesktopScope
             ? tokens.metrics.spacing2xs
             : tokens.metrics.listGap;
-    return GlitchLazySliver(
-      itemCount: rules.length,
-      gap: gap,
-      itemKey: (index) => ValueKey(rules[index].rule.id),
-      itemBuilder: (context, index) {
-        final view = rules[index];
-        return RuleRow(
-          view: view,
-          support: support[view.rule.id] ?? RuleSupportState.supported,
-          engine: engines[view.rule.id],
-          checked: selected.contains(view.rule.id),
-          showCheckbox: showCheckboxes,
-          onToggle: () => onToggle(view.rule.id),
-          onLongPress: () => onLongPress(view.rule.id),
-          onTap:
-              showCheckboxes
-                  ? () => onToggle(view.rule.id)
-                  : () => _open(context, view.rule),
-          onDelete: () => onDelete(view.rule),
-          onEdit: () => _open(context, view.rule),
+    final hasRouted = widget.rules.any(
+      (view) => view.rule.outcome == RuleOutcome.route && view.target != null,
+    );
+    final providers =
+        hasRouted
+            ? (ref.watch(configGroupsProvider).value ??
+                const <ProviderWithServers>[])
+            : const <ProviderWithServers>[];
+    final textScaler = MediaQuery.textScalerOf(context);
+    final scale = tokens.metrics.scale;
+
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.crossAxisExtent;
+        if (_cachedSliver != null && _cachedWidth == width) {
+          return _cachedSliver!;
+        }
+        if (_cachedWidth != width ||
+            _cachedTextScaler != textScaler ||
+            _cachedScale != scale) {
+          _heightCache.clear();
+          _cachedWidth = width;
+          _cachedTextScaler = textScaler;
+          _cachedScale = scale;
+        }
+        final sliver = GlitchLazySliver(
+          itemCount: widget.rules.length,
+          gap: gap,
+          itemExtentAt: (index) {
+            final view = widget.rules[index];
+            final appLabel =
+                view.rule.kind == RuleKind.app
+                    ? ref.read(installedAppLabelProvider(view.rule.value)).value
+                    : null;
+            return RuleRow.measureHeight(
+              context: context,
+              view: view,
+              support:
+                  widget.support[view.rule.id] ?? RuleSupportState.supported,
+              engine: widget.engines[view.rule.id],
+              showCheckbox: widget.showCheckboxes,
+              availableWidth: width,
+              appLabel: appLabel,
+              providers: providers,
+              cache: _heightCache,
+            );
+          },
+          itemKey: (index) => ValueKey(widget.rules[index].rule.id),
+          itemBuilder: (context, index) {
+            final view = widget.rules[index];
+            return RuleRow(
+              view: view,
+              support:
+                  widget.support[view.rule.id] ?? RuleSupportState.supported,
+              engine: widget.engines[view.rule.id],
+              checked: widget.selected.contains(view.rule.id),
+              showCheckbox: widget.showCheckboxes,
+              onToggle: () => widget.onToggle(view.rule.id),
+              onLongPress: () => widget.onLongPress(view.rule.id),
+              onTap:
+                  widget.showCheckboxes
+                      ? () => widget.onToggle(view.rule.id)
+                      : () => _open(context, view.rule),
+              onDelete: () => widget.onDelete(view.rule),
+              onEdit: () => _open(context, view.rule),
+            );
+          },
         );
+        _cachedSliver = sliver;
+        return sliver;
       },
     );
   }
@@ -570,10 +632,13 @@ class _RuleRows extends StatelessWidget {
   void _open(BuildContext context, RoutingRule rule) {
     showRuleForm(
       context,
-      groupId: group.id,
+      groupId: widget.group.id,
       rule: rule,
       target:
-          rules.where((view) => view.rule.id == rule.id).firstOrNull?.target,
+          widget.rules
+              .where((view) => view.rule.id == rule.id)
+              .firstOrNull
+              ?.target,
     );
   }
 }
