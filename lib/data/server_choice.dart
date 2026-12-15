@@ -9,18 +9,19 @@ import 'db/app_database.dart';
 import 'server_display_name.dart';
 import 'repositories/subscription_repository.dart';
 
-/// How many times a list sorted or scanned its servers. A result window must
-/// not add to either: the rows read their own run, and the list does not rebuild.
+/// Told on every sort and scan of a server list, so a test can see that a
+/// result window adds to neither: the rows read their own run, and the list
+/// does not rebuild. Production leaves both null.
 @visibleForTesting
-int serverListSorts = 0;
+void Function()? onServerListSort;
 
 @visibleForTesting
-int serverListScans = 0;
+void Function()? onServerListScan;
 
 /// The provider's best ping, the one its row draws: the lowest of the servers
 /// that were measured, or null when none was.
 int? bestPingOf(List<SavedServer> servers) {
-  serverListScans++;
+  onServerListScan?.call();
   final measured = [
     for (final server in servers)
       if (_measured(server.lastPingMs)) server.lastPingMs!,
@@ -31,7 +32,7 @@ int? bestPingOf(List<SavedServer> servers) {
 /// K11 lists a provider's servers by ping, a server that was not measured
 /// after every one that was; two with the same ping keep the store's order.
 List<SavedServer> serversByPing(List<SavedServer> servers) {
-  serverListSorts++;
+  onServerListSort?.call();
   final ranked =
       servers.indexed.toList()..sort((a, b) {
         final (indexA, serverA) = a;
