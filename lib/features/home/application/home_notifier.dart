@@ -689,19 +689,19 @@ class HomeController extends _$HomeController {
       return Err(StoreUnavailable(failure));
     }
 
-    final run = await ref
-        .read(vpnServiceProvider)
-        .measurePings(
-          [for (final server in servers) server.rawLink],
-          engine: engineFor(preferences.engineMode),
-          probeUrl: preferences.effectiveProbeAddress,
-        );
     final List<PingResult> results;
-    switch (run) {
-      case Ok(:final value):
-        results = value;
-      case Err():
-        return const Ok(null);
+    try {
+      results =
+          await ref
+              .read(vpnServiceProvider)
+              .measurePings(
+                [for (final server in servers) server.rawLink],
+                engine: engineFor(preferences.engineMode),
+                probeUrl: preferences.effectiveProbeAddress,
+              )
+              .toList();
+    } on PingRunFailed {
+      return const Ok(null);
     }
 
     return ref.read(configRepositoryProvider).savePings([

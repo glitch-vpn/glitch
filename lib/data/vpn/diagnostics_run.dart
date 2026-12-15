@@ -5,7 +5,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show PingResult, VpnEngine;
 
 import '../../core/result.dart';
 import '../db/app_database.dart' show SavedServer;
@@ -219,26 +220,30 @@ final class _Run implements DiagnosticsRun {
       if (link == null) return _notCarried(described);
 
       DiagnosticFailure? pingFailure;
-      final ping = await _unlessStopped(
-        vpn.measurePings(
-          [link.rawLink],
-          engine: engineFor(preferences.engineMode),
-          probeUrl: checkAddresses.first,
-        ),
-      );
-      switch (ping) {
-        case Ok(:final value) when value.isNotEmpty && value.first.alive:
-          pingMilliseconds = value.first.delayMs;
-        case Ok():
-          pingFailure = const DiagnosticFailure(
-            kind: DiagnosticFailureKind.unreachable,
-            code: DiagnosticFailureCode.ping,
-          );
-        case Err():
-          pingFailure = const DiagnosticFailure(
-            kind: DiagnosticFailureKind.other,
-            code: DiagnosticFailureCode.ping,
-          );
+      var measured = const <PingResult>[];
+      try {
+        measured = await _unlessStopped(
+          vpn
+              .measurePings(
+                [link.rawLink],
+                engine: engineFor(preferences.engineMode),
+                probeUrl: checkAddresses.first,
+              )
+              .toList(),
+        );
+      } on PingRunFailed {
+        pingFailure = const DiagnosticFailure(
+          kind: DiagnosticFailureKind.other,
+          code: DiagnosticFailureCode.ping,
+        );
+      }
+      if (pingFailure == null && measured.isNotEmpty && measured.first.alive) {
+        pingMilliseconds = measured.first.delayMs;
+      } else {
+        pingFailure ??= const DiagnosticFailure(
+          kind: DiagnosticFailureKind.unreachable,
+          code: DiagnosticFailureCode.ping,
+        );
       }
 
       final keepHosts = {

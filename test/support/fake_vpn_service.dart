@@ -307,19 +307,107 @@ class FakeVpnService extends VpnService {
   }
 
   @override
-  Future<Result<List<PingResult>, PingRunFailed>> measurePings(
+  Stream<PingResult> measurePings(
     List<String> links, {
     required String probeUrl,
     VpnEngine? engine,
-  }) async {
+  }) {
     pingedProbeUrls.add(probeUrl);
     pingedEngines.add(engine);
-    pingedLinks.add(links);
-    await pingGate?.future;
-    if (pingRunFailed) return const Err(PingRunFailed());
+    pingedLinks.add(List<String>.of(links));
+    pingSubscriptionCancelled = false;
+    if (holdPingRun) return _heldPingRun();
+
+    if (pingGate == null) {
+      if (pingRunFailed) return Stream<PingResult>.error(const PingRunFailed());
+      return Stream<PingResult>.fromIterable(_resultsFor(links));
+    }
+
+    late final StreamController<PingResult> controller;
+    var ended = false;
+    controller = StreamController<PingResult>(
+      onListen: () async {
+        await pingGate?.future;
+        if (!controller.hasListener) return;
+        if (pingRunFailed) {
+          controller.addError(const PingRunFailed());
+        } else {
+          for (final result in _resultsFor(links)) {
+            if (!controller.hasListener) return;
+            controller.add(result);
+          }
+        }
+        if (controller.isClosed) return;
+        ended = true;
+        await controller.close();
+      },
+      onCancel: () {
+        if (!ended) pingSubscriptionCancelled = true;
+      },
+    );
+    return controller.stream;
+  }
+
+  /// The next runs stay open until [endPingRun], so a test can emit each
+  /// result. A result after the caller cancels is dropped.
+  bool holdPingRun = false;
+
+  /// The latest run's subscription was cancelled.
+  bool pingSubscriptionCancelled = false;
+
+  StreamController<PingResult>? _heldPing;
+
+  Stream<PingResult> _heldPingRun() {
+    final held = StreamController<PingResult>();
+    _heldPing = held;
+    late final StreamController<PingResult> relay;
+    StreamSubscription<PingResult>? source;
+    var ended = false;
+    relay = StreamController<PingResult>(
+      onListen: () {
+        source = held.stream.listen(
+          relay.add,
+          onError: relay.addError,
+          onDone: () {
+            ended = true;
+            relay.close();
+          },
+        );
+      },
+      onCancel: () async {
+        if (!ended) pingSubscriptionCancelled = true;
+        await source?.cancel();
+      },
+    );
+    return relay.stream;
+  }
+
+  /// One link's result on the open held run. After the caller cancels, the
+  /// result is dropped.
+  void emitPing({required int index, required bool alive, int delayMs = -1}) {
+    final held = _heldPing;
+    if (held == null || held.isClosed || !held.hasListener) return;
+    held.add(
+      PingResult(
+        index: index,
+        engine: 'xray',
+        alive: alive,
+        delayMs: alive ? delayMs : -1,
+      ),
+    );
+  }
+
+  /// Closes the open held run.
+  void endPingRun() {
+    final held = _heldPing;
+    if (held == null || held.isClosed) return;
+    held.close();
+  }
+
+  List<PingResult> _resultsFor(List<String> links) {
     final delays = pingDelays;
-    if (delays == null) return const Ok([]);
-    return Ok([
+    if (delays == null) return const [];
+    return [
       for (final (index, link) in links.indexed)
         PingResult(
           index: index,
@@ -327,7 +415,7 @@ class FakeVpnService extends VpnService {
           alive: delays.containsKey(link),
           delayMs: delays[link] ?? -1,
         ),
-    ]);
+    ];
   }
 
   /// The probe address each ping run was asked to measure through.

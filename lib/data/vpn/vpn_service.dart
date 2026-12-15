@@ -853,28 +853,20 @@ class VpnService {
     Map<String, Set<String>> linksByFingerprint,
   ) => _verdictCache.ensureBatches(linksByFingerprint);
 
-  /// A run the core refuses as a whole is [PingRunFailed]; a single link that
-  /// fails arrives as a result of its own. With a pinned [engine] a link it
-  /// cannot carry arrives not alive, never measured on another engine. The
-  /// latency is the time of [probeUrl] through the server.
-  Future<Result<List<PingResult>, PingRunFailed>> measurePings(
+  /// Each link's result arrives as it is measured. A link that fails carries
+  /// its own error. A run the core refuses as a whole is a [PingRunFailed]
+  /// error on the stream, and cancelling the subscription stops the run in
+  /// the core. No concurrency or timeout is sent: the core picks both. With
+  /// a pinned [engine] a link it cannot carry arrives not alive, never
+  /// measured on another engine. The latency is the time of [probeUrl]
+  /// through the server.
+  Stream<PingResult> measurePings(
     List<String> links, {
     required String probeUrl,
     VpnEngine? engine,
-  }) async {
-    try {
-      return Ok(
-        await GlitchVpnCore.measurePings(
-          links,
-          engine: engine,
-          probeUrl: probeUrl,
-        ).toList(),
-      );
-    } on PlatformException catch (error) {
-      if (error.code != 'PING_FAILED') rethrow;
-      return const Err(PingRunFailed());
-    }
-  }
+  }) => _pingRunRefused(
+    GlitchVpnCore.measurePings(links, engine: engine, probeUrl: probeUrl),
+  );
 
   /// Opens a relay whose connections leave through [link], on the pinned
   /// [engine] alone when one is given. It starts no tunnel and changes no
@@ -901,9 +893,29 @@ class VpnService {
 }
 
 /// The core refused the whole ping run, so no server has a fresh latency.
+/// It is the error on [VpnService.measurePings].
 final class PingRunFailed {
   const PingRunFailed();
 }
+
+/// A whole-run refusal is [PingRunFailed]. Any other error passes through,
+/// and cancelling the returned stream cancels [source].
+Stream<PingResult> _pingRunRefused(Stream<PingResult> source) =>
+    source.transform(
+      StreamTransformer<PingResult, PingResult>.fromHandlers(
+        handleError: (
+          Object error,
+          StackTrace stack,
+          EventSink<PingResult> sink,
+        ) {
+          if (error is PlatformException && error.code == 'PING_FAILED') {
+            sink.addError(const PingRunFailed(), stack);
+            return;
+          }
+          sink.addError(error, stack);
+        },
+      ),
+    );
 
 /// `DENIED` is the consent dialog declined. `CONSENT_CLOSED_AT_ONCE` is
 /// Android closing it before drawing it, which is another app set as
