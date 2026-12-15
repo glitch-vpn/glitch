@@ -204,41 +204,40 @@ void main() {
       });
     });
 
-    test('reads every app label in one listing', () async {
-      answerAndroidListing(const [
-        AndroidAppInfo(packageName: 'com.android.chrome', appName: 'Chrome'),
-        AndroidAppInfo(
-          packageName: 'org.telegram.messenger',
-          appName: 'Telegram',
-        ),
-      ]);
+    test('reads the labels of the named packages in one call', () async {
+      when(() => core.appsLabel(any())).thenAnswer(
+        (_) async => const {
+          'com.android.chrome': 'Chrome',
+          'org.telegram.messenger': 'Telegram',
+        },
+      );
 
-      expect(await source().labels(), {
-        'com.android.chrome': 'Chrome',
-        'org.telegram.messenger': 'Telegram',
-      });
+      expect(
+        await source().labels({'com.android.chrome', 'org.telegram.messenger'}),
+        {'com.android.chrome': 'Chrome', 'org.telegram.messenger': 'Telegram'},
+      );
       verify(
-        () => core.appsListing(
-          any(),
-          query: any(named: 'query'),
-          launchableOnly: false,
-          limit: null,
-        ),
+        () => core.appsLabel(['com.android.chrome', 'org.telegram.messenger']),
       ).called(1);
-      verifyNever(() => core.appsLabel(any()));
-    });
-
-    test('answers no labels when the listing throws', () async {
-      when(
+      verifyNever(
         () => core.appsListing(
           any(),
           query: any(named: 'query'),
           launchableOnly: any(named: 'launchableOnly'),
           limit: any(named: 'limit'),
         ),
-      ).thenThrow(Exception('died'));
+      );
+    });
 
-      expect(await source().labels(), isEmpty);
+    test('asks for no labels when no package is named', () async {
+      expect(await source().labels(const {}), isEmpty);
+      verifyNever(() => core.appsLabel(any()));
+    });
+
+    test('answers no labels when the lookup throws', () async {
+      when(() => core.appsLabel(any())).thenThrow(Exception('died'));
+
+      expect(await source().labels({'com.android.chrome'}), isEmpty);
     });
 
     test('reports a failed read as a core error', () async {
@@ -380,7 +379,8 @@ void main() {
     });
 
     test('has no app labels', () async {
-      expect(await source().labels(), isEmpty);
+      expect(await source().labels({'a.b'}), isEmpty);
+      verifyNever(() => core.appsLabel(any()));
       verifyNever(
         () => core.appsListing(
           any(),

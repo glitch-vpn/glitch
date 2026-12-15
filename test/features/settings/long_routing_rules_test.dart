@@ -77,7 +77,7 @@ void main() {
         state: _longGroup(),
       ),
       installedAppLabelsProvider.overrideWith(
-        (ref) async => {_package: ref.watch(_appLabelProvider)},
+        (ref, packages) async => {_package: ref.watch(_appLabelProvider)},
       ),
       installedAppIconProvider(_package).overrideWith((ref) async => null),
     ],

@@ -3,8 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/result.dart';
@@ -142,11 +143,33 @@ class AppPickerController extends _$AppPickerController {
 Future<String?> installedAppLabel(Ref ref, String package) =>
     ref.watch(installedAppsSourceProvider).label(package);
 
-/// Every installed app's label, one listing, kept so a rules list measures a
-/// row and draws it from the same name. Empty where the platform lists no apps.
+/// The packages a rules list reads labels for, compared by their members so
+/// a provider keyed by it is the same one for the same packages.
+@immutable
+final class AppPackageSet {
+  AppPackageSet(Iterable<String> packages)
+    : packages = Set.unmodifiable(packages);
+
+  final Set<String> packages;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppPackageSet &&
+      const SetEquality<String>().equals(packages, other.packages);
+
+  @override
+  int get hashCode => const SetEquality<String>().hash(packages);
+}
+
+/// The labels of an `app` rule group's packages, read in one call so a rules
+/// list measures a row and draws it from the same name. Keyed by the group's
+/// whole package set, so a filter that shows fewer rules reuses the labels
+/// already read. Empty where the platform lists no apps.
 @riverpod
-Future<Map<String, String>> installedAppLabels(Ref ref) =>
-    ref.watch(installedAppsSourceProvider).labels();
+Future<Map<String, String>> installedAppLabels(
+  Ref ref,
+  AppPackageSet packages,
+) => ref.watch(installedAppsSourceProvider).labels(packages.packages);
 
 /// One app's artwork by its package, for an `app` rule's mark; null where the
 /// source has none, so the mark stays its plain disc. One call per package,

@@ -3,21 +3,27 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_rule_validation.dart';
 import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/data/vpn/installed_apps_source.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch/features/settings/application/app_picker_controller.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/presentation/routing_rules_section.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show GlitchVpnCore, VpnEngine;
+import 'package:mocktail/mocktail.dart';
 
 import '../../support/advanced_routing_host.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/pump_screen.dart';
 
 typedef _RowCase =
@@ -319,6 +325,8 @@ void main() {
     testWidgets(
       'an app rule on $mode stays as tall as its label when the label arrives late',
       (tester) async {
+        final longPackage =
+            mode == ShellMode.mobile ? _lateLongPackage : _lateWidePackage;
         final arrived = Completer<Map<String, String>>();
         final errors = <FlutterErrorDetails>[];
         final previous = FlutterError.onError;
@@ -332,11 +340,13 @@ void main() {
           overrides: [
             ...advancedRoutingOverrides(
               repository: recordingRuleRepository(),
-              state: _lateLabelState(),
+              state: _lateLabelState(longPackage),
             ),
-            installedAppLabelsProvider.overrideWith((ref) => arrived.future),
+            installedAppLabelsProvider.overrideWith(
+              (ref, packages) => arrived.future,
+            ),
             installedAppIconProvider(
-              _lateLongPackage,
+              longPackage,
             ).overrideWith((ref) async => null),
             installedAppIconProvider(
               _lateShortPackage,
@@ -353,7 +363,7 @@ void main() {
 
         FlutterError.onError = errors.add;
         arrived.complete({
-          _lateLongPackage: _lateShortLabel,
+          longPackage: _lateShortLabel,
           _lateShortPackage: _lateLongLabel,
         });
         await pumpFrames(tester, frames: 8);
@@ -365,13 +375,13 @@ void main() {
           tester,
           1,
           _lateShortLabel,
-          requireDifference: mode == ShellMode.mobile,
+          requireDifference: true,
         );
         _expectExtentMatchesLabel(
           tester,
           2,
           _lateLongLabel,
-          requireDifference: mode == ShellMode.mobile,
+          requireDifference: true,
         );
         expect(
           errors.where(
@@ -382,16 +392,104 @@ void main() {
       },
     );
   }
+  testWidgets(
+    'a row built after the labels arrived gets its label height, with one label call for the list',
+    (tester) async {
+      final source = _CountingLabelsSource();
+      final errors = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      addTearDown(() => FlutterError.onError = previous);
+
+      await pumpScreen(
+        tester,
+        framed(advancedRoutingPage()),
+        mode: ShellMode.mobile,
+        overrides: [
+          ...advancedRoutingOverrides(
+            repository: recordingRuleRepository(),
+            state: _farRowState(),
+          ),
+          installedAppsSourceProvider.overrideWithValue(source),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester, frames: 8);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is RuleRow && widget.view.rule.id == _farRowId,
+        ),
+        findsNothing,
+        reason: 'the far row is not built before the labels arrive',
+      );
+
+      source.arrived.complete({
+        _lateLongPackage: _lateShortLabel,
+        _lateShortPackage: _lateLongLabel,
+      });
+      FlutterError.onError = errors.add;
+      await pumpFrames(tester, frames: 8);
+      await jumpUntilVisible(
+        tester,
+        scrollPositionOf(tester, find.byType(RuleRow)),
+        _lateShortLabel,
+      );
+      await pumpFrames(tester, frames: 4);
+      FlutterError.onError = previous;
+
+      _expectExtentMatchesLabel(
+        tester,
+        _farRowId,
+        _lateShortLabel,
+        requireDifference: true,
+      );
+      expect(source.labelsCalls, 1);
+      expect(source.labelCalls, 0);
+      expect(
+        errors.where(
+          (details) => details.exceptionAsString().contains('overflowed'),
+        ),
+        isEmpty,
+      );
+    },
+  );
 }
 
-const _lateLongPackage =
-    'com.google.android.apps.maps.navigation.offline.tiles';
-const _lateShortLabel = 'Maps';
-const _lateShortPackage = 'a.b';
-const _lateLongLabel =
-    'Example Bank Business Payments and Cards International Edition Plus';
+class _CountingLabelsSource extends InstalledAppsSource {
+  _CountingLabelsSource()
+    : super(core: _FakeCore(), platform: RoutingPlatform.android);
 
-RoutingState _lateLabelState() => RoutingState(
+  final arrived = Completer<Map<String, String>>();
+  int labelsCalls = 0;
+  int labelCalls = 0;
+
+  @override
+  Future<Map<String, String>> labels(Set<String> packages) {
+    labelsCalls++;
+    return arrived.future;
+  }
+
+  @override
+  Future<String?> label(String package) async {
+    labelCalls++;
+    return null;
+  }
+
+  @override
+  Future<Map<String, Uint8List>> icons(List<String> keys) async => const {};
+
+  @override
+  Future<Result<List<PickableApp>, InstalledAppsFailure>> list({
+    String? query,
+    bool hideSystemApps = true,
+  }) async => const Ok([]);
+}
+
+class _FakeCore extends Mock implements GlitchVpnCore {}
+
+const _farRowId = 80;
+
+RoutingState _farRowState() => RoutingState(
   groups: [
     routingGroup(
       id: 1,
@@ -401,10 +499,51 @@ RoutingState _lateLabelState() => RoutingState(
         ruleView(
           1,
           RuleKind.app,
+          _lateShortPackage,
+          RuleOutcome.direct,
+          groupId: 1,
+        ),
+        for (var i = 2; i < _farRowId; i++)
+          ruleView(
+            i,
+            RuleKind.domain,
+            'r$i.example',
+            RuleOutcome.direct,
+            groupId: 1,
+          ),
+        ruleView(
+          _farRowId,
+          RuleKind.app,
           _lateLongPackage,
           RuleOutcome.direct,
           groupId: 1,
         ),
+      ],
+    ),
+  ],
+);
+const _lateLongPackage =
+    'com.google.android.apps.maps.navigation.offline.tiles';
+
+/// Long enough to wrap on the desktop's wider column, where the mobile
+/// package fits one line.
+const _lateWidePackage =
+    'com.google.android.apps.maps.navigation.offline.tiles.and.more.and.more.'
+    'and.more.and.more.and.more.and.more.and.more.and.more.and.more.and.more';
+const _lateShortLabel = 'Maps';
+const _lateShortPackage = 'a.b';
+const _lateLongLabel =
+    'Example Bank Business Payments and Cards International Edition Plus '
+    'Example Bank Business Payments and Cards International Edition Plus';
+
+RoutingState _lateLabelState(String longPackage) => RoutingState(
+  groups: [
+    routingGroup(
+      id: 1,
+      position: 0,
+      isDefault: true,
+      rules: [
+        ruleView(1, RuleKind.app, longPackage, RuleOutcome.direct, groupId: 1),
         ruleView(
           2,
           RuleKind.app,

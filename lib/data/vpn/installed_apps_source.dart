@@ -146,19 +146,16 @@ class InstalledAppsSource {
     }
   }
 
-  /// The label of every installed app, from the same listing the picker reads,
-  /// in one call. [list] asks for a page of launchable apps; a rule can name a
-  /// system package or one past that page, and a row's height is that name, so
-  /// this reads the whole listing with system packages included. Empty off
-  /// Android, or when the read fails.
-  Future<Map<String, String>> labels() async {
-    if (_platform != RoutingPlatform.android) return const {};
+  /// The labels of the [packages] installed on an Android device, system apps
+  /// included, in one call that reads only those packages. A package that is
+  /// not installed is absent. Empty off Android, for no packages, or when the
+  /// read fails.
+  Future<Map<String, String>> labels(Set<String> packages) async {
+    if (_platform != RoutingPlatform.android || packages.isEmpty) {
+      return const {};
+    }
     try {
-      final page = await _core.appsListing(null, launchableOnly: false);
-      return {
-        for (final info in page.items)
-          if (info.packageName.isNotEmpty) info.packageName: info.appName,
-      };
+      return await _core.appsLabel(packages.toList());
     } catch (_) {
       return const {};
     }
