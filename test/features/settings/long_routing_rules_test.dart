@@ -86,87 +86,87 @@ void main() {
   );
 
   for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
-    testWidgets(
-      'a group of $_rules rules builds the rows in view on $mode',
-      (tester) async {
-        final previous = debugOnRebuildDirtyWidget;
-        addTearDown(() => debugOnRebuildDirtyWidget = previous);
-        var rebuilt = 0;
-        debugOnRebuildDirtyWidget = (element, builtOnce) {
-          if (element.widget is RuleRow) rebuilt++;
-        };
+    testWidgets('a group of $_rules rules builds the rows in view on $mode', (
+      tester,
+    ) async {
+      final previous = debugOnRebuildDirtyWidget;
+      addTearDown(() => debugOnRebuildDirtyWidget = previous);
+      var rebuilt = 0;
+      debugOnRebuildDirtyWidget = (element, builtOnce) {
+        if (element.widget is RuleRow) rebuilt++;
+      };
 
-        await pumpGroup(tester, mode);
-        await pumpFrames(tester, frames: 12);
-        final built = find.byType(RuleRow).evaluate().length;
-        expect(find.text('Alpha'), findsOneWidget);
-        rebuilt = 0;
-        ProviderScope.containerOf(
-          tester.element(find.byType(RoutingRulesSection)),
-        ).read(_appLabelProvider.notifier).rename('Beta');
-        await pumpFrames(tester, frames: 8);
-        final bound = _rowBound(mode.frame);
-        expect(built, lessThan(bound));
-        expect(rebuilt, 1);
-        expect(find.text('Beta'), findsOneWidget);
-        expect(find.text('Alpha'), findsNothing);
-        expect(find.text(_value(_rules)), findsNothing);
-        debugOnRebuildDirtyWidget = previous;
+      await pumpGroup(tester, mode);
+      await pumpFrames(tester, frames: 12);
+      final built = find.byType(RuleRow).evaluate().length;
+      expect(find.text('Alpha'), findsOneWidget);
+      rebuilt = 0;
+      ProviderScope.containerOf(
+        tester.element(find.byType(RoutingRulesSection)),
+      ).read(_appLabelProvider.notifier).rename('Beta');
+      await pumpFrames(tester, frames: 8);
+      final bound = _rowBound(mode.frame);
+      expect(built, lessThan(bound));
+      expect(rebuilt, 1);
+      expect(find.text('Beta'), findsOneWidget);
+      expect(find.text('Alpha'), findsNothing);
+      expect(find.text(_value(_rules)), findsNothing);
+      debugOnRebuildDirtyWidget = previous;
 
-        final position = scrollPositionOf(
-          tester,
-          find.byType(RoutingRulesSection),
+      final position = scrollPositionOf(
+        tester,
+        find.byType(RoutingRulesSection),
+      );
+      var builtDuringJump = 0;
+      debugOnRebuildDirtyWidget = (element, builtOnce) {
+        if (element.widget is RuleRow) builtDuringJump++;
+      };
+      await jumpUntilVisible(tester, position, _value(_rules));
+      debugOnRebuildDirtyWidget = previous;
+      expect(builtDuringJump, lessThan(bound));
+      expect(find.text(_value(_rules)), findsOneWidget);
+      expect(find.text('Beta'), findsNothing);
+      expect(find.byType(RuleRow).evaluate().length, lessThan(bound));
+
+      for (
+        var step = 0;
+        step < 6 && find.text(_value(_rules)).evaluate().isNotEmpty;
+        step++
+      ) {
+        position.jumpTo(
+          (position.pixels - 200).clamp(
+            position.minScrollExtent,
+            position.maxScrollExtent,
+          ),
         );
-        await jumpUntilVisible(tester, position, _value(_rules));
-        expect(find.text(_value(_rules)), findsOneWidget);
-        expect(find.text('Beta'), findsNothing);
-        expect(find.byType(RuleRow).evaluate().length, lessThan(bound));
-
-        for (
-          var step = 0;
-          step < 6 && find.text(_value(_rules)).evaluate().isNotEmpty;
-          step++
-        ) {
-          position.jumpTo(
-            (position.pixels - 200).clamp(
-              position.minScrollExtent,
-              position.maxScrollExtent,
-            ),
-          );
-          await tester.pump();
-        }
-        expect(find.text(_value(_rules)), findsNothing);
-        await focusInside(tester, find.byType(RuleRow).last);
-        final last = _value(_rules);
-        for (var step = 0; step < 24 && _focusedValue(tester) != last; step++) {
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          for (
-            var pump = 0;
-            pump < 30 && _focusedValue(tester) != last;
-            pump++
-          ) {
-            await tester.pump();
-          }
-        }
-        expect(_focusedValue(tester), last);
-
-        position.jumpTo(position.minScrollExtent);
         await tester.pump();
-        expect(find.text('Beta'), findsOneWidget);
-        expect(find.byType(RuleRow).evaluate().length, lessThan(bound));
-        await focusInside(tester, find.byType(RuleRow).at(1));
-        await shiftTab(tester);
-        for (
-          var pump = 0;
-          pump < 30 && _focusedValue(tester) != _package;
-          pump++
-        ) {
+      }
+      expect(find.text(_value(_rules)), findsNothing);
+      await focusInside(tester, find.byType(RuleRow).last);
+      final last = _value(_rules);
+      for (var step = 0; step < 24 && _focusedValue(tester) != last; step++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        for (var pump = 0; pump < 30 && _focusedValue(tester) != last; pump++) {
           await tester.pump();
         }
-        expect(_focusedValue(tester), _package);
-      },
-      timeout: const Timeout(Duration(minutes: 30)),
-    );
+      }
+      expect(_focusedValue(tester), last);
+
+      position.jumpTo(position.minScrollExtent);
+      await tester.pump();
+      expect(find.text('Beta'), findsOneWidget);
+      expect(find.byType(RuleRow).evaluate().length, lessThan(bound));
+      await focusInside(tester, find.byType(RuleRow).at(1));
+      await shiftTab(tester);
+      for (
+        var pump = 0;
+        pump < 30 && _focusedValue(tester) != _package;
+        pump++
+      ) {
+        await tester.pump();
+      }
+      expect(_focusedValue(tester), _package);
+    });
   }
 
   testWidgets('text mode parses after a pause and keeps what was typed', (
