@@ -234,14 +234,18 @@ final class InstalledAppLabelFamily extends $Family
   String toString() => r'installedAppLabelProvider';
 }
 
-/// Every installed app's label, one listing, kept so a rules list measures a
-/// row and draws it from the same name. Empty where the platform lists no apps.
+/// The labels of an `app` rule group's packages, read in one call so a rules
+/// list measures a row and draws it from the same name. Keyed by the group's
+/// whole package set, so a filter that shows fewer rules reuses the labels
+/// already read. Empty where the platform lists no apps.
 
 @ProviderFor(installedAppLabels)
-final installedAppLabelsProvider = InstalledAppLabelsProvider._();
+final installedAppLabelsProvider = InstalledAppLabelsFamily._();
 
-/// Every installed app's label, one listing, kept so a rules list measures a
-/// row and draws it from the same name. Empty where the platform lists no apps.
+/// The labels of an `app` rule group's packages, read in one call so a rules
+/// list measures a row and draws it from the same name. Keyed by the group's
+/// whole package set, so a filter that shows fewer rules reuses the labels
+/// already read. Empty where the platform lists no apps.
 
 final class InstalledAppLabelsProvider
     extends
@@ -253,21 +257,30 @@ final class InstalledAppLabelsProvider
     with
         $FutureModifier<Map<String, String>>,
         $FutureProvider<Map<String, String>> {
-  /// Every installed app's label, one listing, kept so a rules list measures a
-  /// row and draws it from the same name. Empty where the platform lists no apps.
-  InstalledAppLabelsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'installedAppLabelsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+  /// The labels of an `app` rule group's packages, read in one call so a rules
+  /// list measures a row and draws it from the same name. Keyed by the group's
+  /// whole package set, so a filter that shows fewer rules reuses the labels
+  /// already read. Empty where the platform lists no apps.
+  InstalledAppLabelsProvider._({
+    required InstalledAppLabelsFamily super.from,
+    required AppPackageSet super.argument,
+  }) : super(
+         retry: null,
+         name: r'installedAppLabelsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$installedAppLabelsHash();
+
+  @override
+  String toString() {
+    return r'installedAppLabelsProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
@@ -277,12 +290,55 @@ final class InstalledAppLabelsProvider
 
   @override
   FutureOr<Map<String, String>> create(Ref ref) {
-    return installedAppLabels(ref);
+    final argument = this.argument as AppPackageSet;
+    return installedAppLabels(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is InstalledAppLabelsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
   }
 }
 
 String _$installedAppLabelsHash() =>
-    r'1c09b2702ddd32e91b9b7cafcd17d44ce277d8cd';
+    r'0608f45a82d5b5eaa350e47d53b081f53ad7d65c';
+
+/// The labels of an `app` rule group's packages, read in one call so a rules
+/// list measures a row and draws it from the same name. Keyed by the group's
+/// whole package set, so a filter that shows fewer rules reuses the labels
+/// already read. Empty where the platform lists no apps.
+
+final class InstalledAppLabelsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<Map<String, String>>,
+          AppPackageSet
+        > {
+  InstalledAppLabelsFamily._()
+    : super(
+        retry: null,
+        name: r'installedAppLabelsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The labels of an `app` rule group's packages, read in one call so a rules
+  /// list measures a row and draws it from the same name. Keyed by the group's
+  /// whole package set, so a filter that shows fewer rules reuses the labels
+  /// already read. Empty where the platform lists no apps.
+
+  InstalledAppLabelsProvider call(AppPackageSet packages) =>
+      InstalledAppLabelsProvider._(argument: packages, from: this);
+
+  @override
+  String toString() => r'installedAppLabelsProvider';
+}
 
 /// One app's artwork by its package, for an `app` rule's mark; null where the
 /// source has none, so the mark stays its plain disc. One call per package,

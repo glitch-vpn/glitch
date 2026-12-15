@@ -557,14 +557,15 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
         context.shellMode.isDesktopScope
             ? tokens.metrics.spacing2xs
             : tokens.metrics.listGap;
-    final hasAppRule = widget.rules.any(
-      (view) => view.rule.kind == RuleKind.app,
-    );
+    final appPackages = AppPackageSet([
+      for (final view in widget.group.rules)
+        if (view.rule.kind == RuleKind.app) view.rule.value,
+    ]);
     final labels =
-        hasAppRule
-            ? (ref.watch(installedAppLabelsProvider).value ??
-                const <String, String>{})
-            : const <String, String>{};
+        appPackages.packages.isEmpty
+            ? const <String, String>{}
+            : ref.watch(installedAppLabelsProvider(appPackages)).value ??
+                const <String, String>{};
     final hasRouted = widget.rules.any(
       (view) => view.rule.outcome == RuleOutcome.route && view.target != null,
     );
