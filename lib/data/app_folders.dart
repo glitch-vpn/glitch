@@ -18,7 +18,8 @@ Directory? portableDataDirectory(Ref ref) =>
 
 Directory? portableDataDirectoryBeside(String executable) {
   final folder = p.dirname(executable);
-  // The runner reads the same marker and folder in windows/runner/utils.cpp.
+  // Same names as windows/runner/utils.cpp, .github/workflows/release.yml,
+  // and installer/inno/glitch_vpn.iss.
   if (!File(p.join(folder, 'portable')).existsSync()) return null;
   return Directory(p.join(folder, 'userdata'));
 }

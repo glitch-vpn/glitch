@@ -106,7 +106,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; [Files] — the Windows build folder, which holds the service binary beside the app
 ; ============================================================================
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+; The portable marker and user data belong beside an unpacked copy only.
+; Same names as lib/data/app_folders.dart, windows/runner/utils.cpp, and .github/workflows/release.yml.
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "portable,userdata"; Flags: recursesubdirs ignoreversion
 
 ; ============================================================================
 ; [InstallDelete] — files of the earlier layout, which an update leaves behind
