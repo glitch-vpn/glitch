@@ -1299,10 +1299,15 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   together, one toast only when some could not be updated, with their count) and pulse
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
   Each shows the loader while its work runs. A refresh already open is not started again
-  (`HomeState.refreshing`). A ping already open stops: Ping all on the group whose run is open ends
-  it, and Ping all on another group ends the open run, a group's or the ping of every provider,
-  and starts that group. The ping of every provider measures one provider after another without
-  that stop, and a second press on it ends the run before the providers not yet reached
+  (`HomeState.refreshing`). At most one ping run is open in `HomeController`, of any kind, and only `_driveRuns` opens one.
+  Ping all on the group whose run is open ends it; Ping all on another group, or the pulse while a
+  group's run is open, stops the open run, waits for its arrived results to be written and then starts
+  its own, and presses that arrive during the stop join it and start one run between them. The
+  pulse measures one provider after another, and a second press on it ends the run before the
+  providers not yet reached. A stop waits for the core's cancel for a short grace and ends the run
+  anyway, storing what arrived. «Check ping» of a server the open run still waits on starts nothing,
+  and any other server waits for the open run to end, which it never stops, then runs alone. The
+  pulse's loader reads `pingingEveryProvider` alone, a group's reads its own run
   (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). A row in an open run shows the loader
   until its result is stored (`GroupPing.waiting`, `HomeState.serverAwaitsPing`); a result that is
   not alive clears that row's loader when the batch is written, and stopping the run clears the

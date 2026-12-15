@@ -995,6 +995,237 @@ void main() {
     ]);
   });
 
+  Future<({ProviderContainer other, HomeController home, List<GroupKey> keys})>
+  subscriptionGroups(int count) async {
+    vpn.holdPingRun = false;
+    final other = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        subscriptionTransportProvider.overrideWithValue(
+          FakeSubscriptionTransport([fetchResponse(200, body: oneServerLink)]),
+        ),
+      ],
+    );
+    final subscriptions = other.read(subscriptionRepositoryProvider);
+    final home = other.read(homeControllerProvider.notifier);
+    final keys = <GroupKey>[];
+    for (var index = 0; index < count; index++) {
+      final id =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://p$index.example.com/sub',
+            ),
+          ).providerId;
+      await home.refreshSubscription(id);
+      keys.add(ProviderGroupKey(id));
+    }
+    await pumpEventQueue();
+    vpn.pingedLinks.clear();
+    vpn.pingCancelCount = 0;
+    vpn.holdPingRun = true;
+    return (other: other, home: home, keys: keys);
+  }
+
+  Future<void> pass(Duration time) async {
+    await Future<void>.delayed(time);
+    await pumpEventQueue();
+  }
+
+  test(
+    'two presses during a stop start one run of the group they asked for',
+    () async {
+      final groups = await subscriptionGroups(2);
+      groups.home.pingCancelGrace = const Duration(milliseconds: 150);
+      vpn.pingCancelHangs = true;
+      final first = groups.home.measureGroupPings(groups.keys[0]);
+      await pumpEventQueue();
+      expect(vpn.pingedLinks, hasLength(1));
+
+      final stopping = groups.home.measureGroupPings(groups.keys[0]);
+      final second = groups.home.measureGroupPings(groups.keys[1]);
+      final third = groups.home.measureGroupPings(groups.keys[1]);
+      await pumpEventQueue();
+      expect(vpn.pingedLinks, hasLength(1));
+      expect(vpn.pingCancelCount, 1);
+
+      vpn.pingCancelHangs = false;
+      await pass(const Duration(milliseconds: 400));
+      expect(vpn.pingedLinks, hasLength(2));
+      expect(vpn.pingCancelCount, 1);
+      expect(groups.other.read(homeControllerProvider).pinging, {
+        groups.keys[1],
+      });
+
+      vpn.endPingRun();
+      await Future.wait([first, stopping, second, third]);
+      expect(vpn.pingedLinks, hasLength(2));
+      expect(groups.other.read(homeControllerProvider).pinging, isEmpty);
+    },
+  );
+
+  test('the last group asked for during a stop is the one that runs', () async {
+    final groups = await subscriptionGroups(3);
+    final first = groups.home.measureGroupPings(groups.keys[0]);
+    await pumpEventQueue();
+    final skipped = groups.home.measureGroupPings(groups.keys[1]);
+    final last = groups.home.measureGroupPings(groups.keys[2]);
+    await pumpEventQueue();
+
+    expect(vpn.pingedLinks, hasLength(2));
+    expect(groups.other.read(homeControllerProvider).pinging, {groups.keys[2]});
+
+    vpn.endPingRun();
+    await Future.wait([first, skipped, last]);
+    expect(vpn.pingedLinks, hasLength(2));
+  });
+
+  test('every provider pressed while a group runs stops it and runs', () async {
+    final groups = await subscriptionGroups(2);
+    final group = groups.home.measureGroupPings(groups.keys[0]);
+    await pumpEventQueue();
+    expect(vpn.pingedLinks, hasLength(1));
+
+    final every = groups.home.measureEveryProviderPings();
+    await pumpEventQueue();
+
+    expect(vpn.pingCancelCount, 1);
+    expect(vpn.pingedLinks, hasLength(2));
+    final state = groups.other.read(homeControllerProvider);
+    expect(state.pingingEveryProvider, isTrue);
+    expect(state.pinging, hasLength(1));
+
+    vpn.endPingRun();
+    await pumpEventQueue();
+    vpn.endPingRun();
+    await Future.wait([group, every]);
+    expect(vpn.pingedLinks, hasLength(3));
+    expect(vpn.pingCancelCount, 1);
+    expect(
+      groups.other.read(homeControllerProvider).pingingEveryProvider,
+      isFalse,
+    );
+  });
+
+  test('«Check ping» of a server a group run waits on starts no run, and '
+      'another server waits for the run to end', () async {
+    final held = await heldGroup();
+    vpn.pingedLinks.clear();
+    final key = ProviderGroupKey(held.servers.first.providerId);
+    final group = held.home.measureGroupPings(key);
+    await pumpEventQueue();
+    expect(vpn.pingedLinks, hasLength(1));
+
+    await held.home.measureServerPing(held.servers[0]);
+    expect(vpn.pingedLinks, hasLength(1));
+    expect(held.other.read(homeControllerProvider).pingingServers, isEmpty);
+
+    await held.home.addConfigs('vless://uuid@d.example.com:443#D');
+    await pumpEventQueue();
+    final added = (await held.other
+            .read(configRepositoryProvider)
+            .loadProviders())
+        .single
+        .servers
+        .firstWhere((server) => server.rawLink.contains('d.example.com'));
+    final checked = held.home.measureServerPing(added);
+    await pumpEventQueue();
+    expect(vpn.pingedLinks, hasLength(1));
+    expect(vpn.pingCancelCount, 0);
+    expect(held.other.read(homeControllerProvider).pingingServers, {added.id});
+
+    vpn.endPingRun();
+    await pumpEventQueue();
+    expect(vpn.pingedLinks, hasLength(2));
+    expect(vpn.pingedLinks.last, [added.rawLink]);
+    expect(held.other.read(homeControllerProvider).pinging, isEmpty);
+
+    vpn.emitPing(index: 0, alive: true, delayMs: 31);
+    vpn.endPingRun();
+    await Future.wait([group, checked]);
+    expect(held.other.read(homeControllerProvider).pingingServers, isEmpty);
+    expect(vpn.pingCancelCount, 0);
+  });
+
+  test(
+    'a stop asked twice ends the run once, when the cancel is done or the grace runs out',
+    () async {
+      final held = await heldGroup();
+      held.home.groupPingSaveWindow = const Duration(seconds: 30);
+      held.home.pingCancelGrace = const Duration(milliseconds: 300);
+      vpn.pingCancelHangs = true;
+      final key = ProviderGroupKey(held.servers.first.providerId);
+      final measuring = held.home.measureGroupPings(key);
+      await pumpEventQueue();
+      vpn.emitPing(index: 0, alive: true, delayMs: 5);
+      await pumpEventQueue();
+
+      final first = held.home.measureGroupPings(key);
+      final second = held.home.measureGroupPings(key);
+      await pass(const Duration(milliseconds: 100));
+      expect(held.other.read(homeControllerProvider).pinging, {key});
+      expect(held.batches, isEmpty);
+
+      await Future.wait([measuring, first, second]);
+      expect(held.other.read(homeControllerProvider).pinging, isEmpty);
+      expect(vpn.pingCancelCount, 1);
+      expect(held.batches, [
+        [held.servers[0].id],
+      ]);
+    },
+  );
+
+  test('a cancel the core never confirms ends the run after the grace and '
+      'stores what arrived', () async {
+    final held = await heldGroup();
+    held.home.groupPingSaveWindow = const Duration(seconds: 30);
+    held.home.pingCancelGrace = const Duration(milliseconds: 100);
+    vpn.pingCancelHangs = true;
+    final key = ProviderGroupKey(held.servers.first.providerId);
+    final measuring = held.home.measureGroupPings(key);
+    await pumpEventQueue();
+    vpn.emitPing(index: 0, alive: true, delayMs: 14);
+    vpn.emitPing(index: 1, alive: true, delayMs: 15);
+    await pumpEventQueue();
+
+    await held.home.measureGroupPings(key).timeout(const Duration(seconds: 3));
+    await measuring;
+
+    expect(held.other.read(homeControllerProvider).pinging, isEmpty);
+    expect(held.batches, [
+      [held.servers[0].id, held.servers[1].id],
+    ]);
+    vpn.emitPing(index: 2, alive: true, delayMs: 16);
+    await pass(const Duration(milliseconds: 150));
+    expect(held.batches, hasLength(1));
+  });
+
+  test('disposing in the middle of a stop stores what arrived once and '
+      'writes nothing after', () async {
+    final held = await heldGroup();
+    held.home.groupPingSaveWindow = const Duration(seconds: 30);
+    held.home.pingCancelGrace = const Duration(milliseconds: 600);
+    vpn.pingCancelHangs = true;
+    final key = ProviderGroupKey(held.servers.first.providerId);
+    final measuring = held.home.measureGroupPings(key);
+    await pumpEventQueue();
+    vpn.emitPing(index: 0, alive: true, delayMs: 5);
+    await pumpEventQueue();
+    final stopping = held.home.measureGroupPings(key);
+    await pumpEventQueue();
+    expect(held.batches, isEmpty);
+
+    held.other.dispose();
+    await pass(const Duration(milliseconds: 100));
+    expect(held.batches, [
+      [held.servers[0].id],
+    ]);
+    await Future.wait([measuring, stopping]);
+
+    await pass(const Duration(milliseconds: 800));
+    expect(held.batches, hasLength(1));
+  });
+
   test(
     'a server added during an open run does not stop it or start another',
     () async {

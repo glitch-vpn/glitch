@@ -103,9 +103,9 @@ class TvServerRow extends StatefulWidget {
   /// This server's own ping is running.
   final bool pinging;
 
-  /// A run over its provider is open and this server has no number yet. The
-  /// row's own run shows its loader in the same place once the ping button's
-  /// slot is shut.
+  /// A run that includes this server is open and has not stored its result.
+  /// The row's own run shows its loader in the same place once the ping
+  /// button's slot is shut.
   final bool pendingPing;
 
   /// Under a group of several providers' servers the owner is the second line.
