@@ -159,6 +159,7 @@ void main() {
         await _pumpSteps(tester);
         // A frame is drawn at rest: no caret, no ring.
         FocusManager.instance.primaryFocus?.unfocus();
+        await tester.idle();
         await _pumpSteps(tester);
         await expectLater(
           find.byType(MaterialApp),
