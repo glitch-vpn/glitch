@@ -162,6 +162,7 @@ class SliceData {
 
 /// Trigger probabilities are normalised to a 60 fps reference frame so the
 /// result looks the same on any refresh rate.
+/// The phases and random state advance continuously without a loop boundary.
 class GlitchEffectState {
   GlitchEffectState({required this.config, int? seed})
     : _random = math.Random(seed) {
