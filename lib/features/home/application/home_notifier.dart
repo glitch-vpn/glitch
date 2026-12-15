@@ -168,12 +168,18 @@ class RefreshRefusals {
 GroupKey? pickedFromOf(GroupKey group) => group.isBuiltIn ? group : null;
 
 /// An open ping of one group's servers. [stop] ends the core's run and stores
-/// what has already arrived.
+/// what has already arrived. [waiting] is the servers whose result has not
+/// arrived, so a row can show its loader apart from a server that answered
+/// and was not alive.
 class GroupPing {
-  GroupPing({required this.stop, required this.done});
+  GroupPing({required this.stop, required this.done, this.waiting = const {}});
 
   final void Function() stop;
   final Future<void> done;
+  final Set<int> waiting;
+
+  GroupPing withWaiting(Set<int> waiting) =>
+      GroupPing(stop: stop, done: done, waiting: waiting);
 }
 
 class HomeState {
@@ -199,6 +205,15 @@ class HomeState {
   /// A run over every provider is open; it measures them one after another,
   /// so [pinging] alone would blink off between two of them.
   final bool pingingEveryProvider;
+
+  /// Whether [serverId] is still waiting on the open ping of [group]. With no
+  /// group, any open run: the list of every provider has no group of its own.
+  bool serverAwaitsPing(GroupKey? group, int serverId) {
+    if (group == null) {
+      return groupPings.values.any((run) => run.waiting.contains(serverId));
+    }
+    return groupPings[group]?.waiting.contains(serverId) ?? false;
+  }
 
   int? get selectedServerId => switch (selection) {
     SelectedServer(:final serverId) => serverId,
@@ -680,11 +695,35 @@ class HomeController extends _$HomeController {
         return Err(StoreUnavailable(failure));
       }
       if (session.stopRequested || servers.isEmpty) return const Ok(null);
-      return await _measureLinks(servers, session: session);
+      _setGroupWaiting(key, {for (final server in servers) server.id});
+      return await _measureLinks(
+        servers,
+        session: session,
+        onArrived: (serverId) => _dropAwaitedServer(key, serverId),
+      );
     } finally {
       session.complete();
       _endGroupPing(key, session.done.future);
     }
+  }
+
+  void _setGroupWaiting(GroupKey key, Set<int> waiting) {
+    final open = state.groupPings[key];
+    if (open == null) return;
+    state = state.copyWith(
+      groupPings: {...state.groupPings, key: open.withWaiting(waiting)},
+    );
+  }
+
+  void _dropAwaitedServer(GroupKey key, int serverId) {
+    final open = state.groupPings[key];
+    if (open == null || !open.waiting.contains(serverId)) return;
+    state = state.copyWith(
+      groupPings: {
+        ...state.groupPings,
+        key: open.withWaiting({...open.waiting}..remove(serverId)),
+      },
+    );
   }
 
   /// Drops [key]'s run once that run is the one still open. A stop and the
@@ -741,6 +780,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, RepositoryFailure>> _measureLinks(
     List<SavedServer> servers, {
     _GroupPingSession? session,
+    void Function(int serverId)? onArrived,
   }) async {
     final AppPreferences preferences;
     try {
@@ -755,6 +795,7 @@ class HomeController extends _$HomeController {
       window: groupPingSaveWindow,
       save: ref.read(configRepositoryProvider).savePings,
       done: session?.done,
+      onArrived: onArrived,
     );
     session?.attach(arriving);
     if (session?.stopRequested ?? false) {
@@ -1192,10 +1233,12 @@ class _ArrivingPings {
     )
     save,
     Completer<void>? done,
+    void Function(int serverId)? onArrived,
   }) : _servers = servers,
        _window = window,
        _save = save,
-       _done = done ?? Completer<void>();
+       _done = done ?? Completer<void>(),
+       _onArrived = onArrived;
 
   final List<SavedServer> _servers;
   final Duration _window;
@@ -1203,6 +1246,7 @@ class _ArrivingPings {
     Iterable<ServerPing> pings,
   )
   _save;
+  final void Function(int serverId)? _onArrived;
 
   final _buffer = <ServerPing>[];
   final _seen = <int>{};
@@ -1248,6 +1292,7 @@ class _ArrivingPings {
     if (_closed || result.index < 0 || result.index >= _servers.length) return;
     if (!_seen.add(result.index)) return;
     final server = _servers[result.index];
+    _onArrived?.call(server.id);
     _buffer.add(
       ServerPing(
         serverId: server.id,

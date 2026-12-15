@@ -14,12 +14,10 @@ import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../i18n/translations.g.dart';
-import '../../application/home_notifier.dart';
 import '../../application/live_node.dart';
 import '../held_server_order.dart';
 import '../home_hero.dart';
 import '../open_provider_tile.dart';
-import '../pool_pane.dart';
 import '../provider_list_area.dart';
 import '../provider_servers.dart';
 import 'tablet_shelf.dart';
@@ -138,7 +136,7 @@ class _Main extends ConsumerWidget {
 }
 
 /// The open tile's head, its warning, its Auto and its servers.
-class _Pane extends ConsumerWidget {
+class _Pane extends StatelessWidget {
   const _Pane({
     required this.model,
     required this.handlers,
@@ -150,13 +148,10 @@ class _Pane extends ConsumerWidget {
   final double countryWidth;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
-    final home = ref.watch(homeControllerProvider);
     final id = model.openId;
-    final group = model.openGroup;
-    final (:updating, :pinging) = poolRunsOf(home, id: id, group: group);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,7 +174,6 @@ class _Pane extends ConsumerWidget {
           child: ProviderListArea(
             model: model,
             handlers: handlers,
-            pinging: pinging,
             countryWidth: countryWidth,
           ),
         ),

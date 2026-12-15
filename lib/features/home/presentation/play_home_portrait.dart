@@ -3,16 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/tablet_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
-import '../application/home_notifier.dart';
 import 'held_server_order.dart';
 import 'play_status_head.dart';
-import 'pool_pane.dart';
 import 'provider_list_area.dart';
 import 'provider_servers.dart';
 
@@ -23,7 +20,7 @@ import 'provider_servers.dart';
 /// the width, and under it the countries as a column beside the servers. The
 /// head, the search and Auto stand; the column and the list scroll each on its
 /// own, under the bar with Play, which is centred.
-class PlayHomePortrait extends ConsumerWidget {
+class PlayHomePortrait extends StatelessWidget {
   const PlayHomePortrait({
     required this.model,
     required this.handlers,
@@ -48,14 +45,11 @@ class PlayHomePortrait extends ConsumerWidget {
   final VoidCallback onPick;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final tablet = TabletLayout.of(context);
-    final home = ref.watch(homeControllerProvider);
-    final id = model.openId;
     final group = model.openGroup;
-    final (:pinging, updating: _) = poolRunsOf(home, id: id, group: group);
     final searching = query.trim().isNotEmpty;
     final found =
         searching && group != null
@@ -99,7 +93,6 @@ class PlayHomePortrait extends ConsumerWidget {
                   child: ProviderListArea(
                     model: model,
                     handlers: handlers,
-                    pinging: pinging,
                     countryWidth: TabletLayout.countriesRegular * metrics.scale,
                     bottomRoom: BottomBarPlayScope.clearanceOf(context),
                     found: found,

@@ -1301,7 +1301,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   Each shows the loader while its work runs. A refresh already open is not started again
   (`HomeState.refreshing`). A ping already open stops: a second press on a group's Ping all ends
   that group's run, and a second press on the ping of every provider ends the run before the
-  providers not yet reached (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). On the phone the sheet's body is pulled down
+  providers not yet reached (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). A row in an
+  open run shows the loader until its own result arrives (`GroupPing.waiting`,
+  `HomeState.serverAwaitsPing`); a result that is not alive clears that row's loader, and stopping the run
+  clears the rows still waiting. On the phone the sheet's body is pulled down
   to refresh every subscription: `GlitchPanelContent.onRefresh`, drawn as a `RefreshIndicator` by
   `GlitchSheet` alone.
 - **An app's icon** is `AppIcon` (`core/ui/app_icon.dart`): the installed app's artwork clipped to a circle

@@ -19,7 +19,6 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'add_config_panel.dart';
 import 'country_server_list.dart';
@@ -189,10 +188,8 @@ class _PlayPage extends ConsumerWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final translations = context.t;
-    final home = ref.watch(homeControllerProvider);
     final id = model.openId;
     final group = model.openGroup;
-    final (:updating, :pinging) = poolRunsOf(home, id: id, group: group);
     final searching = query.trim().isNotEmpty;
     final layout = model.layout;
     final named = [
@@ -266,7 +263,6 @@ class _PlayPage extends ConsumerWidget {
         model: model,
         handlers: handlers,
         group: group,
-        pinging: pinging,
         pingButton: false,
       );
       Widget row(BuildContext context, SavedServer server) =>
