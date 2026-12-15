@@ -84,11 +84,14 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   answer also decides IPv6 at the TUN (*IPv6 through an exit without it*). It is not a setting. On Android
   the whole app package is excluded from the tunnel, so in-app HTTP would not traverse it — which is
   why the lookup lives in the core.
-- `measurePings(links)` needs no connection, no TUN and no administrator; the ping badges use it. A
-  link that fails carries its own error; a run the core refuses as a whole throws `PING_FAILED`, which
-  `VpnService.measurePings` answers as `PingRunFailed`, and the badges then keep what they showed.
-  With an engine pinned in settings the ping carries it: the core measures every link on that engine
-  alone, and a link it cannot carry comes back not alive with the core's reason. Auto passes none.
+- `measurePings(links)` needs no connection, no TUN and no administrator; the ping badges use it. Each
+  link's result arrives as it is measured. A link that fails carries its own error; a run the core
+  refuses as a whole is the stream's error `PING_FAILED`, which `VpnService.measurePings` answers as
+  `PingRunFailed`, and the badges then keep what they showed. A caller that wants every result takes
+  the stream's list. Cancelling the subscription stops the run. No concurrency or timeout is sent:
+  the core picks both. With an engine pinned in settings the ping carries it: the core measures every
+  link on that engine alone, and a link it cannot carry comes back not alive with the core's reason.
+  Auto passes none.
 - `openRelay(link)` opens a loopback SOCKS5 listener whose connections leave through that one link, with a
   login of its own: a download through a chosen server, with a tunnel up or not. It is no session: no
   consent, no TUN, no status, and it runs beside a connection, a proxy-mode session or none. The answer is a

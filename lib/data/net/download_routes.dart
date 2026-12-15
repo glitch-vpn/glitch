@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show PingResult;
+
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../db/tables.dart' show ProviderKind, UpdateRouteChoice;
@@ -183,34 +185,32 @@ class DownloadRoutes implements UpdateRoutes {
     List<String> links,
     AppPreferences preferences,
   ) async {
+    final List<PingResult> measured;
     try {
-      switch (await _vpn.measurePings(
-        links,
-        engine: engineFor(preferences.engineMode),
-        probeUrl: preferences.effectiveProbeAddress,
-      )) {
-        case Ok(:final value):
-          final alive =
-              value
-                  .where(
-                    (ping) =>
-                        ping.alive &&
-                        ping.index >= 0 &&
-                        ping.index < links.length,
-                  )
-                  .toList()
-                ..sort(
-                  (a, b) =>
-                      a.delayMs != b.delayMs
-                          ? a.delayMs.compareTo(b.delayMs)
-                          : a.index.compareTo(b.index),
-                );
-          return [for (final ping in alive) links[ping.index]];
-        case Err():
-          return const [];
-      }
+      measured =
+          await _vpn
+              .measurePings(
+                links,
+                engine: engineFor(preferences.engineMode),
+                probeUrl: preferences.effectiveProbeAddress,
+              )
+              .toList();
     } on Object {
       return const [];
     }
+    final alive =
+        measured
+            .where(
+              (ping) =>
+                  ping.alive && ping.index >= 0 && ping.index < links.length,
+            )
+            .toList()
+          ..sort(
+            (a, b) =>
+                a.delayMs != b.delayMs
+                    ? a.delayMs.compareTo(b.delayMs)
+                    : a.index.compareTo(b.index),
+          );
+    return [for (final ping in alive) links[ping.index]];
   }
 }

@@ -448,43 +448,49 @@ void main() {
   group('a ping run', () {
     tearDown(() => GlitchVpnCore.debugMeasurePingsJsonProvider = null);
 
-    test('the core refuses as a whole is a failure, not a throw', () async {
+    test('a run the core refuses is the stream\'s error', () async {
       GlitchVpnCore.debugMeasurePingsJsonProvider =
           (_) async => '{"error":"no engine"}';
 
-      final run = await VpnService(core: core).measurePings([
+      final run = VpnService(core: core).measurePings([
         'vless://uuid@h.example.com:443',
       ], probeUrl: 'https://probe.example.com/generate_204');
 
-      expect(failureOf(run), isA<PingRunFailed>());
+      await expectLater(run, emitsError(isA<PingRunFailed>()));
     });
 
-    test('names the pinned engine in the request', () async {
+    test('names the pinned engine in the request and leaves the core\'s '
+        'concurrency and timeout unset', () async {
       String? request;
       GlitchVpnCore.debugMeasurePingsJsonProvider = (json) async {
         request = json;
-        return '[]';
+        return '[{"index":0,"engine":"xray","alive":false,"delayMs":-1}]';
       };
 
-      await VpnService(core: core).measurePings(
-        ['vless://uuid@h.example.com:443'],
-        probeUrl: 'https://probe.example.com/generate_204',
-        engine: VpnEngine.xray,
-      );
+      await VpnService(core: core)
+          .measurePings(
+            ['vless://uuid@h.example.com:443'],
+            probeUrl: 'https://probe.example.com/generate_204',
+            engine: VpnEngine.xray,
+          )
+          .toList();
 
-      expect(jsonDecode(request!)['engine'], 'xray');
+      final sent = jsonDecode(request!) as Map<String, Object?>;
+      expect(sent['engine'], 'xray');
+      expect(sent.containsKey('concurrency'), isFalse);
+      expect(sent.containsKey('timeoutMs'), isFalse);
     });
 
     test('names the probe address in the request', () async {
       String? request;
       GlitchVpnCore.debugMeasurePingsJsonProvider = (json) async {
         request = json;
-        return '[]';
+        return '[{"index":0,"engine":"xray","alive":false,"delayMs":-1}]';
       };
 
       await VpnService(core: core).measurePings([
         'vless://uuid@h.example.com:443',
-      ], probeUrl: 'https://probe.example.com/generate_204');
+      ], probeUrl: 'https://probe.example.com/generate_204').toList();
 
       expect(
         jsonDecode(request!)['probeUrl'],
@@ -497,11 +503,12 @@ void main() {
           (_) async =>
               '[{"index":0,"engine":"xray","alive":true,"delayMs":42}]';
 
-      final run = await VpnService(core: core).measurePings([
-        'vless://uuid@h.example.com:443',
-      ], probeUrl: 'https://probe.example.com/generate_204');
+      final results =
+          await VpnService(core: core).measurePings([
+            'vless://uuid@h.example.com:443',
+          ], probeUrl: 'https://probe.example.com/generate_204').toList();
 
-      expect(valueOf(run).single.delayMs, 42);
+      expect(results.single.delayMs, 42);
     });
   });
 
