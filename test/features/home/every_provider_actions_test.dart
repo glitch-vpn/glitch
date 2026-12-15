@@ -102,25 +102,25 @@ void main() {
       expect(CountingRefresh.pingedEvery, 1);
     });
 
-    testWidgets('a control that is running turns and does not start twice', (
-      tester,
-    ) async {
+    testWidgets('a running refresh turns and does not start twice, and a '
+        'running Ping all is its stop', (tester) async {
       await pumpTable(tester, refreshing: (_) => {99}, pingingEvery: true);
 
       expect(_loading(tester, _labels.serverSelection.updateAll), isTrue);
-      expect(_loading(tester, _labels.serverSelection.pingAll), isTrue);
       await tester.tap(
         findIconButton(_labels.serverSelection.updateAll),
         warnIfMissed: false,
       );
-      await tester.tap(
-        findIconButton(_labels.serverSelection.pingAll),
-        warnIfMissed: false,
+      final stop = findIconButton(
+        _labels.serverSelection.stopPing(measured: '0', total: '0'),
       );
+      expect(stop, findsOneWidget);
+      await tester.tap(stop);
       await pumpFrames(tester);
 
       expect(CountingRefresh.refreshedEvery, 0);
-      expect(CountingRefresh.pingedEvery, 0);
+      // The controller ends the open run when asked for it again.
+      expect(CountingRefresh.pingedEvery, 1);
     });
 
     testWidgets('says how many subscriptions failed, and says nothing when '
