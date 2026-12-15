@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -25,6 +26,7 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/external_input_hold.dart';
+import 'package:glitch/core/ui/glitch/glitch_animator.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/utils/off_ui_thread.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
@@ -199,6 +201,15 @@ Future<void> longPress(WidgetTester tester, Finder finder) async {
   await pumpFrames(tester, frames: 6);
 }
 
+VoidCallback _sampleGlitchFrames(void Function(double) advance) {
+  var previous = Duration.zero;
+  final ticker = Ticker((elapsed) {
+    advance((elapsed - previous).inMicroseconds / 1000);
+    previous = elapsed;
+  })..start();
+  return ticker.dispose;
+}
+
 Future<void> pumpScreen(
   WidgetTester tester,
   Widget child, {
@@ -265,6 +276,13 @@ Future<void> pumpScreen(
     await LocaleSettings.setLocale(locale);
   });
 
+  // Interaction goldens capture a reference glitch pose at their pump times.
+  final comparator = goldenFileComparator;
+  final sampleGlitch =
+      tickersEnabled &&
+      comparator is LocalFileComparator &&
+      comparator.basedir.path.endsWith('/test/golden/');
+
   await tester.pumpWidget(
     _BlurredShadows(
       child: ProviderScope(
@@ -328,18 +346,21 @@ Future<void> pumpScreen(
                                           : TargetPlatform.android,
                                 ),
                                 locale: locale.flutterLocale,
-                                builder:
-                                    (context, navigator) => GlitchToastLayer(
-                                      child: TvKeyMap(
-                                        enabled: shellMode.isTelevision,
-                                        child: navigator!,
-                                      ),
+                                builder: (context, navigator) {
+                                  final content = GlitchToastLayer(
+                                    child: TvKeyMap(
+                                      enabled: shellMode.isTelevision,
+                                      child: navigator!,
                                     ),
-                                // Widgets that run a ticker of their own — the glitch animator
-                                // above all — would leave `pumpAndSettle` waiting forever and would
-                                // capture a different frame on every run. Muting them is what a
-                                // route does when it goes offscreen, so nothing here has to know it
-                                // is a test.
+                                  );
+                                  return sampleGlitch
+                                      ? GlitchSnapshotScope(
+                                        start: _sampleGlitchFrames,
+                                        child: content,
+                                      )
+                                      : content;
+                                },
+                                // Muting motion holds seeded artwork at a reproducible frame.
                                 home: TickerMode(
                                   enabled: tickersEnabled,
                                   child: child,

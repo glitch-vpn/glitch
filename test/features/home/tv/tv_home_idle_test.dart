@@ -13,37 +13,37 @@ import '../../../support/tv_harness.dart';
 
 const _longServer = 'Office in Frankfurt behind the second router';
 
-Future<int> _framesScheduledInASecond(WidgetTester tester) async {
-  var scheduled = 0;
+// A golden cannot see the frames Home draws after focus has settled.
+Future<int> _framesDrawnInASecond(WidgetTester tester) async {
+  final scheduler = SchedulerBinding.instance;
+  var drawn = 0;
   for (var step = 0; step < 60; step++) {
-    await tester.pump(const Duration(milliseconds: 16));
-    if (SchedulerBinding.instance.hasScheduledFrame) scheduled++;
+    final lastFrame = scheduler.currentSystemFrameTimeStamp;
+    await tester.pump(const Duration(microseconds: 16667));
+    if (scheduler.currentSystemFrameTimeStamp != lastFrame) drawn++;
   }
-  return scheduled;
+  return drawn;
 }
 
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets(
-    'the wordmark asks for a frame at rest while a tile has the focus',
-    (tester) async {
-      await pumpHomeOver(tester);
-      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
-      await tester.pump(const Duration(seconds: 2));
-
-      expect(await _framesScheduledInASecond(tester), greaterThan(0));
-      expect(SchedulerBinding.instance.transientCallbackCount, 1);
-    },
-  );
-
-  testWidgets('the mascot adds a second ticker to the wordmark', (
+  testWidgets('only the wordmark steps at rest while a tile has the focus', (
     tester,
   ) async {
     await pumpHomeOver(tester);
+    await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
     await tester.pump(const Duration(seconds: 2));
 
-    expect(SchedulerBinding.instance.transientCallbackCount, 2);
+    expect(await _framesDrawnInASecond(tester), 20);
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
+  });
+
+  testWidgets('the focused mascot runs only its visor ticker', (tester) async {
+    await pumpHomeOver(tester);
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(SchedulerBinding.instance.transientCallbackCount, 1);
   });
 
   testWidgets('a running name adds no ticker while it waits for its slide', (
@@ -72,6 +72,6 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(SchedulerBinding.instance.transientCallbackCount, 1);
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
   });
 }
