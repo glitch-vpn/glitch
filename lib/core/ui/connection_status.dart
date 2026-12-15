@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../i18n/translations.g.dart';
@@ -37,6 +39,7 @@ class ConnectionStatus extends StatelessWidget {
     required this.mode,
     required this.status,
     this.collecting = false,
+    this.still = false,
     this.isError = false,
     this.reconnecting = false,
     this.location,
@@ -53,6 +56,7 @@ class ConnectionStatus extends StatelessWidget {
   final ShellMode mode;
   final String status;
   final bool collecting;
+  final bool still;
   final bool isError;
 
   /// The link is lost under the session: the timer is `muted-fg` and the
@@ -97,7 +101,7 @@ class ConnectionStatus extends StatelessWidget {
                         color: isError ? colors.dangerFg : colors.mutedFg,
                       ),
                     ),
-                    if (collecting) const CollectingDots(),
+                    if (collecting) CollectingDots(still: still),
                   ],
                 ),
                 if (session != null)
@@ -196,70 +200,73 @@ class KillSwitchStatusLine extends StatelessWidget {
 /// line never moves, and the dots come in one by one — none, one, two, three —
 /// 0.3s a step over a 1.2s cycle. With reduced motion all three stand still.
 class CollectingDots extends StatefulWidget {
-  const CollectingDots({super.key});
+  const CollectingDots({this.still = false, super.key});
 
-  static const cycle = Duration(milliseconds: 1200);
+  static const stepInterval = Duration(milliseconds: 300);
   static const steps = 4;
+
+  final bool still;
 
   @override
   State<CollectingDots> createState() => _CollectingDotsState();
 }
 
-class _CollectingDotsState extends State<CollectingDots>
-    with SingleTickerProviderStateMixin {
-  /// Starts on the last step, so a frame that never advances shows all three.
-  late final AnimationController _cycle = AnimationController(
-    vsync: this,
-    duration: CollectingDots.cycle,
-    value: (CollectingDots.steps - 1) / CollectingDots.steps,
-  );
+class _CollectingDotsState extends State<CollectingDots> {
+  Timer? _stepTimer;
+  int _shown = CollectingDots.steps - 1;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _cycle.stop();
-    } else if (!_cycle.isAnimating) {
-      _cycle.repeat();
+    _syncTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant CollectingDots oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncTimer();
+  }
+
+  void _syncTimer() {
+    final systemStill = MediaQuery.disableAnimationsOf(context);
+    final enabled = TickerMode.valuesOf(context).enabled;
+    if (widget.still || systemStill || !enabled) {
+      _stepTimer?.cancel();
+      _stepTimer = null;
+      _shown = CollectingDots.steps - 1;
+    } else {
+      _stepTimer ??= Timer.periodic(CollectingDots.stepInterval, (_) {
+        setState(() => _shown = (_shown + 1) % CollectingDots.steps);
+      });
     }
   }
 
   @override
   void dispose() {
-    _cycle.dispose();
+    _stepTimer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final still = MediaQuery.disableAnimationsOf(context);
     final visible = tokens.colors.mutedFg;
 
     return ExcludeSemantics(
-      child: AnimatedBuilder(
-        animation: _cycle,
-        builder: (context, _) {
-          final shown =
-              still
-                  ? CollectingDots.steps - 1
-                  : (_cycle.value * CollectingDots.steps).floor();
-          return Text.rich(
-            TextSpan(
-              children: [
-                for (var dot = 1; dot < CollectingDots.steps; dot++)
-                  TextSpan(
-                    text: '.',
-                    style: TextStyle(
-                      color: dot <= shown ? visible : Colors.transparent,
-                    ),
-                  ),
-              ],
-            ),
-            maxLines: 1,
-            style: tokens.typography.bodyS,
-          );
-        },
+      child: Text.rich(
+        TextSpan(
+          children: [
+            for (var dot = 1; dot < CollectingDots.steps; dot++)
+              TextSpan(
+                text: '.',
+                style: TextStyle(
+                  color: dot <= _shown ? visible : Colors.transparent,
+                ),
+              ),
+          ],
+        ),
+        maxLines: 1,
+        style: tokens.typography.bodyS,
       ),
     );
   }

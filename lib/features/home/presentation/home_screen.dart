@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/connect_look_provider.dart';
+import '../../../app/reduce_motion.dart';
 import '../../../app/shell/play_bar.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/connection_status_text.dart';
@@ -196,6 +197,7 @@ class _ConnectSection extends ConsumerWidget {
               !collecting &&
               ref.watch(windowsKillSwitchHoldsProvider),
           collecting: collecting,
+          still: collecting && ref.watch(reduceMotionProvider),
           status: connectionStatusWord(
             translations,
             phase,

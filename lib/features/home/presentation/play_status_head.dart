@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/reduce_motion.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -57,6 +58,7 @@ class PlayStatusHead extends ConsumerWidget {
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
     final collecting = ref.watch(homeCollectingProvider);
+    final still = collecting && ref.watch(reduceMotionProvider);
     final reconnecting = ref.watch(linkLostProvider);
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
@@ -141,7 +143,7 @@ class PlayStatusHead extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        if (collecting) const CollectingDots(),
+                        if (collecting) CollectingDots(still: still),
                         if (sessionRuns)
                           Text(
                             formatDuration(stats.durationMs),

@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
+import 'package:glitch/core/theme/glitch_theme.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 
@@ -49,6 +51,68 @@ void main() {
   setUpAll(loadAppFonts);
 
   const icons = AppIcons();
+
+  // A golden cannot see the time the dots spend idle between changes.
+  group('collecting dots', () {
+    final theme = glitchTheme(ThemeVariant.dark);
+
+    Future<void> pumpDots(
+      WidgetTester tester, {
+      bool still = false,
+      bool systemStill = false,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: systemStill),
+          child: CollectingDots(still: still),
+        ),
+      ),
+    );
+
+    int shown(WidgetTester tester) {
+      final text = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(CollectingDots),
+          matching: find.byType(Text),
+        ),
+      );
+      return (text.textSpan! as TextSpan).children!
+          .where((dot) => dot.style!.color != Colors.transparent)
+          .length;
+    }
+
+    testWidgets('shows the next step every 300 milliseconds', (tester) async {
+      await pumpDots(tester);
+      expect(shown(tester), 3);
+      for (final count in [0, 1, 2, 3]) {
+        await tester.pump(const Duration(milliseconds: 299));
+        expect(shown(tester), (count + 3) % 4);
+        expect(tester.binding.hasScheduledFrame, isFalse);
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(shown(tester), count);
+      }
+    });
+
+    for (final system in [false, true]) {
+      testWidgets('holds all three dots under ${system ? 'system' : 'app'} '
+          'Reduce motion', (tester) async {
+        await pumpDots(tester);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(shown(tester), 0);
+
+        await pumpDots(tester, still: !system, systemStill: system);
+        final lastFrame = tester.binding.currentSystemFrameTimeStamp;
+        await tester.pump(const Duration(seconds: 1));
+        expect(shown(tester), 3);
+        expect(tester.binding.currentSystemFrameTimeStamp, lastFrame);
+
+        await pumpDots(tester);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(shown(tester), 0);
+      });
+    }
+  });
 
   group('K9 on the desktop', () {
     testWidgets('writes the status in muted-fg over the location in fg', (

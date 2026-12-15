@@ -37,6 +37,7 @@ import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_details.dart';
 import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
+import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
@@ -666,6 +667,38 @@ void main() {
     final mascot = find.byType(ConnectButton);
     final loader = find.byType(GlitchLoader);
 
+    for (final (name, root) in [
+      ('with the mascot', const HomeScreen()),
+      ('with Play', const PlayStatusHead()),
+    ]) {
+      testWidgets('passes Reduce motion to the collecting dots $name', (
+        tester,
+      ) async {
+        await pumpHome(
+          tester,
+          root: root,
+          reduceMotion: true,
+          overrides: [
+            ...homeOverrides(
+              vpn: FakeVpnService(),
+              groups: [
+                ProviderWithServers(
+                  provider: manualProvider,
+                  servers: [savedServer(1, 'A')],
+                ),
+              ],
+            ),
+            homeCollectingProvider.overrideWithValue(true),
+          ],
+        );
+
+        expect(
+          tester.widget<CollectingDots>(find.byType(CollectingDots)).still,
+          isTrue,
+        );
+      });
+    }
+
     for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
       testWidgets('rests the mascot dimmed with the line «Collecting '
           'information» on ${mode.name}, then reads the state without moving '
@@ -734,8 +767,9 @@ void main() {
       expect(mascot, findsNothing);
     });
 
-    testWidgets('brings the dots in one by one, and all three with reduced '
-        'motion', (tester) async {
+    testWidgets('cycles through all four steps of the collecting dots', (
+      tester,
+    ) async {
       Future<int> shownDots() async {
         final dots = tester.widget<Text>(
           find.descendant(
