@@ -738,7 +738,9 @@ class _ServerRow extends ConsumerWidget {
       renaming: renamingServerId == server.id,
       pinging: ref.watch(
         homeControllerProvider.select(
-          (home) => home.pingingServers.contains(server.id),
+          (home) =>
+              home.pingingServers.contains(server.id) ||
+              home.serverAwaitsPing(group, server.id),
         ),
       ),
       menuItems: serverMenu(
@@ -1077,7 +1079,8 @@ class _ServerLine extends StatefulWidget {
   final bool selected;
   final bool renaming;
 
-  /// The server's own ping runs: the loader stands in its ping slot.
+  /// The loader stands in the ping column: this server's own ping, or a
+  /// group run that has not stored this server's result yet.
   final bool pinging;
   final List<GlitchMenuItem> menuItems;
   final VoidCallback onTap;
@@ -1196,7 +1199,8 @@ class _TableLine extends StatelessWidget {
   final Widget leadCell;
   final int? pingMilliseconds;
 
-  /// The loader stands in the ping column while one server's ping runs.
+  /// The loader stands in the ping column while this server's own ping runs
+  /// or a group run has not stored its result yet.
   final bool pinging;
   final Widget? protocol;
   final String updated;

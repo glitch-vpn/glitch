@@ -780,6 +780,11 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
           (home) => home.pingingServers.contains(server.id),
         ),
       ),
+      pendingPing: ref.watch(
+        homeControllerProvider.select(
+          (home) => home.serverAwaitsPing(widget.groupKey, server.id),
+        ),
+      ),
       selected: ref.watch(
         homeControllerProvider.select(
           (home) => home.choosesServerIn(widget.groupKey, server.id),
