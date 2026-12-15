@@ -68,6 +68,9 @@ class _ServesGroups extends ConfigRepository {
   ) async => const Ok(null);
 }
 
+var sorts = 0;
+var scans = 0;
+
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   if (binding is AutomatedTestWidgetsFlutterBinding) {
@@ -77,12 +80,16 @@ void main() {
   setUpAll(loadAppFonts);
 
   setUp(() {
-    serverListSorts = 0;
-    serverListScans = 0;
+    sorts = 0;
+    scans = 0;
+    onServerListSort = () => sorts++;
+    onServerListScan = () => scans++;
     debugPingRowBuild = null;
   });
 
   tearDown(() {
+    onServerListSort = null;
+    onServerListScan = null;
     debugPingRowBuild = null;
     _openVpn?.endPingRun();
     _openVpn = null;
@@ -199,12 +206,17 @@ void main() {
       );
       button.focusNode!.requestFocus();
       await tester.pump();
+      final pingSpot = focusedSpot();
+      expect(pingSpot, isNotNull);
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
       await tester.pump();
       expect(vpn.pingCancelCount, 1);
-      expect(focusedSpot(), isNotNull);
+      expect(focusedSpot(), pingSpot);
+      expect(button.focusNode!.hasFocus, isTrue);
 
       await _end(tester, vpn, run);
+      expect(focusedSpot(), pingSpot);
+      expect(button.focusNode!.hasFocus, isTrue);
     });
   });
 
@@ -240,6 +252,27 @@ void main() {
 
     await _end(tester, vpn, run);
   });
+
+  testWidgets('a worded resting button gives no tooltip repeating its word', (
+    tester,
+  ) async {
+    final vpn = FakeVpnService()..holdPingRun = true;
+    final run = await _open(
+      tester,
+      vpn,
+      const _LabelledPing(),
+      ShellMode.tablet,
+      count: 3,
+      rows: false,
+    );
+    expect(find.byTooltip('Ping all'), findsNothing);
+    expect(find.byTooltip(RegExp('^Stop ping')), findsOneWidget);
+
+    await _end(tester, vpn, run);
+    await tester.pump();
+    expect(find.text('Ping all'), findsWidgets);
+    expect(find.byTooltip('Ping all'), findsNothing);
+  });
 }
 
 /// Pumps [root] over a group of [_count] servers, opens a run, and checks a
@@ -257,8 +290,8 @@ Future<void> _burst(
 
   expect(builds.containsKey(1), isTrue);
   final before = Map<int, int>.of(builds);
-  final sorts = serverListSorts;
-  final scans = serverListScans;
+  final sortsBefore = sorts;
+  final scansBefore = scans;
   vpn.emitPing(index: 0, alive: true, delayMs: 12);
   for (var index = 500; index < 520; index++) {
     vpn.emitPing(index: index, alive: true, delayMs: 20);
@@ -275,8 +308,8 @@ Future<void> _burst(
     expect(builds[entry.key], entry.value, reason: 'row ${entry.key}');
   }
   expect(builds[501], isNull);
-  expect(serverListSorts, sorts);
-  expect(serverListScans, scans);
+  expect(sorts, sortsBefore);
+  expect(scans, scansBefore);
   expect(find.byType(PingGauge), findsWidgets);
 
   await _end(tester, vpn, run);
