@@ -994,7 +994,10 @@ components and the containers, and this file does not repeat them.
   focused control the same way.
   The advanced routing page scrolls its rules in a `CustomScrollView` on every shell (`advanced_routing.dart`):
   the phone and the tablet stack the groups and the selected group's rules in one scroll, and the desktop
-  scrolls the groups column whole beside the rules. Those rules are a `GlitchLazySliver`. A rule is a stop
+  scrolls the groups column whole beside the rules. Those rules are a `GlitchLazySliver`. A rule's value keeps
+  wrapping onto as many lines as it needs, so the sliver supplies `itemExtentAt` from `RuleRow.measureHeight`
+  (measured with `TextPainter` using the row's styles, column widths and left-out reason line, cached per width
+  and text scale) so a far jump lays out only the rows around where it lands. A rule is a stop
   whether or not the list has built it: the sliver scrolls an unbuilt row into view for Tab and Shift+Tab.
   What applies lists its planned rules in the same sliver, and a planned rule is not a stop.
 - A long list of servers is a `GlitchLazySliver` (`glitch_lazy_sliver.dart`): Home's choice and provider
