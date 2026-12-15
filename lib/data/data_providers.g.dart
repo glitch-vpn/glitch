@@ -2339,7 +2339,7 @@ final class UnstoredPingsProvider
   }
 }
 
-String _$unstoredPingsHash() => r'7157ede0821684cd6ba76f1779013d6ec22679f7';
+String _$unstoredPingsHash() => r'dba7f2f5a5819ad8898c679de728ca98edce2483';
 
 /// The results of the ping run in progress, then of the write that ends it
 /// until the store has shown them. Every change is one new view, which the

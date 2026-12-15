@@ -22,6 +22,7 @@ import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/data_providers.dart';
+import 'ping_all_button.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
@@ -246,7 +247,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
-    final home = ref.watch(homeControllerProvider);
+    final selection = ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    );
+    final home = HomeState(selection: selection);
     final now = ref.watch(statusBarMomentProvider);
     final stored = ref.watch(openProviderTileProvider);
     final tokens = context.tokens;
@@ -496,21 +500,20 @@ class ProviderServersModel {
 }
 
 /// How the head carries Update and Ping all: as icon buttons beside the name
-/// (the tablet's landscape, the phone), as labelled buttons (the tablet held
-/// upright), or not at all, where the page puts them beside Auto (the desktop).
+/// (the phone), as labelled buttons (the tablet), or not at all, where the
+/// page puts them beside Auto (the desktop).
 enum PaneActions { icons, labelled, aside }
 
 /// The open tile's Update and Ping all, each present only where it applies:
 /// Update where the tile has a subscription to refresh, Ping all where it holds
-/// servers. [PaneActions.labelled] in [actions] draws them in words; [updating] and
-/// [pinging] are the runs the buttons show.
+/// servers. [PaneActions.labelled] in [actions] draws them in words; [updating]
+/// is the refresh the Update button shows. Ping all shows its own run.
 List<Widget> providerActions(
   BuildContext context,
   ProviderServersModel model,
   ProviderServersHandlers handlers, {
   required PaneActions actions,
   required bool updating,
-  required bool pinging,
 }) {
   final tokens = context.tokens;
   final translations = context.t.serverSelection;
@@ -543,19 +546,13 @@ List<Widget> providerActions(
             onPressed: () => unawaited(handlers.update(id)),
           ),
     if (model.openServers.isNotEmpty)
-      labelled
-          ? GlitchButton.secondary(
-            label: translations.pingAll,
-            icon: tokens.icons.measurePing,
-            loading: pinging,
-            onPressed: () => unawaited(handlers.pingAll(id)),
-          )
-          : GlitchButton.icon(
-            icon: tokens.icons.measurePing,
-            semanticLabel: translations.pingAll,
-            loading: pinging,
-            onPressed: () => unawaited(handlers.pingAll(id)),
-          ),
+      PingAllButton(
+        group: id is GroupKey ? id : null,
+        everyProvider: id == autoTileId,
+        labelled: labelled,
+        restingName: translations.pingAll,
+        onPressed: () => unawaited(handlers.pingAll(id)),
+      ),
   ];
 }
 
@@ -585,14 +582,18 @@ class ProviderPaneHead extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final home = ref.watch(homeControllerProvider);
+    final updating = ref.watch(
+      homeControllerProvider.select(
+        (home) =>
+            poolRunsOf(home, id: model.openId, group: model.openGroup).updating,
+      ),
+    );
     final now = ref.watch(statusBarMomentProvider);
     final id = model.openId;
     final group = model.openGroup;
     final provider = group?.provider;
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
-    final (:updating, :pinging) = poolRunsOf(home, id: id, group: group);
     final facts = poolFacts(
       context,
       id: id,
@@ -613,7 +614,6 @@ class ProviderPaneHead extends ConsumerWidget {
           handlers,
           actions: actions,
           updating: updating,
-          pinging: pinging,
         ),
       if (menu != null && menu.isNotEmpty)
         GlitchOptionsMenu(items: menu, endAligned: true),
@@ -682,15 +682,19 @@ class ProviderAutoRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = model.openId;
-    final home = ref.watch(homeControllerProvider);
+    final selected = ref.watch(
+      homeControllerProvider.select(
+        (home) =>
+            id == autoTileId
+                ? home.selectedAllProviders
+                : id is GroupKey && home.selectedGroupAuto == id,
+      ),
+    );
 
     return AutoChoiceRow(
       title: context.t.serverSelection.auto.title,
       pingMilliseconds: bestPingOf(model.openServers),
-      selected:
-          id == autoTileId
-              ? home.selectedAllProviders
-              : id is GroupKey && home.selectedGroupAuto == id,
+      selected: selected,
       onPage: true,
       trailingWidth: trailingWidth,
       onTap: () => unawaited(handlers.pickAuto(id)),
@@ -728,11 +732,17 @@ class ProviderServerRows {
     final live = ref.watch(liveConnectionProvider);
     final phase = ref.watch(connectionPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
+    final selection = ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    );
+    final pingingServers = ref.watch(
+      homeControllerProvider.select((home) => home.pingingServers),
+    );
     return ProviderServerRows._(
       model: model,
       handlers: handlers,
       group: group,
-      home: ref.watch(homeControllerProvider),
+      home: HomeState(selection: selection, pingingServers: pingingServers),
       liveServerId:
           phase == ConnectionPhase.connected &&
                   !reconnecting &&
@@ -783,7 +793,6 @@ class ProviderServerRows {
       serverId: server.id,
       pingMilliseconds: server.lastPingMs,
       pinging: home.pingingServers.contains(server.id),
-      pendingPing: home.serverAwaitsPing(group.key, server.id),
       connected: liveServerId == server.id,
       selected: home.choosesServerIn(group.key, server.id),
       onPage: true,
@@ -838,7 +847,10 @@ watchShelf(
   final subscriptions =
       ref.watch(subscriptionsProvider).value ??
       const <int, SubscriptionWithProvider>{};
-  final home = ref.watch(homeControllerProvider);
+  final selection = ref.watch(
+    homeControllerProvider.select((home) => home.selection),
+  );
+  final home = HomeState(selection: selection);
   final tiles = shelfTiles(
     context,
     groups: groups,

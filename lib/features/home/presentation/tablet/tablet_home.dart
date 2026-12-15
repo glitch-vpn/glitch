@@ -156,7 +156,11 @@ class _Pane extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProviderPaneHead(model: model, handlers: handlers),
+        ProviderPaneHead(
+          model: model,
+          handlers: handlers,
+          actions: PaneActions.labelled,
+        ),
         SizedBox(height: tokens.metrics.spacingSm),
         if (handlers.failedUpdateId == id) ...[
           GlitchContentWarning(text: translations.subscription.updateFailed),

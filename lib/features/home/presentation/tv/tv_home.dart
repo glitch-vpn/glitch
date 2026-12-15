@@ -44,6 +44,7 @@ import '../../application/home_notifier.dart';
 import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
+import '../ping_all_button.dart';
 import '../pool_pane.dart';
 import '../shelf_tiles.dart';
 import '../server_actions.dart'
@@ -212,7 +213,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final groups = {for (final group in ordered) group.key: group};
-    final home = ref.watch(homeControllerProvider);
+    final selection = ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    );
+    final home = HomeState(selection: selection);
     final now = ref.watch(statusBarMomentProvider);
     final every = allServers(ordered);
     final tiles = shelfTiles(
@@ -1268,15 +1272,22 @@ class _Pane extends ConsumerWidget {
     final translations = context.t;
     final model = state._model!;
     final hub = state._hub;
-    final home = ref.watch(homeControllerProvider);
+    final selection = ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    );
+    final home = HomeState(selection: selection);
+    final updating = ref.watch(
+      homeControllerProvider.select(
+        (state) =>
+            poolRunsOf(state, id: model.listId, group: model.group).updating,
+      ),
+    );
     final now = ref.watch(statusBarMomentProvider);
     final id = model.listId;
     final group = model.group;
     final provider = group?.provider;
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
-
-    final (:updating, :pinging) = poolRunsOf(home, id: id, group: group);
     const updateSpot = TvSpot(TvZone.update);
     const pingSpot = TvSpot(TvZone.ping);
 
@@ -1345,13 +1356,18 @@ class _Pane extends ConsumerWidget {
                     onPressed: state._update,
                   ),
                 if (model.hasServers)
-                  _PoolAction(
-                    focusNode: hub.node(pingSpot),
+                  TvKeyRelay(
                     onKeyEvent: (event) => state._onKeyEvent(pingSpot, event),
-                    icon: tokens.icons.measurePing,
-                    label: translations.serverSelection.pingAll,
-                    loading: pinging,
-                    onPressed: state._pingAll,
+                    child: SizedBox.square(
+                      dimension: tokens.metrics.listRow,
+                      child: PingAllButton(
+                        group: group?.key,
+                        everyProvider: id == autoTileId,
+                        restingName: translations.serverSelection.pingAll,
+                        focusNode: hub.node(pingSpot),
+                        onPressed: state._pingAll,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -1412,7 +1428,16 @@ class _ListArea extends ConsumerWidget {
     final translations = context.t;
     final model = state._model!;
     final hub = state._hub;
-    final home = ref.watch(homeControllerProvider);
+    final selection = ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    );
+    final pingingServers = ref.watch(
+      homeControllerProvider.select((home) => home.pingingServers),
+    );
+    final home = HomeState(
+      selection: selection,
+      pingingServers: pingingServers,
+    );
     final live = ref.watch(liveConnectionProvider);
     final phase = ref.watch(connectionPhaseProvider);
     final id = model.listId;
@@ -1462,7 +1487,6 @@ class _ListArea extends ConsumerWidget {
       selected: group != null && home.choosesServerIn(group.key, server.id),
       live: liveServerId == server.id,
       pinging: home.pingingServers.contains(server.id),
-      pendingPing: home.serverAwaitsPing(group?.key, server.id),
       own: ownerOf[server.id]?.kind == ProviderKind.manual,
       lifted: state._liftsRow(server.id),
       listHeld: slotsHeld,

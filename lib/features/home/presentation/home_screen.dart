@@ -151,7 +151,10 @@ class _ConnectSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(connectionPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
-    final home = ref.watch(homeControllerProvider);
+    final selection = ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    );
+    final home = HomeState(selection: selection);
     final translations = context.t;
     final live = ref.watch(liveConnectionProvider);
     final metrics = context.tokens.metrics;
@@ -268,7 +271,10 @@ class _SelectionColumn extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final home = ref.watch(homeControllerProvider);
+    final selection = ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    );
+    final home = HomeState(selection: selection);
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
     final (provider: selectedProvider, server: selected) = selectionIn(
       groups,

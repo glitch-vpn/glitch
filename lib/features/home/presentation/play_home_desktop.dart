@@ -312,10 +312,13 @@ class _Pane extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final metrics = context.tokens.metrics;
-    final home = ref.watch(homeControllerProvider);
+    final updating = ref.watch(
+      homeControllerProvider.select(
+        (home) =>
+            poolRunsOf(home, id: model.openId, group: model.openGroup).updating,
+      ),
+    );
     final id = model.openId;
-    final group = model.openGroup;
-    final (:pinging, :updating) = poolRunsOf(home, id: id, group: group);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -348,7 +351,6 @@ class _Pane extends ConsumerWidget {
               handlers,
               actions: PaneActions.aside,
               updating: updating,
-              pinging: pinging,
             ),
           ],
         ),

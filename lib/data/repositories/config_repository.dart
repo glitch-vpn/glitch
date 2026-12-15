@@ -126,8 +126,23 @@ class ConfigRepository {
   /// through and moved that choice on, in the same transaction.
   Stream<UpdateRouteReset> get updateRouteResets => _updateRouteResets.stream;
 
+  /// Ping writes started. [watchProviders] stamps each emission with this, so a
+  /// result held in memory can tell an emission that follows its write from
+  /// one that came before it.
+  int _pingWrites = 0;
+
+  /// The write count the latest [watchProviders] emission observed.
+  int _shownPingWrite = 0;
+
+  int get pingWrites => _pingWrites;
+
+  int get shownPingWrite => _shownPingWrite;
+
   Stream<List<ProviderWithServers>> watchProviders() =>
-      _providersWithServers().watch().map(_group).reportingReadFailures();
+      _providersWithServers().watch().map((rows) {
+        _shownPingWrite = _pingWrites;
+        return _group(rows);
+      }).reportingReadFailures();
 
   Future<List<ProviderWithServers>> loadProviders() =>
       guardedRead(() async => _group(await _providersWithServers().get()));
@@ -884,6 +899,9 @@ class ConfigRepository {
     Iterable<ServerPing> pings,
   ) => guardedWrite(() async {
     final measuredAt = DateTime.now();
+    // Counted before the batch, so the emission the commit causes observes
+    // this write and not the one before it.
+    _pingWrites++;
     await _db.batch((batch) {
       for (final ping in pings) {
         batch.update(

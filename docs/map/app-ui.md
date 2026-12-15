@@ -1298,7 +1298,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
   together, one toast only when some could not be updated, with their count) and pulse
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
-  Each shows the loader while its work runs. A refresh already open is not started again
+  Update shows the loader while its refresh runs. Ping all, while a run is open, is the stop face:
+  `PingAllButton` draws `PingGauge` (F1), a 16 ring whose arc is the share of links measured, and a press
+  stops the run. A refresh already open is not started again
   (`HomeState.refreshing`). At most one ping run is open in `HomeController`, of any kind, and only `_driveRuns` opens one.
   Ping all on the group whose run is open ends it; Ping all on another group, or the pulse while a
   group's run is open, stops the open run, waits for its arrived results to be written and then starts
@@ -1307,14 +1309,20 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   providers not yet reached. A stop waits for the core's cancel for a short grace and ends the run
   anyway, storing what arrived. «Check ping» of a server the open run still waits on starts nothing,
   and any other server waits for the open run to end, which it never stops, then runs alone. The
-  pulse's loader reads `pingingEveryProvider` alone, a group's reads its own run
-  (`HomeState.pinging`, `groupPings`, `pingingEveryProvider`). A run keeps its results in memory
+  pulse's stop face reads `pingingEveryProvider` alone, a group's reads `HomeState.pinging`.
+  How far the run is, and which servers are still waiting, live in `PingRuns` (`pingRunsProvider`):
+  the gauge watches its target's progress and a row watches `awaits` for its own server, so a window
+  rebuilds those and nothing else. `HomeState` records only which target has a run open.
+  A run keeps its results in memory
   (`UnstoredPings`; the groups stay the store's, and a server's ping badge reads that server's result over the stored number) and publishes them at most
   every `pingShowWindow`, never once per result; the store is written once when the run ends,
-  however it ends, and a run that delivered nothing writes nothing. A row in an open run shows the loader
-  until its result arrives (`GroupPing.awaits`, `HomeState.serverAwaitsPing`), a result that is not
-  alive clears it too, and stopping the run clears the rows still waiting. The choice tile and the table row read that waiting set, as the provider
-  list and the television do. On the phone the sheet's body is pulled down
+  however it ends, and a run that delivered nothing writes nothing. Each shown result is tied to that
+  write and leaves once the store has emitted after it, including when a later write cleared the ping,
+  and a controller that is disposed or rebuilt while the run goes still drops or keeps them.
+  A row in an open run shows the loader
+  until its result arrives, a result that is not
+  alive clears it too, and stopping the run clears the rows still waiting. The choice row, the table row,
+  the provider list and the television each watch that waiting set for their own server. On the phone the sheet's body is pulled down
   to refresh every subscription: `GlitchPanelContent.onRefresh`, drawn as a `RefreshIndicator` by
   `GlitchSheet` alone.
 - **An app's icon** is `AppIcon` (`core/ui/app_icon.dart`): the installed app's artwork clipped to a circle

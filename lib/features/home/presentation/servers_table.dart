@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/ping_runs.dart';
 import '../../../data/server_display_name.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -52,6 +53,7 @@ import '../../../core/ui/choice_rows.dart';
 import 'every_provider_actions.dart';
 import 'held_server_order.dart';
 import 'edit_config_panel.dart';
+import 'ping_all_button.dart';
 import 'server_actions.dart';
 import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
@@ -612,9 +614,6 @@ class _GroupTable extends ConsumerWidget {
         (home) => home.selectedGroupAuto == group.key,
       ),
     );
-    final measuring = ref.watch(
-      homeControllerProvider.select((home) => home.pinging.contains(group.key)),
-    );
     final refreshingId = provider?.id;
     final refreshing = ref.watch(
       homeControllerProvider.select(
@@ -640,11 +639,11 @@ class _GroupTable extends ConsumerWidget {
           _ => null,
         },
         chipSelected: chipSelected,
+        groupKey: group.key,
         pingLabel:
             group.kind.labelsPingAll
                 ? translations.serverSelection.pingAll
                 : translations.serverSelection.summary.checkPing,
-        measuring: measuring,
         onMeasurePings:
             empty ? null : () => measureGroupPings(context, ref, group.key),
         refreshing: refreshing,
@@ -722,6 +721,7 @@ class _ServerRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    debugPingRowBuild?.call(server.id);
     final ownConfigs = owner.kind == ProviderKind.manual;
     void toggleFavourite() =>
         toggleServerFavourite(context, ref, server, onUnmarking: onUnmarking);
@@ -737,13 +737,13 @@ class _ServerRow extends ConsumerWidget {
         ),
       ),
       renaming: renamingServerId == server.id,
-      pinging: ref.watch(
-        homeControllerProvider.select(
-          (home) =>
-              home.pingingServers.contains(server.id) ||
-              home.serverAwaitsPing(group, server.id),
-        ),
-      ),
+      pinging:
+          ref.watch(
+            homeControllerProvider.select(
+              (home) => home.pingingServers.contains(server.id),
+            ),
+          ) ||
+          ref.watch(pingRunsProvider.select((view) => view.awaits(server.id))),
       menuItems: serverMenu(
         context,
         favourite: server.favourite,
@@ -777,7 +777,7 @@ class _GroupHeader extends StatelessWidget {
     required this.name,
     required this.count,
     required this.folded,
-    required this.measuring,
+    required this.groupKey,
     required this.pingLabel,
     required this.onToggle,
     required this.onMeasurePings,
@@ -802,7 +802,7 @@ class _GroupHeader extends StatelessWidget {
   /// Where the «Automatic» chip is lit; the chip itself shows with
   /// [onPickBalancer].
   final bool chipSelected;
-  final bool measuring;
+  final GroupKey groupKey;
   final String pingLabel;
 
   final bool refreshing;
@@ -894,14 +894,10 @@ class _GroupHeader extends StatelessWidget {
                 ),
               ),
             if (onMeasurePings case final onMeasurePings?)
-              Tooltip(
-                message: pingLabel,
-                child: GlitchButton.icon(
-                  icon: tokens.icons.measurePing,
-                  semanticLabel: pingLabel,
-                  loading: measuring,
-                  onPressed: onMeasurePings,
-                ),
+              PingAllButton(
+                group: groupKey,
+                restingName: pingLabel,
+                onPressed: onMeasurePings,
               ),
             if (onPickBalancer case final onPickBalancer?)
               _AutoChip(selected: chipSelected, onTap: onPickBalancer),
@@ -1081,7 +1077,7 @@ class _ServerLine extends StatefulWidget {
   final bool renaming;
 
   /// The loader stands in the ping column: this server's own ping, or a
-  /// group run that has not stored this server's result yet.
+  /// group run that has not returned this server's result yet.
   final bool pinging;
   final List<GlitchMenuItem> menuItems;
   final VoidCallback onTap;
@@ -1207,7 +1203,7 @@ class _TableLine extends StatelessWidget {
   final int? pingMilliseconds;
 
   /// The loader stands in the ping column while this server's own ping runs
-  /// or a group run has not stored its result yet.
+  /// or a group run has not returned its result yet.
   final bool pinging;
   final Widget? protocol;
   final String updated;

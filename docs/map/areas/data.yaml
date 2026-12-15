@@ -253,6 +253,8 @@ areas:
     what: The providers the app reads the data layer through, and the test support every domain shares — shared ground
     paths:
       - lib/data/data_providers.dart
+      - lib/data/ping_runs.dart
+      - lib/data/ping_runs.g.dart
       - lib/data/server_display_name.dart
       - lib/data/server_choice.dart
       - lib/data/live_session.dart

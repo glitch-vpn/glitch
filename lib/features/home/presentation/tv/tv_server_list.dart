@@ -4,6 +4,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
@@ -19,6 +20,7 @@ import '../../../../core/ui/keyboard_focus.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_running_text.dart';
 import '../../../../data/db/app_database.dart';
+import '../../../../data/ping_runs.dart';
 import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
 import '../server_actions.dart';
@@ -74,7 +76,7 @@ class TvListActions {
 /// config, Share and Delete, at the row on a long OK or the remote's Menu key:
 /// no ⋮ is drawn, and the star and the ping the row carries are not repeated
 /// in the menu.
-class TvServerRow extends StatefulWidget {
+class TvServerRow extends ConsumerStatefulWidget {
   const TvServerRow({
     required this.server,
     required this.hub,
@@ -82,7 +84,6 @@ class TvServerRow extends StatefulWidget {
     required this.selected,
     required this.live,
     required this.pinging,
-    required this.pendingPing,
     required this.own,
     required this.lifted,
     required this.listHeld,
@@ -104,11 +105,6 @@ class TvServerRow extends StatefulWidget {
   /// This server's own ping is running.
   final bool pinging;
 
-  /// A run that includes this server is open and has not stored its result.
-  /// The row's own run shows its loader in the same place once the ping
-  /// button's slot is shut.
-  final bool pendingPing;
-
   /// Under a group of several providers' servers the owner is the second line.
   final String? providerName;
 
@@ -125,10 +121,10 @@ class TvServerRow extends StatefulWidget {
   final bool listHeld;
 
   @override
-  State<TvServerRow> createState() => _TvServerRowState();
+  ConsumerState<TvServerRow> createState() => _TvServerRowState();
 }
 
-class _TvServerRowState extends State<TvServerRow> {
+class _TvServerRowState extends ConsumerState<TvServerRow> {
   /// Not the hub: a step of the D-pad then notifies only the rows it moves
   /// between. The row is keyed by its server and the hub is the page's, so
   /// neither changes under it.
@@ -156,6 +152,10 @@ class _TvServerRowState extends State<TvServerRow> {
 
   @override
   Widget build(BuildContext context) {
+    debugPingRowBuild?.call(widget.server.id);
+    final pending = ref.watch(
+      pingRunsProvider.select((view) => view.awaits(widget.server.id)),
+    );
     final server = widget.server;
     final providerName = widget.providerName;
     final tokens = context.tokens;
@@ -239,7 +239,7 @@ class _TvServerRowState extends State<TvServerRow> {
                               alignment: Alignment.centerRight,
                               widthFactor: 1,
                               child:
-                                  widget.pendingPing ||
+                                  pending ||
                                           (widget.pinging && !widget.listHeld)
                                       ? GlitchLoader(
                                         bars: 3,

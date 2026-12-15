@@ -17,7 +17,8 @@ they arrive: a write per result stutters the phone on a large run. The job
 keeps what it produces in memory, shows it from there, and writes the store once when it ends. A ping run
 keeps its results in `UnstoredPings` (`data_providers.dart`). The groups stay the store's; the badge of one
 server reads that server's result and shows it over the stored number. The run publishes a few times a
-second at most, and drops each result after the store's own servers show it.
+second at most, and drops each result once the store has emitted the write that stored it, whatever
+the row holds then: a later write may have cleared the ping, and the store's value is the one to draw.
 
 ### A live stream is held as state, never relayed to a screen
 

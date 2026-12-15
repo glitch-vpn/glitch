@@ -5,22 +5,23 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_button.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
+import 'ping_all_button.dart';
 
 /// K11's head of My own servers, in the place of a subscription's summary:
 /// the server count and the pulse that measures their pings.
 class ServerListHead extends StatelessWidget {
   const ServerListHead({
+    required this.group,
     required this.serverCount,
-    required this.measuring,
     required this.onMeasurePings,
     this.pingLabel,
     super.key,
   });
 
+  final GroupKey group;
   final int serverCount;
-  final bool measuring;
   final VoidCallback onMeasurePings;
 
   /// What the pulse is called where it is not «Check ping»: «Ping all» in
@@ -41,14 +42,10 @@ class ServerListHead extends StatelessWidget {
           translations.serverCount(n: serverCount),
           style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
         ),
-        Tooltip(
-          message: pingLabel,
-          child: GlitchButton.icon(
-            icon: tokens.icons.measurePing,
-            semanticLabel: pingLabel,
-            loading: measuring,
-            onPressed: onMeasurePings,
-          ),
+        PingAllButton(
+          group: group,
+          restingName: pingLabel,
+          onPressed: onMeasurePings,
         ),
       ],
     );
