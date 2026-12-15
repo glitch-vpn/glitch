@@ -127,8 +127,9 @@ function AutoChip({ state = 'default' }) {
 // K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s),
 // a 1px border rule over the rest, reset (refresh the subscription now, a subscription's group only;
 // the loader while the fetch runs) and pulse (measure the group's pings), F1 ghost icon-btns 28, the
-// chip and ⋮; gap 12.
-function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false, refreshing = false }) {
+// chip and ⋮; gap 12. `pinging`: the group's Ping all runs and pulse is F1's stop, tooltip «Stop ping», which ends it
+// (K8, proposal #725); `pingState` is the stop's own state.
+function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false, refreshing = false, pinging = false, pingState = 'calm' }) {
   return (
     <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
       <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -138,7 +139,7 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
       <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{count}</span>
       <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
       {!mine && <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />}
-      <IconBtn icon="pulse" />
+      <IconBtn icon="pulse" stop={pinging} state={pingState} />
       <AutoChip state={chip} />
       <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} anchor={RIGHT_EDGE} />
     </div>
@@ -152,7 +153,7 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
 // the tunnel follows it). The ⋮'s slot stays empty, so its pulse and chip stand in the providers' columns. With none the head stands alone, «No favourites» in the count's place, with no chevron,
 // pulse or chip. A line unstarred here (`unmarked`) keeps its place with the outline star until Home is left or the
 // group is folded, so the lines under the pointer do not move and the same star undoes it.
-function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty = false, chip = 'default' }) {
+function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty = false, chip = 'default', pinging = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
@@ -162,7 +163,7 @@ function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty =
         <span style={{ ...T.label, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>Favourites</span>
         <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{empty ? 'No favourites' : serverCount(rows.length)}</span>
         <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
-        {!empty && <IconBtn icon="pulse" />}
+        {!empty && <IconBtn icon="pulse" stop={pinging} />}
         {!empty && <AutoChip state={chip} />}
         {!empty && <span style={{ width: MENU_ANCHOR_BOX, flexShrink: 0 }} />}
       </div>
@@ -172,12 +173,13 @@ function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty =
 }
 
 // K12 — a provider group: the header and, expanded, its 32 lines. The group the connection runs
-// through is told by its selected chip alone: the group itself takes no fill or ring.
-function TableGroup({ name, count, expanded = true, chip = 'default', mine = false, rows = [], menuOpen = false, refreshing = false }) {
+// through is told by its selected chip alone: the group itself takes no fill or ring. `waiting`: its Ping all runs —
+// the header's stop, and the lines it names, not measured yet, keep the loader at the ping column's edge.
+function TableGroup({ name, count, expanded = true, chip = 'default', mine = false, rows = [], menuOpen = false, refreshing = false, waiting = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <GroupHeader name={name} count={count} expanded={expanded} chip={chip} mine={mine} menuOpen={menuOpen} refreshing={refreshing} />
-      {expanded && rows.map((r) => <TableRow key={r.name} options={mine} {...r} />)}
+      <GroupHeader name={name} count={count} expanded={expanded} chip={chip} mine={mine} menuOpen={menuOpen} refreshing={refreshing} pinging={Boolean(waiting)} />
+      {expanded && rows.map((r) => <TableRow key={r.name} options={mine} {...r} pinging={Boolean(r.pinging || (waiting && waiting.includes(r.name)))} />)}
     </div>
   );
 }
@@ -239,6 +241,9 @@ XP.specs.K12 = () => (
             specRow('collapsed', serverTableStage(<GroupHeader name="PrivacyLink" count="35 servers" expanded={false} />)),
             specRow('in use', serverTableStage(<GroupHeader name="StreamGuard VPN" count="50 servers" chip="selected" />)),
             specRow('refreshing', serverTableStage(<GroupHeader name="SecureNet Pro" count="30 servers" refreshing />)),
+            specRow('Ping all runs', serverTableStage(<GroupHeader name="SecureNet Pro" count="30 servers" pinging />)),
+            specRow('runs · hover', serverTableStage(<GroupHeader name="SecureNet Pro" count="30 servers" pinging pingState="hover" />)),
+            specRow('runs · the lines', serverTableStage(<TableGroup {...TABLE_GROUPS[0]} waiting={TABLE_GROUPS[0].rows.slice(2).map((r) => r.name)} />)),
             specRow('my own servers', serverTableStage(<GroupHeader name="My own servers" count="2 servers" mine />)),
           ]}
         />

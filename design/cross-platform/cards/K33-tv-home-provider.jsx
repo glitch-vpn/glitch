@@ -5,10 +5,14 @@
 // The name occupies up to two lines above a single line of subscription facts.
 // At touch density K36 places its actions and provider menu beside the name. In a phone's column (K42) they are icon
 // buttons 16 apart, as the phone header's, so their 48 areas meet: two labelled buttons and ⋮ leave a name no room in 358.
+// `busy`: the action that runs — Update shows the loader; Ping all is F1's stop, «Stop» in words and a press ends the
+// run (K8, proposal #725).
 function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', busy = null, options = false, menu = null, density }) {
   const d = useDensity(density);
+  const stop = (id) => busy === id && id === 'ping';
+  const state = (id) => (busy === id && !stop(id) ? 'loading' : 'calm');
   const action = (label, icon, id) =>
-    d.phone ? <IconBtn icon={icon} state={busy === id ? 'loading' : 'calm'} /> : <BtnSecondary label={label} icon={icon} state={busy === id ? 'loading' : 'calm'} />;
+    d.phone ? <IconBtn icon={icon} stop={stop(id)} state={state(id)} /> : <BtnSecondary label={label} icon={icon} stop={stop(id)} state={state(id)} />;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
       <div style={{ minHeight: 'var(--control)', display: 'flex', alignItems: 'flex-start', gap: d.phone ? PHONE_ACTION_GAP : 12, minWidth: 0 }}>

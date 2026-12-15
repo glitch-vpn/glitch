@@ -50,8 +50,13 @@ const serverSelection = {
 
 // The frames that draw Favourites' rows, their second line the provider and then the protocol (B-0646).
 const FAVOURITES_ROW_FRAMES = ['SS9', 'SS12', 'SM14', 'SM17', 'SM20', 'SM22'];
+// Ping all while it runs is a stop (#725, a proposal; K8 «Ping all runs»).
+const PING_ALL_STOP_FRAMES = {
+  SM10: 'Own servers, Ping all running — pulse is the stop (accessibility name «Stop ping»), a tap ends the run; the rows not measured yet keep the loader in their ping slot, the measured ones show their new number, and the order holds',
+};
 serverSelection.rows.forEach((row) => row.frames.forEach((frame) => {
   if (FAVOURITES_ROW_FRAMES.includes(frame.id)) frame.status = 'approved 2026-12-03 B-0646';
+  if (frame.id in PING_ALL_STOP_FRAMES) Object.assign(frame, { label: PING_ALL_STOP_FRAMES[frame.id], status: 'proposal #725' });
 }));
 
 XP.flows.S = serverSelection;

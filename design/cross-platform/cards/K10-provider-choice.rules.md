@@ -6,8 +6,9 @@
   by last use.
 - In the container's title row (the sheet and the drawer), after the name and before × — two F1 ghost icon-btn (ListHeadActions,
   `actions` on Sheet and RightDrawer): reset updates every subscription, pulse pings every server; on the phone 16 apart,
-  so the 48 hit targets meet, on the desktop 8 apart; tips «Update all» and «Ping all». The one at work
-  shows a loader in the icon's place; the other stays available. The title «Choose a provider» stays one line. In a list where
+  so the 48 hit targets meet, on the desktop 8 apart; tips «Update all» and «Ping all». While the update
+  runs reset shows a loader in the icon's place; while the ping runs pulse is F1's stop, tip «Stop ping», and a press
+  ends it (K8 «Ping all runs», a proposal, #725; the head's specimens); the other stays available. The title «Choose a provider» stays one line. In a list where
   the provider is not chosen for Home (Route to, Download updates), these buttons are absent.
 - Phone: the list pulls down from the top — every subscription updates, as with the header's reset; the gesture's indicator is a ring, fg
   on surface2, while the request runs. The result is a toast only on failure: «N subscriptions couldn’t be updated».

@@ -30,11 +30,13 @@ const FavouritesSheet = ({ servers = FAVOURITE_SERVERS, selected = null }) => (
   </Sheet>
 );
 
-// SM10: My own servers: the head in the summary's place, with pulse.
+// SM10: My own servers: the head in the summary's place, with pulse; Ping all runs (proposal #725): pulse is F1's stop,
+// and the three not measured yet keep the loader in their ping slot while the first two have their new numbers.
 // longPress: the row held, its options (SM23); menuUp: they open above it, where the sheet ends sooner (F18 place).
-const OwnServersSheet = ({ longPress = null, menuUp = false }) => (
+const OWN_WAITING = OWN_SERVERS.slice(2).map((s) => s.name);
+const OwnServersSheet = ({ longPress = null, menuUp = false, waiting = null }) => (
   <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
-    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home favourites={OWN_FAVOURITES} longPress={longPress} menuUp={menuUp} />
+    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home favourites={OWN_FAVOURITES} longPress={longPress} menuUp={menuUp} waiting={waiting} />
   </Sheet>
 );
 
@@ -77,7 +79,7 @@ Object.assign(XP.screens, {
   SM7: () => <MobileServerHome state="connected" subscription={false} />,
   SM8: () => <MobileServerHome sheet={<LeftOutSheet />} />,
   SM9: () => <MobileServerHome state="collecting" />,
-  SM10: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet />} />,
+  SM10: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet waiting={OWN_WAITING} />} />,
   SM11: () => <MobileServerHome subscription={false} sheet={<RenameSheet />} />,
   SM12: () => <MobileServerHome state="connected" mode="proxy" />,
   // The same on the phone: K22's sheet without ×; the password just copied.

@@ -88,13 +88,14 @@ const SEARCH_GAP = 12;
 
 // The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the
 // header row beside the title, before the close, 16 apart on the phone so the 48 hit areas meet and 8
-// on the desktop. reset refreshes every subscription, pulse pings every server; the one that runs shows
-// the loader in its place and the other stays. Tooltips: «Update all», «Ping all».
-function ListHeadActions({ refreshing = false, pinging = false, gap = SUMMARY_ACTION_GAP }) {
+// on the desktop. reset refreshes every subscription, pulse pings every server; the other stays. While the update
+// runs reset shows the loader; while the ping runs pulse is F1's stop, which ends it. Tooltips: «Update all», «Ping
+// all», and «Stop ping» on the stop. `pingState` is the stop's own state (hover, focus).
+function ListHeadActions({ refreshing = false, pinging = false, pingState = 'calm', gap = SUMMARY_ACTION_GAP }) {
   return (
     <div style={{ display: 'flex', gap }}>
       <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
-      <IconBtn icon="pulse" state={pinging ? 'loading' : 'calm'} />
+      <IconBtn icon="pulse" stop={pinging} state={pingState} />
     </div>
   );
 }
@@ -127,6 +128,23 @@ function ProviderList({ providers = PROVIDERS, selected = 'Example VPN', menu = 
   );
 }
 
+// The container's title row as the specimens draw it: the title and ListHeadActions. Ping all running is F1's stop
+// (proposal #725): the run ends on a press, and the rows' own loaders show what is still waiting.
+const ProviderHead = ({ gap, ...actions }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+    <span style={{ ...T.title, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Choose a provider</span>
+    <ListHeadActions {...actions} gap={gap} />
+  </div>
+);
+
+const PING_ALL_HEAD_STATES = [
+  ['Ping all · rest', {}],
+  ['Ping all runs', { pinging: true }],
+  ['runs · hover', { pinging: true, pingState: 'hover' }],
+  ['runs · focus', { pinging: true, pingState: 'focus' }],
+  ['Update runs', { refreshing: true }],
+];
+
 // One provider per priority level of the meta fact.
 const META_SAMPLES = [
   ['traffic ended', PROVIDERS[3]],
@@ -158,6 +176,11 @@ XP.specs.K10 = () => (
           specRow('choice', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[2]} choice /></Stage>),
           specRow('choice · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} choice selected /></Stage>),
         ]}
+      />
+      <SpecGrid
+        columns={[`head · drawer ${DRAWER_BODY}`, `head · sheet ${SHEET_BODY}`]}
+        labelWidth={120}
+        rows={PING_ALL_HEAD_STATES.map(([label, props]) => ({ label, cells: [drawerStage(<ProviderHead {...props} gap={8} />), props.pingState === 'hover' ? null : sheetStage(<ProviderHead {...props} />)] }))}
       />
       <SpecGrid
         columns={[`meta · drawer ${DRAWER_BODY}`, `meta · sheet ${SHEET_BODY}`]}

@@ -23,15 +23,16 @@ const TABLE_COLUMNS = [
 ];
 
 // K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes
-// every subscription, pulse pings every server; tooltips «Update all» and «Ping all». The one that runs
-// shows the loader in its place. A table with no servers has no such pair: there is nothing to refresh
+// every subscription, pulse pings every server; tooltips «Update all» and «Ping all». While the update
+// runs reset shows the loader; while the ping runs pulse is F1's stop, tooltip «Stop ping», and a press ends it
+// (K8, proposal #725). A table with no servers has no such pair: there is nothing to refresh
 // or ping. F2 allows one icon-btn beside a field; the toolbar's two are an exception to it.
 function ServersToolbar({ placeholder, refreshing = false, pinging = false }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
       <Field type="search" placeholder={placeholder} style={{ flex: '1 1 0', minWidth: 0 }} />
       <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
-      <IconBtn icon="pulse" state={pinging ? 'loading' : 'calm'} />
+      <IconBtn icon="pulse" stop={pinging} />
     </div>
   );
 }

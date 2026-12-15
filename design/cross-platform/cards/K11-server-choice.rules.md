@@ -24,6 +24,10 @@
 
 - My own servers has no subscription, and in the summary's place one row: the server count, body-s muted-fg, on the left («5 servers»),
   pulse (ping) on the right — an F1 ghost icon-btn, 32 on the phone, 28 in the drawer. Blocks 12 apart, as with a summary.
+- While the list's ping runs, pulse in the summary or the count head is F1's stop, accessibility name and tip «Stop
+  ping», and a press ends the run; each row not measured yet keeps the loader in its ping slot until its own result
+  lands, the order holds, and a stopped run leaves the rows it did not reach as they were (K8 «Ping all runs», a
+  proposal, #725; SM10, the summary's specimen «Ping all runs»).
 - One's own server is pinged as a provider's server is: by the pulse button, and by itself, straight after the server is added. The reading
   runs with no connection; the result stands in the server row, on My own servers in K10 (the best), on Home's button (SM6) and in
   the K12 table.

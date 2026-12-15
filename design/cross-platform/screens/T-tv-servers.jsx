@@ -169,7 +169,8 @@ XP.screens.TV14 = () => (
   </TvHome>
 );
 
-// TV15 Ping all is running: the button keeps the ring with the loader, the servers not measured yet show one too.
+// TV15 Ping all is running: the button is F1's stop and keeps the ring, OK ends the run (K8, proposal #725); the servers
+// not measured yet show the loader.
 XP.screens.TV15 = () => (
   <TvHome state="connected">
     <GlitchPoolPane focus="ping" busy="ping">
