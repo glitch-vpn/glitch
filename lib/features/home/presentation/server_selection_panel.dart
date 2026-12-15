@@ -357,7 +357,10 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
-    final home = ref.watch(homeControllerProvider);
+    final selection = ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    );
+    final home = HomeState(selection: selection);
     final favourites = groupIn(loaded, GroupKey.favourites)!;
     final servers = allServers(loaded);
 
@@ -591,31 +594,39 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
         provider == null
             ? null
             : ref.watch(subscriptionsProvider).value?[provider.id];
-    final home = ref.watch(homeControllerProvider);
+    final providerId = provider?.id;
+    final (:autoSelected, :refreshing) = ref.watch(
+      homeControllerProvider.select(
+        (home) => (
+          autoSelected: home.selectedGroupAuto == widget.group,
+          refreshing:
+              providerId != null && home.refreshing.contains(providerId),
+        ),
+      ),
+    );
     final searching = _query.trim().isNotEmpty;
     final members = membersKeepingUnmarked(group, loaded, _unmarkedIds);
     final ranked = rankedMembers(group.key, members, _query);
-    final autoSelected = home.selectedGroupAuto == group.key;
     final showAuto = !searching && group.servers.length > 1;
     final head =
         !group.kind.hasSubscription
             ? ServerListHead(
+              group: group.key,
               serverCount: members.length,
               pingLabel:
                   group.kind.labelsPingAll
                       ? translations.serverSelection.pingAll
                       : null,
-              measuring: home.pinging.contains(group.key),
               onMeasurePings: () => measureGroupPings(context, ref, group.key),
             )
             : subscription != null && provider != null
             ? SubscriptionSummary(
+              group: group.key,
               subscription: subscription,
               now: widget.now,
               serverCount: group.servers.length,
-              measuring: home.pinging.contains(group.key),
               onMeasurePings: () => measureGroupPings(context, ref, group.key),
-              refreshing: home.refreshing.contains(provider.id),
+              refreshing: refreshing,
               onRefresh: () => refreshProvider(context, ref, provider.id),
               onOpenAccount: _opener(subscription.webPageUrl),
               onOpenSupport: _opener(subscription.supportUrl),
@@ -779,11 +790,6 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
       pinging: ref.watch(
         homeControllerProvider.select(
           (home) => home.pingingServers.contains(server.id),
-        ),
-      ),
-      pendingPing: ref.watch(
-        homeControllerProvider.select(
-          (home) => home.serverAwaitsPing(widget.groupKey, server.id),
         ),
       ),
       selected: ref.watch(

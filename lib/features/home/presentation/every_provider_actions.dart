@@ -9,6 +9,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import 'ping_all_button.dart';
 import 'server_actions.dart';
 
 /// The pair of icon buttons over every provider, in K5's toolbar and in the
@@ -27,9 +28,6 @@ class EveryProviderActions extends ConsumerWidget {
     final refreshing = ref.watch(
       homeControllerProvider.select((home) => home.refreshing.isNotEmpty),
     );
-    final pinging = ref.watch(
-      homeControllerProvider.select((home) => home.pingingEveryProvider),
-    );
     final controller = ref.read(homeControllerProvider.notifier);
 
     return Row(
@@ -45,14 +43,10 @@ class EveryProviderActions extends ConsumerWidget {
             onPressed: () => refreshEverySubscription(context, controller),
           ),
         ),
-        Tooltip(
-          message: translations.pingAll,
-          child: GlitchButton.icon(
-            icon: tokens.icons.measurePing,
-            semanticLabel: translations.pingAll,
-            loading: pinging,
-            onPressed: () => measureEveryProviderPings(context, controller),
-          ),
+        PingAllButton(
+          everyProvider: true,
+          restingName: translations.pingAll,
+          onPressed: () => measureEveryProviderPings(context, controller),
         ),
       ],
     );

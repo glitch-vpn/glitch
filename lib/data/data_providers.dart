@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect, ProviderSubscription;
@@ -496,61 +497,79 @@ final class UnstoredPingsView {
 @Riverpod(keepAlive: true)
 class UnstoredPings extends _$UnstoredPings {
   final _byServer = <int, ServerPing>{};
-  final _written = <int>{};
+
+  /// The ping write each shown result is waiting on. An entry leaves when the
+  /// store has emitted after that write, whatever the row holds then: a later
+  /// write may have cleared the ping, and the store's value is the one to draw.
+  final _pending = <int, int>{};
   ProviderSubscription<AsyncValue<List<ProviderWithServers>>>? _watching;
 
   @override
   UnstoredPingsView build() => UnstoredPingsView._(_byServer);
 
+  /// Whether the store is still being watched for a write that has not shown.
+  @visibleForTesting
+  bool get isWatching => _watching != null;
+
   void add(Iterable<ServerPing> pings) {
     for (final ping in pings) {
       _byServer[ping.serverId] = ping;
+      // A result shown again is not the write already pending for that server.
+      _pending.remove(ping.serverId);
     }
     state = UnstoredPingsView._(_byServer);
   }
 
-  /// The store took these results: they stay on show until its servers do.
-  /// The stored servers are watched only until then.
+  /// The store took these results. They stay on show until a stored-server
+  /// emission follows the write, including one that already happened.
   void markStored(Iterable<int> serverIds) {
-    _written.addAll(serverIds);
-    _watching ??= ref.listen(configGroupsProvider, (_, groups) {
-      final stored = groups.value;
-      if (stored != null) _dropShown(stored);
-    });
+    if (!ref.mounted) return;
+    final write = ref.read(configRepositoryProvider).pingWrites;
+    for (final id in serverIds) {
+      if (_byServer.containsKey(id)) _pending[id] = write;
+    }
+    if (_pending.isEmpty) {
+      _closeWatch();
+      return;
+    }
+    _watching ??= ref.listen(
+      configGroupsProvider,
+      (_, _) => _dropLanded(),
+      fireImmediately: true,
+    );
+    _dropLanded();
+    if (_pending.isEmpty) _closeWatch();
   }
 
   /// The store refused these results, so nothing is left to show for them.
   void discard(Iterable<int> serverIds) {
-    _byServer.removeWhere((id, _) => serverIds.contains(id));
-    _written.removeAll(serverIds);
+    if (!ref.mounted) return;
+    final drop = serverIds.toSet();
+    _byServer.removeWhere((id, _) => drop.contains(id));
+    _pending.removeWhere((id, _) => drop.contains(id));
+    if (_pending.isEmpty) _closeWatch();
     state = UnstoredPingsView._(_byServer);
   }
 
-  /// Drops what the store now shows, and what its servers no longer include.
-  void _dropShown(List<ProviderWithServers> stored) {
-    if (_written.isEmpty) return;
-    final unseen = {..._written};
-    final shown = <int>{};
-    for (final group in stored) {
-      for (final server in group.servers) {
-        if (!unseen.remove(server.id)) continue;
-        final ping = _byServer[server.id];
-        if (ping != null &&
-            server.alive == ping.alive &&
-            server.lastPingMs == (ping.alive ? ping.delayMs : null)) {
-          shown.add(server.id);
-        }
-      }
+  void _dropLanded() {
+    if (!ref.mounted || _pending.isEmpty) return;
+    final shown = ref.read(configRepositoryProvider).shownPingWrite;
+    final landed = [
+      for (final entry in _pending.entries)
+        if (shown >= entry.value && entry.value > 0) entry.key,
+    ];
+    if (landed.isEmpty) return;
+    for (final id in landed) {
+      _byServer.remove(id);
+      _pending.remove(id);
     }
-    final gone = {...shown, ...unseen};
-    if (gone.isEmpty) return;
-    _byServer.removeWhere((id, _) => gone.contains(id));
-    _written.removeAll(gone);
-    if (_written.isEmpty) {
-      _watching?.close();
-      _watching = null;
-    }
+    if (_pending.isEmpty) _closeWatch();
     state = UnstoredPingsView._(_byServer);
+  }
+
+  void _closeWatch() {
+    _watching?.close();
+    _watching = null;
   }
 }
 

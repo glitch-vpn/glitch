@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/presentation/subscription_summary.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -32,10 +33,10 @@ void main() {
         tester,
         root: SingleChildScrollView(
           child: SubscriptionSummary(
+            group: const ProviderGroupKey(1),
             subscription: subscription,
             now: _now,
             serverCount: 30,
-            measuring: false,
             onMeasurePings: () {},
             refreshing: false,
             onRefresh: () {},
@@ -174,10 +175,10 @@ void main() {
         tester,
         root: SingleChildScrollView(
           child: SubscriptionSummary(
+            group: const ProviderGroupKey(1),
             subscription: subscriptionWithProvider(),
             now: _now,
             serverCount: 30,
-            measuring: false,
             onMeasurePings: () {},
             refreshing: false,
             onRefresh: () {},

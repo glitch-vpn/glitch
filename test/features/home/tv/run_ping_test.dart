@@ -52,7 +52,6 @@ void main() {
             selected: false,
             live: false,
             pinging: false,
-            pendingPing: false,
             own: false,
             lifted: false,
             listHeld: false,

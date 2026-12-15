@@ -13,9 +13,11 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../core/ui/traffic_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/server_choice.dart';
+import 'ping_all_button.dart';
 
 /// K11's summary at the top of a provider's servers: the usage bar and its
 /// value, the status and the dates under it, F1 ghost icon buttons (the links
@@ -26,10 +28,10 @@ import '../../../data/server_choice.dart';
 /// The widget reads no clock: [now] is what the dates are counted from.
 class SubscriptionSummary extends StatelessWidget {
   const SubscriptionSummary({
+    required this.group,
     required this.subscription,
     required this.now,
     required this.serverCount,
-    required this.measuring,
     required this.onMeasurePings,
     required this.refreshing,
     required this.onRefresh,
@@ -38,10 +40,10 @@ class SubscriptionSummary extends StatelessWidget {
     super.key,
   });
 
+  final GroupKey group;
   final SubscriptionWithProvider subscription;
   final DateTime now;
   final int serverCount;
-  final bool measuring;
   final VoidCallback onMeasurePings;
   final bool refreshing;
   final VoidCallback onRefresh;
@@ -104,15 +106,10 @@ class SubscriptionSummary extends StatelessWidget {
                     onPressed: onRefresh,
                   ),
                 ),
-                Tooltip(
-                  message: translations.serverSelection.summary.checkPing,
-                  child: GlitchButton.icon(
-                    icon: tokens.icons.measurePing,
-                    semanticLabel:
-                        translations.serverSelection.summary.checkPing,
-                    loading: measuring,
-                    onPressed: onMeasurePings,
-                  ),
+                PingAllButton(
+                  group: group,
+                  restingName: translations.serverSelection.summary.checkPing,
+                  onPressed: onMeasurePings,
                 ),
               ],
             ),

@@ -3,7 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/ping_runs.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
@@ -590,7 +592,7 @@ enum ServerRowEnd {
 /// ([menuItems]) open by a long press on the row. A desktop row ends in
 /// `ServerRowActions`, the star and the ⋮ that show while the row is lit, and
 /// opens the same options by a right click; [end] says which ending the row has.
-class ServerChoiceRow extends StatefulWidget {
+class ServerChoiceRow extends ConsumerStatefulWidget {
   const ServerChoiceRow({
     required this.name,
     required this.protocol,
@@ -606,7 +608,6 @@ class ServerChoiceRow extends StatefulWidget {
     this.heldUnstarred = false,
     this.menuItems = const [],
     this.pinging = false,
-    this.pendingPing = false,
     this.connected = false,
     this.onPing,
     this.onPage = false,
@@ -643,10 +644,6 @@ class ServerChoiceRow extends StatefulWidget {
   /// ping button's where [onPing] puts one on the row.
   final bool pinging;
 
-  /// The server is still waiting in an open ping of its group: the loader
-  /// holds the ping's slot until that result is stored.
-  final bool pendingPing;
-
   /// The tunnel runs through this server: a green dot and «Connected» take the
   /// protocol line's place.
   final bool connected;
@@ -670,15 +667,19 @@ class ServerChoiceRow extends StatefulWidget {
   final VoidCallback? onRenameCancelled;
 
   @override
-  State<ServerChoiceRow> createState() => _ServerChoiceRowState();
+  ConsumerState<ServerChoiceRow> createState() => _ServerChoiceRowState();
 }
 
-class _ServerChoiceRowState extends State<ServerChoiceRow> {
+class _ServerChoiceRowState extends ConsumerState<ServerChoiceRow> {
   final _menu = GlitchMenuController();
   bool _menuOpen = false;
 
   @override
   Widget build(BuildContext context) {
+    debugPingRowBuild?.call(widget.serverId);
+    final pending = ref.watch(
+      pingRunsProvider.select((view) => view.awaits(widget.serverId)),
+    );
     final tokens = context.tokens;
     final favourite = widget.favourite;
     final hasMenu = widget.menuItems.isNotEmpty && !widget.renaming;
@@ -730,12 +731,12 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
                 serverId: widget.serverId,
                 pingMilliseconds: widget.pingMilliseconds,
                 pinging: widget.pinging,
-                pendingPing: widget.pendingPing,
+                pendingPing: pending,
               ),
             )
           else ...[
             textBlock(
-              widget.pendingPing || (widget.pinging && onPing == null)
+              pending || (widget.pinging && onPing == null)
                   ? GlitchLoader(
                     bars: 3,
                     height: PingBadge.loaderHeight * tokens.metrics.scale,

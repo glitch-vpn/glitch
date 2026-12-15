@@ -13,6 +13,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/l10n/notification_texts.dart';
 import '../../../core/result.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/ping_runs.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/net/first_fetch.dart';
@@ -167,25 +168,11 @@ class RefreshRefusals {
 /// own.
 GroupKey? pickedFromOf(GroupKey group) => group.isBuiltIn ? group : null;
 
-/// The open ping of one group's servers. A row waits while its server is in
-/// [serverIds] and has no result in [arrived]. [arrived] grows in place as
-/// results come in, so an update copies no set of the group's size.
-class GroupPing {
-  GroupPing({required this.serverIds});
-
-  final Set<int> serverIds;
-  final Set<int> arrived = {};
-
-  bool awaits(int serverId) =>
-      serverIds.contains(serverId) && !arrived.contains(serverId);
-}
-
 class HomeState {
   const HomeState({
     this.selection,
     this.refreshing = const {},
     this.pinging = const {},
-    this.groupPings = const {},
     this.pingingServers = const {},
     this.pingingEveryProvider = false,
   });
@@ -194,24 +181,12 @@ class HomeState {
   final Set<int> refreshing;
   final Set<GroupKey> pinging;
 
-  /// The open ping of each group, and which of its servers have no result yet.
-  final Map<GroupKey, GroupPing> groupPings;
-
   /// Servers whose own ping is running, the one button of a television row.
   final Set<int> pingingServers;
 
   /// A run over every provider is open; it measures them one after another,
   /// so [pinging] alone would blink off between two of them.
   final bool pingingEveryProvider;
-
-  /// Whether [serverId] is still waiting on the open ping of [group]. With no
-  /// group, any open run: the list of every provider has no group of its own.
-  bool serverAwaitsPing(GroupKey? group, int serverId) {
-    if (group == null) {
-      return groupPings.values.any((run) => run.awaits(serverId));
-    }
-    return groupPings[group]?.awaits(serverId) ?? false;
-  }
 
   int? get selectedServerId => switch (selection) {
     SelectedServer(:final serverId) => serverId,
@@ -256,14 +231,12 @@ class HomeState {
   HomeState copyWith({
     Set<int>? refreshing,
     Set<GroupKey>? pinging,
-    Map<GroupKey, GroupPing>? groupPings,
     Set<int>? pingingServers,
     bool? pingingEveryProvider,
   }) => HomeState(
     selection: selection,
     refreshing: refreshing ?? this.refreshing,
     pinging: pinging ?? this.pinging,
-    groupPings: groupPings ?? this.groupPings,
     pingingServers: pingingServers ?? this.pingingServers,
     pingingEveryProvider: pingingEveryProvider ?? this.pingingEveryProvider,
   );
@@ -272,7 +245,6 @@ class HomeState {
     selection: selection,
     refreshing: refreshing,
     pinging: pinging,
-    groupPings: groupPings,
     pingingServers: pingingServers,
     pingingEveryProvider: pingingEveryProvider,
   );
@@ -739,10 +711,11 @@ class HomeController extends _$HomeController {
     if (_windowsKillSwitchHolds) {
       return Future.value(const Err(KillSwitchHolding()));
     }
+    final waiting = ref.read(pingRunsProvider).waiting;
     final measured = [
       for (final server in servers)
         if (!state.pingingServers.contains(server.id) &&
-            !state.serverAwaitsPing(null, server.id))
+            !waiting.contains(server.id))
           server,
     ];
     if (measured.isEmpty) return Future.value(const Ok(null));
@@ -753,10 +726,10 @@ class HomeController extends _$HomeController {
         for (final server in measured) server.id,
       },
     );
-    final waiting = _nextServers ??= _ServersRequest();
-    waiting.servers.addAll(measured);
+    final queued = _nextServers ??= _ServersRequest();
+    queued.servers.addAll(measured);
     unawaited(_driveRuns());
-    return waiting.result.future;
+    return queued.result.future;
   }
 
   /// A run that starts ahead of a queued «Check ping» measures [serverIds]
@@ -881,6 +854,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, RepositoryFailure>> _measureEveryProvider(
     _EveryProviderRequest request,
   ) async {
+    final runs = ref.read(pingRunsProvider.notifier);
     state = state.copyWith(pingingEveryProvider: true);
     try {
       final List<ProviderWithServers> groups;
@@ -890,6 +864,9 @@ class HomeController extends _$HomeController {
         return Err(StoreUnavailable(failure));
       }
 
+      runs.beginEvery(
+        groups.fold(0, (sum, group) => sum + group.servers.length),
+      );
       for (final group in groups) {
         if (request.stopping || !ref.mounted) break;
         final measured = await _startGroupPing(
@@ -901,6 +878,7 @@ class HomeController extends _$HomeController {
       }
       return const Ok(null);
     } finally {
+      runs.endEvery();
       if (ref.mounted) {
         state = state.copyWith(pingingEveryProvider: false);
       }
@@ -915,16 +893,17 @@ class HomeController extends _$HomeController {
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
 
     final session = _GroupPingSession();
+    final runs = ref.read(pingRunsProvider.notifier);
     request.measuring = key;
     request.session = session;
     _openSessions.add(session);
     unawaited(
       session.done.future.whenComplete(() => _openSessions.remove(session)),
     );
-    state = state.copyWith(
-      pinging: {...state.pinging, key},
-      groupPings: {...state.groupPings, key: GroupPing(serverIds: const {})},
-    );
+    runs.beginGroup(key);
+    if (ref.mounted) {
+      state = state.copyWith(pinging: {...state.pinging, key});
+    }
     try {
       final List<SavedServer> servers;
       final configs = ref.read(configRepositoryProvider);
@@ -943,40 +922,24 @@ class HomeController extends _$HomeController {
         return const Ok(null);
       }
       final measured = {for (final server in servers) server.id};
-      _setGroupServers(key, measured);
+      runs.setServers(key, measured);
       _dropQueuedChecks(measured);
       return await _measureLinks(
         servers,
         session: session,
-        onArrived: (pings) => _markArrived(key, pings),
+        onArrived:
+            (pings) =>
+                runs.arrived(key, [for (final ping in pings) ping.serverId]),
       );
     } finally {
       request.measuring = null;
       request.session = null;
       session.complete();
-      if (ref.mounted) _endGroupPing(key);
+      runs.endGroup(key);
+      if (ref.mounted) {
+        state = state.copyWith(pinging: {...state.pinging}..remove(key));
+      }
     }
-  }
-
-  void _setGroupServers(GroupKey key, Set<int> serverIds) {
-    if (!ref.mounted || !state.groupPings.containsKey(key)) return;
-    state = state.copyWith(
-      groupPings: {...state.groupPings, key: GroupPing(serverIds: serverIds)},
-    );
-  }
-
-  void _markArrived(GroupKey key, Iterable<ServerPing> pings) {
-    final open = state.groupPings[key];
-    if (open == null) return;
-    open.arrived.addAll([for (final ping in pings) ping.serverId]);
-    state = state.copyWith(groupPings: {...state.groupPings});
-  }
-
-  void _endGroupPing(GroupKey key) {
-    state = state.copyWith(
-      pinging: {...state.pinging}..remove(key),
-      groupPings: {...state.groupPings}..remove(key),
-    );
   }
 
   /// One run through the links of [servers]. What arrives is shown from
@@ -1013,10 +976,14 @@ class HomeController extends _$HomeController {
         onArrived?.call(pings);
       },
       onWritten: (serverIds, {required stored}) {
-        if (stored) {
-          unstored.markStored(serverIds);
-        } else {
-          unstored.discard(serverIds);
+        try {
+          if (stored) {
+            unstored.markStored(serverIds);
+          } else {
+            unstored.discard(serverIds);
+          }
+        } on Object {
+          // The container was disposed with the controller.
         }
       },
     );
@@ -1582,7 +1549,9 @@ class _ArrivingPings {
       // to report it.
       if (_mounted()) _unexpected ??= error;
     }
-    if (_mounted()) _onWritten?.call(serverIds, stored: stored);
+    // The results belong to the run, so they are dropped or kept even when the
+    // controller is no longer mounted. The store watch outlives the mount.
+    _onWritten?.call(serverIds, stored: stored);
   }
 }
 

@@ -2,14 +2,25 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
+
 import '../core/format/subscription_usage.dart';
 import 'db/app_database.dart';
 import 'server_display_name.dart';
 import 'repositories/subscription_repository.dart';
 
+/// How many times a list sorted or scanned its servers. A result window must
+/// not add to either: the rows read their own run, and the list does not rebuild.
+@visibleForTesting
+int serverListSorts = 0;
+
+@visibleForTesting
+int serverListScans = 0;
+
 /// The provider's best ping, the one its row draws: the lowest of the servers
 /// that were measured, or null when none was.
 int? bestPingOf(List<SavedServer> servers) {
+  serverListScans++;
   final measured = [
     for (final server in servers)
       if (_measured(server.lastPingMs)) server.lastPingMs!,
@@ -20,6 +31,7 @@ int? bestPingOf(List<SavedServer> servers) {
 /// K11 lists a provider's servers by ping, a server that was not measured
 /// after every one that was; two with the same ping keep the store's order.
 List<SavedServer> serversByPing(List<SavedServer> servers) {
+  serverListSorts++;
   final ranked =
       servers.indexed.toList()..sort((a, b) {
         final (indexA, serverA) = a;
