@@ -172,6 +172,7 @@ class GlitchEffectState {
   }
 
   static const _referenceFrameMs = 16.67;
+  static const stepInterval = Duration(milliseconds: 50);
 
   final GlitchEffectConfig config;
   final math.Random _random;
@@ -202,9 +203,13 @@ class GlitchEffectState {
   double _targetGlitchY = 0;
   double _glitchRemainingMs = 0;
 
-  /// Advances a seeded state by whole reference frames, giving a frame that is
-  /// visually representative yet identical on every run — what goldens need.
-  void settleForCapture({int frames = 90}) {
+  // Sample every third reference step so the random events and their easing
+  // follow the same sequence at the lower paint rate.
+  void step() => _advanceReferenceFrames(3);
+
+  void settleForCapture({int frames = 90}) => _advanceReferenceFrames(frames);
+
+  void _advanceReferenceFrames(int frames) {
     for (var i = 0; i < frames; i++) {
       update(_referenceFrameMs);
     }

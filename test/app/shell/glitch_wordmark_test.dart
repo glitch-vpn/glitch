@@ -7,13 +7,11 @@ import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/reduce_motion.dart';
 import 'package:glitch/app/shell/glitch_wordmark.dart';
+import 'package:glitch/core/ui/glitch/glitch_animator.dart';
 
 import '../../support/pump_screen.dart';
-import '../../support/settle_raster.dart';
 
-/// Guards the wiring: the wordmark watches `reduceMotionProvider`. The animator's
-/// own test guards the ticker; a running one is invisible to a picture, so this
-/// reads whether the tree still has one.
+/// A golden captures one motion setting and cannot see it change at runtime.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -29,18 +27,19 @@ void main() {
       settle: false,
       tickersEnabled: true,
     );
-    await settleRaster(tester);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(GlitchWordmark)),
     );
-    expect(tester.hasRunningAnimations, isTrue);
+    GlitchAnimator animator() =>
+        tester.widget<GlitchAnimator>(find.byType(GlitchAnimator));
+    expect(animator().heldFrame, isNull);
 
     container.read(look.notifier).state = true;
     await tester.pump();
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(animator().heldFrame, isNotNull);
 
     container.read(look.notifier).state = false;
     await tester.pump();
-    expect(tester.hasRunningAnimations, isTrue);
+    expect(animator().heldFrame, isNull);
   });
 }

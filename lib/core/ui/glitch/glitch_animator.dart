@@ -2,25 +2,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../theme/glitch_colors.dart';
 import '../../theme/glitch_tokens.dart';
+import '../../theme/theme_variant.dart';
 import '../svg_raster.dart';
 import 'glitch_effect_state.dart';
 
-/// Rasterises the SVG once, then composites chromatic aberration, dance,
-/// slicing and channel split per frame in a [CustomPainter] driven by a
-/// [Listenable] — the widget tree never rebuilds while it animates.
-///
-/// Slices are cut out of every layer with `dstOut` and redrawn displaced, which
-/// is why each layer needs its own `saveLayer`: without it the erase would eat
-/// the chromatic channels already painted underneath.
+/// The wordmark and mascot share one raster-backed glitch effect.
 class GlitchAnimator extends StatefulWidget {
   const GlitchAnimator({
     required this.assetPath,
@@ -37,6 +32,7 @@ class GlitchAnimator extends StatefulWidget {
     this.seed,
     this.animate = true,
     this.heldFrame,
+    @visibleForTesting this.rasterize = rasterizeSvg,
   }) : assert(
          animate || heldFrame != null || seed != null,
          'a settled frame needs a seed to be reproducible',
@@ -45,6 +41,8 @@ class GlitchAnimator extends StatefulWidget {
   static const defaultWidth = 250.0;
 
   final String assetPath;
+  final Future<ui.Image> Function(String, SvgRasterPlan Function(Size))
+  rasterize;
   final double? width;
   final double? height;
   final GlitchEffectConfig config;
@@ -66,12 +64,12 @@ class GlitchAnimator extends StatefulWidget {
 
   final int? seed;
 
-  /// False renders one settled frame and runs no ticker. A disabled
+  /// False renders one settled frame. A disabled
   /// [TickerMode] does the same without the caller knowing, which is how an
   /// offscreen route and a golden both get a settled frame.
   final bool animate;
 
-  /// A frame to hold: it is painted as it stands and no ticker runs, whatever
+  /// A frame to hold: it is painted as it stands, whatever
   /// [animate] and the seed say. Handing it over or taking it back at runtime
   /// switches the animation off or on without rebuilding the raster.
   final GlitchEffectState? heldFrame;
@@ -80,21 +78,46 @@ class GlitchAnimator extends StatefulWidget {
   State<GlitchAnimator> createState() => _GlitchAnimatorState();
 }
 
-class _GlitchAnimatorState extends State<GlitchAnimator>
-    with SingleTickerProviderStateMixin {
-  late final Ticker _ticker;
+/// Supplies the reference phases for golden captures that drive other widgets.
+@visibleForTesting
+class GlitchSnapshotScope extends InheritedWidget {
+  const GlitchSnapshotScope({
+    required this.start,
+    required super.child,
+    super.key,
+  });
+
+  final VoidCallback Function(void Function(double) advance) start;
+
+  @override
+  bool updateShouldNotify(GlitchSnapshotScope oldWidget) =>
+      oldWidget.start != start;
+}
+
+typedef _RasterRequest =
+    ({
+      String assetPath,
+      double? width,
+      double? height,
+      double scale,
+      double devicePixelRatio,
+      ThemeVariant variant,
+    });
+
+class _GlitchAnimatorState extends State<GlitchAnimator> {
+  GlitchSnapshotScope? _snapshotScope;
+  VoidCallback? _stopMotion;
   late GlitchEffectState _effectState;
   final _repaint = _RepaintNotifier();
 
   ui.Image? _baseImage;
   Size _imageSize = Size.zero;
-  double? _rasterRatio;
+  _RasterRequest? _rasterRequest;
   int _rasterGeneration = 0;
-  Duration _previousElapsed = Duration.zero;
-  bool _tickerEnabled = true;
+  bool _tickerModeEnabled = true;
 
   bool get _animating =>
-      widget.animate && widget.heldFrame == null && _tickerEnabled;
+      widget.animate && widget.heldFrame == null && _tickerModeEnabled;
 
   GlitchEffectConfig get _effectiveConfig {
     if (widget.maxSlices == null &&
@@ -113,14 +136,12 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
   void initState() {
     super.initState();
     _resetEffectState();
-    _ticker = createTicker(_onTick);
   }
 
   void _resetEffectState() {
     final heldFrame = widget.heldFrame;
     if (heldFrame != null) {
       _effectState = heldFrame;
-      _repaint.notify();
       return;
     }
     _effectState = GlitchEffectState(
@@ -128,40 +149,52 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
       seed: widget.seed,
     );
     if (!_animating) _effectState.settleForCapture();
-    _repaint.notify();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final enabled = TickerMode.valuesOf(context).enabled;
-    if (enabled != _tickerEnabled) {
-      _tickerEnabled = enabled;
-      _syncTicker();
+    if (enabled != _tickerModeEnabled) {
+      _tickerModeEnabled = enabled;
       if (!_animating) _resetEffectState();
     }
-
-    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    if (_rasterRatio != devicePixelRatio) _loadImage(devicePixelRatio);
+    final snapshotScope =
+        context.dependOnInheritedWidgetOfExactType<GlitchSnapshotScope>();
+    if (_snapshotScope?.start != snapshotScope?.start) {
+      _stopMotion?.call();
+      _stopMotion = null;
+    }
+    _snapshotScope = snapshotScope;
+    _syncMotion();
+    _syncRaster();
   }
 
-  void _syncTicker() {
-    if (_animating) {
-      if (!_ticker.isActive && _baseImage != null) _ticker.start();
-    } else if (_ticker.isActive) {
-      _ticker.stop();
-      _previousElapsed = Duration.zero;
+  void _syncMotion() {
+    if (!_animating || _baseImage == null) {
+      _stopMotion?.call();
+      _stopMotion = null;
+      return;
+    }
+    if (_stopMotion != null) return;
+
+    if (_snapshotScope case final snapshot?) {
+      _stopMotion = snapshot.start((elapsedMilliseconds) {
+        _effectState.update(elapsedMilliseconds);
+        _repaint.notify();
+      });
+    } else {
+      final timer = Timer.periodic(GlitchEffectState.stepInterval, (_) {
+        _effectState.step();
+        _repaint.notify();
+      });
+      _stopMotion = timer.cancel;
     }
   }
 
   @override
   void didUpdateWidget(covariant GlitchAnimator oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.width != widget.width ||
-        oldWidget.height != widget.height ||
-        oldWidget.assetPath != widget.assetPath) {
-      _loadImage(MediaQuery.devicePixelRatioOf(context));
-    }
     final motionChanged =
         oldWidget.animate != widget.animate ||
         oldWidget.heldFrame != widget.heldFrame;
@@ -173,30 +206,44 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
         oldWidget.maxSliceHeight != widget.maxSliceHeight) {
       _resetEffectState();
     }
-    if (motionChanged) _syncTicker();
+    _syncMotion();
+    _syncRaster();
+  }
+
+  void _syncRaster() {
+    final tokens = context.tokens;
+    final request = (
+      assetPath: widget.assetPath,
+      width: widget.width,
+      height: widget.height,
+      scale: tokens.metrics.scale,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+      variant: tokens.variant,
+    );
+    if (request == _rasterRequest) return;
+    _rasterRequest = request;
+    unawaited(_loadImage(request));
   }
 
   /// The raster is cut for one device pixel ratio and laid out at the logical
   /// size that ratio implies. Dividing its pixel size by whatever ratio layout
   /// happens to read instead shrinks the artwork by the difference between the
   /// two, which is what a ratio arriving only after the first frame produces.
-  Future<void> _loadImage(double devicePixelRatio) async {
+  Future<void> _loadImage(_RasterRequest request) async {
     final generation = ++_rasterGeneration;
-    _rasterRatio = devicePixelRatio;
+    final devicePixelRatio = request.devicePixelRatio;
 
     try {
-      final scale = context.tokens.metrics.scale;
-
       late int pixelWidth;
       late int pixelHeight;
-      final image = await rasterizeSvg(widget.assetPath, (artworkSize) {
+      final image = await widget.rasterize(request.assetPath, (artworkSize) {
         final aspect = artworkSize.width / artworkSize.height;
-        if (widget.height != null) {
-          pixelHeight = (widget.height! * devicePixelRatio).round();
+        if (request.height case final height?) {
+          pixelHeight = (height * devicePixelRatio).round();
           pixelWidth = (pixelHeight * aspect).round();
         } else {
           final logicalWidth =
-              widget.width ?? GlitchAnimator.defaultWidth * scale;
+              request.width ?? GlitchAnimator.defaultWidth * request.scale;
           pixelWidth = (logicalWidth * devicePixelRatio).round();
           pixelHeight = (pixelWidth / aspect).round();
         }
@@ -227,19 +274,11 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
       });
       _disposeNextFrame(previousBase);
 
-      _syncTicker();
+      _syncMotion();
     } catch (error) {
-      _rasterRatio = null;
-      debugPrint('GlitchAnimator: failed to load ${widget.assetPath}: $error');
-    }
-  }
-
-  void _onTick(Duration elapsed) {
-    final dt = (elapsed - _previousElapsed).inMicroseconds / 1000.0;
-    _previousElapsed = elapsed;
-    if (_baseImage != null) {
-      _effectState.update(dt);
-      _repaint.notify();
+      if (!mounted || generation != _rasterGeneration) return;
+      _rasterRequest = null;
+      debugPrint('GlitchAnimator: failed to load ${request.assetPath}: $error');
     }
   }
 
@@ -251,7 +290,7 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _stopMotion?.call();
     _repaint.dispose();
     _disposeNextFrame(_baseImage);
     _baseImage = null;
@@ -282,6 +321,7 @@ class _GlitchAnimatorState extends State<GlitchAnimator>
             onDarkSurface: widget.onDarkSurface,
             baseColor: widget.baseColor,
             tokenScale: context.tokens.metrics.scale,
+            animated: _animating && _snapshotScope == null,
             repaint: _repaint,
           ),
         ),
@@ -298,6 +338,7 @@ class _GlitchPainter extends CustomPainter {
     required this.onDarkSurface,
     required this.baseColor,
     required this.tokenScale,
+    required this.animated,
     required Listenable repaint,
   }) : _pinkPaint = _channel(GlitchColors.brandPink, onDarkSurface),
        _greenPaint = _channel(GlitchColors.brandGreen, onDarkSurface),
@@ -315,6 +356,7 @@ class _GlitchPainter extends CustomPainter {
   final bool onDarkSurface;
   final Color? baseColor;
   final double tokenScale;
+  final bool animated;
 
   final Paint _pinkPaint;
   final Paint _greenPaint;
@@ -326,11 +368,8 @@ class _GlitchPainter extends CustomPainter {
         ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
         ..blendMode = onDarkSurface ? BlendMode.plus : BlendMode.multiply;
 
-  static final _plainPaint = Paint();
-  static final _cutPaint =
-      Paint()
-        ..blendMode = BlendMode.dstOut
-        ..color = const Color(0xFF000000);
+  static final _sourcePaint = Paint();
+  static final _erasePaint = Paint()..blendMode = BlendMode.dstOut;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -353,141 +392,147 @@ class _GlitchPainter extends CustomPainter {
     final splitGreen = state.splitGreen * effectMultiplier;
     final splitBlue = state.splitBlue * effectMultiplier;
 
-    final hasSlices = state.activeSlices.isNotEmpty;
+    final slices =
+        !animated || state.activeSlices.isEmpty
+            ? state.activeSlices
+            : (state.activeSlices.toList()..sort((a, b) => a.y.compareTo(b.y)));
 
-    if (enableChromaticAberration) {
-      _drawLayer(
-        canvas,
-        baseImage,
-        scale,
-        originX,
-        originY,
-        driftX + aberrationY + splitBlue,
-        driftY - aberrationX,
-        _bluePaint,
-        hasSlices,
-        effectMultiplier,
-      );
-      _drawLayer(
-        canvas,
-        baseImage,
-        scale,
-        originX,
-        originY,
-        driftX - aberrationX + splitGreen,
-        driftY - aberrationY,
-        _greenPaint,
-        hasSlices,
-        effectMultiplier,
-      );
-      _drawLayer(
-        canvas,
-        baseImage,
-        scale,
-        originX,
-        originY,
-        driftX + aberrationX + splitRed,
-        driftY + aberrationY,
-        _pinkPaint,
-        hasSlices,
-        effectMultiplier,
-      );
-    }
-
-    _drawLayer(
-      canvas,
-      baseImage,
-      scale,
-      originX,
-      originY,
-      0,
-      0,
-      _basePaint,
-      hasSlices,
-      effectMultiplier,
-    );
-  }
-
-  void _drawLayer(
-    Canvas canvas,
-    ui.Image image,
-    double scale,
-    double originX,
-    double originY,
-    double dx,
-    double dy,
-    Paint layerPaint,
-    bool hasSlices,
-    double effectMultiplier,
-  ) {
     canvas
       ..save()
       ..translate(originX, originY)
       ..scale(scale, scale);
 
-    if (!hasSlices) {
-      canvas
-        ..translate(dx, dy)
-        ..drawImage(image, Offset.zero, layerPaint)
-        ..restore();
-      return;
-    }
-
-    final config = effectState.config;
-    final margin =
-        (config.maxSliceOffset + config.maxExtraOffset * 2) * effectMultiplier;
-    final bounds = Rect.fromLTWH(
-      -margin,
-      -margin,
-      image.width + margin * 2,
-      image.height + margin * 2,
-    );
-
-    canvas
-      ..saveLayer(bounds, layerPaint)
-      ..translate(dx, dy)
-      ..drawImage(image, Offset.zero, _plainPaint);
-
-    for (final slice in effectState.activeSlices) {
-      canvas.drawRect(
-        Rect.fromLTWH(
-          -margin - dx,
-          slice.y * image.height,
-          image.width + margin * 2,
-          slice.height * image.height,
-        ),
-        _cutPaint,
+    if (enableChromaticAberration) {
+      _drawLayer(
+        canvas,
+        driftX + aberrationY + splitBlue,
+        driftY - aberrationX,
+        _bluePaint,
+        slices,
+        effectMultiplier,
+      );
+      _drawLayer(
+        canvas,
+        driftX - aberrationX + splitGreen,
+        driftY - aberrationY,
+        _greenPaint,
+        slices,
+        effectMultiplier,
+      );
+      _drawLayer(
+        canvas,
+        driftX + aberrationX + splitRed,
+        driftY + aberrationY,
+        _pinkPaint,
+        slices,
+        effectMultiplier,
       );
     }
 
-    for (final slice in effectState.activeSlices) {
-      canvas
-        ..save()
-        ..clipRect(
-          Rect.fromLTWH(
-            -margin - dx,
-            slice.y * image.height,
-            image.width + margin * 2,
-            slice.height * image.height,
-          ),
-        )
-        ..translate(slice.offsetX * effectMultiplier, 0)
-        ..drawImage(image, Offset.zero, _plainPaint)
-        ..restore();
+    _drawLayer(canvas, 0, 0, _basePaint, slices, effectMultiplier);
+    canvas.restore();
+  }
+
+  void _drawLayer(
+    Canvas canvas,
+    double offsetX,
+    double offsetY,
+    Paint layerPaint,
+    List<SliceData> slices,
+    double effectMultiplier,
+  ) {
+    if (slices.isEmpty) {
+      canvas.drawImage(baseImage, Offset(offsetX, offsetY), layerPaint);
+      return;
+    }
+    if (!animated) {
+      _drawHeldSlices(
+        canvas,
+        offsetX,
+        offsetY,
+        layerPaint,
+        slices,
+        effectMultiplier,
+      );
+      return;
     }
 
+    final width = baseImage.width.toDouble();
+    final height = baseImage.height.toDouble();
+    void drawBand(double top, double bottom, double shift) {
+      if (bottom <= top) return;
+      final source = Rect.fromLTRB(0, top, width, bottom);
+      canvas.drawImageRect(
+        baseImage,
+        source,
+        source.shift(Offset(offsetX + shift, offsetY)),
+        layerPaint,
+      );
+    }
+
+    var top = 0.0;
+    for (final slice in slices) {
+      final sliceTop = slice.y * height;
+      final sliceBottom = sliceTop + slice.height * height;
+      drawBand(top, sliceTop, 0);
+      drawBand(sliceTop, sliceBottom, slice.offsetX * effectMultiplier);
+      top = sliceBottom;
+    }
+    drawBand(top, height, 0);
+  }
+
+  // Held artwork keeps the antialiasing of the erased slice edges. Its repaint
+  // boundary retains this composition until an input to the painter changes.
+  void _drawHeldSlices(
+    Canvas canvas,
+    double offsetX,
+    double offsetY,
+    Paint layerPaint,
+    List<SliceData> slices,
+    double effectMultiplier,
+  ) {
+    final config = effectState.config;
+    final margin =
+        (config.maxSliceOffset + config.maxExtraOffset * 2) * effectMultiplier;
+    final width = baseImage.width + margin * 2;
+    final height = baseImage.height.toDouble();
     canvas
-      ..restore()
-      ..restore();
+      ..saveLayer(
+        Rect.fromLTWH(-margin, -margin, width, height + margin * 2),
+        layerPaint,
+      )
+      ..translate(offsetX, offsetY)
+      ..drawImage(baseImage, Offset.zero, _sourcePaint);
+
+    Rect boundsOf(SliceData slice) => Rect.fromLTWH(
+      -margin - offsetX,
+      slice.y * height,
+      width,
+      slice.height * height,
+    );
+    for (final slice in slices) {
+      canvas.drawRect(boundsOf(slice), _erasePaint);
+    }
+    for (final slice in slices) {
+      canvas
+        ..save()
+        ..clipRect(boundsOf(slice))
+        ..translate(slice.offsetX * effectMultiplier, 0)
+        ..drawImage(baseImage, Offset.zero, _sourcePaint)
+        ..restore();
+    }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant _GlitchPainter old) =>
       old.baseImage != baseImage ||
+      old.effectState != effectState ||
       old.enableChromaticAberration != enableChromaticAberration ||
       old.onDarkSurface != onDarkSurface ||
       old.baseColor != baseColor ||
-      old.tokenScale != tokenScale;
+      old.tokenScale != tokenScale ||
+      old.animated != animated;
 }
 
 class _RepaintNotifier extends ChangeNotifier {
