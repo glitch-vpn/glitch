@@ -879,6 +879,8 @@ class ConfigRepository {
     return const Ok(null);
   });
 
+  /// Stores one batch of a run. Each call stamps its own time, so a run that
+  /// saves as results arrive keeps when that batch was measured.
   Future<Result<void, RepositoryFailure>> savePings(
     Iterable<ServerPing> pings,
   ) => guardedWrite(() async {

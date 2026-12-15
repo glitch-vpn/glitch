@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show PingResult, VpnEngine;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/l10n/notification_texts.dart';
@@ -256,6 +257,12 @@ class HomeController extends _$HomeController {
   /// Whether the stored selection has been read into state, which a default
   /// must wait for so it never replaces a choice still on its way in.
   bool _restored = false;
+
+  /// How long a run holds results before writing them. Every write re-reads
+  /// the servers, so a run stores a batch on this window rather than one
+  /// result at a time, and writes whatever remains when it ends.
+  @visibleForTesting
+  Duration groupPingSaveWindow = const Duration(milliseconds: 300);
 
   @override
   HomeState build() {
@@ -677,8 +684,10 @@ class HomeController extends _$HomeController {
     }
   }
 
-  /// One run through the links of [servers], stored as it answers. A refused run
-  /// measured nothing, so the badges keep what they showed.
+  /// One run through the links of [servers], stored as the results arrive. A
+  /// batch is written on [groupPingSaveWindow], and whatever remains when the
+  /// run ends: every write re-reads the servers. A refused run stores nothing,
+  /// so the badges keep what they showed.
   Future<Result<void, RepositoryFailure>> _measureLinks(
     List<SavedServer> servers,
   ) async {
@@ -689,30 +698,19 @@ class HomeController extends _$HomeController {
       return Err(StoreUnavailable(failure));
     }
 
-    final List<PingResult> results;
-    try {
-      results =
-          await ref
-              .read(vpnServiceProvider)
-              .measurePings(
-                [for (final server in servers) server.rawLink],
-                engine: engineFor(preferences.engineMode),
-                probeUrl: preferences.effectiveProbeAddress,
-              )
-              .toList();
-    } on PingRunFailed {
-      return const Ok(null);
-    }
-
-    return ref.read(configRepositoryProvider).savePings([
-      for (final result in results)
-        if (result.index < servers.length)
-          ServerPing(
-            serverId: servers[result.index].id,
-            alive: result.alive,
-            delayMs: result.delayMs,
+    return _ArrivingPings(
+      servers: servers,
+      window: groupPingSaveWindow,
+      save: ref.read(configRepositoryProvider).savePings,
+    ).collect(
+      ref
+          .read(vpnServiceProvider)
+          .measurePings(
+            [for (final server in servers) server.rawLink],
+            engine: engineFor(preferences.engineMode),
+            probeUrl: preferences.effectiveProbeAddress,
           ),
-    ]);
+    );
   }
 
   /// Measures every provider's servers, one provider after another, so the
@@ -1106,4 +1104,113 @@ class HomeController extends _$HomeController {
       serverGroupFor(group, groups)?.members.isNotEmpty ?? false,
     SelectedAllProviders() => groups.any((group) => group.servers.isNotEmpty),
   };
+}
+
+/// Stores a run's results as they arrive. A batch goes out at most once per
+/// window, and whatever is still held is written when the stream ends. A
+/// refusal writes nothing.
+class _ArrivingPings {
+  _ArrivingPings({
+    required List<SavedServer> servers,
+    required Duration window,
+    required Future<Result<void, RepositoryFailure>> Function(
+      Iterable<ServerPing> pings,
+    )
+    save,
+  }) : _servers = servers,
+       _window = window,
+       _save = save;
+
+  final List<SavedServer> _servers;
+  final Duration _window;
+  final Future<Result<void, RepositoryFailure>> Function(
+    Iterable<ServerPing> pings,
+  )
+  _save;
+
+  final _buffer = <ServerPing>[];
+  final _seen = <int>{};
+  final _done = Completer<void>();
+  Timer? _windowTimer;
+  Future<void>? _saving;
+  var _closed = false;
+  var _refused = false;
+  RepositoryFailure? _saveFailure;
+  Object? _unexpected;
+
+  Future<Result<void, RepositoryFailure>> collect(
+    Stream<PingResult> results,
+  ) async {
+    final subscription = results.listen(
+      _take,
+      onError: _fail,
+      onDone: () => unawaited(_finish()),
+    );
+    await _done.future;
+    await subscription.cancel();
+    if (_unexpected != null) throw _unexpected!;
+    if (_saveFailure case final failure?) return Err(failure);
+    return const Ok(null);
+  }
+
+  void _take(PingResult result) {
+    if (_closed || result.index < 0 || result.index >= _servers.length) return;
+    if (!_seen.add(result.index)) return;
+    final server = _servers[result.index];
+    _buffer.add(
+      ServerPing(
+        serverId: server.id,
+        alive: result.alive,
+        delayMs: result.delayMs,
+      ),
+    );
+    _arm();
+  }
+
+  void _fail(Object error, StackTrace _) {
+    _refused = true;
+    if (error is! PingRunFailed) _unexpected = error;
+  }
+
+  void _arm() {
+    if (_windowTimer != null || _closed || _buffer.isEmpty || _refused) return;
+    _windowTimer = Timer(_window, () {
+      _windowTimer = null;
+      final write = _write();
+      _saving = write;
+      unawaited(
+        write.whenComplete(() {
+          if (identical(_saving, write)) _saving = null;
+          if (_saveFailure != null) {
+            unawaited(_finish());
+            return;
+          }
+          if (!_closed && _buffer.isNotEmpty) _arm();
+        }),
+      );
+    });
+  }
+
+  Future<void> _write() async {
+    if (_buffer.isEmpty || _refused || _saveFailure != null) return;
+    final batch = List<ServerPing>.of(_buffer);
+    _buffer.clear();
+    final saved = await _save(batch);
+    if (saved case Err(:final failure)) _saveFailure = failure;
+  }
+
+  Future<void> _finish() async {
+    if (_closed) {
+      await _done.future;
+      return;
+    }
+    _closed = true;
+    _windowTimer?.cancel();
+    _windowTimer = null;
+    final inFlight = _saving;
+    if (inFlight != null) await inFlight;
+    if (!_refused && _saveFailure == null) await _write();
+    _buffer.clear();
+    if (!_done.isCompleted) _done.complete();
+  }
 }

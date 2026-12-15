@@ -106,6 +106,20 @@ class _RefusesStamps extends ConfigRepository {
   ) async => const Err(StoreUnavailable(StoreUnwritable()));
 }
 
+class _PingBatches extends ConfigRepository {
+  _PingBatches(super.db, super.active, this.batches);
+
+  final List<List<int>> batches;
+
+  @override
+  Future<Result<void, RepositoryFailure>> savePings(
+    Iterable<ServerPing> pings,
+  ) async {
+    batches.add([for (final ping in pings) ping.serverId]);
+    return super.savePings(pings);
+  }
+}
+
 class _UnwritableSettings extends SettingsRepository {
   _UnwritableSettings(super.db);
 
@@ -481,6 +495,115 @@ void main() {
     expect(stored.firstWhere((s) => s.id == second.id).lastPingMs, 77);
     expect(stored.firstWhere((s) => s.id != second.id).lastPingMs, isNull);
   });
+
+  Future<
+    ({
+      HomeController home,
+      ProviderContainer other,
+      List<List<int>> batches,
+      List<SavedServer> servers,
+    })
+  >
+  heldGroup() async {
+    final batches = <List<int>>[];
+    final other = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        configRepositoryProvider.overrideWith(
+          (ref) => _PingBatches(
+            ref.watch(appDatabaseProvider),
+            ref.watch(carriedServersProvider),
+            batches,
+          ),
+        ),
+      ],
+    );
+    final home = other.read(homeControllerProvider.notifier);
+    await home.addConfigs(
+      'vless://uuid@a.example.com:443#A\n'
+      'vless://uuid@b.example.com:443#B\n'
+      'vless://uuid@c.example.com:443#C',
+    );
+    await pumpEventQueue();
+    expect(other.read(homeControllerProvider).pinging, isEmpty);
+    batches.clear();
+    vpn.holdPingRun = true;
+    final servers =
+        (await other.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers;
+    return (home: home, other: other, batches: batches, servers: servers);
+  }
+
+  test('results that arrive together are stored in one batch when the run '
+      'ends', () async {
+    final held = await heldGroup();
+    held.home.groupPingSaveWindow = const Duration(seconds: 30);
+    final measuring = held.home.measureGroupPings(
+      ProviderGroupKey(held.servers.first.providerId),
+    );
+    await pumpEventQueue();
+
+    vpn.emitPing(index: 0, alive: true, delayMs: 10);
+    vpn.emitPing(index: 1, alive: true, delayMs: 20);
+    vpn.emitPing(index: 2, alive: false);
+    await pumpEventQueue();
+    expect(held.batches, isEmpty);
+
+    vpn.endPingRun();
+    await measuring;
+
+    expect(held.batches, [
+      [for (final server in held.servers) server.id],
+    ]);
+    final stored =
+        (await held.other.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers;
+    expect(stored.firstWhere((s) => s.id == held.servers[0].id).lastPingMs, 10);
+    expect(stored.firstWhere((s) => s.id == held.servers[1].id).lastPingMs, 20);
+    expect(
+      stored.firstWhere((s) => s.id == held.servers[2].id).lastPingMs,
+      isNull,
+    );
+  });
+
+  test(
+    'a result is stored within the window while the run is still open',
+    () async {
+      final held = await heldGroup();
+      held.home.groupPingSaveWindow = const Duration(milliseconds: 40);
+      final measuring = held.home.measureGroupPings(
+        ProviderGroupKey(held.servers.first.providerId),
+      );
+      await pumpEventQueue();
+
+      vpn.emitPing(index: 0, alive: true, delayMs: 11);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await pumpEventQueue();
+
+      expect(held.batches, [
+        [held.servers[0].id],
+      ]);
+      expect(held.other.read(homeControllerProvider).pinging, isNotEmpty);
+
+      vpn.emitPing(index: 1, alive: true, delayMs: 22);
+      vpn.emitPing(index: 2, alive: false);
+      await pumpEventQueue();
+      expect(held.batches, hasLength(1));
+
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await pumpEventQueue();
+      expect(held.batches, [
+        [held.servers[0].id],
+        [held.servers[1].id, held.servers[2].id],
+      ]);
+
+      vpn.endPingRun();
+      await measuring;
+    },
+  );
 
   test('a duplicate is not measured again', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
