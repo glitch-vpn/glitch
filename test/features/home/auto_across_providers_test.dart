@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
-import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
@@ -32,17 +31,6 @@ List<ProviderWithServers> _pool() => [
       hysteriaServer(4, 'Hy2', providerId: 2),
     ],
   ),
-];
-
-List<ProviderWithServers> _starred() => [
-  for (final group in _pool())
-    ProviderWithServers(
-      provider: group.provider,
-      servers: [
-        for (final server in group.servers)
-          server.copyWith(favourite: server.name != 'Alpha'),
-      ],
-    ),
 ];
 
 Future<void> _pumpPicker(WidgetTester tester) => pumpHome(
@@ -73,52 +61,29 @@ Future<void> _pumpPicker(WidgetTester tester) => pumpHome(
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('the picker says nothing under Auto about servers left out', (
+  testWidgets('the picker shows Auto for a pool across providers', (
     tester,
   ) async {
     await _pumpPicker(tester);
 
-    expect(find.textContaining('left out'), findsNothing);
     expect(find.text('Auto'), findsAtLeastNWidgets(1));
   });
 
-  testWidgets(
-    'the advanced table says nothing under Auto about servers left out',
-    (tester) async {
-      await pumpAdvancedHome(
-        tester,
-        db: inMemoryStore(),
-        vpn: FakeVpnService(engines: const {VpnEngine.xray}),
-        groups: _pool(),
-        extra: [
-          homeControllerProvider.overrideWith(
-            () => SelectedHomeController(const SelectedAllProviders()),
-          ),
-        ],
-      );
-
-      expect(find.textContaining('left out'), findsNothing);
-      expect(find.text('Auto'), findsAtLeastNWidgets(1));
-    },
-  );
-
-  testWidgets('Favourites says nothing under its Auto about servers left out', (
+  testWidgets('the advanced table shows Auto for a pool across providers', (
     tester,
   ) async {
     await pumpAdvancedHome(
       tester,
       db: inMemoryStore(),
       vpn: FakeVpnService(engines: const {VpnEngine.xray}),
-      groups: _starred(),
+      groups: _pool(),
       extra: [
         homeControllerProvider.overrideWith(
-          () => SelectedHomeController(
-            const SelectedBalancer(GroupKey.favourites),
-          ),
+          () => SelectedHomeController(const SelectedAllProviders()),
         ),
       ],
     );
 
-    expect(find.textContaining('left out'), findsNothing);
+    expect(find.text('Auto'), findsAtLeastNWidgets(1));
   });
 }

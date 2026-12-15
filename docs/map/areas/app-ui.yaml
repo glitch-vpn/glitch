@@ -179,7 +179,7 @@ areas:
       - test/golden/goldens/server_selection_*
       - test/golden/server_favourites_golden_test.dart
       - test/golden/goldens/server_favourites_*
-      - test/features/home/left_out_test.dart
+      - test/features/home/auto_across_providers_test.dart
       - test/features/home/country_server_list_test.dart
       - test/features/home/subscription_details_test.dart
       - test/support/subscription_details_fixture.dart
