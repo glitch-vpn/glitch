@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -15,10 +16,11 @@ part 'window_seen.g.dart';
 /// Whether a person can see the app's window: not hidden to the tray, not
 /// minimised, and not reported hidden by the system's lifecycle.
 ///
-/// The Windows embedder reports neither the hide nor the minimise as a
-/// lifecycle `hidden` (only `inactive` on minimise), so the window's own
-/// events decide, and the lifecycle adds the platforms that do say it. True
-/// wherever there is no desktop window.
+/// Hide and minimise on a desktop window come from the window's own events.
+/// The Windows embedder reports [AppLifecycleState.inactive] while that window
+/// is visible and unfocused, so inactive stays seen there. Every platform
+/// treats hidden, paused and detached as not seen. A phone treats inactive as
+/// not seen too: that is the activity leaving the foreground.
 @Riverpod(keepAlive: true)
 class WindowSeen extends _$WindowSeen with WindowListener {
   bool _hidden = false;
@@ -27,25 +29,23 @@ class WindowSeen extends _$WindowSeen with WindowListener {
 
   @override
   bool build() {
-    if (hasDesktopWindow) {
-      windowManager.addListener(this);
-      final lifecycle = AppLifecycleListener(
-        onStateChange: (state) {
-          _lifecycleHidden = switch (state) {
-            AppLifecycleState.hidden ||
-            AppLifecycleState.paused ||
-            AppLifecycleState.detached => true,
-            AppLifecycleState.resumed || AppLifecycleState.inactive => false,
-          };
-          _publish();
-        },
-      );
-      ref.onDispose(() {
-        windowManager.removeListener(this);
-        lifecycle.dispose();
-      });
-    }
-    return true;
+    final desktopWindow = hasDesktopWindow;
+    if (desktopWindow) windowManager.addListener(this);
+    final lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        _lifecycleHidden = _lifecycleHides(state, desktopWindow: desktopWindow);
+        _publish();
+      },
+    );
+    ref.onDispose(() {
+      if (desktopWindow) windowManager.removeListener(this);
+      lifecycle.dispose();
+    });
+    _lifecycleHidden = _lifecycleHides(
+      WidgetsBinding.instance.lifecycleState,
+      desktopWindow: desktopWindow,
+    );
+    return !_hidden && !_minimized && !_lifecycleHidden;
   }
 
   void startHidden() {
@@ -70,8 +70,40 @@ class WindowSeen extends _$WindowSeen with WindowListener {
     _publish();
   }
 
-  void _publish() => state = !_hidden && !_minimized && !_lifecycleHidden;
+  void _publish() {
+    final seen = !_hidden && !_minimized && !_lifecycleHidden;
+    if (state == seen) return;
+    state = seen;
+    // A paused app draws no frame, so a tree left dirty would keep its timers
+    // until it was seen again. Build now so those timers cancel in this turn.
+    if (!seen) _buildUnseenNow();
+  }
+
+  void _buildUnseenNow() {
+    final binding = WidgetsBinding.instance;
+    final owner = binding.buildOwner;
+    final root = binding.rootElement;
+    if (owner == null || root == null || owner.debugBuilding) return;
+    switch (binding.schedulerPhase) {
+      case SchedulerPhase.persistentCallbacks:
+      case SchedulerPhase.midFrameMicrotasks:
+      case SchedulerPhase.transientCallbacks:
+        return;
+      case SchedulerPhase.idle:
+      case SchedulerPhase.postFrameCallbacks:
+        owner.buildScope(root);
+    }
+  }
 }
+
+bool _lifecycleHides(AppLifecycleState? state, {required bool desktopWindow}) =>
+    switch (state) {
+      AppLifecycleState.hidden ||
+      AppLifecycleState.paused ||
+      AppLifecycleState.detached => true,
+      AppLifecycleState.inactive => !desktopWindow,
+      AppLifecycleState.resumed || null => false,
+    };
 
 /// Whether the window is the one in front. A toast's timer reads this and
 /// nothing else: hidden, minimised or behind another window, it waits.

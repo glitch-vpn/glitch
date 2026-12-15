@@ -11,10 +11,11 @@ part of 'window_seen.dart';
 /// Whether a person can see the app's window: not hidden to the tray, not
 /// minimised, and not reported hidden by the system's lifecycle.
 ///
-/// The Windows embedder reports neither the hide nor the minimise as a
-/// lifecycle `hidden` (only `inactive` on minimise), so the window's own
-/// events decide, and the lifecycle adds the platforms that do say it. True
-/// wherever there is no desktop window.
+/// Hide and minimise on a desktop window come from the window's own events.
+/// The Windows embedder reports [AppLifecycleState.inactive] while that window
+/// is visible and unfocused, so inactive stays seen there. Every platform
+/// treats hidden, paused and detached as not seen. A phone treats inactive as
+/// not seen too: that is the activity leaving the foreground.
 
 @ProviderFor(WindowSeen)
 final windowSeenProvider = WindowSeenProvider._();
@@ -22,18 +23,20 @@ final windowSeenProvider = WindowSeenProvider._();
 /// Whether a person can see the app's window: not hidden to the tray, not
 /// minimised, and not reported hidden by the system's lifecycle.
 ///
-/// The Windows embedder reports neither the hide nor the minimise as a
-/// lifecycle `hidden` (only `inactive` on minimise), so the window's own
-/// events decide, and the lifecycle adds the platforms that do say it. True
-/// wherever there is no desktop window.
+/// Hide and minimise on a desktop window come from the window's own events.
+/// The Windows embedder reports [AppLifecycleState.inactive] while that window
+/// is visible and unfocused, so inactive stays seen there. Every platform
+/// treats hidden, paused and detached as not seen. A phone treats inactive as
+/// not seen too: that is the activity leaving the foreground.
 final class WindowSeenProvider extends $NotifierProvider<WindowSeen, bool> {
   /// Whether a person can see the app's window: not hidden to the tray, not
   /// minimised, and not reported hidden by the system's lifecycle.
   ///
-  /// The Windows embedder reports neither the hide nor the minimise as a
-  /// lifecycle `hidden` (only `inactive` on minimise), so the window's own
-  /// events decide, and the lifecycle adds the platforms that do say it. True
-  /// wherever there is no desktop window.
+  /// Hide and minimise on a desktop window come from the window's own events.
+  /// The Windows embedder reports [AppLifecycleState.inactive] while that window
+  /// is visible and unfocused, so inactive stays seen there. Every platform
+  /// treats hidden, paused and detached as not seen. A phone treats inactive as
+  /// not seen too: that is the activity leaving the foreground.
   WindowSeenProvider._()
     : super(
         from: null,
@@ -61,15 +64,16 @@ final class WindowSeenProvider extends $NotifierProvider<WindowSeen, bool> {
   }
 }
 
-String _$windowSeenHash() => r'a9e18e99717af1734eede085d68886f6684ac6f3';
+String _$windowSeenHash() => r'77c900d7770b7cf1bc6c79cda6cd6042d2a5ed5d';
 
 /// Whether a person can see the app's window: not hidden to the tray, not
 /// minimised, and not reported hidden by the system's lifecycle.
 ///
-/// The Windows embedder reports neither the hide nor the minimise as a
-/// lifecycle `hidden` (only `inactive` on minimise), so the window's own
-/// events decide, and the lifecycle adds the platforms that do say it. True
-/// wherever there is no desktop window.
+/// Hide and minimise on a desktop window come from the window's own events.
+/// The Windows embedder reports [AppLifecycleState.inactive] while that window
+/// is visible and unfocused, so inactive stays seen there. Every platform
+/// treats hidden, paused and detached as not seen. A phone treats inactive as
+/// not seen too: that is the activity leaving the foreground.
 
 abstract class _$WindowSeen extends $Notifier<bool> {
   bool build();
