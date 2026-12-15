@@ -10,12 +10,13 @@ Cutting a release on a machine: the `release` skill.
 ### Channels
 
 - Google Play is the primary channel (the AAB). GitHub Releases carries the APKs, the Windows
-  installer, their SHA-256 sums and `release.json` for sideloading, and the app's daily update check
+  installer and portable ZIP, their SHA-256 sums and `release.json` for sideloading, and the app's daily update check
   reads that asset (`releases/latest/download/release.json`, no GitHub API). The published names are
-  `Glitch-<version>-<abi>.apk`, `Glitch-<version>.aab` and `Glitch-<version>.exe`. `release.json`
+  `Glitch-<version>-<abi>.apk`, `Glitch-<version>.aab`, `Glitch-<version>.exe` and
+  `Glitch-<version>-portable.zip`. `release.json`
   records each APK's file name, and the app downloads that name. There is no S3 upload and
   no DNS manifest.
-- A release is cut by pushing a tag, `v<version>`; CI builds the three artefacts and attaches them to a
+- A release is cut by pushing a tag, `v<version>`; CI builds the artefacts and attaches them to a
   draft GitHub release whose body comes from the version's notes (*Release notes*), and the workflow
   sends nothing anywhere else. A tag with a `-` suffix is a pre-release. The AAB and Play's «What's new»
   are workflow artefacts; nothing uploads them to Play. `pubspec.yaml`'s
@@ -37,6 +38,10 @@ the GitHub release's body (English, then the other languages), `release.json` (`
 «What's new» in fastlane's layout (`fastlane/metadata/android/<play locale>/changelogs/default.txt`,
 uploaded as the `play-whats-new` artefact). A tag without its file, or a file with a missing locale or a
 note over the limit, fails the release.
+
+The Windows portable ZIP contains the Release build with an empty `portable` marker beside
+`glitch.exe`. The workflow appends an English note about the ZIP's data and key to the GitHub
+release body under Assets.
 
 `play` is `false` at the tag. When Play's rollout reaches everyone, commit `play: true` and run the
 release workflow by hand with the version (`play-available`): it rewrites that release's `release.json`,

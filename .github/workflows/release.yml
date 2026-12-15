@@ -186,9 +186,17 @@ jobs:
           mkdir -p dist
           cp build/installers/inno/Glitch-setup.exe "dist/Glitch-${VERSION}.exe"
 
+      - name: Build portable ZIP
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $release = 'build/windows/x64/runner/Release'
+          New-Item -ItemType File -Path "$release/portable" -Force | Out-Null
+          & "$env:SystemRoot/System32/tar.exe" -a -cf "dist/Glitch-$version-portable.zip" -C $release .
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: windows-installer
+          name: windows-builds
           path: dist/
           if-no-files-found: error
 
@@ -209,7 +217,7 @@ jobs:
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: '{android-apk,windows-installer}'
+          pattern: '{android-apk,windows-builds}'
           path: dist/
           merge-multiple: true
 
@@ -225,13 +233,19 @@ jobs:
           channel: stable
           cache: true
 
-      # The body, release.json and Play's «What's new» all come from releases/<version>.json.
+      # Version notes, release.json and Play's «What's new» come from releases/<version>.json.
       - name: Write the release's description
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           dart run tool/release_files.dart --tag "$GITHUB_REF_NAME" --notes "releases/${VERSION%%-*}.json" \
             --sums dist/SHA256SUMS.txt --out release-files
           cp release-files/release.json dist/release.json
+          cat >> release-files/body.md <<'EOF'
+
+          ### Assets
+
+          The portable ZIP keeps its servers and settings in the userdata folder beside glitch.exe, unencrypted: anyone with the drive can read them.
+          EOF
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
