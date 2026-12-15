@@ -114,6 +114,62 @@ final class _Run implements DiagnosticsRun {
     }
   }
 
+  /// One server's ping. Stopping the run cancels the subscription, so the
+  /// probe does not keep going after the user has stopped.
+  Future<List<PingResult>> _ping(String link) async {
+    final results = <PingResult>[];
+    final done = Completer<void>();
+    Object? failure;
+    StackTrace? failureTrace;
+    var closed = false;
+    final subscription = vpn
+        .measurePings(
+          [link],
+          engine: engineFor(preferences.engineMode),
+          probeUrl: checkAddresses.first,
+        )
+        .listen(
+          results.add,
+          onError: (Object error, StackTrace stack) {
+            failure = error;
+            failureTrace = stack;
+            closed = true;
+            if (!done.isCompleted) done.complete();
+          },
+          onDone: () {
+            closed = true;
+            if (!done.isCompleted) done.complete();
+          },
+          cancelOnError: true,
+        );
+    if (_stopRequested) {
+      if (!done.isCompleted) done.complete();
+    } else {
+      unawaited(
+        _stopSignal.future.then((_) {
+          if (!done.isCompleted) done.complete();
+        }),
+      );
+    }
+    try {
+      await done.future;
+      if (_stopRequested) throw const _StopRequested();
+      if (failure != null) {
+        Error.throwWithStackTrace(failure!, failureTrace!);
+      }
+      return results;
+    } finally {
+      // Cancel is started and not awaited. The probe is asked to stop when
+      // cancel is called, and a cancel that never finishes must not keep the
+      // run open. A stream that has already closed is not cancelled.
+      if (!closed) {
+        unawaited(
+          subscription.cancel().then<void>((_) {}, onError: (Object _) {}),
+        );
+      }
+    }
+  }
+
   /// Resolves with [work], or throws [_StopRequested] the moment the user stops.
   Future<T> _unlessStopped<T>(Future<T> work) {
     if (_stopRequested) {
@@ -222,15 +278,7 @@ final class _Run implements DiagnosticsRun {
       DiagnosticFailure? pingFailure;
       var measured = const <PingResult>[];
       try {
-        measured = await _unlessStopped(
-          vpn
-              .measurePings(
-                [link.rawLink],
-                engine: engineFor(preferences.engineMode),
-                probeUrl: checkAddresses.first,
-              )
-              .toList(),
-        );
+        measured = await _ping(link.rawLink);
       } on PingRunFailed {
         pingFailure = const DiagnosticFailure(
           kind: DiagnosticFailureKind.other,
