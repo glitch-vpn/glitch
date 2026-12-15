@@ -131,6 +131,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 <body>
 <main>
   <h1>A rule’s row: the value wrapped, or on one line</h1>
+  <p class="lead"><span class="pick">Decision (2026-12-15):</span> variant A was chosen, with each row’s height measured so a far jump lays out only the rows around it.</p>
   <p class="lead">#737 · K16, K21. How a routing rule’s row in a group’s Rules draws a long value — a domain, a process path, an app’s
     name — and the line that says why a rule is left out. A: the value wraps at its tokens onto as many lines as it needs and the row grows (as drawn today).
     B: the value on one line with an ellipsis, as a server’s name is drawn; the left-out reason on one more line, also one line; the full value is in the rule’s form.
@@ -160,21 +161,21 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   <p class="note-sec">The 390 screen scrolled to the group’s Rules. A tap on a row opens Edit rule, the F6 sheet.</p>
   <div class="stages" id="phone"></div>
 
-  <div class="why" lang="ru">
-    <div class="cell"><h4>A · значение переносится</h4><ul>
-      <li>Значение видно целиком: путь процесса, длинный домен и имя приложения читаются без открытия формы, два похожих правила не сливаются.</li>
-      <li>Строки разной высоты: колонка ломается на длинных значениях, особенно на телефоне (путь процесса — 4 строки).</li>
-      <li>На десктопе длинное значение встречается редко и занимает 2 строки при ширине колонки 332.</li>
+  <div class="why">
+    <div class="cell"><h4>A · value wraps</h4><ul>
+      <li>The full value stays visible: a process path, a long domain and an app’s name read without opening the form, and two similar rules do not blur together.</li>
+      <li>Rows vary in height: the column breaks on long values, especially on the phone (a process path takes 4 lines).</li>
+      <li>On the desktop a long value is rare and takes 2 lines in the 332-wide column.</li>
     </ul></div>
-    <div class="cell"><h4>B · одна строка с многоточием</h4><ul>
-      <li>Ровный ритм: каждая строка 32 (десктоп) или 40 (телефон), список сканируется как список серверов.</li>
-      <li>Многоточие в конце съедает самое опознаваемое: у домена — регистрируемое имя (<code>…example</code>), у пути — имя файла (<code>updater-service.exe</code>). Правила <code>…\bin\updater-service.exe</code> и <code>…\bin\helper.exe</code> выглядят одинаково.</li>
-      <li>Чтобы прочитать значение, надо открыть форму — а форма для правки, не для чтения.</li>
-      <li>Вариант «обрезка в середине» сохраняет конец, но во Flutter нет такого переноса из коробки: свой виджет, измерение текста.</li>
+    <div class="cell"><h4>B · one line with ellipsis</h4><ul>
+      <li>Even rhythm: every row is 32 (desktop) or 40 (phone), and the list scans like a server list.</li>
+      <li>An ellipsis at the end cuts off the most recognizable part: the registrable name of a domain (<code>…example</code>) or the file name of a path (<code>updater-service.exe</code>). Rules <code>…\bin\updater-service.exe</code> and <code>…\bin\helper.exe</code> look identical.</li>
+      <li>Reading the value requires opening the form — and the form is for editing, not reading.</li>
+      <li>Cutting in the middle preserves the end, but Flutter has no built-in middle ellipsis: it requires a custom widget and text measurement.</li>
     </ul></div>
-    <div class="cell"><h4>Предложение дизайнера</h4>
-      <p style="margin:0"><span class="pick">A, как нарисовано.</span> Значение правила — это и есть правило: обрезать его значит прятать то, ради чего строка существует. Длинные значения редки и стоят одну-две строки; ровный ритм B не окупает потерю конца домена или пути. B уместен для имени сервера, у которого есть флаг, пинг и провайдер, — у правила больше ничего нет. Причину исключения тоже не резать: она короткая, а в немецкой локали обрезанная фраза теряет смысл.</p>
-      <p style="margin:8px 0 0">Отвергнуто: B с обрезкой в конце (теряет конец, см. выше); B с обрезкой в середине (лучше конца, но свой виджет и всё ещё скрывает середину пути); ограничение A двумя строками с многоточием (вводит третий вид, не решает путь на телефоне).</p>
+    <div class="cell"><h4>Designer’s proposal</h4>
+      <p style="margin:0"><span class="pick">A, as drawn.</span> A rule’s value is the rule itself: cutting it hides the very reason the row exists. Long values are rare and cost one or two lines; B’s even rhythm does not pay for losing the end of a domain or path. B fits a server’s name, which also has a flag, ping and provider — a rule has nothing else. Do not truncate the left-out reason either: it is short, and in German a truncated phrase loses its meaning.</p>
+      <p style="margin:8px 0 0">Rejected: B with end truncation (loses the end, see above); B with middle truncation (better than the end, but needs a custom widget and still hides the middle of a path); clamping A to two lines with an ellipsis (introduces a third look and does not solve a process path on the phone).</p>
     </div>
   </div>
 </main>
