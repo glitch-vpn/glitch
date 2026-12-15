@@ -22,7 +22,6 @@ Auto rows use a single line with the title and ping (K39). They have no menu.
 | 5 | Share your own server | SS5, SP3, SM5 |
 | 6 | Home, own server, not connected | SM6 |
 | 7 | Home, own server, connected | SM7 |
-| 8 | Auto, left-out servers | SS6, SP4, SM8 |
 | 9 | Home, start | SM9 |
 | 10 | My own servers, measure ping | SM10 |
 | 11 | Own server, rename | SM11 |
@@ -38,11 +37,15 @@ Auto rows use a single line with the title and ping (K39). They have no menu.
 | 21 | Favourites' Auto | SS14, SP11, SM19, SM20 (and SS9, SM14, SP1, TV14, TB4) |
 | 22 | A server from Favourites | SS15, SP12, SM21, SM22 |
 | 23 | Send to TV from the options | SS16, SS17, SS18, SP13, SM23, SM24, SM25, SM26 (and AS11, AP9, AM13) |
-| 24 | Home in Reduce motion | SS19–SS22, SP14–SP17, SM27–SM30 (and TV87–TV92, TB20–TB23) |
+| 24 | Home in Reduce motion | SS23–SS26, SP18–SP21, SM31–SM34 (and TV114–TV118, TB26–TB29); Power Comet's frames SS19–SS22, SP14–SP17, SM27–SM30 (and TV87–TV92, TB20–TB23) |
+| 25 | Home, the link lost | SS27–SS30, SP22–SP25, SM35–SM38 (and TV121–TV124, TB30–TB33) |
+| 26 | Home, Power Comet in motion | SM39–SM44 |
+| 27 | Connect while connecting | SS31, SS32, SM45, SM46 (and TV3, TV88, TV115, TV126, TV127, LS12, LM26) |
+| 28 | Edit an own server's config | SS33–SS35, SP26, SP27, SM47–SM53 (and TB34, TB35, TV51, TV162–TV164) |
+| 29 | The kill switch holds traffic | SS36–SS38, SP28, SM54 |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
-SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18, SM19, SM20, SM21, SM22, SM23. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers», the simple drawer
-with the left-out line open; step 6 is phone-only (SM6).
+SM5, SM12, SM13, SM14, SM15, SM16, SM17, SM18, SM19, SM20, SM21, SM22, SM23. Every step has a rule except 14 (its frame SP6 is described in step 13); step 8 is gone (#735) and the numbers after it keep theirs; steps 6, 7, 9, 10 and 11 are phone-only.
 
 Step rules:
 
@@ -80,18 +83,6 @@ Step rules:
    bar and nothing is reserved for it.
 7. **Home, own server, connected** (SM7). The same with the connected mascot and K9 (the name and ping
    as in SM2).
-8. **Auto, left-out servers** (SS6, SP4, SM8). Under Auto across all providers one engine holds the
-   whole pool and does not take the links it cannot carry; the choice says so, not the home. Under
-   the Auto row (K10 in the drawer and the sheet, K12 in the table) one line of 32, no fill or ring,
-   body-s `muted-fg`: «3 servers left out» (4 under Auto; «1 server left out» for one). In simple and on
-   the phone the text sits in Auto's name column and at the right the F19 glyph ⌄ (⌃ opened) in a 32
-   slot; in advanced the chevron stands at the left in a 32 slot, as in a group head (arrow_forward_ios
-   collapsed, ⌄ opened). A tap opens the line in place: the links by name, 32 each — flag 16, the name
-   in body-s `strong-muted`, at the right the K8 protocol; collapsed by default, open in the frames.
-   No links — no line. It is not a warning or a toast: Auto stays selected. Nothing is added to the
-   home: the K9 status is still «Balancing across N servers». RU (approved, q55): «Исключён 1 сервер»,
-   «Исключено 3 сервера», «Исключено 5 серверов». The replica marks the English copy as a draft pending
-   the person.
 9. **Home, start** (SM9, phone only). The first moments after launch, before the core has sent its first
    status. There is no loader: the saved servers are read from the device first and set the layout at
    once — the same as SM1 (with a subscription), SM6 (an own server) or K3 (no servers) — so the mascot
@@ -106,7 +97,7 @@ Step rules:
     measured as a provider's: by the pulse button and by itself right after a server is added; the result
     stands in the rows, for My own servers in K10, on the home's button (SM6) and in the K12 table, where
     every group's head has a pulse (SP1). Auto of one's own servers picks by it. A server without a
-    country holds `public` in the flag's slot. The rows have only the star, no ⋮ (step 17).
+    country holds `public` in the flag's slot. The rows have only the star, no ⋮ (step 17). While the ping runs (SM10, approved 2026-12-15, #725) `pulse` is F1's stop, a ring gauge of the share measured, named «Stop ping, 2 of 5», and a tap ends the run; the three rows not measured yet keep the loader in their ping slot, the two measured show their new number, the order holds (K8 «Ping all runs»; `areas/components.md`, F1).
 11. **Own server, rename** (SM11, phone only). A long press on an own server › Rename: the row becomes an F2 rename
     field — the flag stays, the ping and the star leave — with × and ✓ at the right of the field, F1 icon-btns
     32 with a 48 hit area, 16 from each other and from the field (F2, rename · phone); the field is 210
@@ -122,7 +113,7 @@ Step rules:
 13. **Advanced: the mode chip** (SP5; K4, B-0030, drafts). The last line of the details column, under the
     subscriptions' footer across a line: the chip of the connection mode — `lan` 12, the mode's word, ⌄ — and in a
     proxy mode the address for apps as the same F1 link · code as under the mascot, which opens K22's drawer with the
-    address and the credentials (in SP1–SP4 the chip reads VPN). A click on the chip opens an F18 menu above it: VPN,
+    address and the credentials (in SP1–SP3 the chip reads VPN). A click on the chip opens an F18 menu above it: VPN,
     Proxy, System proxy, the current one with `check` (SP6); a pick applies at once, and while connected reconnects in
     the new mode. Advanced desktop only: in simple, on the phone, the tablet and the TV the mode is a setting alone.
 15. **Home, the proxy's address open** (SS8, SM13; K22, B-0030, drafts). A click on the address in the status opens the
@@ -150,7 +141,7 @@ Step rules:
     Favourites below the providers (the place must match the TV and tablet: Auto, Favourites, providers).
 17. **Server options** (SS10, SP7, SM15; B-0471, B-0472). Every server has the F18 options (the card «Server
     options»): «Add to favourites» or «Remove from favourites», «Check ping», for one's own server also
-    Rename, Share and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo; SM23). The favourite item repeats the star in words — for TalkBack and for whoever does not
+    Rename, Edit config (step 28), Share, Send to TV and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo; SM23). The favourite item repeats the star in words — for TalkBack and for whoever does not
     recognise the glyph, as on the tablet (K36). Desktop: the ⋮ at the end of the row under the pointer
     (SS10, SP7); a right click on the row opens the same menu. Phone: no row has a ⋮; the options of any
     server, one's own too, open by a long press on the row: the row pressed, the panel
@@ -194,8 +185,7 @@ Step rules:
     provider's Auto: the name is the node the core named, under it `vpn_lock` 12 and «Favourites» — the pool,
     not the node's provider (SM19; desktop simple the same, SS14 under the scrim); the phone's K4 bar is the
     node's provider's subscription; on the frames the node is one's own Home router (24 ms, the best ping of
-    the favourites), which has no subscription, so no bar, as in SM7. If the pool's engine takes not all
-    links, under Favourites' Auto stands the same left-out line as under Auto across all providers (step 8).
+    the favourites), which has no subscription, so no bar, as in SM7.
     Favourites' Auto is not offered in Route to (K16) and Download updates (K15): they have no Favourites
     row either. A star removed from the server the tunnel runs through: the pool without it, the balancer
     leaves the node at its next check. Every star removed while Favourites' Auto is connected:
@@ -255,6 +245,53 @@ Step rules:
     frames with the still wordmark: SS19–SS22, SP14–SP17, SM27–SM30 (approved 2026-11-30). The rules: `areas/shell.md`, K40; on the TV
     TV114–TV118 (still mascot) and TV87–TV92 (Power Comet), on the tablet TB26–TB29 and TB20–TB23.
 
+25. **Home, the link lost** (B-0630, approved 2026-12-02; SS27–SS30, SP22–SP25, SM35–SM38; TV121–TV124, TB30–TB33). While the core treats the
+    link as down under a running session (linkLost, B-0615), every Home says so, as Home with Play does (LM24). K9 is the word «Reconnecting»,
+    body-s `muted-fg`, the server's name stays; on the phone the session timer keeps going in `muted-fg` and the traffic line is empty; on desktop
+    simple the K4 bar's timer is `muted-fg` too; in advanced the K5 details are a yellow dot and «Reconnecting», the session's values in
+    `muted-fg`. Connect takes connecting's look: a yellow dog, a gold frame, the loader in the visor (Reduce motion: four bars at full height);
+    Power Comet is a closed yellow contour and the warning-mark sign. K9's word tells reconnecting from connecting. A press disconnects and
+    stops the attempts, as Stop does in LM24. Why, and what was rejected: the K9 rules.
+26. **Home, Power Comet in motion** (B-0620, SM39–SM44). Outside Reduce motion, while connecting and reconnecting, a comet runs along the track:
+    a round head, a tail of 120° fading toward its end, the contour's thickness, `warning-mark`; the sign is yellow. A lap of 1600 ms, even,
+    clockwise; each entry starts at 12 o'clock and the tail grows out of the head. On Connected the comet runs on to 12 o'clock and speeds up
+    (at most 300 ms for a whole lap, less for what remains, `cubic-bezier(0.4, 0.075, 0.2, 1)`); there Impulse plays (q76): the green contour
+    and the sign come in over 100 ms ease, the comet fades, one flat ring of 2 px leaves the contour by 12 px and fades from 80 % over 400 ms
+    ease-out; K9 says Connected at once. On Error, and on a disconnect mid-lap, the comet fades where it stands over 200 ms and the new state
+    comes in. Reduce motion: nothing moves, a closed yellow contour (SM28, SM38). While connected — Power Comet with a glitch (q77): the comet
+    that settled on 12 runs on in green, a lap of 12 s, the contour under it narrows to 2 px, and once every 6–9 s the button and the comet
+    together give the brand glitch in 3 steps of 60 ms; with Reduce motion a plain green contour. Numbers and rejections: the K40 rules.
+27. **Connect while connecting** (B-0610, approved 2026-12-03, q80–q82; SS31, SS32, SM45, SM46; TV3, TV88, TV115, TV126, TV127; Play LS12, LM26). A press on
+    Connect while it connects stops the attempt, on every look (q53); OK on the TV too. Each look answers the pointer, a press and focus as in
+    its other states. The mascot keeps the loader and takes its ordinary F4 hover and focus (with Reduce motion the frame stays gold and the aim
+    shows by the focus ring; no word in the visor). Power Comet: the track lightens and is 1 thicker, the contour 2 wider, the comet keeps
+    running. Screen reader: «Cancel connection» while connecting, Disconnect while reconnecting. On the TV, Back while connecting is as always,
+    up one level, and from the mascot it is the Exit dialog (K32). Why: the K9 and K32 rules.
+28. **Edit an own server's config** (B-0691, approved 2026-12-09; SS33–SS35, SP26, SP27, SM47–SM53; TB34, TB35, TV51, TV162–TV164). A server of the
+    user's own (My own servers) has «Edit config» in its options, after Rename: on the phone by a long press (SM23), on the desktop by its ⋮ or
+    a right click (SS16, SP13), on the tablet by a long press (TB34), on the TV by a long OK (TV51). A subscription's server has none: its next
+    update would overwrite the edit. It opens K7's config editor filled with what the server holds, titled «Edit config», in the container Share
+    takes from the same options: the phone's sheet without × with ← back to the list (SM47), the simple drawer with ← (SS33), a drawer of its own
+    over the advanced table (SP26), the tablet's touch drawer (TB35). Paste puts the clipboard in place of the text; Save stands where Add does,
+    off while the text is the server's own (SM47) and on after a change (SM48, SS33). Save reads the text as Add does and replaces the server in
+    place: its name (the user's, never the config's), its star, its place and what points at it stay; the container closes with no toast. A
+    refused Save keeps the editor open, the ring `danger` and one body-s `danger-fg` line under the field: «unsupported format», the add flow's
+    words (SM49, SS34); «3 servers found, keep one» (SM50); «Already in My own servers» (SM51). The edited server is the one connected: K16's
+    toast «Applies on next connection» with «Reconnect» (SM52, SS35, SP27). Closing with a change not saved opens F13 «Discard changes?» (SM53).
+    On the TV no editor: a room sees the screen, so no key stands on it (B-0648), and a D-pad cannot type a config of sixteen lines; Edit config
+    waits for the new config from another device, naming the server (TV162), confirms what arrived without its text, with Save (TV163), and says
+    why it cannot use a text that does not fit (TV164). Why, and what was rejected: the K7 rules, «Edit config».
+29. **The kill switch holds traffic** (K15, B-0186, approved 2026-12-09, q159; the line is a draft; SS36–SS38, SP28, SM54). With no tunnel up and the kill
+    switch holding, nothing reaches the internet, and Home says why: «Internet blocked by kill switch», block 12 and body-s in `strong-muted` —
+    the setting doing its job, not a fault, so no yellow, which on Home means connecting. It takes the first empty line under K9's status: not
+    connected the empty name line (SS36, SM54), after an error a 16 line of its own under the server on the desktop (SS37) and the traffic line on
+    the phone and the TV; in advanced 16 after the state in the K5 details, wrapping under it in a longer language (SP28). Connecting and
+    Reconnecting carry none: the loader already says traffic waits. It is a line, not a link: Connect, the screen's one action, ends it. On
+    Windows the service reports the block, so the line stands whenever the switch is on and the tunnel is down, after a restart too. On Android
+    it stands only after a session that saw lockdown, until the app leaves the foreground: back from the background the app cannot know whether
+    the user turned lockdown off. A refresh or a check the user asks for while not connected on Windows gets the warning toast «Kill switch is on.
+    Connect first.» (SS38); what the app does on its own waits silently. The tray's tooltip and menu carry the same line (K15's card).
+
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping-protocol.jsx` to `K12-servers-table.jsx`,
 `K1-window-header.jsx` to `K5-advanced-table.jsx` and `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):
 
@@ -267,9 +304,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   the drawer none — their own padding divides them (`LIST_GAP`). **Auto:** `vpn_lock` 16 centred in the
   32 column that the providers' ⋮ use, so names line up, then a single-line title and ping (K39).
   Auto has no menu: the balancer
-  strategies are set in Settings, one per engine (K14, K15). Under Auto, when the engine leaves out links it
-  cannot carry, the left-out line (`LeftOut`, Flow S step 8). **Favourites** (B-0471, `FavouritesRow`): the row
-  straight after Auto (and after the left-out line under it), before the providers, only in the choice for
+  strategies are set in Settings, one per engine (K14, K15). Nothing stands under Auto about the servers its engine leaves out, on any
+  surface (the person, 2026-12-15, #735): a server left out is chosen by hand from its provider's list. **Favourites** (B-0471, `FavouritesRow`): the row
+  straight after Auto, before the providers, only in the choice for
   Home; Route to (K16) and Download updates (K15) have none. The order is that of the TV and tablet tiles
   (K33, K36): Auto, Favourites, providers. `star` 16 centred in the 32 column, as Auto's `vpn_lock`;
   «Favourites» over the server count in body-s `muted-fg`; the best ping of the favourites; `arrow_forward_ios`
@@ -293,7 +330,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 - **K10 header actions:** in the container's header row after the title, before ×, two F1 ghost icon-btns
   (`ListHeadActions`, the `actions` of `Sheet` and `RightDrawer`): `reset` refreshes every subscription,
   `pulse` pings every server; tooltips «Update all» and «Ping all». 16 apart on the phone so the 48 hit areas
-  meet, 8 on the desktop. The one that runs shows the loader in the icon's place, the other stays available.
+  meet, 8 on the desktop. While the update runs `reset` shows the loader in the icon's place; while the ping runs `pulse` is F1's stop,
+  the ring gauge of the share measured, tip «Stop ping, 1,800 of 4,241», and a press ends it (K8 «Ping all runs», #725); the other stays available.
   The title «Choose a provider» stays on one line. A list where a provider is picked for something other than
   Home (Route to, Download updates) has no such buttons. **Phone, pulled list:** pulling the list down
   refreshes every subscription, as the header's `reset` does; the gesture's indicator is a circle, `fg` on
@@ -314,7 +352,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   in K4; under it the status at the left and the refill at the right, body-s; under that F1 ghost
   icon-btns (32 on the phone, 28 in the drawer) — `account_circle` and `help_center` at the left, `reset`
   (refresh the subscription now) and `pulse` (measure ping) at the right, 16 apart so the 48 hit areas meet;
-  while the request runs `reset` shows the loader; the last
+  while the request runs `reset` shows the loader; while the ping runs `pulse` is F1's stop, the ring gauge of the share measured, name and tip
+  «Stop ping, 2 of 5» with the run's own count, and a press ends the run; each row not measured yet keeps the loader in its ping slot until its
+  own result lands, the order holds, and a stopped run leaves the rows it did not reach as they were (K8 «Ping all runs», #725; SM10); the last
   line in body-s `muted-fg`: the provider's server count at the left («30 servers»), «Updated at 13:04
   26.08» at the right. `reset` refreshes the subscription here and in its details (the UPDATES section: AS12,
   AP10, AM14, where Interval is too), with the same result toasts. **Phone, pulled list:** a list of servers
@@ -335,10 +375,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   one press marks and unmarks, no toast; the position is the glyph, not colour, as on the TV and tablet
   (K33, K36). Phone: a star in every row, the outline `muted-fg`, the fill `fg`; no ⋮ in any row, one's own server's
   too. The options of any server open by a long press on the row: the row pressed, the F18 panel under it, right edge on
-  its buttons, as on the tablet; one's own server's has Rename, Share and Delete besides (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo). Desktop: the star slot 28 and the ⋮ slot 32, 8 apart, in every row;
+  its buttons, as on the tablet; one's own server's has Rename, Edit config, Share, Send to TV and Delete besides (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo). Desktop: the star slot 28 and the ⋮ slot 32, 8 apart, in every row;
   they fill under the pointer, in keyboard focus and while the menu is open (the outline is then `fg`);
   a favourite's fill always stands. A right click on the row opens the same options. The options (F18):
-  «Add to favourites» / «Remove from favourites», «Check ping», and for one's own server also Rename, Share and
+  «Add to favourites» / «Remove from favourites», «Check ping», and for one's own server also Rename, Edit config (K7, B-0691), Share, Send to TV and
   Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo). Check ping closes the menu and puts the F1 loader of 3 bars into the row's ping slot until the
   number comes (K8 colour); the list is not re-sorted, during or after. **Favourites list** (from
   K10): ← and «Favourites», in the summary's place the count and `pulse` (Ping all), the search «Search in
@@ -357,7 +397,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   K12. Auto of one's own servers picks by it, as a provider's Auto does.
 - **K5 toolbar** (`ServersToolbar`): the F2 search «Search by name, protocol or country» on the desktop, 32,
   and 8 after it two F1 ghost icon-btns 28 on one axis: `reset` refreshes every subscription, `pulse` pings
-  every server; tooltips «Update all» and «Ping all». The one that runs shows the loader in the icon's place.
+  every server; tooltips «Update all» and «Ping all». While the update runs `reset` shows the loader in the icon's place; while the ping runs
+  `pulse` is F1's stop, the ring gauge of the share measured, tip «Stop ping, 1,800 of 4,241», which ends it (K8 «Ping all runs», #725).
   F2 allows one icon-btn beside a field; the table toolbar's two are the exception. A table with no servers
   has no such pair: the search alone.
 - **K5 details** (`AdvancedDetails({ state })`, under Connect in advanced) say what K9 says under the button (B-0595,
@@ -380,14 +421,14 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   `surface2`; selected is `surface3` with no ring (`surface2` in dark cannot be told from hover) and the
   pointer leaves it as it is. **Actions** (B-0471, B-0472): the star is a dense F1 icon-btn · toggle 24,
   outline — not a favourite, fill — a favourite; ⋮ opens the server's F18 options: «Add to favourites» /
-  «Remove from favourites», «Check ping», and for one's own server also Rename, Share and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo). Both show under the
+  «Remove from favourites», «Check ping», and for one's own server also Rename, Edit config (K7, B-0691), Share, Send to TV and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo). Both show under the
   pointer, in keyboard focus and while the menu is open (the outline is then `fg`); a favourite's fill
   always stands. A right click on the line opens the same menu. Check ping — the F1 loader of 3 bars at the
   right edge of the ping column until the number comes; the table is not re-sorted. Rejected: ⋮ on one's
   own servers at rest (one rule for every row: dozens of ⋮ at rest are noise, and a mouse has hover).
   Rename — the F2 rename field after the flag, in place of the columns Server … Updated (536), the actions cell stays: a name is not edited in the Server column (F2: a name is at least 200 wide). **Auto** (K39): a single-line title,
   the ping, the protocol, «-», an empty ⋮
-  slot: Auto has no menu. Under it, when links are left out, the table variant of the left-out line (Flow S step 8). **Favourites** (B-0471, `FavouritesGroup`): the group straight after Auto, before the provider groups — the order of the TV and tablet. Its head is a group's without what belongs to a provider: no `reset` (nothing to refresh) and no ⋮; `pulse` is Ping all. Favourites has an Auto like a provider's, over its servers, and the table chooses a group's Auto by the Automatic chip, so the head carries the chip after `pulse` (`selected` while the tunnel follows it); the ⋮'s slot stays empty, so `pulse` and the chip stand in the providers' columns. Its lines are the starred servers of every group, by ping; 8 after the name the provider in body-s `muted-fg`, which gives way to the name first; the same server also stands in its own group with the star filled. A star removed here leaves the line in place with the outline until Home is left or the group folded: the lines under the pointer do not jump, the same star restores it. Empty — the head alone: «Favourites» and «No favourites» in the count's place, no chevron, no `pulse` and no chip; the group is not hidden, its place after Auto stays. **Group order (B-0395; Auto, then Favourites, stand above):** the order the groups were added — a subscription added later stands lower;
+  slot: Auto has no menu. **Favourites** (B-0471, `FavouritesGroup`): the group straight after Auto, before the provider groups — the order of the TV and tablet. Its head is a group's without what belongs to a provider: no `reset` (nothing to refresh) and no ⋮; `pulse` is Ping all. Favourites has an Auto like a provider's, over its servers, and the table chooses a group's Auto by the Automatic chip, so the head carries the chip after `pulse` (`selected` while the tunnel follows it); the ⋮'s slot stays empty, so `pulse` and the chip stand in the providers' columns. Its lines are the starred servers of every group, by ping; 8 after the name the provider in body-s `muted-fg`, which gives way to the name first; the same server also stands in its own group with the star filled. A star removed here leaves the line in place with the outline until Home is left or the group folded: the lines under the pointer do not jump, the same star restores it. Empty — the head alone: «Favourites» and «No favourites» in the count's place, no chevron, no `pulse` and no chip; the group is not hidden, its place after Auto stays. **Group order (B-0395; Auto, then Favourites, stand above):** the order the groups were added — a subscription added later stands lower;
   My own servers goes to the very top when the user adds a server to it. A pick moves nothing: not a
   server picked, not the Automatic chip, not a connection changes a group's place — the table does not jump
   under the pointer. Only the provider choice in Standard (K10) is ordered by last use, not the table
@@ -396,7 +437,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   `border` line over the rest; `reset` — refresh the subscription now, only on a subscription's group (My own servers has none), the
   loader in the icon's place while the request runs; `pulse` — measure the group's pings (every group has
   one, one's own servers too: advanced has no other place to measure); both F1 ghost icon-btns 28, tooltips
-  «Update» and «Check ping»; the chip; ⋮ with the provider's options
+  «Update» and «Check ping»; while a group's ping runs its `pulse` is F1's stop, the ring gauge of the group's share measured, tip «Stop ping, 1,800 of 4,241»,
+  and a click ends the run; the lines not measured yet keep the loader at the ping column's edge until their own result lands, the order holds (K8 «Ping all runs», #725); the chip; ⋮ with the provider's options
   (for My own servers, the options of one's own configs); gap 12. A collapsed group is
   only its head; groups are 8 apart. In use — the group the connection runs through: told by its
   selected Automatic chip alone; the group itself takes no fill, ring or panel, and stands in its own place. **Automatic chip:** 24, radius
@@ -496,7 +538,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 ### The bar and the page
 
 - **Reduce motion and what moves.** Under Reduce motion nothing moves in the button (LM11); outside it the glyph morphs (above); only the logo in the header changes — still. On the page only these move: scrolling under a finger, the pill's move between tabs (F17) and
-  F1's loaders in Update, Ping all and a row's ping — they stay smooth in the mode, as K40 decided. The dots of «Collecting information» stand in the mode (K9).
+  F1's loaders in Update and in a row's ping (Ping all's own button is the ring gauge while it runs, K8, whose arc turns and, in the mode, stands from the top and grows in steps) — they stay smooth in the mode, as K40 decided. The dots of «Collecting information» stand in the mode (K9).
 - **Bottom bar.** The F5 pill and Play 12 apart, centred together, in the phone's 120 container. Play stands on every tab: the row does not rearrange between Home, Info and Settings (only the active item's width changes, as without Play), and the person can connect from Settings after changing a setting (LM10).
   Rejected: Play on Home only (the pill would jump by half a button between tabs, or a hole would gape where the button was).
 - **Narrow screen.** It begins where the pill, the 12 and the button do not fit between the 16 sides. The app measures the pill: the language and the font scale set its width. In English at 100 % the row needs 310, in Turkish («Ana sayfa») 336, in Russian 328: on a 360 phone the button floats only at a large font scale; at 320 in the longer languages; at the largest screen size of a 360 phone (≈ 300) always (LM9, LM25).
@@ -514,7 +556,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
   the provider on the page and closes the sheet. The name in the head is up to two lines, in the sheet the full width: never cut at any width or length. The order in the sheet is the TV's: Auto, Favourites, the providers by last use. The price is two touches instead of one; providers are changed seldom (the person).
   Rejected: K10's rows with a chevron (the chevron says «the servers open here», and here they open on the page) and with ⋮ (it repeats the head's ⋮).
 - **Head.** The name (up to two lines), Update, Ping all and ⋮ as 32 icon-buttons 16 apart, like the phone header's actions (K33's `TvPaneHead` draws them so at the phone density): two labelled buttons and ⋮ would leave the name under 60 at 358. Facts, on one line under the name and the buttons (K33's `TvPaneHead`): the traffic and the expiry; «Updated at» would be cut at 358 — the loader in
-  the button says an update runs; under 340 the expiry goes too. Under the head, 12 below, the search inside the provider.
+  the button says an update runs (a ping runs as the stop's ring gauge, K8); under 340 the expiry goes too. Under the head, 12 below, the search inside the provider.
 - **Auto** of the provider is under the search, as on the TV and the tablet; one line, no strategy caption (K39).
 - **Countries strip.** The countries column (200 on the tablet) would leave the servers 142 at 358 — a server's name would get about 10 characters. So the column is turned into a tab strip above the servers (`CountryStrip`): the flag and the country in body, 32, 8 apart; the current country `surface3` and `fg`, the others `surface` and
   `strong-muted` — the language of the TV's name strip. A tap scrolls the list to the country, scrolling moves the mark. The only departure from K33's parts.

@@ -11,11 +11,12 @@ Each card is `UIKIT.cards.F<n>` in a file of its own in `design/ui-kit/`; F1–F
 `grid.jsx` draws. `docs/map/design-index.md`, «UI-kit cards», gives each card's file and line and the
 generator in `tool/design/cards/` that writes F6 and F12–F20.
 
-### F1 — Buttons (7 types × 6 states, «copied», compact, the desktop's sizes; icon-btn ghost and tonal)
+### F1 — Buttons (7 types × 6 states, «copied», compact, the desktop's sizes; icon-btn ghost and tonal; the stop face with its arc's moments)
 
 Replicas: `BtnPrimary`, `BtnDanger` (each `{ label, icon, state, block, size }`, size `regular` or
-`compact`), `BtnSecondary({ label, icon, state, block, size, copied })`,
-`BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied, tonal, dense, glyph })`
+`compact`), `BtnSecondary({ label, icon, state, block, size, copied, stop, run })`,
+`BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied, stop, run, tonal, dense, glyph })`
+(`stop`: the gauge in the icon's place, `run` `{ measured, total }`, default `PING_RUN` 1,800 of 4,241; `PingGauge`, `stopPingName`)
 (`glyph`, default 16, is the icon's size: 12 for the toast's × and the Edit mode's ×),
 `IconBtnToggle({ on, glyph, state, lit, dense })` (`glyph` `star`: `star_outline` off, `star` on),
 `BtnLink({ label, icon, external, code, state })`, `Loader`. `copied` draws the calm look with `check` in
@@ -87,6 +88,18 @@ and 24.
   bars 4 wide, gap 4, in a 14 box — `accent-yellow` 5, `accent-pink` 14, `accent-blue` 10,
   `accent-green` 7. Square icon-btn and secondary-icon use 3 bars (pink / blue / green): four run into
   the edges. A loading link shows «—». «Check ping» on one server puts the 3-bar loader in the ping slot of its row (K11, K12) until the number comes. Primary loading keeps aberration 1.
+- **stop** (a proposal, #725; approved 2026-12-15 for the frames): a run the button started is going and a press stops it — Ping all on every shell
+  (`PingGauge`, `stop` and `run` on `BtnSecondary`, `IconBtn`; `gl-turn` in `tokens.css`). In the icon's 16 slot stands the gauge: a ring 16 across,
+  stroke 2, its track in `border`, with the stop square 6 inside, both in the button's text colour — so it follows hover, pressed and focus as the
+  icon does and carries no hue. The arc is the share of the run done, links measured of the run's total, from the top, clockwise; it eases forward
+  300 ms as results land and turns a lap in 2 s, so the waits between the dead servers' timeout waves never read as stuck; before the first result a
+  short arc of 8 % stands so the turn shows. Reduce motion: the arc stands from the top, grows in steps and does not turn. A labelled button reads
+  «Stop» and holds the width of the wider of its two faces, so its neighbours do not move. The tooltip and the accessibility name carry the count,
+  «Stop ping, 1,800 of 4,241» (the locale's digit grouping; no live region). The button keeps every state of its resting self, since unlike loading
+  it takes a press; it is never loading, disabled or copied. A run that cannot be stopped (Update) keeps loading. Faces swap in the 200 ms state
+  change. Chosen on the live page `design/explorations/725-ping-stop.html` over a flowing four-colour border (the loudest thing on screen for a
+  minute and more) and a filling plate (it reads as the pressed state); round 1's still stop square 12 said neither that the run goes nor how far.
+  The whole behaviour — what the arc counts, the rows, the TV — is K8 «Ping all runs» (`areas/servers.md`).
 - **loading in Reduce motion** (K40, B-0579): the loader is the same, smooth; the mode moves less, it does not move in steps.
   The stepped loader (q31) was replaced on 2026-11-30. Where the loader is gone altogether, the Home's connect button: K40
   (`areas/shell.md`).
@@ -163,7 +176,7 @@ state but warning).
     field takes its own line and the buttons and selects go under it rather than squeeze it.
   - Beside a field in a row, at most one icon-btn 32. The rest go on the next line or into the screen's
     header. The one exception is the advanced servers table's toolbar, which carries two icon-btns 28 after
-    its search (K5 — «Update all», «Ping all»).
+    its search (K5 — «Update all», «Ping all»; while the ping runs its icon-btn is F1's stop).
   - A phone list of field rows (K26's check addresses, K19's DNS records) has no delete control on its
     rows: each row is its field alone, at the whole column (334 in a card or tall row, 358 in a sheet
     section), with its message line. The list's header carries the F1 secondary compact «Edit» (a draft
@@ -410,7 +423,10 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   the desktop and the TV 2s more for every line after the first, while the phone keeps 3s and 5s
   whatever its lines. The timer bar runs over that time. A copy shows no toast — F1
   «copied». On the phone it stands above every sheet and dialog, 16 under the status bar, 16 from each
-  edge: 358 wide (`MOBILE_TOAST_BOX`, `MOBILE_TOAST_WIDTH`; DM5).
+  edge: 358 wide (`MOBILE_TOAST_BOX`, `MOBILE_TOAST_WIDTH`; DM5). The time counts only while the window is in front: a toast raised while the window is behind
+  another one, minimised or in the tray waits, its timer still, until the person comes back (q175, 2026-12-10). Desktop: no toast lies on the window's header — it stands
+  16 under it, centred, hugging its text (`DESKTOP_TOAST_BOX`), even where that covers a screen's tabs; a click on the toast is the toast's and a click beside its card is not:
+  what it covers comes back with its × or its time (B-0717, 2026-12-14).
 - **Phone toast stack:** up to three. The newest stands in front at its own height; the two older ones
   behind it are cut to the front one's height, with their content hidden, and peek 8 and 16 under its
   bottom edge at scale .95 and .9. The stack hangs from the front toast's bottom edge, whatever its
@@ -478,12 +494,17 @@ Containers.
 
 ### F13 — Dialog
 
-Replica: `Dialog({ icon, title, body, scope, cancel, verb, tone, desktop, focus })`, `tone` `destructive`
+Replica: `Dialog({ icon, title, body, scope, cancel, verb, tone, desktop, focus, head })`, `tone` `destructive`
 (default) or `neutral`; `focus` `cancel` or `verb` rings the button a D-pad holds (the TV's Back from Home, K32). Destructive — an irreversible action or the loss of done work: the icon
 `accent-pink` on `accent-bg-pink`, the verb the danger button. Neutral — a confirmation of a step that
 destroys nothing but has a consequence to accept first (switching the app's disguise closes the app;
 Cross-platform NM35): the icon with no hue, `fg` on `surface2`, the verb an F1 primary. The rest is the
-same. Anatomy and constraints in Containers.
+same. `head` stands over the icon: the step indicator of a confirmation that takes two steps (F13 «steps», approved 2026-12-10, B-0701, K15 NS25 and NS28) — the first
+run's (K44), one 4-high bar per step, gap 8, sharing the width, the steps reached in `accent-green`, the rest `surface3`. The second step replaces the first in the same card,
+never a dialog over a dialog: the bars fill, the title, body and buttons change, the card stays centred. A keep (a change that undoes itself unless kept, as Windows asks after
+a display change): the title asks to keep it, the body counts the seconds down in words, the number in `fg` with tabular figures, once a second with no motion (so Reduce motion
+draws it as it is); Cancel's place holds the undo («Turn off»), the verb is «Keep»; Esc and the focus's Enter undo, and the time running out undoes too. Anatomy and
+constraints in Containers.
 
 ### F14 — Containers: motion → Motion
 

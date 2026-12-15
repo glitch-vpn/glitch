@@ -19,7 +19,7 @@ In order of authority:
    `geometry-platforms.jsx`), S3 one screen in four themes (`themes.jsx`); each F card is drawn by its file in
    `design/ui-kit/` (listed under «Components F1–F20»).
 2. `design/cross-platform/system/F*.jsx` — replicas of the UI-kit components the app frames use (F1
-   buttons, link and loader, F2 fields with `breakAtTokens` and the config editor, F3 toggler, checkbox and
+   buttons (with the stop face), link and loader, F2 fields with `breakAtTokens` and the config editor, F3 toggler, checkbox and
    radio, F4 connect-btn (with its focus ring), F5 bottom navigation (`size`, `focus`, `labelFollowsFocus`), select-server-btn and the content warning, F6 sheet, F8
    toast, F12 drawer (`touch`), F13 dialog (`focus`), F18 menu, F19 settings group, F20 camera view with `QrScanner` and `QrScanSheet`, and the K8 ping).
    Where a replica and its card disagree, the card wins.
@@ -172,8 +172,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   proxies without TLS (socks, http) `strong-muted`. A proxy over https:// reads «https», not «http»: it is
   a proxy over TLS, takes the TLS colour and has no mark; a proxy over http:// reads «http».
 - **Unencrypted server** (K8) — a socks:// or http:// proxy sends its login and every destination in the
-  clear. Such a server is marked wherever its protocol is shown: the K11 list row (and the servers left
-  out under Auto in K10, K12), the K12 table row, the connection details (K5, K22), the server row in F19
+  clear. Such a server is marked wherever its protocol is shown: the K11 list row, the K12 table row, the connection details (K5, K22), the server row in F19
   (the link confirmation, «Share» K29). https:// is not marked. The mark is a slot of its own 8 after the
   protocol line, with no separator: `warning` 12 in `accent-yellow` and 4 after it the word in body-s in
   `warning-fg` — the colours of every insecure-transport warning (the http link of F2, the http
@@ -392,7 +391,7 @@ This file is the core. Each area below is its own file in `areas/`; read the cor
 | `areas/servers.md` | Choosing a server or a provider, the servers table, favourites, ping, Share your own server; Home with Play (K42, flow L: the Play/Stop button, the bottom bar, the server list on the page) |
 | `areas/info-inspector.md` | Connection info, Logs, the Routing Inspector, sharing logs and connections |
 | `areas/diagnostics.md` | Diagnostics, the support report, Settings › About › Support |
-| `areas/settings.md` | Any Settings screen, a routing group, a rule, DNS, split tunnelling, the engine, About |
+| `areas/settings.md` | Any Settings screen, a routing group, a rule, DNS, split tunnelling, the engine, About; the kill switch, first run (K44), permission screens (K45), Start automatically (K51), the window and tray (K49), the app's own traffic (K50) |
 | `areas/notifications.md` | A provider's announcement, the bell, the notification centre |
 | `areas/hotspot.md` | The Wi-Fi hotspot screen |
 | `areas/tv.md` | Anything on the TV: focus, D-pad, the shelf, the typing overlay, the TV link, TV settings |

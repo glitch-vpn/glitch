@@ -68,3 +68,6 @@ Step rules:
    the K29 code, 240, centred, carrying `WIFI:T:WPA;S:<name>;P:<password>;;` — a phone's camera joins the network by
    it; 24 under it one F19 block — Network name (body) and Password whole (code 14/20, typed with a remote), each with
    copy; the button itself confirms the copy, no toast. HS7 — the password just copied.
+9. **Under the kill switch** (K37 and K15, the person's q179, 2026-12-10; approved 2026-12-10, B-0701; HS8). While the kill switch is on the guests too go out only through the VPN, so
+   «Block connections without VPN» is held on and disabled, its reason «Kill switch is on» as the row's line, as the hotspot's switch in Connection writes its own; with the VPN off the
+   state reads «Running without internet». The kill switch off gives the switch back as it was.
