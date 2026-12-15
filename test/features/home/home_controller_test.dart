@@ -373,6 +373,7 @@ void main() {
     'a ping run the core refuses ends quietly and keeps the badges',
     () async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      await pumpEventQueue();
       final providerId =
           (await container.read(configRepositoryProvider).loadProviders())
               .single
@@ -505,6 +506,8 @@ void main() {
     })
   >
   heldGroup() async {
+    vpn.holdPingRun = false;
+    vpn.endPingRun();
     final batches = <List<int>>[];
     final other = makeContainer(
       db,
@@ -602,6 +605,50 @@ void main() {
 
       vpn.endPingRun();
       await measuring;
+    },
+  );
+
+  test(
+    'a second ping of the group stops the run and keeps what arrived',
+    () async {
+      final held = await heldGroup();
+      held.home.groupPingSaveWindow = const Duration(seconds: 30);
+      final key = ProviderGroupKey(held.servers.first.providerId);
+      final measuring = held.home.measureGroupPings(key);
+      await pumpEventQueue();
+
+      vpn.emitPing(index: 0, alive: true, delayMs: 9);
+      await pumpEventQueue();
+
+      await held.home.measureGroupPings(key);
+      await measuring;
+
+      expect(held.other.read(homeControllerProvider).pinging, isEmpty);
+      expect(held.batches, [
+        [held.servers[0].id],
+      ]);
+
+      vpn.emitPing(index: 1, alive: true, delayMs: 40);
+      await pumpEventQueue();
+      expect(held.batches, [
+        [held.servers[0].id],
+      ]);
+      final stored =
+          (await held.other.read(configRepositoryProvider).loadProviders())
+              .single
+              .servers;
+      expect(
+        stored
+            .firstWhere((server) => server.id == held.servers[0].id)
+            .lastPingMs,
+        9,
+      );
+      expect(
+        stored
+            .firstWhere((server) => server.id == held.servers[1].id)
+            .lastPingMs,
+        isNull,
+      );
     },
   );
 
@@ -2512,8 +2559,8 @@ void main() {
       },
     );
 
-    test('pings the providers one after another and does not start a '
-        'second run over the first', () async {
+    test('pings the providers one after another, and a second call stops '
+        'before the rest', () async {
       final pings = FakeVpnService();
       final other = makeContainer(
         db,
@@ -2548,7 +2595,7 @@ void main() {
       pings.pingGate!.complete();
       await run;
 
-      expect(pings.pingedLinks, hasLength(2));
+      expect(pings.pingedLinks, hasLength(1));
       expect(other.read(homeControllerProvider).pingingEveryProvider, isFalse);
     });
   });
