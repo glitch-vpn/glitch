@@ -48,15 +48,13 @@ class ProtocolLine extends StatelessWidget {
     this.muted = false,
     this.style,
     super.key,
-  }) : leading = null,
-       alignEnd = false;
+  }) : leading = null;
 
   const ProtocolLine.withLeading({
     required this.protocol,
     required Widget this.leading,
     this.rawLink,
     this.transport,
-    this.alignEnd = false,
     super.key,
   }) : compact = false,
        muted = false,
@@ -69,9 +67,6 @@ class ProtocolLine extends StatelessWidget {
 
   /// A name on the same line, which yields its width to the protocol.
   final Widget? leading;
-
-  /// Pushes the protocol to the end of the line when it has a leading name.
-  final bool alignEnd;
 
   /// The protocol word in `muted-fg` instead of its colour: a session's last
   /// known values while the link is lost (K5).
@@ -135,10 +130,9 @@ class ProtocolLine extends StatelessWidget {
     return LayoutBuilder(
       builder:
           (context, constraints) => Row(
-            mainAxisSize: alignEnd ? MainAxisSize.max : MainAxisSize.min,
             spacing: gap,
             children: [
-              if (alignEnd) Expanded(child: name) else Flexible(child: name),
+              Flexible(child: name),
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: (constraints.maxWidth - gap).clamp(
