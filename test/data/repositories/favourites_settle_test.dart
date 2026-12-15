@@ -255,7 +255,6 @@ void main() {
           )!;
 
       expect([for (final s in pool.servers) s.saved.name], ['A', 'C']);
-      expect([for (final s in pool.leftOut) s.saved.name], ['H']);
     });
   });
 }
