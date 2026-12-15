@@ -92,6 +92,7 @@ Future<void> _still(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pump(const Duration(milliseconds: 100));
+  await finishPendingPaints(tester);
 }
 
 Future<void> _picture(
