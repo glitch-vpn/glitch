@@ -8,6 +8,58 @@
 #include <filesystem>
 #include <iostream>
 
+namespace {
+
+constexpr wchar_t kExtendedPathPrefix[] = L"\\\\?\\";
+constexpr wchar_t kExtendedUncPrefix[] = L"\\\\?\\UNC\\";
+
+std::wstring WithoutExtendedPrefix(const std::wstring& path) {
+  if (path.find(kExtendedUncPrefix) == 0) {
+    return L"\\\\" + path.substr(ARRAYSIZE(kExtendedUncPrefix) - 1);
+  }
+  if (path.find(kExtendedPathPrefix) == 0) {
+    return path.substr(ARRAYSIZE(kExtendedPathPrefix) - 1);
+  }
+  return path;
+}
+
+std::wstring ResolveFilePath(const std::wstring& path) {
+  const HANDLE file = CreateFileW(
+      ExtendedLengthPath(path).c_str(), FILE_READ_ATTRIBUTES,
+      FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+      OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (file == INVALID_HANDLE_VALUE) return WithoutExtendedPrefix(path);
+
+  const DWORD required = GetFinalPathNameByHandleW(
+      file, nullptr, 0, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+  std::wstring final_path(required, L'\0');
+  const DWORD length =
+      required == 0 ? 0
+                    : GetFinalPathNameByHandleW(
+                          file, final_path.data(), required,
+                          FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+  CloseHandle(file);
+  if (length == 0 || length >= required) return WithoutExtendedPrefix(path);
+  final_path.resize(length);
+  return WithoutExtendedPrefix(final_path);
+}
+
+std::wstring ResolveExecutablePath() {
+  std::wstring path(MAX_PATH, L'\0');
+  for (;;) {
+    const DWORD length = GetModuleFileNameW(
+        nullptr, path.data(), static_cast<DWORD>(path.size()));
+    if (length == 0) return {};
+    if (length < path.size()) {
+      path.resize(length);
+      return ResolveFilePath(path);
+    }
+    path.resize(path.size() * 2);
+  }
+}
+
+}  // namespace
+
 void CreateAndAttachConsole() {
   if (::AllocConsole()) {
     FILE *unused;
@@ -23,9 +75,14 @@ void CreateAndAttachConsole() {
 }
 
 std::wstring ExecutablePath() {
-  wchar_t path[MAX_PATH];
-  const DWORD length = GetModuleFileNameW(nullptr, path, MAX_PATH);
-  return length > 0 && length < MAX_PATH ? std::wstring(path, length) : L"";
+  static const auto path = ResolveExecutablePath();
+  return path;
+}
+
+std::wstring ExtendedLengthPath(const std::wstring& path) {
+  if (path.size() < MAX_PATH || path.find(kExtendedPathPrefix) == 0) return path;
+  if (path.find(L"\\\\") == 0) return kExtendedUncPrefix + path.substr(2);
+  return kExtendedPathPrefix + path;
 }
 
 const std::wstring& PortableDataDirectory() {
@@ -34,8 +91,10 @@ const std::wstring& PortableDataDirectory() {
     if (executable.empty()) return {};
     const auto folder = std::filesystem::path(executable).parent_path();
     std::error_code error;
-    // Dart reads the same marker and folder in lib/data/app_folders.dart.
-    if (!std::filesystem::is_regular_file(folder / L"portable", error)) {
+    // Same names as lib/data/app_folders.dart, .github/workflows/release.yml,
+    // and installer/inno/glitch_vpn.iss.
+    const auto marker = ExtendedLengthPath((folder / L"portable").wstring());
+    if (!std::filesystem::is_regular_file(marker, error)) {
       return {};
     }
     return (folder / L"userdata").wstring();
@@ -44,10 +103,12 @@ const std::wstring& PortableDataDirectory() {
 }
 
 std::wstring ShortExecutablePath(const std::wstring& executable) {
-  wchar_t path[MAX_PATH];
-  const DWORD length = GetShortPathNameW(executable.c_str(), path, MAX_PATH);
-  return length > 0 && length < MAX_PATH ? std::wstring(path, length)
-                                        : std::wstring{};
+  wchar_t path[MAX_PATH + ARRAYSIZE(kExtendedUncPrefix)];
+  const DWORD length = GetShortPathNameW(
+      ExtendedLengthPath(executable).c_str(), path, ARRAYSIZE(path));
+  return length > 0 && length < ARRAYSIZE(path)
+             ? WithoutExtendedPrefix(std::wstring(path, length))
+             : std::wstring{};
 }
 
 bool SameExecutablePath(const std::wstring& first, const std::wstring& second) {
@@ -56,7 +117,9 @@ bool SameExecutablePath(const std::wstring& first, const std::wstring& second) {
     return CompareStringOrdinal(left.c_str(), -1, right.c_str(), -1, TRUE) ==
            CSTR_EQUAL;
   };
-  if (matches(first, second)) return true;
+  if (matches(first, second) || matches(ResolveFilePath(first), second)) {
+    return true;
+  }
   const auto first_short_path = ShortExecutablePath(first);
   const auto second_short_path = ShortExecutablePath(second);
   return !first_short_path.empty() && !second_short_path.empty() &&
