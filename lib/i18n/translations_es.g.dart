@@ -438,6 +438,8 @@ class _Translations$serverSelection$es extends Translations$serverSelection$en {
 		other: '${n} servidores',
 	);
 	@override String get pingAll => 'Medir ping de todos';
+	@override String get stop => 'Detener';
+	@override String get stopPing => 'Detener ping';
 	@override String get updateAll => 'Actualizar todo';
 	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'No se pudo actualizar ${n} suscripción',
@@ -2798,6 +2800,8 @@ extension on TranslationsEs {
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} de ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servidor', other: '${n} servidores', ), 
 			'serverSelection.pingAll' => 'Medir ping de todos',
+			'serverSelection.stop' => 'Detener',
+			'serverSelection.stopPing' => 'Detener ping',
 			'serverSelection.updateAll' => 'Actualizar todo',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'No se pudo actualizar ${n} suscripción', other: 'No se pudieron actualizar ${n} suscripciones', ), 
 			'serverSelection.summary.limitReached' => 'Límite (alcanzado)',
@@ -3076,10 +3080,10 @@ extension on TranslationsEs {
 			'settings.comingSoon' => 'Aún no disponible',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Conexión',
-			'settings.tab.about' => 'Acerca de',
-			'settings.aboutSection' => 'Acerca de',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.about' => 'Acerca de',
+			'settings.aboutSection' => 'Acerca de',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'No está en esta compilación',

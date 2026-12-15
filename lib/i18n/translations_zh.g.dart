@@ -434,6 +434,8 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 		other: '${n} 个服务器',
 	);
 	@override String get pingAll => '全部测试延迟';
+	@override String get stop => '停止';
+	@override String get stopPing => '停止测试延迟';
 	@override String get updateAll => '全部更新';
 	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${n} 个订阅更新失败',
@@ -2776,6 +2778,8 @@ extension on TranslationsZh {
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个服务器', ), 
 			'serverSelection.pingAll' => '全部测试延迟',
+			'serverSelection.stop' => '停止',
+			'serverSelection.stopPing' => '停止测试延迟',
 			'serverSelection.updateAll' => '全部更新',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个订阅更新失败', ), 
 			'serverSelection.summary.limitReached' => '限额（已用尽）',
@@ -3054,10 +3058,10 @@ extension on TranslationsZh {
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
-			'settings.tab.about' => '关于',
-			'settings.aboutSection' => '关于',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.about' => '关于',
+			'settings.aboutSection' => '关于',
 			'settings.engine.title' => '引擎',
 			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',

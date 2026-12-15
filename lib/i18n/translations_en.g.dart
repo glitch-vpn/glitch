@@ -773,6 +773,12 @@ class Translations$serverSelection$en {
 	/// en: 'Ping all'
 	String get pingAll => 'Ping all';
 
+	/// en: 'Stop'
+	String get stop => 'Stop';
+
+	/// en: 'Stop ping'
+	String get stopPing => 'Stop ping';
+
 	/// en: 'Update all'
 	String get updateAll => 'Update all';
 
@@ -4553,6 +4559,8 @@ extension on Translations {
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} of ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server', other: '${n} servers', ), 
 			'serverSelection.pingAll' => 'Ping all',
+			'serverSelection.stop' => 'Stop',
+			'serverSelection.stopPing' => 'Stop ping',
 			'serverSelection.updateAll' => 'Update all',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} subscription couldn\'t be updated', other: '${n} subscriptions couldn\'t be updated', ), 
 			'serverSelection.summary.limitReached' => 'Limit (reached)',
@@ -4831,10 +4839,10 @@ extension on Translations {
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
-			'settings.tab.about' => 'About',
-			'settings.aboutSection' => 'About',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.about' => 'About',
+			'settings.aboutSection' => 'About',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',

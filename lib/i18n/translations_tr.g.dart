@@ -434,6 +434,8 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 		other: '${n} sunucu',
 	);
 	@override String get pingAll => 'Tüm ping\'leri ölç';
+	@override String get stop => 'Durdur';
+	@override String get stopPing => 'Ping ölçümünü durdur';
 	@override String get updateAll => 'Tümünü güncelle';
 	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} abonelik güncellenemedi',
@@ -2777,6 +2779,8 @@ extension on TranslationsTr {
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu', ), 
 			'serverSelection.pingAll' => 'Tüm ping\'leri ölç',
+			'serverSelection.stop' => 'Durdur',
+			'serverSelection.stopPing' => 'Ping ölçümünü durdur',
 			'serverSelection.updateAll' => 'Tümünü güncelle',
 			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} abonelik güncellenemedi', ), 
 			'serverSelection.summary.limitReached' => 'Sınır (doldu)',
@@ -3055,10 +3059,10 @@ extension on TranslationsTr {
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
-			'settings.tab.about' => 'Hakkında',
-			'settings.aboutSection' => 'Hakkında',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.about' => 'Hakkında',
+			'settings.aboutSection' => 'Hakkında',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
