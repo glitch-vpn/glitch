@@ -87,7 +87,6 @@ final class ConnectPool {
     required this.xrayBalancerStrategy,
     required this.mihomoBalancerStrategy,
     required this.fingerprint,
-    this.leftOut = const [],
   });
 
   /// The providers [servers] came from, in the order their links sit.
@@ -99,10 +98,6 @@ final class ConnectPool {
   /// runs the strategy of its own.
   final String? xrayBalancerStrategy;
   final String? mihomoBalancerStrategy;
-
-  /// Links the pool's engine cannot carry, which the connect does not hand the
-  /// core and so take no position.
-  final List<PooledServer> leftOut;
 
   List<int> get serverIds => [for (final pooled in servers) pooled.saved.id];
 
@@ -192,8 +187,6 @@ ConnectPool autoPoolOf(ConnectPool pool) {
     servers: servers,
     xrayBalancerStrategy: pool.xrayBalancerStrategy,
     mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
-    // Missing the cap is not left out: that list is what the engine cannot carry.
-    leftOut: pool.leftOut,
     fingerprint: fingerprints.length == 1 ? fingerprints.single : null,
   );
 }
@@ -377,7 +370,6 @@ ConnectPool? narrowToEngine(
     xrayBalancerStrategy: pool.xrayBalancerStrategy,
     mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
     fingerprint: pool.fingerprint,
-    leftOut: leftOut,
   );
 }
 

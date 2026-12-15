@@ -993,7 +993,6 @@ void main() {
           )!;
 
       expect(pool.serverIds, [1, 2, 3]);
-      expect(pool.leftOut, isEmpty);
     });
 
     test('leaves out what the only linked engine cannot carry', () {
@@ -1006,7 +1005,6 @@ void main() {
           )!;
 
       expect(pool.serverIds, [1, 2]);
-      expect(pool.leftOut.map((pooled) => pooled.saved.id), [3]);
       expect(pool.providers.map((provider) => provider.id), [1, 2]);
     });
 
@@ -1044,7 +1042,6 @@ void main() {
               verdicts: LinkVerdicts.empty,
             )!;
         expect(pool.serverIds, [1, 2, 3], reason: mode.name);
-        expect(pool.leftOut, isEmpty, reason: mode.name);
       }
     });
 
@@ -1076,7 +1073,6 @@ void main() {
               verdicts: refusedVerdicts,
             )!;
         expect(narrowed.serverIds, [plain.id]);
-        expect(narrowed.leftOut.map((server) => server.saved.id), [refused.id]);
       }
     });
 
@@ -1116,7 +1112,6 @@ void main() {
           )!;
 
       expect(pool.serverIds, [1, 2]);
-      expect(pool.leftOut.map((pooled) => pooled.saved.id), [3]);
     });
 
     test('drops a provider whose every link is left out', () {
@@ -1348,23 +1343,9 @@ void main() {
         for (var id = 1; id <= 30; id++) id,
         for (var id = 36; id <= 55; id++) id,
       ]);
-      expect(handed.leftOut.map((pooled) => pooled.saved.id), [
-        31,
-        32,
-        33,
-        34,
-        35,
-      ]);
       expect(handed.providers.map((provider) => provider.id), [1, 2]);
       expect(handed.fingerprint, isNull);
       expect(session.serverIds, handed.serverIds);
-      expect(session.leftOut.map((pooled) => pooled.saved.id), [
-        31,
-        32,
-        33,
-        34,
-        35,
-      ]);
     });
 
     test('drops a provider none of whose servers made the 50', () {
