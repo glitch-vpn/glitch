@@ -13,6 +13,9 @@ import 'package:glitch/features/diagnostics/application/report_files.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
+Future<Directory> _unusedCacheDirectory() =>
+    throw StateError('Unexpected share');
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = documentsChannel;
@@ -37,6 +40,7 @@ void main() {
 
     final written = await const SystemReportFiles(
       savesThroughSystemDocuments: true,
+      cacheDirectory: _unusedCacheDirectory,
     ).save('report.json', bytes);
 
     expect(written, isTrue);
@@ -52,6 +56,7 @@ void main() {
 
     final written = await const SystemReportFiles(
       savesThroughSystemDocuments: true,
+      cacheDirectory: _unusedCacheDirectory,
     ).save('report.json', bytes);
 
     expect(written, isFalse);
@@ -63,6 +68,7 @@ void main() {
     expect(
       const SystemReportFiles(
         savesThroughSystemDocuments: true,
+        cacheDirectory: _unusedCacheDirectory,
       ).save('report.json', bytes),
       throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'BUSY')),
     );
@@ -74,6 +80,7 @@ void main() {
     expect(
       const SystemReportFiles(
         savesThroughSystemDocuments: true,
+        cacheDirectory: _unusedCacheDirectory,
       ).save('report.json', bytes),
       throwsA(
         isA<PlatformException>().having((e) => e.code, 'code', 'NO_PICKER'),

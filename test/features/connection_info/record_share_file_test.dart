@@ -28,6 +28,9 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
 import '../../support/pump_screen.dart';
 
+Future<Directory> _unusedCacheDirectory() =>
+    throw StateError('Unexpected share');
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -133,6 +136,7 @@ void main() {
     captureClipboard((text) {});
     var left = false;
     await RecordShareTarget(
+      cacheDirectory: _unusedCacheDirectory,
       offUiThread: <T>(computation) async {
         left = true;
         return await computation();
@@ -147,6 +151,7 @@ void main() {
     captureClipboard((text) => copied.add(text!));
     var left = false;
     await RecordShareTarget(
+      cacheDirectory: _unusedCacheDirectory,
       offUiThread: <T>(computation) async {
         left = true;
         return await computation();
@@ -162,7 +167,7 @@ void main() {
     final copied = <String>[];
     captureClipboard((text) => copied.add(text!));
 
-    await RecordShareTarget().copy(lines);
+    await RecordShareTarget(cacheDirectory: _unusedCacheDirectory).copy(lines);
 
     _expectMaximalSuffix(copied.single, lines);
   });

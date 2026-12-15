@@ -6,7 +6,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// A log or a route list handed to the share sheet.
@@ -41,7 +40,7 @@ Future<Directory> _shareDirectory(
 /// left for the next run.
 Future<void> clearCachedShareFolder({
   required String folderName,
-  CacheDirectory cacheDirectory = getApplicationCacheDirectory,
+  required CacheDirectory cacheDirectory,
 }) async {
   try {
     final folder = await _shareDirectory(cacheDirectory, folderName);
@@ -53,9 +52,7 @@ Future<void> clearCachedShareFolder({
 
 /// Empties every folder a share writes. Launch calls this; a share itself
 /// clears only the folder it is about to write.
-Future<void> clearSharedCache({
-  CacheDirectory cacheDirectory = getApplicationCacheDirectory,
-}) async {
+Future<void> clearSharedCache({required CacheDirectory cacheDirectory}) async {
   for (final folderName in shareCacheFolders) {
     await clearCachedShareFolder(
       folderName: folderName,
@@ -72,7 +69,7 @@ Future<bool> shareCachedFile({
   required String name,
   required Uint8List bytes,
   required String mimeType,
-  CacheDirectory cacheDirectory = getApplicationCacheDirectory,
+  required CacheDirectory cacheDirectory,
   ShareSheet? shareSheet,
 }) async {
   await clearCachedShareFolder(

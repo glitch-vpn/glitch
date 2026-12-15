@@ -10,12 +10,12 @@ import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import '../core/time/clock.dart';
+import 'app_folders.dart';
 import 'db/app_database.dart';
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
@@ -60,7 +60,9 @@ part 'data_providers.g.dart';
 
 @Riverpod(keepAlive: true)
 AppDatabase appDatabase(Ref ref) {
-  final database = AppDatabase(openEncryptedDatabase());
+  final database = AppDatabase(
+    openEncryptedDatabase(folders: ref.watch(appFoldersProvider)),
+  );
   // Closing a database whose open failed replays the open error, and a retry
   // disposes exactly that database.
   ref.onDispose(() => database.close().catchError((_) {}));
@@ -363,7 +365,7 @@ GeoRepository geoRepository(Ref ref) =>
 
 @Riverpod(keepAlive: true)
 GeoBlobStore geoBlobStore(Ref ref) =>
-    GeoBlobStore(getApplicationCacheDirectory);
+    GeoBlobStore(ref.watch(appFoldersProvider).cacheDirectory);
 
 @Riverpod(keepAlive: true)
 GeoFetcher geoFetcher(Ref ref) {
@@ -386,7 +388,7 @@ GeoPipeline geoPipeline(Ref ref) => GeoPipeline(
   blobStore: ref.watch(geoBlobStoreProvider),
   repository: ref.watch(geoRepositoryProvider),
   rules: ref.watch(ruleRepositoryProvider),
-  cacheDirectory: getApplicationCacheDirectory,
+  cacheDirectory: ref.watch(appFoldersProvider).cacheDirectory,
 );
 
 @Riverpod(keepAlive: true)

@@ -48,7 +48,7 @@ final class AppDatabaseProvider
   }
 }
 
-String _$appDatabaseHash() => r'2f9df25f57a8195ec083f15d0f691601b1cb0d91';
+String _$appDatabaseHash() => r'9c75254f07518c006b9fe367357388bd886b483b';
 
 @ProviderFor(vpnService)
 final vpnServiceProvider = VpnServiceProvider._();
@@ -1802,7 +1802,7 @@ final class GeoBlobStoreProvider
   }
 }
 
-String _$geoBlobStoreHash() => r'10c4c5e94bc0ad42499acaeff5a78d5baaa8e0d1';
+String _$geoBlobStoreHash() => r'a8371a0a2f40f6417adbb768e0e4ff1cbc121be9';
 
 @ProviderFor(geoFetcher)
 final geoFetcherProvider = GeoFetcherProvider._();
@@ -1884,7 +1884,7 @@ final class GeoPipelineProvider
   }
 }
 
-String _$geoPipelineHash() => r'e76d84390f5fb2197e70b27c445f3143f6cbc8ff';
+String _$geoPipelineHash() => r'abc2b18ad839939705dd3dfd42cb569bc6f71c63';
 
 @ProviderFor(geoGroupFetcher)
 final geoGroupFetcherProvider = GeoGroupFetcherProvider._();

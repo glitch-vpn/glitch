@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <windows.h>
 
+#include <filesystem>
 #include <iostream>
 
 void CreateAndAttachConsole() {
@@ -25,6 +26,21 @@ std::wstring ExecutablePath() {
   wchar_t path[MAX_PATH];
   const DWORD length = GetModuleFileNameW(nullptr, path, MAX_PATH);
   return length > 0 && length < MAX_PATH ? std::wstring(path, length) : L"";
+}
+
+const std::wstring& PortableDataDirectory() {
+  static const auto directory = []() -> std::wstring {
+    const auto executable = ExecutablePath();
+    if (executable.empty()) return {};
+    const auto folder = std::filesystem::path(executable).parent_path();
+    std::error_code error;
+    // Dart reads the same marker and folder in lib/data/app_folders.dart.
+    if (!std::filesystem::is_regular_file(folder / L"portable", error)) {
+      return {};
+    }
+    return (folder / L"userdata").wstring();
+  }();
+  return directory;
 }
 
 std::wstring ShortExecutablePath(const std::wstring& executable) {
