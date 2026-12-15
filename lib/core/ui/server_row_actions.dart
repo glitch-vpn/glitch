@@ -173,8 +173,8 @@ class PointerServerRowContent extends StatelessWidget {
   /// does where the line is at rest.
   final bool pinging;
 
-  /// A run over the server's provider is open and this server has no number
-  /// yet: the loader holds the ping's slot.
+  /// A run that includes this server is open and has not stored its result:
+  /// the loader holds the ping's slot until it does.
   final bool pendingPing;
 
   @override

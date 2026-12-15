@@ -364,6 +364,9 @@ class FakeVpnService extends VpnService {
   /// The next cancel completes with an error, as a plugin cancel can.
   bool pingCancelThrows = false;
 
+  /// A cancel of a held run that the core never confirms.
+  bool pingCancelHangs = false;
+
   StreamController<PingResult>? _heldPing;
 
   Stream<PingResult> _heldPingRun() {
@@ -389,6 +392,7 @@ class FakeVpnService extends VpnService {
           pingCancelCount++;
         }
         if (pingCancelThrows) throw StateError('cancel refused');
+        if (pingCancelHangs) await Completer<void>().future;
         await source?.cancel();
       },
     );

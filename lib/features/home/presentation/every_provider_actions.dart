@@ -13,8 +13,8 @@ import 'server_actions.dart';
 
 /// The pair of icon buttons over every provider, in K5's toolbar and in the
 /// provider choice's header: reset refreshes every subscription, pulse pings
-/// every server. The one that runs shows the loader in its place and blocks a
-/// second start.
+/// every server. The one that runs shows the loader in its place, and a press
+/// on it stops it.
 class EveryProviderActions extends ConsumerWidget {
   const EveryProviderActions({required this.spacing, super.key});
 
@@ -28,9 +28,7 @@ class EveryProviderActions extends ConsumerWidget {
       homeControllerProvider.select((home) => home.refreshing.isNotEmpty),
     );
     final pinging = ref.watch(
-      homeControllerProvider.select(
-        (home) => home.pingingEveryProvider || home.pinging.isNotEmpty,
-      ),
+      homeControllerProvider.select((home) => home.pingingEveryProvider),
     );
     final controller = ref.read(homeControllerProvider.notifier);
 
