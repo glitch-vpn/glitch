@@ -31,6 +31,10 @@ Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
   AppLocale locale = AppLocale.en,
   ThemeVariant variant = ThemeVariant.dark,
   List<Override> overrides = const [],
+
+  /// Held still, the same way [pumpScreen] holds it. A panel that draws a
+  /// turning gauge passes true so the picture does not depend on the lap.
+  bool reduceMotion = false,
 }) async {
   late WidgetRef captured;
   await pumpScreen(
@@ -54,6 +58,7 @@ Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
     locale: locale,
     variant: variant,
     overrides: overrides,
+    reduceMotion: reduceMotion,
   );
   return (context: tester.element(find.byKey(_hostBodyKey)), ref: captured);
 }
