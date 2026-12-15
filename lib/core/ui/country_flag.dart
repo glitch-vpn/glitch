@@ -23,7 +23,7 @@ class CountryFlag extends StatelessWidget {
     this.dimmed = false,
     super.key,
   }) : width = rowWidth,
-       height = 12,
+       height = rowHeight,
        glyphSize = rowGlyphSize;
 
   /// F5's select-server button draws it 24 by 16.
@@ -39,6 +39,7 @@ class CountryFlag extends StatelessWidget {
   static const cardHeight = 16.0;
 
   static const rowWidth = 16.0;
+  static const rowHeight = 12.0;
 
   /// The glyph of a server without a country, centred in the flag's slot.
   static const rowGlyphSize = 12.0;

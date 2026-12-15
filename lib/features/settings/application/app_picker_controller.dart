@@ -142,6 +142,12 @@ class AppPickerController extends _$AppPickerController {
 Future<String?> installedAppLabel(Ref ref, String package) =>
     ref.watch(installedAppsSourceProvider).label(package);
 
+/// Every installed app's label, one listing, kept so a rules list measures a
+/// row and draws it from the same name. Empty where the platform lists no apps.
+@riverpod
+Future<Map<String, String>> installedAppLabels(Ref ref) =>
+    ref.watch(installedAppsSourceProvider).labels();
+
 /// One app's artwork by its package, for an `app` rule's mark; null where the
 /// source has none, so the mark stays its plain disc. One call per package,
 /// cached by the provider family, rather than a listing of the device.

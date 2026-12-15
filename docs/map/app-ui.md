@@ -996,8 +996,11 @@ components and the containers, and this file does not repeat them.
   the phone and the tablet stack the groups and the selected group's rules in one scroll, and the desktop
   scrolls the groups column whole beside the rules. Those rules are a `GlitchLazySliver`. A rule's value keeps
   wrapping onto as many lines as it needs, so the sliver supplies `itemExtentAt` from `RuleRow.measureHeight`
-  (measured with `TextPainter` using the row's styles, column widths and left-out reason line, cached per width
-  and text scale) so a far jump lays out only the rows around where it lands. A rule is a stop
+  (measured with `TextPainter` using the row's styles, column widths and left-out reason line) so a far jump
+  lays out only the rows around where it lands. The list forces each row to that measured height, so a change
+  to `RuleRow` that `measureHeight` does not copy overflows the row; `rule_row_height_test` holds the two
+  together. Those extents stay while the rules, their labels, the width, the scales, whether the checkbox
+  shows, the reasons and the route names are unchanged. A rule is a stop
   whether or not the list has built it: the sliver scrolls an unbuilt row into view for Tab and Shift+Tab.
   What applies lists its planned rules in the same sliver, and a planned rule is not a stop.
 - A long list of servers is a `GlitchLazySliver` (`glitch_lazy_sliver.dart`): Home's choice and provider

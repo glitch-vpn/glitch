@@ -146,6 +146,24 @@ class InstalledAppsSource {
     }
   }
 
+  /// The label of every installed app, from the same listing the picker reads,
+  /// in one call. [list] asks for a page of launchable apps; a rule can name a
+  /// system package or one past that page, and a row's height is that name, so
+  /// this reads the whole listing with system packages included. Empty off
+  /// Android, or when the read fails.
+  Future<Map<String, String>> labels() async {
+    if (_platform != RoutingPlatform.android) return const {};
+    try {
+      final page = await _core.appsListing(null, launchableOnly: false);
+      return {
+        for (final info in page.items)
+          if (info.packageName.isNotEmpty) info.packageName: info.appName,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
   /// Best-effort artwork by [keys] ([PickableApp.iconKey]). A missing or failed
   /// icon is simply absent, so the row falls back to a placeholder; no failure
   /// is raised, and an off-backend platform yields an empty map on its own.

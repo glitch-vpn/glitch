@@ -76,9 +76,9 @@ void main() {
         repository: recordingRuleRepository(),
         state: _longGroup(),
       ),
-      installedAppLabelProvider(
-        _package,
-      ).overrideWith((ref) => ref.watch(_appLabelProvider)),
+      installedAppLabelsProvider.overrideWith(
+        (ref) async => {_package: ref.watch(_appLabelProvider)},
+      ),
       installedAppIconProvider(_package).overrideWith((ref) async => null),
     ],
     settle: false,
@@ -107,7 +107,11 @@ void main() {
       await pumpFrames(tester, frames: 8);
       final bound = _rowBound(mode.frame);
       expect(built, lessThan(bound));
-      expect(rebuilt, 1);
+      expect(
+        rebuilt,
+        lessThan(bound),
+        reason: 'a label change rebuilds the rows in view and not the rest',
+      );
       expect(find.text('Beta'), findsOneWidget);
       expect(find.text('Alpha'), findsNothing);
       expect(find.text(_value(_rules)), findsNothing);
