@@ -712,7 +712,6 @@ class ProviderServerRows {
     required this.group,
     required this.home,
     required this.liveServerId,
-    required this.pinging,
     required this.pingButton,
     required this.namesProvider,
     required this.ownerOf,
@@ -723,7 +722,6 @@ class ProviderServerRows {
     required ProviderServersModel model,
     required ProviderServersHandlers handlers,
     required ServerGroup group,
-    required bool pinging,
     bool pingButton = true,
     bool namesProvider = false,
   }) {
@@ -741,7 +739,6 @@ class ProviderServerRows {
                   live is LiveSavedServer
               ? live.server.id
               : null,
-      pinging: pinging,
       pingButton: pingButton,
       namesProvider: namesProvider,
       ownerOf: {
@@ -755,9 +752,6 @@ class ProviderServerRows {
   final ServerGroup group;
   final HomeState home;
   final int? liveServerId;
-
-  /// A run over the whole provider is open.
-  final bool pinging;
 
   /// The row ends in the ping button, as the tablet's does, besides the ping
   /// and the star.
@@ -788,8 +782,7 @@ class ProviderServerRows {
               : null,
       pingMilliseconds: server.lastPingMs,
       pinging: home.pingingServers.contains(server.id),
-      pendingPing:
-          pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
+      pendingPing: home.serverAwaitsPing(group.key, server.id),
       connected: liveServerId == server.id,
       selected: home.choosesServerIn(group.key, server.id),
       onPage: true,

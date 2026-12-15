@@ -1358,7 +1358,7 @@ class _Pane extends ConsumerWidget {
           ),
           SizedBox(height: TvLayout.rowGap * tokens.metrics.scale),
         ],
-        Expanded(child: _ListArea(state: state, pinging: pinging)),
+        Expanded(child: _ListArea(state: state)),
       ],
     );
   }
@@ -1401,10 +1401,9 @@ class _PoolAction extends StatelessWidget {
 
 /// Countries and servers scroll below the pool controls.
 class _ListArea extends ConsumerWidget {
-  const _ListArea({required this.state, required this.pinging});
+  const _ListArea({required this.state});
 
   final _TvHomeState state;
-  final bool pinging;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1463,8 +1462,7 @@ class _ListArea extends ConsumerWidget {
       selected: group != null && home.choosesServerIn(group.key, server.id),
       live: liveServerId == server.id,
       pinging: home.pingingServers.contains(server.id),
-      pendingPing:
-          pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
+      pendingPing: home.serverAwaitsPing(group?.key, server.id),
       own: ownerOf[server.id]?.kind == ProviderKind.manual,
       lifted: state._liftsRow(server.id),
       listHeld: slotsHeld,

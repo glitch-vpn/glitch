@@ -31,7 +31,6 @@ class ProviderListArea extends ConsumerWidget {
   const ProviderListArea({
     required this.model,
     required this.handlers,
-    required this.pinging,
     this.countryWidth,
     this.bottomRoom = 0,
     this.found,
@@ -40,7 +39,6 @@ class ProviderListArea extends ConsumerWidget {
 
   final ProviderServersModel model;
   final ProviderServersHandlers handlers;
-  final bool pinging;
   final double? countryWidth;
   final double bottomRoom;
 
@@ -84,7 +82,6 @@ class ProviderListArea extends ConsumerWidget {
       model: model,
       handlers: handlers,
       group: group,
-      pinging: pinging,
     );
     final matches = found;
     if (matches != null) {

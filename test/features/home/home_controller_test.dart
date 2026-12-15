@@ -652,6 +652,52 @@ void main() {
     },
   );
 
+  test(
+    'a row waits until its result arrives, and a stop clears the rest',
+    () async {
+      final held = await heldGroup();
+      held.home.groupPingSaveWindow = const Duration(seconds: 30);
+      final key = ProviderGroupKey(held.servers.first.providerId);
+      final measuring = held.home.measureGroupPings(key);
+      await pumpEventQueue();
+
+      Set<int> waiting() =>
+          held.other.read(homeControllerProvider).groupPings[key]!.waiting;
+
+      expect(waiting(), {for (final server in held.servers) server.id});
+      expect(
+        held.other
+            .read(homeControllerProvider)
+            .serverAwaitsPing(key, held.servers[0].id),
+        isTrue,
+      );
+
+      vpn.emitPing(index: 0, alive: true, delayMs: 9);
+      await pumpEventQueue();
+      expect(waiting(), {held.servers[1].id, held.servers[2].id});
+
+      vpn.emitPing(index: 2, alive: false);
+      await pumpEventQueue();
+      expect(waiting(), {held.servers[1].id});
+      expect(
+        held.other
+            .read(homeControllerProvider)
+            .serverAwaitsPing(key, held.servers[2].id),
+        isFalse,
+      );
+
+      await held.home.measureGroupPings(key);
+      await measuring;
+      expect(held.other.read(homeControllerProvider).groupPings, isEmpty);
+      expect(
+        held.other
+            .read(homeControllerProvider)
+            .serverAwaitsPing(null, held.servers[1].id),
+        isFalse,
+      );
+    },
+  );
+
   test('a duplicate is not measured again', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     await pumpEventQueue();

@@ -353,13 +353,7 @@ class _Pane extends ConsumerWidget {
           ],
         ),
         SizedBox(height: metrics.spacingXs),
-        Expanded(
-          child: ProviderListArea(
-            model: model,
-            handlers: handlers,
-            pinging: pinging,
-          ),
-        ),
+        Expanded(child: ProviderListArea(model: model, handlers: handlers)),
       ],
     );
   }
@@ -406,7 +400,6 @@ class _Results extends ConsumerWidget {
           model: model,
           handlers: handlers,
           group: group,
-          pinging: false,
           namesProvider: true,
         ),
     };
