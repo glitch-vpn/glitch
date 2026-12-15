@@ -424,6 +424,7 @@ class _GlitchButtonState extends State<GlitchButton> {
                   type: widget.type,
                   label: widget.label,
                   reserveLabel: widget.reserveLabel,
+                  labelNamedBySemanticLabel: widget.semanticLabel != null,
                   icon: widget.icon,
                   iconChild: widget.iconChild,
                   tonal: widget.tonal,
@@ -460,7 +461,6 @@ class _GlitchButtonState extends State<GlitchButton> {
     final button = Semantics(
       button: true,
       label: widget.semanticLabel,
-      excludeSemantics: widget.semanticLabel != null,
       enabled: widget.onPressed != null,
       child:
           state == GlitchButtonState.disabled
@@ -525,6 +525,7 @@ class _ButtonBody extends StatelessWidget {
     required this.type,
     required this.label,
     required this.reserveLabel,
+    required this.labelNamedBySemanticLabel,
     required this.icon,
     required this.iconChild,
     required this.tonal,
@@ -541,6 +542,10 @@ class _ButtonBody extends StatelessWidget {
   final GlitchButtonType type;
   final String? label;
   final String? reserveLabel;
+
+  /// The button's semantic label names it, so the visible word stays out of
+  /// the accessibility tree.
+  final bool labelNamedBySemanticLabel;
   final IconData? icon;
   final Widget? iconChild;
   final bool tonal;
@@ -691,7 +696,14 @@ class _ButtonBody extends StatelessWidget {
                           ),
                         if (label case final label?)
                           Flexible(
-                            child: _heldLabel(label, labelStyle, contentColor),
+                            child: ExcludeSemantics(
+                              excluding: labelNamedBySemanticLabel,
+                              child: _heldLabel(
+                                label,
+                                labelStyle,
+                                contentColor,
+                              ),
+                            ),
                           ),
                       ],
                     ),
