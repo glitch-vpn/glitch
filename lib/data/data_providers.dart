@@ -422,14 +422,11 @@ StoredLinkCache storedLinkCache(Ref ref) {
   return cache;
 }
 
-/// [capped] false for a reader that does not take the pool through
-/// [autoPoolOf], which then does not rebuild on a ping save.
 @riverpod
 StoredPoolSources? storedPoolSources(
   Ref ref, {
   required bool favourites,
   bool routeNames = false,
-  bool capped = true,
 }) => ref.watch(
   configGroupsProvider.select(
     (groups) =>
@@ -439,7 +436,7 @@ StoredPoolSources? storedPoolSources(
               groups.value!,
               favourites: favourites,
               routeNames: routeNames,
-              poolCap: capped ? autoPoolSize : null,
+              poolCap: autoPoolSize,
             ),
   ),
 );
