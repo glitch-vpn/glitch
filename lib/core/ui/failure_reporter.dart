@@ -23,9 +23,9 @@ FailureReport<RepositoryFailure> repositoryFailureReporter(
   (failure) => failure.toastType,
 );
 
-/// Says nothing of [AdministratorRightsNeeded]: the status stream carries that
-/// refusal too, and the shell toasts it from there, for a connect from the tray
-/// or at launch as well.
+/// Says nothing of a failure the status stream tells ([ConnectFailure.toldByStatus]):
+/// the shell toasts it from there, for a connect from the tray or at launch as
+/// well, so the person reads one message.
 FailureReport<ConnectFailure> connectFailureReporter(BuildContext context) {
   final report = _reporter<ConnectFailure>(
     context,
@@ -33,7 +33,7 @@ FailureReport<ConnectFailure> connectFailureReporter(BuildContext context) {
     (_) => GlitchToastType.error,
   );
   return (result) {
-    if (result case Err(failure: AdministratorRightsNeeded())) return;
+    if (result case Err(:final failure) when failure.toldByStatus) return;
     report(result);
   };
 }

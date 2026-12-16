@@ -759,12 +759,19 @@ void main() {
       );
     });
 
-    test('reads an unfamiliar code as a tunnel that never came up', () async {
+    test('reads an unfamiliar code as a refusal the status tells', () async {
       expect(
         await failureFor('PREPARE_TUNNEL_FAILED'),
-        isA<TunnelSetupFailed>(),
+        isA<CoreRefusedStart>(),
       );
-      expect(await failureFor('TUN_ERROR'), isA<TunnelSetupFailed>());
+      expect(await failureFor('TUN_ERROR'), isA<CoreRefusedStart>());
+    });
+
+    test('reads BUSY as a failure of the connect alone', () async {
+      final failure = await failureFor('BUSY');
+
+      expect(failure, isA<TunnelSetupFailed>());
+      expect((failure as ConnectFailure).toldByStatus, isFalse);
     });
 
     test('names the type of a throw that is not a refusal', () async {

@@ -27,6 +27,7 @@ import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -236,6 +237,72 @@ void main() {
       _labels.connectFailure.administratorRightsNeeded,
     );
     expect(find.byType(GlitchToastBehind), findsNothing);
+  });
+
+  testWidgets('an engine that does not start is told once', (tester) async {
+    final vpn = await _pumpShell(tester);
+    final report = connectFailureReporter(
+      tester.element(find.byType(HomeScreen)),
+    );
+
+    vpn.emitEngineRefused(
+      EngineRefused(
+        kind: EngineRefusalKind.startFailed,
+        detail: _redactor.text('EngineStart=-3'),
+        engine: VpnEngine.xray,
+      ),
+    );
+    await pumpFrames(tester);
+    report(const Err(EngineStartFailed(VpnEngine.xray)));
+    await pumpFrames(tester);
+
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+      _labels.connectFailure.engineStartFailed(engine: VpnEngine.xray.name),
+    );
+    expect(find.byType(GlitchToastBehind), findsNothing);
+  });
+
+  testWidgets('a code the app does not map is told once, by the status', (
+    tester,
+  ) async {
+    final vpn = await _pumpShell(tester);
+    final report = connectFailureReporter(
+      tester.element(find.byType(HomeScreen)),
+    );
+
+    vpn.emitEngineRefused(
+      EngineRefused(
+        kind: EngineRefusalKind.tunnelNotPrepared,
+        detail: _redactor.text('prepareTunnel failed'),
+      ),
+    );
+    await pumpFrames(tester);
+    report(const Err(CoreRefusedStart()));
+    await pumpFrames(tester);
+
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+      _labels.connectFailure.tunnelNotPrepared,
+    );
+    expect(find.byType(GlitchToastBehind), findsNothing);
+  });
+
+  testWidgets('a busy connect sets no status and is still told', (
+    tester,
+  ) async {
+    await _pumpShell(tester);
+    final report = connectFailureReporter(
+      tester.element(find.byType(HomeScreen)),
+    );
+
+    report(const Err(TunnelSetupFailed()));
+    await pumpFrames(tester);
+
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+      _labels.connectFailure.tunnelSetupFailed,
+    );
   });
 
   for (final entry in goldenShells.entries) {
