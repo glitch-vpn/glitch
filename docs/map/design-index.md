@@ -942,6 +942,14 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `BalancerStrategyDrawer` :275 — used by NP30
 - `GeneralRows` :287 — The General tab's rows, desktop: one F19 block, Mode first in both modes; on advanced Engine, and under it the balancer strategy rows: Xray's and Mihomo's un… — used by K14, NS1, NS16, NS17, NS18, NS21, NS22, NS8, NS9, NS26, NP37, NP1 and 7 more (1 cards, 18 frames)
 
+### `design/cross-platform/cards/K14-segmented-forms.jsx`
+
+- `atTextSize` :6 — A type role at a text size: the font and its line grow, the paddings and the icons around it do not. — used by K14, K16
+- `grown` :9 — A box's height at a text size: the design height plus what its one line grew. — used by K14, K16
+- `SegmentedForm` :17 — The switch in rows or in a column. — used by K14, K16
+- `UnderLabel` :78 — A switch under its label at a text size: the label over it at the left, 8 apart. — used by K14
+- `SegmentedFormSpecimens` :93 — used by K14
+
 ### `design/cross-platform/cards/K15-connection-kill-switch.jsx`
 
 - `KillSwitchDesktopRow` :18 — The row: first in the connection block, the block simple keeps for it alone. — used by K15, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27, NP2, NP19 and 15 more (1 cards, 26 frames)
@@ -1048,21 +1056,23 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `outcomesFor` :22 — used by K16, K21, NP31, NP32, NM24, NM25, NM26, NM30
 - `OutboundSegment` :27 — `focus`: the keyboard is on this segment — the F1 ring outside it, 2px accent-blue at offset 2, drawn over its neighbours with its 2px gap painted bg, so the… — used by K16, K18, K21, NS3, NS4, NS5, NP3, NP6, NP8, NP33, NP34, NP4 and 38 more (3 cards, 47 frames)
 - `OutboundSelector` :59 — rule-out-selector: the outbounds side by side, 24 tall, padding 0 8, label 14/20, the row rounded 8. — used by K16, K18, K21, NS3, NS4, NS5, NP3, NP6, NP8, NP33, NP34, NP4 and 38 more (3 cards, 47 frames)
-- `OutboundChip` :70 — A rule's outbound on its own: one unselected segment, rounded 8 (the phone's rule card). — used by K16
-- `groupLabel` :91 — used by K16, K21, K24, K25, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 59 more (4 cards, 67 frames)
-- `TargetName` :95 — One hop or server as a rule writes it: the flag 16 × 12 and the name in code-s fg, one line with an ellipsis (F7); a server that is gone takes warning 12 in… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 32 more (2 cards, 42 frames)
-- `RuleOutcome` :114 — A rule's outcome, as the table and the phone's row write it: an outbound's word in its accent; a named outcome in fg with its glyph, as everywhere a target i… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 32 more (2 cards, 42 frames)
-- `TargetLine` :150 — The named outcome inside a control, on one line: a server by its flag and name, a group as its provider's Auto, a chain's hops with arrow_forward 12 muted be… — used by K16, K21, K24, K25, NP31, NP32, NM24, NM25, NM26, NM30, IP3, IP6 and 23 more (4 cards, 31 frames)
-- `RouteTarget` :191 — The rule's target, once its outcome is «server»: the K14 select's box (bg, the strong-muted ring, fg under the pointer), the control's height — 32 on the des… — used by K16, K21, NP31, NP32, NM24, NM25, NM26, NM30
-- `ChainHop` :222 — One hop of a chain: its number in code-s muted in a 12 column, the server as the home's select-server-btn on a surface2 plate (Change on the desktop, › on th… — used by K16, K21, NP21, NP22, NP23, NM31, NM32
-- `ChainEditor` :249 — The chain: its hops 8 apart, in the order traffic takes them; under them, while it holds fewer than three, the F1 link «Add server»; then one body-s muted li… — used by K16, K21, NP21, NP22, NP23, NM31, NM32
-- `RouteTargetBody` :273 — The picker's body. — used by K16, K21, NP21, NP22, NP23, NM31, NM32
-- `chainFooter` :287 — A chain is confirmed by Done (F1 secondary across the footer, disabled until two hops are set); a server or a group is taken on the tap that picks it, and th… — used by K21, NP21, NP22, NP23, NM31, NM32
-- `RouteTargetDrawer` :291 — The rule drawer's Route to step on the desktop, opened from the form's target: ← back to the form; a provider's servers replace the providers under ← and the… — used by NP21, NP22, NP23
-- `RouteTargetSheet` :301 — The phone: the picker replaces the rule's sheet content under ←, which goes back to the rule (F6, a step deeper); a provider's servers replace the providers… — used by K21, NM31, NM32
-- `CatchAllRow` :313 — Catch All over Advanced Routing's columns: 40, the label, the selector at the column's edge. — used by no card or frame
-- `DisclosureRow` :331 — A desktop row that opens elsewhere or expands in place (Split tunneling, Geo files): 40 (LIST_ROW), padding 0 12, radius 8, no fill or ring at rest — hover s… — used by K16, K17, K19, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 34 more (4 cards, 42 frames)
-- `SplitTunnelingLink` :349 — Split tunneling opens its drawer (desktop) or sheet (phone): a row of the group's section. — used by K16, K17, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 33 more (3 cards, 42 frames)
+- `OutboundForm` :70 — The selector whose labels do not fit one row, in even rows or a column (K14, SegmentedForm), in the outbounds' colours. — used by K16
+- `OutboundFormSpecimens` :79 — used by K16
+- `OutboundChip` :99 — A rule's outbound on its own: one unselected segment, rounded 8 (the phone's rule card). — used by K16
+- `groupLabel` :120 — used by K16, K21, K24, K25, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 59 more (4 cards, 67 frames)
+- `TargetName` :124 — One hop or server as a rule writes it: the flag 16 × 12 and the name in code-s fg, one line with an ellipsis (F7); a server that is gone takes warning 12 in… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 32 more (2 cards, 42 frames)
+- `RuleOutcome` :143 — A rule's outcome, as the table and the phone's row write it: an outbound's word in its accent; a named outcome in fg with its glyph, as everywhere a target i… — used by K16, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9 and 32 more (2 cards, 42 frames)
+- `TargetLine` :179 — The named outcome inside a control, on one line: a server by its flag and name, a group as its provider's Auto, a chain's hops with arrow_forward 12 muted be… — used by K16, K21, K24, K25, NP31, NP32, NM24, NM25, NM26, NM30, IP3, IP6 and 23 more (4 cards, 31 frames)
+- `RouteTarget` :220 — The rule's target, once its outcome is «server»: the K14 select's box (bg, the strong-muted ring, fg under the pointer), the control's height — 32 on the des… — used by K16, K21, NP31, NP32, NM24, NM25, NM26, NM30
+- `ChainHop` :251 — One hop of a chain: its number in code-s muted in a 12 column, the server as the home's select-server-btn on a surface2 plate (Change on the desktop, › on th… — used by K16, K21, NP21, NP22, NP23, NM31, NM32
+- `ChainEditor` :278 — The chain: its hops 8 apart, in the order traffic takes them; under them, while it holds fewer than three, the F1 link «Add server»; then one body-s muted li… — used by K16, K21, NP21, NP22, NP23, NM31, NM32
+- `RouteTargetBody` :302 — The picker's body. — used by K16, K21, NP21, NP22, NP23, NM31, NM32
+- `chainFooter` :316 — A chain is confirmed by Done (F1 secondary across the footer, disabled until two hops are set); a server or a group is taken on the tap that picks it, and th… — used by K21, NP21, NP22, NP23, NM31, NM32
+- `RouteTargetDrawer` :320 — The rule drawer's Route to step on the desktop, opened from the form's target: ← back to the form; a provider's servers replace the providers under ← and the… — used by NP21, NP22, NP23
+- `RouteTargetSheet` :330 — The phone: the picker replaces the rule's sheet content under ←, which goes back to the rule (F6, a step deeper); a provider's servers replace the providers… — used by K21, NM31, NM32
+- `CatchAllRow` :342 — Catch All over Advanced Routing's columns: 40, the label, the selector at the column's edge. — used by no card or frame
+- `DisclosureRow` :360 — A desktop row that opens elsewhere or expands in place (Split tunneling, Geo files): 40 (LIST_ROW), padding 0 12, radius 8, no fill or ring at rest — hover s… — used by K16, K17, K19, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25 and 34 more (4 cards, 42 frames)
+- `SplitTunnelingLink` :378 — Split tunneling opens its drawer (desktop) or sheet (phone): a row of the group's section. — used by K16, K17, K21, NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26 and 33 more (3 cards, 42 frames)
 
 ### `design/cross-platform/cards/K16-routing-preview.jsx`
 

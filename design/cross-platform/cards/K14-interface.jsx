@@ -1,6 +1,6 @@
 // Area: settings | K14 · Interface: the segmented control, mode and engine, the selects, language and the balancer strategies, the
 // General tab's rows; theme, scale, Reduce motion and Mimic to app are in K14-interface-appearance.jsx. Its rules:
-// K14-interface.rules.md.
+// K14-interface.rules.md. A switch whose labels do not fit one row is in K14-segmented-forms.jsx.
 
 // The segmented control: one row of segments in a 1 px surface3 ring, radius 8, 32 tall on the phone and
 // 28 on the desktop (--segment) — or, on a filled container (an F19 group, `plate`), a surface2 plate and
@@ -320,6 +320,7 @@ XP.specs.K14 = () => (
         ))}
       </Specimen>
     </div>
+    <SegmentedFormSpecimens />
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="Mode · desktop — a value row with › opens an F12 drawer (NS9, NP24)">
         {desktopStageFor(STAGE_SIMPLE, <SettingsGroup><ModeRow density="desktop" /></SettingsGroup>)}

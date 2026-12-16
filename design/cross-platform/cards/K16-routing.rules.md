@@ -27,6 +27,14 @@
   from the filled selected segment and from the tinted neighbour. The colour is neutral, not accent-blue-fg: a
   blue ring on a selected direct, filled with the same blue, held only on the gap. The arrows move the choice from
   segment to segment, and the focus goes with it.
+- The outbound selector whose labels do not fit (#784, the person, 2026-12-16) takes K14's forms by K14's rule
+  («Segments that do not fit»): one row, two even rows, a column with the check. Its own numbers: the line is label,
+  20, so a row of 32 is 40 at 1.4 and 52 at 2.0, a row of 24 is 32 and 44, and a column's row is 48 and 60. Padding
+  0 8 in rows and 0 12 in the column. The separator is a gap of 1 that shows the ground, between rows and between
+  cells; the one row has none. Four choices: rows 81 and 105, the column 195 and 243. In rows and in the column the
+  switch fills its column's width; one row keeps its natural width. Radius 8 on the outer corners, no ring. The check
+  is bg, as the chosen label. A press does not change a fill. The focus ring is the one row's, outside the segment and
+  over every neighbour, above and below too. An outcome a rule cannot take is left out, not disabled.
 - Edits apply on the next connection. While connected, an F8 toast «Applies on next connection» (a warning,
   accent-yellow) with «Reconnect». × on a record — a toast «Rule removed» (a success, accent-green) with «Undo»,
   and no dialog.

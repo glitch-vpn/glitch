@@ -229,6 +229,7 @@ XP.specs.K16 = () => (
         </div>
       ))}
     </Specimen>
+    <OutboundFormSpecimens />
     <Specimen caption="outcome — a server, a provider's group (its Auto), a chain; provider rule proxy:Amsterdam; no target — block and reason; AmneziaWG does not apply; a chain the engine cannot carry — «Chain not supported by Xray-Core»">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <RulesTable
