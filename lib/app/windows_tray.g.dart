@@ -48,7 +48,7 @@ final class TrayConnectionProvider
   }
 }
 
-String _$trayConnectionHash() => r'447e9bee76a415c697f906e9dd97969b442256ef';
+String _$trayConnectionHash() => r'ddccd7cbf256b1e15a3a906e93a1903a92592d3e';
 
 @ProviderFor(windowsTray)
 final windowsTrayProvider = WindowsTrayProvider._();

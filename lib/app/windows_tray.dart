@@ -15,6 +15,7 @@ import '../data/live_session.dart';
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/windows_kill_switch.dart';
 import '../features/home/application/home_notifier.dart';
+import '../features/home/application/link_lost.dart';
 import '../features/home/application/live_node.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
@@ -44,7 +45,13 @@ bool startsInWindowsTray(List<String> arguments) =>
 enum WindowsTrayIcon { disconnected, connecting, connected, error }
 
 typedef TrayConnection =
-    ({ConnectionPhase phase, String? server, int? poolSize, bool hasServers});
+    ({
+      ConnectionPhase phase,
+      bool reconnecting,
+      String? server,
+      int? poolSize,
+      bool hasServers,
+    });
 
 typedef TrayMenu =
     ({
@@ -78,6 +85,13 @@ TrayMenu trayMenu(
           ? ConnectionPhase.error
           : connection.phase;
   final (icon, status, disconnects, enabled) = switch (phase) {
+    ConnectionPhase.connected ||
+    ConnectionPhase.connecting when connection.reconnecting => (
+      WindowsTrayIcon.connecting,
+      translations.connectionInfo.state.reconnecting,
+      true,
+      true,
+    ),
     ConnectionPhase.connected => (
       WindowsTrayIcon.connected,
       words.status.connected(server: server),
@@ -141,6 +155,7 @@ TrayConnection trayConnection(Ref ref) {
   final name = node?.name;
   return (
     phase: ref.watch(connectionPhaseProvider),
+    reconnecting: ref.watch(linkLostProvider),
     server: name == null ? null : clampedForDisplay(name, maximum: 96),
     poolSize: node?.poolSize,
     hasServers: anyServers(groups),
