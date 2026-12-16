@@ -81,6 +81,8 @@ flutter:
     - assets/images/sq-flags/
     - assets/images/mimic/
     - assets/licenses/
+    # The path is commonRootsAsset in lib/data/net/common_roots.dart.
+    - assets/certificates/common_roots.pem
     - assets/fonts/tektur/OFL.txt
     - assets/fonts/fira_sans/OFL.txt
     - assets/fonts/jetbrains_mono/OFL.txt

@@ -29,11 +29,14 @@ import 'core/result.dart';
 import 'core/utils/share_cache.dart';
 import 'data/app_folders.dart';
 import 'data/data_providers.dart';
+import 'data/net/common_roots.dart';
 import 'features/licences/data/component_licences.dart';
 import 'i18n/translations.g.dart';
 
 Future<void> main([List<String> arguments = const []]) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Before any fetch: this platform's TLS does not ask Windows for a root.
+  if (Platform.isWindows) await addCommonRoots();
   unawaited(drawUnderSystemBars());
   registerComponentLicences(windows: Platform.isWindows);
   await applyPluralResolvers();
