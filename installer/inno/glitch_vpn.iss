@@ -111,6 +111,14 @@ chinesesimplified.UpdateWelcome=安装程序会将 %1 更新到版本 %2。%n%n�
 spanish.UpdateWelcome=El programa actualizará %1 a la versión %2.%n%nSi %1 está abierto, se cerrará y se volverá a abrir.%n%nHaga clic en Siguiente para continuar.
 german.UpdateWelcome=Das Setup aktualisiert %1 auf Version %2.%n%nWenn %1 läuft, wird es geschlossen und wieder geöffnet.%n%nKlicken Sie auf Weiter, um fortzufahren.
 
+; Asked by the uninstaller, after its own question, about the servers and settings of the person who runs it.
+english.KeepUserData=Keep your servers, subscriptions and settings?
+russian.KeepUserData=Оставить серверы, подписки и настройки?
+turkish.KeepUserData=Sunucularınız, abonelikleriniz ve ayarlarınız saklansın mı?
+chinesesimplified.KeepUserData=是否保留您的服务器、订阅和设置？
+spanish.KeepUserData=¿Conservar sus servidores, suscripciones y ajustes?
+german.KeepUserData=Server, Abos und Einstellungen behalten?
+
 ; ============================================================================
 ; [Tasks] — optional extras during installation
 ; ============================================================================
@@ -125,6 +133,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; Same names as lib/data/app_folders.dart, windows/runner/utils.cpp, and .github/workflows/release.yml.
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "portable,userdata"; Flags: recursesubdirs ignoreversion
 Source: "start_as_desktop_user.ps1"; DestDir: "{tmp}"; Flags: dontcopy
+; The uninstaller runs it from {app}, where it can still read it.
+Source: "desktop_user_is_current.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 ; ============================================================================
 ; [InstallDelete] — files of the earlier layout, which an update leaves behind
@@ -166,9 +176,8 @@ Root: HKA; Subkey: "Software\Classes\glitch\shell\open\command";    ValueType: s
 [Code]
 const
   SERVICE_NAME = 'GlitchVpnCore';
-  { The service's own home folder and registry key, defined by libglitchcore. }
+  { The service's own home folder, defined by libglitchcore. }
   SERVICE_HOME_NAME = 'GlitchVpnCore';
-  SERVICE_REGISTRY_KEY = 'SOFTWARE\glitch_vpn_core';
   { Owner and group Administrators and SYSTEM; a protected DACL of SYSTEM and
     Administrators with full control, inherited by children. }
   SERVICE_HOME_DESCRIPTOR = 'O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)';
@@ -182,6 +191,14 @@ const
   RUN_KEY = 'Software\Microsoft\Windows\CurrentVersion\Run';
   RUN_VALUE = 'Glitch';
   RUN_VALUE_DEBUG = 'GlitchDebug';
+  { The app's data folders under %APPDATA% and %LOCALAPPDATA%, named by the
+    executable's CompanyName in windows/runner/Runner.rc, then ProductName; and
+    the key of windows/runner/windows_tray.cpp, which holds the Debug build's
+    below it. }
+  DATA_COMPANY_FOLDER = 'app.glitch.vpn';
+  DATA_COMPANY_FOLDER_DEBUG = 'app.glitch.vpn.debug';
+  DATA_PRODUCT_FOLDER = 'Glitch';
+  SETTINGS_KEY = 'Software\Glitch';
 
 var
   { Running in Setup's own session. Kept when a later PrepareToInstall finds the
@@ -189,6 +206,8 @@ var
   AppWasRunning: Boolean;
   { Whether the installer really started the app after the update. }
   AppStarted: Boolean;
+  { The person said No to keeping the servers, subscriptions and settings. }
+  DeleteUserData: Boolean;
 
 // ---------------------------------------------------------------------------
 //  Service helpers
@@ -504,7 +523,53 @@ procedure RemoveServiceHome;
 begin
   Log('Removing ' + ServiceHomeDir);
   DelTree(ServiceHomeDir, True, True, True);
-  RegDeleteKeyIncludingSubkeys(HKLM64, SERVICE_REGISTRY_KEY);
+end;
+
+{ The data of the person who runs the uninstaller is deleted only when that is
+  the person at the desktop: an uninstaller elevated with another
+  administrator's credentials resolves %APPDATA% to that account's folders. }
+function RunsAsDesktopUser: Boolean;
+var
+  RC: Integer;
+begin
+  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+       '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' +
+       ExpandConstant('{app}\desktop_user_is_current.ps1') + '"',
+       '', SW_HIDE, ewWaitUntilTerminated, RC) and (RC = 0);
+  if not Result then
+    Log('The uninstaller does not run as the desktop''s user (' + IntToStr(RC) + ')');
+end;
+
+{ Yes keeps them: its button stands where the standard question before this one
+  had its Yes, so a second press by habit deletes nothing. }
+procedure AskToKeepUserData;
+begin
+  DeleteUserData := False;
+  if UninstallSilent or not RunsAsDesktopUser then
+    Exit;
+  DeleteUserData := SuppressibleMsgBox(CustomMessage('KeepUserData'),
+    mbConfirmation, MB_YESNO, IDYES) = IDNO;
+end;
+
+{ Deletes Root\Company\Product, then Company when nothing else is in it. }
+procedure RemoveDataFolder(const Root, Company: String);
+var
+  CompanyDir: String;
+begin
+  CompanyDir := AddBackslash(Root) + Company;
+  Log('Removing ' + CompanyDir + '\{#MyAppName}');
+  DelTree(CompanyDir + '\' + DATA_PRODUCT_FOLDER, True, True, True);
+  RemoveDir(CompanyDir);
+end;
+
+procedure RemoveUserData;
+begin
+  RemoveDataFolder(ExpandConstant('{userappdata}'), DATA_COMPANY_FOLDER);
+  RemoveDataFolder(ExpandConstant('{userappdata}'), DATA_COMPANY_FOLDER_DEBUG);
+  RemoveDataFolder(ExpandConstant('{localappdata}'), DATA_COMPANY_FOLDER);
+  RemoveDataFolder(ExpandConstant('{localappdata}'), DATA_COMPANY_FOLDER_DEBUG);
+  if RegDeleteKeyIncludingSubkeys(HKCU, SETTINGS_KEY) then
+    Log('Removed HKCU\' + SETTINGS_KEY);
 end;
 
 procedure InstallAndStartService;
@@ -731,6 +796,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
   begin
+    AskToKeepUserData;
     RepairKillSwitchFilters;
     StopAppProcesses;
     RemoveLaunchAtSignIn;
@@ -741,4 +807,6 @@ begin
     end;
     RemoveServiceHome;
   end;
+  if (CurUninstallStep = usPostUninstall) and DeleteUserData then
+    RemoveUserData;
 end;
