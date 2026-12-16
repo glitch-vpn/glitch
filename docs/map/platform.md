@@ -290,6 +290,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `python -I tool/windows/render_tray_icons.py` to regenerate the eight resources from
   `assets/icons_src/glitch_icon.svg` and K49. The Flutter window and Settings use neither a second
   tray surface nor the icon resources.
+- The app's icon on Windows, `windows/runner/resources/app_icon.ico`, is the Android launcher's (#779): the
+  executable, its window and shortcuts, Settings › Apps and the installer all take it from that one file. Run
+  `python -I tool/windows/render_app_icon.py` to regenerate it from `assets/icons_src/glitch_icon.svg`, each size
+  drawn for itself. The two icon scripts share `tool/windows/mask_icon.py`.
 - Closing hides the window with Minimize to tray on close enabled (the default), without stopping
   the VPN, proxy or hotspot. The first such close asks Windows for a notification and records the
   success per Windows user. The runner routes `WM_CLOSE` to the tray before Flutter can treat it as
