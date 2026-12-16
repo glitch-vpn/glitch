@@ -674,7 +674,8 @@ components and the containers, and this file does not repeat them.
   panel's one scroll and builds only the rows in view; `showGlitchDialog` is F13, destructive by default and `GlitchDialogTone.neutral` for a confirmation
   that destroys nothing (the disguise switch: `fg` on `surface2`, the verb a primary), and resolves
   true only when the verb was chosen. The panel widgets (`GlitchSheet`, `GlitchDrawer`, `GlitchDialog`)
-  hold the anatomy; the route holds the scrim, the size limits and F14's motion.
+  hold the anatomy; the route holds the scrim, the size limits and F14's motion. The drawer's surface
+  fills its region, and its content ends above the system's bottom inset, as the sheet's does.
 - Share (K29) is the F18 menu item of a server of the user's own, and of none a provider gave. The picker
   swaps its content to `ShareServerBody` with ← (`showServerSelection`); a table row opens the same body
   in a container of its own without ← (`showShareServer`). The link is the server's `rawLink` and holds

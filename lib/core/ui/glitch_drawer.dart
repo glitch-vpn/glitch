@@ -101,7 +101,10 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
             ),
           ),
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: metrics.spacingSm),
+            padding: EdgeInsets.only(
+              top: metrics.spacingSm,
+              bottom: metrics.spacingSm + MediaQuery.paddingOf(context).bottom,
+            ),
             child: FocusTraversalGroup(
               policy: OrderedTraversalPolicy(),
               child: GlitchInitialFocus(

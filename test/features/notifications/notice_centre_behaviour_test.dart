@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
@@ -290,6 +291,40 @@ void main() {
           age: Duration(days: i * 2),
         ),
     ];
+
+    // The goldens do not scroll the last card to the system navigation bar.
+    for (final bottomInset in [0.0, 48.0]) {
+      testWidgets('the last card ends above a system inset of $bottomInset', (
+        tester,
+      ) async {
+        final items = long.take(12).toList();
+        final padding = FakeViewPadding(bottom: bottomInset);
+        tester.view.padding = padding;
+        tester.view.viewPadding = padding;
+        addTearDown(tester.view.resetPadding);
+        addTearDown(tester.view.resetViewPadding);
+
+        await _pumpShellWithBell(tester, items: items);
+        await _openFromBell(tester);
+        final list = find.byType(NoticeList);
+        await tester.drag(list, const Offset(0, -3000));
+        await tester.pumpAndSettle();
+
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)),
+        );
+        expect(scroll.position.pixels, scroll.position.maxScrollExtent);
+        final drawer = find.byType(GlitchDrawer);
+        final metrics = tester.element(drawer).tokens.metrics;
+        final last = find.byKey(ValueKey(items.last.id));
+        final screenBottom = ShellMode.mobile.frame.height;
+        expect(tester.getBottomLeft(drawer).dy, screenBottom);
+        expect(
+          tester.getBottomLeft(last).dy,
+          closeTo(screenBottom - bottomInset - metrics.spacingSm, 0.01),
+        );
+      });
+    }
 
     testWidgets('keeps the head and the scrolled group\'s date head pinned', (
       tester,
