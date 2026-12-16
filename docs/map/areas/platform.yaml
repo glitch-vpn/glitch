@@ -39,10 +39,10 @@ areas:
     risk: high
 
   - id: platform/windows-runner
-    what: The Windows runner, its resources and CMake, and the tray art
+    what: The Windows runner, its resources and CMake, and the app and tray icons
     paths:
       - windows/**
-      - tool/windows/render_tray_icons.py
+      - tool/windows/**
     tests:
       - flutter build windows --debug
       - flutter build windows --profile
