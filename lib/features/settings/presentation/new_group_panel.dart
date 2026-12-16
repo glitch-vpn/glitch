@@ -287,8 +287,8 @@ class _NewGroupBody extends StatelessWidget {
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           ),
-      child: SizedBox(
-        height: tokens.metrics.listRow,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: tokens.metrics.listRow),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingSm),
           child: Row(
