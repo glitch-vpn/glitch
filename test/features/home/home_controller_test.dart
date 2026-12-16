@@ -2244,6 +2244,42 @@ void main() {
     }
   });
 
+  test('a disconnected connect that fails late leaves the next one its '
+      'record', () async {
+    await controller().addConfigs(
+      'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+    );
+    final [first, second] = await db.select(db.servers).get();
+    await _seedUserGeoRules(db);
+    final gate = Completer<void>();
+    final held = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        geoPipelineProvider.overrideWithValue(
+          _FakeGeoPipeline(const Err(GeoSourceNotFetched(1)), gate: gate),
+        ),
+      ],
+    );
+    final home = held.read(homeControllerProvider.notifier);
+    await home.selectServer(first.id);
+    final stalled = home.connect();
+    await pumpEventQueue();
+    await home.disconnect();
+
+    await db
+        .update(db.ruleGroups)
+        .write(const RuleGroupsCompanion(enabled: Value(false)));
+    await home.selectServer(second.id);
+    expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
+    final active = held.read(activeConnectionProvider);
+    expect(active.handedOver, [second.id]);
+
+    gate.complete();
+    await stalled;
+    expect(active.handedOver, [second.id]);
+  });
+
   group('geo rules at connect', () {
     late int serverId;
     setUp(() async {

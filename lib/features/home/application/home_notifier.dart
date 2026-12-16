@@ -1070,6 +1070,9 @@ class HomeController extends _$HomeController {
         allowElevation: allowElevation,
       );
       switch (result) {
+        // The disconnect cleared the record, which can be a later session's now.
+        case Err() when _moves.cancelledSince(cancelsAtStart):
+          break;
         case Err():
           active.ended();
         case Ok():
@@ -1077,7 +1080,7 @@ class HomeController extends _$HomeController {
       }
       return result;
     } catch (_) {
-      active.ended();
+      if (!_moves.cancelledSince(cancelsAtStart)) active.ended();
       rethrow;
     }
   }
