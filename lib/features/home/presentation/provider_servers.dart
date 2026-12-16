@@ -95,7 +95,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// The model last built, and what it was built from. A ping updates
   /// [HomeState] many times before the groups change; the sort and the
   /// country layout stay until the groups, the held order, the theme, the
-  /// scale or the language change.
+  /// interface scale, the text scale or the language change.
   ProviderServersModel? _cachedModel;
   List<ServerGroup>? _cachedGroups;
   Map<Object?, List<int>>? _cachedHeld;
@@ -106,6 +106,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   ThemeVariant? _cachedVariant;
   double? _cachedScale;
   GlitchDensity? _cachedDensity;
+  TextScaler? _cachedTextScaler;
   Locale? _cachedLocale;
 
   @override
@@ -237,9 +238,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
 
   /// Works the page's model out from [ordered] groups by last use, and keeps it
   /// as [model]. The sort and the country layout run again when the groups,
-  /// the held order, the theme, the scale or the language change, not on
-  /// every [HomeState] change. The tiles bake the theme's colours and the
-  /// locale's words, and the layout bakes the scale and the locale.
+  /// the held order, the theme, the interface scale, the text scale or the
+  /// language change, not on every [HomeState] change. The tiles bake the
+  /// theme's colours and the locale's words, and the layout bakes the row
+  /// height and the locale.
   ProviderServersModel buildModel(
     BuildContext context,
     List<ServerGroup> ordered,
@@ -254,6 +256,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     final now = ref.watch(statusBarMomentProvider);
     final stored = ref.watch(openProviderTileProvider);
     final tokens = context.tokens;
+    final textScaler = MediaQuery.textScalerOf(context);
     final locale = Localizations.localeOf(context);
     final cached = _cachedModel;
     final sameFacts =
@@ -265,6 +268,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         tokens.variant == _cachedVariant &&
         tokens.metrics.scale == _cachedScale &&
         tokens.metrics.density == _cachedDensity &&
+        textScaler == _cachedTextScaler &&
         locale == _cachedLocale;
 
     if (sameFacts &&
@@ -296,6 +300,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         home.selection,
         stored,
         tokens,
+        textScaler,
         locale,
       );
       return model = next;
@@ -326,6 +331,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       home.selection,
       stored,
       tokens,
+      textScaler,
       locale,
     );
     return model = next;
@@ -344,6 +350,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     ServerSelection? selection,
     Object? stored,
     GlitchTokens tokens,
+    TextScaler textScaler,
     Locale locale,
   ) {
     _cachedModel = built;
@@ -356,6 +363,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     _cachedVariant = tokens.variant;
     _cachedScale = tokens.metrics.scale;
     _cachedDensity = tokens.metrics.density;
+    _cachedTextScaler = textScaler;
     _cachedLocale = locale;
   }
 
@@ -372,7 +380,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
               ? [CountryServers(code: '', name: '', servers: servers)]
               : countriesOf(servers, Localizations.localeOf(context)),
       scale: metrics.scale,
-      rowHeight: metrics.listRowTall,
+      rowHeight: serverRowExtent(context),
     );
   }
 

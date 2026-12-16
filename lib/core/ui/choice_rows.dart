@@ -22,6 +22,7 @@ import 'glitch_surface.dart';
 import 'server_row_actions.dart';
 import 'glyph_slot.dart';
 import 'inline_name_field.dart';
+import 'text_row_extent.dart';
 import '../../data/sources/parsed_server.dart';
 
 /// A choice row in K10 and K11. The container it sits in is `surface`, so
@@ -597,6 +598,24 @@ enum ServerRowEnd {
   /// star and the ping button, with no ⋮ and no long press; the
   /// options open by a right click. It takes `favourite` and `onPing`.
   pointer,
+}
+
+/// Height of one server in a list. The title and the protocol line each grow
+/// with the text scale, and at ×1.0 the extent is the tall row.
+double serverRowExtent(BuildContext context) {
+  final tokens = context.tokens;
+  final titleExtent = textRowExtent(
+    context: context,
+    designHeight: tokens.metrics.listRowTall,
+    style: tokens.typography.rowTitle,
+    lines: 1,
+  );
+  return textRowExtent(
+    context: context,
+    designHeight: titleExtent,
+    style: tokens.typography.codeS,
+    lines: 1,
+  );
 }
 
 /// K11's server: the flag, the name over its protocol line, the ping and, in

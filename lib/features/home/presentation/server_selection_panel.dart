@@ -325,7 +325,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
               GlitchLazySliver(
                 itemCount: found.length,
                 gap: tokens.metrics.listGap,
-                itemExtent: tokens.metrics.listRowTall,
+                itemExtent: serverRowExtent(context),
                 itemKey: (index) => ValueKey(found[index].server.id),
                 itemBuilder: (context, index) {
                   final (:group, :server) = found[index];
@@ -686,7 +686,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                 sliver: GlitchLazySliver(
                   itemCount: ranked.length,
                   gap: tokens.metrics.listGap,
-                  itemExtent: tokens.metrics.listRowTall,
+                  itemExtent: serverRowExtent(context),
                   itemKey: (index) => ValueKey(ranked[index].server.id),
                   itemBuilder: (context, index) {
                     final member = ranked[index];
