@@ -36,7 +36,8 @@ network — drive walks with it rather than SSH.
    the `Msvm_ComputerSystem` whose `ElementName` is the machine) every half second for twenty seconds after `Start-VM`.
    Later reboots fall through to the disk by themselves.
 5. **After setup:** wait until a PowerShell Direct session opens and the first logon's marker file exists, remove both DVD
-   drives (the answer file holds the password), and take a checkpoint, `clean`, at the desktop.
+   drives (the answer file holds the password), and take a checkpoint, `clean`, at the desktop. Two
+   machines can be made from the one image and run side by side, each with its own `clean` checkpoint.
 
 On a Windows whose system locale is not English, Hyper-V's own object names come localized: select an integration
 service by its `Id` (the guest service interface ends in `6C09BB55-D683-4DA0-8931-C9BF705F6480`), never by name.

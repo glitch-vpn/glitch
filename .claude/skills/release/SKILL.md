@@ -40,7 +40,8 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
    flutter build windows --release
    ```
    The installer compiles from the release build with `ISCC.exe` (`docs/map/release.md`, *Commands*);
-   installing it needs an administrator (`docs/qa/user-checklists.md`, UC-04).
+   installing it needs an administrator (`docs/qa/user-checklists.md`, UC-04). CI does not compile the installer, so a
+   change to `installer/inno/` is compiled with `ISCC.exe` before it is pushed.
 5. **After Play's rollout reaches everyone**, commit `play: true` in the version's file and run the
    release workflow by hand with the version (`docs/map/release.md`, *Release notes*).
 6. **Commit** the version and the notes, as AGENTS.md says. **Tag and push only when the person asks.**
