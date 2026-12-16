@@ -21,6 +21,7 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/link_lost.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -156,6 +157,7 @@ void main() {
     test('${phase.name} maps to the K49 tray icon, tooltip and menu', () {
       final menu = trayMenu((
         phase: phase,
+        reconnecting: false,
         server: 'Amsterdam 2',
         poolSize: null,
         hasServers: true,
@@ -171,10 +173,32 @@ void main() {
     });
   }
 
+  for (final phase in [ConnectionPhase.connected, ConnectionPhase.connecting]) {
+    test('a lost link reads Reconnecting while ${phase.name}', () {
+      final container = ProviderContainer.test(
+        overrides: [
+          serverGroupsProvider().overrideWith((_) => const AsyncData([])),
+          homeControllerProvider.overrideWith(
+            () => _TrayHome(const SelectedServer(1)),
+          ),
+          liveConnectionProvider.overrideWithValue(null),
+          connectionPhaseProvider.overrideWithValue(phase),
+          linkLostProvider.overrideWithBuild((_, _) => true),
+        ],
+      );
+      final menu = trayMenu(container.read(trayConnectionProvider), words);
+      expect(menu.icon, WindowsTrayIcon.connecting);
+      expect(menu.status, 'Reconnecting');
+      expect(menu.action, 'Disconnect');
+      expect(menu.actionEnabled, isTrue);
+    });
+  }
+
   test('Connect is disabled with no servers, including after an error', () {
     for (final phase in [ConnectionPhase.disconnected, ConnectionPhase.error]) {
       final menu = trayMenu((
         phase: phase,
+        reconnecting: false,
         server: null,
         poolSize: null,
         hasServers: false,
@@ -188,6 +212,7 @@ void main() {
     final menu = trayMenu(
       (
         phase: ConnectionPhase.disconnected,
+        reconnecting: false,
         server: null,
         poolSize: null,
         hasServers: true,
@@ -253,6 +278,7 @@ void main() {
       final connection = container.read(trayConnectionProvider);
       expect(connection, (
         phase: phase,
+        reconnecting: false,
         server: name,
         poolSize: poolSize,
         hasServers: true,
@@ -415,6 +441,7 @@ void main() {
           trayConnectionProvider.overrideWith(
             (ref) => (
               phase: ref.watch(connectionPhaseProvider),
+              reconnecting: false,
               server: null,
               poolSize: null,
               hasServers: hasServers,
