@@ -126,8 +126,10 @@ class _Toggle extends StatelessWidget {
       focus: GlitchSurfaceFocus.outside,
       radius: metrics.roundXs,
       onTap: onToggle,
-      child: SizedBox(
-        height: SupportedFormats.toggleHeight * metrics.scale,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: SupportedFormats.toggleHeight * metrics.scale,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: metrics.spacing2xs,

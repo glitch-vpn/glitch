@@ -1138,7 +1138,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   provider, Auto, the countries strip (`CountryStrip`, pinned, with a 16 fade under it while it holds) and the servers. The rows show
   the ping and the star, with no pulse (`ProviderServerRows.pingButton` false); the one-server ping is behind the long press.
   While the link is down and the tunnel reconnects (`linkLostProvider`) no row reads «Connected» (LM24). The scroll's top block is measured (`listLeadingExtent`) so a country tap and the strip's
-  mark agree with the list's offsets. The traffic leaves the status line under 340.
+  mark agree with the list's offsets. The pinned extent and the strip use the same text-scaled tab height.
+  The traffic leaves the status line under 340.
 - **The tablet held upright** (`PlayHomePortrait`, LB1): the status and, in the tablet's 24 side insets at touch density, the
   provider's head with the sheet, every fact and Update and Ping all as labelled buttons (`PaneActions.labelled`), the search
   inside the provider, Auto across the width and under it `ProviderListArea` with the countries as a 200 column

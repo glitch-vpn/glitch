@@ -381,6 +381,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
               : countriesOf(servers, Localizations.localeOf(context)),
       scale: metrics.scale,
       rowHeight: serverRowExtent(context),
+      headHeight: CountryHead.listHeightIn(context),
     );
   }
 

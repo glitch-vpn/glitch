@@ -92,6 +92,23 @@ class PlayStatusHead extends ConsumerWidget {
       LiveNode(:final name) => name ?? '',
     };
     final sessionRuns = stats != null;
+    // The time and traffic change every second. Only the status is announced.
+    final status = Semantics(
+      liveRegion: true,
+      child: Text(
+        connectionStatusWord(
+          translations,
+          phase,
+          collecting: collecting,
+          reconnecting: reconnecting,
+        ),
+        maxLines: sessionRuns ? 1 : null,
+        style: tokens.typography.bodyS.copyWith(
+          color:
+              phase == ConnectionPhase.error ? colors.dangerFg : colors.mutedFg,
+        ),
+      ),
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -115,34 +132,17 @@ class PlayStatusHead extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: metrics.spacing2xs,
                 children: [
-                  SizedBox(
-                    height: ConnectionStatus.statusHeight * metrics.scale,
+                  ConstrainedBox(
+                    constraints: ConnectionStatus.statusConstraints(
+                      context,
+                      withDuration: sessionRuns,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       spacing: metrics.spacingXs,
                       children: [
-                        // A polite live region on the status word alone: the time and
-                        // the traffic change every second and are not announced;
-                        // the button reads the action.
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            connectionStatusWord(
-                              translations,
-                              phase,
-                              collecting: collecting,
-                              reconnecting: reconnecting,
-                            ),
-                            maxLines: 1,
-                            style: tokens.typography.bodyS.copyWith(
-                              color:
-                                  phase == ConnectionPhase.error
-                                      ? colors.dangerFg
-                                      : colors.mutedFg,
-                            ),
-                          ),
-                        ),
+                        if (sessionRuns) status else Flexible(child: status),
                         if (collecting) CollectingDots(still: still),
                         if (sessionRuns)
                           Text(
@@ -157,7 +157,7 @@ class PlayStatusHead extends ConsumerWidget {
                                       : colors.accentGreenFg,
                             ),
                           ),
-                        const Spacer(),
+                        if (sessionRuns) const Spacer(),
                         if (showTraffic)
                           Row(
                             mainAxisSize: MainAxisSize.min,
@@ -178,8 +178,11 @@ class PlayStatusHead extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
-                    height: ConnectionStatus.locationHeight * metrics.scale,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight:
+                          ConnectionStatus.locationHeight * metrics.scale,
+                    ),
                     child: Row(
                       spacing: metrics.spacingSm,
                       children: [

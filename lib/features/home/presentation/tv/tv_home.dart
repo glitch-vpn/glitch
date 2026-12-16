@@ -313,6 +313,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
                   : countriesOf(servers, locale),
           scale: scale,
           rowHeight: rowHeight,
+          headHeight: CountryHead.listHeightIn(context),
         );
         model.layout = layout;
         model.rows = layout.servers;

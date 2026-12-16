@@ -198,8 +198,7 @@ class _PlayPage extends ConsumerWidget {
         if (country.code.isNotEmpty) country,
     ];
     final hasStrip = !searching && named.length > 1;
-    final stripExtent =
-        CountryStrip.tabHeight * metrics.scale + 2 * metrics.spacing2xs;
+    final stripExtent = CountryStrip.heightIn(context) + 2 * metrics.spacing2xs;
 
     final top = SliverToBoxAdapter(
       child: Padding(

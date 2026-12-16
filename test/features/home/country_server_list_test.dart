@@ -25,6 +25,7 @@ void main() {
       ],
       scale: 1,
       rowHeight: 56,
+      headHeight: 24,
     );
 
     Widget list({required bool withSection}) => Scaffold(

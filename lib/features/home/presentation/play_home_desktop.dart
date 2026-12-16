@@ -412,6 +412,7 @@ class _Results extends ConsumerWidget {
         countries: countriesOf(ranked, Localizations.localeOf(context)),
         scale: metrics.scale,
         rowHeight: serverRowExtent(context),
+        headHeight: CountryHead.listHeightIn(context),
       ),
       controller: handlers.listScroll,
       rowBuilder:

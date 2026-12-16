@@ -11,6 +11,7 @@ import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/measure_line_width.dart';
+import '../../../core/ui/text_row_extent.dart';
 import '../../../data/db/app_database.dart';
 
 /// A provider's servers of one country, by best ping like the list is.
@@ -63,8 +64,9 @@ class CountryListLayout {
     required this.countries,
     required this.scale,
     required double rowHeight,
+    required double headHeight,
   }) : _rowExtent = rowHeight + TvLayout.rowGap * scale,
-       _headExtent = (TvLayout.countryHead + TvLayout.rowGap) * scale;
+       _headExtent = headHeight + TvLayout.rowGap * scale;
 
   final List<CountryServers> countries;
   final double scale;
@@ -145,6 +147,18 @@ class CountryHead extends StatelessWidget {
     return line + TvLayout.rowGap * tokens.metrics.scale;
   }
 
+  /// The height of a head inside the list, without the gap under it, at the
+  /// context's text scale.
+  static double listHeightIn(BuildContext context) {
+    final tokens = context.tokens;
+    return textRowExtent(
+      context: context,
+      designHeight: TvLayout.countryHead * tokens.metrics.scale,
+      style: tokens.typography.overline,
+      lines: 1,
+    );
+  }
+
   /// The ground the head stands on: the page's `bg`, or a sheet's own fill.
   final Color? background;
 
@@ -168,7 +182,14 @@ class CountryHead extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: metrics.spacingXs,
         children: [
-          Text(country.name.toUpperCase(), maxLines: 1, style: style),
+          Flexible(
+            child: Text(
+              country.name.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
           Text(
             '${country.servers.length}',
             maxLines: 1,
