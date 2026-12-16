@@ -156,7 +156,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get invalidOptions => 'El motor rechazó las opciones de conexión';
 	@override String get invalidConfig => 'La configuración del servidor no es válida para el motor';
 	@override String get coreConflict => 'Ya hay otro núcleo VPN en ejecución';
-	@override String get adapterHeld => 'El servicio del Glitch instalado ocupa el adaptador VPN. Detenga GlitchVpnCore para conectar';
+	@override String get adapterHeld => 'El servicio del Glitch instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar';
 	@override String get administratorRightsNeeded => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos';
 	@override String get tunnelNotPrepared => 'El túnel no está preparado';
 	@override String get other => 'No se pudo iniciar la conexión';
@@ -2603,7 +2603,7 @@ extension on TranslationsEs {
 			'connectFailure.invalidOptions' => 'El motor rechazó las opciones de conexión',
 			'connectFailure.invalidConfig' => 'La configuración del servidor no es válida para el motor',
 			'connectFailure.coreConflict' => 'Ya hay otro núcleo VPN en ejecución',
-			'connectFailure.adapterHeld' => 'El servicio del Glitch instalado ocupa el adaptador VPN. Detenga GlitchVpnCore para conectar',
+			'connectFailure.adapterHeld' => 'El servicio del Glitch instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar',
 			'connectFailure.administratorRightsNeeded' => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos',
 			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
 			'connectFailure.other' => 'No se pudo iniciar la conexión',
