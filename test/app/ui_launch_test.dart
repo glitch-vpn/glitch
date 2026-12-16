@@ -197,4 +197,113 @@ void main() {
           'the connect failed: CoreUnavailable',
     ]);
   });
+
+  test('an elevated relaunch connects with Connect on launch off', () async {
+    await seedServer();
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      elevatedConnect: true,
+    );
+
+    expect(calls, 1);
+    expect(await recorded(), isEmpty);
+  });
+
+  test(
+    'an elevated relaunch connects once when Connect on launch is on',
+    () async {
+      await seedServer();
+      await enableConnectOnLaunch();
+
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        elevatedConnect: true,
+      );
+      await connectNotedLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        elevatedConnect: true,
+      );
+
+      expect(calls, 1);
+      expect(await recorded(), isEmpty);
+    },
+  );
+
+  test(
+    'an elevated relaunch does not connect when no server is saved',
+    () async {
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        elevatedConnect: true,
+      );
+
+      expect(calls, 0);
+      expect(await recorded(), isEmpty);
+    },
+  );
+
+  test(
+    'an elevated relaunch does not connect over a tunnel that is already up',
+    () async {
+      await seedServer();
+      vpn.reportedStatus = VpnStatusUpdate.now(VpnStatus.connected);
+
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        elevatedConnect: true,
+      );
+
+      expect(calls, 0);
+      expect(await recorded(), isEmpty);
+    },
+  );
+
+  test(
+    'an elevated relaunch connects after a disconnect in this process',
+    () async {
+      await seedServer();
+      final active = container.read(activeConnectionProvider);
+      await active.restored;
+      active.stoppedByUser();
+
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        elevatedConnect: true,
+      );
+
+      expect(calls, 1);
+      expect(await recorded(), isEmpty);
+    },
+  );
+
+  test(
+    'an elevated relaunch leaves no record when the core did not start',
+    () async {
+      vpn.unavailable = true;
+      await seedServer();
+
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        elevatedConnect: true,
+      );
+
+      expect(calls, 0);
+      expect(await recorded(), isEmpty);
+    },
+  );
 }
