@@ -614,8 +614,8 @@ class _ButtonBody extends StatelessWidget {
                 : block
                 ? double.infinity
                 : null,
-        height: height,
         child: AnimatedContainer(
+          constraints: BoxConstraints(minHeight: height),
           duration: GlitchMotion.stateDuration,
           curve: GlitchMotion.stateCurve,
           padding: EdgeInsets.symmetric(
@@ -647,6 +647,7 @@ class _ButtonBody extends StatelessWidget {
           ),
           child: Align(
             widthFactor: block || _square ? null : 1,
+            heightFactor: 1,
             child: _ContentColor(
               color:
                   muted
@@ -843,10 +844,13 @@ class _LinkBody extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
-    return SizedBox(
-      height: GlitchButton.linkHeight * metrics.scale,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: GlitchButton.linkHeight * metrics.scale,
+      ),
       child: Align(
         widthFactor: 1,
+        heightFactor: 1,
         child: _ContentColor(
           color: GlitchButtonLook.linkContent(state, tokens.colors),
           builder:

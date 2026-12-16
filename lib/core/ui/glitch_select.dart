@@ -119,10 +119,8 @@ class _Trigger extends StatelessWidget {
             radius: tokens.metrics.roundControl,
             child: Opacity(
               opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
-              // The height is the box's outer edge, which a bordered child
-              // would grow.
-              child: SizedBox(
-                height: height,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height),
                 child: GlitchSurface(
                   calm: colors.bg,
                   hovered: colors.bg,
