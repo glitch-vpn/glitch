@@ -256,8 +256,9 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
   a theme, data or engine change is walked by the coordinator itself, on the phone over adb and on
   Windows. Questions for them are collected and asked together, not one at a time and not scattered
   through progress messages: each with what it is about, the options, a recommendation, and the link to
-  the frame on the comparison page where it can be seen. They can go on one private page (an Artifact)
-  with a place to answer each, the design's renders or the app's screenshots beside every UI question;
+  the frame on the comparison page where it can be seen. They go on one private page (an Artifact), not
+  into the chat: each with its options to choose, the design's renders or the app's screenshots beside the option they show,
+  and a comment field (the person, 2026-12-16); the chat carries the link;
   once an answer is recorded on its card, the question leaves the page (the person, 2026-11-24). A question
   about what the interface draws or how it moves goes to them only with its visual proposal — the frames, and
   for motion a live page of the options (`design/explorations/`) — so the designer draws it before it is asked
