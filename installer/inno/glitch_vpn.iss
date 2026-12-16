@@ -73,6 +73,10 @@ CloseApplications=yes
 ; back. An app that was running is started after the service, as the person.
 RestartApplications=no
 UsePreviousAppDir=yes
+; Explorer caches an executable's icon by its path, which an update keeps. This
+; has Setup tell Explorer to read the icons again; a button pinned to the taskbar
+; keeps its picture until Explorer starts again.
+ChangesAssociations=yes
 ; Optional wizard images (recommended sizes: 164x314 and 55x58)
 ; WizardImageFile=..\..\assets\wizard_sidebar.bmp
 ; WizardSmallImageFile=..\..\assets\wizard_small.bmp
