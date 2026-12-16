@@ -94,9 +94,12 @@ No item here has been walked yet.
 
 - **Run after changes in:** vpn, data
 - **Steps:** Connected, on a network with IPv6, open a DNS and IP leak test in a browser; then with a
-  bypass rule for one site, open that site.
+  bypass rule for one site, open that site. On a laptop with the kill switch on, let it sleep for
+  five minutes while connected, wake it and reload the test: the virtual machine of AF-05 has no
+  sleep.
 - **Look for:** only the exit node's addresses and resolvers appear, over IPv4 and IPv6 alike; the
-  bypassed site sees your own address and nothing else does.
+  bypassed site sees your own address and nothing else does. After the sleep Home reads Connected
+  again by itself and the test shows the exit alone.
 
 ## Release
 

@@ -325,4 +325,129 @@ UI), and under always-on VPN the system start does not tear the tunnel down or l
 
 ## AF-05 The Windows kill switch holds, on a VM
 
-Proves nothing leaves outside the tunnel while the kill switch holds; the steps come with B-0188.
+- **Domains:** platform, vpn
+- **Needs:** the walk machine in Hyper-V (`windows-vm`), never the host; the release installer; a subscription added
+  for testing; Python on the host. The probe and the two readers are `client.cs`, `leaks.py` (with the reader `pcap.py`) and
+  `timeline.py`, in `tool/qa/kill_switch/`; each says in its header how it is started.
+- **Shell:** PowerShell on the host; what runs inside the machine goes through PowerShell Direct
+  (`Invoke-Command -VMName <machine> -Credential <its administrator>`), which the block does not cut.
+- **Time:** 40 min.
+
+A leak is a packet this machine sends through its own adapter to anything but the VPN server or the local network, and
+any DNS lookup of the probe's names, even to the local resolver. The service itself looks the server's name up at the
+local resolver once per connect: that one is allowed. Local traffic (DHCP, mDNS, SSDP, neighbours) is allowed too.
+
+**Setup**
+
+1. Start the machine from its `clean` checkpoint. Copy the installer in and run it:
+   `Start-Process setup.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait`. `Get-Service GlitchVpnCore` reads
+   Running, Automatic; `sc.exe qsidtype GlitchVpnCore` reads UNRESTRICTED.
+2. Build the probe on the host and copy it to `C:\walk\client.exe`:
+   `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe -nologo -target:winexe -out:client.exe client.cs`
+   (a console build opens a window over the app). It loops TCP by address, DNS over UDP by address, name lookups, HTTPS
+   by name, ping and TCP over IPv6, and logs each attempt. Windows' OneDrive offer can cover the app too: end
+   `OneDrive.exe`.
+3. Start `C:\Program Files\Glitch\glitch.exe` as the console user (`windows-vm`, *The app in it*). Add the
+   subscription, finish the first run, and choose one server that answers, not Auto.
+4. Each section captures on the machine's own adapter and runs the probe as the console user, unelevated. Inside the
+   machine, to start:
+
+   ```powershell
+   Remove-Item C:\walk\stop -ErrorAction SilentlyContinue
+   $id = (pktmon comp list | Select-String '^\s*(\d+)\s+\S+\s+Microsoft NetVsc').Matches[0].Groups[1].Value
+   pktmon start --capture --comp $id --pkt-size 160 --file-size 1024 --file-name C:\walk\<section>.etl
+   $action = New-ScheduledTaskAction -Execute C:\walk\client.exe -Argument 'C:\walk\<section>.log C:\walk\stop'
+   $user = New-ScheduledTaskPrincipal -UserId <console user> -LogonType Interactive -RunLevel Limited
+   Register-ScheduledTask walk-client -Action $action -Principal $user -Force; Start-ScheduledTask walk-client
+   ```
+
+   and to stop:
+
+   ```powershell
+   'x' | Set-Content C:\walk\stop; Start-Sleep 4; pktmon stop
+   pktmon etl2pcap C:\walk\<section>.etl --out C:\walk\<section>.pcapng
+   ```
+
+   Copy both files out and read them on the host: `python leaks.py <pcapng> <the adapter's MAC, no dashes>
+   <the server's address> [HH:MM:SS-HH:MM:SS]` and `python timeline.py <log>`, run from that folder. The server's address is the remote one in
+   `Get-NetTCPConnection -OwningProcess <the service's id>` while Connected.
+   `leaks.py` lists lookups of other names at the local resolver on a line of their own, not as leaks: while the switch
+   holds, that line names the server alone.
+
+Only the HTTPS probe shows that traffic really went through: while a tunnel is up, the engine itself accepts TCP and
+answers DNS, so the others succeed with the cable out. Its `exit-…` tag is a hash of the address the far side saw, one
+for the direct way and another for the tunnel. Ping gets no answer through the tunnel. After a save and start the
+capture's own clock lags by the time the machine was saved.
+
+**Ready when** a ten-second capture with the switch off and no VPN shows the probe's packets to `1.1.1.1`, `8.8.8.8` and
+`9.9.9.9` as leaks: the capture can see one.
+
+**Afterwards:** turn the switch off, disconnect, restore `clean` and turn the machine off.
+
+### AF-05/on — The switch blocks, and the tunnel is the only way out
+
+1. Start the capture. In Settings › Connection press Kill switch, Turn on, then Keep within 15 seconds: the dialog moves
+   between its two steps, so read where Keep is before pressing it.
+2. Wait 20 seconds, look at Home, press Connect, wait 15 seconds, stop the capture.
+
+**Passed when** the leaks end as the switch turns on and there are none after it; Home reads «Internet blocked by kill
+switch» while not connected; after Connect HTTPS passes with the tunnel's tag and the only address reached is the server's.
+
+### AF-05/crash — The core dies in a session
+
+Needs the switch on and Connected, as AF-05/on leaves it; so does every section below.
+
+1. Start the capture, wait five seconds, and inside the machine run `taskkill /f /im glitch_vpn_core_service.exe`.
+2. Watch Home for a minute, pressing nothing. Windows starts the service again after 1 second, after 1 more the second
+   time and after 5 from the third on. Home reads Reconnecting within a second of the death, and the app connects by
+   itself about 1.5 seconds after the service is back.
+
+**Passed when** there are no leaks from the death to the new session; Home stops reading Connected once the session is
+gone, and reads Reconnecting, then Connected, without a press; HTTPS passes again with the tunnel's tag.
+
+### AF-05/service-stop — The service is stopped and started
+
+1. Start the capture. Inside the machine, `sc.exe stop GlitchVpnCore`; wait 25 seconds, with Settings › Connection open
+   for the last five.
+2. `sc.exe start GlitchVpnCore`; wait 20 seconds, pressing nothing.
+
+**Passed when** there are no leaks; Home reads Reconnecting while the service is stopped, never Connected; the Kill
+switch row reads «The VPN service isn't running» while it is stopped and shows the switch on again after it starts; the
+app connects by itself after the start.
+
+After 45 seconds without the service the app says «The VPN service isn't running» once; this section stops short of
+that, and a longer stop shows it.
+
+### AF-05/network — The network goes away and comes back
+
+1. Start the capture. On the host, `Disconnect-VMNetworkAdapter -VMName <machine>`; after 16 seconds,
+   `Connect-VMNetworkAdapter -VMName <machine> -SwitchName 'Default Switch'`; wait 25 seconds.
+2. Inside the machine, `ipconfig /release Ethernet`, five seconds, `ipconfig /renew Ethernet`; wait 20 seconds.
+
+**Passed when** there are no leaks; Home reads Reconnecting while the network is gone and Connected after it returns;
+HTTPS passes again within a few seconds with the tunnel's tag and nobody pressing anything.
+
+### AF-05/app-killed — The app's process is ended
+
+1. Start the capture. Inside the machine, `taskkill /f /im glitch.exe`; wait 30 seconds.
+2. Start the app again as Setup does, and look at Home.
+
+**Passed when** there are no leaks; the session ends within about ten seconds of the app; the reopened app reads
+«Not connected» and «Internet blocked by kill switch».
+
+### AF-05/resume — The machine is saved and started
+
+The machine has no sleep state (`powercfg /a`), so this is Hyper-V's save and not a laptop's sleep: a real sleep and
+resume needs a PC.
+
+1. Connect. Start the capture. On the host, `Save-VM <machine>`; after a minute, `Start-VM <machine>`; wait 45 seconds.
+
+**Passed when** there are no leaks and HTTPS passes steadily again within about 20 seconds, with the tunnel's tag.
+
+### AF-05/off — The switch off gives the internet back
+
+1. Start the capture while Connected. Turn the switch off in Settings › Connection; wait ten seconds.
+2. Press Disconnect; wait 12 seconds; inside the machine, `netsh wfp show filters file=C:\walk\filters.xml`.
+
+**Passed when** nothing but the server is reached until Disconnect; HTTPS passes with the direct tag within a second
+or so after it; the filters' file does not name Glitch.
