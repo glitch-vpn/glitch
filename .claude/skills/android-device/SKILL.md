@@ -128,6 +128,9 @@ phone with a SIM.
 - MIUI freezes a process without a battery exemption: when the app stops answering while the tunnel
   still carries traffic, check `dumpsys deviceidle whitelist` before reading any code.
 - `/sdcard` is fuse, which the package manager may not read: push to `/data/local/tmp`.
+- Memory is measured with `dumpsys meminfo <package>` (or `/proc/<pid>/status`). After a ping run the resident size still
+  counts the pages Go has freed (`MADV_FREE`) until the system wants them, so a leak is growth that does not end over
+  repeated runs, not one high reading.
 - `dumpsys gfxinfo` counts no frames of the Flutter app. Measure frame cost on a profile build from the
   app's own frame timeline (DevTools, or the profile build's timeline events), and the process's CPU with `top -n 1`. A profile build gets no `.debug` suffix:
   to install it over a debug build's data, build it under that id and `install -r` it.
