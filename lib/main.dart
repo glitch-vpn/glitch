@@ -49,6 +49,11 @@ Future<void> main([List<String> arguments = const []]) async {
   final container = await appContainer();
   adoptUiContainer(container);
   await registerNotificationDisconnect();
+  // Before the tray. The tray builds ActiveConnection, which reads this
+  // record and clears it when no tunnel is behind it.
+  final afterUpdate = afterUpdateLaunch(arguments);
+  final sessionOnRecord =
+      afterUpdate ? await connectedSessionOnRecord(container) : null;
   if (Platform.isWindows) {
     container.read(windowSeenProvider.notifier).startHidden();
     var reveal = !startsInWindowsTray(arguments);
@@ -72,7 +77,12 @@ Future<void> main([List<String> arguments = const []]) async {
     ),
   );
   unawaited(
-    onUiLaunch(container, elevatedConnect: elevatedConnectLaunch(arguments)),
+    onUiLaunch(
+      container,
+      elevatedConnect: elevatedConnectLaunch(arguments),
+      afterUpdate: afterUpdate,
+      sessionOnRecord: sessionOnRecord,
+    ),
   );
   unawaited(_registerSystemStart(container));
 

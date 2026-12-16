@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
+import '../data/repositories/store_failure.dart';
 import 'start_with_system.dart';
 import 'system_start.dart';
 
@@ -29,14 +30,35 @@ class UiLaunchGate {
 /// The gate for the running interface. A test passes its own.
 final uiLaunchGate = UiLaunchGate();
 
+/// Whether a session is on record. [ActiveConnection] reads the same record
+/// at start and clears it when no tunnel is behind it, so a launch that
+/// decides later has to take this answer first.
+Future<bool> connectedSessionOnRecord(ProviderContainer container) async {
+  try {
+    return await container
+            .read(settingsRepositoryProvider)
+            .readConnectedServerIds() !=
+        null;
+  } on StoreFailure {
+    return false;
+  }
+}
+
 /// One launch of the interface. Connects once when Connect on launch is on.
 /// [elevatedConnect] connects once whatever that switch says, and writes no
 /// automatic-start record: the person already pressed Connect.
+/// [afterUpdate] connects once when a session was on record, and does not
+/// connect when that record is gone, whether or not Connect on launch is on.
+/// With the switch on as well, that is still one connect, and it writes no
+/// automatic-start record. [sessionOnRecord] was read before ActiveConnection
+/// cleared the record; null reads it here.
 Future<void> onUiLaunch(
   ProviderContainer container, {
   UiLaunchGate? gate,
   AutomaticConnect? connect,
   bool elevatedConnect = false,
+  bool afterUpdate = false,
+  bool? sessionOnRecord,
 }) {
   final launches = gate ?? uiLaunchGate;
   launches.note();
@@ -45,6 +67,8 @@ Future<void> onUiLaunch(
     gate: launches,
     connect: connect,
     elevatedConnect: elevatedConnect,
+    afterUpdate: afterUpdate,
+    sessionOnRecord: sessionOnRecord,
   );
 }
 
@@ -54,14 +78,24 @@ Future<void> connectNotedLaunch(
   UiLaunchGate? gate,
   AutomaticConnect? connect,
   bool elevatedConnect = false,
+  bool afterUpdate = false,
+  bool? sessionOnRecord,
 }) {
   final launches = gate ?? uiLaunchGate;
   return runOneAutomaticConnect(() async {
     if (!launches.take()) return;
+    // Before the core's replay: ActiveConnection clears the record once that
+    // replay says no tunnel is behind it.
+    final resumeSession =
+        afterUpdate &&
+        (sessionOnRecord ?? await connectedSessionOnRecord(container));
     await container.read(startWithSystemSyncProvider.future);
     final initialized = await container.read(vpnInitializationProvider.future);
     final preferences = await container.read(settingsRepositoryProvider).read();
-    if (!elevatedConnect && !preferences.connectOnLaunch) return;
+    if (afterUpdate && !resumeSession && !elevatedConnect) return;
+    if (!elevatedConnect && !resumeSession && !preferences.connectOnLaunch) {
+      return;
+    }
 
     final active = container.read(activeConnectionProvider);
     // The host's disconnected-by-hand answer arrives here, including when
@@ -72,9 +106,9 @@ Future<void> connectNotedLaunch(
       Ok() => tunnelAlreadyUp(container.read(vpnServiceProvider)),
       Err() => false,
     };
-    if (elevatedConnect) {
-      // The person pressed Connect. No automatic-start record, and a
-      // disconnect in this process does not decline it.
+    if (elevatedConnect || resumeSession) {
+      // No automatic-start record. A disconnect in this process does not
+      // decline a press the person already made.
       if (!hasServer || tunnelUp) return;
       if (initialized case Err()) return;
       await automaticConnect(container, connect);

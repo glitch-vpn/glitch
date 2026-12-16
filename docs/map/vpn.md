@@ -128,9 +128,18 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   same launch whatever Connect on launch says. It is the connect the person pressed, so it writes
   no automatic-start record, and a disconnect in this process does not decline it. No saved server,
   a tunnel already up, or a core that did not start still declines it.
+  A process started with `--after-update` (`afterUpdateArgument`) is the app the installer brought
+  back. It connects once on that launch when a session is on record from before
+  (`readConnectedServerIds`), whatever Connect on launch says, and writes no automatic-start record.
+  The record is read before `ActiveConnection` clears it, which it does when no tunnel is behind it.
+  With no record the launch only starts: a disconnect by hand leaves none, so nothing connects,
+  Connect on launch included. Connect on launch being on while a session is on record is still that
+  one connect. No saved server, a tunnel already up, or a core that did not start declines it, as
+  for the elevated launch.
   Returning with no engine running declines the start (`lib/app/system_start.dart`).
   Every system start writes one record of why it connected or declined. A UI launch writes one
-  when Connect on launch is on, and that elevated process writes none. The last 20 are kept and
+  when Connect on launch is on. The elevated process and the launch the installer brings back
+  write none. The last 20 are kept and
   shown in Logs at every level
   (`docs/map/data.md`, schema 49). A failed connect is recorded by its failure's kind only.
   The notification's Disconnect, a revoke and another VPN taking the tunnel are
