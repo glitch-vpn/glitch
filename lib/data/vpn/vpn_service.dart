@@ -33,6 +33,11 @@ import 'traffic_block.dart';
 
 sealed class ConnectFailure {
   const ConnectFailure();
+
+  /// The plugin also set the status to `error` with a reason for this refusal,
+  /// and the shell toasts that ([EngineRefused]), so a place that pressed
+  /// Connect says nothing of it.
+  bool get toldByStatus => false;
 }
 
 final class NothingSelected extends ConnectFailure {
@@ -60,6 +65,9 @@ final class VpnPermissionDenied extends ConnectFailure {
 /// Windows' administrator prompt was declined. Connecting again asks once more.
 final class AdministratorRightsNeeded extends ConnectFailure {
   const AdministratorRightsNeeded();
+
+  @override
+  bool get toldByStatus => true;
 }
 
 /// The Windows service does not run, and the connect was not let ask for
@@ -119,6 +127,19 @@ final class EngineStartFailed extends ConnectFailure {
   const EngineStartFailed(this.engine);
 
   final VpnEngine engine;
+
+  @override
+  bool get toldByStatus => true;
+}
+
+/// The plugin refused the start with a code the app has no words for. Its
+/// status carries the reason ([EngineRefused]); `BUSY` is the one refusal that
+/// sets none, and stays a [TunnelSetupFailed].
+final class CoreRefusedStart extends ConnectFailure {
+  const CoreRefusedStart();
+
+  @override
+  bool get toldByStatus => true;
 }
 
 /// The core refused to check which engines carry the links (`LINK_CHECK_FAILED`).
@@ -947,8 +968,8 @@ Stream<PingResult> _pingRunRefused(Stream<PingResult> source) =>
 /// always-on. `ELEVATION_REQUIRED` is Windows' administrator prompt
 /// declined. `SERVICE_NOT_RUNNING` is a connect that was not let raise that
 /// prompt, and the reason alone is the service gone during any other start.
-/// Anything else means the tunnel never came up, which is the
-/// only other thing a throw out of `connect` can mean.
+/// `BUSY` is a session that keeps its status, so it alone is told by the
+/// connect. Any other code is a refusal the status tells ([CoreRefusedStart]).
 ConnectFailure _connectFailureOf(
   PlatformException error,
   VpnEngine engine,
@@ -960,5 +981,6 @@ ConnectFailure _connectFailureOf(
   'ELEVATION_REQUIRED' => const AdministratorRightsNeeded(),
   'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
   'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
-  _ => const TunnelSetupFailed(),
+  'BUSY' => const TunnelSetupFailed(),
+  _ => const CoreRefusedStart(),
 };

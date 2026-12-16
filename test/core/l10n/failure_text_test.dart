@@ -28,6 +28,7 @@ const _failures = <ConnectFailure>[
   AdministratorRightsNeeded(),
   ConsentClosedAtOnce(),
   TunnelSetupFailed(),
+  CoreRefusedStart(),
   EngineStartFailed(VpnEngine.mihomo),
 ];
 
