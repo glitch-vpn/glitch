@@ -189,6 +189,7 @@ class ConnectedDetails extends ConsumerWidget {
           translations,
           phase,
           collecting: collecting,
+          reconnecting: reconnecting,
         ),
       );
     }

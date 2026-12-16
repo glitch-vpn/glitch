@@ -105,6 +105,7 @@ void main() {
         balancerStrategy: any(named: 'balancerStrategy'),
         fingerprint: any(named: 'fingerprint'),
         probeUrl: any(named: 'probeUrl'),
+        allowElevation: any(named: 'allowElevation'),
       ),
     ).thenAnswer((_) async {
       if (error != null) throw error;
@@ -123,6 +124,7 @@ void main() {
         splitTunnelingApps: any(named: 'splitTunnelingApps'),
         geoAssetsDir: any(named: 'geoAssetsDir'),
         probeUrl: any(named: 'probeUrl'),
+        allowElevation: any(named: 'allowElevation'),
       ),
     ).thenAnswer((_) async {
       if (error != null) throw error;
@@ -280,6 +282,7 @@ void main() {
           config: any(named: 'config'),
           notification: any(named: 'notification'),
           probeUrl: any(named: 'probeUrl'),
+          allowElevation: any(named: 'allowElevation'),
         ),
       );
     },
@@ -320,6 +323,7 @@ void main() {
         config: any(named: 'config'),
         notification: any(named: 'notification'),
         probeUrl: any(named: 'probeUrl'),
+        allowElevation: any(named: 'allowElevation'),
       ),
     );
   });
@@ -387,6 +391,7 @@ void main() {
             notification: any(named: 'notification'),
             balancerStrategy: captureAny(named: 'balancerStrategy'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         ).captured;
 
@@ -423,6 +428,7 @@ void main() {
               splitTunnelingApps: any(named: 'splitTunnelingApps'),
               geoAssetsDir: any(named: 'geoAssetsDir'),
               probeUrl: any(named: 'probeUrl'),
+              allowElevation: any(named: 'allowElevation'),
             ),
           ).captured.single
           as String?;
@@ -530,6 +536,7 @@ void main() {
                   balancerStrategy: any(named: 'balancerStrategy'),
                   fingerprint: any(named: 'fingerprint'),
                   probeUrl: captureAny(named: 'probeUrl'),
+                  allowElevation: any(named: 'allowElevation'),
                 ),
               ).captured.single
               : verify(
@@ -546,6 +553,7 @@ void main() {
                   splitTunnelingApps: any(named: 'splitTunnelingApps'),
                   geoAssetsDir: any(named: 'geoAssetsDir'),
                   probeUrl: captureAny(named: 'probeUrl'),
+                  allowElevation: any(named: 'allowElevation'),
                 ),
               ).captured.single;
       return probeUrl! as String;
@@ -590,6 +598,7 @@ void main() {
             notification: any(named: 'notification'),
             balancerStrategy: any(named: 'balancerStrategy'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         ).captured.single,
         VpnEngine.xray,
@@ -628,6 +637,7 @@ void main() {
             notification: any(named: 'notification'),
             balancerStrategy: any(named: 'balancerStrategy'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         ).captured.single,
         VpnEngine.mihomo,
@@ -697,8 +707,8 @@ void main() {
   );
 
   group('a core that throws instead of connecting', () {
-    Future<Object> failureFor(String code) async {
-      answerConnectWith(PlatformException(code: code));
+    Future<Object> failureFor(String code, {String? message}) async {
+      answerConnectWith(PlatformException(code: code, message: message));
       final service = _Build(const {VpnEngine.xray}, core: core);
       return failureOf(
         await service.connect(
@@ -728,6 +738,15 @@ void main() {
         );
       },
     );
+
+    test('names the Windows service that is not running', () async {
+      expect(await failureFor('SERVICE_NOT_RUNNING'), isA<ServiceNotRunning>());
+      // The service went away during a start the person pressed.
+      expect(
+        await failureFor('XRAY_START_FAILED', message: 'service stopped'),
+        isA<ServiceNotRunning>(),
+      );
+    });
 
     test('names the engine that would not start', () async {
       expect(
@@ -943,6 +962,70 @@ void main() {
       expect(refusals.single.detail.value, isNot(contains('Premium')));
     });
   });
+
+  test('a stopped service is no refusal of the engine', () async {
+    final statuses = StreamController<VpnStatusUpdate>.broadcast();
+    when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+    final refusals = <EngineRefused>[];
+    VpnService(core: core).onEngineRefused.listen(refusals.add);
+
+    statuses.add(
+      VpnStatusUpdate.now(VpnStatus.error, reason: 'service stopped'),
+    );
+    statuses.add(
+      VpnStatusUpdate.now(VpnStatus.error, reason: 'invalid config'),
+    );
+    await pumpEventQueue();
+
+    expect(refusals, hasLength(1));
+  });
+
+  for (final chosen in [null, preferences()]) {
+    test('passes on whether the administrator prompt may show, '
+        '${chosen == null ? 'without' : 'with'} routing', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      for (final allowed in [true, false]) {
+        await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+          preferences: chosen,
+          allowElevation: allowed,
+        );
+      }
+
+      final asked =
+          chosen == null
+              ? verify(
+                () => core.connect(
+                  engine: any(named: 'engine'),
+                  config: any(named: 'config'),
+                  notification: any(named: 'notification'),
+                  balancerStrategy: any(named: 'balancerStrategy'),
+                  fingerprint: any(named: 'fingerprint'),
+                  probeUrl: any(named: 'probeUrl'),
+                  allowElevation: captureAny(named: 'allowElevation'),
+                ),
+              )
+              : verify(
+                () => core.connect(
+                  engine: any(named: 'engine'),
+                  config: any(named: 'config'),
+                  notification: any(named: 'notification'),
+                  balancerStrategy: any(named: 'balancerStrategy'),
+                  fingerprint: any(named: 'fingerprint'),
+                  routing: any(named: 'routing'),
+                  dns: any(named: 'dns'),
+                  domainStrategy: any(named: 'domainStrategy'),
+                  splitTunnelingType: any(named: 'splitTunnelingType'),
+                  splitTunnelingApps: any(named: 'splitTunnelingApps'),
+                  geoAssetsDir: any(named: 'geoAssetsDir'),
+                  probeUrl: any(named: 'probeUrl'),
+                  allowElevation: captureAny(named: 'allowElevation'),
+                ),
+              );
+      expect(asked.captured, [true, false]);
+    });
+  }
 
   group('what the app has stored', () {
     test('keeps the redactor while its hosts and names are equal', () {
@@ -1215,6 +1298,7 @@ void main() {
                   splitTunnelingApps: any(named: 'splitTunnelingApps'),
                   geoAssetsDir: any(named: 'geoAssetsDir'),
                   probeUrl: any(named: 'probeUrl'),
+                  allowElevation: any(named: 'allowElevation'),
                 ),
               ).captured
               : verify(
@@ -1225,6 +1309,7 @@ void main() {
                   balancerStrategy: any(named: 'balancerStrategy'),
                   fingerprint: captureAny(named: 'fingerprint'),
                   probeUrl: any(named: 'probeUrl'),
+                  allowElevation: any(named: 'allowElevation'),
                 ),
               ).captured;
       return captured.single as String?;
@@ -1293,6 +1378,7 @@ void main() {
               splitTunnelingApps: any(named: 'splitTunnelingApps'),
               geoAssetsDir: any(named: 'geoAssetsDir'),
               probeUrl: any(named: 'probeUrl'),
+              allowElevation: any(named: 'allowElevation'),
             ),
           ).captured.single
           as String?;
@@ -1359,6 +1445,7 @@ void main() {
         splitTunnelingApps: any(named: 'splitTunnelingApps'),
         geoAssetsDir: any(named: 'geoAssetsDir'),
         probeUrl: any(named: 'probeUrl'),
+        allowElevation: any(named: 'allowElevation'),
       ),
     ).thenAnswer((_) async {});
 
@@ -1410,6 +1497,7 @@ void main() {
             splitTunnelingApps: captureAny(named: 'splitTunnelingApps'),
             geoAssetsDir: captureAny(named: 'geoAssetsDir'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         ).captured;
 
@@ -1459,6 +1547,7 @@ void main() {
             splitTunnelingApps: captureAny(named: 'splitTunnelingApps'),
             geoAssetsDir: any(named: 'geoAssetsDir'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         ).captured;
 
@@ -1523,6 +1612,7 @@ void main() {
             splitTunnelingApps: any(named: 'splitTunnelingApps'),
             geoAssetsDir: any(named: 'geoAssetsDir'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         );
       },
@@ -1582,6 +1672,7 @@ void main() {
           splitTunnelingApps: any(named: 'splitTunnelingApps'),
           geoAssetsDir: any(named: 'geoAssetsDir'),
           probeUrl: any(named: 'probeUrl'),
+          allowElevation: any(named: 'allowElevation'),
         ),
       ).thenAnswer((_) async {});
       await _Build(const {VpnEngine.mihomo}, core: core).connect(
@@ -1608,6 +1699,7 @@ void main() {
                   splitTunnelingApps: any(named: 'splitTunnelingApps'),
                   geoAssetsDir: any(named: 'geoAssetsDir'),
                   probeUrl: any(named: 'probeUrl'),
+                  allowElevation: any(named: 'allowElevation'),
                 ),
               ).captured.single
               as VpnRouting;
@@ -1819,6 +1911,7 @@ void main() {
         splitTunnelingApps: any(named: 'splitTunnelingApps'),
         geoAssetsDir: any(named: 'geoAssetsDir'),
         probeUrl: any(named: 'probeUrl'),
+        allowElevation: any(named: 'allowElevation'),
       ),
     );
 
@@ -1840,6 +1933,7 @@ void main() {
                   splitTunnelingApps: any(named: 'splitTunnelingApps'),
                   geoAssetsDir: any(named: 'geoAssetsDir'),
                   probeUrl: any(named: 'probeUrl'),
+                  allowElevation: any(named: 'allowElevation'),
                 ),
               ).captured.single
               as VpnRouting;
@@ -1896,6 +1990,7 @@ void main() {
           balancerStrategy: any(named: 'balancerStrategy'),
           fingerprint: any(named: 'fingerprint'),
           probeUrl: any(named: 'probeUrl'),
+          allowElevation: any(named: 'allowElevation'),
         ),
       );
 
@@ -1909,6 +2004,7 @@ void main() {
             notification: any(named: 'notification'),
             balancerStrategy: any(named: 'balancerStrategy'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         ).captured.single,
         VpnEngine.mihomo,
@@ -1939,6 +2035,7 @@ void main() {
             balancerStrategy: any(named: 'balancerStrategy'),
             fingerprint: any(named: 'fingerprint'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         );
       },
@@ -1977,6 +2074,7 @@ void main() {
             balancerStrategy: any(named: 'balancerStrategy'),
             fingerprint: any(named: 'fingerprint'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         ).captured.single,
         VpnEngine.mihomo,
@@ -2063,6 +2161,7 @@ void main() {
                     splitTunnelingApps: any(named: 'splitTunnelingApps'),
                     geoAssetsDir: any(named: 'geoAssetsDir'),
                     probeUrl: any(named: 'probeUrl'),
+                    allowElevation: any(named: 'allowElevation'),
                   ),
                 ).captured.single
                 as VpnRouting;
@@ -2102,6 +2201,7 @@ void main() {
             balancerStrategy: any(named: 'balancerStrategy'),
             fingerprint: any(named: 'fingerprint'),
             probeUrl: any(named: 'probeUrl'),
+            allowElevation: any(named: 'allowElevation'),
           ),
         );
       },
@@ -2145,6 +2245,7 @@ void main() {
               balancerStrategy: any(named: 'balancerStrategy'),
               fingerprint: any(named: 'fingerprint'),
               probeUrl: any(named: 'probeUrl'),
+              allowElevation: any(named: 'allowElevation'),
             ),
           );
 

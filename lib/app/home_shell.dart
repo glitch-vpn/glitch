@@ -16,6 +16,7 @@ import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/live_session.dart';
+import '../data/vpn/service_resume.dart';
 import '../features/connection_info/application/connection_info.dart';
 import '../features/connection_info/presentation/connection_info_page.dart';
 import '../features/connection_info/presentation/tablet_info.dart';
@@ -106,6 +107,10 @@ class HomeShell extends ConsumerWidget {
       if (refusal == null) return;
       debugPrint('Engine refused the start: ${refusal.kind.name}');
       connectFailureReporter(context)(Err(refusal));
+    });
+
+    ref.listen(serviceResumeFailureProvider, (_, failure) {
+      if (failure != null) connectFailureReporter(context)(Err(failure));
     });
 
     // A geo-prep failure of a connect is toasted from the shell, which outlives

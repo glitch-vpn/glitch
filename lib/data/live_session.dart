@@ -13,6 +13,7 @@ import 'db/app_database.dart';
 import 'repositories/active_connection.dart';
 import 'server_display_name.dart';
 import 'sources/parsed_server.dart';
+import 'vpn/service_resume.dart';
 import 'vpn/vpn_service.dart';
 
 part 'live_session.g.dart';
@@ -188,7 +189,9 @@ bool sessionMoving(Ref ref) => ref.watch(sessionMoveProvider) > 0;
 @riverpod
 ConnectionPhase connectionPhase(Ref ref) {
   final status = ref.watch(reportedStatusProvider)?.status;
-  final moving = ref.watch(sessionMovingProvider);
+  final resume = ref.watch(serviceResumeProvider);
+  final waiting = resume == ServiceResumeState.waiting;
+  final moving = ref.watch(sessionMovingProvider) || waiting;
   return switch (status) {
     VpnStatus.connected => ConnectionPhase.connected,
     VpnStatus.connecting => ConnectionPhase.connecting,
@@ -196,6 +199,10 @@ ConnectionPhase connectionPhase(Ref ref) {
     VpnStatus.disconnected ||
     null when moving => ConnectionPhase.connecting,
     VpnStatus.disconnecting => ConnectionPhase.disconnecting,
+    VpnStatus.error when waiting => ConnectionPhase.connecting,
+    // A start from `error` passes through `disconnected` on its way.
+    VpnStatus.disconnected when resume == ServiceResumeState.notBack =>
+      ConnectionPhase.error,
     VpnStatus.error => ConnectionPhase.error,
     VpnStatus.disconnected || null => ConnectionPhase.disconnected,
   };

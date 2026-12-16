@@ -1023,8 +1023,9 @@ Areas: `docs/map/areas/data.yaml`.
   `connectionPhaseProvider`), read by the home and the Info destination alike. `sessionMoveProvider` is
   the one owner of a move in flight: the home's reconnect `begin`s and `end`s it, the home's liveness check reads it, and
   while it holds a `disconnecting` or `disconnected` report reads as `connecting`, so a server change never
-  shows Not connected. A disconnect the user asks for `cancel`s it: the phase drops to the core's, and the
-  reconnect starts no new session.
+  shows Not connected. A disconnect the user asks for `cancel`s it: the phase drops to the core's, and neither the
+  reconnect nor a connect still preparing starts a session. `ServiceResume` (`docs/map/vpn.md`) holds the phase at
+  `connecting` the same way while it waits for the Windows service.
 - `lib/core/utils/untrusted_input.dart` — `resolverIsLocal` and the other readers of addresses that
   arrived over the wire.
 

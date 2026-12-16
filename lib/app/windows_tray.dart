@@ -12,6 +12,7 @@ import '../core/result.dart';
 import '../core/utils/untrusted_input.dart';
 import '../data/data_providers.dart';
 import '../data/live_session.dart';
+import '../data/vpn/service_resume.dart';
 import '../data/vpn/windows_kill_switch.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
@@ -272,12 +273,17 @@ class _WindowsTray {
     },
     hide: hideWindow,
     notify: _notice.afterHide,
-    stopTunnel:
-        () => _ref
-            .read(vpnServiceProvider)
-            .stopForQuit(_ref.read(vpnInitializationProvider.future)),
+    stopTunnel: () {
+      _endResume();
+      return _ref
+          .read(vpnServiceProvider)
+          .stopForQuit(_ref.read(vpnInitializationProvider.future));
+    },
     exit: () => windowsTrayChannel.invokeMethod<void>('finishQuit'),
   );
+
+  void _endResume() =>
+      unawaited(_ref.read(serviceResumeProvider.notifier).end());
 
   Future<bool> start() async {
     windowsTrayChannel.setMethodCallHandler((call) async {
@@ -298,6 +304,7 @@ class _WindowsTray {
     _exitListener = AppLifecycleListener(
       onExitRequested: () async {
         if (_windowsSessionEnding) {
+          _endResume();
           _sessionStop ??= _ref
               .read(vpnServiceProvider)
               .stopForEndSession(_ref.read(vpnInitializationProvider.future));

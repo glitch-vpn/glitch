@@ -18,9 +18,11 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
@@ -512,6 +514,29 @@ void main() {
       expect(trayCalls.where((method) => method == 'finishQuit'), hasLength(1));
       expect(windowCalls, isEmpty);
     });
+
+    for (final (leaving, action) in [
+      ('Quit', 'quit'),
+      ('the end of the Windows session', 'endSession'),
+    ]) {
+      test('$leaving stops waiting for the VPN service', () async {
+        final container = await start();
+        container.listen(serviceResumeProvider, (_, _) {});
+        vpn.emit(VpnStatus.error, reason: 'service stopped');
+        await pumpEventQueue();
+        expect(
+          container.read(serviceResumeProvider),
+          ServiceResumeState.waiting,
+        );
+
+        final left = trayAction(action);
+        await pumpEventQueue();
+
+        expect(container.read(serviceResumeProvider), ServiceResumeState.none);
+        vpn.stopReported.complete();
+        await left;
+      });
+    }
 
     test('connect does nothing without servers', () async {
       await start(hasServers: false);

@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/result.dart';
 import '../data/data_providers.dart';
+import '../data/vpn/service_resume.dart';
 import '../data/vpn/vpn_service.dart' show ConnectFailure;
 import '../features/home/application/home_notifier.dart';
 import '../features/settings/application/routing_reconnect.dart';
@@ -23,6 +24,7 @@ Future<ProviderContainer> appContainer() async {
       appVersionProvider.overrideWithValue(info.version),
       noticePushTextsProvider.overrideWithValue(const SlangNoticePushTexts()),
       routingReconnectProvider.overrideWith(_reconnectHome),
+      unattendedConnectProvider.overrideWith(connectHomeUnattended),
     ],
   );
 }
@@ -31,6 +33,15 @@ Future<ProviderContainer> appContainer() async {
 /// on the current selection.
 Future<Result<void, ConnectFailure>> Function() _reconnectHome(Ref ref) =>
     () => ref.read(homeControllerProvider.notifier).reconnect();
+
+/// What the data layer calls to connect again once the service is back.
+@visibleForTesting
+Future<Result<void, ConnectFailure>> Function() connectHomeUnattended(
+  Ref ref,
+) =>
+    () => ref
+        .read(homeControllerProvider.notifier)
+        .connectStoredSelection(allowElevation: false);
 
 ProviderContainer? _uiContainer;
 
