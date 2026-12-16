@@ -450,6 +450,14 @@ break device counting when a provider moves domains.
 
 ### The subscription transport
 
+- Windows fetches a root only for a program that verifies a chain through it, and Dart's TLS does
+  not, so on a fresh install a fetch fails until another program has brought the host's root. A
+  browser does not: Edge and Chrome carry lists of their own. Before any fetch, on Windows, the app
+  adds the certificates in `assets/certificates/common_roots.pem` to `SecurityContext.defaultContext`.
+  Each root is taken from Mozilla's CA list and from nowhere else; the file names the extract.
+  `defaultContext` is one per isolate, so a fetch made in another isolate needs the same call there.
+  These roots stay trusted when an administrator removes one from Windows' stores, until a release
+  drops it from the file. Dart does not read Windows' list of distrusted certificates either way.
 - Only `301`, `302`, `303`, `307` and `308` are followed (`isFollowedRedirect`); every request is a
   GET, so a `303` is followed as the `302` is. A redirect from `https` to `http` is refused;
   an `https` target is always followed, an `http` one only from `http`, any other scheme never. Plain
