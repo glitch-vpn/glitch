@@ -410,12 +410,13 @@ void main() {
   test(
     'an update uses the record read before ActiveConnection cleared it',
     () async {
-      // Stored before anything builds ActiveConnection, as a new process finds it.
+      // Stored and read before anything builds ActiveConnection, as a new
+      // process finds it: seeding the server builds it.
       await container.read(settingsRepositoryProvider).setConnectedServerIds([
         1,
       ]);
-      await seedServer();
       final onRecord = await connectedSessionOnRecord(container);
+      await seedServer();
       // No tunnel is behind the record, so building the connection clears it.
       await container.read(activeConnectionProvider).restored;
       // The clear is written behind the restore, so wait for it to land.
