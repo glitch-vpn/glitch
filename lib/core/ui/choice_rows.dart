@@ -103,16 +103,25 @@ class ChoiceRow extends StatelessWidget {
             color: fill,
             borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
-      child: SizedBox(
-        height: _singleLine ? metrics.listRow : metrics.listRowTall,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            metrics.spacingSm,
-            0,
-            onPage ? metrics.spacingXs : metrics.spacingSm,
-            0,
+      // The height stays unbounded, so a line sizes to its text. A bounded
+      // maximum would let a trailing badge grow into it and the row would
+      // fill its parent.
+      child: UnconstrainedBox(
+        constrainedAxis: Axis.horizontal,
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: _singleLine ? metrics.listRow : metrics.listRowTall,
           ),
-          child: Row(spacing: metrics.spacingSm, children: children),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              metrics.spacingSm,
+              0,
+              onPage ? metrics.spacingXs : metrics.spacingSm,
+              0,
+            ),
+            child: Row(spacing: metrics.spacingSm, children: children),
+          ),
         ),
       ),
     );
@@ -240,6 +249,9 @@ class ChoiceTwoLines extends StatelessWidget {
 
     return Expanded(
       child: Column(
+        // The row's box already sets the minimum, so the lines take only
+        // the height they need.
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: tokens.metrics.spacing2xs,
