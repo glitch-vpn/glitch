@@ -157,6 +157,7 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get invalidConfig => 'Die Serverkonfiguration ist für die Engine ungültig';
 	@override String get coreConflict => 'Ein anderer VPN-Core läuft bereits';
 	@override String get adapterHeld => 'Der Dienst des installierten Glitch belegt den VPN-Adapter. Beenden Sie GlitchVpnCore, um zu verbinden';
+	@override String get administratorRightsNeeded => 'Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie';
 	@override String get tunnelNotPrepared => 'Der Tunnel wurde nicht vorbereitet';
 	@override String get other => 'Die Verbindung konnte nicht gestartet werden';
 }
@@ -2603,6 +2604,7 @@ extension on TranslationsDe {
 			'connectFailure.invalidConfig' => 'Die Serverkonfiguration ist für die Engine ungültig',
 			'connectFailure.coreConflict' => 'Ein anderer VPN-Core läuft bereits',
 			'connectFailure.adapterHeld' => 'Der Dienst des installierten Glitch belegt den VPN-Adapter. Beenden Sie GlitchVpnCore, um zu verbinden',
+			'connectFailure.administratorRightsNeeded' => 'Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie',
 			'connectFailure.tunnelNotPrepared' => 'Der Tunnel wurde nicht vorbereitet',
 			'connectFailure.other' => 'Die Verbindung konnte nicht gestartet werden',
 			'connectionInfo.title' => 'Verbindungsinfo',
@@ -3076,9 +3078,9 @@ extension on TranslationsDe {
 			'settings.autostart.off' => 'Aus',
 			'settings.comingSoon' => 'Noch nicht verfügbar',
 			'settings.tab.general' => 'Allgemein',
-			'settings.tab.connection' => 'Verbindung',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.connection' => 'Verbindung',
 			'settings.tab.about' => 'Über',
 			'settings.aboutSection' => 'Über',
 			'settings.engine.title' => 'Engine',

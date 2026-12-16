@@ -157,6 +157,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get invalidConfig => 'La configuración del servidor no es válida para el motor';
 	@override String get coreConflict => 'Ya hay otro núcleo VPN en ejecución';
 	@override String get adapterHeld => 'El servicio del Glitch instalado ocupa el adaptador VPN. Detenga GlitchVpnCore para conectar';
+	@override String get administratorRightsNeeded => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos';
 	@override String get tunnelNotPrepared => 'El túnel no está preparado';
 	@override String get other => 'No se pudo iniciar la conexión';
 }
@@ -2603,6 +2604,7 @@ extension on TranslationsEs {
 			'connectFailure.invalidConfig' => 'La configuración del servidor no es válida para el motor',
 			'connectFailure.coreConflict' => 'Ya hay otro núcleo VPN en ejecución',
 			'connectFailure.adapterHeld' => 'El servicio del Glitch instalado ocupa el adaptador VPN. Detenga GlitchVpnCore para conectar',
+			'connectFailure.administratorRightsNeeded' => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos',
 			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
 			'connectFailure.other' => 'No se pudo iniciar la conexión',
 			'connectionInfo.title' => 'Información de conexión',
@@ -3076,9 +3078,9 @@ extension on TranslationsEs {
 			'settings.autostart.off' => 'Desactivado',
 			'settings.comingSoon' => 'Aún no disponible',
 			'settings.tab.general' => 'General',
-			'settings.tab.connection' => 'Conexión',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.connection' => 'Conexión',
 			'settings.tab.about' => 'Acerca de',
 			'settings.aboutSection' => 'Acerca de',
 			'settings.engine.title' => 'Motor',

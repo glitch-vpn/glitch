@@ -157,6 +157,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get invalidConfig => '服务器配置对该引擎无效';
 	@override String get coreConflict => '另一个 VPN 内核已在运行';
 	@override String get adapterHeld => '已安装的 Glitch 的服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接';
+	@override String get administratorRightsNeeded => '连接需要管理员权限，请重新连接并允许';
 	@override String get tunnelNotPrepared => '隧道尚未准备好';
 	@override String get other => '无法开始连接';
 }
@@ -2582,6 +2583,7 @@ extension on TranslationsZh {
 			'connectFailure.invalidConfig' => '服务器配置对该引擎无效',
 			'connectFailure.coreConflict' => '另一个 VPN 内核已在运行',
 			'connectFailure.adapterHeld' => '已安装的 Glitch 的服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接',
+			'connectFailure.administratorRightsNeeded' => '连接需要管理员权限，请重新连接并允许',
 			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
 			'connectFailure.other' => '无法开始连接',
 			'connectionInfo.title' => '连接信息',
@@ -3055,9 +3057,9 @@ extension on TranslationsZh {
 			'settings.autostart.off' => '关闭',
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
-			'settings.tab.connection' => '连接',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.connection' => '连接',
 			'settings.tab.about' => '关于',
 			'settings.aboutSection' => '关于',
 			'settings.engine.title' => '引擎',

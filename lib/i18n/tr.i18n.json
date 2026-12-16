@@ -44,6 +44,7 @@
     "invalidConfig": "Sunucu yapılandırması motor için geçersiz",
     "coreConflict": "Başka bir VPN çekirdeği zaten çalışıyor",
     "adapterHeld": "Yüklü Glitch'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore'u durdurun",
+    "administratorRightsNeeded": "Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin",
     "tunnelNotPrepared": "Tünel hazırlanmadı",
     "other": "Bağlantı başlatılamadı"
   },

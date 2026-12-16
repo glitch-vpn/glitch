@@ -236,6 +236,9 @@ class Translations$connectFailure$en {
 	/// en: 'The installed Glitch's service holds the VPN adapter. Stop GlitchVpnCore to connect'
 	String get adapterHeld => 'The installed Glitch\'s service holds the VPN adapter. Stop GlitchVpnCore to connect';
 
+	/// en: 'Administrator rights are needed to connect. Connect again and allow them'
+	String get administratorRightsNeeded => 'Administrator rights are needed to connect. Connect again and allow them';
+
 	/// en: 'The tunnel was not prepared'
 	String get tunnelNotPrepared => 'The tunnel was not prepared';
 
@@ -4362,6 +4365,7 @@ extension on Translations {
 			'connectFailure.invalidConfig' => 'The server config is not valid for the engine',
 			'connectFailure.coreConflict' => 'Another VPN core is already running',
 			'connectFailure.adapterHeld' => 'The installed Glitch\'s service holds the VPN adapter. Stop GlitchVpnCore to connect',
+			'connectFailure.administratorRightsNeeded' => 'Administrator rights are needed to connect. Connect again and allow them',
 			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
 			'connectFailure.other' => 'The connection could not be started',
 			'connectionInfo.title' => 'Connection info',
@@ -4835,9 +4839,9 @@ extension on Translations {
 			'settings.autostart.off' => 'Off',
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
-			'settings.tab.connection' => 'Connection',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.connection' => 'Connection',
 			'settings.tab.about' => 'About',
 			'settings.aboutSection' => 'About',
 			'settings.engine.title' => 'Engine',
