@@ -143,10 +143,13 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
   `CONSENT_CLOSED_AT_ONCE`) and the engine start codes. The service maps `DENIED`,
-  `CONSENT_CLOSED_AT_ONCE` and the engine start codes, and the rest read as a tunnel that never came up.
+  `CONSENT_CLOSED_AT_ONCE`, `ELEVATION_REQUIRED` and the engine start codes, and the rest read as a tunnel that never came up.
   `DENIED` is the user cancelling the consent. `CONSENT_CLOSED_AT_ONCE` is Android closing it before
   drawing it, which is another app set as always-on. `showAlwaysOnElsewhere` shows that toast, and a
-  cancel shows nothing (`docs/map/app-ui.md`, *The permission screens*).
+  cancel shows nothing (`docs/map/app-ui.md`, *The permission screens*). `ELEVATION_REQUIRED` is
+  the administrator prompt declined. A status reason that starts with `admin rights are required`
+  is the same refusal. The shell toasts it from the status, so `connectFailureReporter` leaves the
+  thrown one out and the person reads `connectFailure.administratorRightsNeeded` once.
 - `VpnService.setInspector(on:)` wraps `setConnectionInspector`, which is opt-in, drives the Routing
   Inspector alone: it is on only while a recording the person started runs (`InspectorRecording`,
   `docs/map/app-ui.md`, *connection_info*), five minutes by the wall clock, and neither the app's hiding nor a

@@ -171,7 +171,15 @@ void main() {
         ('prepareTunnel failed', EngineRefusalKind.tunnelNotPrepared),
         ('prepareTunnel error: TUN_ERROR', EngineRefusalKind.tunnelNotPrepared),
         ('EngineStart failed: StateError', EngineRefusalKind.other),
-        ('Admin rights are required', EngineRefusalKind.other),
+        (
+          'Admin rights are required',
+          EngineRefusalKind.administratorRightsNeeded,
+        ),
+        (
+          '[Xray] Admin rights are required: the prompt was declined',
+          EngineRefusalKind.administratorRightsNeeded,
+        ),
+        ('needs admin rights are required', EngineRefusalKind.other),
         (
           'Engine "awg" is not in this build (available: xray)',
           EngineRefusalKind.other,

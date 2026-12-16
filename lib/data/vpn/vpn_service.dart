@@ -52,10 +52,14 @@ final class NoEngineCarriesGroup extends ConnectFailure {
   final Set<VpnEngine> available;
 }
 
-/// The system consent dialog was declined, which is the one failure here the
-/// user can undo by trying again.
+/// The system consent dialog was declined. Connecting again shows it once more.
 final class VpnPermissionDenied extends ConnectFailure {
   const VpnPermissionDenied();
+}
+
+/// Windows' administrator prompt was declined. Connecting again asks once more.
+final class AdministratorRightsNeeded extends ConnectFailure {
+  const AdministratorRightsNeeded();
 }
 
 /// Android closed the consent before drawing it. Another app is the
@@ -919,12 +923,14 @@ Stream<PingResult> _pingRunRefused(Stream<PingResult> source) =>
 
 /// `DENIED` is the consent dialog declined. `CONSENT_CLOSED_AT_ONCE` is
 /// Android closing it before drawing it, which is another app set as
-/// always-on. Anything else means the tunnel never came up, which is the
+/// always-on. `ELEVATION_REQUIRED` is Windows' administrator prompt
+/// declined. Anything else means the tunnel never came up, which is the
 /// only other thing a throw out of `connect` can mean.
 ConnectFailure _connectFailureOf(String code, VpnEngine engine) =>
     switch (code) {
       'DENIED' => const VpnPermissionDenied(),
       'CONSENT_CLOSED_AT_ONCE' => const ConsentClosedAtOnce(),
+      'ELEVATION_REQUIRED' => const AdministratorRightsNeeded(),
       'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
       'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
       _ => const TunnelSetupFailed(),
