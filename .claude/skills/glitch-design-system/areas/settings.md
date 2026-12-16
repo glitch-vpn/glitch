@@ -101,7 +101,37 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   never mono, code-s only for the Domain Strategy values, which are config identifiers. The selected
   segment is one for every choice but an outbound (Engine, Domain Strategy): `accent-bg-green`
   fill, label `accent-green`; the others `strong-muted`, under the pointer `surface2` on a container. An
-  engine not in this build is 0.4 with the hint «Not in this build». **Mode** (B-0370, `ModeRow`; **since B-0618, q67, 2026-12-02 it
+  engine not in this build is 0.4 with the hint «Not in this build».
+  **Segments that do not fit** (#784, the person, 2026-12-16; `SegmentedForm` in `K14-segmented-forms.jsx`), one rule for
+  this switch and K16's outbound one: one row while every label fits its natural width, then even rows while every label
+  fits its cell, then a column with the check; a label beside the switch moves above it before the switch leaves its one
+  row. Natural width = label at the text size in force + padding, without the least width of 88. In order:
+  (1) the natural widths add up to ≤ the room beside the label → today's row; (2) ≤ the whole column → the label above, at
+  the left, 8 over the switch, still one row; (3) four choices or more and the widest natural width ≤ (column − (c − 1)) / c,
+  c = half the choices rounded up → two rows; (4) otherwise the column. Two or three choices go from one row to the column.
+  Tabs are outside the rule (their strip drops to icons).
+
+  | | K14 plain | K16 outbound |
+  |---|---|---|
+  | split of even rows | first row c, second the rest: 4 → 2 and 2, 5 → 3 and 2, 6 → 3 and 3; the cells of a row equal across the whole width | the same |
+  | row height, one row and even rows | own height (32 phone, 28 desktop, or given) + growth of one 16 line: 32 / 38.4 / 48 at 1.0 / 1.4 / 2.0 | 32 (24 in a list) + growth of one 20 line: 32 / 40 / 52 (24 / 32 / 44) |
+  | row height, column | `--control` (40, 32) + the same growth: 46.4 at 1.4, 56 at 2.0 | 48 at 1.4, 60 at 2.0 |
+  | whole, 2 rows | 77.8 at 1.4, 97 at 2.0 | 81, 105 |
+  | whole, column of 4 (of 5) | 188.6 (236) at 1.4, 227 (284) at 2.0 | 195, 243 |
+  | padding | 0 12 in every form | 0 8 in rows, 0 12 in the column |
+  | separator, between rows and between a row's cells; none in one row | 1px `surface3` | a 1px gap showing the ground |
+  | track | radius 8 on the outer corners only; 1px `surface3` ring over it, adding no size, or the `surface2` plate with no ring | radius 8 on the outer corners only, no ring |
+  | column | label at the left, `check` 16 at the right in the label's colour, at least 12 apart; the check does not grow with the text; a wider label wraps | the same, the check `bg` |
+  | width | one row as today; rows and column fill the column's width | one row its natural width; rows and column fill |
+  | pressed | `surface3`, on the plate `border` | the fill holds |
+  | focus | 2px `focus` inside the edge, flush, 8 round at the track's corners, else square | K16's ring outside the segment, over every neighbour |
+  | disabled | 0.4, the whole switch or one choice | an outcome a rule cannot take is left out |
+
+  One row that fills its width keeps equal segments while each holds its label; a longer label takes its natural width and
+  the others share the rest equally. The app's text line is a whole pixel (`textRowExtent`), so a row may stand up to 1
+  taller than these numbers.
+
+  **Mode** (B-0370, `ModeRow`; **since B-0618, q67, 2026-12-02 it
   becomes the Advanced settings switch of K43 — it only opens the advanced settings on every tab and no longer chooses the layout, the Home is chosen
   by Home style and the button's look by Connect button; what follows is the row as drawn and approved before**)
   is the first row of General in both desktop modes, where it switches the home and the
@@ -559,6 +589,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   `focus` (`strong-muted`) at offset 2, outside the segment and over its neighbours, with the 2px gap between ring and
   segment painted `bg` — so the ring is set apart from the filled selected segment and from the tinted one
   beside it. The colour is neutral, not `accent-blue-fg`: a blue ring on the selected direct, filled with the same blue, held only on the gap. The arrows move the selection from segment to segment, and the focus goes with it.
+  Labels that do not fit: K14's «Segments that do not fit», with this switch's own column of numbers (#784).
 - **K16 named outcome — a server, a group, a chain (B-0182):** besides reject, direct and proxy, a rule may name
   where its traffic goes: a server (a provider's or the user's own), a group — a provider's balancer, its
   Auto — or a chain of 2–3 servers, the last of which exits (B-0177). Auto across providers, groups inside a
