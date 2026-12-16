@@ -81,6 +81,20 @@ const studies = [
     chosen: '1, Android’s tile (the person, 16 Dec 2026)',
   },
   {
+    title: 'A segmented switch whose labels do not fit',
+    card: '#784 · K14, K16',
+    page: '784-segmented-large-text.html',
+    img: 'img/784-segmented-large-text.png',
+    alt: 'Add rule’s Action and the log level in Russian at text size 2.0, four times: two rows of segments in the one track, a column with the chosen row filled and checked, the select, and two rows for the log level beside a column for Action',
+    options: [
+      ['1 Two rows', 'the segments wrap inside the track; Russian Action takes three rows at 2.0', false],
+      ['2 A column', 'one choice per row, the chosen one filled and checked; 284 px for five choices at 2.0', false],
+      ['3 The select', '60 px at 2.0, the other choices behind a tap', false],
+      ['4 Two rows or a column', 'two even rows while every label fits its cell, otherwise the column (recommended)', false],
+    ],
+    chosen: 'not yet',
+  },
+  {
     title: 'Ping all while it runs: three looks for the stop',
     card: '#725 · K8',
     page: '725-ping-stop.html',
