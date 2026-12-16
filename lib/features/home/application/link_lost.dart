@@ -5,6 +5,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/live_session.dart';
+import '../../../data/vpn/service_resume.dart';
 
 part 'link_lost.g.dart';
 
@@ -18,12 +19,17 @@ part 'link_lost.g.dart';
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.
+///
+/// A session lost with its service is lost too while the app waits to connect
+/// it again ([ServiceResume]).
 @riverpod
 class LinkLost extends _$LinkLost {
   @override
   bool build() {
-    if (ref.watch(connectionPhaseProvider) != ConnectionPhase.connected) {
-      return false;
+    final phase = ref.watch(connectionPhaseProvider);
+    if (phase != ConnectionPhase.connected) {
+      return phase == ConnectionPhase.connecting &&
+          ref.watch(serviceResumeProvider) == ServiceResumeState.waiting;
     }
     ref.listen(reportedStatsProvider, (_, stats) {
       final linkUp = stats?.linkUp;

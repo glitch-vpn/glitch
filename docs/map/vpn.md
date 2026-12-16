@@ -68,6 +68,16 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   no provider fingerprint, and the user's choice then applies to the whole connect, even if some
   providers' links are left out when the pool is narrowed.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
+- A session whose Windows service is gone ends in the status `error` with the reason `service stopped`, and
+  `ServiceResume` (`lib/data/vpn/service_resume.dart`) connects again when the service is back. While it waits,
+  `connectionPhase` reads connecting and `linkLostProvider` true, so Home says Reconnecting. Once a second it reads
+  `WindowsServicePresence`; with the service running it makes one attempt at a time, the stored selection with
+  `allowElevation: false`, so no administrator prompt. A service gone again (`ServiceNotRunning`) is waited for
+  further; an attempt refused over a session that is up ends it in silence, and any other failure ends it and is told
+  once. After 45 seconds the phase is the error, told once, and it goes on asking every five seconds. Connect,
+  Disconnect, a reconnect, a quit, another VPN and a fallback to a selection nobody picked end it (`end()`); a pick
+  does not, and is what the next attempt connects. `end()` also cancels an attempt still preparing: every connect
+  reads `SessionMove.cancels` before its first wait and checks it last, before `VpnService.connect`.
 - Windows quit waits for `VpnService.stopForQuit`: it gives initialization a moment to replay a
   service-owned session, probes the active engine if replay stalls, and waits for the stop report
   within the session-end budget. It refuses connects that have not yet reached the core. Hiding to
@@ -150,9 +160,10 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   waits until the interface is open (`docs/map/app-ui.md`, *The permission screens*).
 - `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
-  `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
+  `ELEVATION_REQUIRED`, `SERVICE_NOT_RUNNING`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
   `CONSENT_CLOSED_AT_ONCE`) and the engine start codes. The service maps `DENIED`,
-  `CONSENT_CLOSED_AT_ONCE`, `ELEVATION_REQUIRED` and the engine start codes, and the rest read as a tunnel that never came up.
+  `CONSENT_CLOSED_AT_ONCE`, `ELEVATION_REQUIRED`, `SERVICE_NOT_RUNNING` and the engine start codes, and the rest read as a tunnel that never came up.
+  Any code with the message `service stopped` is `ServiceNotRunning` too: the service went away during the start.
   `DENIED` is the user cancelling the consent. `CONSENT_CLOSED_AT_ONCE` is Android closing it before
   drawing it, which is another app set as always-on. `showAlwaysOnElsewhere` shows that toast, and a
   cancel shows nothing (`docs/map/app-ui.md`, *The permission screens*). `ELEVATION_REQUIRED` is
@@ -171,7 +182,7 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   service keeps them for its next client. That first `initialize()` also sets the plugin's ring to
   `VpnService.logCapacity` (2000) lines through `configureLogging(maxLogLines:)`. The plugin's file
   logging (`configureLogging(toFile:)`) is never turned on, so a log never reaches a file.
-- A status `error` with a reason is an engine refusal: `VpnService.onEngineRefused` reads its kind from
+- A status `error` with a reason, `service stopped` aside, is an engine refusal: `VpnService.onEngineRefused` reads its kind from
   the reason (`engineRefusalKindOf`) and carries the reason redacted with the hosts and proxy names of
   the last connect, and the engine that connect chose (null for a session older than the process). A
   start the core accepts and then refuses throws nothing: the reason arrives on the status stream
@@ -841,7 +852,8 @@ Areas: `docs/map/areas/vpn.yaml`.
 
 - `lib/data/vpn/traffic_block.dart` — `TrafficBlockReport` and `TrafficBlockAnswer`, event 601 and
   `setTrafficBlock`'s answer as the app holds them. `lib/data/vpn/windows_service_presence.dart` reads
-  whether `GlitchVpnCore` is installed and running.
+  whether `GlitchVpnCore` is installed and running, and `lib/data/vpn/service_resume.dart` connects again
+  when it is back.
 - `lib/data/vpn/vpn_service.dart` — `VpnService`: `initialize`, `connect`, `disconnect`,
   `availableEngines`, `checkLinks`, `ensureLinkVerdicts`, `measurePings`, `updateNotificationTexts`,
   `registerSystemStartHandler`; the one class that holds `GlitchVpnCore`. It registers no

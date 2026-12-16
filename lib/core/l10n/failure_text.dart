@@ -207,6 +207,7 @@ extension ConnectFailureText on ConnectFailure {
         ),
     VpnPermissionDenied() => t.connectFailure.permissionDenied,
     AdministratorRightsNeeded() => t.connectFailure.administratorRightsNeeded,
+    ServiceNotRunning() => t.settings.killSwitch.unavailable,
     ConsentClosedAtOnce() => t.vpnConsent.alwaysOnElsewhere,
     TunnelSetupFailed() => t.connectFailure.tunnelSetupFailed,
     // No string of its own yet; the nearest says the tunnel did not come up.

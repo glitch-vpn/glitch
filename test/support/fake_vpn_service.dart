@@ -86,6 +86,9 @@ class FakeVpnService extends VpnService {
   Set<int> geoRuleIdsWithoutFile = const {};
   int disconnects = 0;
 
+  /// Whether each connect was let raise the administrator prompt, in order.
+  final elevationAllowed = <bool>[];
+
   @override
   Stream<VpnStatusUpdate> get onStatusChanged => _status.stream;
 
@@ -144,7 +147,9 @@ class FakeVpnService extends VpnService {
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
+    bool allowElevation = true,
   }) async {
+    elevationAllowed.add(allowElevation);
     if (reportsSteps) await _step(VpnStatus.connecting);
     _startAbandoned = false;
     await connectGate?.future;
@@ -240,8 +245,8 @@ class FakeVpnService extends VpnService {
 
   void emitEngineRefused(EngineRefused refusal) => _refusals.add(refusal);
 
-  void emit(VpnStatus status) {
-    reportedStatus = VpnStatusUpdate.now(status);
+  void emit(VpnStatus status, {String? reason}) {
+    reportedStatus = VpnStatusUpdate.now(status, reason: reason);
     _status.add(reportedStatus);
   }
 

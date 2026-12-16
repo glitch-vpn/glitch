@@ -66,6 +66,7 @@ class _DropsWhileConnecting extends FakeVpnService {
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
+    bool allowElevation = true,
   }) async {
     emit(VpnStatus.disconnected);
     await pumpEventQueue();
@@ -205,6 +206,7 @@ class _HoldsTheMove extends FakeVpnService {
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
+    bool allowElevation = true,
   }) async {
     await _released.future;
     return super.connect(
@@ -227,15 +229,21 @@ class _HoldsTheMove extends FakeVpnService {
 /// nothing else, so a connect can be driven past geo preparation without the
 /// fetch, blob store and slice the real one needs.
 class _FakeGeoPipeline implements GeoPipeline {
-  _FakeGeoPipeline(this._result);
+  _FakeGeoPipeline(this._result, {this.gate});
 
   final Result<GeoAssets, GeoPipelineFailure> _result;
+
+  /// Holds the build open until it completes.
+  final Completer<void>? gate;
 
   @override
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
-  }) async => _result;
+  }) async {
+    await gate?.future;
+    return _result;
+  }
 
   @override
   Future<void> pruneStale({String? keep}) async {}
@@ -2173,6 +2181,69 @@ void main() {
     expect(geoVpn.geoAssetsDir, '/geo/v1');
   });
 
+  group('while a pressed Connect still prepares', () {
+    for (final (stopped, stop) in [
+      ('Disconnect', (HomeController home) => home.disconnect()),
+      ('a takeover', (HomeController home) => home.takenByAnotherVpn()),
+    ]) {
+      test('$stopped starts nothing on one server', () async {
+        await controller().addConfigs('vless://uuid@a.example.com:443#A');
+        final server = (await db.select(db.servers).get()).single;
+        await _seedUserGeoRules(db);
+        final gate = Completer<void>();
+        final held = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(vpn),
+            geoPipelineProvider.overrideWithValue(
+              _FakeGeoPipeline(
+                const Ok(
+                  GeoAssets(
+                    directory: '/geo/v1',
+                    hasGeoip: true,
+                    hasGeosite: false,
+                  ),
+                ),
+                gate: gate,
+              ),
+            ),
+          ],
+        );
+        final home = held.read(homeControllerProvider.notifier);
+        await home.selectServer(server.id);
+        final connecting = home.connect();
+        await pumpEventQueue();
+        expect(held.read(activeConnectionProvider).handedOver, [server.id]);
+
+        await stop(home);
+        gate.complete();
+
+        expect(await connecting, isA<Ok<void, ConnectFailure>>());
+        expect(vpn.connected, isNull);
+      });
+
+      test('$stopped starts and records nothing on Auto', () async {
+        await controller().addConfigs(
+          'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+        );
+        await controller().selectAllProviders();
+        final gate = vpn.linkCheckGate = Completer<void>();
+        final connecting = controller().connect();
+        await pumpEventQueue();
+        expect(vpn.checkedLinkBatches, isNotEmpty);
+
+        await stop(controller());
+        gate.complete();
+
+        expect(await connecting, isA<Ok<void, ConnectFailure>>());
+        expect(vpn.connected, isNull);
+        final active = container.read(activeConnectionProvider);
+        expect(active.handedOver, isNull);
+        expect(active.disconnectedByHand, stopped == 'Disconnect');
+      });
+    }
+  });
+
   group('geo rules at connect', () {
     late int serverId;
     setUp(() async {
@@ -3707,6 +3778,32 @@ void main() {
         expect(narrowVpn.connected, same(started));
       },
     );
+
+    test('a link check that fails after the disconnect is not told', () async {
+      final gate = Completer<void>();
+      final narrowVpn =
+          FakeVpnService(engines: const {VpnEngine.xray})
+            ..linkCheckFailed = true
+            ..linkCheckGate = gate;
+      final other = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(narrowVpn)],
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+      await notifier.addConfigs(
+        'vless://uuid@a.example.com:443?security=tls#A\n'
+        'vless://uuid@b.example.com:443?security=tls#B',
+      );
+      await notifier.selectAllProviders();
+      final connecting = notifier.connect();
+      await pumpEventQueue();
+      expect(narrowVpn.checkedLinkBatches, isNotEmpty);
+
+      await notifier.disconnect();
+      gate.complete();
+
+      expect(await connecting, isA<Ok<void, ConnectFailure>>());
+    });
 
     test(
       'returns CoreUnavailable without asking for verdicts when the core never loaded',

@@ -24,6 +24,7 @@ import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/updates/release_manifest.dart';
 import 'package:glitch/data/updates/self_update_platform.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
+import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -196,6 +197,22 @@ void main() {
       expect(printed.join(), contains('coreConflict'));
       expect(printed.join(), isNot(contains('the-detail-marker')));
     });
+  });
+
+  testWidgets('a service that did not come back is told by its name', (
+    tester,
+  ) async {
+    await _pumpShell(tester);
+
+    ProviderScope.containerOf(tester.element(find.byType(HomeScreen)))
+        .read(serviceResumeFailureProvider.notifier)
+        .tell(const ServiceNotRunning());
+    await pumpFrames(tester);
+
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+      _labels.settings.killSwitch.unavailable,
+    );
   });
 
   testWidgets('a declined administrator prompt is told once', (tester) async {

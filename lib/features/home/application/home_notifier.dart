@@ -32,6 +32,7 @@ import '../../../data/vpn/engine_support.dart' show engineFor;
 import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
+import '../../../data/vpn/service_resume.dart';
 import '../../../data/vpn/session_geo.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
@@ -416,12 +417,15 @@ class HomeController extends _$HomeController {
     }
     final selection = state.selection;
     if (selection == null) return const Err(NothingSelected());
-    return _startTunnel(selection);
+    return _startTunnel(selection, cancelsAtStart: cancelsAtStart);
   }
 
   /// Drops the running session and starts one on the current selection, for a
   /// change that only a new session picks up.
-  Future<Result<void, ConnectFailure>> reconnect() => _reconnect();
+  Future<Result<void, ConnectFailure>> reconnect() {
+    unawaited(_resume.end());
+    return _reconnect();
+  }
 
   Future<AddConfigOutcome> addConfigs(
     String blob, {
@@ -1009,32 +1013,62 @@ class HomeController extends _$HomeController {
 
   bool get _windowsKillSwitchHolds => ref.read(windowsKillSwitchHoldsProvider);
 
+  ServiceResume get _resume => ref.read(serviceResumeProvider.notifier);
+
+  SessionMove get _moves => ref.read(sessionMoveProvider.notifier);
+
   Future<Result<void, ConnectFailure>> connect() async {
+    final attempted = _resume.end();
+    final cancelsAtStart = _moves.cancels;
+    // The attempt this press took over from can have connected already.
+    if (await attempted && _isLive()) return const Ok(null);
+    return _connectSelection(cancelsAtStart);
+  }
+
+  /// For a start with no press behind it, the system's or the one after the
+  /// service came back: the selection is read from the store here, since
+  /// nothing may have restored it into state yet.
+  Future<Result<void, ConnectFailure>> connectStoredSelection({
+    bool allowElevation = true,
+  }) async {
+    final cancelsAtStart = _moves.cancels;
+    await _restoreSelection();
+    return _connectSelection(cancelsAtStart, allowElevation: allowElevation);
+  }
+
+  Future<Result<void, ConnectFailure>> _connectSelection(
+    int cancelsAtStart, {
+    bool allowElevation = true,
+  }) async {
     await _settleDefault();
     final selection = state.selection;
     if (selection == null) return const Err(NothingSelected());
 
-    return _startTunnel(selection);
-  }
-
-  /// For a start the system made with no screen behind it: the selection is
-  /// read from the store here, since nothing has restored it into state yet.
-  Future<Result<void, ConnectFailure>> connectStoredSelection() async {
-    await _restoreSelection();
-    return connect();
+    return _startTunnel(
+      selection,
+      cancelsAtStart: cancelsAtStart,
+      allowElevation: allowElevation,
+    );
   }
 
   /// The tunnel is recorded before the core is asked rather than after: the
   /// core answers a failed handshake through the status stream, and that
   /// arrives while this call is still awaiting.
   Future<Result<void, ConnectFailure>> _startTunnel(
-    ServerSelection selection,
-  ) async {
+    ServerSelection selection, {
+    required int cancelsAtStart,
+    bool allowElevation = true,
+  }) async {
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
     // coming to clear it, and every later delete of that server is refused.
     try {
-      final result = await _connect(selection, active);
+      final result = await _connect(
+        selection,
+        active,
+        cancelsAtStart: cancelsAtStart,
+        allowElevation: allowElevation,
+      );
       switch (result) {
         case Err():
           active.ended();
@@ -1048,10 +1082,14 @@ class HomeController extends _$HomeController {
     }
   }
 
+  /// [cancelsAtStart] is read before the caller's first wait, so a disconnect
+  /// or a takeover anywhere in the preparation starts nothing.
   Future<Result<void, ConnectFailure>> _connect(
     ServerSelection selection,
-    ActiveConnection active,
-  ) async {
+    ActiveConnection active, {
+    required int cancelsAtStart,
+    required bool allowElevation,
+  }) async {
     final List<ProviderWithServers> groups;
     try {
       groups = await ref.read(configRepositoryProvider).loadProviders();
@@ -1085,23 +1123,19 @@ class HomeController extends _$HomeController {
     if (selection.poolsAcrossProviders) {
       final vpn = ref.read(vpnServiceProvider);
       if (vpn.coreUnavailable) return const Err(CoreUnavailable());
-      final cancelsAtStart = ref.read(sessionMoveProvider.notifier).cancels;
       available = await vpn.availableEngines();
       fingerprint = built.fingerprint ?? preferences.tlsFingerprint;
       final checked = await vpn.ensureLinkVerdicts(
         [for (final pooled in built.servers) pooled.parsed.rawLink],
         fingerprints: [fingerprint],
       );
-      if (ref
-          .read(sessionMoveProvider.notifier)
-          .cancelledSince(cancelsAtStart)) {
-        return const Ok(null);
-      }
       switch (checked) {
         case Ok(:final value):
           verdicts = value;
         case Err():
-          return const Err(LinkCheckFailed());
+          return _moves.cancelledSince(cancelsAtStart)
+              ? const Ok(null)
+              : const Err(LinkCheckFailed());
       }
     }
     final pool = poolHandedOver(
@@ -1122,6 +1156,9 @@ class HomeController extends _$HomeController {
         ),
       );
     }
+    // A record made after the disconnect would refuse deletes with no session
+    // and forget that the user disconnected.
+    if (_moves.cancelledSince(cancelsAtStart)) return const Ok(null);
     await active.started(pool.serverIds);
 
     final scope = serverScopeOf(selection, pool);
@@ -1139,6 +1176,7 @@ class HomeController extends _$HomeController {
       return Err(RouteRuleUnresolved(unresolved.first.value));
     }
 
+    if (_moves.cancelledSince(cancelsAtStart)) return const Ok(null);
     return ref
         .read(vpnServiceProvider)
         .connect(
@@ -1153,6 +1191,7 @@ class HomeController extends _$HomeController {
           geoAssetsDir: geo.assets?.directory ?? '',
           geoRuleIdsWithoutFile: geo.ruleIdsWithoutFile,
           providers: groups,
+          allowElevation: allowElevation,
         );
   }
 
@@ -1188,7 +1227,8 @@ class HomeController extends _$HomeController {
   }
 
   Future<void> disconnect() async {
-    ref.read(sessionMoveProvider.notifier).cancel();
+    unawaited(_resume.end());
+    _moves.cancel();
     final active = ref.read(activeConnectionProvider);
     await ref.read(vpnServiceProvider).disconnect();
     active.stoppedByUser();
@@ -1197,8 +1237,17 @@ class HomeController extends _$HomeController {
 
   /// Another VPN app took the tunnel. The session ends, and this process
   /// does not remember a disconnect the user asked for.
-  Future<void> takenByAnotherVpn() async {
-    ref.read(sessionMoveProvider.notifier).cancel();
+  Future<void> takenByAnotherVpn() => _endSession();
+
+  /// The app fell back to a selection nobody picked, so a session lost with its
+  /// service is not connected again on it.
+  void _endResumeOnFallback() {
+    if (_resume.ongoing) unawaited(_endSession());
+  }
+
+  Future<void> _endSession() async {
+    unawaited(_resume.end());
+    _moves.cancel();
     final active = ref.read(activeConnectionProvider);
     await ref.read(vpnServiceProvider).disconnect();
     active.ended();
@@ -1237,11 +1286,9 @@ class HomeController extends _$HomeController {
     } on StoreFailure {
       return;
     }
-    if (!ref.mounted ||
-        state.selection != null ||
-        !groups.any((group) => group.servers.isNotEmpty)) {
-      return;
-    }
+    if (!ref.mounted || state.selection != null) return;
+    _endResumeOnFallback();
+    if (!groups.any((group) => group.servers.isNotEmpty)) return;
     await _select(const SelectedAllProviders());
   }
 
@@ -1288,6 +1335,7 @@ class HomeController extends _$HomeController {
     }
     if (_isConnectable(pinned, groups)) return;
 
+    _endResumeOnFallback();
     state = state.withSelection(stored);
     await _dropUnreachableSelection();
   }

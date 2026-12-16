@@ -62,6 +62,12 @@ final class AdministratorRightsNeeded extends ConnectFailure {
   const AdministratorRightsNeeded();
 }
 
+/// The Windows service does not run, and the connect was not let ask for
+/// administrator rights, or the service went away during the start.
+final class ServiceNotRunning extends ConnectFailure {
+  const ServiceNotRunning();
+}
+
 /// Android closed the consent before drawing it. Another app is the
 /// always-on VPN. A cancel is [VpnPermissionDenied].
 final class ConsentClosedAtOnce extends ConnectFailure {
@@ -214,6 +220,21 @@ ExternalAddress _addressOf(String? value, String? error) => switch ((
   _ => const ExternalAddressPending(),
 };
 
+/// The plugin's reason when the Windows service that carried the session is
+/// gone.
+const _serviceStoppedReason = 'service stopped';
+
+bool isServiceStopped(VpnStatusUpdate update) =>
+    update.status == VpnStatus.error &&
+    update.reason?.trim() == _serviceStoppedReason;
+
+/// A start the core refused after accepting it: a status `error` that carries a
+/// reason of the engine's.
+bool isEngineRefusal(VpnStatusUpdate update) =>
+    update.status == VpnStatus.error &&
+    (update.reason?.trim().isNotEmpty ?? false) &&
+    !isServiceStopped(update);
+
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
 Future<Set<VpnEngine>> _linkedEngines() async =>
@@ -326,17 +347,11 @@ class VpnService {
 
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
 
-  /// Every start the core refused after accepting it, as the plugin reports it:
-  /// a status `error` that carries a reason.
+  /// Every [isEngineRefusal] the plugin reports.
   Stream<EngineRefused> get onEngineRefused => _refusals();
 
-  Stream<EngineRefused> _refusals() => _core.onStatusChanged
-      .where(
-        (update) =>
-            update.status == VpnStatus.error &&
-            (update.reason?.trim().isNotEmpty ?? false),
-      )
-      .map((update) {
+  Stream<EngineRefused> _refusals() =>
+      _core.onStatusChanged.where(isEngineRefusal).map((update) {
         final reason = update.reason!.trim();
         return EngineRefused(
           kind: engineRefusalKindOf(reason),
@@ -583,6 +598,9 @@ class VpnService {
   /// core. With it the pinned engine mode applies and [groups], the ones in
   /// force on [scope], are planned for the engine settled on and assembled into
   /// routing, DNS, split tunneling and the router strategy.
+  ///
+  /// [allowElevation] false never raises Windows' administrator prompt: with no
+  /// running service the answer is [ServiceNotRunning].
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
@@ -595,6 +613,7 @@ class VpnService {
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
+    bool allowElevation = true,
   }) async {
     final generation = _connectGeneration;
     if (servers.isEmpty) return const Err(NothingSelected());
@@ -705,6 +724,7 @@ class VpnService {
           balancerStrategy: effectiveStrategy,
           fingerprint: acceptedFingerprint,
           probeUrl: defaultProbeAddress,
+          allowElevation: allowElevation,
         );
       } else {
         final plan = planRouting(
@@ -768,10 +788,11 @@ class VpnService {
           splitTunnelingApps: assembled.splitTunnelingApps,
           geoAssetsDir: geoAssetsDir,
           probeUrl: preferences.effectiveProbeAddress,
+          allowElevation: allowElevation,
         );
       }
     } on PlatformException catch (error) {
-      return Err(_connectFailureOf(error.code, engine));
+      return Err(_connectFailureOf(error, engine));
     } catch (error) {
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
     }
@@ -924,14 +945,20 @@ Stream<PingResult> _pingRunRefused(Stream<PingResult> source) =>
 /// `DENIED` is the consent dialog declined. `CONSENT_CLOSED_AT_ONCE` is
 /// Android closing it before drawing it, which is another app set as
 /// always-on. `ELEVATION_REQUIRED` is Windows' administrator prompt
-/// declined. Anything else means the tunnel never came up, which is the
+/// declined. `SERVICE_NOT_RUNNING` is a connect that was not let raise that
+/// prompt, and the reason alone is the service gone during any other start.
+/// Anything else means the tunnel never came up, which is the
 /// only other thing a throw out of `connect` can mean.
-ConnectFailure _connectFailureOf(String code, VpnEngine engine) =>
-    switch (code) {
-      'DENIED' => const VpnPermissionDenied(),
-      'CONSENT_CLOSED_AT_ONCE' => const ConsentClosedAtOnce(),
-      'ELEVATION_REQUIRED' => const AdministratorRightsNeeded(),
-      'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
-      'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
-      _ => const TunnelSetupFailed(),
-    };
+ConnectFailure _connectFailureOf(
+  PlatformException error,
+  VpnEngine engine,
+) => switch (error.code) {
+  'SERVICE_NOT_RUNNING' => const ServiceNotRunning(),
+  _ when error.message == _serviceStoppedReason => const ServiceNotRunning(),
+  'DENIED' => const VpnPermissionDenied(),
+  'CONSENT_CLOSED_AT_ONCE' => const ConsentClosedAtOnce(),
+  'ELEVATION_REQUIRED' => const AdministratorRightsNeeded(),
+  'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
+  'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
+  _ => const TunnelSetupFailed(),
+};

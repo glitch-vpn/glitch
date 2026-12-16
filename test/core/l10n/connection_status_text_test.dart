@@ -42,4 +42,16 @@ void main() {
       translations.connectionInfo.state.connected,
     );
   });
+
+  test('says Reconnecting with the link lost and with the session lost', () {
+    for (final phase in [
+      ConnectionPhase.connected,
+      ConnectionPhase.connecting,
+    ]) {
+      expect(
+        connectionStatusWord(translations, phase, reconnecting: true),
+        translations.connectionInfo.state.reconnecting,
+      );
+    }
+  });
 }

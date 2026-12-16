@@ -18,6 +18,9 @@ part of 'link_lost.dart';
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.
+///
+/// A session lost with its service is lost too while the app waits to connect
+/// it again ([ServiceResume]).
 
 @ProviderFor(LinkLost)
 final linkLostProvider = LinkLostProvider._();
@@ -32,6 +35,9 @@ final linkLostProvider = LinkLostProvider._();
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.
+///
+/// A session lost with its service is lost too while the app waits to connect
+/// it again ([ServiceResume]).
 final class LinkLostProvider extends $NotifierProvider<LinkLost, bool> {
   /// Whether the session is connected and the core reports its link down: the
   /// core is resetting its server connections to bring it back, and Home with
@@ -43,6 +49,9 @@ final class LinkLostProvider extends $NotifierProvider<LinkLost, bool> {
   ///
   /// Only stats that arrive after the session was connected count: the last
   /// report of an earlier session says nothing of this one.
+  ///
+  /// A session lost with its service is lost too while the app waits to connect
+  /// it again ([ServiceResume]).
   LinkLostProvider._()
     : super(
         from: null,
@@ -70,7 +79,7 @@ final class LinkLostProvider extends $NotifierProvider<LinkLost, bool> {
   }
 }
 
-String _$linkLostHash() => r'509c2c6891a7de068818ba208817ad04d43e6e9e';
+String _$linkLostHash() => r'4f0a7992a373f3b7167e2079ad78281fbb896e06';
 
 /// Whether the session is connected and the core reports its link down: the
 /// core is resetting its server connections to bring it back, and Home with
@@ -82,6 +91,9 @@ String _$linkLostHash() => r'509c2c6891a7de068818ba208817ad04d43e6e9e';
 ///
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.
+///
+/// A session lost with its service is lost too while the app waits to connect
+/// it again ([ServiceResume]).
 
 abstract class _$LinkLost extends $Notifier<bool> {
   bool build();
