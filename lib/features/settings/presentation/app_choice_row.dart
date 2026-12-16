@@ -96,17 +96,22 @@ class AppChoiceRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height:
-                      detail == AppRowDetail.none && app.value == app.label
-                          ? metrics.listRow
-                          : metrics.listRowTall,
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight:
+                        detail == AppRowDetail.none && app.value == app.label
+                            ? metrics.listRow
+                            : metrics.listRowTall,
+                  ),
                   child: Row(
                     spacing: metrics.spacingSm,
                     children: [
                       AppIcon(size: 32, artwork: icon),
                       Expanded(
                         child: Column(
+                          // The row's box already sets the minimum, so the
+                          // lines take only the height they need.
+                          mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: metrics.spacing2xs,
