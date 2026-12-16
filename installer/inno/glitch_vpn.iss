@@ -65,9 +65,13 @@ VersionInfoProductName={#MyAppName}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
+; Shown on an update alone (ShouldSkipPage), which closes a running app.
+DisableWelcomePage=no
 MinVersion=10.0
 CloseApplications=yes
-RestartApplications=yes
+; PrepareToInstall ends the app, so Restart Manager has no process to bring
+; back. An app that was running is started after the service, as the person.
+RestartApplications=no
 UsePreviousAppDir=yes
 ; Optional wizard images (recommended sizes: 164x314 and 55x58)
 ; WizardImageFile=..\..\assets\wizard_sidebar.bmp
@@ -95,6 +99,13 @@ turkish.KillSwitchOffItem=Glitch kill switch'i kapat
 chinesesimplified.KillSwitchOffItem=关闭 Glitch 断网保护
 spanish.KillSwitchOffItem=Desactivar Kill switch de Glitch
 german.KillSwitchOffItem=Glitch Kill Switch ausschalten
+; Shown on the welcome page when an existing install is found.
+english.UpdateWelcome=Setup will update %1 to version %2.%n%nIf %1 is running, it will close and open again.%n%nClick Next to continue.
+russian.UpdateWelcome=Установщик обновит %1 до версии %2.%n%nЕсли %1 запущен, он закроется и откроется снова.%n%nНажмите «Далее», чтобы продолжить.
+turkish.UpdateWelcome=Kurulum, %1 uygulamasını %2 sürümüne güncelleyecek.%n%n%1 çalışıyorsa kapanıp yeniden açılacak.%n%nDevam etmek için İleri'ye tıklayın.
+chinesesimplified.UpdateWelcome=安装程序会将 %1 更新到版本 %2。%n%n如果 %1 正在运行，它将关闭并重新打开。%n%n单击“下一步”继续。
+spanish.UpdateWelcome=El programa actualizará %1 a la versión %2.%n%nSi %1 está abierto, se cerrará y se volverá a abrir.%n%nHaga clic en Siguiente para continuar.
+german.UpdateWelcome=Das Setup aktualisiert %1 auf Version %2.%n%nWenn %1 läuft, wird es geschlossen und wieder geöffnet.%n%nKlicken Sie auf Weiter, um fortzufahren.
 
 ; ============================================================================
 ; [Tasks] — optional extras during installation
@@ -109,6 +120,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; The portable marker and user data belong beside an unpacked copy only.
 ; Same names as lib/data/app_folders.dart, windows/runner/utils.cpp, and .github/workflows/release.yml.
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "portable,userdata"; Flags: recursesubdirs ignoreversion
+Source: "start_as_desktop_user.ps1"; DestDir: "{tmp}"; Flags: dontcopy
 
 ; ============================================================================
 ; [InstallDelete] — files of the earlier layout, which an update leaves behind
@@ -125,6 +137,15 @@ Type: files; Name: "{app}\glitch_vpn_core_plugin.dll"
 Name: "{group}\{#MyAppName}";       Filename: "{app}\{#MyAppExeName}"
 Name: "{group}\{cm:KillSwitchOffItem}"; Filename: "{app}\glitch_vpn_core_service.exe"; Parameters: "repair"; AfterInstall: SetShortcutRunAsAdministrator; Flags: createonlyiffileexists
 Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+; ============================================================================
+; [Run] — the last page offers to start Glitch. Hidden when the installer has
+; already started the app. Inno's LaunchProgram. Explorer opens the path in the
+; desktop's own session, so the app is the person's and unelevated even when
+; Setup itself is elevated.
+; ============================================================================
+[Run]
+Filename: "{win}\explorer.exe"; Parameters: """{app}\{#MyAppExeName}"""; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: postinstall nowait skipifsilent; Check: ShouldOfferLaunch
 
 ; ============================================================================
 ; [Registry] — glitch:// deep-link protocol handler
@@ -158,6 +179,13 @@ const
   RUN_VALUE = 'Glitch';
   RUN_VALUE_DEBUG = 'GlitchDebug';
 
+var
+  { Running in Setup's own session. Kept when a later PrepareToInstall finds the
+    app already closed. }
+  AppWasRunning: Boolean;
+  { Whether the installer really started the app after the update. }
+  AppStarted: Boolean;
+
 // ---------------------------------------------------------------------------
 //  Service helpers
 // ---------------------------------------------------------------------------
@@ -184,6 +212,71 @@ begin
     Log(Description + ' exited ' + IntToStr(RC))
   else
     Log(Description + ' succeeded');
+end;
+
+{ This install's app, by the path it runs from, in Setup's own session. A
+  portable copy is another program and is left alone, and so is an app running
+  for another person: it is closed with the rest but not started again in their
+  name. The earlier layout's executable counts: an update replaces it in this
+  same directory. }
+function ThisInstallsAppIsRunning: Boolean;
+var
+  RC: Integer;
+  AppExe, LegacyExe: String;
+begin
+  Result := False;
+  AppExe := QuoteForPowerShell(ExpandConstant('{app}\{#MyAppExeName}'));
+  LegacyExe := QuoteForPowerShell(ExpandConstant('{app}\{#LegacyAppExeName}'));
+  if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+       '-NoProfile -NonInteractive -Command "' +
+       '$session = (Get-Process -Id $PID).SessionId; ' +
+       '$running = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and (' +
+       '$_.ExecutablePath.Equals(''' + AppExe + ''', [StringComparison]::OrdinalIgnoreCase) -or ' +
+       '$_.ExecutablePath.Equals(''' + LegacyExe + ''', [StringComparison]::OrdinalIgnoreCase)) }); ' +
+       'if ($running | Where-Object { $_.SessionId -eq $session }) { exit 0 } ' +
+       'elseif ($running) { exit 2 } else { exit 1 }"',
+       '', SW_HIDE, ewWaitUntilTerminated, RC) then
+  begin
+    Log('Could not tell whether {#MyAppName} is running: ' + SysErrorMessage(RC));
+    Exit;
+  end;
+  Result := RC = 0;
+  case RC of
+    0: Log('{#MyAppName} is running');
+    1: Log('{#MyAppName} is not running');
+    2: Log('{#MyAppName} is running in another session and is not started again');
+  else
+    Log('Checking whether {#MyAppName} is running exited ' + IntToStr(RC));
+  end;
+end;
+
+{ The same literal is afterUpdateArgument in lib/app/windows_tray.dart. The
+  desktop's own shell starts it, so it runs as the person signed in and never
+  elevated, however Setup was started. With no desktop shell in the session
+  nothing starts. }
+procedure StartAppAfterUpdate;
+var
+  RC: Integer;
+begin
+  ExtractTemporaryFile('start_as_desktop_user.ps1');
+  if Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+       '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' +
+       ExpandConstant('{tmp}\start_as_desktop_user.ps1') + '" ' +
+       '-File "' + ExpandConstant('{app}\{#MyAppExeName}') + '" ' +
+       '-Arguments "--after-update" -Folder "' + RemoveBackslash(ExpandConstant('{app}')) + '"',
+       '', SW_HIDE, ewWaitUntilTerminated, RC) and (RC = 0) then
+  begin
+    AppStarted := True;
+    Log('Started {#MyAppName} after the update');
+  end
+  else
+    Log('Did not start {#MyAppName} after the update: no desktop shell answered (' + IntToStr(RC) + ')');
+end;
+
+{ The last page's offer. Absent when the installer already started the app. }
+function ShouldOfferLaunch: Boolean;
+begin
+  Result := not AppStarted;
 end;
 
 { Force-closes the app, whose window may only hide to the tray, and the earlier
@@ -522,7 +615,8 @@ begin
   Result := '';
 
   { Check previous Inno Setup install via AppId }
-  InnoKey := 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{#SetupSetting("AppId")}_is1';
+  { AppId is written with the escaped brace of a [Setup] value. }
+  InnoKey := ExpandConstant('SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{#SetupSetting("AppId")}_is1');
   if RegQueryStringValue(HKLM, InnoKey, 'InstallLocation', InstallDir) then
   begin
     if InstallDir <> '' then
@@ -573,7 +667,9 @@ begin
   begin
     if (PageID = wpLicense) or (PageID = wpSelectDir) or (PageID = wpSelectProgramGroup) then
       Result := True;
-  end;
+  end
+  else
+    Result := PageID = wpWelcome;
 end;
 
 procedure InitializeWizard;
@@ -589,8 +685,7 @@ begin
 
   if IsUpgrade then
     WizardForm.WelcomeLabel2.Caption :=
-      'Setup will update {#MyAppName} to version {#MyAppVersion}.'#13#10#13#10 +
-      'Click Next to continue.';
+      FmtMessage(CustomMessage('UpdateWelcome'), ['{#MyAppName}', '{#MyAppVersion}']);
 end;
 
 // ---------------------------------------------------------------------------
@@ -601,6 +696,8 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
+  if not AppWasRunning then
+    AppWasRunning := ThisInstallsAppIsRunning;
   StopAppProcesses;
   if IsServiceInstalled and not StopService then
   begin
@@ -611,11 +708,16 @@ begin
   Result := SecureServiceHome;
 end;
 
-{ Called after files are copied -- create/update & start the service }
+{ Called after files are copied -- create/update & start the service, then
+  bring back an app that was running, as the person. }
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
+  begin
     InstallAndStartService;
+    if AppWasRunning then
+      StartAppAfterUpdate;
+  end;
 end;
 
 { Repair runs first, while the service binary is still there. A close request

@@ -103,7 +103,22 @@ service first starts: only SYSTEM and the Administrators reach it, named by well
 since built-in accounts have localised names. Whatever is at that path on install, a folder, a link or
 a file, is renamed aside and deleted, never adopted: its creator may hold a handle that rewrites the
 ACL. The installer takes no directory choice, so the service binary lands in `Program Files`, and it
-stops the app's processes by the path they run from. Before the service starts, on a first install
+stops the app's processes by the path they run from. Before that stop it notes whether this
+install's `glitch.exe` or `glitch_vpn.exe` is running in Setup's own session, matched by the
+executable's path, so a portable copy is left alone. An app of another person's session is closed
+with the rest and not started again in their name; the log says so. After the service is installed
+and started, an app that was running is started again with `--after-update`, through the desktop's
+own shell (`installer/inno/start_as_desktop_user.ps1`: the `Shell.Application` desktop window's
+`ShellExecute`), so it runs as the person signed in and unelevated however Setup was started,
+an already elevated shell included. With no desktop shell in the session nothing starts and the
+log says so. A silent update over a running app brings it back the same way; over a closed app, and
+on a silent first install, nothing starts. The last page offers to launch Glitch, ticked, on a
+first install and on an update whose app was not running (`postinstall nowait skipifsilent` through
+`explorer.exe "<path>"`, which opens it in the desktop's session; Inno's `LaunchProgram`). The
+offer is hidden only when the installer really started the app, not merely when it was running.
+`RestartApplications` is `no`: the process was ended before the files are copied, so Restart
+Manager has nothing to bring back. On an update the welcome page says a running app will close and
+open again (`UpdateWelcome`, in each installer language). Before the service starts, on a first install
 and on an update, the installer runs `sc sidtype GlitchVpnCore unrestricted` and `sc config
 GlitchVpnCore start= auto depend= BFE`, and logs each result. The service's own SID is in its token
 only after a start with that type, and the kill switch's boot-time filters are handed over from BFE.
