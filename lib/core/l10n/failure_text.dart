@@ -206,6 +206,7 @@ extension ConnectFailureText on ConnectFailure {
           engines: available.map((engine) => engine.name).join(', '),
         ),
     VpnPermissionDenied() => t.connectFailure.permissionDenied,
+    AdministratorRightsNeeded() => t.connectFailure.administratorRightsNeeded,
     ConsentClosedAtOnce() => t.vpnConsent.alwaysOnElsewhere,
     TunnelSetupFailed() => t.connectFailure.tunnelSetupFailed,
     // No string of its own yet; the nearest says the tunnel did not come up.
@@ -226,6 +227,8 @@ extension ConnectFailureText on ConnectFailure {
       EngineRefusalKind.other => t.connectFailure.other,
       EngineRefusalKind.coreConflict => t.connectFailure.coreConflict,
       EngineRefusalKind.adapterHeld => t.connectFailure.adapterHeld,
+      EngineRefusalKind.administratorRightsNeeded =>
+        t.connectFailure.administratorRightsNeeded,
       EngineRefusalKind.tunnelNotPrepared => t.connectFailure.tunnelNotPrepared,
     },
     CoreUnavailable() => t.connectFailure.coreUnavailable,

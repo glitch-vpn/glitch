@@ -247,7 +247,7 @@ Set<String> mihomoProxyNames(Iterable<ProxyLink> links) {
   return names..removeAll({'', ..._reservedProxyNames});
 }
 
-/// How the core said a start was refused.
+/// How a start was refused.
 enum EngineRefusalKind {
   invalidOptions,
   invalidConfig,
@@ -255,6 +255,7 @@ enum EngineRefusalKind {
   coreConflict,
   adapterHeld,
   tunnelNotPrepared,
+  administratorRightsNeeded,
   other,
 }
 
@@ -263,7 +264,8 @@ final _enginePrefix = RegExp(r'^\[[^\]]*\]\s*');
 /// Reads the reason the plugin puts on `VpnStatus.error`: the core's
 /// `[<engine>] <message>` (`Start rejected`, `invalid opts`, `invalid config`,
 /// `Failed to start`, `Adapter held`), the plugin's own shapes (`EngineStart=<code>`,
-/// `prepareTunnel failed`, `prepareTunnel error: <code>`, `core conflict`) and
+/// `prepareTunnel failed`, `prepareTunnel error: <code>`, `core conflict`,
+/// `admin rights are required`) and
 /// any other refusal text as [EngineRefusalKind.other]. Only the leading words
 /// decide, since the text after them can quote anything.
 EngineRefusalKind engineRefusalKindOf(String reason) {
@@ -280,5 +282,8 @@ EngineRefusalKind engineRefusalKindOf(String reason) {
   if (text.startsWith('invalid opts')) return EngineRefusalKind.invalidOptions;
   if (text.startsWith('invalid config')) return EngineRefusalKind.invalidConfig;
   if (text.startsWith('adapter held')) return EngineRefusalKind.adapterHeld;
+  if (text.startsWith('admin rights are required')) {
+    return EngineRefusalKind.administratorRightsNeeded;
+  }
   return EngineRefusalKind.other;
 }

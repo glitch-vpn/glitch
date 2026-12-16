@@ -250,7 +250,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - The Windows runner's version resource supplies the company and product names for the database
   and secure storage folder (`docs/map/data.md`, *The encrypted database*).
 - **`ensureAdmin()` returning false is not an error**: UAC launched an elevated process and this one
-  is about to exit. Code that carries on unelevated is the bug.
+  is about to exit. Code that carries on unelevated is the bug. A declined prompt is
+  `ELEVATION_REQUIRED` from `connect()`, and the status reason starts with `admin rights are
+  required` (`docs/map/vpn.md`, *The plugin is the only way in*).
 - The installer installs the `GlitchVpnCore` service, which runs as LocalSystem and admits only
   LocalSystem, the Administrators and the user at the console to pipes it publishes under fresh names
   in `HKLM\SOFTWARE\glitch_vpn_core`. A plugin and a service from either side of plugin v0.2.20 refuse

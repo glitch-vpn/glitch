@@ -719,6 +719,16 @@ void main() {
       );
     });
 
+    test(
+      'reports a declined administrator prompt as its own failure',
+      () async {
+        expect(
+          await failureFor('ELEVATION_REQUIRED'),
+          isA<AdministratorRightsNeeded>(),
+        );
+      },
+    );
+
     test('names the engine that would not start', () async {
       expect(
         await failureFor('XRAY_START_FAILED'),

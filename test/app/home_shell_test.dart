@@ -11,8 +11,10 @@ import 'package:glitch/app/app_update_listener.dart';
 import 'package:glitch/app/app_update_window.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connect_button.dart';
+import 'package:glitch/core/ui/failure_reporter.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -25,6 +27,7 @@ import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -193,6 +196,29 @@ void main() {
       expect(printed.join(), contains('coreConflict'));
       expect(printed.join(), isNot(contains('the-detail-marker')));
     });
+  });
+
+  testWidgets('a declined administrator prompt is told once', (tester) async {
+    final vpn = await _pumpShell(tester);
+    final report = connectFailureReporter(
+      tester.element(find.byType(HomeScreen)),
+    );
+
+    vpn.emitEngineRefused(
+      EngineRefused(
+        kind: EngineRefusalKind.administratorRightsNeeded,
+        detail: _redactor.text('Admin rights are required'),
+      ),
+    );
+    await pumpFrames(tester);
+    report(const Err(AdministratorRightsNeeded()));
+    await pumpFrames(tester);
+
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+      _labels.connectFailure.administratorRightsNeeded,
+    );
+    expect(find.byType(GlitchToastBehind), findsNothing);
   });
 
   for (final entry in goldenShells.entries) {

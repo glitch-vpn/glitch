@@ -25,6 +25,7 @@ const _failures = <ConnectFailure>[
     available: {VpnEngine.xray},
   ),
   VpnPermissionDenied(),
+  AdministratorRightsNeeded(),
   ConsentClosedAtOnce(),
   TunnelSetupFailed(),
   EngineStartFailed(VpnEngine.mihomo),
@@ -114,11 +115,17 @@ void main() {
       EngineRefusalKind.invalidConfig: labels.invalidConfig,
       EngineRefusalKind.coreConflict: labels.coreConflict,
       EngineRefusalKind.adapterHeld: labels.adapterHeld,
+      EngineRefusalKind.administratorRightsNeeded:
+          labels.administratorRightsNeeded,
       EngineRefusalKind.tunnelNotPrepared: labels.tunnelNotPrepared,
       EngineRefusalKind.other: labels.other,
       EngineRefusalKind.startFailed: labels.other,
     };
     expect(expected.keys, unorderedEquals(EngineRefusalKind.values));
+    expect(
+      const AdministratorRightsNeeded().localized(t),
+      labels.administratorRightsNeeded,
+    );
     for (final MapEntry(:key, :value) in expected.entries) {
       expect(_refusal(key).localized(t), value, reason: key.name);
     }

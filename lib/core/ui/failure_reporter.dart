@@ -23,12 +23,20 @@ FailureReport<RepositoryFailure> repositoryFailureReporter(
   (failure) => failure.toastType,
 );
 
-FailureReport<ConnectFailure> connectFailureReporter(BuildContext context) =>
-    _reporter(
-      context,
-      (failure, translations) => failure.localized(translations),
-      (_) => GlitchToastType.error,
-    );
+/// Says nothing of [AdministratorRightsNeeded]: the status stream carries that
+/// refusal too, and the shell toasts it from there, for a connect from the tray
+/// or at launch as well.
+FailureReport<ConnectFailure> connectFailureReporter(BuildContext context) {
+  final report = _reporter<ConnectFailure>(
+    context,
+    (failure, translations) => failure.localized(translations),
+    (_) => GlitchToastType.error,
+  );
+  return (result) {
+    if (result case Err(failure: AdministratorRightsNeeded())) return;
+    report(result);
+  };
+}
 
 FailureReport<GeoRefreshFailure> geoRefreshFailureReporter(
   BuildContext context,
