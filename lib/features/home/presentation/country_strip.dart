@@ -12,6 +12,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
+import '../../../core/ui/text_row_extent.dart';
 import 'country_server_list.dart';
 import 'shelf_tiles.dart' show ShelfFade;
 
@@ -31,6 +32,16 @@ class CountryStrip extends StatefulWidget {
   });
 
   static const tabHeight = 32.0;
+
+  static double heightIn(BuildContext context) {
+    final tokens = context.tokens;
+    return textRowExtent(
+      context: context,
+      designHeight: tabHeight * tokens.metrics.scale,
+      style: tokens.typography.body,
+      lines: 1,
+    );
+  }
 
   final List<CountryServers> countries;
 
@@ -99,7 +110,7 @@ class _CountryStripState extends State<CountryStrip> {
     final metrics = tokens.metrics;
 
     return SizedBox(
-      height: CountryStrip.tabHeight * metrics.scale,
+      height: CountryStrip.heightIn(context),
       child: Stack(
         children: [
           ListenableBuilder(

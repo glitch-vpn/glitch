@@ -115,9 +115,10 @@ class SubscriptionSummary extends StatelessWidget {
             ),
           ],
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
           spacing: tokens.metrics.spacingSm,
+          overflowSpacing: tokens.metrics.spacing2xs,
           children: [
             Text(
               translations.serverSelection.serverCount(n: serverCount),

@@ -306,6 +306,7 @@ class SubscriptionInfo extends StatelessWidget {
     );
     final bar = TrafficBar(fraction: usage.fraction, color: barColor);
 
+    final figures = figuresLabel(status, units);
     final traffic = [
       if (usage.metered) ...[
         switch (form) {
@@ -315,11 +316,7 @@ class SubscriptionInfo extends StatelessWidget {
           ),
           _ => Expanded(child: bar),
         },
-        Text(
-          figuresLabel(status, units)!,
-          maxLines: 1,
-          style: bodyS.copyWith(color: figuresColor),
-        ),
+        Text(figures!, maxLines: 1, style: bodyS.copyWith(color: figuresColor)),
       ],
     ];
 
@@ -361,6 +358,22 @@ class SubscriptionInfo extends StatelessWidget {
                     ),
                     math.max(0.0, constraints.maxWidth - metrics.spacingLg),
                   );
+          if (figures != null &&
+              deadlineText != null &&
+              measureLineWidth(context, figures, bodyS) +
+                      metrics.spacingXs +
+                      deadlineWidth +
+                      metrics.spacingLg >
+                  constraints.maxWidth) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: metrics.spacing2xs,
+              children: [
+                Row(spacing: metrics.spacingXs, children: traffic),
+                deadlineText,
+              ],
+            );
+          }
           return Row(
             spacing: metrics.spacingLg,
             children: [

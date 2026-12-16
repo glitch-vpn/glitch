@@ -10,6 +10,7 @@ import '../../i18n/translations.g.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'glyph_slot.dart';
+import 'text_row_extent.dart';
 
 /// What the phone adds to K9 while a session runs: its length beside the status
 /// and the traffic line under the location.
@@ -53,6 +54,24 @@ class ConnectionStatus extends StatelessWidget {
   static const trafficHeight = 16.0;
   static const trafficIconSize = 12.0;
 
+  static BoxConstraints statusConstraints(
+    BuildContext context, {
+    required bool withDuration,
+  }) {
+    final tokens = context.tokens;
+    final designHeight = statusHeight * tokens.metrics.scale;
+    return withDuration
+        ? BoxConstraints.tightFor(
+          height: textRowExtent(
+            context: context,
+            designHeight: designHeight,
+            style: tokens.typography.codeS,
+            lines: 1,
+          ),
+        )
+        : BoxConstraints(minHeight: designHeight);
+  }
+
   final ShellMode mode;
   final String status;
   final bool collecting;
@@ -81,28 +100,35 @@ class ConnectionStatus extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: metrics.spacingXs,
         children: [
-          SizedBox(
-            height: ConnectionStatus.statusHeight * metrics.scale,
+          ConstrainedBox(
+            constraints: statusConstraints(
+              context,
+              withDuration: session != null,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               spacing: metrics.spacingXs,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      status,
-                      maxLines: 1,
-                      style: tokens.typography.bodyS.copyWith(
-                        color: isError ? colors.dangerFg : colors.mutedFg,
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          status,
+                          maxLines: session == null ? null : 1,
+                          style: tokens.typography.bodyS.copyWith(
+                            color: isError ? colors.dangerFg : colors.mutedFg,
+                          ),
+                        ),
                       ),
-                    ),
-                    if (collecting) CollectingDots(still: still),
-                  ],
+                      if (collecting) CollectingDots(still: still),
+                    ],
+                  ),
                 ),
                 if (session != null)
                   Text(
@@ -116,9 +142,12 @@ class ConnectionStatus extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(
-            height: ConnectionStatus.locationHeight * metrics.scale,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: locationHeight * metrics.scale,
+            ),
             child: Center(
+              heightFactor: 1,
               child: switch (location) {
                 final name? => Text(
                   name,
@@ -133,9 +162,14 @@ class ConnectionStatus extends StatelessWidget {
             ),
           ),
           if (killSwitchHolds && isError)
-            SizedBox(
-              height: ConnectionStatus.statusHeight * metrics.scale,
-              child: const Center(child: KillSwitchStatusLine()),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: statusHeight * metrics.scale,
+              ),
+              child: const Center(
+                heightFactor: 1,
+                child: KillSwitchStatusLine(),
+              ),
             ),
           if (!mode.isDesktopScope)
             SizedBox(
