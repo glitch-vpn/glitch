@@ -116,6 +116,10 @@ on a silent first install, nothing starts. The last page offers to launch Glitch
 first install and on an update whose app was not running (`postinstall nowait skipifsilent` through
 `explorer.exe "<path>"`, which opens it in the desktop's session; Inno's `LaunchProgram`). The
 offer is hidden only when the installer really started the app, not merely when it was running.
+`ChangesAssociations` is `yes`, so Setup ends by telling Explorer to read its icons again: an update keeps the
+executable's path, by which Explorer caches the icon. A button pinned to the taskbar keeps the old one
+until Explorer starts again or the PC restarts (seen in the virtual machine, 2026-12-17); Setup does not restart
+Explorer for it.
 `RestartApplications` is `no`: the process was ended before the files are copied, so Restart
 Manager has nothing to bring back. On an update the welcome page says a running app will close and
 open again (`UpdateWelcome`, in each installer language). Before the service starts, on a first install
