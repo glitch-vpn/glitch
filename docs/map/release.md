@@ -109,8 +109,9 @@ resolved revisions as JSON on stdout for `tool/release_files.dart --sources`.
 ### The installer
 
 `installer/inno/glitch_vpn.iss` installs for everyone, with an administrator: the app, and the
-`GlitchVpnCore` service running as LocalSystem. It registers `glitch://` for the user who installs
-(`HKCU\Software\Classes\glitch`). The service binary comes from the Windows build folder, which
+`GlitchVpnCore` service running as LocalSystem. It registers `glitch://` under `HKA\Software\Classes\glitch`: with the
+installer's administrator install that is `HKLM`, for every account, and a per-user install, which this one
+does not offer, would write `HKCU`. The service binary comes from the Windows build folder, which
 `[Files]` takes whole.
 
 The build brings the Visual C++ runtime: `windows/CMakeLists.txt` installs `vcruntime140.dll`,
@@ -157,8 +158,18 @@ logged, and a failing repair does not stop the uninstall. It then ends the app's
 by the path they run from: a close request only hides the window to the tray, and the
 process would keep its files. It removes the current user's Run entry, both names the app
 writes (`Glitch` for a release build, `GlitchDebug` for a debug build), then stops and
-deletes the service, the home and `HKLM\SOFTWARE\glitch_vpn_core`, where the service
-publishes its pipe names.
+deletes the service and the home. The key `HKLM\SOFTWARE\glitch_vpn_core`, where the service
+publishes its pipe names, is the service's own to delete when it stops: LocalSystem alone may write it.
+
+After the standard question the uninstaller asks «Keep your servers, subscriptions and settings?» (`KeepUserData`, in
+each installer language), Yes by default: its Yes stands where the standard question had one, so a second press by
+habit deletes nothing. No removes `Glitch` under `app.glitch.vpn` and `app.glitch.vpn.debug` in the
+running account's `%APPDATA%` and `%LOCALAPPDATA%`, each parent folder only when it is then empty, and
+`HKCU\Software\Glitch` with its `Debug` subkey; the Credential Manager entry that holds the database's key stays,
+since every build shares it. A silent uninstall does not ask and keeps everything. An uninstaller elevated with
+another account's credentials resolves those folders to that account, so `desktop_user_is_current.ps1` compares it
+with the owner of the session's desktop shell, and when they differ, or cannot be told apart, nothing is asked and
+nothing deleted. The uninstall removes `glitch://` where the installer wrote it.
 An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll` and
 `glitch_vpn_core_plugin.dll`.
 
