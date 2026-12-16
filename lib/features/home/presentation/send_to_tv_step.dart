@@ -261,7 +261,7 @@ class _SendToTvChoiceSliversState extends ConsumerState<SendToTvChoiceSlivers> {
           GlitchLazySliver(
             itemCount: ownServers.length,
             gap: tokens.metrics.listGap,
-            itemExtent: tokens.metrics.listRowTall,
+            itemExtent: serverRowExtent(context),
             itemKey: (index) => ValueKey(ownServers[index].id),
             itemBuilder: (context, index) {
               final server = ownServers[index];

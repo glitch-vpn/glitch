@@ -12,6 +12,7 @@ import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../core/ui/glitch_search_field.dart';
@@ -294,7 +295,7 @@ class _PlayPage extends ConsumerWidget {
               SliverPadding(
                 padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
                 sliver: SliverFixedExtentList(
-                  itemExtent: metrics.listRowTall + metrics.spacingXs,
+                  itemExtent: serverRowExtent(context) + metrics.spacingXs,
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => Padding(
                       padding: EdgeInsets.only(bottom: metrics.spacingXs),

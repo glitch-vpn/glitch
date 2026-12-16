@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_search_field.dart';
@@ -410,7 +411,7 @@ class _Results extends ConsumerWidget {
       layout: CountryListLayout(
         countries: countriesOf(ranked, Localizations.localeOf(context)),
         scale: metrics.scale,
-        rowHeight: metrics.listRowTall,
+        rowHeight: serverRowExtent(context),
       ),
       controller: handlers.listScroll,
       rowBuilder:

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tablet_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../data/db/app_database.dart';
@@ -97,12 +98,13 @@ class ProviderListArea extends ConsumerWidget {
         );
       }
       final metrics = tokens.metrics;
+      final serverExtent = serverRowExtent(context);
       return CustomScrollView(
         controller: handlers.listScroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverFixedExtentList(
-            itemExtent: metrics.listRowTall + metrics.listGap,
+            itemExtent: serverExtent + metrics.listGap,
             delegate: SliverChildBuilderDelegate(
               (context, index) => Padding(
                 padding: EdgeInsets.only(bottom: metrics.listGap),

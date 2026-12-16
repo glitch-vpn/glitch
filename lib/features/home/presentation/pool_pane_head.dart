@@ -53,12 +53,14 @@ class PoolPaneHead extends StatelessWidget {
     final metrics = tokens.metrics;
     final titleStyle = tokens.typography.title;
     final factLine = lineHeightOf(context, tokens.typography.bodyS);
+    // The title is centred in the control slot. A line taller than that slot
+    // takes no inset and keeps its own height.
+    final titleInset =
+        (metrics.control - lineHeightOf(context, titleStyle)) / 2;
     final nameLine = ConstrainedBox(
       constraints: BoxConstraints(minHeight: metrics.control),
       child: Padding(
-        padding: EdgeInsets.only(
-          top: (metrics.control - lineHeightOf(context, titleStyle)) / 2,
-        ),
+        padding: EdgeInsets.only(top: titleInset < 0 ? 0 : titleInset),
         child:
             onPick == null
                 ? _HeadName(
