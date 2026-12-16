@@ -15,6 +15,7 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/text_row_extent.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -60,40 +61,49 @@ class UngroupedSettings extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingXs,
       children: [
-        SizedBox(
-          height: tokens.metrics.listRow,
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: tokens.metrics.listRow),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingSm),
-            child: Row(
-              spacing: tokens.metrics.spacingSm,
-              children: [
-                Expanded(
-                  child: Text(
+            child: Center(
+              heightFactor: 1,
+              child: OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: tokens.metrics.spacingSm,
+                overflowSpacing: tokens.metrics.spacingXs,
+                children: [
+                  Text(
                     labels.catchAll.title,
-                    overflow: TextOverflow.ellipsis,
                     style: tokens.typography.rowTitle.copyWith(
                       color: colors.fg,
                     ),
                   ),
-                ),
-                GlitchOutboundSegmented<CatchAll>(
-                  height: tokens.metrics.segment / tokens.metrics.scale,
-                  selected: preferences.catchAll,
-                  onSelected: setCatchAll,
-                  options: [
-                    GlitchOutboundOption(
-                      value: CatchAll.directAll,
-                      label: outcomes.direct,
-                      tone: GlitchOutboundTone.direct,
-                    ),
-                    GlitchOutboundOption(
-                      value: CatchAll.proxyAll,
-                      label: outcomes.proxy,
-                      tone: GlitchOutboundTone.proxy,
-                    ),
-                  ],
-                ),
-              ],
+                  GlitchOutboundSegmented<CatchAll>(
+                    height:
+                        textRowExtent(
+                          context: context,
+                          designHeight: tokens.metrics.segment,
+                          style: tokens.typography.label,
+                          lines: 1,
+                        ) /
+                        tokens.metrics.scale,
+                    selected: preferences.catchAll,
+                    onSelected: setCatchAll,
+                    options: [
+                      GlitchOutboundOption(
+                        value: CatchAll.directAll,
+                        label: outcomes.direct,
+                        tone: GlitchOutboundTone.direct,
+                      ),
+                      GlitchOutboundOption(
+                        value: CatchAll.proxyAll,
+                        label: outcomes.proxy,
+                        tone: GlitchOutboundTone.proxy,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

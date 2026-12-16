@@ -12,6 +12,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/utils/documentation_addresses.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
@@ -187,20 +188,43 @@ class SupportGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final about = context.t.settings.about;
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final compact = !context.shellMode.isDesktopScope;
+    final button = GlitchButton.secondary(
+      label: about.collectDiagnostics,
+      size: compact ? GlitchButtonSize.compact : GlitchButtonSize.regular,
+      onPressed: onCollectDiagnostics,
+    );
+    final inlineWidth =
+        measureLineWidth(context, about.support, tokens.typography.rowTitle) +
+        measureLineWidth(
+          context,
+          about.collectDiagnostics,
+          compact ? tokens.typography.labelS : tokens.typography.label,
+        ) +
+        GlitchSettingsRow.iconSize * metrics.scale +
+        4 * metrics.spacingSm +
+        2 * (compact ? metrics.controlPadCompact : metrics.controlPad);
 
     return GlitchSettingsGroup(
       children: [
-        GlitchSettingsRow(
-          icon: context.tokens.icons.supportAgent,
-          label: about.support,
-          control: GlitchButton.secondary(
-            label: about.collectDiagnostics,
-            size:
-                context.shellMode.isDesktopScope
-                    ? GlitchButtonSize.regular
-                    : GlitchButtonSize.compact,
-            onPressed: onCollectDiagnostics,
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final inline = constraints.maxWidth >= inlineWidth;
+            return GlitchSettingsRow(
+              icon: tokens.icons.supportAgent,
+              label: about.support,
+              control: inline ? button : null,
+              child:
+                  inline
+                      ? null
+                      : Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: button,
+                      ),
+            );
+          },
         ),
       ],
     );

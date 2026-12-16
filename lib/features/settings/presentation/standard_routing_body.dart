@@ -211,8 +211,8 @@ class _Rows extends StatelessWidget {
     final tokens = context.tokens;
 
     if (empty) {
-      return SizedBox(
-        height: 16 * tokens.metrics.scale,
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: 16 * tokens.metrics.scale),
         child: Text(
           context.t.settings.routing.noRules,
           style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
