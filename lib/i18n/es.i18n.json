@@ -43,7 +43,7 @@
     "invalidOptions": "El motor rechazó las opciones de conexión",
     "invalidConfig": "La configuración del servidor no es válida para el motor",
     "coreConflict": "Ya hay otro núcleo VPN en ejecución",
-    "adapterHeld": "El servicio del Glitch instalado ocupa el adaptador VPN. Detenga GlitchVpnCore para conectar",
+    "adapterHeld": "El servicio del Glitch instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar",
     "administratorRightsNeeded": "Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos",
     "tunnelNotPrepared": "El túnel no está preparado",
     "other": "No se pudo iniciar la conexión"
