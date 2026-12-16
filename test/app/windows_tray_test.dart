@@ -89,6 +89,7 @@ void main() {
     expect(startsInWindowsTray(['--tray']), isTrue);
     expect(startsInWindowsTray(['--tray', '--glitch-admin-elevated']), isFalse);
     expect(startsInWindowsTray(['--glitch-admin-elevated']), isFalse);
+    expect(startsInWindowsTray(['--after-update']), isFalse);
     expect(startsInWindowsTray(['--tray', 'glitch://example']), isFalse);
   });
 
@@ -102,6 +103,15 @@ void main() {
       elevatedConnectLaunch(['--tray', '--glitch-admin-elevated']),
       isTrue,
     );
+  });
+
+  test('the after-update argument is the one the installer passes', () {
+    expect(afterUpdateArgument, '--after-update');
+    expect(afterUpdateLaunch([]), isFalse);
+    expect(afterUpdateLaunch(['--tray']), isFalse);
+    expect(afterUpdateLaunch(['glitch://example']), isFalse);
+    expect(afterUpdateLaunch(['--after-update']), isTrue);
+    expect(afterUpdateLaunch(['--tray', '--after-update']), isTrue);
   });
 
   for (final (phase, icon, status, action, enabled) in [

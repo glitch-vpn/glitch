@@ -58,6 +58,12 @@ void main() {
   Future<void> enableConnectOnLaunch() =>
       container.read(settingsRepositoryProvider).setConnectOnLaunch(true);
 
+  /// After ActiveConnection's first read, so a session stored now stays.
+  Future<void> rememberConnectedSession() async {
+    await container.read(activeConnectionProvider).restored;
+    await container.read(settingsRepositoryProvider).setConnectedServerIds([1]);
+  }
+
   test(
     'a cold start connects once, and the next launch connects again',
     () async {
@@ -304,6 +310,135 @@ void main() {
 
       expect(calls, 0);
       expect(await recorded(), isEmpty);
+    },
+  );
+
+  test('an update connects once when a session is on record', () async {
+    await seedServer();
+    await rememberConnectedSession();
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      afterUpdate: true,
+    );
+    await connectNotedLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      afterUpdate: true,
+    );
+
+    expect(calls, 1);
+    expect(await recorded(), isEmpty);
+  });
+
+  test('an update does not connect when no session is on record', () async {
+    await seedServer();
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      afterUpdate: true,
+    );
+
+    expect(calls, 0);
+    expect(await recorded(), isEmpty);
+  });
+
+  test('an update after a disconnect by hand does not connect', () async {
+    await seedServer();
+    await enableConnectOnLaunch();
+    await rememberConnectedSession();
+    await container
+        .read(settingsRepositoryProvider)
+        .setConnectedServerIds(null);
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      afterUpdate: true,
+    );
+
+    expect(calls, 0);
+    expect(await recorded(), isEmpty);
+  });
+
+  test('an update connects once when Connect on launch is also on', () async {
+    await seedServer();
+    await enableConnectOnLaunch();
+    await rememberConnectedSession();
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      afterUpdate: true,
+    );
+    await connectNotedLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      afterUpdate: true,
+    );
+
+    expect(calls, 1);
+    expect(await recorded(), isEmpty);
+  });
+
+  test('an update does not connect when no server is left', () async {
+    await container.read(settingsRepositoryProvider).setConnectedServerIds([1]);
+    expect(
+      await container.read(settingsRepositoryProvider).readConnectedServerIds(),
+      [1],
+    );
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      afterUpdate: true,
+    );
+
+    expect(calls, 0);
+    expect(await recorded(), isEmpty);
+  });
+
+  test(
+    'an update uses the record read before ActiveConnection cleared it',
+    () async {
+      // Stored before anything builds ActiveConnection, as a new process finds it.
+      await container.read(settingsRepositoryProvider).setConnectedServerIds([
+        1,
+      ]);
+      await seedServer();
+      final onRecord = await connectedSessionOnRecord(container);
+      // No tunnel is behind the record, so building the connection clears it.
+      await container.read(activeConnectionProvider).restored;
+      // The clear is written behind the restore, so wait for it to land.
+      List<int>? stored = const [1];
+      for (var tries = 0; stored != null && tries < 50; tries++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        stored =
+            await container
+                .read(settingsRepositoryProvider)
+                .readConnectedServerIds();
+      }
+      expect(stored, isNull);
+
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        afterUpdate: true,
+        sessionOnRecord: onRecord,
+      );
+
+      expect(onRecord, isTrue);
+      expect(calls, 1);
     },
   );
 }

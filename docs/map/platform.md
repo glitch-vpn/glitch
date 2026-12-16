@@ -309,7 +309,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   does not open a window or connect; any elevation is deferred to an explicit connection. An
   elevated relaunch waits for the launching process to release the instance mutex, opens a
   visible window even if the first launch began at sign-in, and connects the stored selection
-  whatever Connect on launch says (`lib/app/ui_launch.dart`). A later normal launch or deep link
+  whatever Connect on launch says (`lib/app/ui_launch.dart`). An update that found this install's
+  app running starts it again with `--after-update` (`afterUpdateArgument`). The window opens as
+  it does on a normal launch, and that launch connects once when a session is on record from
+  before the update. A later normal launch or deep link
   can reveal the window even across elevation.
 - The Wi-Fi hotspot follows the app's life (`lib/app/hotspot_lifecycle.dart`, rules in `docs/map/vpn.md`,
   *The Windows hotspot*). At start, once the core has loaded and with the switch on, it adopts a hotspot a

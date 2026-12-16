@@ -25,8 +25,15 @@ part 'windows_tray.g.dart';
 // glitch_vpn_core_plugin.cpp.
 const elevatedConnectArgument = '--glitch-admin-elevated';
 
+// The same literal is the argument of StartAppAfterUpdate in
+// installer/inno/glitch_vpn.iss.
+const afterUpdateArgument = '--after-update';
+
 bool elevatedConnectLaunch(List<String> arguments) =>
     arguments.contains(elevatedConnectArgument);
+
+bool afterUpdateLaunch(List<String> arguments) =>
+    arguments.contains(afterUpdateArgument);
 
 bool startsInWindowsTray(List<String> arguments) =>
     arguments.contains('--tray') &&
