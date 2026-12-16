@@ -252,8 +252,8 @@ class _GroupRow extends ConsumerWidget {
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
           ),
-      child: SizedBox(
-        height: tokens.metrics.listRowTall,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: tokens.metrics.listRowTall),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             tokens.metrics.spacing2xs,
@@ -279,6 +279,9 @@ class _GroupRow extends ConsumerWidget {
               ),
               Expanded(
                 child: Column(
+                  // The row's box already sets the minimum, so the lines take
+                  // only the height they need.
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

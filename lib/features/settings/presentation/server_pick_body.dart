@@ -11,6 +11,7 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
+import '../../../core/ui/text_row_extent.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
@@ -86,7 +87,7 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
                   ? GlitchLazySliver(
                     itemCount: matches.length,
                     gap: tokens.metrics.listGap,
-                    itemExtent: tokens.metrics.listRowTall,
+                    itemExtent: _serverRowExtent(context),
                     itemKey: (index) => ValueKey(matches[index].id),
                     itemBuilder:
                         (context, index) => serverPickRow(
@@ -138,6 +139,24 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
       ],
     );
   }
+}
+
+/// Height of one server in a pick list. The title and the protocol line each
+/// grow with the text scale, and at ×1.0 the extent is the tall row.
+double _serverRowExtent(BuildContext context) {
+  final tokens = context.tokens;
+  final titleExtent = textRowExtent(
+    context: context,
+    designHeight: tokens.metrics.listRowTall,
+    style: tokens.typography.rowTitle,
+    lines: 1,
+  );
+  return textRowExtent(
+    context: context,
+    designHeight: titleExtent,
+    style: tokens.typography.codeS,
+    lines: 1,
+  );
 }
 
 /// One server of a pick, as the home's list draws it.
@@ -238,7 +257,7 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
                 sliver: GlitchLazySliver(
                   itemCount: visible.length,
                   gap: tokens.metrics.listGap,
-                  itemExtent: tokens.metrics.listRowTall,
+                  itemExtent: _serverRowExtent(context),
                   itemKey: (index) => ValueKey(visible[index].id),
                   itemBuilder:
                       (context, index) => serverPickRow(
