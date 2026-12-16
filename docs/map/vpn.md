@@ -124,9 +124,14 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   automatically gates the plugin's receivers, not this decision; every start applies the stored switch
   again (`lib/app/start_with_system.dart`). Connect on launch runs when the interface starts (`lib/app/ui_launch.dart`),
   once per launch: a new activity starts a new engine, so `main` runs again and that is the launch.
+  A process started with `--glitch-admin-elevated` (`elevatedConnectArgument`) connects on that
+  same launch whatever Connect on launch says. It is the connect the person pressed, so it writes
+  no automatic-start record, and a disconnect in this process does not decline it. No saved server,
+  a tunnel already up, or a core that did not start still declines it.
   Returning with no engine running declines the start (`lib/app/system_start.dart`).
-  Every system start writes one record of why it connected or declined, and a UI launch writes one
-  only when Connect on launch is on. The last 20 are kept and shown in Logs at every level
+  Every system start writes one record of why it connected or declined. A UI launch writes one
+  when Connect on launch is on, and that elevated process writes none. The last 20 are kept and
+  shown in Logs at every level
   (`docs/map/data.md`, schema 49). A failed connect is recorded by its failure's kind only.
   The notification's Disconnect, a revoke and another VPN taking the tunnel are
   `onNotificationDisconnect` (`lib/app/notification_disconnect.dart`), a top-level entry the plugin

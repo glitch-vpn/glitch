@@ -21,9 +21,16 @@ import 'windows_tray_settings.dart';
 
 part 'windows_tray.g.dart';
 
+// The same literal is in windows/runner/main.cpp and the plugin's
+// glitch_vpn_core_plugin.cpp.
+const elevatedConnectArgument = '--glitch-admin-elevated';
+
+bool elevatedConnectLaunch(List<String> arguments) =>
+    arguments.contains(elevatedConnectArgument);
+
 bool startsInWindowsTray(List<String> arguments) =>
     arguments.contains('--tray') &&
-    !arguments.contains('--glitch-admin-elevated') &&
+    !arguments.contains(elevatedConnectArgument) &&
     arguments.every((argument) => argument.startsWith('-'));
 
 enum WindowsTrayIcon { disconnected, connecting, connected, error }

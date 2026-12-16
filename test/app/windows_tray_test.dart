@@ -92,6 +92,18 @@ void main() {
     expect(startsInWindowsTray(['--tray', 'glitch://example']), isFalse);
   });
 
+  test('the elevated argument continues the connect that asked for it', () {
+    expect(elevatedConnectArgument, '--glitch-admin-elevated');
+    expect(elevatedConnectLaunch([]), isFalse);
+    expect(elevatedConnectLaunch(['--tray']), isFalse);
+    expect(elevatedConnectLaunch(['glitch://example']), isFalse);
+    expect(elevatedConnectLaunch(['--glitch-admin-elevated']), isTrue);
+    expect(
+      elevatedConnectLaunch(['--tray', '--glitch-admin-elevated']),
+      isTrue,
+    );
+  });
+
   for (final (phase, icon, status, action, enabled) in [
     (
       ConnectionPhase.disconnected,

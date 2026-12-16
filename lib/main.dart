@@ -68,7 +68,9 @@ Future<void> main([List<String> arguments = const []]) async {
       cacheDirectory: container.read(appFoldersProvider).cacheDirectory,
     ),
   );
-  unawaited(onUiLaunch(container));
+  unawaited(
+    onUiLaunch(container, elevatedConnect: elevatedConnectLaunch(arguments)),
+  );
   unawaited(_registerSystemStart(container));
 
   runApp(
