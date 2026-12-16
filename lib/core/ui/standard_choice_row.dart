@@ -71,6 +71,12 @@ class StandardChoiceRow extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
+    final titleSize = tokens.typography.rowTitle.fontSize!;
+    final leadSize =
+        24 *
+        metrics.scale *
+        MediaQuery.textScalerOf(context).scale(titleSize) /
+        titleSize;
 
     return Semantics(
       inMutuallyExclusiveGroup: !checkbox,
@@ -112,7 +118,7 @@ class StandardChoiceRow extends StatelessWidget {
                     Opacity(
                       opacity: enabled ? 1 : 0.4,
                       child: SizedBox.square(
-                        dimension: 24 * metrics.scale,
+                        dimension: leadSize,
                         child: Center(child: lead),
                       ),
                     ),
