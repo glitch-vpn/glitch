@@ -44,6 +44,7 @@
     "invalidConfig": "Die Serverkonfiguration ist für die Engine ungültig",
     "coreConflict": "Ein anderer VPN-Core läuft bereits",
     "adapterHeld": "Der Dienst des installierten Glitch belegt den VPN-Adapter. Beenden Sie GlitchVpnCore, um zu verbinden",
+    "administratorRightsNeeded": "Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie",
     "tunnelNotPrepared": "Der Tunnel wurde nicht vorbereitet",
     "other": "Die Verbindung konnte nicht gestartet werden"
   },

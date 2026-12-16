@@ -157,6 +157,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get invalidConfig => 'Конфигурация сервера недопустима для движка';
 	@override String get coreConflict => 'Другое ядро VPN уже запущено';
 	@override String get adapterHeld => 'Служба установленного Glitch занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться';
+	@override String get administratorRightsNeeded => 'Для подключения нужны права администратора. Подключитесь снова и разрешите';
 	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
 	@override String get other => 'Не удалось начать подключение';
 }
@@ -2665,6 +2666,7 @@ extension on TranslationsRu {
 			'connectFailure.invalidConfig' => 'Конфигурация сервера недопустима для движка',
 			'connectFailure.coreConflict' => 'Другое ядро VPN уже запущено',
 			'connectFailure.adapterHeld' => 'Служба установленного Glitch занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться',
+			'connectFailure.administratorRightsNeeded' => 'Для подключения нужны права администратора. Подключитесь снова и разрешите',
 			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
 			'connectFailure.other' => 'Не удалось начать подключение',
 			'connectionInfo.title' => 'Сведения о подключении',
@@ -3138,9 +3140,9 @@ extension on TranslationsRu {
 			'settings.autostart.off' => 'Выкл',
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
-			'settings.tab.connection' => 'Подключение',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tab.connection' => 'Подключение',
 			'settings.tab.about' => 'О приложении',
 			'settings.aboutSection' => 'О приложении',
 			'settings.engine.title' => 'Движок',
