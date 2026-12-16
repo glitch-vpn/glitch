@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/text_row_extent.dart';
 import '../../../data/vpn/record_redaction.dart' show inspectorCapacity;
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
@@ -40,10 +41,10 @@ enum _Slot {
 
 /// K24's toolbar of the advanced Info's Routing Inspector (IP3, IP12, IP13),
 /// across the whole body over the table and the details column: the outcome
-/// tabs, the search, the recording, Clear and Share on one 48 line.
+/// tabs, the search, the recording, Clear and Share on one line.
 ///
 /// Where the search would get less than [_minimumSearch], the search takes a
-/// second 48 line across the toolbar; where the first line then cannot hold the
+/// second line across the toolbar; where the first line then cannot hold the
 /// tabs, Clear drops its word. The choice reads the longest status-and-button
 /// pair, so a recording that stops by itself moves nothing. Those widths come
 /// from measure-only copies of the pair and of Clear's word form ([_Probe]):
@@ -76,7 +77,12 @@ class InspectorToolbar extends ConsumerWidget {
     return _ToolbarLayout(
       padding: metrics.spacingLg,
       gap: metrics.spacingSm,
-      line: InfoToolbar.height * metrics.scale,
+      line: textRowExtent(
+        context: context,
+        designHeight: InfoToolbar.height * metrics.scale,
+        style: tokens.typography.body,
+        lines: 1,
+      ),
       controlHeight: box,
       minimumSearch: _minimumSearch * metrics.scale,
       children: {
@@ -358,13 +364,12 @@ class _RenderToolbar extends RenderBox
       search.layout(
         BoxConstraints.tightFor(
           width: math.max(0, searchRight - searchLeft),
-          height: _controlHeight,
-        ),
+        ).copyWith(maxHeight: _line),
         parentUsesSize: true,
       );
       (search.parentData! as BoxParentData).offset = Offset(
         searchLeft,
-        (oneLine ? 0 : _line) + (_line - _controlHeight) / 2,
+        (oneLine ? 0 : _line) + (_line - search.size.height) / 2,
       );
     }
 

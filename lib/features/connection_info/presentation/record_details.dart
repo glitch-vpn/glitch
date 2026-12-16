@@ -12,6 +12,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/record_redaction.dart';
@@ -52,17 +53,15 @@ class DetailField extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final caption = SizedBox(
-      height: 20 * metrics.scale,
+    final style = tokens.typography.labelS.copyWith(
+      color: tokens.colors.mutedFg,
+    );
+    final caption = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: 20 * metrics.scale),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Text(
-          label,
-          maxLines: 1,
-          style: tokens.typography.labelS.copyWith(
-            color: tokens.colors.mutedFg,
-          ),
-        ),
+        heightFactor: 1,
+        child: Text(label, style: style),
       ),
     );
 
@@ -77,7 +76,13 @@ class DetailField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: metrics.spacingXs,
       children: [
-        SizedBox(width: _labelColumn * metrics.scale, child: caption),
+        ConstrainedBox(
+          constraints: BoxConstraints(minWidth: _labelColumn * metrics.scale),
+          child: SizedBox(
+            width: measureLineWidth(context, label, style),
+            child: caption,
+          ),
+        ),
         Expanded(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: 20 * metrics.scale),

@@ -200,10 +200,9 @@ class LogLevelSegmented extends StatelessWidget {
   }
 }
 
-/// The Logs tab's toolbar on the advanced desktop (IP2), one 48 line across the
+/// The desktop Logs tab's toolbar (IP2), one line at least 48 high across the
 /// whole Info body: «Log level» and the level, the search, pause, Clear and
-/// Share. It keeps its one line at every body: at 749 the search is 145 in
-/// Russian, under F2's 248, and fits without overflow.
+/// Share.
 class LogsToolbar extends ConsumerWidget {
   const LogsToolbar({super.key});
 
@@ -312,8 +311,8 @@ class _PhoneLogsToolbar extends StatelessWidget {
     final metrics = tokens.metrics;
     final box = InfoToolbar.controlHeight * metrics.scale;
 
-    Widget line(List<Widget> children) => SizedBox(
-      height: box,
+    Widget line(List<Widget> children) => ConstrainedBox(
+      constraints: BoxConstraints(minHeight: box),
       child: Row(spacing: metrics.spacingSm, children: children),
     );
 

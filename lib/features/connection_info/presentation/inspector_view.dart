@@ -299,8 +299,10 @@ class _PhoneRecordingLine extends ConsumerWidget {
     final recording = ref.watch(inspectorRecordingProvider);
     final notifier = ref.read(inspectorRecordingProvider.notifier);
 
-    return SizedBox(
-      height: InfoToolbar.controlHeight * metrics.scale,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: InfoToolbar.controlHeight * metrics.scale,
+      ),
       child: Row(
         spacing: metrics.spacingSm,
         children: [
@@ -381,10 +383,7 @@ class _PhoneInspectorToolbar extends StatelessWidget {
           children: [
             const _PhoneRecordingLine(),
             const InspectorOutcomeTabs(fill: true),
-            SizedBox(
-              height: InfoToolbar.controlHeight * metrics.scale,
-              child: const InspectorSearch(),
-            ),
+            const InspectorSearch(),
           ],
         ),
       ),

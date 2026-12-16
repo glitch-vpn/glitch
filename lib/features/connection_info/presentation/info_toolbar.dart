@@ -8,7 +8,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 
 /// The desktop's toolbar line of an Info tab, the logs' and the inspector's:
-/// [children] in a row across a [height]-high box. A border under the line is
+/// [children] in a row at least [height] high. A border under the line is
 /// the caller's.
 class InfoToolbar extends StatelessWidget {
   const InfoToolbar({required this.children, super.key});
@@ -25,8 +25,8 @@ class InfoToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
-    return SizedBox(
-      height: height * metrics.scale,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height * metrics.scale),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: metrics.spacingLg),
         child: Row(spacing: metrics.spacingSm, children: children),
@@ -46,8 +46,10 @@ class TabletInfoToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
 
-    return SizedBox(
-      height: InfoToolbar.controlHeight * metrics.scale,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: InfoToolbar.controlHeight * metrics.scale,
+      ),
       child: Row(spacing: metrics.spacingSm, children: children),
     );
   }
