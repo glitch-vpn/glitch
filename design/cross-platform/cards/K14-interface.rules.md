@@ -13,6 +13,41 @@ Status: approved 2026-12-02 B-0628
   label accent-green. The others strong-muted on the container, surface2 under the pointer. An outbound's choice
   (K16) takes its outbound's colour. An engine the build does not have — 0.4 and the tip «Not in this build».
 
+## Segments that do not fit
+
+- One rule for the plain switch and K16's outbound one (#784, the person, 2026-12-16): one row while every label fits
+  its natural width, then even rows while every label fits its cell, then a column with the check. A label beside the
+  switch moves above it before the switch leaves its one row. At the ordinary text size a switch whose labels fit
+  keeps the look it has. Tabs (K13) are outside the rule: their strip drops to icons.
+- The order. The room is the width beside the label; once the label has moved above, it is the width of the column
+  that holds them. 1: the natural widths — the label and its padding, without the least width of 88 — add up to no
+  more than the room beside the label: today's row. 2: they add up to no more than the whole column: the label goes
+  above, at the left, 8 over the switch, which keeps one row. 3: four choices or more, and the widest natural width is
+  no more than (column − (c − 1)) / c, where c is half the choices rounded up: two even rows. 4: otherwise the
+  column. The labels are measured at the text size in force, so each language and size finds its own form.
+- One row that fills its width: the segments are equal while each holds its label; a longer label takes its natural
+  width and the others share the rest equally. The least width of 88 gives way before the row does.
+- Even rows: always two. The first holds c choices, the second the rest: four split 2 and 2, five 3 and 2, six 3 and
+  3. The cells of a row share its whole width equally, so five are thirds over halves. The order reads along the
+  first row, then the second. Two or three choices have no even rows: from one row they go to the column.
+- The column: one choice a row across the whole width, the label at the left, and on the chosen one a check 16 at
+  the right, in the label's colour, at least 12 from it. The check does not grow with the text. A label wider than its
+  row wraps and the row grows; Action, the log level, the interval and the routing mode have none in 328 at 2.0.
+- Heights. A row of the one-row form and of the even rows is the switch's own height (32 on the phone, 28 on the
+  desktop, or the height it is given) plus what its one line grew; a row of the column is --control (40 and 32) plus
+  the same. The line is 16 in label-s and 20 in label: at 1.4 a row is 38.4 and a column's row 46.4, at 2.0 they are
+  48 and 56. The separators add 1 each: rows 77.8 and 97, a column of four 188.6 and 227, of five 236 and 284.
+- Padding 0 12 in every form. Separators 1px surface3, between the rows and between the cells of a row, on the plate
+  too; the one row has none. One track holds every form: radius 8 on its outer corners only, the surface3 ring of 1px
+  drawn over it and adding no size, or on a filled container the surface2 plate with no ring. Colours are the one
+  row's: chosen accent-bg-green and accent-green-fg; pressed surface3, on the plate border; under the pointer surface2,
+  on the plate surface3; disabled 0.4, the whole switch or one choice.
+- Focus is a ring of 2px focus inside the segment's edge, flush with it, 8 round where the segment is the track's
+  corner and square elsewhere.
+- Rejected (`explorations/784-segmented-large-text.html`): rows alone — Russian Action at 2.0 needs three uneven ones;
+  a column alone — 284 for five short choices; the K14 select — it hides the choices behind a tap and loses the
+  outbounds' colours.
+
 ## Mode
 
 - The person's decision (q67, 2026-12-02, B-0618): Mode becomes the Advanced settings switch — it only opens the

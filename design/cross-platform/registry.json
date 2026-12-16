@@ -126,6 +126,7 @@
     "cross-platform/system/settings-shared.jsx",
     "cross-platform/cards/K13-settings-page.jsx",
     "cross-platform/cards/K14-interface-appearance.jsx",
+    "cross-platform/cards/K14-segmented-forms.jsx",
     "cross-platform/cards/K14-interface.jsx",
     "cross-platform/cards/K15-connection-tls-ping.jsx",
     "cross-platform/cards/K15-connection-updates.jsx",

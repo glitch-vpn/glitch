@@ -66,6 +66,35 @@ function OutboundSelector({ options = RULE_OUTBOUNDS, selected = null, height = 
   );
 }
 
+// The selector whose labels do not fit one row, in even rows or a column (K14, SegmentedForm), in the outbounds' colours.
+function OutboundForm({ form, options, selected = 'direct', height = 32, ...props }) {
+  const look = (option, on) => ({ background: on ? OUTBOUND[option.id].accent : OUTBOUND[option.id].tint, color: on ? 'var(--bg)' : 'var(--fg)' });
+  return <SegmentedForm outbound form={form} options={options} selected={selected} height={height} look={look} {...props} />;
+}
+
+// The Russian labels of a rule's Action, the longest of the six languages, and the English ones.
+const ACTION_RU = [{ id: 'reject', label: 'Блокировка' }, { id: 'direct', label: 'Напрямую' }, { id: 'proxy', label: 'Прокси' }, { id: 'route', label: 'Сервер' }];
+const ACTION_EN = [{ id: 'reject', label: 'Block' }, { id: 'direct', label: 'Direct' }, { id: 'proxy', label: 'Proxy' }, { id: 'route', label: 'Server' }];
+
+function OutboundFormSpecimens() {
+  const onSheet = (width, child) => stageFor(width + 24, <div style={{ ...CARD, padding: 12 }}>{child}</div>, 0);
+  return (
+    <React.Fragment>
+      <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="Action whose labels do not fit · 1.4, Russian — even rows, 2 and 2: 81">{onSheet(328, <OutboundForm form="rows" options={ACTION_RU} textSize={1.4} />)}</Specimen>
+        <Specimen caption="2.0, English — even rows: 105">{onSheet(328, <OutboundForm form="rows" options={ACTION_EN} textSize={2} />)}</Specimen>
+        <Specimen caption="2.0, Russian — «Блокировка» passes its cell, the column: 243">{onSheet(328, <OutboundForm form="column" options={ACTION_RU} textSize={2} />)}</Specimen>
+        <Specimen caption="1.4 in a column of 260, Russian — the column: 195">{onSheet(260, <OutboundForm form="column" options={ACTION_RU} textSize={1.4} />)}</Specimen>
+      </div>
+      <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <Specimen caption="Proxy pressed — the fill holds, as in one row">{onSheet(328, <OutboundForm form="rows" options={ACTION_RU} textSize={1.4} press="proxy" />)}</Specimen>
+        <Specimen caption="Direct focused — the one row's ring, over the neighbours">{onSheet(328, <OutboundForm form="rows" options={ACTION_RU} textSize={1.4} focus="direct" />)}</Specimen>
+        <Specimen caption="Disabled, 0.4 — no screen disables it today">{onSheet(328, <OutboundForm form="rows" options={ACTION_RU} textSize={1.4} disabled />)}</Specimen>
+      </div>
+    </React.Fragment>
+  );
+}
+
 // A rule's outbound on its own: one unselected segment, rounded 8 (the phone's rule card).
 function OutboundChip({ outcome }) {
   return <OutboundSegment outcome={outcome} on={false} first last />;
@@ -358,6 +387,8 @@ Object.assign(window, {
   NAMED_RULE_OUTBOUNDS,
   outcomesFor,
   OutboundSelector,
+  OutboundForm,
+  OutboundFormSpecimens,
   OutboundChip,
   ROUTE_TARGETS,
   ROUTE_MISSING,
