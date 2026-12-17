@@ -170,11 +170,18 @@ Walk on the test VM using a test server and test credentials. Repeat on xray and
    counters and exit IP. Repeat with System proxy using explicit clients at the same port without credentials.
 3. Occupy the chosen port with a test listener and connect. Release the port, enable the Windows kill switch
    and try again. End the app process during a proxy session, then relaunch with Connect on launch off.
+4. While the proxy is listening, press the address under the connect button and on Info, and copy the
+   address, the login and the URL. Read the tray tooltip and its menu. With nothing listening, read the
+   status on the button home, Play and the advanced details, and change the mode from the chip at the
+   bottom of those details.
 
 **Passed when** both protocols carry the test requests, Proxy enforces its configured login, System proxy
 accepts requests without a login, and starting either proxy uses no elevation or service start. A replacement
 uses the new mode and the VPN-to-proxy change releases the temporary traffic hold. The occupied port and the
-kill switch give their own refusals. The Windows proxy and its session record end with the process.
+kill switch give their own refusals. The Windows proxy and its session record end with the process. The
+address opens the same panel on Home and on Info, the copies match what is listening, and the password is
+not in the tray. A proxy that is not running reads as such, and the chip's choice is the mode a later
+connect uses.
 
 ### AF-01/disconnect — Disconnect
 
@@ -289,6 +296,8 @@ Use a test phone with a test server and credentials. Repeat on xray and mihomo.
 3. Connect in VPN mode, replace it with Proxy and replace it back. Check the Android app rule in the routing
    preview with Proxy selected. Enable Android always-on for the test app and ask for a proxy start.
 4. Bind the proxy port in a test app and try to start Glitch on it.
+5. While the proxy is connected, read the foreground notification's title and press the address on Home
+   and on Info. Disconnect and read the status.
 
 **Passed when** proxy starts skip VPN disclosure and consent, the foreground service keeps the port available
 after the activity finishes, and reopening recovers the same mode and port. With Proxy selected the app rule
@@ -296,6 +305,7 @@ needs a VPN and the saved catch-all applies. The Android VPN interface goes away
 runs. Always-on declines the proxy and records the reason. The bind conflict names the chosen port. Without the
 consent the reboot asks nothing, the launch shows the disclosure once, and each is logged as
 «no VPN consent». The proxy goes on behind the disclosure, and Continue after the Disconnect brings neither Android's dialog nor a connection.
+The notification's title names the proxy address while it runs, and Home and Info open the same panel.
 
 ### AF-02/quick-tile — The tile and the launcher's shortcut connect and disconnect
 
