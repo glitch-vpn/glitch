@@ -9,6 +9,7 @@
 #include <winsvc.h>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "system_proxy_windows.h"
 #include "utils.h"
 
 namespace {
@@ -86,6 +87,30 @@ bool EnsureVpnServiceRunning() {
   if (service != nullptr) ::CloseServiceHandle(service);
   ::CloseServiceHandle(scm);
   return running;
+}
+
+// The names are lib/data/vpn/system_proxy.dart's.
+flutter::EncodableValue SystemProxyAnswer(const ProxyResult& result) {
+  const auto name = [&result] {
+    switch (result.outcome) {
+      case ProxyOutcome::kDone:
+        return "done";
+      case ProxyOutcome::kNotOurs:
+        return "notOurs";
+      case ProxyOutcome::kPolicyForbids:
+        return "policyForbids";
+      case ProxyOutcome::kAnotherAccount:
+        return "anotherAccount";
+      case ProxyOutcome::kFailed:
+        break;
+    }
+    return "failed";
+  }();
+  return flutter::EncodableValue(flutter::EncodableMap{
+      {flutter::EncodableValue("outcome"), flutter::EncodableValue(name)},
+      {flutter::EncodableValue("code"),
+       flutter::EncodableValue(static_cast<int64_t>(result.error))},
+  });
 }
 
 // Whether Settings > Accessibility > Visual effects > Animation effects is off.
@@ -187,6 +212,34 @@ bool FlutterWindow::OnCreate() {
           result->NotImplemented();
         }
       });
+  system_proxy_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(),
+          "io.github.glitchvpn/system_proxy",
+          &flutter::StandardMethodCodec::GetInstance());
+  system_proxy_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        if (call.method_name() == "restore") {
+          result->Success(SystemProxyAnswer(RestoreSystemProxy()));
+          return;
+        }
+        if (call.method_name() != "point") {
+          result->NotImplemented();
+          return;
+        }
+        const auto* port =
+            call.arguments() ? std::get_if<int32_t>(call.arguments()) : nullptr;
+        if (!port || *port < 1 || *port > 65535) {
+          result->Error("INVALID_PORT");
+        } else if (system_proxy_closed_) {
+          result->Success(SystemProxyAnswer(
+              {ProxyOutcome::kFailed, ERROR_SHUTDOWN_IN_PROGRESS}));
+        } else {
+          result->Success(SystemProxyAnswer(PointSystemProxy(*port)));
+        }
+      });
   // An unelevated second instance can only restore this window and send a
   // link. Neither message takes a tray action.
   ::ChangeWindowMessageFilterEx(GetHandle(), WM_COPYDATA, MSGFLT_ALLOW,
@@ -210,6 +263,8 @@ void FlutterWindow::OnDestroy() {
   // it goes before the engine does.
   pending_service_starts_.clear();
   tray_.reset();
+  RestoreSystemProxy();
+  system_proxy_channel_ = nullptr;
   service_channel_ = nullptr;
   device_channel_ = nullptr;
   link_channel_ = nullptr;
@@ -228,6 +283,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_QUERYENDSESSION:
       return TRUE;
     case WM_ENDSESSION:
+      if (wparam) {
+        // Before Dart is asked anything: Windows may end the process while it
+        // still waits for that answer.
+        system_proxy_closed_ = true;
+        RestoreSystemProxy();
+      }
       if (wparam && !ending_session_ && tray_) {
         ending_session_ = true;
         ::EndMenu();

@@ -61,6 +61,14 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       service_channel_;
 
+  // `point` and `restore` of Windows' proxy setting:
+  // `io.github.glitchvpn/system_proxy`, named also in
+  // lib/data/vpn/system_proxy.dart.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      system_proxy_channel_;
+  // Once the session ends nothing may point Windows here again.
+  bool system_proxy_closed_ = false;
+
   // What the workers that start the service left for the window's thread, by
   // the id of the `ensureRunning` call that asked.
   struct ServiceStartOutcomes {

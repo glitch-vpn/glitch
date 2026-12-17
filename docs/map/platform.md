@@ -340,6 +340,52 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   back. A process killed outright leaves the hotspot running: the next start adopts it, and until then the
   core's block holds only while the core lives.
 
+### The system proxy
+
+In System proxy the runner points Windows' per-user proxy at the app's port and puts back what stood there. A miss
+leaves a person without internet after the app is gone, so the decisions are plain code over interfaces
+(`windows/runner/system_proxy.cpp`), tested with the app dying after every single change, and Windows itself
+(WinINET, the registry, processes) is in `system_proxy_windows.cpp`. Dart is `lib/data/vpn/system_proxy.dart` over
+`io.github.glitchvpn/system_proxy`: `point(port)` and `restore()`.
+
+- **The order of a point**: refuse where the app runs as another account than the desktop's or a policy forbids the
+  change; save what stands there; write the one-time sign-in entry; start the watcher; only then write
+  `127.0.0.1:<port>` to the default connection and every dial-up one, and read each back. Any step that fails puts back
+  what stood there and answers `failed`.
+- **What is saved** is whole, per connection: the manual proxy and its exceptions, the script's address, automatic
+  detection. It is one value, `Saved`, under `HKCU\Software\Glitch\SystemProxy`, written at once or not at all, with
+  the port and the process that pointed, and never a login. Every copy and build shares the key, Debug too, so each
+  finds what another left.
+- **Our own address is never saved as the person's**: a second point, from this copy or another, keeps what the first
+  saved. An address at the app's own port with no record is another program's that died: it is saved as no proxy.
+- **A restore** touches a connection only while it points at our port. A script, automatic detection or an exceptions list
+  changed since is kept. A connection that cannot be listed is never taken for a deleted one: its record stays. Windows is
+  told after every restore that found a record. It does nothing while the process that pointed still runs, unless that process asks. Then the record and
+  the sign-in entry go. When it fails the record stays for the next try.
+
+| What ends | Who restores |
+|---|---|
+| The session (disconnect, an error's end, quit) | Dart, through `restore()`; the window's end once more |
+| The app's process, killed or crashed | The watcher: `glitch.exe --watch-system-proxy=<process>`, with no window and no engine, one per session, from the first point until the app ends |
+| The app and the watcher together | The next start of any copy, before its window; else the next sign-in |
+| The Windows session | The runner at `WM_ENDSESSION`, before it asks Dart; after that a point is refused. `WM_QUERYENDSESSION` changes nothing, since another program may still stop the sign-out. The watcher is set to end after the app |
+| Power | The `RunOnce` entry `!GlitchSystemProxy` at the next sign-in, `glitch.exe --restore-system-proxy` |
+| The install | Each signed-in account's own watcher, in the five seconds it has while Setup ends the app; then the uninstaller, once, with `glitch.exe --restore-system-proxy` for the account it runs as, in case that watcher died (`docs/map/release.md`, *The installer*). It never opens another account's registry |
+
+Left uncovered:
+
+- An uninstall with the watcher dead, for an account other than the one that uninstalls: its setting is put back at
+  its next start of any copy or its next sign-in. So is a copy of another folder that Setup ended while its watcher
+  was the installed one, since Setup kills that watcher to release the executable; it, and a portable copy deleted
+  while Windows points at it with its watcher dead, wait for the same start or sign-in.
+- An app that hangs without ending, and Task Manager's End process tree, which takes the watcher too, until the next
+  start or sign-in.
+- Programs that do not read this setting, which go past the proxy: services and others on WinHTTP's own
+  (`netsh winhttp`), Firefox with its own proxy or none, a browser whose policy or extension sets one, and command-line
+  tools that read `HTTP_PROXY`.
+- Programs of another account running during an uninstall may hold the old setting until they start again.
+- A dial-up or VPN connection made in Windows while connected is not pointed.
+
 ### Pickers and plugins
 
 - A widget takes a platform action as a callback and never imports a plugin; the root wires the
@@ -391,8 +437,8 @@ Areas: `docs/map/areas/platform.yaml`.
 - `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and
   `lib/app/background_refresh*.dart` — the shade and the background job.
 - `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.
-- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `Runner.rc`;
-  `windows/CMakeLists.txt`.
+- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `system_proxy.cpp`,
+  `system_proxy_windows.cpp`, `Runner.rc`; `windows/CMakeLists.txt`; `windows/tests/`.
 - `lib/app/desktop_window.dart` — the window's frames, minimums and controls.
 - `ios/` — the future target, kept building; `web/` — committed.
 
@@ -405,4 +451,6 @@ Areas: `docs/map/areas/platform.yaml`.
 
 ### Tests
 
-The manifest and the runner have no unit tests; they are walked live (`docs/qa/agent-flows.md`).
+The manifest and the runner are walked live (`docs/qa/agent-flows.md`). The runner's one unit test is the system
+proxy's decisions, a CMake project of its own in `windows/tests/`, which the app's build does not include:
+`powershell -NoProfile -File windows/tests/run.ps1`. It changes no setting of the machine. CI runs it on its Windows job (`docs/map/release.md`, *What CI runs*).
