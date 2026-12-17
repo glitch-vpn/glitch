@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -77,6 +78,43 @@ class AppDatabase extends _$AppDatabase {
       );
 
   static const latestSchemaVersion = 50;
+
+  /// SQLite's count of commits made by other connections: it moves for none of
+  /// this connection's own.
+  Future<int> dataVersion() async {
+    final row = await customSelect('PRAGMA data_version').getSingle();
+    return row.read<int>('data_version');
+  }
+
+  /// Runs [write] and names the rows it changed. Drift names only a table, so
+  /// the notice sent with the write's own table updates is what tells it from a
+  /// write that named nothing, which is read whole. The write has a transaction
+  /// of its own because a nested one leaves its updates apart from the outer
+  /// transaction's: a statement beside it is never taken for part of it, and
+  /// every row [write] changes must be among [rows].
+  Future<T> writeConfigRows<T>(
+    ConfigRowsChanged rows,
+    Future<T> Function() write,
+  ) => transaction(() async {
+    final result = await write();
+    notifyUpdates({rows});
+    return result;
+  });
+
+  // Synchronous dispatch queues the read before the writing future returns.
+  // The listener only queues work, so it cannot re-enter Drift during dispatch.
+  Stream<Set<TableUpdate>> get configRowUpdates {
+    return streamQueries.updatesForSync(_configUpdates).map((updates) {
+      final hints = updates.where(_isConfigHint).toSet();
+      return hints.isEmpty ? {_unknownConfigRows} : hints;
+    });
+  }
+
+  TableUpdateQuery get _configUpdates => TableUpdateQuery.allOf([
+    TableUpdateQuery.onTable(providers),
+    TableUpdateQuery.onTable(servers),
+    const TableUpdateQuery.onTableName(_configRowsNotification),
+  ]);
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -989,6 +1027,39 @@ class AppDatabase extends _$AppDatabase {
     'INSERT INTO rule_groups (geoip_url, geosite_url) VALUES (?, ?)',
     [defaultGeoipUrl, defaultGeositeUrl],
   );
+}
+
+const _configRowsNotification = 'glitch:config-rows';
+const _unknownConfigRows = TableUpdate(
+  _configRowsNotification,
+  kind: UpdateKind.update,
+);
+
+bool _isConfigHint(TableUpdate update) =>
+    update.table == _configRowsNotification;
+
+typedef AppendedServers = ({int providerId, int after, int through});
+
+/// In-process notification payload, using a name outside the SQL schema.
+/// Each write sends its own, through [AppDatabase.writeConfigRows].
+final class ConfigRowsChanged extends TableUpdate {
+  ConfigRowsChanged({
+    this.providerIds = const [],
+    this.serverIds = const [],
+    this.appended = const [],
+    this.pingWrite,
+  }) : super(_configRowsNotification);
+
+  final List<int> providerIds;
+  final List<int> serverIds;
+  final List<AppendedServers> appended;
+  final int? pingWrite;
+
+  @override
+  bool operator ==(Object other) => identical(this, other);
+
+  @override
+  int get hashCode => identityHashCode(this);
 }
 
 /// Longer than a first keystore read on the slowest hardware the app runs on
