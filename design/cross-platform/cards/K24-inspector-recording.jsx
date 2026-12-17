@@ -43,20 +43,27 @@ function RecordingDot() {
   );
 }
 
-// The time left: the dot, 8, then «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as
-// they count, the word in body-s strong-muted. One string with the time in it (`$time left`); the Russian puts the
-// word first («Осталось 4:12»), which the string carries.
-function RecordingClock({ time = '4:12', lang = 'en' }) {
+// «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as they count, the word in body-s
+// strong-muted. One string with the time in it (`$time left`); the Russian puts the word first («Осталось 4:12»),
+// which the string carries. The diagnostics' run (K27) writes its time left with it too.
+function TimeLeft({ time, lang = 'en' }) {
   const [before, after] = INSPECTOR_WORDS[lang].left;
   const word = (text) => <span style={{ ...T.bodyS, color: 'var(--strong-muted)' }}>{text}</span>;
   return (
+    <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+      {before && word(`${before} `)}
+      <span style={{ ...T.codeS, color: 'var(--fg)' }}>{time}</span>
+      {after && word(` ${after}`)}
+    </span>
+  );
+}
+
+// The recording's time left: the dot, 8, then TimeLeft.
+function RecordingClock({ time = '4:12', lang = 'en' }) {
+  return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0, whiteSpace: 'nowrap' }}>
       <RecordingDot />
-      <span>
-        {before && word(`${before} `)}
-        <span style={{ ...T.codeS, color: 'var(--fg)' }}>{time}</span>
-        {after && word(` ${after}`)}
-      </span>
+      <TimeLeft time={time} lang={lang} />
     </span>
   );
 }
@@ -170,6 +177,7 @@ function InspectorRecordingSpecimens() {
 Object.assign(window, {
   INSPECTOR_WORDS,
   RecordingDot,
+  TimeLeft,
   RecordingClock,
   RecordingCount,
   RecordingStatus,

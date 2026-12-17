@@ -22,11 +22,11 @@ const ADVANCED_DONE = sampleRun({ count: 50, done: 50, failures: ADVANCED_FAILUR
 Object.assign(XP.screens, {
   DS1: () => <DesktopDiagnostics />,
   DS2: () => <DesktopDiagnostics addresses="expanded" />,
-  DS3: () => <DesktopDiagnostics step="run" rows={SIMPLE_RUN} />,
+  DS3: () => <DesktopDiagnostics step="run" rows={SIMPLE_RUN} left="1:20" />,
   DS4: () => <DesktopDiagnostics step="done" rows={SIMPLE_DONE} supportUrl />,
   DS5: () => <DesktopDiagnostics step="done" rows={SIMPLE_STOPPED} supportUrl dialog={<DiscardReportDialog desktop />} />,
 
   DP1: () => <DesktopDiagnostics advanced provider="SecureNet VPN" />,
-  DP2: () => <DesktopDiagnostics advanced provider="SecureNet VPN" step="run" rows={ADVANCED_RUN} />,
+  DP2: () => <DesktopDiagnostics advanced provider="SecureNet VPN" step="run" rows={ADVANCED_RUN} left="2:45" />,
   DP3: () => <DesktopDiagnostics advanced provider="SecureNet VPN" step="done" rows={ADVANCED_DONE} />,
 });

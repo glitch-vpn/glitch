@@ -67,7 +67,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K24** `design/cross-platform/cards/K24-inspector.jsx:249` — Routing Inspector — a toolbar with outcome tabs All | direct | proxy | reject, the routes table, a row, the outcome in the exit’s colour; on the phone a row on two lines; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`; unmarked
 - **K25** `design/cross-platform/cards/K25-record-details.jsx:114` — Record details — a column on the right in advanced and the phone’s sheet: fields, the message, the engine’s note, copying; rules `design/cross-platform/cards/K25-record-details.rules.md`; unmarked
 - **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:97` — Diagnostics, step 1 — the provider as K10 choice rows, the check addresses, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`; unmarked
-- **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Diagnostics, step 2 — progress, the header and a server row: waiting, checking, ready, failed; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`; unmarked
+- **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:159` — Diagnostics, step 2 — progress, the header and a server row: waiting, checking, ready, failed; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`; unmarked
 - **K28** `design/cross-platform/cards/K28-diagnostics-result.jsx:58` — Diagnostics, step 3 — the summary, Save and Share, the provider’s support link; rules `design/cross-platform/cards/K28-diagnostics-result.rules.md`; unmarked
 - **K29** `design/cross-platform/cards/K29-share-server.jsx:95` — Share a server of your own — a QR code, a link with copy, the system Share; rules `design/cross-platform/cards/K29-share-server.rules.md`; unmarked
 - **K30** `design/cross-platform/cards/K30-notifications.jsx:66` — Notification centre — a provider’s announcement in an F8 card, a budget of 300 characters, an empty centre, provider switches in Settings; rules `design/cross-platform/cards/K30-notifications.rules.md`; unmarked
@@ -1220,17 +1220,18 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K24-inspector-recording.jsx`
 
-- `ruPlural` :10 — The recording's words, and the toolbar's around them, in the locales its width is checked in: English, which every frame draws; Russian, the longest line; Ge… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 17 more (1 cards, 28 frames)
+- `ruPlural` :10 — The recording's words, and the toolbar's around them, in the locales its width is checked in: English, which every frame draws; Russian, the longest line; Ge… — used by K24, K27, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1 and 32 more (2 cards, 42 frames)
 - `RecordingDot` :37 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 16 more (1 cards, 27 frames)
-- `RecordingClock` :49 — The time left: the dot, 8, then «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as they count, the word in body-s strong-muted. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 16 more (1 cards, 27 frames)
-- `recordingCount` :64 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
-- `RecordingCount` :67 — What the buffer holds once the recording has stopped: body-s muted-fg. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
-- `RecordingStatus` :73 — state: recording — the time left; stopped — the count; idle, before the first recording — nothing: Start recording stands alone in its place, and the list un… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
-- `RecordingButton` :81 — Stop while it runs, Start recording before the first and once it has stopped: one F1 secondary in one place. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
-- `RecordingControl` :87 — The desktop toolbar's recording, in the place pause holds in Logs: the status, 12, the button. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 7 more (1 cards, 18 frames)
-- `PhoneRecordingLine` :98 — The phone's recording line, the toolbar's first: 32, the status at the left, the F1 secondary compact (32) at the right edge, on one centre line. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 7 more (1 cards, 18 frames)
-- `PhoneInspectorActions` :108 — The phone Inspector's header: Clear and Share, in the places they hold in Logs' header; pause has no place here. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13, TB24, TB25
-- `InspectorRecordingSpecimens` :120 — used by K24
+- `TimeLeft` :49 — «4:12 left» — the minutes and seconds in code-s fg, so the digits do not shift as they count, the word in body-s strong-muted. — used by K24, K27, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1 and 31 more (2 cards, 41 frames)
+- `RecordingClock` :62 — The recording's time left: the dot, 8, then TimeLeft. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 16 more (1 cards, 27 frames)
+- `recordingCount` :71 — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
+- `RecordingCount` :74 — What the buffer holds once the recording has stopped: body-s muted-fg. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
+- `RecordingStatus` :80 — state: recording — the time left; stopped — the count; idle, before the first recording — nothing: Start recording stands alone in its place, and the list un… — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
+- `RecordingButton` :88 — Stop while it runs, Start recording before the first and once it has stopped: one F1 secondary in one place. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 14 more (1 cards, 25 frames)
+- `RecordingControl` :94 — The desktop toolbar's recording, in the place pause holds in Logs: the status, 12, the button. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 7 more (1 cards, 18 frames)
+- `PhoneRecordingLine` :105 — The phone's recording line, the toolbar's first: 32, the status at the left, the F1 secondary compact (32) at the right edge, on one centre line. — used by K24, IP3, IP6, IP5, IP8, IP9, IP10, IP11, IP12, IP13, IS1, IS2 and 7 more (1 cards, 18 frames)
+- `PhoneInspectorActions` :115 — The phone Inspector's header: Clear and Share, in the places they hold in Logs' header; pause has no place here. — used by K24, IM4, IM5, IM8, IM10, IM11, IM12, IM13, TB24, TB25
+- `InspectorRecordingSpecimens` :127 — used by K24
 
 ### `design/cross-platform/cards/K24-inspector.jsx`
 
@@ -1274,8 +1275,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `ChecksPassed` :31 — «6/6»: every check passed in accent-green, some in accent-yellow. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
 - `DiagnosticServerRow` :39 — One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
 - `DiagnosticsListHead` :69 — The head over the rows: 24, overline muted-fg, a border line under it, the rows' padding and columns. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 13 more (1 cards, 24 frames)
-- `DiagnosticsProgress` :82 — «12 of 30 servers», one body-s muted-fg line: the step indicator above is the only bar. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 3 more (1 cards, 14 frames)
-- `DiagnosticsList` :89 — The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes what its column leaves (the drawer). — used by DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3, DP4 and 12 more (0 cards, 24 frames)
+- `DiagnosticsProgress` :90 — «12 of 30 servers», body-s muted-fg, and at the line's right end the time left as K24 writes it, «1:20 left» (TimeLeft, without the recording's dot): the ste… — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 3 more (1 cards, 14 frames)
+- `ProgressAtDoubleText` :100 — The line at the system's text size 2: the same type at twice its size in the same column. — used by K27
+- `DiagnosticsList` :111 — The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes what its column leaves (the drawer). — used by DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3, DP4 and 12 more (0 cards, 24 frames)
 
 ### `design/cross-platform/cards/K28-diagnostics-result.jsx`
 

@@ -506,6 +506,7 @@
         "data/tv-samples.js",
         "cards/K32-tv-shell.jsx",
         "cards/K33-tv-home-servers.jsx",
+        "cards/K24-inspector-recording.jsx",
         "cards/K42-play-home.jsx",
         "cards/K43-home-style.jsx"
       ]

@@ -78,9 +78,31 @@ function DiagnosticsListHead() {
   );
 }
 
-// «12 of 30 servers», one body-s muted-fg line: the step indicator above is the only bar.
-function DiagnosticsProgress({ done, total }) {
-  return <span style={{ ...SUPPORT_MUTED, flexShrink: 0 }}>{`${done} of ${total} servers`}</span>;
+// The count in the locales the line's width is checked in (diagnostics.progress, lib/i18n/{en,ru}.i18n.json).
+const PROGRESS_WORDS = {
+  en: (done, total) => `${done} of ${total} servers`,
+  ru: (done, total) => `${done} из ${total} серверов`,
+};
+
+// «12 of 30 servers», body-s muted-fg, and at the line's right end the time left as K24 writes it, «1:20 left»
+// (TimeLeft, without the recording's dot): the step indicator above is the only bar. `left` is absent until the first
+// estimate. Where the two do not fit one line, 12 apart, the time goes under the count, at the left.
+function DiagnosticsProgress({ done, total, left, lang = 'en' }) {
+  return (
+    <div style={{ ...T.bodyS, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12, flexShrink: 0, minWidth: 0 }}>
+      <span style={SUPPORT_MUTED}>{PROGRESS_WORDS[lang](done, total)}</span>
+      {left && <TimeLeft time={left} lang={lang} />}
+    </div>
+  );
+}
+
+// The line at the system's text size 2: the same type at twice its size in the same column.
+function ProgressAtDoubleText({ width, ...progress }) {
+  return (
+    <div style={{ zoom: 2, width: width / 2 }}>
+      <DiagnosticsProgress {...progress} />
+    </div>
+  );
 }
 
 // The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes
@@ -128,6 +150,11 @@ const SAMPLE_ROWS = {
   failed: { flag: 'tr', name: 'Istanbul 1', state: 'failed', failure: 'TLS handshake failed' },
 };
 const ROW_CAPTION = { waiting: 'waiting', checking: 'being checked', done: 'ready', partial: 'some checks', slow: 'a high ping', failed: 'did not connect' };
+const PROGRESS_SAMPLES = [
+  ['before the estimate', { done: 0, total: 30 }],
+  ['progress', { done: 12, total: 30, left: '1:20' }],
+  ['progress · Russian', { done: 12, total: 30, left: '1:20', lang: 'ru' }],
+];
 
 XP.specs.K27 = () => (
   <Spec>
@@ -141,7 +168,14 @@ XP.specs.K27 = () => (
             label: ROW_CAPTION[k],
             cells: [desktopSupportStage(DRAWER_INNER + 24, <DiagnosticServerRow {...SAMPLE_ROWS[k]} />, 12), supportStage(SHEET_INNER + 24, <DiagnosticServerRow {...SAMPLE_ROWS[k]} />, 12)],
           })),
-          { label: 'progress', cells: [desktopSupportStage(DRAWER_INNER + 24, <DiagnosticsProgress done={12} total={30} />, 12), supportStage(SHEET_INNER + 24, <DiagnosticsProgress done={12} total={30} />, 12)] },
+          ...PROGRESS_SAMPLES.map(([label, progress]) => ({
+            label,
+            cells: [desktopSupportStage(DRAWER_INNER + 24, <DiagnosticsProgress {...progress} />, 12), supportStage(SHEET_INNER + 24, <DiagnosticsProgress {...progress} />, 12)],
+          })),
+          ...PROGRESS_SAMPLES.slice(1).map(([label, progress]) => ({
+            label: `${label} · text ×2`,
+            cells: [null, supportStage(SHEET_INNER + 24, <ProgressAtDoubleText width={SHEET_INNER} {...progress} />, 12)],
+          })),
         ]}
       />
     </div>
