@@ -252,9 +252,9 @@ header is the file's whole header — the `ABOUTME:` lines the comment skill ask
 Then the format, the analyzer, and the tests of the areas the commit touches. A hook
 (`.claude/hooks/format_dart.sh`) formats every Dart file a Claude Code agent writes, an agent of another
 tool runs `dart format` on the files it wrote, and `dart format lib test tool` covers the rest. `flutter analyze` is clean. `dart run tool/areas.dart --files <changed files>` lists
-the tests to run (`docs/map/areas/README.md`), and `dart run tool/areas.dart --check` passes: a file the
-commit adds sits in an area. The whole suite and the goldens run in CI, on the pull request's head (the `task`
-skill). Never bypass a hook or signing.
+the tests to run (`docs/map/areas/README.md`), and `dart run tool/areas.dart --check` passes, run after
+`git add` since it reads tracked files only: a file the commit adds sits in an area. The whole suite and the goldens
+run in CI, on the pull request's head (the `task` skill). Never bypass a hook or signing.
 
 ## What a commit message says
 
