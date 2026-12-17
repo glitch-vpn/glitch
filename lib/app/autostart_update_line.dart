@@ -49,8 +49,13 @@ Widget? autostartInstallStatus(
   required bool vpnConnected,
   required SystemStartReadiness? readiness,
 }) {
-  if (ref.watch(runningProxyProvider) != null ||
-      ref.watch(preferencesProvider).value?.sessionProxy != null) {
+  final proxyRuns = ref.watch(runningProxyProvider) != null;
+  // A VPN that is up keeps its warning, including when the chosen mode is a
+  // proxy the running session did not become.
+  final vpnRuns = vpnConnected && !proxyRuns;
+  if (!vpnRuns &&
+      (proxyRuns ||
+          ref.watch(preferencesProvider).value?.sessionProxy != null)) {
     return null;
   }
   final mode = context.shellMode;
