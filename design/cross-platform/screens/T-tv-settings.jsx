@@ -220,7 +220,7 @@ XP.screens.TV48 = () => (
   </TvScreen>
 );
 
-// TV38 the run: the progress and the servers, the one being checked kept in view; Stop at the band's right holds the
+// TV38 the run: the progress with the time left and the servers, the one being checked kept in view; Stop at the band's right holds the
 // D-pad, and the way up stops the run too and leads to the result.
 const TV_RUNNING = sampleRun({ count: 30, done: 12, failures: RUN_FAILURES });
 
@@ -228,7 +228,7 @@ XP.screens.TV38 = () => (
   <TvScreen back="Settings" title="Diagnostics" actions={<BtnSecondary label="Stop" state="focus" />}>
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <StepSegments step={2} steps={3} />
-      <DiagnosticsProgress done={12} total={30} />
+      <DiagnosticsProgress done={12} total={30} left="1:20" />
       <DiagnosticsList rows={TV_RUNNING} follow />
     </div>
   </TvScreen>

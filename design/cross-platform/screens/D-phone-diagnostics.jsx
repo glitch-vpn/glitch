@@ -21,6 +21,6 @@ Object.assign(XP.screens, {
   DM1: () => <PhoneDiagnostics provider="My own servers" />,
   DM2: () => <PhoneDiagnostics provider="My own servers" addresses="expanded" />,
   DM5: () => <PhoneDiagnostics provider="My own servers" addresses="editing" toast={<UndoToast title={ADDRESS_REMOVED} width={MOBILE_TOAST_WIDTH} />} />,
-  DM3: () => <PhoneDiagnostics provider="My own servers" step="run" rows={PHONE_RUN} />,
+  DM3: () => <PhoneDiagnostics provider="My own servers" step="run" rows={PHONE_RUN} left="1:20" />,
   DM4: () => <PhoneDiagnostics provider="My own servers" step="done" rows={PHONE_DONE} />,
 });
