@@ -179,7 +179,8 @@ class _PlayButtonState extends State<PlayButton> with TickerProviderStateMixin {
   bool get _stops =>
       widget.reconnecting ||
       _phase == ConnectionPhase.connecting ||
-      _phase == ConnectionPhase.connected;
+      _phase == ConnectionPhase.connected ||
+      _phase == ConnectionPhase.switching;
 
   _Tone get _tone =>
       widget.reconnecting
@@ -188,7 +189,8 @@ class _PlayButtonState extends State<PlayButton> with TickerProviderStateMixin {
             ConnectionPhase.disconnected => _Tone.idle,
             ConnectionPhase.connecting ||
             ConnectionPhase.disconnecting => _Tone.moving,
-            ConnectionPhase.connected => _Tone.connected,
+            ConnectionPhase.connected ||
+            ConnectionPhase.switching => _Tone.connected,
             ConnectionPhase.error => _Tone.error,
           };
 
@@ -196,6 +198,8 @@ class _PlayButtonState extends State<PlayButton> with TickerProviderStateMixin {
       _blocked
           ? translations.accessibility.disconnecting
           : switch (_phase) {
+            ConnectionPhase.switching =>
+              translations.accessibility.cancelSwitching,
             ConnectionPhase.connecting when !widget.reconnecting =>
               translations.accessibility.cancelConnection,
             _ when _stops => translations.accessibility.disconnect,

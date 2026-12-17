@@ -126,7 +126,8 @@ class AdvancedDetails extends StatelessWidget {
               color: switch (phase) {
                 ConnectionPhase.connected when reconnecting =>
                   colors.accentYellow,
-                ConnectionPhase.connected => colors.accentGreen,
+                ConnectionPhase.connected ||
+                ConnectionPhase.switching => colors.accentGreen,
                 ConnectionPhase.connecting ||
                 ConnectionPhase.disconnecting => colors.accentYellow,
                 ConnectionPhase.error => colors.danger,

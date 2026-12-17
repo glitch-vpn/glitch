@@ -16,7 +16,7 @@ corrected here in the same change as the report.
 
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
-| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
+| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, switch, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
 | AF-02 | The Android app on the phone or the emulator | install, consent, connect, dead-server, split-tunnel, disconnect, reattach, self-update-reconnect | app-ui, platform, vpn | 20 min |
 | AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
@@ -141,6 +141,22 @@ real Windows sign-in.
 **Passed when** the status reaches connected, the console holds no error, and the exit's IPv4 shows on
 the advanced shell's Home panel and in Info's header (the simple shell shows the server's name under
 the status instead).
+
+### AF-01/switch — A server change under a live session
+
+Needs `AF-01/connect` first, and a second server in the same list.
+
+1. While connected, pick the other server. Within the first moment the name is the new server's and the
+   status still reads Connected; the mascot stays green. If the change is still going after that, the
+   status reads Switching, the visor holds the loader, and a press ends the session.
+2. Connect again, pick the other server, and press while it says Switching.
+3. Connect again and pick a server the engine cannot start (a config that fails as soon as it is asked).
+
+**Passed when** the first change ends on the new server with its counters from zero; the press while
+Switching leaves nothing running; the failed change puts the old server's name back, toasts that the
+switch did not happen, and leaves that session up. The same words are on Home with Play, the tray and
+the notification. A Connect pressed while a cancel is still stopping connects once the stop is done,
+from Home, the tray and the tile.
 
 ### AF-01/disconnect — Disconnect
 

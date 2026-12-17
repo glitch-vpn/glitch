@@ -253,7 +253,7 @@ final class LiveConnectionProvider
   }
 }
 
-String _$liveConnectionHash() => r'3b5a904c84b6b78f0b8ef76e9ce1882375e6adb3';
+String _$liveConnectionHash() => r'0e5ffb64c886b3a70e38f3d9f15fa07c499179a3';
 
 /// The ids the connect handed the core, which the core's own position is read
 /// against. They survive the process, so a relaunch over a live tunnel has them
@@ -434,7 +434,7 @@ final class SessionStartProvider
   }
 }
 
-String _$sessionStartHash() => r'fc8efc9a404238ba3d7c5dd4a2d098f0dcce8bb4';
+String _$sessionStartHash() => r'182828bddf59e59718e97d81b132e09788defa8b';
 
 /// The start under way, from the press or the pick to the core's answer. The
 /// core has no status for the work before it is asked to start. Whatever
@@ -500,4 +500,285 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'1e631708ff4a75b0e079e5d1884ae4feab109bc1';
+String _$connectionPhaseHash() => r'5b7a8be9bd79188825a0ccd738682506a7c9b0e4';
+
+/// Whether the reported tunnel is up. A new status object with the same state
+/// does not rebuild what watches this.
+
+@ProviderFor(reportedConnected)
+final reportedConnectedProvider = ReportedConnectedProvider._();
+
+/// Whether the reported tunnel is up. A new status object with the same state
+/// does not rebuild what watches this.
+
+final class ReportedConnectedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the reported tunnel is up. A new status object with the same state
+  /// does not rebuild what watches this.
+  ReportedConnectedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'reportedConnectedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$reportedConnectedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return reportedConnected(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$reportedConnectedHash() => r'91f7bdfab3ed1a5a86b153c73bef459b7928b398';
+
+/// Whether Home says «Switching» and the visor holds the loader. A change
+/// under a standing tunnel waits [switchQuiet] first, and once shown the word
+/// stays for [switchQuiet] after the change ends. A fallback, whose status has
+/// left connected, says it at once: the pause is already there.
+
+@ProviderFor(SwitchChrome)
+final switchChromeProvider = SwitchChromeProvider._();
+
+/// Whether Home says «Switching» and the visor holds the loader. A change
+/// under a standing tunnel waits [switchQuiet] first, and once shown the word
+/// stays for [switchQuiet] after the change ends. A fallback, whose status has
+/// left connected, says it at once: the pause is already there.
+final class SwitchChromeProvider extends $NotifierProvider<SwitchChrome, bool> {
+  /// Whether Home says «Switching» and the visor holds the loader. A change
+  /// under a standing tunnel waits [switchQuiet] first, and once shown the word
+  /// stays for [switchQuiet] after the change ends. A fallback, whose status has
+  /// left connected, says it at once: the pause is already there.
+  SwitchChromeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'switchChromeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$switchChromeHash();
+
+  @$internal
+  @override
+  SwitchChrome create() => SwitchChrome();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$switchChromeHash() => r'713856d10012a9e6df2664ba59fa72d5a4d9f9c4';
+
+/// Whether Home says «Switching» and the visor holds the loader. A change
+/// under a standing tunnel waits [switchQuiet] first, and once shown the word
+/// stays for [switchQuiet] after the change ends. A fallback, whose status has
+/// left connected, says it at once: the pause is already there.
+
+abstract class _$SwitchChrome extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The phase Home's status line reads. A quiet change still reads Connected;
+/// a cancel that has not finished reads Not connected, so the press is Connect.
+
+@ProviderFor(statusPhase)
+final statusPhaseProvider = StatusPhaseProvider._();
+
+/// The phase Home's status line reads. A quiet change still reads Connected;
+/// a cancel that has not finished reads Not connected, so the press is Connect.
+
+final class StatusPhaseProvider
+    extends
+        $FunctionalProvider<ConnectionPhase, ConnectionPhase, ConnectionPhase>
+    with $Provider<ConnectionPhase> {
+  /// The phase Home's status line reads. A quiet change still reads Connected;
+  /// a cancel that has not finished reads Not connected, so the press is Connect.
+  StatusPhaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'statusPhaseProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$statusPhaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<ConnectionPhase> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ConnectionPhase create(Ref ref) {
+    return statusPhase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ConnectionPhase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ConnectionPhase>(value),
+    );
+  }
+}
+
+String _$statusPhaseHash() => r'bf2b66b36526c4a092cab60884416b9e111bcd72';
+
+/// The phase Connect's look draws. A fallback's tunnel is down, so the look
+/// is Connecting while the status line still says Switching.
+
+@ProviderFor(connectControlPhase)
+final connectControlPhaseProvider = ConnectControlPhaseProvider._();
+
+/// The phase Connect's look draws. A fallback's tunnel is down, so the look
+/// is Connecting while the status line still says Switching.
+
+final class ConnectControlPhaseProvider
+    extends
+        $FunctionalProvider<ConnectionPhase, ConnectionPhase, ConnectionPhase>
+    with $Provider<ConnectionPhase> {
+  /// The phase Connect's look draws. A fallback's tunnel is down, so the look
+  /// is Connecting while the status line still says Switching.
+  ConnectControlPhaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'connectControlPhaseProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$connectControlPhaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<ConnectionPhase> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ConnectionPhase create(Ref ref) {
+    return connectControlPhase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ConnectionPhase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ConnectionPhase>(value),
+    );
+  }
+}
+
+String _$connectControlPhaseHash() =>
+    r'0ace6fd51020a2d8be26f4c0027ee41f9b411bbf';
+
+/// The server the session was on when a change began. Later reports name the
+/// server being asked for; this one stays, so the old row keeps Connected.
+
+@ProviderFor(CarriedServer)
+final carriedServerProvider = CarriedServerProvider._();
+
+/// The server the session was on when a change began. Later reports name the
+/// server being asked for; this one stays, so the old row keeps Connected.
+final class CarriedServerProvider
+    extends $NotifierProvider<CarriedServer, int?> {
+  /// The server the session was on when a change began. Later reports name the
+  /// server being asked for; this one stays, so the old row keeps Connected.
+  CarriedServerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'carriedServerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$carriedServerHash();
+
+  @$internal
+  @override
+  CarriedServer create() => CarriedServer();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+}
+
+String _$carriedServerHash() => r'27e645dde7db52ad3cf4b8f2307fda849cedd864';
+
+/// The server the session was on when a change began. Later reports name the
+/// server being asked for; this one stays, so the old row keeps Connected.
+
+abstract class _$CarriedServer extends $Notifier<int?> {
+  int? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int?, int?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int?, int?>,
+              int?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

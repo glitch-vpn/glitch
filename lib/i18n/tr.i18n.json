@@ -47,6 +47,7 @@
     "administratorRightsNeeded": "Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin",
     "tunnelNotPrepared": "Tünel hazırlanmadı",
     "other": "Bağlantı başlatılamadı",
+    "couldNotSwitch": "Geçilemedi. Hâlâ $server sunucusunda.",
     "portInUse": "$port portu başka bir uygulamada kullanımda",
     "killSwitchBlocksProxy": "Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın",
     "systemProxyRefused": "Windows sistem proxy'sine izin vermedi. Bunun yerine Proxy'yi seçin"
@@ -162,7 +163,9 @@
     "status": {
       "notConnected": "Bağlı değil",
       "noServer": "Sunucu yok",
-      "collecting": "Bilgi toplanıyor"
+      "collecting": "Bilgi toplanıyor",
+      "switching": "Geçiliyor",
+      "switchingTo": "$server sunucusuna geçiliyor"
     },
     "killSwitchHolds": "Kill switch interneti engelliyor"
   },
@@ -915,6 +918,7 @@
     "connect": "Bağlan",
     "disconnect": "Kes",
     "cancelConnection": "Bağlanmayı iptal et",
+    "cancelSwitching": "Geçişi iptal et",
     "retry": "Yeniden dene",
     "connecting": "Bağlanıyor",
     "disconnecting": "Kesiliyor"
@@ -923,6 +927,7 @@
     "status": {
       "notConnected": "Bağlı değil",
       "connecting": "Bağlanılıyor: $server…",
+      "switching": "$server sunucusuna geçiliyor",
       "connected": "Bağlı: $server",
       "failed": "Bağlanılamadı"
     },

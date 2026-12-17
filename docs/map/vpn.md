@@ -248,9 +248,17 @@ in `HomeController` through `_replaceSession`: a pick of another server or Auto 
 started, and `reconnect()`, which the «applies on the next connection» toasts offer (routing, DNS, split tunnelling,
 an edited config). Settings reach it through `routingReconnectProvider`. Anything new that reconnects goes the same way.
 
-- The old session runs while the app prepares the new one, so `connectionPhase` reads connecting over a reported
-  `connected` while `SessionStart` is `replacing`, and disconnecting over it from a disconnect until the core has
-  been told.
+- The old session runs while its server changes, so `connectionPhase` reads `switching` from the pick until the
+  plugin answers, including a change the plugin reports on its own (`VpnStatusUpdate.switching`) and a fallback
+  the plugin makes by a stop and a start (status `connecting` while the start still replaces). Home's status line
+  and the button wait `switchQuiet` (0.4s) in `SwitchChrome` before they say Switching, and keep the word that
+  long after the change ends; a fallback says it at once and the look draws Connecting, because the tunnel is
+  already down. A press on Switching disconnects. A cancel under way is `PendingStart.cancelled`
+  (`SessionStart.stop`), so the phase is disconnecting while the stop runs and the button reads Not connected:
+  a Connect pressed then waits for the stop and connects once, on Home, the tray and the tile.
+- A change the engine cannot start (`SwitchFailed`, the plugin's `SWAP_FAILED`) leaves the old session up. The
+  record names it again, the stored choice goes back to it, and Home toasts `connectFailure.couldNotSwitch`.
+  `ReplaceRefused` stays silent: the plugin refused before anything moved.
 - `confirmStart` is asked right before the core. A start waits there for the one already in the core, then goes on
   only if it still stands: of the picks made while a session stops only the last starts after it, and a disconnect,
   which ends both sessions, finds no start waiting behind it.

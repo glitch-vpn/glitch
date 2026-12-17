@@ -161,6 +161,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => 'Для подключения нужны права администратора. Подключитесь снова и разрешите';
 	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
 	@override String get other => 'Не удалось начать подключение';
+	@override String couldNotSwitch({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.';
 	@override String portInUse({required Object port}) => 'Порт ${port} занят другим приложением';
 	@override String get killSwitchBlocksProxy => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси';
 	@override String get systemProxyRefused => 'Windows не разрешила системный прокси. Выберите «Прокси»';
@@ -723,6 +724,7 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get connect => 'Подключиться';
 	@override String get disconnect => 'Отключиться';
 	@override String get cancelConnection => 'Отменить подключение';
+	@override String get cancelSwitching => 'Отменить переключение';
 	@override String get retry => 'Повторить';
 	@override String get connecting => 'Подключение';
 	@override String get disconnecting => 'Отключение';
@@ -1152,6 +1154,8 @@ class _Translations$home$status$ru extends Translations$home$status$en {
 	@override String get notConnected => 'Не подключено';
 	@override String get noServer => 'Нет сервера';
 	@override String get collecting => 'Сбор информации';
+	@override String get switching => 'Переключение';
+	@override String switchingTo({required Object server}) => 'Переключение на ${server}';
 }
 
 // Path: addConfig.camera
@@ -1760,6 +1764,7 @@ class _Translations$tray$status$ru extends Translations$tray$status$en {
 	// Translations
 	@override String get notConnected => 'Не подключено';
 	@override String connecting({required Object server}) => 'Подключение к ${server}…';
+	@override String switching({required Object server}) => 'Переключение на ${server}';
 	@override String connected({required Object server}) => 'Подключено: ${server}';
 	@override String get failed => 'Не удалось подключиться';
 }
@@ -2751,6 +2756,7 @@ extension on TranslationsRu {
 			'connectFailure.administratorRightsNeeded' => 'Для подключения нужны права администратора. Подключитесь снова и разрешите',
 			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
 			'connectFailure.other' => 'Не удалось начать подключение',
+			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.',
 			'connectFailure.portInUse' => ({required Object port}) => 'Порт ${port} занят другим приложением',
 			'connectFailure.killSwitchBlocksProxy' => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси',
 			'connectFailure.systemProxyRefused' => 'Windows не разрешила системный прокси. Выберите «Прокси»',
@@ -2832,6 +2838,8 @@ extension on TranslationsRu {
 			'home.status.notConnected' => 'Не подключено',
 			'home.status.noServer' => 'Нет сервера',
 			'home.status.collecting' => 'Сбор информации',
+			'home.status.switching' => 'Переключение',
+			'home.status.switchingTo' => ({required Object server}) => 'Переключение на ${server}',
 			'home.killSwitchHolds' => 'Kill switch блокирует интернет',
 			'addConfig.title' => 'Добавление конфигурации',
 			'addConfig.titleShort' => 'Добавление',
@@ -3219,11 +3227,11 @@ extension on TranslationsRu {
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.batteryUsage.optimized' => 'Оптимизировано',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			'settings.autostart.on' => 'Вкл',
 			'settings.autostart.off' => 'Выкл',
@@ -3358,11 +3366,13 @@ extension on TranslationsRu {
 			'accessibility.connect' => 'Подключиться',
 			'accessibility.disconnect' => 'Отключиться',
 			'accessibility.cancelConnection' => 'Отменить подключение',
+			'accessibility.cancelSwitching' => 'Отменить переключение',
 			'accessibility.retry' => 'Повторить',
 			'accessibility.connecting' => 'Подключение',
 			'accessibility.disconnecting' => 'Отключение',
 			'tray.status.notConnected' => 'Не подключено',
 			'tray.status.connecting' => ({required Object server}) => 'Подключение к ${server}…',
+			'tray.status.switching' => ({required Object server}) => 'Переключение на ${server}',
 			'tray.status.connected' => ({required Object server}) => 'Подключено: ${server}',
 			'tray.status.failed' => 'Не удалось подключиться',
 			'tray.connect' => 'Подключиться',

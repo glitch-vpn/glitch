@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -24,11 +26,25 @@ enum ConnectionPhase {
   connecting,
   connected,
   disconnecting,
-  error;
+  error,
 
-  /// The tunnel is coming up or going down.
-  bool get busy => this == connecting || this == disconnecting;
+  /// A server change under a session that is up, from the pick until the
+  /// plugin's answer. The word and the loader wait ([switchQuiet]); the phase
+  /// itself does not.
+  switching;
+
+  /// The visor holds the loader: coming up, going down, or changing server.
+  bool get busy =>
+      this == connecting || this == disconnecting || this == switching;
+
+  /// A session is running, including while its server changes.
+  bool get carriesSession => this == connected || this == switching;
 }
+
+/// How long a server change stays on Connected, and how long «Switching»
+/// stays once it is shown. One wait, so a short change does not flash and an
+/// answer just after the word appears does not flash it away.
+const switchQuiet = Duration(milliseconds: 400);
 
 /// The newest status the core reported, null until it has said one. Held as
 /// state, not relayed as a stream (`docs/map/data.md`, *A live stream is held
@@ -96,7 +112,7 @@ class ReportedSelectionController extends _$ReportedSelectionController {
 /// selection lands before the app is told.
 @riverpod
 LiveConnection? liveConnection(Ref ref) {
-  if (ref.watch(connectionPhaseProvider) != ConnectionPhase.connected) {
+  if (!ref.watch(connectionPhaseProvider).carriesSession) {
     return null;
   }
 
@@ -198,7 +214,8 @@ class SessionStart extends _$SessionStart {
 
   /// Returns the generation after the cancel, for what ends its session after
   /// a wait to tell with [cancelledSince] whether a later start took over, and
-  /// to [end] the cancel with.
+  /// to [end] the cancel with. A fresh start becomes [PendingStart.none]: the
+  /// generation is what a later start checks, and no stop is under way.
   int cancel() {
     _generation++;
     state = switch (state) {
@@ -208,23 +225,48 @@ class SessionStart extends _$SessionStart {
     };
     return _generation;
   }
+
+  /// A disconnect. A start that had not finished stays [PendingStart.cancelled]
+  /// until [end], so a Connect pressed while the stop runs is not taken for
+  /// another cancel.
+  int stop() {
+    _generation++;
+    state = switch (state) {
+      PendingStart.fresh ||
+      PendingStart.replacing ||
+      PendingStart.cancelled => PendingStart.cancelled,
+      PendingStart.none => PendingStart.none,
+    };
+    return _generation;
+  }
 }
 
 @riverpod
 ConnectionPhase connectionPhase(Ref ref) {
-  final status = ref.watch(reportedStatusProvider)?.status;
+  final reported = ref.watch(reportedStatusProvider);
+  final status = reported?.status;
   final resume = ref.watch(serviceResumeProvider);
   final waiting = resume == ServiceResumeState.waiting;
   final start = ref.watch(sessionStartProvider);
+  // A cancel of a start that has not finished: the stop is its own phase, so
+  // a Connect pressed now is not read as a second cancel.
+  if (start == PendingStart.cancelled) return ConnectionPhase.disconnecting;
   final preparing = start.underway || waiting;
+  // From the pick, and for a change the plugin reports on its own (a client
+  // that attached while one was open). A fallback to a stop and a start is
+  // the same phase: the status goes to connecting while the start still
+  // replaces.
+  final changing =
+      start == PendingStart.replacing ||
+      (status == VpnStatus.connected && reported?.switching != null);
+  if (changing &&
+      (status == null ||
+          status == VpnStatus.connected ||
+          status == VpnStatus.connecting)) {
+    return ConnectionPhase.switching;
+  }
   return switch (status) {
-    // Until the core takes the replace or the stop, what it reports is the
-    // session about to go.
-    VpnStatus.connected => switch (start) {
-      PendingStart.replacing => ConnectionPhase.connecting,
-      PendingStart.cancelled => ConnectionPhase.disconnecting,
-      PendingStart.fresh || PendingStart.none => ConnectionPhase.connected,
-    },
+    VpnStatus.connected => ConnectionPhase.connected,
     VpnStatus.connecting => ConnectionPhase.connecting,
     VpnStatus.disconnecting ||
     VpnStatus.disconnected ||
@@ -237,6 +279,105 @@ ConnectionPhase connectionPhase(Ref ref) {
     VpnStatus.error => ConnectionPhase.error,
     VpnStatus.disconnected || null => ConnectionPhase.disconnected,
   };
+}
+
+/// Whether the reported tunnel is up. A new status object with the same state
+/// does not rebuild what watches this.
+@riverpod
+bool reportedConnected(Ref ref) =>
+    ref.watch(reportedStatusProvider)?.status == VpnStatus.connected;
+
+/// Whether Home says «Switching» and the visor holds the loader. A change
+/// under a standing tunnel waits [switchQuiet] first, and once shown the word
+/// stays for [switchQuiet] after the change ends. A fallback, whose status has
+/// left connected, says it at once: the pause is already there.
+@Riverpod(keepAlive: true)
+class SwitchChrome extends _$SwitchChrome {
+  Timer? _timer;
+  var _shown = false;
+
+  @override
+  bool build() {
+    final switching =
+        ref.watch(connectionPhaseProvider) == ConnectionPhase.switching;
+    final standing = ref.watch(reportedConnectedProvider);
+    ref.onDispose(() => _timer?.cancel());
+    _timer?.cancel();
+    if (switching && !standing) {
+      _shown = true;
+      return true;
+    }
+    if (switching) {
+      if (_shown) return true;
+      _timer = Timer(switchQuiet, () {
+        _shown = true;
+        if (ref.mounted) state = true;
+      });
+      return false;
+    }
+    if (_shown) {
+      _timer = Timer(switchQuiet, () {
+        _shown = false;
+        if (ref.mounted) state = false;
+      });
+      return true;
+    }
+    return false;
+  }
+}
+
+/// The phase Home's status line reads. A quiet change still reads Connected;
+/// a cancel that has not finished reads Not connected, so the press is Connect.
+@riverpod
+ConnectionPhase statusPhase(Ref ref) {
+  if (ref.watch(sessionStartProvider) == PendingStart.cancelled) {
+    return ConnectionPhase.disconnected;
+  }
+  final phase = ref.watch(connectionPhaseProvider);
+  final chrome = ref.watch(switchChromeProvider);
+  // Quiet for the first [switchQuiet]: the line still reads Connected.
+  if (phase == ConnectionPhase.switching && !chrome) {
+    return ConnectionPhase.connected;
+  }
+  // Once the word is up it stays for [switchQuiet] after the change ends.
+  if (chrome && phase == ConnectionPhase.connected) {
+    return ConnectionPhase.switching;
+  }
+  return phase;
+}
+
+/// The phase Connect's look draws. A fallback's tunnel is down, so the look
+/// is Connecting while the status line still says Switching.
+@riverpod
+ConnectionPhase connectControlPhase(Ref ref) {
+  final drawn = ref.watch(statusPhaseProvider);
+  if (drawn == ConnectionPhase.switching &&
+      ref.watch(reportedStatusProvider)?.status != VpnStatus.connected) {
+    return ConnectionPhase.connecting;
+  }
+  return drawn;
+}
+
+/// The server the session was on when a change began. Later reports name the
+/// server being asked for; this one stays, so the old row keeps Connected.
+@Riverpod(keepAlive: true)
+class CarriedServer extends _$CarriedServer {
+  int? _latched;
+  var _held = false;
+
+  @override
+  int? build() {
+    if (ref.watch(connectionPhaseProvider) != ConnectionPhase.switching) {
+      _held = false;
+      _latched = null;
+      return null;
+    }
+    if (_held) return _latched;
+    final live = ref.watch(liveConnectionProvider);
+    _latched = live is LiveSavedServer ? live.server.id : null;
+    _held = true;
+    return _latched;
+  }
 }
 
 /// The node the tunnel is on, or the one the selection points at while it is

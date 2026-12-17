@@ -16,7 +16,13 @@ data class QuickWords(
 )
 
 /** What only the interface knows: whether a server is saved, the chosen one's name, and the words in the app's language. */
-data class QuickPublication(val hasServer: Boolean, val serverName: String, val words: QuickWords) {
+data class QuickPublication(
+    val hasServer: Boolean,
+    val serverName: String,
+    val words: QuickWords,
+    /** A cancel is under way: the tile reads Connect, so the press is not a second cancel. */
+    val connectOverStop: Boolean = false,
+) {
     companion object {
         /** The channel's `publish` arguments, or null when any field is missing or of another type. */
         fun fromChannel(arguments: Map<*, *>?): QuickPublication? {
@@ -25,6 +31,7 @@ data class QuickPublication(val hasServer: Boolean, val serverName: String, val 
             return QuickPublication(
                 hasServer = arguments["hasServer"] as? Boolean ?: return null,
                 serverName = arguments["serverName"] as? String ?: return null,
+                connectOverStop = arguments["connectOverStop"] as? Boolean ?: false,
                 words = QuickWords(
                     notConnected = word("notConnected") ?: return null,
                     connecting = word("connecting") ?: return null,
@@ -107,7 +114,8 @@ object QuickActionsPolicy {
             return TileFace(TileTint.Unavailable, publication.words.noServer, TileIcon.Outline)
         }
         val words = publication.words
-        return when (phase) {
+        val shown = if (publication.connectOverStop) SessionPhase.Idle else phase
+        return when (shown) {
             SessionPhase.Idle -> TileFace(TileTint.Inactive, words.notConnected, TileIcon.Outline)
             SessionPhase.Connecting, SessionPhase.LinkLost ->
                 TileFace(TileTint.Inactive, words.connecting, TileIcon.Dots)
@@ -134,7 +142,8 @@ object QuickActionsPolicy {
     /** The shortcut's word, or null where there is no shortcut: before a server is chosen. */
     fun shortcutLabel(publication: QuickPublication?, phase: SessionPhase): String? {
         if (publication == null || !publication.hasServer) return null
-        val label = when (phase) {
+        val shown = if (publication.connectOverStop) SessionPhase.Idle else phase
+        val label = when (shown) {
             SessionPhase.Idle -> publication.words.connect
             SessionPhase.Connecting, SessionPhase.Connected, SessionPhase.LinkLost, SessionPhase.Disconnecting ->
                 publication.words.disconnect
@@ -169,6 +178,7 @@ object QuickActionsPolicy {
     /** A tap on the tile. A connect under way is cancelled, as Home's button does. */
     fun press(publication: QuickPublication?, phase: SessionPhase): Press {
         if (publication != null && !publication.hasServer) return Press.Nothing
+        if (publication?.connectOverStop == true) return Press.Connect
         if (publication == null && !connectionLive(phase)) return Press.Nothing
         return when (phase) {
             SessionPhase.Idle -> Press.Connect
@@ -182,9 +192,10 @@ object QuickActionsPolicy {
      * unlock): a connect over a tunnel that is already up, or a disconnect with none, does nothing.
      */
     fun requested(wantConnect: Boolean, publication: QuickPublication?, phase: SessionPhase): Press =
+        val overStop = publication?.connectOverStop == true
         when {
-            wantConnect && phase == SessionPhase.Idle -> press(publication, phase)
-            !wantConnect && connectionLive(phase) -> press(publication, phase)
+            wantConnect && (phase == SessionPhase.Idle || overStop) -> press(publication, phase)
+            !wantConnect && connectionLive(phase) && !overStop -> press(publication, phase)
             else -> Press.Nothing
         }
 }

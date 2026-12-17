@@ -15,6 +15,7 @@ import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_theme.dart';
 import '../core/ui/glitch_toast.dart';
 import '../data/data_providers.dart';
+import '../data/live_session.dart';
 import '../data/exit_country_learning.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
@@ -55,7 +56,13 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
       applyStoredLocale(code).then(
         (_) => ref
             .read(vpnServiceProvider)
-            .updateNotificationTexts(notificationTexts(t)),
+            .updateNotificationTexts(
+              notificationTexts(
+                t,
+                switching:
+                    ref.read(statusPhaseProvider) == ConnectionPhase.switching,
+              ),
+            ),
       ),
     );
   }
@@ -78,6 +85,18 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     // only by driving slang, which rebuilds the TranslationProvider itself.
     ref.listen(preferencesProvider, (_, next) {
       _applyLocale(next.value?.localeCode);
+    });
+    ref.listen(statusPhaseProvider, (_, next) {
+      unawaited(
+        ref
+            .read(vpnServiceProvider)
+            .updateNotificationTexts(
+              notificationTexts(
+                t,
+                switching: next == ConnectionPhase.switching,
+              ),
+            ),
+      );
     });
 
     // Above MaterialApp, not inside `home:`: a pushed route renders in the

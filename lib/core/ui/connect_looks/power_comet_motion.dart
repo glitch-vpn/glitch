@@ -104,6 +104,15 @@ abstract final class PowerCometMotion {
     );
   }
 
+  /// A change of server under a session that stays up: the connecting lap, in
+  /// the state's own green, over a contour narrowed to the track at 45 %.
+  static CometPose switchingLap(double milliseconds) => CometPose(
+    comet: lapPlace(milliseconds),
+    contourAlpha: 0.45,
+    narrow: 1,
+    cometInStateColour: true,
+  );
+
   /// A lap [milliseconds] in. A contour that stood before it, [leaving], fades over
   /// `GlitchMotion.stateDuration` as the lap starts.
   static CometPose lap(double milliseconds, {required bool leaving}) {

@@ -28,7 +28,7 @@ class HomePlayButton extends ConsumerWidget {
     final idle = !anyServers(groups) || ref.watch(homeCollectingProvider);
 
     return PlayButton(
-      phase: ref.watch(connectionPhaseProvider),
+      phase: ref.watch(connectControlPhaseProvider),
       reconnecting: ref.watch(linkLostProvider),
       still: ref.watch(reduceMotionProvider),
       onPressed: idle ? null : () => unawaited(_press(context, ref)),

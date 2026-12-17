@@ -179,15 +179,16 @@ class ConnectedDetails extends ConsumerWidget {
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
-    if (phase != ConnectionPhase.connected) {
+    final shown = ref.watch(statusPhaseProvider);
+    if (!phase.carriesSession) {
       final collecting = ref.watch(homeCollectingProvider);
       return AdvancedDetails(
-        phase: phase,
+        phase: shown,
         killSwitchHolds:
             !collecting && ref.watch(windowsKillSwitchHoldsProvider),
         title: connectionStatusWord(
           translations,
-          phase,
+          shown,
           collecting: collecting,
           reconnecting: reconnecting,
         ),
@@ -204,7 +205,10 @@ class ConnectedDetails extends ConsumerWidget {
     final addresses = ref.watch(externalAddressesControllerProvider);
     final units = translations.notification.units;
     final node = liveNode(
-      live: ref.watch(liveConnectionProvider),
+      live:
+          phase == ConnectionPhase.switching
+              ? null
+              : ref.watch(liveConnectionProvider),
       selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,
@@ -223,7 +227,9 @@ class ConnectedDetails extends ConsumerWidget {
       phase: phase,
       reconnecting: reconnecting,
       title:
-          reconnecting
+          shown == ConnectionPhase.switching
+              ? translations.home.status.switchingTo(server: place ?? '-')
+              : reconnecting
               ? connectionStatusWord(translations, phase, reconnecting: true)
               : place ?? '-',
       session: SessionDetails(

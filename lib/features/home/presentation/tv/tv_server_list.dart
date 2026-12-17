@@ -83,6 +83,7 @@ class TvServerRow extends ConsumerStatefulWidget {
     required this.actions,
     required this.selected,
     required this.live,
+    this.switching = false,
     required this.pinging,
     required this.own,
     required this.lifted,
@@ -101,6 +102,9 @@ class TvServerRow extends ConsumerStatefulWidget {
   /// The node the tunnel runs through: a green dot and «Connected» in the
   /// second line's place.
   final bool live;
+
+  /// The server a change is moving to: a hollow dot and «Switching».
+  final bool switching;
 
   /// This server's own ping is running.
   final bool pinging;
@@ -179,7 +183,9 @@ class _TvServerRowState extends ConsumerState<TvServerRow> {
             : null;
 
     final subLine =
-        widget.live
+        widget.switching
+            ? const SwitchingMark()
+            : widget.live
             ? const ConnectedMark()
             : providerName != null
             ? ProviderProtocolLine(

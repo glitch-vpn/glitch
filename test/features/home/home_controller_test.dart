@@ -2138,6 +2138,10 @@ void main() {
           final cancelled = controller().disconnect();
           expect(
             container.read(connectionPhaseProvider),
+            ConnectionPhase.disconnecting,
+          );
+          expect(
+            container.read(statusPhaseProvider),
             ConnectionPhase.disconnected,
           );
           await cancelled;
@@ -2268,9 +2272,18 @@ void main() {
 
       final stopping = controller().disconnect();
       await pumpEventQueue();
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.disconnecting,
+      );
+      expect(container.read(statusPhaseProvider), ConnectionPhase.disconnected);
       vpn.connectGate = null;
       final second = controller().connect();
       await pumpEventQueue();
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.connecting,
+      );
       expect(active.handedOver, [servers.first.id]);
 
       stopGate.complete();
@@ -2982,10 +2995,10 @@ void main() {
         await pumpEventQueue();
 
         expect(moved, isA<Ok<void, ConnectFailure>>());
-        expect(phases, [ConnectionPhase.connecting, ConnectionPhase.connected]);
+        expect(phases, [ConnectionPhase.switching, ConnectionPhase.connected]);
       });
 
-      test('reads Connecting from the pick on, while the old session still '
+      test('reads Switching from the pick on, while the old session still '
           'runs', () async {
         await connectedAndWatched();
         final gate = vpn.linkCheckGate = Completer<void>();
@@ -2993,12 +3006,12 @@ void main() {
         final pick = controller().selectAllProviders();
         expect(
           container.read(connectionPhaseProvider),
-          ConnectionPhase.connecting,
+          ConnectionPhase.switching,
         );
         await pumpEventQueue();
         expect(vpn.checkedLinkBatches, isNotEmpty);
         expect(vpn.status.status, VpnStatus.connected);
-        expect(phases, [ConnectionPhase.connecting]);
+        expect(phases, [ConnectionPhase.switching]);
 
         gate.complete();
         await pick;
@@ -3021,7 +3034,7 @@ void main() {
 
         expect(vpn.connected, same(started));
         expect(phases, [
-          ConnectionPhase.connecting,
+          ConnectionPhase.switching,
           ConnectionPhase.disconnecting,
           ConnectionPhase.disconnected,
         ]);
@@ -3074,7 +3087,8 @@ void main() {
         expect(vpn.connected, same(started));
         expect(vpn.replacements, hasLength(1));
         expect(phases, [
-          ConnectionPhase.connecting,
+          ConnectionPhase.switching,
+          ConnectionPhase.disconnecting,
           ConnectionPhase.disconnected,
         ]);
         final active = container.read(activeConnectionProvider);
@@ -3101,6 +3115,37 @@ void main() {
         },
       );
     });
+
+    test(
+      'a change the engine cannot start leaves the running server',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        vpn.swapFailed = true;
+
+        final moved = await controller().selectServer(servers.last.id);
+
+        expect(
+          moved,
+          isA<Err<void, ConnectFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<SwitchFailed>().having(
+              (failure) => failure.server,
+              'server',
+              'A',
+            ),
+          ),
+        );
+        expect(
+          container.read(homeControllerProvider).selectedServerId,
+          servers.first.id,
+        );
+        expect(container.read(activeConnectionProvider).handedOver, [
+          servers.first.id,
+        ]);
+        expect(vpn.status.status, VpnStatus.connected);
+      },
+    );
 
     group('a disconnect leaves no record', () {
       setUp(() => vpn.reportsSteps = true);

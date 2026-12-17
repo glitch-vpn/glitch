@@ -161,6 +161,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos';
 	@override String get tunnelNotPrepared => 'El túnel no está preparado';
 	@override String get other => 'No se pudo iniciar la conexión';
+	@override String couldNotSwitch({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.';
 	@override String portInUse({required Object port}) => 'El puerto ${port} está en uso por otra app';
 	@override String get killSwitchBlocksProxy => 'El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy';
 	@override String get systemProxyRefused => 'Windows rechazó el proxy del sistema. Elige Proxy en su lugar';
@@ -692,6 +693,7 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get connect => 'Conectar';
 	@override String get disconnect => 'Desconectar';
 	@override String get cancelConnection => 'Cancelar conexión';
+	@override String get cancelSwitching => 'Cancelar cambio';
 	@override String get retry => 'Reintentar';
 	@override String get connecting => 'Conectando';
 	@override String get disconnecting => 'Desconectando';
@@ -1109,6 +1111,8 @@ class _Translations$home$status$es extends Translations$home$status$en {
 	@override String get notConnected => 'No conectado';
 	@override String get noServer => 'Sin servidor';
 	@override String get collecting => 'Recopilando información';
+	@override String get switching => 'Cambiando';
+	@override String switchingTo({required Object server}) => 'Cambiando a ${server}';
 }
 
 // Path: addConfig.camera
@@ -1705,6 +1709,7 @@ class _Translations$tray$status$es extends Translations$tray$status$en {
 	// Translations
 	@override String get notConnected => 'No conectado';
 	@override String connecting({required Object server}) => 'Conectando a ${server}…';
+	@override String switching({required Object server}) => 'Cambiando a ${server}';
 	@override String connected({required Object server}) => 'Conectado a ${server}';
 	@override String get failed => 'Error de conexión';
 }
@@ -2685,6 +2690,7 @@ extension on TranslationsEs {
 			'connectFailure.administratorRightsNeeded' => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos',
 			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
 			'connectFailure.other' => 'No se pudo iniciar la conexión',
+			'connectFailure.couldNotSwitch' => ({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.',
 			'connectFailure.portInUse' => ({required Object port}) => 'El puerto ${port} está en uso por otra app',
 			'connectFailure.killSwitchBlocksProxy' => 'El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy',
 			'connectFailure.systemProxyRefused' => 'Windows rechazó el proxy del sistema. Elige Proxy en su lugar',
@@ -2766,6 +2772,8 @@ extension on TranslationsEs {
 			'home.status.notConnected' => 'No conectado',
 			'home.status.noServer' => 'Sin servidor',
 			'home.status.collecting' => 'Recopilando información',
+			'home.status.switching' => 'Cambiando',
+			'home.status.switchingTo' => ({required Object server}) => 'Cambiando a ${server}',
 			'home.killSwitchHolds' => 'Kill switch bloquea internet',
 			'addConfig.title' => 'Añadir configuración',
 			'addConfig.titleShort' => 'Añadir configuración',
@@ -3153,11 +3161,11 @@ extension on TranslationsEs {
 			'settings.autostart.vpnAccess.notAllowed' => 'No permitido',
 			'settings.autostart.batteryUsage.title' => 'Uso de batería',
 			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'No se puede comprobar',
 			'settings.autostart.on' => 'Activado',
 			'settings.autostart.off' => 'Desactivado',
@@ -3292,11 +3300,13 @@ extension on TranslationsEs {
 			'accessibility.connect' => 'Conectar',
 			'accessibility.disconnect' => 'Desconectar',
 			'accessibility.cancelConnection' => 'Cancelar conexión',
+			'accessibility.cancelSwitching' => 'Cancelar cambio',
 			'accessibility.retry' => 'Reintentar',
 			'accessibility.connecting' => 'Conectando',
 			'accessibility.disconnecting' => 'Desconectando',
 			'tray.status.notConnected' => 'No conectado',
 			'tray.status.connecting' => ({required Object server}) => 'Conectando a ${server}…',
+			'tray.status.switching' => ({required Object server}) => 'Cambiando a ${server}',
 			'tray.status.connected' => ({required Object server}) => 'Conectado a ${server}',
 			'tray.status.failed' => 'Error de conexión',
 			'tray.connect' => 'Conectar',

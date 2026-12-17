@@ -725,6 +725,7 @@ class ProviderServerRows {
     required this.group,
     required this.home,
     required this.liveServerId,
+    required this.switchingTo,
     required this.pingButton,
     required this.namesProvider,
     required this.ownerOf,
@@ -740,6 +741,8 @@ class ProviderServerRows {
   }) {
     final live = ref.watch(liveConnectionProvider);
     final phase = ref.watch(connectionPhaseProvider);
+    final announced =
+        ref.watch(statusPhaseProvider) == ConnectionPhase.switching;
     final reconnecting = ref.watch(linkLostProvider);
     final selection = ref.watch(
       homeControllerProvider.select((home) => home.selection),
@@ -747,17 +750,24 @@ class ProviderServerRows {
     final pingingServers = ref.watch(
       homeControllerProvider.select((home) => home.pingingServers),
     );
+    final home = HomeState(
+      selection: selection,
+      pingingServers: pingingServers,
+    );
     return ProviderServerRows._(
       model: model,
       handlers: handlers,
       group: group,
-      home: HomeState(selection: selection, pingingServers: pingingServers),
+      home: home,
       liveServerId:
-          phase == ConnectionPhase.connected &&
+          phase == ConnectionPhase.switching
+              ? ref.watch(carriedServerProvider)
+              : phase == ConnectionPhase.connected &&
                   !reconnecting &&
                   live is LiveSavedServer
               ? live.server.id
               : null,
+      switchingTo: announced ? home.selectedServerId : null,
       pingButton: pingButton,
       namesProvider: namesProvider,
       ownerOf: {
@@ -771,6 +781,9 @@ class ProviderServerRows {
   final ServerGroup group;
   final HomeState home;
   final int? liveServerId;
+
+  /// The server the change is moving to, while Home says Switching.
+  final int? switchingTo;
 
   /// The row ends in the ping button, as the tablet's does, besides the ping
   /// and the star.
@@ -802,7 +815,8 @@ class ProviderServerRows {
       serverId: server.id,
       pingMilliseconds: server.lastPingMs,
       pinging: home.pingingServers.contains(server.id),
-      connected: liveServerId == server.id,
+      connected: liveServerId == server.id && switchingTo != server.id,
+      switching: switchingTo == server.id,
       selected: home.choosesServerIn(group.key, server.id),
       onPage: true,
       end:

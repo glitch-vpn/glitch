@@ -292,7 +292,8 @@ class _MascotBody extends StatelessWidget {
     switchInCurve: Curves.easeOut,
     switchOutCurve: Curves.easeOut,
     child:
-        state.drawnPhase == ConnectionPhase.connected
+        state.drawnPhase == ConnectionPhase.connected ||
+                state.drawnPhase == ConnectionPhase.switching
             ? _LiveMascot(state: state, palette: palette, size: size)
             : _IdleMascot(palette: palette),
   );
@@ -369,7 +370,7 @@ class _MascotPalette {
   factory _MascotPalette.of(GlitchTokens tokens, ConnectionPhase phase) {
     final colors = tokens.colors;
     return switch (phase) {
-      ConnectionPhase.connected => _MascotPalette(
+      ConnectionPhase.connected || ConnectionPhase.switching => _MascotPalette(
         mascot: tokens.variant.isDark ? colors.fg : colors.accentBgGreen,
         mascotFill: tokens.variant.isDark ? null : colors.accentBgGreen,
         lens: colors.accentBgGreen,

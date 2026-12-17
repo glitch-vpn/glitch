@@ -70,8 +70,7 @@ class _SubscriptionStatusHostState
       return SubscriptionStatusBar(mode: widget.mode, status: status);
     }
 
-    final connected =
-        ref.watch(connectionPhaseProvider) == ConnectionPhase.connected;
+    final connected = ref.watch(connectionPhaseProvider).carriesSession;
     final stats = connected ? ref.watch(reportedStatsProvider) : null;
     final height = SubscriptionStatusBar.height * context.tokens.metrics.scale;
 

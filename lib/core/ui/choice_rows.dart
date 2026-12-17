@@ -548,6 +548,40 @@ class FavouritesChoiceRow extends StatelessWidget {
   }
 }
 
+/// The server a change is moving to: a hollow green dot and «Switching», in
+/// the second line of its row.
+class SwitchingMark extends StatelessWidget {
+  const SwitchingMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final scale = tokens.metrics.scale;
+    final dot = ConnectedMark.dotSize * scale;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: tokens.metrics.spacing2xs,
+      children: [
+        Container(
+          width: dot,
+          height: dot,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: colors.accentGreenFg),
+          ),
+        ),
+        Text(
+          context.t.home.status.switching,
+          maxLines: 1,
+          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
+        ),
+      ],
+    );
+  }
+}
+
 /// The node the tunnel runs through: a green dot and «Connected», in the
 /// second line of its row.
 class ConnectedMark extends StatelessWidget {
@@ -640,6 +674,7 @@ class ServerChoiceRow extends ConsumerStatefulWidget {
     this.menuItems = const [],
     this.pinging = false,
     this.connected = false,
+    this.switching = false,
     this.onPing,
     this.onPage = false,
     this.selected = false,
@@ -678,6 +713,10 @@ class ServerChoiceRow extends ConsumerStatefulWidget {
   /// The tunnel runs through this server: a green dot and «Connected» take the
   /// protocol line's place.
   final bool connected;
+
+  /// The server a change under the standing tunnel is moving to: a hollow
+  /// green dot and «Switching» in the second line's place.
+  final bool switching;
 
   /// What the star and the ping button take at the end of a touch row, so
   /// Auto's ping above them stands where the servers' do.
@@ -721,6 +760,7 @@ class _ServerChoiceRowState extends ConsumerState<ServerChoiceRow> {
       title: widget.name,
       titleEnd: ping,
       subtitle: switch (widget.provider) {
+        _ when widget.switching => const SwitchingMark(),
         _ when widget.connected => const ConnectedMark(),
         final provider? => ProviderProtocolLine(
           provider: provider,

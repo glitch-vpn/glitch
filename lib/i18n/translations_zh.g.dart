@@ -161,6 +161,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => '连接需要管理员权限，请重新连接并允许';
 	@override String get tunnelNotPrepared => '隧道尚未准备好';
 	@override String get other => '无法开始连接';
+	@override String couldNotSwitch({required Object server}) => '无法切换。仍连接 ${server}。';
 	@override String portInUse({required Object port}) => '端口 ${port} 已被其他应用占用';
 	@override String get killSwitchBlocksProxy => '开启断网保护时代理无法使用。请关闭它以使用代理模式';
 	@override String get systemProxyRefused => 'Windows 拒绝了系统代理。请改选“代理”';
@@ -683,6 +684,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get connect => '连接';
 	@override String get disconnect => '断开';
 	@override String get cancelConnection => '取消连接';
+	@override String get cancelSwitching => '取消切换';
 	@override String get retry => '重试';
 	@override String get connecting => '正在连接';
 	@override String get disconnecting => '正在断开';
@@ -1096,6 +1098,8 @@ class _Translations$home$status$zh extends Translations$home$status$en {
 	@override String get notConnected => '未连接';
 	@override String get noServer => '无服务器';
 	@override String get collecting => '正在收集信息';
+	@override String get switching => '正在切换';
+	@override String switchingTo({required Object server}) => '正在切换到 ${server}';
 }
 
 // Path: addConfig.camera
@@ -1688,6 +1692,7 @@ class _Translations$tray$status$zh extends Translations$tray$status$en {
 	// Translations
 	@override String get notConnected => '未连接';
 	@override String connecting({required Object server}) => '正在连接 ${server}…';
+	@override String switching({required Object server}) => '正在切换到 ${server}';
 	@override String connected({required Object server}) => '已连接到 ${server}';
 	@override String get failed => '连接失败';
 }
@@ -2664,6 +2669,7 @@ extension on TranslationsZh {
 			'connectFailure.administratorRightsNeeded' => '连接需要管理员权限，请重新连接并允许',
 			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
 			'connectFailure.other' => '无法开始连接',
+			'connectFailure.couldNotSwitch' => ({required Object server}) => '无法切换。仍连接 ${server}。',
 			'connectFailure.portInUse' => ({required Object port}) => '端口 ${port} 已被其他应用占用',
 			'connectFailure.killSwitchBlocksProxy' => '开启断网保护时代理无法使用。请关闭它以使用代理模式',
 			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理。请改选“代理”',
@@ -2745,6 +2751,8 @@ extension on TranslationsZh {
 			'home.status.notConnected' => '未连接',
 			'home.status.noServer' => '无服务器',
 			'home.status.collecting' => '正在收集信息',
+			'home.status.switching' => '正在切换',
+			'home.status.switchingTo' => ({required Object server}) => '正在切换到 ${server}',
 			'home.killSwitchHolds' => '断网保护已阻止联网',
 			'addConfig.title' => '添加配置',
 			'addConfig.titleShort' => '添加配置',
@@ -3132,11 +3140,11 @@ extension on TranslationsZh {
 			'settings.autostart.vpnAccess.notAllowed' => '未允许',
 			'settings.autostart.batteryUsage.title' => '电池用量',
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.batteryUsage.optimized' => '已优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',
@@ -3271,11 +3279,13 @@ extension on TranslationsZh {
 			'accessibility.connect' => '连接',
 			'accessibility.disconnect' => '断开',
 			'accessibility.cancelConnection' => '取消连接',
+			'accessibility.cancelSwitching' => '取消切换',
 			'accessibility.retry' => '重试',
 			'accessibility.connecting' => '正在连接',
 			'accessibility.disconnecting' => '正在断开',
 			'tray.status.notConnected' => '未连接',
 			'tray.status.connecting' => ({required Object server}) => '正在连接 ${server}…',
+			'tray.status.switching' => ({required Object server}) => '正在切换到 ${server}',
 			'tray.status.connected' => ({required Object server}) => '已连接到 ${server}',
 			'tray.status.failed' => '连接失败',
 			'tray.connect' => '连接',

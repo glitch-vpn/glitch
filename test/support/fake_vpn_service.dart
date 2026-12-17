@@ -65,6 +65,9 @@ class FakeVpnService extends VpnService {
   /// The plugin refuses every replace before it begins, and the running session
   /// goes on. [refusalGate] holds that answer open.
   bool replaceRefused = false;
+
+  /// The new engine does not start. The running session stays up.
+  bool swapFailed = false;
   Completer<void>? refusalGate;
 
   /// The core's own teardown: a start force-cleans a tunnel left in
@@ -178,6 +181,7 @@ class FakeVpnService extends VpnService {
       await Future<void>.delayed(Duration.zero);
     }
     if (replace && _sessionIsUp) {
+      if (swapFailed) return const Err(SwitchFailed());
       if (replaceRefused) {
         await refusalGate?.future;
         return const Err(ReplaceRefused());
@@ -305,8 +309,12 @@ class FakeVpnService extends VpnService {
 
   void emitEngineRefused(EngineRefused refusal) => _refusals.add(refusal);
 
-  void emit(VpnStatus status, {String? reason}) {
-    reportedStatus = VpnStatusUpdate.now(status, reason: reason);
+  void emit(VpnStatus status, {String? reason, String? switching}) {
+    reportedStatus = VpnStatusUpdate.now(
+      status,
+      reason: reason,
+      switching: switching,
+    );
     _status.add(reportedStatus);
   }
 
