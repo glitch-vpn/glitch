@@ -932,8 +932,9 @@ components and the containers, and this file does not repeat them.
   and the goldens; `confirmsCopy` owns the one-second «copied» flash. A widget that draws its own button
   instead is a review failure. The known exceptions, each to be replaced: the window controls and the
   rail's theme toggle, which are not F1 types and stay private to their bars.
-- **A settings row never cuts its text** (`GlitchSettingsRow`, F19): the label, the chosen `value` and the description wrap
-  and grow the row, and the value is the second line under the label, never a column at the right. A name of a
+- **A settings row never cuts its text** (`GlitchSettingsRow`, F19). The label, the chosen `value` and the description wrap
+  and grow the row. The value is the second line under the label. The row measures its control during layout
+  and puts it below the texts, aligned to the end, if the longest word of the label needs more width. A name of a
   server, provider, device or app in a list row keeps its one line (F7); that is not settings text.
 - `GlitchSurface` owns hover and press for any control that paints its own fills, and `GlyphSlot`
   places any icon in a flow (`docs/code-style.md` §1.6, §2.1). Writing either by hand is a review

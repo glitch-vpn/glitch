@@ -10,19 +10,45 @@ import 'package:flutter/widgets.dart';
 /// A layout that picks between two forms by whether a label fits measures it
 /// here, so the choice agrees with what the label's own `Text` then paints.
 double measureLineWidth(BuildContext context, String text, TextStyle style) {
-  final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: DefaultTextStyle.of(context).style.merge(style),
-    ),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 1,
-  )..layout();
+  final painter = _textPainter(context, text, style, maxLines: 1)..layout();
   final width = painter.width.ceilToDouble();
   painter.dispose();
   return width;
 }
+
+/// The least width that keeps the text's longest unbreakable part whole.
+double measureUnbrokenWidth(
+  BuildContext context,
+  String text,
+  TextStyle style,
+) {
+  final titleStyle =
+      MediaQuery.boldTextOf(context)
+          ? style.merge(const TextStyle(fontWeight: FontWeight.bold))
+          : style;
+  final painter =
+      _textPainter(context, text, titleStyle)
+        ..locale = Localizations.maybeLocaleOf(context)
+        ..layout();
+  final width = painter.minIntrinsicWidth;
+  painter.dispose();
+  return width;
+}
+
+TextPainter _textPainter(
+  BuildContext context,
+  String text,
+  TextStyle style, {
+  int? maxLines,
+}) => TextPainter(
+  text: TextSpan(
+    text: text,
+    style: DefaultTextStyle.of(context).style.merge(style),
+  ),
+  textDirection: Directionality.of(context),
+  textScaler: MediaQuery.textScalerOf(context),
+  maxLines: maxLines,
+);
 
 /// The height of one line of [style] at the context's text scale.
 ///
