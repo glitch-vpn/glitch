@@ -60,7 +60,7 @@ const status = {
   TB26: 'approved 2026-12-02 B-0618', TB27: 'approved 2026-12-02 B-0618', TB28: 'approved 2026-12-02 B-0618', TB29: 'approved 2026-12-02 B-0618',
   TB30: 'approved 2026-12-02 B-0630', TB31: 'approved 2026-12-02 B-0630', TB32: 'approved 2026-12-02 B-0630', TB33: 'approved 2026-12-02 B-0630',
   TB34: 'approved 2026-12-09 B-0691', TB35: 'approved 2026-12-09 B-0691',
-  TB37: 'proposal #34', TB38: 'proposal #34', TB39: 'proposal #34',
+  TB37: 'approved 2026-12-17 #34', TB38: 'approved 2026-12-17 #34', TB39: 'approved 2026-12-17 #34',
 };
 
 const tabletFrame = (n) => ({ id: 'TB' + n, label: tabletLabels[n], status: status['TB' + n] });
@@ -78,7 +78,7 @@ XP.flows.B = {
     { name: 'Tablet · Home, Power Comet and Reduce motion', size: '1280 × 800', note: 'K40: the still logo and Power Comet at 160 (Connect\'s own look; the mode no longer puts it in place of the mascot, B-0618), B-0579; approved 2026-11-30 (q32), the button redrawn flat at the person\'s note the same day (B-0599).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(20, 23).map(tabletFrame) },
     { name: 'Tablet · Home, Reduce motion', size: '1280 × 800', note: 'K40: the still logo and the still mascot, F4 still at D 217, B-0618; approved 2026-12-02 (q66).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(26, 29).map(tabletFrame) },
     { name: 'Tablet · Home, the link lost', size: '1280 × 800', note: 'K9 «Reconnecting», B-0630, a proposal: the mascot at D 217 and Power Comet at 160 in connecting\'s look, in motion and still.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(30, 33).map(tabletFrame) },
-    { name: 'Tablet · Home, Proxy mode', size: '1280 × 800', note: 'K9, K15, K22, #34, a proposal: flow S step 30.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(37, 39).map(tabletFrame) },
+    { name: 'Tablet · Home, Proxy mode', size: '1280 × 800', note: 'K9, K15, K22, #34, approved 2026-12-17: flow S step 30.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(37, 39).map(tabletFrame) },
     { name: 'Tablet · Edit config', size: '1280 × 800', note: 'B-0691, a proposal: an own server\'s options and K7\'s editor in the touch drawer (flow S step 28, the K7 rules).', w: '1280px', h: '800px', r: '16px', frames: [34, 35].map(tabletFrame) },
     { name: 'Tablet · Settings, Info and containers', size: '1280 × 800', note: 'K36; the blocks are the phone\'s (K13–K21, K22, K23), the drawer is F12 touch.', w: '1280px', h: '800px', r: '16px', frames: [...tabletRange(11, 15), 24].map(tabletFrame) },
     { name: 'Tablet · portrait', size: '800 × 1280', note: 'K36: the phone\'s shell.', w: '800px', h: '1280px', r: '16px', frames: [tabletFrame(16)] },

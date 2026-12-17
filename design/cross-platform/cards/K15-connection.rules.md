@@ -50,7 +50,7 @@ Status: approved 2026-12-09 B-0186
   without VPN is on» in body-s warning-fg (NM50). That is the name of the system switch the person looks for. The
   Kill switch row below (↗) opens the system VPN settings. Rejected: a ContentWarning F5 inside the row — a card
   inside a card. A toast — the state is standing, and a toast would leave before it was read.
-- Windows, the kill switch on in a proxy mode (#34, a proposal): the same warning as the mode row's second line, «Kill
+- Windows, the kill switch on in a proxy mode (#34, approved 2026-12-17): the same warning as the mode row's second line, «Kill
   switch blocks the proxy» (NS30 simple, NP43 advanced). The block lets out the VPN service alone, and a proxy runs in
   the app, so nothing would connect. The words say the consequence, since the Kill switch row below already says it is
   on. The mode can stay chosen: turning the switch off needs no second step. Turning the switch on while the proxy runs
@@ -63,9 +63,9 @@ Status: approved 2026-12-09 B-0186
   opens and when the field loses focus, unless its own session holds it. A taken port is stored all the same, since the
   other app may be gone by the next Connect, and the app never moves to another port by itself: the apps set to this
   one would lose it.
-- Connect refused in a proxy mode (#34, a proposal) reads as every refused Connect: an F8 error toast, a fact and the way
+- Connect refused in a proxy mode (#34, approved 2026-12-17) reads as every refused Connect: an F8 error toast, a fact and the way
   out, with no action. The port taken — «Port 10808 is in use by another app»: the engine tried, so Home stands at the
-  error with RETRY (SS40, SM56, TV169). The kill switch — «Kill switch blocks the proxy. Turn it off or choose VPN»,
+  error with RETRY (SS40, SM56, TV169). The kill switch — «The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode»,
   Windows — «Windows refused the system proxy. Choose Proxy instead» (a policy of the organization, or the app running as
   another account than the desktop's): nothing was started, so Home stays at not running (SS41, SS42). In a proxy mode a
   refresh the kill switch holds says the same as Connect, not «Connect first». Rejected: a Settings action on the toast —

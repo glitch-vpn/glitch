@@ -1,4 +1,4 @@
-// Area: shell | WS1–WS6 · The tray on Windows (approved 2026-12-05 B-0147; WS5 and WS6 a proposal, #34): the right end of the taskbar with Glitch's icon —
+// Area: shell | WS1–WS6 · The tray on Windows (approved 2026-12-05 B-0147; WS5 and WS6 2026-12-17, #34): the right end of the taskbar with Glitch's icon —
 // its menu connected and not connected, its tooltip while connecting, and the notice the first close gives. The pieces
 // are K49's (cards/K49-tray.jsx).
 

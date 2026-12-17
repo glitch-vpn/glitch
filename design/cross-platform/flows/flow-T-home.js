@@ -43,7 +43,7 @@ const status = {
   TV114: 'approved 2026-12-02 B-0618', TV115: 'approved 2026-12-03 B-0610', TV116: 'approved 2026-12-02 B-0618', TV117: 'approved 2026-12-02 B-0618', TV118: 'approved 2026-12-02 B-0618',
   TV121: 'approved 2026-12-02 B-0630', TV122: 'approved 2026-12-02 B-0630', TV123: 'approved 2026-12-02 B-0630', TV124: 'approved 2026-12-02 B-0630',
   TV126: 'approved 2026-12-03 B-0610', TV127: 'approved 2026-12-03 B-0610',
-  TV167: 'proposal #34', TV168: 'proposal #34', TV169: 'proposal #34', TV171: 'proposal #34',
+  TV167: 'approved 2026-12-17 #34', TV168: 'approved 2026-12-17 #34', TV169: 'approved 2026-12-17 #34', TV171: 'approved 2026-12-17 #34',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
@@ -54,5 +54,5 @@ XP.flows.T.rows.push(
   { name: 'Android TV · Home, Reduce motion', size: '960 × 540', note: 'K40: a still logo and a still mascot, F4 still, B-0618; approved 2026-12-02 (q66).', w: '960px', h: '540px', r: '0px', frames: [114, 115, 116, 117, 118].map(frame) },
   { name: 'Android TV · Home, connection lost', size: '960 × 540', note: 'K9 «Reconnecting», B-0630, a proposal: the mascot and Power Comet in the connecting look, moving and still.', w: '960px', h: '540px', r: '0px', frames: [121, 122, 123, 124].map(frame) },
   { name: 'Android TV · Home, Connect while connecting', size: '960 × 540', note: 'K9, K32, B-0610, approved 2026-12-03 (q82): OK on Connect stops the attempt; Back goes up a level, as always. The mascot in focus while connecting is TV3, with Reduce motion TV115, Power Comet with it TV88.', w: '960px', h: '540px', r: '0px', frames: [126, 127].map(frame) },
-  { name: 'Android TV · Home, Proxy mode', size: '960 × 540', note: 'K9, K15, K32, #34, a proposal: flow S steps 30 and 31.', w: '960px', h: '540px', r: '0px', frames: [167, 168, 169, 171].map(frame) },
+  { name: 'Android TV · Home, Proxy mode', size: '960 × 540', note: 'K9, K15, K32, #34, approved 2026-12-17: flow S steps 30 and 31.', w: '960px', h: '540px', r: '0px', frames: [167, 168, 169, 171].map(frame) },
 );

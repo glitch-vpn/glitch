@@ -54,8 +54,8 @@ const playLabels = {
 const SEARCH_RESULT_FRAMES = ['LM22', 'LS8'];
 const playFrame = (id) => ({ id, label: playLabels[id], status: SEARCH_RESULT_FRAMES.includes(id) ? 'approved 2026-12-03 B-0646' : 'approved 2026-12-01 B-0605' });
 const connectStopsFrame = (id) => ({ id, label: playLabels[id], status: 'approved 2026-12-03 B-0610' });
-// Home with Play in a proxy mode (K9, K15, flow S step 30, #34), proposals.
-const proxyFrame = (id) => ({ id, label: playLabels[id], status: 'proposal #34' });
+// Home with Play in a proxy mode (K9, K15, flow S step 30, #34), approved 2026-12-17.
+const proxyFrame = (id) => ({ id, label: playLabels[id], status: 'approved 2026-12-17 #34' });
 
 XP.flows.L = {
   id: 'L',

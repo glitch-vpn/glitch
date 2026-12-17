@@ -19,7 +19,7 @@ Status: approved 2026-11-30 B-0595
 - The status row: a dot of 8 (0.8) and title text in strong-muted, gap 8. With no connection — a divider dot and «Not connected»:
   the person's place is not shown (K9). Connected — an accent-green dot and the server's place, «Amsterdam 1».
 - In a proxy mode with no connection the state is K9's phrase, «Proxy not running» or «System proxy not running»
-  (SP29, #34, a proposal); the other states keep their words, and the mode's chip under them names the mode (K4).
+  (SP29, #34, approved 2026-12-17); the other states keep their words, and the mode's chip under them names the mode (K4).
 - The status row follows the button and says what K9 says under it (B-0595, the person, 2026-11-30: «it's a
   bug, it should be Connecting…»): connecting — an accent-yellow dot and «Connecting», an error — a danger dot and «Error»,
   the connectionInfo.state words the status under the button writes. Both values are «-», as with no connection: there is no

@@ -160,12 +160,12 @@ XP.specs.K15 = () => (
           <ProxySettings density="desktop" mode="system" />
         </Stage>
       </Specimen>
-      <Specimen caption="Connection mode · desktop — the kill switch on in a proxy mode: a warning as the row's second line (a proposal, #34)">
+      <Specimen caption="Connection mode · desktop — the kill switch on in a proxy mode: a warning as the row's second line (approved 2026-12-17, #34)">
         <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
           <ConnectionModeGroup mode="system" platform="windows" density="desktop" killSwitch />
         </Stage>
       </Specimen>
-      <Specimen caption="Proxy panel · phone, Port — a number out of range / Connect refused: the port taken, the kill switch, Windows (proposals, #34)">
+      <Specimen caption="Proxy panel · phone, Port — a number out of range / Connect refused: the port taken, the kill switch, Windows (approved 2026-12-17, #34)">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <Stage width={PHONE_COLUMN + 32} padding={16}>
             <ProxySettings auth={false} port="80" portError={PROXY.portRange} />

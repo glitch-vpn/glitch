@@ -19,7 +19,7 @@ Status: approved 2026-12-03 B-0610
   the address itself; a copy icon on the address — it copies only the address, and an app also needs the login and the password.
 - Phone: after the address — the session timer in accent-green, and under that the server's name and the traffic, as in VPN. VPN mode adds
   nothing.
-- Every Home says it in the same words, in the place its state stands (#34, a proposal). Not running: SS39, SM55,
+- Every Home says it in the same words, in the place its state stands (#34, approved 2026-12-17). Not running: SS39, SM55,
   TB37, TV167, LM27 and LS13; in advanced the K5 details' state (SP29). Running: the tablet's address is the same link
   and opens the touch drawer (TB38, TB39). On TV it is to read, in code-s strong-muted with no underline (TV168): the
   hero has nothing to press but Connect, and the login is read in Settings › Connection › Proxy (TV43). In Home with
