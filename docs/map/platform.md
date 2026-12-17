@@ -181,7 +181,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `MainActivity` takes once, as it starts or gets a new intent, if it is not older than 30 s
   (`connectRequestStands`). It hands it to Dart over the channel (`takeLaunchConnect` at start, `connect` on a new
   intent), so an intent Android relaunches from Recents carries none. `HomeShell` runs Home's Connect
-  (`connectSelection`: the disclosure, then Android's question) unless a session is live or no server is chosen, after
+  (`connectSelection`: the disclosure, then Android's question) unless no server is chosen or a session is already the mode the press would start. A live proxy whose chosen mode is the VPN still goes through the disclosure, after
   the stored selection has been read (`selectionRestored`), since a cold start asks before it is.
   What only the interface knows is sent over `io.github.glitchvpn/quick_actions` `publish`
   (`lib/app/quick_actions.dart`, started in `GlitchApp`): whether a server is chosen, its name (Auto for a pool),

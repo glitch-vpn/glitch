@@ -48,7 +48,7 @@ Android starts the plugin's foreground service without VPN consent. The tile and
 consent decision from the app's last publication. Always-on starts require a tunnel and are logged as
 declined when either proxy mode is selected.
 
-The Windows traffic block reported by event 601 refuses a proxy before handover. For a bind conflict
+On Windows, when the service is installed, a proxy start waits for event 601 for a bounded time before it reads the block, so a start at launch does not come up under a block the service has not reported yet. The Windows traffic block reported by event 601 refuses a proxy before handover. For a bind conflict
 both engines report `[engine] Port in use: 127.0.0.1:<port>` on the status stream. The app gives that
 port its own failure and leaves the choice of another port to the user. The engines use their in-process
 exit diallers for the exit-IP echo and liveness checks in either session type. A proxy session's traffic
@@ -67,8 +67,10 @@ and speed figures come from the same stats stream as a VPN's.
   `ConnectPool.serverIds`, stored in `app_settings.connected_server_ids` beside the selection), and
   the live server is the row whose id sits at the core's index. The record survives the process only
   while its session does: a relaunch keeps it when the core, once `initialize()` has replayed, reports
-  a session (`connected`, `connecting` or a server selection). Android can reattach to a proxy and
-  restore its mode and port from `connected_proxy` in the same row. A Windows proxy dies with the
+  a session (`connected`, `connecting` or a server selection). Android asks the plugin what kind of
+  session it holds. A tunnel clears a stored proxy. A proxy keeps the stored port, or the default when
+  none was stored, and the mode is the proxy. Until the plugin answers, the session is not treated as
+  a tunnel. A Windows proxy dies with the
   process, so its old record is stale even if the Windows service replays a tunnel. `runningProxyProvider`
   exposes the handover and restore from `ActiveConnection`. A connect whose handshake fails leaves none, and the
   end of a session clears it. A stored row moving under a live tunnel — a delete undone, a
@@ -95,7 +97,7 @@ and speed figures come from the same stats stream as a VPN's.
   start made after takes over from the older preparation, which ends with nothing started, and a
   disconnect writes its record only if no start began while the core was stopping.
 - A session whose Windows service is gone ends in the status `error` with the reason `service stopped`, and
-  `ServiceResume` (`lib/data/vpn/service_resume.dart`) connects again when the service is back. While it waits,
+  `ServiceResume` (`lib/data/vpn/service_resume.dart`) connects again when the service is back, and only while the chosen mode is the VPN: a proxy runs in the app, so the service coming back never starts one. While it waits,
   `connectionPhase` reads connecting and `linkLostProvider` true, so Home says Reconnecting. Once a second it reads
   `WindowsServicePresence`; with the service running it makes one attempt at a time, the stored selection with
   `allowElevation: false`, so no administrator prompt. A service gone again (`ServiceNotRunning`) is waited for
@@ -262,8 +264,11 @@ and speed figures come from the same stats stream as a VPN's.
 A session that takes a running one's place is one `VpnService.connect(replace: true)`. The status goes
 `connected`, `connecting`, `connected`. Picking a different server or Auto, changing connection mode, and reconnecting
 from an «applies on the next connection» toast all use `HomeController._replaceSession`. Settings reach it through
-`routingReconnectProvider`. The shell watches the saved connection mode while a session is up. A switch to
-VPN on Android goes through the disclosure when the system still needs consent.
+`routingReconnectProvider`. The shell watches the saved connection mode while a session is up and
+replaces only when the running session's mode is not the one just chosen, so choosing the mode that
+already runs replaces nothing. A switch to VPN on Android goes through the disclosure when the system
+still needs consent, and so does every other start that would open a tunnel, including a pick and a
+reconnect from a proxy.
 
 The plugin holds traffic between compatible VPN sessions. When changing from a VPN to a proxy, Android
 keeps the old interface through startup and closes it once the proxy runs. It refuses that change if
@@ -281,7 +286,9 @@ the other way, the device has no tunnel until the new VPN comes up.
   (`started`); from the preparation on the new session's servers are kept from a delete too (`preparing`).
 - A replace that fails ends as a connect that fails. Where the app refused it before the core was asked, the
   controller stops the old session. One the plugin refuses before it begins (`ReplaceRefused`) leaves the old session
-  up: its record stands again, the status never moves, and nothing is told. So does one to a proxy that the Windows
+  up: its record stands again, the status never moves, and nothing is told. Android always-on refusing a proxy
+  (`AlwaysOnRequiresTunnel`) leaves that session up as well and is told once, on a replace and on a fresh connect.
+  So does one to a proxy that the Windows
   traffic block refuses, which is told: the running VPN goes on carrying the traffic.
 - However a start ends, `ActiveConnection` names what runs or nothing. `REPLACE_CANCELLED` can come of a disconnect
   the app did not ask for, the plugin's own when the notification's handler runs out of its time, so `settled` reads
