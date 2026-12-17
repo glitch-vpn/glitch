@@ -6,11 +6,11 @@ window.DESIGN_AREAS = [
   {
     id: 'shell',
     name: 'Home and shell',
-    line: 'The window and header, the rail, the empty state, the subscription status strip, the advanced table header and the status under the mascot; the window and the tray on Windows. Home with a server choice is in the Servers area.',
-    rows: [{ flow: 'W' }],
+    line: 'The window and header, the rail, the empty state, the subscription status strip, the advanced table header and the status under the mascot; the window and the tray on Windows, the quick actions on Android. Home with a server choice is in the Servers area.',
+    rows: [{ flow: 'W' }, { flow: 'Q', prefix: 'Quick actions · ' }],
     view: {
-      cardsLine: 'Shell components, with specimens and rules under each: the window and header, the rail, the empty state, the subscription status strip, the advanced table header and the status under the mascot, the window and the tray on Windows.',
-      stepsLine: 'What happens on each step of flow W, and which cards and frames show it.',
+      cardsLine: 'Shell components, with specimens and rules under each: the window and header, the rail, the empty state, the subscription status strip, the advanced table header and the status under the mascot, the window and the tray on Windows, the quick actions on Android.',
+      stepsLine: 'What happens on each step of flows W and Q, and which cards and frames show it.',
     },
   },
   {
