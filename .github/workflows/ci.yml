@@ -77,3 +77,7 @@ jobs:
 
       - name: Test goldens
         run: flutter test --concurrency=4 test/golden
+
+      # The runner's decisions, over a fake of Windows' settings.
+      - name: Test the Windows runner
+        run: ./windows/tests/run.ps1

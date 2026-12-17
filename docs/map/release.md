@@ -205,8 +205,8 @@ The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); f
 `ci.yml` runs two jobs. On Linux: `flutter pub get`, `build_runner` and `slang`, then
 `git diff --exit-code` (a generated file left stale fails it), `flutter analyze`,
 `dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
-`test/golden`. On Windows: `flutter test test/golden`, since the images are drawn there. A new
-top-level directory under `test/` that holds tests goes into one of the two lists in the workflow.
+`test/golden`. On Windows: `flutter test test/golden`, since the images are drawn there, and
+`windows/tests/run.ps1`, the runner's own tests in C++, which change no setting of the machine. A new top-level directory under `test/` that holds tests goes into one of the two lists in the workflow.
 Only a pull request's head is checked, not each of its commits (B-0684, the person, 2026-12-09).
 Flutter is pinned to 3.44.6. No secrets, no upload; forks run it as it is. The workflow's
 permission is `contents: read`.
