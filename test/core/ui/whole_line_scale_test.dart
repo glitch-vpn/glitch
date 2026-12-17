@@ -14,6 +14,7 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_segmented_form.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/core/ui/standard_choice_row.dart';
 import 'package:glitch/core/ui/subscription_status_bar.dart';
@@ -444,9 +445,9 @@ class _Places extends ConsumerWidget {
             names: const ['chrome'],
             onChanged: (_) {},
           ),
-          // The desktop Logs level switch is the part that does not fit (#784).
           if (!desktop) const SizedBox(height: 220, child: LogsView()),
           if (desktop) ...[
+            const LogsToolbar(),
             const InspectorToolbar(),
             InfoToolbar(children: [toolbarText]),
             TabletInfoToolbar(children: [toolbarText]),
@@ -505,9 +506,28 @@ Future<void> _checkPlaces(WidgetTester tester, List<String> problems) async {
   }
   check('country heading', find.byKey(const ValueKey('country-heading')));
   check('link', find.text(translations.addConfig.formats.toggle));
+  check('log level', find.text(translations.logs.level));
+  check('log search', find.text(translations.logs.search));
+  // No choice of any switch on the page is shortened by an ellipsis.
+  for (final switchElement
+      in find
+          .byWidgetPredicate((widget) => widget is SegmentedSwitch)
+          .evaluate()) {
+    final paragraphs = find.descendant(
+      of: find.byElementPredicate((element) => element == switchElement),
+      matching: find.byType(RichText),
+    );
+    for (final paragraph in tester.renderObjectList<RenderParagraph>(
+      paragraphs,
+    )) {
+      if (paragraph.didExceedMaxLines) {
+        problems.add(
+          '$shell switch choice "${paragraph.text.toPlainText()}" is cut',
+        );
+      }
+    }
+  }
   if (!desktop) {
-    check('log level', find.text(translations.logs.level));
-    check('log search', find.text(translations.logs.search));
     check('recording button', find.text(translations.inspector.startRecording));
   }
   check('Inspector search', find.text(translations.inspector.search));

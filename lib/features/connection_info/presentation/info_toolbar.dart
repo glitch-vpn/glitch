@@ -55,6 +55,66 @@ class TabletInfoToolbar extends StatelessWidget {
   }
 }
 
+/// A toolbar's line of a [lead] (a switch and its label), the [search] and
+/// the [trailing] controls. Where the search would get less than
+/// [minimumSearch] (in design pixels) beside the lead, the lead takes a line of
+/// its own, across the width, and the search and the trailing controls the
+/// next. [leadWidth] is the lead's width on one line, [trailingWidth] that of
+/// [trailing] and the gaps between its controls.
+class InfoToolbarLine extends StatelessWidget {
+  const InfoToolbarLine({
+    required this.lead,
+    required this.leadWidth,
+    required this.search,
+    required this.minimumSearch,
+    this.trailing = const [],
+    this.trailingWidth = 0,
+    super.key,
+  });
+
+  final Widget lead;
+  final double leadWidth;
+  final Widget search;
+  final double minimumSearch;
+  final List<Widget> trailing;
+  final double trailingWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final gap = metrics.spacingSm;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final trailingRoom = trailing.isEmpty ? 0 : gap + trailingWidth;
+        final oneLine =
+            leadWidth + gap + minimumSearch * metrics.scale + trailingRoom <=
+            constraints.maxWidth;
+        if (oneLine) {
+          return Row(
+            spacing: gap,
+            children: [lead, Expanded(child: search), ...trailing],
+          );
+        }
+        return Padding(
+          padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: metrics.spacingXs,
+            children: [
+              lead,
+              Row(
+                spacing: gap,
+                children: [Expanded(child: search), ...trailing],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// An advanced Info tab's body: the [toolbar] across the whole width with its
 /// border under it, then the [table] and, beside it, the record's [details]
 /// column (K25) while one is open. Opening the column narrows only the table.
