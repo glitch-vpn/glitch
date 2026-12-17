@@ -134,10 +134,12 @@ class _Toggle extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: metrics.spacing2xs,
           children: [
-            Text(
-              label,
-              style: tokens.typography.bodyS.copyWith(
-                color: tokens.colors.strongMuted,
+            Flexible(
+              child: Text(
+                label,
+                style: tokens.typography.bodyS.copyWith(
+                  color: tokens.colors.strongMuted,
+                ),
               ),
             ),
             GlyphSlot(

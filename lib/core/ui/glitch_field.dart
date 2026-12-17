@@ -3,12 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_colors.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'config_editor/config_editor_body.dart';
 import 'glitch_field_box.dart';
@@ -175,6 +177,41 @@ class GlitchField extends StatefulWidget {
   /// and below, in the page's unscaled pixels.
   static const minimumCodeFieldHeight =
       2 * textVerticalPadding + minimumCodeLines * codeLineHeight;
+
+  /// An empty editor leaves enough room for the hint even when the panel's
+  /// body scrolls.
+  static double minimumCodeFieldHeightFor(
+    BuildContext context, {
+    required double fieldWidth,
+    required String? placeholder,
+  }) {
+    final tokens = context.tokens;
+    final minimumHeight = minimumCodeFieldHeight * tokens.metrics.scale;
+    if (placeholder == null) return minimumHeight;
+
+    final padding = _textPadding(tokens.metrics);
+    final code = tokens.typography.code;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: placeholder,
+        style:
+            MediaQuery.boldTextOf(context)
+                ? code.merge(const TextStyle(fontWeight: FontWeight.bold))
+                : code,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout(maxWidth: math.max(0, fieldWidth - padding.horizontal));
+    final placeholderHeight = padding.vertical + painter.height;
+    painter.dispose();
+    return math.max(minimumHeight, placeholderHeight);
+  }
+
+  static EdgeInsets _textPadding(GlitchMetrics metrics) => EdgeInsets.symmetric(
+    horizontal: metrics.spacingSm,
+    vertical: textVerticalPadding * metrics.scale,
+  );
 
   final GlitchFieldType type;
   final TextEditingController controller;
@@ -359,10 +396,7 @@ class _GlitchFieldState extends State<GlitchField> {
         left: metrics.spacingSm,
         right: metrics.spacing2xs,
       ),
-      _ => EdgeInsets.symmetric(
-        horizontal: metrics.spacingSm,
-        vertical: GlitchField.textVerticalPadding * scale,
-      ),
+      _ => GlitchField._textPadding(metrics),
     };
 
     Widget editor = _Editor(

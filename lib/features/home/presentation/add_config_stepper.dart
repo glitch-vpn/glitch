@@ -231,34 +231,46 @@ class AddConfigStepperBody extends StatelessWidget {
           ] else
             // The field takes what the container leaves; Paste and the formats
             // keep their place under it (K7).
-            BudgetedColumn(
-              budget: GlitchPanelBodyBudget.maybeOf(context),
-              minimumHeight: GlitchField.minimumCodeFieldHeight * metrics.scale,
-              stretching: AddConfigField(flow: flow, remote: remote),
-              fixed: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: metrics.spacingMd),
-                  if (showPaste) ...[
-                    _PasteRow(flow: flow),
-                    SizedBox(height: metrics.spacingMd),
-                  ],
-                  if (flow.fieldLocked)
-                    const _FetchingKind()
-                  else
-                    ExcludeFocus(
-                      excluding: remote != null,
-                      child: SupportedFormats(
-                        open: flow.formatsOpen,
-                        onToggle: flow.toggleFormats,
-                        trailing:
-                            flow.offersSendToTv
-                                ? _SendToTvLink(onPressed: flow.openSendToTv)
-                                : null,
-                      ),
+            LayoutBuilder(
+              builder:
+                  (context, constraints) => BudgetedColumn(
+                    budget: GlitchPanelBodyBudget.maybeOf(context),
+                    minimumHeight: GlitchField.minimumCodeFieldHeightFor(
+                      context,
+                      fieldWidth: constraints.maxWidth,
+                      placeholder:
+                          flow.input.text.isEmpty
+                              ? context.t.addConfig.fieldPlaceholder
+                              : null,
                     ),
-                ],
-              ),
+                    stretching: AddConfigField(flow: flow, remote: remote),
+                    fixed: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: metrics.spacingMd),
+                        if (showPaste) ...[
+                          _PasteRow(flow: flow),
+                          SizedBox(height: metrics.spacingMd),
+                        ],
+                        if (flow.fieldLocked)
+                          const _FetchingKind()
+                        else
+                          ExcludeFocus(
+                            excluding: remote != null,
+                            child: SupportedFormats(
+                              open: flow.formatsOpen,
+                              onToggle: flow.toggleFormats,
+                              trailing:
+                                  flow.offersSendToTv
+                                      ? _SendToTvLink(
+                                        onPressed: flow.openSendToTv,
+                                      )
+                                      : null,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
             ),
         ],
       ),
