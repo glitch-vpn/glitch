@@ -618,6 +618,13 @@ begin
   RunAndLog('sc.exe', 'failure ' + SERVICE_NAME + ' reset= 86400 actions= restart/1000/restart/1000/restart/5000',
     'sc failure ' + SERVICE_NAME + ' restart');
 
+  { Windows' default list, with the right to start it (RP) added for interactive
+    users (IU): the app starts a stopped service on Connect with no administrator
+    prompt. Stopping, changing and deleting stay with administrators. }
+  RunAndLog('sc.exe',
+    'sdset ' + SERVICE_NAME + ' D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)',
+    'sc sdset ' + SERVICE_NAME + ' start for interactive users');
+
   Log('Starting service ' + SERVICE_NAME);
   Exec('sc.exe', 'start ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
 end;
