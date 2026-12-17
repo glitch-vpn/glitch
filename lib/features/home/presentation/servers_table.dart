@@ -46,6 +46,7 @@ import '../../../data/db/tables.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import 'connect_press.dart';
 import '../application/live_node.dart';
 import '../../../data/server_choice.dart';
 import 'add_config_panel.dart';
@@ -158,9 +159,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
     Future<Result<void, ConnectFailure>> Function(HomeController controller)
     select,
   ) async {
-    final report = connectFailureReporter(context);
     final controller = ref.read(homeControllerProvider.notifier);
-    report(await select(controller));
+    await replaceThroughDisclosure(context, ref, () => select(controller));
   }
 
   /// A search shows the groups that hold a match. Otherwise every group shows,

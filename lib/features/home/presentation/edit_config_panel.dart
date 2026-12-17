@@ -26,6 +26,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import 'permission_flow.dart';
 import 'add_config_stepper.dart';
 
 /// The editor open on one server the user added. The field starts as the
@@ -301,7 +302,6 @@ class _SaveButton extends ConsumerWidget {
     final messenger = GlitchToastMessenger.maybeOf(context);
     final translations = context.t;
     final home = ref.read(homeControllerProvider.notifier);
-    final reconnect = home.reconnect;
     final live = ref.read(liveConnectionProvider);
     final tunnelRunsHere = tunnelCarriesServer(live, session.server.id);
     final repository = ref.read(configRepositoryProvider);
@@ -325,7 +325,14 @@ class _SaveButton extends ConsumerWidget {
           type: GlitchToastType.warning,
           message: translations.settings.routing.appliesOnNextConnection,
           actionLabel: translations.settings.routing.reconnect,
-          onAction: () async => connectReport(await reconnect()),
+          onAction: () async {
+            final result = await connectThroughDisclosure(
+              context,
+              ref,
+              replace: true,
+            );
+            if (result != null && context.mounted) connectReport(result);
+          },
         );
       case Ok(:final value):
         session.refuse(value);

@@ -67,6 +67,51 @@ class VpnDisclosureScreen extends StatelessWidget {
   }
 }
 
+/// Whether a start that brings up a VPN may go ahead. Null when the person
+/// declined the disclosure or Android's consent, or the route is gone: the
+/// session that is running stays. [Err] is a store that could not be read.
+/// A proxy start, and a platform that does not ask, are [Ok].
+///
+/// Home, a server picked while a session is up, Settings' reconnect, and the
+/// tile and the shortcut all ask here.
+Future<Result<void, ConnectFailure>?> allowVpnStart(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool startsSession,
+}) async {
+  if (!startsSession) return const Ok(null);
+  final consents = ref.read(systemConsentsProvider);
+  if (!consents.asksVpnConsent) return const Ok(null);
+  try {
+    final preferences = await ref.read(settingsRepositoryProvider).read();
+    if (!context.mounted) return null;
+    if (preferences.sessionProxy != null) return const Ok(null);
+  } on StoreFailure {
+    return const Err(ConfigsUnreadable());
+  }
+  final granted = await ref.read(vpnConsentProvider.future);
+  final due = vpnDisclosureDue(
+    asksConsent: consents.asksVpnConsent,
+    granted: granted == true,
+  );
+  if (!context.mounted) return null;
+  if (!due) return const Ok(null);
+  if (!await showVpnDisclosure(context)) return null;
+  if (!context.mounted) return null;
+  switch (await consents.requestVpnConsent()) {
+    case VpnConsentAnswer.granted:
+      // The provider keeps the answer it read before the dialog. The next
+      // Connect in this session has to see the grant.
+      ref.invalidate(vpnConsentProvider);
+      return const Ok(null);
+    case VpnConsentAnswer.refused:
+      return null;
+    case VpnConsentAnswer.closedAtOnce:
+      if (context.mounted) showAlwaysOnElsewhere(context, ref);
+      return null;
+  }
+}
+
 /// Connects the selection, after the VPN disclosure while the system does not
 /// report the consent as granted. Null where the disclosure or Android's
 /// dialog was declined, so nothing is connected and nothing is reported, and
@@ -80,43 +125,11 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   WidgetRef ref, {
   bool replace = false,
 }) async {
-  Future<Result<void, ConnectFailure>> start() {
-    final home = ref.read(homeControllerProvider.notifier);
-    return replace ? home.reconnect() : home.connect();
-  }
-
-  final consents = ref.read(systemConsentsProvider);
-  if (!consents.asksVpnConsent) return start();
-  try {
-    final preferences = await ref.read(settingsRepositoryProvider).read();
-    if (!context.mounted) return null;
-    if (preferences.sessionProxy != null) return start();
-  } on StoreFailure {
-    return const Err(ConfigsUnreadable());
-  }
-  final granted = await ref.read(vpnConsentProvider.future);
-  final due = vpnDisclosureDue(
-    asksConsent: consents.asksVpnConsent,
-    granted: granted == true,
-  );
+  final allowed = await allowVpnStart(context, ref, startsSession: true);
+  if (allowed == null || allowed is Err) return allowed;
   if (!context.mounted) return null;
-  if (due) {
-    if (!await showVpnDisclosure(context)) return null;
-    if (!context.mounted) return null;
-    switch (await consents.requestVpnConsent()) {
-      case VpnConsentAnswer.granted:
-        // The provider keeps the answer it read before the dialog. The next
-        // Connect in this session has to see the grant.
-        ref.invalidate(vpnConsentProvider);
-      case VpnConsentAnswer.refused:
-        return null;
-      case VpnConsentAnswer.closedAtOnce:
-        if (context.mounted) showAlwaysOnElsewhere(context, ref);
-        return null;
-    }
-  }
-  if (!context.mounted) return null;
-  final result = await start();
+  final home = ref.read(homeControllerProvider.notifier);
+  final result = await (replace ? home.reconnect() : home.connect());
   if (result case Err(failure: ConsentClosedAtOnce()) when context.mounted) {
     showAlwaysOnElsewhere(context, ref);
     return null;

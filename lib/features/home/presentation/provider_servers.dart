@@ -16,7 +16,6 @@ import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/theme/theme_variant.dart';
 import '../../../core/ui/choice_rows.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_options_menu.dart';
@@ -37,6 +36,7 @@ import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import '../application/subscription_status.dart';
+import 'connect_press.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
 import 'open_provider_tile.dart';
@@ -178,9 +178,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   }
 
   Future<void> pickServer(SavedServer server, Object listed) async {
-    final report = connectFailureReporter(context);
-    report(
-      await _controller.selectServer(
+    await replaceThroughDisclosure(
+      context,
+      ref,
+      () => _controller.selectServer(
         server.id,
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
@@ -188,16 +189,22 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   }
 
   Future<void> pickAuto(Object listed) async {
-    final report = connectFailureReporter(context);
-    report(switch (listed) {
-      final GroupKey key => await _controller.selectGroupAuto(key),
-      _ => await _controller.selectAllProviders(),
-    });
+    await replaceThroughDisclosure(
+      context,
+      ref,
+      () => switch (listed) {
+        final GroupKey key => _controller.selectGroupAuto(key),
+        _ => _controller.selectAllProviders(),
+      },
+    );
   }
 
   Future<void> selectEveryProvider() async {
-    final report = connectFailureReporter(context);
-    report(await _controller.selectAllProviders());
+    await replaceThroughDisclosure(
+      context,
+      ref,
+      _controller.selectAllProviders,
+    );
   }
 
   Future<void> update(Object listed) async {

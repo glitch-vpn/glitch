@@ -41,6 +41,7 @@ import '../../../../data/server_choice.dart';
 import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/home_notifier.dart';
+import '../connect_press.dart';
 import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
@@ -895,10 +896,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
   HomeController get _controller => ref.read(homeControllerProvider.notifier);
 
   Future<void> _pickServer(SavedServer server) async {
-    final report = connectFailureReporter(context);
     final listed = _model!.listId;
-    report(
-      await _controller.selectServer(
+    await replaceThroughDisclosure(
+      context,
+      ref,
+      () => _controller.selectServer(
         server.id,
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
@@ -1033,11 +1035,14 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }
 
   Future<void> _pickAuto() async {
-    final report = connectFailureReporter(context);
-    report(switch (_model!.listId) {
-      final GroupKey key => await _controller.selectGroupAuto(key),
-      _ => await _controller.selectAllProviders(),
-    });
+    await replaceThroughDisclosure(
+      context,
+      ref,
+      () => switch (_model!.listId) {
+        final GroupKey key => _controller.selectGroupAuto(key),
+        _ => _controller.selectAllProviders(),
+      },
+    );
   }
 
   Future<void> _update() async {

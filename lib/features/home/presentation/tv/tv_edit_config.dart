@@ -32,6 +32,7 @@ import '../../../../data/sources/link_syntax.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/config_receiver.dart';
 import '../../application/home_notifier.dart';
+import '../permission_flow.dart';
 import '../edit_config_panel.dart';
 import '../link_confirm.dart';
 import 'tv_add_config.dart';
@@ -123,7 +124,6 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
     final messenger = GlitchToastMessenger.maybeOf(context);
     final translations = context.t;
     final home = ref.read(homeControllerProvider.notifier);
-    final reconnect = home.reconnect;
     final live = ref.read(liveConnectionProvider);
     final connectedHere = tunnelCarriesServer(live, widget.server.id);
     final repository = ref.read(configRepositoryProvider);
@@ -148,7 +148,14 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
           type: GlitchToastType.warning,
           message: translations.settings.routing.appliesOnNextConnection,
           actionLabel: translations.settings.routing.reconnect,
-          onAction: () async => connectReport(await reconnect()),
+          onAction: () async {
+            final result = await connectThroughDisclosure(
+              context,
+              ref,
+              replace: true,
+            );
+            if (result != null && context.mounted) connectReport(result);
+          },
         );
       case Ok(:final value):
         setState(() {

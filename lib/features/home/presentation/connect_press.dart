@@ -5,9 +5,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart' show ConnectionMode;
 import '../../../data/live_session.dart';
+import '../../../data/vpn/vpn_service.dart' show ConnectFailure;
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'permission_flow.dart';
@@ -71,12 +74,44 @@ Future<void> connectAsAskedByQuickAction(
   WidgetRef ref,
 ) async {
   await ref.read(homeControllerProvider.notifier).selectionRestored;
-  if (!context.mounted ||
-      _sessionLive(ref) ||
-      ref.read(homeControllerProvider).selection == null) {
+  if (!context.mounted || ref.read(homeControllerProvider).selection == null) {
+    return;
+  }
+  if (_sessionLive(ref)) {
+    // A proxy left running after a refused change to the VPN still needs the
+    // disclosure. A session already in the chosen mode is left alone.
+    final running = ref.read(runningSessionModeProvider);
+    final chosen = ref.read(preferencesProvider).value?.connectionMode;
+    final proxyToVpn =
+        running != null &&
+        running != ConnectionMode.vpn &&
+        chosen == ConnectionMode.vpn;
+    if (!proxyToVpn) return;
+    await connectSelection(context, ref, replace: true);
     return;
   }
   await connectSelection(context, ref);
+}
+
+/// A pick or a reconnect that can take the place of a running proxy. The
+/// disclosure is [allowVpnStart]. Declining it leaves that proxy up.
+Future<void> replaceThroughDisclosure(
+  BuildContext context,
+  WidgetRef ref,
+  Future<Result<void, ConnectFailure>> Function() replace,
+) async {
+  final allowed = await allowVpnStart(
+    context,
+    ref,
+    startsSession: _sessionLive(ref),
+  );
+  if (!context.mounted || allowed == null) return;
+  final report = connectFailureReporter(context);
+  if (allowed is Err) {
+    report(allowed);
+    return;
+  }
+  report(await replace());
 }
 
 bool _sessionLive(WidgetRef ref) {

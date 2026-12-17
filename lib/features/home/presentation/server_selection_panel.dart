@@ -13,7 +13,6 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -30,6 +29,7 @@ import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import 'connect_press.dart';
 import '../application/live_node.dart';
 import '../application/send_to_tv_flow.dart' show SendChoice;
 import '../application/send_to_tv_from_options.dart';
@@ -226,10 +226,11 @@ Future<void> _pick(
   Future<Result<void, ConnectFailure>> Function(HomeController controller)
   select,
 ) async {
-  final report = connectFailureReporter(context);
   final controller = ref.read(homeControllerProvider.notifier);
-  onPicked();
-  report(await select(controller));
+  await replaceThroughDisclosure(context, ref, () {
+    onPicked();
+    return select(controller);
+  });
 }
 
 /// K10: the search across every server, then Auto across all of them, Favourites
