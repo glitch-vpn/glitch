@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
@@ -12,6 +15,7 @@ import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'glitch_focus_group.dart';
 import 'keyboard_focus.dart';
+import 'measure_line_width.dart';
 
 /// The trailing glyph of a [GlitchSettingsRow]; no chevron points left.
 enum GlitchRowTrail {
@@ -236,6 +240,8 @@ class GlitchSettingsGroupSliver extends StatelessWidget {
 /// then at the right a [control] or the [trail] glyph. The label, the [value]
 /// and the description wrap and are never cut; the chosen [value] is the
 /// second line under the label, not a column at the right.
+/// The control moves below the texts if it leaves too little width for a word
+/// of the label.
 ///
 /// [child] is a large control — theme swatches, the scale, Mimic's tiles — and
 /// makes the row a tall one of the same block, never a card of its own.
@@ -342,63 +348,74 @@ class GlitchSettingsRow extends StatelessWidget {
     final tone = danger ? colors.dangerFg : colors.fg;
     final tall = child != null;
 
-    final line = Row(
+    final titleStyle = tokens.typography.rowTitle.copyWith(color: tone);
+    final texts = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (icon case final glyph?) ...[
-          GlyphSlot(icon: glyph, size: iconSize, color: tone),
-          SizedBox(width: inset),
-        ],
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: tokens.typography.rowTitle.copyWith(color: tone),
-              ),
-              if (value case final text?) ...[
-                SizedBox(height: tokens.metrics.spacing2xs),
-                Text(
-                  text,
-                  style: (address
-                          ? tokens.typography.codeS
-                          : tokens.typography.bodyS)
-                      .copyWith(color: colors.mutedFg),
-                ),
-              ],
-              if (detail case final line?) ...[
-                SizedBox(height: tokens.metrics.spacing2xs),
-                line,
-              ],
-              if (description case final note?) ...[
-                SizedBox(height: tokens.metrics.spacing2xs),
-                Text(
-                  note,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: descriptionColor ?? colors.mutedFg,
-                  ),
-                ),
-              ],
-            ],
+        Text(label, style: titleStyle),
+        if (value case final text?) ...[
+          SizedBox(height: tokens.metrics.spacing2xs),
+          Text(
+            text,
+            style: (address ? tokens.typography.codeS : tokens.typography.bodyS)
+                .copyWith(color: colors.mutedFg),
           ),
-        ),
-        if (control case final trailingControl?) ...[
-          SizedBox(width: inset),
-          enabled && onTap != null
-              ? _ControlUnderRowRing(child: trailingControl)
-              : trailingControl,
         ],
-        if (trail != null) ...[
-          SizedBox(width: inset),
-          GlyphSlot(
-            icon: _trailGlyph(tokens.icons),
-            size: trailSize,
-            color: colors.mutedFg,
+        if (detail case final line?) ...[
+          SizedBox(height: tokens.metrics.spacing2xs),
+          line,
+        ],
+        if (description case final note?) ...[
+          SizedBox(height: tokens.metrics.spacing2xs),
+          Text(
+            note,
+            style: tokens.typography.bodyS.copyWith(
+              color: descriptionColor ?? colors.mutedFg,
+            ),
           ),
         ],
       ],
     );
+    final leading =
+        icon == null
+            ? const SizedBox.shrink()
+            : Padding(
+              padding: EdgeInsetsDirectional.only(end: inset),
+              child: GlyphSlot(icon: icon!, size: iconSize, color: tone),
+            );
+    final trailing =
+        trail == null
+            ? const SizedBox.shrink()
+            : Padding(
+              padding: EdgeInsetsDirectional.only(start: inset),
+              child: GlyphSlot(
+                icon: _trailGlyph(tokens.icons),
+                size: trailSize,
+                color: colors.mutedFg,
+              ),
+            );
+    final control = this.control;
+    final line =
+        control == null
+            ? Row(children: [leading, Expanded(child: texts), trailing])
+            : _SettingsControlLine(
+              minimumTitleWidth: measureUnbrokenWidth(
+                context,
+                label,
+                titleStyle,
+              ),
+              gap: inset,
+              textDirection: Directionality.of(context),
+              children: [
+                leading,
+                texts,
+                enabled && onTap != null
+                    ? _ControlUnderRowRing(child: control)
+                    : control,
+                trailing,
+              ],
+            );
 
     final content =
         tall
@@ -476,6 +493,156 @@ class GlitchSettingsRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A settings row's line with a control: the glyph, the texts, the control and
+/// the trail, in that order. The control is measured here, since its width is
+/// its own, and takes a line under the texts where it would leave the title
+/// less than [minimumTitleWidth].
+class _SettingsControlLine extends MultiChildRenderObjectWidget {
+  const _SettingsControlLine({
+    required this.minimumTitleWidth,
+    required this.gap,
+    required this.textDirection,
+    required super.children,
+  });
+
+  final double minimumTitleWidth;
+  final double gap;
+  final TextDirection textDirection;
+
+  @override
+  _RenderSettingsControlLine createRenderObject(BuildContext context) =>
+      _RenderSettingsControlLine(minimumTitleWidth, gap, textDirection);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSettingsControlLine renderObject,
+  ) => renderObject.configure(minimumTitleWidth, gap, textDirection);
+}
+
+class _SettingsLineParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderSettingsControlLine extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _SettingsLineParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _SettingsLineParentData> {
+  _RenderSettingsControlLine(
+    this._minimumTitleWidth,
+    this._gap,
+    this._textDirection,
+  );
+
+  double _minimumTitleWidth;
+  double _gap;
+  TextDirection _textDirection;
+
+  void configure(
+    double minimumTitleWidth,
+    double gap,
+    TextDirection direction,
+  ) {
+    if (_minimumTitleWidth == minimumTitleWidth &&
+        _gap == gap &&
+        _textDirection == direction) {
+      return;
+    }
+    _minimumTitleWidth = minimumTitleWidth;
+    _gap = gap;
+    _textDirection = direction;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _SettingsLineParentData) {
+      child.parentData = _SettingsLineParentData();
+    }
+  }
+
+  Size _layout(
+    BoxConstraints constraints,
+    ChildLayouter layout, {
+    required bool place,
+  }) {
+    final leading = firstChild!;
+    final texts = childAfter(leading)!;
+    final control = childAfter(texts)!;
+    final trailing = lastChild!;
+    final width = constraints.maxWidth;
+    final loose = constraints.loosen();
+    final leadingSize = layout(leading, loose);
+    final controlSize = layout(control, loose);
+    final trailingSize = layout(trailing, loose);
+    final headingWidth = width - leadingSize.width - trailingSize.width;
+    final inlineWidth = headingWidth - _gap - controlSize.width;
+    final below = inlineWidth < _minimumTitleWidth;
+    final textsSize = layout(
+      texts,
+      loose.tighten(width: math.max(0, below ? headingWidth : inlineWidth)),
+    );
+    final headingHeight = math.max(
+      textsSize.height,
+      math.max(leadingSize.height, trailingSize.height),
+    );
+    final height = constraints.constrainHeight(
+      below
+          ? headingHeight + _gap + controlSize.height
+          : math.max(headingHeight, controlSize.height),
+    );
+    if (place) {
+      void position(RenderBox child, double start, double top) {
+        final left =
+            _textDirection == TextDirection.ltr
+                ? start
+                : width - start - child.size.width;
+        (child.parentData! as _SettingsLineParentData).offset = Offset(
+          left,
+          top,
+        );
+      }
+
+      final lineHeight = below ? headingHeight : height;
+      position(leading, 0, (lineHeight - leadingSize.height) / 2);
+      position(texts, leadingSize.width, (lineHeight - textsSize.height) / 2);
+      position(
+        trailing,
+        width - trailingSize.width,
+        (lineHeight - trailingSize.height) / 2,
+      );
+      position(
+        control,
+        width - controlSize.width - (below ? 0 : trailingSize.width),
+        below ? headingHeight + _gap : (height - controlSize.height) / 2,
+      );
+    }
+    return Size(width, height);
+  }
+
+  @override
+  void performLayout() =>
+      size = _layout(constraints, ChildLayoutHelper.layoutChild, place: true);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _layout(constraints, ChildLayoutHelper.dryLayoutChild, place: false);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      getDryLayout(BoxConstraints(maxWidth: width)).height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      computeMinIntrinsicHeight(width);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 /// The row draws the keyboard's ring whenever it can be tapped, with or

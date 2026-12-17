@@ -14,12 +14,15 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/core/ui/standard_choice_row.dart';
 import 'package:glitch/core/ui/subscription_status_bar.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/vpn/hotspot_service.dart';
 import 'package:glitch/features/connection_info/presentation/info_toolbar.dart';
 import 'package:glitch/features/connection_info/presentation/inspector_toolbar.dart';
 import 'package:glitch/features/connection_info/presentation/inspector_view.dart';
@@ -34,21 +37,27 @@ import 'package:glitch/features/home/presentation/play_home.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/features/home/presentation/subscription_summary.dart';
 import 'package:glitch/features/home/presentation/supported_formats.dart';
+import 'package:glitch/features/home/presentation/tv/tv_subscription_details.dart';
+import 'package:glitch/features/hotspot/presentation/hotspot_screen.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/about_tab.dart';
 import 'package:glitch/features/settings/presentation/advanced_routing.dart';
+import 'package:glitch/features/settings/presentation/app_update_row.dart';
 import 'package:glitch/features/settings/presentation/new_group_panel.dart';
 import 'package:glitch/features/settings/presentation/routing_groups_list.dart';
 import 'package:glitch/features/settings/presentation/settings_controls.dart';
 import 'package:glitch/features/settings/presentation/standard_routing_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/fake_hotspot_service.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/hotspot_host.dart';
 import '../../support/pump_screen.dart';
 import '../../support/routing_fixtures.dart';
+import '../../support/subscription_details_fixture.dart';
 
 final _now = DateTime(2026, 8, 26, 13, 4);
 final _server = savedServer(1, 'Frankfurt', countryCode: 'de');
@@ -64,8 +73,69 @@ final _routing = StandardProjection.read(
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('a settings control moves only when a word cannot fit', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const title = 'Configuration settings';
+    var presses = 0;
+    for (final (width, below) in [(360.0, false), (260.0, true)]) {
+      await pumpScreen(
+        tester,
+        Center(
+          child: SizedBox(
+            width: width,
+            child: GlitchSettingsRow(
+              label: title,
+              control: SizedBox(
+                width: 120,
+                child: GlitchButton.secondary(
+                  label: 'OK',
+                  onPressed: () => presses++,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final label = find.text(title);
+      final button = find.byType(GlitchButton);
+      expect(
+        tester.getTopLeft(button).dy >= tester.getBottomLeft(label).dy,
+        below,
+      );
+      final paragraph = tester.renderObject<RenderParagraph>(label);
+      _expectWholeWords(paragraph);
+      if (!below) {
+        expect(
+          tester.getSize(label).height,
+          greaterThan(tester.getSize(button).height),
+        );
+      }
+      if (below) {
+        expect(tester.getTopRight(button).dx, tester.getTopRight(label).dx);
+        await tester.tap(button);
+        expect(presses, 1);
+      }
+    }
+  });
+
   for (final locale in [AppLocale.en, AppLocale.ru, AppLocale.de]) {
     for (final scale in [1.4, 2.0]) {
+      if (locale != AppLocale.en) {
+        testWidgets(
+          '${locale.languageCode} text ×$scale keeps button row titles whole',
+          (tester) async {
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            await _checkSettingsButtons(tester, locale);
+          },
+        );
+      }
       testWidgets('${locale.languageCode} text ×$scale keeps whole lines', (
         tester,
       ) async {
@@ -104,6 +174,165 @@ void main() {
         expect(problems, isEmpty, reason: problems.join('\n'));
       });
     }
+  }
+}
+
+Future<void> _checkSettingsButtons(
+  WidgetTester tester,
+  AppLocale locale,
+) async {
+  await tester.runAsync(() => LocaleSettings.setLocale(locale));
+  final words = locale.buildSync();
+  for (final shell in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    final desktop = shell.isDesktopScope;
+    final width = desktop ? shell.frame.width : 360.0;
+    var diagnostics = 0;
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (context) {
+          final metrics = context.tokens.metrics;
+          return Padding(
+            padding: EdgeInsetsDirectional.only(
+              start:
+                  desktop
+                      ? metrics.rail + metrics.spacingLg
+                      : metrics.spacingMd,
+              end: desktop ? metrics.spacingLg : metrics.spacingMd,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AppUpdateGroup(),
+                ProviderScope(
+                  overrides: [
+                    appUpdateViewProvider.overrideWithValue(
+                      const AppUpdateView(
+                        waiting: WaitingVersion('2.0.0', security: false),
+                      ),
+                    ),
+                  ],
+                  child: const AppUpdateGroup(),
+                ),
+                SupportGroup(onCollectDiagnostics: () => diagnostics++),
+              ],
+            ),
+          );
+        },
+      ),
+      mode: shell,
+      locale: locale,
+      size: Size(width, 800),
+    );
+    final about = words.settings.about;
+    _checkButtonRow(
+      tester,
+      about.update.checkNow,
+      words.notification.channelUpdates,
+    );
+    _checkButtonRow(
+      tester,
+      about.update.whatsNew,
+      words.notification.channelUpdates,
+    );
+    _checkButtonRow(tester, about.collectDiagnostics, about.support);
+    await tester.tap(find.text(about.collectDiagnostics));
+    expect(diagnostics, 1);
+  }
+
+  final hotspot = FakeHotspotService.supported(
+    snapshot: hotspotSnapshot(
+      devices: [hotspotTestDevices.first, hotspotTestDevices.last],
+    ),
+  );
+  for (final (width, hasRail) in [
+    (360.0, false),
+    (ShellMode.desktopSimple.frame.width, true),
+  ]) {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpScreen(
+      tester,
+      Builder(
+        builder:
+            (context) => Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: hasRail ? context.tokens.metrics.rail : 0,
+              ),
+              child: const HotspotScreen(),
+            ),
+      ),
+      mode: ShellMode.desktopSimple,
+      locale: locale,
+      size: Size(width, 1000),
+      hotspot: hotspot,
+      overrides: hotspotOverrides(),
+      // The hotspot's stored settings arrive on a Riverpod stream.
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+    _checkButtonRow(tester, words.hotspot.share, words.hotspot.title);
+    _checkButtonRow(
+      tester,
+      words.hotspot.block,
+      hotspotTestDevices.first.name!,
+    );
+    _checkButtonRow(
+      tester,
+      words.hotspot.unblock,
+      hotspotTestDevices.last.name!,
+    );
+    hotspot.snapshot.value = hotspotSnapshot(
+      status: const HotspotStatus(HotspotPhase.failed),
+    );
+    await pumpFrames(tester);
+    _checkButtonRow(tester, words.hotspot.retry, words.hotspot.title);
+    hotspot.snapshot.value = hotspotSnapshot(
+      devices: [hotspotTestDevices.first, hotspotTestDevices.last],
+    );
+  }
+
+  await tester.pumpWidget(const SizedBox.shrink());
+  await pumpScreen(
+    tester,
+    const TvSubscriptionDetails(providerId: 1, name: 'Example'),
+    mode: ShellMode.television,
+    locale: locale,
+    overrides: [
+      ...homeOverrides(vpn: FakeVpnService(), groups: [_provider]),
+      detailsOverride(spellboxDetails()),
+    ],
+  );
+  _checkButtonRow(
+    tester,
+    words.serverSelection.update,
+    words.subscriptionDetails.row.updated,
+  );
+}
+
+void _checkButtonRow(WidgetTester tester, String button, String title) {
+  final control = find.text(button);
+  final row = find.ancestor(
+    of: control,
+    matching: find.byType(GlitchSettingsRow),
+  );
+  expect(row, findsOneWidget);
+  expect(tester.widget<GlitchSettingsRow>(row).control, isNotNull);
+  final label = find.descendant(of: row, matching: find.text(title));
+  _expectWholeWords(tester.renderObject<RenderParagraph>(label));
+}
+
+void _expectWholeWords(RenderParagraph paragraph) {
+  final label = paragraph.text.toPlainText();
+  for (final word in RegExp(r'[^\s-]+').allMatches(label)) {
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: word.start, extentOffset: word.end),
+    );
+    expect(
+      boxes.map((box) => box.top).toSet(),
+      hasLength(1),
+      reason: '"${word.group(0)}" breaks in "$label"',
+    );
   }
 }
 
