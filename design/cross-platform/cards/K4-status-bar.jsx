@@ -203,11 +203,13 @@ function ModeChip({ mode = 'vpn', state = 'default' }) {
   );
 }
 
-function ModeLine({ mode = 'vpn', state = 'default', address = '127.0.0.1:10808' }) {
+// The proxy's address stands beside the chip while the proxy runs (`running`), as under the mascot (K9): at rest nothing
+// listens there.
+function ModeLine({ mode = 'vpn', state = 'default', running = false }) {
   return (
     <div style={{ height: MODE_LINE, flexShrink: 0, boxSizing: 'border-box', padding: '0 var(--spacing-md)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8 }}>
       <ModeChip mode={mode} state={state} />
-      {mode !== 'vpn' && <BtnLink code label={address} />}
+      {mode !== 'vpn' && running && <BtnLink code label={PROXY_ADDRESS} />}
     </div>
   );
 }
@@ -245,8 +247,9 @@ XP.specs.K4 = () => (
         rows={[
           { label: 'VPN', cells: [<Stage platform="desktop" width={424}><ModeLine /></Stage>] },
           { label: 'under the pointer', cells: [<Stage platform="desktop" width={424}><ModeLine state="hover" /></Stage>] },
-          { label: 'Proxy', cells: [<Stage platform="desktop" width={424}><ModeLine mode="proxy" /></Stage>] },
-          { label: 'menu open', cells: [<Stage platform="desktop" width={424} style={{ paddingTop: 128 }}><ModeLine mode="proxy" state="open" /></Stage>] },
+          { label: 'Proxy, running', cells: [<Stage platform="desktop" width={424}><ModeLine mode="proxy" running /></Stage>] },
+          { label: 'Proxy, not running', cells: [<Stage platform="desktop" width={424}><ModeLine mode="proxy" /></Stage>] },
+          { label: 'menu open', cells: [<Stage platform="desktop" width={424} style={{ paddingTop: 128 }}><ModeLine mode="proxy" running state="open" /></Stage>] },
         ]}
       />
     </div>

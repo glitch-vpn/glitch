@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127 · Android TV, the shell and Home, and Home in Reduce motion: flow T's rows of frames and
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127, TV167–TV169, TV171 · Android TV, the shell and Home, Home in Reduce motion and in a proxy mode: flow T's rows of frames and
 // their labels, drawn by screens/T-tv-home.jsx.
 // The strings are the design's documentation.
 
@@ -27,6 +27,10 @@ const labels = {
   126: 'Power Comet, Home, connecting — D-pad on the button: the comet runs over the light track inside the F1 ring; OK stops the attempt',
   127: 'Back while connecting — as always, up a level: from the mascot the dialog «Exit Glitch?», focus on Cancel; the body «The VPN stays on.» — the attempt goes on without the app; Back = Cancel',
   118: 'Reduce motion, Home, connected, focus in the list on Amsterdam 2 — the shelf collapsed, the mascot with no ring and still; ← from the list — onto the mascot',
+  167: 'Proxy mode, Home, not connected — «Proxy not running» under the mascot; D-pad: start on the mascot, OK starts the proxy',
+  168: 'Proxy mode, Home, connected — the address for apps in the state’s place, to read; the login is in Settings › Connection › Proxy (TV43); D-pad: the mascot (OK — disconnect)',
+  169: 'Proxy mode, Connect refused: the port in use — the error and its toast, which takes no focus and leaves by itself; D-pad: the mascot RETRY',
+  171: 'Proxy mode, Back on Home — the dialog «Exit Glitch?» with «The proxy stays on.», focus on Cancel; Back = Cancel',
 };
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
@@ -39,6 +43,7 @@ const status = {
   TV114: 'approved 2026-12-02 B-0618', TV115: 'approved 2026-12-03 B-0610', TV116: 'approved 2026-12-02 B-0618', TV117: 'approved 2026-12-02 B-0618', TV118: 'approved 2026-12-02 B-0618',
   TV121: 'approved 2026-12-02 B-0630', TV122: 'approved 2026-12-02 B-0630', TV123: 'approved 2026-12-02 B-0630', TV124: 'approved 2026-12-02 B-0630',
   TV126: 'approved 2026-12-03 B-0610', TV127: 'approved 2026-12-03 B-0610',
+  TV167: 'proposal #34', TV168: 'proposal #34', TV169: 'proposal #34', TV171: 'proposal #34',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
@@ -49,4 +54,5 @@ XP.flows.T.rows.push(
   { name: 'Android TV · Home, Reduce motion', size: '960 × 540', note: 'K40: a still logo and a still mascot, F4 still, B-0618; approved 2026-12-02 (q66).', w: '960px', h: '540px', r: '0px', frames: [114, 115, 116, 117, 118].map(frame) },
   { name: 'Android TV · Home, connection lost', size: '960 × 540', note: 'K9 «Reconnecting», B-0630, a proposal: the mascot and Power Comet in the connecting look, moving and still.', w: '960px', h: '540px', r: '0px', frames: [121, 122, 123, 124].map(frame) },
   { name: 'Android TV · Home, Connect while connecting', size: '960 × 540', note: 'K9, K32, B-0610, approved 2026-12-03 (q82): OK on Connect stops the attempt; Back goes up a level, as always. The mascot in focus while connecting is TV3, with Reduce motion TV115, Power Comet with it TV88.', w: '960px', h: '540px', r: '0px', frames: [126, 127].map(frame) },
+  { name: 'Android TV · Home, Proxy mode', size: '960 × 540', note: 'K9, K15, K32, #34, a proposal: flow S steps 30 and 31.', w: '960px', h: '540px', r: '0px', frames: [167, 168, 169, 171].map(frame) },
 );

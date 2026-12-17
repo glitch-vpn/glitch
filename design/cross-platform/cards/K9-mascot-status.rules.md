@@ -19,6 +19,13 @@ Status: approved 2026-12-03 B-0610
   the address itself; a copy icon on the address — it copies only the address, and an app also needs the login and the password.
 - Phone: after the address — the session timer in accent-green, and under that the server's name and the traffic, as in VPN. VPN mode adds
   nothing.
+- Every Home says it in the same words, in the place its state stands (#34, a proposal). Not running: SS39, SM55,
+  TB37, TV167, LM27 and LS13; in advanced the K5 details' state (SP29). Running: the tablet's address is the same link
+  and opens the touch drawer (TB38, TB39). On TV it is to read, in code-s strong-muted with no underline (TV168): the
+  hero has nothing to press but Connect, and the login is read in Settings › Connection › Proxy (TV43). In Home with
+  Play on the phone the address and the timer take the traffic's room, which stays in Info, as on a phone under 340
+  (LM28). Connecting, reconnecting and disconnecting keep their words after the mode's. Rejected: a second line for
+  the address in Home with Play — the head would grow by a line when it connects and push the list.
 - The mascot (F4) keeps its CONNECT / DISCONNECT: the visor's word is the action, one in every mode, and its budget in the visor
   is 10 characters of its own cut, in six languages; the mode is a state, and the status line holds it. Rejected: «START PROXY»
   / «STOP PROXY» on the visor — it does not fit in German, and it repeats the status line.

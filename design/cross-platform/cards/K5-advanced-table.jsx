@@ -127,7 +127,8 @@ const DETAILS_STATUS = {
 // `reconnecting` (the link lost under a running session, K9) keeps the session's values in muted-fg: they are the last
 // the session knew, and nothing passes until the link is back. `killSwitch`: the kill switch holds traffic (K15, B-0186, a
 // proposal) — not connected or after an error, its line stands 16 after the state, in the same row; a longer language wraps it under the state.
-function AdvancedDetails({ state = 'disconnected', killSwitch = false }) {
+// `mode`: in a proxy mode (K15) the state at rest is K9's phrase, «Proxy not running».
+function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn' }) {
   const connected = state === 'connected';
   const held = state === 'reconnecting';
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
@@ -148,7 +149,7 @@ function AdvancedDetails({ state = 'disconnected', killSwitch = false }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px var(--spacing-md)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
-          <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{status.word}</span>
+          <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{mode !== 'vpn' && state === 'disconnected' ? PROXY_NOT_RUNNING[mode] : status.word}</span>
         </div>
         {holds && <KillSwitchNote />}
       </div>

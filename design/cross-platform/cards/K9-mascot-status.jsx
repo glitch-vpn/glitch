@@ -42,29 +42,37 @@ function StatusDots() {
 const PROXY_NOT_RUNNING = { proxy: 'Proxy not running', system: 'System proxy not running' };
 const STATUS_LINK = { margin: '-4px 0' };
 
-function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', address = '127.0.0.1:10808', linkState, killSwitch = false }) {
+// The status line's words, in every Home's line (K9, the TV's hero K33, Home with Play K42): the state's word, and in a
+// proxy mode what stands in its place. `link` false where nothing presses it (a TV): the address to read.
+function StatusWords({ state, mode = 'vpn', word = STATUS_WORD[state], link = true, linkState }) {
+  const proxy = mode !== 'vpn';
+  if (proxy && state === 'disconnected') return <span>{PROXY_NOT_RUNNING[mode]}</span>;
+  return (
+    <>
+      {proxy && <span style={{ color: 'var(--strong-muted)' }}>{connectionModeWord(mode)}</span>}
+      {proxy && state === 'connected' ? (
+        link ? <BtnLink code label={PROXY_ADDRESS} state={linkState} style={STATUS_LINK} /> : <span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>{PROXY_ADDRESS}</span>
+      ) : (
+        <span>
+          {word}
+          {state === 'collecting' && <StatusDots />}
+        </span>
+      )}
+    </>
+  );
+}
+
+function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', linkState, killSwitch = false }) {
   const connected = state === 'connected';
   const mobile = layout === 'mobile';
   const reconnecting = state === 'reconnecting';
   const named = state === 'connecting' || connected || reconnecting || state === 'error';
-  const proxy = mode !== 'vpn';
-  const stopped = proxy && state === 'disconnected';
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const nameLine = holds && !named ? { display: 'flex', alignItems: 'center', justifyContent: 'center' } : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0 }}>
       <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
-        {proxy && !stopped && <span style={{ color: 'var(--strong-muted)' }}>{connectionModeWord(mode)}</span>}
-        {stopped ? (
-          <span>{PROXY_NOT_RUNNING[mode]}</span>
-        ) : proxy && connected ? (
-          <BtnLink code label={address} state={linkState} style={STATUS_LINK} />
-        ) : (
-          <span>
-            {STATUS_WORD[state]}
-            {state === 'collecting' && <StatusDots />}
-          </span>
-        )}
+        <StatusWords state={state} mode={mode} linkState={linkState} />
         {mobile && (connected || reconnecting) && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
       </span>
       <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)', ...nameLine }}>{named ? location : holds ? <KillSwitchNote /> : null}</span>
@@ -234,6 +242,8 @@ XP.specs.K9 = () => (
 
 Object.assign(window, {
   ConnectionStatus,
+  StatusWords,
+  PROXY_NOT_RUNNING,
   STATUS_WORD,
   StatusDots,
 });

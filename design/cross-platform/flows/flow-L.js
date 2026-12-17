@@ -43,6 +43,10 @@ const playLabels = {
   LS11: 'Desktop Standard, error — keyboard focus on Play: the F1 ring outside, the contour\'s break at the top right; Enter retries',
   LS12: 'Desktop Standard, connecting — the pointer on Play: the contour is 1 wider, a divider ring of 2; a click stops the attempt, the hint «Cancel connection» (B-0610)',
   LM26: 'Connecting — a finger on Play: the contour is 2 wider, a divider ring of 3; let go, and the attempt has stopped, the sign morphing into play (B-0610, B-0619)',
+  LM27: 'Proxy mode, not connected — «Proxy not running» at the top',
+  LM28: 'Proxy mode, connected — the mode, the address for apps as a link and the time; the traffic is in Info',
+  LS13: 'Desktop Standard, Proxy mode, not connected — «Proxy not running» beside Play',
+  LS14: 'Desktop Standard, Proxy mode, connected — the address for apps as a link beside Play; a click opens the K22 drawer',
   LB1: 'Tablet, portrait 800 × 1280, connected — full width inside the margins of 24: the provider in the head, Update and Ping all in words, the search, Auto; the countries as a column of 200 beside the servers, and the column and the list each scroll on their own; the bar with Play is centred. Approved (q60): a row is wide enough for the name, the ping, ★ and pulse, with no empty middle',
 };
 
@@ -50,6 +54,8 @@ const playLabels = {
 const SEARCH_RESULT_FRAMES = ['LM22', 'LS8'];
 const playFrame = (id) => ({ id, label: playLabels[id], status: SEARCH_RESULT_FRAMES.includes(id) ? 'approved 2026-12-03 B-0646' : 'approved 2026-12-01 B-0605' });
 const connectStopsFrame = (id) => ({ id, label: playLabels[id], status: 'approved 2026-12-03 B-0610' });
+// Home with Play in a proxy mode (K9, K15, flow S step 30, #34), proposals.
+const proxyFrame = (id) => ({ id, label: playLabels[id], status: 'proposal #34' });
 
 XP.flows.L = {
   id: 'L',
@@ -58,10 +64,10 @@ XP.flows.L = {
   note: 'B-0605, approved 2026-12-01 (q54): way 1 — the provider in the head, through a sheet on the phone, a tree of providers on desktop, the search, and the «Lens» button. Phone, desktop Standard, and the tablet in portrait. The decisions and the rejected options are in the K42 rules.',
   steps: playSteps,
   rows: [
-    { name: 'Home with Play · phone', size: '390 × 844', note: 'K42; the list is K33 at phone density.', w: '390px', h: '844px', r: '24px', frames: [...['LM1', 'LM2', 'LM3', 'LM4', 'LM23', 'LM24', 'LM5', 'LM6', 'LM7', 'LM8', 'LM10', 'LM11'].map(playFrame), connectStopsFrame('LM26')] },
+    { name: 'Home with Play · phone', size: '390 × 844', note: 'K42; the list is K33 at phone density.', w: '390px', h: '844px', r: '24px', frames: [...['LM1', 'LM2', 'LM3', 'LM4', 'LM23', 'LM24', 'LM5', 'LM6', 'LM7', 'LM8', 'LM10', 'LM11'].map(playFrame), connectStopsFrame('LM26'), ...['LM27', 'LM28'].map(proxyFrame)] },
     { name: 'Home with Play · phone 360 — provider and search', size: '360 × 780', note: 'K42; the providers\' sheet and the search.', w: '360px', h: '780px', r: '24px', frames: ['LM14', 'LM15', 'LM20', 'LM21', 'LM22'].map(playFrame) },
     { name: 'Home with Play · narrow phone', size: '300 × 640', note: 'K42; Play over the bar.', w: '300px', h: '640px', r: '24px', frames: ['LM9', 'LM25'].map(playFrame) },
-    { name: 'Home with Play · desktop Standard', size: '744 × 730', note: 'K42; the list is K33 at pointer density, the providers as a tree.', w: '744px', h: '730px', r: '16px', frames: [...['LS1', 'LS10', 'LS2', 'LS11', 'LS4', 'LS8', 'LS9', 'LS3'].map(playFrame), connectStopsFrame('LS12')] },
+    { name: 'Home with Play · desktop Standard', size: '744 × 730', note: 'K42; the list is K33 at pointer density, the providers as a tree.', w: '744px', h: '730px', r: '16px', frames: [...['LS1', 'LS10', 'LS2', 'LS11', 'LS4', 'LS8', 'LS9', 'LS3'].map(playFrame), connectStopsFrame('LS12'), ...['LS13', 'LS14'].map(proxyFrame)] },
     { name: 'Home with Play · Tablet, portrait', size: '800 × 1280', note: 'K42, K36; full width, at touch density.', w: '800px', h: '1280px', r: '16px', frames: ['LB1'].map(playFrame) },
   ],
 };

@@ -37,9 +37,9 @@ const KILL_SWITCH_FRAMES = {
 const killSwitchFrames = (prefix) => KILL_SWITCH_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-09 B-0186' }));
 // Home in a proxy mode (flow S steps 30 and 31, K9, K15, #34), proposals.
 const PROXY_FRAMES = {
-  SS: [[40, 'Home, Proxy mode, Connect refused: the port in use — the error and its toast'], [41, 'Home, Proxy mode, Connect refused: the kill switch blocks the proxy — not running, the kill switch’s line and the toast'], [42, 'Home, System proxy mode, Connect refused by Windows — not running and the toast']],
-  SP: [],
-  SM: [[56, 'Home, Proxy mode, Connect refused: the port in use — the error and its toast']],
+  SS: [[39, 'Home, Proxy mode, not connected: «Proxy not running»'], [40, 'Home, Proxy mode, Connect refused: the port in use — the error and its toast'], [41, 'Home, Proxy mode, Connect refused: the kill switch blocks the proxy — not running, the kill switch’s line and the toast'], [42, 'Home, System proxy mode, Connect refused by Windows — not running and the toast']],
+  SP: [[29, 'Home, Proxy mode, not connected: «Proxy not running» in the details, the mode chip with no address']],
+  SM: [[55, 'Home, Proxy mode, not connected: «Proxy not running»'], [56, 'Home, Proxy mode, Connect refused: the port in use — the error and its toast']],
 };
 const proxyHomeFrames = (prefix) => PROXY_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'proposal #34' }));
 const serverSelection = {

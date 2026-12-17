@@ -37,12 +37,14 @@
   an ellipsis), the bar takes the rest, then the amount, a note from 96 at the right edge — no narrower than its word, the word is not
   cut. Top right, «Manage all» with a chevron 12; at the bottom «4 more» and «nothing running low».
 
-## Advanced: the mode chip (B-0030, DRAFT)
+## Advanced: the mode chip (B-0030, a proposal, #34)
 
 - The last row of the details column, under the subscriptions footer, across a border line: 40, padding 0 16 — the connection-mode chip
   (K15) and, in proxy mode, 8 further on, the address for apps as an F1 link · code, as under the mascot (K9): it opens the drawer
   K22 with the address and the credentials («127.0.0.1:10808»). The row is always there, with subscriptions and without: the mode is the window's state,
   not the subscription's.
+- The address stands there only while the proxy runs: at rest nothing listens on it, and the details above read «Proxy
+  not running» (SP29, #34).
 - The chip is the K12 chip: 24, radius 8, padding 0 8, label-s, bg fill, a strong-muted ring and text, surface under the pointer; in front,
   lan 12 — the glyph of the mode row in Connection — and at the end ⌄ 12, 4 apart. Open — an fg ring, and ⌄ becomes ⌃.
 - The menu is an F18 panel, 4 above the chip, its left edge on the chip (the row is the bottom of the window): VPN, Proxy, System proxy, the current one with a check

@@ -74,12 +74,12 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
               <HomeConnect state={state} width={151.9} />
-              <AdvancedDetails state={state} killSwitch={killSwitch} />
+              <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} />
             </div>
             <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
               <StatusBar variant="advanced-mode" />
             </div>
-            <ModeLine mode={mode} state={modeMenu ? 'open' : 'default'} />
+            <ModeLine mode={mode} running={state === 'connected'} state={modeMenu ? 'open' : 'default'} />
           </div>
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}

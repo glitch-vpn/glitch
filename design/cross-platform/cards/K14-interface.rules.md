@@ -136,7 +136,8 @@ Status: approved 2026-12-02 B-0628
   the settings (NM35). Changing the look destroys nothing: a visibility_off icon in fg on surface2, the verb
   Switch as an F1 primary. The title «Switch to Fast Weather?», the text «The app closes. The VPN stays on.»,
   Cancel and Switch. While the dialog is open the ring stays on the previous tile. Cancel leaves the look. Switch
-  applies it — the app's window closes, and the tunnel keeps running. The lines are DRAFTS until the copywriter.
+  applies it — the app's window closes, and the tunnel keeps running. In Proxy the text ends «The proxy stays on.» (#34,
+  a proposal, not drawn apart). The lines are DRAFTS until the copywriter.
 - On the phone the themes, the scale and Mimic are tall rows of the INTERFACE group (F19): padding 12, a label
   line of 24, the control 12 under it at the row's full width of 334. They have no card of their own. That is how
   NM1 and NM51 are drawn (in the code). K43's layout on the phone (NM52 and on) replaces them with value rows —
