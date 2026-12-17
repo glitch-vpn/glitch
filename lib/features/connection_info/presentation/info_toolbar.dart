@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_focus_group.dart';
+import '../../../core/ui/search_fits_beside.dart';
 
 /// The desktop's toolbar line of an Info tab, the logs' and the inspector's:
 /// [children] in a row at least [height] high. A border under the line is
@@ -86,10 +87,13 @@ class InfoToolbarLine extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final trailingRoom = trailing.isEmpty ? 0 : gap + trailingWidth;
-        final oneLine =
-            leadWidth + gap + minimumSearch * metrics.scale + trailingRoom <=
-            constraints.maxWidth;
+        final oneLine = searchFitsBeside(
+          context,
+          maxWidth: constraints.maxWidth,
+          leadWidth: leadWidth,
+          minimumSearch: minimumSearch,
+          trailingWidth: trailing.isEmpty ? null : trailingWidth,
+        );
         if (oneLine) {
           return Row(
             spacing: gap,

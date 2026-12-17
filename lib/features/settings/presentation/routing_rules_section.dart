@@ -25,6 +25,8 @@ import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/measure_line_width.dart';
+import '../../../core/ui/search_fits_beside.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -44,6 +46,9 @@ import 'rule_form_sheet.dart';
 import 'rule_labels.dart';
 
 enum _Filter { all, errors, unsupported }
+
+/// The search's width beside the title and the view switch, in design pixels.
+const _searchWidth = 240.0;
 
 /// K16's Rules: a section, not a card. On the desktop a 32 line — the overline,
 /// the search, «Table | Text» — over the filters, the table and an input row
@@ -197,33 +202,55 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
       ],
     );
 
+    final title = GlitchSectionTitle(labels.rulesLabel);
+    final titleLine = Row(
+      spacing: tokens.metrics.spacingSm,
+      children: [Expanded(child: title), viewSwitch],
+    );
     final header =
-        desktopScope
-            ? Row(
-              spacing: tokens.metrics.spacingSm,
-              children: [
-                Expanded(child: GlitchSectionTitle(labels.rulesLabel)),
-                if (mode == RuleViewMode.table)
-                  SizedBox(
-                    width: 240 * tokens.metrics.scale,
-                    child: GlitchField(
-                      type: GlitchFieldType.search,
-                      controller: _searchController,
-                      compact: true,
-                      messageLine: false,
-                      placeholder: context.t.common.search,
-                      onChanged: (text) => setState(() => _search = text),
-                    ),
+        desktopScope && mode == RuleViewMode.table
+            ? LayoutBuilder(
+              builder: (context, constraints) {
+                final search = GlitchField(
+                  type: GlitchFieldType.search,
+                  controller: _searchController,
+                  compact: true,
+                  messageLine: false,
+                  placeholder: context.t.common.search,
+                  onChanged: (text) => setState(() => _search = text),
+                );
+                final beside = searchFitsBeside(
+                  context,
+                  maxWidth: constraints.maxWidth,
+                  leadWidth: measureLineWidth(
+                    context,
+                    labels.rulesLabel.toUpperCase(),
+                    tokens.typography.overline,
                   ),
-                viewSwitch,
-              ],
+                  minimumSearch: _searchWidth,
+                  trailingWidth: viewSwitch.widthOnOpenLine(context),
+                );
+                if (beside) {
+                  return Row(
+                    spacing: tokens.metrics.spacingSm,
+                    children: [
+                      Expanded(child: title),
+                      SizedBox(
+                        width: _searchWidth * tokens.metrics.scale,
+                        child: search,
+                      ),
+                      viewSwitch,
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: tokens.metrics.spacingXs,
+                  children: [titleLine, search],
+                );
+              },
             )
-            : Row(
-              children: [
-                Expanded(child: GlitchSectionTitle(labels.rulesLabel)),
-                viewSwitch,
-              ],
-            );
+            : titleLine;
 
     final gap = tokens.metrics.spacingXs;
     if (mode == RuleViewMode.text) {

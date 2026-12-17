@@ -13,6 +13,24 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import 'fixtures.dart';
 
+/// What the settings screen reads besides the preferences and the provider
+/// groups, over the in-memory [db], for a test whose own overrides already hold
+/// those two.
+List<Override> settingsStoreOverrides(
+  AppDatabase db, {
+  SettingsRepository? repository,
+}) => [
+  // A drift stream outlives the tree, and the database then never closes.
+  subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+  appDatabaseProvider.overrideWithValue(db),
+  settingsRepositoryProvider.overrideWithValue(
+    repository ?? SettingsRepository(db),
+  ),
+  availableEnginesProvider.overrideWith(
+    (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+  ),
+];
+
 /// What the settings screen reads, over the in-memory [db]. [repository] stands
 /// in for the store, to record what it is given.
 List<Override> settingsOverrides(
@@ -24,8 +42,6 @@ List<Override> settingsOverrides(
   SettingsRepository? repository,
 }) => [
   if (mode != null) shellModeProvider.overrideWithValue(mode),
-  // A drift stream outlives the tree, and the database then never closes.
-  subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
   configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
@@ -36,11 +52,5 @@ List<Override> settingsOverrides(
       ),
     ),
   ),
-  appDatabaseProvider.overrideWithValue(db),
-  settingsRepositoryProvider.overrideWithValue(
-    repository ?? SettingsRepository(db),
-  ),
-  availableEnginesProvider.overrideWith(
-    (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
-  ),
+  ...settingsStoreOverrides(db, repository: repository),
 ];
