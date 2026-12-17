@@ -101,10 +101,18 @@ class _Run {
     scanHost: mode.hasCamera ? QrScanHost() : null,
   );
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(
+    WidgetTester tester, {
+    Size? size,
+    AppLocale locale = AppLocale.en,
+    double interfaceScale = 1,
+  }) async {
     await pumpPanelHost(
       tester,
       mode: mode,
+      size: size,
+      locale: locale,
+      scale: interfaceScale,
       overrides: [detailsOverride(spellboxDetails())],
     );
     final host = tester.element(find.byKey(const Key('panel-host-body')));
@@ -146,6 +154,35 @@ bool _addEnabled(WidgetTester tester) =>
 
 void main() {
   setUpAll(loadAppFonts);
+
+  for (final interfaceScale in [1.0, 1.5]) {
+    testWidgets(
+      'expanded formats leave the full Russian placeholder visible at interface ×$interfaceScale',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final run = _Run();
+        await run.open(
+          tester,
+          size: const Size(360, 640),
+          locale: AppLocale.ru,
+          interfaceScale: interfaceScale,
+        );
+
+        final words = AppLocale.ru.buildSync().addConfig;
+        final formats = find.text(words.formats.toggle);
+        await tester.ensureVisible(formats);
+        await tester.pumpAndSettle();
+        await tester.tap(formats);
+        await tester.pumpAndSettle();
+        expect(run.flow.formatsOpen, isTrue);
+        final hint = tester.getRect(find.text(words.fieldPlaceholder));
+        final field = tester.getRect(find.byType(GlitchField));
+        expect(hint.top, greaterThanOrEqualTo(field.top));
+        expect(hint.bottom, lessThanOrEqualTo(field.bottom));
+      },
+    );
+  }
 
   testWidgets('typing keeps the field and its focus while the link starts to '
       'read', (tester) async {
