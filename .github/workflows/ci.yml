@@ -117,3 +117,8 @@ jobs:
       - name: Test goldens
         if: steps.scope.outputs.code != 'false'
         run: flutter test --concurrency=4 test/golden
+
+      # The runner's decisions, over a fake of Windows' settings.
+      - name: Test the Windows runner
+        if: steps.scope.outputs.code != 'false'
+        run: ./windows/tests/run.ps1
