@@ -158,9 +158,15 @@ The uninstaller runs `glitch_vpn_core_service.exe repair` while the service bina
 there, so the kill switch's persistent and boot-time filters do not outlive it. The result is
 logged, and a failing repair does not stop the uninstall. It then ends the app's processes
 by the path they run from: a close request only hides the window to the tray, and the
-process would keep its files. It removes the current user's Run entry, both names the app
-writes (`Glitch` for a release build, `GlitchDebug` for a debug build), then stops and
-deletes the service and the home. The key `HKLM\SOFTWARE\glitch_vpn_core`, where the service
+process would keep its files. The system proxy's helpers, the same executable, go last in an update and in an
+uninstall, with five seconds to put Windows' proxy setting back (`docs/map/platform.md`, *The system proxy*), and none
+of them counts as a running app to start again. Setup, once its files are in place, and the uninstaller, silent or
+not, then run `glitch.exe --restore-system-proxy` once for the account they run as, for at most fifteen seconds: a
+watcher that died left its record, and a copy that still runs, a portable one, keeps its setting. Setup never runs the
+executable it found: it may be a version that does not know the switch, or nobody's it can vouch for. Another account's registry is never opened, since an elevated process following links in it
+would write with an administrator's rights; that account's own watcher restores it. The uninstaller removes the
+current user's Run entry, both names the app writes (`Glitch` for a release build, `GlitchDebug` for a debug
+build), then stops and deletes the service and the home. The key `HKLM\SOFTWARE\glitch_vpn_core`, where the service
 publishes its pipe names, is the service's own to delete when it stops: LocalSystem alone may write it.
 
 After the standard question the uninstaller shows a window of its own with one button and a box that starts empty,
@@ -169,7 +175,8 @@ Yes and No: the two windows differ in width, so two presses on one place would a
 `Glitch` under `app.glitch.vpn` and `app.glitch.vpn.debug` in the
 running account's `%APPDATA%` and `%LOCALAPPDATA%`, each parent folder only when it is then empty, and
 `HKCU\Software\Glitch` with its `Debug` subkey; the Credential Manager entry that holds the database's key stays,
-since every build shares it. A silent uninstall does not ask and keeps everything. An uninstaller elevated with
+since every build shares it. `HKCU\Software\Glitch` also stays while its `SystemProxy` record does: a portable copy
+that is connected needs it. A silent uninstall does not ask and keeps everything. An uninstaller elevated with
 another account's credentials resolves those folders to that account, so `desktop_user_is_current.ps1` compares it
 with the owner of the session's desktop shell, and when they differ, or cannot be told apart, nothing is asked and
 nothing deleted. The uninstall removes `glitch://` where the installer wrote it.
