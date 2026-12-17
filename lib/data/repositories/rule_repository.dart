@@ -59,6 +59,20 @@ class RuleGroupWithRules {
   String? get label => group.name ?? providerName;
 }
 
+/// What a removed rule took with it: its row and the rows that say where it
+/// routes, handed back so [RuleRepository.restoreRules] can put them in again.
+class RemovedRule {
+  const RemovedRule({
+    required this.rule,
+    required this.target,
+    required this.hops,
+  });
+
+  final RoutingRule rule;
+  final RuleTarget? target;
+  final List<RuleTargetHop> hops;
+}
+
 /// Where the rules made from a provider's app list start in the group's order,
 /// past the profile's, whose own order starts at 0. It assumes a profile of
 /// fewer than a million rules; the parser bounds no count, only the response
@@ -204,19 +218,105 @@ class RuleRepository {
     }),
   );
 
-  Future<Result<void, RepositoryFailure>> deleteRule(int ruleId) =>
+  /// Hands the rows back so an undo can put them in again unchanged.
+  Future<Result<RemovedRule, RepositoryFailure>> deleteRule(int ruleId) =>
       guardedWrite(
-        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+        () => _db.transaction<Result<RemovedRule, RepositoryFailure>>(() async {
           final rule = await _findRule(ruleId);
           if (rule == null) return Err(RuleMissing(ruleId));
 
           final present = await _present(rule.groupId);
-          if (present case Err()) return present;
+          if (present case Err(:final failure)) return Err(failure);
 
+          final target =
+              await (_db.select(_db.ruleTargets)
+                ..where((t) => t.ruleId.equals(ruleId))).getSingleOrNull();
+          final hops =
+              await (_db.select(_db.ruleTargetHops)
+                    ..where((t) => t.ruleId.equals(ruleId))
+                    ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+                  .get();
           await (_db.delete(_db.rules)..where((r) => r.id.equals(ruleId))).go();
-          return const Ok(null);
+          return Ok(RemovedRule(rule: rule, target: target, hops: hops));
         }),
       );
+
+  /// Each rule goes back under its own id and sort index, so it lands where it
+  /// was, with its target and every hop. A server or provider that went in the
+  /// meantime leaves the target missing, as it would have had the rule stayed.
+  /// All of them go back or none: a group dropped meanwhile refuses the lot.
+  Future<Result<void, RepositoryFailure>> restoreRules(
+    List<RemovedRule> removed,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      for (final groupId in {for (final entry in removed) entry.rule.groupId}) {
+        final present = await _present(groupId);
+        if (present case Err()) return present;
+      }
+
+      final serverIds = await _stored(_db.servers, _db.servers.id, {
+        for (final entry in removed) ...[
+          entry.target?.serverId,
+          for (final hop in entry.hops) hop.serverId,
+        ],
+      });
+      final providerIds = await _stored(_db.providers, _db.providers.id, {
+        for (final entry in removed) entry.target?.providerId,
+      });
+      for (final entry in removed) {
+        await _db.into(_db.rules).insert(entry.rule.toCompanion(false));
+        if (entry.target case final target?) {
+          await _db
+              .into(_db.ruleTargets)
+              .insert(
+                target
+                    .copyWith(
+                      serverId: Value(
+                        serverIds.contains(target.serverId)
+                            ? target.serverId
+                            : null,
+                      ),
+                      providerId: Value(
+                        providerIds.contains(target.providerId)
+                            ? target.providerId
+                            : null,
+                      ),
+                    )
+                    .toCompanion(false),
+              );
+        }
+        for (final hop in entry.hops) {
+          await _db
+              .into(_db.ruleTargetHops)
+              .insert(
+                hop
+                    .copyWith(
+                      serverId: Value(
+                        serverIds.contains(hop.serverId) ? hop.serverId : null,
+                      ),
+                    )
+                    .toCompanion(false),
+              );
+        }
+      }
+      return const Ok(null);
+    }),
+  );
+
+  /// Which of [ids] still have a row, read by those ids alone: a store can hold
+  /// thousands of servers.
+  Future<Set<int>> _stored(
+    TableInfo<Table, Object?> table,
+    GeneratedColumn<int> id,
+    Set<int?> ids,
+  ) async {
+    final rows =
+        await (_db.selectOnly(table)
+              ..addColumns([id])
+              ..where(id.isIn(ids.nonNulls)))
+            .get();
+    return {for (final row in rows) row.read(id)!};
+  }
 
   /// Every group answers to this one, a provider's included: the switch is how
   /// the user turns a delivered group off without losing what it holds.
