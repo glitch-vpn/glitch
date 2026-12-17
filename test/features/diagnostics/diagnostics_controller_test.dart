@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/stored_configs.dart'
+    show StoredLinkCache;
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/diagnostics/application/diagnostics_controller.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
@@ -57,10 +59,9 @@ void main() {
             mihomo: 'v4.5.6',
           ),
         ),
+        storedLinkCacheProvider.overrideWithValue(StoredLinkCache()),
         fakeDiagnosticsStarter(
-          initial:
-              (provider) =>
-                  sampleRun(count: provider.servers.length, checked: 0),
+          initial: (servers) => sampleRun(count: servers.length, checked: 0),
           onStarted: (startedRun) {
             run = startedRun;
             started++;
@@ -98,6 +99,30 @@ void main() {
 
     expect(state(), isA<DiagnosticsRunning>());
     expect((state() as DiagnosticsRunning).progress?.servers, hasLength(3));
+  });
+
+  testWidgets('a provider of thousands has a run of fifty, all of them told', (
+    tester,
+  ) async {
+    await open(tester);
+    await controller().run(
+      diagnosticsSampleProviders().last,
+      providerName: 'Open Nodes',
+    );
+    await tester.pump();
+
+    expect((state() as DiagnosticsRunning).serversToCheck, 50);
+
+    run.emit(sampleRun(count: 50, checked: 50));
+    await run.end();
+    await tester.pump();
+    await tester.pump();
+
+    final json =
+        jsonDecode(utf8.decode((state() as DiagnosticsFinished).report.bytes))
+            as Map<String, Object?>;
+    expect(json['serversTotal'], 4200);
+    expect(json['serversChecked'], 50);
   });
 
   testWidgets('a run with no check address does not start', (tester) async {

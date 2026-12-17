@@ -28,6 +28,7 @@ final class ReportContext {
     required this.engineMode,
     required this.routingMode,
     required this.providerName,
+    required this.providerServerCount,
     required this.checkAddresses,
   });
 
@@ -43,6 +44,9 @@ final class ReportContext {
   final EngineMode engineMode;
   final RoutingDepth routingMode;
   final String providerName;
+
+  /// All the servers the provider has, of which a run checks a part.
+  final int providerServerCount;
 
   /// The user's check list, as run.
   final List<String> checkAddresses;
@@ -67,7 +71,8 @@ final class DiagnosticsReport {
       'engineMode': context.engineMode.name,
       'routingMode': context.routingMode.name,
       'provider': context.providerName,
-      'serversTotal': run.servers.length,
+      'serversTotal': context.providerServerCount,
+      'serversChecked': run.servers.length,
       'stopped': run.stopped,
       'checks': [
         for (final address in context.checkAddresses) _bareAddress(address),

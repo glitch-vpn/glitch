@@ -12,7 +12,8 @@
   "engineMode": "auto",
   "routingMode": "standard",
   "provider": "Example Provider",
-  "serversTotal": 4,
+  "serversTotal": 4200,
+  "serversChecked": 4,
   "stopped": true,
   "checks": [
     "https://connectivity.example.net:443",

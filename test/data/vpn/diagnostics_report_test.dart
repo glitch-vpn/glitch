@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/data/vpn/diagnostics_report.dart';
+import 'package:glitch/data/vpn/diagnostics_run.dart' show diagnosticsLogLimit;
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
@@ -66,6 +67,7 @@ final _context = ReportContext(
   engineMode: EngineMode.auto,
   routingMode: RoutingDepth.standard,
   providerName: 'Example Provider',
+  providerServerCount: 4200,
   checkAddresses: const [
     'https://connectivity.example.net/generate_204',
     'http://captive.example.net/hotspot',
@@ -163,7 +165,31 @@ void main() {
   test('a run that was not stopped says so', () {
     final json = _decode(DiagnosticsReport.of(_run(), _context));
     expect(json['stopped'], isFalse);
-    expect(json['serversTotal'], 4);
+    expect(json['serversTotal'], 4200);
+    expect(json['serversChecked'], 4);
+  });
+
+  test('a run over the most servers a run checks stays within bounds', () {
+    final run = DiagnosticsProgress(
+      servers: [
+        for (var id = 1; id <= 51; id++)
+          ServerFailed(
+            server: _server(id, 'S $id', 'node$id.vpn-example.net'),
+            failure: const DiagnosticFailure(
+              kind: DiagnosticFailureKind.timedOut,
+            ),
+            log: [
+              for (var line = 0; line < diagnosticsLogLimit; line++)
+                _log('node$id.vpn-example.net:443 line $line of a long run'),
+            ],
+          ),
+      ],
+    );
+
+    final report = DiagnosticsReport.of(run, _context);
+
+    expect(_decode(report)['serversChecked'], 51);
+    expect(report.bytes.length, lessThan(5 * 1024 * 1024));
   });
 
   test('the file name is the UTC time of the report', () {
@@ -178,6 +204,7 @@ void main() {
         engineMode: EngineMode.xray,
         routingMode: RoutingDepth.advanced,
         providerName: 'P',
+        providerServerCount: 0,
         checkAddresses: const [],
       ),
     );
@@ -231,6 +258,7 @@ void main() {
         engineMode: EngineMode.auto,
         routingMode: RoutingDepth.standard,
         providerName: 'P',
+        providerServerCount: progress.servers.length,
         checkAddresses: const [
           'https://user:hunter2@check.example.net/path/tok3n?key=abc#frag',
           'http://plain.example.net/x?y=1',

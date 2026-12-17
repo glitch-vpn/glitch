@@ -70,8 +70,7 @@ void main() {
               ),
             fakeDiagnosticsStarter(
               initial:
-                  (provider) =>
-                      sampleRun(count: provider.servers.length, checked: 0),
+                  (servers) => sampleRun(count: servers.length, checked: 0),
               onStarted: (started) {
                 starts++;
                 run = started;

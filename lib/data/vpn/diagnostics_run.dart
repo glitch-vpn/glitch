@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -12,10 +13,10 @@ import '../../core/result.dart';
 import '../db/app_database.dart' show SavedServer;
 import '../net/check_client.dart';
 import '../repositories/active_connection.dart' show asPoolLink;
-import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/settings_repository.dart';
 import '../sources/link_parser.dart';
 import 'diagnostics.dart';
+import 'diagnostics_time_left.dart';
 import 'engine_support.dart' show engineFor;
 import 'link_verdicts.dart';
 import 'record_redaction.dart';
@@ -30,17 +31,23 @@ const diagnosticsLogLimit = 300;
 /// Starts the run and returns at once; the work goes on behind
 /// [DiagnosticsRun.progress]. Matches [DiagnosticsStarter].
 ///
-/// Each server is checked through a relay on the engine that carries it, so the
-/// user's own connection is never touched.
+/// Every server of the run is pinged first, side by side. Then each is checked
+/// in turn, through a relay on the engine that carries it, so the user's own
+/// connection is never touched; a server's check addresses go out together
+/// through its one relay. [servers] are the run's, chosen by
+/// [diagnosticsServersOf].
+///
+/// [now] is the clock the time left is counted by.
 ///
 /// Throws [ArgumentError] for an empty [checkAddresses], which the core would
 /// read as its own default probe: a caller checks first.
 DiagnosticsRun startDiagnostics({
   required VpnService vpn,
   required CheckClient client,
-  required ProviderWithServers provider,
+  required List<SavedServer> servers,
   required List<String> checkAddresses,
   required AppPreferences preferences,
+  required DateTime Function() now,
 }) {
   if (checkAddresses.isEmpty) {
     throw ArgumentError.value(checkAddresses, 'checkAddresses', 'is empty');
@@ -48,9 +55,10 @@ DiagnosticsRun startDiagnostics({
   final run = _Run(
     vpn: vpn,
     client: client,
-    provider: provider,
+    servers: servers,
     checkAddresses: checkAddresses,
     preferences: preferences,
+    now: now,
   );
   unawaited(run._execute());
   return run;
@@ -65,16 +73,23 @@ final class _Run implements DiagnosticsRun {
   _Run({
     required this.vpn,
     required this.client,
-    required this.provider,
+    required this.servers,
     required this.checkAddresses,
     required this.preferences,
-  });
+    required DateTime Function() now,
+  }) : _now = now,
+       _timeLeft = DiagnosticsTimeLeft(
+         now: now,
+         silentServer: CheckClient.defaultTimeout,
+       );
 
   final VpnService vpn;
   final CheckClient client;
-  final ProviderWithServers provider;
+  final List<SavedServer> servers;
   final List<String> checkAddresses;
   final AppPreferences preferences;
+  final DateTime Function() _now;
+  final DiagnosticsTimeLeft _timeLeft;
 
   final _stopSignal = Completer<void>();
   final _finished = Completer<void>();
@@ -82,6 +97,10 @@ final class _Run implements DiagnosticsRun {
   DiagnosticsProgress? _latest;
   bool _closed = false;
   ServerRelay? _relay;
+
+  /// The run's servers as the last step left them; a step replaces one entry
+  /// of a copy, and a tick of the clock shares this list.
+  List<ServerCheck> _servers = const [];
 
   @override
   Stream<DiagnosticsProgress> get progress => Stream.multi((listener) {
@@ -103,33 +122,50 @@ final class _Run implements DiagnosticsRun {
 
   bool get _stopRequested => _stopSignal.isCompleted;
 
-  void _emit(List<ServerCheck> servers, {bool last = false}) {
-    final state = DiagnosticsProgress(
-      servers: List.unmodifiable(servers),
-      stopped: last && _stopRequested,
-    );
+  void _publish(DiagnosticsProgress state) {
     _latest = state;
     for (final listener in _listeners.toList()) {
       listener.add(state);
     }
   }
 
-  /// One server's ping. Stopping the run cancels the subscription, so the
-  /// probe does not keep going after the user has stopped.
-  Future<List<PingResult>> _ping(String link) async {
-    final results = <PingResult>[];
+  void _emit({bool last = false}) => _publish(
+    DiagnosticsProgress(
+      servers: _servers,
+      stopped: last && _stopRequested,
+      timeLeft: last ? null : _timeLeft.left(),
+    ),
+  );
+
+  /// Replaces the server at [index] with [check] and tells the listeners.
+  void _step(int index, ServerCheck check) {
+    final servers = List<ServerCheck>.of(_servers)..[index] = check;
+    _servers = UnmodifiableListView(servers);
+    _emit();
+  }
+
+  /// Pings [links] in one call, handing each result with its position in
+  /// [links] to [onResult] as it arrives. Stopping the run cancels the
+  /// subscription, so the probe does not keep going after the user has
+  /// stopped. A run the core refuses as a whole is a [PingRunFailed].
+  Future<void> _pingAll(
+    List<String> links,
+    void Function(PingResult result) onResult,
+  ) async {
     final done = Completer<void>();
     Object? failure;
     StackTrace? failureTrace;
     var closed = false;
     final subscription = vpn
         .measurePings(
-          [link],
+          links,
           engine: engineFor(preferences.engineMode),
           probeUrl: checkAddresses.first,
         )
         .listen(
-          results.add,
+          (result) {
+            if (!_stopRequested) onResult(result);
+          },
           onError: (Object error, StackTrace stack) {
             failure = error;
             failureTrace = stack;
@@ -157,7 +193,6 @@ final class _Run implements DiagnosticsRun {
       if (failure != null) {
         Error.throwWithStackTrace(failure!, failureTrace!);
       }
-      return results;
     } finally {
       // Cancel is started and not awaited. The probe is asked to stop when
       // cancel is called, and a cancel that never finishes must not keep the
@@ -196,36 +231,63 @@ final class _Run implements DiagnosticsRun {
   }
 
   Future<void> _execute() async {
-    final servers = <ServerCheck>[
-      for (final saved in provider.servers)
-        ServerWaiting(server: _describe(saved)),
-    ];
-    _emit(servers);
+    final saved = servers;
+    _servers = UnmodifiableListView([
+      for (final server in saved) ServerWaiting(server: _describe(server)),
+    ]);
+    _emit();
 
     final previousLevel = vpn.logLevel;
+    final tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_timeLeft.started && !_closed) _emit();
+    });
 
     try {
       await vpn.setLogLevel(LogLevelChoice.debug);
 
-      for (var index = 0; index < servers.length; index++) {
+      final pings = await _pingServers(saved);
+      var silent = 0;
+      for (final ping in pings) {
+        if (ping.milliseconds == null) silent++;
+      }
+      _timeLeft.start(silent: silent, living: saved.length - silent);
+      _emit();
+
+      for (var index = 0; index < saved.length; index++) {
         if (_stopRequested) break;
-        final saved = provider.servers[index];
-        final waiting = servers[index];
-        servers[index] = ServerChecking(server: waiting.server);
-        _emit(servers);
-        final outcome = await _checkServer(saved, waiting.server);
+        final ping = pings[index];
+        final waiting = _servers[index];
+        _step(
+          index,
+          ServerChecking(
+            server: waiting.server,
+            pingMilliseconds: ping.milliseconds,
+            pingFailure: ping.failure,
+          ),
+        );
+        final startedAt = _now();
+        final outcome = await _checkServer(
+          saved[index],
+          waiting.server,
+          pings[index],
+          _gatheredLogs[index]!,
+        );
         if (outcome == null) break;
-        servers[index] = outcome;
-        _emit(servers);
+        _timeLeft.finished(
+          living: ping.milliseconds != null,
+          took: _now().difference(startedAt),
+        );
+        _step(index, outcome);
       }
     } on Object {
       // Nothing escapes a run: what finished is kept, and the clean-up below
       // still runs.
     } finally {
+      tick.cancel();
       client.close();
       await _closeRelay();
       await _guarded(() => vpn.setLogLevel(previousLevel));
-      _emit(servers, last: true);
+      _emit(last: true);
       _closed = true;
       for (final listener in _listeners.toList()) {
         await listener.close();
@@ -233,6 +295,74 @@ final class _Run implements DiagnosticsRun {
       _listeners.clear();
       _finished.complete();
     }
+  }
+
+  /// The log lines of the pings, by the server whose host they name, kept for
+  /// the server's own log.
+  final _gatheredLogs = <int, List<SharedLogLine>>{};
+
+  /// Pings every server in one call. Each result stands in its server's state
+  /// as it comes. A server the run has no link for, or whose ping did not
+  /// answer, has a failure.
+  Future<List<_Ping>> _pingServers(List<SavedServer> saved) async {
+    final links = <String>[];
+    final serverOf = <int>[];
+    for (final (index, server) in saved.indexed) {
+      _gatheredLogs[index] = [];
+      if (parseLink(server.rawLink) case LinkParsed(:final server)) {
+        links.add(asPoolLink(server).rawLink);
+        serverOf.add(index);
+      }
+    }
+    final unreachable = _Ping.failed(DiagnosticFailureKind.unreachable);
+    final pings = List<_Ping>.filled(saved.length, unreachable);
+    void settle(int index, _Ping ping) {
+      pings[index] = ping;
+      _step(
+        index,
+        ServerWaiting(
+          server: _servers[index].server,
+          pingMilliseconds: ping.milliseconds,
+          pingFailure: ping.failure,
+        ),
+      );
+    }
+
+    final needles = [for (final server in saved) server.host.toLowerCase()];
+    final logSubscription = vpn.onLog.listen((line) {
+      final raw = '${line.component} ${line.message}'.toLowerCase();
+      for (final (index, needle) in needles.indexed) {
+        if (!raw.contains(needle)) continue;
+        final gathered = _gatheredLogs[index]!;
+        gathered.add(
+          vpn.recordRedactor.reportLog(line, keepHosts: {saved[index].host}),
+        );
+        if (gathered.length > diagnosticsLogLimit) gathered.removeAt(0);
+      }
+    });
+    try {
+      final answered = <int>{};
+      try {
+        await _pingAll(links, (result) {
+          if (result.index < 0 || result.index >= serverOf.length) return;
+          final index = serverOf[result.index];
+          answered.add(index);
+          settle(
+            index,
+            result.alive ? _Ping.answered(result.delayMs) : unreachable,
+          );
+        });
+      } on PingRunFailed {
+        for (final index in serverOf) {
+          if (!answered.contains(index)) {
+            settle(index, _Ping.failed(DiagnosticFailureKind.other));
+          }
+        }
+      }
+    } finally {
+      unawaited(logSubscription.cancel());
+    }
+    return pings;
   }
 
   Future<void> _guarded(Future<void> Function() step) async {
@@ -258,14 +388,18 @@ final class _Run implements DiagnosticsRun {
     countryCode: saved.countryCode,
   );
 
-  /// One server's outcome, or null when the user stopped the run first.
+  /// One server's outcome, or null when the user stopped the run first. [ping]
+  /// is what the run's pings said of it, [pingLog] the log lines they gave.
   Future<ServerCheck?> _checkServer(
     SavedServer saved,
     DiagnosticsServer described,
+    _Ping ping,
+    List<SharedLogLine> pingLog,
   ) async {
-    final log = <SharedLogLine>[];
+    final log = List.of(pingLog);
     StreamSubscription<Object?>? logSubscription;
-    int? pingMilliseconds;
+    final pingMilliseconds = ping.milliseconds;
+    final pingFailure = ping.failure;
     VpnEngine? engine;
 
     try {
@@ -274,25 +408,6 @@ final class _Run implements DiagnosticsRun {
         LinkFailed() => null,
       };
       if (link == null) return _notCarried(described);
-
-      DiagnosticFailure? pingFailure;
-      var measured = const <PingResult>[];
-      try {
-        measured = await _ping(link.rawLink);
-      } on PingRunFailed {
-        pingFailure = const DiagnosticFailure(
-          kind: DiagnosticFailureKind.other,
-          code: DiagnosticFailureCode.ping,
-        );
-      }
-      if (pingFailure == null && measured.isNotEmpty && measured.first.alive) {
-        pingMilliseconds = measured.first.delayMs;
-      } else {
-        pingFailure ??= const DiagnosticFailure(
-          kind: DiagnosticFailureKind.unreachable,
-          code: DiagnosticFailureCode.ping,
-        );
-      }
 
       final keepHosts = {
         saved.host,
@@ -354,12 +469,17 @@ final class _Run implements DiagnosticsRun {
           );
       }
 
+      final outcomes = await _unlessStopped(
+        Future.wait([
+          for (final address in checkAddresses)
+            client.get(address, through: relay),
+        ]),
+      );
       final checks = <CheckResult>[];
       int? connectMilliseconds;
       String? exitIpv4;
       String? exitIpv6;
-      for (final address in checkAddresses) {
-        final check = await _unlessStopped(client.get(address, through: relay));
+      for (final check in outcomes) {
         checks.add(check.result);
         connectMilliseconds ??= check.connectMilliseconds;
         final exit = check.exitAddress;
@@ -422,4 +542,16 @@ final class _Run implements DiagnosticsRun {
     failure: const DiagnosticFailure(kind: DiagnosticFailureKind.notCarried),
     log: const [],
   );
+}
+
+/// What the run's ping said of one server: its delay, or why it has none.
+final class _Ping {
+  const _Ping.answered(int this.milliseconds) : failure = null;
+
+  _Ping.failed(DiagnosticFailureKind kind)
+    : milliseconds = null,
+      failure = DiagnosticFailure(kind: kind, code: DiagnosticFailureCode.ping);
+
+  final int? milliseconds;
+  final DiagnosticFailure? failure;
 }

@@ -9,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/net/check_client.dart';
 import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/sources/link_parser.dart' show parseLink;
+import 'package:glitch/data/vpn/diagnostics_servers.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/data/vpn/diagnostics_run.dart';
 import 'package:glitch/data/vpn/server_relay.dart';
@@ -28,6 +31,10 @@ class _FakeCheckClient implements CheckClient {
   final relays = <String>[];
   final answers = <String, CheckOutcome>{};
   Completer<void>? holding;
+
+  /// How long a request to [address] stays unanswered, as a silent server's
+  /// does.
+  Duration Function(String address)? delay;
   bool closed = false;
 
   @override
@@ -38,6 +45,7 @@ class _FakeCheckClient implements CheckClient {
     requested.add(address);
     relays.add(through.address);
     await holding?.future;
+    if (delay?.call(address) case final wait?) await Future<void>.delayed(wait);
     return answers[address] ??
         CheckOutcome(
           result: CheckResult(address: address, status: 204, milliseconds: 5),
@@ -77,13 +85,19 @@ class _Harness {
 
   DiagnosticsProgress get latest => states.last;
 
-  void start() {
+  void start({DateTime Function()? now, ServerSelection? selection}) {
     run = startDiagnostics(
       vpn: vpn,
       client: client,
-      provider: provider,
+      servers: diagnosticsServersOf(
+        provider,
+        selectedServerId:
+            selection is SelectedServer ? selection.serverId : null,
+        parse: parseLink,
+      ),
       checkAddresses: addresses,
-      preferences: preferences(tlsFingerprint: 'chrome'),
+      preferences: preferences(tlsFingerprint: 'chrome', selection: selection),
+      now: now ?? DateTime.now,
     );
     run.progress.listen(states.add, onDone: () => streamClosed = true);
   }
@@ -117,9 +131,10 @@ void main() {
       () => startDiagnostics(
         vpn: FakeVpnService(),
         client: _FakeCheckClient(),
-        provider: ProviderWithServers(provider: manualProvider, servers: []),
+        servers: const [],
         checkAddresses: const [],
         preferences: preferences(),
+        now: DateTime.now,
       ),
       throwsArgumentError,
     );
@@ -152,10 +167,9 @@ void main() {
       expect(first.checks.map((c) => c.address), _addresses);
       expect(first.checks.every((c) => c.passed), isTrue);
       expect(harness.vpn.pingedLinks, [
-        [harness.linkOf(1)],
-        [harness.linkOf(2)],
+        [harness.linkOf(1), harness.linkOf(2)],
       ]);
-      expect(harness.vpn.pingedProbeUrls, [_addresses.first, _addresses.first]);
+      expect(harness.vpn.pingedProbeUrls, [_addresses.first]);
     });
   });
 
@@ -484,7 +498,7 @@ void main() {
       harness.vpn.logLevelsSet.clear();
       harness.start();
       _settle(async);
-      expect(harness.client.requested, hasLength(1));
+      expect(harness.client.requested, _addresses);
       expect(harness.vpn.openRelays, hasLength(1));
 
       var stopped = false;
@@ -550,9 +564,10 @@ void main() {
       final run = startDiagnostics(
         vpn: harness.vpn,
         client: _ThrowingOnce(harness.client),
-        provider: harness.provider,
+        servers: harness.provider.servers,
         checkAddresses: _addresses,
         preferences: preferences(),
+        now: DateTime.now,
       );
       final states = <DiagnosticsProgress>[];
       run.progress.listen(states.add);
@@ -561,6 +576,185 @@ void main() {
       expect(failed.failure.kind, DiagnosticFailureKind.other);
       expect(failed.failure.code, 'StateError');
       expect(states.last.servers[1], isA<ServerAnswered>());
+    });
+  });
+  group('the pings', () {
+    test('stand in each row before the servers are checked', () {
+      fakeAsync((async) {
+        final harness = _Harness();
+        harness.vpn.pingDelays = {harness.linkOf(1): 10, harness.linkOf(2): 20};
+        harness.client.holding = Completer<void>();
+        harness.start();
+        _settle(async);
+        expect(harness.latest.servers[0], isA<ServerChecking>());
+        expect(harness.latest.servers[0].pingMilliseconds, 10);
+        expect(harness.latest.servers[1], isA<ServerWaiting>());
+        expect(harness.latest.servers[1].pingMilliseconds, 20);
+        expect(harness.vpn.pingedLinks, hasLength(1));
+        expect(harness.vpn.relayLinks, [harness.linkOf(1)]);
+      });
+    });
+
+    test('a refused run fails every server\'s ping and the run goes on', () {
+      fakeAsync((async) {
+        final harness = _Harness();
+        harness.vpn.pingRunFailed = true;
+        harness.start();
+        _settle(async);
+        for (final check in harness.latest.servers) {
+          final answered = check as ServerAnswered;
+          expect(answered.pingFailure?.kind, DiagnosticFailureKind.other);
+          expect(answered.pingFailure?.code, DiagnosticFailureCode.ping);
+        }
+      });
+    });
+  });
+
+  group('the time', () {
+    DateTime Function() clockOf(FakeAsync async) =>
+        () => DateTime.utc(2026).add(async.elapsed);
+
+    test("a server's addresses go out together", () {
+      fakeAsync((async) {
+        final harness = _Harness(servers: 1);
+        harness.vpn.pingDelays = {harness.linkOf(1): 10};
+        harness.client.delay =
+            (address) =>
+                address == _addresses.first
+                    ? const Duration(milliseconds: 100)
+                    : const Duration(milliseconds: 900);
+        harness.start(now: clockOf(async));
+        async.elapse(const Duration(milliseconds: 899));
+        expect(harness.client.requested, _addresses);
+        expect(harness.latest.servers.single, isA<ServerChecking>());
+        async.elapse(const Duration(milliseconds: 2));
+        final answered = harness.latest.servers.single as ServerAnswered;
+        expect(answered.checks.map((check) => check.address), _addresses);
+      });
+    });
+
+    test('ten silent servers end within 160 seconds', () {
+      fakeAsync((async) {
+        final harness = _Harness(servers: 10);
+        harness.vpn.pingDelays = {};
+        harness.client.delay = (_) => CheckClient.defaultTimeout;
+        harness.start(now: clockOf(async));
+        async.elapse(const Duration(seconds: 160));
+        expect(harness.streamClosed, isTrue);
+        expect(
+          harness.latest.servers.every((check) => check.hasOutcome),
+          isTrue,
+        );
+      });
+    });
+
+    test('is nothing before the pings and the sum of the kinds after', () {
+      fakeAsync((async) {
+        final harness = _Harness(servers: 4);
+        harness.vpn.pingDelays = {harness.linkOf(1): 5, harness.linkOf(2): 5};
+        harness.vpn.pingGate = Completer<void>();
+        harness.client.holding = Completer<void>();
+        harness.start(now: clockOf(async));
+        async.elapse(const Duration(seconds: 2));
+        expect(harness.latest.timeLeft, isNull);
+
+        harness.vpn.pingGate!.complete();
+        async.elapse(const Duration(milliseconds: 1));
+        expect(harness.latest.timeLeft, const Duration(seconds: 22));
+      });
+    });
+
+    test('only goes down, to the end', () {
+      fakeAsync((async) {
+        final harness = _Harness(servers: 6);
+        harness.vpn.pingDelays = {
+          for (final id in [1, 2, 3]) harness.linkOf(id): 5,
+        };
+        harness.client.delay =
+            (_) => const Duration(seconds: 1) * (async.elapsed.inSeconds % 7);
+        harness.start(now: clockOf(async));
+        async.elapse(const Duration(seconds: 160));
+
+        final lefts = [
+          for (final state in harness.states)
+            if (state.timeLeft case final left?) left,
+        ];
+        expect(lefts, isNotEmpty);
+        for (var i = 1; i < lefts.length; i++) {
+          expect(lefts[i], lessThanOrEqualTo(lefts[i - 1]));
+        }
+        expect(lefts.last, greaterThanOrEqualTo(const Duration(seconds: 1)));
+        expect(harness.latest.timeLeft, isNull);
+        expect(harness.streamClosed, isTrue);
+      });
+    });
+  });
+
+  group('a provider with thousands of servers', () {
+    test('has the selected server and the best forty-nine checked', () {
+      fakeAsync((async) {
+        final harness = _Harness(servers: 4200);
+        harness.start(selection: const SelectedServer(3000));
+        async.elapse(const Duration(seconds: 1));
+        final ids = [
+          for (final check in harness.latest.servers) check.server.id,
+        ];
+        expect(ids, [3000, for (var id = 1; id <= 49; id++) id]);
+        expect(harness.vpn.pingedLinks.single, hasLength(50));
+        expect(harness.vpn.relayLinks, hasLength(50));
+        expect(harness.latest.stopped, isFalse);
+      });
+    });
+
+    test('has no server twice when the selected one is among the fifty', () {
+      fakeAsync((async) {
+        final harness = _Harness(servers: 4200);
+        harness.start(selection: const SelectedServer(7));
+        async.elapse(const Duration(seconds: 1));
+        final ids = [
+          for (final check in harness.latest.servers) check.server.id,
+        ];
+        expect(ids, hasLength(50));
+        expect(ids.toSet(), hasLength(50));
+        expect(ids.first, 7);
+      });
+    });
+  });
+
+  group('stopping', () {
+    test('as soon as a server is answered leaves the rest unchecked', () {
+      fakeAsync((async) {
+        final harness = _Harness(servers: 3)..start();
+        var stops = 0;
+        harness.run.progress.listen((state) {
+          if (stops == 0 && state.servers[0] is ServerAnswered) {
+            stops++;
+            harness.run.stop();
+          }
+        });
+        _settle(async);
+        expect(harness.latest.stopped, isTrue);
+        expect(harness.latest.servers[0], isA<ServerAnswered>());
+        expect(harness.latest.servers[1].hasOutcome, isFalse);
+        expect(harness.latest.servers[2], isA<ServerWaiting>());
+        expect(harness.vpn.relayLinks.length, lessThan(3));
+        expect(harness.streamClosed, isTrue);
+      });
+    });
+
+    test('during the pings checks nothing', () {
+      fakeAsync((async) {
+        final harness = _Harness(servers: 3);
+        harness.vpn.pingGate = Completer<void>();
+        harness.start();
+        _settle(async);
+        harness.run.stop();
+        _settle(async);
+        expect(harness.latest.stopped, isTrue);
+        expect(harness.latest.timeLeft, isNull);
+        expect(harness.latest.servers.every((s) => s is ServerWaiting), isTrue);
+        expect(harness.vpn.relayLinks, isEmpty);
+      });
     });
   });
 }

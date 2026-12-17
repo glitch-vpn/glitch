@@ -5,7 +5,7 @@
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../net/check_client.dart';
-import '../repositories/config_repository.dart' show ProviderWithServers;
+import '../db/app_database.dart' show SavedServer;
 import '../repositories/settings_repository.dart';
 import 'record_redaction.dart';
 import 'vpn_service.dart';
@@ -89,9 +89,19 @@ final class CheckResult {
 }
 
 sealed class ServerCheck {
-  const ServerCheck({required this.server});
+  const ServerCheck({
+    required this.server,
+    this.pingMilliseconds,
+    this.pingFailure,
+  });
 
   final DiagnosticsServer server;
+
+  /// The ping's answer, which stands in the server's state from the moment the
+  /// run's pings bring it, before the server is checked. A server whose ping
+  /// did not answer has [pingFailure] instead; neither is set before then.
+  final int? pingMilliseconds;
+  final DiagnosticFailure? pingFailure;
 
   /// Whether the server has been answered or has failed, as opposed to waiting
   /// or being checked.
@@ -102,11 +112,19 @@ sealed class ServerCheck {
 }
 
 final class ServerWaiting extends ServerCheck {
-  const ServerWaiting({required super.server});
+  const ServerWaiting({
+    required super.server,
+    super.pingMilliseconds,
+    super.pingFailure,
+  });
 }
 
 final class ServerChecking extends ServerCheck {
-  const ServerChecking({required super.server});
+  const ServerChecking({
+    required super.server,
+    super.pingMilliseconds,
+    super.pingFailure,
+  });
 }
 
 /// The relay opened. [checks] holds what each check address gave, passed or
@@ -114,8 +132,8 @@ final class ServerChecking extends ServerCheck {
 final class ServerAnswered extends ServerCheck {
   const ServerAnswered({
     required super.server,
-    this.pingMilliseconds,
-    this.pingFailure,
+    super.pingMilliseconds,
+    super.pingFailure,
     required this.engine,
     required this.connectMilliseconds,
     required this.checks,
@@ -123,9 +141,6 @@ final class ServerAnswered extends ServerCheck {
     this.exitIpv6,
     required this.log,
   });
-
-  final int? pingMilliseconds;
-  final DiagnosticFailure? pingFailure;
 
   /// The engine the relay ran on.
   final VpnEngine engine;
@@ -143,13 +158,12 @@ final class ServerAnswered extends ServerCheck {
 final class ServerFailed extends ServerCheck {
   const ServerFailed({
     required super.server,
-    this.pingMilliseconds,
+    super.pingMilliseconds,
     required this.failure,
     this.engine,
     required this.log,
   });
 
-  final int? pingMilliseconds;
   final DiagnosticFailure failure;
 
   /// Null when no engine carries the server.
@@ -157,13 +171,28 @@ final class ServerFailed extends ServerCheck {
   final List<SharedLogLine> log;
 }
 
-/// The run so far, in the provider's order. [stopped] is set when the user
-/// ended it before the last server.
+/// The run so far, in the order of the servers it checks. [stopped] is set when
+/// the user ended it before the last server. [timeLeft] is the run's own
+/// estimate of what remains: null before the pings have told how long the
+/// servers will take, and once the run has ended.
 final class DiagnosticsProgress {
-  const DiagnosticsProgress({required this.servers, this.stopped = false});
+  const DiagnosticsProgress({
+    required this.servers,
+    this.stopped = false,
+    this.timeLeft,
+  });
 
   final List<ServerCheck> servers;
   final bool stopped;
+  final Duration? timeLeft;
+
+  /// The same servers with another [timeLeft]: a tick of the clock shares the
+  /// list.
+  DiagnosticsProgress withTimeLeft(Duration? timeLeft) => DiagnosticsProgress(
+    servers: servers,
+    stopped: stopped,
+    timeLeft: timeLeft,
+  );
 
   /// Servers with an outcome.
   int get finished => servers.where((check) => check.hasOutcome).length;
@@ -180,13 +209,14 @@ abstract interface class DiagnosticsRun {
   Future<void> stop();
 }
 
-/// Starts a run over [provider]'s servers. [checkAddresses] are the user's list;
+/// Starts a run over [servers]. [checkAddresses] are the user's list;
 /// nothing else is ever requested.
 typedef DiagnosticsStarter =
     DiagnosticsRun Function({
       required VpnService vpn,
       required CheckClient client,
-      required ProviderWithServers provider,
+      required List<SavedServer> servers,
       required List<String> checkAddresses,
       required AppPreferences preferences,
+      required DateTime Function() now,
     });

@@ -31,8 +31,7 @@ Future<FakeSendingListener> _openTv28(WidgetTester tester) async {
   final sender = FakeSendingListener();
   await pumpTvDiagnostics(
     tester,
-    fakeRun:
-        (provider) => sampleRun(count: provider.servers.length, checked: 3),
+    fakeRun: (servers) => sampleRun(count: servers.length, checked: 3),
     extraOverrides: [
       sendingListenerOpenerProvider.overrideWithValue(sender.opener),
     ],

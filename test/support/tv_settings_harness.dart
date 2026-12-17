@@ -17,8 +17,6 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/repositories/config_repository.dart'
-    show ProviderWithServers;
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
@@ -199,7 +197,7 @@ Future<void> openTvNoticeSettings(WidgetTester tester) async {
 Future<void> pumpTvDiagnostics(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
-  DiagnosticsProgress Function(ProviderWithServers provider)? fakeRun,
+  DiagnosticsProgress Function(List<SavedServer> servers)? fakeRun,
   void Function(FakeDiagnosticsRun run)? onStarted,
   List<Override> extraOverrides = const [],
 }) async {
@@ -211,7 +209,7 @@ Future<void> pumpTvDiagnostics(
       fakeDiagnosticsStarter(
         initial:
             fakeRun ??
-            (provider) => sampleRun(count: provider.servers.length, checked: 0),
+            (servers) => sampleRun(count: servers.length, checked: 0),
         onStarted: onStarted,
       ),
       ...extraOverrides,

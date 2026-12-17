@@ -6,25 +6,25 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch/data/net/check_client.dart';
-import 'package:glitch/data/repositories/config_repository.dart'
-    show ProviderWithServers;
+import 'package:glitch/data/db/app_database.dart' show SavedServer;
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/features/diagnostics/application/diagnostics_starter.dart'
     show diagnosticsStarterProvider;
 
 /// Starts each run as a [FakeDiagnosticsRun] holding [initial]'s state for the
-/// provider it was started over, and hands it to [onStarted].
+/// servers it was started over, and hands it to [onStarted].
 Override fakeDiagnosticsStarter({
-  required DiagnosticsProgress Function(ProviderWithServers provider) initial,
+  required DiagnosticsProgress Function(List<SavedServer> servers) initial,
   void Function(FakeDiagnosticsRun run)? onStarted,
 }) => diagnosticsStarterProvider.overrideWithValue(({
   required vpn,
   required client,
-  required provider,
+  required servers,
   required checkAddresses,
   required preferences,
+  required now,
 }) {
-  final run = FakeDiagnosticsRun(client)..emit(initial(provider));
+  final run = FakeDiagnosticsRun(client)..emit(initial(servers));
   onStarted?.call(run);
   return run;
 });

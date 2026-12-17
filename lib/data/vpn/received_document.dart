@@ -56,6 +56,9 @@ final class ReceivedConnections extends ReceivedDocument {
 /// received report cannot make the panel hold and list servers without bound.
 const maximumReportServers = 1000;
 
+/// The most servers a received report may say its provider has.
+const maximumProviderServers = 1000000;
+
 // A failure's own code (an error name) and an exit address are short.
 const _maximumCode = 64;
 
@@ -162,7 +165,14 @@ ReceivedDocument? _readReport(String text) {
       stopped is! bool) {
     return null;
   }
-  final context = _readContext(createdAt, decoded);
+  final context = _readContext(
+    createdAt,
+    decoded,
+    providerServerCount: _readProviderServerCount(
+      decoded['serversTotal'],
+      listed: servers.length,
+    ),
+  );
   if (context == null) return null;
 
   final checks = <ServerCheck>[];
@@ -177,11 +187,22 @@ ReceivedDocument? _readReport(String text) {
   return ReceivedReport(report: DiagnosticsReport.of(run, context), run: run);
 }
 
+/// How many servers the provider has, as the report says: never fewer than the
+/// servers it lists, and no more than [maximumProviderServers].
+int _readProviderServerCount(Object? value, {required int listed}) {
+  if (value is! int) return listed;
+  return value.clamp(listed, maximumProviderServers);
+}
+
 /// What a report says it was run on: each one a word, an engine mode, a routing
 /// mode, the engines' versions or the user's check addresses. Null for one
 /// that is missing or is none of these; only the core's version may be absent,
 /// as the writer leaves it out for a core that does not report one.
-ReportContext? _readContext(DateTime createdAt, Map<String, Object?> decoded) {
+ReportContext? _readContext(
+  DateTime createdAt,
+  Map<String, Object?> decoded, {
+  required int providerServerCount,
+}) {
   final appVersion = _word(decoded['app']);
   final os = _word(decoded['os']);
   final providerName = _word(decoded['provider']);
@@ -213,6 +234,7 @@ ReportContext? _readContext(DateTime createdAt, Map<String, Object?> decoded) {
     engineMode: engineMode,
     routingMode: routingMode,
     providerName: providerName,
+    providerServerCount: providerServerCount,
     checkAddresses: checkAddresses,
   );
 }

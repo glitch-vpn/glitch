@@ -127,6 +127,27 @@ void main() {
       expect(_readReport(_reportJson()..remove('core')), isNotNull);
     });
 
+    test('says the provider has at least the servers it lists', () {
+      for (final total in [0, null, 'many']) {
+        final json = _reportJson()..['serversTotal'] = total;
+
+        final written =
+            jsonDecode(_bytesOf(_readReport(json))) as Map<String, Object?>;
+
+        expect(written['serversTotal'], 2, reason: '$total');
+      }
+    });
+
+    test('keeps the provider\'s whole count beside the servers it lists', () {
+      final json = _reportJson()..['serversTotal'] = 4200;
+
+      final written =
+          jsonDecode(_bytesOf(_readReport(json))) as Map<String, Object?>;
+
+      expect(written['serversTotal'], 4200);
+      expect(written['serversChecked'], 2);
+    });
+
     test('is refused when the format is another', () {
       final json = _reportJson()..['format'] = 'something-else';
 
@@ -181,20 +202,23 @@ void main() {
       });
 
       test('with the log lines of a server as written', () {
-        final json = _withServer({
-          'status': 'failed',
-          'connect': {
-            'failure': {'kind': 'timedOut'},
-          },
-          'log': [
-            {
-              'at': '2026-11-13T09:30:05.000Z',
-              'level': 'info',
-              'component': 'core',
-              'message': 'started',
-            },
-          ],
-        })..['serversTotal'] = 3;
+        final json =
+            _withServer({
+                'status': 'failed',
+                'connect': {
+                  'failure': {'kind': 'timedOut'},
+                },
+                'log': [
+                  {
+                    'at': '2026-11-13T09:30:05.000Z',
+                    'level': 'info',
+                    'component': 'core',
+                    'message': 'started',
+                  },
+                ],
+              })
+              ..['serversTotal'] = 3
+              ..['serversChecked'] = 3;
 
         expect(jsonDecode(_bytesOf(_readReport(json))), json);
       });
