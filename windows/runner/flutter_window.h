@@ -12,6 +12,7 @@
 #include <mutex>
 #include <string>
 
+#include "system_proxy.h"
 #include "win32_window.h"
 #include "windows_tray.h"
 
@@ -60,6 +61,23 @@ class FlutterWindow : public Win32Window {
   // lib/data/vpn/windows_service_presence.dart.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       service_channel_;
+
+  // `point` and `restore` of Windows' proxy setting:
+  // `io.github.glitchvpn/system_proxy`, named also in
+  // lib/data/vpn/system_proxy.dart.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      system_proxy_channel_;
+  // What the system proxy's thread left for the window's, by the id of the call.
+  struct ProxyOutcomes {
+    std::mutex mutex;
+    std::map<uint64_t, ProxyResult> done;
+  };
+  std::shared_ptr<ProxyOutcomes> proxy_outcomes_ = std::make_shared<ProxyOutcomes>();
+  // The calls not answered yet. Only the window's thread touches it.
+  std::map<uint64_t,
+           std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>>
+      pending_proxy_calls_;
+  uint64_t next_proxy_call_id_ = 0;
 
   // What the workers that start the service left for the window's thread, by
   // the id of the `ensureRunning` call that asked.

@@ -9,6 +9,7 @@
 #include <winsvc.h>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "system_proxy_windows.h"
 #include "utils.h"
 
 namespace {
@@ -87,6 +88,34 @@ bool EnsureVpnServiceRunning() {
   ::CloseServiceHandle(scm);
   return running;
 }
+
+// The names are lib/data/vpn/system_proxy.dart's.
+flutter::EncodableValue EncodedProxyResult(const ProxyResult& result) {
+  const auto name = [&result] {
+    switch (result.outcome) {
+      case ProxyOutcome::kDone:
+        return "done";
+      case ProxyOutcome::kNotOurs:
+        return "notOurs";
+      case ProxyOutcome::kPolicyForbids:
+        return "policyForbids";
+      case ProxyOutcome::kAnotherAccount:
+        return "anotherAccount";
+      case ProxyOutcome::kFailed:
+        break;
+    }
+    return "failed";
+  }();
+  return flutter::EncodableValue(flutter::EncodableMap{
+      {flutter::EncodableValue("outcome"), flutter::EncodableValue(name)},
+      {flutter::EncodableValue("code"),
+       flutter::EncodableValue(static_cast<int64_t>(result.error))},
+  });
+}
+
+// For the end of the Windows session, the system proxy and Dart together.
+// Windows may end a process that takes longer than five seconds.
+constexpr ULONGLONG kEndSessionMilliseconds = 4000;
 
 // Whether Settings > Accessibility > Visual effects > Animation effects is off.
 // Flutter's own `disableAnimations` does not follow it on Windows.
@@ -187,6 +216,42 @@ bool FlutterWindow::OnCreate() {
           result->NotImplemented();
         }
       });
+  system_proxy_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(),
+          "io.github.glitchvpn/system_proxy",
+          &flutter::StandardMethodCodec::GetInstance());
+  system_proxy_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        const bool points = call.method_name() == "point";
+        if (!points && call.method_name() != "restore") {
+          result->NotImplemented();
+          return;
+        }
+        const auto* port =
+            call.arguments() ? std::get_if<int32_t>(call.arguments()) : nullptr;
+        if (points && (!port || *port < 1 || *port > kLargestPort)) {
+          result->Error("INVALID_PORT");
+          return;
+        }
+        const uint64_t id = next_proxy_call_id_++;
+        pending_proxy_calls_.emplace(id, std::move(result));
+        const auto answer = [outcomes = proxy_outcomes_, window = GetHandle(),
+                             id](const ProxyResult& outcome) {
+          {
+            std::lock_guard<std::mutex> lock(outcomes->mutex);
+            outcomes->done.emplace(id, outcome);
+          }
+          ::PostMessageW(window, kGlitchVpnSystemProxyAnsweredMessage, 0, 0);
+        };
+        if (points) {
+          PointSystemProxy(*port, answer);
+        } else {
+          RestoreSystemProxy(answer);
+        }
+      });
   // An unelevated second instance can only restore this window and send a
   // link. Neither message takes a tray action.
   ::ChangeWindowMessageFilterEx(GetHandle(), WM_COPYDATA, MSGFLT_ALLOW,
@@ -209,7 +274,9 @@ void FlutterWindow::OnDestroy() {
   // An unanswered result answers through the engine when it is destroyed, so
   // it goes before the engine does.
   pending_service_starts_.clear();
+  pending_proxy_calls_.clear();
   tray_.reset();
+  system_proxy_channel_ = nullptr;
   service_channel_ = nullptr;
   device_channel_ = nullptr;
   link_channel_ = nullptr;
@@ -228,10 +295,14 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_QUERYENDSESSION:
       return TRUE;
     case WM_ENDSESSION:
-      if (wparam && !ending_session_ && tray_) {
+      if (wparam && !ending_session_) {
         ending_session_ = true;
+        const ULONGLONG deadline = ::GetTickCount64() + kEndSessionMilliseconds;
+        // Both at once: neither waits for the other's share of the deadline.
+        const auto restored = EndSystemProxySession();
         ::EndMenu();
-        tray_->PrepareForEndSession();
+        if (tray_) tray_->PrepareForEndSession(deadline);
+        HoldUntil(restored, deadline);
         ending_session_ = false;
       }
       return 0;
@@ -280,6 +351,20 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         if (pending == pending_service_starts_.end()) continue;
         pending->second->Success(flutter::EncodableValue(running));
         pending_service_starts_.erase(pending);
+      }
+      return 0;
+    }
+    case kGlitchVpnSystemProxyAnsweredMessage: {
+      std::map<uint64_t, ProxyResult> done;
+      {
+        std::lock_guard<std::mutex> lock(proxy_outcomes_->mutex);
+        done.swap(proxy_outcomes_->done);
+      }
+      for (const auto& [id, outcome] : done) {
+        const auto pending = pending_proxy_calls_.find(id);
+        if (pending == pending_proxy_calls_.end()) continue;
+        pending->second->Success(EncodedProxyResult(outcome));
+        pending_proxy_calls_.erase(pending);
       }
       return 0;
     }

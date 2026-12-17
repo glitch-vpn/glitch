@@ -53,7 +53,6 @@ constexpr wchar_t kTraySettingsSection[] = L"Tray";
 
 // The VPN stop in VpnService.stopForQuit can use up to three seconds. Leave
 // time for the rest of Flutter's exit lifecycle before Windows ends the session.
-constexpr DWORD kEndSessionMilliseconds = 4000;
 
 // Each pair is for the Windows taskbar's dark and light modes.
 constexpr std::array<std::array<int, 2>, 4> kTrayResources = {{
@@ -397,8 +396,7 @@ bool WindowsTray::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
   return true;
 }
 
-void WindowsTray::PrepareForEndSession() {
-  const auto deadline = GetTickCount64() + kEndSessionMilliseconds;
+void WindowsTray::PrepareForEndSession(ULONGLONG deadline) {
   const std::weak_ptr<bool> lifetime = lifetime_;
   const auto completed = std::make_shared<bool>(false);
   const auto finish = [completed](const auto&...) { *completed = true; };
