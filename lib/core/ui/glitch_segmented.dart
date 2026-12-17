@@ -164,6 +164,15 @@ class GlitchSegmented<T> extends SegmentedSwitch {
     ];
   }
 
+  /// The width of its one row on a line with no end: every segment at least
+  /// [itemWidth] wide, which [rowWidth] leaves out.
+  double widthOnOpenLine(BuildContext context) {
+    final least = itemWidth * context.tokens.metrics.scale;
+    return naturalWidths(
+      context,
+    ).fold(0.0, (sum, width) => sum + math.max(width, least));
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;

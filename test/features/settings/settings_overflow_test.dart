@@ -106,6 +106,42 @@ void main() {
       expect(collector.overflows, isEmpty);
     });
 
+    for (final advanced in [false, true]) {
+      testWidgets('every settings page fits at the simple window with '
+          '${advanced ? 'advanced' : 'standard'} routing in ${locale.name}', (
+        tester,
+      ) async {
+        await collector.collecting(() async {
+          await pumpScreen(
+            tester,
+            const SettingsScreen(),
+            mode: ShellMode.desktopSimple,
+            locale: locale,
+            size: ShellMode.desktopSimple.frame,
+            overrides:
+                advanced
+                    ? [
+                      ...advancedRoutingOverrides(
+                        repository: recordingRuleRepository(),
+                      ),
+                      ...settingsStoreOverrides(db),
+                    ]
+                    : [
+                      ...settingsOverrides(db, advanced: false),
+                      ...standardRoutingOverrides(),
+                    ],
+            settle: false,
+            tickersEnabled: true,
+          );
+          await pumpFrames(tester, frames: 12);
+          await walkTabs(tester);
+          await pumpFrames(tester, frames: 12);
+        });
+
+        expect(collector.overflows, isEmpty);
+      });
+    }
+
     testWidgets('the simple desktop body fits whole under an open drawer in '
         '${locale.name}', (tester) async {
       final frame = ShellMode.desktopSimple.frame;
