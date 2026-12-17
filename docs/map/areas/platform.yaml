@@ -3,7 +3,7 @@
 domain: platform
 areas:
   - id: platform/android
-    what: The Android module — the manifest, MainActivity, resources, backup rules and Gradle — and the script that renders its television banners
+    what: The Android module — the manifest, MainActivity, the quick settings tile and shortcut, resources, backup rules and Gradle — and the scripts that render its television banners and quick-action icons
     paths:
       - android/**
       - packages/hand_disconnect/**
@@ -14,6 +14,8 @@ areas:
       - lib/app/background_refresh_host.dart
       - lib/app/background_refresh_host.g.dart
       - lib/app/launcher_disguise.dart
+      - lib/app/quick_actions.dart
+      - lib/app/quick_actions.g.dart
       - lib/app/reduce_motion.dart
       - lib/app/reduce_motion.g.dart
       - lib/app/slang_notice_push_texts.dart
@@ -25,6 +27,7 @@ areas:
       - test/app/background_refresh_test.dart
       - test/app/background_refresh_host_test.dart
       - test/app/launcher_disguise_test.dart
+      - test/app/quick_actions_test.dart
       - test/app/reduce_motion_test.dart
       - test/app/slang_notice_push_texts_test.dart
       - test/app/television_test.dart
@@ -33,7 +36,8 @@ areas:
       - test/support/host_says.dart
     tests:
       - flutter build apk --debug
-      - flutter test test/app/background_refresh_test.dart test/app/background_refresh_host_test.dart test/app/launcher_disguise_test.dart test/app/reduce_motion_test.dart test/app/slang_notice_push_texts_test.dart test/app/television_test.dart test/data/net/background_update_routes_test.dart test/data/notices
+      - gradlew :app:testGithubDebugUnitTest  # in android/, then gradlew --stop
+      - flutter test test/app/background_refresh_test.dart test/app/background_refresh_host_test.dart test/app/launcher_disguise_test.dart test/app/quick_actions_test.dart test/app/reduce_motion_test.dart test/app/slang_notice_push_texts_test.dart test/app/television_test.dart test/data/net/background_update_routes_test.dart test/data/notices
     checks: [AF-02]
     checklists: [UC-02]
     risk: high

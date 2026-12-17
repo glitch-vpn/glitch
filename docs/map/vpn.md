@@ -161,6 +161,9 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   Connect on launch included. Connect on launch being on while a session is on record is still that
   one connect. No saved server, a tunnel already up, or a core that did not start declines it, as
   for the elevated launch.
+  The quick settings tile and the launcher's shortcut connect through a system start of their own (`quickAction`),
+  never declined by Connect on launch or a disconnect by hand (`docs/map/platform.md`, *The quick settings tile*);
+  their record reads «tile or shortcut».
   Returning with no engine running declines the start (`lib/app/system_start.dart`).
   Every system start writes one record of why it connected or declined. A UI launch writes one
   when Connect on launch is on. The elevated process and the launch the installer brings back

@@ -69,6 +69,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         LauncherDisguise(this).register(flutterEngine)
+        QuickActions.register(this, flutterEngine.dartExecutor.binaryMessenger)
         notices.register(flutterEngine.dartExecutor.binaryMessenger, intent)
         BackgroundRefresh.register(this, flutterEngine.dartExecutor.binaryMessenger)
         BackgroundRefresh.attachedEngine = flutterEngine
@@ -571,6 +572,7 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
         linkOf(intent)?.let { channel?.invokeMethod("link", it) }
         notices.opened(intent)
+        QuickActions.launched()
     }
 
     private fun linkOf(intent: Intent?): String? =

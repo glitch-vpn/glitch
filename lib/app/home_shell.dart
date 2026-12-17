@@ -28,6 +28,7 @@ import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
 import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/add_config_panel.dart';
+import '../features/home/presentation/connect_press.dart';
 import '../features/home/presentation/home_play_button.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/permission_flow.dart';
@@ -55,6 +56,7 @@ import 'launcher_disguise.dart';
 import 'move_offer_listener.dart';
 import 'play_home.dart';
 import 'qr_scanner_panel.dart';
+import 'quick_actions.dart';
 import 'receive_from_tv/receive_from_tv_panel.dart';
 import 'shell/glitch_shell.dart';
 import 'shell/hotspot_destination.dart';
@@ -88,6 +90,12 @@ class HomeShell extends ConsumerWidget {
     ref.listen(vpnInitializationProvider, (_, next) {
       final result = next.value;
       if (result != null) connectFailureReporter(context)(result);
+    });
+
+    // A tile or shortcut press that needs Android's consent opened the app to
+    // connect: the disclosure and Android's question are Home's own.
+    ref.listen(quickConnectRequestsProvider, (_, next) {
+      if (next.hasValue) unawaited(connectAsAskedByQuickAction(context, ref));
     });
 
     // The notifications' rationale stands at the first Connected, once the

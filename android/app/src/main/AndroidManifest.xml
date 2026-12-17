@@ -61,6 +61,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="glitch" />
             </intent-filter>
+            <!-- A long press on the quick settings tile opens the app on Home. -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
         </activity>
 
         <!-- The app reads glitch:// links itself (OsLinkListener). The engine would also push a link
@@ -138,6 +142,44 @@
         </activity-alias>
 
         <!-- VPN service is provided by glitch_vpn_core plugin -->
+
+        <!-- A television and a disguised launcher switch the tile's component off in code
+             (QuickActions.refresh). Its icon is what Android's tile editor shows before the
+             tile is added. It is an active tile: Android binds it for a press and when the app asks, and
+             requestListeningState is ignored for any other. -->
+        <service
+            android:name=".QuickTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_tile_filled"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- What the launcher's shortcut starts; the launcher reaches it, no other app. -->
+        <activity
+            android:name=".QuickActionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <receiver
+            android:name=".QuickActionsReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- The plugin's phase change, to this package alone. -->
+                <action android:name="com.glitch_vpn.core.SESSION_PHASE" />
+            </intent-filter>
+        </receiver>
 
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

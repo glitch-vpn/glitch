@@ -152,6 +152,65 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   the edges are the shapes' own and no seam shows) and its five `mipmap-*/ic_launcher.png` and the picture
   Settings shows among the disguises are drawn from the same outline: `python -I tool/android/launcher_icon.py` writes
   them all. The weather and camera foregrounds are PNGs.
+- **The quick settings tile and the launcher's shortcut are `QuickTileService` and `QuickActionActivity`, decided in
+  `QuickActionsPolicy.kt` (plain Kotlin, `android/app/src/test`) and glued in `QuickActions.kt`.** Both connect and
+  disconnect with no interface. A connect starts the plugin's `GlitchVpnService` with `ACTION_QUICK_START`, a
+  system start of its own, so the plugin runs the stored selection in a headless engine (`docs/map/vpn.md`) and
+  neither *Connect on launch* nor a disconnect by hand declines it, since the press is the user's. A disconnect sends
+  the notification's `ACTION_DISCONNECT`, which also cancels a start the plugin is still preparing: a second press while
+  connecting cancels, from the tile and the shortcut alike. The tunnel's state is the plugin's own
+  `GlitchVpnService.phase`, read from any thread; a lost link (`LinkLost`) draws as Connecting does and a press then
+  disconnects. The plugin announces each change, and the stop of the service whatever ended it (the tile, the shortcut,
+  the notification, the app, another VPN's takeover), with the explicit broadcast `com.glitch_vpn.core.SESSION_PHASE`,
+  which `QuickActionsReceiver` (declared in the manifest, so it runs with no interface alive) answers by drawing the
+  shortcut and the tile again; a restart of the device and an update do the same. The tile is an *active* tile
+  (`ACTIVE_TILE` in the manifest): Android binds it for a press and when `TileService.requestListeningState` asks, which
+  it ignores for any other tile, so it is drawn right with the shade closed. It holds a reference to itself only while
+  Android listens (`QuickTileService.refresh` draws a listening one at once, since Android does not say `onStartListening`
+  twice). After a force stop nothing of ours runs and the shade and the launcher keep the last drawing: a press on a tile
+  or a shortcut that says other than the state only draws it again (`QuickActionsPolicy.stale`, `requested`), and touches
+  no VPN. Android starts the process for that press and says `onStartListening` first, where the tile is drawn right, so
+  a press within a second of a new process's first drawing is judged by the one it corrected (`pressedOldDrawing`).
+  **A press asks for the consent only once it is a connect.** `VpnService.prepare` takes the VPN over from another app
+  when the consent is on record, so `QuickActionsPolicy.press` and `requested` return what the press wants and
+  `PressRunner` calls `prepare` for `Press.Connect` alone; no other code in the tile or the shortcut calls it. Without the
+  consent the press opens the app with `startActivityAndCollapse` and a `PendingIntent` from Android 14 (the shortcut
+  with `startActivity`), on a plain launch intent. `MainActivity` is exported, so nothing outside may ask it to
+  connect: the request is a time in the process (`QuickActions.connectRequestedAt`, the monotonic clock), which
+  `MainActivity` takes once, as it starts or gets a new intent, if it is not older than 30 s
+  (`connectRequestStands`). It hands it to Dart over the channel (`takeLaunchConnect` at start, `connect` on a new
+  intent), so an intent Android relaunches from Recents carries none. `HomeShell` runs Home's Connect
+  (`connectSelection`: the disclosure, then Android's question) unless a session is live or no server is chosen, after
+  the stored selection has been read (`selectionRestored`), since a cold start asks before it is.
+  What only the interface knows is sent over `io.github.glitchvpn/quick_actions` `publish`
+  (`lib/app/quick_actions.dart`, started in `GlitchApp`): whether a server is chosen, its name (Auto for a pool) and the
+  words in the app's language (`home.status.*`, `notification.*`, `tray.*`), kept in preferences for a start with no
+  interface. A tap with no server does nothing (the tile is unavailable). The direction is decided in `onClick`, on what the person
+  saw, and a locked phone runs it in `unlockAndRun` through `requested`, so a disconnect with nothing to end does nothing
+  and a connect over a live session does nothing. Before the interface has published anything a live phase still draws
+  (lit or connecting, no name) and a press ends it; a stored publication with a word missing is read with that word
+  empty, never refused whole.
+  A long press opens the app through `MainActivity`'s `QS_TILE_PREFERENCES` filter. The shortcut is one dynamic shortcut,
+  set on the launcher's alias (`getLaunchIntentForPackage`), that starts the unexported `QuickActionActivity`, which acts
+  and finishes; it carries what it said (`connect`) and does nothing if the tunnel has since changed, or while the launcher is
+  disguised.
+  **While the launcher is disguised** there is neither tile nor shortcut, since both carry the real name and mask. The
+  shade keeps the last drawing of a tile whose component is disabled, with Glitch's name and mask, until a reboot. So
+  `QuickActions.refresh` removes the shortcut and disables it (`disableShortcuts`, with the system's own message), which
+  also reaches a pin the user made, since an app cannot remove a pin; it is enabled again with the real launcher. It draws
+  the tile unavailable with the launcher's own label (read off the
+  alias) and a plain ring, and disables the component 1.5 s later. Android
+  guarantees that a disabled component cannot be bound, so nothing of ours can draw on it; it does not say when the shade
+  has shown a drawing, nor that it removes the entry, and `TileService` has no call to unbind (the app only lets go of
+  its own reference), so the delay is the app's and what the shade then lists stays the shade's. After the switch back the
+  component is put back to its default; MIUI's shade lists the tile again by itself, and where a shade does not, the
+  person adds it again from the shade's editor.
+  The installer resolves a manifest's `enabled` without a UI mode, so a resource folder for the television never
+  matches: `QuickActions.refresh` switches the tile's component off in code on a television (`tileComponent`). A
+  shortcut state that is not known (the start of a process) is applied, not skipped, so one left by an earlier process
+  goes.
+  The tile's icons and the shortcut's are vector drawables written by `python -I tool/android/quick_action_icons.py` from
+  `assets/icons_src`. The tile shows the filled mask while it disconnects, as the tray does.
 - **Notices are posted by `Notices.kt`, over `MainActivity`'s channel `io.github.glitchvpn/notices`.** Dart decides
   what is posted and in which words (`PlatformNoticePusher`, `lib/data/notices/`, with the texts a
   `NoticePushTexts` supplies); Kotlin draws it. `createChannels` makes the three channels of the app's own
@@ -388,6 +447,8 @@ Areas: `docs/map/areas/platform.yaml`.
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
 - `packages/hand_disconnect/` — process memory of a disconnect the user asked for.
 - `packages/process_end/` — the boot count, the process id and a takeover flag stored while a tunnel is up.
+- `android/app/src/main/kotlin/**/Quick*.kt`, `lib/app/quick_actions.dart` and `android/app/src/test/` — the tile and the
+  shortcut.
 - `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and
   `lib/app/background_refresh*.dart` — the shade and the background job.
 - `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.
@@ -405,4 +466,6 @@ Areas: `docs/map/areas/platform.yaml`.
 
 ### Tests
 
-The manifest and the runner have no unit tests; they are walked live (`docs/qa/agent-flows.md`).
+The manifest and the runner have no unit tests; they are walked live (`docs/qa/agent-flows.md`). The tile's and the
+shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt`, run with
+`android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.

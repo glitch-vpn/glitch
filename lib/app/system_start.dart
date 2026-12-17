@@ -27,8 +27,9 @@ typedef AutomaticConnect =
 
 /// Why an automatic start does not connect, in the order the log names when
 /// more than one is true. Null when it connects. [systemStart] null is an
-/// interface launch, where Connect on launch decides. Always-on and a service
-/// restart connect whatever that switch says.
+/// interface launch, where Connect on launch decides. Always-on, a service
+/// restart and a press on the tile or the shortcut connect whatever that
+/// switch says.
 String? automaticDecline({
   VpnSystemStart? systemStart,
   required bool hasServer,
@@ -38,7 +39,9 @@ String? automaticDecline({
 }) {
   final connectOnLaunchDecides = switch (systemStart) {
     null || VpnSystemStart.boot || VpnSystemStart.update => true,
-    VpnSystemStart.alwaysOn || VpnSystemStart.restart => false,
+    VpnSystemStart.alwaysOn ||
+    VpnSystemStart.restart ||
+    VpnSystemStart.quickAction => false,
   };
   if (!hasServer) return 'no server';
   if (tunnelAlreadyUp) return 'a tunnel already up';
@@ -165,6 +168,7 @@ AutomaticStartTrigger triggerFor(VpnSystemStart start) => switch (start) {
   VpnSystemStart.restart => AutomaticStartTrigger.serviceRestart,
   VpnSystemStart.boot => AutomaticStartTrigger.boot,
   VpnSystemStart.update => AutomaticStartTrigger.appUpdate,
+  VpnSystemStart.quickAction => AutomaticStartTrigger.quickAction,
 };
 
 Future<Result<void, ConnectFailure>> automaticConnect(

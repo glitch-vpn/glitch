@@ -269,6 +269,10 @@ class HomeController extends _$HomeController {
 
   bool get restoringSelection => _selectionRestore != null;
 
+  /// Completes once the stored selection is in state; at once when none is
+  /// being read.
+  Future<void> get selectionRestored => _selectionRestore ?? Future.value();
+
   /// How long a run holds the results that arrive before showing them, so the
   /// screens update a few times a second rather than once per result.
   @visibleForTesting

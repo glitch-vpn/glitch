@@ -47,19 +47,44 @@ Future<void> pressConnect(
     }
     return;
   }
+  await connectSelection(context, ref);
+}
+
+/// Connects the selection as Home's Connect does, through the VPN disclosure
+/// where the system's consent is not granted, and reports a failure.
+Future<void> connectSelection(BuildContext context, WidgetRef ref) async {
   final report = connectFailureReporter(context);
   final result = await connectThroughDisclosure(context, ref);
   if (result != null) report(result);
 }
 
+/// The Connect a tile or shortcut press hands to the app when Android has to
+/// ask for the consent: the selection connects, and nothing else, so a tunnel
+/// that came up meanwhile is left alone. A cold start answers while the stored
+/// selection is still being read, so the press waits for it.
+Future<void> connectAsAskedByQuickAction(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  await ref.read(homeControllerProvider.notifier).selectionRestored;
+  if (!context.mounted ||
+      _sessionLive(ref) ||
+      ref.read(homeControllerProvider).selection == null) {
+    return;
+  }
+  await connectSelection(context, ref);
+}
+
+bool _sessionLive(WidgetRef ref) {
+  final phase = ref.read(connectionPhaseProvider);
+  return phase == ConnectionPhase.connected ||
+      phase == ConnectionPhase.connecting;
+}
+
 /// Ends a connected tunnel or a connect in progress; false where there is
 /// neither and a press has something else to do.
 Future<bool> endLiveSession(WidgetRef ref) async {
-  final phase = ref.read(connectionPhaseProvider);
-  if (phase != ConnectionPhase.connected &&
-      phase != ConnectionPhase.connecting) {
-    return false;
-  }
+  if (!_sessionLive(ref)) return false;
   await ref.read(homeControllerProvider.notifier).disconnect();
   return true;
 }

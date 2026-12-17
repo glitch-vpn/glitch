@@ -41,7 +41,8 @@ void main() {
                     null;
                 final sticky =
                     reason == VpnSystemStart.alwaysOn ||
-                    reason == VpnSystemStart.restart;
+                    reason == VpnSystemStart.restart ||
+                    reason == VpnSystemStart.quickAction;
                 final expected =
                     hasServer &&
                     !tunnelAlreadyUp &&
