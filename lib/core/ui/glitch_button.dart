@@ -37,6 +37,8 @@ class GlitchButton extends StatefulWidget {
     this.block = false,
     this.loading = false,
     this.external = false,
+    this.code = false,
+    this.shrinkWrap = false,
     this.confirmsCopy = false,
     this.tonal = false,
     this.picked = false,
@@ -260,11 +262,16 @@ class GlitchButton extends StatefulWidget {
        );
 
   /// [external] ends the link in the arrow that says it opens the browser.
+  /// [code] sets the label in code-s: an address, the rest of the link unchanged.
+  /// [shrinkWrap] keeps the label as wide as its text, including where the line
+  /// offers no maximum width.
   const GlitchButton.link({
     required String label,
     required VoidCallback? onPressed,
     IconData? icon,
     bool external = false,
+    bool code = false,
+    bool shrinkWrap = false,
     bool loading = false,
     GlitchButtonState? forcedState,
     FocusNode? focusNode,
@@ -276,6 +283,8 @@ class GlitchButton extends StatefulWidget {
          icon: icon,
          onPressed: onPressed,
          external: external,
+         code: code,
+         shrinkWrap: shrinkWrap,
          loading: loading,
          forcedState: forcedState,
          focusNode: focusNode,
@@ -318,6 +327,13 @@ class GlitchButton extends StatefulWidget {
   final bool block;
   final bool loading;
   final bool external;
+
+  /// The link's label is code-s, for a value such as an address.
+  final bool code;
+
+  /// The link is as wide as its label, so a line that does not bound it can
+  /// still lay it out.
+  final bool shrinkWrap;
   final bool confirmsCopy;
   final bool tonal;
   final bool picked;
@@ -419,6 +435,8 @@ class _GlitchButtonState extends State<GlitchButton> {
                   label: widget.label!,
                   icon: widget.icon,
                   external: widget.external,
+                  code: widget.code,
+                  shrinkWrap: widget.shrinkWrap,
                   state: state,
                 )
                 : _ButtonBody(
@@ -851,12 +869,16 @@ class _LinkBody extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.external,
+    required this.code,
+    required this.shrinkWrap,
     required this.state,
   });
 
   final String label;
   final IconData? icon;
   final bool external;
+  final bool code;
+  final bool shrinkWrap;
   final GlitchButtonState state;
 
   @override
@@ -890,7 +912,16 @@ class _LinkBody extends StatelessWidget {
                         size: GlitchButton.linkIconSize,
                         color: color,
                       ),
-                    Flexible(child: _LinkLabel(label: label, color: color)),
+                    if (shrinkWrap)
+                      _LinkLabel(label: label, color: color, code: code)
+                    else
+                      Flexible(
+                        child: _LinkLabel(
+                          label: label,
+                          color: color,
+                          code: code,
+                        ),
+                      ),
                     if (external)
                       GlyphSlot(
                         icon: tokens.icons.externalLink,
@@ -911,10 +942,15 @@ class _LinkBody extends StatelessWidget {
 /// the page draws it, and so passes under the glyphs beside the text and not
 /// through them.
 class _LinkLabel extends StatelessWidget {
-  const _LinkLabel({required this.label, required this.color});
+  const _LinkLabel({
+    required this.label,
+    required this.color,
+    this.code = false,
+  });
 
   final String label;
   final Color color;
+  final bool code;
 
   @override
   Widget build(BuildContext context) {
@@ -934,7 +970,8 @@ class _LinkLabel extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.ellipsis,
-        style: tokens.typography.bodyS.copyWith(color: color),
+        style: (code ? tokens.typography.codeS : tokens.typography.bodyS)
+            .copyWith(color: color),
       ),
     );
   }

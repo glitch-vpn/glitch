@@ -48,6 +48,11 @@ bool isValidProxyCredential(String value) =>
     value.length <= maximumProxyCredentialLength &&
     value.codeUnits.every(isProxyCredentialCharacter);
 
+/// A system proxy never asks a login. The local proxy asks when the user left
+/// authentication on. A tunnel has no login.
+bool proxyAsksLogin(ConnectionMode mode, {required bool auth}) =>
+    mode == ConnectionMode.proxy && auth;
+
 /// A login and a password, which exist together or not at all. Its text names
 /// no value: a log line or an error that prints it leaks nothing.
 class ProxyCredentials {
