@@ -191,8 +191,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SS3** `design/cross-platform/screens/S-desktop-servers.jsx:63` — S Server selection · Desktop · simple · Provider choice; built test/golden/goldens/server_selection_providers_simple_dark.png
 - **SS4** `design/cross-platform/screens/S-desktop-servers.jsx:64` — S Server selection · Desktop · simple · Server choice; built test/golden/goldens/server_selection_servers_simple_dark.png
 - **SS5** `design/cross-platform/screens/S-desktop-servers.jsx:65` — S Server selection · Desktop · simple · Share an own server; built test/golden/goldens/share_server_simple_dark.png
-- **SS7** `design/cross-platform/screens/S-desktop-servers.jsx:67` — S Server selection · Desktop · simple · Home, Proxy mode; unmarked
-- **SS8** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Server selection · Desktop · simple · Home, Proxy mode, address open; unmarked
+- **SS7** `design/cross-platform/screens/S-desktop-servers.jsx:67` — S Server selection · Desktop · simple · Home, Proxy mode; approved 2026-12-17 #34
+- **SS8** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Server selection · Desktop · simple · Home, Proxy mode, address open; approved 2026-12-17 #34
 - **SS9** `design/cross-platform/screens/S-desktop-servers.jsx:70` — S Server selection · Desktop · simple · Favourites; built test/golden/goldens/server_favourites_list_simple_dark.png
 - **SS10** `design/cross-platform/screens/S-desktop-servers.jsx:71` — S Server selection · Desktop · simple · Server options; unmarked
 - **SS11** `design/cross-platform/screens/S-desktop-servers.jsx:72` — S Server selection · Desktop · simple · Ping of one server; unmarked
@@ -228,8 +228,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SP24** `design/cross-platform/screens/S-desktop-servers.jsx:131` — S Server selection · Desktop · advanced · Reconnecting, Home — Power Comet: connecting's look, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_advanced_power_comet_dark.png
 - **SP25** `design/cross-platform/screens/S-desktop-servers.jsx:132` — S Server selection · Desktop · advanced · Reconnecting, Home — Power Comet and Reduce motion: connecting's look, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_advanced_still_power_comet_dark.png
 - **SP3** `design/cross-platform/screens/S-desktop-servers.jsx:81` — S Server selection · Desktop · advanced · Share an own server; built test/golden/goldens/share_server_advanced_dark.png
-- **SP5** `design/cross-platform/screens/S-desktop-servers.jsx:83` — S Server selection · Desktop · advanced · Mode chip; unmarked
-- **SP6** `design/cross-platform/screens/S-desktop-servers.jsx:84` — S Server selection · Desktop · advanced · Mode chip, menu; unmarked
+- **SP5** `design/cross-platform/screens/S-desktop-servers.jsx:83` — S Server selection · Desktop · advanced · Mode chip; proposal #34
+- **SP6** `design/cross-platform/screens/S-desktop-servers.jsx:84` — S Server selection · Desktop · advanced · Mode chip, menu; proposal #34
 - **SP7** `design/cross-platform/screens/S-desktop-servers.jsx:85` — S Server selection · Desktop · advanced · Server options; built test/golden/goldens/advanced_home_options_dark.png
 - **SP8** `design/cross-platform/screens/S-desktop-servers.jsx:86` — S Server selection · Desktop · advanced · Ping of one server; built test/golden/goldens/advanced_home_pinging_dark.png
 - **SP9** `design/cross-platform/screens/S-desktop-servers.jsx:87` — S Server selection · Desktop · advanced · The last star removed; unmarked
@@ -271,8 +271,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SM10** `design/cross-platform/screens/S-phone-servers.jsx:75` — S Server selection · Mobile · Own servers, Ping all running — pulse is the stop, its ring gauge at 2 of 5 measured (accessibility name «Stop ping, 2 of 5»), a tap ends the run; the three rows not measured yet keep the loader in their ping slot, the two measured show their new number, and the order holds; built test/golden/goldens/ping_all_running_sm10_dark.png
 - **SM11** `design/cross-platform/screens/S-phone-servers.jsx:76` — S Server selection · Mobile · Own server, rename; unmarked
 - **SM5** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Server selection · Mobile · Share an own server; built test/golden/goldens/share_server_mobile_dark.png
-- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Server selection · Mobile · Home, Proxy mode; unmarked
-- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:79` — S Server selection · Mobile · Home, Proxy mode, address open; unmarked
+- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Server selection · Mobile · Home, Proxy mode; approved 2026-12-17 #34
+- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:79` — S Server selection · Mobile · Home, Proxy mode, address open; approved 2026-12-17 #34
 - **SM14** `design/cross-platform/screens/S-phone-servers.jsx:80` — S Server selection · Mobile · Favourites; built test/golden/goldens/server_favourites_list_mobile_dark.png
 - **SM15** `design/cross-platform/screens/S-phone-servers.jsx:81` — S Server selection · Mobile · Server options; unmarked
 - **SM16** `design/cross-platform/screens/S-phone-servers.jsx:82` — S Server selection · Mobile · Ping of one server; unmarked
@@ -312,8 +312,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NS7** `design/cross-platform/screens/N-desktop-settings.jsx:125` — N Settings · Desktop · simple · About; built test/golden/goldens/about_simple_dark.png
 - **NS10** `design/cross-platform/screens/N-desktop-settings.jsx:319` — N Settings · Desktop · simple · Open-source licences; built test/golden/goldens/licences_list_simple_dark.png
 - **NS11** `design/cross-platform/screens/N-desktop-settings.jsx:324` — N Settings · Desktop · simple · Open-source licences, Mihomo; built test/golden/goldens/licences_text_simple_dark.png
-- **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:333` — N Settings · Desktop · simple · Connection mode, Proxy; unmarked
-- **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:340` — N Settings · Desktop · simple · Proxy panel; unmarked
+- **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:333` — N Settings · Desktop · simple · Connection mode, Proxy; approved 2026-12-17 #34
+- **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:340` — N Settings · Desktop · simple · Proxy panel; approved 2026-12-17 #34
 - **NS31** `design/cross-platform/screens/N-desktop-settings.jsx:370` — N Settings · Desktop · simple · Proxy panel, the port in use — the field’s ring and the row’s second line in danger; proposal #34
 - **NS30** `design/cross-platform/screens/N-desktop-settings.jsx:355` — N Settings · Desktop · simple · Connection mode, Proxy with the kill switch on — «Kill switch blocks the proxy» as the mode row’s second line; proposal #34
 - **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:380` — N Settings · Desktop · simple · Wi-Fi hotspot; built test/golden/goldens/hotspot_switch_on_simple_dark.png
@@ -338,7 +338,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NP15** `design/cross-platform/screens/N-desktop-settings.jsx:144` — N Settings · Desktop · advanced · Connection, Download updates, own proxy, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_advanced_dark.png
 - **NP16** `design/cross-platform/screens/N-desktop-settings.jsx:151` — N Settings · Desktop · advanced · Connection, Download updates, server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_server_advanced_dark.png
 - **NP17** `design/cross-platform/screens/N-desktop-settings.jsx:158` — N Settings · Desktop · advanced · Connection, Download updates, choosing a server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_picker_advanced_dark.png
-- **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:347` — N Settings · Desktop · advanced · Connection mode, System proxy, panel; unmarked
+- **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:347` — N Settings · Desktop · advanced · Connection mode, System proxy, panel; approved 2026-12-17 #34
 - **NP43** `design/cross-platform/screens/N-desktop-settings.jsx:362` — N Settings · Desktop · advanced · Connection mode, System proxy with the kill switch on — the same warning; the kill switch is the connection block’s first row; proposal #34
 - **NP36** `design/cross-platform/screens/N-desktop-settings.jsx:394` — N Settings · Desktop · advanced · Wi-Fi hotspot unavailable; unmarked
 - **NP3** `design/cross-platform/screens/N-desktop-settings.jsx:193` — N Settings · Desktop · advanced · Routing, provider group; built test/golden/goldens/routing_advanced_provider_advanced_dark.png
@@ -424,11 +424,11 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NM44** `design/cross-platform/screens/N-phone-settings.jsx:38` — N Settings · Mobile · Open-source licences; built test/golden/goldens/licences_list_mobile_dark.png
 - **NM45** `design/cross-platform/screens/N-phone-settings.jsx:39` — N Settings · Mobile · Open-source licences, Flutter packages; built test/golden/goldens/licences_packages_mobile_dark.png
 - **NM46** `design/cross-platform/screens/N-phone-settings.jsx:40` — N Settings · Mobile · Open-source licences, Mihomo; built test/golden/goldens/licences_text_mobile_dark.png
-- **NM47** `design/cross-platform/screens/N-phone-settings.jsx:86` — N Settings · Mobile · Connection mode, Proxy; unmarked
-- **NM49** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Proxy panel; unmarked
+- **NM47** `design/cross-platform/screens/N-phone-settings.jsx:86` — N Settings · Mobile · Connection mode, Proxy; approved 2026-12-17 #34
+- **NM49** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Proxy panel; approved 2026-12-17 #34
 - **NM63** `design/cross-platform/screens/N-phone-settings.jsx:90` — N Settings · Mobile · Proxy panel, the port in use; proposal #34
-- **NM48** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Turning Auth off; unmarked
-- **NM50** `design/cross-platform/screens/N-phone-settings.jsx:91` — N Settings · Mobile · Android: block without VPN; unmarked
+- **NM48** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Turning Auth off; approved 2026-12-17 #34
+- **NM50** `design/cross-platform/screens/N-phone-settings.jsx:91` — N Settings · Mobile · Android: block without VPN; approved 2026-12-17 #34
 - **NM62** `design/cross-platform/screens/N-phone-settings.jsx:93` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings; approved 2026-12-09 B-0186
 - **NM61** `design/cross-platform/screens/N-phone-settings.jsx:43` — N Settings · Mobile · About, the Telegram group; approved 2026-12-09 B-0687
 - **TV42** `design/cross-platform/screens/N-tv-settings.jsx:15` — N Settings · Android TV · Settings › Connection, Proxy — a plain list: Connection mode with a value and ›, Proxy, TLS fingerprint (a shared setting, in any mode, no per-provider choice; the person’s decision 2026-11-23). D-pad: on the Proxy row, OK opens its settings in place (TV43); ↑ — Connection mode, OK — the choice in place (TV108); ↓ — TLS fingerprint, OK — the choice in place (TV66); ← — the Connection section in the lead; approved 2026-12-01 B-0593
@@ -437,7 +437,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV40** `design/cross-platform/screens/N-tv-settings.jsx:39` — N Settings · Android TV · Open-source licences, a screen under Settings — D-pad: ↑↓ the rows (OK opens the text, TV41); ↑ from the first row — «Settings» in the bar; Back — About, the licences row; unmarked
 - **TV41** `design/cross-platform/screens/N-tv-settings.jsx:48` — N Settings · Android TV · The Mihomo licence, a screen under the list — D-pad: on the text, ↑↓ scroll; ↑ at the start of the text — «Licences» in the bar; Back — the list on Mihomo; built test/golden/goldens/tv_settings_tv41_dark.png
 - **TV165** `design/cross-platform/screens/N-tv-settings.jsx:7` — N Settings · Android TV · About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27; approved 2026-12-09 B-0687
-- **TB19** `design/cross-platform/screens/N-tablet-settings.jsx:8` — N Settings · Tablet · Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it; unmarked
+- **TB19** `design/cross-platform/screens/N-tablet-settings.jsx:8` — N Settings · Tablet · Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it; approved 2026-12-17 #34
 - **TB18** `design/cross-platform/screens/N-tablet-settings.jsx:26` — N Settings · Tablet · Settings › About, Open-source licences — the list in the drawer on the right, rows of 56; a tap on a row opens the text in the same drawer with ←; unmarked
 - **TB36** `design/cross-platform/screens/N-tablet-settings.jsx:34` — N Settings · Tablet · About, the Telegram group; approved 2026-12-09 B-0687
 - **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Notifications · Desktop · simple · A provider’s announcement; built test/golden/goldens/notification_centre_announcements_simple_dark.png
@@ -501,7 +501,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **IP6** `design/cross-platform/screens/I-desktop-info.jsx:55` — I Connection info · Desktop · advanced · Routing Inspector, filtered by outcome; unmarked
 - **IP4** `design/cross-platform/screens/I-desktop-info.jsx:60` — I Connection info · Desktop · advanced · Share, app names visible; built test/golden/goldens/share_logs_advanced_visible_dark.png
 - **IP5** `design/cross-platform/screens/I-desktop-info.jsx:65` — I Connection info · Desktop · advanced · Share, app names hidden; built test/golden/goldens/share_inspector_advanced_hidden_dark.png
-- **IP7** `design/cross-platform/screens/I-desktop-info.jsx:40` — I Connection info · Desktop · advanced · Proxy mode, the address and the credentials; unmarked
+- **IP7** `design/cross-platform/screens/I-desktop-info.jsx:40` — I Connection info · Desktop · advanced · Proxy mode, the address and the credentials; approved 2026-12-17 #34
 - **IP8** `design/cross-platform/screens/I-desktop-inspector.jsx:10` — I Connection info · Desktop · advanced · Routing Inspector, before the first recording; built test/golden/goldens/inspector_idle_advanced_dark.png
 - **IP9** `design/cross-platform/screens/I-desktop-inspector.jsx:15` — I Connection info · Desktop · advanced · Routing Inspector, a recording going; built test/golden/goldens/inspector_recording_advanced_dark.png
 - **IP10** `design/cross-platform/screens/I-desktop-inspector.jsx:20` — I Connection info · Desktop · advanced · Routing Inspector, the recording stopped; built test/golden/goldens/inspector_stopped_advanced_dark.png
@@ -511,7 +511,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **IS1** `design/cross-platform/screens/I-desktop-info.jsx:72` — I Connection info · Desktop · simple · Routing Inspector; built test/golden/goldens/info_inspector_simple_dark.png
 - **IS2** `design/cross-platform/screens/I-desktop-info.jsx:77` — I Connection info · Desktop · simple · Routing Inspector, a Route open; built test/golden/goldens/info_inspector_open_simple_dark.png
 - **IM1** `design/cross-platform/screens/I-phone-info.jsx:75` — I Connection info · Mobile · Connection info; built test/golden/goldens/info_mobile_dark.png
-- **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Connection info · Mobile · Proxy mode, the address and the credentials; unmarked
+- **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Connection info · Mobile · Proxy mode, the address and the credentials; approved 2026-12-17 #34
 - **IM2** `design/cross-platform/screens/I-phone-info.jsx:77` — I Connection info · Mobile · Logs; built test/golden/goldens/logs_info_mobile_dark.png
 - **IM3** `design/cross-platform/screens/I-phone-info.jsx:78` — I Connection info · Mobile · Logs, a record open; unmarked
 - **IM4** `design/cross-platform/screens/I-phone-info.jsx:79` — I Connection info · Mobile · Routing Inspector; unmarked

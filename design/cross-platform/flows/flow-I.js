@@ -21,6 +21,7 @@ const infoSteps = [
 const infoLabels = { '14-recording': 'Routing Inspector in Russian, a record open, a recording going', '14-stopped': 'Routing Inspector in Russian, a record open, the recording stopped', 10: 'Routing Inspector, before the first recording', 11: 'Routing Inspector, a recording going', 12: 'Routing Inspector, the recording stopped', 13: 'Routing Inspector, back during a recording', infoRow: 'A recording in the background: the Routing Inspector row on the Info screen', 9: 'Proxy mode, the address and the credentials', 1: 'Connection info', 2: 'Logs', 3: 'Logs, a record open', 4: 'Routing Inspector', 5: 'Routing Inspector, a Route open', 6: 'Share, app names visible', 7: 'Share, app names hidden', 8: 'Routing Inspector, filtered by outcome' };
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
 const status = {
+  IP7: 'approved 2026-12-17 #34', IM9: 'approved 2026-12-17 #34',
   IP8: 'approved 2026-11-25 B-0577', IP9: 'approved 2026-11-25 B-0577', IP10: 'approved 2026-11-25 B-0577',
   IP11: 'approved 2026-11-25 B-0577', IM10: 'approved 2026-11-25 B-0577', IM11: 'approved 2026-11-25 B-0577',
   IM12: 'approved 2026-11-25 B-0577', IM13: 'approved 2026-11-25 B-0577', IM14: 'approved 2026-11-25 B-0577',
