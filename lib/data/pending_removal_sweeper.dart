@@ -11,21 +11,32 @@ import 'data_providers.dart';
 
 part 'pending_removal_sweeper.g.dart';
 
-/// Runs `ConfigRepository.dropPendingRemovals` on the live-to-ended edge of a
-/// session. Watched from the composition root; nothing else reads it.
+/// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
+/// has taken another's place, which the status shows as connected, connecting
+/// and connected again. Watched from the composition root; nothing else reads it.
 @Riverpod(keepAlive: true)
 void pendingRemovalSweeper(Ref ref) {
   final service = ref.watch(vpnServiceProvider);
   final configs = ref.watch(configRepositoryProvider);
 
-  var live = _sessionLive(service.status.status);
+  var last = service.status.status;
+  var live = _sessionLive(last);
+  var replaced = false;
   if (!live) unawaited(configs.settleFavouritesChoice());
   final subscription = service.onStatusChanged.listen((update) {
     final nowLive = _sessionLive(update.status);
     // A store that will not answer is not surfaced out of a status listener;
     // the next session end sweeps again.
-    if (live && !nowLive) unawaited(configs.dropPendingRemovals());
+    if (live && !nowLive) {
+      unawaited(configs.dropPendingRemovals());
+    } else if (replaced && update.status == VpnStatus.connected) {
+      unawaited(configs.dropPendingRemovals(sessionEnded: false));
+    }
+    replaced =
+        update.status == VpnStatus.connecting &&
+        (replaced || last == VpnStatus.connected);
     live = nowLive;
+    last = update.status;
   });
   ref.onDispose(subscription.cancel);
 }
