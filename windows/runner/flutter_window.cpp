@@ -4,6 +4,7 @@
 
 #include <optional>
 #include <string>
+#include <thread>
 
 #include <winsvc.h>
 
@@ -45,6 +46,46 @@ std::string VpnServicePresence() {
     default:
       return "stopped";
   }
+}
+
+// Longer than the app waits for the answer (lib/data/vpn/vpn_service.dart), so
+// only a service that hangs on its way up is given up here.
+constexpr ULONGLONG kServiceStartLimitMs = 30000;
+
+// Holds its caller until the service runs, starting it when it is stopped. A
+// start still pending is waited for, unlike in VpnServicePresence: the service
+// opens its pipes just before it reports running, and a connect before that
+// finds nobody. A running service needs no right to start it.
+bool EnsureVpnServiceRunning() {
+  const SC_HANDLE scm = ::OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
+  if (scm == nullptr) return false;
+  const SC_HANDLE service =
+      ::OpenServiceW(scm, L"GlitchVpnCore", SERVICE_QUERY_STATUS);
+  const ULONGLONG deadline = ::GetTickCount64() + kServiceStartLimitMs;
+  bool running = false;
+  bool asked = false;
+  SERVICE_STATUS status = {};
+  while (service != nullptr && ::QueryServiceStatus(service, &status) &&
+         ::GetTickCount64() < deadline) {
+    running = status.dwCurrentState == SERVICE_RUNNING;
+    if (running) break;
+    if (status.dwCurrentState == SERVICE_STOPPED) {
+      if (asked) break;
+      asked = true;
+      const SC_HANDLE starter =
+          ::OpenServiceW(scm, L"GlitchVpnCore", SERVICE_START);
+      const bool accepted =
+          starter != nullptr &&
+          (::StartServiceW(starter, 0, nullptr) ||
+           ::GetLastError() == ERROR_SERVICE_ALREADY_RUNNING);
+      if (starter != nullptr) ::CloseServiceHandle(starter);
+      if (!accepted) break;
+    }
+    ::Sleep(100);
+  }
+  if (service != nullptr) ::CloseServiceHandle(service);
+  ::CloseServiceHandle(scm);
+  return running;
 }
 
 // Whether Settings > Accessibility > Visual effects > Animation effects is off.
@@ -125,11 +166,23 @@ bool FlutterWindow::OnCreate() {
           "io.github.glitchvpn/vpn_service",
           &flutter::StandardMethodCodec::GetInstance());
   service_channel_->SetMethodCallHandler(
-      [](const flutter::MethodCall<flutter::EncodableValue>& call,
-         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
-             result) {
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
         if (call.method_name() == "presence") {
           result->Success(flutter::EncodableValue(VpnServicePresence()));
+        } else if (call.method_name() == "ensureRunning") {
+          const uint64_t id = next_service_start_id_++;
+          pending_service_starts_.emplace(id, std::move(result));
+          const HWND window = GetHandle();
+          std::thread([outcomes = service_start_outcomes_, window, id] {
+            const bool running = EnsureVpnServiceRunning();
+            {
+              std::lock_guard<std::mutex> lock(outcomes->mutex);
+              outcomes->done.emplace(id, running);
+            }
+            ::PostMessageW(window, kGlitchVpnServiceStartedMessage, 0, 0);
+          }).detach();
         } else {
           result->NotImplemented();
         }
@@ -153,6 +206,9 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  // An unanswered result answers through the engine when it is destroyed, so
+  // it goes before the engine does.
+  pending_service_starts_.clear();
   tray_.reset();
   service_channel_ = nullptr;
   device_channel_ = nullptr;
@@ -212,6 +268,20 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         return TRUE;
       }
       break;
+    }
+    case kGlitchVpnServiceStartedMessage: {
+      std::map<uint64_t, bool> done;
+      {
+        std::lock_guard<std::mutex> lock(service_start_outcomes_->mutex);
+        done.swap(service_start_outcomes_->done);
+      }
+      for (const auto& [id, running] : done) {
+        const auto pending = pending_service_starts_.find(id);
+        if (pending == pending_service_starts_.end()) continue;
+        pending->second->Success(flutter::EncodableValue(running));
+        pending_service_starts_.erase(pending);
+      }
+      return 0;
     }
     case WM_SETTINGCHANGE:
       if (device_channel_) {
