@@ -27,7 +27,6 @@ constexpr UINT kTrayIcon = 1;
 constexpr UINT kConnectionCommand = 1;
 constexpr UINT kShowCommand = 2;
 constexpr UINT kQuitCommand = 3;
-constexpr size_t kRunCommandLimit = 260;
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kPersonalizeKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
@@ -112,28 +111,6 @@ bool WriteTrayFlag(const wchar_t* name, bool enabled) {
   return !error && WritePrivateProfileStringW(
                        kTraySettingsSection, name, enabled ? L"1" : L"0",
                        file.c_str());
-}
-
-std::wstring SignInCommand() {
-  const auto executable = ExecutablePath();
-  if (executable.empty()) return {};
-
-  const auto command_for = [](const std::wstring& path) {
-    auto command = L"\"" + path + L"\" --tray";
-    if (command.size() > kRunCommandLimit &&
-        path.find_first_of(L" \t") == std::wstring::npos) {
-      command = path + L" --tray";
-    }
-    return command;
-  };
-  auto command = command_for(executable);
-  if (command.size() <= kRunCommandLimit) return command;
-
-  // The Run key limits the whole command, not just the executable path.
-  const auto short_path = ShortExecutablePath(executable);
-  if (short_path.empty()) return {};
-  command = command_for(short_path);
-  return command.size() <= kRunCommandLimit ? command : std::wstring{};
 }
 
 std::wstring SignInValueName() {
@@ -301,7 +278,7 @@ void WindowsTray::HandleCall(
     }
     bool written = false;
     if (method == "setLaunchAtSignIn") {
-      const auto command = SignInCommand();
+      const auto command = SignInCommand(ExecutablePath(), L"--tray");
       written = !*enabled || !command.empty();
       if (written) {
         written = WriteSetting(kRunKey, SignInValueName().c_str(), REG_SZ,
