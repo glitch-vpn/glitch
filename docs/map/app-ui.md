@@ -1703,7 +1703,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   the balancer strategy rows, one per engine (wherever Advanced settings are on; Standard draws none).
 - `lib/core/ui/` — the kit: `glitch_surface`, `glitch_tap_target`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares; the panel stays inside the safe area, clear of the system bars), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
-  `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
+  `glitch_segmented` (K14, K16's outbound selector; `glitch_segmented_form` holds the choice of one row, two rows or a column, from the labels measured at the text size), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
   `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, and `mascot_look` and `power_comet_look` in `connect_looks/`),
   `connection_status` (K9), `play_button` (K42), the badges, the glitch animator (`glitch/`), `app_icons.dart`.
