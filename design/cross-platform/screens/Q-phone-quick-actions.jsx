@@ -1,4 +1,4 @@
-// Area: shell | QM1–QM2 · The quick actions on Android (proposal #35): the Quick Settings tile in the open shade, and the
+// Area: shell | QM1–QM2 · The quick actions on Android (approved 2026-12-17 #35): the Quick Settings tile in the open shade, and the
 // shortcut over the app's icon on the phone's home screen. The pieces are K53's (cards/K53-quick-actions.jsx).
 
 Object.assign(XP.screens, {

@@ -92,6 +92,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K50** `design/cross-platform/cards/K50-own-traffic.jsx:140` — The app’s own traffic — one path for updates, the release check and server names: a row at both depths, a choice with one exception open, a not-answering toast and the row it found (B-0460); rules `design/cross-platform/cards/K50-own-traffic.rules.md`; approved 2026-12-05 B-0460
 - **K51** `design/cross-platform/cards/K51-autostart.jsx:186` — Autostart — a Start automatically switch in Connection, off by default; under it, while it is on, permissions with the state from the system and the way to grant them; two rows of the update window (B-0672); rules `design/cross-platform/cards/K51-autostart.rules.md`; approved 2026-12-07 B-0672
 - **K52** `design/cross-platform/cards/K52-repository-banner.jsx:122` — Repository banner, social preview and README screens — made-up configuration links behind the glitch mark, under the background’s veil; a banner looping in dark and light, a still frame, a 1280 × 640 preview, and phone, computer and TV screens in device frames (B-0685); rules `design/cross-platform/cards/K52-repository-banner.rules.md`; proposal B-0685
+- **K53** `design/cross-platform/cards/K53-quick-actions.jsx:212` — Quick actions (Android) — the Quick Settings tile in four states, the three icons proposed for it, and Connect or Disconnect on a long press of the app’s icon (#35); rules `design/cross-platform/cards/K53-quick-actions.rules.md`; approved 2026-12-17 #35
 
 ## Frames
 
@@ -854,18 +855,20 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV159** `design/cross-platform/screens/G-autostart.jsx:56` — G Autostart · Android TV · TV — both on, another app took the VPN consent: an indented row, the D-pad on it, OK opens the Android dialog; built test/golden/goldens/autostart_tv159_dark.png
 - **TV160** `design/cross-platform/screens/G-autostart.jsx:57` — G Autostart · Android TV · TV — the update screen, Install, the tunnel up, not ready: the line, and the path to the setting; built test/golden/goldens/autostart_tv160_dark.png
 - **TV161** `design/cross-platform/screens/G-autostart.jsx:58` — G Autostart · Android TV · TV — the update screen, Install, the tunnel up, on and everything granted: it reconnects by itself; built test/golden/goldens/autostart_tv161_dark.png
+- **QM1** `design/cross-platform/screens/Q-phone-quick-actions.jsx:7` — Q Quick actions · Phone · The shade, connected — the tile lit, a long server name cut by Android, the tunnel’s notification under it; approved 2026-12-17 #35
+- **QM2** `design/cross-platform/screens/Q-phone-quick-actions.jsx:9` — Q Quick actions · Phone · A long press on the app’s icon, not connected — Connect over Android’s App info; approved 2026-12-17 #35
 
 ## Components
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 796 more (51 cards, 757 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 799 more (52 cards, 759 frames)
 - `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 781 more (49 cards, 744 frames)
-- `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 39 more (51 cards, 0 frames)
+- `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 40 more (52 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 8 more (20 cards, 0 frames)
-- `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 32 more (44 cards, 0 frames)
-- `SpecRules` :94 — rules: [{ t: 'Heading', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs woul… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 39 more (51 cards, 0 frames)
-- `rulesFrom` :114 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 39 more (51 cards, 0 frames)
+- `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 33 more (45 cards, 0 frames)
+- `SpecRules` :94 — rules: [{ t: 'Heading', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs woul… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 40 more (52 cards, 0 frames)
+- `rulesFrom` :114 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 40 more (52 cards, 0 frames)
 - `Missing` :136 — used by no card or frame
 - `XpSpec` :145 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :153 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
@@ -1002,7 +1005,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/cards/K15-connection-mode.jsx`
 
 - `connectionModes` :15 — used by K4, K15, K35, K37, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7 and 140 more (4 cards, 148 frames)
-- `connectionModeWord` :16 — used by K4, K9, K15, K22, K32, K33, K35, K40, K42, K46, K49, K52 and 378 more (12 cards, 378 frames)
+- `connectionModeWord` :16 — used by K4, K9, K15, K22, K32, K33, K35, K40, K42, K46, K49, K52 and 379 more (12 cards, 379 frames)
 - `SettingWarning` :46 — A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg. — used by K15, K37, NS12, NS13, NS31, NS30, NS14, NS15, NS24, NS25, NS28, NS29 and 91 more (2 cards, 101 frames)
 - `ConnectionModeRow` :61 — The mode row. — used by K15, K37, NS12, NS13, NS31, NS30, NS14, NS15, NS24, NS25, NS28, NS29 and 91 more (2 cards, 101 frames)
 - `proxyAsksLogin` :80 — Whether the port asks an app to sign in. — used by K15, SS8, SM13, NS13, NS31, NP35, NM49, NM63, NM48, TB19, TB39
@@ -1721,9 +1724,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `AnnouncementList` :253 — The providers' announcements in a list of their own: at its head All providers, a switch over the whole list, then a row per provider with a subscription, it… — used by US10, UM14
 - `AnnouncementSheet` :269 — used by UM14
 - `AnnouncementDrawer` :275 — used by US10
-- `AndroidAppIcon` :284 — The app's small icon in Android's chrome: the glyph on its plate. — used by K46, K48, UM10, UM12, UM25, UM24
-- `AndroidAction` :295 — used by K46, K48, UM10, UM12, UM25, UM24
-- `AndroidNotification` :302 — Android's own chrome, drawn on the theme's tokens like K45's dialogs: a notification in the shade. — used by K48, UM10, UM12, UM25, UM24
+- `AndroidAppIcon` :284 — The app's small icon in Android's chrome: the glyph on its plate. — used by K46, K48, UM10, UM12, UM25, UM24, QM1
+- `AndroidAction` :295 — used by K46, K48, UM10, UM12, UM25, UM24, QM1
+- `AndroidNotification` :302 — Android's own chrome, drawn on the theme's tokens like K45's dialogs: a notification in the shade. — used by K48, UM10, UM12, UM25, UM24, QM1
 - `AndroidGroup` :352 — The app's notices grouped under one summary (setGroup with a group summary), whatever their channel: collapsed, the summary's header carries the count and a… — used by K46, UM10, UM12, UM25, UM24
 - `AndroidShade` :399 — Android's shade pulled over the phone: the clock and the date, the quick settings as a row of tiles (VPN lit), then the tunnel's notification and the app's g… — used by UM10, UM12, UM25, UM24
 - `AndroidChannelSettings` :426 — Android's page for the app's notifications (Settings › Apps › Glitch › Notifications): the app-wide switch, the permission K45 asks for, then the four channels. — used by UM11
@@ -1772,7 +1775,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TrayCloseRow` :16 — used by K49, NS22, NS26, NP40
 - `LaunchAtStartRow` :20 — used by K49, NS22, NS26, NP40
 - `WindowSwitches` :25 — `hover`: the row under the pointer, `close` or `start`. — used by K49, NS22, NS26, NP40
-- `trayOutline` :56 — used by K49, WS1, WS2, WS3, WS4, WS5, WS6
+- `trayOutline` :56 — used by K49, K53, WS1, WS2, WS3, WS4, WS5, WS6, QM1
 - `TrayFill` :83 — used by K49, WS1, WS2, WS3, WS4, WS5, WS6
 - `TrayIcon` :88 — `zoom` enlarges a specimen. — used by K49, WS1, WS2, WS3, WS4, WS5, WS6
 - `trayStatus` :119 — used by K15, K49, WS1, WS2, WS3, WS5, WS6
@@ -1839,6 +1842,23 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `ReadmeScreens` :108 — The README's screenshots in one image: no ground of its own, so GitHub's page shows through in either of its themes. — used by K52
 - `OnPage` :118 — A specimen's ring and ground: the theme's bg stands in for GitHub's page, which the images carry no edge against. — used by K52
 
+### `design/cross-platform/cards/K53-quick-actions.jsx`
+
+- `TileMask` :19 — used by K53, QM1
+- `tileLine` :63 — used by K53, QM1
+- `AndroidTile` :65 — used by K53, QM1
+- `GlitchTile` :86 — used by K53, QM1
+- `systemIcon` :93 — The system's own tiles, its glyphs at 24 in a large or a small tile and at 16 in a classic one. — used by K53, QM1
+- `QuickSettings` :96 — The shade's quick settings with Glitch's tile in the second row. — used by K53, QM1
+- `ShadeHead` :112 — The shade's head: the clock and the date, and the brightness track. — used by QM1
+- `TileShade` :127 — The shade pulled down whole; connected, the tunnel's notification (K46) stands under the tiles. — used by QM1
+- `ShortcutIcon` :141 — The shortcut's icon as the launcher shows it, 35 across: the plate of the app's own icon, #212121 in both themes, and the power sign in cream. — used by K53, QM2
+- `LauncherMenu` :150 — used by K53, QM2
+- `LauncherIcon` :163 — The app's icon in the launcher's round mask, 60 across, with its name; and a neighbour, a neutral plate. — used by QM2
+- `LauncherHome` :173 — A phone's home screen, its wallpaper `bg`, the menu over Glitch's icon. — used by QM2
+- `onQuickTheme` :195 — used by K53
+- `TileIconSheet` :199 — One proposal in one theme: each state's icon four times larger and at 24, then in Android 16's large and small tiles and in Android 12 to 15's. — used by K53
+
 ### `design/cross-platform/cards/K6-supported-formats.jsx`
 
 - `DocsLink` :16 — UI-kit F1 link: body-s, accent-blue, underlined, in a 24 row with an outward arrow 12. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 20 more (2 cards, 30 frames)
@@ -1868,7 +1888,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/cards/K9-mascot-status.jsx`
 
 - `StatusDots` :15 — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS18, AS19, AS20 and 306 more (7 cards, 311 frames)
-- `proxyRunning` :46 — The running proxy in one line of text, where Windows or Android draws it (the tray K49, the notification K46). — used by K15, K46, K49, UM10, UM12, UM25, UM24, WS1, WS2, WS3, WS5, WS6
+- `proxyRunning` :46 — The running proxy in one line of text, where Windows or Android draws it (the tray K49, the notification K46). — used by K15, K46, K49, UM10, UM12, UM25, UM24, WS1, WS2, WS3, WS5, WS6 and 1 more (3 cards, 10 frames)
 - `StatusWords` :51 — The status line's words, in every Home's line (K9, the TV's hero K33, Home with Play K42): the state's word, and in a proxy mode what stands in its place. — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS18, AS19, AS20 and 306 more (7 cards, 311 frames)
 - `ConnectionStatus` :69 — used by K9, K15, K40, K52, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26 and 181 more (4 cards, 189 frames)
 - `StopLook` :124 — used by K9
@@ -2655,3 +2675,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - :7 — 2 · What it needs
 - :8 — 3 · The update window
 - :9 — 4 · The setting found
+
+### `design/cross-platform/flows/flow-Q.js` — Q Quick actions
+
+- :6 — 1 · The tile
+- :7 — 2 · The shortcut
+- :8 — 3 · When the app opens
