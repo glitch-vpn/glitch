@@ -24,6 +24,11 @@ import '../../support/semantics_expectations.dart';
 
 final _labels = AppLocale.en.translations;
 
+/// The open panel holds the focus, on its scope or on one of its items.
+bool _menuHoldsFocus() =>
+    FocusManager.instance.primaryFocus?.debugLabel == 'menu' ||
+    menuItemInFocus() != null;
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -257,6 +262,65 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GlitchMenuPanel), findsNothing);
+  });
+
+  testWidgets('a menu opened with the mouse after Tab holds the focus', (
+    tester,
+  ) async {
+    final earlier = FocusNode();
+    addTearDown(earlier.dispose);
+    await pumpScreen(
+      tester,
+      Column(
+        children: [
+          Focus(
+            focusNode: earlier,
+            autofocus: true,
+            child: const SizedBox.square(dimension: 24),
+          ),
+          Align(
+            alignment: Alignment.topLeft,
+            child: GlitchOptionsMenu(items: items()),
+          ),
+        ],
+      ),
+      tickersEnabled: true,
+    );
+    await tester.pump();
+    expect(earlier.hasFocus, isTrue);
+
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GlitchMenuPanel), findsOneWidget);
+    expect(earlier.hasFocus, isFalse);
+    expect(_menuHoldsFocus(), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(menuItemInFocus(), 'Rename');
+
+    for (final item in ['Delete', 'Rename']) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(menuItemInFocus(), item);
+    }
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+    expect(menuItemInFocus(), 'Delete');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GlitchMenuPanel), findsNothing);
+    expect(earlier.hasFocus, isFalse);
+    expect(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<GlitchOptionsMenu>(),
+      isNotNull,
+    );
   });
 
   testWidgets('arrows walk down and up across the items and Enter chooses', (
