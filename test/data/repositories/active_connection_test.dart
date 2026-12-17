@@ -22,7 +22,8 @@ import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
 import 'package:glitch/data/vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers;
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show VpnEngine, VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:process_end/process_end.dart';
@@ -181,6 +182,59 @@ void main() {
       },
     );
   }
+
+  test(
+    'the plugin kind wins over a stored proxy, and the port is the stored one',
+    () async {
+      final database = AppDatabase.inMemory();
+      addTearDown(database.close);
+      final settings = SettingsRepository(database);
+      const stored = SessionProxy(
+        mode: ConnectionMode.systemProxy,
+        port: 15808,
+      );
+      await settings.setConnectedServerIds([42], proxy: stored);
+
+      final tunnel =
+          FakeVpnService(platform: RoutingPlatform.android)
+            ..reportedSessionKind = VpnSessionKind.tunnel
+            ..emit(VpnStatus.connected);
+      final asTunnel = await relaunch(settings, tunnel);
+      expect(asTunnel.heldSession, HeldSession.tunnel);
+      expect(asTunnel.proxy, isNull);
+      expect(await settings.readConnectedProxy(), isNull);
+      expect(await settings.readConnectedServerIds(), [42]);
+
+      await settings.setConnectedServerIds([42], proxy: stored);
+      final proxy =
+          FakeVpnService(platform: RoutingPlatform.android)
+            ..reportedSessionKind = VpnSessionKind.proxy
+            ..emit(VpnStatus.connected);
+      final asProxy = await relaunch(settings, proxy);
+      expect(asProxy.heldSession, HeldSession.proxy);
+      expect(
+        asProxy.proxy,
+        const SessionProxy(mode: ConnectionMode.proxy, port: 15808),
+      );
+
+      await settings.setConnectedServerIds([42]);
+      final missing =
+          FakeVpnService(platform: RoutingPlatform.android)
+            ..reportedSessionKind = VpnSessionKind.proxy
+            ..emit(VpnStatus.connected);
+      final filled = await relaunch(settings, missing);
+      expect(filled.proxy?.port, defaultProxyPort);
+      expect(filled.proxy?.mode, ConnectionMode.proxy);
+
+      await settings.setConnectedServerIds([42]);
+      final unknown = FakeVpnService(platform: RoutingPlatform.android)
+        ..emit(VpnStatus.connected);
+      final unanswered = await relaunch(settings, unknown);
+      expect(unanswered.heldSession, HeldSession.unknown);
+      expect(unanswered.proxy, isNull);
+      expect(unanswered.handedOver, [42]);
+    },
+  );
 
   group('which node the tunnel is on', () {
     test('is the saved row at the position the core names', () {

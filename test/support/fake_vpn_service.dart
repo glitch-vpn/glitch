@@ -64,9 +64,14 @@ class FakeVpnService extends VpnService {
   Completer<void>? _replace;
 
   /// The plugin refuses every replace before it begins, and the running session
-  /// goes on. [refusalGate] holds that answer open.
+  /// goes on. [refusalGate] holds that answer open. [refusalWhileHeld] is that
+  /// refusal when it is not [ReplaceRefused].
   bool replaceRefused = false;
+  ConnectFailure? refusalWhileHeld;
   Completer<void>? refusalGate;
+
+  /// What [sessionKind] answers. Null is no report.
+  VpnSessionKind? reportedSessionKind;
 
   /// The core's own teardown: a start force-cleans a tunnel left in
   /// `disconnecting` and says `disconnected` doing so, with the new session
@@ -128,6 +133,9 @@ class FakeVpnService extends VpnService {
   @override
   VpnStatusUpdate get status => reportedStatus;
 
+  @override
+  Future<VpnSessionKind?> sessionKind() async => reportedSessionKind;
+
   /// While set, [initialize] waits for it: the core has not said anything yet.
   Completer<void>? initializing;
 
@@ -179,9 +187,9 @@ class FakeVpnService extends VpnService {
       await Future<void>.delayed(Duration.zero);
     }
     if (replace && _sessionIsUp) {
-      if (replaceRefused) {
+      if (replaceRefused || refusalWhileHeld != null) {
         await refusalGate?.future;
-        return const Err(ReplaceRefused());
+        return Err(refusalWhileHeld ?? const ReplaceRefused());
       }
       replacements.add(servers);
       if (await _stopReplaced()) return const Ok(null);
