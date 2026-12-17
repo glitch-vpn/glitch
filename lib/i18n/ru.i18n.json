@@ -169,6 +169,7 @@
     },
     "status": {
       "notConnected": "Не подключено",
+      "noServer": "Нет сервера",
       "collecting": "Сбор информации"
     },
     "killSwitchHolds": "Kill switch блокирует интернет"

@@ -1150,6 +1150,7 @@ class _Translations$home$status$ru extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'Не подключено';
+	@override String get noServer => 'Нет сервера';
 	@override String get collecting => 'Сбор информации';
 }
 
@@ -2829,6 +2830,7 @@ extension on TranslationsRu {
 			'home.deleteServer.message' => 'Сервер удалён',
 			'home.deleteServer.undo' => 'Отмена',
 			'home.status.notConnected' => 'Не подключено',
+			'home.status.noServer' => 'Нет сервера',
 			'home.status.collecting' => 'Сбор информации',
 			'home.killSwitchHolds' => 'Kill switch блокирует интернет',
 			'addConfig.title' => 'Добавление конфигурации',
@@ -3220,9 +3222,9 @@ extension on TranslationsRu {
 			'settings.autostart.batteryUsage.optimized' => 'Оптимизировано',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
-			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			'settings.autostart.on' => 'Вкл',
 			'settings.autostart.off' => 'Выкл',
 			'settings.comingSoon' => 'Пока недоступно',

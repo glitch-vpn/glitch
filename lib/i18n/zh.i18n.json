@@ -161,6 +161,7 @@
     },
     "status": {
       "notConnected": "未连接",
+      "noServer": "无服务器",
       "collecting": "正在收集信息"
     },
     "killSwitchHolds": "断网保护已阻止联网"

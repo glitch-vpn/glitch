@@ -371,6 +371,10 @@ const maximumDocumentLine = 4096;
 /// drawn from a link is never cut shorter than the same value drawn stored.
 const maximumDisplayedText = 256;
 
+/// The longest a server's name is drawn where a line holds one name: the tray's
+/// menu and the quick settings tile.
+const maximumServerNameLine = 96;
+
 String displayedText(String value) =>
     clampedForDisplay(value, maximum: maximumDisplayedText);
 

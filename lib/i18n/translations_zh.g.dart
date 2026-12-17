@@ -1094,6 +1094,7 @@ class _Translations$home$status$zh extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => '未连接';
+	@override String get noServer => '无服务器';
 	@override String get collecting => '正在收集信息';
 }
 
@@ -2742,6 +2743,7 @@ extension on TranslationsZh {
 			'home.deleteServer.message' => '服务器已删除',
 			'home.deleteServer.undo' => '撤销',
 			'home.status.notConnected' => '未连接',
+			'home.status.noServer' => '无服务器',
 			'home.status.collecting' => '正在收集信息',
 			'home.killSwitchHolds' => '断网保护已阻止联网',
 			'addConfig.title' => '添加配置',
@@ -3133,9 +3135,9 @@ extension on TranslationsZh {
 			'settings.autostart.batteryUsage.optimized' => '已优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
-			'settings.autostart.unreadable' => '无法检查',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',
 			'settings.comingSoon' => '尚不可用',

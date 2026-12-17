@@ -1107,6 +1107,7 @@ class _Translations$home$status$es extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'No conectado';
+	@override String get noServer => 'Sin servidor';
 	@override String get collecting => 'Recopilando información';
 }
 
@@ -2763,6 +2764,7 @@ extension on TranslationsEs {
 			'home.deleteServer.message' => 'Servidor eliminado',
 			'home.deleteServer.undo' => 'Deshacer',
 			'home.status.notConnected' => 'No conectado',
+			'home.status.noServer' => 'Sin servidor',
 			'home.status.collecting' => 'Recopilando información',
 			'home.killSwitchHolds' => 'Kill switch bloquea internet',
 			'addConfig.title' => 'Añadir configuración',
@@ -3154,9 +3156,9 @@ extension on TranslationsEs {
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
-			'settings.autostart.unreadable' => 'No se puede comprobar',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => 'No se puede comprobar',
 			'settings.autostart.on' => 'Activado',
 			'settings.autostart.off' => 'Desactivado',
 			'settings.comingSoon' => 'Aún no disponible',

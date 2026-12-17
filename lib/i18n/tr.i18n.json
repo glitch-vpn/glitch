@@ -161,6 +161,7 @@
     },
     "status": {
       "notConnected": "Bağlı değil",
+      "noServer": "Sunucu yok",
       "collecting": "Bilgi toplanıyor"
     },
     "killSwitchHolds": "Kill switch interneti engelliyor"

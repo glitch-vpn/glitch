@@ -155,7 +155,10 @@ TrayConnection trayConnection(Ref ref) {
   return (
     phase: ref.watch(connectionPhaseProvider),
     reconnecting: ref.watch(linkLostProvider),
-    server: name == null ? null : clampedForDisplay(name, maximum: 96),
+    server:
+        name == null
+            ? null
+            : clampedForDisplay(name, maximum: maximumServerNameLine),
     poolSize: node?.poolSize,
     hasServers: anyServers(groups),
   );
