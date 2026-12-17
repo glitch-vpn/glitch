@@ -163,6 +163,7 @@
     },
     "status": {
       "notConnected": "Nicht verbunden",
+      "noServer": "Kein Server",
       "collecting": "Informationen werden gesammelt"
     },
     "killSwitchHolds": "Kill Switch blockiert das Internet"

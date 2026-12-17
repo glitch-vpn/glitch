@@ -1094,6 +1094,7 @@ class _Translations$home$status$tr extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'Bağlı değil';
+	@override String get noServer => 'Sunucu yok';
 	@override String get collecting => 'Bilgi toplanıyor';
 }
 
@@ -2743,6 +2744,7 @@ extension on TranslationsTr {
 			'home.deleteServer.message' => 'Sunucu silindi',
 			'home.deleteServer.undo' => 'Geri al',
 			'home.status.notConnected' => 'Bağlı değil',
+			'home.status.noServer' => 'Sunucu yok',
 			'home.status.collecting' => 'Bilgi toplanıyor',
 			'home.killSwitchHolds' => 'Kill switch interneti engelliyor',
 			'addConfig.title' => 'Yapılandırma ekle',
@@ -3134,9 +3136,9 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edildi',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
-			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
 			'settings.autostart.off' => 'Kapalı',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
