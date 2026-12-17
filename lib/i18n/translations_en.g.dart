@@ -246,6 +246,9 @@ class Translations$connectFailure$en {
 	/// en: 'The connection could not be started'
 	String get other => 'The connection could not be started';
 
+	/// en: 'Couldn't switch. Still on $server.'
+	String couldNotSwitch({required Object server}) => 'Couldn\'t switch. Still on ${server}.';
+
 	/// en: 'Port $port is in use by another app'
 	String portInUse({required Object port}) => 'Port ${port} is in use by another app';
 
@@ -1236,6 +1239,9 @@ class Translations$accessibility$en {
 	/// en: 'Cancel connection'
 	String get cancelConnection => 'Cancel connection';
 
+	/// en: 'Cancel switching'
+	String get cancelSwitching => 'Cancel switching';
+
 	/// en: 'Retry'
 	String get retry => 'Retry';
 
@@ -1989,6 +1995,12 @@ class Translations$home$status$en {
 
 	/// en: 'Collecting information'
 	String get collecting => 'Collecting information';
+
+	/// en: 'Switching'
+	String get switching => 'Switching';
+
+	/// en: 'Switching to $server'
+	String switchingTo({required Object server}) => 'Switching to ${server}';
 }
 
 // Path: addConfig.camera
@@ -2957,6 +2969,9 @@ class Translations$tray$status$en {
 
 	/// en: 'Connecting to $server…'
 	String connecting({required Object server}) => 'Connecting to ${server}…';
+
+	/// en: 'Switching to $server'
+	String switching({required Object server}) => 'Switching to ${server}';
 
 	/// en: 'Connected to $server'
 	String connected({required Object server}) => 'Connected to ${server}';
@@ -4499,6 +4514,7 @@ extension on Translations {
 			'connectFailure.administratorRightsNeeded' => 'Administrator rights are needed to connect. Connect again and allow them',
 			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
 			'connectFailure.other' => 'The connection could not be started',
+			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Couldn\'t switch. Still on ${server}.',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} is in use by another app',
 			'connectFailure.killSwitchBlocksProxy' => 'The proxy doesn\'t work with Kill switch on. Turn it off to use Proxy mode',
 			'connectFailure.systemProxyRefused' => 'Windows refused the system proxy. Choose Proxy instead',
@@ -4580,6 +4596,8 @@ extension on Translations {
 			'home.status.notConnected' => 'Not connected',
 			'home.status.noServer' => 'No server',
 			'home.status.collecting' => 'Collecting information',
+			'home.status.switching' => 'Switching',
+			'home.status.switchingTo' => ({required Object server}) => 'Switching to ${server}',
 			'home.killSwitchHolds' => 'Internet blocked by kill switch',
 			'addConfig.title' => 'Add configuration',
 			'addConfig.titleShort' => 'Add configuration',
@@ -4967,11 +4985,11 @@ extension on Translations {
 			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
 			'settings.autostart.batteryUsage.title' => 'Battery usage',
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',
 			'settings.autostart.off' => 'Off',
@@ -5106,11 +5124,13 @@ extension on Translations {
 			'accessibility.connect' => 'Connect',
 			'accessibility.disconnect' => 'Disconnect',
 			'accessibility.cancelConnection' => 'Cancel connection',
+			'accessibility.cancelSwitching' => 'Cancel switching',
 			'accessibility.retry' => 'Retry',
 			'accessibility.connecting' => 'Connecting',
 			'accessibility.disconnecting' => 'Disconnecting',
 			'tray.status.notConnected' => 'Not connected',
 			'tray.status.connecting' => ({required Object server}) => 'Connecting to ${server}…',
+			'tray.status.switching' => ({required Object server}) => 'Switching to ${server}',
 			'tray.status.connected' => ({required Object server}) => 'Connected to ${server}',
 			'tray.status.failed' => 'Connection failed',
 			'tray.connect' => 'Connect',

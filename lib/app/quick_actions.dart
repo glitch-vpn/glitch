@@ -10,6 +10,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/utils/untrusted_input.dart';
 import '../data/data_providers.dart';
+import '../data/live_session.dart';
 import '../data/repositories/server_group.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
@@ -38,7 +39,12 @@ typedef QuickActionsWords =
     });
 
 typedef QuickActionsPublication =
-    ({bool hasServer, String serverName, QuickActionsWords words});
+    ({
+      bool hasServer,
+      String serverName,
+      bool connectOverStop,
+      QuickActionsWords words,
+    });
 
 /// What the tile says about the choice: the server picked on Home, or Auto
 /// when a pool is. The tunnel's own state is not here: Android's service
@@ -47,11 +53,13 @@ QuickActionsPublication quickActionsPublication({
   required List<ServerGroup> groups,
   required HomeState home,
   required Translations translations,
+  bool connectOverStop = false,
 }) {
   final chosen = selectionIn(groups, home).server;
   final name = home.balanced || chosen == null ? null : chosen.name;
   return (
     hasServer: anyServers(groups),
+    connectOverStop: connectOverStop,
     serverName:
         name == null
             ? translations.serverSelection.auto.title
@@ -71,6 +79,7 @@ Map<String, Object> quickActionsPayload(QuickActionsPublication publication) =>
     {
       'hasServer': publication.hasServer,
       'serverName': publication.serverName,
+      'connectOverStop': publication.connectOverStop,
       'words': {
         'notConnected': publication.words.notConnected,
         'connecting': publication.words.connecting,
@@ -97,6 +106,7 @@ void quickActions(Ref ref) {
       groups: groups,
       home: ref.read(homeControllerProvider),
       translations: t,
+      connectOverStop: ref.read(sessionStartProvider) == PendingStart.cancelled,
     );
     if (publication == last) return;
     last = publication;
@@ -105,6 +115,7 @@ void quickActions(Ref ref) {
 
   ref.listen(serverGroupsProvider(), (_, _) => publish());
   ref.listen(homeControllerProvider, (_, _) => publish());
+  ref.listen(sessionStartProvider, (_, _) => publish());
   final language = LocaleSettings.getLocaleStream().listen((_) => publish());
   ref.onDispose(language.cancel);
   publish();

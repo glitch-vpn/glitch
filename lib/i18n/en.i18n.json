@@ -47,6 +47,7 @@
     "administratorRightsNeeded": "Administrator rights are needed to connect. Connect again and allow them",
     "tunnelNotPrepared": "The tunnel was not prepared",
     "other": "The connection could not be started",
+    "couldNotSwitch": "Couldn't switch. Still on $server.",
     "portInUse": "Port $port is in use by another app",
     "killSwitchBlocksProxy": "The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode",
     "systemProxyRefused": "Windows refused the system proxy. Choose Proxy instead"
@@ -164,7 +165,9 @@
     "status": {
       "notConnected": "Not connected",
       "noServer": "No server",
-      "collecting": "Collecting information"
+      "collecting": "Collecting information",
+      "switching": "Switching",
+      "switchingTo": "Switching to $server"
     },
     "killSwitchHolds": "Internet blocked by kill switch"
   },
@@ -930,6 +933,7 @@
     "connect": "Connect",
     "disconnect": "Disconnect",
     "cancelConnection": "Cancel connection",
+    "cancelSwitching": "Cancel switching",
     "retry": "Retry",
     "connecting": "Connecting",
     "disconnecting": "Disconnecting"
@@ -938,6 +942,7 @@
     "status": {
       "notConnected": "Not connected",
       "connecting": "Connecting to $server…",
+      "switching": "Switching to $server",
       "connected": "Connected to $server",
       "failed": "Connection failed"
     },

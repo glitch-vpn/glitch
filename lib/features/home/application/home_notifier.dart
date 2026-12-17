@@ -38,6 +38,7 @@ import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
+import '../../../data/server_display_name.dart';
 
 part 'home_notifier.g.dart';
 
@@ -267,6 +268,10 @@ class HomeController extends _$HomeController {
   /// The start under way, which a second Connect joins and answers with.
   Future<Result<void, ConnectFailure>>? _startUnderway;
 
+  /// The disconnect a cancel asked for, until it has returned. A Connect
+  /// pressed while it runs waits for it, then starts.
+  Future<void>? _stopping;
+
   /// The last start handed to the core, done once it answered. A later one
   /// waits for it and then asks whether it still stands: of the picks made
   /// meanwhile only the last reaches the core, and a disconnect leaves none
@@ -388,10 +393,28 @@ class HomeController extends _$HomeController {
     final moved = await _replaceSession(
       before: () async => stored = await _storeChoice(selection),
     );
+    if (moved case Err(failure: SwitchFailed())) {
+      final name = await _nameOf(current);
+      await _select(current);
+      return Err(SwitchFailed(name));
+    }
     return switch (moved) {
       Err() => moved,
       Ok() => stored,
     };
+  }
+
+  /// What Home calls [selection], for the toast that a refused change leaves
+  /// the running server in place.
+  Future<String> _nameOf(ServerSelection? selection) async {
+    if (selection case SelectedServer(:final serverId)) {
+      final db = ref.read(appDatabaseProvider);
+      final server =
+          await (db.select(db.servers)
+            ..where((row) => row.id.equals(serverId))).getSingleOrNull();
+      if (server != null) return serverDisplayName(server);
+    }
+    return t.serverSelection.auto.title;
   }
 
   Future<Result<void, ConnectFailure>> _storeChoice(
@@ -1053,9 +1076,12 @@ class HomeController extends _$HomeController {
   }) {
     final underway = _startUnderway;
     if (underway != null && _starts.pending) return underway;
+    final stopping = _stopping;
     return _startUnderway = _asOneStart(replaces: false, (
       cancelsAtStart,
     ) async {
+      await stopping;
+      if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       if (previousAttempt != null && await previousAttempt && _sessionIsUp) {
         // The attempt this press took over from was cancelled before it could
         // settle its record.
@@ -1120,7 +1146,7 @@ class HomeController extends _$HomeController {
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
-        case Err(failure: ReplaceRefused()):
+        case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed()):
           break;
         case Err():
           await _endFailedStart(active, cancelsAtStart, replaces: replaces);
@@ -1273,7 +1299,10 @@ class HomeController extends _$HomeController {
             },
           );
       // Before the next start, which takes the record over, goes to the core.
-      if (answer case Err(failure: ReplaceRefused())) active.replaceRefused();
+      if (answer
+          case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed())) {
+        active.replaceRefused();
+      }
       return answer;
     } finally {
       inCore.complete();
@@ -1332,9 +1361,21 @@ class HomeController extends _$HomeController {
   Future<void> _endSessionAs(
     void Function(ActiveConnection active) record,
   ) async {
+    final stopping = _stopSession(record);
+    _stopping = stopping;
+    try {
+      await stopping;
+    } finally {
+      if (identical(_stopping, stopping)) _stopping = null;
+    }
+  }
+
+  Future<void> _stopSession(
+    void Function(ActiveConnection active) record,
+  ) async {
     unawaited(_resume.end());
     final starts = _starts;
-    final stopAsked = starts.cancel();
+    final stopAsked = starts.stop();
     final active = ref.read(activeConnectionProvider);
     try {
       await ref.read(vpnServiceProvider).disconnect();

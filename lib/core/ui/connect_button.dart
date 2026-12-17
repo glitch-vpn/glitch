@@ -79,6 +79,7 @@ class _ConnectButtonState extends State<ConnectButton> {
     ConnectionPhase.connected => translations.accessibility.disconnect,
     ConnectionPhase.error => translations.accessibility.retry,
     ConnectionPhase.connecting => translations.accessibility.cancelConnection,
+    ConnectionPhase.switching => translations.accessibility.cancelSwitching,
     ConnectionPhase.disconnecting => translations.accessibility.disconnecting,
     ConnectionPhase.disconnected => translations.accessibility.connect,
   };

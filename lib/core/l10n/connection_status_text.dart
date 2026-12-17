@@ -19,6 +19,7 @@ String connectionStatusWord(
   ConnectionPhase.connected || ConnectionPhase.connecting when reconnecting =>
     translations.connectionInfo.state.reconnecting,
   ConnectionPhase.connected => translations.connectionInfo.state.connected,
+  ConnectionPhase.switching => translations.home.status.switching,
   ConnectionPhase.connecting => translations.connectionInfo.state.connecting,
   ConnectionPhase.disconnecting =>
     translations.connectionInfo.state.disconnecting,

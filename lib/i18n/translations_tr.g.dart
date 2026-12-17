@@ -161,6 +161,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin';
 	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
 	@override String get other => 'Bağlantı başlatılamadı';
+	@override String couldNotSwitch({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.';
 	@override String portInUse({required Object port}) => '${port} portu başka bir uygulamada kullanımda';
 	@override String get killSwitchBlocksProxy => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın';
 	@override String get systemProxyRefused => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin';
@@ -683,6 +684,7 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get connect => 'Bağlan';
 	@override String get disconnect => 'Kes';
 	@override String get cancelConnection => 'Bağlanmayı iptal et';
+	@override String get cancelSwitching => 'Geçişi iptal et';
 	@override String get retry => 'Yeniden dene';
 	@override String get connecting => 'Bağlanıyor';
 	@override String get disconnecting => 'Kesiliyor';
@@ -1096,6 +1098,8 @@ class _Translations$home$status$tr extends Translations$home$status$en {
 	@override String get notConnected => 'Bağlı değil';
 	@override String get noServer => 'Sunucu yok';
 	@override String get collecting => 'Bilgi toplanıyor';
+	@override String get switching => 'Geçiliyor';
+	@override String switchingTo({required Object server}) => '${server} sunucusuna geçiliyor';
 }
 
 // Path: addConfig.camera
@@ -1689,6 +1693,7 @@ class _Translations$tray$status$tr extends Translations$tray$status$en {
 	// Translations
 	@override String get notConnected => 'Bağlı değil';
 	@override String connecting({required Object server}) => 'Bağlanılıyor: ${server}…';
+	@override String switching({required Object server}) => '${server} sunucusuna geçiliyor';
 	@override String connected({required Object server}) => 'Bağlı: ${server}';
 	@override String get failed => 'Bağlanılamadı';
 }
@@ -2665,6 +2670,7 @@ extension on TranslationsTr {
 			'connectFailure.administratorRightsNeeded' => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin',
 			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
 			'connectFailure.other' => 'Bağlantı başlatılamadı',
+			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.',
 			'connectFailure.portInUse' => ({required Object port}) => '${port} portu başka bir uygulamada kullanımda',
 			'connectFailure.killSwitchBlocksProxy' => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın',
 			'connectFailure.systemProxyRefused' => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin',
@@ -2746,6 +2752,8 @@ extension on TranslationsTr {
 			'home.status.notConnected' => 'Bağlı değil',
 			'home.status.noServer' => 'Sunucu yok',
 			'home.status.collecting' => 'Bilgi toplanıyor',
+			'home.status.switching' => 'Geçiliyor',
+			'home.status.switchingTo' => ({required Object server}) => '${server} sunucusuna geçiliyor',
 			'home.killSwitchHolds' => 'Kill switch interneti engelliyor',
 			'addConfig.title' => 'Yapılandırma ekle',
 			'addConfig.titleShort' => 'Yapılandırma ekle',
@@ -3133,11 +3141,11 @@ extension on TranslationsTr {
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			'settings.autostart.batteryUsage.unrestricted' => 'Sınırsız',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edildi',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
 			'settings.autostart.off' => 'Kapalı',
@@ -3272,11 +3280,13 @@ extension on TranslationsTr {
 			'accessibility.connect' => 'Bağlan',
 			'accessibility.disconnect' => 'Kes',
 			'accessibility.cancelConnection' => 'Bağlanmayı iptal et',
+			'accessibility.cancelSwitching' => 'Geçişi iptal et',
 			'accessibility.retry' => 'Yeniden dene',
 			'accessibility.connecting' => 'Bağlanıyor',
 			'accessibility.disconnecting' => 'Kesiliyor',
 			'tray.status.notConnected' => 'Bağlı değil',
 			'tray.status.connecting' => ({required Object server}) => 'Bağlanılıyor: ${server}…',
+			'tray.status.switching' => ({required Object server}) => '${server} sunucusuna geçiliyor',
 			'tray.status.connected' => ({required Object server}) => 'Bağlı: ${server}',
 			'tray.status.failed' => 'Bağlanılamadı',
 			'tray.connect' => 'Bağlan',

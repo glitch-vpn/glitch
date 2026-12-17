@@ -874,7 +874,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
     // A connect under way carries on after the app leaves, as a session does
     // (TV127).
     final vpnStaysOn = switch (ref.read(connectionPhaseProvider)) {
-      ConnectionPhase.connected || ConnectionPhase.connecting => true,
+      ConnectionPhase.connected ||
+      ConnectionPhase.connecting ||
+      ConnectionPhase.switching => true,
       _ => false,
     };
     final exit = await showGlitchDialog(
@@ -1467,12 +1469,17 @@ class _ListArea extends ConsumerWidget {
       onMenuChanged: state._menuChanged,
     );
 
+    final announced =
+        ref.watch(statusPhaseProvider) == ConnectionPhase.switching;
     final liveServerId =
-        phase == ConnectionPhase.connected &&
+        phase == ConnectionPhase.switching
+            ? ref.watch(carriedServerProvider)
+            : phase == ConnectionPhase.connected &&
                 !ref.watch(linkLostProvider) &&
                 live is LiveSavedServer
             ? live.server.id
             : null;
+    final switchingTo = announced ? home.selectedServerId : null;
     final folded = hub.current?.onServerRow ?? false;
     final slotsHeld = state._holdsServerRows;
     final ownerOf = {
@@ -1486,7 +1493,8 @@ class _ListArea extends ConsumerWidget {
       hub: hub,
       actions: actions,
       selected: group != null && home.choosesServerIn(group.key, server.id),
-      live: liveServerId == server.id,
+      live: liveServerId == server.id && switchingTo != server.id,
+      switching: switchingTo == server.id,
       pinging: home.pingingServers.contains(server.id),
       own: ownerOf[server.id]?.kind == ProviderKind.manual,
       lifted: state._liftsRow(server.id),

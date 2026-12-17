@@ -73,7 +73,6 @@ class HomeHero extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final phase = ref.watch(connectionPhaseProvider);
     final collecting = ref.watch(homeCollectingProvider);
     final scale = context.tokens.metrics.scale;
 
@@ -83,7 +82,7 @@ class HomeHero extends ConsumerWidget {
       children: [
         _keyed(
           HomeConnect(
-            phase: phase,
+            phase: ref.watch(connectControlPhaseProvider),
             dimmed: dimmed,
             slotWidth: slotWidth,
             animate: animate,
@@ -133,6 +132,7 @@ class _Status extends ConsumerWidget {
     final metrics = tokens.metrics;
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
+    final shown = ref.watch(statusPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
@@ -141,7 +141,10 @@ class _Status extends ConsumerWidget {
       home,
     );
     final node = liveNode(
-      live: ref.watch(liveConnectionProvider),
+      live:
+          phase == ConnectionPhase.switching
+              ? null
+              : ref.watch(liveConnectionProvider),
       selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,
@@ -149,14 +152,12 @@ class _Status extends ConsumerWidget {
 
     final status = connectionStatusWord(
       translations,
-      phase,
+      shown,
       collecting: collecting,
       reconnecting: reconnecting,
     );
     final stats =
-        phase == ConnectionPhase.connected
-            ? ref.watch(reportedStatsProvider)
-            : null;
+        phase.carriesSession ? ref.watch(reportedStatsProvider) : null;
     final units = translations.notification.units;
 
     final name = switch (node) {

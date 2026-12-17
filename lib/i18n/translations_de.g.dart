@@ -161,6 +161,7 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => 'Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie';
 	@override String get tunnelNotPrepared => 'Der Tunnel wurde nicht vorbereitet';
 	@override String get other => 'Die Verbindung konnte nicht gestartet werden';
+	@override String couldNotSwitch({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.';
 	@override String portInUse({required Object port}) => 'Port ${port} wird von einer anderen App verwendet';
 	@override String get killSwitchBlocksProxy => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden';
 	@override String get systemProxyRefused => 'Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy';
@@ -692,6 +693,7 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String get connect => 'Verbinden';
 	@override String get disconnect => 'Trennen';
 	@override String get cancelConnection => 'Verbindung abbrechen';
+	@override String get cancelSwitching => 'Wechsel abbrechen';
 	@override String get retry => 'Erneut versuchen';
 	@override String get connecting => 'Verbinde';
 	@override String get disconnecting => 'Trenne';
@@ -1109,6 +1111,8 @@ class _Translations$home$status$de extends Translations$home$status$en {
 	@override String get notConnected => 'Nicht verbunden';
 	@override String get noServer => 'Kein Server';
 	@override String get collecting => 'Informationen werden gesammelt';
+	@override String get switching => 'Wechsel';
+	@override String switchingTo({required Object server}) => 'Wechsel zu ${server}';
 }
 
 // Path: addConfig.camera
@@ -1705,6 +1709,7 @@ class _Translations$tray$status$de extends Translations$tray$status$en {
 	// Translations
 	@override String get notConnected => 'Nicht verbunden';
 	@override String connecting({required Object server}) => 'Verbindung mit ${server} wird hergestellt…';
+	@override String switching({required Object server}) => 'Wechsel zu ${server}';
 	@override String connected({required Object server}) => 'Verbunden mit ${server}';
 	@override String get failed => 'Verbindung fehlgeschlagen';
 }
@@ -2685,6 +2690,7 @@ extension on TranslationsDe {
 			'connectFailure.administratorRightsNeeded' => 'Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie',
 			'connectFailure.tunnelNotPrepared' => 'Der Tunnel wurde nicht vorbereitet',
 			'connectFailure.other' => 'Die Verbindung konnte nicht gestartet werden',
+			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} wird von einer anderen App verwendet',
 			'connectFailure.killSwitchBlocksProxy' => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden',
 			'connectFailure.systemProxyRefused' => 'Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy',
@@ -2766,6 +2772,8 @@ extension on TranslationsDe {
 			'home.status.notConnected' => 'Nicht verbunden',
 			'home.status.noServer' => 'Kein Server',
 			'home.status.collecting' => 'Informationen werden gesammelt',
+			'home.status.switching' => 'Wechsel',
+			'home.status.switchingTo' => ({required Object server}) => 'Wechsel zu ${server}',
 			'home.killSwitchHolds' => 'Kill Switch blockiert das Internet',
 			'addConfig.title' => 'Konfiguration hinzufügen',
 			'addConfig.titleShort' => 'Hinzufügen',
@@ -3153,11 +3161,11 @@ extension on TranslationsDe {
 			'settings.autostart.vpnAccess.notAllowed' => 'Nicht erlaubt',
 			'settings.autostart.batteryUsage.title' => 'Akkunutzung',
 			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
 			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Nicht prüfbar',
 			'settings.autostart.on' => 'An',
 			'settings.autostart.off' => 'Aus',
@@ -3292,11 +3300,13 @@ extension on TranslationsDe {
 			'accessibility.connect' => 'Verbinden',
 			'accessibility.disconnect' => 'Trennen',
 			'accessibility.cancelConnection' => 'Verbindung abbrechen',
+			'accessibility.cancelSwitching' => 'Wechsel abbrechen',
 			'accessibility.retry' => 'Erneut versuchen',
 			'accessibility.connecting' => 'Verbinde',
 			'accessibility.disconnecting' => 'Trenne',
 			'tray.status.notConnected' => 'Nicht verbunden',
 			'tray.status.connecting' => ({required Object server}) => 'Verbindung mit ${server} wird hergestellt…',
+			'tray.status.switching' => ({required Object server}) => 'Wechsel zu ${server}',
 			'tray.status.connected' => ({required Object server}) => 'Verbunden mit ${server}',
 			'tray.status.failed' => 'Verbindung fehlgeschlagen',
 			'tray.connect' => 'Verbinden',

@@ -47,6 +47,7 @@
     "administratorRightsNeeded": "Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie",
     "tunnelNotPrepared": "Der Tunnel wurde nicht vorbereitet",
     "other": "Die Verbindung konnte nicht gestartet werden",
+    "couldNotSwitch": "Wechseln nicht möglich. Weiterhin verbunden mit $server.",
     "portInUse": "Port $port wird von einer anderen App verwendet",
     "killSwitchBlocksProxy": "Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden",
     "systemProxyRefused": "Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy"
@@ -164,7 +165,9 @@
     "status": {
       "notConnected": "Nicht verbunden",
       "noServer": "Kein Server",
-      "collecting": "Informationen werden gesammelt"
+      "collecting": "Informationen werden gesammelt",
+      "switching": "Wechsel",
+      "switchingTo": "Wechsel zu $server"
     },
     "killSwitchHolds": "Kill Switch blockiert das Internet"
   },
@@ -930,6 +933,7 @@
     "connect": "Verbinden",
     "disconnect": "Trennen",
     "cancelConnection": "Verbindung abbrechen",
+    "cancelSwitching": "Wechsel abbrechen",
     "retry": "Erneut versuchen",
     "connecting": "Verbinde",
     "disconnecting": "Trenne"
@@ -938,6 +942,7 @@
     "status": {
       "notConnected": "Nicht verbunden",
       "connecting": "Verbindung mit $server wird hergestellt…",
+      "switching": "Wechsel zu $server",
       "connected": "Verbunden mit $server",
       "failed": "Verbindung fehlgeschlagen"
     },

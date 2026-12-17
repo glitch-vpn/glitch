@@ -97,6 +97,12 @@ TrayMenu trayMenu(
       true,
       true,
     ),
+    ConnectionPhase.switching => (
+      WindowsTrayIcon.connected,
+      words.status.switching(server: server),
+      true,
+      true,
+    ),
     ConnectionPhase.disconnecting => (
       WindowsTrayIcon.connected,
       words.status.connected(server: server),
@@ -145,15 +151,19 @@ TrayConnection trayConnection(Ref ref) {
   final groups = ref.watch(serverGroupsProvider()).value ?? const [];
   final home = ref.watch(homeControllerProvider);
   final selected = selectionIn(groups, home);
+  final phase = ref.watch(connectionPhaseProvider);
   final node = liveNode(
-    live: ref.watch(liveConnectionProvider),
+    live:
+        phase == ConnectionPhase.switching
+            ? null
+            : ref.watch(liveConnectionProvider),
     selectedProvider: selected.provider,
     selectedServer: selected.server,
     balancerSelected: home.balanced,
   );
   final name = node?.name;
   return (
-    phase: ref.watch(connectionPhaseProvider),
+    phase: ref.watch(statusPhaseProvider),
     reconnecting: ref.watch(linkLostProvider),
     server:
         name == null
@@ -382,7 +392,16 @@ class _WindowsTray {
   Future<void> _connect() async {
     if (_close.quitting) return;
     final connection = _ref.read(trayConnectionProvider);
-    if (connection.phase == ConnectionPhase.connecting) {
+    if (_ref.read(sessionStartProvider) == PendingStart.cancelled) {
+      final result = await _ref.read(homeControllerProvider.notifier).connect();
+      if (result case Err()) {
+        _failed = true;
+        _refresh();
+      }
+      return;
+    }
+    if (connection.phase == ConnectionPhase.connecting ||
+        connection.phase == ConnectionPhase.switching) {
       await _disconnect();
       return;
     }
@@ -402,7 +421,8 @@ class _WindowsTray {
     if (_close.quitting) return;
     final phase = _ref.read(connectionPhaseProvider);
     if (phase == ConnectionPhase.connected ||
-        phase == ConnectionPhase.connecting) {
+        phase == ConnectionPhase.connecting ||
+        phase == ConnectionPhase.switching) {
       await _ref.read(homeControllerProvider.notifier).disconnect();
     }
   }

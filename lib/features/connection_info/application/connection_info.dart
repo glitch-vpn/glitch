@@ -86,19 +86,22 @@ class ConnectionInfo {
   final AddressReading ipv4;
   final AddressReading ipv6;
 
-  bool get live => phase == ConnectionPhase.connected;
+  bool get live => phase.carriesSession;
 }
 
 @riverpod
 ConnectionInfo connectionInfo(Ref ref, ConnectionSelection selection) {
   final phase = ref.watch(connectionPhaseProvider);
-  final connected = phase == ConnectionPhase.connected;
+  final connected = phase.carriesSession;
   final addresses = ref.watch(externalAddressesControllerProvider);
 
   return ConnectionInfo(
     phase: phase,
     node: liveNode(
-      live: ref.watch(liveConnectionProvider),
+      live:
+          phase == ConnectionPhase.switching
+              ? null
+              : ref.watch(liveConnectionProvider),
       selectedProvider: selection.provider,
       selectedServer: selection.server,
       balancerSelected: selection.balancerSelected,

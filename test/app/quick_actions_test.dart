@@ -103,7 +103,12 @@ void main() {
       );
       expect(
         payload.keys,
-        unorderedEquals(['hasServer', 'serverName', 'words']),
+        unorderedEquals([
+          'hasServer',
+          'serverName',
+          'connectOverStop',
+          'words',
+        ]),
       );
       expect(
         (payload['words']! as Map).keys,

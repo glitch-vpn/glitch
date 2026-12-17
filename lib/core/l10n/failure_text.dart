@@ -213,6 +213,9 @@ extension ConnectFailureText on ConnectFailure {
     CoreRefusedStart() ||
     StartCancelled() ||
     ReplaceRefused() => t.connectFailure.other,
+    SwitchFailed(:final server) => t.connectFailure.couldNotSwitch(
+      server: server ?? '',
+    ),
     // No string of its own yet; the nearest says the tunnel did not come up.
     RouteRuleUnresolved(:final value) => t.routingRules.entryInvalid(
       value: value,

@@ -165,6 +165,14 @@ final class ReplaceRefused extends ConnectFailure {
   bool get toldByStatus => true;
 }
 
+/// The new engine did not start. The session that was running is still up,
+/// and [server] is what Home calls it.
+final class SwitchFailed extends ConnectFailure {
+  const SwitchFailed([this.server]);
+
+  final String? server;
+}
+
 /// The core refused to check which engines carry the links (`LINK_CHECK_FAILED`).
 final class LinkCheckFailed extends ConnectFailure {
   const LinkCheckFailed();
@@ -972,6 +980,8 @@ class VpnService {
     } on PlatformException catch (error) {
       // A disconnect asked before the new session's engine was.
       if (error.code == 'REPLACE_CANCELLED') return const Ok(null);
+      // The new engine did not start. The old session was not touched.
+      if (error.code == 'SWAP_FAILED') return const Err(SwitchFailed());
       // Any later refusal ends the running session and its status.
       if (replace &&
           (status.status == VpnStatus.connected ||

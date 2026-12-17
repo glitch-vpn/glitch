@@ -47,6 +47,7 @@
     "administratorRightsNeeded": "Для подключения нужны права администратора. Подключитесь снова и разрешите",
     "tunnelNotPrepared": "Туннель не подготовлен",
     "other": "Не удалось начать подключение",
+    "couldNotSwitch": "Не удалось переключиться. Работает прежний сервер: $server.",
     "portInUse": "Порт $port занят другим приложением",
     "killSwitchBlocksProxy": "Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси",
     "systemProxyRefused": "Windows не разрешила системный прокси. Выберите «Прокси»"
@@ -170,7 +171,9 @@
     "status": {
       "notConnected": "Не подключено",
       "noServer": "Нет сервера",
-      "collecting": "Сбор информации"
+      "collecting": "Сбор информации",
+      "switching": "Переключение",
+      "switchingTo": "Переключение на $server"
     },
     "killSwitchHolds": "Kill switch блокирует интернет"
   },
@@ -981,6 +984,7 @@
     "connect": "Подключиться",
     "disconnect": "Отключиться",
     "cancelConnection": "Отменить подключение",
+    "cancelSwitching": "Отменить переключение",
     "retry": "Повторить",
     "connecting": "Подключение",
     "disconnecting": "Отключение"
@@ -989,6 +993,7 @@
     "status": {
       "notConnected": "Не подключено",
       "connecting": "Подключение к $server…",
+      "switching": "Переключение на $server",
       "connected": "Подключено: $server",
       "failed": "Не удалось подключиться"
     },

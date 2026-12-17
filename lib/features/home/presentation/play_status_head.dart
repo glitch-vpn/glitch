@@ -57,6 +57,7 @@ class PlayStatusHead extends ConsumerWidget {
     final metrics = tokens.metrics;
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
+    final shown = ref.watch(statusPhaseProvider);
     final collecting = ref.watch(homeCollectingProvider);
     final still = collecting && ref.watch(reduceMotionProvider);
     final reconnecting = ref.watch(linkLostProvider);
@@ -67,14 +68,17 @@ class PlayStatusHead extends ConsumerWidget {
       home,
     );
     final node = liveNode(
-      live: ref.watch(liveConnectionProvider),
+      live:
+          phase == ConnectionPhase.switching
+              ? null
+              : ref.watch(liveConnectionProvider),
       selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,
     );
     // The desktop's head, which has Play, shows no traffic and reads no stats.
     final stats =
-        phase == ConnectionPhase.connected && !_desktop
+        phase.carriesSession && !_desktop
             ? ref.watch(reportedStatsProvider)
             : null;
     final units = translations.notification.units;
@@ -98,7 +102,7 @@ class PlayStatusHead extends ConsumerWidget {
       child: Text(
         connectionStatusWord(
           translations,
-          phase,
+          shown,
           collecting: collecting,
           reconnecting: reconnecting,
         ),

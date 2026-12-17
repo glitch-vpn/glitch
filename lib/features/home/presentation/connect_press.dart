@@ -78,7 +78,8 @@ Future<void> connectAsAskedByQuickAction(
 bool _sessionLive(WidgetRef ref) {
   final phase = ref.read(connectionPhaseProvider);
   return phase == ConnectionPhase.connected ||
-      phase == ConnectionPhase.connecting;
+      phase == ConnectionPhase.connecting ||
+      phase == ConnectionPhase.switching;
 }
 
 /// Ends a connected tunnel or a connect in progress; false where there is

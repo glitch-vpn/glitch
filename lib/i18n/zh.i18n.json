@@ -47,6 +47,7 @@
     "administratorRightsNeeded": "连接需要管理员权限，请重新连接并允许",
     "tunnelNotPrepared": "隧道尚未准备好",
     "other": "无法开始连接",
+    "couldNotSwitch": "无法切换。仍连接 $server。",
     "portInUse": "端口 $port 已被其他应用占用",
     "killSwitchBlocksProxy": "开启断网保护时代理无法使用。请关闭它以使用代理模式",
     "systemProxyRefused": "Windows 拒绝了系统代理。请改选“代理”"
@@ -162,7 +163,9 @@
     "status": {
       "notConnected": "未连接",
       "noServer": "无服务器",
-      "collecting": "正在收集信息"
+      "collecting": "正在收集信息",
+      "switching": "正在切换",
+      "switchingTo": "正在切换到 $server"
     },
     "killSwitchHolds": "断网保护已阻止联网"
   },
@@ -914,6 +917,7 @@
     "connect": "连接",
     "disconnect": "断开",
     "cancelConnection": "取消连接",
+    "cancelSwitching": "取消切换",
     "retry": "重试",
     "connecting": "正在连接",
     "disconnecting": "正在断开"
@@ -922,6 +926,7 @@
     "status": {
       "notConnected": "未连接",
       "connecting": "正在连接 $server…",
+      "switching": "正在切换到 $server",
       "connected": "已连接到 $server",
       "failed": "连接失败"
     },

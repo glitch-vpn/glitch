@@ -115,7 +115,8 @@ class PowerCometLook extends ConnectLook {
   ) {
     final colors = tokens.colors;
     return switch (phase) {
-      ConnectionPhase.connected => _PowerCometPalette(
+      ConnectionPhase.connected ||
+      ConnectionPhase.switching => _PowerCometPalette(
         ring: _PowerCometRing.closed,
         contour: colors.accentGreenFg,
         glyph: colors.accentGreenFg,
@@ -153,7 +154,7 @@ class _PoseNotifier extends ChangeNotifier {
   }
 }
 
-enum _Scene { rest, lap, arrival, fade, orbit }
+enum _Scene { rest, lap, switching, arrival, fade, orbit }
 
 /// The look's motion: a scene that follows the phase being drawn. A lap, the
 /// arrival and the fade run on one ticker, a frame per vsync while they last
@@ -250,6 +251,9 @@ class _PowerCometState extends State<_PowerComet>
             previous == ConnectionPhase.error;
         _leaving = stoodContour ? previous : null;
         _startScene(_Scene.lap);
+      case ConnectionPhase.switching:
+        _leaving = null;
+        _startScene(_Scene.switching);
       case ConnectionPhase.connected:
         if (lapPlace == null) {
           _startOrbit();
@@ -276,6 +280,7 @@ class _PowerCometState extends State<_PowerComet>
 
   CometPose _poseAt(double milliseconds) => switch (_scene) {
     _Scene.lap => PowerCometMotion.lap(milliseconds, leaving: _leaving != null),
+    _Scene.switching => PowerCometMotion.switchingLap(milliseconds),
     _Scene.arrival => PowerCometMotion.arrival(_from, milliseconds),
     _Scene.fade => PowerCometMotion.fade(_from, milliseconds),
     _Scene.orbit || _Scene.rest => CometPose.rest,

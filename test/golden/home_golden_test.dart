@@ -20,7 +20,9 @@ void _noop() {}
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final phase in ConnectionPhase.values) {
+  for (final phase in ConnectionPhase.values.where(
+    (phase) => phase != ConnectionPhase.switching,
+  )) {
     testWidgets('connect button ${phase.name}', (tester) async {
       await pumpScreen(
         tester,

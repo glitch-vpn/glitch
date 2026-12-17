@@ -17,6 +17,7 @@ void main() {
       ConnectionPhase.disconnecting:
           translations.connectionInfo.state.disconnecting,
       ConnectionPhase.disconnected: translations.home.status.notConnected,
+      ConnectionPhase.switching: translations.home.status.switching,
       ConnectionPhase.error: translations.connectionInfo.state.error,
     };
     for (final entry in expected.entries) {

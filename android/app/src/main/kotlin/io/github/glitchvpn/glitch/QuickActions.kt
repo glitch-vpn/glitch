@@ -96,6 +96,13 @@ object QuickActions {
         }
     }
 
+    /** Asks the running app to connect. False when this process has no engine. */
+    private fun askRunningApp(): Boolean {
+        val channel = dartChannel ?: return false
+        channel.invokeMethod("connect", null)
+        return true
+    }
+
     /** Tells Dart that a launch asked it to connect while the app was running. */
     fun launched() {
         if (takeConnectRequest()) dartChannel?.invokeMethod("connect", null)
@@ -116,6 +123,7 @@ object QuickActions {
         val json = JSONObject()
             .put("hasServer", received.hasServer)
             .put("serverName", received.serverName)
+            .put("connectOverStop", received.connectOverStop)
             .put(
                 "words",
                 JSONObject()
@@ -140,6 +148,7 @@ object QuickActions {
         QuickPublication(
             hasServer = json.getBoolean("hasServer"),
             serverName = json.getString("serverName"),
+            connectOverStop = json.optBoolean("connectOverStop", false),
             words = QuickWords(
                 notConnected = word("notConnected"),
                 connecting = word("connecting"),
@@ -159,7 +168,12 @@ object QuickActions {
     fun perform(context: Context, press: Press, openApp: (Intent) -> Unit) {
         PressRunner(
             consentGranted = { VpnService.prepare(context) == null },
-            connect = { startTunnel(context) },
+            connect = {
+                // A cancel still stopping is the app's connect: it waits for the
+                // stop, then starts once. The plugin's own start would race it.
+                val overStop = publication(context)?.connectOverStop == true
+                if (!overStop || !askRunningApp()) startTunnel(context)
+            },
             disconnect = { stopTunnel(context) },
             openApp = {
                 connectRequestedAt = SystemClock.elapsedRealtime()
@@ -284,7 +298,11 @@ object QuickActions {
                     .setIntent(
                         Intent(context, QuickActionActivity::class.java)
                             .setAction(Intent.ACTION_VIEW)
-                            .putExtra(EXTRA_CONNECT, phase == SessionPhase.Idle)
+                            .putExtra(
+                                EXTRA_CONNECT,
+                                phase == SessionPhase.Idle ||
+                                    publication(context)?.connectOverStop == true,
+                            )
                     )
                     .build()
                 ShortcutManagerCompat.enableShortcuts(context, listOf(shortcut))

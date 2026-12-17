@@ -151,6 +151,7 @@ class _ConnectSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(connectionPhaseProvider);
+    final shown = ref.watch(statusPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
     final selection = ref.watch(
       homeControllerProvider.select((home) => home.selection),
@@ -170,7 +171,7 @@ class _ConnectSection extends ConsumerWidget {
       home,
     );
     final node = liveNode(
-      live: live,
+      live: phase == ConnectionPhase.switching ? null : live,
       selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,
@@ -181,7 +182,7 @@ class _ConnectSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HomeConnect(
-          phase: phase,
+          phase: ref.watch(connectControlPhaseProvider),
           animate: animate,
           dimmed: !hasServers || collecting,
           onPressed:
@@ -200,7 +201,7 @@ class _ConnectSection extends ConsumerWidget {
           still: collecting && ref.watch(reduceMotionProvider),
           status: connectionStatusWord(
             translations,
-            phase,
+            shown,
             collecting: collecting,
             reconnecting: reconnecting,
           ),
@@ -223,7 +224,7 @@ SessionFigures? _session(
   ConnectionPhase phase,
   Translations translations,
 ) {
-  if (phase != ConnectionPhase.connected) return null;
+  if (!phase.carriesSession) return null;
   final stats = ref.watch(reportedStatsProvider);
   if (stats == null) return null;
   final units = translations.notification.units;

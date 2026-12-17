@@ -141,6 +141,23 @@ class QuickActionsPolicyTest {
             assertEquals(Press.Disconnect, QuickActionsPolicy.press(chosen, phase))
         }
         assertEquals(Press.Nothing, QuickActionsPolicy.press(chosen, SessionPhase.Disconnecting))
+        val cancelling = chosen.copy(connectOverStop = true)
+        for (phase in everyPhase) {
+            assertEquals(Press.Connect, QuickActionsPolicy.press(cancelling, phase))
+            assertEquals(
+                "Not connected",
+                QuickActionsPolicy.tile(cancelling, phase, disguised = false).subtitle,
+            )
+            assertEquals("Connect", QuickActionsPolicy.shortcutLabel(cancelling, phase))
+        }
+        assertEquals(
+            Press.Connect,
+            QuickActionsPolicy.requested(true, cancelling, SessionPhase.Connecting),
+        )
+        assertEquals(
+            Press.Nothing,
+            QuickActionsPolicy.requested(false, cancelling, SessionPhase.Connecting),
+        )
         assertEquals(Press.Nothing, QuickActionsPolicy.press(none, SessionPhase.Idle))
         assertEquals(Press.Nothing, QuickActionsPolicy.press(null, SessionPhase.Idle))
     }

@@ -49,6 +49,7 @@ void main() {
       ConnectionPhase.disconnected: words.connect,
       ConnectionPhase.connecting: words.cancelConnection,
       ConnectionPhase.connected: words.disconnect,
+      ConnectionPhase.switching: words.cancelSwitching,
       ConnectionPhase.disconnecting: words.disconnecting,
       ConnectionPhase.error: words.retry,
     };
