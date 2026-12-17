@@ -126,6 +126,28 @@ bool SameExecutablePath(const std::wstring& first, const std::wstring& second) {
          matches(first_short_path, second_short_path);
 }
 
+std::wstring SignInCommand(const std::wstring& argument) {
+  const auto executable = ExecutablePath();
+  if (executable.empty()) return {};
+
+  const auto command_for = [&argument](const std::wstring& path) {
+    auto command = L"\"" + path + L"\" " + argument;
+    if (command.size() > kRunCommandLimit &&
+        path.find_first_of(L" \t") == std::wstring::npos) {
+      command = path + L" " + argument;
+    }
+    return command;
+  };
+  auto command = command_for(executable);
+  if (command.size() <= kRunCommandLimit) return command;
+
+  // The limit is on the whole command, not just the executable path.
+  const auto short_path = ShortExecutablePath(executable);
+  if (short_path.empty()) return {};
+  command = command_for(short_path);
+  return command.size() <= kRunCommandLimit ? command : std::wstring{};
+}
+
 std::vector<std::string> GetCommandLineArguments() {
   // Convert the UTF-16 command line arguments to UTF-8 for the Engine to use.
   int argc;
