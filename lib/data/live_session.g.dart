@@ -386,23 +386,27 @@ abstract class _$ExternalAddressesController
   }
 }
 
-/// How many moves of the tunnel onto another session are under way: the old
-/// session dropped and the new one not yet started. The core reports the drop
-/// in between, which is no ending the user asked for. A disconnect the user asks
-/// for [cancel]s the moves, so none of them starts its session.
+/// A requested start and any moves of the tunnel onto another session. The
+/// core has no status for the work before it is asked to start. Whatever
+/// begins takes over from what was prepared before it, and a disconnect ends
+/// all of it: the work that was taken over finds so through [cancelledSince]
+/// and starts nothing.
 
 @ProviderFor(SessionMove)
 final sessionMoveProvider = SessionMoveProvider._();
 
-/// How many moves of the tunnel onto another session are under way: the old
-/// session dropped and the new one not yet started. The core reports the drop
-/// in between, which is no ending the user asked for. A disconnect the user asks
-/// for [cancel]s the moves, so none of them starts its session.
-final class SessionMoveProvider extends $NotifierProvider<SessionMove, int> {
-  /// How many moves of the tunnel onto another session are under way: the old
-  /// session dropped and the new one not yet started. The core reports the drop
-  /// in between, which is no ending the user asked for. A disconnect the user asks
-  /// for [cancel]s the moves, so none of them starts its session.
+/// A requested start and any moves of the tunnel onto another session. The
+/// core has no status for the work before it is asked to start. Whatever
+/// begins takes over from what was prepared before it, and a disconnect ends
+/// all of it: the work that was taken over finds so through [cancelledSince]
+/// and starts nothing.
+final class SessionMoveProvider
+    extends $NotifierProvider<SessionMove, ({int moves, bool starting})> {
+  /// A requested start and any moves of the tunnel onto another session. The
+  /// core has no status for the work before it is asked to start. Whatever
+  /// begins takes over from what was prepared before it, and a disconnect ends
+  /// all of it: the work that was taken over finds so through [cancelledSince]
+  /// and starts nothing.
   SessionMoveProvider._()
     : super(
         from: null,
@@ -422,32 +426,38 @@ final class SessionMoveProvider extends $NotifierProvider<SessionMove, int> {
   SessionMove create() => SessionMove();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(int value) {
+  Override overrideWithValue(({int moves, bool starting}) value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<int>(value),
+      providerOverride: $SyncValueProvider<({int moves, bool starting})>(value),
     );
   }
 }
 
-String _$sessionMoveHash() => r'fa0ae3eeebcc79acaa9944ed3e3fd644dac1e51b';
+String _$sessionMoveHash() => r'dac93f309c4cc225d9b216dcc97860648c355a2d';
 
-/// How many moves of the tunnel onto another session are under way: the old
-/// session dropped and the new one not yet started. The core reports the drop
-/// in between, which is no ending the user asked for. A disconnect the user asks
-/// for [cancel]s the moves, so none of them starts its session.
+/// A requested start and any moves of the tunnel onto another session. The
+/// core has no status for the work before it is asked to start. Whatever
+/// begins takes over from what was prepared before it, and a disconnect ends
+/// all of it: the work that was taken over finds so through [cancelledSince]
+/// and starts nothing.
 
-abstract class _$SessionMove extends $Notifier<int> {
-  int build();
+abstract class _$SessionMove extends $Notifier<({int moves, bool starting})> {
+  ({int moves, bool starting}) build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<int, int>;
+    final ref =
+        this.ref
+            as $Ref<({int moves, bool starting}), ({int moves, bool starting})>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<int, int>,
-              int,
+              AnyNotifier<
+                ({int moves, bool starting}),
+                ({int moves, bool starting})
+              >,
+              ({int moves, bool starting}),
               Object?,
               Object?
             >;
@@ -493,7 +503,7 @@ final class SessionMovingProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$sessionMovingHash() => r'06204a4aeab443aa772044347cffd6fb34815ca0';
+String _$sessionMovingHash() => r'834767b8fe9540f248a19570d58115298f87b1a6';
 
 @ProviderFor(connectionPhase)
 final connectionPhaseProvider = ConnectionPhaseProvider._();
@@ -535,4 +545,4 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'c637644aea6f9b27aec45b73ff08008bddf503cc';
+String _$connectionPhaseHash() => r'b47e96aa15a361f7b06779af1eef5e1340d7fa09';

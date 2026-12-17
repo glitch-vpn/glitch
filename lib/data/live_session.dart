@@ -149,57 +149,80 @@ class ExternalAddressesController extends _$ExternalAddressesController {
   }
 }
 
-/// How many moves of the tunnel onto another session are under way: the old
-/// session dropped and the new one not yet started. The core reports the drop
-/// in between, which is no ending the user asked for. A disconnect the user asks
-/// for [cancel]s the moves, so none of them starts its session.
+/// A requested start and any moves of the tunnel onto another session. The
+/// core has no status for the work before it is asked to start. Whatever
+/// begins takes over from what was prepared before it, and a disconnect ends
+/// all of it: the work that was taken over finds so through [cancelledSince]
+/// and starts nothing.
 @Riverpod(keepAlive: true)
 class SessionMove extends _$SessionMove {
-  int _userCancels = 0;
+  int _generation = 0;
 
   @override
-  int build() => 0;
+  ({int moves, bool starting}) build() => (moves: 0, starting: false);
 
-  /// Returns the count of the user's cancels the move began under, which it
-  /// hands back to [cancelledSince] and [end].
+  bool get starting => state.starting;
+
+  /// Returns the generation the move began in, which it hands back to
+  /// [cancelledSince] and [end].
   int begin() {
-    state++;
-    return _userCancels;
+    _generation++;
+    state = (moves: 1, starting: false);
+    return _generation;
   }
 
-  /// Disconnects asked for so far. A connect reads this before a wait and
-  /// [cancelledSince] after.
-  int get cancels => _userCancels;
-
-  bool cancelledSince(int cancelsAtStart) => cancelsAtStart != _userCancels;
-
-  void end(int cancelsAtStart) {
-    if (cancelsAtStart == _userCancels) state--;
+  /// Returns the generation the start began in, which it hands back to
+  /// [cancelledSince] and [endStart].
+  int beginStart() {
+    _generation++;
+    state = (moves: 0, starting: true);
+    return _generation;
   }
 
-  void cancel() {
-    _userCancels++;
-    state = 0;
+  void endStart(int generation) {
+    if (!cancelledSince(generation)) {
+      state = (moves: state.moves, starting: false);
+    }
+  }
+
+  /// Whether a disconnect, or a move or a start begun after [generation], took
+  /// over from the work that began in it.
+  bool cancelledSince(int generation) => generation != _generation;
+
+  void end(int generation) {
+    if (!cancelledSince(generation)) {
+      state = (moves: state.moves - 1, starting: state.starting);
+    }
+  }
+
+  /// Returns the generation after the cancel, for what ends its session after
+  /// a wait to tell with [cancelledSince] whether a later start took over.
+  int cancel() {
+    _generation++;
+    state = (moves: 0, starting: false);
+    return _generation;
   }
 }
 
 @riverpod
-bool sessionMoving(Ref ref) => ref.watch(sessionMoveProvider) > 0;
+bool sessionMoving(Ref ref) => ref.watch(sessionMoveProvider).moves > 0;
 
 @riverpod
 ConnectionPhase connectionPhase(Ref ref) {
   final status = ref.watch(reportedStatusProvider)?.status;
   final resume = ref.watch(serviceResumeProvider);
   final waiting = resume == ServiceResumeState.waiting;
-  final moving = ref.watch(sessionMovingProvider) || waiting;
+  final attempt = ref.watch(sessionMoveProvider);
+  final preparing = attempt.starting || attempt.moves > 0 || waiting;
   return switch (status) {
     VpnStatus.connected => ConnectionPhase.connected,
     VpnStatus.connecting => ConnectionPhase.connecting,
     VpnStatus.disconnecting ||
     VpnStatus.disconnected ||
-    null when moving => ConnectionPhase.connecting,
+    null when preparing => ConnectionPhase.connecting,
     VpnStatus.disconnecting => ConnectionPhase.disconnecting,
-    VpnStatus.error when waiting => ConnectionPhase.connecting,
+    VpnStatus.error when attempt.starting || waiting =>
+      ConnectionPhase.connecting,
     // A start from `error` passes through `disconnected` on its way.
     VpnStatus.disconnected when resume == ServiceResumeState.notBack =>
       ConnectionPhase.error,

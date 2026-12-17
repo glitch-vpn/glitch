@@ -26,6 +26,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
@@ -51,6 +52,18 @@ import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
+
+class _RestoringSelection extends SettingsRepository {
+  _RestoringSelection(super.db);
+
+  final ready = Completer<void>();
+
+  @override
+  Future<ServerSelection?> readSelection() async {
+    await ready.future;
+    return super.readSelection();
+  }
+}
 
 /// Tall enough for the connect section and the whole list at once, which the
 /// phone's frame is not.
@@ -200,6 +213,48 @@ void main() {
     expect(find.byType(GlitchToast), findsNothing);
     expect(find.text(_labels.serverSelection.chooseProvider), findsOneWidget);
     expect(find.byType(AddConfigStepperBody), findsNothing);
+  });
+
+  testWidgets('a press while restoring the saved selection connects it', (
+    tester,
+  ) async {
+    final store = _liveStore();
+    final settings = _RestoringSelection(store.db);
+    final servers =
+        (await _addConfigs(
+          tester,
+          store.repository,
+          'vless://uuid@a.example.com:443#A',
+        )).added;
+    await tester.runAsync(
+      () => settings.setSelection(SelectedServer(servers.single.id)),
+    );
+    final vpn = FakeVpnService();
+    await pumpHome(
+      tester,
+      root: const HomeScreen(),
+      mode: ShellMode.desktopSimple,
+      overrides: [
+        ...homeOverrides(
+          db: store.db,
+          active: store.active,
+          vpn: vpn,
+          groups: [
+            ProviderWithServers(provider: manualProvider, servers: servers),
+          ],
+        ),
+        settingsRepositoryProvider.overrideWithValue(settings),
+      ],
+    );
+
+    await tester.tap(find.byType(ConnectButton));
+    await pumpFrames(tester);
+    expect(_status(tester).status, _labels.connectionInfo.state.connecting);
+    expect(find.text(_labels.serverSelection.chooseProvider), findsNothing);
+
+    settings.ready.complete();
+    await pumpFrames(tester);
+    expect(vpn.connected?.single.rawLink, servers.single.rawLink);
   });
 
   testWidgets('a connection that cannot start says why', (tester) async {

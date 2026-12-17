@@ -63,7 +63,7 @@ final class CoreCollectingProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$coreCollectingHash() => r'e74cc6dceb14ded4cb9246fae8cfc9322dbc0345';
+String _$coreCollectingHash() => r'a0d1704728173b0b2ffa78667603730f90c4d1f7';
 
 /// The core has not spoken, or the saved servers are not read yet.
 
@@ -279,7 +279,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'16bd195365f569391fbda21c20196645c171bdaf';
+String _$homeControllerHash() => r'b6a9cd0e81692a8e5c0007d3a0c34cddbaba91a1';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

@@ -69,7 +69,6 @@ typedef TrayMenu =
 TrayMenu trayMenu(
   TrayConnection connection,
   Translations translations, {
-  bool starting = false,
   bool failed = false,
   bool holdsTraffic = false,
 }) {
@@ -114,13 +113,13 @@ TrayMenu trayMenu(
       WindowsTrayIcon.error,
       words.status.failed,
       false,
-      connection.hasServers && !starting,
+      connection.hasServers,
     ),
     ConnectionPhase.disconnected => (
       WindowsTrayIcon.disconnected,
       words.status.notConnected,
       false,
-      connection.hasServers && !starting,
+      connection.hasServers,
     ),
   };
   final killSwitchLine =
@@ -248,7 +247,6 @@ class _WindowsTray {
   StreamSubscription<AppLocale>? _language;
   TrayMenu? _lastMenu;
   bool _hasIcon = false;
-  bool _starting = false;
   bool _failed = false;
 
   late final _notice = FirstTrayCloseNotice(
@@ -334,7 +332,10 @@ class _WindowsTray {
       await windowsTrayChannel.invokeMethod<void>('listenForWindowClose');
       _language = LocaleSettings.getLocaleStream().listen((_) => _refresh());
       _ref.listen(trayConnectionProvider, (previous, next) {
-        if (previous?.phase != next.phase) _failed = false;
+        if (previous?.phase != next.phase &&
+            next.phase != ConnectionPhase.disconnected) {
+          _failed = false;
+        }
         _refresh();
       });
       _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
@@ -355,7 +356,6 @@ class _WindowsTray {
     final menu = trayMenu(
       _ref.read(trayConnectionProvider),
       t,
-      starting: _starting,
       failed: _failed,
       holdsTraffic: _ref.read(windowsKillSwitchHoldsProvider),
     );
@@ -377,24 +377,20 @@ class _WindowsTray {
   }
 
   Future<void> _connect() async {
-    if (_close.quitting || _starting) return;
+    if (_close.quitting) return;
     final connection = _ref.read(trayConnectionProvider);
+    if (connection.phase == ConnectionPhase.connecting) {
+      await _disconnect();
+      return;
+    }
     if (!connection.hasServers ||
         (connection.phase != ConnectionPhase.disconnected &&
             connection.phase != ConnectionPhase.error)) {
       return;
     }
-    _starting = true;
-    _failed = false;
-    _refresh();
-    try {
-      final result = await _ref.read(homeControllerProvider.notifier).connect();
-      _failed = switch (result) {
-        Err() => true,
-        Ok() => false,
-      };
-    } finally {
-      _starting = false;
+    final result = await _ref.read(homeControllerProvider.notifier).connect();
+    if (result case Err()) {
+      _failed = true;
       _refresh();
     }
   }

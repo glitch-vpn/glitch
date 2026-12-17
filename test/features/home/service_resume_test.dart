@@ -433,6 +433,26 @@ void main() {
     expect(session.phase, ConnectionPhase.connected);
   });
 
+  sessionTest(
+    'the session Connect kept is guarded until it drops, then freed',
+    (session) {
+      session.vpn.reportsSteps = false;
+      final gate = session.loseAndHoldTheAttempt();
+      unawaited(session.home.connect());
+      session.pass(const Duration(seconds: 3));
+
+      session.vpn.emit(VpnStatus.connected);
+      gate.complete();
+      session.pass();
+      final active = session.container.read(activeConnectionProvider);
+      expect(active.handedOver, isNotNull);
+
+      session.vpn.emit(VpnStatus.disconnected);
+      session.pass();
+      expect(active.handedOver, isNull);
+    },
+  );
+
   sessionTest('a server picked while it waits is the one connected', (session) {
     session.lose();
     unawaited(session.home.selectServer(2));

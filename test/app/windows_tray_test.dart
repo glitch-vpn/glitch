@@ -508,18 +508,18 @@ void main() {
       expect(home.disconnects, 0);
       final connecting = trayAction('connect');
       await pumpEventQueue();
+      phase.report(ConnectionPhase.connecting);
+      await pumpEventQueue();
+      expect(trayUpdates.last['actionEnabled'], isTrue);
+      expect(trayUpdates.last['actionDisconnects'], isTrue);
       await trayAction('connect');
       expect(home.connects, 1);
+      expect(home.disconnects, 1);
       home.connectFinished.complete(const Ok(null));
       await connecting;
-      for (final active in [
-        ConnectionPhase.connected,
-        ConnectionPhase.connecting,
-      ]) {
-        phase.report(active);
-        await trayAction('connect');
-        await trayAction('disconnect');
-      }
+      phase.report(ConnectionPhase.connected);
+      await trayAction('connect');
+      await trayAction('disconnect');
       expect(home.connects, 1);
       expect(home.disconnects, 2);
       phase.report(ConnectionPhase.disconnecting);
@@ -564,6 +564,30 @@ void main() {
         await left;
       });
     }
+
+    test('a refused connect reads failed until the phase moves on', () async {
+      final container = await start();
+      final phase = container.read(_phaseProvider.notifier);
+      expect(trayUpdates.last['status'], words.tray.status.notConnected);
+
+      final pressed = trayAction('connect');
+      await pumpEventQueue();
+      home.connectFinished.complete(const Err(ServiceNotRunning()));
+      await pressed;
+      await pumpEventQueue();
+      expect(trayUpdates.last['status'], words.tray.status.failed);
+
+      phase.report(ConnectionPhase.connecting);
+      await pumpEventQueue();
+      expect(
+        trayUpdates.last['status'],
+        words.tray.status.connecting(server: words.serverSelection.auto.title),
+      );
+
+      phase.report(ConnectionPhase.disconnected);
+      await pumpEventQueue();
+      expect(trayUpdates.last['status'], words.tray.status.notConnected);
+    });
 
     test('connect does nothing without servers', () async {
       await start(hasServers: false);
