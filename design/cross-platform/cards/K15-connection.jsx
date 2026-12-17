@@ -155,6 +155,11 @@ XP.specs.K15 = () => (
           <ProxySettings density="desktop" portError={PROXY.portInUse} />
         </Stage>
       </Specimen>
+      <Specimen caption="Proxy panel · desktop, System proxy — Port alone: Windows' setting has no place for a login">
+        <Stage platform="desktop" width={SET_DRAWER_BODY + 32} padding={16}>
+          <ProxySettings density="desktop" mode="system" />
+        </Stage>
+      </Specimen>
       <Specimen caption="Turning Auth off — a neutral F13 dialog, Cancel and Turn off">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
           <AuthOffDialog />

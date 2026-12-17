@@ -63,13 +63,17 @@ function ConnectionModeRow({ mode = 'vpn', platform = 'android', density = 'phon
   );
 }
 
-// What the Proxy row holds in force, as its second line: the address apps reach in code-s, and 8 after it whether
-// they sign in — two slots told apart by face, no separator glyph.
-function ProxyInForce({ auth = true }) {
+// Whether the port asks an app to sign in. In System proxy it never does: Windows' proxy settings have no place for a
+// login, so its browsers would ask at every start and other programs would not connect.
+const proxyAsksLogin = (mode, auth = true) => mode !== 'system' && auth;
+
+// What the Proxy row holds in force, as its second line: the address apps reach in code-s, and in Proxy 8 after it
+// whether they sign in — two slots told apart by face, no separator glyph. In System proxy the address stands alone.
+function ProxyInForce({ mode = 'proxy', auth = true }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 }}>
       <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{PROXY_ADDRESS}</span>
-      <span>{auth ? PROXY.auth.on : PROXY.auth.off}</span>
+      {mode !== 'system' && <span>{auth ? PROXY.auth.on : PROXY.auth.off}</span>}
     </span>
   );
 }
@@ -77,8 +81,8 @@ function ProxyInForce({ auth = true }) {
 // The Proxy row, under the mode row in a proxy mode: the label, what is in force as its second line, › 12; the whole
 // row opens the panel (an F12 drawer on the desktop, an F6 sheet on the phone, the touch drawer on a tablet, a
 // screen on a TV).
-function ProxyRow({ auth = true, density = 'phone', state }) {
-  return <SettingsGroupRow density={density} icon={PROXY.row.icon} label={PROXY.row.label} value={<ProxyInForce auth={auth} />} trail="link" state={state} />;
+function ProxyRow({ mode = 'proxy', auth = true, density = 'phone', state }) {
+  return <SettingsGroupRow density={density} icon={PROXY.row.icon} label={PROXY.row.label} value={<ProxyInForce mode={mode} auth={auth} />} trail="link" state={state} />;
 }
 
 // The Wi-Fi hotspot's switch (B-0486, Windows only; K37 is its screen): a row of the mode's block, under the mode
@@ -117,7 +121,7 @@ function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'ph
   return (
     <SettingsGroup>
       <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} blocked={blocked} />
-      {mode !== 'vpn' && <ProxyRow auth={auth} density={density} state={rowState} />}
+      {mode !== 'vpn' && <ProxyRow mode={mode} auth={auth} density={density} state={rowState} />}
       {platform === 'windows' && <HotspotSwitchRow {...hotspot} />}
     </SettingsGroup>
   );
@@ -138,15 +142,17 @@ function ProxyValueRow({ label, value, actions, message = '' }) {
 const PORT_FIELD = { width: 96, flexShrink: 0 };
 
 // The panel's body, one content in every container and at both depths: one F19 block. Port, its field at the row's end;
-// Auth, on by default; with it on, Login (copy) and Password (regenerate, copy). No footer: a field is written when it
+// Auth, on by default; with it on, Login (copy) and Password (regenerate, copy). In System proxy (`mode`) Port stands alone
+// (proxyAsksLogin), and what was set for Proxy is kept. No footer: a field is written when it
 // loses focus, a choice at once. `copied`: 'login' or 'password'; `portError`: the port's message.
-function ProxySettings({ density = 'phone', auth = true, copied = null, portError = '' }) {
+function ProxySettings({ density = 'phone', mode = 'proxy', auth = true, copied = null, portError = '' }) {
+  const login = proxyAsksLogin(mode, auth);
   return (
     <SettingsGroup>
       <SettingsGroupRow density={density} label={PROXY.port} description={portError || undefined} tone="var(--danger-fg)" control={<Field type="config" singleLine messageLine={false} state={portError ? 'error' : 'filled'} value={PROXY_SAMPLE.port} style={PORT_FIELD} />} />
-      <SettingsGroupRow density={density} label={PROXY.auth.label} control={<Toggle on={auth} />} />
-      {auth && <ProxyValueRow label={PROXY.login} value={PROXY_SAMPLE.login} actions={<IconBtn icon="copy" copied={copied === 'login'} />} />}
-      {auth && (
+      {mode !== 'system' && <SettingsGroupRow density={density} label={PROXY.auth.label} control={<Toggle on={auth} />} />}
+      {login && <ProxyValueRow label={PROXY.login} value={PROXY_SAMPLE.login} actions={<IconBtn icon="copy" copied={copied === 'login'} />} />}
+      {login && (
         <ProxyValueRow
           label={PROXY.password}
           value={PROXY_SAMPLE.password}
@@ -194,6 +200,7 @@ Object.assign(window, {
   PROXY,
   SettingWarning,
   ConnectionModeRow,
+  proxyAsksLogin,
   ProxyInForce,
   ProxyRow,
   HOTSPOT_SWITCH,
