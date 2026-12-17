@@ -635,6 +635,9 @@ class _Translations$diagnostics$tr extends Translations$diagnostics$en {
 	@override String progress({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${done} / ${n} sunucu',
 	);
+	@override String serversToCheck({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} sunucu, ${checked} tanesi denetlenecek',
+	);
 	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${answering} / ${n} sunucu yanıt veriyor',
 	);
@@ -3150,6 +3153,7 @@ extension on TranslationsTr {
 			'diagnostics.connect' => 'Bağlantı',
 			'diagnostics.checks' => 'Test',
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${done} / ${n} sunucu', ), 
+			'diagnostics.serversToCheck' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu, ${checked} tanesi denetlenecek', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${answering} / ${n} sunucu yanıt veriyor', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Durduruldu: ${checked} / ${n} sunucu', ), 
 			'diagnostics.openProviderSupport' => 'Sağlayıcı desteğini aç',

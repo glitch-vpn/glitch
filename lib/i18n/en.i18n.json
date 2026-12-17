@@ -872,6 +872,9 @@
       "one": "$done of $n server",
       "other": "$done of $n servers"
     },
+    "serversToCheck": {
+      "other": "$n servers, $checked to check"
+    },
     "answering": {
       "one": "$answering of $n server answering",
       "other": "$answering of $n servers answering"

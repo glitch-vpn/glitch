@@ -12,11 +12,15 @@ import '../format/units.dart';
 
 /// K10's one fact about a provider, in the words and the tone of its rung. The
 /// provider choice of the home and of the diagnostics read it the same way.
+///
+/// A provider with nothing else to say is its server count; [serversToCheck],
+/// given by the diagnostics where a run checks only a part, adds how many.
 ({String text, DeadlineTone tone}) providerFactText(
   Translations translations, {
   required ProviderWithServers group,
   required SubscriptionWithProvider? subscription,
   required DateTime now,
+  int? serversToCheck,
 }) {
   final labels = translations.serverSelection;
 
@@ -41,7 +45,13 @@ import '../format/units.dart';
       },
     ),
     ProviderServerCount() => (
-      text: labels.serverCount(n: group.servers.length),
+      text:
+          serversToCheck == null
+              ? labels.serverCount(n: group.servers.length)
+              : translations.diagnostics.serversToCheck(
+                n: group.servers.length,
+                checked: serversToCheck,
+              ),
       tone: DeadlineTone.calm,
     ),
   };

@@ -663,6 +663,13 @@ class _Translations$diagnostics$ru extends Translations$diagnostics$en {
 		many: '${done} из ${n} серверов',
 		other: '${done} из ${n} серверов',
 	);
+	@override String serversToCheck({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} серверов, проверим ${checked}',
+		one: '${n} сервер, проверим ${checked}',
+		few: '${n} сервера, проверим ${checked}',
+		many: '${n} серверов, проверим ${checked}',
+		other: '${n} сервера, проверим ${checked}',
+	);
 	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: 'Доступно ${answering} из ${n} серверов',
 		one: 'Доступно ${answering} из ${n} сервера',
@@ -3232,6 +3239,7 @@ extension on TranslationsRu {
 			'diagnostics.connect' => 'Коннект',
 			'diagnostics.checks' => 'Тесты',
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${done} из ${n} серверов', one: '${done} из ${n} сервера', few: '${done} из ${n} серверов', many: '${done} из ${n} серверов', other: '${done} из ${n} серверов', ), 
+			'diagnostics.serversToCheck' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} серверов, проверим ${checked}', one: '${n} сервер, проверим ${checked}', few: '${n} сервера, проверим ${checked}', many: '${n} серверов, проверим ${checked}', other: '${n} сервера, проверим ${checked}', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Доступно ${answering} из ${n} серверов', one: 'Доступно ${answering} из ${n} сервера', few: 'Доступно ${answering} из ${n} серверов', many: 'Доступно ${answering} из ${n} серверов', other: 'Доступно ${answering} из ${n} серверов', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Остановлено: ${checked} из ${n} серверов', one: 'Остановлено: ${checked} из ${n} сервера', few: 'Остановлено: ${checked} из ${n} серверов', many: 'Остановлено: ${checked} из ${n} серверов', other: 'Остановлено: ${checked} из ${n} серверов', ), 
 			'diagnostics.openProviderSupport' => 'Открыть поддержку провайдера',

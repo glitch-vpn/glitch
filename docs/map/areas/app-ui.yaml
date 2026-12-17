@@ -844,6 +844,7 @@ areas:
     paths:
       - lib/features/diagnostics/**
       - lib/core/utils/share_cache.dart
+      - lib/core/ui/time_left.dart
       - test/features/diagnostics/**
       - test/support/diagnostics_step_host.dart
       - test/support/diagnostics_run.dart

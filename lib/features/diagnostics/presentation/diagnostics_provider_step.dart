@@ -16,6 +16,7 @@ import '../../../core/ui/remote_controls.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/repositories/active_connection.dart' show autoPoolSize;
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
@@ -121,6 +122,7 @@ class _ProviderChoice extends StatelessWidget {
       group: group,
       subscription: subscription,
       now: now,
+      serversToCheck: group.servers.length > autoPoolSize ? autoPoolSize : null,
     );
 
     return RadioChoiceRow(

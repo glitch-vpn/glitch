@@ -371,7 +371,11 @@ void main() {
     await pumpTvDiagnostics(
       tester,
       variant: variant,
-      fakeRun: (_) => sampleMixedRun(checking: true),
+      fakeRun:
+          (_) => sampleMixedRun(
+            checking: true,
+            timeLeft: const Duration(seconds: 80),
+          ),
     );
     await _runFromProviders(tester);
     await precacheVisibleImages(tester, settle: false);

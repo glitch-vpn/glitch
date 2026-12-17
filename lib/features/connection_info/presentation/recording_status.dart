@@ -11,7 +11,7 @@ import '../../../core/l10n/inspector_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/utils/timestamp_format.dart';
+import '../../../core/ui/time_left.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_recording.dart';
 
@@ -136,39 +136,10 @@ class RecordingTimeLeft extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final time = formatTimeLeft(left);
-    final words = context.t.inspector.timeLeft(time: time);
-    final at = words.indexOf(time);
-    final wordStyle = tokens.typography.bodyS.copyWith(
-      color: tokens.colors.strongMuted,
-    );
-
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: tokens.metrics.spacingXs,
-      children: [
-        const RecordingDot(),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: words.substring(0, at), style: wordStyle),
-              TextSpan(
-                text: time,
-                style: tokens.typography.codeS.copyWith(
-                  color: tokens.colors.fg,
-                ),
-              ),
-              TextSpan(
-                text: words.substring(at + time.length),
-                style: wordStyle,
-              ),
-            ],
-          ),
-          maxLines: 1,
-          softWrap: false,
-        ),
-      ],
+      spacing: context.tokens.metrics.spacingXs,
+      children: [const RecordingDot(), TimeLeft(left: left)],
     );
   }
 }

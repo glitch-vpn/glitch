@@ -30,7 +30,8 @@ final diagnosticsNow = DateTime(2026, 11, 13, 12);
 /// address or a count the store refuses throws, and each write reaches the
 /// preferences stream the step reads back from.
 class FakeCheckSettings extends SettingsRepository {
-  FakeCheckSettings(this.addresses, AppDatabase db) : super(db);
+  FakeCheckSettings(this.addresses, AppDatabase db, {this.selection})
+    : super(db);
 
   List<String> addresses;
   ServerSelection? selection;
@@ -69,6 +70,19 @@ ProviderWithServers groupOf(ConfigProvider provider, int servers) =>
       ],
     );
 
+/// The providers K26 draws: those of [threeProviders] and Open Nodes, which has
+/// more servers than a run checks.
+List<ProviderWithServers> diagnosticsSampleProviders() => [
+  ...threeProviders(),
+  ProviderWithServers(
+    provider: subscriptionProvider(4, 'Open Nodes'),
+    servers: [
+      for (var index = 0; index < 4200; index++)
+        savedServer(400 + index, 'node$index', providerId: 4),
+    ],
+  ),
+];
+
 /// My own servers and two subscriptions, the way the frames draw K26's list.
 List<ProviderWithServers> threeProviders() => [
   groupOf(manualProvider, 5),
@@ -101,12 +115,16 @@ Future<void> pumpDiagnosticsStep(
   required void Function(ProviderWithServers) onRun,
   ShellMode mode = ShellMode.mobile,
   ThemeVariant variant = ThemeVariant.dark,
+  List<Override> overrides = const [],
 }) async {
   await pumpPanelHost(
     tester,
     mode: mode,
     variant: variant,
-    overrides: diagnosticsOverrides(settings: settings, groups: groups),
+    overrides: [
+      ...diagnosticsOverrides(settings: settings, groups: groups),
+      ...overrides,
+    ],
   );
   await showPanelOverHost(
     tester,
