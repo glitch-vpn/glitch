@@ -40,7 +40,7 @@ String? automaticDecline({
 }) {
   if (systemStart == VpnSystemStart.alwaysOn &&
       connectionMode != ConnectionMode.vpn) {
-    return _alwaysOnRequiresTunnel;
+    return alwaysOnRequiresTunnelReason;
   }
   final connectOnLaunchDecides = switch (systemStart) {
     null || VpnSystemStart.boot || VpnSystemStart.update => true,
@@ -56,11 +56,9 @@ String? automaticDecline({
   return null;
 }
 
-const _alwaysOnRequiresTunnel = 'Android always-on requires a VPN tunnel';
-
 String connectFailedReason(ConnectFailure failure) => switch (failure) {
   StartCancelled() => 'cancelled',
-  AlwaysOnRequiresTunnel() => _alwaysOnRequiresTunnel,
+  AlwaysOnRequiresTunnel() => alwaysOnRequiresTunnelReason,
   _ => 'the connect failed: ${failure.runtimeType}',
 };
 

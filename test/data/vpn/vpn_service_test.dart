@@ -63,6 +63,7 @@ class _Build extends VpnService {
     super.installedServicePresence,
     super.platform,
     super.isWindows,
+    super.trafficBlockReportTimeout,
   }) : super(initializeCore: _initializeMockCore);
 
   final Set<VpnEngine> engines;
@@ -182,6 +183,11 @@ void main() {
             installedServicePresence: servicePresence,
             installedAppsSource: apps,
           );
+          if (platform == RoutingPlatform.desktop) {
+            when(() => core.trafficBlock).thenReturn(
+              TrafficBlockEvent.tryParse('{"on":false,"localNetworks":false}'),
+            );
+          }
           Future<void> start() => core.connect(
             engine: VpnEngine.xray,
             config: any(named: 'config'),
@@ -275,6 +281,142 @@ void main() {
           ),
         );
         verifyZeroInteractions(servicePresence);
+      },
+    );
+
+    test('a blank login is not handed to the core', () async {
+      final service = _Build(
+        const {VpnEngine.xray},
+        core: core,
+        platform: RoutingPlatform.android,
+        isWindows: false,
+      );
+      final result = await service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        preferences: preferences(
+          connectionMode: ConnectionMode.proxy,
+          proxy: const ProxySettings(
+            port: port,
+            auth: true,
+            login: ' ',
+            password: 'example-password',
+          ),
+        ),
+      );
+      expect(
+        result,
+        isA<Err<void, ConnectFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<ConfigsUnreadable>(),
+        ),
+      );
+      verifyNever(
+        () => core.connect(
+          engine: any(named: 'engine'),
+          config: any(named: 'config'),
+          notification: any(named: 'notification'),
+        ),
+      );
+    });
+
+    test(
+      'an installed service that has not reported the block is waited for',
+      () async {
+        final events = StreamController<TrafficBlockEvent>();
+        addTearDown(events.close);
+        TrafficBlockEvent? held;
+        when(() => core.trafficBlock).thenAnswer((_) => held);
+        when(() => core.onTrafficBlockChanged).thenAnswer((_) => events.stream);
+        final servicePresence = _ServicePresence();
+        when(
+          () => servicePresence.read(),
+        ).thenAnswer((_) async => WindowsServicePresence.running);
+        final service = _Build(
+          const {VpnEngine.xray},
+          core: core,
+          isWindows: true,
+          installedServicePresence: servicePresence,
+          trafficBlockReportTimeout: const Duration(seconds: 2),
+        );
+        var handedOver = false;
+        final connecting = service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+          preferences: preferences(
+            connectionMode: ConnectionMode.proxy,
+            proxy: proxy,
+          ),
+          confirmStart: () async {
+            handedOver = true;
+            return true;
+          },
+        );
+        await Future<void>.delayed(Duration.zero);
+        held = TrafficBlockEvent.tryParse('{"on":true,"localNetworks":false}');
+        events.add(held!);
+        expect(
+          await connecting,
+          isA<Err<void, ConnectFailure>>().having(
+            (error) => error.failure,
+            'failure',
+            isA<KillSwitchBlocksProxy>(),
+          ),
+        );
+        expect(handedOver, isFalse);
+      },
+    );
+
+    test(
+      'a service that says nothing about the block does not hold the start',
+      () async {
+        when(() => core.trafficBlock).thenReturn(null);
+        when(
+          () => core.onTrafficBlockChanged,
+        ).thenAnswer((_) => const Stream.empty());
+        when(
+          () => core.connect(
+            engine: any(named: 'engine'),
+            config: any(named: 'config'),
+            notification: any(named: 'notification'),
+            balancerStrategy: any(named: 'balancerStrategy'),
+            fingerprint: any(named: 'fingerprint'),
+            routing: any(named: 'routing'),
+            dns: any(named: 'dns'),
+            domainStrategy: any(named: 'domainStrategy'),
+            splitTunnelingType: any(named: 'splitTunnelingType'),
+            splitTunnelingApps: any(named: 'splitTunnelingApps'),
+            geoAssetsDir: any(named: 'geoAssetsDir'),
+            probeUrl: any(named: 'probeUrl'),
+            proxyPort: any(named: 'proxyPort'),
+            proxyAuth: any(named: 'proxyAuth'),
+            proxyUser: any(named: 'proxyUser'),
+            proxyPass: any(named: 'proxyPass'),
+            allowElevation: any(named: 'allowElevation'),
+            replace: any(named: 'replace'),
+          ),
+        ).thenAnswer((_) async {});
+        final servicePresence = _ServicePresence();
+        when(
+          () => servicePresence.read(),
+        ).thenAnswer((_) async => WindowsServicePresence.running);
+        final service = _Build(
+          const {VpnEngine.xray},
+          core: core,
+          isWindows: true,
+          installedServicePresence: servicePresence,
+          trafficBlockReportTimeout: Duration.zero,
+        );
+        final result = await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+          preferences: preferences(
+            connectionMode: ConnectionMode.proxy,
+            proxy: proxy,
+          ),
+        );
+        expect(result, isA<Ok<void, ConnectFailure>>());
       },
     );
 
@@ -931,6 +1073,34 @@ void main() {
       expect(replaces, [true]);
     });
 
+    for (final status in VpnStatus.values) {
+      test(
+        'always-on is told from the connect when the status is ${status.name}',
+        () async {
+          when(() => core.status).thenReturn(VpnStatusUpdate.now(status));
+          final failure = failureOf(
+            await replaceWith(
+              error: PlatformException(
+                code: 'ALWAYS_ON_REQUIRES_VPN',
+                message: alwaysOnRequiresTunnelReason,
+              ),
+            ),
+          );
+          expect(failure, isA<AlwaysOnRequiresTunnel>());
+          expect(failure.toldByStatus, isFalse);
+          expect(
+            isEngineRefusal(
+              VpnStatusUpdate.now(
+                VpnStatus.error,
+                reason: alwaysOnRequiresTunnelReason,
+              ),
+            ),
+            isFalse,
+          );
+        },
+      );
+    }
+
     for (final (status, failure) in [
       (VpnStatus.connected, isA<ReplaceRefused>()),
       (VpnStatus.connecting, isA<ReplaceRefused>()),
@@ -942,7 +1112,7 @@ void main() {
         expect(
           failureOf(
             await replaceWith(
-              error: PlatformException(code: 'ALWAYS_ON_REQUIRES_VPN'),
+              error: PlatformException(code: 'ENGINE_NOT_IN_BUILD'),
             ),
           ),
           failure,

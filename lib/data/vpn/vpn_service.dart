@@ -3,10 +3,10 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -294,10 +294,17 @@ bool isServiceStopped(VpnStatusUpdate update) =>
 
 /// A start the core refused after accepting it: a status `error` that carries a
 /// reason of the engine's.
+/// The plugin's reason for `ALWAYS_ON_REQUIRES_VPN`. A fresh connect also
+/// sets the status to `error` with this text; a replace leaves the status
+/// where it was. The shell tells [AlwaysOnRequiresTunnel] from the connect,
+/// so this reason is not a second toast.
+const alwaysOnRequiresTunnelReason = 'Android always-on requires a VPN tunnel';
+
 bool isEngineRefusal(VpnStatusUpdate update) =>
     update.status == VpnStatus.error &&
     (update.reason?.trim().isNotEmpty ?? false) &&
-    !isServiceStopped(update);
+    !isServiceStopped(update) &&
+    update.reason?.trim() != alwaysOnRequiresTunnelReason;
 
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
@@ -320,6 +327,7 @@ class VpnService {
     bool useWindowsService = true,
     WindowsServicePresenceSource? installedServicePresence,
     Duration serviceStartTimeout = const Duration(seconds: 15),
+    Duration trafficBlockReportTimeout = const Duration(seconds: 2),
     Future<void> Function()? initializeCore,
     Future<void> Function(int level)? setLogsVerbosity,
     Future<void> Function(int lines)? setLogRingLength,
@@ -339,10 +347,12 @@ class VpnService {
            setConnectionInspector ?? GlitchVpnCore.setConnectionInspector,
        _installedServicePresence = installedServicePresence,
        _serviceStartTimeout = serviceStartTimeout,
+       _trafficBlockReportTimeout = trafficBlockReportTimeout,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
        _readCoreVersions = readCoreVersions ?? GlitchVpnCore.getCoreVersions,
        _platform = platform ?? defaultRoutingPlatform(),
-       _isWindows = isWindows ?? Platform.isWindows,
+       _isWindows =
+           isWindows ?? defaultTargetPlatform == TargetPlatform.windows,
        _installedAppsSource =
            installedAppsSource ??
            InstalledAppsSource(core: core, platform: platform);
@@ -356,6 +366,11 @@ class VpnService {
 
   /// How long a connect waits for the service to start.
   final Duration _serviceStartTimeout;
+
+  /// How long a proxy start waits for the service's first word on the block.
+  /// The replay follows registration of the status port; a service that says
+  /// nothing in this time is not known to be holding.
+  final Duration _trafficBlockReportTimeout;
   final Future<void> Function() _initializeCore;
   final Future<void> Function(int level) _setLogsVerbosity;
   final Future<void> Function(int lines) _setLogRingLength;
@@ -652,6 +667,10 @@ class VpnService {
 
   VpnStatusUpdate get status => _core.status;
 
+  /// The session the Android service holds, including across a relaunch.
+  /// Null off Android, while none is held, or when the read fails.
+  Future<VpnSessionKind?> sessionKind() => GlitchVpnCore.sessionKind();
+
   /// The pool the engine was handed, as the core reports it. Unlike anything
   /// the app records for itself, this survives process death while the tunnel
   /// stays up on Android.
@@ -843,6 +862,8 @@ class VpnService {
     if (initialization case final Err<void, ConnectFailure> failure) {
       return failure;
     }
+    if (proxy != null && _isWindows) await _awaitTrafficBlock();
+    if (abandoned() case final failure?) return failure;
     if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
     final available = await availableEngines();
     if (abandoned() case final failure?) return failure;
@@ -1004,6 +1025,12 @@ class VpnService {
     } on PlatformException catch (error) {
       // A disconnect asked before the new session's engine was.
       if (error.code == 'REPLACE_CANCELLED') return const Ok(null);
+      // The old session is still up: Android refused the proxy before it
+      // stopped anything, and it did not set an error status. The person is
+      // told from this result, once.
+      if (error.code == 'ALWAYS_ON_REQUIRES_VPN') {
+        return const Err(AlwaysOnRequiresTunnel());
+      }
       // Any later refusal ends the running session and its status.
       if (replace &&
           (status.status == VpnStatus.connected ||
@@ -1015,6 +1042,28 @@ class VpnService {
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
     }
     return const Ok(null);
+  }
+
+  /// The installed service replays event 601 when the status port is
+  /// registered, which [initialize] has just done. A proxy start that reads
+  /// the block before that replay would come up under it.
+  Future<void> _awaitTrafficBlock() async {
+    if (trafficBlock != null || _installedServicePresence == null) return;
+    final presence = await _readServicePresence(_installedServicePresence);
+    if (presence == WindowsServicePresence.absent || trafficBlock != null) {
+      return;
+    }
+    final reported = Completer<void>();
+    final subscription = onTrafficBlockChanged.listen((_) {
+      if (!reported.isCompleted) reported.complete();
+    });
+    try {
+      await reported.future.timeout(_trafficBlockReportTimeout);
+    } on TimeoutException {
+      // The service said nothing. The block is not known to be on.
+    } finally {
+      await subscription.cancel();
+    }
   }
 
   Future<WindowsServicePresence> _readServicePresence(

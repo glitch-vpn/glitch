@@ -35,6 +35,12 @@ bool isProxyCredentialCharacter(int unit) =>
     unit == 0x5F ||
     unit == 0x7E;
 
+/// Whether both halves are a login the app can hand to the core.
+bool storedProxyCredentials(String? login, String? password) {
+  if (login == null || password == null) return false;
+  return isValidProxyCredential(login) && isValidProxyCredential(password);
+}
+
 /// A login or a password: 1 to 255 of [isProxyCredentialCharacter], so one
 /// character is one byte under SOCKS5's length byte.
 bool isValidProxyCredential(String value) =>
@@ -92,14 +98,15 @@ class ProxySettings {
   final String? login;
   final String? password;
 
-  /// The pair, or null while none is stored.
-  ProxyCredentials? get credentials => switch ((login, password)) {
-    (final login?, final password?) => ProxyCredentials(
-      login: login,
-      password: password,
-    ),
-    _ => null,
-  };
+  /// The pair the app stored, or null while none is stored or either half is
+  /// blank. A blank half is not a login: the core would mint another and the
+  /// app would not know it.
+  ProxyCredentials? get credentials {
+    final storedLogin = login?.trim();
+    final storedPassword = password?.trim();
+    if (!storedProxyCredentials(storedLogin, storedPassword)) return null;
+    return ProxyCredentials(login: storedLogin!, password: storedPassword!);
+  }
 
   @override
   bool operator ==(Object other) =>

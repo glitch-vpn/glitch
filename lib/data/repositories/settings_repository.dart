@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 
 import '../../core/result.dart';
 import '../../core/theme/theme_variant.dart';
@@ -245,7 +247,10 @@ class SettingsRepository {
       final row = await _row().getSingle();
       final mint =
           mode != ConnectionMode.vpn &&
-          (row.proxyLogin == null || row.proxyPassword == null);
+          !storedProxyCredentials(
+            row.proxyLogin?.trim(),
+            row.proxyPassword?.trim(),
+          );
       await (_db.update(_db.appSettings)
         ..where((s) => s.id.equals(settingsRowId))).write(
         AppSettingsCompanion(
@@ -258,6 +263,32 @@ class SettingsRepository {
     });
     return const Ok(null);
   });
+
+  /// A proxy start with Auth on and no login the app knows mints one and stores
+  /// it before anything is asked of the core. A store that refuses is [Err].
+  Future<Result<ProxySettings, RepositoryFailure>> ensureProxyCredentials() =>
+      guardedWrite(() async {
+        final settings = await _db.transaction(() async {
+          final row = await _row().getSingle();
+          if (storedProxyCredentials(
+            row.proxyLogin?.trim(),
+            row.proxyPassword?.trim(),
+          )) {
+            return _proxyOf(row);
+          }
+          final login = mintProxyLogin();
+          final password = mintProxyPassword();
+          await (_db.update(_db.appSettings)
+            ..where((s) => s.id.equals(settingsRowId))).write(
+            AppSettingsCompanion(
+              proxyLogin: Value(login),
+              proxyPassword: Value(password),
+            ),
+          );
+          return _proxyOf(await _row().getSingle());
+        });
+        return Ok(settings);
+      });
 
   /// Throws [ArgumentError] for a port [isValidProxyPort] refuses: the field
   /// checks before it writes.
@@ -580,6 +611,21 @@ class SettingsRepository {
     return minted;
   }
 
+  /// System proxy is a Windows setting. Anywhere else the stored value is the
+  /// proxy mode, and its login applies.
+  ConnectionMode _connectionModeOnThisSystem(ConnectionMode stored) =>
+      stored == ConnectionMode.systemProxy &&
+              defaultTargetPlatform != TargetPlatform.windows
+          ? ConnectionMode.proxy
+          : stored;
+
+  ProxySettings _proxyOf(Settings row) => ProxySettings(
+    port: row.proxyPort,
+    auth: row.proxyAuth,
+    login: row.proxyLogin,
+    password: row.proxyPassword,
+  );
+
   SimpleSelectStatement<$AppSettingsTable, Settings> _row() =>
       _db.select(_db.appSettings)..where((s) => s.id.equals(settingsRowId));
 
@@ -590,13 +636,8 @@ class SettingsRepository {
       interfaceScale: row.interfaceScale,
       reduceMotion: row.reduceMotion,
       homeStyle: row.homeStyle,
-      connectionMode: row.connectionMode,
-      proxy: ProxySettings(
-        port: row.proxyPort,
-        auth: row.proxyAuth,
-        login: row.proxyLogin,
-        password: row.proxyPassword,
-      ),
+      connectionMode: _connectionModeOnThisSystem(row.connectionMode),
+      proxy: _proxyOf(row),
       firstRunDone: row.firstRunDone,
       notificationRationaleShownCount: row.notificationRationaleShownCount,
       notificationRationaleDeclined: row.notificationRationaleDeclined,

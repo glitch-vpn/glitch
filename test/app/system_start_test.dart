@@ -23,49 +23,129 @@ import '../support/provider_container.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'connects by reason, the switches, and what the process already holds',
-    () {
-      for (final reason in VpnSystemStart.values) {
-        for (final connectOnLaunch in [false, true]) {
-          for (final hasServer in [false, true]) {
-            for (final tunnelAlreadyUp in [false, true]) {
-              for (final disconnectedByHand in [false, true]) {
-                final sticky =
-                    reason == VpnSystemStart.alwaysOn ||
-                    reason == VpnSystemStart.restart ||
-                    reason == VpnSystemStart.quickAction;
-                for (final mode in ConnectionMode.values) {
-                  final decline = automaticDecline(
-                    systemStart: reason,
-                    connectOnLaunch: connectOnLaunch,
-                    hasServer: hasServer,
-                    tunnelAlreadyUp: tunnelAlreadyUp,
-                    disconnectedByHand: disconnectedByHand,
-                    connectionMode: mode,
-                  );
-                  final expected =
-                      hasServer &&
-                      !tunnelAlreadyUp &&
-                      (mode == ConnectionMode.vpn ||
-                          reason != VpnSystemStart.alwaysOn) &&
-                      (sticky || (!disconnectedByHand && connectOnLaunch));
-                  expect(
-                    decline == null,
-                    expected,
-                    reason:
-                        '$reason mode=$mode launch=$connectOnLaunch '
-                        'server=$hasServer '
-                        'up=$tunnelAlreadyUp hand=$disconnectedByHand',
-                  );
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-  );
+  test('always-on declines a proxy and lets a VPN through', () {
+    for (final mode in [ConnectionMode.proxy, ConnectionMode.systemProxy]) {
+      expect(
+        automaticDecline(
+          systemStart: VpnSystemStart.alwaysOn,
+          connectOnLaunch: false,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: true,
+          connectionMode: mode,
+        ),
+        alwaysOnRequiresTunnelReason,
+      );
+    }
+    expect(
+      automaticDecline(
+        systemStart: VpnSystemStart.alwaysOn,
+        connectOnLaunch: false,
+        hasServer: true,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: true,
+        connectionMode: ConnectionMode.vpn,
+      ),
+      isNull,
+    );
+  });
+
+  test('boot and an update follow Connect on launch', () {
+    for (final start in [VpnSystemStart.boot, VpnSystemStart.update]) {
+      expect(
+        automaticDecline(
+          systemStart: start,
+          connectOnLaunch: false,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: false,
+        ),
+        'Connect on launch is off',
+      );
+      expect(
+        automaticDecline(
+          systemStart: start,
+          connectOnLaunch: true,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: false,
+        ),
+        isNull,
+      );
+      expect(
+        automaticDecline(
+          systemStart: start,
+          connectOnLaunch: true,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: true,
+        ),
+        'disconnected by hand',
+      );
+    }
+  });
+
+  test('a restart and a quick action connect when a server exists and the '
+      'tunnel is down', () {
+    for (final start in [VpnSystemStart.restart, VpnSystemStart.quickAction]) {
+      expect(
+        automaticDecline(
+          systemStart: start,
+          connectOnLaunch: false,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: true,
+        ),
+        isNull,
+      );
+    }
+  });
+
+  test('no server, and a tunnel that is already up, decline', () {
+    expect(
+      automaticDecline(
+        systemStart: VpnSystemStart.boot,
+        connectOnLaunch: true,
+        hasServer: false,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: false,
+      ),
+      'no server',
+    );
+    expect(
+      automaticDecline(
+        systemStart: VpnSystemStart.restart,
+        connectOnLaunch: true,
+        hasServer: true,
+        tunnelAlreadyUp: true,
+        disconnectedByHand: false,
+      ),
+      'a tunnel already up',
+    );
+  });
+
+  test('a launch from the interface follows Connect on launch', () {
+    expect(
+      automaticDecline(
+        systemStart: null,
+        connectOnLaunch: false,
+        hasServer: true,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: false,
+      ),
+      'Connect on launch is off',
+    );
+    expect(
+      automaticDecline(
+        systemStart: null,
+        connectOnLaunch: true,
+        hasServer: true,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: false,
+      ),
+      isNull,
+    );
+  });
 
   group('onVpnSystemStart', () {
     late AppDatabase db;

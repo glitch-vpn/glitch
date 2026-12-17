@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -436,6 +437,52 @@ void main() {
         expect(preferences.connectionMode, ConnectionMode.proxy);
       },
     );
+
+    test('a blank pair is minted again', () async {
+      await db
+          .update(db.appSettings)
+          .write(
+            const AppSettingsCompanion(
+              proxyLogin: Value('   '),
+              proxyPassword: Value('   '),
+            ),
+          );
+
+      await repository.setConnectionMode(ConnectionMode.proxy);
+
+      final credentials = (await repository.read()).proxy.credentials!;
+      expect(credentials.login.trim(), isNotEmpty);
+      expect(credentials.login, isNot('   '));
+    });
+
+    test('ensuring a login stores one, and a second call keeps it', () async {
+      final first = valueOf(await repository.ensureProxyCredentials());
+      final second = valueOf(await repository.ensureProxyCredentials());
+
+      expect(second.credentials, first.credentials);
+      expect((await repository.read()).proxy.credentials, first.credentials);
+    });
+
+    test('a system proxy stored off Windows is read as a proxy', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await repository.setConnectionMode(ConnectionMode.systemProxy);
+
+      final preferences = await repository.read();
+      expect(preferences.connectionMode, ConnectionMode.proxy);
+      expect(preferences.sessionProxy?.mode, ConnectionMode.proxy);
+    });
+
+    test('Windows reads a stored system proxy as a system proxy', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await repository.setConnectionMode(ConnectionMode.systemProxy);
+
+      expect(
+        (await repository.read()).connectionMode,
+        ConnectionMode.systemProxy,
+      );
+    });
 
     test('mint again when only one half is stored', () async {
       await db

@@ -31,6 +31,8 @@ import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
@@ -93,7 +95,7 @@ void main() {
   testWidgets('changing connection mode replaces a connected session', (
     tester,
   ) async {
-    final service = FakeVpnService();
+    final service = FakeVpnService(platform: RoutingPlatform.desktop);
     final home = _ReconnectHome();
     final stored = StreamController<AppPreferences>();
     addTearDown(stored.close);
@@ -118,7 +120,8 @@ void main() {
 
     stored.add(preferences());
     await pumpFrames(tester);
-    expect(home.reconnects, 2);
+    // The session that is up is still the VPN: choosing it again replaces nothing.
+    expect(home.reconnects, 1);
   });
 
   group('the mascot through a transition', () {

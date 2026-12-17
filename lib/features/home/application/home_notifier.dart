@@ -1122,6 +1122,9 @@ class HomeController extends _$HomeController {
       switch (result) {
         case Err(failure: ReplaceRefused()):
           break;
+        case Err(failure: AlwaysOnRequiresTunnel())
+            when replaces && _sessionIsUp:
+          break;
         case Err(failure: KillSwitchBlocksProxy()):
           active.settled();
         case Err():
@@ -1174,7 +1177,9 @@ class HomeController extends _$HomeController {
     final AppPreferences preferences;
     final List<RuleGroupWithRules> ruleGroups;
     try {
-      preferences = await ref.read(settingsRepositoryProvider).read();
+      preferences = await _withProxyLogin(
+        await ref.read(settingsRepositoryProvider).read(),
+      );
       ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
@@ -1278,11 +1283,35 @@ class HomeController extends _$HomeController {
             },
           );
       // Before the next start, which takes the record over, goes to the core.
-      if (answer case Err(failure: ReplaceRefused())) active.replaceRefused();
+      if (answer case Err(failure: ReplaceRefused())) {
+        active.replaceRefused();
+      } else if (answer case Err(
+        failure: AlwaysOnRequiresTunnel(),
+      ) when _sessionIsUp) {
+        active.replaceRefused();
+      }
       return answer;
     } finally {
       inCore.complete();
     }
+  }
+
+  /// Auth on and no stored login: mint and store one before the connect can
+  /// log, and tell the redactor. A store that refuses fails the start.
+  Future<AppPreferences> _withProxyLogin(AppPreferences preferences) async {
+    final session = preferences.sessionProxy;
+    if (session == null || !preferences.proxy.auth) return preferences;
+    final service = ref.read(vpnServiceProvider);
+    if (preferences.proxy.credentials != null) {
+      service.rememberProxyCredentials(preferences.proxy.credentials);
+      return preferences;
+    }
+    final ensured =
+        await ref.read(settingsRepositoryProvider).ensureProxyCredentials();
+    if (ensured case Err()) throw const StoreUnwritable();
+    final stored = await ref.read(settingsRepositoryProvider).read();
+    service.rememberProxyCredentials(stored.proxy.credentials);
+    return stored;
   }
 
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])
