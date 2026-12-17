@@ -32,6 +32,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/route_target.dart';
+import '../../../data/repositories/rule_repository.dart' show RemovedRule;
 import '../../../data/sources/rule_content.dart';
 import '../../../data/sources/rule_text.dart';
 import '../../../data/vpn/routing_rules_service.dart';
@@ -147,12 +148,12 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   Future<void> _deleteSelected() async {
     final report = repositoryFailureReporter(context);
     final controller = ref.read(routingControllerProvider.notifier);
-    final removed = <RoutingRule>[];
+    final removed = <RemovedRule>[];
     for (final view in _group.rules) {
       if (!_selected.contains(view.rule.id)) continue;
       final result = await controller.deleteRule(view.rule.id);
       report(result);
-      if (result is Ok) removed.add(view.rule);
+      if (result case Ok(:final value)) removed.add(value);
     }
     if (!mounted) return;
     _cancelSelection();
@@ -165,7 +166,9 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
         .read(routingControllerProvider.notifier)
         .deleteRule(rule.id);
     report(result);
-    if (result is Ok && mounted) announceRuleRemoved(context, ref, [rule]);
+    if (result case Ok(:final value) when mounted) {
+      announceRuleRemoved(context, ref, [value]);
+    }
   }
 
   @override

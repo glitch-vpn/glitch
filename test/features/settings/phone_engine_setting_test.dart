@@ -18,7 +18,9 @@ import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/core/ui/standard_choice_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
@@ -41,6 +43,7 @@ void main() {
     bool advanced = true,
     EngineMode engineMode = EngineMode.auto,
     Set<VpnEngine> linked = const {VpnEngine.xray, VpnEngine.mihomo},
+    FakeVpnService? vpn,
   }) async {
     final List<Override> overrides = [
       // A drift stream outlives the tree; the section it feeds is not under test.
@@ -52,6 +55,7 @@ void main() {
       ),
       settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
       availableEnginesProvider.overrideWith((ref) async => linked),
+      if (vpn != null) vpnServiceProvider.overrideWithValue(vpn),
     ];
     await pumpScreen(
       tester,
@@ -89,6 +93,21 @@ void main() {
 
   Future<EngineMode> stored() async =>
       (await db.select(db.appSettings).getSingle()).engineMode;
+
+  testWidgets('a pick says it waits for the next connection while a session '
+      'is up', (tester) async {
+    final vpn = FakeVpnService()..emit(VpnStatus.connected);
+    await pumpSettings(tester, ShellMode.mobile, vpn: vpn);
+    await openSheet(tester);
+
+    await tester.tap(choice(_mihomo));
+    await pumpFrames(tester);
+
+    expect(
+      find.text(_labels.settings.routing.appliesOnNextConnection),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('the phone draws the Engine row in Advanced, valued Auto', (
     tester,

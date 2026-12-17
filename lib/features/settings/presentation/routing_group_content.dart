@@ -25,6 +25,7 @@ import '../application/server_group_choices.dart';
 import 'applies_to.dart';
 import 'geo_settings_section.dart';
 import 'group_setting_panels.dart';
+import 'routing_changes.dart';
 import 'routing_rules_section.dart';
 import 'split_tunneling_panel.dart';
 import '../../../core/ui/glitch_focus_group.dart';
@@ -85,7 +86,6 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
 
   Future<void> _delete() async {
     final t = context.t;
-    final report = repositoryFailureReporter(context);
     final confirmed = await showGlitchDialog(
       context,
       title: t.settings.routing.group.deleteTitle(name: _group.label ?? ''),
@@ -96,9 +96,10 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       mode: context.shellMode,
     );
     if (!confirmed || !mounted) return;
-    report(
-      await ref.read(routingControllerProvider.notifier).deleteGroup(_group.id),
-    );
+    final result = await ref
+        .read(routingControllerProvider.notifier)
+        .deleteGroup(_group.id);
+    if (mounted) reportRoutingWrite(context, ref, result);
   }
 
   @override

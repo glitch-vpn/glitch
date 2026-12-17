@@ -9,7 +9,7 @@ import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/db/app_database.dart';
+import '../../../data/repositories/rule_repository.dart' show RemovedRule;
 import '../../../data/repositories/repository_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_reconnect.dart';
@@ -55,10 +55,11 @@ void announceRemoved(
   );
 }
 
+/// Undo puts every removed rule back whole, in one write.
 void announceRuleRemoved(
   BuildContext context,
   WidgetRef ref,
-  List<RoutingRule> removed,
+  List<RemovedRule> removed,
 ) {
   if (removed.isEmpty) return;
 
@@ -66,15 +67,6 @@ void announceRuleRemoved(
   final report = repositoryFailureReporter(context);
 
   announceRemoved(context, () async {
-    for (final rule in removed) {
-      report(
-        await repository.addRule(
-          groupId: rule.groupId,
-          kind: rule.kind,
-          value: rule.value,
-          outcome: rule.outcome,
-        ),
-      );
-    }
+    report(await repository.restoreRules(removed));
   }, ruleCount: removed.length);
 }
