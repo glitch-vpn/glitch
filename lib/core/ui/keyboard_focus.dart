@@ -236,27 +236,49 @@ class _RingAboveNeighbours extends StatefulWidget {
 }
 
 class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
-  final _portal = OverlayPortalController();
+  /// An entry rather than an `OverlayPortal`, whose overlay child always has a
+  /// semantics node: the ring has nothing to read out, and its node would hang
+  /// loose over a control with excluded semantics (`docs/map/app-ui.md`,
+  /// *Widgets*).
+  OverlayEntry? _ring;
+  CapturedThemes? _themes;
+  ScrollableState? _scrollable;
   final _link = LayerLink();
 
   /// The control's size as last laid out, which the ring in the overlay stands
   /// round: the overlay cannot read it from the tree the control is in.
-  Size? _size;
+  Size _size = Size.zero;
 
   /// Counts the control's resizes: a control that fills its scroll view
   /// changes size when the view's width does, which moves the clip.
   int _resizes = 0;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scrollable = Scrollable.maybeOf(context);
     _syncRing();
   }
 
   @override
   void didUpdateWidget(_RingAboveNeighbours oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.visible != widget.visible) _syncRing();
+    if (oldWidget.visible != widget.visible ||
+        oldWidget.radius != widget.radius) {
+      _syncRing();
+    }
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _syncRing();
+  }
+
+  @override
+  void deactivate() {
+    _removeRing();
+    super.deactivate();
   }
 
   // An overlay entry cannot be added or removed while the tree is building.
@@ -264,73 +286,85 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _measure();
-      if (widget.visible && !_portal.isShowing) _portal.show();
-      if (!widget.visible && _portal.isShowing) _portal.hide();
+      if (!widget.visible) return _removeRing();
+      final overlay = Overlay.of(context);
+      _themes = InheritedTheme.capture(from: context, to: overlay.context);
+      if (_ring case final ring?) return ring.markNeedsBuild();
+      final ring = OverlayEntry(builder: _buildRing);
+      _ring = ring;
+      overlay.insert(ring);
     });
+  }
+
+  void _removeRing() {
+    _ring
+      ?..remove()
+      ..dispose();
+    _ring = null;
   }
 
   void _measure() {
     final box = context.findRenderObject();
     if (box is RenderBox && box.hasSize && box.size != _size) {
-      setState(() {
-        _size = box.size;
-        _resizes++;
-      });
+      _size = box.size;
+      _resizes++;
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final overflow = GlitchFocusRing.reach(context.tokens.metrics);
+  Widget _buildRing(BuildContext overlayContext) {
+    // The overlay drops an entry a frame after its control has left the tree.
+    if (_ring == null) return const SizedBox.shrink();
+    return _themes!.wrap(
+      Builder(builder: (context) => _ringOver(context, overlayContext)),
+    );
+  }
 
-    final scrollable = Scrollable.maybeOf(context);
-    final size = _size;
+  Widget _ringOver(BuildContext themed, BuildContext overlayContext) {
+    final overflow = GlitchFocusRing.reach(themed.tokens.metrics);
+    final target = context.findRenderObject();
+    final viewport = _scrollable?.context.findRenderObject();
 
-    return CompositedTransformTarget(
-      link: _link,
-      child: OverlayPortal(
-        controller: _portal,
-        overlayChildBuilder:
-            (overlayContext) =>
-                size == null
-                    ? const SizedBox.shrink()
-                    : ClipRect(
-                      clipper:
-                          scrollable == null
-                              ? null
-                              : _ViewportClipper(
-                                target: this.context,
-                                scrollable: scrollable,
-                                overlayContext: overlayContext,
-                                reach: overflow,
-                                resizes: _resizes,
-                              ),
-                      child: Align(
-                        alignment: Alignment.topLeft,
-                        child: CompositedTransformFollower(
-                          link: _link,
-                          showWhenUnlinked: false,
-                          offset: Offset(-overflow, -overflow),
-                          child: IgnorePointer(
-                            child: SizedBox(
-                              width: size.width + 2 * overflow,
-                              height: size.height + 2 * overflow,
-                              child: GlitchFocusRing(radius: widget.radius),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-        child: NotificationListener<SizeChangedLayoutNotification>(
-          onNotification: (_) {
-            _syncRing();
-            return true;
-          },
-          child: SizeChangedLayoutNotifier(child: widget.child),
+    return ClipRect(
+      clipper:
+          target is! RenderBox || viewport is! RenderBox
+              ? null
+              : _ViewportClipper(
+                target: target,
+                viewport: viewport,
+                position: _scrollable!.position,
+                overlayContext: overlayContext,
+                reach: overflow,
+                resizes: _resizes,
+              ),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: CompositedTransformFollower(
+          link: _link,
+          showWhenUnlinked: false,
+          offset: Offset(-overflow, -overflow),
+          child: IgnorePointer(
+            child: SizedBox(
+              width: _size.width + 2 * overflow,
+              height: _size.height + 2 * overflow,
+              child: GlitchFocusRing(radius: widget.radius),
+            ),
+          ),
         ),
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => CompositedTransformTarget(
+    link: _link,
+    child: NotificationListener<SizeChangedLayoutNotification>(
+      onNotification: (_) {
+        _syncRing();
+        return true;
+      },
+      child: SizeChangedLayoutNotifier(child: widget.child),
+    ),
+  );
 }
 
 /// Cuts the ring, which is drawn in the overlay, to the viewport of the
@@ -340,14 +374,16 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
 class _ViewportClipper extends CustomClipper<Rect> {
   _ViewportClipper({
     required this.target,
-    required this.scrollable,
+    required this.viewport,
+    required this.position,
     required this.overlayContext,
     required this.reach,
     required this.resizes,
-  }) : super(reclip: scrollable.position);
+  }) : super(reclip: position);
 
-  final BuildContext target;
-  final ScrollableState scrollable;
+  final RenderBox target;
+  final RenderBox viewport;
+  final ScrollPosition position;
   final BuildContext overlayContext;
 
   /// How far the ring may stand beyond the viewport's left and right edges, and
@@ -362,34 +398,29 @@ class _ViewportClipper extends CustomClipper<Rect> {
   @override
   Rect getClip(Size size) {
     final clipBox = overlayContext.findRenderObject();
-    final viewportBox = scrollable.context.findRenderObject();
-    final targetBox = target.findRenderObject();
     if (clipBox is! RenderBox ||
-        viewportBox is! RenderBox ||
-        targetBox is! RenderBox ||
         !clipBox.attached ||
-        !viewportBox.attached ||
-        !targetBox.attached) {
+        !viewport.attached ||
+        !target.attached) {
       return Offset.zero & size;
     }
     Rect inClip(RenderBox box) => MatrixUtils.transformRect(
       box.getTransformTo(clipBox),
       Offset.zero & box.size,
     );
-    final viewport = inClip(viewportBox);
-    final control = inClip(targetBox);
+    final view = inClip(viewport);
+    final control = inClip(target);
 
-    final position = scrollable.position;
     final atStart =
         position.axis == Axis.vertical &&
         position.pixels <= position.minScrollExtent;
 
-    return control.overlaps(viewport)
+    return control.overlaps(view)
         ? Rect.fromLTRB(
-          viewport.left - reach,
-          atStart ? viewport.top - reach : viewport.top,
-          viewport.right + reach,
-          viewport.bottom,
+          view.left - reach,
+          atStart ? view.top - reach : view.top,
+          view.right + reach,
+          view.bottom,
         )
         : Rect.zero;
   }
@@ -398,7 +429,8 @@ class _ViewportClipper extends CustomClipper<Rect> {
   bool shouldReclip(_ViewportClipper oldClipper) =>
       oldClipper.reach != reach ||
       oldClipper.target != target ||
-      oldClipper.scrollable != scrollable ||
+      oldClipper.viewport != viewport ||
+      oldClipper.position != position ||
       oldClipper.resizes != resizes ||
       oldClipper.overlayContext != overlayContext;
 }

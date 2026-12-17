@@ -69,54 +69,57 @@ class AppChoiceRow extends StatelessWidget {
       RuleOutcome.route || null => null,
     };
 
+    // The row's parts are unread one by one, not the row as a whole: the path's
+    // tooltip needs a node to hang its bubble on.
     return Semantics(
+      container: true,
       checked: checked,
       label: app.label,
-      child: ExcludeSemantics(
-        child: GlitchSurface(
-          calm: lifted ? colors.surface2 : Colors.transparent,
-          hovered: colors.surface2,
-          pressed: colors.surface3,
-          onTap: onTap,
-          decoration:
-              (fill, _) => BoxDecoration(
-                color: fill,
-                borderRadius:
-                    grouped
-                        ? BorderRadius.zero
-                        : BorderRadius.circular(metrics.roundControl),
-              ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              metrics.spacingSm,
-              0,
-              metrics.spacingSm,
-              conflict == null ? 0 : metrics.spacingXs,
+      child: GlitchSurface(
+        calm: lifted ? colors.surface2 : Colors.transparent,
+        hovered: colors.surface2,
+        pressed: colors.surface3,
+        onTap: onTap,
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius:
+                  grouped
+                      ? BorderRadius.zero
+                      : BorderRadius.circular(metrics.roundControl),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight:
-                        detail == AppRowDetail.none && app.value == app.label
-                            ? metrics.listRow
-                            : metrics.listRowTall,
-                  ),
-                  child: Row(
-                    spacing: metrics.spacingSm,
-                    children: [
-                      AppIcon(size: 32, artwork: icon),
-                      Expanded(
-                        child: Column(
-                          // The row's box already sets the minimum, so the
-                          // lines take only the height they need.
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: metrics.spacing2xs,
-                          children: [
-                            Text(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            metrics.spacingSm,
+            0,
+            metrics.spacingSm,
+            conflict == null ? 0 : metrics.spacingXs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      detail == AppRowDetail.none && app.value == app.label
+                          ? metrics.listRow
+                          : metrics.listRowTall,
+                ),
+                child: Row(
+                  spacing: metrics.spacingSm,
+                  children: [
+                    ExcludeSemantics(child: AppIcon(size: 32, artwork: icon)),
+                    Expanded(
+                      child: Column(
+                        // The row's box already sets the minimum, so the
+                        // lines take only the height they need.
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: metrics.spacing2xs,
+                        children: [
+                          ExcludeSemantics(
+                            child: Text(
                               app.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -124,19 +127,24 @@ class AppChoiceRow extends StatelessWidget {
                                 color: colors.fg,
                               ),
                             ),
-                            if (path != null)
-                              Tooltip(
-                                message: path,
+                          ),
+                          if (path != null)
+                            Tooltip(
+                              message: path,
+                              excludeFromSemantics: true,
+                              child: ExcludeSemantics(
                                 child: _StartCutText(
                                   path,
                                   style: tokens.typography.codeS.copyWith(
                                     color: colors.mutedFg,
                                   ),
                                 ),
-                              )
-                            else if (detail == AppRowDetail.value &&
-                                app.value != app.label)
-                              Text(
+                              ),
+                            )
+                          else if (detail == AppRowDetail.value &&
+                              app.value != app.label)
+                            ExcludeSemantics(
+                              child: Text(
                                 app.value,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -144,19 +152,23 @@ class AppChoiceRow extends StatelessWidget {
                                   color: colors.mutedFg,
                                 ),
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
-                      if (checked case final checked?)
-                        SizedBox.square(
+                    ),
+                    if (checked case final checked?)
+                      ExcludeSemantics(
+                        child: SizedBox.square(
                           dimension: 32 * metrics.scale,
                           child: Center(child: GlitchCheckbox(value: checked)),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-                if (conflict != null)
-                  Text(
+              ),
+              if (conflict != null)
+                ExcludeSemantics(
+                  child: Text(
                     conflict,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -164,8 +176,8 @@ class AppChoiceRow extends StatelessWidget {
                       color: colors.warningFg,
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),

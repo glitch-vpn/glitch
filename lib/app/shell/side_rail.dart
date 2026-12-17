@@ -99,20 +99,23 @@ class _RailItem extends StatelessWidget {
     final color = selected ? tokens.colors.accentGreenFg : tokens.colors.fg;
 
     final label = destination.label(context.t);
-    return SelectableButtonSemantics(
-      label: label,
-      selected: selected,
-      child: Tooltip(
-        // Material's tooltip opens above or below its target, which for a rail
-        // item lands on the rail or the top bar; the delegate puts it beside.
-        message: label,
-        positionDelegate:
-            (position) => Offset(
-              position.target.dx +
-                  position.targetSize.width / 2 +
-                  tokens.metrics.spacing2xs,
-              position.target.dy - position.tooltipSize.height / 2,
-            ),
+    // Outside the semantics the item drops, where its bubble would hang loose
+    // in the tree a screen reader is given.
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      // Material's tooltip opens above or below its target, which for a rail
+      // item lands on the rail or the top bar; the delegate puts it beside.
+      positionDelegate:
+          (position) => Offset(
+            position.target.dx +
+                position.targetSize.width / 2 +
+                tokens.metrics.spacing2xs,
+            position.target.dy - position.tooltipSize.height / 2,
+          ),
+      child: SelectableButtonSemantics(
+        label: label,
+        selected: selected,
         child: Material(
           color: selected ? tokens.colors.surface2 : Colors.transparent,
           borderRadius: radius,

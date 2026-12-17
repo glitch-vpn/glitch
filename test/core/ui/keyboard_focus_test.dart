@@ -260,12 +260,10 @@ void main() {
       final controlRing =
           name == 'ConnectButton' ? find.byType(VisorFocusRing) : ring();
 
-      // The ring layer a menu's panel carries is not the control's own.
+      // The control stands alone, and the menu's ring is in the overlay. The
+      // ring layer a menu's panel carries is not the control's own.
       int ringsOnControl() =>
-          find
-              .descendant(of: control.target, matching: controlRing)
-              .evaluate()
-              .length -
+          controlRing.evaluate().length -
           find
               .descendant(of: find.byType(GlitchMenuPanel), matching: ring())
               .evaluate()
