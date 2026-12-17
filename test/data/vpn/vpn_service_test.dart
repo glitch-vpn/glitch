@@ -25,6 +25,7 @@ import 'package:glitch/data/repositories/settings_repository.dart'
     show AppPreferences;
 import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
@@ -32,12 +33,15 @@ import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart' show linkCheckTimeout;
 import 'package:glitch/data/vpn/installed_apps_source.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:glitch_vpn_core/vpn_traffic_block_channel.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/fake_vpn_service.dart' show testNotificationTexts;
@@ -47,11 +51,19 @@ import '../../support/results.dart';
 
 class _CoreSpy extends Mock implements GlitchVpnCore {}
 
+class _ServicePresence extends Mock implements WindowsServicePresenceSource {}
+
 /// `availableEngines()` asks the loaded binary through a static, so what a build
 /// links is fixed by overriding it rather than by the injected core.
 class _Build extends VpnService {
-  _Build(this.engines, {required super.core, super.installedAppsSource})
-    : super(initializeCore: _initializeMockCore);
+  _Build(
+    this.engines, {
+    required super.core,
+    super.installedAppsSource,
+    super.installedServicePresence,
+    super.platform,
+    super.isWindows,
+  }) : super(initializeCore: _initializeMockCore);
 
   final Set<VpnEngine> engines;
 
@@ -66,11 +78,13 @@ class _InstalledPackages extends InstalledAppsSource {
   _InstalledPackages(this.packages);
 
   final Set<String>? packages;
+  int reads = 0;
 
   @override
   Future<Result<Set<String>, InstalledAppsFailure>> installedPackages(
     Set<String> names,
   ) async {
+    reads++;
     final read = packages;
     return read == null ? const Err(InstalledAppsCoreError()) : Ok(read);
   }
@@ -141,6 +155,157 @@ void main() {
 
   tearDown(() {
     GlitchVpnCore.debugCheckLinksJsonProvider = null;
+  });
+
+  group('starting a proxy', () {
+    const port = 15808;
+    const login = 'example-user1';
+    const password = 'example-password';
+    const proxy = ProxySettings(port: port, login: login, password: password);
+
+    for (final (platform, mode, authenticate, replace) in [
+      (RoutingPlatform.android, ConnectionMode.proxy, true, false),
+      (RoutingPlatform.android, ConnectionMode.proxy, false, false),
+      (RoutingPlatform.desktop, ConnectionMode.proxy, true, true),
+      (RoutingPlatform.desktop, ConnectionMode.systemProxy, false, true),
+    ]) {
+      test(
+        '$platform starts $mode with auth=$authenticate and the selected routing',
+        () async {
+          final servicePresence = _ServicePresence();
+          final apps = _InstalledPackages(null);
+          final service = _Build(
+            const {VpnEngine.xray},
+            core: core,
+            platform: platform,
+            isWindows: platform == RoutingPlatform.desktop,
+            installedServicePresence: servicePresence,
+            installedAppsSource: apps,
+          );
+          Future<void> start() => core.connect(
+            engine: VpnEngine.xray,
+            config: any(named: 'config'),
+            notification: testNotificationTexts,
+            proxyPort: port,
+            proxyAuth: authenticate,
+            proxyUser: authenticate ? login : null,
+            proxyPass: authenticate ? password : null,
+            routing: any(
+              named: 'routing',
+              that: isA<VpnRouting>().having(
+                (route) => route.mode,
+                'mode',
+                'direct-all',
+              ),
+            ),
+            dns: any(named: 'dns'),
+            splitTunnelingApps: const [],
+            probeUrl: defaultProbeAddress,
+            allowElevation: false,
+            replace: replace,
+          );
+          when(start).thenAnswer((_) async {});
+
+          final result = await service.connect(
+            notification: testNotificationTexts,
+            servers: [_server(ServerProtocol.vless)],
+            groups: [
+              ruleGroupWithRules(
+                id: 1,
+                rules: [
+                  routingRule(
+                    1,
+                    RuleKind.app,
+                    'example.app',
+                    RuleOutcome.proxy,
+                  ),
+                ],
+              ),
+            ],
+            preferences: preferences(
+              connectionMode: mode,
+              proxy: ProxySettings(
+                port: port,
+                auth: mode == ConnectionMode.systemProxy || authenticate,
+                login: login,
+                password: password,
+              ),
+              catchAll: CatchAll.directAll,
+            ),
+            replace: replace,
+          );
+
+          expect(result, isA<Ok<void, ConnectFailure>>());
+          verify(start).called(1);
+          verifyZeroInteractions(servicePresence);
+          verifyNever(() => core.disconnect());
+          expect(apps.reads, 0);
+        },
+      );
+    }
+
+    test(
+      'an active Windows traffic block refuses a proxy before handover',
+      () async {
+        final servicePresence = _ServicePresence();
+        when(() => core.trafficBlock).thenReturn(
+          TrafficBlockEvent.tryParse('{"on":true,"localNetworks":true}'),
+        );
+        final service = _Build(
+          const {VpnEngine.xray},
+          core: core,
+          isWindows: true,
+          installedServicePresence: servicePresence,
+        );
+        final result = await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+          preferences: preferences(
+            connectionMode: ConnectionMode.proxy,
+            proxy: proxy,
+          ),
+          confirmStart: () async => throw StateError('session was handed over'),
+        );
+        expect(
+          result,
+          isA<Err<void, ConnectFailure>>().having(
+            (error) => error.failure,
+            'failure',
+            isA<KillSwitchBlocksProxy>(),
+          ),
+        );
+        verifyZeroInteractions(servicePresence);
+      },
+    );
+
+    test(
+      'both engines report a taken proxy port on the status stream',
+      () async {
+        final statuses = StreamController<VpnStatusUpdate>();
+        when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+        final failures = VpnService(core: core).onEngineRefused.toList();
+        for (final engine in ['Xray', 'Mihomo']) {
+          statuses.add(
+            VpnStatusUpdate.now(
+              VpnStatus.error,
+              reason: '[$engine] Port in use: 127.0.0.1:$port',
+            ),
+          );
+        }
+        await statuses.close();
+        expect(
+          await failures,
+          List.filled(
+            2,
+            isA<ProxyPortInUse>().having(
+              (failure) => failure.port,
+              'port',
+              port,
+            ),
+          ),
+        );
+      },
+    );
   });
 
   test('quit waits for the stop report after disconnect returns', () async {
@@ -1045,7 +1210,7 @@ void main() {
         servers: [server],
       );
       final refusals = <EngineRefused>[];
-      service.onEngineRefused.listen(refusals.add);
+      service.onEngineRefused.cast<EngineRefused>().listen(refusals.add);
 
       statuses.add(
         VpnStatusUpdate.now(
@@ -1066,7 +1231,9 @@ void main() {
     final statuses = StreamController<VpnStatusUpdate>.broadcast();
     when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
     final refusals = <EngineRefused>[];
-    VpnService(core: core).onEngineRefused.listen(refusals.add);
+    VpnService(
+      core: core,
+    ).onEngineRefused.cast<EngineRefused>().listen(refusals.add);
 
     statuses.add(
       VpnStatusUpdate.now(VpnStatus.error, reason: 'service stopped'),
@@ -1167,7 +1334,7 @@ void main() {
           subscriptionHosts: {'sub.provider-example.org'},
         );
         final refusals = <EngineRefused>[];
-        service.onEngineRefused.listen(refusals.add);
+        service.onEngineRefused.cast<EngineRefused>().listen(refusals.add);
 
         statuses.add(
           VpnStatusUpdate.now(
@@ -1343,7 +1510,7 @@ void main() {
       when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
       final service = VpnService(core: core);
       final refusals = <EngineRefused>[];
-      service.onEngineRefused.listen(refusals.add);
+      service.onEngineRefused.cast<EngineRefused>().listen(refusals.add);
 
       statuses.add(VpnStatusUpdate.now(VpnStatus.connecting));
       statuses.add(VpnStatusUpdate.now(VpnStatus.error));

@@ -13,6 +13,7 @@ import 'package:glitch/core/ui/permission_screen.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/permission_schedule.dart';
@@ -35,6 +36,7 @@ class _RecordingHome extends HomeController {
   _RecordingHome(this.result);
 
   static int connects = 0;
+  static int replaces = 0;
 
   final Result<void, ConnectFailure> result;
 
@@ -46,6 +48,12 @@ class _RecordingHome extends HomeController {
     connects++;
     return result;
   }
+
+  @override
+  Future<Result<void, ConnectFailure>> reconnect() async {
+    replaces++;
+    return result;
+  }
 }
 
 class _Host {
@@ -55,6 +63,7 @@ class _Host {
     Result<void, ConnectFailure> result = const Ok(null),
     FakeSystemKillSwitch? killSwitch,
     this.consentRead,
+    this.replace = false,
   }) : db = inMemoryStore(),
        _result = result,
        killSwitch = killSwitch ?? FakeSystemKillSwitch(null);
@@ -67,6 +76,7 @@ class _Host {
 
   /// When set, the consent provider answers this, null included.
   final Future<bool?> Function()? consentRead;
+  final bool replace;
   Result<void, ConnectFailure>? lastResult;
   var returnedNull = false;
   late final ProviderContainer container;
@@ -74,6 +84,7 @@ class _Host {
 
   Future<void> pump({ShellMode mode = ShellMode.mobile}) async {
     _RecordingHome.connects = 0;
+    _RecordingHome.replaces = 0;
     await pumpScreen(
       tester,
       Consumer(
@@ -83,7 +94,11 @@ class _Host {
           return Center(
             child: TextButton(
               onPressed: () async {
-                final result = await connectThroughDisclosure(context, ref);
+                final result = await connectThroughDisclosure(
+                  context,
+                  ref,
+                  replace: replace,
+                );
                 returnedNull = result == null;
                 lastResult = result;
               },
@@ -131,6 +146,46 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('the VPN disclosure before the first connect', () {
+    testWidgets('replacing a proxy with a VPN asks for consent first', (
+      tester,
+    ) async {
+      final consents = FakeSystemConsents();
+      final host = _Host(tester, consents: consents, replace: true);
+      await host.pump();
+
+      await host.connect();
+      expect(host.disclosure, findsOneWidget);
+      expect(_RecordingHome.replaces, 0);
+
+      await _tapLabel(tester, _labels.common.kContinue);
+      expect(consents.vpnConsentsRequested, 1);
+      expect(_RecordingHome.replaces, 1);
+      expect(_RecordingHome.connects, 0);
+    });
+
+    testWidgets('a proxy bypasses the disclosure and consent read', (
+      tester,
+    ) async {
+      final consents = FakeSystemConsents();
+      final host = _Host(
+        tester,
+        consents: consents,
+        consentRead: () async => throw StateError('VPN consent was read'),
+      );
+      await host.pump();
+      await tester.runAsync(
+        () => host.container
+            .read(settingsRepositoryProvider)
+            .setConnectionMode(ConnectionMode.proxy),
+      );
+
+      await host.connect();
+
+      expect(host.disclosure, findsNothing);
+      expect(consents.vpnConsentsRequested, 0);
+      expect(_RecordingHome.connects, 1);
+    });
+
     testWidgets('stands before the system consent and connects on Continue', (
       tester,
     ) async {

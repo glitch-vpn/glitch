@@ -17,6 +17,7 @@ import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/live_session.dart';
 import '../data/vpn/service_resume.dart';
+import '../data/vpn/vpn_service.dart' show EngineRefused, ProxyPortInUse;
 import '../features/connection_info/application/connection_info.dart';
 import '../features/connection_info/presentation/connection_info_page.dart';
 import '../features/connection_info/presentation/tablet_info.dart';
@@ -98,8 +99,22 @@ class HomeShell extends ConsumerWidget {
       if (next.hasValue) unawaited(connectAsAskedByQuickAction(context, ref));
     });
 
-    // The notifications' rationale stands at the first Connected, once the
-    // tunnel is there to notify about.
+    ref.listen(
+      preferencesProvider.select(
+        (preferences) => preferences.value?.connectionMode,
+      ),
+      (previous, next) {
+        if (previous == null || next == null || previous == next) return;
+        final phase = ref.read(connectionPhaseProvider);
+        if (phase != ConnectionPhase.connected &&
+            phase != ConnectionPhase.connecting) {
+          return;
+        }
+        unawaited(connectSelection(context, ref, replace: true));
+      },
+    );
+
+    // The foreground service can show the connection notification in either mode.
     ref.listen(connectionPhaseProvider, (previous, next) {
       if (next == ConnectionPhase.connected &&
           previous != ConnectionPhase.connected) {
@@ -113,7 +128,11 @@ class HomeShell extends ConsumerWidget {
     ref.listen(engineRefusalsProvider, (_, next) {
       final refusal = next.value;
       if (refusal == null) return;
-      debugPrint('Engine refused the start: ${refusal.kind.name}');
+      final kind = switch (refusal) {
+        EngineRefused(:final kind) => kind.name,
+        ProxyPortInUse() => 'proxy port in use',
+      };
+      debugPrint('Engine refused the start: $kind');
       connectFailureReporter(context)(Err(refusal));
     });
 

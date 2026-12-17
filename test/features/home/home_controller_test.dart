@@ -3230,6 +3230,23 @@ void main() {
       expect(vpn.disconnects, 0);
     });
 
+    test('a mode change replaces the session and its recorded port', () async {
+      await connectedThroughFirstOfTwo();
+      await settings().setConnectionMode(ConnectionMode.proxy);
+      await settings().setProxyPort(15808);
+
+      expect(await controller().reconnect(), isA<Ok<void, ConnectFailure>>());
+      final proxy = await settings().readConnectedProxy();
+      expect(proxy?.mode, ConnectionMode.proxy);
+      expect(proxy?.port, 15808);
+
+      await settings().setConnectionMode(ConnectionMode.vpn);
+      expect(await controller().reconnect(), isA<Ok<void, ConnectFailure>>());
+      expect(await settings().readConnectedProxy(), isNull);
+      expect(vpn.replacements, hasLength(2));
+      expect(vpn.disconnects, 0);
+    });
+
     test('the record names the old session until the new one starts, and both '
         'are kept from a delete', () async {
       final servers = await connectedThroughFirstOfTwo();

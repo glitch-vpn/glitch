@@ -70,6 +70,11 @@ class AppPreferences {
   /// What a connect starts.
   final ConnectionMode connectionMode;
 
+  SessionProxy? get sessionProxy =>
+      connectionMode == ConnectionMode.vpn
+          ? null
+          : SessionProxy(mode: connectionMode, port: proxy.port);
+
   /// What the proxy modes listen with.
   final ProxySettings proxy;
 
@@ -206,6 +211,15 @@ class SettingsRepository {
   Future<SessionProxy?> readConnectedProxy() => guardedRead(
     () async => SessionProxy.decode((await _row().getSingle()).connectedProxy),
   );
+
+  Future<({List<int>? serverIds, SessionProxy? proxy})>
+  readConnectedSession() => guardedRead(() async {
+    final row = await _row().getSingle();
+    return (
+      serverIds: _serverIds(row.connectedServerIds),
+      proxy: SessionProxy.decode(row.connectedProxy),
+    );
+  });
 
   /// Writes the session's servers and its [proxy] in one statement, so neither
   /// outlives the other. Null [serverIds] clears both, and a tunnel has no

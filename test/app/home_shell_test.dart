@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,10 +18,12 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/failure_reporter.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
-import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/updates/release_manifest.dart';
 import 'package:glitch/data/updates/self_update_platform.dart';
@@ -39,6 +43,18 @@ import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
+
+class _ReconnectHome extends SelectedHomeController {
+  _ReconnectHome() : super(const SelectedServer(1));
+
+  int reconnects = 0;
+
+  @override
+  Future<Result<void, ConnectFailure>> reconnect() async {
+    reconnects++;
+    return const Ok(null);
+  }
+}
 
 Future<FakeVpnService> _pumpShell(
   WidgetTester tester, {
@@ -73,6 +89,37 @@ final _redactor = RecordRedactor(
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('changing connection mode replaces a connected session', (
+    tester,
+  ) async {
+    final service = FakeVpnService();
+    final home = _ReconnectHome();
+    final stored = StreamController<AppPreferences>();
+    addTearDown(stored.close);
+    await pumpHome(
+      tester,
+      overrides: [
+        ...homeOverrides(vpn: service, preferencesStream: stored.stream),
+        homeControllerProvider.overrideWith(() => home),
+      ],
+    );
+    stored.add(preferences());
+    service.emit(VpnStatus.connected);
+    await pumpFrames(tester);
+
+    stored.add(preferences(connectionMode: ConnectionMode.proxy));
+    await pumpFrames(tester);
+    expect(home.reconnects, 1);
+
+    stored.add(preferences(connectionMode: ConnectionMode.proxy));
+    await pumpFrames(tester);
+    expect(home.reconnects, 1);
+
+    stored.add(preferences());
+    await pumpFrames(tester);
+    expect(home.reconnects, 2);
+  });
 
   group('the mascot through a transition', () {
     /// The core answers `connect()` from `disconnecting` by tearing the tunnel

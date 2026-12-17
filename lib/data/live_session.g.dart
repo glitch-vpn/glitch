@@ -321,6 +321,109 @@ abstract class _$HandedOverServers extends $Notifier<List<int>?> {
   }
 }
 
+/// The proxy handed to the core, including on reattach. Read
+/// [connectionPhaseProvider] alongside it when the listener must be up.
+
+@ProviderFor(RunningProxy)
+final runningProxyProvider = RunningProxyProvider._();
+
+/// The proxy handed to the core, including on reattach. Read
+/// [connectionPhaseProvider] alongside it when the listener must be up.
+final class RunningProxyProvider
+    extends $NotifierProvider<RunningProxy, SessionProxy?> {
+  /// The proxy handed to the core, including on reattach. Read
+  /// [connectionPhaseProvider] alongside it when the listener must be up.
+  RunningProxyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'runningProxyProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$runningProxyHash();
+
+  @$internal
+  @override
+  RunningProxy create() => RunningProxy();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SessionProxy? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SessionProxy?>(value),
+    );
+  }
+}
+
+String _$runningProxyHash() => r'd3ca2feb4c24e9a662ff2856b1f661a19bbf8c16';
+
+/// The proxy handed to the core, including on reattach. Read
+/// [connectionPhaseProvider] alongside it when the listener must be up.
+
+abstract class _$RunningProxy extends $Notifier<SessionProxy?> {
+  SessionProxy? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SessionProxy?, SessionProxy?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SessionProxy?, SessionProxy?>,
+              SessionProxy?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(connectedTunnel)
+final connectedTunnelProvider = ConnectedTunnelProvider._();
+
+final class ConnectedTunnelProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  ConnectedTunnelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'connectedTunnelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$connectedTunnelHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return connectedTunnel(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$connectedTunnelHash() => r'f84a8eab6844113e0d49fe179b58f0835a631d42';
+
 /// The core reports the exit addresses only while a session is up and goes
 /// silent when one ends, so the status stream is what clears the last report.
 

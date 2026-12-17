@@ -9,6 +9,7 @@ import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/repositories/automatic_start_repository.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
@@ -30,31 +31,34 @@ void main() {
           for (final hasServer in [false, true]) {
             for (final tunnelAlreadyUp in [false, true]) {
               for (final disconnectedByHand in [false, true]) {
-                final connects =
-                    automaticDecline(
-                      systemStart: reason,
-                      connectOnLaunch: connectOnLaunch,
-                      hasServer: hasServer,
-                      tunnelAlreadyUp: tunnelAlreadyUp,
-                      disconnectedByHand: disconnectedByHand,
-                    ) ==
-                    null;
                 final sticky =
                     reason == VpnSystemStart.alwaysOn ||
                     reason == VpnSystemStart.restart ||
                     reason == VpnSystemStart.quickAction;
-                final expected =
-                    hasServer &&
-                    !tunnelAlreadyUp &&
-                    (sticky || (!disconnectedByHand && connectOnLaunch));
-                expect(
-                  connects,
-                  expected,
-                  reason:
-                      '$reason launch=$connectOnLaunch '
-                      'server=$hasServer '
-                      'up=$tunnelAlreadyUp hand=$disconnectedByHand',
-                );
+                for (final mode in ConnectionMode.values) {
+                  final decline = automaticDecline(
+                    systemStart: reason,
+                    connectOnLaunch: connectOnLaunch,
+                    hasServer: hasServer,
+                    tunnelAlreadyUp: tunnelAlreadyUp,
+                    disconnectedByHand: disconnectedByHand,
+                    connectionMode: mode,
+                  );
+                  final expected =
+                      hasServer &&
+                      !tunnelAlreadyUp &&
+                      (mode == ConnectionMode.vpn ||
+                          reason != VpnSystemStart.alwaysOn) &&
+                      (sticky || (!disconnectedByHand && connectOnLaunch));
+                  expect(
+                    decline == null,
+                    expected,
+                    reason:
+                        '$reason mode=$mode launch=$connectOnLaunch '
+                        'server=$hasServer '
+                        'up=$tunnelAlreadyUp hand=$disconnectedByHand',
+                  );
+                }
               }
             }
           }
@@ -103,6 +107,17 @@ void main() {
           await container.read(automaticStartRepositoryProvider).watch().first;
       return [for (final start in starts) start.message];
     }
+
+    test('records an always-on proxy decline and starts no engine', () async {
+      await seedServer();
+      await container
+          .read(settingsRepositoryProvider)
+          .setConnectionMode(ConnectionMode.proxy);
+      expect(await connectFor(VpnSystemStart.alwaysOn), 0);
+      expect(await recorded(), [
+        'did not connect by itself (always-on): Android always-on requires a VPN tunnel',
+      ]);
+    });
 
     test(
       'connects always-on when a server is saved and the tunnel is down',

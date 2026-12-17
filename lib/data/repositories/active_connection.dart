@@ -575,10 +575,14 @@ class ActiveConnection implements CarriedServers {
   final PreviousProcessEnd _processEnd;
   final _changes = StreamController<List<int>?>.broadcast(sync: true);
   List<int>? _handedOver;
+  SessionProxy? _proxy;
   List<int>? _preparing;
 
   /// The record [started] took over from.
-  List<int>? _replaced;
+  ({List<int>? serverIds, SessionProxy? proxy}) _replaced = (
+    serverIds: null,
+    proxy: null,
+  );
   bool _starting = false;
   bool _recordedThisProcess = false;
   Future<void> _pending = Future.value();
@@ -600,6 +604,8 @@ class ActiveConnection implements CarriedServers {
   /// waits to take its place these stay the running one's.
   List<int>? get handedOver => _handedOver;
 
+  SessionProxy? get proxy => _proxy;
+
   /// The user disconnected in this process. A new process starts clear.
   bool get disconnectedByHand => _hand.value;
 
@@ -609,30 +615,32 @@ class ActiveConnection implements CarriedServers {
 
   Stream<List<int>?> get changes => _changes.stream;
 
-  void _record(List<int>? serverIds) {
+  void _record(List<int>? serverIds, {SessionProxy? proxy}) {
     _handedOver = serverIds;
+    _proxy = proxy;
     _changes.add(serverIds);
   }
 
-  /// A record outlives the process that wrote it only while its tunnel does, so
-  /// it is kept when the core reports a session after the replay and cleared
-  /// when it does not: the core says nothing at launch when it has no tunnel.
+  /// Keep the record when the core replays that a session is live. A proxy on
+  /// Windows belongs to the old process even if the service replays a tunnel.
   ///
   /// A store that cannot answer leaves no record, which a tunnel left running
   /// by an earlier process then answers for through the core's own report.
   Future<void> _restore(Future<void> replayed) async {
     try {
       await _hand.load();
-      final stored = await _settings.readConnectedServerIds();
+      final stored = await _settings.readConnectedSession();
       await replayed;
       if (_recordedThisProcess) return;
 
-      if (_tunnelIsUp) {
-        _record(stored);
-      } else if (stored != null) {
-        // The id list is a delete guard and dies with the tunnel.
-        _noteSystemStopped(systemKilledTheTunnel(await _processEnd.read()));
-        await _remember(serverIds: null);
+      if (_sessionIsUp &&
+          (stored.proxy == null || _service.proxyCanOutliveInterface)) {
+        _record(stored.serverIds, proxy: stored.proxy);
+      } else if (stored.serverIds != null) {
+        if (stored.proxy == null) {
+          _noteSystemStopped(systemKilledTheTunnel(await _processEnd.read()));
+        }
+        if (!_recordedThisProcess) await _remember(serverIds: null);
       }
     } on StoreFailure {
       // A store that cannot answer leaves no record to judge.
@@ -646,7 +654,7 @@ class ActiveConnection implements CarriedServers {
     _systemStoppedTheTunnel.complete(stopped);
   }
 
-  bool get _tunnelIsUp =>
+  bool get _sessionIsUp =>
       switch (_service.status.status) {
         VpnStatus.connected || VpnStatus.connecting => true,
         VpnStatus.disconnecting ||
@@ -674,8 +682,8 @@ class ActiveConnection implements CarriedServers {
   Future<void> started(List<int> serverIds, {SessionProxy? proxy}) async {
     _recordedThisProcess = true;
     _preparing = null;
-    _replaced = _handedOver;
-    _record(serverIds);
+    _replaced = (serverIds: _handedOver, proxy: _proxy);
+    _record(serverIds, proxy: proxy);
     _starting = true;
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
@@ -705,8 +713,9 @@ class ActiveConnection implements CarriedServers {
   /// before it runs on. A later start may be [preparing] already.
   void replaceRefused() {
     _starting = false;
-    _record(_replaced);
-    unawaited(_remember(serverIds: _replaced));
+    final (:serverIds, :proxy) = _replaced;
+    _record(serverIds, proxy: proxy);
+    unawaited(_remember(serverIds: serverIds, proxy: proxy));
   }
 
   /// The user asked to disconnect. A later start in this process does not
@@ -754,7 +763,7 @@ class ActiveConnection implements CarriedServers {
       });
 
   @override
-  bool get isLive => _handedOver != null || _preparing != null || _tunnelIsUp;
+  bool get isLive => _handedOver != null || _preparing != null || _sessionIsUp;
 
   @override
   bool carries(SavedServer server) =>

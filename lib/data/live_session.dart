@@ -11,6 +11,7 @@ import '../core/utils/untrusted_input.dart';
 import 'data_providers.dart';
 import 'db/app_database.dart';
 import 'repositories/active_connection.dart';
+import 'repositories/proxy_settings.dart';
 import 'server_display_name.dart';
 import 'sources/parsed_server.dart';
 import 'vpn/service_resume.dart';
@@ -122,6 +123,24 @@ class HandedOverServers extends _$HandedOverServers {
     return active.handedOver;
   }
 }
+
+/// The proxy handed to the core, including on reattach. Read
+/// [connectionPhaseProvider] alongside it when the listener must be up.
+@Riverpod(keepAlive: true)
+class RunningProxy extends _$RunningProxy {
+  @override
+  SessionProxy? build() {
+    final active = ref.watch(activeConnectionProvider);
+    final changes = active.changes.listen((_) => state = active.proxy);
+    ref.onDispose(changes.cancel);
+    return active.proxy;
+  }
+}
+
+@riverpod
+bool connectedTunnel(Ref ref) =>
+    ref.watch(connectionPhaseProvider) == ConnectionPhase.connected &&
+    ref.watch(runningProxyProvider) == null;
 
 /// The core reports the exit addresses only while a session is up and goes
 /// silent when one ends, so the status stream is what clears the last report.

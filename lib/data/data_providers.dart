@@ -164,7 +164,7 @@ Future<Result<void, ConnectFailure>> vpnInitialization(Ref ref) =>
 
 /// Every start the core refused after the connect returned Ok.
 @Riverpod(keepAlive: true)
-Stream<EngineRefused> engineRefusals(Ref ref) =>
+Stream<ReportedConnectFailure> engineRefusals(Ref ref) =>
     ref.watch(vpnServiceProvider).onEngineRefused;
 
 /// Read only once the library has loaded, and never an error: the service

@@ -1122,6 +1122,8 @@ class HomeController extends _$HomeController {
       switch (result) {
         case Err(failure: ReplaceRefused()):
           break;
+        case Err(failure: KillSwitchBlocksProxy()):
+          active.settled();
         case Err():
           await _endFailedStart(active, cancelsAtStart, replaces: replaces);
         case Ok():
@@ -1268,7 +1270,10 @@ class HomeController extends _$HomeController {
               await _startInCore;
               if (_starts.cancelledSince(cancelsAtStart)) return false;
               _startInCore = inCore.future;
-              await active.started(pool.serverIds);
+              await active.started(
+                pool.serverIds,
+                proxy: preferences.sessionProxy,
+              );
               return !_starts.cancelledSince(cancelsAtStart);
             },
           );

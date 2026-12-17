@@ -805,7 +805,9 @@ refresh added afterwards is not in the tunnel.
   `Random.secure`. Later choices keep them; the password sits in the encrypted database as the servers' keys do.
   `connected_proxy` is the running session's `SessionProxy` (mode and port, as JSON, no login and no address: the
   listener is 127.0.0.1 always). `setConnectedServerIds(ids, proxy:)` writes it with `connected_server_ids` in one
-  statement, and `ActiveConnection` clears both where it cleared the ids, so a proxy record never outlives the servers.
+  statement. `readConnectedSession` reads both from one row snapshot. `ActiveConnection` restores them together on
+  Android when the core reports a live session, drops a Windows proxy record at relaunch, and clears both when the
+  connection ends. During a session its port and mode come from the handover, even if the user edits the saved settings.
   `RecordRedactor` takes the pairs (`proxyCredentials`) and cuts each login and password from every line, record and
   report as given and as `login:password` in base64, padded and not, last of all (after the host pass of a report), and only where no letter or digit touches the value.
   `VpnService.rememberProxyCredentials` keeps every pair it was told this process, so a pair the user replaced is cut

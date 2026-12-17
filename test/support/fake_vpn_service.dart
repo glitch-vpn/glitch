@@ -36,6 +36,7 @@ class FakeVpnService extends VpnService {
   FakeVpnService({
     this.engines = const {VpnEngine.xray},
     this.failure,
+    super.platform,
     LogLevelChoice initialLogLevel = LogLevelChoice.off,
   }) : _level = initialLogLevel;
 

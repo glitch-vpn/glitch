@@ -7,8 +7,10 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/link_parser.dart';
@@ -16,6 +18,8 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/process_end.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
 import 'package:glitch/data/vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -143,6 +147,41 @@ class _FixedEnd implements PreviousProcessEnd {
 }
 
 void main() {
+  for (final platform in RoutingPlatform.values) {
+    test(
+      'a relaunch restores proxy metadata only over an Android session ($platform)',
+      () async {
+        final database = AppDatabase.inMemory();
+        addTearDown(database.close);
+        final settings = SettingsRepository(database);
+        const proxy = SessionProxy(mode: ConnectionMode.proxy, port: 15808);
+        await settings.setConnectedServerIds([42], proxy: proxy);
+        final replay = Completer<void>();
+        final service = FakeVpnService(platform: platform);
+        final session = ActiveConnection(
+          service,
+          settings,
+          replayed: replay.future,
+        );
+        expect(session.proxy, isNull);
+        service.emit(VpnStatus.connected);
+        replay.complete();
+        await session.restored;
+
+        if (platform == RoutingPlatform.android) {
+          expect(session.proxy, proxy);
+          expect(session.handedOver, [42]);
+          await session.started([43]);
+          expect(session.proxy, isNull);
+          expect(await settings.readConnectedProxy(), isNull);
+        } else {
+          expect(session.proxy, isNull);
+          expect(await settings.readConnectedServerIds(), isNull);
+        }
+      },
+    );
+  }
+
   group('which node the tunnel is on', () {
     test('is the saved row at the position the core names', () {
       final servers = [

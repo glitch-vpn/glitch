@@ -13,6 +13,7 @@ import '../../../core/ui/always_on_vpn_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/permission_screen.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/repositories/store_failure.dart';
 import '../../../data/vpn/autostart_permissions.dart';
 import '../../../data/vpn/system_consents.dart';
 import '../../../data/vpn/vpn_service.dart';
@@ -76,9 +77,23 @@ class VpnDisclosureScreen extends StatelessWidget {
 /// shows the always-on toast.
 Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   BuildContext context,
-  WidgetRef ref,
-) async {
+  WidgetRef ref, {
+  bool replace = false,
+}) async {
+  Future<Result<void, ConnectFailure>> start() {
+    final home = ref.read(homeControllerProvider.notifier);
+    return replace ? home.reconnect() : home.connect();
+  }
+
   final consents = ref.read(systemConsentsProvider);
+  if (!consents.asksVpnConsent) return start();
+  try {
+    final preferences = await ref.read(settingsRepositoryProvider).read();
+    if (!context.mounted) return null;
+    if (preferences.sessionProxy != null) return start();
+  } on StoreFailure {
+    return const Err(ConfigsUnreadable());
+  }
   final granted = await ref.read(vpnConsentProvider.future);
   final due = vpnDisclosureDue(
     asksConsent: consents.asksVpnConsent,
@@ -101,7 +116,7 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
     }
   }
   if (!context.mounted) return null;
-  final result = await ref.read(homeControllerProvider.notifier).connect();
+  final result = await start();
   if (result case Err(failure: ConsentClosedAtOnce()) when context.mounted) {
     showAlwaysOnElsewhere(context, ref);
     return null;
