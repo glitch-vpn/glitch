@@ -23,7 +23,7 @@ corrected here in the same change as the report.
 | AF-05 | The Windows kill switch holds, on a VM | on, crash, service-stop, service-start, network, app-killed, resume, off | platform, vpn | 40 min |
 | AF-06 | Adding and removing configurations | link, several, config-text, subscription, refused, outside, details, remove | app-ui, data | 15 min |
 | AF-07 | Choosing a server | server, auto, search, favourites, ping, share, edit, delete | app-ui, data, vpn | 12 min |
-| AF-08 | Settings | look, rule, rule-undo, groups, dns, engine, addresses, about | app-ui, vpn, data | 20 min |
+| AF-08 | Settings | look, mode, rule, rule-undo, groups, dns, engine, addresses, about | app-ui, vpn, data | 20 min |
 | AF-09 | Connection info, Logs and the Inspector | counters, logs, logs-share, recording, recording-share, time-limit, in-use | app-ui, vpn | 15 min |
 | AF-10 | Diagnostics and the link to another device | check-addresses, run, report, discard, receive, send, link | app-ui, vpn, data | 15 min |
 
@@ -752,6 +752,19 @@ title is tapped (`marionette`, *Traps on the phone*).
 
 **Afterwards:** put Language, App theme, Engine, Download updates and Ping address back; delete the groups and rules the
 sections made; disconnect; then AF-06's.
+
+### AF-08/mode — Connection mode and the proxy panel
+
+AF-01/proxy connects. It does not open these screens.
+
+1. Open Settings › Connection. On the desktop that is the Connection tab.
+2. Choose Proxy. Open the Proxy row. Set the port to 10809 and close the panel.
+3. Choose VPN.
+
+**Passed when** the segments are VPN and Proxy, and System proxy on Windows; the panel shows the port and,
+except in System proxy, the login, with the password visible; a taken port is told on the port row; closing
+a changed panel while connected reconnects once; choosing VPN while connected reconnects at once. The
+tablet's and the television's Connection show no mode.
 
 ### AF-08/look — Theme and language
 

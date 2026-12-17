@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/play_bar.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
@@ -22,6 +23,7 @@ import 'advanced_routing.dart';
 import 'routing_settings_body.dart';
 import 'autostart_block.dart';
 import 'system_state_rows.dart';
+import 'connection_mode_block.dart';
 import 'settings_blocks.dart';
 import 'about_tab.dart';
 
@@ -182,6 +184,8 @@ class _Home extends ConsumerWidget {
                         .watch(systemConsentsProvider)
                         .offersStatusNotification)
                       const SystemStateRows(),
+                    if (context.shellMode == ShellMode.mobile)
+                      const ConnectionModeBlock(),
                     const AutostartBlock(),
                   ],
                 ),

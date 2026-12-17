@@ -70,6 +70,10 @@ design's annotations are not product copy.
   later is named the same way.
 - **Auto** (`serverSelection.auto.title`) selects the automatic pool for the current list. Advanced
   settings name the strategy separately for each engine.
+- **Connection mode** (`proxy.mode.*`) is VPN, Proxy or System proxy. The proxy's panel uses Auth, No auth,
+  Login and the port's own words (`proxy.port.*`). The password's label and the new-password action reuse
+  the hotspot's «Password» and «New password»; the port's label is the record's «Port»; turning auth off
+  uses the kill switch's «Turn off».
 
 ### How a translation reads
 

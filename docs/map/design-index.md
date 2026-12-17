@@ -325,10 +325,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NS7** `design/cross-platform/screens/N-desktop-settings.jsx:125` — N Settings · Desktop · simple · About; built test/golden/goldens/about_simple_dark.png
 - **NS10** `design/cross-platform/screens/N-desktop-settings.jsx:319` — N Settings · Desktop · simple · Open-source licences; built test/golden/goldens/licences_list_simple_dark.png
 - **NS11** `design/cross-platform/screens/N-desktop-settings.jsx:324` — N Settings · Desktop · simple · Open-source licences, Mihomo; built test/golden/goldens/licences_text_simple_dark.png
-- **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:333` — N Settings · Desktop · simple · Connection mode, Proxy; approved 2026-12-17 #34
-- **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:340` — N Settings · Desktop · simple · Proxy panel; approved 2026-12-17 #34
-- **NS31** `design/cross-platform/screens/N-desktop-settings.jsx:370` — N Settings · Desktop · simple · Proxy panel, the port in use — the field’s ring and the row’s second line in danger; approved 2026-12-17 #34
-- **NS30** `design/cross-platform/screens/N-desktop-settings.jsx:355` — N Settings · Desktop · simple · Connection mode, Proxy with the kill switch on — «Kill switch blocks the proxy» as the mode row’s second line; approved 2026-12-17 #34
+- **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:333` — N Settings · Desktop · simple · Connection mode, Proxy; built test/golden/goldens/settings_mode_proxy_simple_dark.png
+- **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:340` — N Settings · Desktop · simple · Proxy panel; built test/golden/goldens/settings_proxy_drawer_simple_dark.png
+- **NS31** `design/cross-platform/screens/N-desktop-settings.jsx:370` — N Settings · Desktop · simple · Proxy panel, the port in use — the field’s ring and the row’s second line in danger; built test/golden/goldens/settings_proxy_port_taken_simple_dark.png
+- **NS30** `design/cross-platform/screens/N-desktop-settings.jsx:355` — N Settings · Desktop · simple · Connection mode, Proxy with the kill switch on — «Kill switch blocks the proxy» as the mode row’s second line; built test/golden/goldens/settings_proxy_kill_switch_simple_dark.png
 - **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:380` — N Settings · Desktop · simple · Wi-Fi hotspot; built test/golden/goldens/hotspot_switch_on_simple_dark.png
 - **NS15** `design/cross-platform/screens/N-desktop-settings.jsx:387` — N Settings · Desktop · simple · Wi-Fi hotspot unavailable; built test/golden/goldens/hotspot_switch_unavailable_noAdapter_simple_dark.png
 - **NS24** `design/cross-platform/screens/N-desktop-settings.jsx:404` — N Settings · Desktop · simple · Kill switch — the connection block under the mode’s holds it alone, off, the pointer on the row; built test/golden/goldens/settings_windows_kill_switch_off_simple_dark.png
@@ -351,7 +351,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NP15** `design/cross-platform/screens/N-desktop-settings.jsx:144` — N Settings · Desktop · advanced · Connection, Download updates, own proxy, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_advanced_dark.png
 - **NP16** `design/cross-platform/screens/N-desktop-settings.jsx:151` — N Settings · Desktop · advanced · Connection, Download updates, server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_server_advanced_dark.png
 - **NP17** `design/cross-platform/screens/N-desktop-settings.jsx:158` — N Settings · Desktop · advanced · Connection, Download updates, choosing a server, replaced by K50 (B-0460); built test/golden/goldens/settings_updates_picker_advanced_dark.png
-- **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:347` — N Settings · Desktop · advanced · Connection mode, System proxy, panel; approved 2026-12-17 #34
+- **NP35** `design/cross-platform/screens/N-desktop-settings.jsx:347` — N Settings · Desktop · advanced · Connection mode, System proxy, panel; built test/golden/goldens/settings_system_proxy_advanced_dark.png
 - **NP43** `design/cross-platform/screens/N-desktop-settings.jsx:362` — N Settings · Desktop · advanced · Connection mode, System proxy with the kill switch on — the same warning; the kill switch is the connection block’s first row; approved 2026-12-17 #34
 - **NP36** `design/cross-platform/screens/N-desktop-settings.jsx:394` — N Settings · Desktop · advanced · Wi-Fi hotspot unavailable; unmarked
 - **NP3** `design/cross-platform/screens/N-desktop-settings.jsx:193` — N Settings · Desktop · advanced · Routing, provider group; built test/golden/goldens/routing_advanced_provider_advanced_dark.png
@@ -437,11 +437,11 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NM44** `design/cross-platform/screens/N-phone-settings.jsx:38` — N Settings · Mobile · Open-source licences; built test/golden/goldens/licences_list_mobile_dark.png
 - **NM45** `design/cross-platform/screens/N-phone-settings.jsx:39` — N Settings · Mobile · Open-source licences, Flutter packages; built test/golden/goldens/licences_packages_mobile_dark.png
 - **NM46** `design/cross-platform/screens/N-phone-settings.jsx:40` — N Settings · Mobile · Open-source licences, Mihomo; built test/golden/goldens/licences_text_mobile_dark.png
-- **NM47** `design/cross-platform/screens/N-phone-settings.jsx:86` — N Settings · Mobile · Connection mode, Proxy; approved 2026-12-17 #34
-- **NM49** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Proxy panel; approved 2026-12-17 #34
-- **NM63** `design/cross-platform/screens/N-phone-settings.jsx:90` — N Settings · Mobile · Proxy panel, the port in use; approved 2026-12-17 #34
-- **NM48** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Turning Auth off; approved 2026-12-17 #34
-- **NM50** `design/cross-platform/screens/N-phone-settings.jsx:91` — N Settings · Mobile · Android: block without VPN; approved 2026-12-17 #34
+- **NM47** `design/cross-platform/screens/N-phone-settings.jsx:86` — N Settings · Mobile · Connection mode, Proxy; built test/golden/goldens/settings_mode_proxy_mobile_dark.png
+- **NM49** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Proxy panel; built test/golden/goldens/settings_proxy_sheet_mobile_dark.png
+- **NM63** `design/cross-platform/screens/N-phone-settings.jsx:90` — N Settings · Mobile · Proxy panel, the port in use; built test/golden/goldens/settings_proxy_port_taken_mobile_dark.png
+- **NM48** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Turning Auth off; built test/golden/goldens/settings_proxy_auth_dialog_mobile_dark.png
+- **NM50** `design/cross-platform/screens/N-phone-settings.jsx:91` — N Settings · Mobile · Android: block without VPN; built test/golden/goldens/settings_proxy_lockdown_mobile_dark.png
 - **NM62** `design/cross-platform/screens/N-phone-settings.jsx:93` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings; approved 2026-12-09 B-0186
 - **NM61** `design/cross-platform/screens/N-phone-settings.jsx:43` — N Settings · Mobile · About, the Telegram group; approved 2026-12-09 B-0687
 - **TV42** `design/cross-platform/screens/N-tv-settings.jsx:15` — N Settings · Android TV · Settings › Connection, Proxy — a plain list: Connection mode with a value and ›, Proxy, TLS fingerprint (a shared setting, in any mode, no per-provider choice; the person’s decision 2026-11-23). D-pad: on the Proxy row, OK opens its settings in place (TV43); ↑ — Connection mode, OK — the choice in place (TV108); ↓ — TLS fingerprint, OK — the choice in place (TV66); ← — the Connection section in the lead; approved 2026-12-01 B-0593
