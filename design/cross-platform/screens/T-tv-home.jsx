@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127 · Android TV, the shell and Home (K32, K33). The choice in force is Example VPN's Auto; connected, the
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127, TV167–TV169, TV171 · Android TV, the shell and Home (K32, K33). The choice in force is Example VPN's Auto; connected, the
 // tunnel runs through its node Amsterdam 1.
 
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
@@ -235,5 +235,43 @@ XP.screens.TV127 = () => (
     overlay={<Dialog desktop tone="neutral" icon="logout" title="Exit Glitch?" body="The VPN stays on." verb="Exit" focus="cancel" />}
   >
     <TvHomeList />
+  </TvHome>
+);
+
+// Home in a proxy mode (K9, K15, #34): TV167 not running, the D-pad on Connect; TV168 running, the address to read, since
+// the hero has nothing to press but Connect; TV169 Connect refused, the port in use; TV171 Back from the mascot, the
+// dialog's line the proxy's.
+XP.screens.TV167 = () => (
+  <TvHome state="disconnected" focus="mascot" mode="proxy">
+    <TvHomeList />
+  </TvHome>
+);
+XP.screens.TV168 = () => (
+  <TvHome state="connected" focus="mascot" mode="proxy">
+    <TvHomeList connected="Amsterdam 1" />
+  </TvHome>
+);
+XP.screens.TV169 = () => (
+  <TvHome
+    state="error"
+    focus="mascot"
+    mode="proxy"
+    overlay={
+      <TvToastLayer>
+        <Toast {...PROXY_REFUSALS.port} remote />
+      </TvToastLayer>
+    }
+  >
+    <TvHomeList />
+  </TvHome>
+);
+XP.screens.TV171 = () => (
+  <TvHome
+    state="connected"
+    focus="mascot"
+    mode="proxy"
+    overlay={<Dialog desktop tone="neutral" icon="logout" title="Exit Glitch?" body="The proxy stays on." verb="Exit" focus="cancel" />}
+  >
+    <TvHomeList connected="Amsterdam 1" />
   </TvHome>
 );

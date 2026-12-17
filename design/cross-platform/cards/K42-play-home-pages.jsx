@@ -41,13 +41,13 @@ function PlayList({ width, selected, connected, rows = {}, busy = null, sheetOpe
 // core's first status. `sheet` is the providers' sheet up, `sheetSearch` its search across every server holding text.
 // `search` is the search inside the open provider holding text: the head, the field and the results (or, `search`
 // 'none', nothing found). `playPressed` is a finger on Play.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false }) {
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   return (
     <div style={FILL}>
       <MobileHeader unread={unread} />
-      {!empty && <PlayStatusHead state={state} name={connected || selected} traffic={width >= 340} />}
+      {!empty && <PlayStatusHead state={state} name={connected || selected} traffic={width >= 340} mode={mode} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         <TvDensity.Provider value={density}>
           {search ? (
@@ -92,7 +92,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // head and K4's bar, where a frame's sample is not the page's own (K52).
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   return (
     <div style={FILL}>
@@ -100,7 +100,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Rail active="home" mode="simple" />
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, boxSizing: 'border-box', padding: '16px var(--spacing-lg) 0', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', overflow: 'hidden' }}>
-          <PlayStatusHead layout="desktop" state={state} name={connected || selected} play={state === 'collecting' ? { disabled: true } : { state, focus: playFocus, hover: playHover }} />
+          <PlayStatusHead layout="desktop" state={state} name={connected || selected} play={state === 'collecting' ? { disabled: true } : { state, focus: playFocus, hover: playHover }} mode={mode} />
           <TvDensity.Provider value={{ name: 'pointer', main: STANDARD_COLUMN, lead: 0, mascot: 0 }}>
             <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--spacing-md)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>

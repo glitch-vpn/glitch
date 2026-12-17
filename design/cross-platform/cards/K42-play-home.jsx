@@ -52,22 +52,23 @@ function PlayBar({ active = 'home', play = 'disconnected', disabled = false, nar
 // the choice. `layout` desktop puts Play at the left of the two lines (the desktop has no bottom bar) and leaves the timer
 // to the K4 bar, as K9 does there. Reconnecting — the link dropped and the core is bringing it back — keeps the session's
 // timer in muted-fg, not green: the session goes on, but nothing passes until the link is back. `traffic` false leaves the
-// traffic out on a phone under 340, where it would run into the side padding; Info has it.
+// traffic out on a phone under 340, where it would run into the side padding; Info has it. `mode` proxy or system (K15):
+// K9's words, and on the phone the address takes the traffic's room too.
 const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting' };
 
-function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding }) {
+function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding, mode = 'vpn' }) {
   const desktop = layout === 'desktop';
   const connected = state === 'connected';
+  const showsTraffic = connected && !desktop && traffic && mode === 'vpn';
   const lines = (
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
-        <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)' }}>
-          {PLAY_STATUS_WORD[state]}
-          {state === 'collecting' && <StatusDots />}
+        <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <StatusWords state={state} mode={mode} word={PLAY_STATUS_WORD[state]} />
         </span>
         {(connected || state === 'reconnecting') && !desktop && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
         <span style={{ flex: 1 }} />
-        {connected && !desktop && traffic && (
+        {showsTraffic && (
           <span style={{ display: 'flex', alignItems: 'center', gap: 16, ...T.codeS, color: 'var(--strong-muted)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <Icon name="arrow_downward" size={12} />

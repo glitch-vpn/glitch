@@ -170,10 +170,11 @@ function ProxyAccessBody({ auth = true, copied = null }) {
 // needs (proxyUrl); it confirms itself, the label stays.
 const ProxyAccessFooter = ({ copied = null }) => <BtnSecondary label={PROXY_ACCESS.url} icon="copy" copied={copied === 'url'} block />;
 
-// The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it.
-function ProxyAccessDrawer({ mode = 'proxy', auth = true, ...access }) {
+// The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it. `touch` is a tablet's
+// (K36).
+function ProxyAccessDrawer({ mode = 'proxy', auth = true, touch = false, ...access }) {
   return (
-    <RightDrawer title={connectionModeWord(mode)} footer={<ProxyAccessFooter copied={access.copied} />}>
+    <RightDrawer title={connectionModeWord(mode)} touch={touch} footer={<ProxyAccessFooter copied={access.copied} />}>
       <ProxyAccessBody auth={proxyAsksLogin(mode, auth)} {...access} />
     </RightDrawer>
   );

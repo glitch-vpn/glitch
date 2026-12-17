@@ -1,5 +1,6 @@
-// Area: servers | SS40–SS42, SM56 · Home in a proxy mode (K9, K15, #34), the desktop and the phone: Connect refused — the port another app holds, the kill switch on Windows, and Windows refusing the
-// system proxy — each with the toast every refused Connect raises.
+// Area: servers | SS39–SS42, SP29, SM55, SM56 · Home in a proxy mode (K9, K15, #34), desktop simple and advanced and the phone:
+// the proxy not running, and Connect refused — the port another app holds, the kill switch on Windows, and Windows
+// refusing the system proxy — each with the toast every refused Connect raises.
 
 // A toast over Home where the shell's toast layer puts it.
 const RefusedHome = ({ phone = false, refusal, children }) => (
@@ -12,6 +13,10 @@ const RefusedHome = ({ phone = false, refusal, children }) => (
 );
 
 Object.assign(XP.screens, {
+  SS39: () => <SimpleServerHome mode="proxy" />,
+  SP29: () => <AdvancedServerHome mode="proxy" />,
+  SM55: () => <MobileServerHome mode="proxy" />,
+
   // The port is taken: the engine tried it and failed, so Home stands at the error with Retry.
   SS40: () => (
     <RefusedHome refusal={PROXY_REFUSALS.port}>
