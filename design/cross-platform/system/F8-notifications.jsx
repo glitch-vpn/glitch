@@ -34,7 +34,6 @@ const TOAST_MIN_WIDTH = 328;
 // its main column, 423 wide.
 const TOAST_MAX_WIDTH = { desktop: 512, tv: 420 };
 // Six lines of label 14/20: 146 with no action, 186 with one — under a quarter of the phone's height.
-// A line break in `title` is kept, so a toast of two facts puts each on a line of its own (K9 Switching, proposal #840).
 const TOAST_LINES = 6;
 
 function ToastTimer({ progress }) {
@@ -51,7 +50,7 @@ function Toast({ title, action, tone = 'warning', progress = 60, width, remote =
     return (
       <div role="status" style={{ ...box, width, maxWidth: '100%', minHeight: TOAST_HEIGHT, padding: '12px 8px 12px 12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, ...style }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, minWidth: 0 }}>
-          <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'pre-line', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TOAST_LINES, overflow: 'hidden' }}>{title}</span>
+          <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TOAST_LINES, overflow: 'hidden' }}>{title}</span>
           <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)', margin: '-2px 0' }} />
         </div>
         {action && <BtnSecondary label={action} size="compact" style={{ alignSelf: 'flex-start', flexShrink: 0 }} />}
@@ -62,7 +61,7 @@ function Toast({ title, action, tone = 'warning', progress = 60, width, remote =
   return (
     <div role="status" style={{ ...box, width: 'max-content', minWidth: TOAST_MIN_WIDTH, maxWidth: `min(100%, ${remote ? TOAST_MAX_WIDTH.tv : TOAST_MAX_WIDTH.desktop}px)`, minHeight: TOAST_HEIGHT, padding: remote ? '0 12px' : '0 8px 0 12px', display: 'flex', alignItems: 'center', gap: 8, ...style }}>
       <div style={{ flex: 1, minWidth: 0, padding: '8px 0' }}>
-        <span style={{ ...T.label, color: 'var(--fg)', whiteSpace: 'pre-line', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TOAST_LINES, overflow: 'hidden' }}>{title}</span>
+        <span style={{ ...T.label, color: 'var(--fg)', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TOAST_LINES, overflow: 'hidden' }}>{title}</span>
       </div>
       {action && <BtnSecondary label={action} size="compact" state={remote ? 'focus' : 'calm'} style={{ flexShrink: 0 }} />}
       {!remote && <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)', flexShrink: 0 }} />}

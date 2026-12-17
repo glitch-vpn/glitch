@@ -18,7 +18,8 @@ const SELECT_BUTTON_WIDTH = 361;
 // connectHover: the pointer on Connect. dialog: an F13 dialog under the header, the header's app buttons blocked (K47's window).
 // allowance: the subscription K4's row names, where the frame's sample is not the bar's own (K52).
 // killSwitch: the kill switch holds traffic, K9 carries its line (K15, B-0186); on the phone and in advanced too.
-function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance, killSwitch = false }) {
+// duration: the session's time in K4's bar, where the frame's moment is not the bar's own 23m 58s (K9, #840).
+function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance, killSwitch = false, duration }) {
   const comet = useConnectLook() === 'comet';
   return (
     <div style={FILL}>
@@ -46,7 +47,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
       </div>
-      <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'switching' || state === 'reconnecting'} held={state === 'reconnecting'} allowance={allowance} />
+      <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'switching' || state === 'reconnecting'} held={state === 'reconnecting'} allowance={allowance} duration={duration} />
       {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
   );

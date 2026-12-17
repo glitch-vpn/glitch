@@ -37,7 +37,7 @@ const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed:
 // phone. `run` is the long name's marquee under the D-pad (K32): 'mid' a frame of the run, 'end' its pause at the
 // end; `mark` draws the run's marker under it. `pingAbove` (approved 2026-12-07, B-0675): the ping on the name's line, 12 after the
 // name, and the buttons at the row's end, so the protocol line runs to the buttons (K11's TwoLinesPingAbove). `switching`
-// (K9, proposal #840): the server the session goes to, in Connected's place with its dot still hollow; the old one's row
+// (K9, #840): the server the session goes to, in Connected's place with its dot still hollow; the old one's row
 // keeps Connected, its dot filled, until the new one has answered.
 function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, switching = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density, pingAbove = false }) {
   const d = useDensity(density);

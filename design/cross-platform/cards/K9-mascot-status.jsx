@@ -36,7 +36,7 @@ function StatusDots() {
 // `reconnecting` is the link lost under a running session while the core calls it down and brings it back: the word of
 // Home with Play (K42), the server still named, the phone's timer running on in muted-fg and no traffic line, since
 // nothing passes until the link is back.
-// `switching` (proposal #840) is a session whose server is being changed while it stays up: the word, with everything
+// `switching` (#840) is a session whose server is being changed while it stays up: the word, with everything
 // connected shows left as it is — the timer in green and the traffic, which both go on — and the new server named.
 // `killSwitch`: the kill switch holds traffic (K15, B-0186). Not connected or after an error its line takes the
 // first empty line under the status — not connected the name line, after an error the phone's traffic line, and on the

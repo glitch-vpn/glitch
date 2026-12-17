@@ -42,17 +42,24 @@ const PROXY_FRAMES = {
   SM: [[55, 'Home, Proxy mode, not connected: «Proxy not running»'], [56, 'Home, Proxy mode, Connect refused: the port in use — the error and its toast']],
 };
 const proxyHomeFrames = (prefix) => PROXY_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-17 #34' }));
-// The server changed under a connection that stays up (K9 Switching, flow S step 32, proposal #840).
+// The server changed under a connection that stays up (K9 Switching, flow S step 32, #840): the frames the person approved on
+// 2026-12-17, and the ones drawn after it — the refused switch, Power Comet's look and the new server up — which are proposals.
 const SWITCH_LABELS = {
   SS43: 'Another server asked under a connection that stays up: «Switching», the green dog with the loader, the time going on; a press cancels',
-  SS44: 'The new server did not answer: the old one stays, the toast with Switch anyway',
+  SS48: 'The new server answered: Connected, and the time starts from nothing on it, in the bar below',
+  SS45: 'The engine cannot start with the new server: the old session as it was, and the error toast',
+  SS46: 'Power Comet: the contour and the sign stay green, the comet of connecting runs on the contour in green, «Switching» under it',
+  SS47: 'Power Comet and Reduce motion: the closed green contour stands, «Switching» under it',
   SP30: 'Another server asked under a connection that stays up: «Switching to Drexel» in the details, the row selected, the session going on',
-  SP31: 'The new server did not answer: the old one and its Automatic chip are back, the toast with Switch anyway',
   SM57: 'Another server asked under a connection that stays up: «Switching», the green dog with the loader, the time and the traffic going on; a tap cancels',
-  SM58: 'The new server did not answer: the old one stays, the toast with Switch anyway',
   SM59: 'The same with Reduce motion: the dog on one frame, the loader\'s bars at full height',
+  SM60: 'The engine cannot start with the new server: the old session as it was, and the error toast',
+  SM61: 'Power Comet: the contour and the sign stay green, the comet of connecting runs on the contour in green, «Switching» under it',
+  SM62: 'Power Comet and Reduce motion: the closed green contour stands, «Switching» under it',
+  SM63: 'The new server answered: Connected, and the time and the traffic start from nothing on it',
 };
-const switchFrames = (prefix) => Object.keys(SWITCH_LABELS).filter((id) => id.startsWith(prefix)).map((id) => ({ id, label: SWITCH_LABELS[id], status: 'proposal #840' }));
+const SWITCH_NEW = ['SS45', 'SS46', 'SS47', 'SS48', 'SM60', 'SM61', 'SM62', 'SM63'];
+const switchFrames = (prefix) => Object.keys(SWITCH_LABELS).filter((id) => id.startsWith(prefix)).map((id) => ({ id, label: SWITCH_LABELS[id], status: SWITCH_NEW.includes(id) ? 'proposal #840' : 'approved 2026-12-17 #840' }));
 
 const serverSelection = {
   id: 'S',
