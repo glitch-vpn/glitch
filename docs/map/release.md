@@ -112,7 +112,9 @@ resolved revisions as JSON on stdout for `tool/release_files.dart --sources`.
 `GlitchVpnCore` service running as LocalSystem. It registers `glitch://` under `HKA\Software\Classes\glitch`: with the
 installer's administrator install that is `HKLM`, for every account, and a per-user install, which this one
 does not offer, would write `HKCU`. The service binary comes from the Windows build folder, which
-`[Files]` takes whole.
+`[Files]` takes whole. On create and on update it sets the service's access list to Windows' default plus the right
+to start it (`RP`) for interactive users (`IU`), before the start, so Connect starts a stopped service with no
+administrator prompt. Stopping and changing it stay with administrators.
 
 The build brings the Visual C++ runtime: `windows/CMakeLists.txt` installs `vcruntime140.dll`,
 `vcruntime140_1.dll` and `msvcp140.dll` from the newest `VC/Redist/MSVC/<version>/x64/Microsoft.VC*.CRT` of the
