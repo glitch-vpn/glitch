@@ -49,7 +49,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K6** `design/cross-platform/cards/K6-supported-formats.jsx:83` — Supported formats — the list of formats; rules `design/cross-platform/cards/K6-supported-formats.rules.md`; unmarked
 - **K7** `design/cross-platform/cards/K7-add-stepper.jsx:241` — add-config-stepper — the 7 steps of adding; rules `design/cross-platform/cards/K7-add-stepper.rules.md`; unmarked
 - **K8** `design/cross-platform/cards/K8-ping-protocol.jsx:197` — Ping and protocol — ping thresholds, protocol colours, the mark on an unencrypted server; rules `design/cross-platform/cards/K8-ping-protocol.rules.md`; approved 2026-12-07 B-0675
-- **K9** `design/cross-platform/cards/K9-mascot-status.jsx:223` — Status under the mascot — desktop simple and mobile, four states, and reconnecting when the link is lost; rules `design/cross-platform/cards/K9-mascot-status.rules.md`; approved 2026-12-03 B-0610
+- **K9** `design/cross-platform/cards/K9-mascot-status.jsx:225` — Status under the mascot — desktop simple and mobile, four states, and reconnecting when the link is lost; rules `design/cross-platform/cards/K9-mascot-status.rules.md`; approved 2026-12-03 B-0610
 - **K10** `design/cross-platform/cards/K10-provider-choice.jsx:152` — Provider choice — choose-provider: Auto, providers, the meta line; rules `design/cross-platform/cards/K10-provider-choice.rules.md`; unmarked
 - **K11** `design/cross-platform/cards/K11-server-choice.jsx:214` — Server choice — choose-server: the subscription summary, servers; rules `design/cross-platform/cards/K11-server-choice.rules.md`; unmarked
 - **K12** `design/cross-platform/cards/K12-servers-table.jsx:209` — Advanced server table — rows, groups, the Automatic chip; rules `design/cross-platform/cards/K12-servers-table.rules.md`; unmarked
@@ -85,10 +85,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K43** `design/cross-platform/cards/K43-home-style.jsx:268` — Home style and connect button — Home style (Button, List, Table) and Connect button (Glitch Dog, Power Comet) as thumbnails, the Advanced settings switch on its own; rules `design/cross-platform/cards/K43-home-style.rules.md`; approved 2026-12-02 B-0628
 - **K44** `design/cross-platform/cards/K44-first-run.jsx:250` — First run — at most three steps, each one skippable: Add servers, Home style as K43 thumbnails, Settings mode; phone, tablet, desktop, TV; rules `design/cross-platform/cards/K44-first-run.rules.md`; approved 2026-12-03 B-0611
 - **K45** `design/cross-platform/cards/K45-permissions.jsx:457` — Permission screens — the VPN disclosure before the system consent, the notification explanation before Android’s request, after a denial, and a row in Settings; the VPN refused or taken, Battery usage after a stop by the system, Xiaomi’s Autostart, and the system’s state at the head of Connection; rules `design/cross-platform/cards/K45-permissions.rules.md`; approved 2026-12-09 B-0151
-- **K46** `design/cross-platform/cards/K46-notification-history.jsx:549` — Notification centre with history — providers’ announcements and the app’s notices (a version, a subscription ending), Clear all, notification settings, channels and the Android notification, the centre on TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
+- **K46** `design/cross-platform/cards/K46-notification-history.jsx:552` — Notification centre with history — providers’ announcements and the app’s notices (a version, a subscription ending), Clear all, notification settings, channels and the Android notification, the centre on TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
 - **K47** `design/cross-platform/cards/K47-app-update.jsx:491` — App updates — a new-version window by the install source, and its variant for a security fix, the About row with Check now, one switch in Notifications, a GitHub build updating itself on Android (B-0149); rules `design/cross-platform/cards/K47-app-update.rules.md`; approved 2026-12-04 B-0149
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Plain markup and links in a notice — italic, bold, https and http links, the full address before it opens, a warning with the host and the address, a QR on TV, plain text in the sheet; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
-- **K49** `design/cross-platform/cards/K49-tray.jsx:274` — Window and tray (Windows) — the Minimize to tray on close and Launch at sign-in switches, the tray icon in four states, a tooltip, the right-click menu, the notice the first time the window closes; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
+- **K49** `design/cross-platform/cards/K49-tray.jsx:282` — Window and tray (Windows) — the Minimize to tray on close and Launch at sign-in switches, the tray icon in four states, a tooltip, the right-click menu, the notice the first time the window closes; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
 - **K50** `design/cross-platform/cards/K50-own-traffic.jsx:140` — The app’s own traffic — one path for updates, the release check and server names: a row at both depths, a choice with one exception open, a not-answering toast and the row it found (B-0460); rules `design/cross-platform/cards/K50-own-traffic.rules.md`; approved 2026-12-05 B-0460
 - **K51** `design/cross-platform/cards/K51-autostart.jsx:186` — Autostart — a Start automatically switch in Connection, off by default; under it, while it is on, permissions with the state from the system and the way to grant them; two rows of the update window (B-0672); rules `design/cross-platform/cards/K51-autostart.rules.md`; approved 2026-12-07 B-0672
 - **K52** `design/cross-platform/cards/K52-repository-banner.jsx:122` — Repository banner, social preview and README screens — made-up configuration links behind the glitch mark, under the background’s veil; a banner looping in dark and light, a still frame, a 1280 × 640 preview, and phone, computer and TV screens in device frames (B-0685); rules `design/cross-platform/cards/K52-repository-banner.rules.md`; proposal B-0685
@@ -460,18 +460,19 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **UM3** `design/cross-platform/screens/U-phone-notifications.jsx:8` — U Notifications · Mobile · Settings, the provider switches; unmarked
 - **UM5** `design/cross-platform/screens/U-phone-history.jsx:33` — U Notifications · Mobile · History under the top bar — a head with the filter, Mark all as read and ⋮; Today and This week, new on top, the term in a day with Renew, a version, the term in 3 days; built test/golden/goldens/notification_centre_history_mobile_dark.png
 - **UM6** `design/cross-platform/screens/U-phone-history.jsx:34` — U Notifications · Mobile · A long history in the middle — the November header pinned under the head, items from 20 providers, the thumb at the middle of 412; built test/golden/goldens/notification_centre_scrolled_mobile_dark.png
-- **UM17** `design/cross-platform/screens/U-phone-history.jsx:44` — U Notifications · Mobile · The centre’s ⋮ menu — Notification settings and Clear all last; built test/golden/goldens/notification_centre_menu_mobile_dark.png
-- **UM18** `design/cross-platform/screens/U-phone-history.jsx:45` — U Notifications · Mobile · The filter — a Provider sheet: All providers and the providers by name; built test/golden/goldens/notification_centre_filter_sheet_mobile_dark.png
-- **UM19** `design/cross-platform/screens/U-phone-history.jsx:51` — U Notifications · Mobile · The filter on SecureNet VPN — its announcements and the notifications about its subscription, by date; built test/golden/goldens/notification_centre_filtered_mobile_dark.png
+- **UM17** `design/cross-platform/screens/U-phone-history.jsx:46` — U Notifications · Mobile · The centre’s ⋮ menu — Notification settings and Clear all last; built test/golden/goldens/notification_centre_menu_mobile_dark.png
+- **UM18** `design/cross-platform/screens/U-phone-history.jsx:47` — U Notifications · Mobile · The filter — a Provider sheet: All providers and the providers by name; built test/golden/goldens/notification_centre_filter_sheet_mobile_dark.png
+- **UM19** `design/cross-platform/screens/U-phone-history.jsx:53` — U Notifications · Mobile · The filter on SecureNet VPN — its announcements and the notifications about its subscription, by date; built test/golden/goldens/notification_centre_filtered_mobile_dark.png
 - **UM7** `design/cross-platform/screens/U-phone-history.jsx:35` — U Notifications · Mobile · Edge cases — one word, a long name, a security fix, a term with no site, text past 300 characters; built test/golden/goldens/notification_centre_corners_mobile_dark.png
 - **UM9** `design/cross-platform/screens/U-phone-history.jsx:36` — U Notifications · Mobile · Settings — Notifications: App updates, Subscription ending, Announcements ›; System notifications — the Android channels; built test/golden/goldens/notifications_mobile_dark.png
 - **UM10** `design/cross-platform/screens/U-phone-history.jsx:37` — U Notifications · Mobile · The Android shade — the tunnel’s status and the app’s notification group, collapsed; approved 2026-12-04 B-0651
 - **UM11** `design/cross-platform/screens/U-phone-history.jsx:38` — U Notifications · Mobile · Android settings — the app’s four channels; approved 2026-12-04 B-0651
 - **UM12** `design/cross-platform/screens/U-phone-history.jsx:39` — U Notifications · Mobile · The Android shade — the group expanded, a security fix on top with Update; approved 2026-12-04 B-0651
-- **UM13** `design/cross-platform/screens/U-phone-history.jsx:40` — U Notifications · Mobile · Could not update — 403 with a long response, 410 with no response; 402 — the subscription has ended; built test/golden/goldens/notification_centre_refusals_mobile_dark.png
-- **UM14** `design/cross-platform/screens/U-phone-history.jsx:41` — U Notifications · Mobile · Announcements — a sheet with the provider list; built test/golden/goldens/notifications_providers_mobile_dark.png
-- **UM15** `design/cross-platform/screens/U-phone-history.jsx:42` — U Notifications · Mobile · It arrived in the app — an announcement’s push toast over Home; approved 2026-12-04 B-0651
-- **UM16** `design/cross-platform/screens/U-phone-history.jsx:43` — U Notifications · Mobile · It arrived in the app — a security fix, Update as an ordinary button; approved 2026-12-04 B-0651
+- **UM13** `design/cross-platform/screens/U-phone-history.jsx:42` — U Notifications · Mobile · Could not update — 403 with a long response, 410 with no response; 402 — the subscription has ended; built test/golden/goldens/notification_centre_refusals_mobile_dark.png
+- **UM14** `design/cross-platform/screens/U-phone-history.jsx:43` — U Notifications · Mobile · Announcements — a sheet with the provider list; built test/golden/goldens/notifications_providers_mobile_dark.png
+- **UM15** `design/cross-platform/screens/U-phone-history.jsx:44` — U Notifications · Mobile · It arrived in the app — an announcement’s push toast over Home; approved 2026-12-04 B-0651
+- **UM16** `design/cross-platform/screens/U-phone-history.jsx:45` — U Notifications · Mobile · It arrived in the app — a security fix, Update as an ordinary button; approved 2026-12-04 B-0651
+- **UM25** `design/cross-platform/screens/U-phone-history.jsx:41` — U Notifications · Mobile · The Android shade, a proxy running — the mode and the address as the title, the traffic and Disconnect; no VPN tile lit; proposal #34
 - **UM20** `design/cross-platform/screens/U-phone-links.jsx:34` — U Notifications · Mobile · Markup in the centre — italic, bold, a link «status page»; a link pretending to be another site, and tg: as plain text; approved 2026-12-04 B-0651
 - **UM21** `design/cross-platform/screens/U-phone-links.jsx:35` — U Notifications · Mobile · A long press on the link «glitch-vpn.github.io» — a ground on it, the bubble above it shows the real host and the full address; built test/golden/goldens/notice_links_pressed_mobile_dark.png
 - **UM22** `design/cross-platform/screens/U-phone-links.jsx:36` — U Notifications · Mobile · The warning — Open this link?, the host on its own line, the «status page» address in two lines; Cancel and Open, both ordinary; built test/golden/goldens/link_warning_short_mobile_dark.png
@@ -811,6 +812,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **WS2** `design/cross-platform/screens/W-desktop-tray.jsx:9` — W Window and tray · Windows · taskbar · Menu, not connected — the cursor on Connect; approved 2026-12-05 B-0147
 - **WS3** `design/cross-platform/screens/W-desktop-tray.jsx:11` — W Window and tray · Windows · taskbar · Connecting — the tooltip under the cursor; approved 2026-12-05 B-0147
 - **WS4** `design/cross-platform/screens/W-desktop-tray.jsx:13` — W Window and tray · Windows · taskbar · The first close — a Windows notification; approved 2026-12-05 B-0147
+- **WS5** `design/cross-platform/screens/W-desktop-tray.jsx:15` — W Window and tray · Windows · taskbar · Menu, a proxy running — the mode and the address under the server; the cursor on Disconnect; proposal #34
+- **WS6** `design/cross-platform/screens/W-desktop-tray.jsx:17` — W Window and tray · Windows · taskbar · Proxy mode, not connected — the tooltip under the cursor; proposal #34
 - **RM1** `design/cross-platform/screens/R-own-traffic.jsx:10` — R The app's own traffic · Phone · Settings, Advanced — App's own traffic last in CONNECTION; approved 2026-12-05 B-0460
 - **RM2** `design/cross-platform/screens/R-own-traffic.jsx:11` — R The app's own traffic · Phone · Sheet, Standard — Through a server, the exception under the server; approved 2026-12-05 B-0460
 - **RM3** `design/cross-platform/screens/R-own-traffic.jsx:12` — R The app's own traffic · Phone · Sheet, Advanced — three options, Through a server; approved 2026-12-05 B-0460
@@ -842,7 +845,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 779 more (51 cards, 740 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 782 more (51 cards, 743 frames)
 - `type` :24 — used by K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14 and 767 more (49 cards, 730 frames)
 - `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 39 more (51 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 8 more (20 cards, 0 frames)
@@ -985,7 +988,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/cards/K15-connection-mode.jsx`
 
 - `connectionModes` :15 — used by K4, K15, K35, K37, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7 and 139 more (4 cards, 147 frames)
-- `connectionModeWord` :16 — used by K4, K9, K15, K22, K32, K33, K35, K40, K42, K52, AP0, AP1 and 353 more (10 cards, 355 frames)
+- `connectionModeWord` :16 — used by K4, K9, K15, K22, K32, K33, K35, K40, K42, K46, K49, K52 and 364 more (12 cards, 364 frames)
 - `SettingWarning` :46 — A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg. — used by K15, K37, NS12, NS13, NS31, NS30, NS14, NS15, NS24, NS25, NS28, NS29 and 91 more (2 cards, 101 frames)
 - `ConnectionModeRow` :61 — The mode row. — used by K15, K37, NS12, NS13, NS31, NS30, NS14, NS15, NS24, NS25, NS28, NS29 and 91 more (2 cards, 101 frames)
 - `proxyAsksLogin` :80 — Whether the port asks an app to sign in. — used by K15, SS8, SM13, NS13, NS31, NP35, NM49, NM63, NM48, TB19, TB39
@@ -1704,20 +1707,20 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `AnnouncementList` :253 — The providers' announcements in a list of their own: at its head All providers, a switch over the whole list, then a row per provider with a subscription, it… — used by US10, UM14
 - `AnnouncementSheet` :269 — used by UM14
 - `AnnouncementDrawer` :275 — used by US10
-- `AndroidAppIcon` :284 — The app's small icon in Android's chrome: the glyph on its plate. — used by K46, K48, UM10, UM12, UM24
-- `AndroidAction` :295 — used by K46, K48, UM10, UM12, UM24
-- `AndroidNotification` :302 — Android's own chrome, drawn on the theme's tokens like K45's dialogs: a notification in the shade. — used by K48, UM10, UM12, UM24
-- `AndroidGroup` :350 — The app's notices grouped under one summary (setGroup with a group summary), whatever their channel: collapsed, the summary's header carries the count and a… — used by K46, UM10, UM12, UM24
-- `AndroidShade` :396 — Android's shade pulled over the phone: the clock and the date, the quick settings as a row of tiles (VPN lit), then the tunnel's notification and the app's g… — used by UM10, UM12, UM24
-- `AndroidChannelSettings` :423 — Android's page for the app's notifications (Settings › Apps › Glitch › Notifications): the app-wide switch, the permission K45 asks for, then the four channels. — used by UM11
-- `TvCentreHead` :455 — The section's main column: the head as rows a D-pad walks — Provider, the filter, whose value opens its choices in place (TV135); Mark all as read; Notificat… — used by TV130, TV134, TV136
-- `TvHistoryBody` :465 — used by TV130, TV134, TV136
-- `TvNoticeLevel` :479 — A level opened in place on the TV: the name of the level above it over the title, then its rows; a level taller than the column runs under its foot into a fa… — used by TV135, TV131, TV132
-- `TvNoticeSwitches` :498 — Notification settings opened in place: the app's notices as switches, then Announcements with how many are on, which opens the providers' list as a level of… — used by TV131
-- `TvNoticeSettings` :514 — used by TV131
-- `TvAnnouncementSwitches` :522 — The providers' switches as a level: All providers first, apart, then a row per provider; with All providers off the rows stand at 0.4 and the D-pad passes ov… — used by TV132
-- `TvProviderFilter` :539 — The filter's choices opened in place: All providers, then the providers by name, the radio alone marking the one in force; OK picks and returns to the histor… — used by TV135
-- `noticeStage` :547 — used by K46
+- `AndroidAppIcon` :284 — The app's small icon in Android's chrome: the glyph on its plate. — used by K46, K48, UM10, UM12, UM25, UM24
+- `AndroidAction` :295 — used by K46, K48, UM10, UM12, UM25, UM24
+- `AndroidNotification` :302 — Android's own chrome, drawn on the theme's tokens like K45's dialogs: a notification in the shade. — used by K48, UM10, UM12, UM25, UM24
+- `AndroidGroup` :352 — The app's notices grouped under one summary (setGroup with a group summary), whatever their channel: collapsed, the summary's header carries the count and a… — used by K46, UM10, UM12, UM25, UM24
+- `AndroidShade` :399 — Android's shade pulled over the phone: the clock and the date, the quick settings as a row of tiles (VPN lit), then the tunnel's notification and the app's g… — used by UM10, UM12, UM25, UM24
+- `AndroidChannelSettings` :426 — Android's page for the app's notifications (Settings › Apps › Glitch › Notifications): the app-wide switch, the permission K45 asks for, then the four channels. — used by UM11
+- `TvCentreHead` :458 — The section's main column: the head as rows a D-pad walks — Provider, the filter, whose value opens its choices in place (TV135); Mark all as read; Notificat… — used by TV130, TV134, TV136
+- `TvHistoryBody` :468 — used by TV130, TV134, TV136
+- `TvNoticeLevel` :482 — A level opened in place on the TV: the name of the level above it over the title, then its rows; a level taller than the column runs under its foot into a fa… — used by TV135, TV131, TV132
+- `TvNoticeSwitches` :501 — Notification settings opened in place: the app's notices as switches, then Announcements with how many are on, which opens the providers' list as a level of… — used by TV131
+- `TvNoticeSettings` :517 — used by TV131
+- `TvAnnouncementSwitches` :525 — The providers' switches as a level: All providers first, apart, then a row per provider; with All providers off the rows stand at 0.4 and the D-pad passes ov… — used by TV132
+- `TvProviderFilter` :542 — The filter's choices opened in place: All providers, then the providers by name, the radio alone marking the one in force; OK picks and returns to the histor… — used by TV135
+- `noticeStage` :550 — used by K46
 
 ### `design/cross-platform/cards/K47-app-update.jsx`
 
@@ -1755,23 +1758,24 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `TrayCloseRow` :16 — used by K49, NS22, NS26, NP40
 - `LaunchAtStartRow` :20 — used by K49, NS22, NS26, NP40
 - `WindowSwitches` :25 — `hover`: the row under the pointer, `close` or `start`. — used by K49, NS22, NS26, NP40
-- `trayOutline` :56 — used by K49, WS1, WS2, WS3, WS4
-- `TrayFill` :83 — used by K49, WS1, WS2, WS3, WS4
-- `TrayIcon` :88 — `zoom` enlarges a specimen. — used by K49, WS1, WS2, WS3, WS4
-- `trayStatus` :119 — used by K15, K49, WS1, WS2, WS3
-- `trayHolds` :122 — The states the kill switch holds traffic in: no tunnel up. — used by K15, K49, WS1, WS2, WS3
-- `trayAction` :126 — What the menu holds in each state: the status, greyed; Connect or Disconnect — Disconnect also cancels a connecting attempt; Show window; Quit, after a separ… — used by K15, K49, WS1, WS2
-- `TrayMenuItem` :128 — used by K15, K49, WS1, WS2
-- `TrayMenuSeparator` :148 — used by K15, K49, WS1, WS2
-- `TrayMenu` :153 — Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32 before the label, Segoe UI 12. — used by K15, K49, WS1, WS2
-- `TrayTooltip` :169 — The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186). — used by K15, K49, WS3
-- `TrayFirstCloseNotice` :183 — used by K49, WS4
-- `OtherTrayIcon` :199 — Another app's icon in the tray: a neutral plate, so the eye goes to ours. — used by WS1, WS2, WS3, WS4
-- `TraySlot` :203 — A slot of the tray: 24 × 40, a `surface2` plate under the pointer or while its menu is open. — used by WS1, WS2, WS3, WS4
-- `Taskbar` :214 — The right end of Windows 11's taskbar: the overflow's chevron, two other apps, Glitch's icon, the clock. — used by WS1, WS2, WS3, WS4
-- `TrayCorner` :231 — A frame of the desktop's corner: the wallpaper (`bg`), the taskbar, and what stands over it. — used by WS1, WS2, WS3, WS4
-- `TrayIconRow` :250 — One taskbar theme's four icons, at 16 as the tray shows them and at 64 to read the form. — used by K49
-- `onTheme` :268 — used by K49
+- `trayOutline` :56 — used by K49, WS1, WS2, WS3, WS4, WS5, WS6
+- `TrayFill` :83 — used by K49, WS1, WS2, WS3, WS4, WS5, WS6
+- `TrayIcon` :88 — `zoom` enlarges a specimen. — used by K49, WS1, WS2, WS3, WS4, WS5, WS6
+- `trayStatus` :119 — used by K15, K49, WS1, WS2, WS3, WS5, WS6
+- `trayLines` :123 — The status's lines. — used by K15, K49, WS1, WS2, WS3, WS5, WS6
+- `trayHolds` :130 — The states the kill switch holds traffic in: no tunnel up. — used by K15, K49, WS1, WS2, WS3, WS5, WS6
+- `trayAction` :134 — What the menu holds in each state: the status, greyed; Connect or Disconnect — Disconnect also cancels a connecting attempt; Show window; Quit, after a separ… — used by K15, K49, WS1, WS2, WS5
+- `TrayMenuItem` :136 — used by K15, K49, WS1, WS2, WS5
+- `TrayMenuSeparator` :156 — used by K15, K49, WS1, WS2, WS5
+- `TrayMenu` :161 — Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32 before the label, Segoe UI 12. — used by K15, K49, WS1, WS2, WS5
+- `TrayTooltip` :177 — The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186). — used by K15, K49, WS3, WS6
+- `TrayFirstCloseNotice` :191 — used by K49, WS4
+- `OtherTrayIcon` :207 — Another app's icon in the tray: a neutral plate, so the eye goes to ours. — used by WS1, WS2, WS3, WS4, WS5, WS6
+- `TraySlot` :211 — A slot of the tray: 24 × 40, a `surface2` plate under the pointer or while its menu is open. — used by WS1, WS2, WS3, WS4, WS5, WS6
+- `Taskbar` :222 — The right end of Windows 11's taskbar: the overflow's chevron, two other apps, Glitch's icon, the clock. — used by WS1, WS2, WS3, WS4, WS5, WS6
+- `TrayCorner` :239 — A frame of the desktop's corner: the wallpaper (`bg`), the taskbar, and what stands over it. — used by WS1, WS2, WS3, WS4, WS5, WS6
+- `TrayIconRow` :258 — One taskbar theme's four icons, at 16 as the tray shows them and at 64 to read the form. — used by K49
+- `onTheme` :276 — used by K49
 
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 
@@ -1850,13 +1854,14 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/cards/K9-mascot-status.jsx`
 
 - `StatusDots` :15 — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS18, AS19, AS20 and 293 more (7 cards, 298 frames)
-- `StatusWords` :47 — The status line's words, in every Home's line (K9, the TV's hero K33, Home with Play K42): the state's word, and in a proxy mode what stands in its place. — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS18, AS19, AS20 and 293 more (7 cards, 298 frames)
-- `ConnectionStatus` :65 — used by K9, K15, K40, K52, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26 and 170 more (4 cards, 178 frames)
-- `StopLook` :120 — used by K9
-- `StopCell` :125 — used by K9
-- `PlayStopRow` :156 — Play (K42) on the same columns: it has no TV. — used by K9
-- `StopSpeechTable` :179 — used by K9
-- `ConnectStopsSpecimens` :202 — used by K9
+- `proxyRunning` :44 — The running proxy in one line of text, where Windows or Android draws it (the tray K49, the notification K46). — used by K15, K46, K49, UM10, UM12, UM25, UM24, WS1, WS2, WS3, WS5, WS6
+- `StatusWords` :49 — The status line's words, in every Home's line (K9, the TV's hero K33, Home with Play K42): the state's word, and in a proxy mode what stands in its place. — used by K9, K15, K32, K33, K40, K42, K52, AS11, AS12, AS18, AS19, AS20 and 293 more (7 cards, 298 frames)
+- `ConnectionStatus` :67 — used by K9, K15, K40, K52, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26 and 170 more (4 cards, 178 frames)
+- `StopLook` :122 — used by K9
+- `StopCell` :127 — used by K9
+- `PlayStopRow` :158 — Play (K42) on the same columns: it has no TV. — used by K9
+- `StopSpeechTable` :181 — used by K9
+- `ConnectStopsSpecimens` :204 — used by K9
 
 ### `design/cross-platform/data/diagnostics-samples.js`
 

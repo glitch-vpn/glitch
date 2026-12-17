@@ -40,6 +40,8 @@ function StatusDots() {
 // first empty line under the status — not connected the name line, after an error the phone's traffic line, and on the
 // desktop a 16 line of its own 8 under the server.
 const PROXY_NOT_RUNNING = { proxy: 'Proxy not running', system: 'System proxy not running' };
+// The running proxy in one line of text, where Windows or Android draws it (the tray K49, the notification K46).
+const proxyRunning = (mode = 'proxy') => `${connectionModeWord(mode)} ${PROXY_ADDRESS}`;
 const STATUS_LINK = { margin: '-4px 0' };
 
 // The status line's words, in every Home's line (K9, the TV's hero K33, Home with Play K42): the state's word, and in a
@@ -244,6 +246,7 @@ Object.assign(window, {
   ConnectionStatus,
   StatusWords,
   PROXY_NOT_RUNNING,
+  proxyRunning,
   STATUS_WORD,
   StatusDots,
 });

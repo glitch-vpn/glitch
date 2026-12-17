@@ -118,6 +118,14 @@ const TRAY_STATUS = {
 };
 const trayStatus = (state, server = SAMPLE_TRAY_SERVER) => TRAY_STATUS[state](server);
 
+// The status's lines. In a proxy mode (K15, #34) not connected is K9's phrase, and while the proxy runs the mode's word and
+// the address stand under the server, as under the mascot.
+const trayLines = (state, server, mode = 'vpn') => {
+  if (mode === 'vpn') return [trayStatus(state, server)];
+  if (state === 'disconnected') return [PROXY_NOT_RUNNING[mode]];
+  return state === 'connected' ? [trayStatus(state, server), proxyRunning(mode)] : [trayStatus(state, server)];
+};
+
 // The states the kill switch holds traffic in: no tunnel up.
 const trayHolds = (state) => state === 'disconnected' || state === 'error';
 
@@ -149,12 +157,12 @@ const TrayMenuSeparator = () => <div style={{ height: 1, margin: '4px 0', backgr
 
 // Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32
 // before the label, Segoe UI 12. `hover`: the item under the pointer, by its label.
-// `killSwitch`: the kill switch holds traffic (K15, B-0186) — its line greyed under the status, not connected or after an error.
-function TrayMenu({ state = 'connected', server, hover = null, killSwitch = false, style }) {
+// `mode`: the connection mode's (trayLines). `killSwitch`: the kill switch holds traffic (K15, B-0186) — its line greyed under the status, not connected or after an error.
+function TrayMenu({ state = 'connected', server, hover = null, killSwitch = false, mode, style }) {
   const action = trayAction(state);
   return (
     <div role="menu" style={{ minWidth: 200, boxSizing: 'border-box', padding: 4, borderRadius: 8, background: 'var(--surface2)', boxShadow: '0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column', ...style }}>
-      <TrayMenuItem label={trayStatus(state, server)} disabled />
+      {trayLines(state, server, mode).map((line) => <TrayMenuItem key={line} label={line} disabled />)}
       {killSwitch && trayHolds(state) && <TrayMenuItem label={KILL_SWITCH_HOLDS} disabled />}
       <TrayMenuSeparator />
       <TrayMenuItem label={action} hover={hover === action} />
@@ -166,11 +174,11 @@ function TrayMenu({ state = 'connected', server, hover = null, killSwitch = fals
 }
 
 // The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186).
-function TrayTooltip({ state = 'connected', server, killSwitch = false, style }) {
+function TrayTooltip({ state = 'connected', server, killSwitch = false, mode, style }) {
   return (
     <div role="tooltip" style={{ ...WINDOWS_TEXT, boxSizing: 'border-box', padding: '4px 8px', borderRadius: 4, background: 'var(--surface2)', boxShadow: '0 0 0 1px var(--border)', color: 'var(--fg)', whiteSpace: 'nowrap', ...style }}>
       <div>Glitch</div>
-      <div>{trayStatus(state, server)}</div>
+      {trayLines(state, server, mode).map((line) => <div key={line}>{line}</div>)}
       {killSwitch && trayHolds(state) && <div>{KILL_SWITCH_HOLDS}</div>}
     </div>
   );
@@ -288,6 +296,10 @@ XP.specs.K49 = () => (
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="tooltip · connected">{onTheme('dark', <TrayTooltip state="connected" />)}</Specimen>
       <Specimen caption="tooltip · error">{onTheme('dark', <TrayTooltip state="error" />)}</Specimen>
+      <Specimen caption="tooltip · Proxy, connected (a proposal, #34)">{onTheme('dark', <TrayTooltip state="connected" mode="proxy" />)}</Specimen>
+      <Specimen caption="tooltip · System proxy, not connected">{onTheme('dark', <TrayTooltip state="disconnected" mode="system" />)}</Specimen>
+      <Specimen caption="menu · System proxy, connected">{onTheme('dark', <TrayMenu state="connected" mode="system" />)}</Specimen>
+      <Specimen caption="menu · Proxy, not connected, the kill switch on">{onTheme('dark', <TrayMenu state="disconnected" mode="proxy" killSwitch />)}</Specimen>
       <Specimen caption="first window close, once (WS4)">{onTheme('dark', <TrayFirstCloseNotice />)}</Specimen>
     </div>
     <span style={SPEC_HEAD}>Settings › General — two switches in their own block after the app's look (NS22)</span>

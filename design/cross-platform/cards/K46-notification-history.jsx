@@ -337,6 +337,8 @@ function AndroidNotification({ title, text, time, actions = [], expanded = false
 // The shade's notifications: the tunnel's, which is the plugin's and stands apart, and the app's notices.
 const SHADE_NOTICES = {
   status: { title: 'Connected', traffic: [['arrow_downward', '12.4 MB'], ['arrow_upward', '1.1 MB']], actions: ['Disconnect'], expanded: true },
+  // A proxy running (K15, #34): K9's words in the title's place, the rest the tunnel's.
+  proxy: { title: proxyRunning(), traffic: [['arrow_downward', '12.4 MB'], ['arrow_upward', '1.1 MB']], actions: ['Disconnect'], expanded: true },
   security: { title: 'Security update', time: 'now', text: 'Glitch 1.4.1 fixes a security issue', actions: ['Update'] },
   announcement: { title: 'SecureNet VPN', time: '12m', text: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status.' },
   ending: { title: 'Example VPN', time: '2h', text: 'This subscription ends in a day, on 4 December', actions: ['Renew'] },
@@ -393,7 +395,8 @@ function AndroidGroup({ notices = ['security', 'announcement', 'ending'], expand
 // Android's shade pulled over the phone: the clock and the date, the quick settings as a row of tiles (VPN lit), then
 // the tunnel's notification and the app's group, and Android's Clear all, which leaves the tunnel's. `children`, where
 // given, stand under the tunnel's notification in the group's place (K48: one announcement on its own).
-function AndroidShade({ expanded = false, children }) {
+// `proxy`: a proxy runs in the tunnel's place, and Android shows no VPN.
+function AndroidShade({ expanded = false, proxy = false, children }) {
   return (
     <div style={{ ...FILL, background: 'var(--surface)', fontFamily: ANDROID_FONT, padding: '16px 12px', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '8px 12px 0' }}>
@@ -401,14 +404,14 @@ function AndroidShade({ expanded = false, children }) {
         <span style={{ fontSize: 14, lineHeight: '20px', color: 'var(--strong-muted)' }}>Thu, 3 Dec</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-        {[['globe', false], ['vpn_lock', true], ['dark_mode', false], ['wifi_tethering', false]].map(([glyph, lit]) => (
+        {[['globe', false], ['vpn_lock', !proxy], ['dark_mode', false], ['wifi_tethering', false]].map(([glyph, lit]) => (
           <span key={glyph} style={{ height: 56, borderRadius: 999, background: lit ? 'var(--accent-bg-blue)' : 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={glyph} size={24} color={lit ? 'var(--accent-blue-fg)' : 'var(--strong-muted)'} />
           </span>
         ))}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 8, minHeight: 0 }}>
-        <AndroidNotification {...SHADE_NOTICES.status} />
+        <AndroidNotification {...SHADE_NOTICES[proxy ? 'proxy' : 'status']} />
         {children || <AndroidGroup expanded={expanded} />}
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
