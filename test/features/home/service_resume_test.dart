@@ -39,6 +39,9 @@ class _Presence implements WindowsServicePresenceSource {
         ? WindowsServicePresence.running
         : WindowsServicePresence.stopped;
   }
+
+  @override
+  Future<bool> ensureRunning() async => false;
 }
 
 /// The app with the first of two servers connected through the service.

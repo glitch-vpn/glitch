@@ -30,6 +30,7 @@ import 'routing_rules_service.dart';
 import 'session_records.dart';
 import 'server_relay.dart';
 import 'traffic_block.dart';
+import 'windows_service_presence.dart';
 
 sealed class ConnectFailure {
   const ConnectFailure();
@@ -274,6 +275,8 @@ class VpnService {
     RoutingPlatform? platform,
     InstalledAppsSource? installedAppsSource,
     bool useWindowsService = true,
+    WindowsServicePresenceSource? installedServicePresence,
+    Duration serviceStartTimeout = const Duration(seconds: 15),
     Future<void> Function()? initializeCore,
     Future<void> Function(int level)? setLogsVerbosity,
     Future<void> Function(int lines)? setLogRingLength,
@@ -291,6 +294,8 @@ class VpnService {
            )),
        _setConnectionInspector =
            setConnectionInspector ?? GlitchVpnCore.setConnectionInspector,
+       _installedServicePresence = installedServicePresence,
+       _serviceStartTimeout = serviceStartTimeout,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
        _readCoreVersions = readCoreVersions ?? GlitchVpnCore.getCoreVersions,
        _platform = platform ?? defaultRoutingPlatform(),
@@ -299,6 +304,14 @@ class VpnService {
            InstalledAppsSource(core: core, platform: platform);
 
   final GlitchVpnCore _core;
+
+  /// Set only where the core runs in the installed service: an installed
+  /// release copy on Windows. A portable copy and a debug build run the core in
+  /// their own process, which needs the administrator whatever the service is.
+  final WindowsServicePresenceSource? _installedServicePresence;
+
+  /// How long a connect waits for the service to start.
+  final Duration _serviceStartTimeout;
   final Future<void> Function() _initializeCore;
   final Future<void> Function(int level) _setLogsVerbosity;
   final Future<void> Function(int lines) _setLogRingLength;
@@ -621,7 +634,9 @@ class VpnService {
   /// routing, DNS, split tunneling and the router strategy.
   ///
   /// [allowElevation] false never raises Windows' administrator prompt: with no
-  /// running service the answer is [ServiceNotRunning].
+  /// running service the answer is [ServiceNotRunning]. An installed copy
+  /// starts a stopped service itself and never raises the prompt; a service that
+  /// does not start in time is [ServiceNotRunning] too.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
@@ -648,6 +663,23 @@ class VpnService {
       if (_refusesConnect) return const Err(TunnelSetupFailed());
       if (generation != _connectGeneration) return const Ok(null);
       return null;
+    }
+
+    var elevationAllowed = allowElevation;
+    if (_installedServicePresence case final presenceSource?) {
+      final presence = await _readServicePresence(presenceSource);
+      if (abandoned() case final failure?) return failure;
+      if (presence != WindowsServicePresence.absent) {
+        elevationAllowed = false;
+        if (allowElevation) {
+          final running = await presenceSource.ensureRunning().timeout(
+            _serviceStartTimeout,
+            onTimeout: () => false,
+          );
+          if (abandoned() case final failure?) return failure;
+          if (!running) return const Err(ServiceNotRunning());
+        }
+      }
     }
 
     final initialization = await initialize();
@@ -745,7 +777,7 @@ class VpnService {
           balancerStrategy: effectiveStrategy,
           fingerprint: acceptedFingerprint,
           probeUrl: defaultProbeAddress,
-          allowElevation: allowElevation,
+          allowElevation: elevationAllowed,
         );
       } else {
         final plan = planRouting(
@@ -809,7 +841,7 @@ class VpnService {
           splitTunnelingApps: assembled.splitTunnelingApps,
           geoAssetsDir: geoAssetsDir,
           probeUrl: preferences.effectiveProbeAddress,
-          allowElevation: allowElevation,
+          allowElevation: elevationAllowed,
         );
       }
     } on PlatformException catch (error) {
@@ -819,6 +851,13 @@ class VpnService {
     }
     return const Ok(null);
   }
+
+  Future<WindowsServicePresence> _readServicePresence(
+    WindowsServicePresenceSource source,
+  ) => source.read().timeout(
+    _serviceStartTimeout,
+    onTimeout: () => WindowsServicePresence.stopped,
+  );
 
   Future<void> disconnect() async {
     _connectGeneration++;

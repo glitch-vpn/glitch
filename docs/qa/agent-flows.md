@@ -418,6 +418,17 @@ app connects by itself after the start.
 After 45 seconds without the service the app says «The VPN service isn't running» once; this section stops short of
 that, and a longer stop shows it.
 
+### AF-05/service-start — Connect starts a stopped service
+
+Needs the installed app, signed in as an unelevated user, not connected.
+
+1. `sc.exe stop GlitchVpnCore` as an administrator; the service reads `STOPPED`.
+2. In the app, Connect on Home.
+
+**Passed when** no administrator prompt appears and the app is not restarted; Home reads Connecting, then Connected;
+`sc.exe query GlitchVpnCore` reads `RUNNING`. With the service disabled first (`sc.exe config GlitchVpnCore start=
+disabled`), Connect says «The VPN service isn't running» and raises no prompt either; set it back to `start= auto`.
+
 ### AF-05/network — The network goes away and comes back
 
 1. Start the capture. On the host, `Disconnect-VMNetworkAdapter -VMName <machine>`; after 16 seconds,

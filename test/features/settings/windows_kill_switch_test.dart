@@ -73,6 +73,9 @@ class _MutablePresence implements WindowsServicePresenceSource {
     reads++;
     return value;
   }
+
+  @override
+  Future<bool> ensureRunning() async => false;
 }
 
 /// Each read stays open until the test completes it, in the order they started.
@@ -85,6 +88,9 @@ class _HeldPresence implements WindowsServicePresenceSource {
     pending.add(gate);
     return gate.future;
   }
+
+  @override
+  Future<bool> ensureRunning() async => false;
 }
 
 void main() {

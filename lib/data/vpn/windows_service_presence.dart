@@ -17,10 +17,15 @@ enum WindowsServicePresence { absent, stopped, running }
 /// Reads [WindowsServicePresence] for this copy of the app.
 abstract interface class WindowsServicePresenceSource {
   Future<WindowsServicePresence> read();
+
+  /// Answers once the service runs and takes connects, starting it when it is
+  /// stopped, which the installer lets an interactive user do. False when
+  /// Windows refuses the start or the service does not come up.
+  Future<bool> ensureRunning();
 }
 
-/// `presence` on `io.github.glitchvpn/vpn_service`, answered by the Windows
-/// runner. Named also in `windows/runner/flutter_window.cpp`. Off Windows, and
+/// `presence` and `ensureRunning` on `io.github.glitchvpn/vpn_service`, answered by the
+/// Windows runner. Named also in `windows/runner/flutter_window.cpp`. Off Windows, and
 /// where the runner is not there to answer, the service is absent.
 const vpnServiceChannel = MethodChannel('io.github.glitchvpn/vpn_service');
 
@@ -35,11 +40,25 @@ class PlatformWindowsServicePresence implements WindowsServicePresenceSource {
   PlatformWindowsServicePresence({
     bool? isWindows,
     Future<String?> Function()? readChannel,
+    Future<bool?> Function()? ensureRunningChannel,
   }) : _isWindows = isWindows ?? Platform.isWindows,
-       _readChannel = readChannel ?? _readFromChannel;
+       _readChannel = readChannel ?? _readFromChannel,
+       _ensureRunningChannel =
+           ensureRunningChannel ?? _ensureRunningOverChannel;
 
   final bool _isWindows;
   final Future<String?> Function() _readChannel;
+  final Future<bool?> Function() _ensureRunningChannel;
+
+  static Future<bool?> _ensureRunningOverChannel() async {
+    try {
+      return await vpnServiceChannel.invokeMethod<bool>('ensureRunning');
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
 
   static Future<String?> _readFromChannel() async {
     try {
@@ -55,6 +74,12 @@ class PlatformWindowsServicePresence implements WindowsServicePresenceSource {
   Future<WindowsServicePresence> read() async {
     if (!_isWindows) return WindowsServicePresence.absent;
     return windowsServicePresenceFrom(await _readChannel());
+  }
+
+  @override
+  Future<bool> ensureRunning() async {
+    if (!_isWindows) return false;
+    return await _ensureRunningChannel() ?? false;
   }
 }
 

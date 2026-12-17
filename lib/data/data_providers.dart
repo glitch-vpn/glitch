@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect, ProviderSubscription;
@@ -56,6 +56,7 @@ import 'vpn/system_consents.dart';
 import 'vpn/system_kill_switch.dart';
 import 'vpn/vpn_service.dart';
 import 'vpn/windows_kill_switch.dart';
+import 'vpn/windows_service_presence.dart';
 
 part 'data_providers.g.dart';
 
@@ -74,7 +75,18 @@ AppDatabase appDatabase(Ref ref) {
 VpnService vpnService(Ref ref) => VpnService(
   installedAppsSource: ref.watch(installedAppsSourceProvider),
   useWindowsService: ref.watch(portableDataDirectoryProvider) == null,
+  installedServicePresence:
+      _coreRunsInInstalledService(ref)
+          ? ref.watch(windowsServicePresenceProvider)
+          : null,
 );
+
+/// A debug build runs the core in its own process, and a portable copy has no
+/// service of its own, so only an installed release copy on Windows does.
+bool _coreRunsInInstalledService(Ref ref) =>
+    Platform.isWindows &&
+    !kDebugMode &&
+    ref.watch(portableDataDirectoryProvider) == null;
 
 /// Tells [VpnService] every stored server and the hosts its subscriptions are
 /// fetched from, so what a refusal or a shared record hides does not depend on
