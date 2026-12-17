@@ -16,6 +16,11 @@ abstract interface class SystemKillSwitch {
   /// 10, so a disconnected phone, Android 9 and any other platform give null.
   Future<bool?> isOn();
 
+  /// Whether the last answer that could be read had lockdown on. An answer
+  /// that cannot be read leaves this as it was: a proxy has no tunnel, and
+  /// Android only answers while one is up.
+  bool get sawLockdown;
+
   /// Fires when the tunnel comes up or goes down, which is when an answer
   /// appears or goes.
   Stream<void> get onTunnelChanged;
@@ -40,15 +45,22 @@ class PlatformSystemKillSwitch implements SystemKillSwitch {
 
   final bool _isAndroid;
   final Future<VpnAlwaysOn?> Function() _readAlwaysOn;
+  var _sawLockdown = false;
 
   @override
   final Stream<void> onTunnelChanged;
 
   @override
+  bool get sawLockdown => _sawLockdown;
+
+  @override
   Future<bool?> isOn() async {
     if (!_isAndroid) return null;
     final state = await _readAlwaysOn();
-    return state == null ? null : state.enabled && state.lockdown;
+    if (state == null) return null;
+    final on = state.enabled && state.lockdown;
+    _sawLockdown = on;
+    return on;
   }
 
   @override

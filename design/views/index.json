@@ -2332,11 +2332,39 @@
         "light": "test/golden/goldens/licences_text_mobile_light.png"
       }
     },
+    "NM47": {
+      "status": "built test/golden/goldens/settings_mode_proxy_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_mode_proxy_mobile_dark.png",
+        "light": "test/golden/goldens/settings_mode_proxy_mobile_light.png"
+      }
+    },
+    "NM48": {
+      "status": "built test/golden/goldens/settings_proxy_auth_dialog_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_proxy_auth_dialog_mobile_dark.png",
+        "light": "test/golden/goldens/settings_proxy_auth_dialog_mobile_light.png"
+      }
+    },
+    "NM49": {
+      "status": "built test/golden/goldens/settings_proxy_sheet_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_proxy_sheet_mobile_dark.png",
+        "light": "test/golden/goldens/settings_proxy_sheet_mobile_light.png"
+      }
+    },
     "NM5": {
       "status": "built test/golden/goldens/standard_routing_add_app_mobile_dark.png",
       "images": {
         "dark": "test/golden/goldens/standard_routing_add_app_mobile_dark.png",
         "light": "test/golden/goldens/standard_routing_add_app_mobile_light.png"
+      }
+    },
+    "NM50": {
+      "status": "built test/golden/goldens/settings_proxy_lockdown_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_proxy_lockdown_mobile_dark.png",
+        "light": "test/golden/goldens/settings_proxy_lockdown_mobile_light.png"
       }
     },
     "NM51": {
@@ -2400,6 +2428,13 @@
       "images": {
         "dark": "test/golden/goldens/settings_mimic_confirm_mobile_dark.png",
         "light": "test/golden/goldens/settings_mimic_confirm_mobile_light.png"
+      }
+    },
+    "NM63": {
+      "status": "built test/golden/goldens/settings_proxy_port_taken_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_proxy_port_taken_mobile_dark.png",
+        "light": "test/golden/goldens/settings_proxy_port_taken_mobile_light.png"
       }
     },
     "NM8": {
@@ -2556,6 +2591,13 @@
         "light": "test/golden/goldens/routing_advanced_dnsprovider_advanced_light.png"
       }
     },
+    "NP35": {
+      "status": "built test/golden/goldens/settings_system_proxy_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_system_proxy_advanced_dark.png",
+        "light": "test/golden/goldens/settings_system_proxy_advanced_light.png"
+      }
+    },
     "NP37": {
       "status": "built test/golden/goldens/settings_advanced_dark.png",
       "images": {
@@ -2631,6 +2673,20 @@
       "images": {
         "dark": "test/golden/goldens/licences_text_simple_dark.png",
         "light": "test/golden/goldens/licences_text_simple_light.png"
+      }
+    },
+    "NS12": {
+      "status": "built test/golden/goldens/settings_mode_proxy_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_mode_proxy_simple_dark.png",
+        "light": "test/golden/goldens/settings_mode_proxy_simple_light.png"
+      }
+    },
+    "NS13": {
+      "status": "built test/golden/goldens/settings_proxy_drawer_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_proxy_drawer_simple_dark.png",
+        "light": "test/golden/goldens/settings_proxy_drawer_simple_light.png"
       }
     },
     "NS14": {
@@ -2729,6 +2785,20 @@
       "images": {
         "dark": "test/golden/goldens/standard_routing_add_type_simple_dark.png",
         "light": "test/golden/goldens/standard_routing_add_type_simple_light.png"
+      }
+    },
+    "NS30": {
+      "status": "built test/golden/goldens/settings_proxy_kill_switch_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_proxy_kill_switch_simple_dark.png",
+        "light": "test/golden/goldens/settings_proxy_kill_switch_simple_light.png"
+      }
+    },
+    "NS31": {
+      "status": "built test/golden/goldens/settings_proxy_port_taken_simple_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_proxy_port_taken_simple_dark.png",
+        "light": "test/golden/goldens/settings_proxy_port_taken_simple_light.png"
       }
     },
     "NS4": {

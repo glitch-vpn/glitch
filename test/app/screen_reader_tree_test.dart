@@ -19,7 +19,9 @@ import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/features/settings/application/settings_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -260,6 +262,7 @@ Future<void> _pumpShell(
   WidgetTester tester, {
   required ShellMode mode,
   required bool advanced,
+  ConnectionMode connectionMode = ConnectionMode.vpn,
 }) {
   return pumpHome(
     tester,
@@ -267,7 +270,11 @@ Future<void> _pumpShell(
     overrides: [
       ...homeOverrides(
         vpn: FakeVpnService(),
-        preferences: preferences(desktopAdvanced: advanced),
+        preferences: preferences(
+          desktopAdvanced: advanced,
+          connectionMode: connectionMode,
+          proxy: const ProxySettings(login: 'proxyuser', password: 'proxypass'),
+        ),
         groups: [
           ProviderWithServers(
             provider: manualProvider,
@@ -403,7 +410,7 @@ void main() {
       await visitor.press(_destination(ShellDestination.settings), 'Settings');
       for (final tab in [
         _labels.settings.tab.general,
-        if (advanced) _labels.settings.tab.connection,
+        _labels.settings.tab.connection,
         _labels.settings.routing.title,
         _labels.settings.tab.about,
       ]) {
@@ -445,6 +452,61 @@ void main() {
       await visitor.explore(destination.name);
     }
   });
+
+  for (final mode in [ShellMode.desktopSimple, ShellMode.mobile]) {
+    testWidgets('the proxy panel on $mode', (tester) async {
+      await _pumpShell(
+        tester,
+        mode: mode,
+        advanced: false,
+        connectionMode: ConnectionMode.proxy,
+      );
+      final desktop = mode.isDesktopScope;
+      final visitor =
+          desktop
+              ? await _Visitor.withMouse(tester)
+              : _Visitor.withFinger(tester);
+      await visitor.press(_destination(ShellDestination.settings), 'Settings');
+      if (desktop) {
+        final tab = _labels.settings.tab.connection;
+        await visitor.press(find.text(tab).first, tab);
+      }
+      final row = find.byKey(const Key('proxy-row'));
+      await tester.scrollUntilVisible(row, 200);
+      await pumpFrames(tester);
+      final segment =
+          tester
+              .getSemantics(find.text(_labels.proxy.mode.proxy).first)
+              .getSemanticsData();
+      expect(segment.flagsCollection.isButton, isTrue);
+      expect(segment.flagsCollection.isSelected, Tristate.isTrue);
+
+      await visitor.press(row, 'Proxy');
+      for (final (name, key) in [
+        (_labels.record.port, 'proxy-port-field'),
+        (_labels.proxy.login, 'proxy-login-field'),
+        (_labels.hotspot.password, 'proxy-password-field'),
+      ]) {
+        final field =
+            tester
+                .getSemantics(
+                  find.descendant(
+                    of: find.byKey(Key(key)),
+                    matching: find.byType(TextField),
+                  ),
+                )
+                .getSemanticsData();
+        expect(field.label, name);
+        expect(field.flagsCollection.isTextField, isTrue);
+      }
+      final auth = tester.getSemantics(
+        find.bySemanticsLabel(_labels.proxy.auth),
+      );
+      expect(auth.flagsCollection.isToggled, Tristate.isTrue);
+      await visitor.look('the proxy panel');
+      await visitor.leave('the proxy panel');
+    });
+  }
 
   testWidgets('a remote round Home on the television', (tester) async {
     await pumpHomeOver(tester);

@@ -19,17 +19,24 @@ import 'package:glitch/core/ui/glitch_select.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/update_route_resetter.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
+import 'package:glitch/features/settings/presentation/proxy_panel.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../support/advanced_routing_host.dart';
+import '../support/copy_button.dart';
+import '../support/fake_hotspot_service.dart';
 import '../support/fake_system_consents.dart';
+import '../support/fake_windows_kill_switch.dart';
 import '../support/fake_system_kill_switch.dart';
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
@@ -79,6 +86,8 @@ List<Override> _overrides(
   HomeStyle homeStyle = HomeStyle.button,
   ConnectLookChoice? connectLook,
   FakeSystemConsents? consents,
+  ConnectionMode connectionMode = ConnectionMode.vpn,
+  ProxySettings proxy = const ProxySettings(),
 }) => [
   // The Home in force follows the shell the frame stands for.
   shellModeProvider.overrideWithValue(shell),
@@ -104,6 +113,8 @@ List<Override> _overrides(
         reduceMotion: reduceMotionChoice,
         homeStyle: homeStyle,
         connectLook: connectLook,
+        connectionMode: connectionMode,
+        proxy: proxy,
       ),
     ),
   ),
@@ -164,6 +175,11 @@ void main() {
     ConnectLookChoice? connectLook,
     bool mimic = false,
     FakeSystemConsents? consents,
+    ConnectionMode connectionMode = ConnectionMode.vpn,
+    ProxySettings proxy = const ProxySettings(),
+    FakeHotspotService? hotspot,
+    WindowsKillSwitchState? windowsKillSwitch,
+    bool portTaken = false,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -182,26 +198,41 @@ void main() {
       ),
       mode: mode,
       variant: variant,
-      overrides: _overrides(
-        variant,
-        mode,
-        advanced: advanced || mode == ShellMode.desktopAdvanced,
-        updateRoute: updateRoute,
-        updateServer: updateServer,
-        resets: resets,
-        killSwitchOn: killSwitchOn,
-        linkedEngines: linkedEngines,
-        reduceMotionChoice: reduceMotionChoice,
-        // Home style picks the desktop's shell, so the advanced frame stands
-        // for the Table home.
-        homeStyle:
-            homeStyle ??
-            (mode == ShellMode.desktopAdvanced
-                ? HomeStyle.table
-                : HomeStyle.button),
-        connectLook: connectLook,
-        consents: consents,
-      ),
+      hotspot: hotspot,
+      overrides: [
+        ..._overrides(
+          variant,
+          mode,
+          advanced: advanced || mode == ShellMode.desktopAdvanced,
+          updateRoute: updateRoute,
+          updateServer: updateServer,
+          resets: resets,
+          killSwitchOn: killSwitchOn,
+          linkedEngines: linkedEngines,
+          reduceMotionChoice: reduceMotionChoice,
+          // Home style picks the desktop's shell, so the advanced frame stands
+          // for the Table home.
+          homeStyle:
+              homeStyle ??
+              (mode == ShellMode.desktopAdvanced
+                  ? HomeStyle.table
+                  : HomeStyle.button),
+          connectLook: connectLook,
+          consents: consents,
+          connectionMode: connectionMode,
+          proxy: proxy,
+        ),
+        if (windowsKillSwitch != null)
+          windowsKillSwitchProvider.overrideWith(
+            () => FakeWindowsKillSwitch(windowsKillSwitch),
+          ),
+        proxyPortProbeProvider.overrideWith(
+          (ref) => (int port) async => portTaken,
+        ),
+        proxySessionHoldsPortProvider.overrideWith(
+          (ref) => (int port) => false,
+        ),
+      ],
       // The look follows the stored choice the overrides carry.
       reduceMotion: null,
       settle: false,
@@ -217,6 +248,12 @@ void main() {
 
   Future<void> expectFrame(WidgetTester tester, String name) =>
       expectLater(find.byKey(frameKey), matchesGoldenFile('goldens/$name.png'));
+
+  /// A drawer, a sheet or a dialog is an overlay above the frame.
+  Future<void> expectOverlay(WidgetTester tester, String name) => expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
 
   for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
@@ -762,5 +799,205 @@ void main() {
         });
       }
     }
+  }
+
+  const sampleProxy = ProxySettings(
+    port: 10808,
+    login: 'u5k2m9qd',
+    password: 'Xr7pQ2vLm9KdT4wz',
+  );
+
+  Future<void> openConnection(WidgetTester tester, ShellMode mode) async {
+    if (mode.isDesktopScope) {
+      await tap(tester, _labels.settings.tab.connection);
+      return;
+    }
+    await tester.scrollUntilVisible(find.text(_labels.proxy.mode.title), 200);
+    await pumpFrames(tester);
+  }
+
+  Future<void> openProxy(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('proxy-row')));
+    await pumpFrames(tester);
+  }
+
+  for (final variant in goldenVariants.entries) {
+    // Design golden: NS12 goldens/settings_mode_proxy_simple
+    testWidgets('connection mode proxy simple ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+        hotspot: FakeHotspotService.supported(),
+      );
+      await openConnection(tester, ShellMode.desktopSimple);
+      await expectFrame(tester, 'settings_mode_proxy_simple_${variant.key}');
+    });
+
+    // Design golden: NS13 goldens/settings_proxy_drawer_simple
+    testWidgets('proxy drawer simple ${variant.key}', (tester) async {
+      captureClipboard((_) {});
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+        hotspot: FakeHotspotService.supported(),
+      );
+      await openConnection(tester, ShellMode.desktopSimple);
+      await openProxy(tester);
+      await tester.tap(findIconButton(_labels.accessibility.copy).first);
+      await pumpFrames(tester);
+      await expectOverlay(
+        tester,
+        'settings_proxy_drawer_simple_${variant.key}',
+      );
+    });
+
+    // Design golden: NS31 goldens/settings_proxy_port_taken_simple
+    testWidgets('proxy port taken simple ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+        hotspot: FakeHotspotService.supported(),
+        portTaken: true,
+      );
+      await openConnection(tester, ShellMode.desktopSimple);
+      await openProxy(tester);
+      await expectOverlay(
+        tester,
+        'settings_proxy_port_taken_simple_${variant.key}',
+      );
+    });
+
+    // Design golden: NP35 goldens/settings_system_proxy_advanced
+    testWidgets('system proxy advanced ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.desktopAdvanced,
+        variant.value,
+        connectionMode: ConnectionMode.systemProxy,
+        proxy: sampleProxy,
+        hotspot: FakeHotspotService.supported(),
+      );
+      await openConnection(tester, ShellMode.desktopAdvanced);
+      await openProxy(tester);
+      await expectOverlay(
+        tester,
+        'settings_system_proxy_advanced_${variant.key}',
+      );
+    });
+
+    // Design golden: NS30 goldens/settings_proxy_kill_switch_simple
+    testWidgets('proxy kill switch simple ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+        hotspot: FakeHotspotService.supported(),
+        windowsKillSwitch: const WindowsKillSwitchState(
+          service: WindowsServicePresence.running,
+          on: true,
+          reported: true,
+        ),
+      );
+      await openConnection(tester, ShellMode.desktopSimple);
+      await expectFrame(
+        tester,
+        'settings_proxy_kill_switch_simple_${variant.key}',
+      );
+    });
+
+    // Design golden: NM47 goldens/settings_mode_proxy_mobile
+    testWidgets('connection mode proxy mobile ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+      );
+      await openConnection(tester, ShellMode.mobile);
+      await expectFrame(tester, 'settings_mode_proxy_mobile_${variant.key}');
+    });
+
+    // Design golden: NM49 goldens/settings_proxy_sheet_mobile
+    testWidgets('proxy sheet mobile ${variant.key}', (tester) async {
+      captureClipboard((_) {});
+      await pumpSettings(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+      );
+      await openConnection(tester, ShellMode.mobile);
+      await openProxy(tester);
+      await tester.tap(findIconButton(_labels.accessibility.copy).last);
+      await pumpFrames(tester);
+      await expectOverlay(tester, 'settings_proxy_sheet_mobile_${variant.key}');
+    });
+
+    // Design golden: NM48 goldens/settings_proxy_auth_dialog_mobile
+    testWidgets('proxy auth dialog mobile ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+      );
+      await openConnection(tester, ShellMode.mobile);
+      await openProxy(tester);
+      await tester.tap(find.byKey(const Key('proxy-auth')));
+      await pumpFrames(tester);
+      await expectOverlay(
+        tester,
+        'settings_proxy_auth_dialog_mobile_${variant.key}',
+      );
+    });
+
+    // Design golden: NM63 goldens/settings_proxy_port_taken_mobile
+    testWidgets('proxy port taken mobile ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+        portTaken: true,
+      );
+      await openConnection(tester, ShellMode.mobile);
+      await openProxy(tester);
+      await expectOverlay(
+        tester,
+        'settings_proxy_port_taken_mobile_${variant.key}',
+      );
+    });
+
+    // Design golden: NM50 goldens/settings_proxy_lockdown_mobile
+    testWidgets('proxy lockdown mobile ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+        killSwitchOn: true,
+      );
+      await openConnection(tester, ShellMode.mobile);
+      await expectFrame(
+        tester,
+        'settings_proxy_lockdown_mobile_${variant.key}',
+      );
+    });
   }
 }

@@ -17,7 +17,6 @@ import '../../../core/ui/glitch_tab_strip.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
-import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
@@ -26,7 +25,7 @@ import 'about_tab.dart';
 import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
 import '../application/kill_switch_row_focus.dart';
-import 'hotspot_switch_row.dart';
+import 'connection_mode_block.dart';
 import 'windows_kill_switch_row.dart';
 import 'ping_address_panel.dart';
 import 'home_style_rows.dart';
@@ -40,8 +39,7 @@ import 'updates_panel.dart';
 enum _Tab { general, connection, routing, about }
 
 /// K13's desktop page: the tab strip over one 640 column at the page's left
-/// padding, in either desktop shell, each section one F19
-/// block. The usage mode, not the shell, adds Connection.
+/// padding, in either desktop shell, each section one F19 block.
 class DesktopSettings extends ConsumerStatefulWidget {
   const DesktopSettings({
     required this.preferences,
@@ -67,15 +65,14 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
     final labels = context.t.settings;
     final advanced = widget.preferences.desktopAdvanced;
     final icons = tokens.icons;
-    // Simple's Connection holds the hotspot and, on Windows, the kill switch.
-    // The tab exists where either of those rows does, and in Advanced always.
-    final hotspot = ref.watch(hotspotServiceProvider).isSupportedPlatform;
-    final killSwitch = ref.watch(windowsKillSwitchProvider).shown;
+    // Connection holds the mode in both depths. The kill switch's row, where
+    // the service is installed, is what a launch toast asks to show.
+    final killSwitch = ref.watch(windowsKillSwitchProvider);
     // Show on the launch toast asks for Connection. The row takes the request
     // when it is in the tree, focus or none. When the row is absent the page
     // takes it and leaves the open tab.
     if (ref.watch(killSwitchRowFocusProvider) != 0) {
-      if (killSwitch) {
+      if (killSwitch.shown) {
         _selected = _Tab.connection;
       } else {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -92,12 +89,11 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
         icon: icons.settings,
         label: labels.tab.general,
       ),
-      if (advanced || hotspot || killSwitch)
-        GlitchTab(
-          id: _Tab.connection,
-          icon: icons.info,
-          label: labels.tab.connection,
-        ),
+      GlitchTab(
+        id: _Tab.connection,
+        icon: icons.info,
+        label: labels.tab.connection,
+      ),
       GlitchTab(
         id: _Tab.routing,
         icon: icons.routing,
@@ -105,11 +101,8 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
       ),
       GlitchTab(id: _Tab.about, icon: icons.details, label: labels.tab.about),
     ];
-    // Leaving Advanced while Connection is open lands on General.
-    final selected =
-        tabs.any((tab) => tab.id == _selected) ? _selected : _Tab.general;
 
-    final content = switch (selected) {
+    final content = switch (_selected) {
       _Tab.general => _GeneralTab(
         preferences: widget.preferences,
         advanced: advanced,
@@ -117,7 +110,7 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
       _Tab.connection => _ConnectionTab(
         preferences: widget.preferences,
         advanced: advanced,
-        hotspot: hotspot,
+        windowsKillSwitchOn: killSwitch.on,
       ),
       _Tab.routing => RoutingSettingsBody(
         onOpenMode: () => setState(() => _selected = _Tab.general),
@@ -134,15 +127,15 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
         GlitchTabStrip<_Tab>(
           standsClear: true,
           tabs: tabs,
-          selected: selected,
+          selected: _selected,
           onSelected: (tab) => setState(() => _selected = tab),
         ),
         Expanded(
           child:
-              selected == _Tab.routing && advanced
+              _selected == _Tab.routing && advanced
                   // Advanced routing lays out its own columns and scrolls them.
                   ? content
-                  : _TabPage(key: ValueKey(selected), child: content),
+                  : _TabPage(key: ValueKey(_selected), child: content),
         ),
       ],
     );
@@ -326,12 +319,12 @@ class _ConnectionTab extends ConsumerWidget {
   const _ConnectionTab({
     required this.preferences,
     required this.advanced,
-    required this.hotspot,
+    required this.windowsKillSwitchOn,
   });
 
   final AppPreferences preferences;
   final bool advanced;
-  final bool hotspot;
+  final bool windowsKillSwitchOn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -339,19 +332,17 @@ class _ConnectionTab extends ConsumerWidget {
     final labels = context.t.settings;
     final icons = tokens.icons;
 
-    final hotspotBlock = GlitchSettingsGroup(
-      children: const [HotspotSwitchRow()],
-    );
+    final mode = ConnectionModeBlock(windowsKillSwitchOn: windowsKillSwitchOn);
     final killSwitch = ref.watch(windowsKillSwitchProvider).shown;
     final killSwitchBlock = GlitchSettingsGroup(
       children: const [WindowsKillSwitchRow(simple: true)],
     );
     if (!advanced) {
-      if (!killSwitch) return hotspotBlock;
+      if (!killSwitch) return mode;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.metrics.spacingLg,
-        children: [if (hotspot) hotspotBlock, killSwitchBlock],
+        children: [mode, killSwitchBlock],
       );
     }
 
@@ -418,11 +409,10 @@ class _ConnectionTab extends ConsumerWidget {
       ],
     );
 
-    if (!hotspot) return connection;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
-      children: [hotspotBlock, connection],
+      children: [mode, connection],
     );
   }
 }
