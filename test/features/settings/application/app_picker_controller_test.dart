@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -183,6 +184,49 @@ void main() {
       );
     },
   );
+
+  ProviderContainer openPicker() {
+    final container = ProviderContainer(
+      overrides: [
+        installedAppsSourceProvider.overrideWithValue(
+          InstalledAppsSource(core: core, platform: RoutingPlatform.android),
+        ),
+      ],
+    );
+    container.listen(appPickerControllerProvider, (_, _) {});
+    return container;
+  }
+
+  test('a load that ends after the picker has gone is dropped', () async {
+    final listing = Completer<AndroidAppsPage>();
+    when(
+      () => core.appsListing(
+        any(),
+        query: any(named: 'query'),
+        launchableOnly: any(named: 'launchableOnly'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) => listing.future);
+
+    final closedWhileListing = openPicker();
+    await pumpEventQueue();
+    closedWhileListing.dispose();
+    listing.complete(const AndroidAppsPage(items: [_chrome], total: 1));
+    await pumpEventQueue();
+
+    answerListing();
+    final icons = Completer<Map<String, Uint8List>>();
+    when(() => core.appsIcon(any(), any())).thenAnswer((_) => icons.future);
+    final closedWhileIconsLoad = openPicker();
+    await pumpEventQueue();
+    expect(stateOf(closedWhileIconsLoad), isA<AppPickerReady>());
+
+    closedWhileIconsLoad.dispose();
+    icons.complete({
+      'com.chrome': Uint8List.fromList(const [1, 2, 3]),
+    });
+    await pumpEventQueue();
+  });
 
   test('a core that throws surfaces a core error', () async {
     when(

@@ -99,6 +99,8 @@ class AppPickerController extends _$AppPickerController {
     bool hideSystemApps,
   ) async {
     final generation = ++_generation;
+    // A load can still be in flight after the sheet that asked for it is gone.
+    if (!ref.mounted) return;
     // A re-query keeps the rows it has: a spinner here would flash the list
     // empty between each keystroke's debounce and its answer.
     switch (state) {
@@ -111,7 +113,7 @@ class AppPickerController extends _$AppPickerController {
       query: query,
       hideSystemApps: hideSystemApps,
     );
-    if (generation != _generation) return;
+    if (!ref.mounted || generation != _generation) return;
     switch (result) {
       case Ok(:final value):
         state = AppPickerReady(apps: value, icons: const {});
@@ -128,7 +130,9 @@ class AppPickerController extends _$AppPickerController {
   ) async {
     if (apps.isEmpty) return;
     final icons = await source.icons([for (final app in apps) app.iconKey]);
-    if (icons.isEmpty || generation != _generation) return;
+    // Closing the sheet disposes this notifier while the artwork is still
+    // coming back. The rows are gone, so the bytes are dropped.
+    if (!ref.mounted || icons.isEmpty || generation != _generation) return;
     if (state case final AppPickerReady ready) {
       state = AppPickerReady(apps: ready.apps, icons: icons);
     }
