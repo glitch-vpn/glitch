@@ -12,6 +12,7 @@ import 'package:glitch/app/app_container.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
@@ -184,6 +185,21 @@ void main() {
     expect(session.linkLost, isTrue);
     expect(session.told, isEmpty);
     expect(session.connects, isEmpty);
+  });
+
+  sessionTest('the service coming back does not start a proxy', (session) {
+    unawaited(
+      session.container
+          .read(settingsRepositoryProvider)
+          .setConnectionMode(ConnectionMode.proxy),
+    );
+    session.pass();
+    session.lose();
+    session.presence.running = true;
+    session.pass(const Duration(seconds: 2));
+
+    expect(session.connects, isEmpty);
+    expect(session.resume, ServiceResumeState.none);
   });
 
   sessionTest(

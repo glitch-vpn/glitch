@@ -10,7 +10,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/result.dart';
 import '../data_providers.dart';
+import '../db/tables.dart' show ConnectionMode;
 import '../live_session.dart';
+import '../repositories/store_failure.dart';
 import 'vpn_service.dart';
 import 'windows_service_presence.dart';
 
@@ -122,6 +124,19 @@ class ServiceResume extends _$ServiceResume {
     _limit?.cancel();
   }
 
+  /// The mode the person chose. The watched preferences answer when the shell
+  /// is up; a resume that asks first reads the store. Null when that read
+  /// has not answered.
+  Future<ConnectionMode?> _chosenMode() async {
+    final watched = ref.read(preferencesProvider).value?.connectionMode;
+    if (watched != null) return watched;
+    try {
+      return (await ref.read(settingsRepositoryProvider).read()).connectionMode;
+    } on StoreFailure {
+      return null;
+    }
+  }
+
   void _askLater() {
     final wait = _wait;
     _nextAsk = Timer(
@@ -139,6 +154,18 @@ class ServiceResume extends _$ServiceResume {
     if (wait != _wait) return;
 
     if (presence == WindowsServicePresence.running) {
+      // The service carries a VPN. A proxy runs in the app, and a mode the
+      // person chose after the tunnel was lost is not started from here.
+      final mode = await _chosenMode();
+      if (wait != _wait) return;
+      if (mode != ConnectionMode.vpn) {
+        if (mode != null) {
+          _end();
+        } else {
+          _askLater();
+        }
+        return;
+      }
       final attempt = _attempt = _connect();
       final result = await attempt;
       if (identical(_attempt, attempt)) _attempt = null;

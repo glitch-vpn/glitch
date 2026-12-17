@@ -168,7 +168,7 @@ final class ServiceResumeProvider
   }
 }
 
-String _$serviceResumeHash() => r'0f5b00956495c5596c8729ff85f3976b8e9a76a8';
+String _$serviceResumeHash() => r'8de513ff574fed1eac1c42942cec74dd65f3887c';
 
 /// Connects again when the Windows service that carried the session is back
 /// (`docs/map/vpn.md`, *Reattach, and what the core owns*).
