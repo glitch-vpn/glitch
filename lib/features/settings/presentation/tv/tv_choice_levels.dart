@@ -18,6 +18,7 @@ import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
 import '../home_style_rows.dart' show connectLookName;
 import '../notifications_section.dart';
+import '../routing_changes.dart';
 import '../settings_controls.dart';
 import 'tv_choice_host.dart';
 
@@ -144,7 +145,6 @@ class TvTlsFingerprintLevel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final host = TvChoiceHost.of(context);
     final preferences = ref.watch(preferencesProvider).value;
-    final report = repositoryFailureReporter(context);
     final repository = ref.read(settingsRepositoryProvider);
     final mode = preferences?.engineMode ?? EngineMode.auto;
     final current = tlsFingerprintInForce(mode, preferences?.tlsFingerprint);
@@ -159,7 +159,8 @@ class TvTlsFingerprintLevel extends ConsumerWidget {
             selected: option.value == current,
             onSelect: () async {
               if (option.value != current) {
-                report(await repository.setTlsFingerprint(option.value));
+                final result = await repository.setTlsFingerprint(option.value);
+                if (context.mounted) reportRoutingWrite(context, ref, result);
               }
               await host.close();
             },

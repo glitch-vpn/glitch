@@ -368,6 +368,7 @@ class _ConnectionTab extends ConsumerWidget {
         SettingToggleRow(
           icon: icons.disableIpv6,
           label: labels.disableIpv6.title,
+          appliesOnNextConnection: true,
           description: labels.disableIpv6.description,
           value: preferences.disableIpv6,
           write:
@@ -377,6 +378,7 @@ class _ConnectionTab extends ConsumerWidget {
         SettingToggleRow(
           icon: icons.disableUdp,
           label: labels.disableUdp.title,
+          appliesOnNextConnection: true,
           description: labels.disableUdp.warning,
           descriptionColor: tokens.colors.dangerFg,
           value: preferences.disableUdp,

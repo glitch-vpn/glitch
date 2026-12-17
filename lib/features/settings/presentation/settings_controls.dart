@@ -165,12 +165,12 @@ Future<void> chooseBalancerStrategy(
   VpnEngine engine,
   String? strategy,
 ) async {
-  final report = repositoryFailureReporter(context);
   final repository = ref.read(settingsRepositoryProvider);
-  report(await switch (engine) {
+  final result = await switch (engine) {
     VpnEngine.mihomo => repository.setMihomoBalancerStrategy(strategy),
     VpnEngine.xray => repository.setXrayBalancerStrategy(strategy),
-  });
+  };
+  if (context.mounted) reportRoutingWrite(context, ref, result);
 }
 
 /// K15's TLS fingerprint select, the desktop's: «From the server» first, then
@@ -212,8 +212,10 @@ Future<void> chooseTlsFingerprint(
   WidgetRef ref,
   String? name,
 ) async {
-  final report = repositoryFailureReporter(context);
-  report(await ref.read(settingsRepositoryProvider).setTlsFingerprint(name));
+  final result = await ref
+      .read(settingsRepositoryProvider)
+      .setTlsFingerprint(name);
+  if (context.mounted) reportRoutingWrite(context, ref, result);
 }
 
 /// NM28: the names as F18 items in a sheet, since the list is too long to open
