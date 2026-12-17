@@ -24,11 +24,11 @@ function TrafficBar({ fill, color, width, grow }) {
 // The subscription the desktop row names: its provider, its traffic and when the allowance comes back.
 const DESKTOP_ALLOWANCE = { name: 'Example VPN', fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'resets on: 12.08.2026 22:30', noteColor: 'var(--warning-fg)' };
 
-function DesktopStatusRow({ opened, connected, held = false, allowance = DESKTOP_ALLOWANCE }) {
+function DesktopStatusRow({ opened, connected, held = false, allowance = DESKTOP_ALLOWANCE, duration = '23m 58s' }) {
   return (
     <div style={{ padding: 'var(--spacing-sm) var(--spacing-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', whiteSpace: 'nowrap' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
-        {connected && <span style={{ ...T.code, color: held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>23m 58s</span>}
+        {connected && <span style={{ ...T.code, color: held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>{duration}</span>}
         <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{allowance.name}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <TrafficBar width={100} fill={allowance.fill} color={allowance.barColor} />
@@ -103,9 +103,10 @@ function SubscriptionsHeader({ count }) {
 
 // variant: desktop-collapsed · desktop-opened · mobile-refill · type4 · advanced-mode
 // connected: the desktop bar leads with the session's duration only while a session exists; `held`, the link lost under it
-// (K9's Reconnecting), keeps the duration running in muted-fg. allowance: the subscription the bar shows, in
+// (K9's Reconnecting), keeps the duration running in muted-fg. `duration` is the session's time (K9: it starts from nothing on
+// each server). allowance: the subscription the bar shows, in
 // DESKTOP_ALLOWANCE's shape (the phone's leaves out the name), where a frame's sample is not the variant's own (K52).
-function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false, allowance }) {
+function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false, allowance, duration }) {
   if (variant === 'desktop-collapsed' || variant === 'desktop-opened') {
     const opened = variant === 'desktop-opened';
     return (
@@ -115,7 +116,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
             <StatusDetails />
           </div>
         )}
-        <DesktopStatusRow opened={opened} connected={connected} held={held} allowance={allowance} />
+        <DesktopStatusRow opened={opened} connected={connected} held={held} allowance={allowance} duration={duration} />
       </div>
     );
   }

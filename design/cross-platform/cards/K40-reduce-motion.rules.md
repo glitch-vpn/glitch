@@ -186,7 +186,11 @@ Status: approved 2026-12-03 B-0610
 - Connected → reconnecting, and error → connecting (Retry): the old contour fades over 200 ms, and the comet
   starts from 12 o'clock. Turn the mode on in the middle of a lap and the comet vanishes at once, replaced by
   the closed yellow contour.
-- The cost: a frame on every vsync while the comet runs — connecting, reconnecting, and up to 700 ms after the
+- Switching to another server under a connection that stays up (K9, #840, approved 2026-12-17; SM61, SS46): connected → switching
+  keeps the sign in accent-green-fg, narrows the contour to the track's line at 45 % of its green and starts the comet of connecting
+  from 12 o'clock in the full green — the comet is the only thing that moves, as in connecting. The answer and a cancel return it to
+  Connected's look and its Orbit at rest with no Arrival: nothing connected just now. Under Reduce motion the closed green contour stands (SM62, SS47).
+- The cost: a frame on every vsync while the comet runs — connecting, reconnecting, switching, and up to 700 ms after the
   outcome; at idle and on an error, 0; when connected, the cost of rest (the section «Connected at rest»). On a
   weak device the mode is on by itself (q35), and there is neither a comet nor an idle there. The button is its
   own repaint boundary (RepaintBoundary), so the comet does not repaint Home.

@@ -156,6 +156,13 @@ function CometMotionSpecimens() {
       <Specimen caption="medium button (112: desktop advanced, TV) — same comet, contour 3, same tail 120°, Arrival ring still 2 px to 12 px">
         <CometStrip size="medium" moments={[LAP_MOMENTS[2], LAP_MOMENTS[4], ...cometStripMoments(COMET_SCENES[0]).slice(2, 5)]} />
       </Specimen>
+      <Specimen caption="switching to another server under a connection that stays up (#840, proposal after the approved Switching): the sign and the contour stay green, the contour as the track's line at 45 %, the comet of connecting in full green over it — 160 and 112; with Reduce motion the closed green contour stands, as Connected's">
+        <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+          {powerCell(<PowerBtn state="switching" />, undefined, '8px 16px')}
+          {powerCell(<PowerBtn state="switching" size="medium" />, 'desktop', '8px 16px')}
+          <ReduceMotionOn>{powerCell(<PowerBtn state="switching" />, undefined, '8px 16px')}</ReduceMotionOn>
+        </div>
+      </Specimen>
       <Specimen caption="with Reduce motion — connecting and reconnecting: closed yellow contour, nothing moves (as approved)">
         <ReduceMotionOn>{powerCell(<PowerBtn state="connecting" />, undefined, '0 8px')}</ReduceMotionOn>
       </Specimen>

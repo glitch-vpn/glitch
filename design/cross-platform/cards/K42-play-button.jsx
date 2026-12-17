@@ -177,7 +177,7 @@ const PLAY_COLUMNS = [
   { id: 'none', head: 'no servers', disabled: true },
   { id: 'connecting', head: 'connecting' },
   { id: 'connected', head: 'connected' },
-  { id: 'switching', head: 'switching · #840' },
+  { id: 'switching', head: 'switching' },
   { id: 'disconnecting', head: 'disconnecting' },
   { id: 'error', head: 'error' },
   { id: 'reconnecting', head: 'reconnecting' },

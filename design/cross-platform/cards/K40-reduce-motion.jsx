@@ -51,12 +51,15 @@ function ConnectLookOn({ look = 'comet', children }) {
 // Nothing lies under the sign: no gradient, no glow. `comet` marks the states whose contour is the running comet outside
 // Reduce motion (COMET); under it the button stands still in every state. `contour` is the ring's colour and `glyph` the
 // sign's, each the state's shade for a ring and a lone glyph, 3:1 or more on bg in every theme. `label` is what a screen
-// reader says, the mascot's word.
+// reader says, the mascot's word. `keep` (switching, K9 #840): the connection is up while another server is asked, so the
+// contour stays, as the track's line, in the state's green and the comet of connecting runs over it in the same green, a
+// lap in COMET.lapMs; under Reduce motion the closed green contour stands, as Connected's.
 const POWER_LOOK = {
   disconnected: { ring: 'track', glyph: 'var(--accent-blue-fg)', label: 'Connect' },
   connecting: { ring: 'closed', comet: true, contour: 'var(--warning-mark)', glyph: 'var(--warning-mark)', label: 'Connecting' },
   connected: { ring: 'closed', contour: 'var(--accent-green-fg)', glyph: 'var(--accent-green-fg)', label: 'Disconnect' },
   reconnecting: { ring: 'closed', comet: true, contour: 'var(--warning-mark)', glyph: 'var(--warning-mark)', label: 'Disconnect' },
+  switching: { ring: 'closed', comet: true, keep: true, contour: 'var(--accent-green-fg)', glyph: 'var(--accent-green-fg)', label: 'Cancel switching' },
   error: { ring: 'broken', contour: 'var(--danger)', glyph: 'var(--danger-fg)', label: 'Retry' },
 };
 
@@ -69,6 +72,8 @@ const POWER_SIZE = {
   medium: { disc: 112, glyph: 48, ring: 3, track: 2, pad: 16 },
 };
 const POWER_GLYPH = 'power_settings_new';
+// How much of its colour the kept contour of switching keeps under the running comet, so the comet stands out of it.
+const KEPT_CONTOUR = 0.45;
 
 // The error's one break: `at` its middle, degrees clockwise from twelve, and `width` its arc.
 const ORBIT_BREAK = { at: 42, width: 32 };
@@ -199,11 +204,11 @@ function CometArc({ disc, ring, head, tail, alpha = 1, color = 'var(--warning-ma
 }
 
 // A lap running on the page (keyframes xp-comet-lap), caught at COMET.at when it is paused or shot.
-function RunningComet({ disc, ring }) {
+function RunningComet({ disc, ring, color }) {
   const delay = -(COMET.at / 360) * COMET.lapMs;
   return (
     <div style={{ position: 'absolute', inset: 0, animation: `xp-comet-lap ${COMET.lapMs}ms linear ${delay}ms infinite` }}>
-      <CometArc disc={disc} ring={ring} head={0} tail={COMET.length} />
+      <CometArc disc={disc} ring={ring} head={0} tail={COMET.length} color={color} />
     </div>
   );
 }
@@ -220,8 +225,8 @@ function CometPoseOn({ pose, children }) {
 // the contour (--focus-offset-round, which a TV stage's focus look sets), round as the contour is. `hover` (a pointer, pressed the same) lifts the track to `divider` and thickens
 // it by 1, and widens the contour by 2 inward. `dimmed` is Home before the core's first status and with no servers:
 // 60 %, not pressable.
-// Outside Reduce motion connecting and reconnecting draw the comet over the track instead of the closed contour: a lap
-// running on the page, or the moment a <CometPoseOn> names; under Reduce motion every pose is ignored.
+// Outside Reduce motion connecting and reconnecting draw the comet over the track instead of the closed contour (switching
+// keeps the contour, in green, under it): a lap running on the page, or the moment a <CometPoseOn> names; under Reduce motion every pose is ignored.
 function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover = false, dimmed = false }) {
   const look = POWER_LOOK[state] || POWER_LOOK.disconnected;
   const m = POWER_SIZE[size];
@@ -243,12 +248,14 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
     const contour = tint || look.contour;
     const background = look.ring === 'broken'
       ? `conic-gradient(from ${breakFrom}deg, transparent 0deg ${ORBIT_BREAK.width}deg, ${contour} ${ORBIT_BREAK.width}deg 360deg)`
-      : contour;
+      : runs && look.keep
+        ? `color-mix(in srgb, ${contour} ${KEPT_CONTOUR * 100}%, transparent)`
+        : contour;
     return (
       <>
-        {!runs && mix > 0 && look.ring !== 'track' && (
+        {(!runs || look.keep) && mix > 0 && look.ring !== 'track' && (
           <div style={{ position: 'absolute', inset: 0, opacity: mix }}>
-            <OrbitRing inset={(ring - contourWidth) / 2} width={contourWidth} background={background} />
+            <OrbitRing inset={(ring - (runs ? m.track : contourWidth)) / 2} width={runs ? m.track : contourWidth} background={background} />
           </div>
         )}
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -274,7 +281,7 @@ function PowerBtn({ state = 'disconnected', size = 'large', focus = false, hover
         ) : (
           face()
         )}
-        {runs && !posed && <RunningComet disc={m.disc} ring={m.ring} />}
+        {runs && !posed && <RunningComet disc={m.disc} ring={m.ring} color={look.contour} />}
       </div>
     </div>
   );

@@ -164,7 +164,7 @@
   second line's place — the node the tunnel goes through (its protocol is in Info). Auto chosen, Amsterdam 1
   connected — both show.
 
-## A row while the server changes (#840, a proposal)
+## A row while the server changes (#840, approved 2026-12-17)
 
 - The connection stays up (K9, Switching). The picked row takes the selection at once and, past 0.4 s, «Switching» on its second line,
   body-s muted-fg, after a hollow dot (8, a ring of 1 in accent-green-fg). The old server's row keeps «Connected» and its filled dot until the new one has
