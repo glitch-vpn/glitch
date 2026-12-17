@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/route_target.dart';
@@ -132,6 +133,7 @@ class _RuleFormBody extends ConsumerStatefulWidget {
 
 class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
   late final _value = TextEditingController(text: widget.draft.value.value);
+  final _targetKey = GlobalKey();
 
   @override
   void dispose() {
@@ -141,6 +143,15 @@ class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
 
   void _update(RuleDraft Function(RuleDraft) change) =>
       widget.draft.value = change(widget.draft.value);
+
+  /// The field that choosing «Server» asks for next, brought into view once the
+  /// form has laid it out; one already in view stays where it is.
+  void _revealTarget() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _targetKey.currentContext;
+      if (mounted && target != null) bringScrollTargetIntoView(target);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -230,8 +241,10 @@ class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
                 child: GlitchOutboundSegmented<RuleOutcome>(
                   height: 32,
                   selected: draft.outcome,
-                  onSelected:
-                      (outcome) => _update((c) => c.copyWith(outcome: outcome)),
+                  onSelected: (outcome) {
+                    _update((c) => c.copyWith(outcome: outcome));
+                    if (outcome == RuleOutcome.route) _revealTarget();
+                  },
                   options: [
                     for (final outcome in [
                       if (draft.allowsReject) RuleOutcome.reject,
@@ -249,6 +262,7 @@ class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
               ),
               if (draft.outcome == RuleOutcome.route)
                 RouteTargetField(
+                  key: _targetKey,
                   target: draft.target,
                   height: 40,
                   onTap: widget.onChooseTarget,
