@@ -39,7 +39,7 @@ areas:
     risk: high
 
   - id: platform/windows-runner
-    what: The Windows runner, its resources and CMake, and the app and tray icons
+    what: The Windows runner, its tests, its resources and CMake, and the app and tray icons
     paths:
       - windows/**
       - tool/windows/**
@@ -49,7 +49,8 @@ areas:
       - flutter build windows --profile
       - powershell -NoProfile -File windows/test_data_folder.ps1 Debug
       - powershell -NoProfile -File windows/test_data_folder.ps1 Profile
-    checks: [AF-01/launch, AF-01/window, AF-01/tray]
+      - powershell -NoProfile -File windows/tests/run.ps1
+    checks: [AF-01/launch, AF-01/window, AF-01/tray, AF-11]
     checklists: [UC-03, UC-05]
 
   - id: platform/window

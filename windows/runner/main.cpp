@@ -6,6 +6,7 @@
 #include <filesystem>
 
 #include "flutter_window.h"
+#include "system_proxy_windows.h"
 #include "utils.h"
 
 namespace {
@@ -74,6 +75,9 @@ int RunWindow(std::vector<std::string> arguments, const std::string& link) {
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  auto arguments = GetCommandLineArguments();
+  if (const auto exit_code = RunSystemProxySwitch(arguments)) return *exit_code;
+
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
@@ -84,7 +88,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
-  auto arguments = GetCommandLineArguments();
   const bool sign_in = std::find(arguments.begin(), arguments.end(), "--tray") !=
                        arguments.end();
   const bool elevation_handoff =
@@ -106,6 +109,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   }
   int exit_code = EXIT_FAILURE;
   if (owns_instance) {
+    // A copy that died may have left Windows pointed at a port nobody serves.
+    RestoreSystemProxy();
     exit_code = RunWindow(std::move(arguments), link);
     ::ReleaseMutex(instance_mutex);
   } else if (instance_mutex || mutex_error == ERROR_ACCESS_DENIED) {
