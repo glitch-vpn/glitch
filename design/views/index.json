@@ -41,7 +41,8 @@
     "flows/flow-V.js",
     "flows/flow-W.js",
     "flows/flow-R.js",
-    "flows/flow-G.js"
+    "flows/flow-G.js",
+    "flows/flow-Q.js"
   ],
   "menu": [
     "system/F1-buttons.jsx",
@@ -79,7 +80,8 @@
         "K9",
         "K40",
         "K49",
-        "K52"
+        "K52",
+        "K53"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -109,8 +111,10 @@
         "cards/K13-settings-page.jsx",
         "cards/K14-interface-appearance.jsx",
         "cards/K14-interface.jsx",
+        "cards/K15-connection-tls-ping.jsx",
         "cards/K15-connection-mode.jsx",
         "cards/K15-connection-kill-switch.jsx",
+        "cards/K16-routing-standard.jsx",
         "cards/K21-phone-routing.jsx",
         "system/servers-homes.jsx",
         "screens/S-desktop-servers.jsx",
@@ -121,13 +125,18 @@
         "cards/K33-tv-home-servers.jsx",
         "cards/K33-tv-home-provider.jsx",
         "cards/K33-tv-home.jsx",
+        "cards/K35-tv-settings.jsx",
         "cards/K36-tablet-stage.jsx",
         "cards/K42-play-button.jsx",
         "cards/K42-play-home.jsx",
         "cards/K42-play-home-pages.jsx",
         "cards/K43-home-style.jsx",
+        "cards/K45-permissions.jsx",
+        "cards/K46-notification-history.jsx",
         "cards/K49-tray.jsx",
         "screens/W-desktop-tray.jsx",
+        "cards/K53-quick-actions.jsx",
+        "screens/Q-phone-quick-actions.jsx",
         "cards/K52-repository-banner-motion.js",
         "cards/K52-repository-banner.jsx"
       ]
@@ -932,7 +941,8 @@
         "K49",
         "K50",
         "K51",
-        "K52"
+        "K52",
+        "K53"
       ],
       "files": [
         "system/F1-buttons.jsx",
@@ -1036,6 +1046,7 @@
         "data/notify-link-samples.js",
         "cards/K48-notice-links.jsx",
         "cards/K49-tray.jsx",
+        "cards/K53-quick-actions.jsx",
         "cards/K50-own-traffic.jsx",
         "cards/K51-autostart.jsx",
         "cards/K52-repository-banner-motion.js",

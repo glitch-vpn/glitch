@@ -629,6 +629,7 @@ Object.assign(window, {
   AndroidNotification,
   AndroidGroup,
   AndroidShade,
+  SHADE_NOTICES,
   AndroidChannelSettings,
   TV_NOTICE_SECTIONS,
   TvHistoryBody,

@@ -50,7 +50,8 @@
     {"id": "K49", "label": "Window and tray (Windows) — the Minimize to tray on close and Launch at sign-in switches, the tray icon in four states, a tooltip, the right-click menu, the notice the first time the window closes"},
     {"id": "K50", "label": "The app’s own traffic — one path for updates, the release check and server names: a row at both depths, a choice with one exception open, a not-answering toast and the row it found (B-0460)"},
     {"id": "K51", "label": "Autostart — a Start automatically switch in Connection, off by default; under it, while it is on, permissions with the state from the system and the way to grant them; two rows of the update window (B-0672)"},
-    {"id": "K52", "label": "Repository banner, social preview and README screens — made-up configuration links behind the glitch mark, under the background’s veil; a banner looping in dark and light, a still frame, a 1280 × 640 preview, and phone, computer and TV screens in device frames (B-0685)"}
+    {"id": "K52", "label": "Repository banner, social preview and README screens — made-up configuration links behind the glitch mark, under the background’s veil; a banner looping in dark and light, a still frame, a 1280 × 640 preview, and phone, computer and TV screens in device frames (B-0685)"},
+    {"id": "K53", "label": "Quick actions (Android) — the Quick Settings tile in four states, the three icons proposed for it, and Connect or Disconnect on a long press of the app’s icon (#35)"}
   ],
   "scripts": [
     "cross-platform/base.jsx",
@@ -95,6 +96,7 @@
     "cross-platform/flows/flow-W.js",
     "cross-platform/flows/flow-R.js",
     "cross-platform/flows/flow-G.js",
+    "cross-platform/flows/flow-Q.js",
     "cross-platform/system/F1-buttons.jsx",
     "cross-platform/system/F2-fields.jsx",
     "cross-platform/system/F2-config-editor.jsx",
@@ -254,6 +256,8 @@
     "cross-platform/screens/U-tv-links.jsx",
     "cross-platform/cards/K49-tray.jsx",
     "cross-platform/screens/W-desktop-tray.jsx",
+    "cross-platform/cards/K53-quick-actions.jsx",
+    "cross-platform/screens/Q-phone-quick-actions.jsx",
     "cross-platform/cards/K50-own-traffic.jsx",
     "cross-platform/screens/R-own-traffic.jsx",
     "cross-platform/cards/K51-autostart.jsx",

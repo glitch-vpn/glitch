@@ -316,6 +316,8 @@ Object.assign(window, {
   LaunchAtStartRow,
   WindowSwitches,
   TRAY_STATES,
+  TRAY_OUTLINES,
+  trayOutline,
   TrayIcon,
   TrayMenu,
   TrayTooltip,
