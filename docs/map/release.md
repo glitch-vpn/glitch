@@ -10,10 +10,11 @@ Cutting a release on a machine: the `release` skill.
 ### Channels
 
 - Google Play is the primary channel (the AAB). GitHub Releases carries the APKs, the Windows
-  installer and portable ZIP, their SHA-256 sums and `release.json` for sideloading, and the app's daily update check
+  installer and portable ZIP, the corresponding source archive, their SHA-256 sums and
+  `release.json` for sideloading, and the app's daily update check
   reads that asset (`releases/latest/download/release.json`, no GitHub API). The published names are
-  `Glitch-<version>-<abi>.apk`, `Glitch-<version>.aab`, `Glitch-<version>.exe` and
-  `Glitch-<version>-portable.zip`. `release.json`
+  `Glitch-<version>-<abi>.apk`, `Glitch-<version>.aab`, `Glitch-<version>.exe`,
+  `Glitch-<version>-portable.zip` and `Glitch-<version>-sources.tar.gz`. `release.json`
   records each APK's file name, and the app downloads that name. There is no S3 upload and
   no DNS manifest.
 - A release is cut by pushing a tag, `v<version>`; CI builds the artefacts and attaches them to a
@@ -38,6 +39,10 @@ the GitHub release's body (English, then the other languages), `release.json` (`
 «What's new» in fastlane's layout (`fastlane/metadata/android/<play locale>/changelogs/default.txt`,
 uploaded as the `play-whats-new` artefact). A tag without its file, or a file with a missing locale or a
 note over the limit, fails the release.
+
+The draft release body also links the app, plugin and core tags and names their full commits, using
+the revisions exported by the source archive script. A pre-release uses the base version's notes
+file. Its published manifest and asset names keep the pre-release suffix.
 
 The Windows portable ZIP contains the Release build with an empty `portable` marker beside
 `glitch.exe`. The workflow appends an English note about the ZIP's data and key to the GitHub
@@ -82,6 +87,24 @@ Output names carry it: `app-github-debug.apk`, `app-<abi>-github-release.apk`,
 - No registered trademark exists, so never write that one does — and never write the opposite, since
   rights in an unregistered mark arise from use and a public waiver gives them away. `TRADEMARK.md`
   says what is licensed, what is not and what forks are asked to do, and stays silent on legal status.
+
+### Corresponding source
+
+The draft release attaches `Glitch-<version>-sources.tar.gz` and records its checksum in
+`SHA256SUMS.txt` so the corresponding source for the GPL-3.0 combined work is available alongside
+the binaries. The archive contains the app at its release tag, the plugin at the app's pin, and
+the core at the tag in the plugin's `pubspec.yaml`. Its root README records the tags, commits and
+build instructions. The core's `vendor/` holds its Go dependencies for builds without a module
+proxy. Only files exported from Git and the generated vendor tree and README go into the archive.
+
+From the app checkout, use Python 3.12 or newer, Git and Go to rehearse the archive.
+
+```sh
+python3 -I tool/release_sources.py v<version> dist
+```
+
+Use `HEAD` in place of the tag for a rehearsal from a committed revision. The command prints the
+resolved revisions as JSON on stdout for `tool/release_files.dart --sources`.
 
 ### The installer
 
@@ -250,6 +273,7 @@ Areas: `docs/map/areas/release.yaml`.
   hand; it needs no secrets. See *What CI runs*.
 - `.github/workflows/release.yml` — the release workflow; `.github/ISSUE_TEMPLATE/`.
 - `releases/` — the notes of each version; `tool/release_files.dart` and its test.
+- `tool/release_sources.py` — the corresponding source archive and its tag and commit metadata.
 - `android/app/src/github/AndroidManifest.xml` — the `github` flavour's manifest.
 - `installer/inno/glitch_vpn.iss`.
 - `playstore/` — the store listing in each language, its icons, screenshots and notes.

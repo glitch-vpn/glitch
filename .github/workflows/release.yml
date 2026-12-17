@@ -1,8 +1,8 @@
 name: Release
 
 # A `v*` tag builds the APKs (the `github` flavour), the AAB (the `play` flavour), the Windows
-# installer and the portable ZIP. It attaches the APKs, installer, ZIP, SHA-256 sums and `release.json`
-# to a draft GitHub release whose body comes from releases/<version>.json. Play's «What's new» is a workflow
+# installer, portable ZIP and source archive. The draft GitHub release holds the APKs, installer,
+# ZIP, sources, SHA-256 sums and `release.json`. Play's «What's new» is a workflow
 # artefact. Nothing leaves GitHub. A tag with a `-` suffix (`v0.0.0-ci.1`) makes a draft pre-release
 # and never reads the signing secrets.
 #
@@ -228,6 +228,9 @@ jobs:
           path: dist/
           merge-multiple: true
 
+      - name: Archive the corresponding source
+        run: python3 -I tool/release_sources.py "$GITHUB_REF_NAME" dist > release-sources.json
+
       - name: Sum the artefacts
         working-directory: dist
         run: |
@@ -245,7 +248,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           dart run tool/release_files.dart --tag "$GITHUB_REF_NAME" --notes "releases/${VERSION%%-*}.json" \
-            --sums dist/SHA256SUMS.txt --out release-files
+            --sums dist/SHA256SUMS.txt --sources release-sources.json --out release-files
           cp release-files/release.json dist/release.json
           cat >> release-files/body.md <<'EOF'
 
