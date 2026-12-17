@@ -15,7 +15,6 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/text_row_extent.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -79,14 +78,7 @@ class UngroupedSettings extends ConsumerWidget {
                     ),
                   ),
                   GlitchOutboundSegmented<CatchAll>(
-                    height:
-                        textRowExtent(
-                          context: context,
-                          designHeight: tokens.metrics.segment,
-                          style: tokens.typography.label,
-                          lines: 1,
-                        ) /
-                        tokens.metrics.scale,
+                    height: tokens.metrics.segment / tokens.metrics.scale,
                     selected: preferences.catchAll,
                     onSelected: setCatchAll,
                     options: [

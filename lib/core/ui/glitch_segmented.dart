@@ -10,9 +10,11 @@ import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_picked.dart';
+import 'glitch_segmented_form.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'measure_line_width.dart';
+import 'text_row_extent.dart';
 
 /// One choice of a [GlitchSegmented] row.
 class GlitchSegment<T> {
@@ -36,8 +38,10 @@ class GlitchSegment<T> {
 /// K14's segmented control: one row of segments in a `surface3` ring, or on a
 /// `surface2` plate with no ring when it sits on a filled group. The
 /// selected segment is the picked green for every choice that is not an
-/// outbound; an outbound choice is a [GlitchOutboundSegmented].
-class GlitchSegmented<T> extends StatelessWidget {
+/// outbound; an outbound choice is a [GlitchOutboundSegmented]. Labels that do
+/// not fit one row turn it into two even rows, then a column
+/// ([chooseSegmentedForm]).
+class GlitchSegmented<T> extends SegmentedSwitch {
   const GlitchSegmented({
     required this.options,
     required this.selected,
@@ -123,49 +127,103 @@ class GlitchSegmented<T> extends StatelessWidget {
     );
   }
 
-  double _naturalWidth(
-    BuildContext context,
-    GlitchSegment<T> option,
-    TextStyle style,
-  ) => _Segment.naturalWidth(
-    context,
-    label: option.label,
-    hasIcon: option.icon != null,
-    style: style,
-    minWidth: itemWidth * context.tokens.metrics.scale,
-  );
+  TextStyle _labelStyle(BuildContext context, double rowHeight) {
+    final tokens = context.tokens;
+    return code
+        ? tokens.typography.codeS
+        : tabs ||
+            rowHeight >= GlitchMetrics(scale: tokens.metrics.scale).control
+        ? tokens.typography.label
+        : tokens.typography.labelS;
+  }
+
+  double _rowHeight(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    return tabs
+        ? metrics.tab
+        : height == null
+        ? metrics.segment
+        : height! * metrics.scale;
+  }
+
+  @override
+  bool get fills => fill;
+
+  @override
+  List<double> naturalWidths(BuildContext context) {
+    final style = _labelStyle(context, _rowHeight(context));
+    return [
+      for (final option in options)
+        _Segment.naturalWidth(
+          context,
+          label: option.label,
+          hasIcon: option.icon != null,
+          style: style,
+          minWidth: 0,
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundControl);
-    final rowHeight =
-        tabs
-            ? tokens.metrics.tab
-            : height == null
-            ? tokens.metrics.segment
-            : height! * scale;
-    final labelStyle =
-        code
-            ? tokens.typography.codeS
-            : tabs || rowHeight >= GlitchMetrics(scale: scale).control
-            ? tokens.typography.label
-            : tokens.typography.labelS;
+    final rowHeight = _rowHeight(context);
+    final labelStyle = _labelStyle(context, rowHeight);
 
-    Widget segment(GlitchSegment<T> option) => _Segment(
-      label: option.label,
-      icon: option.icon,
-      iconsOnly: iconsOnly,
+    double grown(double designHeight) => textRowExtent(
+      context: context,
+      designHeight: designHeight,
       style: labelStyle,
-      selected: option.value == selected,
-      dimmed: option.disabled,
-      plate: plate,
-      enabled: enabled && !option.disabled,
-      height: rowHeight,
-      minWidth: itemWidth * scale,
-      onTap: () => onSelected(option.value),
+      lines: 1,
     );
+
+    Widget segment(
+      GlitchSegment<T> option, {
+      required SegmentedForm form,
+      required double minWidth,
+    }) {
+      final column = form == SegmentedForm.column;
+      return _Segment(
+        label: option.label,
+        icon: option.icon,
+        iconsOnly: iconsOnly,
+        style: labelStyle,
+        selected: option.value == selected,
+        dimmed: option.disabled,
+        plate: plate,
+        enabled: enabled && !option.disabled,
+        height:
+            tabs
+                ? rowHeight
+                : grown(column ? tokens.metrics.control : rowHeight),
+        minWidth: minWidth,
+        column: column,
+        onTap: () => onSelected(option.value),
+      );
+    }
+
+    final Widget track;
+    if (tabs) {
+      track = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final option in options)
+            segment(option, form: SegmentedForm.row, minWidth: 0),
+        ],
+      );
+    } else {
+      track = SegmentedTrack(
+        naturalWidths: naturalWidths(context),
+        fill: fill,
+        minCellWidth: itemWidth * scale,
+        line: tokens.colors.surface3,
+        cell:
+            (index, form, minWidth) =>
+                segment(options[index], form: form, minWidth: minWidth),
+      );
+    }
 
     return Opacity(
       opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
@@ -183,33 +241,12 @@ class GlitchSegmented<T> extends StatelessWidget {
                     color: tokens.colors.surface2,
                   )
                   : surfaceRing(tokens.colors.surface3, radius, scale),
-          // A row that does not fit its column gives its labels an ellipsis
-          // rather than overflowing; one that fits keeps every label whole.
-          // Tabs are never squeezed, since the strip drops to icons before
-          // they would be.
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final fits =
-                  tabs ||
-                  options.fold(
-                        0.0,
-                        (total, option) =>
-                            total + _naturalWidth(context, option, labelStyle),
-                      ) <=
-                      constraints.maxWidth;
-              return Row(
-                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-                children: [
-                  for (final option in options)
-                    if (fill)
-                      Expanded(child: segment(option))
-                    else if (fits)
-                      segment(option)
-                    else
-                      Flexible(child: segment(option)),
-                ],
-              );
-            },
+          // One group of exclusive choices to a screen reader, whatever the
+          // rows it is drawn in.
+          child: Semantics(
+            container: true,
+            explicitChildNodes: true,
+            child: track,
           ),
         ),
       ),
@@ -229,6 +266,7 @@ class _Segment extends StatelessWidget {
     required this.enabled,
     required this.height,
     required this.minWidth,
+    required this.column,
     required this.onTap,
   });
 
@@ -243,6 +281,10 @@ class _Segment extends StatelessWidget {
   final bool enabled;
   final double height;
   final double minWidth;
+
+  /// The choice is a row of a column: its label at the left, wrapping, and a
+  /// check at the right while chosen.
+  final bool column;
   final VoidCallback onTap;
 
   static const iconSize = 16.0;
@@ -292,40 +334,50 @@ class _Segment extends StatelessWidget {
           onTap: enabled ? onTap : null,
           decoration: (fill, _) => BoxDecoration(color: fill),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: minWidth),
-            child: SizedBox(
-              height: height,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal:
-                      iconsOnly
-                          ? (height - iconSize * tokens.metrics.scale) / 2
-                          : tokens.metrics.spacingSm,
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: tokens.metrics.spacingXs,
-                    children: [
-                      if (icon case final glyph?)
-                        GlyphSlot(
-                          icon: glyph,
-                          size: iconSize,
-                          color: textColor,
+            constraints: BoxConstraints(minWidth: minWidth, minHeight: height),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal:
+                    iconsOnly
+                        ? (height - iconSize * tokens.metrics.scale) / 2
+                        : tokens.metrics.spacingSm,
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Row(
+                  mainAxisSize: column ? MainAxisSize.max : MainAxisSize.min,
+                  spacing:
+                      column
+                          ? tokens.metrics.spacingSm
+                          : tokens.metrics.spacingXs,
+                  children: [
+                    if (icon case final glyph?)
+                      GlyphSlot(icon: glyph, size: iconSize, color: textColor),
+                    if (!iconsOnly && column)
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: style.copyWith(color: textColor),
                         ),
-                      if (!iconsOnly)
-                        Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: style.copyWith(color: textColor),
-                          ),
+                      )
+                    else if (!iconsOnly)
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: style.copyWith(color: textColor),
                         ),
-                    ],
-                  ),
+                      ),
+                    if (column && selected)
+                      GlyphSlot(
+                        icon: tokens.icons.check,
+                        size: iconSize,
+                        color: textColor,
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -373,7 +425,9 @@ class GlitchOutboundOption<T> {
 /// is its outbound's `accent-bg` with `fg` text; the selected one is filled
 /// with its accent and set in `bg`. [selected] is null for a rule shown
 /// without a choice. An outbound a rule cannot take is left out of [options].
-class GlitchOutboundSegmented<T> extends StatelessWidget {
+/// Labels that do not fit one row turn it into two even rows, then a column,
+/// as K14's switch does, with a gap of 1 where that one has a line.
+class GlitchOutboundSegmented<T> extends SegmentedSwitch {
   const GlitchOutboundSegmented({
     required this.options,
     required this.onSelected,
@@ -392,23 +446,53 @@ class GlitchOutboundSegmented<T> extends StatelessWidget {
   final double height;
 
   @override
+  bool get fills => false;
+
+  @override
+  List<double> naturalWidths(BuildContext context) {
+    final tokens = context.tokens;
+    return [
+      for (final option in options)
+        2 * tokens.metrics.spacingXs +
+            measureLineWidth(context, option.label, tokens.typography.label),
+    ];
+  }
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+
+    double grown(double designHeight) => textRowExtent(
+      context: context,
+      designHeight: designHeight,
+      style: tokens.typography.label,
+      lines: 1,
+    );
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final option in options)
-            _OutboundSegment(
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: SegmentedTrack(
+          naturalWidths: naturalWidths(context),
+          fill: false,
+          minCellWidth: 0,
+          line: null,
+          cell: (index, form, _) {
+            final option = options[index];
+            final column = form == SegmentedForm.column;
+            return _OutboundSegment(
               tone: option.tone,
               label: option.label,
               selected: option.value == selected,
-              height: height * tokens.metrics.scale,
+              height: grown(column ? tokens.metrics.control : height * scale),
+              column: column,
               onTap: () => onSelected(option.value),
-            ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -453,6 +537,7 @@ class _OutboundSegment extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.height,
+    required this.column,
     required this.onTap,
   });
 
@@ -460,6 +545,7 @@ class _OutboundSegment extends StatelessWidget {
   final String label;
   final bool selected;
   final double height;
+  final bool column;
   final VoidCallback onTap;
 
   @override
@@ -483,6 +569,7 @@ class _OutboundSegment extends StatelessWidget {
           label: label,
           selected: selected,
           height: height,
+          column: column,
         ),
       ),
     );
@@ -495,6 +582,7 @@ class _OutboundFace extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.height,
+    this.column = false,
   });
 
   final GlitchOutboundTone tone;
@@ -502,27 +590,44 @@ class _OutboundFace extends StatelessWidget {
   final bool selected;
   final double height;
 
+  /// A row of a column: the label wraps at the left and the chosen one ends in
+  /// a check.
+  final bool column;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    final textColor = selected ? colors.bg : colors.fg;
+    final style = tokens.typography.label.copyWith(color: textColor);
 
     return ColoredBox(
       color: selected ? tone.accent(colors) : tone.tint(colors),
-      child: SizedBox(
-        height: height,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingXs),
+          padding: EdgeInsets.symmetric(
+            horizontal:
+                column ? tokens.metrics.spacingSm : tokens.metrics.spacingXs,
+          ),
           child: Center(
             widthFactor: 1,
-            child: Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              style: tokens.typography.label.copyWith(
-                color: selected ? colors.bg : colors.fg,
-              ),
-            ),
+            heightFactor: 1,
+            child:
+                column
+                    ? Row(
+                      spacing: tokens.metrics.spacingSm,
+                      children: [
+                        Expanded(child: Text(label, style: style)),
+                        if (selected)
+                          GlyphSlot(
+                            icon: tokens.icons.check,
+                            size: _Segment.iconSize,
+                            color: textColor,
+                          ),
+                      ],
+                    )
+                    : Text(label, maxLines: 1, softWrap: false, style: style),
           ),
         ),
       ),
