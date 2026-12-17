@@ -13,6 +13,7 @@ import '../../core/utils/untrusted_input.dart'
         maximumDisplayedText,
         maximumDocumentLine,
         spellUnsafeCharacters;
+import '../repositories/proxy_settings.dart' show ProxyCredentials;
 import 'route_targets.dart';
 import 'session_records.dart';
 
@@ -330,6 +331,28 @@ RegExp? _nonPlainHostPatternOf(Set<String> hosts) {
   );
 }
 
+/// One pattern for each login and password as given, and for `login:password`
+/// in base64 with and without padding. A value is its own percent-encoding (it
+/// holds only what a URL leaves alone). The longest alternative goes first, so
+/// the padded form is cut whole.
+RegExp? _credentialPatternOf(Iterable<ProxyCredentials> credentials) {
+  final spellings = <String>{};
+  for (final ProxyCredentials(:login, :password) in credentials) {
+    spellings.addAll([login, password].where((value) => value.isNotEmpty));
+    if (login.isEmpty || password.isEmpty) continue;
+    final padded = base64.encode(utf8.encode('$login:$password'));
+    spellings.addAll([padded, padded.replaceAll('=', '')]);
+  }
+  if (spellings.isEmpty) return null;
+  final sorted =
+      spellings.toList()..sort((a, b) => b.length.compareTo(a.length));
+  // A mark matches first and is kept, so a value that spells one cuts nothing;
+  // a value goes only where no letter or digit touches it.
+  return RegExp(
+    '<[a-z]+>|(?<![A-Za-z0-9])(?:${sorted.map(RegExp.escape).join('|')})(?![A-Za-z0-9])',
+  );
+}
+
 /// Drops what follows a word in square brackets, nested brackets included:
 /// mihomo writes `GROUP[leaf]`, and a leaf is the name of a server.
 String _dropBracketedNames(String value) {
@@ -369,6 +392,7 @@ class RecordRedactor {
     storedNonPlainHosts: const {},
     proxyNames: const {},
     poolProxyNames: const {},
+    credentialPattern: null,
     maskEverything: true,
   );
 
@@ -377,6 +401,7 @@ class RecordRedactor {
     required Set<String> subscriptionHosts,
     required Set<String> proxyNames,
     required Set<String> poolProxyNames,
+    Iterable<ProxyCredentials> proxyCredentials = const [],
   }) {
     final plainHosts = <String>{};
     final nonPlainHosts = <String>{};
@@ -409,6 +434,7 @@ class RecordRedactor {
       storedNonPlainHosts: nonPlainHosts,
       proxyNames: cleanProxyNames,
       poolProxyNames: Set<String>.of(poolProxyNames),
+      credentialPattern: _credentialPatternOf(proxyCredentials),
     );
   }
 
@@ -418,18 +444,24 @@ class RecordRedactor {
     required Set<String> storedNonPlainHosts,
     required Set<String> proxyNames,
     required Set<String> poolProxyNames,
+    required RegExp? credentialPattern,
     bool maskEverything = false,
   }) : _storedHosts = storedHosts,
        _minHostLength = minHostLength,
        _storedNonPlainHosts = storedNonPlainHosts,
        _proxyNames = proxyNames,
        _poolProxyNames = poolProxyNames,
+       _credentialPattern = credentialPattern,
        _maskEverything = maskEverything;
 
   final Set<String> _storedHosts;
   final int _minHostLength;
   final Set<String> _storedNonPlainHosts;
   final bool _maskEverything;
+
+  /// Every spelling of the proxy logins and passwords a record may carry; null
+  /// when there are none.
+  final RegExp? _credentialPattern;
 
   /// Every name a stored link's proxy may carry (`mihomoProxyNames`): the
   /// remarks of the links, which name servers and never leave, cut from text.
@@ -454,6 +486,7 @@ class RecordRedactor {
     storedNonPlainHosts: _storedNonPlainHosts,
     proxyNames: _proxyNames,
     poolProxyNames: _poolProxyNames,
+    credentialPattern: _credentialPattern,
     maskEverything: _maskEverything,
   );
 
@@ -496,12 +529,14 @@ class RecordRedactor {
   RedactedText reportForm(String raw, {required Set<String> keepHosts}) {
     final keep = {for (final host in keepHosts) host.trim().toLowerCase()};
     return RedactedText._(
-      text(raw).value.replaceAllMapped(_hostName, (match) {
-        final host = match[0]!;
-        final extension = host.substring(host.lastIndexOf('.') + 1);
-        if (_fileExtensions.contains(extension.toLowerCase())) return host;
-        return keep.contains(host.toLowerCase()) ? host : _hostMark;
-      }),
+      _cutCredentials(
+        _redacted(raw, true).replaceAllMapped(_hostName, (match) {
+          final host = match[0]!;
+          final extension = host.substring(host.lastIndexOf('.') + 1);
+          if (_fileExtensions.contains(extension.toLowerCase())) return host;
+          return keep.contains(host.toLowerCase()) ? host : _hostMark;
+        }),
+      ),
     );
   }
 
@@ -520,15 +555,22 @@ class RecordRedactor {
       inbound: text(event.inbound, hideAppNames: hideAppNames).value,
       host: RedactedText._(_hideStoredHosts(event.host)),
       outbound: RedactedText._(_outboundTag(event)),
-      rule: RedactedText._(hideAppNames ? _hideApps(rule) : rule),
+      rule: RedactedText._(
+        _cutCredentials(hideAppNames ? _hideApps(rule) : rule),
+      ),
     );
   }
 
   /// Free text from the core: a log message, a refusal's reason. App and
   /// process names are masked unless [hideAppNames] is false.
-  RedactedText text(String raw, {bool hideAppNames = true}) {
+  RedactedText text(String raw, {bool hideAppNames = true}) =>
+      RedactedText._(_cutCredentials(_redacted(raw, hideAppNames)));
+
+  /// [text] before the credentials go: they are cut last, after every pattern
+  /// that needs the text as it came, and a report's host pass is one of them.
+  String _redacted(String raw, bool hideAppNames) {
     if (_maskEverything && raw.isNotEmpty) {
-      return const RedactedText._(_serverMark);
+      return _serverMark;
     }
     final proxyTrie = _proxyTrie;
     var out =
@@ -558,7 +600,19 @@ class RecordRedactor {
       return '$lead$_ipMark$trail';
     });
     out = out.replaceAll(_longToken, _secretMark);
-    return RedactedText._(out);
+    return out;
+  }
+
+  /// Last, so the patterns above see the text as it came; a mark already
+  /// written stays.
+  String _cutCredentials(String value) {
+    final pattern = _credentialPattern;
+    return pattern == null
+        ? value
+        : value.replaceAllMapped(
+          pattern,
+          (match) => match[0]!.startsWith('<') ? match[0]! : _secretMark,
+        );
   }
 
   /// Which apps a user runs is theirs: the process behind a connection and a

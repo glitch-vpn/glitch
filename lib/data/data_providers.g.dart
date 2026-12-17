@@ -91,29 +91,29 @@ final class VpnServiceProvider
 
 String _$vpnServiceHash() => r'be24e6a34b1886a15b50f818aad6296762327d1b';
 
-/// Tells [VpnService] every stored server and the hosts its subscriptions are
-/// fetched from, so what a refusal or a shared record hides does not depend on
-/// a connect having run in this process. A provider of its own and not part of
-/// [vpnService]: the repositories read the service, and the service cannot read
-/// them back.
+/// Tells [VpnService] every stored server, the proxy modes' login and
+/// password, and the hosts its subscriptions are fetched from, so what a refusal
+/// or a shared record hides does not depend on a connect having run in this
+/// process. A provider of its own and not part of [vpnService]: the
+/// repositories read the service, and the service cannot read them back.
 
 @ProviderFor(vpnStoredRecords)
 final vpnStoredRecordsProvider = VpnStoredRecordsProvider._();
 
-/// Tells [VpnService] every stored server and the hosts its subscriptions are
-/// fetched from, so what a refusal or a shared record hides does not depend on
-/// a connect having run in this process. A provider of its own and not part of
-/// [vpnService]: the repositories read the service, and the service cannot read
-/// them back.
+/// Tells [VpnService] every stored server, the proxy modes' login and
+/// password, and the hosts its subscriptions are fetched from, so what a refusal
+/// or a shared record hides does not depend on a connect having run in this
+/// process. A provider of its own and not part of [vpnService]: the
+/// repositories read the service, and the service cannot read them back.
 
 final class VpnStoredRecordsProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
-  /// Tells [VpnService] every stored server and the hosts its subscriptions are
-  /// fetched from, so what a refusal or a shared record hides does not depend on
-  /// a connect having run in this process. A provider of its own and not part of
-  /// [vpnService]: the repositories read the service, and the service cannot read
-  /// them back.
+  /// Tells [VpnService] every stored server, the proxy modes' login and
+  /// password, and the hosts its subscriptions are fetched from, so what a refusal
+  /// or a shared record hides does not depend on a connect having run in this
+  /// process. A provider of its own and not part of [vpnService]: the
+  /// repositories read the service, and the service cannot read them back.
   VpnStoredRecordsProvider._()
     : super(
         from: null,
@@ -147,7 +147,7 @@ final class VpnStoredRecordsProvider
   }
 }
 
-String _$vpnStoredRecordsHash() => r'bb2892c2120dd852f98f5b749971b582cf586d51';
+String _$vpnStoredRecordsHash() => r'9e8848f746b9890295e8bbfb4f31d2e6aac7dec1';
 
 @ProviderFor(_subscriptionHosts)
 final _subscriptionHostsProvider = _SubscriptionHostsProvider._();

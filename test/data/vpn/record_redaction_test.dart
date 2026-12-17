@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart'
+    show ProxyCredentials;
 import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
@@ -796,5 +798,154 @@ void main() {
         );
       },
     );
+  });
+
+  group('the proxy modes\' login and password', () {
+    const login = 'k7m2q9x4tn3a';
+    const password = 'hq8w2e5rt7y3u4pz';
+
+    RecordRedactor redactorFor(Iterable<ProxyCredentials> credentials) =>
+        RecordRedactor(
+          serverHosts: {},
+          subscriptionHosts: {},
+          proxyNames: {},
+          poolProxyNames: {},
+          proxyCredentials: credentials,
+        );
+
+    final redactor = redactorFor([
+      ProxyCredentials(login: login, password: password),
+    ]);
+
+    String cut(String raw) => redactor.log(_line(raw)).message.value;
+
+    test('are cut as given', () {
+      expect(cut('auth $login failed with $password'), isNot(contains(login)));
+      expect(
+        cut('auth $login failed with $password'),
+        isNot(contains(password)),
+      );
+      expect(cut('socks: user $login'), 'socks: user <redacted>');
+    });
+
+    test('are cut as login:password in base64, with and without padding', () {
+      for (final pair in [
+        ProxyCredentials(login: login, password: password),
+        ProxyCredentials(login: 'ab1', password: 'cd'),
+        ProxyCredentials(login: 'ab12', password: 'c'),
+      ]) {
+        final padded = base64.encode(
+          utf8.encode('${pair.login}:${pair.password}'),
+        );
+        final unpadded = padded.replaceAll('=', '');
+        final named = redactorFor([pair]);
+
+        expect(
+          named.text('Authorization: Basic $padded').value,
+          isNot(contains(unpadded)),
+          reason: padded,
+        );
+        expect(
+          named.text('credentials=$unpadded;').value,
+          isNot(contains(unpadded)),
+          reason: unpadded,
+        );
+      }
+    });
+
+    test('are cut from a report and a rule', () {
+      expect(
+        redactor.reportLog(_line('user $login'), keepHosts: {}).message.value,
+        isNot(contains(login)),
+      );
+      final connection = redactor.connection(
+        _connection(rule: 'Domain($password)'),
+      );
+      expect(connection.rule.value, isNot(contains(password)));
+    });
+
+    test('are cut when the pairs of two sessions are both given', () {
+      final both = redactorFor([
+        ProxyCredentials(login: login, password: password),
+        ProxyCredentials(login: 'z9y8x7w6v5u4', password: 'older0password99'),
+      ]);
+
+      final out = both.text('$login z9y8x7w6v5u4 older0password99').value;
+      expect(out, '<redacted> <redacted> <redacted>');
+    });
+
+    test('a login that spells a scheme leaves the address\'s path cut', () {
+      final scheme = redactorFor([
+        ProxyCredentials(login: 'https', password: 'pw1x2y3z'),
+      ]);
+
+      expect(
+        scheme.text('GET https://sub.example.org/feed/token').value,
+        'GET <redacted>://sub.example.org',
+      );
+    });
+
+    test('a login that is a word cuts it only where it stands alone', () {
+      final word = redactorFor([
+        ProxyCredentials(login: 'on', password: 'pw1x2y3z'),
+      ]);
+
+      expect(
+        word.text('Connection on port').value,
+        'Connection <redacted> port',
+      );
+    });
+
+    test('a login that spells a mark cuts no mark', () {
+      final marks = redactorFor([
+        ProxyCredentials(login: 'ip', password: 'secret'),
+      ]);
+
+      expect(
+        marks.text('peer 203.0.113.9 key=abc').value,
+        'peer <ip> key=<redacted>',
+      );
+    });
+
+    test('login:password@ loses both', () {
+      expect(
+        cut('dial $login:$password@host'),
+        'dial <redacted>:<redacted>@host',
+      );
+    });
+
+    test('a rule keeps the destination host whole', () {
+      final plain = redactorFor([
+        ProxyCredentials(login: 'example', password: 'pw1x2y3z'),
+      ]);
+
+      final connection = plain.connection(
+        _connection(host: 'example.com', rule: 'Domain(example)'),
+      );
+      expect(connection.host.value, 'example.com');
+      expect(connection.rule.value, 'Domain(<redacted>)');
+    });
+
+    test('a report cuts the login only after the host pass', () {
+      final bank = redactorFor([
+        const ProxyCredentials(login: 'com', password: 'pw1x2y3z'),
+      ]);
+
+      expect(
+        bank
+            .reportLog(_line('dial private-bank.com done'), keepHosts: {})
+            .message
+            .value,
+        'dial <host> done',
+      );
+    });
+
+    test('leave a record alone when none is given', () {
+      expect(_redactor.text('plain $login').value, 'plain $login');
+    });
+
+    test('are cut while the store is pending, as everything is', () {
+      expect(RecordRedactor.pendingStore.text(login).value, '<server>');
+    });
   });
 }
