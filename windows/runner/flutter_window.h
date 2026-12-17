@@ -7,7 +7,9 @@
 #include <flutter/encodable_value.h>
 #include <flutter/method_channel.h>
 
+#include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 
 #include "win32_window.h"
@@ -58,6 +60,20 @@ class FlutterWindow : public Win32Window {
   // lib/data/vpn/windows_service_presence.dart.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       service_channel_;
+
+  // What the workers that start the service left for the window's thread, by
+  // the id of the `ensureRunning` call that asked.
+  struct ServiceStartOutcomes {
+    std::mutex mutex;
+    std::map<uint64_t, bool> done;
+  };
+  std::shared_ptr<ServiceStartOutcomes> service_start_outcomes_ =
+      std::make_shared<ServiceStartOutcomes>();
+  // The `ensureRunning` calls not answered yet. Only the window's thread touches it.
+  std::map<uint64_t,
+           std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>>
+      pending_service_starts_;
+  uint64_t next_service_start_id_ = 0;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

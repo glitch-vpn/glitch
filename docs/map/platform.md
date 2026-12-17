@@ -252,7 +252,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **`ensureAdmin()` returning false is not an error**: UAC launched an elevated process and this one
   is about to exit. Code that carries on unelevated is the bug. A declined prompt is
   `ELEVATION_REQUIRED` from `connect()`, and the status reason starts with `admin rights are
-  required` (`docs/map/vpn.md`, *The plugin is the only way in*).
+  required` (`docs/map/vpn.md`, *The plugin is the only way in*). An installed copy never asks: it starts its
+  service itself.
+- The runner answers `presence` and `ensureRunning` on `io.github.glitchvpn/vpn_service`
+  (`lib/data/vpn/windows_service_presence.dart`). `ensureRunning` starts a stopped service and waits on a worker
+  thread until it reads `SERVICE_RUNNING`, which it reports once its pipes are open; the answer is posted back to the
+  window's thread (`kGlitchVpnServiceStartedMessage`). `presence` calls a pending start running too. An installed copy
+  connects through it, so `ensureAdmin()` is not reached there; the prompt stays for a debug build and a portable copy.
 - The installer installs the `GlitchVpnCore` service, which runs as LocalSystem and admits only
   LocalSystem, the Administrators and the user at the console to pipes it publishes under fresh names
   in `HKLM\SOFTWARE\glitch_vpn_core`. A plugin and a service from either side of plugin v0.2.20 refuse
