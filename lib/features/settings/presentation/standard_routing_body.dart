@@ -23,10 +23,12 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/rule_repository.dart';
+import '../../../data/vpn/routing_rules_service.dart' show RuleSupportState;
 import '../../../core/l10n/country_names.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
 import '../application/geo_settings_controller.dart';
+import '../application/rule_support.dart';
 import '../application/standard_routing.dart';
 import 'add_rule_wizard.dart';
 import 'routing_changes.dart';
@@ -319,11 +321,13 @@ class _EntryRow extends ConsumerWidget {
     };
     final overridden =
         projection.overrides[StandardProjection.overrideKeyOf(entry)];
+    final leftOut = _appRuleLeftOut(ref, t, entry);
 
     final Widget? status = switch (entry) {
       StandardEntry(geoFileMissing: true) => _StatusText(
         t.settings.routing.entryLeftOut.geoMissing,
       ),
+      _ when leftOut != null => _StatusText(leftOut),
       StandardEntry(awaitingGeoFile: true) when download != null =>
         _DownloadStatus(download: download),
       StandardEntry(ipOnly: true, kind: StandardEntryKind.country) =>
@@ -357,6 +361,18 @@ class _EntryRow extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The note Advanced shows for an app rule a proxy session leaves out.
+String? _appRuleLeftOut(WidgetRef ref, Translations t, StandardEntry entry) {
+  if (entry.kind != StandardEntryKind.app) return null;
+  final states = ref.watch(ruleSupportProvider).states;
+  for (final id in entry.ruleIds) {
+    if (states[id] == RuleSupportState.requiresTunnel) {
+      return t.settings.routing.entryLeftOut.android;
+    }
+  }
+  return null;
 }
 
 class _StatusText extends StatelessWidget {

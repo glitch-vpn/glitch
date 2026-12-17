@@ -9,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/sources/rule_values.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RuleSupportState;
+import 'package:glitch/features/settings/application/rule_support.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/standard_routing_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -217,6 +220,44 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
+
+  testWidgets('an app rule a proxy leaves out says so', (tester) async {
+    final projection = StandardProjection.read(
+      mode: CatchAll.proxyAll,
+      appKind: RuleKind.app,
+      groups: [
+        ruleGroupWithRules(
+          rules: [
+            routingRule(7, RuleKind.app, 'com.example.app', RuleOutcome.direct),
+          ],
+        ),
+      ],
+    );
+    await pumpScreen(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: StandardRoutingBody(onOpenMode: () {}),
+        ),
+      ),
+      overrides: [
+        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+        standardRoutingProvider.overrideWith((ref) => Stream.value(projection)),
+        ruleSupportProvider.overrideWith(
+          (ref) => const RuleSupportReport(
+            states: {7: RuleSupportState.requiresTunnel},
+            engines: {},
+          ),
+        ),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+
+    expect(find.text(labels.entryLeftOut.android), findsOneWidget);
+    expect(find.text('com.example.app'), findsOneWidget);
+  });
 }
 
 String? _scannedOverride(StandardProjection standard, StandardEntry entry) {
