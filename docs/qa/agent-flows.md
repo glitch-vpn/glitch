@@ -11,15 +11,21 @@ or not run. CI has run the whole suite on the pull request (the `task` skill), s
 product rather than repeating the suite. Every step here an agent can take alone; what needs a person
 is in `user-checklists.md`.
 
-No flow here has been walked yet. A step that turns out wrong on the first walk is corrected here in
-the same change as the report.
+AF-06 to AF-10 were walked on a phone when they were written. A step of any flow that a walk shows wrong is
+corrected here in the same change as the report.
 
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
 | AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
-| AF-02 | The Android app on the phone or the emulator | install, consent, connect, split-tunnel, disconnect, reattach, self-update-reconnect | app-ui, platform, vpn | 20 min |
+| AF-02 | The Android app on the phone or the emulator | install, consent, connect, dead-server, split-tunnel, disconnect, reattach, self-update-reconnect | app-ui, platform, vpn | 20 min |
 | AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
+| AF-05 | The Windows kill switch holds, on a VM | on, crash, service-stop, service-start, network, app-killed, resume, off | platform, vpn | 40 min |
+| AF-06 | Adding and removing configurations | link, several, config-text, subscription, refused, outside, details, remove | app-ui, data | 15 min |
+| AF-07 | Choosing a server | server, auto, search, favourites, ping, share, edit, delete | app-ui, data, vpn | 12 min |
+| AF-08 | Settings | look, rule, rule-undo, groups, dns, engine, addresses, about | app-ui, vpn, data | 20 min |
+| AF-09 | Connection info, Logs and the Inspector | counters, logs, logs-share, recording, recording-share, time-limit, in-use | app-ui, vpn | 15 min |
+| AF-10 | Diagnostics and the link to another device | check-addresses, run, report, discard, receive, send, link | app-ui, vpn, data | 15 min |
 
 Times are for the whole flow on a machine whose builds are warm; a cold build adds what the flow says.
 
@@ -462,3 +468,453 @@ resume needs a PC.
 
 **Passed when** nothing but the server is reached until Disconnect; HTTPS passes with the direct tag within a second
 or so after it; the filters' file does not name Glitch.
+
+## AF-06 Adding and removing configurations
+
+- **Domains:** app-ui, data
+- **Needs:** the phone on `adb`, or an emulator; `android-device`, `marionette`; the fake provider (`fake-provider.md`).
+- **Time:** 15 min, the build not counted.
+
+**Setup**
+
+1. Install and start the app as AF-02's Setup does. On a fresh install press Skip, then Next, choose Advanced and press
+   Done.
+2. In Settings › Language choose English: the steps name controls by their English text.
+3. Start the fake provider and forward its port: `adb -s <serial> reverse tcp:18580 tcp:18580`.
+4. Make up three links to `192.0.2.31`, `.32` and `.33`:
+   `vless://00000000-0000-4000-8000-000000000001@192.0.2.31:443?type=tcp&security=tls&sni=walk1.example#Walk%201`,
+   with the number changed in each.
+
+Typing, toasts and the keyboard have their traps: `marionette`, *Traps on the phone*, and *PowerShell 5.1* for a value
+holding `&` or a newline. The system's Back closes a whole sheet, not one step of it; on Home it leaves the app. Undo in a
+toast is pressed in the same command as the delete before it.
+
+**Ready when** Home is drawn and `http://127.0.0.1:18580/` answers on this machine.
+
+**Afterwards:** delete what the sections added, stop the provider, `adb -s <serial> reverse --remove tcp:18580`.
+
+### AF-06/link — One pasted link
+
+1. Press Add configuration in the top bar; put the first link into «Paste config or subscription link».
+2. Press Add.
+
+**Passed when** the sheet closes, a toast reads «1 added», and Home has a server row in place of «No servers».
+
+### AF-06/several — Several links, one of them broken
+
+Needs `AF-06/link` first.
+
+1. Press Add configuration; paste four lines: the first link again, the other two, and `vless://walk-four#Broken`.
+2. Press Add, then open the server row on Home.
+
+**Passed when** the toast reads «2 added», «1 already in the group», «1 could not be read», and My own servers counts
+3 servers.
+
+### AF-06/config-text — A config file's text, and a text that is no config
+
+The phone has no import from a file; the file's text is pasted.
+
+1. Press Add configuration; paste a WireGuard config made up of `[Interface]` (a random 32-byte key in base64,
+   `Address = 10.7.0.2/32`) and `[Peer]` (another key, `Endpoint = 192.0.2.10:51820`, `AllowedIPs = 0.0.0.0/0`). Press
+   Add.
+2. Press Add configuration; type `garbage text`; press Add.
+
+**Passed when** the first adds a server (toast «1 added»), and the second leaves the sheet open with the text in the
+field and «unsupported format» under it.
+
+### AF-06/subscription — A subscription
+
+Scenario `provider-a`.
+
+1. Press Add configuration; type `http://127.0.0.1:18580/sub/provider-a`; read the line under the field; press Add.
+2. Read «Subscription added»; press Done; open the server row on Home.
+
+**Passed when** the field warned «insecure http link»; the sheet names Northwind Fake with Servers 3, Traffic limit
+100 GB and an expiry date, its address hidden past the host; and Northwind Fake is in «Choose a provider».
+
+### AF-06/refused — A subscription the provider refuses
+
+Scenario `403`.
+
+1. Press Add configuration; type `http://127.0.0.1:18580/sub/403`; press Add.
+2. Read the sheet; press Delete.
+
+**Passed when** the sheet says «Couldn't fetch the subscription» and «Rejected by the provider (403)», offers Delete and
+Keep, and after Delete «Choose a provider» has no new row.
+
+### AF-06/outside — A link from outside the app
+
+Scenario `provider-b`.
+
+1. `adb -s <serial> shell am start -a android.intent.action.VIEW -d 'glitch://add/http://127.0.0.1:18580/sub/provider-b' <package>`.
+2. Read Add configuration and the provider's log; then press Add, and Done.
+
+**Passed when** the sheet shows the address hidden past the host with its http warning; the log has no request for
+`provider-b` before Add and one after it; and Southstar Fake is added.
+
+### AF-06/details — A subscription's details and its refresh
+
+Needs `AF-06/subscription` first. Scenario `provider-a`, changed while it runs.
+
+1. `curl -X POST http://127.0.0.1:18580/control -d '{"scenario":"provider-a","title":"Northwind Renamed","announce":"Walk notice"}'`.
+2. Open the server row on Home; press More options beside Northwind Fake, then Details.
+3. Press Show address, then Update.
+4. Choose 4 h under Interval; close the sheet and open Details again.
+5. Put the provider back: `-d '{"reset":true}'`.
+
+**Passed when** the address shows whole only after Show address; Update brings a toast with the new name and «Walk
+notice», and moves Updated to now; and 4 h is still chosen.
+
+### AF-06/remove — Removing a provider
+
+Needs `AF-06/outside` first.
+
+1. Open the server row on Home; press More options beside Southstar Fake, then Delete.
+2. Press Cancel; then do it again and press Delete.
+
+**Passed when** the dialog «Delete provider?» names Southstar Fake and says its servers and routing group go too; Cancel
+leaves the row; Delete takes it away and leaves the other providers as they were.
+
+## AF-07 Choosing a server
+
+- **Domains:** app-ui, data, vpn
+- **Needs:** what AF-06 needs; `AF-07/ping` a subscription with servers that answer, added for testing.
+- **Time:** 12 min, the build not counted.
+
+**Setup**
+
+1. AF-06's Setup, then its `link`, `several` and `subscription` sections.
+
+Home's style is Button (Settings › Home style). The providers stand in the order of their pings, so list them before
+pressing a More options.
+
+**Ready when** «Choose a provider», opened from Home's server row, lists My own servers and Northwind Fake.
+
+**Afterwards:** AF-06's.
+
+### AF-07/server — Choose a server
+
+1. Open Home's server row, then Northwind Fake; press Northwind NL-2.
+
+**Passed when** the sheet closes and the row on Home reads Northwind NL-2 over Northwind Fake.
+
+### AF-07/auto — Auto, of one provider and of all
+
+1. Open the server row, then Northwind Fake; press Auto. Read Home.
+2. Open the row again and press Auto in «Choose a provider». Read Home.
+
+**Passed when** Home reads Auto over Northwind Fake after the first, and Auto with no provider after the second.
+
+### AF-07/search — Search
+
+1. Open the server row; type `walk` into «Search by name, protocol or country».
+2. Replace it with `zzz`; then clear it.
+3. Open Northwind Fake and do the same with `nl` and `zzz` in its own search.
+
+**Passed when** `walk` lists the own servers alone and `nl` Northwind NL-2 alone; `zzz` reads «No servers found» in both
+places; and an empty field brings the list back.
+
+### AF-07/favourites — Favourites
+
+1. Open Northwind Fake; press Add to favourites on Northwind NL-2. Press Back, then Favourites.
+2. Press Remove from favourites; press Back.
+
+**Passed when** Favourites counts 1 server and lists Northwind NL-2 under its provider's name, and reads «No favourites»
+after the second step.
+
+### AF-07/ping — Ping all, and Stop
+
+Needs a subscription with servers that answer.
+
+1. Open the server row; press Ping all, and at once Stop ping in its place.
+2. Press Ping all again and wait until the button reads Ping all.
+
+**Passed when** the button counts «Stop ping, 0 of …» while the run goes and Stop ends it at once; after the second run
+the provider that answers has a ping in ms, and the made-up ones read n/a.
+
+### AF-07/share — Share an own server
+
+1. Open My own servers; hold Walk 1 until its menu opens; press Share.
+
+**Passed when** the sheet shows a QR code and the link as it was pasted, with Copy and Share.
+
+### AF-07/edit — Rename an own server and edit its config
+
+1. Open My own servers; hold Walk 1; press Rename; type `Walk Renamed`; press Save (the tick).
+2. Hold it again; press Edit config. Replace the text with `nothing`; press Save.
+3. Replace it with the server's link, its port changed to 8443; press Save.
+4. Open Edit config on it again.
+
+**Passed when** Rename opens the field with the keyboard up and the row reads Walk Renamed; the first Save of the config
+keeps the sheet open with «unsupported format» and the second closes it; and the config opened again has port 8443, the
+new name kept.
+
+### AF-07/delete — Delete an own server, and Undo
+
+1. Open My own servers; hold a server; press Delete, then Cancel.
+2. Do it again with Delete; press Undo in the toast.
+
+**Passed when** «Delete server?» names the server and Cancel keeps it; Delete takes the row away with «Server deleted»;
+and Undo brings it back in its place.
+
+## AF-08 Settings
+
+- **Domains:** app-ui, vpn, data
+- **Needs:** what AF-06 needs; `AF-08/rule` and `AF-08/engine` a subscription with servers that answer, in two
+  countries, added for testing.
+- **Time:** 20 min, the build not counted.
+
+**Setup**
+
+1. AF-06's Setup and its `subscription` section; Settings › Advanced settings on.
+
+The Settings list is scrolled with `adb shell input swipe`, and a field that checks its value does so once the sheet's
+title is tapped (`marionette`, *Traps on the phone*).
+
+**Ready when** Settings lists General, Interface, Connection, Routing and About.
+
+**Afterwards:** put Language, App theme, Engine, Download updates and Ping address back; delete the groups and rules the
+sections made; disconnect; then AF-06's.
+
+### AF-08/look — Theme and language
+
+1. Press App theme; choose Light Neutral. Press Language; choose Deutsch; then English again.
+2. Stop the app (`adb shell am force-stop <package>`) and start it; screenshot Settings.
+
+**Passed when** each choice repaints the whole screen at once, and both are kept after the restart.
+
+### AF-08/rule — Rules: add, refuse, through a server, edit
+
+Needs a connection: add the subscription for testing, choose its Auto and connect (`AF-02/consent`).
+
+1. Press Routing, then New group; name it `Walk group`; press Create; press the group's row.
+2. Press Add rule: type domain, value `bad,domain`; read the line under it; change the value to `example.com`, press
+   Block and Add.
+3. Press Add rule: value `example.org`, Server, «Choose a server», one in another country than the connection's; press
+   Add.
+4. Press the second rule; change its value to `api.ipify.org`; press Save, then Reconnect in the toast.
+5. `adb shell curl -s -m 8 https://example.com`, `… https://api.ipify.org` and `… https://ifconfig.me/ip`.
+
+**Passed when** the bad value reads «Must not contain characters: ,»; both rules are in the table, the second with its
+server's name; each change says «Applies on next connection»; and after the reconnect `example.com` gets no answer,
+`api.ipify.org` names the other server's address and `ifconfig.me` the one Info shows.
+
+### AF-08/rule-undo — Remove a rule, and Undo
+
+Needs `AF-08/rule` first.
+
+1. Press the Block rule, then Delete; press Undo in the toast.
+2. Do the same with the rule through a server.
+
+**Passed when** each is gone with «Rule removed», and Undo brings each back with its value, its action and its server.
+
+### AF-08/groups — The order of groups, and deleting one
+
+Needs `AF-08/rule` first.
+
+1. Drag Walk group up one place by its handle: hold it 0.8 s before moving, with `input motionevent` DOWN, MOVE and UP
+   (`input swipe` scrolls the page instead).
+2. Press «See what applies to a server»; read Groups and Block; close it.
+3. Press Walk group, its More options, then Delete, and Delete in the dialog.
+
+**Passed when** the numbers change with the order; What applies lists the groups in it and `example.com` from Walk group;
+the dialog says its rules go with it; and the group is gone with the others kept.
+
+### AF-08/dns — DNS of a group
+
+1. Routing › New group, name `Walk DNS`, Create; press its row, then DNS.
+2. Type `not-a-server!` into DNS through VPN; tap the sheet's title. Replace it with `9.9.9.9`; tap the title; close it.
+3. Press «See what applies to a server». Delete the group.
+
+**Passed when** the first value reads «Not a DNS server address», the second is kept, and What applies shows 9.9.9.9
+«From Walk DNS» through the VPN.
+
+### AF-08/engine — The engine
+
+Needs a connection: add the subscription for testing, choose its Auto and connect (`AF-02/consent`).
+
+1. Press Engine; choose Mihomo. Disconnect and connect on Home.
+2. Info › Logs, Debug; `adb shell curl -s https://example.com`; Pause; press a line that starts with `[TCP]`. Then
+   Resume and Off.
+3. Put Engine back to Auto.
+
+**Passed when** Settings shows Mihomo at once, the connection comes up, and the line's Component reads mihomo.
+
+### AF-08/addresses — Download updates and Ping address
+
+Scenario `provider-a`.
+
+1. Press Download updates, Through my proxy; type `not a proxy`; tap the description. Replace it with
+   `http://127.0.0.1:9`; tap the description; close the sheet.
+2. On Home open Northwind Fake; press Update. Read the toast and the provider's log.
+3. Put Download updates back to Direct and press Update again.
+4. Press Ping address, Custom; type `ftp://example.com`; press Save. Replace it with
+   `https://www.gstatic.com/generate_204`; press Save. Put Default back.
+
+**Passed when** the bad proxy reads «Not a proxy address»; through the dead one the toast says «1 subscription couldn't be
+updated» and the log has no request; Direct updates; and the bad ping address reads «Only http and https addresses are
+supported» while the good one shows in the row.
+
+### AF-08/about — Versions, the update check and the licences
+
+1. Read the versions under About; press Check now.
+2. Press Open-source licences, then Xray-Core; press Back; scroll the list to its end.
+
+**Passed when** the list reaches its end; Glitch, Core, Xray-Core and Mihomo each show a version; Check now
+answers under App updates — «Up to date», a version, or «Couldn't reach GitHub»; and the licence opens with
+its text.
+
+## AF-09 Connection info, Logs and the Inspector
+
+- **Domains:** app-ui, vpn
+- **Needs:** what AF-06 needs; a subscription with servers that answer, added for testing.
+- **Time:** 15 min, the build not counted.
+
+**Setup**
+
+1. AF-06's Setup; add the subscription for testing. Settings › Engine on Auto, and no rules of your own.
+2. Choose the subscription's own Auto and connect (`AF-02/consent`): every section goes through its servers. The app then
+   asks about notifications: press Not now.
+
+Traffic is made from the shell user, which is inside the tunnel: `adb shell curl -s -o /dev/null <url>`.
+The sections are read on Xray-Core, which Auto picks for VLESS servers (a route's Engine row names it). Mihomo's
+connections are polled, so one shorter than 0.7 s leaves no route.
+
+**Ready when** Home reads Connected.
+
+**Afterwards:** Logs back to Off; stop a recording that runs; disconnect; then AF-06's.
+
+### AF-09/counters — The card and its counters
+
+1. Open Info. Fetch `https://speed.cloudflare.com/__down?bytes=10000000` and read the card again.
+2. `adb shell curl -s https://api.ipify.org`.
+3. Disconnect on Home, read Info, connect again.
+
+**Passed when** Downloaded grows by about 10 MB and Duration runs; IPv4 is the address ipify answers; and disconnected,
+the card reads Disconnected with a dash for each figure.
+
+### AF-09/logs — Logs: the level, search, a line, clear
+
+1. Info › Logs: press Clear, then Debug; fetch `https://example.com`; press Pause.
+2. Type `example` into Search logs; press a line; press Copy JSON; close it.
+3. Clear the search; press Resume, Off and Clear.
+
+**Passed when** lines come at Debug with IP addresses masked (`1.1.*.*`); the search leaves the lines naming example.com;
+the line opens with Level, Component and Message; and after Off and Clear the list is empty and stays so.
+
+### AF-09/logs-share — Sharing the logs
+
+1. Logs: Clear, Debug; fetch `https://example.com`; Pause; search `example`; press Share in the top bar.
+2. Read the preview; press Share in the sheet; cancel the system's sheet. Then Resume, Off and Clear.
+
+**Passed when** the preview holds the lines the search left and no IP address, and the system's sheet opens with a
+`.txt` file.
+
+### AF-09/recording — A recording, its filter and its search
+
+1. Info › Routing Inspector: read it, then press Start recording.
+2. Fetch `https://example.com` and `https://example.org`.
+3. Press direct, proxy and All; type `example.org` into Search hosts.
+4. Press the route left; read it; close it. Press Stop.
+
+**Passed when** the screen says «Nothing recorded» before; the clock counts down from five minutes; both hosts are listed;
+each filter keeps its own outcome alone, «No routes» where there is none; and the route opens with Port, Network,
+Outbound, Engine and Time.
+
+### AF-09/recording-share — Sharing a recording
+
+Needs `AF-09/recording` first.
+
+1. Press Share in the top bar; turn Hide app names on; press Share in the sheet; cancel the system's sheet.
+
+**Passed when** the preview holds the routes the search left, and the system's sheet opens with `glitch-routes-….txt`.
+
+### AF-09/time-limit — A recording ends by itself
+
+1. Start a recording and note the time. Press Back: the Routing Inspector row shows the time left.
+2. Walk another section, or wait, until five minutes have passed. Open the Inspector.
+3. Press Start recording, then Stop, then Clear.
+
+**Passed when** the Inspector offers Start recording and counts its routes, none later than five minutes after the start;
+Stop ends a recording at once; and Clear empties the list.
+
+### AF-09/in-use — A provider in use is not deleted
+
+1. On Home open the server row; More options beside the connected provider; Delete, and Delete in the dialog.
+
+**Passed when** a toast says «You're connected through a server in "…". Disconnect to delete the group», the provider is
+still listed and Home still reads Connected.
+
+## AF-10 Diagnostics and the link to another device
+
+- **Domains:** app-ui, vpn, data
+- **Needs:** what AF-06 needs; a subscription with servers that answer, added for testing.
+- **Time:** 15 min, the build not counted.
+
+One phone shows the form, the refusal and a link's hand-over; data passing to a TV or another device needs the second
+device and is not walked here.
+
+**Setup**
+
+1. AF-06's Setup and its `subscription` section; add the subscription for testing.
+
+**Ready when** Settings › About has Support with Collect diagnostics enabled.
+
+**Afterwards:** delete the check address added and the reports saved to Downloads; then AF-06's.
+
+### AF-10/check-addresses — The check addresses
+
+1. Collect diagnostics; press Check addresses to unfold it; press Edit.
+2. Press Delete beside an address, and Undo in the toast.
+3. Scroll down; press Add address; scroll to the new field, type `ftp://bad` and tap the sheet's title. Replace it with
+   `https://example.com`; tap the title; press Done.
+
+**Passed when** Undo brings the address back in its place; the bad one reads «Only http and https addresses
+are supported»; and the good one is kept.
+
+### AF-10/run — A whole run
+
+1. Collect diagnostics; choose the subscription for testing; press Run. Wait for step 3: a few seconds for a server that
+   answers, over a minute for one that does not.
+
+**Passed when** the servers are checked one after another with Ping, Connect and Checks each, and step 3 says «… of …
+servers answering» over the same rows.
+
+### AF-10/report — Stop a run and save its report
+
+1. Run on the subscription for testing; after two servers press Stop.
+2. Press Save, and save in the system's window. Read the file: `adb exec-out cat /sdcard/Download/glitch-diagnostics-….json`.
+3. Press Share; cancel the system's sheet. Close the sheet.
+
+**Passed when** step 3 says «Stopped at 2 of …»; the file is JSON of format `glitch-diagnostics` with those servers by
+name, host and port and no share link, key or subscription address; the system's sheet opens on Share; and the saved
+report closes without a question.
+
+### AF-10/discard — Servers that do not answer, and an unsaved report
+
+1. Run on Northwind Fake; once the first server has an outcome (over a minute) press Stop.
+2. Close the sheet; press Cancel; close it again and press Discard.
+
+**Passed when** the result says «0 of 1 server answering» with «Timed out»; «Discard the report?» asks before it goes; and
+Cancel keeps it.
+
+### AF-10/receive — Receive from TV, with no TV there
+
+1. Settings › About › Receive from TV. Type `nonsense` into Address and `12` into Code; press Connect.
+2. Replace them with `192.168.253.253:45871`, an address nothing holds, and `8ZDRH3`; press Connect; wait ten seconds.
+
+**Passed when** Connect does nothing on the first, and the second ends in «TV not reached» and «Same network on both
+devices», with both values kept.
+
+### AF-10/send — Send to TV, with no TV there
+
+1. On Home open the server row; More options beside Northwind Fake; Send to TV.
+2. Type the address and the code of `AF-10/receive`; press Connect; wait ten seconds.
+
+**Passed when** the sheet names Northwind Fake and 3 servers, and ends in «TV not reached» with both values kept.
+
+### AF-10/link — A device's link from outside
+
+1. `adb -s <serial> shell am start -a android.intent.action.VIEW -d 'glitch://link/to-listener/192.168.253.253:45871/8ZDRH3' <package>`.
+
+**Passed when** Send to TV opens with the address and the code (`8ZD-RH3`) filled, and nothing connects before Connect.
