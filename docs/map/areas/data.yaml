@@ -217,6 +217,7 @@ areas:
       - lib/data/repositories/route_target.dart
       - lib/data/repositories/geo_repository.dart
       - lib/data/repositories/settings_repository.dart
+      - lib/data/repositories/proxy_settings.dart
       - lib/data/repositories/stored_configs.dart
       - lib/data/repositories/automatic_start_repository.dart
       - test/data/repositories/automatic_start_repository_test.dart
@@ -242,6 +243,7 @@ areas:
       - test/data/repositories/rule_restore_test.dart
       - test/data/repositories/geo_repository_test.dart
       - test/data/repositories/settings_repository_test.dart
+      - test/data/repositories/proxy_settings_test.dart
       - test/data/repositories/table_column_widths_test.dart
       - test/data/repositories/favourite_servers_test.dart
       - test/data/repositories/favourites_choice_test.dart
