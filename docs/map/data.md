@@ -11,14 +11,34 @@ development documentation only.
 
 ### A long job keeps its results in memory and writes the store once
 
-The store lives on the UI isolate, and a write to `servers` re-reads every stored server and everything
-derived from them, so a job that produces results over time (a ping run, anything like it) cannot write as
-they arrive: a write per result stutters the phone on a large run. The job
-keeps what it produces in memory, shows it from there, and writes the store once when it ends. A ping run
+The store lives on the UI isolate. A job that produces results over time keeps them in memory, shows them
+from there, and writes the store once when it ends. A ping run
 keeps its results in `UnstoredPings` (`data_providers.dart`). The groups stay the store's; the badge of one
 server reads that server's result and shows it over the stored number. The run publishes a few times a
 second at most, and drops each result once the store has emitted the write that stored it, whatever
 the row holds then: a later write may have cleared the ping, and the store's value is the one to draw.
+
+### The watch and on-demand reads share the committed config snapshot
+
+`ConfigRepository` reads providers and servers in one transaction on first use. Server reads page by id,
+with an event-loop turn between pages, and the snapshot keeps the store's provider and server order.
+A write to `servers` or `providers` goes through `AppDatabase.writeConfigRows` with the row IDs or the
+range it changed, and Drift carries that notice with the write's table updates after commit; every row
+the write changes must be among those it names. The refresh of the snapshot reads those rows and keeps
+untouched rows, providers and lists by identity. An update with no notice, a statement of an outer
+transaction beside a named write included, reads the full snapshot again, so a write that forgets to
+name its rows is slow and never wrong.
+
+The same serial read serves `watchProviders` and `loadProviders`, including the add confirmation. Each
+read starts by asking SQLite for `PRAGMA data_version`, which moves for another connection's commit and
+never for this one's, so the Android background refresh is read with no signal to say it wrote. The
+question queues behind a write of this connection that is still open, so a load made during a large
+refresh answers after it: a load sees every write that has finished and none still on its way. A watch
+that was paused gets the latest list when it resumes, not each one of the pause.
+
+Inserts and deletes run in bounded portions within the transaction. A reader sees the complete change
+after commit. A failure rolls back the portions together. The first fetch still leaves an empty
+subscription for the normal retry when the fetch does not land.
 
 ### A live stream is held as state, never relayed to a screen
 
@@ -35,7 +55,7 @@ notifier (`ReportedHotspot`) adopts the listenable's value as its state and remo
 
 ### Stored links drive pool calculations
 
-`configGroupsProvider` owns the provider-and-server join. Link checks compare the ordered links and
+`configGroupsProvider` exposes the repository snapshot. Link checks compare the ordered links and
 fingerprints per provider, and pool calculations also track server ids. Favourites pools track stars,
 and named routes track the names they can target. The parse cache keeps exact link text and drops links
 that leave the store. Auto decides which ids its engine leaves out, then sorts those rows by their

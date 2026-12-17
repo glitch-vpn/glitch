@@ -4,10 +4,12 @@
 
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
 import '../db/app_database.dart';
+import '../db/sql_chunks.dart';
 import '../db/tables.dart';
 import '../sources/config_blob.dart';
 import '../sources/link_label.dart';
@@ -16,10 +18,12 @@ import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
 import 'carried_servers.dart';
 import 'repository_failure.dart';
-import 'server_group.dart';
+import 'server_group.dart' show FavouritesGroupKey, ProviderGroupKey;
 import 'server_selection.dart';
 import 'store_failure.dart';
 import 'update_route_resetter.dart';
+
+part 'config_snapshot.dart';
 
 class ProviderWithServers {
   const ProviderWithServers({required this.provider, required this.servers});
@@ -104,15 +108,11 @@ _Announcement? get _announcement =>
 void _announceSelectionMoved() => _announcement?.selectionMoved = true;
 
 class ConfigRepository {
-  ConfigRepository(
-    this._db,
-    this._active, {
-    ReferenceMembership favourites = const FavouriteMarks(),
-  }) : _favourites = favourites;
+  ConfigRepository(this._db, this._active);
 
   final AppDatabase _db;
   final CarriedServers _active;
-  final ReferenceMembership _favourites;
+  late final _snapshot = _ConfigSnapshot(_db, () => _committedPingWrite);
 
   final _selectionInputChanges = StreamController<void>.broadcast();
 
@@ -126,70 +126,46 @@ class ConfigRepository {
   /// through and moved that choice on, in the same transaction.
   Stream<UpdateRouteReset> get updateRouteResets => _updateRouteResets.stream;
 
-  /// Ping writes started. [watchProviders] stamps each emission with this, so a
-  /// result held in memory can tell an emission that follows its write from
-  /// one that came before it.
+  /// Ping writes numbered in transaction order. A result held in memory is
+  /// dropped once [shownPingWrite] reaches the write that stored it.
   int _pingWrites = 0;
 
-  /// The write count the latest [watchProviders] emission observed.
-  int _shownPingWrite = 0;
+  /// The newest ping write whose transaction has committed.
+  int _committedPingWrite = 0;
 
   int get pingWrites => _pingWrites;
 
-  int get shownPingWrite => _shownPingWrite;
+  int get shownPingWrite => _snapshot.shownPingWrite;
 
   Stream<List<ProviderWithServers>> watchProviders() =>
-      _providersWithServers().watch().map((rows) {
-        _shownPingWrite = _pingWrites;
-        return _group(rows);
-      }).reportingReadFailures();
+      _snapshot.watch().reportingReadFailures();
 
   Future<List<ProviderWithServers>> loadProviders() =>
-      guardedRead(() async => _group(await _providersWithServers().get()));
+      guardedRead(_snapshot.read);
 
   Future<ProviderWithServers?> loadProvider(int providerId) =>
-      guardedRead(() async {
-        final query =
-            _providersWithServers()..where(_db.providers.id.equals(providerId));
-        return _group(await query.get()).singleOrNull;
-      });
+      _snapshot.hasStarted
+          ? loadProviders().then(
+            (groups) => groups.firstWhereOrNull(
+              (group) => group.provider.id == providerId,
+            ),
+          )
+          : guardedRead(
+            () => _db.transaction(() async {
+              final provider = await _findProvider(providerId);
+              if (provider == null) return null;
+              final servers = await _readConfigServers(
+                _db,
+                providerId: providerId,
+              );
+              return ProviderWithServers(
+                provider: provider,
+                servers: List.unmodifiable(servers..sort(_serverOrder)),
+              );
+            }),
+          );
 
   Future<int> manualProviderId() => guardedRead(_manualProviderId);
-
-  JoinedSelectStatement<HasResultSet, dynamic> _providersWithServers() =>
-      _db.select(_db.providers).join([
-        leftOuterJoin(
-          _db.servers,
-          _db.servers.providerId.equalsExp(_db.providers.id),
-        ),
-      ])..orderBy([
-        OrderingTerm.desc(_db.providers.pinned),
-        OrderingTerm.asc(_db.providers.sortIndex),
-        OrderingTerm.asc(_db.providers.id),
-        OrderingTerm.asc(_db.servers.sortIndex),
-        OrderingTerm.asc(_db.servers.id),
-      ]);
-
-  List<ProviderWithServers> _group(List<TypedResult> rows) {
-    final grouped = <int, List<SavedServer>>{};
-    final order = <int, ConfigProvider>{};
-
-    for (final row in rows) {
-      final provider = row.readTable(_db.providers);
-      order.putIfAbsent(provider.id, () => provider);
-      final server = row.readTableOrNull(_db.servers);
-      final bucket = grouped.putIfAbsent(provider.id, () => []);
-      if (server != null) bucket.add(server);
-    }
-
-    return [
-      for (final entry in order.entries)
-        ProviderWithServers(
-          provider: entry.value,
-          servers: grouped[entry.key] ?? const [],
-        ),
-    ];
-  }
 
   Future<int> _manualProviderId() async {
     final query =
@@ -230,9 +206,7 @@ class ConfigRepository {
     final stored = await _announcingMoves(() async {
       final target = providerId ?? await _manualProviderId();
       final result = await _db.transaction(() async {
-        final existing =
-            await (_db.select(_db.servers)
-              ..where((s) => s.providerId.equals(target))).get();
+        final existing = await _readConfigServers(_db, providerId: target);
         final knownLinks = existing.map((s) => s.rawLink).toSet();
         var nextIndex = existing.fold<int>(
           -1,
@@ -240,7 +214,6 @@ class ConfigRepository {
         );
 
         final inserts = <ServersCompanion>[];
-        final previousIndex = nextIndex;
         var duplicates = 0;
         final addedAt = DateTime.now();
 
@@ -256,16 +229,9 @@ class ConfigRepository {
         if (inserts.isEmpty) {
           added = const [];
         } else {
-          await _db.batch((batch) => batch.insertAll(_db.servers, inserts));
-          added =
-              await (_db.select(_db.servers)
-                    ..where(
-                      (row) =>
-                          row.providerId.equals(target) &
-                          row.sortIndex.isBiggerThanValue(previousIndex),
-                    )
-                    ..orderBy([(row) => OrderingTerm.asc(row.sortIndex)]))
-                  .get();
+          final rows = <SavedServer>[];
+          await _insertServers(target, inserts, added: rows);
+          added = rows;
         }
         return AddConfigsResult(
           added: added,
@@ -446,8 +412,7 @@ class ConfigRepository {
           for (final row in pending) {
             await _selectProviderAutoIfSelected(row);
           }
-          await (_db.delete(_db.servers)
-            ..where((s) => s.pendingRemoval.equals(true))).go();
+          await _deleteServers(pending.map((row) => row.id));
           await _moveUpdateRoute();
           await _settleFavouritesChoice(sessionEnded: true);
           return const Ok(null);
@@ -483,15 +448,14 @@ class ConfigRepository {
       return;
     }
 
-    final members =
-        serverGroupFor(
-          GroupKey.favourites,
-          _group(await _providersWithServers().get()),
-          favourites: _favourites,
-        )!.members;
+    final favourite =
+        _db.selectOnly(_db.servers)
+          ..addColumns([_db.servers.id])
+          ..where(_db.servers.favourite.equals(true))
+          ..limit(1);
     if (settings.selectedFavourites) {
       if (!sessionEnded && _active.isLive) return;
-      if (members.isNotEmpty) return;
+      if (await favourite.getSingleOrNull() != null) return;
       await (_db.update(_db.appSettings)
         ..where((s) => s.id.equals(settingsRowId))).write(
         const AppSettingsCompanion(
@@ -502,7 +466,10 @@ class ConfigRepository {
       _announceSelectionMoved();
     } else if (settings.selectedServerFromFavourites) {
       final id = settings.selectedServerId;
-      if (members.any((member) => member.server.id == id)) return;
+      if (id != null) {
+        favourite.where(_db.servers.id.equals(id));
+        if (await favourite.getSingleOrNull() != null) return;
+      }
       await (_db.update(_db.appSettings)
         ..where((s) => s.id.equals(settingsRowId))).write(
         const AppSettingsCompanion(selectedServerFromFavourites: Value(false)),
@@ -520,9 +487,7 @@ class ConfigRepository {
     if (provider == null) return Err(ProviderMissing(providerId));
     final namedByProvider = provider.kind != ProviderKind.manual;
 
-    final existing =
-        await (_db.select(_db.servers)
-          ..where((s) => s.providerId.equals(providerId))).get();
+    final existing = await _readConfigServers(_db, providerId: providerId);
     final incoming = {for (final server in servers) server.rawLink: server};
     final renamed =
         namedByProvider
@@ -582,21 +547,77 @@ class ConfigRepository {
           _newServer(providerId, server, ++nextIndex, addedAt),
     ];
     if (updates.isNotEmpty || deletions.isNotEmpty || inserts.isNotEmpty) {
-      await _db.batch((batch) {
-        for (final MapEntry(key: id, value: values) in updates.entries) {
-          batch.update(_db.servers, values, where: (row) => row.id.equals(id));
-        }
-        for (final id in deletions.keys) {
-          batch.deleteWhere(_db.servers, (row) => row.id.equals(id));
-        }
-        batch.insertAll(_db.servers, inserts);
-      });
+      for (final portion in updates.entries.slices(_configWritePage)) {
+        await _db.writeConfigRows(
+          ConfigRowsChanged(
+            serverIds: [for (final entry in portion) entry.key],
+          ),
+          () => _db.batch((batch) {
+            for (final MapEntry(key: id, value: values) in portion) {
+              batch.update(
+                _db.servers,
+                values,
+                where: (row) => row.id.equals(id),
+              );
+            }
+          }),
+        );
+        if (updates.length > _configWritePage) await _nextConfigPortion();
+      }
+      await _deleteServers(deletions.keys);
+      await _insertServers(providerId, inserts);
       if (inserts.isNotEmpty) _announceSelectionMoved();
     }
 
     await _moveUpdateRoute();
     await _settleFavouritesChoice();
     return const Ok(null);
+  }
+
+  Future<void> _insertServers(
+    int providerId,
+    List<ServersCompanion> inserts, {
+    List<SavedServer>? added,
+  }) async {
+    if (inserts.isEmpty) return;
+    final maximumId = _db.servers.id.max();
+    final latest = _db.selectOnly(_db.servers)..addColumns([maximumId]);
+    var previous = (await latest.getSingle()).read(maximumId) ?? 0;
+    for (final portion in inserts.slices(_configWritePage)) {
+      final appended = <AppendedServers>[];
+      await _db.writeConfigRows(
+        ConfigRowsChanged(appended: appended),
+        () async {
+          await _db.batch((batch) => batch.insertAll(_db.servers, portion));
+          final last =
+              await _db
+                  .customSelect('SELECT last_insert_rowid() AS id')
+                  .getSingle();
+          appended.add((
+            providerId: providerId,
+            after: previous,
+            through: last.read<int>('id'),
+          ));
+        },
+      );
+      if (added != null) {
+        added.addAll(await _readAppended(_db, appended.single));
+      }
+      previous = appended.single.through;
+      if (inserts.length > _configWritePage) await _nextConfigPortion();
+    }
+  }
+
+  Future<void> _deleteServers(Iterable<int> ids) async {
+    for (final portion in ids.slices(_configWritePage)) {
+      await _db.writeConfigRows(
+        ConfigRowsChanged(serverIds: portion),
+        () =>
+            (_db.delete(_db.servers)
+              ..where((row) => row.id.isIn(portion))).go(),
+      );
+      if (portion.length == _configWritePage) await _nextConfigPortion();
+    }
   }
 
   ServersCompanion _newServer(
@@ -713,14 +734,30 @@ class ConfigRepository {
     String rawLink,
     String countryCode,
   ) => guardedWrite(() async {
-    await (_db.update(_db.servers)..where(
-      (s) => s.id.equals(id) & s.rawLink.equals(rawLink),
-    )).write(ServersCompanion(countryCode: Value(countryCode)));
+    await _db.writeConfigRows(
+      ConfigRowsChanged(serverIds: [id]),
+      () => (_db.update(_db.servers)..where(
+        (s) => s.id.equals(id) & s.rawLink.equals(rawLink),
+      )).write(ServersCompanion(countryCode: Value(countryCode))),
+    );
     return const Ok(null);
   });
 
   Future<void> _writeServer(int id, ServersCompanion values) =>
-      (_db.update(_db.servers)..where((s) => s.id.equals(id))).write(values);
+      _db.writeConfigRows(
+        ConfigRowsChanged(serverIds: [id]),
+        () =>
+            (_db.update(_db.servers)
+              ..where((s) => s.id.equals(id))).write(values),
+      );
+
+  Future<void> _writeProvider(int id, ProvidersCompanion values) =>
+      _db.writeConfigRows(
+        ConfigRowsChanged(providerIds: [id]),
+        () =>
+            (_db.update(_db.providers)
+              ..where((row) => row.id.equals(id))).write(values),
+      );
 
   /// A selection whose group has gone writes nothing and reports nothing: the
   /// pick it was stamped for has already been refused.
@@ -737,9 +774,10 @@ class ConfigRepository {
     };
     if (providerId == null) return const Ok(null);
 
-    await (_db.update(_db.providers)..where(
-      (p) => p.id.equals(providerId),
-    )).write(ProvidersCompanion(lastUsedAt: Value(DateTime.now())));
+    await _writeProvider(
+      providerId,
+      ProvidersCompanion(lastUsedAt: Value(DateTime.now())),
+    );
     return const Ok(null);
   });
 
@@ -753,8 +791,7 @@ class ConfigRepository {
 
         return _db.transaction<Result<SavedServer, RepositoryFailure>>(
           () async {
-            await (_db.delete(_db.servers)
-              ..where((s) => s.id.equals(serverId))).go();
+            await _deleteServers([serverId]);
             await _moveUpdateRoute();
             await _settleFavouritesChoice();
             return Ok(server);
@@ -777,7 +814,10 @@ class ConfigRepository {
             return Err(ServerAlreadyInGroup(server.name));
           }
 
-          await _db.into(_db.servers).insert(server.toCompanion(false));
+          await _db.writeConfigRows(
+            ConfigRowsChanged(serverIds: [server.id]),
+            () => _db.into(_db.servers).insert(server.toCompanion(false)),
+          );
           _announceSelectionMoved();
           return const Ok(null);
         }),
@@ -793,8 +833,28 @@ class ConfigRepository {
         }
 
         return _db.transaction<Result<void, RepositoryFailure>>(() async {
-          await (_db.delete(_db.providers)
-            ..where((p) => p.id.equals(providerId))).go();
+          final change = ConfigRowsChanged(providerIds: [providerId]);
+          final children =
+              _db.selectOnly(_db.servers)
+                ..addColumns([_db.servers.id])
+                ..where(_db.servers.providerId.equals(providerId))
+                ..limit(_configWritePage);
+          int removed;
+          do {
+            removed = await _db.writeConfigRows(
+              change,
+              () =>
+                  (_db.delete(_db.servers)
+                    ..where((row) => row.id.isInQuery(children))).go(),
+            );
+            if (removed == _configWritePage) await _nextConfigPortion();
+          } while (removed == _configWritePage);
+          await _db.writeConfigRows(
+            change,
+            () =>
+                (_db.delete(_db.providers)
+                  ..where((row) => row.id.equals(providerId))).go(),
+          );
           await _moveUpdateRoute();
           await _settleFavouritesChoice();
           return const Ok(null);
@@ -814,9 +874,7 @@ class ConfigRepository {
       return Err(ProviderIsManaged(provider.name));
     }
 
-    await (_db.update(_db.providers)..where(
-      (p) => p.id.equals(providerId),
-    )).write(ProvidersCompanion(name: Value(trimmed)));
+    await _writeProvider(providerId, ProvidersCompanion(name: Value(trimmed)));
     return const Ok(null);
   });
 
@@ -836,9 +894,7 @@ class ConfigRepository {
       return Err(ServerIsManaged(provider.name));
     }
 
-    await (_db.update(_db.servers)..where(
-      (s) => s.id.equals(serverId),
-    )).write(ServersCompanion(name: Value(trimmed)));
+    await _writeServer(serverId, ServersCompanion(name: Value(trimmed)));
     return const Ok(null);
   });
 
@@ -852,11 +908,14 @@ class ConfigRepository {
   Future<Result<bool, RepositoryFailure>> toggleServerFavourite(int serverId) =>
       _announcingMoves(
         () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
-          final touched = await _db.customUpdate(
-            'UPDATE servers SET favourite = NOT favourite WHERE id = ?',
-            variables: [Variable.withInt(serverId)],
-            updates: {_db.servers},
-            updateKind: UpdateKind.update,
+          final touched = await _db.writeConfigRows(
+            ConfigRowsChanged(serverIds: [serverId]),
+            () => _db.customUpdate(
+              'UPDATE servers SET favourite = NOT favourite WHERE id = ?',
+              variables: [Variable.withInt(serverId)],
+              updates: {_db.servers},
+              updateKind: UpdateKind.update,
+            ),
           );
           if (touched == 0) return Err(ServerMissing(serverId));
           await _settleFavouritesChoice();
@@ -872,9 +931,7 @@ class ConfigRepository {
     final provider = await _findProvider(providerId);
     if (provider == null) return Err(ProviderMissing(providerId));
 
-    await (_db.update(_db.providers)..where(
-      (p) => p.id.equals(providerId),
-    )).write(ProvidersCompanion(folded: Value(folded)));
+    await _writeProvider(providerId, ProvidersCompanion(folded: Value(folded)));
     return const Ok(null);
   });
 
@@ -888,9 +945,10 @@ class ConfigRepository {
     final provider = await _findProvider(providerId);
     if (provider == null) return Err(ProviderMissing(providerId));
 
-    await (_db.update(_db.providers)..where(
-      (p) => p.id.equals(providerId),
-    )).write(ProvidersCompanion(fingerprint: Value(fingerprint)));
+    await _writeProvider(
+      providerId,
+      ProvidersCompanion(fingerprint: Value(fingerprint)),
+    );
     return const Ok(null);
   });
 
@@ -898,23 +956,34 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> savePings(
     Iterable<ServerPing> pings,
   ) => guardedWrite(() async {
-    final measuredAt = DateTime.now();
-    // Counted before the batch, so the emission the commit causes observes
-    // this write and not the one before it.
-    _pingWrites++;
-    await _db.batch((batch) {
-      for (final ping in pings) {
-        batch.update(
-          _db.servers,
-          ServersCompanion(
-            alive: Value(ping.alive),
-            lastPingMs: Value(ping.alive ? ping.delayMs : null),
-            lastPingAt: Value(measuredAt),
+    final write = await _db.transaction(() async {
+      final measuredAt = DateTime.now();
+      final write = ++_pingWrites;
+      for (final portion in pings.slices(_configWritePage)) {
+        await _db.writeConfigRows(
+          ConfigRowsChanged(
+            serverIds: [for (final ping in portion) ping.serverId],
+            pingWrite: write,
           ),
-          where: (s) => s.id.equals(ping.serverId),
+          () => _db.batch((batch) {
+            for (final ping in portion) {
+              batch.update(
+                _db.servers,
+                ServersCompanion(
+                  alive: Value(ping.alive),
+                  lastPingMs: Value(ping.alive ? ping.delayMs : null),
+                  lastPingAt: Value(measuredAt),
+                ),
+                where: (s) => s.id.equals(ping.serverId),
+              );
+            }
+          }),
         );
+        if (portion.length == _configWritePage) await _nextConfigPortion();
       }
+      return write;
     });
+    if (write > _committedPingWrite) _committedPingWrite = write;
     return const Ok(null);
   });
 
@@ -936,9 +1005,7 @@ class ConfigRepository {
 
   Future<bool> _carriesConnection(int providerId) async {
     await _active.restored;
-    final servers =
-        await (_db.select(_db.servers)
-          ..where((s) => s.providerId.equals(providerId))).get();
+    final servers = await _readConfigServers(_db, providerId: providerId);
     return servers.any(_active.carries);
   }
 }

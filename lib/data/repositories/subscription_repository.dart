@@ -130,14 +130,22 @@ class SubscriptionRepository {
 
     return guardedWrite(
       () => _db.transaction<Result<Subscription, RepositoryFailure>>(() async {
-        final providerId = await _db
-            .into(_db.providers)
-            .insert(
-              ProvidersCompanion.insert(
-                name: host,
-                kind: ProviderKind.subscription,
-              ),
-            );
+        final ids = <int>[];
+        final providerId = await _db.writeConfigRows(
+          ConfigRowsChanged(providerIds: ids),
+          () async {
+            final id = await _db
+                .into(_db.providers)
+                .insert(
+                  ProvidersCompanion.insert(
+                    name: host,
+                    kind: ProviderKind.subscription,
+                  ),
+                );
+            ids.add(id);
+            return id;
+          },
+        );
 
         return Ok(
           await _db
@@ -251,9 +259,12 @@ class SubscriptionRepository {
               ? null
               : clampedForDisplay(title, maximum: Providers.nameLimit);
       if (name != null && name.isNotEmpty) {
-        await (_db.update(_db.providers)..where(
-          (p) => p.id.equals(providerId),
-        )).write(ProvidersCompanion(name: Value(name)));
+        await _db.writeConfigRows(
+          ConfigRowsChanged(providerIds: [providerId]),
+          () => (_db.update(_db.providers)..where(
+            (p) => p.id.equals(providerId),
+          )).write(ProvidersCompanion(name: Value(name))),
+        );
       }
 
       return const Ok(null);

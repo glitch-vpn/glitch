@@ -211,6 +211,7 @@ areas:
     what: The repositories over the database — configs, subscriptions, rules, geo sources, settings, the active connection — and the Result type
     paths:
       - lib/data/repositories/config_repository.dart
+      - lib/data/repositories/config_snapshot.dart
       - lib/data/repositories/subscription_repository.dart
       - lib/data/repositories/rule_repository.dart
       - lib/data/repositories/route_target.dart
@@ -229,6 +230,7 @@ areas:
       - lib/data/repositories/update_route_resetter.dart
       - lib/core/result.dart
       - test/data/repositories/config_repository_test.dart
+      - test/data/repositories/config_snapshot_fuzz_test.dart
       - test/data/repositories/subscription_repository_test.dart
       - test/data/repositories/notice_repository_test.dart
       - test/support/stored_notices.dart
