@@ -163,9 +163,10 @@ writes (`Glitch` for a release build, `GlitchDebug` for a debug build), then sto
 deletes the service and the home. The key `HKLM\SOFTWARE\glitch_vpn_core`, where the service
 publishes its pipe names, is the service's own to delete when it stops: LocalSystem alone may write it.
 
-After the standard question the uninstaller asks «Keep your servers, subscriptions and settings?» (`KeepUserData`, in
-each installer language), Yes by default: its Yes stands where the standard question had one, so a second press by
-habit deletes nothing. No removes `Glitch` under `app.glitch.vpn` and `app.glitch.vpn.debug` in the
+After the standard question the uninstaller shows a window of its own with one button and a box that starts empty,
+«Delete servers, subscriptions and settings too» (`DeleteUserData`, in each installer language). It is not a second
+Yes and No: the two windows differ in width, so two presses on one place would answer both. Ticked, it removes
+`Glitch` under `app.glitch.vpn` and `app.glitch.vpn.debug` in the
 running account's `%APPDATA%` and `%LOCALAPPDATA%`, each parent folder only when it is then empty, and
 `HKCU\Software\Glitch` with its `Debug` subkey; the Credential Manager entry that holds the database's key stays,
 since every build shares it. A silent uninstall does not ask and keeps everything. An uninstaller elevated with
