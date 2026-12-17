@@ -19,6 +19,6 @@ XP.flows.Q = {
   note: 'Phone and tablet (#35). The shade and the launcher are Android’s own chrome, drawn at Android 16’s geometry on the theme’s tokens; the tile’s other states, Android 12 to 15 and the icon’s proposals are on K53. A TV has neither.',
   steps: quickSteps,
   rows: [
-    { name: 'Phone', size: '390 × 844', note: 'K53, K46.', w: '390px', h: '844px', r: '24px', frames: ['QM1', 'QM2'].map((id) => ({ id, label: quickLabels[id], status: 'proposal #35' })) },
+    { name: 'Phone', size: '390 × 844', note: 'K53, K46.', w: '390px', h: '844px', r: '24px', frames: ['QM1', 'QM2'].map((id) => ({ id, label: quickLabels[id], status: 'approved 2026-12-17 #35' })) },
   ],
 };

@@ -1,5 +1,5 @@
 # K53 · Quick actions on Android — the rules under the card
-Status: proposal #35
+Status: approved 2026-12-17 #35
 
 ## What both do
 
@@ -25,7 +25,7 @@ Status: proposal #35
 - One colour, on a canvas of 24 with a margin of 2, from the three outlines of glitch_icon.svg: the head, the visor, the nose. Android draws it at 20 (Android 12 to 15), at 28 in a large tile and at 32 in a small one (Android 16), where it stands alone with no words.
 - 1 The notification's icon in every state: the filled mask. Its form holds at 20. Its file does not: ic_notification fills all 24, so in a tile it would stand a fifth larger than Android's own icons, and it is a bitmap; it is drawn again as a vector with the margin.
 - 2 An outline in every state, the line 1.75, the visor and the nose filled. Lighter beside Android's filled icons, and on the lit tile it is the thinnest mark in the row.
-- 3 The form follows the state: the outline when not connected and with no server, the outline with three dots for the visor while connecting, the filled mask when connected. Recommended: the state reads without the tint, in a small tile with no words and on Android 7 to 9; it is how the tray's icon tells its states (K49), and how Android's own icons do, an outline off and filled on.
+- 3 The form follows the state: the outline when not connected and with no server, the outline with three dots for the visor while connecting, the filled mask when connected. Chosen (the person, 2026-12-17): the state reads without the tint, in a small tile with no words and on Android 7 to 9; it is how the tray's icon tells its states (K49), and how Android's own icons do, an outline off and filled on. While it disconnects the tile keeps the filled mask, as the tray does.
 - Android's tile editor shows one icon before the tile is added: the filled mask in 1 and 3, the outline in 2.
 - Rejected: the wordmark, which does not read at 24; the visor alone, which is a pill with no face.
 - The proposals are played in `design/explorations/35-quick-tile.html`.

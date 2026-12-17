@@ -1,4 +1,4 @@
-// Area: shell | K53 · Quick actions on Android (proposal #35): the Quick Settings tile — its four states in the shade, the
+// Area: shell | K53 · Quick actions on Android (approved 2026-12-17 #35): the Quick Settings tile — its four states in the shade, the
 // three icons proposed for it, its look on Android 16 and on Android 12 to 15 — and the launcher's shortcut on a long
 // press of the app's icon. Both are Android's own chrome, drawn at Android's geometry on the theme's tokens so the frame
 // reads in each theme, as K45 and K46 draw it. Its rules: K53-quick-actions.rules.md.
@@ -31,7 +31,7 @@ function TileMask({ form = 'filled', size = 24, color = 'var(--fg)' }) {
   );
 }
 
-// The proposals, by number: the form each state takes. 3 is the recommended one, and what the frames draw.
+// The proposals, by number: the form each state takes. 3 is the chosen one, and what the frames draw.
 const TILE_ICON_PROPOSALS = {
   1: { name: "the notification's icon in every state", forms: { off: 'filled', connecting: 'filled', connected: 'filled', noServer: 'filled' } },
   2: { name: 'an outline in every state', forms: { off: 'outline', connecting: 'outline', connected: 'outline', noServer: 'outline' } },
@@ -223,7 +223,7 @@ XP.specs.K53 = () => (
     {Object.keys(TILE_ICON_PROPOSALS).map((proposal) => (
       <div key={proposal} style={{ display: 'flex', gap: 16 }}>
         {QUICK_THEMES.map(([theme, name]) => (
-          <Specimen key={theme} caption={`${proposal} ${TILE_ICON_PROPOSALS[proposal].name}${+proposal === TILE_ICON_CHOICE ? ' (recommended)' : ''}, ${name}`}><TileIconSheet proposal={proposal} theme={theme} /></Specimen>
+          <Specimen key={theme} caption={`${proposal} ${TILE_ICON_PROPOSALS[proposal].name}${+proposal === TILE_ICON_CHOICE ? ' (chosen)' : ''}, ${name}`}><TileIconSheet proposal={proposal} theme={theme} /></Specimen>
         ))}
       </div>
     ))}
