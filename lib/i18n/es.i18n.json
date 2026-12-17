@@ -46,7 +46,10 @@
     "adapterHeld": "El servicio del Glitch instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar",
     "administratorRightsNeeded": "Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos",
     "tunnelNotPrepared": "El túnel no está preparado",
-    "other": "No se pudo iniciar la conexión"
+    "other": "No se pudo iniciar la conexión",
+    "portInUse": "El puerto $port está en uso por otra app",
+    "killSwitchBlocksProxy": "El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy",
+    "systemProxyRefused": "Windows rechazó el proxy del sistema. Elige Proxy en su lugar"
   },
   "connectionInfo": {
     "title": "Información de conexión",
@@ -137,7 +140,8 @@
     "exit": {
       "title": "¿Salir de @:appName?",
       "body": "La VPN sigue activa.",
-      "verb": "Salir"
+      "verb": "Salir",
+      "proxyBody": "El proxy sigue activo."
     },
     "balancer": "Balanceador",
     "updated": "Actualizado: $date",
@@ -756,7 +760,8 @@
       "confirm": {
         "title": "¿Cambiar a $identity?",
         "body": "La app se cierra. La VPN sigue activa.",
-        "action": "Cambiar"
+        "action": "Cambiar",
+        "proxyBody": "La app se cierra. El proxy sigue activo."
       }
     },
     "updates": {
@@ -943,7 +948,9 @@
     "firstClose": {
       "title": "Sigue activo en la bandeja",
       "body": "Para salir, usa el menú del icono de la bandeja."
-    }
+    },
+    "proxy": "Proxy $address",
+    "systemProxy": "Proxy del sistema $address"
   },
   "notification": {
     "title": "@:appName",
@@ -961,7 +968,8 @@
     },
     "channelUpdates": "Actualizaciones de la app",
     "channelEnding": "Fin de suscripción",
-    "channelAnnouncements": "Anuncios"
+    "channelAnnouncements": "Anuncios",
+    "proxy": "Proxy $address"
   },
   "notificationCentre": {
     "title": "Notificaciones",
@@ -1106,6 +1114,32 @@
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "newPassword": "Nueva contraseña"
+  },
+  "proxy": {
+    "mode": {
+      "title": "Modo de conexión",
+      "vpn": "VPN",
+      "proxy": "Proxy",
+      "systemProxy": "Proxy del sistema"
+    },
+    "auth": "Autenticación",
+    "noAuth": "Sin autenticación",
+    "login": "Usuario",
+    "warning": {
+      "blockWithoutVpn": "«Bloquear conexiones sin VPN» activado",
+      "killSwitch": "El kill switch bloquea el proxy"
+    },
+    "port": {
+      "inUse": "Puerto en uso por otra app",
+      "range": "De 1024 a 65535"
+    },
+    "disableAuth": {
+      "title": "¿Desactivar la autenticación?",
+      "body": "Cualquier app de este dispositivo podrá usar el proxy."
+    },
+    "notRunning": "Proxy detenido",
+    "systemNotRunning": "Proxy del sistema detenido",
+    "copyAsUrl": "Copiar como URL"
   },
   "deviceLink": {
     "sendToTv": "Enviar a la TV",

@@ -46,7 +46,10 @@
     "adapterHeld": "Der Dienst des installierten Glitch belegt den VPN-Adapter. Beenden Sie GlitchVpnCore, um zu verbinden",
     "administratorRightsNeeded": "Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie",
     "tunnelNotPrepared": "Der Tunnel wurde nicht vorbereitet",
-    "other": "Die Verbindung konnte nicht gestartet werden"
+    "other": "Die Verbindung konnte nicht gestartet werden",
+    "portInUse": "Port $port wird von einer anderen App verwendet",
+    "killSwitchBlocksProxy": "Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden",
+    "systemProxyRefused": "Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy"
   },
   "connectionInfo": {
     "title": "Verbindungsinfo",
@@ -137,7 +140,8 @@
     "exit": {
       "title": "@:appName beenden?",
       "body": "Das VPN bleibt aktiv.",
-      "verb": "Beenden"
+      "verb": "Beenden",
+      "proxyBody": "Der Proxy bleibt aktiv."
     },
     "balancer": "Balancer",
     "updated": "Aktualisiert: $date",
@@ -756,7 +760,8 @@
       "confirm": {
         "title": "Zu $identity wechseln?",
         "body": "Die App wird geschlossen. Das VPN bleibt aktiv.",
-        "action": "Wechseln"
+        "action": "Wechseln",
+        "proxyBody": "Die App wird geschlossen. Der Proxy bleibt aktiv."
       }
     },
     "updates": {
@@ -943,7 +948,9 @@
     "firstClose": {
       "title": "Läuft weiter im Infobereich",
       "body": "Zum Beenden das Menü des Infobereichssymbols verwenden."
-    }
+    },
+    "proxy": "Proxy $address",
+    "systemProxy": "Systemproxy $address"
   },
   "notification": {
     "title": "@:appName",
@@ -961,7 +968,8 @@
     },
     "channelUpdates": "App-Updates",
     "channelEnding": "Ablauf des Abos",
-    "channelAnnouncements": "Ankündigungen"
+    "channelAnnouncements": "Ankündigungen",
+    "proxy": "Proxy $address"
   },
   "notificationCentre": {
     "title": "Benachrichtigungen",
@@ -1106,6 +1114,32 @@
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort ausblenden",
     "newPassword": "Neues Passwort"
+  },
+  "proxy": {
+    "mode": {
+      "title": "Verbindungsmodus",
+      "vpn": "VPN",
+      "proxy": "Proxy",
+      "systemProxy": "Systemproxy"
+    },
+    "auth": "Authentifizierung",
+    "noAuth": "Keine Authentifizierung",
+    "login": "Benutzername",
+    "warning": {
+      "blockWithoutVpn": "„Verbindungen ohne VPN blockieren“ ist aktiv",
+      "killSwitch": "Der Kill Switch blockiert den Proxy"
+    },
+    "port": {
+      "inUse": "Port von anderer App belegt",
+      "range": "1024 bis 65535"
+    },
+    "disableAuth": {
+      "title": "Authentifizierung deaktivieren?",
+      "body": "Jede App auf diesem Gerät kann den Proxy verwenden."
+    },
+    "notRunning": "Proxy läuft nicht",
+    "systemNotRunning": "Systemproxy läuft nicht",
+    "copyAsUrl": "Als URL kopieren"
   },
   "deviceLink": {
     "sendToTv": "An TV senden",

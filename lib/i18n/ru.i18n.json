@@ -46,7 +46,10 @@
     "adapterHeld": "Служба установленного Glitch занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться",
     "administratorRightsNeeded": "Для подключения нужны права администратора. Подключитесь снова и разрешите",
     "tunnelNotPrepared": "Туннель не подготовлен",
-    "other": "Не удалось начать подключение"
+    "other": "Не удалось начать подключение",
+    "portInUse": "Порт $port занят другим приложением",
+    "killSwitchBlocksProxy": "Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси",
+    "systemProxyRefused": "Windows не разрешила системный прокси. Выберите «Прокси»"
   },
   "connectionInfo": {
     "title": "Сведения о подключении",
@@ -143,7 +146,8 @@
     "exit": {
       "title": "Выйти из @:appName?",
       "body": "VPN остаётся включённым.",
-      "verb": "Выйти"
+      "verb": "Выйти",
+      "proxyBody": "Прокси остаётся включённым."
     },
     "balancer": "Балансер",
     "updated": "Обновлено: $date",
@@ -789,7 +793,8 @@
       "confirm": {
         "title": "Переключить на $identity?",
         "body": "Приложение закроется. VPN продолжит работать.",
-        "action": "Переключить"
+        "action": "Переключить",
+        "proxyBody": "Приложение закроется. Прокси продолжит работать."
       }
     },
     "updates": {
@@ -994,7 +999,9 @@
     "firstClose": {
       "title": "Работает в трее",
       "body": "Чтобы выйти, откройте меню значка в трее."
-    }
+    },
+    "proxy": "Прокси $address",
+    "systemProxy": "Системный прокси $address"
   },
   "notification": {
     "title": "@:appName",
@@ -1012,7 +1019,8 @@
     },
     "channelUpdates": "Обновления приложения",
     "channelEnding": "Окончание подписки",
-    "channelAnnouncements": "Объявления"
+    "channelAnnouncements": "Объявления",
+    "proxy": "Прокси $address"
   },
   "notificationCentre": {
     "title": "Уведомления",
@@ -1166,6 +1174,32 @@
     "showPassword": "Показать пароль",
     "hidePassword": "Скрыть пароль",
     "newPassword": "Новый пароль"
+  },
+  "proxy": {
+    "mode": {
+      "title": "Режим подключения",
+      "vpn": "VPN",
+      "proxy": "Прокси",
+      "systemProxy": "Системный прокси"
+    },
+    "auth": "Авторизация",
+    "noAuth": "Без авторизации",
+    "login": "Логин",
+    "warning": {
+      "blockWithoutVpn": "Включено «Блокировать соединения без VPN»",
+      "killSwitch": "Kill switch блокирует прокси"
+    },
+    "port": {
+      "inUse": "Порт занят другим приложением",
+      "range": "От 1024 до 65535"
+    },
+    "disableAuth": {
+      "title": "Выключить авторизацию?",
+      "body": "Любое приложение на этом устройстве сможет использовать прокси."
+    },
+    "notRunning": "Прокси не запущен",
+    "systemNotRunning": "Системный прокси не запущен",
+    "copyAsUrl": "Скопировать как URL"
   },
   "deviceLink": {
     "sendToTv": "Отправить на ТВ",

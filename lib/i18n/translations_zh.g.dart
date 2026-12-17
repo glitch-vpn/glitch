@@ -77,6 +77,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$linkConfirm$zh linkConfirm = _Translations$linkConfirm$zh._(_root);
 	@override late final _Translations$subscriptionMove$zh subscriptionMove = _Translations$subscriptionMove$zh._(_root);
 	@override late final _Translations$hotspot$zh hotspot = _Translations$hotspot$zh._(_root);
+	@override late final _Translations$proxy$zh proxy = _Translations$proxy$zh._(_root);
 	@override late final _Translations$deviceLink$zh deviceLink = _Translations$deviceLink$zh._(_root);
 	@override late final _Translations$scanner$zh scanner = _Translations$scanner$zh._(_root);
 	@override late final _Translations$onboarding$zh onboarding = _Translations$onboarding$zh._(_root);
@@ -160,6 +161,9 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => '连接需要管理员权限，请重新连接并允许';
 	@override String get tunnelNotPrepared => '隧道尚未准备好';
 	@override String get other => '无法开始连接';
+	@override String portInUse({required Object port}) => '端口 ${port} 已被其他应用占用';
+	@override String get killSwitchBlocksProxy => '开启断网保护时代理无法使用。请关闭它以使用代理模式';
+	@override String get systemProxyRefused => 'Windows 拒绝了系统代理。请改选“代理”';
 }
 
 // Path: connectionInfo
@@ -698,6 +702,8 @@ class _Translations$tray$zh extends Translations$tray$en {
 	@override String get quit => '退出 ${_root.appName}';
 	@override String tooltip({required Object status}) => '${_root.appName}\n${status}';
 	@override late final _Translations$tray$firstClose$zh firstClose = _Translations$tray$firstClose$zh._(_root);
+	@override String proxy({required Object address}) => '代理 ${address}';
+	@override String systemProxy({required Object address}) => '系统代理 ${address}';
 }
 
 // Path: notification
@@ -717,6 +723,7 @@ class _Translations$notification$zh extends Translations$notification$en {
 	@override String get channelUpdates => '应用更新';
 	@override String get channelEnding => '订阅到期';
 	@override String get channelAnnouncements => '公告';
+	@override String proxy({required Object address}) => '代理 ${address}';
 }
 
 // Path: notificationCentre
@@ -820,6 +827,25 @@ class _Translations$hotspot$zh extends Translations$hotspot$en {
 	@override String get showPassword => '显示密码';
 	@override String get hidePassword => '隐藏密码';
 	@override String get newPassword => '新密码';
+}
+
+// Path: proxy
+class _Translations$proxy$zh extends Translations$proxy$en {
+	_Translations$proxy$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$proxy$mode$zh mode = _Translations$proxy$mode$zh._(_root);
+	@override String get auth => '身份验证';
+	@override String get noAuth => '无身份验证';
+	@override String get login => '用户名';
+	@override late final _Translations$proxy$warning$zh warning = _Translations$proxy$warning$zh._(_root);
+	@override late final _Translations$proxy$port$zh port = _Translations$proxy$port$zh._(_root);
+	@override late final _Translations$proxy$disableAuth$zh disableAuth = _Translations$proxy$disableAuth$zh._(_root);
+	@override String get notRunning => '代理未运行';
+	@override String get systemNotRunning => '系统代理未运行';
+	@override String get copyAsUrl => '复制为 URL';
 }
 
 // Path: deviceLink
@@ -1022,6 +1048,7 @@ class _Translations$home$exit$zh extends Translations$home$exit$en {
 	@override String get title => '退出 ${_root.appName}？';
 	@override String get body => 'VPN 保持开启。';
 	@override String get verb => '退出';
+	@override String get proxyBody => '代理保持开启。';
 }
 
 // Path: home.empty
@@ -1845,6 +1872,52 @@ class _Translations$hotspot$unavailable$zh extends Translations$hotspot$unavaila
 	@override String get noConnection => '没有网络连接';
 }
 
+// Path: proxy.mode
+class _Translations$proxy$mode$zh extends Translations$proxy$mode$en {
+	_Translations$proxy$mode$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '连接模式';
+	@override String get vpn => 'VPN';
+	@override String get proxy => '代理';
+	@override String get systemProxy => '系统代理';
+}
+
+// Path: proxy.warning
+class _Translations$proxy$warning$zh extends Translations$proxy$warning$en {
+	_Translations$proxy$warning$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get blockWithoutVpn => '已开启“屏蔽未使用 VPN 的所有连接”';
+	@override String get killSwitch => '断网保护会阻止代理';
+}
+
+// Path: proxy.port
+class _Translations$proxy$port$zh extends Translations$proxy$port$en {
+	_Translations$proxy$port$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get inUse => '端口已被其他应用占用';
+	@override String get range => '1024 至 65535';
+}
+
+// Path: proxy.disableAuth
+class _Translations$proxy$disableAuth$zh extends Translations$proxy$disableAuth$en {
+	_Translations$proxy$disableAuth$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '关闭身份验证？';
+	@override String get body => '此设备上的任何应用都可以使用代理。';
+}
+
 // Path: onboarding.addServers
 class _Translations$onboarding$addServers$zh extends Translations$onboarding$addServers$en {
 	_Translations$onboarding$addServers$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -2375,6 +2448,7 @@ class _Translations$settings$mimic$confirm$zh extends Translations$settings$mimi
 	@override String title({required Object identity}) => '切换为 ${identity}？';
 	@override String get body => '应用将关闭，VPN 保持开启。';
 	@override String get action => '切换';
+	@override String get proxyBody => '应用将关闭，代理保持开启。';
 }
 
 // Path: settings.about.licences
@@ -2589,6 +2663,9 @@ extension on TranslationsZh {
 			'connectFailure.administratorRightsNeeded' => '连接需要管理员权限，请重新连接并允许',
 			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
 			'connectFailure.other' => '无法开始连接',
+			'connectFailure.portInUse' => ({required Object port}) => '端口 ${port} 已被其他应用占用',
+			'connectFailure.killSwitchBlocksProxy' => '开启断网保护时代理无法使用。请关闭它以使用代理模式',
+			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理。请改选“代理”',
 			'connectionInfo.title' => '连接信息',
 			'connectionInfo.provider' => '提供方',
 			'connectionInfo.serverName' => '服务器名称',
@@ -2651,6 +2728,7 @@ extension on TranslationsZh {
 			'home.exit.title' => '退出 ${_root.appName}？',
 			'home.exit.body' => 'VPN 保持开启。',
 			'home.exit.verb' => '退出',
+			'home.exit.proxyBody' => '代理保持开启。',
 			'home.balancer' => '负载均衡',
 			'home.updated' => ({required Object date}) => '更新于：${date}',
 			'home.empty.title' => '没有服务器',
@@ -3056,12 +3134,12 @@ extension on TranslationsZh {
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
 			'settings.autostart.unreadable' => '无法检查',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
-			_ => null,
-		} ?? switch (path) {
 			'settings.tab.connection' => '连接',
 			'settings.tab.about' => '关于',
 			'settings.aboutSection' => '关于',
@@ -3076,6 +3154,7 @@ extension on TranslationsZh {
 			'settings.mimic.confirm.title' => ({required Object identity}) => '切换为 ${identity}？',
 			'settings.mimic.confirm.body' => '应用将关闭，VPN 保持开启。',
 			'settings.mimic.confirm.action' => '切换',
+			'settings.mimic.confirm.proxyBody' => '应用将关闭，代理保持开启。',
 			'settings.updates.title' => '下载更新',
 			'settings.updates.description' => '订阅和 geo 文件',
 			'settings.updates.direct' => '直连',
@@ -3204,6 +3283,8 @@ extension on TranslationsZh {
 			'tray.tooltip' => ({required Object status}) => '${_root.appName}\n${status}',
 			'tray.firstClose.title' => '仍在托盘中运行',
 			'tray.firstClose.body' => '要退出，请使用托盘图标的菜单。',
+			'tray.proxy' => ({required Object address}) => '代理 ${address}',
+			'tray.systemProxy' => ({required Object address}) => '系统代理 ${address}',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',
@@ -3218,6 +3299,7 @@ extension on TranslationsZh {
 			'notification.channelUpdates' => '应用更新',
 			'notification.channelEnding' => '订阅到期',
 			'notification.channelAnnouncements' => '公告',
+			'notification.proxy' => ({required Object address}) => '代理 ${address}',
 			'notificationCentre.title' => '通知',
 			'notificationCentre.empty' => '没有通知',
 			'notificationCentre.time.now' => '刚刚',
@@ -3311,6 +3393,22 @@ extension on TranslationsZh {
 			'hotspot.showPassword' => '显示密码',
 			'hotspot.hidePassword' => '隐藏密码',
 			'hotspot.newPassword' => '新密码',
+			'proxy.mode.title' => '连接模式',
+			'proxy.mode.vpn' => 'VPN',
+			'proxy.mode.proxy' => '代理',
+			'proxy.mode.systemProxy' => '系统代理',
+			'proxy.auth' => '身份验证',
+			'proxy.noAuth' => '无身份验证',
+			'proxy.login' => '用户名',
+			'proxy.warning.blockWithoutVpn' => '已开启“屏蔽未使用 VPN 的所有连接”',
+			'proxy.warning.killSwitch' => '断网保护会阻止代理',
+			'proxy.port.inUse' => '端口已被其他应用占用',
+			'proxy.port.range' => '1024 至 65535',
+			'proxy.disableAuth.title' => '关闭身份验证？',
+			'proxy.disableAuth.body' => '此设备上的任何应用都可以使用代理。',
+			'proxy.notRunning' => '代理未运行',
+			'proxy.systemNotRunning' => '系统代理未运行',
+			'proxy.copyAsUrl' => '复制为 URL',
 			'deviceLink.sendToTv' => '发送到电视',
 			'deviceLink.receiveFromTv' => '从电视接收',
 			'deviceLink.sendToAnotherDevice' => '发送到其他设备',

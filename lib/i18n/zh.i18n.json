@@ -46,7 +46,10 @@
     "adapterHeld": "已安装的 Glitch 的服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接",
     "administratorRightsNeeded": "连接需要管理员权限，请重新连接并允许",
     "tunnelNotPrepared": "隧道尚未准备好",
-    "other": "无法开始连接"
+    "other": "无法开始连接",
+    "portInUse": "端口 $port 已被其他应用占用",
+    "killSwitchBlocksProxy": "开启断网保护时代理无法使用。请关闭它以使用代理模式",
+    "systemProxyRefused": "Windows 拒绝了系统代理。请改选“代理”"
   },
   "connectionInfo": {
     "title": "连接信息",
@@ -135,7 +138,8 @@
     "exit": {
       "title": "退出 @:appName？",
       "body": "VPN 保持开启。",
-      "verb": "退出"
+      "verb": "退出",
+      "proxyBody": "代理保持开启。"
     },
     "balancer": "负载均衡",
     "updated": "更新于：$date",
@@ -745,7 +749,8 @@
       "confirm": {
         "title": "切换为 $identity？",
         "body": "应用将关闭，VPN 保持开启。",
-        "action": "切换"
+        "action": "切换",
+        "proxyBody": "应用将关闭，代理保持开启。"
       }
     },
     "updates": {
@@ -927,7 +932,9 @@
     "firstClose": {
       "title": "仍在托盘中运行",
       "body": "要退出，请使用托盘图标的菜单。"
-    }
+    },
+    "proxy": "代理 $address",
+    "systemProxy": "系统代理 $address"
   },
   "notification": {
     "title": "@:appName",
@@ -945,7 +952,8 @@
     },
     "channelUpdates": "应用更新",
     "channelEnding": "订阅到期",
-    "channelAnnouncements": "公告"
+    "channelAnnouncements": "公告",
+    "proxy": "代理 $address"
   },
   "notificationCentre": {
     "title": "通知",
@@ -1087,6 +1095,32 @@
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码",
     "newPassword": "新密码"
+  },
+  "proxy": {
+    "mode": {
+      "title": "连接模式",
+      "vpn": "VPN",
+      "proxy": "代理",
+      "systemProxy": "系统代理"
+    },
+    "auth": "身份验证",
+    "noAuth": "无身份验证",
+    "login": "用户名",
+    "warning": {
+      "blockWithoutVpn": "已开启“屏蔽未使用 VPN 的所有连接”",
+      "killSwitch": "断网保护会阻止代理"
+    },
+    "port": {
+      "inUse": "端口已被其他应用占用",
+      "range": "1024 至 65535"
+    },
+    "disableAuth": {
+      "title": "关闭身份验证？",
+      "body": "此设备上的任何应用都可以使用代理。"
+    },
+    "notRunning": "代理未运行",
+    "systemNotRunning": "系统代理未运行",
+    "copyAsUrl": "复制为 URL"
   },
   "deviceLink": {
     "sendToTv": "发送到电视",

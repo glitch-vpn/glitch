@@ -81,6 +81,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$linkConfirm$en linkConfirm = Translations$linkConfirm$en.internal(_root);
 	late final Translations$subscriptionMove$en subscriptionMove = Translations$subscriptionMove$en.internal(_root);
 	late final Translations$hotspot$en hotspot = Translations$hotspot$en.internal(_root);
+	late final Translations$proxy$en proxy = Translations$proxy$en.internal(_root);
 	late final Translations$deviceLink$en deviceLink = Translations$deviceLink$en.internal(_root);
 	late final Translations$scanner$en scanner = Translations$scanner$en.internal(_root);
 	late final Translations$onboarding$en onboarding = Translations$onboarding$en.internal(_root);
@@ -244,6 +245,15 @@ class Translations$connectFailure$en {
 
 	/// en: 'The connection could not be started'
 	String get other => 'The connection could not be started';
+
+	/// en: 'Port $port is in use by another app'
+	String portInUse({required Object port}) => 'Port ${port} is in use by another app';
+
+	/// en: 'The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode'
+	String get killSwitchBlocksProxy => 'The proxy doesn\'t work with Kill switch on. Turn it off to use Proxy mode';
+
+	/// en: 'Windows refused the system proxy. Choose Proxy instead'
+	String get systemProxyRefused => 'Windows refused the system proxy. Choose Proxy instead';
 }
 
 // Path: connectionInfo
@@ -1261,6 +1271,12 @@ class Translations$tray$en {
 	String tooltip({required Object status}) => '${_root.appName}\n${status}';
 
 	late final Translations$tray$firstClose$en firstClose = Translations$tray$firstClose$en.internal(_root);
+
+	/// en: 'Proxy $address'
+	String proxy({required Object address}) => 'Proxy ${address}';
+
+	/// en: 'System proxy $address'
+	String systemProxy({required Object address}) => 'System proxy ${address}';
 }
 
 // Path: notification
@@ -1299,6 +1315,9 @@ class Translations$notification$en {
 
 	/// en: 'Announcements'
 	String get channelAnnouncements => 'Announcements';
+
+	/// en: 'Proxy $address'
+	String proxy({required Object address}) => 'Proxy ${address}';
 }
 
 // Path: notificationCentre
@@ -1497,6 +1516,38 @@ class Translations$hotspot$en {
 
 	/// en: 'New password'
 	String get newPassword => 'New password';
+}
+
+// Path: proxy
+class Translations$proxy$en {
+	Translations$proxy$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$proxy$mode$en mode = Translations$proxy$mode$en.internal(_root);
+
+	/// en: 'Auth'
+	String get auth => 'Auth';
+
+	/// en: 'No auth'
+	String get noAuth => 'No auth';
+
+	/// en: 'Login'
+	String get login => 'Login';
+
+	late final Translations$proxy$warning$en warning = Translations$proxy$warning$en.internal(_root);
+	late final Translations$proxy$port$en port = Translations$proxy$port$en.internal(_root);
+	late final Translations$proxy$disableAuth$en disableAuth = Translations$proxy$disableAuth$en.internal(_root);
+
+	/// en: 'Proxy not running'
+	String get notRunning => 'Proxy not running';
+
+	/// en: 'System proxy not running'
+	String get systemNotRunning => 'System proxy not running';
+
+	/// en: 'Copy as URL'
+	String get copyAsUrl => 'Copy as URL';
 }
 
 // Path: deviceLink
@@ -1866,6 +1917,9 @@ class Translations$home$exit$en {
 
 	/// en: 'Exit'
 	String get verb => 'Exit';
+
+	/// en: 'The proxy stays on.'
+	String get proxyBody => 'The proxy stays on.';
 }
 
 // Path: home.empty
@@ -3188,6 +3242,72 @@ class Translations$hotspot$unavailable$en {
 	String get noConnection => 'No internet connection';
 }
 
+// Path: proxy.mode
+class Translations$proxy$mode$en {
+	Translations$proxy$mode$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Connection mode'
+	String get title => 'Connection mode';
+
+	/// en: 'VPN'
+	String get vpn => 'VPN';
+
+	/// en: 'Proxy'
+	String get proxy => 'Proxy';
+
+	/// en: 'System proxy'
+	String get systemProxy => 'System proxy';
+}
+
+// Path: proxy.warning
+class Translations$proxy$warning$en {
+	Translations$proxy$warning$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Block connections without VPN is on'
+	String get blockWithoutVpn => 'Block connections without VPN is on';
+
+	/// en: 'Kill switch blocks the proxy'
+	String get killSwitch => 'Kill switch blocks the proxy';
+}
+
+// Path: proxy.port
+class Translations$proxy$port$en {
+	Translations$proxy$port$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Port in use by another app'
+	String get inUse => 'Port in use by another app';
+
+	/// en: 'From 1024 to 65535'
+	String get range => 'From 1024 to 65535';
+}
+
+// Path: proxy.disableAuth
+class Translations$proxy$disableAuth$en {
+	Translations$proxy$disableAuth$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Turn off auth?'
+	String get title => 'Turn off auth?';
+
+	/// en: 'Any app on this device can use the proxy.'
+	String get body => 'Any app on this device can use the proxy.';
+}
+
 // Path: onboarding.addServers
 class Translations$onboarding$addServers$en {
 	Translations$onboarding$addServers$en.internal(this._root);
@@ -4074,6 +4194,9 @@ class Translations$settings$mimic$confirm$en {
 
 	/// en: 'Switch'
 	String get action => 'Switch';
+
+	/// en: 'The app closes. The proxy stays on.'
+	String get proxyBody => 'The app closes. The proxy stays on.';
 }
 
 // Path: settings.about.licences
@@ -4373,6 +4496,9 @@ extension on Translations {
 			'connectFailure.administratorRightsNeeded' => 'Administrator rights are needed to connect. Connect again and allow them',
 			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
 			'connectFailure.other' => 'The connection could not be started',
+			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} is in use by another app',
+			'connectFailure.killSwitchBlocksProxy' => 'The proxy doesn\'t work with Kill switch on. Turn it off to use Proxy mode',
+			'connectFailure.systemProxyRefused' => 'Windows refused the system proxy. Choose Proxy instead',
 			'connectionInfo.title' => 'Connection info',
 			'connectionInfo.provider' => 'Provider',
 			'connectionInfo.serverName' => 'Server Name',
@@ -4435,6 +4561,7 @@ extension on Translations {
 			'home.exit.title' => 'Exit ${_root.appName}?',
 			'home.exit.body' => 'The VPN stays on.',
 			'home.exit.verb' => 'Exit',
+			'home.exit.proxyBody' => 'The proxy stays on.',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Updated: ${date}',
 			'home.empty.title' => 'No servers',
@@ -4840,12 +4967,12 @@ extension on Translations {
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Can\'t be checked',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.on' => 'On',
 			'settings.autostart.off' => 'Off',
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
-			_ => null,
-		} ?? switch (path) {
 			'settings.tab.connection' => 'Connection',
 			'settings.tab.about' => 'About',
 			'settings.aboutSection' => 'About',
@@ -4860,6 +4987,7 @@ extension on Translations {
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Switch to ${identity}?',
 			'settings.mimic.confirm.body' => 'The app closes. The VPN stays on.',
 			'settings.mimic.confirm.action' => 'Switch',
+			'settings.mimic.confirm.proxyBody' => 'The app closes. The proxy stays on.',
 			'settings.updates.title' => 'Download updates',
 			'settings.updates.description' => 'Subscriptions and geo files',
 			'settings.updates.direct' => 'Direct',
@@ -4988,6 +5116,8 @@ extension on Translations {
 			'tray.tooltip' => ({required Object status}) => '${_root.appName}\n${status}',
 			'tray.firstClose.title' => 'Still running in the tray',
 			'tray.firstClose.body' => 'To quit, use the tray icon\'s menu.',
+			'tray.proxy' => ({required Object address}) => 'Proxy ${address}',
+			'tray.systemProxy' => ({required Object address}) => 'System proxy ${address}',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
@@ -5002,6 +5132,7 @@ extension on Translations {
 			'notification.channelUpdates' => 'App updates',
 			'notification.channelEnding' => 'Subscription ending',
 			'notification.channelAnnouncements' => 'Announcements',
+			'notification.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'notificationCentre.title' => 'Notifications',
 			'notificationCentre.empty' => 'No notifications',
 			'notificationCentre.time.now' => 'Just now',
@@ -5095,6 +5226,22 @@ extension on Translations {
 			'hotspot.showPassword' => 'Show password',
 			'hotspot.hidePassword' => 'Hide password',
 			'hotspot.newPassword' => 'New password',
+			'proxy.mode.title' => 'Connection mode',
+			'proxy.mode.vpn' => 'VPN',
+			'proxy.mode.proxy' => 'Proxy',
+			'proxy.mode.systemProxy' => 'System proxy',
+			'proxy.auth' => 'Auth',
+			'proxy.noAuth' => 'No auth',
+			'proxy.login' => 'Login',
+			'proxy.warning.blockWithoutVpn' => 'Block connections without VPN is on',
+			'proxy.warning.killSwitch' => 'Kill switch blocks the proxy',
+			'proxy.port.inUse' => 'Port in use by another app',
+			'proxy.port.range' => 'From 1024 to 65535',
+			'proxy.disableAuth.title' => 'Turn off auth?',
+			'proxy.disableAuth.body' => 'Any app on this device can use the proxy.',
+			'proxy.notRunning' => 'Proxy not running',
+			'proxy.systemNotRunning' => 'System proxy not running',
+			'proxy.copyAsUrl' => 'Copy as URL',
 			'deviceLink.sendToTv' => 'Send to TV',
 			'deviceLink.receiveFromTv' => 'Receive from TV',
 			'deviceLink.sendToAnotherDevice' => 'Send to another device',

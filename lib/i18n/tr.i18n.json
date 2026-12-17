@@ -46,7 +46,10 @@
     "adapterHeld": "Yüklü Glitch'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore'u durdurun",
     "administratorRightsNeeded": "Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin",
     "tunnelNotPrepared": "Tünel hazırlanmadı",
-    "other": "Bağlantı başlatılamadı"
+    "other": "Bağlantı başlatılamadı",
+    "portInUse": "$port portu başka bir uygulamada kullanımda",
+    "killSwitchBlocksProxy": "Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın",
+    "systemProxyRefused": "Windows sistem proxy'sine izin vermedi. Bunun yerine Proxy'yi seçin"
   },
   "connectionInfo": {
     "title": "Bağlantı bilgisi",
@@ -135,7 +138,8 @@
     "exit": {
       "title": "@:appName'ten çıkılsın mı?",
       "body": "VPN açık kalır.",
-      "verb": "Çık"
+      "verb": "Çık",
+      "proxyBody": "Proxy açık kalır."
     },
     "balancer": "Dengeleyici",
     "updated": "Güncellendi: $date",
@@ -746,7 +750,8 @@
       "confirm": {
         "title": "Şuna geçilsin mi: $identity?",
         "body": "Uygulama kapanır. VPN açık kalır.",
-        "action": "Geç"
+        "action": "Geç",
+        "proxyBody": "Uygulama kapanır. Proxy açık kalır."
       }
     },
     "updates": {
@@ -928,7 +933,9 @@
     "firstClose": {
       "title": "Tepside çalışmaya devam ediyor",
       "body": "Çıkmak için tepsi simgesinin menüsünü kullanın."
-    }
+    },
+    "proxy": "Proxy $address",
+    "systemProxy": "Sistem proxy'si $address"
   },
   "notification": {
     "title": "@:appName",
@@ -946,7 +953,8 @@
     },
     "channelUpdates": "Uygulama güncellemeleri",
     "channelEnding": "Abonelik bitişi",
-    "channelAnnouncements": "Duyurular"
+    "channelAnnouncements": "Duyurular",
+    "proxy": "Proxy $address"
   },
   "notificationCentre": {
     "title": "Bildirimler",
@@ -1088,6 +1096,32 @@
     "showPassword": "Parolayı göster",
     "hidePassword": "Parolayı gizle",
     "newPassword": "Yeni parola"
+  },
+  "proxy": {
+    "mode": {
+      "title": "Bağlantı modu",
+      "vpn": "VPN",
+      "proxy": "Proxy",
+      "systemProxy": "Sistem proxy'si"
+    },
+    "auth": "Kimlik doğrulama",
+    "noAuth": "Kimlik doğrulama yok",
+    "login": "Kullanıcı adı",
+    "warning": {
+      "blockWithoutVpn": "“VPN'si olmayan bağlantıları engelle” açık",
+      "killSwitch": "Kill switch proxy'yi engelliyor"
+    },
+    "port": {
+      "inUse": "Port başka uygulamada kullanımda",
+      "range": "1024 ile 65535 arası"
+    },
+    "disableAuth": {
+      "title": "Kimlik doğrulama kapatılsın mı?",
+      "body": "Bu cihazdaki herhangi bir uygulama proxy'yi kullanabilir."
+    },
+    "notRunning": "Proxy çalışmıyor",
+    "systemNotRunning": "Sistem proxy'si çalışmıyor",
+    "copyAsUrl": "URL olarak kopyala"
   },
   "deviceLink": {
     "sendToTv": "TV'ye gönder",
