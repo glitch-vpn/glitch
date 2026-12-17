@@ -9,7 +9,6 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
-import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -158,17 +157,7 @@ class _Results extends StatelessWidget {
       rankedByPing,
     );
     if (ranked.isEmpty) {
-      return SliverToBoxAdapter(
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingLg),
-          child: Center(
-            child: EmptyState(
-              title: translations.serverSelection.noResults,
-              mode: context.shellMode,
-            ),
-          ),
-        ),
-      );
+      return const SliverToBoxAdapter(child: NoSearchMatches());
     }
 
     final lines = <_ResultLine>[
