@@ -88,7 +88,7 @@ function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiO
 // Simple has the tab for the mode alone; what advanced set below it stays in force there (B-0368).
 // `simpleGroup`: a block under the mode's in simple (K50's row, B-0460, a proposal). `killSwitch`: the kill switch's row
 // (KillSwitchDesktopRow's props; B-0186) — in simple the connection block with it alone, in advanced the connection
-// block's first row.
+// block's first row; on, it warns under a proxy mode.
 function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {}, simpleGroup, killSwitch, ...rows }) {
   const simpleKillSwitch = killSwitch && (
     <SettingsGroup>
@@ -97,7 +97,7 @@ function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {
   );
   return (
     <Sections>
-      <ConnectionModeGroup mode={mode} platform="windows" density="desktop" hotspot={hotspot} {...proxy} />
+      <ConnectionModeGroup mode={mode} platform="windows" density="desktop" hotspot={hotspot} killSwitch={Boolean(killSwitch && killSwitch.on)} {...proxy} />
       {advanced ? <ConnectionRows killSwitch={killSwitch} {...rows} /> : simpleGroup || simpleKillSwitch}
     </Sections>
   );
@@ -159,6 +159,19 @@ XP.specs.K15 = () => (
         <Stage platform="desktop" width={SET_DRAWER_BODY + 32} padding={16}>
           <ProxySettings density="desktop" mode="system" />
         </Stage>
+      </Specimen>
+      <Specimen caption="Connection mode · desktop — the kill switch on in a proxy mode: a warning as the row's second line (a proposal, #34)">
+        <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
+          <ConnectionModeGroup mode="system" platform="windows" density="desktop" killSwitch />
+        </Stage>
+      </Specimen>
+      <Specimen caption="Proxy panel · phone, Port — a number out of range / Connect refused: the port taken, the kill switch, Windows (proposals, #34)">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Stage width={PHONE_COLUMN + 32} padding={16}>
+            <ProxySettings auth={false} port="80" portError={PROXY.portRange} />
+          </Stage>
+          {Object.keys(PROXY_REFUSALS).map((id) => <Toast key={id} {...PROXY_REFUSALS[id]} />)}
+        </div>
       </Specimen>
       <Specimen caption="Turning Auth off — a neutral F13 dialog, Cancel and Turn off">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>

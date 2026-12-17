@@ -24,7 +24,9 @@ Status: approved 2026-12-01 B-0593
   plain list — Port, Auth, Login, Password — with the sections still in the lead. The login and the password are for
   reading, not copying (TV has no clipboard): they are entered in the app that will use the proxy, so their rows take
   no focus. The password has F1 secondary compact «New password», with reset — on a remote a glyph always has its
-  word (K32). Port is a row with its value and ›: OK opens the typing overlay (K34) over the list. Turning Auth off asks
+  word (K32). Port is a row with its value and ›: OK opens the typing overlay (K34) over the list (TV170);
+  Done with a number out of range keeps the overlay, the field in danger with K15's message, as DNS does (TV47); a
+  port in use is stored, and the row says so under the value. Turning Auth off asks
   with K15's dialog. D-pad: ↑↓ Port, Auth, New password; ← and Back return to the Proxy row.
   Rejected: a screen of its own with a band and «Settings» on it, as drawn before — it held a second column, the
   choice of a network, and without it the left of the screen stands empty (#34); a port to read only, as drawn

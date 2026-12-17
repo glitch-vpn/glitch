@@ -351,6 +351,29 @@ Object.assign(XP.screens, {
       </SettingsPage>
     </SettingsWindow>
   ),
+  // The kill switch on in a proxy mode (#34): it lets out the VPN service alone, and the mode's row says so.
+  NS30: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab mode="proxy" killSwitch={{ on: true }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP43: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced mode="system" killSwitch={{ on: true }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  // The port another app holds (#34), said on its row in the panel.
+  NS31: () => (
+    <SettingsWindow tab="connection" drawer={<ProxyDrawer portError={PROXY.portInUse} />}>
+      <SettingsPage>
+        <ConnectionTab mode="proxy" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
 
   // The Wi-Fi hotspot's switch (K15, K37, B-0486, Windows): the mode block's last row. On — the rail gains the
   // hotspot's screen; where Windows offers no hotspot the toggler is locked off with the reason.

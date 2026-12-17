@@ -1,4 +1,4 @@
-// Area: tv | TV40–TV43, TV165 · Android TV, flow N's TV row: Settings › Connection in Proxy, a plain list with the Proxy row, the proxy's settings
+// Area: tv | TV40–TV43, TV165, TV170 · Android TV, flow N's TV row: Settings › Connection in Proxy, a plain list with the Proxy row, the proxy's settings
 // opened in place, the open-source licences and a licence's text under About, and About with the Telegram
 // group's address (K35, K15, K20). Every screen's band names the page Back returns to (K32).
 
@@ -23,6 +23,13 @@ XP.screens.TV42 = () => (
 XP.screens.TV43 = () => (
   <TvSettingsChoice section="connection" title={PROXY.row.label}>
     <TvProxyBody focus="port" />
+  </TvSettingsChoice>
+);
+
+// TV170 OK on Port: the typing overlay over TV43's list (K34), another number typed over the one in force (#34).
+XP.screens.TV170 = () => (
+  <TvSettingsChoice section="connection" title={PROXY.row.label} overlay={<TvTypingOverlay label={PROXY.port} value="10809" />}>
+    <TvProxyBody />
   </TvSettingsChoice>
 );
 
