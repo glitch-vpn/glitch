@@ -210,7 +210,7 @@ extension ConnectFailureText on ConnectFailure {
     ServiceNotRunning() => t.settings.killSwitch.unavailable,
     ConsentClosedAtOnce() => t.vpnConsent.alwaysOnElsewhere,
     TunnelSetupFailed() => t.connectFailure.tunnelSetupFailed,
-    CoreRefusedStart() => t.connectFailure.other,
+    CoreRefusedStart() || StartCancelled() => t.connectFailure.other,
     // No string of its own yet; the nearest says the tunnel did not come up.
     RouteRuleUnresolved(:final value) => t.routingRules.entryInvalid(
       value: value,

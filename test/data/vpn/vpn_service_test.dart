@@ -767,6 +767,10 @@ void main() {
       expect(await failureFor('TUN_ERROR'), isA<CoreRefusedStart>());
     });
 
+    test('tells a start the person cancelled from a refusal', () async {
+      expect(await failureFor('SYSTEM_START_CANCELLED'), isA<StartCancelled>());
+    });
+
     test('reads BUSY as a failure of the connect alone', () async {
       final failure = await failureFor('BUSY');
 

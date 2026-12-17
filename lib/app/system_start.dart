@@ -51,8 +51,10 @@ String? automaticDecline({
   return null;
 }
 
-String connectFailedReason(ConnectFailure failure) =>
-    'the connect failed: ${failure.runtimeType}';
+String connectFailedReason(ConnectFailure failure) => switch (failure) {
+  StartCancelled() => 'cancelled',
+  _ => 'the connect failed: ${failure.runtimeType}',
+};
 
 /// One automatic connect at a time. A system start and a launch can both
 /// decide to connect in the same process; the second looks again once the
