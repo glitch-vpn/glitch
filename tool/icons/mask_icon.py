@@ -1,4 +1,4 @@
-"""What the icon scripts beside this share: the mask's outline from the icon vector, and the .ico file."""
+"""What the icon scripts share, for Windows and Android: the mask's outline from the icon vector, and the PNG and .ico encoders."""
 
 import re
 import struct
@@ -9,23 +9,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "assets/icons_src/glitch_icon.svg"
-RESOURCES = ROOT / "windows/runner/resources"
 # Samples along each side of a pixel; their average is its colour.
 SAMPLES = 8
 
 
 class Mask:
-    """The vector's first path: the whole head, with the visor and the nose as holes."""
+    """The head with the visor and the nose as holes, from the icon vector's first path or from path data given."""
 
-    def __init__(self):
-        svg = ET.parse(SOURCE).getroot()
-        _, _, self.width, self.height = map(float, svg.attrib["viewBox"].split())
-        path = svg.find("{http://www.w3.org/2000/svg}path").attrib["d"]
+    def __init__(self, path=None):
+        own_vector = path is None
+        if own_vector:
+            svg = ET.parse(SOURCE).getroot()
+            _, _, _, self.height = map(float, svg.attrib["viewBox"].split())
+            path = svg.find("{http://www.w3.org/2000/svg}path").attrib["d"]
         # The outline of the head, of the nose and of the visor, in the vector's order.
         self.head, self.nose, self.visor = straight_edges(path)
+        if not own_vector:
+            self.stand_at_origin()
         columns = [end.real for _, end in self.head]
         # The outline's own middle; the view box is a little wider than the outline.
         self.middle = (min(columns) + max(columns)) / 2
+
+    def stand_at_origin(self):
+        """Move the outline so that its top left corner is the origin, as the icon vector's own is."""
+        points = [point for edge in self.head for point in edge]
+        corner = complex(min(point.real for point in points), min(point.imag for point in points))
+        self.height = max(point.imag for point in points) - corner.imag
+        for outline in (self.head, self.nose, self.visor):
+            outline[:] = [(start - corner, end - corner) for start, end in outline]
 
     def crossings(self, y):
         """Where a horizontal line at y enters and leaves the mask, left to right."""
