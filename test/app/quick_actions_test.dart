@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/quick_actions.dart';
@@ -168,6 +169,72 @@ void main() {
       container(AsyncData(groups)).read(quickActionsProvider);
       await Future<void>.delayed(Duration.zero);
       expect(published, isEmpty);
+    });
+  });
+
+  group('connect requests', () {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var launchAsksToConnect = false;
+
+    setUp(() {
+      launchAsksToConnect = false;
+      messenger.setMockMethodCallHandler(quickActionsChannel, (call) async {
+        expect(call.method, 'takeLaunchConnect');
+        return launchAsksToConnect;
+      });
+    });
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      messenger.setMockMethodCallHandler(quickActionsChannel, null);
+    });
+
+    /// The requests the provider hands over, once the launch has been read.
+    Future<List<int>> requestsAfterLaunch() async {
+      final container = ProviderContainer.test();
+      final requests = <int>[];
+      container.listen(
+        quickConnectRequestsProvider,
+        (_, next) => next.whenData(requests.add),
+      );
+      await Future<void>.delayed(Duration.zero);
+      return requests;
+    }
+
+    Future<void> hostConnects() => messenger.handlePlatformMessage(
+      quickActionsChannel.name,
+      quickActionsChannel.codec.encodeMethodCall(const MethodCall('connect')),
+      (_) {},
+    );
+
+    test('a launch that asks to connect reaches the listener', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      launchAsksToConnect = true;
+      final requests = await requestsAfterLaunch();
+      expect(requests, [1]);
+    });
+
+    test('a plain launch asks nothing', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final requests = await requestsAfterLaunch();
+      expect(requests, isEmpty);
+    });
+
+    test('each press on the running app is a request of its own', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final requests = await requestsAfterLaunch();
+      await hostConnects();
+      await Future<void>.delayed(Duration.zero);
+      await hostConnects();
+      await Future<void>.delayed(Duration.zero);
+      expect(requests, [1, 2]);
+    });
+
+    test('another platform has no request', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      launchAsksToConnect = true;
+      final requests = await requestsAfterLaunch();
+      expect(requests, isEmpty);
     });
   });
 }

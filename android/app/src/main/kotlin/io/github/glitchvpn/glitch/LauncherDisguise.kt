@@ -30,6 +30,7 @@ class LauncherDisguise(private val context: Context) {
                         return@setMethodCallHandler
                     }
                     select(identity)
+                    QuickActions.refresh(context)
                     result.success(identity)
                 } catch (error: RuntimeException) {
                     result.error("launcher_unavailable", null, null)
@@ -48,6 +49,13 @@ class LauncherDisguise(private val context: Context) {
         }
 
     fun isDisguised(): Boolean = currentIdentity() != "glitch"
+
+    /** The name the launcher shows for the entry in force, the app's own where none is disguised. */
+    fun label(): String = try {
+        manager.getActivityInfo(component(currentIdentity()), 0).loadLabel(manager).toString()
+    } catch (error: PackageManager.NameNotFoundException) {
+        ""
+    }
 
     private fun currentIdentity(): String {
         val saved = preferences.getString("identity", "glitch")

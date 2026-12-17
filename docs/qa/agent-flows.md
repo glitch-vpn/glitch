@@ -241,6 +241,48 @@ Needs `AF-02/connect` first.
 
 **Passed when** the app reads connected, with the same server, without a new connect.
 
+### AF-02/quick-tile — The tile and the launcher's shortcut connect and disconnect
+
+Needs a server chosen on Home and the VPN consent given (`AF-02/consent`); the package below is the debug build's,
+`<package>` is `io.github.glitchvpn.glitch.debug`. Not on a television, and not with the app disguised.
+
+1. Put the tile in the shade and open it:
+   `adb shell cmd statusbar add-tile <package>/io.github.glitchvpn.glitch.QuickTileService`,
+   `adb shell cmd statusbar expand-settings`. Read it with
+   `adb shell dumpsys activity service com.android.systemui/.SystemUIService`, the `custom(<package>/...)` tile: its
+   state (`STATE_INACTIVE`, `STATE_ACTIVE`, `STATE_UNAVAILABLE`), label «Glitch» and secondary label.
+2. With the tunnel down and the app's process ended (`adb shell am force-stop <package>`), press the tile:
+   `adb shell cmd statusbar click-tile <package>/io.github.glitchvpn.glitch.QuickTileService`. Read the tile every
+   second for 20 s, and `dumpsys connectivity`.
+3. Press it again to disconnect; read it and `dumpsys connectivity`.
+4. `adb shell dumpsys shortcut <package>` lists one dynamic shortcut, «Connect» while down and «Disconnect» while
+   connecting or connected, with the control centre closed. End the session by each other way in turn (the notification's
+   Disconnect, Disconnect in the app, another VPN app's tunnel taking over, `am force-stop`) and read the shortcut and the
+   tile again each time: all but the force stop bring both to «Connect» and «Not connected» with no app opened. After the
+   force stop they keep the old word; press the stale shortcut from a launcher's long press, and after another force stop
+   while connected the lit tile: nothing connects, no other VPN app is touched, and both read «Connect» and «Not
+   connected» afterwards. Press the tile while it says «Connecting…», and the
+   shortcut as well: each cancels the connect.
+5. With no server (a fresh install) the tile reads `STATE_UNAVAILABLE` with «No server» and the dump holds no shortcut.
+   With another app's VPN up and Glitch's consent on record, a press that is not a connect (a stale «Disconnect», or a
+   press while connecting) leaves that VPN up. Another app's tunnel does not take the consent away; Settings › VPN › Glitch › «Forget VPN» does: then a press opens the app
+   and it goes on by itself to the VPN disclosure and Android's question, with no second press on Home. Lock the phone and
+   press: Android asks for the unlock, then acts what the tile said when pressed (press a lit tile, and end the session
+   from the notification before unlocking: nothing connects). An outside `adb shell am start -n
+   <package>/io.github.glitchvpn.glitch.MainActivity --ez io.github.glitchvpn.glitch.CONNECT true` connects nothing. After
+   a declined consent opened by a press, reopen the app from Recents: it does not go on to Connect.
+6. Switch the launcher identity to Weather in Settings, and look at the shade at once, then every second for 5 s: the
+   tile reads `STATE_UNAVAILABLE`, named as the launcher is (Fast Weather) with a plain ring, never Glitch's name or
+   mask; later its component is disabled and the dump holds no shortcut. Back to Glitch, the
+   shortcut returns by itself; so does the tile on MIUI, and where it does not, add it again from the shade's editor
+   (`adb shell cmd statusbar add-tile ...`). Pin the shortcut from the launcher before the switch: under Weather the pin
+   is disabled (the launcher greys it or says it is unavailable) and pressing it does nothing; back to Glitch it works.
+   Restart the device while connected: the tile reads «Not connected» and the shortcut «Connect» after the boot.
+
+**Passed when** step 2 reads «Connecting…» within a second, then the server's name with `STATE_ACTIVE`, and
+`dumpsys connectivity` reads «VPN CONNECTED», with no UI opened; step 3 ends in «Not connected» and no VPN network; the
+shortcut's word follows the state; and logcat holds no exception from the app.
+
 ### AF-02/self-update-reconnect — Reconnect after an in-app update
 
 Needs the `github` flavour and two debug APKs built from this commit with the same debug signing key:

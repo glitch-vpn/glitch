@@ -8,7 +8,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/reduce_motion.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/play_button.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
@@ -16,7 +15,6 @@ import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import 'connect_press.dart';
-import 'permission_flow.dart';
 
 /// Home with Play's button wired to the session: Play connects the selection
 /// (Auto where none is chosen), Stop ends the session or the attempt. It takes
@@ -40,8 +38,6 @@ class HomePlayButton extends ConsumerWidget {
   Future<void> _press(BuildContext context, WidgetRef ref) async {
     if (await endLiveSession(ref) || !context.mounted) return;
 
-    final report = connectFailureReporter(context);
-    final result = await connectThroughDisclosure(context, ref);
-    if (result != null) report(result);
+    await connectSelection(context, ref);
   }
 }

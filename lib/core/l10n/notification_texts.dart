@@ -11,6 +11,7 @@ VpnNotificationTexts notificationTexts(Translations t) => VpnNotificationTexts(
   title: t.notification.title,
   channel: t.notification.channel,
   connecting: t.notification.connecting,
+  reconnecting: t.connectionInfo.state.reconnecting,
   connected: t.notification.connected,
   disconnecting: t.notification.disconnecting,
   disconnectAction: t.notification.disconnectAction,

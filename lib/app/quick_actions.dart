@@ -18,7 +18,9 @@ import '../i18n/translations.g.dart';
 part 'quick_actions.g.dart';
 
 /// `QuickActions.CHANNEL` in `QuickActions.kt`: Dart calls `publish` with what
-/// the quick settings tile and the launcher's shortcut cannot read themselves.
+/// the quick settings tile and the launcher's shortcut cannot read themselves,
+/// and `takeLaunchConnect`; the host calls `connect` when a press that needs
+/// Android's consent opens the app that is already running.
 @visibleForTesting
 const quickActionsChannel = MethodChannel('io.github.glitchvpn/quick_actions');
 
@@ -106,6 +108,45 @@ void quickActions(Ref ref) {
   final language = LocaleSettings.getLocaleStream().listen((_) => publish());
   ref.onDispose(language.cancel);
   publish();
+}
+
+/// A press on the tile or the shortcut that needs Android's consent opens the
+/// app and asks it to connect. Each request is a number, so two in a row both
+/// reach a listener. Only Android has either.
+@Riverpod(keepAlive: true)
+Stream<int> quickConnectRequests(Ref ref) {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    return const Stream.empty();
+  }
+  final requests = StreamController<int>();
+  var count = 0;
+  void ask() {
+    if (!requests.isClosed) requests.add(++count);
+  }
+
+  quickActionsChannel.setMethodCallHandler((call) async {
+    if (call.method == 'connect') ask();
+  });
+  ref.onDispose(() {
+    quickActionsChannel.setMethodCallHandler(null);
+    unawaited(requests.close());
+  });
+  unawaited(
+    _launchAsksToConnect().then((asks) {
+      if (asks) ask();
+    }),
+  );
+  return requests.stream;
+}
+
+Future<bool> _launchAsksToConnect() async {
+  try {
+    return await quickActionsChannel.invokeMethod<bool>('takeLaunchConnect') ??
+        false;
+  } on Object catch (error) {
+    debugPrint('Quick actions launch not read: ${error.runtimeType}');
+    return false;
+  }
 }
 
 Future<void> _send(QuickActionsPublication publication) async {
