@@ -46,7 +46,10 @@
     "adapterHeld": "The installed Glitch's service holds the VPN adapter. Stop GlitchVpnCore to connect",
     "administratorRightsNeeded": "Administrator rights are needed to connect. Connect again and allow them",
     "tunnelNotPrepared": "The tunnel was not prepared",
-    "other": "The connection could not be started"
+    "other": "The connection could not be started",
+    "portInUse": "Port $port is in use by another app",
+    "killSwitchBlocksProxy": "The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode",
+    "systemProxyRefused": "Windows refused the system proxy. Choose Proxy instead"
   },
   "connectionInfo": {
     "title": "Connection info",
@@ -137,7 +140,8 @@
     "exit": {
       "title": "Exit @:appName?",
       "body": "The VPN stays on.",
-      "verb": "Exit"
+      "verb": "Exit",
+      "proxyBody": "The proxy stays on."
     },
     "balancer": "Balancer",
     "updated": "Updated: $date",
@@ -756,7 +760,8 @@
       "confirm": {
         "title": "Switch to $identity?",
         "body": "The app closes. The VPN stays on.",
-        "action": "Switch"
+        "action": "Switch",
+        "proxyBody": "The app closes. The proxy stays on."
       }
     },
     "updates": {
@@ -943,7 +948,9 @@
     "firstClose": {
       "title": "Still running in the tray",
       "body": "To quit, use the tray icon's menu."
-    }
+    },
+    "proxy": "Proxy $address",
+    "systemProxy": "System proxy $address"
   },
   "notification": {
     "title": "@:appName",
@@ -961,7 +968,8 @@
     },
     "channelUpdates": "App updates",
     "channelEnding": "Subscription ending",
-    "channelAnnouncements": "Announcements"
+    "channelAnnouncements": "Announcements",
+    "proxy": "Proxy $address"
   },
   "notificationCentre": {
     "title": "Notifications",
@@ -1106,6 +1114,32 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "newPassword": "New password"
+  },
+  "proxy": {
+    "mode": {
+      "title": "Connection mode",
+      "vpn": "VPN",
+      "proxy": "Proxy",
+      "systemProxy": "System proxy"
+    },
+    "auth": "Auth",
+    "noAuth": "No auth",
+    "login": "Login",
+    "warning": {
+      "blockWithoutVpn": "Block connections without VPN is on",
+      "killSwitch": "Kill switch blocks the proxy"
+    },
+    "port": {
+      "inUse": "Port in use by another app",
+      "range": "From 1024 to 65535"
+    },
+    "disableAuth": {
+      "title": "Turn off auth?",
+      "body": "Any app on this device can use the proxy."
+    },
+    "notRunning": "Proxy not running",
+    "systemNotRunning": "System proxy not running",
+    "copyAsUrl": "Copy as URL"
   },
   "deviceLink": {
     "sendToTv": "Send to TV",

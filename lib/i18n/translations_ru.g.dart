@@ -77,6 +77,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$linkConfirm$ru linkConfirm = _Translations$linkConfirm$ru._(_root);
 	@override late final _Translations$subscriptionMove$ru subscriptionMove = _Translations$subscriptionMove$ru._(_root);
 	@override late final _Translations$hotspot$ru hotspot = _Translations$hotspot$ru._(_root);
+	@override late final _Translations$proxy$ru proxy = _Translations$proxy$ru._(_root);
 	@override late final _Translations$deviceLink$ru deviceLink = _Translations$deviceLink$ru._(_root);
 	@override late final _Translations$scanner$ru scanner = _Translations$scanner$ru._(_root);
 	@override late final _Translations$onboarding$ru onboarding = _Translations$onboarding$ru._(_root);
@@ -160,6 +161,9 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => 'Для подключения нужны права администратора. Подключитесь снова и разрешите';
 	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
 	@override String get other => 'Не удалось начать подключение';
+	@override String portInUse({required Object port}) => 'Порт ${port} занят другим приложением';
+	@override String get killSwitchBlocksProxy => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси';
+	@override String get systemProxyRefused => 'Windows не разрешила системный прокси. Выберите «Прокси»';
 }
 
 // Path: connectionInfo
@@ -738,6 +742,8 @@ class _Translations$tray$ru extends Translations$tray$en {
 	@override String get quit => 'Выйти из ${_root.appName}';
 	@override String tooltip({required Object status}) => '${_root.appName}\n${status}';
 	@override late final _Translations$tray$firstClose$ru firstClose = _Translations$tray$firstClose$ru._(_root);
+	@override String proxy({required Object address}) => 'Прокси ${address}';
+	@override String systemProxy({required Object address}) => 'Системный прокси ${address}';
 }
 
 // Path: notification
@@ -757,6 +763,7 @@ class _Translations$notification$ru extends Translations$notification$en {
 	@override String get channelUpdates => 'Обновления приложения';
 	@override String get channelEnding => 'Окончание подписки';
 	@override String get channelAnnouncements => 'Объявления';
+	@override String proxy({required Object address}) => 'Прокси ${address}';
 }
 
 // Path: notificationCentre
@@ -864,6 +871,25 @@ class _Translations$hotspot$ru extends Translations$hotspot$en {
 	@override String get showPassword => 'Показать пароль';
 	@override String get hidePassword => 'Скрыть пароль';
 	@override String get newPassword => 'Новый пароль';
+}
+
+// Path: proxy
+class _Translations$proxy$ru extends Translations$proxy$en {
+	_Translations$proxy$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$proxy$mode$ru mode = _Translations$proxy$mode$ru._(_root);
+	@override String get auth => 'Авторизация';
+	@override String get noAuth => 'Без авторизации';
+	@override String get login => 'Логин';
+	@override late final _Translations$proxy$warning$ru warning = _Translations$proxy$warning$ru._(_root);
+	@override late final _Translations$proxy$port$ru port = _Translations$proxy$port$ru._(_root);
+	@override late final _Translations$proxy$disableAuth$ru disableAuth = _Translations$proxy$disableAuth$ru._(_root);
+	@override String get notRunning => 'Прокси не запущен';
+	@override String get systemNotRunning => 'Системный прокси не запущен';
+	@override String get copyAsUrl => 'Скопировать как URL';
 }
 
 // Path: deviceLink
@@ -1078,6 +1104,7 @@ class _Translations$home$exit$ru extends Translations$home$exit$en {
 	@override String get title => 'Выйти из ${_root.appName}?';
 	@override String get body => 'VPN остаётся включённым.';
 	@override String get verb => 'Выйти';
+	@override String get proxyBody => 'Прокси остаётся включённым.';
 }
 
 // Path: home.empty
@@ -1921,6 +1948,52 @@ class _Translations$hotspot$unavailable$ru extends Translations$hotspot$unavaila
 	@override String get noConnection => 'Нет подключения к интернету';
 }
 
+// Path: proxy.mode
+class _Translations$proxy$mode$ru extends Translations$proxy$mode$en {
+	_Translations$proxy$mode$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Режим подключения';
+	@override String get vpn => 'VPN';
+	@override String get proxy => 'Прокси';
+	@override String get systemProxy => 'Системный прокси';
+}
+
+// Path: proxy.warning
+class _Translations$proxy$warning$ru extends Translations$proxy$warning$en {
+	_Translations$proxy$warning$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get blockWithoutVpn => 'Включено «Блокировать соединения без VPN»';
+	@override String get killSwitch => 'Kill switch блокирует прокси';
+}
+
+// Path: proxy.port
+class _Translations$proxy$port$ru extends Translations$proxy$port$en {
+	_Translations$proxy$port$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get inUse => 'Порт занят другим приложением';
+	@override String get range => 'От 1024 до 65535';
+}
+
+// Path: proxy.disableAuth
+class _Translations$proxy$disableAuth$ru extends Translations$proxy$disableAuth$en {
+	_Translations$proxy$disableAuth$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Выключить авторизацию?';
+	@override String get body => 'Любое приложение на этом устройстве сможет использовать прокси.';
+}
+
 // Path: onboarding.addServers
 class _Translations$onboarding$addServers$ru extends Translations$onboarding$addServers$en {
 	_Translations$onboarding$addServers$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -2455,6 +2528,7 @@ class _Translations$settings$mimic$confirm$ru extends Translations$settings$mimi
 	@override String title({required Object identity}) => 'Переключить на ${identity}?';
 	@override String get body => 'Приложение закроется. VPN продолжит работать.';
 	@override String get action => 'Переключить';
+	@override String get proxyBody => 'Приложение закроется. Прокси продолжит работать.';
 }
 
 // Path: settings.about.licences
@@ -2676,6 +2750,9 @@ extension on TranslationsRu {
 			'connectFailure.administratorRightsNeeded' => 'Для подключения нужны права администратора. Подключитесь снова и разрешите',
 			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
 			'connectFailure.other' => 'Не удалось начать подключение',
+			'connectFailure.portInUse' => ({required Object port}) => 'Порт ${port} занят другим приложением',
+			'connectFailure.killSwitchBlocksProxy' => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси',
+			'connectFailure.systemProxyRefused' => 'Windows не разрешила системный прокси. Выберите «Прокси»',
 			'connectionInfo.title' => 'Сведения о подключении',
 			'connectionInfo.provider' => 'Провайдер',
 			'connectionInfo.serverName' => 'Имя сервера',
@@ -2738,6 +2815,7 @@ extension on TranslationsRu {
 			'home.exit.title' => 'Выйти из ${_root.appName}?',
 			'home.exit.body' => 'VPN остаётся включённым.',
 			'home.exit.verb' => 'Выйти',
+			'home.exit.proxyBody' => 'Прокси остаётся включённым.',
 			'home.balancer' => 'Балансер',
 			'home.updated' => ({required Object date}) => 'Обновлено: ${date}',
 			'home.empty.title' => 'Нет серверов',
@@ -3143,12 +3221,12 @@ extension on TranslationsRu {
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.on' => 'Вкл',
 			'settings.autostart.off' => 'Выкл',
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
-			_ => null,
-		} ?? switch (path) {
 			'settings.tab.connection' => 'Подключение',
 			'settings.tab.about' => 'О приложении',
 			'settings.aboutSection' => 'О приложении',
@@ -3163,6 +3241,7 @@ extension on TranslationsRu {
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Переключить на ${identity}?',
 			'settings.mimic.confirm.body' => 'Приложение закроется. VPN продолжит работать.',
 			'settings.mimic.confirm.action' => 'Переключить',
+			'settings.mimic.confirm.proxyBody' => 'Приложение закроется. Прокси продолжит работать.',
 			'settings.updates.title' => 'Загрузка обновлений',
 			'settings.updates.description' => 'Подписки и geo-файлы',
 			'settings.updates.direct' => 'Напрямую',
@@ -3291,6 +3370,8 @@ extension on TranslationsRu {
 			'tray.tooltip' => ({required Object status}) => '${_root.appName}\n${status}',
 			'tray.firstClose.title' => 'Работает в трее',
 			'tray.firstClose.body' => 'Чтобы выйти, откройте меню значка в трее.',
+			'tray.proxy' => ({required Object address}) => 'Прокси ${address}',
+			'tray.systemProxy' => ({required Object address}) => 'Системный прокси ${address}',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',
@@ -3305,6 +3386,7 @@ extension on TranslationsRu {
 			'notification.channelUpdates' => 'Обновления приложения',
 			'notification.channelEnding' => 'Окончание подписки',
 			'notification.channelAnnouncements' => 'Объявления',
+			'notification.proxy' => ({required Object address}) => 'Прокси ${address}',
 			'notificationCentre.title' => 'Уведомления',
 			'notificationCentre.empty' => 'Нет уведомлений',
 			'notificationCentre.time.now' => 'Только что',
@@ -3398,6 +3480,22 @@ extension on TranslationsRu {
 			'hotspot.showPassword' => 'Показать пароль',
 			'hotspot.hidePassword' => 'Скрыть пароль',
 			'hotspot.newPassword' => 'Новый пароль',
+			'proxy.mode.title' => 'Режим подключения',
+			'proxy.mode.vpn' => 'VPN',
+			'proxy.mode.proxy' => 'Прокси',
+			'proxy.mode.systemProxy' => 'Системный прокси',
+			'proxy.auth' => 'Авторизация',
+			'proxy.noAuth' => 'Без авторизации',
+			'proxy.login' => 'Логин',
+			'proxy.warning.blockWithoutVpn' => 'Включено «Блокировать соединения без VPN»',
+			'proxy.warning.killSwitch' => 'Kill switch блокирует прокси',
+			'proxy.port.inUse' => 'Порт занят другим приложением',
+			'proxy.port.range' => 'От 1024 до 65535',
+			'proxy.disableAuth.title' => 'Выключить авторизацию?',
+			'proxy.disableAuth.body' => 'Любое приложение на этом устройстве сможет использовать прокси.',
+			'proxy.notRunning' => 'Прокси не запущен',
+			'proxy.systemNotRunning' => 'Системный прокси не запущен',
+			'proxy.copyAsUrl' => 'Скопировать как URL',
 			'deviceLink.sendToTv' => 'Отправить на ТВ',
 			'deviceLink.receiveFromTv' => 'Получить с ТВ',
 			'deviceLink.sendToAnotherDevice' => 'Отправить на другое устройство',

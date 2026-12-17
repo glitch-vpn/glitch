@@ -77,6 +77,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$linkConfirm$es linkConfirm = _Translations$linkConfirm$es._(_root);
 	@override late final _Translations$subscriptionMove$es subscriptionMove = _Translations$subscriptionMove$es._(_root);
 	@override late final _Translations$hotspot$es hotspot = _Translations$hotspot$es._(_root);
+	@override late final _Translations$proxy$es proxy = _Translations$proxy$es._(_root);
 	@override late final _Translations$deviceLink$es deviceLink = _Translations$deviceLink$es._(_root);
 	@override late final _Translations$scanner$es scanner = _Translations$scanner$es._(_root);
 	@override late final _Translations$onboarding$es onboarding = _Translations$onboarding$es._(_root);
@@ -160,6 +161,9 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos';
 	@override String get tunnelNotPrepared => 'El túnel no está preparado';
 	@override String get other => 'No se pudo iniciar la conexión';
+	@override String portInUse({required Object port}) => 'El puerto ${port} está en uso por otra app';
+	@override String get killSwitchBlocksProxy => 'El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy';
+	@override String get systemProxyRefused => 'Windows rechazó el proxy del sistema. Elige Proxy en su lugar';
 }
 
 // Path: connectionInfo
@@ -707,6 +711,8 @@ class _Translations$tray$es extends Translations$tray$en {
 	@override String get quit => 'Salir de ${_root.appName}';
 	@override String tooltip({required Object status}) => '${_root.appName}\n${status}';
 	@override late final _Translations$tray$firstClose$es firstClose = _Translations$tray$firstClose$es._(_root);
+	@override String proxy({required Object address}) => 'Proxy ${address}';
+	@override String systemProxy({required Object address}) => 'Proxy del sistema ${address}';
 }
 
 // Path: notification
@@ -726,6 +732,7 @@ class _Translations$notification$es extends Translations$notification$en {
 	@override String get channelUpdates => 'Actualizaciones de la app';
 	@override String get channelEnding => 'Fin de suscripción';
 	@override String get channelAnnouncements => 'Anuncios';
+	@override String proxy({required Object address}) => 'Proxy ${address}';
 }
 
 // Path: notificationCentre
@@ -830,6 +837,25 @@ class _Translations$hotspot$es extends Translations$hotspot$en {
 	@override String get showPassword => 'Mostrar contraseña';
 	@override String get hidePassword => 'Ocultar contraseña';
 	@override String get newPassword => 'Nueva contraseña';
+}
+
+// Path: proxy
+class _Translations$proxy$es extends Translations$proxy$en {
+	_Translations$proxy$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$proxy$mode$es mode = _Translations$proxy$mode$es._(_root);
+	@override String get auth => 'Autenticación';
+	@override String get noAuth => 'Sin autenticación';
+	@override String get login => 'Usuario';
+	@override late final _Translations$proxy$warning$es warning = _Translations$proxy$warning$es._(_root);
+	@override late final _Translations$proxy$port$es port = _Translations$proxy$port$es._(_root);
+	@override late final _Translations$proxy$disableAuth$es disableAuth = _Translations$proxy$disableAuth$es._(_root);
+	@override String get notRunning => 'Proxy detenido';
+	@override String get systemNotRunning => 'Proxy del sistema detenido';
+	@override String get copyAsUrl => 'Copiar como URL';
 }
 
 // Path: deviceLink
@@ -1035,6 +1061,7 @@ class _Translations$home$exit$es extends Translations$home$exit$en {
 	@override String get title => '¿Salir de ${_root.appName}?';
 	@override String get body => 'La VPN sigue activa.';
 	@override String get verb => 'Salir';
+	@override String get proxyBody => 'El proxy sigue activo.';
 }
 
 // Path: home.empty
@@ -1863,6 +1890,52 @@ class _Translations$hotspot$unavailable$es extends Translations$hotspot$unavaila
 	@override String get noConnection => 'Sin conexión a internet';
 }
 
+// Path: proxy.mode
+class _Translations$proxy$mode$es extends Translations$proxy$mode$en {
+	_Translations$proxy$mode$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Modo de conexión';
+	@override String get vpn => 'VPN';
+	@override String get proxy => 'Proxy';
+	@override String get systemProxy => 'Proxy del sistema';
+}
+
+// Path: proxy.warning
+class _Translations$proxy$warning$es extends Translations$proxy$warning$en {
+	_Translations$proxy$warning$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get blockWithoutVpn => '«Bloquear conexiones sin VPN» activado';
+	@override String get killSwitch => 'El kill switch bloquea el proxy';
+}
+
+// Path: proxy.port
+class _Translations$proxy$port$es extends Translations$proxy$port$en {
+	_Translations$proxy$port$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get inUse => 'Puerto en uso por otra app';
+	@override String get range => 'De 1024 a 65535';
+}
+
+// Path: proxy.disableAuth
+class _Translations$proxy$disableAuth$es extends Translations$proxy$disableAuth$en {
+	_Translations$proxy$disableAuth$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '¿Desactivar la autenticación?';
+	@override String get body => 'Cualquier app de este dispositivo podrá usar el proxy.';
+}
+
 // Path: onboarding.addServers
 class _Translations$onboarding$addServers$es extends Translations$onboarding$addServers$en {
 	_Translations$onboarding$addServers$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -2394,6 +2467,7 @@ class _Translations$settings$mimic$confirm$es extends Translations$settings$mimi
 	@override String title({required Object identity}) => '¿Cambiar a ${identity}?';
 	@override String get body => 'La app se cierra. La VPN sigue activa.';
 	@override String get action => 'Cambiar';
+	@override String get proxyBody => 'La app se cierra. El proxy sigue activo.';
 }
 
 // Path: settings.about.licences
@@ -2610,6 +2684,9 @@ extension on TranslationsEs {
 			'connectFailure.administratorRightsNeeded' => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos',
 			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
 			'connectFailure.other' => 'No se pudo iniciar la conexión',
+			'connectFailure.portInUse' => ({required Object port}) => 'El puerto ${port} está en uso por otra app',
+			'connectFailure.killSwitchBlocksProxy' => 'El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy',
+			'connectFailure.systemProxyRefused' => 'Windows rechazó el proxy del sistema. Elige Proxy en su lugar',
 			'connectionInfo.title' => 'Información de conexión',
 			'connectionInfo.provider' => 'Proveedor',
 			'connectionInfo.serverName' => 'Nombre del servidor',
@@ -2672,6 +2749,7 @@ extension on TranslationsEs {
 			'home.exit.title' => '¿Salir de ${_root.appName}?',
 			'home.exit.body' => 'La VPN sigue activa.',
 			'home.exit.verb' => 'Salir',
+			'home.exit.proxyBody' => 'El proxy sigue activo.',
 			'home.balancer' => 'Balanceador',
 			'home.updated' => ({required Object date}) => 'Actualizado: ${date}',
 			'home.empty.title' => 'Sin servidores',
@@ -3077,12 +3155,12 @@ extension on TranslationsEs {
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
 			'settings.autostart.unreadable' => 'No se puede comprobar',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.on' => 'Activado',
 			'settings.autostart.off' => 'Desactivado',
 			'settings.comingSoon' => 'Aún no disponible',
 			'settings.tab.general' => 'General',
-			_ => null,
-		} ?? switch (path) {
 			'settings.tab.connection' => 'Conexión',
 			'settings.tab.about' => 'Acerca de',
 			'settings.aboutSection' => 'Acerca de',
@@ -3097,6 +3175,7 @@ extension on TranslationsEs {
 			'settings.mimic.confirm.title' => ({required Object identity}) => '¿Cambiar a ${identity}?',
 			'settings.mimic.confirm.body' => 'La app se cierra. La VPN sigue activa.',
 			'settings.mimic.confirm.action' => 'Cambiar',
+			'settings.mimic.confirm.proxyBody' => 'La app se cierra. El proxy sigue activo.',
 			'settings.updates.title' => 'Descargar actualizaciones',
 			'settings.updates.description' => 'Suscripciones y archivos geo',
 			'settings.updates.direct' => 'Directo',
@@ -3225,6 +3304,8 @@ extension on TranslationsEs {
 			'tray.tooltip' => ({required Object status}) => '${_root.appName}\n${status}',
 			'tray.firstClose.title' => 'Sigue activo en la bandeja',
 			'tray.firstClose.body' => 'Para salir, usa el menú del icono de la bandeja.',
+			'tray.proxy' => ({required Object address}) => 'Proxy ${address}',
+			'tray.systemProxy' => ({required Object address}) => 'Proxy del sistema ${address}',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',
@@ -3239,6 +3320,7 @@ extension on TranslationsEs {
 			'notification.channelUpdates' => 'Actualizaciones de la app',
 			'notification.channelEnding' => 'Fin de suscripción',
 			'notification.channelAnnouncements' => 'Anuncios',
+			'notification.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'notificationCentre.title' => 'Notificaciones',
 			'notificationCentre.empty' => 'Sin notificaciones',
 			'notificationCentre.time.now' => 'Ahora mismo',
@@ -3332,6 +3414,22 @@ extension on TranslationsEs {
 			'hotspot.showPassword' => 'Mostrar contraseña',
 			'hotspot.hidePassword' => 'Ocultar contraseña',
 			'hotspot.newPassword' => 'Nueva contraseña',
+			'proxy.mode.title' => 'Modo de conexión',
+			'proxy.mode.vpn' => 'VPN',
+			'proxy.mode.proxy' => 'Proxy',
+			'proxy.mode.systemProxy' => 'Proxy del sistema',
+			'proxy.auth' => 'Autenticación',
+			'proxy.noAuth' => 'Sin autenticación',
+			'proxy.login' => 'Usuario',
+			'proxy.warning.blockWithoutVpn' => '«Bloquear conexiones sin VPN» activado',
+			'proxy.warning.killSwitch' => 'El kill switch bloquea el proxy',
+			'proxy.port.inUse' => 'Puerto en uso por otra app',
+			'proxy.port.range' => 'De 1024 a 65535',
+			'proxy.disableAuth.title' => '¿Desactivar la autenticación?',
+			'proxy.disableAuth.body' => 'Cualquier app de este dispositivo podrá usar el proxy.',
+			'proxy.notRunning' => 'Proxy detenido',
+			'proxy.systemNotRunning' => 'Proxy del sistema detenido',
+			'proxy.copyAsUrl' => 'Copiar como URL',
 			'deviceLink.sendToTv' => 'Enviar a la TV',
 			'deviceLink.receiveFromTv' => 'Recibir desde la TV',
 			'deviceLink.sendToAnotherDevice' => 'Enviar a otro dispositivo',

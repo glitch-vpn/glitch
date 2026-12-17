@@ -77,6 +77,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$linkConfirm$tr linkConfirm = _Translations$linkConfirm$tr._(_root);
 	@override late final _Translations$subscriptionMove$tr subscriptionMove = _Translations$subscriptionMove$tr._(_root);
 	@override late final _Translations$hotspot$tr hotspot = _Translations$hotspot$tr._(_root);
+	@override late final _Translations$proxy$tr proxy = _Translations$proxy$tr._(_root);
 	@override late final _Translations$deviceLink$tr deviceLink = _Translations$deviceLink$tr._(_root);
 	@override late final _Translations$scanner$tr scanner = _Translations$scanner$tr._(_root);
 	@override late final _Translations$onboarding$tr onboarding = _Translations$onboarding$tr._(_root);
@@ -160,6 +161,9 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get administratorRightsNeeded => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin';
 	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
 	@override String get other => 'Bağlantı başlatılamadı';
+	@override String portInUse({required Object port}) => '${port} portu başka bir uygulamada kullanımda';
+	@override String get killSwitchBlocksProxy => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın';
+	@override String get systemProxyRefused => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin';
 }
 
 // Path: connectionInfo
@@ -698,6 +702,8 @@ class _Translations$tray$tr extends Translations$tray$en {
 	@override String get quit => '${_root.appName}\'ten çık';
 	@override String tooltip({required Object status}) => '${_root.appName}\n${status}';
 	@override late final _Translations$tray$firstClose$tr firstClose = _Translations$tray$firstClose$tr._(_root);
+	@override String proxy({required Object address}) => 'Proxy ${address}';
+	@override String systemProxy({required Object address}) => 'Sistem proxy\'si ${address}';
 }
 
 // Path: notification
@@ -717,6 +723,7 @@ class _Translations$notification$tr extends Translations$notification$en {
 	@override String get channelUpdates => 'Uygulama güncellemeleri';
 	@override String get channelEnding => 'Abonelik bitişi';
 	@override String get channelAnnouncements => 'Duyurular';
+	@override String proxy({required Object address}) => 'Proxy ${address}';
 }
 
 // Path: notificationCentre
@@ -820,6 +827,25 @@ class _Translations$hotspot$tr extends Translations$hotspot$en {
 	@override String get showPassword => 'Parolayı göster';
 	@override String get hidePassword => 'Parolayı gizle';
 	@override String get newPassword => 'Yeni parola';
+}
+
+// Path: proxy
+class _Translations$proxy$tr extends Translations$proxy$en {
+	_Translations$proxy$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$proxy$mode$tr mode = _Translations$proxy$mode$tr._(_root);
+	@override String get auth => 'Kimlik doğrulama';
+	@override String get noAuth => 'Kimlik doğrulama yok';
+	@override String get login => 'Kullanıcı adı';
+	@override late final _Translations$proxy$warning$tr warning = _Translations$proxy$warning$tr._(_root);
+	@override late final _Translations$proxy$port$tr port = _Translations$proxy$port$tr._(_root);
+	@override late final _Translations$proxy$disableAuth$tr disableAuth = _Translations$proxy$disableAuth$tr._(_root);
+	@override String get notRunning => 'Proxy çalışmıyor';
+	@override String get systemNotRunning => 'Sistem proxy\'si çalışmıyor';
+	@override String get copyAsUrl => 'URL olarak kopyala';
 }
 
 // Path: deviceLink
@@ -1022,6 +1048,7 @@ class _Translations$home$exit$tr extends Translations$home$exit$en {
 	@override String get title => '${_root.appName}\'ten çıkılsın mı?';
 	@override String get body => 'VPN açık kalır.';
 	@override String get verb => 'Çık';
+	@override String get proxyBody => 'Proxy açık kalır.';
 }
 
 // Path: home.empty
@@ -1846,6 +1873,52 @@ class _Translations$hotspot$unavailable$tr extends Translations$hotspot$unavaila
 	@override String get noConnection => 'İnternet bağlantısı yok';
 }
 
+// Path: proxy.mode
+class _Translations$proxy$mode$tr extends Translations$proxy$mode$en {
+	_Translations$proxy$mode$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Bağlantı modu';
+	@override String get vpn => 'VPN';
+	@override String get proxy => 'Proxy';
+	@override String get systemProxy => 'Sistem proxy\'si';
+}
+
+// Path: proxy.warning
+class _Translations$proxy$warning$tr extends Translations$proxy$warning$en {
+	_Translations$proxy$warning$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get blockWithoutVpn => '“VPN\'si olmayan bağlantıları engelle” açık';
+	@override String get killSwitch => 'Kill switch proxy\'yi engelliyor';
+}
+
+// Path: proxy.port
+class _Translations$proxy$port$tr extends Translations$proxy$port$en {
+	_Translations$proxy$port$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get inUse => 'Port başka uygulamada kullanımda';
+	@override String get range => '1024 ile 65535 arası';
+}
+
+// Path: proxy.disableAuth
+class _Translations$proxy$disableAuth$tr extends Translations$proxy$disableAuth$en {
+	_Translations$proxy$disableAuth$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kimlik doğrulama kapatılsın mı?';
+	@override String get body => 'Bu cihazdaki herhangi bir uygulama proxy\'yi kullanabilir.';
+}
+
 // Path: onboarding.addServers
 class _Translations$onboarding$addServers$tr extends Translations$onboarding$addServers$en {
 	_Translations$onboarding$addServers$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -2376,6 +2449,7 @@ class _Translations$settings$mimic$confirm$tr extends Translations$settings$mimi
 	@override String title({required Object identity}) => 'Şuna geçilsin mi: ${identity}?';
 	@override String get body => 'Uygulama kapanır. VPN açık kalır.';
 	@override String get action => 'Geç';
+	@override String get proxyBody => 'Uygulama kapanır. Proxy açık kalır.';
 }
 
 // Path: settings.about.licences
@@ -2590,6 +2664,9 @@ extension on TranslationsTr {
 			'connectFailure.administratorRightsNeeded' => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin',
 			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
 			'connectFailure.other' => 'Bağlantı başlatılamadı',
+			'connectFailure.portInUse' => ({required Object port}) => '${port} portu başka bir uygulamada kullanımda',
+			'connectFailure.killSwitchBlocksProxy' => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın',
+			'connectFailure.systemProxyRefused' => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin',
 			'connectionInfo.title' => 'Bağlantı bilgisi',
 			'connectionInfo.provider' => 'Sağlayıcı',
 			'connectionInfo.serverName' => 'Sunucu Adı',
@@ -2652,6 +2729,7 @@ extension on TranslationsTr {
 			'home.exit.title' => '${_root.appName}\'ten çıkılsın mı?',
 			'home.exit.body' => 'VPN açık kalır.',
 			'home.exit.verb' => 'Çık',
+			'home.exit.proxyBody' => 'Proxy açık kalır.',
 			'home.balancer' => 'Dengeleyici',
 			'home.updated' => ({required Object date}) => 'Güncellendi: ${date}',
 			'home.empty.title' => 'Sunucu yok',
@@ -3057,12 +3135,12 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.on' => 'Açık',
 			'settings.autostart.off' => 'Kapalı',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
-			_ => null,
-		} ?? switch (path) {
 			'settings.tab.connection' => 'Bağlantı',
 			'settings.tab.about' => 'Hakkında',
 			'settings.aboutSection' => 'Hakkında',
@@ -3077,6 +3155,7 @@ extension on TranslationsTr {
 			'settings.mimic.confirm.title' => ({required Object identity}) => 'Şuna geçilsin mi: ${identity}?',
 			'settings.mimic.confirm.body' => 'Uygulama kapanır. VPN açık kalır.',
 			'settings.mimic.confirm.action' => 'Geç',
+			'settings.mimic.confirm.proxyBody' => 'Uygulama kapanır. Proxy açık kalır.',
 			'settings.updates.title' => 'Güncellemeleri indir',
 			'settings.updates.description' => 'Abonelikler ve geo dosyaları',
 			'settings.updates.direct' => 'Doğrudan',
@@ -3205,6 +3284,8 @@ extension on TranslationsTr {
 			'tray.tooltip' => ({required Object status}) => '${_root.appName}\n${status}',
 			'tray.firstClose.title' => 'Tepside çalışmaya devam ediyor',
 			'tray.firstClose.body' => 'Çıkmak için tepsi simgesinin menüsünü kullanın.',
+			'tray.proxy' => ({required Object address}) => 'Proxy ${address}',
+			'tray.systemProxy' => ({required Object address}) => 'Sistem proxy\'si ${address}',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',
@@ -3219,6 +3300,7 @@ extension on TranslationsTr {
 			'notification.channelUpdates' => 'Uygulama güncellemeleri',
 			'notification.channelEnding' => 'Abonelik bitişi',
 			'notification.channelAnnouncements' => 'Duyurular',
+			'notification.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'notificationCentre.title' => 'Bildirimler',
 			'notificationCentre.empty' => 'Bildirim yok',
 			'notificationCentre.time.now' => 'Az önce',
@@ -3312,6 +3394,22 @@ extension on TranslationsTr {
 			'hotspot.showPassword' => 'Parolayı göster',
 			'hotspot.hidePassword' => 'Parolayı gizle',
 			'hotspot.newPassword' => 'Yeni parola',
+			'proxy.mode.title' => 'Bağlantı modu',
+			'proxy.mode.vpn' => 'VPN',
+			'proxy.mode.proxy' => 'Proxy',
+			'proxy.mode.systemProxy' => 'Sistem proxy\'si',
+			'proxy.auth' => 'Kimlik doğrulama',
+			'proxy.noAuth' => 'Kimlik doğrulama yok',
+			'proxy.login' => 'Kullanıcı adı',
+			'proxy.warning.blockWithoutVpn' => '“VPN\'si olmayan bağlantıları engelle” açık',
+			'proxy.warning.killSwitch' => 'Kill switch proxy\'yi engelliyor',
+			'proxy.port.inUse' => 'Port başka uygulamada kullanımda',
+			'proxy.port.range' => '1024 ile 65535 arası',
+			'proxy.disableAuth.title' => 'Kimlik doğrulama kapatılsın mı?',
+			'proxy.disableAuth.body' => 'Bu cihazdaki herhangi bir uygulama proxy\'yi kullanabilir.',
+			'proxy.notRunning' => 'Proxy çalışmıyor',
+			'proxy.systemNotRunning' => 'Sistem proxy\'si çalışmıyor',
+			'proxy.copyAsUrl' => 'URL olarak kopyala',
 			'deviceLink.sendToTv' => 'TV\'ye gönder',
 			'deviceLink.receiveFromTv' => 'TV\'den al',
 			'deviceLink.sendToAnotherDevice' => 'Başka cihaza gönder',
