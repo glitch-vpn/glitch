@@ -101,33 +101,52 @@ class InspectorOutcomeTabs extends ConsumerWidget {
   /// The phone's tabs fill their line; the desktop's keep their width.
   final bool fill;
 
+  static GlitchSegmented<InspectorFilter> _switch(
+    BuildContext context, {
+    required bool fill,
+    required InspectorFilter selected,
+    required ValueChanged<InspectorFilter> onSelected,
+    bool enabled = true,
+  }) => GlitchSegmented<InspectorFilter>(
+    options: [
+      GlitchSegment(
+        value: InspectorFilter.all,
+        label: context.t.settings.routing.filter.all,
+      ),
+      for (final outcome in const [
+        (InspectorFilter.direct, 'direct'),
+        (InspectorFilter.proxy, 'proxy'),
+        (InspectorFilter.reject, 'reject'),
+      ])
+        GlitchSegment(value: outcome.$1, label: outcome.$2),
+    ],
+    selected: selected,
+    onSelected: onSelected,
+    enabled: enabled,
+    itemWidth: _itemWidth,
+    height: InfoToolbar.controlHeight,
+    fill: fill,
+  );
+
+  /// The width of the tabs in their one row.
+  static double rowWidth(BuildContext context) => _switch(
+    context,
+    fill: false,
+    selected: InspectorFilter.all,
+    onSelected: (_) {},
+  ).rowWidth(context);
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      GlitchSegmented<InspectorFilter>(
-        options: [
-          GlitchSegment(
-            value: InspectorFilter.all,
-            label: context.t.settings.routing.filter.all,
-          ),
-          for (final outcome in const [
-            (InspectorFilter.direct, 'direct'),
-            (InspectorFilter.proxy, 'proxy'),
-            (InspectorFilter.reject, 'reject'),
-          ])
-            GlitchSegment(value: outcome.$1, label: outcome.$2),
-        ],
-        selected: ref.watch(
-          inspectorControllerProvider.select((state) => state.filter),
-        ),
-        onSelected: ref.read(inspectorControllerProvider.notifier).setFilter,
-        enabled:
-            !ref.watch(
-              inspectorControllerProvider.select((state) => state.isIdle),
-            ),
-        itemWidth: _itemWidth,
-        height: InfoToolbar.controlHeight,
-        fill: fill,
-      );
+  Widget build(BuildContext context, WidgetRef ref) => _switch(
+    context,
+    fill: fill,
+    selected: ref.watch(
+      inspectorControllerProvider.select((state) => state.filter),
+    ),
+    onSelected: ref.read(inspectorControllerProvider.notifier).setFilter,
+    enabled:
+        !ref.watch(inspectorControllerProvider.select((state) => state.isIdle)),
+  );
 }
 
 /// What a list with nothing to show says: one line for an empty buffer (no
@@ -397,12 +416,21 @@ class _PhoneInspectorToolbar extends StatelessWidget {
 class TabletInspectorToolbar extends StatelessWidget {
   const TabletInspectorToolbar({super.key});
 
+  /// F2's compact search needs 200 for its text and 48 for the field (K24).
+  static const minimumSearch = 248.0;
+
   @override
   Widget build(BuildContext context) {
-    return const TabletInfoToolbar(
+    return TabletInfoToolbar(
       children: [
-        InspectorOutcomeTabs(fill: false),
-        Expanded(child: InspectorSearch()),
+        Expanded(
+          child: InfoToolbarLine(
+            lead: const InspectorOutcomeTabs(fill: false),
+            leadWidth: InspectorOutcomeTabs.rowWidth(context),
+            search: const InspectorSearch(),
+            minimumSearch: minimumSearch,
+          ),
+        ),
       ],
     );
   }

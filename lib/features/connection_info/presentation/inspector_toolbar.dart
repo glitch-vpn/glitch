@@ -307,11 +307,11 @@ class _RenderToolbar extends RenderBox
     return child.size.width;
   }
 
-  void _place(RenderBox? child, double x) {
+  void _place(RenderBox? child, double x, [double y = 0]) {
     if (child == null) return;
     (child.parentData! as BoxParentData).offset = Offset(
       x,
-      (_line - child.size.height) / 2,
+      y + (_line - child.size.height) / 2,
     );
   }
 
@@ -333,12 +333,24 @@ class _RenderToolbar extends RenderBox
     );
     final recordWidth = _naturalWidth(record);
 
+    // The tabs stand on a line of their own where they cannot share one with
+    // the actions even when Clear is an icon; then they take the whole width
+    // and become rows or a column (K14, «Segments that do not fit»).
+    final stacked =
+        inner - widestPair - _controlHeight - shareWidth - 3 * _gap < tabsWidth;
     final searchRoom =
         inner - tabsWidth - widestPair - wordClearWidth - shareWidth - 4 * _gap;
-    final oneLine = searchRoom >= _minimumSearch;
+    final oneLine = !stacked && searchRoom >= _minimumSearch;
+    final actionsAloneRoom =
+        inner - widestPair - wordClearWidth - shareWidth - 3 * _gap;
+    final searchBesideActions = stacked && actionsAloneRoom >= _minimumSearch;
     final clearAsIcon =
-        !oneLine &&
-        inner - widestPair - wordClearWidth - shareWidth - 3 * _gap < tabsWidth;
+        stacked
+            ? !searchBesideActions &&
+                inner - widestPair - wordClearWidth - shareWidth - 2 * _gap < 0
+            : !oneLine &&
+                inner - widestPair - wordClearWidth - shareWidth - 3 * _gap <
+                    tabsWidth;
 
     // Clear is laid out once, so its form follows the constraint it is given.
     clear?.layout(
@@ -349,18 +361,29 @@ class _RenderToolbar extends RenderBox
     );
     final clearWidth = clear?.size.width ?? 0;
 
+    var tabsBlock = _line;
+    if (stacked && tabs != null) {
+      tabs.layout(BoxConstraints(maxWidth: inner), parentUsesSize: true);
+      tabsBlock = math.max(_line, tabs.size.height + (_line - _controlHeight));
+    }
+    final actionsY = stacked ? tabsBlock : 0.0;
+
     final right = width - _padding;
     final shareX = right - shareWidth;
     final clearX = shareX - _gap - clearWidth;
     final recordX = clearX - _gap - recordWidth;
-    _place(tabs, _padding);
-    _place(childForSlot(_Slot.share), shareX);
-    _place(clear, clearX);
-    _place(record, recordX);
+    (tabs?.parentData as BoxParentData?)?.offset = Offset(
+      _padding,
+      (tabsBlock - (tabs?.size.height ?? 0)) / 2,
+    );
+    _place(childForSlot(_Slot.share), shareX, actionsY);
+    _place(clear, clearX, actionsY);
+    _place(record, recordX, actionsY);
 
+    final searchOnActionsLine = stacked ? searchBesideActions : oneLine;
     if (search != null) {
       final searchLeft = oneLine ? _padding + tabsWidth + _gap : _padding;
-      final searchRight = oneLine ? recordX - _gap : right;
+      final searchRight = searchOnActionsLine ? recordX - _gap : right;
       search.layout(
         BoxConstraints.tightFor(
           width: math.max(0, searchRight - searchLeft),
@@ -369,11 +392,16 @@ class _RenderToolbar extends RenderBox
       );
       (search.parentData! as BoxParentData).offset = Offset(
         searchLeft,
-        (oneLine ? 0 : _line) + (_line - search.size.height) / 2,
+        actionsY +
+            (searchOnActionsLine ? 0 : _line) +
+            (_line - search.size.height) / 2,
       );
     }
 
-    size = constraints.constrain(Size(width, oneLine ? _line : 2 * _line));
+    final lines = searchOnActionsLine ? 1 : 2;
+    size = constraints.constrain(
+      Size(width, (stacked ? tabsBlock : 0) + lines * _line),
+    );
   }
 
   @override
