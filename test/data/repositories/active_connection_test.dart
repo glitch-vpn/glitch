@@ -372,6 +372,44 @@ void main() {
       expect(live, isA<LiveUnsavedServer>().having((l) => l.name, 'name', 'A'));
     });
 
+    test('takes the country off a name that carries its flag', () {
+      final live = resolveLiveConnection(
+        reportedPool(servers: [liveServer('\u{1F1F3}\u{1F1F1} | Amsterdam')]),
+        null,
+        _groups([savedServer(1, 'A')]),
+      );
+
+      expect(
+        live,
+        isA<LiveUnsavedServer>()
+            .having((l) => l.name, 'name', 'Amsterdam')
+            .having((l) => l.countryCode, 'countryCode', 'nl'),
+      );
+    });
+
+    test('names a server whose name is only a flag by its address', () {
+      final live = resolveLiveConnection(
+        reportedPool(
+          servers: [
+            liveServer(
+              '\u{1F1F3}\u{1F1F1}',
+              host: 'nl.example.com',
+              port: 8443,
+            ),
+          ],
+        ),
+        null,
+        _groups([savedServer(1, 'A')]),
+      );
+
+      expect(
+        live,
+        isA<LiveUnsavedServer>()
+            .having((l) => l.name, 'name', 'nl.example.com:8443')
+            .having((l) => l.countryCode, 'countryCode', 'nl'),
+      );
+    });
+
     test('is the single entry of a pool of one, picked or not', () {
       final live = resolveLiveConnection(
         reportedPool(servers: [liveServer('A')]),
