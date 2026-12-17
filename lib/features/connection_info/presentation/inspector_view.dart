@@ -308,7 +308,8 @@ class InspectorView extends ConsumerWidget {
 }
 
 /// K24's recording line, the phone toolbar's first: the status at the left
-/// and the compact button at the right edge, on one centre line.
+/// and the compact button at the right edge, on one centre line while both fit
+/// whole; otherwise the status stands above the button.
 class _PhoneRecordingLine extends ConsumerWidget {
   const _PhoneRecordingLine();
 
@@ -322,21 +323,21 @@ class _PhoneRecordingLine extends ConsumerWidget {
       constraints: BoxConstraints(
         minHeight: InfoToolbar.controlHeight * metrics.scale,
       ),
-      child: Row(
-        spacing: metrics.spacingSm,
-        children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: RecordingStatus(recording: recording),
+      child: Center(
+        heightFactor: 1,
+        child: OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
+          spacing: metrics.spacingSm,
+          overflowSpacing: metrics.spacingXs,
+          children: [
+            RecordingStatus(recording: recording),
+            RecordingButton(
+              recording: recording.isRecording,
+              size: GlitchButtonSize.compact,
+              onPressed: recording.isRecording ? notifier.stop : notifier.start,
             ),
-          ),
-          RecordingButton(
-            recording: recording.isRecording,
-            size: GlitchButtonSize.compact,
-            onPressed: recording.isRecording ? notifier.stop : notifier.start,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
