@@ -50,3 +50,7 @@ misleading: run what the change needs, together. The table of what each change n
   another worktree for a source new to this one: the tree's asset graph does not know the file as its own output,
   and `--delete-conflicting-outputs` stops at `drift_dev (lazy)` on `<file>.g.dart.types.temp.dart` and waits for
   good. Delete the tree's `.dart_tool/build` and run once (2026-12-14, B-0187's two branches joined).
+- «wrote 0 outputs» does not mean the tree is current: build_runner compares with what it wrote last, not with the
+  files, so a `.g.dart` put back by `git checkout` stays stale and CI's «Generators leave the tree unchanged» fails.
+  Stage what it wrote before you restore anything; after such a checkout delete `.dart_tool/build` and run once
+  (2026-12-17, pull requests #816 and #837).
