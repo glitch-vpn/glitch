@@ -18,6 +18,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../../core/result.dart';
 import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../repositories/config_repository.dart' show ProviderWithServers;
+import '../repositories/proxy_settings.dart' show ProxyCredentials;
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/stored_configs.dart';
@@ -408,6 +409,8 @@ class VpnService {
   var _redactedHosts = const <String>{};
   var _redactedNames = const <String>{};
   var _redactedPoolNames = const <String>{};
+  var _proxyCredentials = const <ProxyCredentials>{};
+  var _redactedProxyCredentials = const <ProxyCredentials>{};
   List<ProviderWithServers>? _rememberedProviders;
   Future<void>? _rememberingStored;
   var _storedRecordsVersion = 0;
@@ -418,6 +421,15 @@ class VpnService {
     proxyNames: {},
     poolProxyNames: {},
   );
+
+  /// Tells the service the proxy modes' login and password. A pair stays cut
+  /// after the settings replace it, for as long as the process holds records,
+  /// which may still carry it.
+  void rememberProxyCredentials(ProxyCredentials? credential) {
+    if (credential == null || _proxyCredentials.contains(credential)) return;
+    _proxyCredentials = {..._proxyCredentials, credential};
+    _rebuildRedactor();
+  }
 
   /// Tells the service every stored server and the hosts every stored
   /// subscription is fetched from. A hop error quotes `host:port`, and mihomo
@@ -524,9 +536,14 @@ class VpnService {
     const equality = SetEquality<String>();
     if (equality.equals(_redactedHosts, allHosts) &&
         equality.equals(_redactedNames, names) &&
-        equality.equals(_redactedPoolNames, _sessionPoolNames)) {
+        equality.equals(_redactedPoolNames, _sessionPoolNames) &&
+        const SetEquality<ProxyCredentials>().equals(
+          _redactedProxyCredentials,
+          _proxyCredentials,
+        )) {
       return;
     }
+    _redactedProxyCredentials = _proxyCredentials;
     _redactedHosts = allHosts;
     _redactedNames = names;
     _redactedPoolNames = _sessionPoolNames;
@@ -535,6 +552,7 @@ class VpnService {
       subscriptionHosts: _subscriptionHosts,
       proxyNames: names,
       poolProxyNames: _sessionPoolNames,
+      proxyCredentials: _proxyCredentials,
     );
   }
 
@@ -719,6 +737,9 @@ class VpnService {
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
   }) async {
+    // Before any line of this connect can be logged, and whether or not the
+    // interface watches the settings.
+    rememberProxyCredentials(preferences?.proxy.credentials);
     final generation = _connectGeneration;
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());

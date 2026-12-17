@@ -4,10 +4,14 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/l10n/notification_texts.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/provider_container.dart';
 
@@ -90,5 +94,69 @@ void main() {
       'via <proxy> at <server>',
     );
     expect(pending.text(record).value, '<server>');
+  });
+
+  test('the service cuts the proxy login and password, old ones too', () async {
+    final container = makeContainer(db);
+    final service = container.read(vpnServiceProvider);
+    final settings = container.read(settingsRepositoryProvider);
+    container.listen(vpnStoredRecordsProvider, (_, _) {});
+    await settings.setProxyCredentials(
+      login: 'first1login',
+      password: 'first-pass',
+    );
+
+    Future<String> cut(String record) async {
+      final redactor = await Stream.periodic(
+        const Duration(milliseconds: 20),
+        (_) => service.recordRedactor,
+      ).firstWhere(
+        (redactor) => redactor.text('first1login').value == '<redacted>',
+      );
+      return redactor.text(record).value;
+    }
+
+    expect(
+      await cut('user first1login pass first-pass'),
+      'user <redacted> pass <redacted>',
+    );
+
+    await settings.setProxyCredentials(
+      login: 'second2login',
+      password: 'second-pass',
+    );
+    final redactor = await Stream.periodic(
+      const Duration(milliseconds: 20),
+      (_) => service.recordRedactor,
+    ).firstWhere(
+      (redactor) => redactor.text('second2login').value == '<redacted>',
+    );
+
+    expect(
+      redactor.text('first1login first-pass second2login second-pass').value,
+      '<redacted> <redacted> <redacted> <redacted>',
+    );
+  });
+
+  test('a connect registers the proxy login and password itself', () async {
+    final container = makeContainer(db);
+    final service = container.read(vpnServiceProvider);
+    final settings = container.read(settingsRepositoryProvider);
+    await settings.setProxyCredentials(
+      login: 'fresh1login',
+      password: 'fresh-pass',
+    );
+
+    final result = await service.connect(
+      servers: const [],
+      notification: notificationTexts(AppLocale.en.buildSync()),
+      preferences: await settings.read(),
+    );
+
+    expect(result, isA<Err<void, ConnectFailure>>());
+    expect(
+      service.recordRedactor.text('fresh1login fresh-pass').value,
+      '<redacted> <redacted>',
+    );
   });
 }

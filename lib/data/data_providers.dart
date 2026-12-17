@@ -88,11 +88,11 @@ bool _coreRunsInInstalledService(Ref ref) =>
     !kDebugMode &&
     ref.watch(portableDataDirectoryProvider) == null;
 
-/// Tells [VpnService] every stored server and the hosts its subscriptions are
-/// fetched from, so what a refusal or a shared record hides does not depend on
-/// a connect having run in this process. A provider of its own and not part of
-/// [vpnService]: the repositories read the service, and the service cannot read
-/// them back.
+/// Tells [VpnService] every stored server, the proxy modes' login and
+/// password, and the hosts its subscriptions are fetched from, so what a refusal
+/// or a shared record hides does not depend on a connect having run in this
+/// process. A provider of its own and not part of [vpnService]: the
+/// repositories read the service, and the service cannot read them back.
 @Riverpod(keepAlive: true)
 void vpnStoredRecords(Ref ref) {
   final service = ref.watch(vpnServiceProvider);
@@ -106,10 +106,19 @@ void vpnStoredRecords(Ref ref) {
       (hosts) => hosts.value ?? (hosts.hasError ? const <String>{} : null),
     ),
   );
-  if (sources == null || hosts == null) {
+  final proxy = ref.watch(
+    preferencesProvider.select(
+      (preferences) => (
+        known: preferences.hasValue || preferences.hasError,
+        credentials: preferences.value?.proxy.credentials,
+      ),
+    ),
+  );
+  if (sources == null || hosts == null || !proxy.known) {
     service.waitForStoredRecords();
     return;
   }
+  service.rememberProxyCredentials(proxy.credentials);
   service.rememberStored(providers: sources.groups, subscriptionHosts: hosts);
 }
 
