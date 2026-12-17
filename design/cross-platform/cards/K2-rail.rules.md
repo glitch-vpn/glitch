@@ -7,8 +7,9 @@
   Simple has no info screen of its own: connection details are Details in the status bar, support is Settings › About ›
   Support. Opening simple from Info lands on home.
 - Windows, while «Wi-Fi hotspot» is on in Settings › Connection (K15, B-0486): before settings, a hotspot item
-  wifi_tethering, tip «Wi-Fi hotspot» (K37), in both modes; settings stays last. Turn the
-  switch off, or pick proxy mode, and the item goes. A missing Wi-Fi adapter does not hide it: the screen says why
+  wifi_tethering, tip «Wi-Fi hotspot» (K37), in both depths and in every connection mode: the hotspot runs in a proxy
+  mode too, and its screen is where it is turned off and watched (the person, 2026-11-17). Settings stays last. Turn
+  the switch off, and the item goes. A missing Wi-Fi adapter does not hide it: the screen says why
   the hotspot did not start (K37). Rejected: the item always (a hotspot is rare, and an empty «turn it
   on in settings» screen would take a rail slot for everyone); the item after settings (settings is always last on the rail).
 - Items are 40 squares, radius 8, 8 apart, icon 24. The active one is a surface2 fill and an accent-green icon; an inactive one
