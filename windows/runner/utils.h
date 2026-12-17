@@ -18,6 +18,14 @@ const std::wstring& PortableDataDirectory();
 std::wstring ShortExecutablePath(const std::wstring& executable);
 bool SameExecutablePath(const std::wstring& first, const std::wstring& second);
 
+// The most characters Windows runs from a Run or RunOnce value.
+constexpr size_t kRunCommandLimit = 260;
+
+// |executable| with |argument|, for a Run or RunOnce value. Empty when the path
+// does not fit and the filesystem has no short name for it.
+std::wstring SignInCommand(const std::wstring& executable,
+                           const std::wstring& argument);
+
 // Gets the command line arguments passed in as a std::vector<std::string>,
 // encoded in UTF-8. Returns an empty std::vector<std::string> on failure.
 std::vector<std::string> GetCommandLineArguments();
