@@ -78,6 +78,14 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   Disconnect, a reconnect, a quit, another VPN and a fallback to a selection nobody picked end it (`end()`); a pick
   does not, and is what the next attempt connects. `end()` also cancels an attempt still preparing: every connect
   reads `SessionMove.cancels` before its first wait and checks it last, before `VpnService.connect`.
+- An installed release copy on Windows never raises the administrator prompt to connect. `VpnService` holds the
+  presence source only there (`_coreRunsInInstalledService` in `lib/data/data_providers.dart`: not a debug build,
+  which runs the core in its own process and needs the administrator whatever the service is, and not a portable
+  copy, which reads `absent`). With `allowElevation` true, `connect` asks the runner for a running
+  service (`WindowsServicePresenceSource.ensureRunning`, which starts a stopped one and waits for one still starting),
+  waits up to 15 seconds and asks `abandoned()` after, so a cancel while it starts leaves nothing running on. A refusal (access, or a
+  service an administrator disabled) or no answer in time is `ServiceNotRunning`. The plugin is then called with
+  `allowElevation: false`. `allowElevation: false` starts nothing, which is `ServiceResume`'s.
 - Windows quit waits for `VpnService.stopForQuit`: it gives initialization a moment to replay a
   service-owned session, probes the active engine if replay stalls, and waits for the stop report
   within the session-end budget. It refuses connects that have not yet reached the core. Hiding to

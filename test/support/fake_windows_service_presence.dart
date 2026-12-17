@@ -18,4 +18,26 @@ class FakeWindowsServicePresence implements WindowsServicePresenceSource {
 
   @override
   Future<WindowsServicePresence> read() async => held?.future ?? value;
+
+  @override
+  Future<bool> ensureRunning() async => value == WindowsServicePresence.running;
+}
+
+/// A stopped service that a test starts, refuses to start or keeps waiting.
+class FakeStartableServicePresence implements WindowsServicePresenceSource {
+  FakeStartableServicePresence({this.startAnswer});
+
+  /// Completes the start; a null one answers true at once.
+  final Completer<bool>? startAnswer;
+
+  int starts = 0;
+
+  @override
+  Future<WindowsServicePresence> read() async => WindowsServicePresence.stopped;
+
+  @override
+  Future<bool> ensureRunning() async {
+    starts++;
+    return await (startAnswer?.future ?? Future.value(true));
+  }
 }
