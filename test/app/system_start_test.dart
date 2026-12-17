@@ -284,6 +284,19 @@ void main() {
             'the connect failed: VpnPermissionDenied',
       ]);
     });
+
+    test('records a start the person cancelled as no failure', () async {
+      await seedServer();
+
+      await onVpnSystemStart(
+        VpnSystemStart.quickAction,
+        connect: (_) async => const Err(StartCancelled()),
+      );
+
+      expect(await recorded(), [
+        'did not connect by itself (tile or shortcut): cancelled',
+      ]);
+    });
   });
 
   test('a system start with no interface writes its record', () async {

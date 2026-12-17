@@ -146,6 +146,15 @@ final class CoreRefusedStart extends ConnectFailure {
   bool get toldByStatus => true;
 }
 
+/// A start Android asked for that the person's Disconnect ended before it
+/// connected. Nothing went wrong, and the status reads disconnected.
+final class StartCancelled extends ConnectFailure {
+  const StartCancelled();
+
+  @override
+  bool get toldByStatus => true;
+}
+
 /// The core refused to check which engines carry the links (`LINK_CHECK_FAILED`).
 final class LinkCheckFailed extends ConnectFailure {
   const LinkCheckFailed();
@@ -1110,5 +1119,6 @@ ConnectFailure _connectFailureOf(
   'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
   'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
   'BUSY' => const TunnelSetupFailed(),
+  'SYSTEM_START_CANCELLED' => const StartCancelled(),
   _ => const CoreRefusedStart(),
 };
