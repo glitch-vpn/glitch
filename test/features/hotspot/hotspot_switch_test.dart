@@ -63,7 +63,7 @@ void main() {
     );
   }
 
-  testWidgets('simple has a Connection tab only where there is a hotspot', (
+  testWidgets('simple keeps Connection for the mode without a hotspot', (
     tester,
   ) async {
     await pumpHotspotConnection(
@@ -72,7 +72,12 @@ void main() {
       supported: false,
     );
 
-    expect(find.text(_labels.settings.tab.connection), findsNothing);
+    expect(find.text(_labels.settings.tab.connection), findsOneWidget);
+    await tester.tap(find.text(_labels.settings.tab.connection));
+    await pumpFrames(tester);
+
+    expect(find.text(_labels.proxy.mode.title), findsOneWidget);
+    expect(find.text(_labels.hotspot.title), findsNothing);
   });
 
   group('the rail item', () {

@@ -53,6 +53,14 @@ void main() {
     expect(icons.tvNotReached, icons.ipAddress);
   });
 
+  test('the connection mode draws the glyph of an address', () {
+    expect(icons.connectionMode, icons.ipAddress);
+  });
+
+  test('the proxy login draws the key', () {
+    expect(icons.proxyLogin, GlitchIcons.key);
+  });
+
   test('Edit config draws the edit-note glyph of a typed link', () {
     expect(icons.editConfig, GlitchIcons.editNote);
     expect(icons.editConfig, icons.typeLink);

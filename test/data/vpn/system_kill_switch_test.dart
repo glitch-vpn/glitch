@@ -35,6 +35,24 @@ void main() {
     expect(await read(null), isNull);
   });
 
+  test('keeps the last lockdown when the system stops answering', () async {
+    VpnAlwaysOn? answer = const VpnAlwaysOn(enabled: true, lockdown: true);
+    final killSwitch = PlatformSystemKillSwitch(
+      isAndroid: true,
+      readAlwaysOn: () async => answer,
+    );
+    expect(await killSwitch.isOn(), isTrue);
+    expect(killSwitch.sawLockdown, isTrue);
+
+    answer = null;
+    expect(await killSwitch.isOn(), isNull);
+    expect(killSwitch.sawLockdown, isTrue);
+
+    answer = const VpnAlwaysOn(enabled: true, lockdown: false);
+    expect(await killSwitch.isOn(), isFalse);
+    expect(killSwitch.sawLockdown, isFalse);
+  });
+
   test('says nothing off Android', () async {
     expect(
       await read(

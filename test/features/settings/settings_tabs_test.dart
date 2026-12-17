@@ -86,12 +86,20 @@ void main() {
     expect(x, orderedEquals([...x]..sort()));
   });
 
-  testWidgets('the simple window has no Connection tab', (tester) async {
+  testWidgets('the simple window holds Connection for the mode', (
+    tester,
+  ) async {
     await pumpSettings(tester, ShellMode.desktopSimple, advanced: false);
 
     expect(find.text(_labels.settings.tab.general), findsOneWidget);
-    expect(find.text(_labels.settings.tab.connection), findsNothing);
+    expect(find.text(_labels.settings.tab.connection), findsOneWidget);
     expect(find.text(_labels.settings.routing.title), findsOneWidget);
+
+    await tester.tap(find.text(_labels.settings.tab.connection));
+    await pumpFrames(tester);
+
+    expect(find.text(_labels.proxy.mode.title), findsOneWidget);
+    expect(find.text(_labels.settings.hwid.title), findsNothing);
   });
 
   testWidgets('Connection holds HWID, IPv6 and UDP', (tester) async {
