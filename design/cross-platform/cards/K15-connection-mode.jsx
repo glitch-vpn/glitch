@@ -38,7 +38,7 @@ const PROXY = {
 // one, the way out. Drafts until the copywriter.
 const PROXY_REFUSALS = {
   port: { tone: 'error', title: `Port ${PROXY_SAMPLE.port} is in use by another app` },
-  killSwitch: { tone: 'error', title: 'Kill switch blocks the proxy. Turn it off or choose VPN' },
+  killSwitch: { tone: 'error', title: "The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode" },
   system: { tone: 'error', title: 'Windows refused the system proxy. Choose Proxy instead' },
 };
 

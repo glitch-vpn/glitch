@@ -35,13 +35,13 @@ const KILL_SWITCH_FRAMES = {
   SM: [[54, 'Home, not connected after a session that saw Android’s lockdown: the line in the empty name line']],
 };
 const killSwitchFrames = (prefix) => KILL_SWITCH_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-09 B-0186' }));
-// Home in a proxy mode (flow S steps 30 and 31, K9, K15, #34), proposals.
+// Home in a proxy mode (flow S steps 30 and 31, K9, K15, #34), approved 2026-12-17.
 const PROXY_FRAMES = {
   SS: [[39, 'Home, Proxy mode, not connected: «Proxy not running»'], [40, 'Home, Proxy mode, Connect refused: the port in use — the error and its toast'], [41, 'Home, Proxy mode, Connect refused: the kill switch blocks the proxy — not running, the kill switch’s line and the toast'], [42, 'Home, System proxy mode, Connect refused by Windows — not running and the toast']],
   SP: [[29, 'Home, Proxy mode, not connected: «Proxy not running» in the details, the mode chip with no address']],
   SM: [[55, 'Home, Proxy mode, not connected: «Proxy not running»'], [56, 'Home, Proxy mode, Connect refused: the port in use — the error and its toast']],
 };
-const proxyHomeFrames = (prefix) => PROXY_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'proposal #34' }));
+const proxyHomeFrames = (prefix) => PROXY_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-17 #34' }));
 const serverSelection = {
   id: 'S',
   name: 'Server selection',
@@ -63,7 +63,7 @@ const PING_ALL_STOP_FRAMES = {
 };
 // The proxy modes' first drawing (steps 12 and 15), approved 2026-12-17 (#34), and the advanced mode chip (step 13), which is
 // not yet.
-const PROXY_MODE_STATUS = { SS7: 'approved 2026-12-17 #34', SS8: 'approved 2026-12-17 #34', SM12: 'approved 2026-12-17 #34', SM13: 'approved 2026-12-17 #34', SP5: 'proposal #34', SP6: 'proposal #34' };
+const PROXY_MODE_STATUS = { SS7: 'approved 2026-12-17 #34', SS8: 'approved 2026-12-17 #34', SM12: 'approved 2026-12-17 #34', SM13: 'approved 2026-12-17 #34', SP5: 'approved 2026-12-17 #34', SP6: 'approved 2026-12-17 #34' };
 serverSelection.rows.forEach((row) => row.frames.forEach((frame) => {
   if (FAVOURITES_ROW_FRAMES.includes(frame.id)) frame.status = 'approved 2026-12-03 B-0646';
   if (frame.id in PROXY_MODE_STATUS) frame.status = PROXY_MODE_STATUS[frame.id];

@@ -37,7 +37,7 @@
   an ellipsis), the bar takes the rest, then the amount, a note from 96 at the right edge — no narrower than its word, the word is not
   cut. Top right, «Manage all» with a chevron 12; at the bottom «4 more» and «nothing running low».
 
-## Advanced: the mode chip (B-0030, a proposal, #34)
+## Advanced: the mode chip (B-0030, #34, approved 2026-12-17)
 
 - The last row of the details column, under the subscriptions footer, across a border line: 40, padding 0 16 — the connection-mode chip
   (K15) and, in proxy mode, 8 further on, the address for apps as an F1 link · code, as under the mascot (K9): it opens the drawer

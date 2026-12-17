@@ -296,7 +296,7 @@ XP.specs.K49 = () => (
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="tooltip · connected">{onTheme('dark', <TrayTooltip state="connected" />)}</Specimen>
       <Specimen caption="tooltip · error">{onTheme('dark', <TrayTooltip state="error" />)}</Specimen>
-      <Specimen caption="tooltip · Proxy, connected (a proposal, #34)">{onTheme('dark', <TrayTooltip state="connected" mode="proxy" />)}</Specimen>
+      <Specimen caption="tooltip · Proxy, connected (approved 2026-12-17, #34)">{onTheme('dark', <TrayTooltip state="connected" mode="proxy" />)}</Specimen>
       <Specimen caption="tooltip · System proxy, not connected">{onTheme('dark', <TrayTooltip state="disconnected" mode="system" />)}</Specimen>
       <Specimen caption="menu · System proxy, connected">{onTheme('dark', <TrayMenu state="connected" mode="system" />)}</Specimen>
       <Specimen caption="menu · Proxy, not connected, the kill switch on">{onTheme('dark', <TrayMenu state="disconnected" mode="proxy" killSwitch />)}</Specimen>

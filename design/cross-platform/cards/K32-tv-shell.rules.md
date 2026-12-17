@@ -181,7 +181,7 @@ Status: approved 2026-12-03 B-0610
   from there to the navigation, from there to Home on the mascot; from a screen — back where it opened, focus
   on what opened it; the back button in the band does the same. From the mascot on Home, Back opens F13 «Exit
   Glitch?»: Cancel (focus by default) and Exit; body «The VPN stays on.» when the tunnel is up, and in Proxy «The
-  proxy stays on.» (TV171, #34, a proposal). A second Back in a row is Cancel.
+  proxy stays on.» (TV171, #34, approved 2026-12-17). A second Back in a row is Cancel.
 - OK is the main action. Play/Pause is Ping all on the open tile; CH+ and CH− (⏩ ⏪) are the next and previous
   country. What a row is asked often sits in it as buttons (★, ping); the rest of what the phone does with its
   server and a provider is a menu a long OK opens on the row or tile, and where the remote has a Menu key, that
