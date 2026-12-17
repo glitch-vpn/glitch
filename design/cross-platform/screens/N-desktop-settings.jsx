@@ -338,16 +338,16 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NS13: () => (
-    <SettingsWindow tab="connection" drawer={<ProxyDrawer platform="windows" simple copied="login" />}>
+    <SettingsWindow tab="connection" drawer={<ProxyDrawer copied="login" />}>
       <SettingsPage>
         <ConnectionTab mode="proxy" />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP35: () => (
-    <SettingsWindow advanced tab="connection" drawer={<ProxyDrawer platform="windows" listen="wifi" />}>
+    <SettingsWindow advanced tab="connection" drawer={<ProxyDrawer />}>
       <SettingsPage>
-        <ConnectionTab advanced mode="system" proxy={{ listen: 'wifi' }} />
+        <ConnectionTab advanced mode="system" />
       </SettingsPage>
     </SettingsWindow>
   ),

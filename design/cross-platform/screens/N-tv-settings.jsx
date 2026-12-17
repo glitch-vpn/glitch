@@ -1,5 +1,5 @@
-// Area: tv | TV40–TV43, TV165 · Android TV, flow N's TV row: Settings › Connection in Proxy, a plain list with the Proxy row, the proxy's panel as a
-// screen under Settings, the open-source licences and a licence's text under About, and About with the Telegram
+// Area: tv | TV40–TV43, TV165 · Android TV, flow N's TV row: Settings › Connection in Proxy, a plain list with the Proxy row, the proxy's settings
+// opened in place, the open-source licences and a licence's text under About, and About with the Telegram
 // group's address (K35, K15, K20). Every screen's band names the page Back returns to (K32).
 
 // TV165 About with the Telegram group (K20, B-0687): the address written out after the versions, to read,
@@ -18,11 +18,12 @@ XP.screens.TV42 = () => (
   </TvSettingsPage>
 );
 
-// TV43 the proxy's panel, a screen of its own under Settings, in two columns; the D-pad on Wi-Fi in LISTEN ON.
+// TV43 the proxy's settings, opened in place from the Proxy row (K35): the section's name and the title over the list;
+// the D-pad on Port.
 XP.screens.TV43 = () => (
-  <TvScreen back="Settings" title="Proxy">
-    <TvProxyBody focus="wifi" />
-  </TvScreen>
+  <TvSettingsChoice section="connection" title={PROXY.row.label}>
+    <TvProxyBody focus="port" />
+  </TvSettingsChoice>
 );
 
 // TV40 the open-source licences (K20), a screen under Settings from About's row: the note with the source's address,

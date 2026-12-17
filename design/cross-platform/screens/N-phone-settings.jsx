@@ -84,8 +84,8 @@ Object.assign(XP.screens, {
   // under it; the phone's CONNECTION starts with it. In a proxy mode the Proxy row opens the proxy's panel: the F12
   // drawer on the desktop, the F6 sheet on the phone.
   NM47: () => <MobileSettings section="Connection" mode="proxy" />,
-  NM49: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple copied="password" />} />,
-  NM48: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple />} dialog={<AuthOffDialog />} />,
+  NM49: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet copied="password" />} />,
+  NM48: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet />} dialog={<AuthOffDialog />} />,
   NM50: () => <MobileSettings section="Connection" mode="proxy" proxy={{ blocked: true }} killSwitch />,
   // NM62: not connected — Android tells the app nothing about lockdown, so the kill switch row has no value (K15, B-0186).
   NM62: () => <MobileSettings section="Connection" killSwitch={null} />,

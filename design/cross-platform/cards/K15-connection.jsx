@@ -126,7 +126,7 @@ XP.specs.K15 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Connection mode · phone (DRAFT) — VPN: one row / Proxy: a Proxy row with the value in force and › / Proxy, Android reports a network block — a warning under the segments">
+      <Specimen caption="Connection mode · phone — VPN: one row / Proxy: a Proxy row with the value in force and › / Proxy, Android reports a network block — a warning under the segments">
         <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup /></div>
@@ -135,27 +135,27 @@ XP.specs.K15 = () => (
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Connection mode · desktop (DRAFT) — System proxy, listening on Wi-Fi / Proxy with no Auth, the row under the pointer">
+      <Specimen caption="Connection mode · desktop — System proxy / Proxy with no Auth, the row under the pointer">
         <Stage platform="desktop" width={SETTINGS_COLUMN * 2 + 56} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="system" platform="windows" density="desktop" listen="wifi" /></div>
+            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="system" platform="windows" density="desktop" /></div>
             <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="proxy" platform="windows" density="desktop" auth={false} rowState="hover" /></div>
           </div>
         </Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Proxy panel · phone, Standard — the simple words: a line under Localhost and All interfaces; the password copied">
+      <Specimen caption="Proxy panel · phone — the password copied">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
-          <ProxySettings simple copied="password" />
+          <ProxySettings copied="password" />
         </Stage>
       </Specimen>
-      <Specimen caption="Proxy panel · desktop, advanced — listening on Wi-Fi: Auth on and locked; the port in use">
+      <Specimen caption="Proxy panel · desktop — the port in use">
         <Stage platform="desktop" width={SET_DRAWER_BODY + 32} padding={16}>
-          <ProxySettings density="desktop" platform="windows" listen="wifi" portError={PROXY.portInUse} />
+          <ProxySettings density="desktop" portError={PROXY.portInUse} />
         </Stage>
       </Specimen>
-      <Specimen caption="Turning Auth off — only on localhost: a neutral F13 dialog, Cancel and Turn off">
+      <Specimen caption="Turning Auth off — a neutral F13 dialog, Cancel and Turn off">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
           <AuthOffDialog />
         </Stage>

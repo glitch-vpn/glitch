@@ -122,7 +122,7 @@ Status: approved 2026-12-03 B-0610
 ## Leaving a screen
 
 - Chosen: a back button in the screen's band. Pages (Home, Info, Settings) are navigation tabs; everything
-  opened from them (ways to add, the link, logs, the Inspector, Split tunneling and Proxy, the diagnostics
+  opened from them (ways to add, the link, logs, the Inspector, Split tunneling, the diagnostics
   steps) is a screen, except a setting's choice that opens in place in its section (K35), and its band keeps
   the page's places: where a page has the logo — the back button, F1 secondary with arrow_back and the name of
   the page Back leads to («Info», «Settings», «Home»), at the left edge of lead — no mascot under it, the axis

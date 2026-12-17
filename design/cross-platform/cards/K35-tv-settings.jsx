@@ -119,8 +119,9 @@ const tvRow = (props) => <SettingsGroupRow density="desktop" {...props} />;
 // A choice opened in place: the main column shows, over the choices, the section's name in body-s muted-fg — where
 // Back and ← return, to the row — and the setting's title in display; the lead keeps the sections with this one
 // shown. The choices are K16's choice rows, the radio alone marking the one in force; the level opens with the D-pad
-// on it. A level taller than the column runs under its foot into a fade and scrolls with the D-pad.
-function TvSettingsChoice({ section, title, options, selected, focus = selected, overlay }) {
+// on it. A level taller than the column runs under its foot into a fade and scrolls with the D-pad. `children` stand in
+// the choices' place where the level is a list of settings of its own (the proxy's).
+function TvSettingsChoice({ section, title, options, selected, focus = selected, overlay, children }) {
   const sectionLabel = TV_SECTIONS.find((s) => s.id === section).label;
   return (
     <TvPage active="settings" lead={<TvSectionList active={section} />} overlay={overlay}>
@@ -129,7 +130,7 @@ function TvSettingsChoice({ section, title, options, selected, focus = selected,
         <span style={{ ...T.display, color: 'var(--fg)' }}>{title}</span>
       </div>
       <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
-        <TvChoices options={options} selected={selected} focus={focus} />
+        {children || <TvChoices options={options} selected={selected} focus={focus} />}
         <MoreBelowIfTall />
       </div>
     </TvPage>
@@ -274,7 +275,7 @@ function TvToastLayer({ children }) {
 
 // Connection on a TV holds the connection mode (K15): VPN and Proxy, Android's two, a row with the mode in force and ›
 // whose choice opens in place; in Proxy the Proxy row under it, with what is in force and ›, which opens the proxy's
-// panel as a screen of its own, «Settings» its way up (K32). Then TLS fingerprint, which holds in either mode: its value
+// settings in place too. Then TLS fingerprint, which holds in either mode: its value
 // as the second line and ›, a choice opened in place, as Language's.
 const TV_NEW_PASSWORD = 'New password';
 
@@ -298,38 +299,22 @@ function TvConnectionBody({ mode = 'proxy', fingerprint = FROM_SERVER, focus = n
   );
 }
 
-// The proxy's panel on a TV: K15's content in two columns across the safe area, since the screen is wide and not
-// tall — at the left the block of Port, Auth, Login and Password, at the right LISTEN ON. A remote has no clipboard,
-// so the port, the login and the password are values to read, another device's app is set by them; the password's
-// row carries «New password», an F1 secondary compact with reset, a word beside the glyph as everything a remote
-// reaches (K32). A TV is Standard, so LISTEN ON keeps simple's lines. The two blocks start on one line: the left one
-// stands as far down as LISTEN ON's overline and its 12 take. `focus`: 'auth', 'password' or a choice's id.
-const TV_OVERLINE_ROOM = 16 + 12;
-
-function TvProxyBody({ listen = 'localhost', focus = null }) {
+// The proxy's settings on a TV: K15's content as the column's plain list, opened in place from the Proxy row. A remote has
+// no clipboard, so the login and the password are values to read, with no focus of their own; the password's row carries
+// «New password», an F1 secondary compact with reset, a word beside the glyph as everything a remote reaches (K32). Port
+// opens the typing overlay (K34), since a port another app holds has to be changed here too. `portError`: the port's
+// message, under its value. `focus`: 'port', 'auth' or 'password'.
+function TvProxyBody({ focus = null, portError = '' }) {
   const value = (v) => <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v}</span>;
-  const locked = listen !== 'localhost';
-  const options = listenOptions('tv').map((id) => ({ id, label: LISTEN_ON[id].label, description: LISTEN_ON[id].describe, hint: <span style={T.codeS}>{LISTEN_ON[id].address}</span> }));
   return (
-    <div style={{ flex: 1, minWidth: 0, display: 'flex', gap: TV_GUTTER, alignItems: 'flex-start' }}>
-      <div style={{ flex: 1, minWidth: 0, paddingTop: TV_OVERLINE_ROOM }}>
-        <TvGroup>
-          <SettingsGroupValueRow label={PROXY.port}>{value(PROXY_SAMPLE.port)}</SettingsGroupValueRow>
-          <TvFocusRow on={focus === 'auth'}>
-            <SettingsGroupRow density="desktop" label={PROXY.auth.label} description={locked ? PROXY.auth.required : undefined} control={<Toggle on state={locked ? 'disabled' : 'calm'} />} />
-          </TvFocusRow>
-          <SettingsGroupValueRow label={PROXY.login}>{value(PROXY_SAMPLE.login)}</SettingsGroupValueRow>
-          <SettingsGroupValueRow label={PROXY.password} actions={<div style={focus === 'password' ? { ...TV_FOCUS, borderRadius: 8 } : undefined}><BtnSecondary label={TV_NEW_PASSWORD} icon="reset" size="compact" /></div>}>
-            {value(PROXY_SAMPLE.password)}
-          </SettingsGroupValueRow>
-        </TvGroup>
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <Section title={PROXY.listenOn}>
-          <TvChoiceGroup options={options} selected={listen} focus={focus} />
-        </Section>
-      </div>
-    </div>
+    <TvList>
+      <TvListRow on={focus === 'port'}>{tvRow({ label: PROXY.port, value: value(PROXY_SAMPLE.port), description: portError || undefined, tone: 'var(--danger-fg)', trail: 'link' })}</TvListRow>
+      <TvListRow on={focus === 'auth'}>{tvRow({ label: PROXY.auth.label, control: <Toggle on /> })}</TvListRow>
+      <SettingsGroupValueRow label={PROXY.login}>{value(PROXY_SAMPLE.login)}</SettingsGroupValueRow>
+      <SettingsGroupValueRow label={PROXY.password} actions={<div style={focus === 'password' ? { ...TV_FOCUS, borderRadius: 8 } : undefined}><BtnSecondary label={TV_NEW_PASSWORD} icon="reset" size="compact" /></div>}>
+        {value(PROXY_SAMPLE.password)}
+      </SettingsGroupValueRow>
+    </TvList>
   );
 }
 
@@ -435,7 +420,8 @@ XP.specs.K35 = () => (
           tvSettingsCell('Routing mode', <TvChoices options={TV_ROUTING_MODE_CHOICES} selected="proxy" focus="direct" />),
           tvSettingsCell('Language', <TvChoices options={TV_LANGUAGE_CHOICES} selected="English" />),
           tvSettingsCell('split tunneling · lead, focus Through VPN', <TvSplitTunnelingLead ruleType="direct" focus="proxy" />, 260),
-          tvSettingsCell('proxy screen · focus Wi-Fi', <TvProxyBody focus="wifi" />, 720),
+          tvSettingsCell('proxy · focus Port', <TvProxyBody focus="port" />),
+          tvSettingsCell('proxy · the port in use', <TvProxyBody focus="port" portError={PROXY.portInUse} />),
         ]}
       />
     </div>

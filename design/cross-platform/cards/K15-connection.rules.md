@@ -1,7 +1,7 @@
 # K15 · Connection — rules under the card
 Status: approved 2026-12-09 B-0186
 
-## Connection mode (B-0030, DRAFT)
+## Connection mode (B-0030; the block and the panel approved 2026-12-17, #34)
 
 - How the app carries traffic. VPN — the tunnel. Proxy — a local SOCKS and HTTP port through the chosen server,
   with no tunnel. System proxy — the same port, written into the Windows system proxy. Android has no system
@@ -18,31 +18,21 @@ Status: approved 2026-12-09 B-0186
   mode's segments. In a proxy mode, one «Proxy» row under it (the devices icon). On a second line, what is in
   force — the address for apps in code-s and, 8 after it, «Auth» or «No auth» (two slots, no separator mark: the
   brief's «127.0.0.1:10808 · Auth» is written without the «·», by S2 «Separators»). › 12. The whole row opens the
-  «Proxy» panel: an F12 drawer on the desktop, an F6 sheet with no × on the phone, a touch drawer on the tablet, a
-  screen with a back button «Settings» on TV (K35). Rejected: port, login and password fields in the list — that
+  «Proxy» panel: an F12 drawer on the desktop, an F6 sheet with no × on the phone, a touch drawer on the tablet, in
+  place in the column on TV (K35). Rejected: port, login and password fields in the list — that
   was the first drawing, and the person rejected it.
 - The panel is one content everywhere (ProxySettings). An F19 block: Port — a value row with an F2 field in code
   on one line, and a message line («Port in use by another app» in danger). Auth (key, a toggle) — on by default,
   and the login and the password are generated on the first launch. While it is on — Login with copy, and Password
-  with reset (generate again) and copy. The password is visible whole — it is typed into another app. 24 below, a
-  LISTEN ON section — one choice in an F19 block, K16 choice rows with a radio: Localhost (the default), each
-  interface that was found, by the system's name, with the address in code-s at the end of the row (Wi-Fi
-  192.168.1.20, Tailscale 100.64.0.7, Ethernet 10.0.0.5), All interfaces (0.0.0.0). There is no footer: a field is
-  written when it loses focus, and a choice applies at once, as in DNS.
-- Not localhost — Auth is on and cannot be turned off: the toggle at 0.4, and on a second line the reason
-  «Required off localhost». A locked control always writes its reason, as «Not in this build». Choosing an
-  interface turns Auth on itself, if it was off. Rejected: an Auth row that disappears off localhost — the person
-  would not see why the login and the password are suddenly required. A K16 lock instead of the toggle — this is
-  the same setting, only locked.
-- The words (the rule «Advanced words»): in advanced — «Listen on», «Auth», the interfaces' names and the
-  addresses, with no descriptions. Simple (the simple Connection tab, the phone and the tablet in Standard, TV)
-  keeps one short line where the term does not speak for itself: Localhost — «This device only», All interfaces —
-  «Every network this device is on». The panel has no more description lines. Rejected: «Allow connections from
-  the local network» as a separate toggle — Listen on says the same thing more precisely, and it names the
-  address.
-- Turning Auth off asks — only on localhost: a neutral F13 dialog (the key icon) «Turn off auth?», «Any app on
+  with reset (generate again) and copy. The password is visible whole — it is typed into another app. There is no
+  footer: a field is written when it loses focus, and a choice applies at once, as in DNS. The words are the same in
+  Standard and Advanced, with no description: each label is the field's own term.
+- The proxy is open to this device alone, at 127.0.0.1, and the panel does not say so: the address stands on the row
+  that opened it (the person, 2026-12-17, #34). The choice of a network, «Listen on», waits for after v1 with
+  everything that was drawn and decided for it: `design/explorations/34-listen-on.html`.
+- Turning Auth off asks: a neutral F13 dialog (the key icon) «Turn off auth?», «Any app on
   this device can use the proxy.», Cancel and Turn off (NM48, over the sheet). Neutral: nothing is lost, and it
-  turns back on with the same login and password. Off localhost the toggle is locked, and there is no dialog.
+  turns back on with the same login and password.
 - Windows: the last row of the mode's block is a «Wi-Fi hotspot» switch (B-0486, DRAFT), under the mode's row and
   the Proxy row, in simple and in advanced. Only the toggle: the network, the password, the block without a VPN
   and the devices are on the hotspot screen (K37), which the navigation shows while the switch is on. It works in

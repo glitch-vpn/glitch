@@ -41,7 +41,7 @@
 - The status is connectionInfo.state: Connected accent-green, Connecting and Disconnecting accent-yellow, Error
   danger, Disconnected muted-fg.
 
-## Proxy mode (K15, B-0030, DRAFT)
+## Proxy mode (K15, B-0030; approved 2026-12-17, #34)
 
 - When the mode is not VPN, the proxy's address stands where the state is read, as an F1 link · code — as under
   the mascot (K9). Advanced — at the strip's right edge, in place of «Connected», a slot like IPv4's: «Proxy» in
@@ -54,8 +54,7 @@
   Password — the value in code-s fg, wrapping at a token edge, copy on the right of the label's row, confirming
   itself (F1 «Copied», no toast). At the bottom an F1 secondary at full width, «Copy as URL», with copy:
   socks5://login:password@host:port, and with no Auth — socks5://host:port. Nothing is edited here. The values are
-  set in Settings › Connection › Proxy (K15). With Listen on «All interfaces», one Address row per interface, the
-  label the interface's name. Copy as URL takes localhost (not drawn).
+  set in Settings › Connection › Proxy (K15).
 - The decision: the credentials live in one panel, and Info points at it rather than keeping a copy. Rejected: a
   second advanced strip and a phone section with the address, the login and the password (the first drawing) — the
   same secret in two places, the password always on a screen one captures to share logs, and 40 of the table's

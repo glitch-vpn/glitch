@@ -134,30 +134,29 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
 
 // ── K22: reaching the proxy, in a proxy mode (K15, B-0030) ──
 
-// What an app needs to reach the proxy: the address, and with Auth on the login and the password. `listen` is where the
-// proxy listens (K15's LISTEN_ON).
+// What an app needs to reach the proxy: the address, and with Auth on the login and the password.
 const PROXY_ACCESS = { address: 'Address', url: 'Copy as URL' };
-const proxyAccessValues = (auth, listen) => [
-  { id: 'address', label: PROXY_ACCESS.address, value: proxyAddress(listen) },
+const proxyAccessValues = (auth) => [
+  { id: 'address', label: PROXY_ACCESS.address, value: PROXY_ADDRESS },
   ...(auth ? [{ id: 'login', label: PROXY.login, value: PROXY_SAMPLE.login }, { id: 'password', label: PROXY.password, value: PROXY_SAMPLE.password }] : []),
 ];
 // What «Copy as URL» copies: socks5://login:password@host:port, or socks5://host:port without Auth.
-const proxyUrl = (auth = true, listen = 'localhost') => `socks5://${auth ? `${PROXY_SAMPLE.login}:${PROXY_SAMPLE.password}@` : ''}${proxyAddress(listen)}`;
+const proxyUrl = (auth = true) => `socks5://${auth ? `${PROXY_SAMPLE.login}:${PROXY_SAMPLE.password}@` : ''}${PROXY_ADDRESS}`;
 
 // The address where a status names it — under the mascot (K9), at the strip's end, in the phone's card, beside the
 // advanced home's mode chip (K4): an F1 link · code that opens the panel below.
-function ProxyAddressLink({ listen = 'localhost', state, style }) {
-  return <BtnLink code label={proxyAddress(listen)} state={state} style={style} />;
+function ProxyAddressLink({ state, style }) {
+  return <BtnLink code label={PROXY_ADDRESS} state={state} style={style} />;
 }
 
 // The panel's body, one content in the drawer and the sheet: one F19 block of value rows — Address, Login, Password —
 // each its value in code-s fg, wrapping at its tokens, and copy at the end of its label's line, which confirms itself
 // (F1 «copied»). Nothing is edited here: the values are set in Settings › Connection › Proxy (K15). `copied`: the
 // value just copied, or 'url'.
-function ProxyAccessBody({ auth = true, listen = 'localhost', copied = null }) {
+function ProxyAccessBody({ auth = true, copied = null }) {
   return (
     <SettingsGroup>
-      {proxyAccessValues(auth, listen).map((v) => (
+      {proxyAccessValues(auth).map((v) => (
         <SettingsGroupValueRow key={v.id} label={v.label} actions={<IconBtn icon="copy" copied={copied === v.id} />}>
           <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v.value}</span>
         </SettingsGroupValueRow>
