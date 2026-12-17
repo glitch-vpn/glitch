@@ -34,7 +34,7 @@ areas:
       - assets/banner.bmp
       - assets/dialog.bmp
     tests: []
-    checks: []
+    checks: [AF-11/uninstall, AF-11/update]
     checklists: [UC-03, UC-04]
     risk: high
 

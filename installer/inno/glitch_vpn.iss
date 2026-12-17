@@ -205,6 +205,12 @@ const
   DATA_COMPANY_FOLDER_DEBUG = 'app.glitch.vpn.debug';
   DATA_PRODUCT_FOLDER = 'Glitch';
   SETTINGS_KEY = 'Software\Glitch';
+  { From windows/runner/system_proxy_windows.cpp: kSavedProxyKey, kRestoreSwitch,
+    and a PowerShell pattern for a command line with nothing but one of its
+    switches after the executable. }
+  SYSTEM_PROXY_KEY = 'Software\Glitch\SystemProxy';
+  SYSTEM_PROXY_SWITCH_PATTERN = '^(\x22[^\x22]*\x22|\S+)\s+--(watch|restore|keep)-system-proxy[-=:\w]*\s*$';
+  RESTORE_SYSTEM_PROXY_SWITCH = '--restore-system-proxy';
 
 var
   { Running in Setup's own session. Kept when a later PrepareToInstall finds the
@@ -246,8 +252,9 @@ end;
 { This install's app, by the path it runs from, in Setup's own session. A
   portable copy is another program and is left alone, and so is an app running
   for another person: it is closed with the rest but not started again in their
-  name. The earlier layout's executable counts: an update replaces it in this
-  same directory. }
+  name. The system proxy's helpers, the same executable, are not the app. The
+  earlier layout's executable counts: an update replaces it in this same
+  directory. }
 function ThisInstallsAppIsRunning: Boolean;
 var
   RC: Integer;
@@ -259,7 +266,8 @@ begin
   if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
        '-NoProfile -NonInteractive -Command "' +
        '$session = (Get-Process -Id $PID).SessionId; ' +
-       '$running = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and (' +
+       '$running = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and ' +
+       '$_.CommandLine -notmatch ''' + SYSTEM_PROXY_SWITCH_PATTERN + ''' -and (' +
        '$_.ExecutablePath.Equals(''' + AppExe + ''', [StringComparison]::OrdinalIgnoreCase) -or ' +
        '$_.ExecutablePath.Equals(''' + LegacyExe + ''', [StringComparison]::OrdinalIgnoreCase)) }); ' +
        'if ($running | Where-Object { $_.SessionId -eq $session }) { exit 0 } ' +
@@ -310,7 +318,9 @@ end;
 
 { Force-closes the app, whose window may only hide to the tray, and the earlier
   layout's executable, by the path they run from: another vendor's program of the
-  same name is left alone. }
+  same name is left alone. The system proxy's helpers are the same executable and
+  go last, with five seconds to put the proxy setting back: an app closed in
+  another person's session is not started again to do it. }
 procedure StopAppProcesses;
 var
   RC: Integer;
@@ -318,13 +328,32 @@ var
 begin
   AppDir := QuoteForPowerShell(ExpandConstant('{app}\'));
   Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-       '-NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process | ' +
+       '-NoProfile -NonInteractive -Command "$ours = { Get-CimInstance Win32_Process | ' +
        'Where-Object { $_.ExecutablePath -and ' +
        '$_.ExecutablePath.StartsWith(''' + AppDir + ''', [StringComparison]::OrdinalIgnoreCase) -and ' +
-       '($_.Name -ieq ''{#MyAppExeName}'' -or $_.Name -ieq ''{#LegacyAppExeName}'') } | ' +
-       'ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"',
+       '($_.Name -ieq ''{#MyAppExeName}'' -or $_.Name -ieq ''{#LegacyAppExeName}'') } }; ' +
+       '& $ours | Where-Object { $_.CommandLine -notmatch ''' + SYSTEM_PROXY_SWITCH_PATTERN + ''' } | ' +
+       'ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; ' +
+       'for ($i = 0; $i -lt 20 -and (& $ours); $i++) { Start-Sleep -Milliseconds 250 }; ' +
+       '& $ours | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"',
        '', SW_HIDE, ewWaitUntilTerminated, RC);
   Sleep(1000);
+end;
+
+{ Windows pointed at a port nobody serves leaves a person without internet. Each
+  account's own watcher puts its setting back while the app closes; this does it
+  once more for the account that runs Setup, in case its watcher died. A setting
+  of a copy that still runs, a portable one, is left alone. Only this version's
+  executable is run, from the files Setup installed: an earlier one may not know
+  the switch and would open its window. }
+procedure RestoreSystemProxy;
+begin
+  RunAndLog(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -NonInteractive -Command "$process = Start-Process -PassThru -FilePath ''' +
+    QuoteForPowerShell(ExpandConstant('{app}\{#MyAppExeName}')) + ''' -ArgumentList ''' +
+    RESTORE_SYSTEM_PROXY_SWITCH + '''; if (-not $process) { exit 1 }; $null = $process.Handle; ' +
+    'if (-not $process.WaitForExit(15000)) { $process.Kill(); exit 1 }; exit $process.ExitCode"',
+    'Restoring the system proxy');
 end;
 
 { The app writes its own Run value, so the installer has none to remove. }
@@ -627,7 +656,11 @@ begin
   RemoveDataFolder(ExpandConstant('{userappdata}'), DATA_COMPANY_FOLDER_DEBUG);
   RemoveDataFolder(ExpandConstant('{localappdata}'), DATA_COMPANY_FOLDER);
   RemoveDataFolder(ExpandConstant('{localappdata}'), DATA_COMPANY_FOLDER_DEBUG);
-  if RegDeleteKeyIncludingSubkeys(HKCU, SETTINGS_KEY) then
+  { Still there when a portable copy is connected: it needs the record to put the
+    proxy setting back. }
+  if RegKeyExists(HKCU, SYSTEM_PROXY_KEY) then
+    Log('Kept HKCU\' + SETTINGS_KEY + ': the system proxy is in use')
+  else if RegDeleteKeyIncludingSubkeys(HKCU, SETTINGS_KEY) then
     Log('Removed HKCU\' + SETTINGS_KEY);
 end;
 
@@ -850,6 +883,7 @@ begin
   if CurStep = ssPostInstall then
   begin
     InstallAndStartService;
+    RestoreSystemProxy;
     if AppWasRunning then
       StartAppAfterUpdate;
   end;
@@ -865,6 +899,7 @@ begin
     AskWhetherToDeleteUserData;
     RepairKillSwitchFilters;
     StopAppProcesses;
+    RestoreSystemProxy;
     RemoveLaunchAtSignIn;
     if IsServiceInstalled then
     begin
