@@ -858,6 +858,9 @@
     "progress": {
       "other": "$done / $n 个服务器"
     },
+    "serversToCheck": {
+      "other": "$n 个服务器，将检查 $checked 个"
+    },
     "answering": {
       "other": "$answering / $n 个服务器有响应"
     },

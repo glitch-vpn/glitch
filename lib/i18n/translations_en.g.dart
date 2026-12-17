@@ -1125,6 +1125,11 @@ class Translations$diagnostics$en {
 		other: '${done} of ${n} servers',
 	);
 
+	/// en: '(other) {$n servers, $checked to check}'
+	String serversToCheck({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		other: '${n} servers, ${checked} to check',
+	);
+
 	/// en: '(one) {$answering of $n server answering} (other) {$answering of $n servers answering}'
 	String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${answering} of ${n} server answering',
@@ -4931,6 +4936,7 @@ extension on Translations {
 			'diagnostics.connect' => 'Connect',
 			'diagnostics.checks' => 'Checks',
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${done} of ${n} server', other: '${done} of ${n} servers', ), 
+			'diagnostics.serversToCheck' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, other: '${n} servers, ${checked} to check', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${answering} of ${n} server answering', other: '${answering} of ${n} servers answering', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Stopped at ${checked} of ${n} server', other: 'Stopped at ${checked} of ${n} servers', ), 
 			'diagnostics.openProviderSupport' => 'Open provider support',

@@ -642,6 +642,9 @@ class _Translations$diagnostics$es extends Translations$diagnostics$en {
 		one: '${done} de ${n} servidor',
 		other: '${done} de ${n} servidores',
 	);
+	@override String serversToCheck({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		other: '${n} servidores, ${checked} por comprobar',
+	);
 	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${answering} de ${n} servidor responde',
 		other: '${answering} de ${n} servidores responden',
@@ -3170,6 +3173,7 @@ extension on TranslationsEs {
 			'diagnostics.connect' => 'Conexión',
 			'diagnostics.checks' => 'Test',
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${done} de ${n} servidor', other: '${done} de ${n} servidores', ), 
+			'diagnostics.serversToCheck' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, other: '${n} servidores, ${checked} por comprobar', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${answering} de ${n} servidor responde', other: '${answering} de ${n} servidores responden', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Detenido en ${checked} de ${n} servidor', other: 'Detenido en ${checked} de ${n} servidores', ), 
 			'diagnostics.openProviderSupport' => 'Abrir soporte del proveedor',

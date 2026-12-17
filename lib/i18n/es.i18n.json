@@ -872,6 +872,9 @@
       "one": "$done de $n servidor",
       "other": "$done de $n servidores"
     },
+    "serversToCheck": {
+      "other": "$n servidores, $checked por comprobar"
+    },
     "answering": {
       "one": "$answering de $n servidor responde",
       "other": "$answering de $n servidores responden"

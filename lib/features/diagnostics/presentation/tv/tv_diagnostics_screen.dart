@@ -105,47 +105,49 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
           ),
         ),
       ),
-      DiagnosticsRunning(:final provider, :final progress) => PopScope<Object?>(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) controller.stop();
-        },
-        child: TvScreen(
-          key: const ValueKey('run'),
-          main: false,
-          backLabel: t.navigation.settings,
-          title: t.diagnostics.title,
-          actions: [
-            _remote.stop(
-              label: t.diagnostics.stop,
-              radius: metrics.roundControl,
-              autofocus: true,
-              onSelect: controller.stop,
-              builder:
-                  (focused) => GlitchButton.secondary(
-                    label: t.diagnostics.stop,
-                    onPressed: controller.stop,
-                  ),
-            ),
-          ],
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: metrics.spacingSm,
-            children: [
-              const DiagnosticsStepBars(step: 2),
-              DiagnosticsProgressLine(
-                finished: progress?.finished ?? 0,
-                total: progress?.servers.length ?? provider.servers.length,
-              ),
-              Expanded(
-                child: DiagnosticsServerList(
-                  servers: progress?.servers ?? const <ServerCheck>[],
-                ),
+      DiagnosticsRunning(:final serversToCheck, :final progress) =>
+        PopScope<Object?>(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) controller.stop();
+          },
+          child: TvScreen(
+            key: const ValueKey('run'),
+            main: false,
+            backLabel: t.navigation.settings,
+            title: t.diagnostics.title,
+            actions: [
+              _remote.stop(
+                label: t.diagnostics.stop,
+                radius: metrics.roundControl,
+                autofocus: true,
+                onSelect: controller.stop,
+                builder:
+                    (focused) => GlitchButton.secondary(
+                      label: t.diagnostics.stop,
+                      onPressed: controller.stop,
+                    ),
               ),
             ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacingSm,
+              children: [
+                const DiagnosticsStepBars(step: 2),
+                DiagnosticsProgressLine(
+                  finished: progress?.finished ?? 0,
+                  total: progress?.servers.length ?? serversToCheck,
+                  timeLeft: progress?.timeLeft,
+                ),
+                Expanded(
+                  child: DiagnosticsServerList(
+                    servers: progress?.servers ?? const <ServerCheck>[],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       DiagnosticsFinished(
         :final provider,
         :final progress,

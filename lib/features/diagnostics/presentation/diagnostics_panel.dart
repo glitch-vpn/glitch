@@ -129,13 +129,14 @@ GlitchPanelContent _content(
         ),
       ),
     ),
-    DiagnosticsRunning(:final provider, :final progress) => () {
+    DiagnosticsRunning(:final serversToCheck, :final progress) => () {
       final servers = progress?.servers ?? const <ServerCheck>[];
       final head = stack([
         bars(2),
         DiagnosticsProgressLine(
           finished: progress?.finished ?? 0,
-          total: progress?.servers.length ?? provider.servers.length,
+          total: progress?.servers.length ?? serversToCheck,
+          timeLeft: progress?.timeLeft,
         ),
       ]);
       final footer = _ExitGuard(

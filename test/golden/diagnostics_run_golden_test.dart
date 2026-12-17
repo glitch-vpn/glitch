@@ -54,7 +54,7 @@ final _cases = <_Case>[
   // DS3, DP2, DM3: twelve servers answered, one is being checked.
   (
     name: 'mixed',
-    run: sampleMixedRun(checking: true),
+    run: sampleMixedRun(checking: true, timeLeft: const Duration(seconds: 80)),
     stop: false,
     shells: {'simple', 'advanced', 'mobile'},
   ),

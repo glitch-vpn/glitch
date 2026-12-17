@@ -14,6 +14,7 @@ import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_button_loader.dart';
+import '../../../core/ui/time_left.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../i18n/translations.g.dart';
@@ -38,24 +39,42 @@ class DiagnosticsRunLayout {
   static const phoneRows = 14;
 }
 
-/// K27's progress line: «12 of 30 servers» in body-s `muted-fg`. The step
-/// indicator above it is the only bar.
+/// K27's progress line: «12 of 30 servers» in body-s `muted-fg`, and at the
+/// line's right end [timeLeft] as K24 writes it, once the run has an estimate.
+/// The step indicator above it is the only bar. Where the two do not fit one
+/// line, 12 apart, the time goes under the count at the left.
 class DiagnosticsProgressLine extends StatelessWidget {
   const DiagnosticsProgressLine({
     required this.finished,
     required this.total,
+    this.timeLeft,
     super.key,
   });
 
   final int finished;
   final int total;
+  final Duration? timeLeft;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Text(
-      context.t.diagnostics.progress(n: total, done: finished),
-      style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
+    final left = timeLeft;
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: tokens.metrics.spacingSm,
+        children: [
+          Text(
+            context.t.diagnostics.progress(n: total, done: finished),
+            style: tokens.typography.bodyS.copyWith(
+              color: tokens.colors.mutedFg,
+            ),
+          ),
+          if (left != null) TimeLeft(left: left),
+        ],
+      ),
     );
   }
 }
@@ -309,6 +328,11 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
   final _scroll = ScrollController();
   double _viewport = 0;
 
+  /// The plain row of each server state, by identity: a step of the run that
+  /// changed one server hands the list the same widget for every other, which
+  /// the framework does not build again.
+  var _plainRows = Map<ServerCheck, Widget>.identity();
+
   @override
   void initState() {
     super.initState();
@@ -326,6 +350,12 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
   @override
   void didUpdateWidget(DiagnosticsServerList oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final kept = Map<ServerCheck, Widget>.identity();
+    for (final check in widget.servers) {
+      final row = _plainRows[check];
+      if (row != null) kept[check] = row;
+    }
+    _plainRows = kept;
     WidgetsBinding.instance.addPostFrameCallback((_) => _followChecking());
   }
 
@@ -361,10 +391,14 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
               padding: EdgeInsets.only(bottom: widget.bottomInset),
               itemExtent: row,
               itemCount: widget.servers.length,
-              itemBuilder:
-                  (context, index) =>
-                      widget.rowBuilder?.call(context, widget.servers[index]) ??
-                      DiagnosticServerRow(check: widget.servers[index]),
+              itemBuilder: (context, index) {
+                final check = widget.servers[index];
+                return widget.rowBuilder?.call(context, check) ??
+                    _plainRows.putIfAbsent(
+                      check,
+                      () => DiagnosticServerRow(check: check),
+                    );
+              },
             ),
           ),
         ),

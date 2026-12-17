@@ -36,8 +36,7 @@ Future<FakeSendingListener> _openReport(
   await pumpTvDiagnostics(
     tester,
     variant: variant,
-    fakeRun:
-        (provider) => sampleRun(count: provider.servers.length, checked: 3),
+    fakeRun: (servers) => sampleRun(count: servers.length, checked: 3),
     extraOverrides: [
       sendingListenerOpenerProvider.overrideWithValue(sender.opener),
     ],

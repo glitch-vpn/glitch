@@ -23,19 +23,23 @@ const sampleCities = [
 
 /// Thirty servers named after [sampleCities], six checks each: the first
 /// [checked] answered, two of them failing and one passing four checks.
-DiagnosticsProgress sampleMixedRun({int checked = 12, bool checking = false}) =>
-    sampleRun(
-      count: 30,
-      checked: checked,
-      checking: checking,
-      places: sampleCities,
-      checksPerServer: 6,
-      failures: {
-        3: DiagnosticFailureKind.timedOut,
-        8: DiagnosticFailureKind.tlsHandshake,
-      },
-      passedChecks: {6: 4},
-    );
+DiagnosticsProgress sampleMixedRun({
+  int checked = 12,
+  bool checking = false,
+  Duration? timeLeft,
+}) => sampleRun(
+  timeLeft: timeLeft,
+  count: 30,
+  checked: checked,
+  checking: checking,
+  places: sampleCities,
+  checksPerServer: 6,
+  failures: {
+    3: DiagnosticFailureKind.timedOut,
+    8: DiagnosticFailureKind.tlsHandshake,
+  },
+  passedChecks: {6: 4},
+);
 
 /// A run of [count] servers: the first [checked] have a result, the one after
 /// is being checked when [checking], the ones named in [failures] failed with
@@ -53,8 +57,10 @@ DiagnosticsProgress sampleRun({
   int checksPerServer = 0,
   Map<int, int> passedChecks = const {},
   bool stopped = false,
+  Duration? timeLeft,
 }) => DiagnosticsProgress(
   stopped: stopped,
+  timeLeft: timeLeft,
   servers: [
     for (var index = 0; index < count; index++)
       _server(
@@ -127,6 +133,7 @@ DiagnosticsReport sampleReport(DiagnosticsProgress run) => DiagnosticsReport.of(
     engineMode: EngineMode.auto,
     routingMode: RoutingDepth.standard,
     providerName: 'Example Provider',
+    providerServerCount: run.servers.length,
     checkAddresses: const [],
   ),
 );

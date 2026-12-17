@@ -913,6 +913,13 @@
       "many": "$done из $n серверов",
       "other": "$done из $n серверов"
     },
+    "serversToCheck": {
+      "zero": "$n серверов, проверим $checked",
+      "one": "$n сервер, проверим $checked",
+      "few": "$n сервера, проверим $checked",
+      "many": "$n серверов, проверим $checked",
+      "other": "$n сервера, проверим $checked"
+    },
     "answering": {
       "zero": "Доступно $answering из $n серверов",
       "one": "Доступно $answering из $n сервера",

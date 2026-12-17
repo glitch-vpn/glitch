@@ -635,6 +635,9 @@ class _Translations$diagnostics$zh extends Translations$diagnostics$en {
 	@override String progress({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${done} / ${n} 个服务器',
 	);
+	@override String serversToCheck({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 个服务器，将检查 ${checked} 个',
+	);
 	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${answering} / ${n} 个服务器有响应',
 	);
@@ -3149,6 +3152,7 @@ extension on TranslationsZh {
 			'diagnostics.connect' => '连接',
 			'diagnostics.checks' => '检测',
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${done} / ${n} 个服务器', ), 
+			'diagnostics.serversToCheck' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个服务器，将检查 ${checked} 个', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${answering} / ${n} 个服务器有响应', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已停止：${checked} / ${n} 个服务器', ), 
 			'diagnostics.openProviderSupport' => '打开提供商支持页',

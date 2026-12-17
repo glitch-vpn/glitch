@@ -859,6 +859,9 @@
     "progress": {
       "other": "$done / $n sunucu"
     },
+    "serversToCheck": {
+      "other": "$n sunucu, $checked tanesi denetlenecek"
+    },
     "answering": {
       "other": "$answering / $n sunucu yanıt veriyor"
     },

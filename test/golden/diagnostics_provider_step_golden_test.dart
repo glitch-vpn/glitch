@@ -72,7 +72,7 @@ void main() {
           await pumpDiagnosticsStep(
             tester,
             settings: FakeCheckSettings(addresses, db),
-            groups: groups ?? threeProviders(),
+            groups: groups ?? diagnosticsSampleProviders(),
             onRun: (_) {},
             mode: shell.value,
             variant: variant.value,

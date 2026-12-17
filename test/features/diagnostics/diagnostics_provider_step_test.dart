@@ -8,10 +8,13 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_radio.dart';
+import 'package:glitch/data/data_providers.dart' show storedLinkCacheProvider;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/stored_configs.dart'
+    show StoredLinkCache;
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/diagnostics_step_host.dart';
@@ -74,6 +77,28 @@ void main() {
     onRun: ran.add,
     mode: mode,
   );
+
+  group('the caption of a large provider', () {
+    testWidgets('says the fifty servers the run checks', (tester) async {
+      var cachesRead = 0;
+      await pumpDiagnosticsStep(
+        tester,
+        settings: settings,
+        groups: diagnosticsSampleProviders(),
+        onRun: ran.add,
+        overrides: [
+          storedLinkCacheProvider.overrideWith((ref) {
+            cachesRead++;
+            return StoredLinkCache();
+          }),
+        ],
+      );
+
+      expect(find.text('4200 servers, 50 to check'), findsOneWidget);
+      expect(find.textContaining('to check'), findsOneWidget);
+      expect(cachesRead, 0);
+    });
+  });
 
   group('the provider choice', () {
     testWidgets('lists a row for each provider with servers', (tester) async {
