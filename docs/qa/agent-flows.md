@@ -26,6 +26,7 @@ corrected here in the same change as the report.
 | AF-08 | Settings | look, rule, rule-undo, groups, dns, engine, addresses, about | app-ui, vpn, data | 20 min |
 | AF-09 | Connection info, Logs and the Inspector | counters, logs, logs-share, recording, recording-share, time-limit, in-use | app-ui, vpn | 15 min |
 | AF-10 | Diagnostics and the link to another device | check-addresses, run, report, discard, receive, send, link | app-ui, vpn, data | 15 min |
+| AF-11 | Windows' proxy setting comes back, on a VM | point, killed, killed-both, sign-out, power-off, elevated, downloaded, dialogs, deleted, script, another-client, refused, two-copies, update, uninstall | platform, vpn, release | 75 min |
 
 Times are for the whole flow on a machine whose builds are warm; a cold build adds what the flow says.
 
@@ -1015,3 +1016,193 @@ devices», with both values kept.
 1. `adb -s <serial> shell am start -a android.intent.action.VIEW -d 'glitch://link/to-listener/192.168.253.253:45871/8ZDRH3' <package>`.
 
 **Passed when** Send to TV opens with the address and the code (`8ZD-RH3`) filled, and nothing connects before Connect.
+
+## AF-11 Windows' proxy setting comes back, on a VM
+
+- **Domains:** platform, vpn, release
+- **Needs:** the walk machine in Hyper-V (`windows-vm`), never the host: every section changes the proxy setting a
+  person's programs use. The release installer and the portable ZIP of the same commit; a server added for testing.
+  killed, power-off, sign-out and dialogs are walked on Windows 10 too.
+- **Shell:** PowerShell on the host, and inside the machine as the console user: the setting is each account's own.
+- **Time:** 75 min.
+
+**Setup**
+
+1. Start the machine from its `clean` checkpoint, install, and add the server, as AF-05's Setup does.
+2. Inside the machine, as the console user, define what each section reads:
+
+   ```powershell
+   function Read-Proxy {
+     $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+     $all = Get-ItemProperty $key
+     [pscustomobject]@{
+       Server = $all.ProxyServer; Exceptions = $all.ProxyOverride; Script = $all.AutoConfigURL
+       # 1 direct, 2 manual proxy, 4 script, 8 automatic detection, added together.
+       Flags = (Get-ItemProperty "$key\Connections").DefaultConnectionSettings[8]
+       Record = Test-Path HKCU:\Software\Glitch\SystemProxy
+       SignIn = (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce).'!GlitchSystemProxy'
+     }
+   }
+   Get-CimInstance Win32_Process -Filter "Name = 'glitch.exe'" | Select-Object ProcessId, ParentProcessId, CommandLine
+   ```
+
+3. In Settings › Network & internet › Proxy set a manual proxy that works from the machine, never an invented address,
+   so that Edge opens a site through the person's own setting, with the exception
+   `*.office.example`, and leave automatic detection on. Keep what `Read-Proxy` answers: it is **the person's setting**.
+4. Choose System proxy in the app and connect.
+
+**Ready when** `Read-Proxy` answers the app's `127.0.0.1:<port>`, Flags 3, Record True and a SignIn command, and a
+second `glitch.exe` runs with `--watch-system-proxy`, its parent `explorer.exe`.
+
+A section **comes back** when `Read-Proxy` answers the person's setting in every field, with Record False and no
+SignIn, and no `glitch.exe` is left but what the section started. Each section starts connected, as Setup leaves it.
+
+**Afterwards:** restore `clean` and turn the machine off.
+
+### AF-11/point — Connect points Windows, Disconnect puts it back
+
+1. Open a site in Edge, then one on this network by address. Reconnect, and change the server.
+2. Disconnect.
+
+**Passed when** Edge goes out through the server and the address on this network opens directly; the setting stays ours
+through the reconnect and the change of server; it comes back at Disconnect, and Edge opens a site with no restart.
+
+### AF-11/killed — The app is killed
+
+1. `Stop-Process -Force -Id <the glitch.exe without the switch>`; read the setting after two seconds.
+
+2. Start the app and connect. In Task Manager › Processes choose the app's row and press End task; read the setting.
+3. The same from Details › End process tree.
+
+**Passed when** it comes back each time and Edge opens a site.
+
+### AF-11/killed-both — The app is killed with its watcher
+
+1. `taskkill /f /im glitch.exe`; read the setting: it is still ours.
+2. Start the app, and do not connect.
+3. Connect, run step 1 again, then sign out and in without starting the app.
+
+**Passed when** it comes back at step 2 before Home is drawn, and at step 3 after the sign-in.
+
+### AF-11/sign-out — Signing out
+
+1. Sign out while connected, and read the setting before signing in, inside the machine over PowerShell Direct as
+   another administrator: `reg load HKU\walk C:\Users\<console user>\NTUSER.DAT`, the same values under `HKU\walk`, then
+   `reg unload HKU\walk`. The path is the machine's, never the host's.
+2. Sign in, connect, open Notepad with unsaved text, start a restart from the Start menu, and cancel it at the
+   «This app is preventing…» screen.
+3. Start the app afresh, suspend `explorer.exe` (Resource Monitor), press Connect, and run `shutdown /l` within three
+   seconds.
+
+**Passed when** it came back before the sign-in, at step 3 too, and Windows never said the app holds the sign-out; after the cancelled restart the app either is still connected with the
+setting ours, or has disconnected with the setting back, never connected with the setting back.
+
+### AF-11/power-off — The power is cut
+
+1. Ten seconds after connecting, `Stop-VM -TurnOff` on the host. Start the machine and sign in; do not start the app.
+2. Turn on launch at sign-in and Connect on launch, connect, cut the power and sign in. Read the setting once the app
+   has connected and a minute has passed. Compare `Record`'s process start with the time RunOnce ran
+   (Shell-Core 9707): the step counts only when the app pointed first, so repeat it until it did.
+3. Turn both off, connect, cut the power, and before the sign-in deny the console user writing to
+   `Internet Settings\Connections` in its loaded registry. Sign in, read `SignIn` after half a minute, allow the writing
+   again, and sign out and in.
+
+**Passed when** at step 1 it comes back within a minute of the sign-in with no window shown; at step 2 the setting is
+ours, and SignIn holds `--restore-system-proxy-at-sign-in` again; at step 3 SignIn holds `--restore-system-proxy` after
+the first sign-in, and it comes back after the second.
+
+### AF-11/elevated — The portable copy as administrator
+
+1. Start the portable copy elevated, as the console user, and connect. Read the setting for two minutes.
+2. Disconnect, connect again, and quit from the tray.
+3. Start it elevated again, connect, and `Stop-Process -Force` it from an elevated prompt. Read the setting after ten
+   seconds, then start the app without elevation.
+4. Run step 3 up to the kill, then sign out and in instead of starting the app.
+
+**Passed when** at step 1 the setting stays ours with Record True; at step 2 it comes back each time; at step 3 it stays
+ours after the kill, since an unelevated watcher cannot wait for an elevated app, and comes back at the start; at step 4
+it comes back after the sign-in.
+
+### AF-11/downloaded — The portable ZIP from a browser
+
+1. Download the portable ZIP in Edge inside the machine, so that it carries the mark of the web, extract it in Explorer,
+   start it and allow it once, then connect. Look at the screen for a minute.
+2. Kill the app.
+
+**Passed when** no warning shows for the second process, the connect succeeds, and the setting comes back at step 2.
+
+### AF-11/dialogs — Windows' own dialogs saved unedited
+
+1. Connected, open Settings › Proxy › Manual proxy setup › Edit and press Save. Disconnect.
+2. Connect, open `inetcpl.cpl` › Connections › LAN settings, press OK in both windows. Kill the app.
+
+**Passed when** it comes back at both steps, `*.office.example` included.
+
+### AF-11/deleted — The portable folder is deleted after a crash
+
+1. Connect in the portable copy, `taskkill /f /im glitch.exe`, delete its folder, then sign out and in.
+2. Turn the manual proxy off in Settings › Proxy.
+
+**Passed when** the setting stays ours after the sign-in, which is the documented gap, and Edge opens a site after step 2.
+
+### AF-11/script — A script and automatic detection stood there
+
+1. Disconnect. Set a script address of `http://wpad.example/proxy.pac` and turn the manual proxy off, with automatic
+   detection on. Keep what `Read-Proxy` answers as the person's setting. Connect, then kill the app as AF-11/killed does.
+2. Connect again, turn automatic detection on in Settings, and disconnect.
+3. Add a dial-up connection (`rasphone -a`), keep its value under `Connections`, connect and disconnect.
+
+**Passed when** it comes back each time, the script's address and detection included; the dial-up connection's value
+points at the port while connected and has its earlier flags and texts after.
+
+### AF-11/another-client — Another client changes it meanwhile
+
+1. Set a manual proxy of `127.0.0.1:2080` in Settings, as another client would, then disconnect.
+2. Connect, turn the manual proxy off in Settings, and kill the app.
+
+**Passed when** `127.0.0.1:2080` stays at step 1 and the proxy stays off at step 2, with Record False and no SignIn.
+Connecting after step 1 and disconnecting gives `127.0.0.1:2080` back.
+
+### AF-11/refused — A policy, and another account
+
+1. Disconnect. As an administrator set `ProxySettingsPerUser` to the DWORD 0 under
+   `HKLM\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings`, connect, then remove it.
+2. Quit the app, since a running copy would take the second start. Start it as another administrator
+   (`runas /user:`), and connect.
+3. Connect as the console user, set the policy of step 1, disconnect, remove the policy, and start the app again.
+
+**Passed when** both connects are refused with the reason, and the person's setting does not change; at step 3 Record is
+True after the disconnect, and the setting comes back at the start.
+
+### AF-11/two-copies — The installed copy and a portable one
+
+1. Connect in the installed copy, `taskkill /f /im glitch.exe`, start the portable copy and connect there on another
+   port; disconnect.
+2. Connect in the portable copy and uninstall the installed one, answering No to keeping the data; then disconnect in
+   the portable copy.
+
+**Passed when** the person's setting comes back each time, never the first copy's address, and at step 2 only at the
+portable copy's Disconnect: the uninstall leaves it ours while that copy is connected.
+
+### AF-11/update — An update over a connected app
+
+1. Run the installer again with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`.
+2. With the app connected in a second signed-in account's session, run it again from the first.
+3. Connect, `taskkill /f /im glitch.exe`, and run it again.
+4. From `clean`, install the last release without System proxy, start it, and run this installer over it.
+
+**Passed when** at step 1 the app is back, connected, with the setting ours, and Disconnect gives the person's back;
+at step 2 the second account's setting comes back though its app is not started again; at step 3 it comes back once
+Setup has finished, and the app is not started; at step 4 the update ends by itself, with no second window of the old app.
+
+### AF-11/uninstall — An uninstall gives it back
+
+1. Connected, with the watcher killed first so that the uninstaller is the one to do it, uninstall with `/VERYSILENT`.
+2. From `clean` again: pointed in two accounts' sessions, with the watchers alive, uninstall from the first. Read the
+   second account's setting in its own session.
+3. Once more with another client's address set after the app's.
+
+**Passed when** it comes back at step 1 for the uninstalling account and at step 2 for both, each by its own watcher,
+and Edge opens a site in each; at step 3 the other client's address stays. With the second account's watcher killed
+first, its setting stays ours, after a sign-in too, until it starts a portable copy or turns the proxy off by hand:
+that is the documented gap, not a failure.

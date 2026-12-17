@@ -26,6 +26,8 @@ constexpr UINT kGlitchVpnRestoreMessage = WM_APP + 0x3F0;
 // Posted by the worker that starts the GlitchVpnCore service, to answer Dart on
 // the window's thread.
 constexpr UINT kGlitchVpnServiceStartedMessage = WM_APP + 0x3F1;
+// Posted by the system proxy's thread, for the same.
+constexpr UINT kGlitchVpnSystemProxyAnsweredMessage = WM_APP + 0x3F2;
 
 // Tags the WM_COPYDATA a second instance sends: the link it was started with.
 constexpr ULONG_PTR kGlitchVpnLinkCopyData = 0x474C4B;
