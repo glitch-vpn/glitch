@@ -248,6 +248,13 @@ class QuickActionsPolicyTest {
     }
 
     @Test
+    fun aProxyConnectSkipsTheConsentCheck() {
+        val effects = Effects(consent = false)
+        effects.runner.run(Press.Connect, requiresVpnConsent = false)
+        assertEquals(listOf("connect"), effects.calls)
+    }
+
+    @Test
     fun aDisconnectGoesToTheServiceWhateverTheConsent() {
         val effects = Effects(consent = false)
         effects.runner.run(Press.Disconnect)

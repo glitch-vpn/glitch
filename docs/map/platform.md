@@ -158,7 +158,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   system start of its own, so the plugin runs the stored selection in a headless engine (`docs/map/vpn.md`) and
   neither *Connect on launch* nor a disconnect by hand declines it, since the press is the user's. A disconnect sends
   the notification's `ACTION_DISCONNECT`, which also cancels a start the plugin is still preparing: a second press while
-  connecting cancels, from the tile and the shortcut alike. The tunnel's state is the plugin's own
+  connecting cancels, from the tile and the shortcut alike. The session's state is the plugin's own
   `GlitchVpnService.phase`, read from any thread; a lost link (`LinkLost`) draws as Connecting does and a press then
   disconnects. The plugin announces each change, and the stop of the service whatever ended it (the tile, the shortcut,
   the notification, the app, another VPN's takeover), with the explicit broadcast `com.glitch_vpn.core.SESSION_PHASE`,
@@ -171,9 +171,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   or a shortcut that says other than the state only draws it again (`QuickActionsPolicy.stale`, `requested`), and touches
   no VPN. Android starts the process for that press and says `onStartListening` first, where the tile is drawn right, so
   a press within a second of a new process's first drawing is judged by the one it corrected (`pressedOldDrawing`).
-  **A press asks for the consent only once it is a connect.** `VpnService.prepare` takes the VPN over from another app
+  **A VPN connect checks consent.** `VpnService.prepare` takes the VPN over from another app
   when the consent is on record, so `QuickActionsPolicy.press` and `requested` return what the press wants and
-  `PressRunner` calls `prepare` for `Press.Connect` alone; no other code in the tile or the shortcut calls it. Without the
+  `PressRunner` calls `prepare` for `Press.Connect` alone, and only where the selected mode is the VPN (a proxy needs no
+  consent and goes straight to the service); no other code in the tile or the shortcut calls it. Without the
   consent the press opens the app with `startActivityAndCollapse` and a `PendingIntent` from Android 14 (the shortcut
   with `startActivity`), on a plain launch intent. `MainActivity` is exported, so nothing outside may ask it to
   connect: the request is a time in the process (`QuickActions.connectRequestedAt`, the monotonic clock), which
@@ -183,8 +184,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   (`connectSelection`: the disclosure, then Android's question) unless a session is live or no server is chosen, after
   the stored selection has been read (`selectionRestored`), since a cold start asks before it is.
   What only the interface knows is sent over `io.github.glitchvpn/quick_actions` `publish`
-  (`lib/app/quick_actions.dart`, started in `GlitchApp`): whether a server is chosen, its name (Auto for a pool) and the
-  words in the app's language (`home.status.*`, `notification.*`, `tray.*`), kept in preferences for a start with no
+  (`lib/app/quick_actions.dart`, started in `GlitchApp`): whether a server is chosen, its name (Auto for a pool),
+  whether the selected mode needs the VPN consent and the words in the app's language (`home.status.*`, `notification.*`, `tray.*`), kept in preferences for a start with no
   interface. A tap with no server does nothing (the tile is unavailable). The direction is decided in `onClick`, on what the person
   saw, and a locked phone runs it in `unlockAndRun` through `requested`, so a disconnect with nothing to end does nothing
   and a connect over a live session does nothing. Before the interface has published anything a live phase still draws
@@ -316,7 +317,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   is about to exit. Code that carries on unelevated is the bug. A declined prompt is
   `ELEVATION_REQUIRED` from `connect()`, and the status reason starts with `admin rights are
   required` (`docs/map/vpn.md`, *The plugin is the only way in*). An installed copy never asks: it starts its
-  service itself.
+  service itself for a VPN connection. Proxy sessions use the app process in both installed and portable copies
+  and skip the runner's service-presence and start calls.
 - The runner answers `presence` and `ensureRunning` on `io.github.glitchvpn/vpn_service`
   (`lib/data/vpn/windows_service_presence.dart`). `ensureRunning` starts a stopped service and waits on a worker
   thread until it reads `SERVICE_RUNNING`, which it reports once its pipes are open; the answer is posted back to the

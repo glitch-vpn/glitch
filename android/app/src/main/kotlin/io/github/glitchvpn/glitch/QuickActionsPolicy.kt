@@ -16,7 +16,12 @@ data class QuickWords(
 )
 
 /** What only the interface knows: whether a server is saved, the chosen one's name, and the words in the app's language. */
-data class QuickPublication(val hasServer: Boolean, val serverName: String, val words: QuickWords) {
+data class QuickPublication(
+    val hasServer: Boolean,
+    val serverName: String,
+    val words: QuickWords,
+    val requiresVpnConsent: Boolean = true,
+) {
     companion object {
         /** The channel's `publish` arguments, or null when any field is missing or of another type. */
         fun fromChannel(arguments: Map<*, *>?): QuickPublication? {
@@ -25,6 +30,7 @@ data class QuickPublication(val hasServer: Boolean, val serverName: String, val 
             return QuickPublication(
                 hasServer = arguments["hasServer"] as? Boolean ?: return null,
                 serverName = arguments["serverName"] as? String ?: return null,
+                requiresVpnConsent = arguments["requiresVpnConsent"] as? Boolean ?: true,
                 words = QuickWords(
                     notConnected = word("notConnected") ?: return null,
                     connecting = word("connecting") ?: return null,
@@ -75,9 +81,9 @@ class PressRunner(
     private val disconnect: () -> Unit,
     private val openApp: () -> Unit,
 ) {
-    fun run(press: Press) {
+    fun run(press: Press, requiresVpnConsent: Boolean = true) {
         when (press) {
-            Press.Connect -> if (consentGranted()) connect() else openApp()
+            Press.Connect -> if (!requiresVpnConsent || consentGranted()) connect() else openApp()
             Press.Disconnect -> disconnect()
             Press.Nothing -> Unit
         }
