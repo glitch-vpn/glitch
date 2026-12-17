@@ -18,7 +18,9 @@ const settingsLabels = {
   68: 'Connection mode, Proxy', 69: 'Connection mode, System proxy, panel', 70: 'Turning Auth off', 71: 'Proxy panel', 72: 'Android: block without VPN', 73: 'Wi-Fi hotspot', 74: 'Wi-Fi hotspot unavailable', 75: 'About, the Telegram group',
   57: 'Ping address', 58: 'Ping address, a custom address', 59: 'Ping address, the address cannot be read', 60: 'Balancer strategy', 61: 'Routing, Add rule', 62: 'Routing, Edit rule', 63: 'Routing, Applies to', 64: 'Routing, the provider group’s DNS',
 };
-const settingsFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: prefix + frame, label: settingsLabels[step] }));
+// The proxy modes (K15), approved 2026-12-17 (#34).
+const PROXY_APPROVED = ['NS12', 'NS13', 'NP35', 'NM47', 'NM48', 'NM49', 'NM50'];
+const settingsFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: prefix + frame, label: settingsLabels[step], status: PROXY_APPROVED.includes(prefix + frame) ? 'approved 2026-12-17 #34' : undefined }));
 // The Interface settings with Reduce motion's switch (K40, K14), on, beside the Interface frames.
 const reduceMotionFrame = (id) => ({ id, label: 'Interface, Reduce motion on (Reduce motion, K40)', status: 'approved 2026-11-30 B-0579' });
 // K43's layout (Home style and Connect button by thumbnails, Advanced settings' switch first and alone) as B-0628 redraws
@@ -52,7 +54,7 @@ const settings = {
       { id: 'TV165', label: 'About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27', status: 'approved 2026-12-09 B-0687' },
     ] },
     { name: 'Tablet', size: '1280 × 800', note: 'K36: drawer F12 at touch reach, instead of a sheet.', w: '1280px', h: '800px', r: '16px', frames: [
-      { id: 'TB19', label: 'Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it' },
+      { id: 'TB19', label: 'Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it', status: 'approved 2026-12-17 #34' },
       { id: 'TB18', label: 'Settings › About, Open-source licences — the list in the drawer on the right, rows of 56; a tap on a row opens the text in the same drawer with ←' },
       communityFrame('TB36'),
     ] },

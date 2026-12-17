@@ -61,8 +61,12 @@ const FAVOURITES_ROW_FRAMES = ['SS9', 'SS12', 'SM14', 'SM17', 'SM20', 'SM22'];
 const PING_ALL_STOP_FRAMES = {
   SM10: 'Own servers, Ping all running — pulse is the stop, its ring gauge at 2 of 5 measured (accessibility name «Stop ping, 2 of 5»), a tap ends the run; the three rows not measured yet keep the loader in their ping slot, the two measured show their new number, and the order holds',
 };
+// The proxy modes' first drawing (steps 12 and 15), approved 2026-12-17 (#34), and the advanced mode chip (step 13), which is
+// not yet.
+const PROXY_MODE_STATUS = { SS7: 'approved 2026-12-17 #34', SS8: 'approved 2026-12-17 #34', SM12: 'approved 2026-12-17 #34', SM13: 'approved 2026-12-17 #34', SP5: 'proposal #34', SP6: 'proposal #34' };
 serverSelection.rows.forEach((row) => row.frames.forEach((frame) => {
   if (FAVOURITES_ROW_FRAMES.includes(frame.id)) frame.status = 'approved 2026-12-03 B-0646';
+  if (frame.id in PROXY_MODE_STATUS) frame.status = PROXY_MODE_STATUS[frame.id];
   if (frame.id in PING_ALL_STOP_FRAMES) Object.assign(frame, { label: PING_ALL_STOP_FRAMES[frame.id], status: 'approved 2026-12-15 #725' });
 }));
 
