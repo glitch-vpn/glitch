@@ -155,6 +155,16 @@ final class StartCancelled extends ConnectFailure {
   bool get toldByStatus => true;
 }
 
+/// The plugin refused a replace before it stopped anything, and the running
+/// session goes on as it was. The status still reads that session, so there is
+/// no error to tell.
+final class ReplaceRefused extends ConnectFailure {
+  const ReplaceRefused();
+
+  @override
+  bool get toldByStatus => true;
+}
+
 /// The core refused to check which engines carry the links (`LINK_CHECK_FAILED`).
 final class LinkCheckFailed extends ConnectFailure {
   const LinkCheckFailed();
@@ -732,6 +742,13 @@ class VpnService {
   /// running service the answer is [ServiceNotRunning]. An installed copy
   /// starts a stopped service itself and never raises the prompt; a service that
   /// does not start in time is [ServiceNotRunning] too.
+  ///
+  /// [replace] puts this session in the place of the running one, which holds
+  /// the device's traffic until the new one takes it (`docs/map/vpn.md`, *A
+  /// reconnect is one replace*). With no session running it is a plain connect.
+  ///
+  /// [confirmStart] is asked last, with nothing left to wait for before the
+  /// core. False starts nothing, which is [Ok].
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
@@ -745,6 +762,8 @@ class VpnService {
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
+    bool replace = false,
+    Future<bool> Function()? confirmStart,
   }) async {
     // Before any line of this connect can be logged, and whether or not the
     // interface watches the settings.
@@ -761,6 +780,12 @@ class VpnService {
       if (_refusesConnect) return const Err(TunnelSetupFailed());
       if (generation != _connectGeneration) return const Ok(null);
       return null;
+    }
+
+    Future<Result<void, ConnectFailure>?> declined() async {
+      if (abandoned() case final answer?) return answer;
+      if (confirmStart != null && !await confirmStart()) return const Ok(null);
+      return abandoned();
     }
 
     var elevationAllowed = allowElevation;
@@ -867,7 +892,7 @@ class VpnService {
 
     try {
       if (preferences == null) {
-        if (abandoned() case final failure?) return failure;
+        if (await declined() case final answer?) return answer;
         await _core.connect(
           engine: engine,
           config: config,
@@ -876,6 +901,7 @@ class VpnService {
           fingerprint: acceptedFingerprint,
           probeUrl: defaultProbeAddress,
           allowElevation: elevationAllowed,
+          replace: replace,
         );
       } else {
         final plan = planRouting(
@@ -925,7 +951,7 @@ class VpnService {
             return const Err(RouteTargetsNotInBuild());
           }
         }
-        if (abandoned() case final failure?) return failure;
+        if (await declined() case final answer?) return answer;
         await _core.connect(
           engine: engine,
           config: config,
@@ -940,9 +966,18 @@ class VpnService {
           geoAssetsDir: geoAssetsDir,
           probeUrl: preferences.effectiveProbeAddress,
           allowElevation: elevationAllowed,
+          replace: replace,
         );
       }
     } on PlatformException catch (error) {
+      // A disconnect asked before the new session's engine was.
+      if (error.code == 'REPLACE_CANCELLED') return const Ok(null);
+      // Any later refusal ends the running session and its status.
+      if (replace &&
+          (status.status == VpnStatus.connected ||
+              status.status == VpnStatus.connecting)) {
+        return const Err(ReplaceRefused());
+      }
       return Err(_connectFailureOf(error, engine));
     } catch (error) {
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));

@@ -149,80 +149,88 @@ class ExternalAddressesController extends _$ExternalAddressesController {
   }
 }
 
-/// A requested start and any moves of the tunnel onto another session. The
+/// A start the app was asked for and has not finished.
+enum PendingStart {
+  none,
+
+  /// A session where none runs.
+  fresh,
+
+  /// A session that takes the place of the running one.
+  replacing,
+
+  /// A replace a disconnect ended, until the core has been told to stop.
+  cancelled;
+
+  bool get underway => this == fresh || this == replacing;
+}
+
+/// The start under way, from the press or the pick to the core's answer. The
 /// core has no status for the work before it is asked to start. Whatever
 /// begins takes over from what was prepared before it, and a disconnect ends
 /// all of it: the work that was taken over finds so through [cancelledSince]
 /// and starts nothing.
 @Riverpod(keepAlive: true)
-class SessionMove extends _$SessionMove {
+class SessionStart extends _$SessionStart {
   int _generation = 0;
 
   @override
-  ({int moves, bool starting}) build() => (moves: 0, starting: false);
+  PendingStart build() => PendingStart.none;
 
-  bool get starting => state.starting;
-
-  /// Returns the generation the move began in, which it hands back to
-  /// [cancelledSince] and [end].
-  int begin() {
-    _generation++;
-    state = (moves: 1, starting: false);
-    return _generation;
-  }
+  bool get pending => state.underway;
 
   /// Returns the generation the start began in, which it hands back to
-  /// [cancelledSince] and [endStart].
-  int beginStart() {
+  /// [cancelledSince] and [end]. One that [replaces] takes the running
+  /// session's place.
+  int begin({required bool replaces}) {
     _generation++;
-    state = (moves: 0, starting: true);
+    state = replaces ? PendingStart.replacing : PendingStart.fresh;
     return _generation;
   }
 
-  void endStart(int generation) {
-    if (!cancelledSince(generation)) {
-      state = (moves: state.moves, starting: false);
-    }
+  void end(int generation) {
+    if (!cancelledSince(generation)) state = PendingStart.none;
   }
 
-  /// Whether a disconnect, or a move or a start begun after [generation], took
-  /// over from the work that began in it.
+  /// Whether a disconnect, or a start begun after [generation], took over from
+  /// the work that began in it.
   bool cancelledSince(int generation) => generation != _generation;
 
-  void end(int generation) {
-    if (!cancelledSince(generation)) {
-      state = (moves: state.moves - 1, starting: state.starting);
-    }
-  }
-
   /// Returns the generation after the cancel, for what ends its session after
-  /// a wait to tell with [cancelledSince] whether a later start took over.
+  /// a wait to tell with [cancelledSince] whether a later start took over, and
+  /// to [end] the cancel with.
   int cancel() {
     _generation++;
-    state = (moves: 0, starting: false);
+    state = switch (state) {
+      PendingStart.replacing ||
+      PendingStart.cancelled => PendingStart.cancelled,
+      PendingStart.fresh || PendingStart.none => PendingStart.none,
+    };
     return _generation;
   }
 }
-
-@riverpod
-bool sessionMoving(Ref ref) => ref.watch(sessionMoveProvider).moves > 0;
 
 @riverpod
 ConnectionPhase connectionPhase(Ref ref) {
   final status = ref.watch(reportedStatusProvider)?.status;
   final resume = ref.watch(serviceResumeProvider);
   final waiting = resume == ServiceResumeState.waiting;
-  final attempt = ref.watch(sessionMoveProvider);
-  final preparing = attempt.starting || attempt.moves > 0 || waiting;
+  final start = ref.watch(sessionStartProvider);
+  final preparing = start.underway || waiting;
   return switch (status) {
-    VpnStatus.connected => ConnectionPhase.connected,
+    // Until the core takes the replace or the stop, what it reports is the
+    // session about to go.
+    VpnStatus.connected => switch (start) {
+      PendingStart.replacing => ConnectionPhase.connecting,
+      PendingStart.cancelled => ConnectionPhase.disconnecting,
+      PendingStart.fresh || PendingStart.none => ConnectionPhase.connected,
+    },
     VpnStatus.connecting => ConnectionPhase.connecting,
     VpnStatus.disconnecting ||
     VpnStatus.disconnected ||
+    VpnStatus.error ||
     null when preparing => ConnectionPhase.connecting,
     VpnStatus.disconnecting => ConnectionPhase.disconnecting,
-    VpnStatus.error when attempt.starting || waiting =>
-      ConnectionPhase.connecting,
     // A start from `error` passes through `disconnected` on its way.
     VpnStatus.disconnected when resume == ServiceResumeState.notBack =>
       ConnectionPhase.error,

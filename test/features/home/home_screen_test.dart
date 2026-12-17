@@ -110,9 +110,12 @@ Future<void> _pumpFailure(
 /// streams outlive the widget tree and trip the harness on a pending timer.
 /// That the row survives is asserted against the database the list reads from.
 ({AppDatabase db, ActiveConnection active, ConfigRepository repository})
-_liveStore() {
+_liveStore({FakeVpnService? vpn}) {
   final db = inMemoryStore();
-  final active = ActiveConnection(FakeVpnService(), SettingsRepository(db));
+  final active = ActiveConnection(
+    vpn ?? FakeVpnService(),
+    SettingsRepository(db),
+  );
   return (db: db, active: active, repository: ConfigRepository(db, active));
 }
 
@@ -256,32 +259,6 @@ void main() {
     await pumpFrames(tester);
     expect(vpn.connected?.single.rawLink, servers.single.rawLink);
   });
-
-  testWidgets(
-    'a double tap on a server of the sheet over a live session is one '
-    'pick, not a second stop',
-    (tester) async {
-      final vpn = FakeVpnService();
-      await _pumpHome(
-        tester,
-        servers: [savedServer(1, 'A'), savedServer(2, 'B')],
-        vpn: vpn,
-      );
-      vpn.emit(VpnStatus.connected);
-      await pumpFrames(tester);
-      final connectCentre = tester.getCenter(find.byType(ConnectButton));
-      await _openOwnServers(tester);
-
-      await tester.tap(find.text('B'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tapAt(connectCentre);
-      await pumpFrames(tester);
-
-      // The pick's own stop is the one; the tap on Connect would be a second.
-      expect(vpn.disconnects, 1);
-    },
-  );
 
   testWidgets('a connection that cannot start says why', (tester) async {
     await _pumpFailure(
@@ -884,8 +861,8 @@ void main() {
     late List<SavedServer> servers;
 
     Future<FakeVpnService> connectedThroughA(WidgetTester tester) async {
-      final store = _liveStore();
       final vpn = FakeVpnService();
+      final store = _liveStore(vpn: vpn);
       servers =
           (await _addConfigs(
             tester,
@@ -971,8 +948,25 @@ void main() {
       await _openOwnServers(tester);
       await _pickServer(tester, 'B');
 
-      // The pick's own stop is the one; the tap on Connect would be a second.
-      expect(vpn.disconnects, 1);
+      expect(vpn.disconnects, 0);
+      expect(vpn.connected!.single.rawLink, servers.last.rawLink);
+    });
+
+    testWidgets('is the one a double tap picked, and it stays up', (
+      tester,
+    ) async {
+      final vpn = await connectedThroughA(tester);
+      final connectCentre = tester.getCenter(find.byType(ConnectButton));
+
+      await _openOwnServers(tester);
+      await tester.tap(find.text('B'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(connectCentre);
+      await pumpFrames(tester);
+
+      // The second tap lands where the sheet uncovered Connect.
+      expect(vpn.disconnects, 0);
       expect(vpn.connected!.single.rawLink, servers.last.rawLink);
     });
   });

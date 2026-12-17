@@ -843,6 +843,16 @@ void main() {
       expect(active.carries(savedServer(2, 'B')), isFalse);
     });
 
+    test('lifts when the start settles with nothing running', () async {
+      await active.started([2]);
+      vpn.emit(VpnStatus.disconnected);
+      active
+        ..dropped()
+        ..settled();
+
+      expect(active.carries(savedServer(2, 'B')), isFalse);
+    });
+
     test('lifts when the handshake never stood', () async {
       await active.started([2]);
       active.ended();
@@ -850,6 +860,40 @@ void main() {
       expect(active.carries(savedServer(2, 'B')), isFalse);
       active.dropped();
       expect(active.carries(savedServer(2, 'B')), isFalse);
+    });
+
+    test('covers the session being prepared beside the running one', () async {
+      await active.started([1]);
+      vpn.emit(VpnStatus.connected);
+      active
+        ..settled()
+        ..preparing([2]);
+
+      expect(active.handedOver, [1]);
+      expect(active.carries(savedServer(1, 'A')), isTrue);
+      expect(active.carries(savedServer(2, 'B')), isTrue);
+
+      active.dropped();
+      expect(active.handedOver, isNull);
+      expect(active.carries(savedServer(2, 'B')), isTrue);
+
+      active.ended();
+      expect(active.carries(savedServer(2, 'B')), isFalse);
+    });
+
+    test('goes back to the running session when a replace is refused, and '
+        'keeps what a later start prepares', () async {
+      await active.started([1]);
+      vpn.emit(VpnStatus.connected);
+      active.settled();
+      await active.started([2]);
+      active
+        ..preparing([3])
+        ..replaceRefused();
+
+      expect(active.handedOver, [1]);
+      expect(active.carries(savedServer(2, 'B')), isFalse);
+      expect(active.carries(savedServer(3, 'C')), isTrue);
     });
 
     /// A balancer hands the whole group over, so the record names every row of

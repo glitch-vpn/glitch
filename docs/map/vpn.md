@@ -67,10 +67,11 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   same way, so a name the engine that connects does not list is not passed. A pool of providers that disagree has
   no provider fingerprint, and the user's choice then applies to the whole connect, even if some
   providers' links are left out when the pool is narrowed.
-- Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
-- `SessionMove` holds a requested start while the app prepares the connection. `connectionPhase`
-  reads it alongside core reports, so a manual or unattended start is visible during preparation,
-  including the wait for the Windows service. A disconnect clears the pending start and invalidates
+- Connect and disconnect are serialised by the core's own mutex. Add no queue of your own: the one wait
+  of the app's is *A reconnect is one replace*'s, which leaves at most one start behind the mutex.
+- `SessionStart` (`sessionStartProvider`) holds a requested start while the app prepares the connection.
+  `connectionPhase` reads it alongside core reports, so a manual or unattended start is visible during
+  preparation, including the wait for the Windows service. A disconnect clears the pending start and invalidates
   both the controller's preparation and any `VpnService.connect` still waiting to call the core.
   A start asked while another is being prepared joins it and answers what it answers; a pick or a
   start made after takes over from the older preparation, which ends with nothing started, and a
@@ -176,7 +177,8 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   which (`VpnDisconnectSource`). The notification's Disconnect and a revoke are the user's own stop,
   the same as Home. Another VPN taking the tunnel ends the session without that record, and the toast
   waits until the interface is open (`docs/map/app-ui.md`, *The permission screens*).
-- `connect()` refuses with a `PlatformException` code: `BUSY`, `ENGINE_NOT_IN_BUILD`,
+- `connect()` refuses with a `PlatformException` code: `REPLACE_CANCELLED` (a disconnect ended a replace,
+  which `VpnService` answers with `Ok`), `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `SERVICE_NOT_RUNNING`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
   `CONSENT_CLOSED_AT_ONCE`) and the engine start codes. The service maps `DENIED`,
@@ -236,6 +238,34 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   makes the plugin initialise itself and register its callbacks again; before that it answers all null.
   `coreVersionsProvider` waits for `vpnInitializationProvider`, so the About tab draws dashes for a core
   that did not start.
+
+### A reconnect is one replace
+
+A session that takes a running one's place is one `VpnService.connect(replace: true)`, never a `disconnect()`
+and a connect: the plugin holds the device's traffic from the old session's stop to the new one's start (its wiki,
+*Replacing a session*). The status goes `connected`, `connecting`, `connected`. Two things in the app reconnect, both
+in `HomeController` through `_replaceSession`: a pick of another server or Auto over a session that is up or being
+started, and `reconnect()`, which the «applies on the next connection» toasts offer (routing, DNS, split tunnelling,
+an edited config). Settings reach it through `routingReconnectProvider`. Anything new that reconnects goes the same way.
+
+- The old session runs while the app prepares the new one, so `connectionPhase` reads connecting over a reported
+  `connected` while `SessionStart` is `replacing`, and disconnecting over it from a disconnect until the core has
+  been told.
+- `confirmStart` is asked right before the core. A start waits there for the one already in the core, then goes on
+  only if it still stands: of the picks made while a session stops only the last starts after it, and a disconnect,
+  which ends both sessions, finds no start waiting behind it.
+- `ActiveConnection.handedOver` names the old session until `confirmStart` has let the new one through
+  (`started`); from the preparation on the new session's servers are kept from a delete too (`preparing`).
+- A replace that fails ends as a connect that fails. Where the app refused it before the core was asked, the
+  controller stops the old session. One the plugin refuses before it begins (`ReplaceRefused`) leaves the old session
+  up: its record stands again, the status never moves, and nothing is told.
+- However a start ends, `ActiveConnection` names what runs or nothing. `REPLACE_CANCELLED` can come of a disconnect
+  the app did not ask for, the plugin's own when the notification's handler runs out of its time, so `settled` reads
+  the status: at `disconnected` the record goes.
+- With nothing running, `replace` is a plain connect. Connect, the system's starts and `ServiceResume` pass no
+  replace: a session that is up after all keeps running, and the plugin answers `BUSY`.
+- What waits for a session's end sees none here: the rows kept for the old session (`pendingRemoval`) are swept
+  once the new one is connected, bar what that one carries.
 
 ### Engines are not interchangeable
 

@@ -46,7 +46,7 @@ void main() {
   group('a start the core has not heard of', () {
     late FakeVpnService vpn;
     late ProviderContainer container;
-    late SessionMove moves;
+    late SessionStart starts;
 
     setUp(() {
       vpn = FakeVpnService();
@@ -60,7 +60,7 @@ void main() {
         ],
       );
       container.listen(connectionPhaseProvider, (_, _) {});
-      moves = container.read(sessionMoveProvider.notifier);
+      starts = container.read(sessionStartProvider.notifier);
     });
 
     test(
@@ -69,12 +69,12 @@ void main() {
         for (final status in [VpnStatus.disconnected, VpnStatus.error]) {
           vpn.emit(status);
           await pumpEventQueue();
-          final start = moves.beginStart();
+          final start = starts.begin(replaces: false);
           expect(
             container.read(connectionPhaseProvider),
             ConnectionPhase.connecting,
           );
-          moves.endStart(start);
+          starts.end(start);
           expect(
             container.read(connectionPhaseProvider),
             status == VpnStatus.error
@@ -88,27 +88,27 @@ void main() {
     test('ends the wait for the core, which has no tunnel to report yet', () {
       expect(container.read(coreCollectingProvider), isTrue);
 
-      final start = moves.beginStart();
+      final start = starts.begin(replaces: false);
       expect(container.read(coreCollectingProvider), isFalse);
 
-      moves.endStart(start);
+      starts.end(start);
       expect(container.read(coreCollectingProvider), isTrue);
     });
 
     test('is not ended by the start it took over from', () {
-      final older = moves.beginStart();
-      moves.cancel();
-      final newer = moves.beginStart();
+      final older = starts.begin(replaces: false);
+      starts.cancel();
+      final newer = starts.begin(replaces: false);
 
-      moves.endStart(older);
+      starts.end(older);
 
-      expect(moves.starting, isTrue);
+      expect(starts.pending, isTrue);
       expect(
         container.read(connectionPhaseProvider),
         ConnectionPhase.connecting,
       );
-      moves.endStart(newer);
-      expect(moves.starting, isFalse);
+      starts.end(newer);
+      expect(starts.pending, isFalse);
     });
   });
 }

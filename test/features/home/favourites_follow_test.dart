@@ -189,11 +189,10 @@ void main() {
       );
       vpn.emit(VpnStatus.connected);
       await pumpEventQueue();
-      final disconnects = vpn.disconnects;
 
       valueOf(await controller.selectServer(id));
 
-      expect(vpn.disconnects, disconnects);
+      expect(vpn.replacements, isEmpty);
       expect(home(), SelectedServer(id));
     },
   );
@@ -204,10 +203,9 @@ void main() {
     final controller = await startHome(SelectedServer(first));
     vpn.emit(VpnStatus.connected);
     await pumpEventQueue();
-    final disconnects = vpn.disconnects;
 
     valueOf(await controller.selectServer(second));
 
-    expect(vpn.disconnects, disconnects + 1);
+    expect(vpn.replacements.single.single.name, 'B');
   });
 }
