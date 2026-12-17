@@ -1038,7 +1038,7 @@ const _unknownConfigRows = TableUpdate(
 bool _isConfigHint(TableUpdate update) =>
     update.table == _configRowsNotification;
 
-typedef AppendedServers = ({int providerId, int after, int through});
+typedef AppendedServers = ({int after, int through});
 
 /// In-process notification payload, using a name outside the SQL schema.
 /// Each write sends its own, through [AppDatabase.writeConfigRows].

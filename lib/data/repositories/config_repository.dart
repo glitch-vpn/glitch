@@ -155,10 +155,7 @@ class ConfigRepository {
             () => _db.transaction(() async {
               final provider = await _findProvider(providerId);
               if (provider == null) return null;
-              final servers = await _readConfigServers(
-                _db,
-                providerId: providerId,
-              );
+              final servers = await _readProviderServers(_db, providerId);
               return ProviderWithServers(
                 provider: provider,
                 servers: List.unmodifiable(servers..sort(_serverOrder)),
@@ -207,7 +204,7 @@ class ConfigRepository {
     final stored = await _announcingMoves(() async {
       final target = providerId ?? await _manualProviderId();
       final result = await _db.transaction(() async {
-        final existing = await _readConfigServers(_db, providerId: target);
+        final existing = await _readProviderServers(_db, target);
         final knownLinks = existing.map((s) => s.rawLink).toSet();
         var nextIndex = existing.fold<int>(
           -1,
@@ -488,7 +485,7 @@ class ConfigRepository {
     if (provider == null) return Err(ProviderMissing(providerId));
     final namedByProvider = provider.kind != ProviderKind.manual;
 
-    final existing = await _readConfigServers(_db, providerId: providerId);
+    final existing = await _readProviderServers(_db, providerId);
     final incoming = {for (final server in servers) server.rawLink: server};
     final renamed =
         namedByProvider
@@ -594,11 +591,7 @@ class ConfigRepository {
               await _db
                   .customSelect('SELECT last_insert_rowid() AS id')
                   .getSingle();
-          appended.add((
-            providerId: providerId,
-            after: previous,
-            through: last.read<int>('id'),
-          ));
+          appended.add((after: previous, through: last.read<int>('id')));
         },
       );
       if (added != null) {
@@ -1006,7 +999,7 @@ class ConfigRepository {
 
   Future<bool> _carriesConnection(int providerId) async {
     await _active.restored;
-    final servers = await _readConfigServers(_db, providerId: providerId);
+    final servers = await _readProviderServers(_db, providerId);
     return servers.any(_active.carries);
   }
 }
