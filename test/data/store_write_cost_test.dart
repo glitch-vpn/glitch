@@ -15,6 +15,7 @@ import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/carried_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/stored_configs.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/config_blob.dart';
@@ -256,6 +257,8 @@ void main() {
       final link = servers.first.rawLink;
       final cache = container.read(storedLinkCacheProvider);
       final firstParse = cache.parse(link);
+      var parses = 0;
+      cache.onParses = (count) => parses += count;
 
       await configs.savePings([
         for (final server in servers)
@@ -295,6 +298,7 @@ void main() {
       expect(groupChoiceEmissions, choicesBefore);
       expect(container.read(storedLinkChecksProvider), same(checks));
       expect(cache.parse(link), same(firstParse));
+      expect(parses, 0);
 
       final rowBefore = _group(starred, subscription.providerId).servers.last;
       final beforeOnePing = writes.serverRowsRead;
@@ -307,6 +311,7 @@ void main() {
       );
       expect(writes.serverRowsRead - beforeOnePing, 1);
       expect(pinged.servers.last, same(rowBefore));
+      expect(parses, 0);
       await settle();
 
       writes.updatedServerIds.clear();
@@ -322,6 +327,7 @@ void main() {
       );
       await settle();
       expect(vpn.stored, before.$6 + 1);
+      await vpn.storedRecordsReady;
       expect(
         vpn.recordRedactor.text('dial fallback.example.net').value,
         isNot(contains('fallback.example.net')),
@@ -790,6 +796,49 @@ void _snapshotTests() {
       await pumpEventQueue();
 
       expect(seen, [false, true]);
+    });
+
+    test('a store that changes while a worker parses keeps what it parsed, '
+        'and asks only for the new links', () async {
+      final database = _interceptedDatabase(_Writes());
+      final configs = _configsFor(database);
+      final providerId =
+          valueOf(
+            await SubscriptionRepository(
+              database,
+            ).createSubscription('https://parsed.example.invalid/feed'),
+          ).providerId;
+      Future<void> refresh(Set<int> renamed) async => valueOf(
+        await configs.refreshServers(
+          providerId,
+          parseConfigBlob(
+            [
+              for (var index = 0; index < _serverCount; index++)
+                _link(index, name: renamed.contains(index) ? 'New' : null),
+            ].join('\n'),
+          ).servers,
+          isConnected: (_) => false,
+        ),
+      );
+      await refresh({});
+      final cache = StoredLinkCache();
+      var parses = 0;
+      cache.onParses = (count) => parses += count;
+
+      cache.retain(StoredLinks(await configs.loadProviders()));
+      await refresh({1, 2});
+      cache.retain(StoredLinks(await configs.loadProviders()));
+      await cache.ready;
+      final links = [
+        for (final group in await configs.loadProviders())
+          for (final server in group.servers) server.rawLink,
+      ];
+      for (final link in links) {
+        cache.parse(link);
+      }
+
+      expect(links, hasLength(_serverCount));
+      expect(parses, _serverCount + 2);
     });
 
     test('overlapping writes keep both changes', () async {

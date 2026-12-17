@@ -147,7 +147,7 @@ final class VpnStoredRecordsProvider
   }
 }
 
-String _$vpnStoredRecordsHash() => r'bb06e8e20deff6481a15f4fe62cce0e48da5a521';
+String _$vpnStoredRecordsHash() => r'bb2892c2120dd852f98f5b749971b582cf586d51';
 
 @ProviderFor(_subscriptionHosts)
 final _subscriptionHostsProvider = _SubscriptionHostsProvider._();
@@ -2724,11 +2724,13 @@ final storedLinkChecksProvider = StoredLinkChecksProvider._();
 final class StoredLinkChecksProvider
     extends
         $FunctionalProvider<
+          AsyncValue<LinkCheckBatches?>,
           LinkCheckBatches?,
-          LinkCheckBatches?,
-          LinkCheckBatches?
+          FutureOr<LinkCheckBatches?>
         >
-    with $Provider<LinkCheckBatches?> {
+    with
+        $FutureModifier<LinkCheckBatches?>,
+        $FutureProvider<LinkCheckBatches?> {
   /// The links and fingerprints [linkVerdicts] asks the core about.
   StoredLinkChecksProvider._()
     : super(
@@ -2746,25 +2748,17 @@ final class StoredLinkChecksProvider
 
   @$internal
   @override
-  $ProviderElement<LinkCheckBatches?> $createElement(
+  $FutureProviderElement<LinkCheckBatches?> $createElement(
     $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  ) => $FutureProviderElement(pointer);
 
   @override
-  LinkCheckBatches? create(Ref ref) {
+  FutureOr<LinkCheckBatches?> create(Ref ref) {
     return storedLinkChecks(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(LinkCheckBatches? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<LinkCheckBatches?>(value),
-    );
   }
 }
 
-String _$storedLinkChecksHash() => r'ca44ed6235a99d8cfb257e1bb8936a3a52c79600';
+String _$storedLinkChecksHash() => r'4972beb02708b8fa0f1b8332d5fc40099d3ea516';
 
 /// The core's per-engine verdicts for every stored server under the
 /// fingerprints in use, cached in memory by `(link, fingerprint)`.
@@ -2811,7 +2805,7 @@ final class LinkVerdictsProvider
   }
 }
 
-String _$linkVerdictsHash() => r'78e717e5c787033da99c6ec258c883c9aa9cd7c1';
+String _$linkVerdictsHash() => r'126a5ea729d2cad418bc1a58c3c5c62f25b74220';
 
 @ProviderFor(themeVariant)
 final themeVariantProvider = ThemeVariantProvider._();

@@ -361,6 +361,17 @@ String _dropBracketedNames(String value) {
 /// way: a screen draws the core's own records, and only what this makes is
 /// shared or copied.
 class RecordRedactor {
+  /// Stands in while the stored servers are not all known: every non-empty
+  /// text and host reads as the server mark.
+  static final pendingStore = RecordRedactor._(
+    storedHosts: const {},
+    minHostLength: 0,
+    storedNonPlainHosts: const {},
+    proxyNames: const {},
+    poolProxyNames: const {},
+    maskEverything: true,
+  );
+
   factory RecordRedactor({
     required Set<String> serverHosts,
     required Set<String> subscriptionHosts,
@@ -407,15 +418,18 @@ class RecordRedactor {
     required Set<String> storedNonPlainHosts,
     required Set<String> proxyNames,
     required Set<String> poolProxyNames,
+    bool maskEverything = false,
   }) : _storedHosts = storedHosts,
        _minHostLength = minHostLength,
        _storedNonPlainHosts = storedNonPlainHosts,
        _proxyNames = proxyNames,
-       _poolProxyNames = poolProxyNames;
+       _poolProxyNames = poolProxyNames,
+       _maskEverything = maskEverything;
 
   final Set<String> _storedHosts;
   final int _minHostLength;
   final Set<String> _storedNonPlainHosts;
+  final bool _maskEverything;
 
   /// Every name a stored link's proxy may carry (`mihomoProxyNames`): the
   /// remarks of the links, which name servers and never leave, cut from text.
@@ -440,6 +454,7 @@ class RecordRedactor {
     storedNonPlainHosts: _storedNonPlainHosts,
     proxyNames: _proxyNames,
     poolProxyNames: _poolProxyNames,
+    maskEverything: _maskEverything,
   );
 
   /// A log line as it may leave the device. [hideAppNames] false lets the
@@ -512,6 +527,9 @@ class RecordRedactor {
   /// Free text from the core: a log message, a refusal's reason. App and
   /// process names are masked unless [hideAppNames] is false.
   RedactedText text(String raw, {bool hideAppNames = true}) {
+    if (_maskEverything && raw.isNotEmpty) {
+      return const RedactedText._(_serverMark);
+    }
     final proxyTrie = _proxyTrie;
     var out =
         proxyTrie == null
@@ -554,6 +572,7 @@ class RecordRedactor {
       .replaceAllMapped(_appField, (m) => '${m[1]}<app>');
 
   String _hideStoredHosts(String value) {
+    if (_maskEverything && value.isNotEmpty) return _serverMark;
     var out = value;
     final nonPlain = _nonPlainHostPattern;
     if (nonPlain != null) {
