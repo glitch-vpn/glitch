@@ -37,8 +37,7 @@ import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show VpnEngine, VpnNotificationTexts;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_transport.dart';
@@ -47,44 +46,6 @@ import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
-
-/// Stands in for the core's own teardown: `connect()` force-cleans a tunnel
-/// left in `disconnecting`, and the `disconnected` it emits doing so lands
-/// while the session replacing it is already recorded. `reportsSteps` cannot
-/// script this: the drop comes from `connect()`, with no `disconnect()` call.
-class _DropsWhileConnecting extends FakeVpnService {
-  @override
-  Future<Result<void, ConnectFailure>> connect({
-    required List<ParsedServer> servers,
-    required VpnNotificationTexts notification,
-    String? xrayBalancerStrategy,
-    String? mihomoBalancerStrategy,
-    String? fingerprint,
-    List<RuleGroupWithRules> groups = const [],
-    ServerScope scope = const EveryProviderServers({}),
-    AppPreferences? preferences,
-    String geoAssetsDir = '',
-    Set<int> geoRuleIdsWithoutFile = const {},
-    List<ProviderWithServers> providers = const [],
-    bool allowElevation = true,
-  }) async {
-    emit(VpnStatus.disconnected);
-    await pumpEventQueue();
-    return super.connect(
-      servers: servers,
-      providers: providers,
-      notification: notification,
-      xrayBalancerStrategy: xrayBalancerStrategy,
-      mihomoBalancerStrategy: mihomoBalancerStrategy,
-      fingerprint: fingerprint,
-      groups: groups,
-      scope: scope,
-      preferences: preferences,
-      geoAssetsDir: geoAssetsDir,
-      geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
-    );
-  }
-}
 
 /// The read path raises its typed failure rather than returning one, which is
 /// the shape a store that will not answer reaches the notifier in.
@@ -190,52 +151,6 @@ class _FailsFirstSelectionRead extends SettingsRepository {
   Future<ServerSelection?> readSelection() async {
     if (_reads++ == 0) throw const StoreUnreadable();
     return super.readSelection();
-  }
-}
-
-/// Holds a move open past the point the core has reported `disconnected` and
-/// has not yet brought the replacement up, which is the window a second pick
-/// lands in and the one the service reports as having no tunnel.
-class _HoldsTheMove extends FakeVpnService {
-  final _released = Completer<void>();
-
-  void release() => _released.complete();
-
-  @override
-  Future<void> disconnect() async {
-    emit(VpnStatus.disconnected);
-    await super.disconnect();
-  }
-
-  @override
-  Future<Result<void, ConnectFailure>> connect({
-    required List<ParsedServer> servers,
-    required VpnNotificationTexts notification,
-    String? xrayBalancerStrategy,
-    String? mihomoBalancerStrategy,
-    String? fingerprint,
-    List<RuleGroupWithRules> groups = const [],
-    ServerScope scope = const EveryProviderServers({}),
-    AppPreferences? preferences,
-    String geoAssetsDir = '',
-    Set<int> geoRuleIdsWithoutFile = const {},
-    List<ProviderWithServers> providers = const [],
-    bool allowElevation = true,
-  }) async {
-    await _released.future;
-    return super.connect(
-      servers: servers,
-      providers: providers,
-      notification: notification,
-      xrayBalancerStrategy: xrayBalancerStrategy,
-      mihomoBalancerStrategy: mihomoBalancerStrategy,
-      fingerprint: fingerprint,
-      groups: groups,
-      scope: scope,
-      preferences: preferences,
-      geoAssetsDir: geoAssetsDir,
-      geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
-    );
   }
 }
 
@@ -2296,13 +2211,15 @@ void main() {
         await home.selectServer(server.id);
         final connecting = home.connect();
         await pumpEventQueue();
-        expect(held.read(activeConnectionProvider).handedOver, [server.id]);
+        final active = held.read(activeConnectionProvider);
+        expect(active.carries(server), isTrue);
 
         await stop(home);
         gate.complete();
 
         expect(await connecting, isA<Ok<void, ConnectFailure>>());
         expect(vpn.connected, isNull);
+        expect(active.carries(server), isFalse);
       });
 
       test('$stopped starts and records nothing on Auto', () async {
@@ -2931,10 +2848,11 @@ void main() {
       );
     });
 
-    /// Selecting does not reconnect, so the tunnel and the highlighted row are
-    /// free to disagree — the guard has to follow the tunnel.
+    /// A refused replace leaves the tunnel on one server and the choice on
+    /// another: the guard has to follow the tunnel.
     test('guards the connected server, not the selected one', () async {
       final servers = await connectedThroughFirstOfTwo();
+      vpn.replaceRefused = true;
 
       await controller().selectServer(servers.last.id);
 
@@ -3064,26 +2982,62 @@ void main() {
         await pumpEventQueue();
 
         expect(moved, isA<Ok<void, ConnectFailure>>());
-        expect(phases, isNot(contains(ConnectionPhase.disconnected)));
-        expect(phases, isNot(contains(ConnectionPhase.disconnecting)));
-        expect(phases, contains(ConnectionPhase.connecting));
+        expect(phases, [ConnectionPhase.connecting, ConnectionPhase.connected]);
+      });
+
+      test('reads Connecting from the pick on, while the old session still '
+          'runs', () async {
+        await connectedAndWatched();
+        final gate = vpn.linkCheckGate = Completer<void>();
+
+        final pick = controller().selectAllProviders();
+        expect(
+          container.read(connectionPhaseProvider),
+          ConnectionPhase.connecting,
+        );
+        await pumpEventQueue();
+        expect(vpn.checkedLinkBatches, isNotEmpty);
+        expect(vpn.status.status, VpnStatus.connected);
+        expect(phases, [ConnectionPhase.connecting]);
+
+        gate.complete();
+        await pick;
+        await pumpEventQueue();
         expect(phases.last, ConnectionPhase.connected);
       });
 
-      test(
-        'ends in the reported error when the start fails after the drop',
-        () async {
-          final servers = await connectedAndWatched();
-          vpn.failure = const CoreUnavailable();
+      test('a disconnect while the replace prepares never reads Connected '
+          'again', () async {
+        await connectedAndWatched();
+        final started = vpn.connected;
+        final gate = vpn.linkCheckGate = Completer<void>();
+        final pick = controller().selectAllProviders();
+        await pumpEventQueue();
 
-          final moved = await controller().selectServer(servers.last.id);
-          await pumpEventQueue();
+        await controller().disconnect();
+        gate.complete();
+        await pick;
+        await pumpEventQueue();
 
-          expect(moved, isA<Err<void, ConnectFailure>>());
-          expect(phases, isNot(contains(ConnectionPhase.disconnected)));
-          expect(phases.last, ConnectionPhase.error);
-        },
-      );
+        expect(vpn.connected, same(started));
+        expect(phases, [
+          ConnectionPhase.connecting,
+          ConnectionPhase.disconnecting,
+          ConnectionPhase.disconnected,
+        ]);
+      });
+
+      test('ends in the reported error when the start fails', () async {
+        final servers = await connectedAndWatched();
+        vpn.failure = const CoreUnavailable();
+
+        final moved = await controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+
+        expect(moved, isA<Err<void, ConnectFailure>>());
+        expect(phases, isNot(contains(ConnectionPhase.disconnected)));
+        expect(phases.last, ConnectionPhase.error);
+      });
 
       test(
         'ends not connected when the start never reaches the core',
@@ -3095,29 +3049,37 @@ void main() {
           await pumpEventQueue();
 
           expect(moved, isA<Err<void, ConnectFailure>>());
+          expect(vpn.replacements, isEmpty);
+          expect(vpn.status.status, VpnStatus.disconnected);
+          expect(container.read(activeConnectionProvider).handedOver, isNull);
           expect(phases.last, ConnectionPhase.disconnected);
         },
       );
 
-      test('stays down when the user disconnects during the move', () async {
+      test('a disconnect while the old session is stopping ends both, and the '
+          'pick waiting behind it starts nothing', () async {
         final servers = await connectedAndWatched();
         final started = vpn.connected;
-        final stop = Completer<void>();
-        vpn.stopGate = stop;
+        final stop = vpn.replacedStopGate = Completer<void>();
 
         final pick = controller().selectServer(servers.last.id);
         await pumpEventQueue();
+        final waiting = controller().selectAllProviders();
+        await pumpEventQueue();
         final disconnect = controller().disconnect();
         stop.complete();
-        await disconnect;
-        await pick;
+        await Future.wait([disconnect, pick, waiting]);
         await pumpEventQueue();
 
         expect(vpn.connected, same(started));
-        expect(
-          container.read(connectionPhaseProvider),
+        expect(vpn.replacements, hasLength(1));
+        expect(phases, [
+          ConnectionPhase.connecting,
           ConnectionPhase.disconnected,
-        );
+        ]);
+        final active = container.read(activeConnectionProvider);
+        expect(active.handedOver, isNull);
+        expect(active.disconnectedByHand, isTrue);
       });
 
       test(
@@ -3140,6 +3102,110 @@ void main() {
       );
     });
 
+    group('a disconnect leaves no record', () {
+      setUp(() => vpn.reportsSteps = true);
+
+      // The plugin disconnects by itself when the notification's handler runs
+      // out of its time, so the start finds no cancel of the app's.
+      for (final (who, disconnect) in [
+        ('the user’s', () => controller().disconnect()),
+        ('the plugin’s own', () => vpn.disconnect()),
+      ]) {
+        Future<void> expectNothingRuns() async {
+          await pumpEventQueue();
+          expect(vpn.status.status, VpnStatus.disconnected);
+          expect(container.read(activeConnectionProvider).handedOver, isNull);
+          expect(await settings().readConnectedServerIds(), isNull);
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.disconnected,
+          );
+        }
+
+        test('$who, while the replaced session stops', () async {
+          final servers = await connectedThroughFirstOfTwo();
+          final stop = vpn.replacedStopGate = Completer<void>();
+
+          final pick = controller().selectServer(servers.last.id);
+          await pumpEventQueue();
+          expect(vpn.replacements, hasLength(1));
+          final disconnecting = disconnect();
+          stop.complete();
+          expect(await pick, isA<Ok<void, ConnectFailure>>());
+          await disconnecting;
+
+          await expectNothingRuns();
+        });
+
+        test('$who, while the new session comes up', () async {
+          final servers = await connectedThroughFirstOfTwo();
+          final start = vpn.connectGate = Completer<void>();
+
+          final pick = controller().selectServer(servers.last.id);
+          await pumpEventQueue();
+          await disconnect();
+          start.complete();
+          expect(await pick, isA<Ok<void, ConnectFailure>>());
+
+          await expectNothingRuns();
+        });
+
+        test('$who, while a plain connect comes up', () async {
+          await controller().addConfigs('vless://uuid@a.example.com:443#A');
+          final start = vpn.connectGate = Completer<void>();
+
+          final connect = controller().connect();
+          await pumpEventQueue();
+          await disconnect();
+          start.complete();
+          expect(await connect, isA<Ok<void, ConnectFailure>>());
+
+          await expectNothingRuns();
+        });
+      }
+    });
+
+    group('a replace the plugin refuses before it begins', () {
+      test('leaves the old session up and recorded', () async {
+        final servers = await connectedThroughFirstOfTwo();
+        vpn.replaceRefused = true;
+
+        final moved = await controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+
+        expect(failureOf(moved), isA<ReplaceRefused>());
+        expect(vpn.disconnects, 0);
+        expect(vpn.status.status, VpnStatus.connected);
+        final active = container.read(activeConnectionProvider);
+        expect(active.handedOver, [servers.first.id]);
+        expect(active.carries(servers.last), isFalse);
+        expect(await settings().readConnectedServerIds(), [servers.first.id]);
+
+        vpn.emit(VpnStatus.disconnected);
+        await pumpEventQueue();
+        expect(active.handedOver, isNull);
+      });
+
+      test('gives the record back before the next pick takes it', () async {
+        await controller().addConfigs('vless://uuid@c.example.com:443#C');
+        final servers = await connectedThroughFirstOfTwo();
+        vpn.replaceRefused = true;
+        final answer = vpn.refusalGate = Completer<void>();
+
+        final refused = controller().selectServer(servers[1].id);
+        await pumpEventQueue();
+        final last = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        answer.complete();
+        await Future.wait([refused, last]);
+        await pumpEventQueue();
+
+        expect(container.read(activeConnectionProvider).handedOver, [
+          servers.first.id,
+        ]);
+      });
+    });
+
     test('moves the tunnel onto it', () async {
       final servers = await connectedThroughFirstOfTwo();
 
@@ -3149,7 +3215,64 @@ void main() {
       );
 
       expect(vpn.connected!.single.rawLink, servers.last.rawLink);
-      expect(vpn.disconnects, 1);
+      expect(vpn.replacements, [vpn.connected]);
+      expect(vpn.disconnects, 0);
+    });
+
+    test('a reconnect for a changed setting is one replace', () async {
+      await connectedThroughFirstOfTwo();
+      await settings().setEngineMode(EngineMode.xray);
+
+      expect(await controller().reconnect(), isA<Ok<void, ConnectFailure>>());
+
+      expect(vpn.preferences?.engineMode, EngineMode.xray);
+      expect(vpn.replacements, hasLength(1));
+      expect(vpn.disconnects, 0);
+    });
+
+    test('the record names the old session until the new one starts, and both '
+        'are kept from a delete', () async {
+      final servers = await connectedThroughFirstOfTwo();
+      await _seedUserGeoRules(db);
+      final gate = Completer<void>();
+      final held = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          geoPipelineProvider.overrideWithValue(
+            _FakeGeoPipeline(
+              const Ok(
+                GeoAssets(
+                  directory: '/geo/v1',
+                  hasGeoip: true,
+                  hasGeosite: false,
+                ),
+              ),
+              gate: gate,
+            ),
+          ),
+        ],
+      );
+      final home = held.read(homeControllerProvider.notifier);
+      final active = held.read(activeConnectionProvider);
+      await active.restored;
+      expect(active.handedOver, [servers.first.id]);
+
+      final pick = home.selectServer(servers.last.id);
+      await pumpEventQueue();
+      expect(active.handedOver, [servers.first.id]);
+      expect(await settings().readConnectedServerIds(), [servers.first.id]);
+      for (final server in servers) {
+        expect(
+          failureOf(await home.deleteServer(server.id)),
+          isA<ServerIsConnected>(),
+        );
+      }
+
+      gate.complete();
+      await pick;
+      expect(active.handedOver, [servers.last.id]);
+      expect(active.carries(servers.first), isFalse);
     });
 
     test('moves the tunnel onto the balancer over the whole group', () async {
@@ -3163,7 +3286,8 @@ void main() {
         vpn.connected!.map((server) => server.rawLink),
         servers.map((server) => server.rawLink),
       );
-      expect(vpn.disconnects, 1);
+      expect(vpn.replacements, hasLength(1));
+      expect(vpn.disconnects, 0);
     });
 
     test('leaves it alone when the node already carrying is picked', () async {
@@ -3171,7 +3295,7 @@ void main() {
 
       await controller().selectServer(servers.first.id);
 
-      expect(vpn.disconnects, 0);
+      expect(vpn.replacements, isEmpty);
       expect(vpn.connected!.single.rawLink, servers.first.rawLink);
     });
 
@@ -3185,39 +3309,35 @@ void main() {
       expect(vpn.disconnects, 0);
     });
 
-    test('a pick landing mid-move is the one the tunnel ends on', () async {
+    test('of the picks made while the old session is stopping the last alone '
+        'starts after it', () async {
       await controller().addConfigs(
-        'vless://uuid@a.example.com:443#A\n'
-        'vless://uuid@b.example.com:443#B\n'
-        'vless://uuid@c.example.com:443#C',
+        'vless://uuid@c.example.com:443#C\nvless://uuid@d.example.com:443#D',
       );
-      final servers = await db.select(db.servers).get();
-      final service = _HoldsTheMove();
-      final other = makeContainer(
-        db,
-        overrides: [vpnServiceProvider.overrideWithValue(service)],
-      );
-      final notifier = other.read(homeControllerProvider.notifier);
+      final servers = await connectedThroughFirstOfTwo();
+      final stop = vpn.replacedStopGate = Completer<void>();
 
-      await notifier.selectServer(servers[0].id);
-      service.emit(VpnStatus.connected);
-      await pumpEventQueue();
+      final picks = <Future<Result<void, ConnectFailure>>>[];
+      for (final server in servers.skip(1)) {
+        picks.add(controller().selectServer(server.id));
+        await pumpEventQueue();
+      }
+      stop.complete();
+      await Future.wait(picks);
 
-      final toSecond = notifier.selectServer(servers[1].id);
-      await pumpEventQueue();
-      final toThird = notifier.selectServer(servers[2].id);
-      await pumpEventQueue();
-
-      service.release();
-      await toSecond;
-      await toThird;
-      await pumpEventQueue();
-
+      expect(servers, hasLength(4));
       expect(
-        other.read(homeControllerProvider).selectedServerId,
-        servers[2].id,
+        container.read(homeControllerProvider).selectedServerId,
+        servers.last.id,
       );
-      expect(service.connected!.single.rawLink, servers[2].rawLink);
+      expect(vpn.connected!.single.rawLink, servers.last.rawLink);
+      expect(vpn.replacements.map((pool) => pool.single.rawLink), [
+        servers[1].rawLink,
+        servers.last.rawLink,
+      ]);
+      expect(container.read(activeConnectionProvider).handedOver, [
+        servers.last.id,
+      ]);
     });
 
     test('reports a move that could not start', () async {
@@ -3336,7 +3456,7 @@ void main() {
         'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
       );
       final servers = await db.select(db.servers).get();
-      final service = _DropsWhileConnecting();
+      final service = FakeVpnService()..dropsWhileConnecting = true;
       final container = await connectedThrough(service, servers.first);
       final notifier = container.read(homeControllerProvider.notifier);
 
@@ -3354,7 +3474,7 @@ void main() {
         'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
       );
       final servers = await db.select(db.servers).get();
-      final service = _DropsWhileConnecting();
+      final service = FakeVpnService()..dropsWhileConnecting = true;
       final container = await connectedThrough(service, servers.first);
       final notifier = container.read(homeControllerProvider.notifier);
 

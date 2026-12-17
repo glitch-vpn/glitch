@@ -706,6 +706,94 @@ void main() {
     },
   );
 
+  group('a session that takes the place of the running one', () {
+    late List<bool> replaces;
+
+    Future<Result<void, ConnectFailure>> replaceWith({
+      AppPreferences? preferences,
+      Object? error,
+      Future<bool> Function()? confirmStart,
+    }) {
+      replaces = [];
+      Future<void> answer(Invocation call) async {
+        replaces.add(call.namedArguments[#replace]! as bool);
+        if (error != null) throw error;
+      }
+
+      when(
+        () => core.connect(
+          engine: any(named: 'engine'),
+          config: any(named: 'config'),
+          notification: any(named: 'notification'),
+          balancerStrategy: any(named: 'balancerStrategy'),
+          fingerprint: any(named: 'fingerprint'),
+          routing: any(named: 'routing'),
+          dns: any(named: 'dns'),
+          domainStrategy: any(named: 'domainStrategy'),
+          splitTunnelingType: any(named: 'splitTunnelingType'),
+          splitTunnelingApps: any(named: 'splitTunnelingApps'),
+          geoAssetsDir: any(named: 'geoAssetsDir'),
+          probeUrl: any(named: 'probeUrl'),
+          allowElevation: any(named: 'allowElevation'),
+          replace: any(named: 'replace'),
+        ),
+      ).thenAnswer(answer);
+      return _Build(const {VpnEngine.xray}, core: core).connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        preferences: preferences,
+        replace: true,
+        confirmStart: confirmStart,
+      );
+    }
+
+    test('is one call of the core, with the settings or without', () async {
+      for (final stored in [null, preferences()]) {
+        expect(
+          await replaceWith(preferences: stored),
+          isA<Ok<void, ConnectFailure>>(),
+        );
+        expect(replaces, [true]);
+      }
+      verifyNever(() => core.disconnect());
+    });
+
+    test('ended by a disconnect is no failure', () async {
+      expect(
+        await replaceWith(error: PlatformException(code: 'REPLACE_CANCELLED')),
+        isA<Ok<void, ConnectFailure>>(),
+      );
+      expect(replaces, [true]);
+    });
+
+    for (final (status, failure) in [
+      (VpnStatus.connected, isA<ReplaceRefused>()),
+      (VpnStatus.connecting, isA<ReplaceRefused>()),
+      (VpnStatus.error, isA<CoreRefusedStart>()),
+    ]) {
+      test('refused with the status ${status.name} says whether the old one '
+          'runs on', () async {
+        when(() => core.status).thenReturn(VpnStatusUpdate.now(status));
+        expect(
+          failureOf(
+            await replaceWith(
+              error: PlatformException(code: 'ALWAYS_ON_REQUIRES_VPN'),
+            ),
+          ),
+          failure,
+        );
+      });
+    }
+
+    test('asks nothing of the core once it no longer stands', () async {
+      expect(
+        await replaceWith(confirmStart: () async => false),
+        isA<Ok<void, ConnectFailure>>(),
+      );
+      expect(replaces, isEmpty);
+    });
+  });
+
   group('a core that throws instead of connecting', () {
     Future<Object> failureFor(String code, {String? message}) async {
       answerConnectWith(PlatformException(code: code, message: message));

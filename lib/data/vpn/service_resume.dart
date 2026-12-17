@@ -92,7 +92,7 @@ class ServiceResume extends _$ServiceResume {
       return false;
     }
     _end();
-    ref.read(sessionMoveProvider.notifier).cancel();
+    ref.read(sessionStartProvider.notifier).cancel();
     await attempt;
     return attempt != null;
   }

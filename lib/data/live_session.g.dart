@@ -386,124 +386,79 @@ abstract class _$ExternalAddressesController
   }
 }
 
-/// A requested start and any moves of the tunnel onto another session. The
+/// The start under way, from the press or the pick to the core's answer. The
 /// core has no status for the work before it is asked to start. Whatever
 /// begins takes over from what was prepared before it, and a disconnect ends
 /// all of it: the work that was taken over finds so through [cancelledSince]
 /// and starts nothing.
 
-@ProviderFor(SessionMove)
-final sessionMoveProvider = SessionMoveProvider._();
+@ProviderFor(SessionStart)
+final sessionStartProvider = SessionStartProvider._();
 
-/// A requested start and any moves of the tunnel onto another session. The
+/// The start under way, from the press or the pick to the core's answer. The
 /// core has no status for the work before it is asked to start. Whatever
 /// begins takes over from what was prepared before it, and a disconnect ends
 /// all of it: the work that was taken over finds so through [cancelledSince]
 /// and starts nothing.
-final class SessionMoveProvider
-    extends $NotifierProvider<SessionMove, ({int moves, bool starting})> {
-  /// A requested start and any moves of the tunnel onto another session. The
+final class SessionStartProvider
+    extends $NotifierProvider<SessionStart, PendingStart> {
+  /// The start under way, from the press or the pick to the core's answer. The
   /// core has no status for the work before it is asked to start. Whatever
   /// begins takes over from what was prepared before it, and a disconnect ends
   /// all of it: the work that was taken over finds so through [cancelledSince]
   /// and starts nothing.
-  SessionMoveProvider._()
+  SessionStartProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'sessionMoveProvider',
+        name: r'sessionStartProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$sessionMoveHash();
+  String debugGetCreateSourceHash() => _$sessionStartHash();
 
   @$internal
   @override
-  SessionMove create() => SessionMove();
+  SessionStart create() => SessionStart();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(({int moves, bool starting}) value) {
+  Override overrideWithValue(PendingStart value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<({int moves, bool starting})>(value),
+      providerOverride: $SyncValueProvider<PendingStart>(value),
     );
   }
 }
 
-String _$sessionMoveHash() => r'dac93f309c4cc225d9b216dcc97860648c355a2d';
+String _$sessionStartHash() => r'fc8efc9a404238ba3d7c5dd4a2d098f0dcce8bb4';
 
-/// A requested start and any moves of the tunnel onto another session. The
+/// The start under way, from the press or the pick to the core's answer. The
 /// core has no status for the work before it is asked to start. Whatever
 /// begins takes over from what was prepared before it, and a disconnect ends
 /// all of it: the work that was taken over finds so through [cancelledSince]
 /// and starts nothing.
 
-abstract class _$SessionMove extends $Notifier<({int moves, bool starting})> {
-  ({int moves, bool starting}) build();
+abstract class _$SessionStart extends $Notifier<PendingStart> {
+  PendingStart build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref
-            as $Ref<({int moves, bool starting}), ({int moves, bool starting})>;
+    final ref = this.ref as $Ref<PendingStart, PendingStart>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<
-                ({int moves, bool starting}),
-                ({int moves, bool starting})
-              >,
-              ({int moves, bool starting}),
+              AnyNotifier<PendingStart, PendingStart>,
+              PendingStart,
               Object?,
               Object?
             >;
     return element.handleCreate(ref, build);
   }
 }
-
-@ProviderFor(sessionMoving)
-final sessionMovingProvider = SessionMovingProvider._();
-
-final class SessionMovingProvider extends $FunctionalProvider<bool, bool, bool>
-    with $Provider<bool> {
-  SessionMovingProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'sessionMovingProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$sessionMovingHash();
-
-  @$internal
-  @override
-  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  bool create(Ref ref) {
-    return sessionMoving(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
-  }
-}
-
-String _$sessionMovingHash() => r'834767b8fe9540f248a19570d58115298f87b1a6';
 
 @ProviderFor(connectionPhase)
 final connectionPhaseProvider = ConnectionPhaseProvider._();
@@ -545,4 +500,4 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'b47e96aa15a361f7b06779af1eef5e1340d7fa09';
+String _$connectionPhaseHash() => r'1e631708ff4a75b0e079e5d1884ae4feab109bc1';

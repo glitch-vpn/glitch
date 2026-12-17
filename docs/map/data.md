@@ -1069,11 +1069,11 @@ Areas: `docs/map/areas/data.yaml`.
   `lib/data/pending_removal_sweeper.dart`; `lib/data/exit_country_learning.dart` (stores the exit's country on each
   echo answer); `lib/data/live_session.dart` — the providers of the live
   session (`reportedStatusProvider`, `reportedStatsProvider`, `liveConnectionProvider`, `externalAddressesControllerProvider`,
-  `connectionPhaseProvider`), read by the home and the Info destination alike. `sessionMoveProvider` is
-  the one owner of a move in flight: the home's reconnect `begin`s and `end`s it, the home's liveness check reads it, and
-  while it holds a `disconnecting` or `disconnected` report reads as `connecting`, so a server change never
-  shows Not connected. A disconnect the user asks for `cancel`s it: the phase drops to the core's, and neither the
-  reconnect nor a connect still preparing starts a session. `ServiceResume` (`docs/map/vpn.md`) holds the phase at
+  `connectionPhaseProvider`), read by the home and the Info destination alike. `sessionStartProvider` is
+  the one owner of a start in flight, a fresh one or one that replaces the running session
+  (`docs/map/vpn.md`, *A reconnect is one replace*): the home `begin`s and `end`s it, and while it holds, the phase is
+  `connecting` whatever the core reports, but for a `connected` a fresh start has brought. A disconnect the user
+  asks for `cancel`s it, and nothing still preparing starts a session. `ServiceResume` (`docs/map/vpn.md`) holds the phase at
   `connecting` the same way while it waits for the Windows service.
 - `lib/core/utils/untrusted_input.dart` — `resolverIsLocal` and the other readers of addresses that
   arrived over the wire.

@@ -575,6 +575,10 @@ class ActiveConnection implements CarriedServers {
   final PreviousProcessEnd _processEnd;
   final _changes = StreamController<List<int>?>.broadcast(sync: true);
   List<int>? _handedOver;
+  List<int>? _preparing;
+
+  /// The record [started] took over from.
+  List<int>? _replaced;
   bool _starting = false;
   bool _recordedThisProcess = false;
   Future<void> _pending = Future.value();
@@ -592,6 +596,8 @@ class ActiveConnection implements CarriedServers {
   /// are not this.
   Future<bool> get systemStoppedTheTunnel => _systemStoppedTheTunnel.future;
 
+  /// The running session's servers. While another session is prepared or
+  /// waits to take its place these stay the running one's.
   List<int>? get handedOver => _handedOver;
 
   /// The user disconnected in this process. A new process starts clear.
@@ -649,7 +655,12 @@ class ActiveConnection implements CarriedServers {
       } ||
       _service.serverSelection != null;
 
-  /// Held from here until [settled] or [ended], because the core tears a
+  /// A start on [serverIds] is being prepared: they are kept from a delete
+  /// beside those of the session still running.
+  void preparing(List<int> serverIds) => _preparing = serverIds;
+
+  /// The session running until now ends and this one takes its record. It is
+  /// held from here until [settled] or [ended], because the core tears a
   /// previous tunnel down from inside its own `connect()`: that teardown's
   /// `disconnected` arrives with the new session already recorded, and reading
   /// it as the new session dropping is what leaves a live server deletable.
@@ -662,6 +673,8 @@ class ActiveConnection implements CarriedServers {
   /// dropped: the next open is a connection this app holds.
   Future<void> started(List<int> serverIds, {SessionProxy? proxy}) async {
     _recordedThisProcess = true;
+    _preparing = null;
+    _replaced = _handedOver;
     _record(serverIds);
     _starting = true;
     // Not awaited: a connect must not wait on the host, and the channel
@@ -673,37 +686,48 @@ class ActiveConnection implements CarriedServers {
   }
 
   /// The connect returned, so a reported drop is this session's own from here.
-  /// An `error` status means the tunnel did not stay up, so the delete guard
-  /// goes.
+  /// An `error` or `disconnected` status means that nothing runs: the tunnel did
+  /// not stay up, or a disconnect ended the start. The delete guard goes.
   void settled() {
+    _preparing = null;
     _starting = false;
     switch (_service.status.status) {
-      case VpnStatus.error:
+      case VpnStatus.error || VpnStatus.disconnected:
         ended();
       case VpnStatus.connecting ||
           VpnStatus.connected ||
-          VpnStatus.disconnecting ||
-          VpnStatus.disconnected:
+          VpnStatus.disconnecting:
         break;
     }
+  }
+
+  /// The core refused to begin the replace [started] recorded, and the session
+  /// before it runs on. A later start may be [preparing] already.
+  void replaceRefused() {
+    _starting = false;
+    _record(_replaced);
+    unawaited(_remember(serverIds: _replaced));
   }
 
   /// The user asked to disconnect. A later start in this process does not
   /// connect over that choice.
   void stoppedByUser() {
     _hand.value = true;
+    _preparing = null;
     _finish(disconnectedByHand: true);
   }
 
   /// A disconnect the user asked for is [stoppedByUser], which also remembers
   /// that choice for this process.
   void ended() {
+    _preparing = null;
     _finish();
   }
 
+  /// The running session ended on its own. A start being prepared goes on.
   void dropped() {
     if (_starting) return;
-    ended();
+    _finish();
   }
 
   void _finish({bool? disconnectedByHand}) {
@@ -730,11 +754,13 @@ class ActiveConnection implements CarriedServers {
       });
 
   @override
-  bool get isLive => _handedOver != null || _tunnelIsUp;
+  bool get isLive => _handedOver != null || _preparing != null || _tunnelIsUp;
 
   @override
   bool carries(SavedServer server) =>
-      (_handedOver?.contains(server.id) ?? false) || _reported(server);
+      (_handedOver?.contains(server.id) ?? false) ||
+      (_preparing?.contains(server.id) ?? false) ||
+      _reported(server);
 
   bool _reported(SavedServer server) {
     final pool = _service.serverSelection?.servers;

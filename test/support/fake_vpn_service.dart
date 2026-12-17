@@ -44,7 +44,8 @@ class FakeVpnService extends VpnService {
 
   /// When set, a stop and a start report their steps through the status
   /// stream as the core does: disconnecting then disconnected, connecting then
-  /// connected or error.
+  /// connected or error. Without it only [status] moves, to connecting and back,
+  /// as a start the core took never leaves it at disconnected.
   bool reportsSteps = false;
 
   /// Holds every stop open until it completes.
@@ -55,6 +56,21 @@ class FakeVpnService extends VpnService {
   /// nothing.
   Completer<void>? connectGate;
   var _startAbandoned = false;
+
+  /// Holds the stop of every replaced session open, inside the replace, until
+  /// it completes. A disconnect meanwhile ends both sessions.
+  Completer<void>? replacedStopGate;
+  Completer<void>? _replace;
+
+  /// The plugin refuses every replace before it begins, and the running session
+  /// goes on. [refusalGate] holds that answer open.
+  bool replaceRefused = false;
+  Completer<void>? refusalGate;
+
+  /// The core's own teardown: a start force-cleans a tunnel left in
+  /// `disconnecting` and says `disconnected` doing so, with the new session
+  /// already recorded.
+  bool dropsWhileConnecting = false;
 
   /// What the core would report about the live pool. Null is what the real one
   /// answers before the first report of a session lands.
@@ -88,6 +104,9 @@ class FakeVpnService extends VpnService {
 
   /// Whether each connect was let raise the administrator prompt, in order.
   final elevationAllowed = <bool>[];
+
+  /// The servers of each connect that took a running session's place, in order.
+  final replacements = <List<ParsedServer>>[];
 
   @override
   Stream<VpnStatusUpdate> get onStatusChanged => _status.stream;
@@ -148,10 +167,25 @@ class FakeVpnService extends VpnService {
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
+    bool replace = false,
+    Future<bool> Function()? confirmStart,
   }) async {
+    if (confirmStart != null && !await confirmStart()) return const Ok(null);
     elevationAllowed.add(allowElevation);
-    if (reportsSteps) await _step(VpnStatus.connecting);
     _startAbandoned = false;
+    if (dropsWhileConnecting) {
+      emit(VpnStatus.disconnected);
+      await Future<void>.delayed(Duration.zero);
+    }
+    if (replace && _sessionIsUp) {
+      if (replaceRefused) {
+        await refusalGate?.future;
+        return const Err(ReplaceRefused());
+      }
+      replacements.add(servers);
+      if (await _stopReplaced()) return const Ok(null);
+    }
+    if (reportsSteps) await _step(VpnStatus.connecting);
     await connectGate?.future;
     if (_startAbandoned) return const Ok(null);
     connected = servers;
@@ -166,8 +200,27 @@ class FakeVpnService extends VpnService {
     final refused = failure;
     if (reportsSteps) {
       await _step(refused == null ? VpnStatus.connected : VpnStatus.error);
+    } else if (refused == null &&
+        reportedStatus.status == VpnStatus.disconnected) {
+      reportedStatus = VpnStatusUpdate.now(VpnStatus.connecting);
     }
     return refused == null ? const Ok(null) : Err(refused);
+  }
+
+  bool get _sessionIsUp =>
+      reportedStatus.status == VpnStatus.connected ||
+      reportedStatus.status == VpnStatus.connecting;
+
+  /// The replaced session ends under the status `connecting`. Answers whether a
+  /// disconnect ended the replace too.
+  Future<bool> _stopReplaced() async {
+    final replace = _replace = Completer<void>();
+    if (reportsSteps) await _step(VpnStatus.connecting);
+    await replacedStopGate?.future;
+    _replace = null;
+    if (_startAbandoned && reportsSteps) await _step(VpnStatus.disconnected);
+    replace.complete();
+    return _startAbandoned;
   }
 
   /// One report with a turn of the event loop after it, as the core's own
@@ -181,12 +234,19 @@ class FakeVpnService extends VpnService {
   Future<void> disconnect() async {
     await stopGate?.future;
     disconnects++;
+    if (_replace case final replace?) {
+      _startAbandoned = true;
+      await replace.future;
+      return;
+    }
     if (connectGate case final gate? when !gate.isCompleted) {
       _startAbandoned = true;
     }
     if (reportsSteps) {
       await _step(VpnStatus.disconnecting);
       await _step(VpnStatus.disconnected);
+    } else {
+      reportedStatus = VpnStatusUpdate.now(VpnStatus.disconnected);
     }
   }
 
