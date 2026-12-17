@@ -39,6 +39,12 @@ final _sizes = {
   'Glitch-1.2.3-x86_64.apk': 32 * 1024 * 1024,
 };
 
+final _sources = {
+  'glitch': {'tag': 'v1.2.3-rc.1', 'commit': 'ab' * 20},
+  'glitch_vpn_core_plugin': {'tag': 'v2.3.4', 'commit': 'cd' * 20},
+  'libglitchcore': {'tag': 'v3.4.5', 'commit': 'ef' * 20},
+};
+
 void main() {
   test('parses the sums sha256sum writes', () {
     final hash = 'ab' * 32;
@@ -106,6 +112,48 @@ void main() {
     expect(body, contains('### Deutsch\n\nNotes de.'));
   });
 
+  test('the source section links all three tags and names their commits', () {
+    final section = releaseSourceSection(
+      jsonEncode(_sources),
+      appTag: 'v1.2.3-rc.1',
+    );
+    expect(section, startsWith('\n### Corresponding source\n'));
+    expect(
+      section,
+      contains(
+        '- Glitch [v1.2.3-rc.1]'
+        '(https://github.com/glitch-vpn/glitch/tree/v1.2.3-rc.1) (`${'ab' * 20}`)',
+      ),
+    );
+    expect(
+      section,
+      contains(
+        '- glitch_vpn_core [v2.3.4]'
+        '(https://github.com/glitch-vpn/glitch_vpn_core_plugin/tree/v2.3.4) (`${'cd' * 20}`)',
+      ),
+    );
+    expect(
+      section,
+      contains(
+        '- libglitchcore [v3.4.5]'
+        '(https://github.com/glitch-vpn/libglitchcore/tree/v3.4.5) (`${'ef' * 20}`)',
+      ),
+    );
+    expect(section, contains('`Glitch-1.2.3-rc.1-sources.tar.gz`'));
+  });
+
+  test('the source section requires the release tag and every component', () {
+    expect(
+      () => releaseSourceSection(jsonEncode(_sources), appTag: 'v1.2.3'),
+      throwsA(isA<ReleaseNotesException>()),
+    );
+    final incomplete = Map.of(_sources)..remove('libglitchcore');
+    expect(
+      () => releaseSourceSection(jsonEncode(incomplete), appTag: 'v1.2.3-rc.1'),
+      throwsA(isA<ReleaseNotesException>()),
+    );
+  });
+
   group('refuses a source that', () {
     void rejects(String why, String source) => test(
       why,
@@ -166,12 +214,35 @@ void main() {
   test('writes the body, release.json and a changelog per Play locale', () {
     final out = Directory.systemTemp.createTempSync('release_files_test');
     addTearDown(() => out.deleteSync(recursive: true));
-    writeReleaseFiles(ReleaseNotes.parse(_notes()), _sums, _sizes, out);
+    const releaseVersion = '1.2.3-rc.1';
+    writeReleaseFiles(
+      ReleaseNotes.parse(_notes()),
+      _sums.map(
+        (file, hash) =>
+            MapEntry(file.replaceFirst('1.2.3', releaseVersion), hash),
+      ),
+      _sizes.map(
+        (file, size) =>
+            MapEntry(file.replaceFirst('1.2.3', releaseVersion), size),
+      ),
+      out,
+      releaseVersion: releaseVersion,
+      sourceSection: releaseSourceSection(
+        jsonEncode(_sources),
+        appTag: 'v$releaseVersion',
+      ),
+    );
 
-    expect(File('${out.path}/body.md').existsSync(), isTrue);
-    final json =
-        jsonDecode(File('${out.path}/release.json').readAsStringSync()) as Map;
-    expect(json['version'], '1.2.3');
+    final body = File('${out.path}/body.md').readAsStringSync();
+    expect(body, contains('Notes de.\n\n### Corresponding source'));
+    final release = ReleaseManifest.tryParse(
+      File('${out.path}/release.json').readAsStringSync(),
+    );
+    expect(release!.version, releaseVersion);
+    expect(
+      release.apks['arm64-v8a']!.file,
+      'Glitch-$releaseVersion-arm64-v8a.apk',
+    );
     for (final entry in playLocaleByNotesLocale.entries) {
       expect(
         File(

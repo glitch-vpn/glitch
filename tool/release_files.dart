@@ -9,7 +9,7 @@
 //   fastlane/metadata/android/<locale>/changelogs/default.txt   Play's «What's new»
 //
 //   dart run tool/release_files.dart --tag v0.5.0 --notes releases/0.5.0.json \
-//       --sums dist/SHA256SUMS.txt --out dist/release-files
+//       --sums dist/SHA256SUMS.txt --sources release-sources.json --out dist/release-files
 
 import 'dart:convert';
 import 'dart:io';
@@ -37,6 +37,12 @@ const _languageNames = {
 const maxNoteLength = 400;
 
 const _apkAbis = ['armeabi-v7a', 'arm64-v8a', 'x86_64'];
+
+const _sourceRepositories = {
+  'glitch': 'Glitch',
+  'glitch_vpn_core_plugin': 'glitch_vpn_core',
+  'libglitchcore': 'libglitchcore',
+};
 
 class ReleaseNotesException implements Exception {
   ReleaseNotesException(this.message);
@@ -124,14 +130,15 @@ class ReleaseNotes {
   /// SHA-256, and [apkSizeByFile] is each APK's byte size.
   Map<String, Object?> releaseJson(
     Map<String, String> apkSha256ByFile,
-    Map<String, int> apkSizeByFile,
-  ) {
+    Map<String, int> apkSizeByFile, {
+    String? releaseVersion,
+  }) {
+    final publishedVersion = releaseVersion ?? version;
     final apks = <String, Object?>{};
     for (final abi in _apkAbis) {
-      // `.github/workflows/release.yml` copies each APK to this name, and the
-      // installer and the bundle to `Glitch-<version>.exe` and
-      // `Glitch-<version>.aab`. The app reads `file` from release.json.
-      final file = 'Glitch-$version-$abi.apk';
+      // The name `.github/workflows/release.yml` gives the APK; the app reads
+      // `file` from release.json.
+      final file = 'Glitch-$publishedVersion-$abi.apk';
       final sha256 = apkSha256ByFile[file];
       if (sha256 == null) {
         throw ReleaseNotesException('No SHA-256 for $file');
@@ -143,7 +150,7 @@ class ReleaseNotes {
       apks[abi] = {'file': file, 'sha256': sha256, 'size': size};
     }
     return {
-      'version': version,
+      'version': publishedVersion,
       'security': security,
       'play': play,
       'notes': notes,
@@ -202,18 +209,67 @@ Map<String, int> parseApkSizesFromReleaseJson(String source) {
   return result;
 }
 
+String releaseSourceSection(String source, {required String appTag}) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(source);
+  } on FormatException {
+    throw ReleaseNotesException('Release sources must be JSON');
+  }
+  if (decoded is! Map<String, Object?>) {
+    throw ReleaseNotesException(
+      'Release sources must map repositories to revisions',
+    );
+  }
+
+  final section = StringBuffer('\n### Corresponding source\n\n');
+  final releaseTag = RegExp(r'^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?$');
+  final gitCommit = RegExp(r'^[0-9a-f]{40}$');
+  for (final MapEntry(key: repository, value: name)
+      in _sourceRepositories.entries) {
+    if (decoded[repository] case {
+      'tag': final String tag,
+      'commit': final String commit,
+    } when releaseTag.hasMatch(tag) && gitCommit.hasMatch(commit)) {
+      if (repository == 'glitch' && tag != appTag) {
+        throw ReleaseNotesException(
+          'Source archive is for $tag, the tag is $appTag',
+        );
+      }
+      section.writeln(
+        '- $name [$tag](https://github.com/glitch-vpn/$repository/tree/$tag) (`$commit`)',
+      );
+    } else {
+      throw ReleaseNotesException(
+        'Release sources lack a valid tag and commit for $repository',
+      );
+    }
+  }
+  section.writeln(
+    '\nThe sources are included in `Glitch-${appTag.substring(1)}-sources.tar.gz`.',
+  );
+  return section.toString();
+}
+
 /// Writes the three outputs under [outDir].
 void writeReleaseFiles(
   ReleaseNotes notes,
   Map<String, String> sums,
   Map<String, int> sizes,
-  Directory outDir,
-) {
+  Directory outDir, {
+  String? releaseVersion,
+  String? sourceSection,
+}) {
   File('${outDir.path}/body.md')
     ..createSync(recursive: true)
-    ..writeAsStringSync(notes.body());
+    ..writeAsStringSync('${notes.body()}${sourceSection ?? ''}');
+  final release = notes.releaseJson(
+    sums,
+    sizes,
+    releaseVersion: releaseVersion,
+  );
   File('${outDir.path}/release.json').writeAsStringSync(
-    '${const JsonEncoder.withIndent('  ').convert(notes.releaseJson(sums, sizes))}\n',
+    '${const JsonEncoder.withIndent('  ').convert(release)}\n',
   );
   playLocaleByNotesLocale.forEach((locale, playLocale) {
     File(
@@ -234,9 +290,10 @@ void main(List<String> args) {
   final sumsPath = options['--sums'];
   final out = options['--out'];
   final previousPath = options['--previous'];
+  final sourcesPath = options['--sources'];
   if (tag == null || notesPath == null || sumsPath == null || out == null) {
     stderr.writeln(
-      'usage: release_files.dart --tag vX.Y.Z --notes <file> --sums <file> [--previous <release.json>] --out <dir>',
+      'usage: release_files.dart --tag vX.Y.Z --notes <file> --sums <file> [--sources <file>] [--previous <release.json>] --out <dir>',
     );
     exit(64);
   }
@@ -249,8 +306,8 @@ void main(List<String> args) {
     }
     final notes = ReleaseNotes.parse(notesFile.readAsStringSync());
     // A pre-release tag (`v0.5.0-rc.1`) carries the notes of its base version.
-    final tagVersion = tag.substring(1).split('-').first;
-    if (notes.version != tagVersion) {
+    final releaseVersion = tag.substring(1);
+    if (notes.version != releaseVersion.split('-').first) {
       throw ReleaseNotesException(
         'Notes are for ${notes.version}, the tag is $tag',
       );
@@ -263,7 +320,20 @@ void main(List<String> args) {
               File(previousPath).readAsStringSync(),
             )
             : readApkSizes(sumsFile.parent, sums.keys);
-    writeReleaseFiles(notes, sums, sizes, Directory(out));
+    writeReleaseFiles(
+      notes,
+      sums,
+      sizes,
+      Directory(out),
+      releaseVersion: releaseVersion,
+      sourceSection:
+          sourcesPath == null
+              ? null
+              : releaseSourceSection(
+                File(sourcesPath).readAsStringSync(),
+                appTag: tag,
+              ),
+    );
   } on ReleaseNotesException catch (error) {
     stderr.writeln(error);
     exit(1);
