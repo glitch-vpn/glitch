@@ -1039,6 +1039,16 @@ components and the containers, and this file does not repeat them.
   layout growing. It reaches only as far as every parent's own bounds do, since a parent drops a pointer
   outside its size before the child sees it: a row that holds an icon-btn is as tall as the area, and the
   8 a hit area adds on a side lie inside the row's bounds.
+- **A `Tooltip`, a menu or any other `OverlayPortal` stands where its semantics are kept.** The portal's overlay child
+  always has a semantics node, and only the anchor's own node names it. Under `ExcludeSemantics` or `excludeSemantics: true`
+  there is no such node, and of two portals that merge into one node one loses its name (flutter/flutter#197102). Windows'
+  accessibility bridge then refuses the update («Failed to update ui::AXTree»), a screen reader keeps reading the old screen
+  and the process ends some clicks later. So a tooltip goes outside the semantics that drop its child's
+  (`SelectableButtonSemantics`), with `excludeFromSemantics` where the child already has the name; a row with a
+  tooltip inside it leaves its parts unread one by one (`AppChoiceRow`); a portal inside another's anchor gets
+  `Semantics(container: true)`; and an overlay with nothing to read, `GlitchFocusRing.above`, is an `OverlayEntry`. No golden and
+  no analyzer sees it: `test/app/screen_reader_tree_test.dart` walks the shells and holds each update to the bridge's rules,
+  and a new screen with an overlay joins that walk.
 - Material's tooltip enforces a minimum height (24 on a desktop, 32 on Android) that stretches a
   custom box: set `constraints: BoxConstraints()`. It places a tooltip above or below its target,
   which for a rail item lands on the rail or the top bar; place it beside the item.

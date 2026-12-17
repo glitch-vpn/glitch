@@ -535,13 +535,13 @@ class _Gutter extends StatelessWidget {
                 builder: (context) {
                   final label =
                       chevron.closed ? t.common.unfold : t.common.fold;
-                  return Semantics(
-                    button: true,
-                    label: label,
-                    excludeSemantics: true,
-                    child: Tooltip(
-                      message: label,
-                      excludeFromSemantics: true,
+                  return Tooltip(
+                    message: label,
+                    excludeFromSemantics: true,
+                    child: Semantics(
+                      button: true,
+                      label: label,
+                      excludeSemantics: true,
                       child: GlitchTapTarget(
                         onTap: () => onToggle(chevron.line),
                         child: Padding(
