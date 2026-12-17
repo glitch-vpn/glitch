@@ -388,6 +388,13 @@ void main() {
 
             await tap(tester, row);
             if (tile != null) await tap(tester, tile);
+            // The tiles' pictures decode off the frame.
+            await tester.runAsync(() async {
+              for (final picture in find.byType(Image).evaluate()) {
+                await precacheImage((picture.widget as Image).image, picture);
+              }
+            });
+            await pumpFrames(tester);
 
             await expectLater(
               find.byType(MaterialApp),
