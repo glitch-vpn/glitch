@@ -221,6 +221,7 @@ class HomeShell extends ConsumerWidget {
         fullWidthBody:
             playLayout == PlayHomeLayout.portrait &&
             destination == ShellDestination.home,
+        homeFillsItsPlace: playLayout == PlayHomeLayout.desktop,
         statusBar: statusBar,
         hotspotShown: hotspotShown,
         statusBarHeight:

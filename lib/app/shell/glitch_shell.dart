@@ -29,6 +29,7 @@ class GlitchShell extends StatelessWidget {
     required this.onToggleTheme,
     this.play,
     this.fullWidthBody = false,
+    this.homeFillsItsPlace = false,
     this.statusBar,
     this.statusBarHeight = 0,
     this.hotspotShown = false,
@@ -54,6 +55,11 @@ class GlitchShell extends StatelessWidget {
   /// The phone shell's body takes the window's whole width, not the sheet's
   /// column: a tablet held upright draws Home with Play across its width (LB1).
   final bool fullWidthBody;
+
+  /// The simple desktop's Home draws a list that fills its place, with no
+  /// button to keep centred, so an open drawer lies over it as over every other
+  /// page instead of sliding it.
+  final bool homeFillsItsPlace;
 
   /// The simple desktop's bottom-status-bar, across the window under the rail
   /// and the body, or null where none is drawn. The drawer ends above it and a
@@ -186,7 +192,9 @@ class GlitchShell extends StatelessWidget {
                                         child: _DrawerStrip(
                                           slidesUnderDrawer:
                                               mode == ShellMode.desktopSimple &&
-                                              selected == ShellDestination.home,
+                                              selected ==
+                                                  ShellDestination.home &&
+                                              !homeFillsItsPlace,
                                           child: SafeArea(
                                             top: false,
                                             child: body,

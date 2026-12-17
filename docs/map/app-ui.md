@@ -699,7 +699,8 @@ components and the containers, and this file does not repeat them.
   progress (`drawerProgress`, which the route reports), and under reduced motion jumps as the panel
   fades. It slides by what centres its content, the select button's 361, in the strip the drawer leaves,
   at most half the panel and never closer than the page padding to the body's edge; what does not fit lies
-  under the drawer, and nothing in the body is laid out narrower. The advanced desktop's tables stay whole
+  under the drawer, and nothing in the body is laid out narrower. Home as List fills its place and has nothing to
+  centre, so it does not slide (`GlitchShell.homeFillsItsPlace`): the drawer lies over it, as over every other page. The advanced desktop's tables stay whole
   under the scrim.
 - A panel whose title, body or footer follow state of the caller's own — a stepper — passes a
   `Listenable` as `rebuildOn`, and its builder runs again on each notification. The add stepper is

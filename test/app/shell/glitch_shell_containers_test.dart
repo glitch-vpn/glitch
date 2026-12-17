@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/app/shell/glitch_top_bar.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/app/shell/side_rail.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
@@ -171,6 +172,39 @@ void main() {
       expect(settled.left, lessThan(whole.left));
     });
   });
+
+  for (final width in [744.0, 760.0]) {
+    testWidgets('Home as List stays whole under a drawer at $width wide', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        GlitchShell(
+          selected: ShellDestination.home,
+          homeFillsItsPlace: true,
+          onSelected: (_) {},
+          onToggleTheme: () {},
+          onAdd: () {},
+          onMinimize: () {},
+          onClose: () {},
+          body: const SizedBox.expand(key: _bodyKey),
+        ),
+        mode: ShellMode.desktopSimple,
+        size: Size(width, 600),
+      );
+      final whole = tester.getRect(find.byKey(_bodyKey));
+      final rail = tester.getRect(find.byType(GlitchSideRail));
+
+      unawaited(
+        showGlitchDrawer<void>(_bodyContext(tester), builder: _content),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getRect(find.byKey(_bodyKey)), whole);
+      expect(tester.getRect(find.byType(GlitchSideRail)), rail);
+      expect(find.byType(GlitchDrawer), findsOneWidget);
+    });
+  }
 
   testWidgets('the simple desktop keeps a settings body whole under a drawer', (
     tester,
