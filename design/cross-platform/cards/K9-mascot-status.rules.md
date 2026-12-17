@@ -7,7 +7,7 @@ Status: approved 2026-12-03 B-0610
 - The status is home.status: Not connected · Connecting · Connected · Reconnecting · Error. An error is the status in danger.
 - On the desktop the session's duration lives in the bottom-status-bar (K4); it is not under the mascot.
 
-## Proxy mode (K15, B-0030, DRAFT)
+## Proxy mode (K15, B-0030; approved 2026-12-17, #34)
 
 - There is no mode switch on Home: the mode is a Connection setting (K15). When the mode is not VPN, the status line starts
   with the mode's word — «Proxy» or «System proxy» in strong-muted; connected — in «Connected»'s place, the address given to

@@ -18,19 +18,17 @@ Status: approved 2026-12-01 B-0593
   Choosing applies and returns to the row; Back returns to the row unchanged. Rejected: a K14 select in the
   row, as on the desktop — eleven items open on a remote is the same sheet, with no place of its own;
   segments — eleven names do not fit in a row.
-- Connection (B-0030, DRAFT) is K15's connection mode: VPN and Proxy, as on Android, a row with its value and
+- Connection (B-0030) is K15's connection mode: VPN and Proxy, as on Android, a row with its value and
   ›, the choice in place (TV108); in Proxy, a Proxy row under it with the value in force and › (TV42). OK
-  opens the screen «Proxy» under Settings (TV43; K32: «Settings» in the band, Back to the Proxy row): K15's
-  panel in two columns across the safe area — Port, Auth, Login, Password on the left; LISTEN ON on the
-  right: Localhost, the TV's interfaces with their addresses (Wi-Fi, Ethernet), All interfaces. TV is
-  Standard, so Localhost and All interfaces each have one simple row under them. Port, login and password are
-  for reading, not copying (TV has no clipboard): they are entered in the app that will use the proxy. The
-  password has F1 secondary compact «New password», with reset — on a remote a glyph always has its word
-  (K32). Off localhost, Auth is locked, as in K15; turning Auth off on localhost asks with K15's dialog.
-  D-pad: ↑↓ down a column, → from the left column into LISTEN ON on the selected row, ← back to Auth.
-  Rejected: one column in main, as Language — the block and the choice together are taller than the screen
-  and would have to scroll; a port field on the system keyboard — typing from the remote costs, and a port
-  of one's own is hardly needed on TV.
+  opens the proxy's settings in place (TV43), «Proxy» over them as a choice's title is: K15's panel as the column's
+  plain list — Port, Auth, Login, Password — with the sections still in the lead. The login and the password are for
+  reading, not copying (TV has no clipboard): they are entered in the app that will use the proxy, so their rows take
+  no focus. The password has F1 secondary compact «New password», with reset — on a remote a glyph always has its
+  word (K32). Port is a row with its value and ›: OK opens the typing overlay (K34) over the list. Turning Auth off asks
+  with K15's dialog. D-pad: ↑↓ Port, Auth, New password; ← and Back return to the Proxy row.
+  Rejected: a screen of its own with a band and «Settings» on it, as drawn before — it held a second column, the
+  choice of a network, and without it the left of the screen stands empty (#34); a port to read only, as drawn
+  before — where another app holds the port, the TV would say so and offer no way out.
 - Rejected on TV: Mode Advanced and everything in it (rules, Geo files, Ping address, Download updates — all
   of it is typed), scale (TV is fixed, K32), Mimic (it is the phone's app).
 
@@ -56,10 +54,10 @@ Status: approved 2026-12-01 B-0593
   at the start of the row (K14's colour, 24, radius 4) — the four themes still read by colour. A list longer
   than the column fades off the bottom and scrolls with the D-pad (TV66).
 - Its own screen under Settings (K32: «Settings» in the band) is only what is more than a choice: Split
-  tunneling (TV60), the Proxy panel (TV43), licences (TV40, TV41) and diagnostics (TV37, TV38, TV28) — they
+  tunneling (TV60), licences (TV40, TV41) and diagnostics (TV37, TV38, TV28) — they
   need two columns, or the whole safe area. Back: choice → row → section → navigation.
 - Rejected: Settings as a panel on the right, over the current screen, level by level, on drawer F12
-  (option 1, B-0593) — the person: "the drawer looks very dated"; option 2 is closer to Google TV; Proxy and
+  (option 1, B-0593) — the person: "the drawer looks very dated"; option 2 is closer to Google TV;
   Split tunneling at 320 would have stood in one column. Rejected: choice screens with a band and a back
   button (TV24, TV39, TV66, as they were) — an extra level, and a second layout for the same list; ← from a
   choice straight into lead — the open choice would leave from under the D-pad along with the row that

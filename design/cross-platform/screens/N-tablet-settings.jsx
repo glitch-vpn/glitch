@@ -4,14 +4,14 @@
 
 // TB19 Settings › Connection in Proxy (K15, B-0030): the phone's CONNECTION — the mode's block with the Proxy row,
 // then 24 under it the connection's group — in the 640 column; the Proxy row has opened the proxy's panel in the
-// right drawer at touch density, Standard's words, the login just copied.
+// right drawer at touch density, the login just copied.
 XP.screens.TB19 = () => (
   <TabletSettings
     section="connection"
     more
     overlay={
       <RightDrawer touch title={PROXY.row.label}>
-        <ProxySettings simple copied="login" />
+        <ProxySettings copied="login" />
       </RightDrawer>
     }
   >

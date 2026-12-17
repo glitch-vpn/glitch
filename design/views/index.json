@@ -101,6 +101,7 @@
         "cards/K40-power-comet-motion.jsx",
         "cards/K10-provider-choice.jsx",
         "cards/K11-server-choice.jsx",
+        "data/settings-samples.js",
         "system/settings-shared.jsx",
         "cards/K13-settings-page.jsx",
         "cards/K14-interface-appearance.jsx",
