@@ -20,7 +20,7 @@ function PhoneFacts({ width }) {
 // The phone's list: the open provider's head, its name with the arrow that opens the providers' sheet (`sheetOpen` while
 // it is up), the search inside this provider, its Auto, the countries strip and the servers by country. `rows` overrides
 // a row's props by name (a long press's state and menu).
-function PlayList({ width, selected, connected, rows = {}, busy = null, sheetOpen = false }) {
+function PlayList({ width, selected, connected, switching = null, rows = {}, busy = null, sheetOpen = false }) {
   const countries = TV_COUNTRIES.map((c) => ({ ...c, rows: c.rows.map((r) => ({ ...r, ...rows[r.name] })) }));
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -28,7 +28,7 @@ function PlayList({ width, selected, connected, rows = {}, busy = null, sheetOpe
       <ProviderSearch />
       <TvAutoRow selected={selected === 'Auto'} />
       <CountryStrip />
-      <TvServerList countries={countries} selected={selected} connected={connected} />
+      <TvServerList countries={countries} selected={selected} connected={connected} switching={switching} />
     </div>
   );
 }
@@ -40,14 +40,15 @@ function PlayList({ width, selected, connected, rows = {}, busy = null, sheetOpe
 // `empty` is Home with no servers: no status, K3 in the page's centre, Play disabled. `collecting` is the start before the
 // core's first status. `sheet` is the providers' sheet up, `sheetSearch` its search across every server holding text.
 // `search` is the search inside the open provider holding text: the head, the field and the results (or, `search`
-// 'none', nothing found). `playPressed` is a finger on Play.
+// 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9, proposal #840) the status names
+// `selected`, the server asked, and the list keeps `connected` on the old one, which carries the traffic.
 function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   return (
     <div style={FILL}>
       <MobileHeader unread={unread} />
-      {!empty && <PlayStatusHead state={state} name={connected || selected} traffic={width >= 340} mode={mode} />}
+      {!empty && <PlayStatusHead state={state} name={state === 'switching' ? selected : connected || selected} traffic={width >= 340} mode={mode} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         <TvDensity.Provider value={density}>
           {search ? (
@@ -69,7 +70,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
             </div>
           ) : (
             <div style={{ padding: '4px var(--spacing-md) 0' }}>
-              <PlayList width={width} selected={selected} connected={connected} rows={rows} busy={busy} sheetOpen={sheet} />
+              <PlayList width={width} selected={selected} connected={connected} switching={state === 'switching' ? selected : null} rows={rows} busy={busy} sheetOpen={sheet} />
             </div>
           )}
         </TvDensity.Provider>

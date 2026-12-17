@@ -8,11 +8,13 @@
 // shape, and under it what the mascot will connect or has connected — the status (K9's words, the timer in green while connected), the
 // server's name in the headline role, its provider (vpn_lock 12 before it when Auto chose the server, as the
 // select-server-btn writes it) and the traffic. Nothing here is a button but the mascot: the choice is made in
-// the main column. Reconnecting (`held`, K9) keeps the session's timer in muted-fg and drops the traffic.
+// the main column. Reconnecting (`held`, K9) keeps the session's timer in muted-fg and drops the traffic. Switching
+// (K9, proposal #840) keeps the timer in green and the traffic, and names the server it goes to.
 const TV_HERO = {
   disconnected: { status: 'Not connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true },
   connecting: { status: 'Connecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true },
   connected: { status: 'Connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true, timer: '23m 58s', down: '4.2 MB', up: '429.1 KB' },
+  switching: { status: 'Switching', name: 'Amsterdam 3', flag: 'nl', provider: 'Example VPN', timer: '23m 58s', down: '4.2 MB', up: '429.1 KB' },
   reconnecting: { status: 'Reconnecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true, timer: '23m 58s', held: true },
   error: { status: 'Error', name: 'Amsterdam 1', flag: 'nl', provider: 'Example VPN', auto: true },
 };

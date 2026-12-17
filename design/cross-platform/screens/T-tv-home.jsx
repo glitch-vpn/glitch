@@ -1,4 +1,4 @@
-// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127, TV167–TV169, TV171 · Android TV, the shell and Home (K32, K33). The choice in force is Example VPN's Auto; connected, the
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127, TV167–TV169, TV171–TV173 · Android TV, the shell and Home (K32, K33). The choice in force is Example VPN's Auto; connected, the
 // tunnel runs through its node Amsterdam 1.
 
 // Home's main column at rest: the open tile's head and its servers, with the countries beside them.
@@ -273,5 +273,33 @@ XP.screens.TV171 = () => (
     overlay={<Dialog desktop tone="neutral" icon="logout" title="Exit Glitch?" body="The proxy stays on." verb="Exit" focus="cancel" />}
   >
     <TvHomeList connected="Amsterdam 1" />
+  </TvHome>
+);
+
+// The server changed under a connection that stays up (K9 Switching, proposal #840). TV172 OK on Amsterdam 3: the D-pad stays on
+// its row, whose second line says Switching, while Amsterdam 1 keeps Connected; ← to the mascot and OK cancels. TV173 it did
+// not answer: the choice is back on Amsterdam 1, and the toast takes the D-pad on Switch anyway.
+const TvSwitchList = ({ selected, switching, focus }) => (
+  <TvPoolPane name="Example VPN" facts={<SubscriptionFacts />} auto={{ selected: false }} collapsed>
+    <TvServerList connected="Amsterdam 1" selected={selected} switching={switching} focus={focus} />
+  </TvPoolPane>
+);
+XP.screens.TV172 = () => (
+  <TvHome state="switching" scrolled>
+    <TvSwitchList selected="Amsterdam 3" switching="Amsterdam 3" focus={{ row: 'Amsterdam 3' }} />
+  </TvHome>
+);
+XP.screens.TV173 = () => (
+  <TvHome
+    state="connected"
+    choice={{ auto: false }}
+    scrolled
+    overlay={
+      <TvToastLayer>
+        <Toast {...switchFailed('Amsterdam 3')} remote />
+      </TvToastLayer>
+    }
+  >
+    <TvSwitchList selected="Amsterdam 1" />
   </TvHome>
 );

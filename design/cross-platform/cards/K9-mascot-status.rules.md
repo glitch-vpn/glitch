@@ -4,7 +4,7 @@ Status: approved 2026-12-03 B-0610
 ## Desktop simple
 
 - Under the mascot, centred: the status body-s muted-fg, then 8 — the server's name, headline 20/28 fg.
-- The status is home.status: Not connected · Connecting · Connected · Reconnecting · Error. An error is the status in danger.
+- The status is home.status: Not connected · Connecting · Connected · Switching (a proposal, below) · Reconnecting · Error. An error is the status in danger.
 - On the desktop the session's duration lives in the bottom-status-bar (K4); it is not under the mascot.
 
 ## Proxy mode (K15, B-0030; approved 2026-12-17, #34)
@@ -84,6 +84,44 @@ Status: approved 2026-12-03 B-0610
   B-0630, and a walk on phone 93 showed «Connected» with no traffic. DISCONNECT in a yellow visor instead of the loader —
   with no colour it reads as connected, and it is a new F4 combination for one state. A look of its own (a dash, a blink,
   its own word in the visor) — a dash is the same outline, thinner; a blink moves under Reduce motion; the word repeats K9.
+
+## Another server under a connection that stays up — Switching (#840, a proposal)
+
+- The new server is asked while the old one carries all the traffic: a fraction of a second as a rule, up to 5 s when it is slow
+  (the core's check). The person has pressed and is still protected, and Home says both: the name becomes the new server's
+  at once, as does the server button or the row; everything that says «protected» stays — the green dog and frame,
+  the timer running on in accent-green-fg, the traffic, in advanced the green dot and the session's values.
+- The first 0.4 s show nothing more, so an ordinary switch is one change of the name and no flash. Longer, the status word is
+  «Switching» in place of «Connected», body-s muted-fg, and the visor's word gives way to the loader. Once shown they stay for at
+  least 0.4 s, so an answer at 0.45 s does not flash them either. Under a proxy mode the word follows the mode's, as Connecting does.
+- A press on Connect under the loader cancels: the old server stays, its name comes back, and there is no toast, since the
+  person did it. The loader in the visor already means that a press stops what is going (B-0610). In the first 0.4 s the visor
+  reads DISCONNECT and a press disconnects: the word is the action. What a press does is settled as it goes down, so a press
+  begun on the loader never disconnects, even when the answer comes under the finger. A pick of the old server in the list
+  cancels too, and a pick of a third one takes the place of the second. To disconnect while it switches: cancel, then disconnect.
+- The new server answered: the word returns to «Connected» and the visor to DISCONNECT. The timer and the traffic
+  go on: they count the connection, and it never broke.
+- It did not answer: the old server stays, the name and the choice go back to it, and an F8 warning toast says so in two
+  lines, one fact each: «Frankfurt 1 isn't responding.», «Still on Amsterdam 1.», with the action «Switch anyway», which moves the connection
+  with no question asked. Warning, not error: the connection works. On the TV the toast takes the D-pad, as every
+  toast with an action does (K35), and OK counts only 0.5 s after it came up: an OK meant for the list would
+  otherwise give up a connection that works.
+- The screen reader: Connect's label under the loader is «Cancel switching» (Russian «Отменить переключение»), and the pointer's tip is the
+  same; the status line, the polite live region, says «Switching to Frankfurt 1». The tray and Android's notification keep
+  Connected with the old server until the new one has answered.
+- Power Comet, after the person's answer: the contour and the sign stay green and the comet of connecting runs on the contour in green.
+  Play is K42, the lists are K33, advanced is K5.
+- Where it does not apply: the old link is already down (Reconnecting), or the switch needs a new tunnel (another engine, a changed list of
+  apps). Then there is a pause, and Connecting is the truth.
+- Rejected: Connecting with the yellow dog, as before — it says the protection is gone when it is not. The old server's name
+  until the new one answers, with «Switching to Frankfurt 1» in a line under it — the truest, and yet for 5 s the largest words are the server
+  the person has just left; the line takes the traffic's place on the phone and needs a line of its own on the desktop. Only
+  the server button waiting, with Cancel on it — the lead shows no sign that the press was taken, and Home with Play and advanced
+  have no such button. The word and the loader at once, with no 0.4 s — a flash on every ordinary switch. The timer started over — 0s beside
+  Connected reads as a connection that had broken. Switching regardless of the silence — it trades a connection that works for one that does not.
+- All of them are played in `design/explorations/840-server-switch.html`. The frames: SM57 and SS43 asked, SM58 and SS44 not answered, SM59 with Reduce motion,
+  SP30 and SP31 advanced, LM29 and LM30 Home with Play, TV172 and TV173. The tablet differs from them in nothing: its lead is the
+  TV's and its rows are K33's.
 
 ## Connect while connecting (B-0610)
 

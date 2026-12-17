@@ -163,3 +163,11 @@
   check only on the tile it was chosen from, its provider or Favourites); a green dot and «Connected» in the
   second line's place — the node the tunnel goes through (its protocol is in Info). Auto chosen, Amsterdam 1
   connected — both show.
+
+## A row while the server changes (#840, a proposal)
+
+- The connection stays up (K9, Switching). The picked row takes the selection at once and, past 0.4 s, «Switching» on its second line,
+  body-s muted-fg, after a hollow dot (8, a ring of 1 in accent-green-fg). The old server's row keeps «Connected» and its filled dot until the new one has
+  answered: two rows, two marks, and the filled one is always the server that carries the traffic. The D-pad stays where
+  it was. The same in Home with Play (LM29) and on the tablet.
+- Rejected: the F1 loader in the row's ping slot — it already means that the ping is being measured (K8).

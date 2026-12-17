@@ -90,6 +90,7 @@ const SHARED_CONFIG_SERVER = {
 // user's own servers in the frames.
 
 const FLAG_NL = './assets/images/flags/nl.png';
+const FLAG_DE = './assets/images/flags/de.png';
 
 // SS1 picked a Example VPN server through Auto, so choose-provider marks Example VPN and choose-server
 // marks its Auto row; SS2 runs through Mug VPN.
@@ -103,6 +104,12 @@ const SELECTION = {
 // node the core named, `vpn_lock` before the pool, here «Favourites». The phone's K4 bar is the node's subscription: the
 // least ping of the favourites is Home router, a server of the user's own, so there is none.
 const FAVOURITES_AUTO = { title: 'Home router', flag: null, auto: true, provider: 'Favourites', ping: 24 };
+
+// A switch of the server under a session that stays up (K9, proposal #840): the server that carries the traffic, and the one
+// picked in its place. switchFailed is the F8 toast when the picked one does not answer.
+const SWITCH_FROM = { title: 'Amsterdam 1', flag: FLAG_NL, provider: 'Example VPN', ping: 87 };
+const SWITCH_TO = { title: 'Frankfurt 1', flag: FLAG_DE, provider: 'Example VPN', ping: 112 };
+const switchFailed = (to = SWITCH_TO.title, from = SWITCH_FROM.title) => ({ tone: 'warning', title: `${to} isn\'t responding.\nStill on ${from}.`, action: 'Switch anyway' });
 
 // One server picked from the favourites (SS15, SM21, SM22): the choice remembers the group it was picked from, so the
 // provider choice selects Favourites, not Example VPN. The button names the server's own provider: it is one server, not a
@@ -138,6 +145,9 @@ Object.assign(window, {
   SHARED_SERVER,
   SHARED_CONFIG_SERVER,
   SELECTION,
+  SWITCH_FROM,
+  SWITCH_TO,
+  switchFailed,
   FAVOURITES_AUTO,
   FROM_FAVOURITES,
   OWN_SERVER,
