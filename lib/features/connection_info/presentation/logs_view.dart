@@ -14,7 +14,9 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
+import '../../../core/ui/glitch_segmented_form.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/text_row_extent.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/vpn/session_records.dart';
@@ -167,7 +169,7 @@ class LogsStreamActions extends ConsumerWidget {
 }
 
 /// K23's level choice.
-class LogLevelSegmented extends StatelessWidget {
+class LogLevelSegmented extends SegmentedSwitch {
   const LogLevelSegmented({
     required this.selected,
     required this.onSelected,
@@ -182,7 +184,13 @@ class LogLevelSegmented extends StatelessWidget {
   final bool fill;
 
   @override
-  Widget build(BuildContext context) {
+  bool get fills => fill;
+
+  @override
+  List<double> naturalWidths(BuildContext context) =>
+      _switch(context).naturalWidths(context);
+
+  GlitchSegmented<LogLevelChoice> _switch(BuildContext context) {
     final levels = context.t.logs.levels;
     return GlitchSegmented<LogLevelChoice>(
       options: [
@@ -198,6 +206,9 @@ class LogLevelSegmented extends StatelessWidget {
       fill: fill,
     );
   }
+
+  @override
+  Widget build(BuildContext context) => _switch(context);
 }
 
 /// The desktop Logs tab's toolbar (IP2), one line at least 48 high across the
@@ -215,44 +226,55 @@ class LogsToolbar extends ConsumerWidget {
     );
     final controller = ref.read(logsControllerProvider.notifier);
     final box = InfoToolbar.controlHeight * tokens.metrics.scale;
+    final clear = GlitchButton.secondary(
+      label: translations.stream.clear,
+      icon: tokens.icons.delete,
+      onPressed: controller.clear,
+    );
 
     return InfoToolbar(
       children: [
-        const _LevelLabel(),
-        const _LogLevelChoice(),
-        const Expanded(child: _LogsSearch()),
-        SizedBox.square(
-          dimension: box,
-          child: Center(
-            child: GlitchButton.icon(
-              icon:
-                  paused ? tokens.icons.resumeStream : tokens.icons.pauseStream,
-              semanticLabel:
-                  paused
-                      ? translations.stream.resume
-                      : translations.stream.pause,
-              onPressed: controller.togglePause,
-            ),
-          ),
-        ),
-        GlitchButton.secondary(
-          label: translations.stream.clear,
-          icon: tokens.icons.delete,
-          onPressed: controller.clear,
-        ),
-        SizedBox.square(
-          dimension: box,
-          child: Center(
-            child: GlitchButton.icon(
-              icon: tokens.icons.share,
-              semanticLabel: translations.accessibility.share,
-              onPressed:
-                  () => showRecordShare(
-                    context,
-                    linesFor: controller.shareLinesLoader(),
-                    filePrefix: logsShareFilePrefix,
+        Expanded(
+          child: _WrappingLogsToolbar(
+            search: const _LogsSearch(),
+            trailingWidth:
+                2 * box +
+                _clearWidth(context, translations.stream.clear) +
+                2 * tokens.metrics.spacingSm,
+            trailing: [
+              SizedBox.square(
+                dimension: box,
+                child: Center(
+                  child: GlitchButton.icon(
+                    icon:
+                        paused
+                            ? tokens.icons.resumeStream
+                            : tokens.icons.pauseStream,
+                    semanticLabel:
+                        paused
+                            ? translations.stream.resume
+                            : translations.stream.pause,
+                    onPressed: controller.togglePause,
                   ),
-            ),
+                ),
+              ),
+              clear,
+              SizedBox.square(
+                dimension: box,
+                child: Center(
+                  child: GlitchButton.icon(
+                    icon: tokens.icons.share,
+                    semanticLabel: translations.accessibility.share,
+                    onPressed:
+                        () => showRecordShare(
+                          context,
+                          linesFor: controller.shareLinesLoader(),
+                          filePrefix: logsShareFilePrefix,
+                        ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -260,17 +282,63 @@ class LogsToolbar extends ConsumerWidget {
   }
 }
 
-/// The level segmented control wired to the logs, in every toolbar.
-class _LogLevelChoice extends ConsumerWidget {
-  const _LogLevelChoice({this.fill = false});
+/// The width of Clear's secondary button: its padding, glyph, gap and word.
+double _clearWidth(BuildContext context, String word) {
+  final tokens = context.tokens;
+  final metrics = tokens.metrics;
+  return 2 * metrics.controlPad +
+      GlitchButton.iconSize * metrics.scale +
+      metrics.spacingXs +
+      measureLineWidth(context, word, tokens.typography.label);
+}
 
-  final bool fill;
+/// The Logs toolbar's line: the level and the search, then [trailing].
+class _WrappingLogsToolbar extends ConsumerWidget {
+  const _WrappingLogsToolbar({
+    required this.search,
+    this.trailing = const [],
+    this.trailingWidth = 0,
+  });
+
+  /// The least search the Logs toolbar lives with (IP2): 144, which is what
+  /// the Russian level and the search leave in a body of 749 at the ordinary
+  /// text size, where the toolbar keeps its one line.
+  static const minimumSearch = 144.0;
+
+  final Widget search;
+  final List<Widget> trailing;
+  final double trailingWidth;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => LogLevelSegmented(
-    selected: ref.watch(logsControllerProvider.select((s) => s.level)),
-    onSelected: ref.read(logsControllerProvider.notifier).setLevel,
-    fill: fill,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lead = _levelLine(context, ref);
+    return InfoToolbarLine(
+      lead: lead,
+      leadWidth: lead.besideWidth(context),
+      search: search,
+      minimumSearch: minimumSearch,
+      trailing: trailing,
+      trailingWidth: trailingWidth,
+    );
+  }
+}
+
+/// «Log level» and its switch wired to the logs, in every toolbar: the label
+/// above the switch once the two do not fit a line.
+GlitchLabelledSegmented _levelLine(
+  BuildContext context,
+  WidgetRef ref, {
+  bool fill = false,
+}) {
+  final tokens = context.tokens;
+  return GlitchLabelledSegmented(
+    label: context.t.logs.level,
+    labelStyle: tokens.typography.label.copyWith(color: tokens.colors.mutedFg),
+    segmented: LogLevelSegmented(
+      selected: ref.watch(logsControllerProvider.select((s) => s.level)),
+      onSelected: ref.read(logsControllerProvider.notifier).setLevel,
+      fill: fill,
+    ),
   );
 }
 
@@ -286,27 +354,13 @@ class _LogsSearch extends ConsumerWidget {
   );
 }
 
-class _LevelLabel extends StatelessWidget {
-  const _LevelLabel();
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Text(
-      context.t.logs.level,
-      maxLines: 1,
-      style: tokens.typography.label.copyWith(color: tokens.colors.mutedFg),
-    );
-  }
-}
-
 /// The phone's two toolbar lines (12 / 16 padding): «Log level» and the level,
 /// then the search.
-class _PhoneLogsToolbar extends StatelessWidget {
+class _PhoneLogsToolbar extends ConsumerWidget {
   const _PhoneLogsToolbar();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final box = InfoToolbar.controlHeight * metrics.scale;
@@ -330,10 +384,10 @@ class _PhoneLogsToolbar extends StatelessWidget {
         child: Column(
           spacing: metrics.spacingSm,
           children: [
-            line([
-              const _LevelLabel(),
-              const Expanded(child: _LogLevelChoice(fill: true)),
-            ]),
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box),
+              child: _levelLine(context, ref, fill: true),
+            ),
             line([const Expanded(child: _LogsSearch())]),
           ],
         ),
@@ -350,11 +404,7 @@ class TabletLogsToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const TabletInfoToolbar(
-      children: [
-        _LevelLabel(),
-        _LogLevelChoice(),
-        Expanded(child: _LogsSearch()),
-      ],
+      children: [Expanded(child: _WrappingLogsToolbar(search: _LogsSearch()))],
     );
   }
 }
