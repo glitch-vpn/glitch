@@ -8,6 +8,8 @@ import 'package:collection/collection.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../core/result.dart';
+import '../repositories/stored_configs.dart'
+    show nextStoredConfigPortion, storedConfigPortion;
 import '../sources/parsed_server.dart';
 
 /// The core check yielded no complete set of verdicts for the batch.
@@ -190,22 +192,29 @@ class LinkVerdictCache {
     Completer<Result<void, LinkCheckRefused>> flight,
   ) async {
     try {
-      final checked = await _check(
-        links,
-        fingerprint: fingerprint,
-      ).timeout(linkCheckTimeout);
-      switch (checked) {
-        case Ok(:final value) when value.length == links.length:
-          for (var index = 0; index < links.length; index++) {
-            _cache[(links[index], fingerprint)] = value[index];
-          }
-          if (!_cached.isClosed) _cached.add(null);
-          flight.complete(const Ok(null));
-        case Ok():
-          flight.complete(const Err(LinkCheckRefused()));
-        case Err(:final failure):
-          flight.complete(Err(failure));
+      final results = <LinkCheckResult>[];
+      for (final portion in links.slices(storedConfigPortion)) {
+        final checked = await _check(
+          portion,
+          fingerprint: fingerprint,
+        ).timeout(linkCheckTimeout);
+        switch (checked) {
+          case Ok(:final value) when value.length == portion.length:
+            results.addAll(value);
+          case Ok():
+            flight.complete(const Err(LinkCheckRefused()));
+            return;
+          case Err(:final failure):
+            flight.complete(Err(failure));
+            return;
+        }
+        if (links.length > storedConfigPortion) await nextStoredConfigPortion();
       }
+      for (var index = 0; index < links.length; index++) {
+        _cache[(links[index], fingerprint)] = results[index];
+      }
+      if (!_cached.isClosed) _cached.add(null);
+      flight.complete(const Ok(null));
     } on Object {
       if (!flight.isCompleted) {
         flight.complete(const Err(LinkCheckRefused()));

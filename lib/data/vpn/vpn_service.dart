@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -19,6 +20,7 @@ import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
+import '../repositories/stored_configs.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
 import 'installed_apps_source.dart';
@@ -406,6 +408,10 @@ class VpnService {
   var _redactedHosts = const <String>{};
   var _redactedNames = const <String>{};
   var _redactedPoolNames = const <String>{};
+  List<ProviderWithServers>? _rememberedProviders;
+  Future<void>? _rememberingStored;
+  var _storedRecordsVersion = 0;
+  var _waitingForStoredRecords = false;
   var _redactor = RecordRedactor(
     serverHosts: {},
     subscriptionHosts: {},
@@ -421,6 +427,31 @@ class VpnService {
     required List<ProviderWithServers> providers,
     required Set<String> subscriptionHosts,
   }) {
+    _waitingForStoredRecords = false;
+    final last = _rememberedProviders;
+    if (last != null &&
+        const SetEquality<String>().equals(
+          subscriptionHosts,
+          _subscriptionHosts,
+        ) &&
+        last.length == providers.length &&
+        last.indexed.every(
+          (entry) => identical(entry.$2.servers, providers[entry.$1].servers),
+        )) {
+      return;
+    }
+    _rememberedProviders = providers;
+    _subscriptionHosts = subscriptionHosts;
+    final version = ++_storedRecordsVersion;
+    final count = providers.fold<int>(
+      0,
+      (sum, group) => sum + group.servers.length,
+    );
+    if (count > storedConfigPortion) {
+      _rememberingStored = _rememberLargeStore(providers, version);
+      return;
+    }
+    _rememberingStored = null;
     _storedServerHosts = {
       for (final provider in providers)
         for (final saved in provider.servers) saved.host,
@@ -430,9 +461,43 @@ class VpnService {
         for (final saved in provider.servers)
           (name: saved.name, rawLink: saved.rawLink),
     ]);
-    _subscriptionHosts = subscriptionHosts;
     _rebuildRedactor();
   }
+
+  Future<void> _rememberLargeStore(
+    List<ProviderWithServers> providers,
+    int version,
+  ) async {
+    try {
+      final hosts = <String>{};
+      final names = <ProxyLink>[];
+      for (final group in providers) {
+        for (final portion in group.servers.slices(storedConfigPortion)) {
+          if (_storedRecordsVersion != version) return;
+          for (final row in portion) {
+            hosts.add(row.host);
+            names.add((name: row.name, rawLink: row.rawLink));
+          }
+          await nextStoredConfigPortion();
+        }
+      }
+      final proxyNames = await mihomoProxyNamesInPortions(names);
+      if (_storedRecordsVersion != version) return;
+      _storedServerHosts = hosts;
+      _storedProxyNames = proxyNames;
+      _rebuildRedactor();
+      _rememberingStored = null;
+    } on Object {
+      // Keep the conservative redactor until another snapshot is prepared.
+      if (_storedRecordsVersion == version) _rememberedProviders = null;
+    }
+  }
+
+  @visibleForTesting
+  Future<void> get storedRecordsReady =>
+      _rememberingStored ?? Future<void>.value();
+
+  void waitForStoredRecords() => _waitingForStoredRecords = true;
 
   /// The last connect: its [pool] is what mihomo names by remark, and the
   /// [named] servers a route picks add their hosts and remarks to what is cut
@@ -479,7 +544,10 @@ class VpnService {
   Set<String> get sessionPoolNames => _sessionPoolNames;
 
   /// The redactor for anything shared or copied, with the hosts and names above.
-  RecordRedactor get recordRedactor => _redactor;
+  RecordRedactor get recordRedactor =>
+      _waitingForStoredRecords || _rememberingStored != null
+          ? RecordRedactor.pendingStore
+          : _redactor;
 
   /// The core's lines, scrubbed by the core, at the level [setLogLevel] set.
   Stream<VpnLog> get onLog => _core.onLogsChanged;
@@ -743,7 +811,7 @@ class VpnService {
       pool: servers,
       named: [...targets.named, ...targets.firstHops, ...targets.laterHops],
     );
-    if (providers.isNotEmpty) {
+    if (providers.isNotEmpty && _rememberedProviders == null) {
       rememberStored(
         providers: providers,
         subscriptionHosts: _subscriptionHosts,

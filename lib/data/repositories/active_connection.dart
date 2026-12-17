@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -274,26 +275,32 @@ ParsedServer asPoolLink(ParsedServer server) {
 /// [groups] under the fingerprints in use: empty (the link's own, also needed
 /// for named route targets and for an engine that does not list a setting's
 /// name), each provider's own fingerprint, and [globalFingerprint].
-Map<String, Set<String>> linkCheckBatchesFor(
+Future<Map<String, Set<String>>> linkCheckBatchesFor(
   StoredLinks stored, {
   String? globalFingerprint,
   LinkParseResult Function(String) parse = parseLink,
-}) {
+}) async {
   final batches = <String, Set<String>>{};
   for (final group in stored.groups) {
-    final links = <String>[
-      for (final link in group.links)
-        if (parse(link) case LinkParsed(:final server))
-          asPoolLink(server).rawLink,
-    ];
-    if (links.isEmpty) continue;
     final fingerprints = effectiveFingerprintsFor([
       null,
       group.fingerprint,
       globalFingerprint,
     ]);
-    for (final fingerprint in fingerprints) {
-      batches.putIfAbsent(fingerprint, () => <String>{}).addAll(links);
+    for (final portion in group.links.slices(storedConfigPortion)) {
+      final links = [
+        for (final link in portion)
+          if (parse(link) case LinkParsed(:final server))
+            asPoolLink(server).rawLink,
+      ];
+      if (links.isNotEmpty) {
+        for (final fingerprint in fingerprints) {
+          batches.putIfAbsent(fingerprint, () => <String>{}).addAll(links);
+        }
+      }
+      if (group.links.length > storedConfigPortion) {
+        await nextStoredConfigPortion();
+      }
     }
   }
   return batches;
@@ -399,10 +406,11 @@ VpnEngine autoPoolEngine(
   required LinkVerdicts verdicts,
   Set<VpnEngine> available = const {},
   String? fingerprint,
+  LinkParseResult Function(String) parse = parseLink,
 }) {
   final pooled = _bestPooled([
     for (final saved in servers)
-      if (parseLink(saved.rawLink) case LinkParsed(:final server))
+      if (parse(saved.rawLink) case LinkParsed(:final server))
         PooledServer(saved: saved, parsed: asPoolLink(server)),
   ]);
   final engine = poolEngine(

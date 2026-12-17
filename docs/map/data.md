@@ -57,11 +57,19 @@ notifier (`ReportedHotspot`) adopts the listenable's value as its state and remo
 
 `configGroupsProvider` exposes the repository snapshot. Link checks compare the ordered links and
 fingerprints per provider, and pool calculations also track server ids. Favourites pools track stars,
-and named routes track the names they can target. The parse cache keeps exact link text and drops links
-that leave the store. Auto decides which ids its engine leaves out, then sorts those rows by their
-current pings. A pool the cap cuts also tracks each server's last ping, the field the cap ranks by.
+and named routes track the names they can target. `StoredLinkCache` keeps exact link text and drops links
+that leave the store. It warms uncached links on a worker when a large group arrives, and keeps what the
+worker parsed for a store that changed meanwhile. Link checks reuse those parses and yield between
+portions of large lists; subscription Auto waits for the warm-up and ranks the whole at once. Auto decides which ids
+its engine leaves out, then sorts those rows by their current pings. A pool the cap cuts also tracks
+each server's last ping, the field the cap ranks by.
 A pool the cap leaves whole does not, so a ping save recomputes nothing for it. A subscription
 refresh batches server writes and skips rows whose stored values match.
+
+Stored names and hosts update the VPN record redactor. A large update builds the names in portions,
+and from the moment the service remembers the new store the redactor masks every host and name until
+the new one is ready. Between an add's commit and the snapshot's publication the previous redactor still
+answers, as it did before the snapshot existed, so a record taken in that window shows a new host.
 
 ### Where a server comes from
 

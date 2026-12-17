@@ -106,7 +106,10 @@ void vpnStoredRecords(Ref ref) {
       (hosts) => hosts.value ?? (hosts.hasError ? const <String>{} : null),
     ),
   );
-  if (sources == null || hosts == null) return;
+  if (sources == null || hosts == null) {
+    service.waitForStoredRecords();
+    return;
+  }
   service.rememberStored(providers: sources.groups, subscriptionHosts: hosts);
 }
 
@@ -651,15 +654,18 @@ String? _globalTlsFingerprint(Ref ref) =>
 
 /// The links and fingerprints [linkVerdicts] asks the core about.
 @Riverpod(keepAlive: true)
-LinkCheckBatches? storedLinkChecks(Ref ref) {
+Future<LinkCheckBatches?> storedLinkChecks(Ref ref) async {
   final links = ref.watch(storedLinksProvider);
   final globalFingerprint = ref.watch(_globalTlsFingerprintProvider);
   if (links == null) return null;
+  final cache = ref.watch(storedLinkCacheProvider)..retain(links);
+  await cache.ready;
+  if (!ref.mounted) return null;
   return LinkCheckBatches(
-    linkCheckBatchesFor(
+    await linkCheckBatchesFor(
       links,
       globalFingerprint: globalFingerprint,
-      parse: ref.watch(storedLinkCacheProvider).parse,
+      parse: cache.parse,
     ),
   );
 }
@@ -669,13 +675,15 @@ LinkCheckBatches? storedLinkChecks(Ref ref) {
 @Riverpod(keepAlive: true)
 Future<LinkVerdicts> linkVerdicts(Ref ref) async {
   final vpn = ref.watch(vpnServiceProvider);
-  final batches = ref.watch(storedLinkChecksProvider);
+  final checks = ref.watch(storedLinkChecksProvider.future);
   // A connect that stores verdicts after this read failed replaces the error.
   var failed = false;
   final laterCheck = vpn.onLinkVerdicts.listen((_) {
     if (failed) ref.invalidateSelf();
   });
   ref.onDispose(laterCheck.cancel);
+  final batches = await checks;
+  if (!ref.mounted) return vpn.linkVerdicts;
   if (batches == null) {
     final stored = ref.watch(configGroupsProvider);
     // Groups are still being read. Completing with the service's cache would

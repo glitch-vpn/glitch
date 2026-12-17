@@ -4,8 +4,10 @@
 
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
+import '../repositories/stored_configs.dart';
 import '../sources/vmess_link.dart';
 import 'route_targets.dart';
 
@@ -191,10 +193,9 @@ typedef _PoolName = ({String name, bool fromRemark});
 /// spelling (`ProxyNames`): a blank link is skipped but counts toward the
 /// `proxy-N` index, and a name already taken, or reserved, gets ` (2)`, ` (3)`.
 /// [fromRemark] is false for a `proxy-N` the core made up.
-List<_PoolName> _corePoolNames(Iterable<ProxyLink> links) {
+Iterable<_PoolName> _corePoolNames(Iterable<ProxyLink> links) sync* {
   final taken = {..._reservedProxyNames};
   final nextCounter = <String, int>{};
-  final names = <_PoolName>[];
   var index = 0;
   for (final link in links) {
     final position = index++;
@@ -210,9 +211,8 @@ List<_PoolName> _corePoolNames(Iterable<ProxyLink> links) {
       nextCounter[base] = counter;
     }
     taken.add(candidate);
-    names.add((name: candidate, fromRemark: remark.isNotEmpty));
+    yield (name: candidate, fromRemark: remark.isNotEmpty);
   }
-  return names;
 }
 
 /// What mihomo calls the proxies of a connect whose pool is [links], for the
@@ -232,16 +232,40 @@ Set<String> mihomoProxyNames(Iterable<ProxyLink> links) {
   final stored = links.toList();
   final names = <String>{};
   for (final link in stored) {
-    final raw = _fragmentOf(link.rawLink);
-    names.addAll({
-      _sanitizedName(_decodedRemark(raw) ?? raw),
-      _sanitizedName(raw),
-      raw,
-      link.name,
-      _sanitizedName(link.name),
-    });
+    _addProxySpellings(names, link);
   }
   names.addAll(mihomoPoolNames(stored));
+  return _proxyNamesWithoutReserved(names);
+}
+
+Future<Set<String>> mihomoProxyNamesInPortions(List<ProxyLink> links) async {
+  final names = <String>{};
+  for (final portion in links.slices(storedConfigPortion)) {
+    for (final link in portion) {
+      _addProxySpellings(names, link);
+    }
+    await nextStoredConfigPortion();
+  }
+  for (final portion in _corePoolNames(links).slices(storedConfigPortion)) {
+    for (final (:name, :fromRemark) in portion) {
+      if (fromRemark) names.add(name);
+    }
+    await nextStoredConfigPortion();
+  }
+  return _proxyNamesWithoutReserved(names);
+}
+
+void _addProxySpellings(Set<String> names, ProxyLink link) {
+  final raw = _fragmentOf(link.rawLink);
+  names
+    ..add(_sanitizedName(_decodedRemark(raw) ?? raw))
+    ..add(_sanitizedName(raw))
+    ..add(raw)
+    ..add(link.name)
+    ..add(_sanitizedName(link.name));
+}
+
+Set<String> _proxyNamesWithoutReserved(Set<String> names) {
   // The core renames a link whose remark is reserved, so the reserved name
   // itself is never a proxy's and `using DIRECT` stays readable.
   return names..removeAll({'', ..._reservedProxyNames});

@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:isolate';
+
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../sources/link_parser.dart';
 import 'config_repository.dart';
@@ -17,13 +20,15 @@ final class StoredLinks {
           (
             providerId: source.provider.id,
             fingerprint: source.provider.fingerprint,
-            links: List<String>.unmodifiable(
-              source.servers.map((server) => server.rawLink),
-            ),
+            links:
+                _linksOf[source.servers] ??= List.unmodifiable(
+                  source.servers.map((server) => server.rawLink),
+                ),
           ),
       ]);
 
   final List<StoredLinkGroup> groups;
+  static final _linksOf = Expando<List<String>>();
 
   @override
   bool operator ==(Object other) {
@@ -48,19 +53,79 @@ final class StoredLinks {
 
 final class StoredLinkCache {
   var _links = <String, LinkParseResult?>{};
+  var _ready = Future<void>.value();
+  StoredLinks? _stored;
+
+  /// Links a worker is parsing now; a later store holding them waits for that
+  /// answer rather than asking again.
+  final _parsing = <String>{};
 
   void retain(StoredLinks? stored) {
-    _links = {
+    if (identical(_stored, stored)) return;
+    _stored = stored;
+    final next = {
       for (final group in stored?.groups ?? const <StoredLinkGroup>[])
         for (final link in group.links) link: _links[link],
     };
+    _links = next;
+    final missing = [
+      for (final entry in next.entries)
+        if (entry.value == null && !_parsing.contains(entry.key)) entry.key,
+    ];
+    if (missing.length > storedConfigPortion) {
+      onParses?.call(missing.length);
+      _ready = Future.wait([_ready, _fillOnWorker(missing)]);
+    }
+  }
+
+  Future<void> get ready => _ready;
+
+  @visibleForTesting
+  void Function(int linkCount)? onParses;
+
+  /// What it parses lands in whatever store is held when it arrives, so a store
+  /// that changed meanwhile keeps the links it still has.
+  Future<void> _fillOnWorker(List<String> missing) async {
+    _parsing.addAll(missing);
+    try {
+      final parsed = await _parseStoredLinks(missing);
+      for (final portion in parsed.entries.slices(storedConfigPortion)) {
+        _fill(portion);
+        await nextStoredConfigPortion();
+      }
+    } on Object {
+      for (final portion in missing.slices(storedConfigPortion)) {
+        _fill([for (final link in portion) MapEntry(link, parseLink(link))]);
+        await nextStoredConfigPortion();
+      }
+    } finally {
+      _parsing.removeAll(missing);
+    }
+  }
+
+  void _fill(Iterable<MapEntry<String, LinkParseResult>> parsed) {
+    for (final entry in parsed) {
+      if (_links.containsKey(entry.key)) _links[entry.key] ??= entry.value;
+    }
+  }
+
+  LinkParseResult _parse(String rawLink) {
+    onParses?.call(1);
+    return parseLink(rawLink);
   }
 
   LinkParseResult parse(String rawLink) =>
       _links.containsKey(rawLink)
-          ? _links[rawLink] ??= parseLink(rawLink)
-          : parseLink(rawLink);
+          ? _links[rawLink] ??= _parse(rawLink)
+          : _parse(rawLink);
 }
+
+const storedConfigPortion = 512;
+
+Future<void> nextStoredConfigPortion() => Future<void>.delayed(Duration.zero);
+
+Future<Map<String, LinkParseResult>> _parseStoredLinks(List<String> links) =>
+    Isolate.run(() => {for (final link in links) link: parseLink(link)});
 
 /// The rows a pool or route calculation needs, compared by the fields it reads.
 ///
@@ -88,11 +153,16 @@ final class StoredPoolSources {
   bool get _capRanksByPing {
     var pooled = 0;
     for (final group in groups) {
+      if (!favourites) {
+        pooled += group.servers.length;
+        if (pooled > poolCap) return true;
+        continue;
+      }
       for (final server in group.servers) {
-        if (!favourites || server.favourite) pooled++;
+        if (server.favourite && ++pooled > poolCap) return true;
       }
     }
-    return pooled > poolCap;
+    return false;
   }
 
   @override
@@ -113,6 +183,7 @@ final class StoredPoolSources {
           group.servers.length != next.servers.length) {
         return false;
       }
+      if (identical(group.servers, next.servers)) continue;
       for (var row = 0; row < group.servers.length; row++) {
         final server = group.servers[row];
         final nextServer = next.servers[row];

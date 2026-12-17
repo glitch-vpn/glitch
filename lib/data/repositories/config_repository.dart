@@ -21,6 +21,7 @@ import 'repository_failure.dart';
 import 'server_group.dart' show FavouritesGroupKey, ProviderGroupKey;
 import 'server_selection.dart';
 import 'store_failure.dart';
+import 'stored_configs.dart' show nextStoredConfigPortion;
 import 'update_route_resetter.dart';
 
 part 'config_snapshot.dart';
@@ -562,7 +563,7 @@ class ConfigRepository {
             }
           }),
         );
-        if (updates.length > _configWritePage) await _nextConfigPortion();
+        if (updates.length > _configWritePage) await nextStoredConfigPortion();
       }
       await _deleteServers(deletions.keys);
       await _insertServers(providerId, inserts);
@@ -604,7 +605,7 @@ class ConfigRepository {
         added.addAll(await _readAppended(_db, appended.single));
       }
       previous = appended.single.through;
-      if (inserts.length > _configWritePage) await _nextConfigPortion();
+      if (inserts.length > _configWritePage) await nextStoredConfigPortion();
     }
   }
 
@@ -616,7 +617,7 @@ class ConfigRepository {
             (_db.delete(_db.servers)
               ..where((row) => row.id.isIn(portion))).go(),
       );
-      if (portion.length == _configWritePage) await _nextConfigPortion();
+      if (portion.length == _configWritePage) await nextStoredConfigPortion();
     }
   }
 
@@ -847,7 +848,7 @@ class ConfigRepository {
                   (_db.delete(_db.servers)
                     ..where((row) => row.id.isInQuery(children))).go(),
             );
-            if (removed == _configWritePage) await _nextConfigPortion();
+            if (removed == _configWritePage) await nextStoredConfigPortion();
           } while (removed == _configWritePage);
           await _db.writeConfigRows(
             change,
@@ -979,7 +980,7 @@ class ConfigRepository {
             }
           }),
         );
-        if (portion.length == _configWritePage) await _nextConfigPortion();
+        if (portion.length == _configWritePage) await nextStoredConfigPortion();
       }
       return write;
     });

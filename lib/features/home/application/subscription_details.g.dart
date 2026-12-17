@@ -50,6 +50,82 @@ final class RuleGroupsProvider
 
 String _$ruleGroupsHash() => r'76935b1a2f373add462979d66a94ae1902b84193';
 
+@ProviderFor(subscriptionPoolEngine)
+final subscriptionPoolEngineProvider = SubscriptionPoolEngineFamily._();
+
+final class SubscriptionPoolEngineProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<VpnEngine>,
+          VpnEngine,
+          FutureOr<VpnEngine>
+        >
+    with $FutureModifier<VpnEngine>, $FutureProvider<VpnEngine> {
+  SubscriptionPoolEngineProvider._({
+    required SubscriptionPoolEngineFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'subscriptionPoolEngineProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$subscriptionPoolEngineHash();
+
+  @override
+  String toString() {
+    return r'subscriptionPoolEngineProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<VpnEngine> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<VpnEngine> create(Ref ref) {
+    final argument = this.argument as int;
+    return subscriptionPoolEngine(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SubscriptionPoolEngineProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$subscriptionPoolEngineHash() =>
+    r'8682067b14cd7cc34098d2cc8a46fcda19e31823';
+
+final class SubscriptionPoolEngineFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<VpnEngine>, int> {
+  SubscriptionPoolEngineFamily._()
+    : super(
+        retry: null,
+        name: r'subscriptionPoolEngineProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SubscriptionPoolEngineProvider call(int providerId) =>
+      SubscriptionPoolEngineProvider._(argument: providerId, from: this);
+
+  @override
+  String toString() => r'subscriptionPoolEngineProvider';
+}
+
 /// Null while any of the stores is loading, and for a provider with no
 /// subscription.
 
@@ -122,7 +198,7 @@ final class SubscriptionDetailsProvider
 }
 
 String _$subscriptionDetailsHash() =>
-    r'f6dd756634249bc2dfaf3797e51d920e39a1a1e9';
+    r'c7dffaa1920a30179c1b22ebef61b24dcfae7943';
 
 /// Null while any of the stores is loading, and for a provider with no
 /// subscription.

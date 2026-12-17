@@ -7,8 +7,6 @@ part of 'config_repository.dart';
 const _configReadPage = 2000;
 const _configWritePage = 256;
 
-Future<void> _nextConfigPortion() => Future<void>.delayed(Duration.zero);
-
 Future<List<SavedServer>> _readAppended(
   AppDatabase database,
   AppendedServers range,
@@ -44,7 +42,7 @@ Future<List<SavedServer>> _readConfigServers(
     rows.addAll(page);
     if (page.length < _configReadPage) return rows;
     after = page.last.id;
-    await _nextConfigPortion();
+    await nextStoredConfigPortion();
   }
 }
 
@@ -241,13 +239,13 @@ class _ConfigSnapshot {
             await (_db.select(_db.servers)
               ..where((row) => row.id.isIn(ids))).get();
         servers.addEntries(rows.map((row) => MapEntry(row.id, row)));
-        if (serverIds.length > _configReadPage) await _nextConfigPortion();
+        if (serverIds.length > _configReadPage) await nextStoredConfigPortion();
       }
       for (final change in changes) {
         for (final range in change.appended) {
           final rows = await _readAppended(_db, range);
           servers.addEntries(rows.map((row) => MapEntry(row.id, row)));
-          if (changes.length > 1) await _nextConfigPortion();
+          if (changes.length > 1) await nextStoredConfigPortion();
         }
       }
     });
