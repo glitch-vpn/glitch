@@ -112,12 +112,18 @@ spanish.UpdateWelcome=El programa actualizará %1 a la versión %2.%n%nSi %1 est
 german.UpdateWelcome=Das Setup aktualisiert %1 auf Version %2.%n%nWenn %1 läuft, wird es geschlossen und wieder geöffnet.%n%nKlicken Sie auf Weiter, um fortzufahren.
 
 ; Asked by the uninstaller, after its own question, about the servers and settings of the person who runs it.
-english.KeepUserData=Keep your servers, subscriptions and settings?
-russian.KeepUserData=Оставить серверы, подписки и настройки?
-turkish.KeepUserData=Sunucularınız, abonelikleriniz ve ayarlarınız saklansın mı?
-chinesesimplified.KeepUserData=是否保留您的服务器、订阅和设置？
-spanish.KeepUserData=¿Conservar sus servidores, suscripciones y ajustes?
-german.KeepUserData=Server, Abos und Einstellungen behalten?
+english.Removing=%1 will be removed from this computer.
+english.DeleteUserData=Delete servers, subscriptions and settings too
+russian.Removing=%1 будет удалён с этого компьютера.
+russian.DeleteUserData=Удалить также серверы, подписки и настройки
+turkish.Removing=%1 bu bilgisayardan kaldırılacak.
+turkish.DeleteUserData=Sunucuları, abonelikleri ve ayarları da sil
+chinesesimplified.Removing=%1 将从此计算机中移除。
+chinesesimplified.DeleteUserData=同时删除服务器、订阅和设置
+spanish.Removing=%1 se eliminará de este equipo.
+spanish.DeleteUserData=Eliminar también servidores, suscripciones y ajustes
+german.Removing=%1 wird von diesem Computer entfernt.
+german.DeleteUserData=Auch Server, Abos und Einstellungen löschen
 
 ; ============================================================================
 ; [Tasks] — optional extras during installation
@@ -206,7 +212,7 @@ var
   AppWasRunning: Boolean;
   { Whether the installer really started the app after the update. }
   AppStarted: Boolean;
-  { The person said No to keeping the servers, subscriptions and settings. }
+  { The person ticked the servers, subscriptions and settings to go too. }
   DeleteUserData: Boolean;
 
 // ---------------------------------------------------------------------------
@@ -540,15 +546,68 @@ begin
     Log('The uninstaller does not run as the desktop''s user (' + IntToStr(RC) + ')');
 end;
 
-{ Yes keeps them: its button stands where the standard question before this one
-  had its Yes, so a second press by habit deletes nothing. }
-procedure AskToKeepUserData;
+procedure CloseOnEscape(Sender: TObject; var Key: Char);
+begin
+  if Key = #27 then
+    TForm(Sender).Close;
+end;
+
+{ A box that starts empty and one button, not a second Yes and No: the standard
+  question before this one is another width in every language, so its Yes would
+  lie under either answer, and a second press on the same place would choose. }
+procedure AskWhetherToDeleteUserData;
+var
+  Form: TSetupForm;
+  Removing: TNewStaticText;
+  DeleteToo: TNewCheckBox;
+  OKButton: TNewButton;
 begin
   DeleteUserData := False;
   if UninstallSilent or not RunsAsDesktopUser then
     Exit;
-  DeleteUserData := SuppressibleMsgBox(CustomMessage('KeepUserData'),
-    mbConfirmation, MB_YESNO, IDYES) = IDNO;
+
+  Form := CreateCustomForm(ScaleX(480), ScaleY(150), False, False);
+  try
+    { The function scales the size it is given once more, so it is set again. }
+    Form.Width := Form.Width - Form.ClientWidth + ScaleX(480);
+    Form.Height := Form.Height - Form.ClientHeight + ScaleY(150);
+    Form.Caption := UninstallProgressForm.Caption;
+    Form.KeyPreview := True;
+    Form.OnKeyPress := @CloseOnEscape;
+
+    Removing := TNewStaticText.Create(Form);
+    Removing.Parent := Form;
+    Removing.Left := ScaleX(16);
+    Removing.Top := ScaleY(16);
+    Removing.Caption := FmtMessage(CustomMessage('Removing'), ['{#MyAppName}']);
+
+    DeleteToo := TNewCheckBox.Create(Form);
+    DeleteToo.Parent := Form;
+    DeleteToo.Left := ScaleX(16);
+    DeleteToo.Top := ScaleY(46);
+    DeleteToo.Width := Form.ClientWidth - 2 * ScaleX(16);
+    DeleteToo.Height := ScaleY(20);
+    DeleteToo.Caption := CustomMessage('DeleteUserData');
+
+    OKButton := TNewButton.Create(Form);
+    OKButton.Parent := Form;
+    OKButton.Caption := SetupMessage(msgButtonOK);
+    OKButton.Width := Form.CalculateButtonWidth([OKButton.Caption]);
+    OKButton.Height := ScaleY(23);
+    OKButton.Left := Form.ClientWidth - OKButton.Width - ScaleX(16);
+    OKButton.Top := Form.ClientHeight - OKButton.Height - ScaleY(14);
+    OKButton.ModalResult := mrOk;
+    OKButton.Default := True;
+
+    Form.ActiveControl := OKButton;
+    Form.FlipAndCenterIfNeeded(True, UninstallProgressForm, False);
+
+    { Closed without the button, it keeps them. }
+    DeleteUserData := (Form.ShowModal() = mrOk) and DeleteToo.Checked;
+  finally
+    Form.Free();
+  end;
+  Log('Delete servers, subscriptions and settings: ' + IntToStr(Ord(DeleteUserData)));
 end;
 
 { Deletes Root\Company\Product, then Company when nothing else is in it. }
@@ -803,7 +862,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
   begin
-    AskToKeepUserData;
+    AskWhetherToDeleteUserData;
     RepairKillSwitchFilters;
     StopAppProcesses;
     RemoveLaunchAtSignIn;
