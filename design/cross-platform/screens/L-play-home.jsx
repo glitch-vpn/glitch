@@ -1,4 +1,4 @@
-// Area: servers | LM1–LM11, LM14, LM15, LM20–LM28, LS1–LS4, LS8–LS14, LB1 · Home with Play (flow L, approved 2026-12-01
+// Area: servers | LM1–LM11, LM14, LM15, LM20–LM30, LS1–LS4, LS8–LS14, LB1 · Home with Play (flow L, approved 2026-12-01
 // B-0605): the phone in each state of Play, the provider chosen in its head through a sheet, the search, the list scrolled
 // and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window with the
 // providers' tree, its search and its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
@@ -70,6 +70,18 @@ XP.screens.LM27 = () => <PlayHomePhone state="disconnected" mode="proxy" />;
 XP.screens.LM28 = () => <PlayHomePhone state="connected" connected="Amsterdam 1" mode="proxy" />;
 XP.screens.LS13 = () => <PlayHomeDesktop state="disconnected" mode="proxy" />;
 XP.screens.LS14 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" mode="proxy" />;
+
+// The server changed under a connection that stays up (K9 Switching, proposal #840): LM29 Amsterdam 3 tapped and asked, the old
+// server still Connected in the list; LM30 it did not answer, the choice back on the old one, the toast with Switch anyway.
+XP.screens.LM29 = () => <PlayHomePhone state="switching" selected="Amsterdam 3" connected="Amsterdam 1" />;
+XP.screens.LM30 = () => (
+  <div style={FILL}>
+    <PlayHomePhone state="connected" connected="Amsterdam 1" />
+    <div style={MOBILE_TOAST_BOX}>
+      <Toast {...switchFailed('Amsterdam 3')} progress={90} width={MOBILE_TOAST_WIDTH} />
+    </div>
+  </div>
+);
 
 // The tablet in portrait across its width: the countries as the tablet's column beside the servers (LB1).
 XP.screens.LB1 = () => <PlayHomePortrait state="connected" />;

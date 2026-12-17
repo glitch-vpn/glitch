@@ -31,6 +31,8 @@ const labels = {
   168: 'Proxy mode, Home, connected — the address for apps in the state’s place, to read; the login is in Settings › Connection › Proxy (TV43); D-pad: the mascot (OK — disconnect)',
   169: 'Proxy mode, Connect refused: the port in use — the error and its toast, which takes no focus and leaves by itself; D-pad: the mascot RETRY',
   171: 'Proxy mode, Back on Home — the dialog «Exit Glitch?» with «The proxy stays on.», focus on Cancel; Back = Cancel',
+  172: 'Another server asked under a connection that stays up — OK on Amsterdam 3: «Switching» in the lead with the loader in the visor, the time and the traffic going on; its row has the hollow dot, Amsterdam 1 keeps Connected; D-pad: stays on the row, ← the mascot (OK — cancel)',
+  173: 'The new server did not answer — the choice is back on Amsterdam 1; D-pad: the toast’s Switch anyway (Back — dismiss)',
 };
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
@@ -44,6 +46,7 @@ const status = {
   TV121: 'approved 2026-12-02 B-0630', TV122: 'approved 2026-12-02 B-0630', TV123: 'approved 2026-12-02 B-0630', TV124: 'approved 2026-12-02 B-0630',
   TV126: 'approved 2026-12-03 B-0610', TV127: 'approved 2026-12-03 B-0610',
   TV167: 'approved 2026-12-17 #34', TV168: 'approved 2026-12-17 #34', TV169: 'approved 2026-12-17 #34', TV171: 'approved 2026-12-17 #34',
+  TV172: 'proposal #840', TV173: 'proposal #840',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
@@ -55,4 +58,5 @@ XP.flows.T.rows.push(
   { name: 'Android TV · Home, connection lost', size: '960 × 540', note: 'K9 «Reconnecting», B-0630, a proposal: the mascot and Power Comet in the connecting look, moving and still.', w: '960px', h: '540px', r: '0px', frames: [121, 122, 123, 124].map(frame) },
   { name: 'Android TV · Home, Connect while connecting', size: '960 × 540', note: 'K9, K32, B-0610, approved 2026-12-03 (q82): OK on Connect stops the attempt; Back goes up a level, as always. The mascot in focus while connecting is TV3, with Reduce motion TV115, Power Comet with it TV88.', w: '960px', h: '540px', r: '0px', frames: [126, 127].map(frame) },
   { name: 'Android TV · Home, Proxy mode', size: '960 × 540', note: 'K9, K15, K32, #34, approved 2026-12-17: flow S steps 30 and 31.', w: '960px', h: '540px', r: '0px', frames: [167, 168, 169, 171].map(frame) },
+  { name: 'Android TV · Home, another server under a connection that stays up', size: '960 × 540', note: 'K9 «Switching», K33, #840, a proposal: flow S step 32.', w: '960px', h: '540px', r: '0px', frames: [172, 173].map(frame) },
 );

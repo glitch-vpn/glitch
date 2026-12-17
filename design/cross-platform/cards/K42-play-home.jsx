@@ -58,7 +58,7 @@ const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting' };
 
 function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding, mode = 'vpn' }) {
   const desktop = layout === 'desktop';
-  const connected = state === 'connected';
+  const connected = state === 'connected' || state === 'switching';
   const showsTraffic = connected && !desktop && traffic && mode === 'vpn';
   const lines = (
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>

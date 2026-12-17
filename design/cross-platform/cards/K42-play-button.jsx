@@ -20,7 +20,7 @@ const PLAY_BREAK = 56;
 // The play triangle's centre of mass sits a third of its width from its flat side, 3 px left of the box's centre at 24:
 // it is set 2 px right, so it reads centred in the circle. The stop square is 16, a step under the triangle's 24, so the
 // two hold about the same ink (16 × 16 against half of 20 × 24) and the glyph does not swell when it turns into Stop.
-const PLAY_GLYPH = { play_arrow: { size: 24, shift: 2 }, stop: { size: 16, shift: 0 } };
+const PLAY_GLYPH = { play_arrow: { size: 24, shift: 2 }, stop: { size: 16, shift: 0 }, close: { size: 16, shift: 0 } };
 
 // The morph between play and stop (B-0619): both glyphs as four points, the triangle's tip doubled, so each
 // point travels in a straight line from one shape to the other; the corners stay round, `r` going from the triangle's 2
@@ -68,6 +68,7 @@ const PLAY_STATE = {
   disconnected: { glyph: 'play_arrow', tone: 'idle', label: 'Connect', status: 'Not connected' },
   connecting: { glyph: 'stop', tone: 'moving', label: 'Cancel connection', status: 'Connecting' },
   connected: { glyph: 'stop', tone: 'connected', label: 'Disconnect', status: 'Connected' },
+  switching: { glyph: 'close', tone: 'connected', label: 'Cancel switching', status: 'Switching' },
   disconnecting: { glyph: 'play_arrow', tone: 'moving', label: 'Disconnecting', status: 'Disconnecting', blocked: true },
   error: { glyph: 'play_arrow', tone: 'error', label: 'Retry', status: 'Error' },
   reconnecting: { glyph: 'stop', tone: 'moving', label: 'Disconnect', status: 'Reconnecting' },
@@ -176,6 +177,7 @@ const PLAY_COLUMNS = [
   { id: 'none', head: 'no servers', disabled: true },
   { id: 'connecting', head: 'connecting' },
   { id: 'connected', head: 'connected' },
+  { id: 'switching', head: 'switching · #840' },
   { id: 'disconnecting', head: 'disconnecting' },
   { id: 'error', head: 'error' },
   { id: 'reconnecting', head: 'reconnecting' },

@@ -22,11 +22,14 @@ function maskOf(file, size = 'contain') {
 
 // The colours per state: dog fill, visor frame, lens. Neither the dog nor the frame has a stroke outside its
 // silhouette (F4). Connected draws its dog from the page's --mascot-connected-* variables, which the theme sets.
+// Switching (K9, proposal #840) is connected with the loader in the visor: the old server carries the traffic while the
+// new one is asked, and a press cancels the switch.
 const CONNECT_LOOK = {
   disconnected: { dog: 'var(--accent-bg-blue)', frame: 'var(--brand-blue)', lens: 'var(--accent-bg-blue)', label: 'CONNECT' },
   connecting: { dog: 'var(--accent-bg-yellow)', frame: 'var(--brand-gold)', lens: 'var(--accent-bg-yellow)', label: null },
   reconnecting: { dog: 'var(--accent-bg-yellow)', frame: 'var(--brand-gold)', lens: 'var(--accent-bg-yellow)', label: null },
   connected: { dog: null, frame: 'var(--brand-green)', lens: 'var(--accent-bg-green)', label: 'DISCONNECT' },
+  switching: { dog: null, frame: 'var(--brand-green)', lens: 'var(--accent-bg-green)', label: null },
   error: { dog: 'var(--accent-bg-pink)', frame: 'var(--danger)', lens: 'var(--accent-bg-pink)', label: 'RETRY' },
 };
 
@@ -147,7 +150,7 @@ function Visor({ look, focus = null, hoverLook = false, still = false }) {
   );
 }
 
-// UI-kit F4 — connect-btn, the extension's mascot. state: disconnected | connecting | connected | error.
+// UI-kit F4 — connect-btn, the extension's mascot. state: disconnected | connecting | connected | switching | error.
 // `width` is the dog's width D (217 on simple and mobile, 151.9 on advanced); the visor and its
 // label scale from it, the padding takes the spacing step: 24 at 217, 16 below. `dimmed` is the
 // no-servers home: 60 %. `focus` draws the keyboard and D-pad focus, the ring in the visor's shape;

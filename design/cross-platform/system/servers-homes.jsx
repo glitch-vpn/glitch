@@ -46,7 +46,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
       </div>
-      <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'reconnecting'} held={state === 'reconnecting'} allowance={allowance} />
+      <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'switching' || state === 'reconnecting'} held={state === 'reconnecting'} allowance={allowance} />
       {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
   );
@@ -56,8 +56,9 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
-// favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false }) {
+// favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone. switchingTo: the server the
+// `switching` state goes to, which the details name.
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -74,12 +75,12 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
               <HomeConnect state={state} width={151.9} />
-              <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} />
+              <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} switchingTo={switchingTo} />
             </div>
             <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
               <StatusBar variant="advanced-mode" />
             </div>
-            <ModeLine mode={mode} running={state === 'connected'} state={modeMenu ? 'open' : 'default'} />
+            <ModeLine mode={mode} running={state === 'connected' || state === 'switching'} state={modeMenu ? 'open' : 'default'} />
           </div>
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}

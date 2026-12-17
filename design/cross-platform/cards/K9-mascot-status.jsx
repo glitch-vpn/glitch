@@ -3,7 +3,7 @@
 // taking the pointer, a press and the focus while it connects, and what a screen reader hears (B-0610). Its rules:
 // K9-mascot-status.rules.md.
 
-const STATUS_WORD = { collecting: 'Collecting information', disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', reconnecting: 'Reconnecting', error: 'Error' };
+const STATUS_WORD = { collecting: 'Collecting information', disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', reconnecting: 'Reconnecting', switching: 'Switching', error: 'Error' };
 
 // The three dots after «Collecting information»: a slot of three dots' width, so the centred line never
 // moves, the dots coming in one by one — none, one, two, three — over 1.2s, 0.3s a step, and again
@@ -36,6 +36,8 @@ function StatusDots() {
 // `reconnecting` is the link lost under a running session while the core calls it down and brings it back: the word of
 // Home with Play (K42), the server still named, the phone's timer running on in muted-fg and no traffic line, since
 // nothing passes until the link is back.
+// `switching` (proposal #840) is a session whose server is being changed while it stays up: the word, with everything
+// connected shows left as it is — the timer in green and the traffic, which both go on — and the new server named.
 // `killSwitch`: the kill switch holds traffic (K15, B-0186). Not connected or after an error its line takes the
 // first empty line under the status — not connected the name line, after an error the phone's traffic line, and on the
 // desktop a 16 line of its own 8 under the server.
@@ -65,7 +67,7 @@ function StatusWords({ state, mode = 'vpn', word = STATUS_WORD[state], link = tr
 }
 
 function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', linkState, killSwitch = false }) {
-  const connected = state === 'connected';
+  const connected = state === 'connected' || state === 'switching';
   const mobile = layout === 'mobile';
   const reconnecting = state === 'reconnecting';
   const named = state === 'connecting' || connected || reconnecting || state === 'error';
@@ -104,7 +106,7 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
   );
 }
 
-const K9_STATES = ['collecting', 'disconnected', 'connecting', 'connected', 'reconnecting', 'error'];
+const K9_STATES = ['collecting', 'disconnected', 'connecting', 'connected', 'switching', 'reconnecting', 'error'];
 
 // ── K9: Connect while it connects (B-0610) ──
 

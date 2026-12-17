@@ -34,6 +34,9 @@ Status: approved 2026-11-30 B-0595
 
 ## Details column
 
+- The server changing under a connection that stays up (K9, #840, a proposal; SP30): the dot stays green and the line, which
+  names the connected server, reads «Switching to Drexel»; a long name takes an ellipsis. The values stay the running session's, in fg.
+  In the table the pick takes the selection at once and the Automatic chip lets go; both go back when the new server does not answer (SP31).
 - To the right of the table, the rest of the window (444 at a rail of 56): connect-btn F4 (UI-kit) at 151.9 on top, then the details (padding 16,
   gap 24), and the SUBSCRIPTIONS footer at the bottom.
 - In the add steps the same F12 drawer as in simple slides over the body: 536, from the rail to the right edge, the full height of the

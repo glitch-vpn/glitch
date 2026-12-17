@@ -36,8 +36,10 @@ const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed:
 // menu, and `menu` stands the F18 panel at the row (TvOptionsMenu), 8 from the row's right edge, as F18 does on the
 // phone. `run` is the long name's marquee under the D-pad (K32): 'mid' a frame of the run, 'end' its pause at the
 // end; `mark` draws the run's marker under it. `pingAbove` (approved 2026-12-07, B-0675): the ping on the name's line, 12 after the
-// name, and the buttons at the row's end, so the protocol line runs to the buttons (K11's TwoLinesPingAbove).
-function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density, pingAbove = false }) {
+// name, and the buttons at the row's end, so the protocol line runs to the buttons (K11's TwoLinesPingAbove). `switching`
+// (K9, proposal #840): the server the session goes to, in Connected's place with its dot still hollow; the old one's row
+// keeps Connected, its dot filled, until the new one has answered.
+function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, switching = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density, pingAbove = false }) {
   const d = useDensity(density);
   const live = focus != null || d.touch;
   const held = React.useContext(TvListHeld) || live;
@@ -51,11 +53,17 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
         : { background: selected ? SELECTED_ROW : 'transparent' };
   const sub = (
     <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-      {connected ? null : provider ? <ProviderProtocolLine provider={provider} protocol={protocol} /> : <ProtocolLine {...protocol} />}
+      {connected || switching ? null : provider ? <ProviderProtocolLine provider={provider} protocol={protocol} /> : <ProtocolLine {...protocol} />}
       {connected && (
         <span style={{ display: 'flex', alignItems: 'center', gap: 4, ...T.bodyS, color: 'var(--accent-green-fg)', whiteSpace: 'nowrap' }}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent-green)' }} />
           Connected
+        </span>
+      )}
+      {switching && (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 4, ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>
+          <span style={{ width: 8, height: 8, borderRadius: '50%', boxShadow: 'inset 0 0 0 1px var(--accent-green-fg)' }} />
+          Switching
         </span>
       )}
     </span>
@@ -205,7 +213,7 @@ function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, i
 // is on (part: row | star | ping), `selected` the choice in force (a name), `connected` the live node.
 // `end` draws the list scrolled to its end: the last country's head holds at the top, its rows stand on the area's foot
 // and the ones before them have gone up under the head (TvListArea's `end` takes the fade away).
-function TvServerList({ countries = TV_COUNTRIES, from = null, focus = null, selected = null, connected = null, pending = [], pinging = null, end = false }) {
+function TvServerList({ countries = TV_COUNTRIES, from = null, focus = null, selected = null, connected = null, switching = null, pending = [], pinging = null, end = false }) {
   const start = from ? countries.findIndex((c) => c.name === from) : 0;
   const row = (c, r) => (
     <TvServerRow
@@ -215,6 +223,7 @@ function TvServerList({ countries = TV_COUNTRIES, from = null, focus = null, sel
       focus={focus?.row === r.name ? focus.part || 'row' : null}
       selected={selected === r.name}
       connected={connected === r.name}
+      switching={switching === r.name}
       pending={pending.includes(r.name)}
       pinging={pinging === r.name}
     />
