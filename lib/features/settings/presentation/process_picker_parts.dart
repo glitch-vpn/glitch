@@ -38,34 +38,40 @@ class ProcessSearchLine extends StatelessWidget {
     final metrics = context.tokens.metrics;
     final labels = context.t.settings.routing.appPicker;
 
-    return Row(
-      spacing: metrics.spacingSm,
-      children: [
-        Expanded(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: searchMinimumWidth * metrics.scale,
-            ),
-            child: GlitchSearchField(
-              controller: controller,
-              placeholder: context.t.common.search,
-              onChanged: onQuery,
-            ),
-          ),
-        ),
-        GlitchSegmented<ProcessSource>(
-          height: metrics.control / metrics.scale,
-          selected: source,
-          onSelected: onSource,
-          options: [
-            GlitchSegment(
-              value: ProcessSource.installed,
-              label: labels.installed,
-            ),
-            GlitchSegment(value: ProcessSource.running, label: labels.running),
-          ],
-        ),
+    final search = GlitchSearchField(
+      controller: controller,
+      placeholder: context.t.common.search,
+      onChanged: onQuery,
+    );
+    final sources = GlitchSegmented<ProcessSource>(
+      height: metrics.control / metrics.scale,
+      selected: source,
+      onSelected: onSource,
+      options: [
+        GlitchSegment(value: ProcessSource.installed, label: labels.installed),
+        GlitchSegment(value: ProcessSource.running, label: labels.running),
       ],
+    );
+    final searchMinimum = searchMinimumWidth * metrics.scale;
+    final sourcesWidth = sources.rowWidth(context);
+
+    // The sources stand beside the search while it keeps its least width, and
+    // under it, across the width, when they do not.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (searchMinimum + metrics.spacingSm + sourcesWidth <=
+            constraints.maxWidth) {
+          return Row(
+            spacing: metrics.spacingSm,
+            children: [Expanded(child: search), sources],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: metrics.spacingXs,
+          children: [search, sources],
+        );
+      },
     );
   }
 }
