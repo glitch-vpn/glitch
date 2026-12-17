@@ -147,7 +147,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `launch_background` insets the logo 24 dp on every side and the window's padding follows, so the app
   draws 24 dp inside the screen on every edge. Launcher artwork
   comes from `design/assets/images/mimic/`: five legacy densities and adaptive foregrounds on matching
-  solid backgrounds, with the source's 32 canvas centred in 72 of the 108 dp adaptive canvas.
+  solid backgrounds, with the source's 32 canvas centred in 72 of the 108 dp adaptive canvas. Glitch's own
+  foreground is a VectorDrawable (the pink and blue copies of the mask whole, the cream mask laid over them, so
+  the edges are the shapes' own and no seam shows) and its five `mipmap-*/ic_launcher.png` and the picture
+  Settings shows among the disguises are drawn from the same outline: `python -I tool/android/launcher_icon.py` writes
+  them all. The weather and camera foregrounds are PNGs.
 - **Notices are posted by `Notices.kt`, over `MainActivity`'s channel `io.github.glitchvpn/notices`.** Dart decides
   what is posted and in which words (`PlatformNoticePusher`, `lib/data/notices/`, with the texts a
   `NoticePushTexts` supplies); Kotlin draws it. `createChannels` makes the three channels of the app's own
@@ -300,7 +304,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - The app's icon on Windows, `windows/runner/resources/app_icon.ico`, is the Android launcher's (#779): the
   executable, its window and shortcuts, Settings › Apps and the installer all take it from that one file. Run
   `python -I tool/windows/render_app_icon.py` to regenerate it from `assets/icons_src/glitch_icon.svg`, each size
-  drawn for itself. The two icon scripts share `tool/windows/mask_icon.py`.
+  drawn for itself. The icon scripts of both systems share `tool/icons/` (the mask's outline from the vector, and the plate it stands on).
 - Closing hides the window with Minimize to tray on close enabled (the default), without stopping
   the VPN, proxy or hotspot. The first such close asks Windows for a notification and records the
   success per Windows user. The runner routes `WM_CLOSE` to the tray before Flutter can treat it as

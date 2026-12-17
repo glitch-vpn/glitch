@@ -65,7 +65,7 @@ def shadows(source):
     """The filter's outer drop shadows as (dx, colour), in painting order."""
     found = []
     for dx, red, green, blue in re.findall(
-            r'<feOffset dx="(-?[\d.]+)"/>\s*<feComposite[^>]*/>\s*'
+            r'<feOffset in="SourceAlpha" dx="(-?[\d.]+)"/>\s*'
             r'<feColorMatrix type="matrix" values="0 0 0 0 ([\d.]+) 0 0 0 0 ([\d.]+) 0 0 0 0 ([\d.]+) 0 0 0 1 0"/>',
             source):
         colour = '#' + ''.join(f'{round(float(c) * 255):02X}' for c in (red, green, blue))
