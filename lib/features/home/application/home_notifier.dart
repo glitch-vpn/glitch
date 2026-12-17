@@ -49,7 +49,8 @@ part 'home_notifier.g.dart';
 @riverpod
 bool coreCollecting(Ref ref) =>
     ref.watch(vpnInitializationProvider).isLoading &&
-    ref.watch(reportedStatusProvider) == null;
+    ref.watch(reportedStatusProvider) == null &&
+    ref.watch(connectionPhaseProvider) != ConnectionPhase.connecting;
 
 /// The core has not spoken, or the saved servers are not read yet.
 @riverpod
@@ -260,6 +261,14 @@ class HomeController extends _$HomeController {
   /// must wait for so it never replaces a choice still on its way in.
   bool _restored = false;
 
+  /// The read of the stored selection under way, which a start waits for.
+  Future<void>? _selectionRestore;
+
+  /// The start being prepared, which a second Connect joins and answers with.
+  Future<Result<void, ConnectFailure>>? _startUnderway;
+
+  bool get restoringSelection => _selectionRestore != null;
+
   /// How long a run holds the results that arrive before showing them, so the
   /// screens update a few times a second rather than once per result.
   @visibleForTesting
@@ -292,8 +301,17 @@ class HomeController extends _$HomeController {
     ref.onDispose(moves.cancel);
     ref.onDispose(_endOpenPings);
     _restored = false;
-    unawaited(_restoreSelection());
+    _startUnderway = null;
+    _readSelection();
     return const HomeState();
+  }
+
+  Future<void> _readSelection() {
+    late final Future<void> reading;
+    reading = _restoreSelection().whenComplete(() {
+      if (identical(_selectionRestore, reading)) _selectionRestore = null;
+    });
+    return _selectionRestore = reading;
   }
 
   /// Subscriptions and timers end with the controller. What arrived is stored
@@ -352,7 +370,8 @@ class HomeController extends _$HomeController {
   ) async {
     final current = state.selection;
     final moves =
-        (current == null || !current.sameSessionAs(selection)) && _isLive();
+        (current == null || !current.sameSessionAs(selection)) &&
+        (_isLive() || _moves.starting);
     // The move exists from the pick on, before any await, so a disconnect the
     // user asks for while the pick is still being stored cancels it.
     final move = ref.read(sessionMoveProvider.notifier);
@@ -378,8 +397,7 @@ class HomeController extends _$HomeController {
       ref.read(configRepositoryProvider).markSelectionUsed(selection);
 
   /// Read off the service rather than off [connectionPhaseProvider]: that one
-  /// is fed by the status stream alone and answers `disconnected` until the
-  /// first event of the process arrives.
+  /// can still be waiting on the replay of a running tunnel.
   ///
   /// A move in flight counts as live even though the service reports
   /// `disconnected` in the middle of one: a pick landing in that window would
@@ -1017,12 +1035,11 @@ class HomeController extends _$HomeController {
 
   SessionMove get _moves => ref.read(sessionMoveProvider.notifier);
 
-  Future<Result<void, ConnectFailure>> connect() async {
+  /// A press while a start is being prepared joins it. Ending one is a
+  /// [disconnect], which the press made on Connecting asks for.
+  Future<Result<void, ConnectFailure>> connect() {
     final attempted = _resume.end();
-    final cancelsAtStart = _moves.cancels;
-    // The attempt this press took over from can have connected already.
-    if (await attempted && _isLive()) return const Ok(null);
-    return _connectSelection(cancelsAtStart);
+    return _connectSelection(previousAttempt: attempted);
   }
 
   /// For a start with no press behind it, the system's or the one after the
@@ -1030,25 +1047,54 @@ class HomeController extends _$HomeController {
   /// nothing may have restored it into state yet.
   Future<Result<void, ConnectFailure>> connectStoredSelection({
     bool allowElevation = true,
-  }) async {
-    final cancelsAtStart = _moves.cancels;
-    await _restoreSelection();
-    return _connectSelection(cancelsAtStart, allowElevation: allowElevation);
-  }
+  }) => _connectSelection(allowElevation: allowElevation);
 
-  Future<Result<void, ConnectFailure>> _connectSelection(
-    int cancelsAtStart, {
+  Future<Result<void, ConnectFailure>> _connectSelection({
+    Future<bool>? previousAttempt,
     bool allowElevation = true,
-  }) async {
-    await _settleDefault();
-    final selection = state.selection;
-    if (selection == null) return const Err(NothingSelected());
-
-    return _startTunnel(
-      selection,
-      cancelsAtStart: cancelsAtStart,
+  }) {
+    final underway = _startUnderway;
+    if (underway != null && _moves.starting) return underway;
+    return _startUnderway = _prepareAndStart(
+      previousAttempt: previousAttempt,
       allowElevation: allowElevation,
     );
+  }
+
+  Future<Result<void, ConnectFailure>> _prepareAndStart({
+    required Future<bool>? previousAttempt,
+    required bool allowElevation,
+  }) async {
+    final moves = _moves;
+    final cancelsAtStart = moves.beginStart();
+    try {
+      if (previousAttempt != null && await previousAttempt && _isLive()) {
+        // The attempt this press took over from was cancelled before it could
+        // settle its record.
+        if (!moves.cancelledSince(cancelsAtStart)) {
+          ref.read(activeConnectionProvider).settled();
+        }
+        return const Ok(null);
+      }
+      if (state.selection == null) {
+        await (_selectionRestore ?? _readSelection());
+      }
+      await _settleDefault();
+      if (moves.cancelledSince(cancelsAtStart)) return const Ok(null);
+      final selection = state.selection;
+      if (selection == null) return const Err(NothingSelected());
+
+      return await _startTunnel(
+        selection,
+        cancelsAtStart: cancelsAtStart,
+        allowElevation: allowElevation,
+      );
+    } finally {
+      if (ref.mounted && !moves.cancelledSince(cancelsAtStart)) {
+        moves.endStart(cancelsAtStart);
+        _startUnderway = null;
+      }
+    }
   }
 
   /// The tunnel is recorded before the core is asked rather than after: the
@@ -1069,10 +1115,8 @@ class HomeController extends _$HomeController {
         cancelsAtStart: cancelsAtStart,
         allowElevation: allowElevation,
       );
+      if (_moves.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
-        // The disconnect cleared the record, which can be a later session's now.
-        case Err() when _moves.cancelledSince(cancelsAtStart):
-          break;
         case Err():
           active.ended();
         case Ok():
@@ -1229,14 +1273,8 @@ class HomeController extends _$HomeController {
     return geo;
   }
 
-  Future<void> disconnect() async {
-    unawaited(_resume.end());
-    _moves.cancel();
-    final active = ref.read(activeConnectionProvider);
-    await ref.read(vpnServiceProvider).disconnect();
-    active.stoppedByUser();
-    await active.recorded;
-  }
+  Future<void> disconnect() =>
+      _endSessionAs((active) => active.stoppedByUser());
 
   /// Another VPN app took the tunnel. The session ends, and this process
   /// does not remember a disconnect the user asked for.
@@ -1248,12 +1286,20 @@ class HomeController extends _$HomeController {
     if (_resume.ongoing) unawaited(_endSession());
   }
 
-  Future<void> _endSession() async {
+  Future<void> _endSession() => _endSessionAs((active) => active.ended());
+
+  /// The core stops in its own time, after a start that was in it, so the
+  /// record is written only if no start has begun since the stop was asked: a
+  /// later start's record is its own.
+  Future<void> _endSessionAs(
+    void Function(ActiveConnection active) record,
+  ) async {
     unawaited(_resume.end());
-    _moves.cancel();
+    final moves = _moves;
+    final stopAsked = moves.cancel();
     final active = ref.read(activeConnectionProvider);
     await ref.read(vpnServiceProvider).disconnect();
-    active.ended();
+    if (!moves.cancelledSince(stopAsked)) record(active);
     await active.recorded;
   }
 

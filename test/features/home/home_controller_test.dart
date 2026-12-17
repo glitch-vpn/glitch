@@ -179,6 +179,20 @@ class _UnwritableSettings extends SettingsRepository {
   ) async => const Err(StoreUnavailable(StoreUnwritable()));
 }
 
+/// A store whose first read of the selection fails, as one that is still
+/// opening does.
+class _FailsFirstSelectionRead extends SettingsRepository {
+  _FailsFirstSelectionRead(super.db);
+
+  var _reads = 0;
+
+  @override
+  Future<ServerSelection?> readSelection() async {
+    if (_reads++ == 0) throw const StoreUnreadable();
+    return super.readSelection();
+  }
+}
+
 /// Holds a move open past the point the core has reported `disconnected` and
 /// has not yet brought the replacement up, which is the window a second pick
 /// lands in and the one the service reports as having no tunnel.
@@ -2182,6 +2196,75 @@ void main() {
   });
 
   group('while a pressed Connect still prepares', () {
+    for (final automatic in [false, true]) {
+      test(
+        '${automatic ? 'an automatic' : 'a manual'} start shows Connecting before '
+        'the core reports, and a press cancels it',
+        () async {
+          await controller().addConfigs('vless://uuid@a.example.com:443#A');
+          final server = (await db.select(db.servers).get()).single;
+          await controller().selectServer(server.id);
+          container.listen(connectionPhaseProvider, (_, _) {});
+          await pumpEventQueue();
+          final gate = vpn.connectGate = Completer<void>();
+
+          final connecting =
+              automatic
+                  ? controller().connectStoredSelection()
+                  : controller().connect();
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.connecting,
+          );
+          await pumpEventQueue();
+          expect(vpn.elevationAllowed, [true]);
+          expect(vpn.status.status, VpnStatus.disconnected);
+
+          final cancelled = controller().disconnect();
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.disconnected,
+          );
+          await cancelled;
+          gate.complete();
+          await connecting;
+          expect(vpn.connected, isNull);
+          expect(vpn.elevationAllowed, [true]);
+        },
+      );
+    }
+
+    test('a refusal before the core reports ends the pending start', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      final server = (await db.select(db.servers).get()).single;
+      await controller().selectServer(server.id);
+      container.listen(connectionPhaseProvider, (_, _) {});
+      await pumpEventQueue();
+      final gate = vpn.connectGate = Completer<void>();
+      vpn.failure = const ServiceNotRunning();
+
+      final connecting = controller().connect();
+      await pumpEventQueue();
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.connecting,
+      );
+      gate.complete();
+      expect(
+        await connecting,
+        isA<Err<void, ConnectFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<ServiceNotRunning>(),
+        ),
+      );
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.disconnected,
+      );
+      expect(container.read(activeConnectionProvider).handedOver, isNull);
+    });
+
     for (final (stopped, stop) in [
       ('Disconnect', (HomeController home) => home.disconnect()),
       ('a takeover', (HomeController home) => home.takenByAnotherVpn()),
@@ -2242,6 +2325,151 @@ void main() {
         expect(active.disconnectedByHand, stopped == 'Disconnect');
       });
     }
+  });
+
+  group('a start that other presses and picks meet', () {
+    late List<SavedServer> servers;
+
+    setUp(() async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      servers = await db.select(db.servers).get();
+      await controller().selectServer(servers.first.id);
+      container.listen(connectionPhaseProvider, (_, _) {});
+      await pumpEventQueue();
+    });
+
+    test('a Connect after a cancel the core is still answering keeps the '
+        'record of the new start', () async {
+      final held = vpn.connectGate = Completer<void>();
+      final stopGate = vpn.stopGate = Completer<void>();
+      final first = controller().connect();
+      await pumpEventQueue();
+      final active = container.read(activeConnectionProvider);
+      expect(active.handedOver, [servers.first.id]);
+
+      final stopping = controller().disconnect();
+      await pumpEventQueue();
+      vpn.connectGate = null;
+      final second = controller().connect();
+      await pumpEventQueue();
+      expect(active.handedOver, [servers.first.id]);
+
+      stopGate.complete();
+      await stopping;
+      held.complete();
+      await Future.wait([first, second]);
+
+      expect(active.handedOver, [servers.first.id]);
+      expect(active.disconnectedByHand, isFalse);
+      expect(vpn.connected, isNotNull);
+    });
+
+    test(
+      'a Connect joins an automatic start instead of cancelling it',
+      () async {
+        final gate = vpn.connectGate = Completer<void>();
+        final automatic = controller().connectStoredSelection();
+        await pumpEventQueue();
+
+        final pressed = controller().connect();
+        await pumpEventQueue();
+        expect(
+          container.read(connectionPhaseProvider),
+          ConnectionPhase.connecting,
+        );
+        gate.complete();
+
+        expect(await pressed, isA<Ok<void, ConnectFailure>>());
+        expect(await automatic, isA<Ok<void, ConnectFailure>>());
+        expect(vpn.connected?.single.name, 'A');
+        expect(vpn.elevationAllowed, [true]);
+      },
+    );
+
+    test('an automatic start answers with the answer of the manual one it '
+        'finds under way', () async {
+      final gate = vpn.connectGate = Completer<void>();
+      vpn.failure = const ServiceNotRunning();
+      final manual = controller().connect();
+      await pumpEventQueue();
+
+      final automatic = controller().connectStoredSelection();
+      await pumpEventQueue();
+      gate.complete();
+
+      expect(failureOf(await manual), isA<ServiceNotRunning>());
+      expect(failureOf(await automatic), isA<ServiceNotRunning>());
+      expect(vpn.elevationAllowed, [true]);
+    });
+
+    test(
+      'a server picked while the start prepares is the one connected',
+      () async {
+        await controller().selectAllProviders();
+        final gate = vpn.linkCheckGate = Completer<void>();
+        final connecting = controller().connect();
+        await pumpEventQueue();
+        expect(vpn.checkedLinkBatches, isNotEmpty);
+
+        final picked = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        gate.complete();
+        await picked;
+        await connecting;
+        await pumpEventQueue();
+
+        expect(vpn.connected?.single.name, 'B');
+        expect(vpn.elevationAllowed, [true]);
+        expect(container.read(activeConnectionProvider).handedOver, [
+          servers.last.id,
+        ]);
+      },
+    );
+
+    test(
+      'a Disconnect after a Connect that joined ends the one start',
+      () async {
+        final gate = vpn.connectGate = Completer<void>();
+        final first = controller().connect();
+        final joined = controller().connect();
+        await pumpEventQueue();
+
+        await controller().disconnect();
+        gate.complete();
+        await Future.wait([first, joined]);
+
+        expect(vpn.connected, isNull);
+        expect(
+          container.read(connectionPhaseProvider),
+          ConnectionPhase.disconnected,
+        );
+      },
+    );
+
+    test('an automatic start reads the selection again when the first read '
+        'failed', () async {
+      await settings().setSelection(SelectedServer(servers.last.id));
+      final reopened = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          settingsRepositoryProvider.overrideWith(
+            (ref) => _FailsFirstSelectionRead(db),
+          ),
+        ],
+      );
+      final home = reopened.read(homeControllerProvider.notifier);
+      await pumpEventQueue();
+      expect(reopened.read(homeControllerProvider).selection, isNull);
+
+      expect(
+        await home.connectStoredSelection(),
+        isA<Ok<void, ConnectFailure>>(),
+      );
+      expect(vpn.connected?.single.name, 'B');
+    });
   });
 
   test('a disconnected connect that fails late leaves the next one its '

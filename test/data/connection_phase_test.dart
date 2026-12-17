@@ -2,10 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -36,4 +42,73 @@ void main() {
       );
     },
   );
+
+  group('a start the core has not heard of', () {
+    late FakeVpnService vpn;
+    late ProviderContainer container;
+    late SessionMove moves;
+
+    setUp(() {
+      vpn = FakeVpnService();
+      container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          vpnInitializationProvider.overrideWith(
+            (_) => Completer<Result<void, ConnectFailure>>().future,
+          ),
+        ],
+      );
+      container.listen(connectionPhaseProvider, (_, _) {});
+      moves = container.read(sessionMoveProvider.notifier);
+    });
+
+    test(
+      'reads Connecting from the press on, whatever the core last said',
+      () async {
+        for (final status in [VpnStatus.disconnected, VpnStatus.error]) {
+          vpn.emit(status);
+          await pumpEventQueue();
+          final start = moves.beginStart();
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.connecting,
+          );
+          moves.endStart(start);
+          expect(
+            container.read(connectionPhaseProvider),
+            status == VpnStatus.error
+                ? ConnectionPhase.error
+                : ConnectionPhase.disconnected,
+          );
+        }
+      },
+    );
+
+    test('ends the wait for the core, which has no tunnel to report yet', () {
+      expect(container.read(coreCollectingProvider), isTrue);
+
+      final start = moves.beginStart();
+      expect(container.read(coreCollectingProvider), isFalse);
+
+      moves.endStart(start);
+      expect(container.read(coreCollectingProvider), isTrue);
+    });
+
+    test('is not ended by the start it took over from', () {
+      final older = moves.beginStart();
+      moves.cancel();
+      final newer = moves.beginStart();
+
+      moves.endStart(older);
+
+      expect(moves.starting, isTrue);
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.connecting,
+      );
+      moves.endStart(newer);
+      expect(moves.starting, isFalse);
+    });
+  });
 }

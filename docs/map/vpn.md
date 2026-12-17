@@ -68,6 +68,13 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   no provider fingerprint, and the user's choice then applies to the whole connect, even if some
   providers' links are left out when the pool is narrowed.
 - Connect and disconnect are serialised by the core's own mutex. Add no queue of your own.
+- `SessionMove` holds a requested start while the app prepares the connection. `connectionPhase`
+  reads it alongside core reports, so a manual or unattended start is visible during preparation,
+  including the wait for the Windows service. A disconnect clears the pending start and invalidates
+  both the controller's preparation and any `VpnService.connect` still waiting to call the core.
+  A start asked while another is being prepared joins it and answers what it answers; a pick or a
+  start made after takes over from the older preparation, which ends with nothing started, and a
+  disconnect writes its record only if no start began while the core was stopping.
 - A session whose Windows service is gone ends in the status `error` with the reason `service stopped`, and
   `ServiceResume` (`lib/data/vpn/service_resume.dart`) connects again when the service is back. While it waits,
   `connectionPhase` reads connecting and `linkLostProvider` true, so Home says Reconnecting. Once a second it reads
@@ -77,7 +84,7 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   once. After 45 seconds the phase is the error, told once, and it goes on asking every five seconds. Connect,
   Disconnect, a reconnect, a quit, another VPN and a fallback to a selection nobody picked end it (`end()`); a pick
   does not, and is what the next attempt connects. `end()` also cancels an attempt still preparing: every connect
-  reads `SessionMove.cancels` before its first wait and checks it last, before `VpnService.connect`.
+  takes the cancellation count before its first wait and checks it before `VpnService.connect`.
 - An installed release copy on Windows never raises the administrator prompt to connect. `VpnService` holds the
   presence source only there (`_coreRunsInInstalledService` in `lib/data/data_providers.dart`: not a debug build,
   which runs the core in its own process and needs the administrator whatever the service is, and not a portable

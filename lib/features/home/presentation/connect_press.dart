@@ -33,7 +33,9 @@ Future<void> pressConnect(
     ref.read(serverGroupsProvider()).value ?? const [],
   );
 
-  if (home.selection == null) {
+  final restoring =
+      ref.read(homeControllerProvider.notifier).restoringSelection;
+  if (home.selection == null && !(hasServers && restoring)) {
     if (hasServers) {
       if (onChooseServer != null) {
         onChooseServer();
