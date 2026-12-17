@@ -3,8 +3,17 @@
 
 // ── K26: step 1, the provider and the check addresses ──
 
-// K10's providers, My own included.
-const DIAGNOSTICS_PROVIDERS = PROVIDERS;
+// K10's providers, My own included, the last of them one with more servers than a run checks and no data limit, so its
+// one fact is the count and the count says how many of them the run checks.
+const LARGE_PROVIDER = { name: 'Open Nodes', count: '4200 servers, 50 to check' };
+const DIAGNOSTICS_PROVIDERS = [...PROVIDERS.slice(0, 3), LARGE_PROVIDER];
+
+// The caption by the provider's size and facts: at the limit of a run, over it, and over it with a data limit.
+const PROVIDER_SIZES = [
+  { name: 'Northline', count: '50 servers' },
+  LARGE_PROVIDER,
+  { name: 'Meridian', count: '4200 servers', used: 12, limit: 100 },
+];
 
 // One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer.
 function DiagnosticsProviderList({ providers = DIAGNOSTICS_PROVIDERS, selected = 'Example VPN' }) {
@@ -105,6 +114,9 @@ XP.specs.K26 = () => (
           {supportStage(SHEET_INNER + 32, <CheckAddressesSection compact />)}
         </Specimen>
       </div>
+      <Specimen caption={`the caption · drawer ${DRAWER_INNER} · 50 servers; 4200, no data limit; 4200 with a data limit`}>
+        {desktopSupportStage(DRAWER_INNER + 32, <DiagnosticsProviderList providers={PROVIDER_SIZES} selected={LARGE_PROVIDER.name} />)}
+      </Specimen>
       <Specimen caption={`Check addresses · open · sheet ${SHEET_INNER} · an address with an error`}>
         {supportStage(SHEET_INNER + 32, <CheckAddressesSection expanded compact invalid={INVALID_CHECK_ADDRESS} />)}
       </Specimen>

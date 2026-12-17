@@ -7,6 +7,10 @@
 - The providers are K10 rows in the choice variant, with no ring: 8 apart on the phone, no gap in the drawer; My own servers too:
   one is chosen, and an F3 radio marks the choice, with no fill. The meta is the same one K10 fact. A provider with no servers is not in the list:
   there is nothing to check.
+- A provider with more than 50 servers has 50 of them checked: the selected server when it is this provider's, then the
+  ones Auto takes. Where the meta is the count, it says so: «4200 servers, 50 to check», body-s muted-fg, not a warning: the run is as it should be. Up to 50 servers — «50 servers», and all are checked.
+- The meta stays one fact: a provider with a data limit, or an expiry under a week, keeps that fact and does not say the number
+  here; its run says it, «0 of 50 servers» (K27). Rejected: both facts in one line — the most urgent one is what the meta is for.
 - Only «Run» starts a run — F1 primary, full width, at the bottom, the footer of the drawer and the sheet; the button is inset 3 on the sides,
   so the aberration stays in the column. While the check-address list is empty, «Run» is off (disabled F1). A run
   never starts by itself.

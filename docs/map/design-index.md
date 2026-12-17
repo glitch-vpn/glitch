@@ -66,7 +66,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Logs — level, toolbar, table, a row; on the phone a row on two lines; rules `design/cross-platform/cards/K23-logs.rules.md`; unmarked
 - **K24** `design/cross-platform/cards/K24-inspector.jsx:249` — Routing Inspector — a toolbar with outcome tabs All | direct | proxy | reject, the routes table, a row, the outcome in the exit’s colour; on the phone a row on two lines; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`; unmarked
 - **K25** `design/cross-platform/cards/K25-record-details.jsx:114` — Record details — a column on the right in advanced and the phone’s sheet: fields, the message, the engine’s note, copying; rules `design/cross-platform/cards/K25-record-details.rules.md`; unmarked
-- **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:88` — Diagnostics, step 1 — the provider as K10 choice rows, the check addresses, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`; unmarked
+- **K26** `design/cross-platform/cards/K26-diagnostics-provider.jsx:97` — Diagnostics, step 1 — the provider as K10 choice rows, the check addresses, Run; rules `design/cross-platform/cards/K26-diagnostics-provider.rules.md`; unmarked
 - **K27** `design/cross-platform/cards/K27-diagnostics-run.jsx:132` — Diagnostics, step 2 — progress, the header and a server row: waiting, checking, ready, failed; rules `design/cross-platform/cards/K27-diagnostics-run.rules.md`; unmarked
 - **K28** `design/cross-platform/cards/K28-diagnostics-result.jsx:58` — Diagnostics, step 3 — the summary, Save and Share, the provider’s support link; rules `design/cross-platform/cards/K28-diagnostics-result.rules.md`; unmarked
 - **K29** `design/cross-platform/cards/K29-share-server.jsx:95` — Share a server of your own — a QR code, a link with copy, the system Share; rules `design/cross-platform/cards/K29-share-server.rules.md`; unmarked
@@ -1263,10 +1263,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K26-diagnostics-provider.jsx`
 
-- `DiagnosticsProviderList` :10 — One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `CheckAddressRow` :25 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
-- `CheckAddressesSection` :40 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
-- `DiagnosticsProviderStep` :73 — Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `DiagnosticsProviderList` :19 — One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `CheckAddressRow` :34 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
+- `CheckAddressesSection` :49 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
+- `DiagnosticsProviderStep` :82 — Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
 
 ### `design/cross-platform/cards/K27-diagnostics-run.jsx`
 
