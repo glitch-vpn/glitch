@@ -21,25 +21,31 @@ class Mask:
         svg = ET.parse(SOURCE).getroot()
         _, _, self.width, self.height = map(float, svg.attrib["viewBox"].split())
         path = svg.find("{http://www.w3.org/2000/svg}path").attrib["d"]
-        self.edges = straight_edges(path)
-        columns = [end.real for _, end in self.edges]
+        # The outline of the head, of the nose and of the visor, in the vector's order.
+        self.head, self.nose, self.visor = straight_edges(path)
+        columns = [end.real for _, end in self.head]
         # The outline's own middle; the view box is a little wider than the outline.
         self.middle = (min(columns) + max(columns)) / 2
 
     def crossings(self, y):
         """Where a horizontal line at y enters and leaves the mask, left to right."""
-        return sorted(
-            start.real + (end.real - start.real)
-            * (y - start.imag) / (end.imag - start.imag)
-            for start, end in self.edges
-            if min(start.imag, end.imag) <= y < max(start.imag, end.imag)
-        )
+        return crossings(self.head + self.nose + self.visor, y)
+
+
+def crossings(edges, y):
+    """Where a horizontal line at y crosses an outline, left to right."""
+    return sorted(
+        start.real + (end.real - start.real)
+        * (y - start.imag) / (end.imag - start.imag)
+        for start, end in edges
+        if min(start.imag, end.imag) <= y < max(start.imag, end.imag)
+    )
 
 
 def straight_edges(path):
-    """The path's outline as pairs of points, each curve cut into 16 straight edges."""
+    """Each outline of the path as pairs of points, every curve cut into 16 straight edges."""
     tokens = iter(re.findall(r"[A-Za-z]|[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?", path))
-    edges = []
+    outlines = []
 
     def point():
         return complex(float(next(tokens)), float(next(tokens)))
@@ -47,6 +53,8 @@ def straight_edges(path):
     for command in tokens:
         if command == "M":
             start = previous = point()
+            edges = []
+            outlines.append(edges)
         elif command == "L":
             current = point()
             edges.append((previous, current))
@@ -65,7 +73,7 @@ def straight_edges(path):
             edges.append((previous, start))
         else:
             raise ValueError(f"Unexpected path command in {SOURCE.name}: {command}")
-    return edges
+    return outlines
 
 
 def averaged_pixel(red, green, blue, count):

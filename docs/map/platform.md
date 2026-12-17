@@ -288,7 +288,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   first-close notification. The icon follows the connection and `SystemUsesLightTheme`; Explorer's
   `TaskbarCreated` message restores it after a taskbar restart. Run
   `python -I tool/windows/render_tray_icons.py` to regenerate the eight resources from
-  `assets/icons_src/glitch_icon.svg` and K49. The Flutter window and Settings use neither a second
+  `assets/icons_src/glitch_icon.svg` and K49, each size drawn for itself. Their fills are the brand's
+  bright colours on both taskbars, not the light theme's tokens, which are darkened for text. The Flutter window and Settings use neither a second
   tray surface nor the icon resources.
 - The app's icon on Windows, `windows/runner/resources/app_icon.ico`, is the Android launcher's (#779): the
   executable, its window and shortcuts, Settings › Apps and the installer all take it from that one file. Run
