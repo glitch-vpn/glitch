@@ -13,6 +13,7 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
@@ -321,26 +322,28 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
         SliverPadding(
           padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
           sliver:
-              providers ??
-              GlitchLazySliver(
-                itemCount: found.length,
-                gap: tokens.metrics.listGap,
-                itemExtent: serverRowExtent(context),
-                itemKey: (index) => ValueKey(found[index].server.id),
-                itemBuilder: (context, index) {
-                  final (:group, :server) = found[index];
-                  return ServerChoiceTile(
-                    key: ValueKey(server.id),
-                    server: server,
-                    groupKey: group.key,
-                    own: group.provider!.kind == ProviderKind.manual,
-                    onShare: widget.onShare,
-                    onEditConfig: widget.onEditConfig,
-                    onSendToTv: widget.onSendToTv,
-                    onPicked: widget.onPicked,
-                  );
-                },
-              ),
+              words.isNotEmpty && found.isEmpty
+                  ? const SliverToBoxAdapter(child: _NoSearchMatches())
+                  : providers ??
+                      GlitchLazySliver(
+                        itemCount: found.length,
+                        gap: tokens.metrics.listGap,
+                        itemExtent: serverRowExtent(context),
+                        itemKey: (index) => ValueKey(found[index].server.id),
+                        itemBuilder: (context, index) {
+                          final (:group, :server) = found[index];
+                          return ServerChoiceTile(
+                            key: ValueKey(server.id),
+                            server: server,
+                            groupKey: group.key,
+                            own: group.provider!.kind == ProviderKind.manual,
+                            onShare: widget.onShare,
+                            onEditConfig: widget.onEditConfig,
+                            onSendToTv: widget.onSendToTv,
+                            onPicked: widget.onPicked,
+                          );
+                        },
+                      ),
         ),
       ],
     );
@@ -438,6 +441,24 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
           ),
         ),
       ],
+    );
+  }
+}
+
+class _NoSearchMatches extends StatelessWidget {
+  const _NoSearchMatches();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingLg),
+      child: Center(
+        child: EmptyState(
+          title: context.t.serverSelection.noResults,
+          mode: context.shellMode,
+        ),
+      ),
     );
   }
 }
@@ -683,34 +704,40 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                 padding: EdgeInsets.only(
                   top: showAuto ? tokens.metrics.listGap : 0,
                 ),
-                sliver: GlitchLazySliver(
-                  itemCount: ranked.length,
-                  gap: tokens.metrics.listGap,
-                  itemExtent: serverRowExtent(context),
-                  itemKey: (index) => ValueKey(ranked[index].server.id),
-                  itemBuilder: (context, index) {
-                    final member = ranked[index];
-                    return ServerChoiceTile(
-                      key: ValueKey(member.server.id),
-                      server: member.server,
-                      groupKey: group.key,
-                      own: member.owner.kind == ProviderKind.manual,
-                      providerName:
-                          group.kind.namesOwnerOnRows
-                              ? providerDisplayName(translations, member.owner)
-                              : null,
-                      onShare: widget.onShare,
-                      onEditConfig: widget.onEditConfig,
-                      onSendToTv: widget.onSendToTv,
-                      onPicked: widget.onPicked,
-                      onUnmarking:
-                          () => setState(
-                            () => _unmarkedIds.add(member.server.id),
-                          ),
-                      heldUnstarred: member.heldUnstarred,
-                    );
-                  },
-                ),
+                sliver:
+                    searching && ranked.isEmpty
+                        ? const SliverToBoxAdapter(child: _NoSearchMatches())
+                        : GlitchLazySliver(
+                          itemCount: ranked.length,
+                          gap: tokens.metrics.listGap,
+                          itemExtent: serverRowExtent(context),
+                          itemKey: (index) => ValueKey(ranked[index].server.id),
+                          itemBuilder: (context, index) {
+                            final member = ranked[index];
+                            return ServerChoiceTile(
+                              key: ValueKey(member.server.id),
+                              server: member.server,
+                              groupKey: group.key,
+                              own: member.owner.kind == ProviderKind.manual,
+                              providerName:
+                                  group.kind.namesOwnerOnRows
+                                      ? providerDisplayName(
+                                        translations,
+                                        member.owner,
+                                      )
+                                      : null,
+                              onShare: widget.onShare,
+                              onEditConfig: widget.onEditConfig,
+                              onSendToTv: widget.onSendToTv,
+                              onPicked: widget.onPicked,
+                              onUnmarking:
+                                  () => setState(
+                                    () => _unmarkedIds.add(member.server.id),
+                                  ),
+                              heldUnstarred: member.heldUnstarred,
+                            );
+                          },
+                        ),
               ),
             ],
           ),
