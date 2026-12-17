@@ -701,6 +701,12 @@ components and the containers, and this file does not repeat them.
   at most half the panel and never closer than the page padding to the body's edge; what does not fit lies
   under the drawer, and nothing in the body is laid out narrower. The advanced desktop's tables stay whole
   under the scrim.
+- A closing container ignores pointers and its barrier is empty, so the route raises a tap shield when it
+  pops (`_ContainerRoute.didPop`): an overlay entry over the region its scrim covered (the drawer's and the
+  dialog's own, the window for a sheet) that takes every pointer for a double tap's time
+  (`kDoubleTapTimeout`, also with reduced motion) from the pop. The second tap of a quick pair on a server
+  row so never reaches the Connect button the pick uncovered; the chrome outside the region stays live. The
+  shield stands down while another container is open, so a pick that opens a confirmation is not held off.
 - A panel whose title, body or footer follow state of the caller's own — a stepper — passes a
   `Listenable` as `rebuildOn`, and its builder runs again on each notification. The add stepper is
   `AddConfigFlow` (`features/home/application/add_config_flow.dart`) shown through `showAddConfigPanel`:

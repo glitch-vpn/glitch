@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -320,10 +321,19 @@ void closeGlitchPanel(BuildContext panelContext) {
   }
 }
 
+// The containers that are up, so that a tap shield stands down for a container
+// the pick opened, such as a confirmation over a closing sheet.
+final _openContainers = <_ContainerRoute<Object?>>{};
+
 abstract class _ContainerRoute<T> extends PopupRoute<T> {
   _ContainerRoute({required this.reducedMotion});
 
   final bool reducedMotion;
+
+  /// The window's regions where a shell has inset them, and the one this
+  /// container's scrim covers; both null where it covers the whole window.
+  ContainerRegionsState? get regions => null;
+  ContainerRegion? get region => null;
 
   // The scrim is the container's own, drawn inside the page so that it can stop
   // short of the window's chrome and follow the container's motion.
@@ -340,6 +350,59 @@ abstract class _ContainerRoute<T> extends PopupRoute<T> {
   // the chrome a drawer and a dialog leave live.
   @override
   Widget buildModalBarrier() => const SizedBox.shrink();
+
+  @override
+  void install() {
+    super.install();
+    _openContainers.add(this);
+  }
+
+  @override
+  void dispose() {
+    _openContainers.remove(this);
+    super.dispose();
+  }
+
+  // A closing container ignores pointers and its barrier is empty, so a tap
+  // reaches what lies under it. The second tap of a double tap would land on
+  // the button the pick uncovered; the region its scrim covered takes no
+  // press until a double tap's time has passed since the pop.
+  @override
+  bool didPop(T? result) {
+    final popped = super.didPop(result);
+    if (popped) _raiseTapShield();
+    return popped;
+  }
+
+  void _raiseTapShield() {
+    final navigator = this.navigator;
+    final overlay = navigator?.overlay;
+    if (navigator == null || overlay == null) return;
+
+    final region = this.region;
+    OverlayEntry? entry;
+    entry = OverlayEntry(
+      builder: (_) {
+        final shield = _TapShield(
+          absorbing:
+              () =>
+                  !_openContainers.any(
+                    (container) =>
+                        container.isActive && container.navigator == navigator,
+                  ),
+          onDone: () {
+            entry?.remove();
+            entry?.dispose();
+            entry = null;
+          },
+        );
+        return region == null
+            ? shield
+            : ContainerRegionFrame(region: region, child: shield);
+      },
+    );
+    overlay.insert(entry!);
+  }
 
   @override
   Widget buildTransitions(
@@ -429,6 +492,76 @@ class _Scrim extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------- sheet
+
+/// Absorbs pointers over its region for [kDoubleTapTimeout], unless the
+/// container that opened meanwhile is the one to take them.
+class _TapShield extends StatefulWidget {
+  const _TapShield({required this.absorbing, required this.onDone});
+
+  final bool Function() absorbing;
+  final VoidCallback onDone;
+
+  @override
+  State<_TapShield> createState() => _TapShieldState();
+}
+
+class _TapShieldState extends State<_TapShield>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _hold = AnimationController(
+    vsync: this,
+    duration: kDoubleTapTimeout,
+    // A double tap takes as long with reduced motion as without.
+    animationBehavior: AnimationBehavior.preserve,
+  )..addStatusListener((status) {
+    if (status == AnimationStatus.completed) widget.onDone();
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _hold.forward();
+  }
+
+  @override
+  void dispose() {
+    _hold.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox.expand(child: _TapShieldBox(absorbing: widget.absorbing));
+}
+
+class _TapShieldBox extends LeafRenderObjectWidget {
+  const _TapShieldBox({required this.absorbing});
+
+  final bool Function() absorbing;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTapShield(absorbing);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderTapShield).absorbing = absorbing;
+  }
+}
+
+class _RenderTapShield extends RenderBox {
+  _RenderTapShield(this.absorbing);
+
+  bool Function() absorbing;
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  bool hitTestSelf(Offset position) => absorbing();
+}
 
 class _SheetRoute<T> extends _PanelRoute<T> {
   _SheetRoute({
@@ -700,8 +833,12 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
     required this.fullWidth,
   });
 
+  @override
   final ContainerRegionsState? regions;
   final bool fullWidth;
+
+  @override
+  ContainerRegion get region => ContainerRegion.drawer;
 
   @override
   void install() {
@@ -831,7 +968,11 @@ class _DialogRoute<T> extends _ContainerRoute<T> {
   final Widget card;
   final bool desktop;
   final bool scrimCancels;
+  @override
   final ContainerRegionsState? regions;
+
+  @override
+  ContainerRegion get region => ContainerRegion.dialog;
 
   @override
   Duration get transitionDuration =>

@@ -257,6 +257,32 @@ void main() {
     expect(vpn.connected?.single.rawLink, servers.single.rawLink);
   });
 
+  testWidgets(
+    'a double tap on a server of the sheet over a live session is one '
+    'pick, not a second stop',
+    (tester) async {
+      final vpn = FakeVpnService();
+      await _pumpHome(
+        tester,
+        servers: [savedServer(1, 'A'), savedServer(2, 'B')],
+        vpn: vpn,
+      );
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+      final connectCentre = tester.getCenter(find.byType(ConnectButton));
+      await _openOwnServers(tester);
+
+      await tester.tap(find.text('B'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(connectCentre);
+      await pumpFrames(tester);
+
+      // The pick's own stop is the one; the tap on Connect would be a second.
+      expect(vpn.disconnects, 1);
+    },
+  );
+
   testWidgets('a connection that cannot start says why', (tester) async {
     await _pumpFailure(
       tester,
@@ -945,6 +971,7 @@ void main() {
       await _openOwnServers(tester);
       await _pickServer(tester, 'B');
 
+      // The pick's own stop is the one; the tap on Connect would be a second.
       expect(vpn.disconnects, 1);
       expect(vpn.connected!.single.rawLink, servers.last.rawLink);
     });
