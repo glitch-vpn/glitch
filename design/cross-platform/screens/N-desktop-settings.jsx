@@ -329,7 +329,7 @@ Object.assign(XP.screens, {
 
   // The connection mode (K15, B-0030): simple's Connection tab holds it alone; advanced keeps its connection rows
   // under it; the phone's CONNECTION starts with it. In a proxy mode the Proxy row opens the proxy's panel: the F12
-  // drawer on the desktop, the F6 sheet on the phone.
+  // drawer on the desktop, the F6 sheet on the phone. In System proxy the panel is the port alone (NP35).
   NS12: () => (
     <SettingsWindow tab="connection">
       <SettingsPage>
@@ -345,7 +345,7 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NP35: () => (
-    <SettingsWindow advanced tab="connection" drawer={<ProxyDrawer />}>
+    <SettingsWindow advanced tab="connection" drawer={<ProxyDrawer mode="system" />}>
       <SettingsPage>
         <ConnectionTab advanced mode="system" />
       </SettingsPage>

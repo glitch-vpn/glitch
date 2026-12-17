@@ -134,7 +134,8 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
 
 // ── K22: reaching the proxy, in a proxy mode (K15, B-0030) ──
 
-// What an app needs to reach the proxy: the address, and with Auth on the login and the password.
+// What an app needs to reach the proxy: the address, and where the port asks for them (proxyAsksLogin) the login and the
+// password.
 const PROXY_ACCESS = { address: 'Address', url: 'Copy as URL' };
 const proxyAccessValues = (auth) => [
   { id: 'address', label: PROXY_ACCESS.address, value: PROXY_ADDRESS },
@@ -170,19 +171,19 @@ function ProxyAccessBody({ auth = true, copied = null }) {
 const ProxyAccessFooter = ({ copied = null }) => <BtnSecondary label={PROXY_ACCESS.url} icon="copy" copied={copied === 'url'} block />;
 
 // The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it.
-function ProxyAccessDrawer({ mode = 'proxy', ...access }) {
+function ProxyAccessDrawer({ mode = 'proxy', auth = true, ...access }) {
   return (
     <RightDrawer title={connectionModeWord(mode)} footer={<ProxyAccessFooter copied={access.copied} />}>
-      <ProxyAccessBody {...access} />
+      <ProxyAccessBody auth={proxyAsksLogin(mode, auth)} {...access} />
     </RightDrawer>
   );
 }
 
 // The phone: the F6 sheet without ×, with the mode row's lan; swipe, Back and the scrim close it.
-function ProxyAccessSheet({ mode = 'proxy', ...access }) {
+function ProxyAccessSheet({ mode = 'proxy', auth = true, ...access }) {
   return (
     <Sheet title={connectionModeWord(mode)} icon={CONNECTION_MODE.icon} close={false} maxHeight={PHONE_SHEET_MAX} footer={<ProxyAccessFooter copied={access.copied} />}>
-      <ProxyAccessBody {...access} />
+      <ProxyAccessBody auth={proxyAsksLogin(mode, auth)} {...access} />
     </Sheet>
   );
 }
@@ -273,7 +274,7 @@ XP.specs.K22 = () => (
       <Specimen caption="no server chosen">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" selected={false} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="System proxy mode (DRAFT) — at the strip's right edge, in place of «Connected», a «Proxy» slot and the address as a link: it opens the drawer with the address and the credentials">
+      <Specimen caption="System proxy mode — at the strip's right edge, in place of «Connected», a «Proxy» slot and the address as a link: it opens the drawer with the address and the credentials">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip proxy={{ mode: 'system' }} /></Stage>
       </Specimen>
     </div>
@@ -287,7 +288,7 @@ XP.specs.K22 = () => (
           </div>,
         )}
       </Specimen>
-      <Specimen caption="Auth off — the address only; Copy as URL with no login, copied">
+      <Specimen caption="No auth, and System proxy — the address only; Copy as URL with no login, copied">
         {infoPhoneStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <ProxyAccessBody auth={false} />

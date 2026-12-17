@@ -53,7 +53,8 @@
 - The panel — the title is the mode's word («Proxy», «System proxy»), one F19 block of value rows: Address, Login,
   Password — the value in code-s fg, wrapping at a token edge, copy on the right of the label's row, confirming
   itself (F1 «Copied», no toast). At the bottom an F1 secondary at full width, «Copy as URL», with copy:
-  socks5://login:password@host:port, and with no Auth — socks5://host:port. Nothing is edited here. The values are
+  socks5://login:password@host:port, and with no Auth and in System proxy, where the panel is the address alone —
+  socks5://host:port. Nothing is edited here. The values are
   set in Settings › Connection › Proxy (K15).
 - The decision: the credentials live in one panel, and Info points at it rather than keeping a copy. Rejected: a
   second advanced strip and a phone section with the address, the login and the password (the first drawing) — the

@@ -62,7 +62,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K19** `design/cross-platform/cards/K19-dns.jsx:217` — DNS — a routing group’s row with its value and its panel: servers, Domain Strategy, the default group’s own records; Standard: the DNS server section in Routing; rules `design/cross-platform/cards/K19-dns.rules.md`; unmarked
 - **K20** `design/cross-platform/cards/K20-about.jsx:300` — About — versions, copying and the way into Support diagnostics, open-source licences; rules `design/cross-platform/cards/K20-about.rules.md`; unmarked
 - **K21** `design/cross-platform/cards/K21-phone-routing.jsx:243` — Routing on the phone — the screen header, a row that opens, Advanced, a rule, an outcome that is a server; rules `design/cross-platform/cards/K21-phone-routing.rules.md`; unmarked
-- **K22** `design/cross-platform/cards/K22-connection-info.jsx:234` — Connection details — the advanced strip and the phone’s card: server, time, addresses, protocol, traffic, status; rules `design/cross-platform/cards/K22-connection-info.rules.md`; unmarked
+- **K22** `design/cross-platform/cards/K22-connection-info.jsx:235` — Connection details — the advanced strip and the phone’s card: server, time, addresses, protocol, traffic, status; rules `design/cross-platform/cards/K22-connection-info.rules.md`; unmarked
 - **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Logs — level, toolbar, table, a row; on the phone a row on two lines; rules `design/cross-platform/cards/K23-logs.rules.md`; unmarked
 - **K24** `design/cross-platform/cards/K24-inspector.jsx:249` — Routing Inspector — a toolbar with outcome tabs All | direct | proxy | reject, the routes table, a row, the outcome in the exit’s colour; on the phone a row on two lines; rules `design/cross-platform/cards/K24-inspector.rules.md`; rules `design/cross-platform/cards/K24-inspector-recording.rules.md`; unmarked
 - **K25** `design/cross-platform/cards/K25-record-details.jsx:114` — Record details — a column on the right in advanced and the phone’s sheet: fields, the message, the engine’s note, copying; rules `design/cross-platform/cards/K25-record-details.rules.md`; unmarked
@@ -965,15 +965,16 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `connectionModeWord` :16 — used by K4, K9, K15, K22, K35, K40, K52, AP0, AP1, AP2, AP3, AP5 and 223 more (7 cards, 228 frames)
 - `SettingWarning` :35 — A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg. — used by K15, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27, NP2 and 87 more (2 cards, 97 frames)
 - `ConnectionModeRow` :50 — The mode row. — used by K15, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27, NP2 and 87 more (2 cards, 97 frames)
-- `ProxyInForce` :68 — What the Proxy row holds in force, as its second line: the address apps reach in code-s, and 8 after it whether they sign in — two slots told apart by face,… — used by K15, K35, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27 and 92 more (3 cards, 101 frames)
-- `ProxyRow` :80 — The Proxy row, under the mode row in a proxy mode: the label, what is in force as its second line, › 12; the whole row opens the panel (an F12 drawer on the… — used by K15, K35, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27 and 92 more (3 cards, 101 frames)
-- `HotspotSwitchRow` :100 — used by K15, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27, NP2 and 87 more (2 cards, 97 frames)
-- `ConnectionModeGroup` :116 — The mode's block: the mode row and, in a proxy mode, the Proxy row. — used by K15, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27, NP2 and 87 more (2 cards, 97 frames)
-- `ProxyValueRow` :128 — A value the user types and an app is given: an F19 value row, the label on its line with the row's actions at the right end, 8 under it the F2 one-line field… — used by K15, NS13, NP35, NM49, NM48, TB19
-- `ProxySettings` :143 — The panel's body, one content in every container and at both depths: one F19 block. — used by K15, NS13, NP35, NM49, NM48, TB19
-- `ProxySheet` :166 — The panel on the phone: the F6 sheet without ×, titled Proxy with its row's icon, by content up to 80 %. — used by NM49, NM48
-- `ProxyDrawer` :175 — The panel on the desktop: the F12 drawer; `touch` is a tablet's, in the phone's scope of the tokens (K36). — used by NS13, NP35
-- `AuthOffDialog` :186 — used by K15, NM48
+- `proxyAsksLogin` :68 — Whether the port asks an app to sign in. — used by K15, SS8, SM13, NS13, NP35, NM49, NM48, TB19
+- `ProxyInForce` :72 — What the Proxy row holds in force, as its second line: the address apps reach in code-s, and in Proxy 8 after it whether they sign in — two slots told apart… — used by K15, K35, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27 and 92 more (3 cards, 101 frames)
+- `ProxyRow` :84 — The Proxy row, under the mode row in a proxy mode: the label, what is in force as its second line, › 12; the whole row opens the panel (an F12 drawer on the… — used by K15, K35, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27 and 92 more (3 cards, 101 frames)
+- `HotspotSwitchRow` :104 — used by K15, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27, NP2 and 87 more (2 cards, 97 frames)
+- `ConnectionModeGroup` :120 — The mode's block: the mode row and, in a proxy mode, the Proxy row. — used by K15, K37, NS12, NS13, NS14, NS15, NS24, NS25, NS28, NS29, NS27, NP2 and 87 more (2 cards, 97 frames)
+- `ProxyValueRow` :132 — A value the user types and an app is given: an F19 value row, the label on its line with the row's actions at the right end, 8 under it the F2 one-line field… — used by K15, NS13, NP35, NM49, NM48, TB19
+- `ProxySettings` :148 — The panel's body, one content in every container and at both depths: one F19 block. — used by K15, NS13, NP35, NM49, NM48, TB19
+- `ProxySheet` :172 — The panel on the phone: the F6 sheet without ×, titled Proxy with its row's icon, by content up to 80 %. — used by NM49, NM48
+- `ProxyDrawer` :181 — The panel on the desktop: the F12 drawer; `touch` is a tablet's, in the phone's scope of the tokens (K36). — used by NS13, NP35
+- `AuthOffDialog` :192 — used by K15, NM48
 
 ### `design/cross-platform/cards/K15-connection-tls-ping.jsx`
 
@@ -1197,14 +1198,14 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `StatusWord` :30 — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 12 more (1 cards, 23 frames)
 - `StripSlot` :37 — A slot of the strip: its parts 8 apart (an icon 12 and its value 4 apart), on the strip's centre line. — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 4 more (1 cards, 15 frames)
 - `ConnectionStrip` :53 — advanced, under the window header across the body: 40 (the desktop's 32 grid), padding 0 24, slots 24 apart, a 1 px border line under it. — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 4 more (1 cards, 15 frames)
-- `proxyAccessValues` :139 — used by K22, SS8, SM13
-- `proxyUrl` :144 — What «Copy as URL» copies: socks5://login:password@host:port, or socks5://host:port without Auth. — used by no card or frame
-- `ProxyAddressLink` :148 — The address where a status names it — under the mascot (K9), at the strip's end, in the phone's card, beside the advanced home's mode chip (K4): an F1 link ·… — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 12 more (1 cards, 23 frames)
-- `ProxyAccessBody` :156 — The panel's body, one content in the drawer and the sheet: one F19 block of value rows — Address, Login, Password — each its value in code-s fg, wrapping at… — used by K22, SS8, SM13
-- `ProxyAccessFooter` :170 — The footer: «Copy as URL», an F1 secondary across the width with copy — the one string an app that takes a proxy URL needs (proxyUrl); it confirms itself, th… — used by K22, SS8, SM13
-- `ProxyAccessDrawer` :173 — The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it. — used by SS8
-- `ProxyAccessSheet` :182 — The phone: the F6 sheet without ×, with the mode row's lan; swipe, Back and the scrim close it. — used by SM13
-- `ConnectionSummaryCard` :198 — The phone's Info screen: K13's setting card with mobiledata_arrows and the status word in its colour; under the header the rows, no fill. — used by K22, IM1, IM9, IM14, TV31, TV80, TB14, TB24, TB25
+- `proxyAccessValues` :140 — used by K22, SS8, SM13
+- `proxyUrl` :145 — What «Copy as URL» copies: socks5://login:password@host:port, or socks5://host:port without Auth. — used by no card or frame
+- `ProxyAddressLink` :149 — The address where a status names it — under the mascot (K9), at the strip's end, in the phone's card, beside the advanced home's mode chip (K4): an F1 link ·… — used by K22, IP1, IP2, IP3, IP6, IP4, IP5, IP7, IP8, IP9, IP10, IP11 and 12 more (1 cards, 23 frames)
+- `ProxyAccessBody` :157 — The panel's body, one content in the drawer and the sheet: one F19 block of value rows — Address, Login, Password — each its value in code-s fg, wrapping at… — used by K22, SS8, SM13
+- `ProxyAccessFooter` :171 — The footer: «Copy as URL», an F1 secondary across the width with copy — the one string an app that takes a proxy URL needs (proxyUrl); it confirms itself, th… — used by K22, SS8, SM13
+- `ProxyAccessDrawer` :174 — The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it. — used by SS8
+- `ProxyAccessSheet` :183 — The phone: the F6 sheet without ×, with the mode row's lan; swipe, Back and the scrim close it. — used by SM13
+- `ConnectionSummaryCard` :199 — The phone's Info screen: K13's setting card with mobiledata_arrows and the status word in its colour; under the header the rows, no fill. — used by K22, IM1, IM9, IM14, TV31, TV80, TB14, TB24, TB25
 
 ### `design/cross-platform/cards/K23-logs.jsx`
 

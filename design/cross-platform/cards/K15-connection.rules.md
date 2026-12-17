@@ -27,6 +27,12 @@ Status: approved 2026-12-09 B-0186
   with reset (generate again) and copy. The password is visible whole — it is typed into another app. There is no
   footer: a field is written when it loses focus, and a choice applies at once, as in DNS. The words are the same in
   Standard and Advanced, with no description: each label is the field's own term.
+- System proxy asks for no login (the person, 2026-12-17, #34): the panel is Port alone, the row's second line is the
+  address alone, and the access panel (K22) holds the address with no Login and no Password. Windows' proxy settings
+  have no place for a login, so browsers would ask at every start and other programs would not connect. Proxy keeps its
+  login, on by default, and what was set for it is there again when the mode returns. Any program and any user of the
+  computer can use the port while System proxy runs. Rejected: Auth locked off with a reason, or a line in the panel
+  — a control that never does anything in this mode, and a warning with nothing to press.
 - The proxy is open to this device alone, at 127.0.0.1, and the panel does not say so: the address stands on the row
   that opened it (the person, 2026-12-17, #34). The choice of a network, «Listen on», waits for after v1 with
   everything that was drawn and decided for it: `design/explorations/34-listen-on.html`.
