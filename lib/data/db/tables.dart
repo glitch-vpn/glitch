@@ -81,6 +81,10 @@ enum UpdateRouteChoice { directly, proxy, server }
 /// others are offered only where the adapter has them.
 enum HotspotBandChoice { auto, ghz2_4, ghz5 }
 
+/// What a connect starts: the tunnel, a local proxy the apps are pointed at by
+/// hand, or a local proxy the system's own proxy setting is pointed at.
+enum ConnectionMode { vpn, proxy, systemProxy }
+
 /// The Home the app opens (K43).
 enum HomeStyle { button, list, table }
 
@@ -240,6 +244,27 @@ class AppSettings extends Table {
   /// handed them: the core names its pick by position in that list. Null when no
   /// tunnel was started.
   TextColumn get connectedServerIds => text().nullable()();
+
+  /// A JSON object of the running session's `SessionProxy`, written and cleared
+  /// with [connectedServerIds]. Null for a tunnel and when none is running.
+  TextColumn get connectedProxy => text().nullable()();
+
+  /// What a connect starts.
+  TextColumn get connectionMode =>
+      textEnum<ConnectionMode>().withDefault(const Constant('vpn'))();
+
+  /// The port the proxy modes listen on, on this device.
+  IntColumn get proxyPort => integer().withDefault(const Constant(10808))();
+
+  /// Whether the proxy asks for [proxyLogin] and [proxyPassword]. Proxy's
+  /// choice only: System proxy never asks.
+  BoolColumn get proxyAuth => boolean().withDefault(const Constant(true))();
+
+  /// Null until the first choice of a proxy mode mints both
+  /// (`settings_repository.dart`), since sqlite cannot default a column to a
+  /// random value. Stored together or not at all.
+  TextColumn get proxyLogin => text().nullable()();
+  TextColumn get proxyPassword => text().nullable()();
 
   /// The uTLS fingerprint that replaces each server's own at connect; null
   /// leaves them. The name is kept as chosen: which engine lists it is settled
@@ -691,7 +716,8 @@ enum AutomaticStartTrigger {
   boot('boot'),
   appUpdate('app update'),
   serviceRestart('service restart'),
-  alwaysOn('always-on');
+  alwaysOn('always-on'),
+  quickAction('tile or shortcut');
 
   const AutomaticStartTrigger(this.phrase);
 

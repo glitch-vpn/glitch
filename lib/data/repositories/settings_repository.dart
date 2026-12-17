@@ -13,6 +13,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../net/check_addresses.dart';
 import '../vpn/engine_support.dart';
+import 'proxy_settings.dart';
 import 'repository_failure.dart';
 import 'server_group.dart';
 import 'server_selection.dart';
@@ -35,6 +36,8 @@ class AppPreferences {
     required this.updateRoute,
     required this.backgroundWifiOnly,
     this.homeStyle = HomeStyle.button,
+    this.connectionMode = ConnectionMode.vpn,
+    this.proxy = const ProxySettings(),
     this.firstRunDone = false,
     this.notificationRationaleShownCount = 0,
     this.notificationRationaleDeclined = false,
@@ -63,6 +66,12 @@ class AppPreferences {
   final double interfaceScale;
   final bool? reduceMotion;
   final HomeStyle homeStyle;
+
+  /// What a connect starts.
+  final ConnectionMode connectionMode;
+
+  /// What the proxy modes listen with.
+  final ProxySettings proxy;
 
   /// The first-run stepper was finished or skipped.
   final bool firstRunDone;
@@ -194,15 +203,83 @@ class SettingsRepository {
     () async => _serverIds((await _row().getSingle()).connectedServerIds),
   );
 
+  Future<SessionProxy?> readConnectedProxy() => guardedRead(
+    () async => SessionProxy.decode((await _row().getSingle()).connectedProxy),
+  );
+
+  /// Writes the session's servers and its [proxy] in one statement, so neither
+  /// outlives the other. Null [serverIds] clears both, and a tunnel has no
+  /// [proxy].
   Future<Result<void, RepositoryFailure>> setConnectedServerIds(
-    List<int>? serverIds,
-  ) => _write(
+    List<int>? serverIds, {
+    SessionProxy? proxy,
+  }) => _write(
     AppSettingsCompanion(
       connectedServerIds: Value(
         serverIds == null ? null : jsonEncode(serverIds),
       ),
+      connectedProxy: Value(serverIds == null ? null : proxy?.encode()),
     ),
   );
+
+  /// The first choice of a proxy mode mints the login and the password, in the
+  /// same transaction, so a reader never sees a proxy mode without them.
+  Future<Result<void, RepositoryFailure>> setConnectionMode(
+    ConnectionMode mode,
+  ) => guardedWrite(() async {
+    await _db.transaction(() async {
+      final row = await _row().getSingle();
+      final mint =
+          mode != ConnectionMode.vpn &&
+          (row.proxyLogin == null || row.proxyPassword == null);
+      await (_db.update(_db.appSettings)
+        ..where((s) => s.id.equals(settingsRowId))).write(
+        AppSettingsCompanion(
+          connectionMode: Value(mode),
+          proxyLogin: mint ? Value(mintProxyLogin()) : const Value.absent(),
+          proxyPassword:
+              mint ? Value(mintProxyPassword()) : const Value.absent(),
+        ),
+      );
+    });
+    return const Ok(null);
+  });
+
+  /// Throws [ArgumentError] for a port [isValidProxyPort] refuses: the field
+  /// checks before it writes.
+  Future<Result<void, RepositoryFailure>> setProxyPort(int port) {
+    if (!isValidProxyPort(port)) {
+      throw ArgumentError.value(port, 'port', 'not a port to listen on');
+    }
+    return _write(AppSettingsCompanion(proxyPort: Value(port)));
+  }
+
+  Future<Result<void, RepositoryFailure>> setProxyAuth(bool auth) =>
+      _write(AppSettingsCompanion(proxyAuth: Value(auth)));
+
+  /// Both are stored trimmed, together. Throws [ArgumentError] for a login or a
+  /// password that [isValidProxyCredential] refuses, the
+  /// empty ones included: the fields check before they write.
+  Future<Result<void, RepositoryFailure>> setProxyCredentials({
+    required String login,
+    required String password,
+  }) {
+    final trimmedLogin = login.trim();
+    final trimmedPassword = password.trim();
+    // The values stay out of the message: an error is logged and reported.
+    if (!isValidProxyCredential(trimmedLogin)) {
+      throw ArgumentError('not a proxy login', 'login');
+    }
+    if (!isValidProxyCredential(trimmedPassword)) {
+      throw ArgumentError('not a proxy password', 'password');
+    }
+    return _write(
+      AppSettingsCompanion(
+        proxyLogin: Value(trimmedLogin),
+        proxyPassword: Value(trimmedPassword),
+      ),
+    );
+  }
 
   Future<Result<void, RepositoryFailure>> setStartWithSystem(bool enabled) =>
       _write(AppSettingsCompanion(startWithSystem: Value(enabled)));
@@ -499,6 +576,13 @@ class SettingsRepository {
       interfaceScale: row.interfaceScale,
       reduceMotion: row.reduceMotion,
       homeStyle: row.homeStyle,
+      connectionMode: row.connectionMode,
+      proxy: ProxySettings(
+        port: row.proxyPort,
+        auth: row.proxyAuth,
+        login: row.proxyLogin,
+        password: row.proxyPassword,
+      ),
       firstRunDone: row.firstRunDone,
       notificationRationaleShownCount: row.notificationRationaleShownCount,
       notificationRationaleDeclined: row.notificationRationaleDeclined,

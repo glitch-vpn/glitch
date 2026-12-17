@@ -1856,6 +1856,76 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _connectedProxyMeta = const VerificationMeta(
+    'connectedProxy',
+  );
+  @override
+  late final GeneratedColumn<String> connectedProxy = GeneratedColumn<String>(
+    'connected_proxy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ConnectionMode, String>
+  connectionMode = GeneratedColumn<String>(
+    'connection_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('vpn'),
+  ).withConverter<ConnectionMode>($AppSettingsTable.$converterconnectionMode);
+  static const VerificationMeta _proxyPortMeta = const VerificationMeta(
+    'proxyPort',
+  );
+  @override
+  late final GeneratedColumn<int> proxyPort = GeneratedColumn<int>(
+    'proxy_port',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(10808),
+  );
+  static const VerificationMeta _proxyAuthMeta = const VerificationMeta(
+    'proxyAuth',
+  );
+  @override
+  late final GeneratedColumn<bool> proxyAuth = GeneratedColumn<bool>(
+    'proxy_auth',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("proxy_auth" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _proxyLoginMeta = const VerificationMeta(
+    'proxyLogin',
+  );
+  @override
+  late final GeneratedColumn<String> proxyLogin = GeneratedColumn<String>(
+    'proxy_login',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _proxyPasswordMeta = const VerificationMeta(
+    'proxyPassword',
+  );
+  @override
+  late final GeneratedColumn<String> proxyPassword = GeneratedColumn<String>(
+    'proxy_password',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _tlsFingerprintMeta = const VerificationMeta(
     'tlsFingerprint',
   );
@@ -2243,6 +2313,12 @@ class $AppSettingsTable extends AppSettings
     fakeIp,
     standardDns,
     connectedServerIds,
+    connectedProxy,
+    connectionMode,
+    proxyPort,
+    proxyAuth,
+    proxyLogin,
+    proxyPassword,
     tlsFingerprint,
     updateRoute,
     updateProxy,
@@ -2413,6 +2489,42 @@ class $AppSettingsTable extends AppSettings
         connectedServerIds.isAcceptableOrUnknown(
           data['connected_server_ids']!,
           _connectedServerIdsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('connected_proxy')) {
+      context.handle(
+        _connectedProxyMeta,
+        connectedProxy.isAcceptableOrUnknown(
+          data['connected_proxy']!,
+          _connectedProxyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('proxy_port')) {
+      context.handle(
+        _proxyPortMeta,
+        proxyPort.isAcceptableOrUnknown(data['proxy_port']!, _proxyPortMeta),
+      );
+    }
+    if (data.containsKey('proxy_auth')) {
+      context.handle(
+        _proxyAuthMeta,
+        proxyAuth.isAcceptableOrUnknown(data['proxy_auth']!, _proxyAuthMeta),
+      );
+    }
+    if (data.containsKey('proxy_login')) {
+      context.handle(
+        _proxyLoginMeta,
+        proxyLogin.isAcceptableOrUnknown(data['proxy_login']!, _proxyLoginMeta),
+      );
+    }
+    if (data.containsKey('proxy_password')) {
+      context.handle(
+        _proxyPasswordMeta,
+        proxyPassword.isAcceptableOrUnknown(
+          data['proxy_password']!,
+          _proxyPasswordMeta,
         ),
       );
     }
@@ -2778,6 +2890,34 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}connected_server_ids'],
       ),
+      connectedProxy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}connected_proxy'],
+      ),
+      connectionMode: $AppSettingsTable.$converterconnectionMode.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}connection_mode'],
+        )!,
+      ),
+      proxyPort:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}proxy_port'],
+          )!,
+      proxyAuth:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}proxy_auth'],
+          )!,
+      proxyLogin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}proxy_login'],
+      ),
+      proxyPassword: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}proxy_password'],
+      ),
       tlsFingerprint: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}tls_fingerprint'],
@@ -2935,6 +3075,10 @@ class $AppSettingsTable extends AppSettings
       const EnumNameConverter<CatchAll>(CatchAll.values);
   static JsonTypeConverter2<StandardDns, String, String> $converterstandardDns =
       const EnumNameConverter<StandardDns>(StandardDns.values);
+  static JsonTypeConverter2<ConnectionMode, String, String>
+  $converterconnectionMode = const EnumNameConverter<ConnectionMode>(
+    ConnectionMode.values,
+  );
   static JsonTypeConverter2<UpdateRouteChoice, String, String>
   $converterupdateRoute = const EnumNameConverter<UpdateRouteChoice>(
     UpdateRouteChoice.values,
@@ -3003,6 +3147,26 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// handed them: the core names its pick by position in that list. Null when no
   /// tunnel was started.
   final String? connectedServerIds;
+
+  /// A JSON object of the running session's `SessionProxy`, written and cleared
+  /// with [connectedServerIds]. Null for a tunnel and when none is running.
+  final String? connectedProxy;
+
+  /// What a connect starts.
+  final ConnectionMode connectionMode;
+
+  /// The port the proxy modes listen on, on this device.
+  final int proxyPort;
+
+  /// Whether the proxy asks for [proxyLogin] and [proxyPassword]. Proxy's
+  /// choice only: System proxy never asks.
+  final bool proxyAuth;
+
+  /// Null until the first choice of a proxy mode mints both
+  /// (`settings_repository.dart`), since sqlite cannot default a column to a
+  /// random value. Stored together or not at all.
+  final String? proxyLogin;
+  final String? proxyPassword;
 
   /// The uTLS fingerprint that replaces each server's own at connect; null
   /// leaves them. The name is kept as chosen: which engine lists it is settled
@@ -3127,6 +3291,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.fakeIp,
     required this.standardDns,
     this.connectedServerIds,
+    this.connectedProxy,
+    required this.connectionMode,
+    required this.proxyPort,
+    required this.proxyAuth,
+    this.proxyLogin,
+    this.proxyPassword,
     this.tlsFingerprint,
     required this.updateRoute,
     this.updateProxy,
@@ -3232,6 +3402,22 @@ class Settings extends DataClass implements Insertable<Settings> {
     }
     if (!nullToAbsent || connectedServerIds != null) {
       map['connected_server_ids'] = Variable<String>(connectedServerIds);
+    }
+    if (!nullToAbsent || connectedProxy != null) {
+      map['connected_proxy'] = Variable<String>(connectedProxy);
+    }
+    {
+      map['connection_mode'] = Variable<String>(
+        $AppSettingsTable.$converterconnectionMode.toSql(connectionMode),
+      );
+    }
+    map['proxy_port'] = Variable<int>(proxyPort);
+    map['proxy_auth'] = Variable<bool>(proxyAuth);
+    if (!nullToAbsent || proxyLogin != null) {
+      map['proxy_login'] = Variable<String>(proxyLogin);
+    }
+    if (!nullToAbsent || proxyPassword != null) {
+      map['proxy_password'] = Variable<String>(proxyPassword);
     }
     if (!nullToAbsent || tlsFingerprint != null) {
       map['tls_fingerprint'] = Variable<String>(tlsFingerprint);
@@ -3360,6 +3546,21 @@ class Settings extends DataClass implements Insertable<Settings> {
           connectedServerIds == null && nullToAbsent
               ? const Value.absent()
               : Value(connectedServerIds),
+      connectedProxy:
+          connectedProxy == null && nullToAbsent
+              ? const Value.absent()
+              : Value(connectedProxy),
+      connectionMode: Value(connectionMode),
+      proxyPort: Value(proxyPort),
+      proxyAuth: Value(proxyAuth),
+      proxyLogin:
+          proxyLogin == null && nullToAbsent
+              ? const Value.absent()
+              : Value(proxyLogin),
+      proxyPassword:
+          proxyPassword == null && nullToAbsent
+              ? const Value.absent()
+              : Value(proxyPassword),
       tlsFingerprint:
           tlsFingerprint == null && nullToAbsent
               ? const Value.absent()
@@ -3486,6 +3687,14 @@ class Settings extends DataClass implements Insertable<Settings> {
       connectedServerIds: serializer.fromJson<String?>(
         json['connectedServerIds'],
       ),
+      connectedProxy: serializer.fromJson<String?>(json['connectedProxy']),
+      connectionMode: $AppSettingsTable.$converterconnectionMode.fromJson(
+        serializer.fromJson<String>(json['connectionMode']),
+      ),
+      proxyPort: serializer.fromJson<int>(json['proxyPort']),
+      proxyAuth: serializer.fromJson<bool>(json['proxyAuth']),
+      proxyLogin: serializer.fromJson<String?>(json['proxyLogin']),
+      proxyPassword: serializer.fromJson<String?>(json['proxyPassword']),
       tlsFingerprint: serializer.fromJson<String?>(json['tlsFingerprint']),
       updateRoute: $AppSettingsTable.$converterupdateRoute.fromJson(
         serializer.fromJson<String>(json['updateRoute']),
@@ -3590,6 +3799,14 @@ class Settings extends DataClass implements Insertable<Settings> {
         $AppSettingsTable.$converterstandardDns.toJson(standardDns),
       ),
       'connectedServerIds': serializer.toJson<String?>(connectedServerIds),
+      'connectedProxy': serializer.toJson<String?>(connectedProxy),
+      'connectionMode': serializer.toJson<String>(
+        $AppSettingsTable.$converterconnectionMode.toJson(connectionMode),
+      ),
+      'proxyPort': serializer.toJson<int>(proxyPort),
+      'proxyAuth': serializer.toJson<bool>(proxyAuth),
+      'proxyLogin': serializer.toJson<String?>(proxyLogin),
+      'proxyPassword': serializer.toJson<String?>(proxyPassword),
       'tlsFingerprint': serializer.toJson<String?>(tlsFingerprint),
       'updateRoute': serializer.toJson<String>(
         $AppSettingsTable.$converterupdateRoute.toJson(updateRoute),
@@ -3666,6 +3883,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? fakeIp,
     StandardDns? standardDns,
     Value<String?> connectedServerIds = const Value.absent(),
+    Value<String?> connectedProxy = const Value.absent(),
+    ConnectionMode? connectionMode,
+    int? proxyPort,
+    bool? proxyAuth,
+    Value<String?> proxyLogin = const Value.absent(),
+    Value<String?> proxyPassword = const Value.absent(),
     Value<String?> tlsFingerprint = const Value.absent(),
     UpdateRouteChoice? updateRoute,
     Value<String?> updateProxy = const Value.absent(),
@@ -3735,6 +3958,14 @@ class Settings extends DataClass implements Insertable<Settings> {
         connectedServerIds.present
             ? connectedServerIds.value
             : this.connectedServerIds,
+    connectedProxy:
+        connectedProxy.present ? connectedProxy.value : this.connectedProxy,
+    connectionMode: connectionMode ?? this.connectionMode,
+    proxyPort: proxyPort ?? this.proxyPort,
+    proxyAuth: proxyAuth ?? this.proxyAuth,
+    proxyLogin: proxyLogin.present ? proxyLogin.value : this.proxyLogin,
+    proxyPassword:
+        proxyPassword.present ? proxyPassword.value : this.proxyPassword,
     tlsFingerprint:
         tlsFingerprint.present ? tlsFingerprint.value : this.tlsFingerprint,
     updateRoute: updateRoute ?? this.updateRoute,
@@ -3856,6 +4087,22 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.connectedServerIds.present
               ? data.connectedServerIds.value
               : this.connectedServerIds,
+      connectedProxy:
+          data.connectedProxy.present
+              ? data.connectedProxy.value
+              : this.connectedProxy,
+      connectionMode:
+          data.connectionMode.present
+              ? data.connectionMode.value
+              : this.connectionMode,
+      proxyPort: data.proxyPort.present ? data.proxyPort.value : this.proxyPort,
+      proxyAuth: data.proxyAuth.present ? data.proxyAuth.value : this.proxyAuth,
+      proxyLogin:
+          data.proxyLogin.present ? data.proxyLogin.value : this.proxyLogin,
+      proxyPassword:
+          data.proxyPassword.present
+              ? data.proxyPassword.value
+              : this.proxyPassword,
       tlsFingerprint:
           data.tlsFingerprint.present
               ? data.tlsFingerprint.value
@@ -3992,6 +4239,12 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('fakeIp: $fakeIp, ')
           ..write('standardDns: $standardDns, ')
           ..write('connectedServerIds: $connectedServerIds, ')
+          ..write('connectedProxy: $connectedProxy, ')
+          ..write('connectionMode: $connectionMode, ')
+          ..write('proxyPort: $proxyPort, ')
+          ..write('proxyAuth: $proxyAuth, ')
+          ..write('proxyLogin: $proxyLogin, ')
+          ..write('proxyPassword: $proxyPassword, ')
           ..write('tlsFingerprint: $tlsFingerprint, ')
           ..write('updateRoute: $updateRoute, ')
           ..write('updateProxy: $updateProxy, ')
@@ -4054,6 +4307,12 @@ class Settings extends DataClass implements Insertable<Settings> {
     fakeIp,
     standardDns,
     connectedServerIds,
+    connectedProxy,
+    connectionMode,
+    proxyPort,
+    proxyAuth,
+    proxyLogin,
+    proxyPassword,
     tlsFingerprint,
     updateRoute,
     updateProxy,
@@ -4112,6 +4371,12 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.fakeIp == this.fakeIp &&
           other.standardDns == this.standardDns &&
           other.connectedServerIds == this.connectedServerIds &&
+          other.connectedProxy == this.connectedProxy &&
+          other.connectionMode == this.connectionMode &&
+          other.proxyPort == this.proxyPort &&
+          other.proxyAuth == this.proxyAuth &&
+          other.proxyLogin == this.proxyLogin &&
+          other.proxyPassword == this.proxyPassword &&
           other.tlsFingerprint == this.tlsFingerprint &&
           other.updateRoute == this.updateRoute &&
           other.updateProxy == this.updateProxy &&
@@ -4169,6 +4434,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> fakeIp;
   final Value<StandardDns> standardDns;
   final Value<String?> connectedServerIds;
+  final Value<String?> connectedProxy;
+  final Value<ConnectionMode> connectionMode;
+  final Value<int> proxyPort;
+  final Value<bool> proxyAuth;
+  final Value<String?> proxyLogin;
+  final Value<String?> proxyPassword;
   final Value<String?> tlsFingerprint;
   final Value<UpdateRouteChoice> updateRoute;
   final Value<String?> updateProxy;
@@ -4222,6 +4493,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.fakeIp = const Value.absent(),
     this.standardDns = const Value.absent(),
     this.connectedServerIds = const Value.absent(),
+    this.connectedProxy = const Value.absent(),
+    this.connectionMode = const Value.absent(),
+    this.proxyPort = const Value.absent(),
+    this.proxyAuth = const Value.absent(),
+    this.proxyLogin = const Value.absent(),
+    this.proxyPassword = const Value.absent(),
     this.tlsFingerprint = const Value.absent(),
     this.updateRoute = const Value.absent(),
     this.updateProxy = const Value.absent(),
@@ -4276,6 +4553,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.fakeIp = const Value.absent(),
     this.standardDns = const Value.absent(),
     this.connectedServerIds = const Value.absent(),
+    this.connectedProxy = const Value.absent(),
+    this.connectionMode = const Value.absent(),
+    this.proxyPort = const Value.absent(),
+    this.proxyAuth = const Value.absent(),
+    this.proxyLogin = const Value.absent(),
+    this.proxyPassword = const Value.absent(),
     this.tlsFingerprint = const Value.absent(),
     this.updateRoute = const Value.absent(),
     this.updateProxy = const Value.absent(),
@@ -4330,6 +4613,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? fakeIp,
     Expression<String>? standardDns,
     Expression<String>? connectedServerIds,
+    Expression<String>? connectedProxy,
+    Expression<String>? connectionMode,
+    Expression<int>? proxyPort,
+    Expression<bool>? proxyAuth,
+    Expression<String>? proxyLogin,
+    Expression<String>? proxyPassword,
     Expression<String>? tlsFingerprint,
     Expression<String>? updateRoute,
     Expression<String>? updateProxy,
@@ -4390,6 +4679,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (standardDns != null) 'standard_dns': standardDns,
       if (connectedServerIds != null)
         'connected_server_ids': connectedServerIds,
+      if (connectedProxy != null) 'connected_proxy': connectedProxy,
+      if (connectionMode != null) 'connection_mode': connectionMode,
+      if (proxyPort != null) 'proxy_port': proxyPort,
+      if (proxyAuth != null) 'proxy_auth': proxyAuth,
+      if (proxyLogin != null) 'proxy_login': proxyLogin,
+      if (proxyPassword != null) 'proxy_password': proxyPassword,
       if (tlsFingerprint != null) 'tls_fingerprint': tlsFingerprint,
       if (updateRoute != null) 'update_route': updateRoute,
       if (updateProxy != null) 'update_proxy': updateProxy,
@@ -4458,6 +4753,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? fakeIp,
     Value<StandardDns>? standardDns,
     Value<String?>? connectedServerIds,
+    Value<String?>? connectedProxy,
+    Value<ConnectionMode>? connectionMode,
+    Value<int>? proxyPort,
+    Value<bool>? proxyAuth,
+    Value<String?>? proxyLogin,
+    Value<String?>? proxyPassword,
     Value<String?>? tlsFingerprint,
     Value<UpdateRouteChoice>? updateRoute,
     Value<String?>? updateProxy,
@@ -4515,6 +4816,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       fakeIp: fakeIp ?? this.fakeIp,
       standardDns: standardDns ?? this.standardDns,
       connectedServerIds: connectedServerIds ?? this.connectedServerIds,
+      connectedProxy: connectedProxy ?? this.connectedProxy,
+      connectionMode: connectionMode ?? this.connectionMode,
+      proxyPort: proxyPort ?? this.proxyPort,
+      proxyAuth: proxyAuth ?? this.proxyAuth,
+      proxyLogin: proxyLogin ?? this.proxyLogin,
+      proxyPassword: proxyPassword ?? this.proxyPassword,
       tlsFingerprint: tlsFingerprint ?? this.tlsFingerprint,
       updateRoute: updateRoute ?? this.updateRoute,
       updateProxy: updateProxy ?? this.updateProxy,
@@ -4651,6 +4958,26 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     }
     if (connectedServerIds.present) {
       map['connected_server_ids'] = Variable<String>(connectedServerIds.value);
+    }
+    if (connectedProxy.present) {
+      map['connected_proxy'] = Variable<String>(connectedProxy.value);
+    }
+    if (connectionMode.present) {
+      map['connection_mode'] = Variable<String>(
+        $AppSettingsTable.$converterconnectionMode.toSql(connectionMode.value),
+      );
+    }
+    if (proxyPort.present) {
+      map['proxy_port'] = Variable<int>(proxyPort.value);
+    }
+    if (proxyAuth.present) {
+      map['proxy_auth'] = Variable<bool>(proxyAuth.value);
+    }
+    if (proxyLogin.present) {
+      map['proxy_login'] = Variable<String>(proxyLogin.value);
+    }
+    if (proxyPassword.present) {
+      map['proxy_password'] = Variable<String>(proxyPassword.value);
     }
     if (tlsFingerprint.present) {
       map['tls_fingerprint'] = Variable<String>(tlsFingerprint.value);
@@ -4790,6 +5117,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('fakeIp: $fakeIp, ')
           ..write('standardDns: $standardDns, ')
           ..write('connectedServerIds: $connectedServerIds, ')
+          ..write('connectedProxy: $connectedProxy, ')
+          ..write('connectionMode: $connectionMode, ')
+          ..write('proxyPort: $proxyPort, ')
+          ..write('proxyAuth: $proxyAuth, ')
+          ..write('proxyLogin: $proxyLogin, ')
+          ..write('proxyPassword: $proxyPassword, ')
           ..write('tlsFingerprint: $tlsFingerprint, ')
           ..write('updateRoute: $updateRoute, ')
           ..write('updateProxy: $updateProxy, ')
@@ -13292,6 +13625,12 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> fakeIp,
       Value<StandardDns> standardDns,
       Value<String?> connectedServerIds,
+      Value<String?> connectedProxy,
+      Value<ConnectionMode> connectionMode,
+      Value<int> proxyPort,
+      Value<bool> proxyAuth,
+      Value<String?> proxyLogin,
+      Value<String?> proxyPassword,
       Value<String?> tlsFingerprint,
       Value<UpdateRouteChoice> updateRoute,
       Value<String?> updateProxy,
@@ -13347,6 +13686,12 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> fakeIp,
       Value<StandardDns> standardDns,
       Value<String?> connectedServerIds,
+      Value<String?> connectedProxy,
+      Value<ConnectionMode> connectionMode,
+      Value<int> proxyPort,
+      Value<bool> proxyAuth,
+      Value<String?> proxyLogin,
+      Value<String?> proxyPassword,
       Value<String?> tlsFingerprint,
       Value<UpdateRouteChoice> updateRoute,
       Value<String?> updateProxy,
@@ -13600,6 +13945,37 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get connectedServerIds => $composableBuilder(
     column: $table.connectedServerIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get connectedProxy => $composableBuilder(
+    column: $table.connectedProxy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ConnectionMode, ConnectionMode, String>
+  get connectionMode => $composableBuilder(
+    column: $table.connectionMode,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get proxyPort => $composableBuilder(
+    column: $table.proxyPort,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get proxyAuth => $composableBuilder(
+    column: $table.proxyAuth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get proxyLogin => $composableBuilder(
+    column: $table.proxyLogin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get proxyPassword => $composableBuilder(
+    column: $table.proxyPassword,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13965,6 +14341,36 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get connectedProxy => $composableBuilder(
+    column: $table.connectedProxy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get connectionMode => $composableBuilder(
+    column: $table.connectionMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get proxyPort => $composableBuilder(
+    column: $table.proxyPort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get proxyAuth => $composableBuilder(
+    column: $table.proxyAuth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get proxyLogin => $composableBuilder(
+    column: $table.proxyLogin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get proxyPassword => $composableBuilder(
+    column: $table.proxyPassword,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get tlsFingerprint => $composableBuilder(
     column: $table.tlsFingerprint,
     builder: (column) => ColumnOrderings(column),
@@ -14316,6 +14722,33 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get connectedProxy => $composableBuilder(
+    column: $table.connectedProxy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<ConnectionMode, String> get connectionMode =>
+      $composableBuilder(
+        column: $table.connectionMode,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get proxyPort =>
+      $composableBuilder(column: $table.proxyPort, builder: (column) => column);
+
+  GeneratedColumn<bool> get proxyAuth =>
+      $composableBuilder(column: $table.proxyAuth, builder: (column) => column);
+
+  GeneratedColumn<String> get proxyLogin => $composableBuilder(
+    column: $table.proxyLogin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get proxyPassword => $composableBuilder(
+    column: $table.proxyPassword,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get tlsFingerprint => $composableBuilder(
     column: $table.tlsFingerprint,
     builder: (column) => column,
@@ -14619,6 +15052,12 @@ class $$AppSettingsTableTableManager
                 Value<bool> fakeIp = const Value.absent(),
                 Value<StandardDns> standardDns = const Value.absent(),
                 Value<String?> connectedServerIds = const Value.absent(),
+                Value<String?> connectedProxy = const Value.absent(),
+                Value<ConnectionMode> connectionMode = const Value.absent(),
+                Value<int> proxyPort = const Value.absent(),
+                Value<bool> proxyAuth = const Value.absent(),
+                Value<String?> proxyLogin = const Value.absent(),
+                Value<String?> proxyPassword = const Value.absent(),
                 Value<String?> tlsFingerprint = const Value.absent(),
                 Value<UpdateRouteChoice> updateRoute = const Value.absent(),
                 Value<String?> updateProxy = const Value.absent(),
@@ -14674,6 +15113,12 @@ class $$AppSettingsTableTableManager
                 fakeIp: fakeIp,
                 standardDns: standardDns,
                 connectedServerIds: connectedServerIds,
+                connectedProxy: connectedProxy,
+                connectionMode: connectionMode,
+                proxyPort: proxyPort,
+                proxyAuth: proxyAuth,
+                proxyLogin: proxyLogin,
+                proxyPassword: proxyPassword,
                 tlsFingerprint: tlsFingerprint,
                 updateRoute: updateRoute,
                 updateProxy: updateProxy,
@@ -14730,6 +15175,12 @@ class $$AppSettingsTableTableManager
                 Value<bool> fakeIp = const Value.absent(),
                 Value<StandardDns> standardDns = const Value.absent(),
                 Value<String?> connectedServerIds = const Value.absent(),
+                Value<String?> connectedProxy = const Value.absent(),
+                Value<ConnectionMode> connectionMode = const Value.absent(),
+                Value<int> proxyPort = const Value.absent(),
+                Value<bool> proxyAuth = const Value.absent(),
+                Value<String?> proxyLogin = const Value.absent(),
+                Value<String?> proxyPassword = const Value.absent(),
                 Value<String?> tlsFingerprint = const Value.absent(),
                 Value<UpdateRouteChoice> updateRoute = const Value.absent(),
                 Value<String?> updateProxy = const Value.absent(),
@@ -14785,6 +15236,12 @@ class $$AppSettingsTableTableManager
                 fakeIp: fakeIp,
                 standardDns: standardDns,
                 connectedServerIds: connectedServerIds,
+                connectedProxy: connectedProxy,
+                connectionMode: connectionMode,
+                proxyPort: proxyPort,
+                proxyAuth: proxyAuth,
+                proxyLogin: proxyLogin,
+                proxyPassword: proxyPassword,
                 tlsFingerprint: tlsFingerprint,
                 updateRoute: updateRoute,
                 updateProxy: updateProxy,

@@ -70,6 +70,7 @@ import 'schema/schema_v46.dart';
 import 'schema/schema_v47.dart';
 import 'schema/schema_v48.dart';
 import 'schema/schema_v49.dart';
+import 'schema/schema_v50.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3230,5 +3231,54 @@ void main() {
         expect(await columnNames(db), isNot(contains('vpn_consent_granted')));
       },
     );
+  });
+
+  group('v51 stores the proxy modes', () {
+    test(
+      'gives a settings row the tunnel, the default port and no login',
+      () async {
+        final schema = await verifier.schemaAt(50);
+        final old = DatabaseAtV50(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO app_settings (id, connected_server_ids) '
+          "VALUES (0, '[3]')",
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+        final settings = await db.select(db.appSettings).getSingle();
+
+        expect(settings.connectionMode, ConnectionMode.vpn);
+        expect(settings.proxyPort, 10808);
+        expect(settings.proxyAuth, isTrue);
+        expect(settings.proxyLogin, isNull);
+        expect(settings.proxyPassword, isNull);
+        expect(settings.connectedProxy, isNull);
+        expect(settings.connectedServerIds, '[3]');
+      },
+    );
+
+    test('opens a database a killed run left with some columns added', () async {
+      final schema = await verifier.schemaAt(50);
+      final old = DatabaseAtV50(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      await old.customStatement(
+        "ALTER TABLE app_settings ADD COLUMN proxy_port INTEGER NOT NULL DEFAULT 10808",
+      );
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN connected_proxy TEXT NULL',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      final settings = await db.select(db.appSettings).getSingle();
+
+      expect(settings.proxyPort, 10808);
+      expect(settings.connectionMode, ConnectionMode.vpn);
+    });
   });
 }

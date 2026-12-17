@@ -9,6 +9,7 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/check_addresses.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
@@ -388,6 +389,175 @@ void main() {
       await repository.setSelection(null);
 
       expect(await repository.readSelection(), isNull);
+    });
+  });
+
+  group('the proxy modes', () {
+    test('start on the tunnel, the default port and no login', () async {
+      final preferences = await repository.read();
+
+      expect(preferences.connectionMode, ConnectionMode.vpn);
+      expect(preferences.proxy, const ProxySettings());
+      expect(preferences.proxy.port, 10808);
+      expect(preferences.proxy.auth, isTrue);
+      expect(preferences.proxy.credentials, isNull);
+    });
+
+    test('choosing the tunnel mints nothing', () async {
+      await repository.setConnectionMode(ConnectionMode.vpn);
+
+      expect((await repository.read()).proxy.credentials, isNull);
+    });
+
+    test(
+      'the first choice of a proxy mode mints a login and a password',
+      () async {
+        await repository.setConnectionMode(ConnectionMode.proxy);
+
+        final preferences = await repository.read();
+        final credentials = preferences.proxy.credentials!;
+        expect(preferences.connectionMode, ConnectionMode.proxy);
+        expect(isValidProxyCredential(credentials.login), isTrue);
+        expect(isValidProxyCredential(credentials.password), isTrue);
+      },
+    );
+
+    test(
+      'later choices keep what was minted, and so does going back',
+      () async {
+        await repository.setConnectionMode(ConnectionMode.systemProxy);
+        final minted = (await repository.read()).proxy.credentials;
+
+        await repository.setConnectionMode(ConnectionMode.vpn);
+        await repository.setConnectionMode(ConnectionMode.proxy);
+
+        final preferences = await repository.read();
+        expect(preferences.proxy.credentials, minted);
+        expect(preferences.connectionMode, ConnectionMode.proxy);
+      },
+    );
+
+    test('mint again when only one half is stored', () async {
+      await db
+          .update(db.appSettings)
+          .write(const AppSettingsCompanion(proxyLogin: Value('lonely')));
+
+      await repository.setConnectionMode(ConnectionMode.proxy);
+
+      final credentials = (await repository.read()).proxy.credentials!;
+      expect(credentials.login, isNot('lonely'));
+    });
+
+    test('keep the port and whether a login is asked for', () async {
+      await repository.setProxyPort(2080);
+      await repository.setProxyAuth(false);
+
+      final proxy = (await repository.read()).proxy;
+      expect(proxy.port, 2080);
+      expect(proxy.auth, isFalse);
+    });
+
+    test('refuse a port outside 1024 to 65535 and keep the old one', () async {
+      for (final port in [0, 80, 1023, 65536, -5]) {
+        expect(() => repository.setProxyPort(port), throwsArgumentError);
+      }
+      await repository.setProxyPort(1024);
+      await repository.setProxyPort(65535);
+
+      expect((await repository.read()).proxy.port, 65535);
+    });
+
+    test('store the login and the password trimmed, together', () async {
+      await repository.setProxyCredentials(
+        login: '  alice ',
+        password: ' s3cret\t',
+      );
+
+      expect(
+        (await repository.read()).proxy.credentials,
+        const ProxyCredentials(login: 'alice', password: 's3cret'),
+      );
+    });
+
+    test('refuse a login or a password that is empty or has a space', () async {
+      await repository.setProxyCredentials(login: 'alice', password: 's3cret');
+
+      for (final (login, password) in [
+        ('', 's3cret'),
+        ('alice', ''),
+        ('   ', 's3cret'),
+        ('alice', '   '),
+        ('al ice', 's3cret'),
+        ('alice', 's3 cret'),
+        ('ali:ce', 's3cret'),
+        ('alice', 'pa:ss'),
+        ('alice', 'a&b'),
+        ('alice', 'päss'),
+      ]) {
+        expect(
+          () =>
+              repository.setProxyCredentials(login: login, password: password),
+          throwsArgumentError,
+          reason: '$login / $password',
+        );
+      }
+
+      expect(
+        (await repository.read()).proxy.credentials,
+        const ProxyCredentials(login: 'alice', password: 's3cret'),
+      );
+    });
+
+    test('a refusal names no value', () async {
+      expect(
+        () => repository.setProxyCredentials(login: 'alice', password: 'a b'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (error) => '$error',
+            'message',
+            isNot(contains('a b')),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('the running session proxy', () {
+    const session = SessionProxy(mode: ConnectionMode.proxy, port: 10808);
+
+    test('starts with no record', () async {
+      expect(await repository.readConnectedProxy(), isNull);
+    });
+
+    test('is stored with the servers', () async {
+      await repository.setConnectedServerIds([4], proxy: session);
+
+      expect(await repository.readConnectedServerIds(), [4]);
+      expect(await repository.readConnectedProxy(), session);
+    });
+
+    test('a tunnel written after a proxy session leaves none behind', () async {
+      await repository.setConnectedServerIds([4], proxy: session);
+
+      await repository.setConnectedServerIds([5]);
+
+      expect(await repository.readConnectedServerIds(), [5]);
+      expect(await repository.readConnectedProxy(), isNull);
+    });
+
+    test('clears with the servers', () async {
+      await repository.setConnectedServerIds([4], proxy: session);
+
+      await repository.setConnectedServerIds(null);
+
+      expect(await repository.readConnectedServerIds(), isNull);
+      expect(await repository.readConnectedProxy(), isNull);
+    });
+
+    test('a proxy handed in with no servers is not stored', () async {
+      await repository.setConnectedServerIds(null, proxy: session);
+
+      expect(await repository.readConnectedProxy(), isNull);
     });
   });
 
