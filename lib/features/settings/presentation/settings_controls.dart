@@ -25,6 +25,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
+import 'routing_changes.dart';
 import 'rule_labels.dart';
 import '../../../core/ui/standard_choice_row.dart';
 
@@ -60,8 +61,10 @@ class EngineControl extends ConsumerWidget {
       ],
       selected: mode,
       onSelected: (value) async {
-        final report = repositoryFailureReporter(context);
-        report(await ref.read(settingsRepositoryProvider).setEngineMode(value));
+        final result = await ref
+            .read(settingsRepositoryProvider)
+            .setEngineMode(value);
+        if (context.mounted) reportRoutingWrite(context, ref, result);
       },
     );
   }
@@ -108,12 +111,12 @@ Future<void> showEnginePanel(
                   onTap: () async {
                     closeGlitchPanel(panel);
                     if (value == current) return;
-                    final report = repositoryFailureReporter(context);
-                    report(
-                      await ref
-                          .read(settingsRepositoryProvider)
-                          .setEngineMode(value),
-                    );
+                    final result = await ref
+                        .read(settingsRepositoryProvider)
+                        .setEngineMode(value);
+                    if (context.mounted) {
+                      reportRoutingWrite(context, ref, result);
+                    }
                   },
                 );
               }

@@ -17,7 +17,9 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/route_target.dart';
+import '../../../data/repositories/rule_repository.dart' show RemovedRule;
 import '../../../data/sources/rule_values.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
@@ -384,15 +386,14 @@ class _RuleWriter {
   }
 
   Future<void> delete(BuildContext context, WidgetRef ref) async {
-    final removed = rule!;
     final report = repositoryFailureReporter(context);
     final result = await ref
         .read(routingControllerProvider.notifier)
-        .deleteRule(removed.id);
+        .deleteRule(rule!.id);
     report(result);
-    if (result is! Ok) return;
+    if (result is! Ok<RemovedRule, RepositoryFailure>) return;
     close();
-    if (context.mounted) announceRuleRemoved(context, ref, [removed]);
+    if (context.mounted) announceRuleRemoved(context, ref, [result.value]);
   }
 }
 

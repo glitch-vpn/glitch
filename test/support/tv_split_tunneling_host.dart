@@ -14,6 +14,7 @@ import 'package:glitch/data/db/app_database.dart' show RoutingRule;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/data/repositories/rule_repository.dart' show RemovedRule;
 import 'package:glitch/data/vpn/installed_apps_source.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
@@ -177,14 +178,14 @@ class LiveRuleRepository extends RecordingRuleRepository {
   }
 
   @override
-  Future<Result<void, RepositoryFailure>> deleteRule(int ruleId) async {
-    await super.deleteRule(ruleId);
+  Future<Result<RemovedRule, RepositoryFailure>> deleteRule(int ruleId) async {
+    final removed = await super.deleteRule(ruleId);
     rules = [
       for (final rule in rules)
         if (rule.id != ruleId) rule,
     ];
     _changes.add(null);
-    return const Ok(null);
+    return removed;
   }
 
   @override

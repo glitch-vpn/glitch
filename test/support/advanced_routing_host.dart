@@ -69,6 +69,50 @@ class RecordingRuleRepository extends RuleRepository {
   final updated = <(int, RuleOutcome?)>[];
   final edited = <(int, RuleKind?, String?, RuleOutcome?)>[];
   final deleted = <int>[];
+  final restored = <List<RemovedRule>>[];
+  final deletedGroups = <int>[];
+
+  /// The state whose rules a delete hands back, as the page shows them.
+  RoutingState served = sampleRoutingState();
+
+  RemovedRule removedRuleOf(int ruleId) {
+    final view = served.groups
+        .expand((group) => group.rules)
+        .firstWhere(
+          (view) => view.rule.id == ruleId,
+          orElse:
+              () => ruleView(ruleId, RuleKind.domain, '', RuleOutcome.direct),
+        );
+    final target = view.target;
+    return RemovedRule(
+      rule: view.rule,
+      target:
+          target == null
+              ? null
+              : RuleTarget(
+                ruleId: ruleId,
+                kind: target.kind,
+                serverId: target.serverId,
+                providerId: target.providerId,
+                name: target.name,
+              ),
+      hops: [
+        for (final (position, hop) in (target?.hops ?? <RouteHop>[]).indexed)
+          RuleTargetHop(
+            ruleId: ruleId,
+            position: position,
+            serverId: hop.serverId,
+            label: hop.label,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> deleteGroup(int groupId) async {
+    deletedGroups.add(groupId);
+    return const Ok(null);
+  }
 
   /// Makes every delete fail, as a store that refuses the write does.
   bool failDeletes = false;
@@ -205,9 +249,17 @@ class RecordingRuleRepository extends RuleRepository {
   }
 
   @override
-  Future<Result<void, RepositoryFailure>> deleteRule(int ruleId) async {
+  Future<Result<RemovedRule, RepositoryFailure>> deleteRule(int ruleId) async {
     deleted.add(ruleId);
     if (failDeletes) return const Err(StoreUnavailable(StoreUnwritable()));
+    return Ok(removedRuleOf(ruleId));
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> restoreRules(
+    List<RemovedRule> removed,
+  ) async {
+    restored.add(removed);
     return const Ok(null);
   }
 

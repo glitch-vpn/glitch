@@ -255,7 +255,10 @@ void main() {
     await tester.tap(find.text(AppLocale.en.translations.common.undo));
     await pumpFrames(tester);
 
-    expect(repository.added, [(1, RuleKind.domain, '.ru', RuleOutcome.direct)]);
+    expect(repository.added, isEmpty);
+    expect(repository.restored.single.map((entry) => entry.rule.value), [
+      '.ru',
+    ]);
   });
 
   // The routing goldens show no toast, so the count in the removal toast and its Undo are only seen here.
@@ -279,10 +282,58 @@ void main() {
     expect(find.text('2 rules removed'), findsOneWidget);
     await tester.tap(find.text(common.undo));
     await pumpFrames(tester);
-    expect(repository.added, [
-      (1, RuleKind.domain, '.ru', RuleOutcome.direct),
-      (1, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
+    expect(repository.added, isEmpty);
+    expect(repository.restored.single.map((entry) => entry.rule.value), [
+      '.ru',
+      '10.0.0.0/8',
     ]);
+  });
+
+  testWidgets('Undo hands back the targets of the rules removed, a chain\'s '
+      'hops included, in one restore', (tester) async {
+    await pumpPage(tester, state: routeRoutingState());
+    repository.served = routeRoutingState();
+
+    final ruleCheckboxes = find.descendant(
+      of: find.byType(RoutingRulesSection),
+      matching: find.byType(GlitchCheckbox),
+    );
+    await tester.tap(ruleCheckboxes.at(1));
+    await pumpFrames(tester);
+    await tester.tap(ruleCheckboxes.at(2));
+    await pumpFrames(tester);
+    await tester.tap(find.text(common.delete));
+    await pumpFrames(tester);
+    await tester.tap(find.text(common.undo));
+    await pumpFrames(tester);
+
+    final restored = repository.restored.single;
+    expect(restored.map((entry) => entry.rule.id), [2, 3]);
+    expect(restored[0].target?.kind, RuleTargetKind.server);
+    expect(restored[0].target?.serverId, 101);
+    expect(restored[1].target?.kind, RuleTargetKind.chain);
+    expect(restored[1].hops.map((hop) => hop.label), [
+      'Amsterdam',
+      'Frankfurt',
+    ]);
+  });
+
+  testWidgets('deleting a group says it waits for the next connection while a '
+      'session is up', (tester) async {
+    final vpn = FakeVpnService()..emit(VpnStatus.connected);
+    await pumpPage(tester, vpn: vpn);
+
+    await tester.tap(find.text('Work').first);
+    await pumpFrames(tester);
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.group.delete));
+    await pumpFrames(tester);
+    await tester.tap(find.widgetWithText(GlitchButton, common.delete));
+    await pumpFrames(tester, frames: 12);
+
+    expect(repository.deletedGroups, isNotEmpty);
+    expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
   });
 
   testWidgets('a delete the store refuses shows no removal toast', (
