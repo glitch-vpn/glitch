@@ -764,11 +764,23 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 
 - The user starts a run (Settings › About › Support, «Collect diagnostics») and picks one provider,
   My own included; nothing starts it on its own.
-- It pings every server of that provider (`measurePings`, no connection), then opens a relay to each in
-  turn, on the engine that carries the server, and, through it, requests each check address. By default these are the no-content pages of
+- The run's servers are all of the provider's up to `autoPoolSize` (50); above that, exactly 50: the selected
+  server when it is this provider's, then Auto's ranking (`autoPoolOf`), then, where fewer can be ranked because
+  their links do not parse, the provider's others in their order, none twice (`diagnosticsServersOf`, chosen once
+  by the controller and handed to `startDiagnostics`; the step's caption is arithmetic). The report says the provider's whole count (`serversTotal`) and how many the run
+  checked (`serversChecked`); servers outside the run are not listed.
+- It pings every server of the run in one `measurePings` call, with no connection; each answer stands in its
+  server's state as it comes. Then it takes the servers one at a time: a relay on the engine that carries the
+  server, and, through it, every check address at once (each waits at most `CheckClient.defaultTimeout`, 10 s,
+  so a silent server costs about that, a living one about a second). By default these are the no-content pages of
   Google, Cloudflare, Microsoft and Apple and the echo of the exit's IPv4 and IPv6. The list is shown
   and can be changed, as the geo addresses can. A check never goes out directly: through the server
   under test or not at all, so no check address sees the user's own address.
+- `DiagnosticsProgress.timeLeft` is the run's estimate (`DiagnosticsTimeLeft`): nothing before the pings end,
+  then the servers still to come at what their kind takes (a silent one the check's timeout, a living one the
+  average of the living ones finished, a second before there is one). It takes a shorter estimate at once,
+  never rises, holds where the run falls behind and never reads less than 0:01 while the run goes on; the run
+  emits it each second and clears it when the run ends. The widget is `TimeLeft`, shared with the Inspector.
 - The run never touches the user's connection: no tunnel, no TUN, no elevation, no traffic of other
   apps through the server under test, nothing to restore. What only a tunnel shows (its own start, the
   kill switch) is the pre-release checks'. Stop, ×, Esc, a swipe or back end it at once and keep what

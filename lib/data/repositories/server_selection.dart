@@ -17,6 +17,12 @@ sealed class ServerSelection {
     SelectedServer() || SelectedBalancer() => false,
   };
 
+  /// The server this selection pins; null for a balancer, which names none.
+  int? get pinnedServerId => switch (this) {
+    SelectedServer(:final serverId) => serverId,
+    SelectedBalancer() || SelectedAllProviders() => null,
+  };
+
   /// Whether the pool this selection hands the engine can span providers, and
   /// so mix protocols: Auto across every provider, and a group that holds
   /// servers of several.

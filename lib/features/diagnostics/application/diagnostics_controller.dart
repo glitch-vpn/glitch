@@ -9,12 +9,14 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart'
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/result.dart';
+import '../../../core/time/clock.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_client.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../data/vpn/diagnostics_report.dart';
+import '../../../data/vpn/diagnostics_servers.dart';
 import '../../../data/vpn/engine_support.dart' show EngineMode;
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
@@ -33,12 +35,17 @@ final class DiagnosticsSteps extends DiagnosticsState {
   const DiagnosticsSteps();
 }
 
-/// Step 2: a run is going. [progress] is null for the moment before it has
-/// said anything.
+/// Step 2: a run is going over [serversToCheck] servers of [provider]'s.
+/// [progress] is null for the moment before it has said anything.
 final class DiagnosticsRunning extends DiagnosticsState {
-  const DiagnosticsRunning({required this.provider, this.progress});
+  const DiagnosticsRunning({
+    required this.provider,
+    required this.serversToCheck,
+    this.progress,
+  });
 
   final ProviderWithServers provider;
+  final int serversToCheck;
   final DiagnosticsProgress? progress;
 }
 
@@ -105,13 +112,23 @@ class DiagnosticsController extends _$DiagnosticsController {
       return const Ok(null);
     }
 
-    state = DiagnosticsRunning(provider: provider);
+    final servers = diagnosticsServersOf(
+      provider,
+      selectedServerId: preferences.selection?.pinnedServerId,
+      parse: ref.read(storedLinkCacheProvider).parse,
+    );
+    final serversToCheck = servers.length;
+    state = DiagnosticsRunning(
+      provider: provider,
+      serversToCheck: serversToCheck,
+    );
     final run = ref.read(diagnosticsStarterProvider)(
       vpn: ref.read(vpnServiceProvider),
       client: CheckClient(),
-      provider: provider,
+      servers: servers,
       checkAddresses: preferences.checkAddresses,
       preferences: preferences,
+      now: ref.read(clockProvider),
     );
     _run = run;
 
@@ -119,7 +136,11 @@ class DiagnosticsController extends _$DiagnosticsController {
     _progress = run.progress.listen(
       (progress) {
         last = progress;
-        state = DiagnosticsRunning(provider: provider, progress: progress);
+        state = DiagnosticsRunning(
+          provider: provider,
+          serversToCheck: serversToCheck,
+          progress: progress,
+        );
       },
       onDone:
           () => unawaited(
@@ -181,6 +202,7 @@ class DiagnosticsController extends _$DiagnosticsController {
         engineMode: engineMode,
         routingMode: routingMode,
         providerName: providerName,
+        providerServerCount: provider.servers.length,
         checkAddresses: checkAddresses,
       ),
     );

@@ -36,9 +36,9 @@ void main() {
 
   Future<void> open(WidgetTester tester) => pumpTvDiagnostics(
     tester,
-    fakeRun: (provider) {
-      ranOverProvider = provider.provider.id;
-      return sampleRun(count: provider.servers.length, checked: 3);
+    fakeRun: (servers) {
+      ranOverProvider = servers.first.providerId;
+      return sampleRun(count: servers.length, checked: 3);
     },
     onStarted: (started) => run = started,
   );

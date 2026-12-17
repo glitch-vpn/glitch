@@ -38,12 +38,15 @@ final class CheckOutcome {
 /// unless it is an IP literal of [maximumAddressBytes] or fewer, which is how an
 /// echo service names the exit.
 class CheckClient {
-  CheckClient({Duration timeout = const Duration(seconds: 10)})
+  CheckClient({Duration timeout = defaultTimeout})
     : _timeout = timeout,
       _clients = RoutedHttpClient(
         userAgent: userAgent,
         connectionTimeout: timeout,
       );
+
+  /// How long a request waits for a server that stays silent.
+  static const defaultTimeout = Duration(seconds: 10);
 
   /// The same on every request, so a provider can tell a check from a user.
   static const userAgent = 'GlitchVPN-Diagnostics/1';
