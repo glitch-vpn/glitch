@@ -50,6 +50,28 @@ Status: approved 2026-12-09 B-0186
   without VPN is on» in body-s warning-fg (NM50). That is the name of the system switch the person looks for. The
   Kill switch row below (↗) opens the system VPN settings. Rejected: a ContentWarning F5 inside the row — a card
   inside a card. A toast — the state is standing, and a toast would leave before it was read.
+- Windows, the kill switch on in a proxy mode (#34, a proposal): the same warning as the mode row's second line, «Kill
+  switch blocks the proxy» (NS30 simple, NP43 advanced). The block lets out the VPN service alone, and a proxy runs in
+  the app, so nothing would connect. The words say the consequence, since the Kill switch row below already says it is
+  on. The mode can stay chosen: turning the switch off needs no second step. Turning the switch on while the proxy runs
+  asks as it always does, and the warning appears with it. Rejected: the modes' segments locked while the switch is
+  on — the person could not prepare the mode, and a locked segment is a look the control does not have; turning the
+  switch off from the warning — the protection would go in one press (the person, 2026-12-17).
+- The port's message stands as its row's second line, in danger, with the field's ring (#34). Another app holds the port:
+  «Port in use by another app» (NS31, NM63). A number an app cannot take: «From 1024 to 65535», and it is not stored. The
+  field takes digits alone, and left empty it returns to the number in force. The app tries the port when the panel
+  opens and when the field loses focus, unless its own session holds it. A taken port is stored all the same, since the
+  other app may be gone by the next Connect, and the app never moves to another port by itself: the apps set to this
+  one would lose it.
+- Connect refused in a proxy mode (#34, a proposal) reads as every refused Connect: an F8 error toast, a fact and the way
+  out, with no action. The port taken — «Port 10808 is in use by another app»: the engine tried, so Home stands at the
+  error with RETRY (SS40, SM56, TV169). The kill switch — «Kill switch blocks the proxy. Turn it off or choose VPN»,
+  Windows — «Windows refused the system proxy. Choose Proxy instead» (a policy of the organization, or the app running as
+  another account than the desktop's): nothing was started, so Home stays at not running (SS41, SS42). In a proxy mode a
+  refresh the kill switch holds says the same as Connect, not «Connect first». Rejected: a Settings action on the toast —
+  no refused Connect has one, and the words name the place; one wording for every refusal — the three have three ways
+  out; a standing line under the mode for Windows' refusal — the app learns it only when it writes, and a policy may
+  change between two attempts.
 
 ## Desktop
 
@@ -213,7 +235,7 @@ Status: approved 2026-12-09 B-0186
 - Windows, local networks: they stay reachable under the block — the printer, the router's page, the device link —
   as the routing already keeps them off the tunnel (localNetworksDirect), so there is no row for them. Rejected: an
   «Allow local network» row, as some clients have — a second switch for a choice the app makes once elsewhere. In
-  Proxy and System proxy an app that does not use the proxy has no internet while the switch is on; hotspot guests
+  Proxy and System proxy nothing connects while the switch is on (#34, above); hotspot guests
   go out only through the VPN too, and the hotspot's «Block connections without VPN» is held on (K37, HS8; q179).
 - Home while it holds (flow S, step 29): with no tunnel up — not connected, or after an error — «Internet blocked by
   kill switch», block 12 and body-s in strong-muted, takes the first empty line under K9's status: not connected the

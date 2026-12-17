@@ -27,8 +27,19 @@ const PROXY = {
   login: 'Login',
   password: 'Password',
   portInUse: 'Port in use by another app',
+  portRange: 'From 1024 to 65535',
   // Android's own lockdown: its «Block connections without VPN» keeps a proxy's traffic from leaving.
   blocked: 'Block connections without VPN is on',
+  // Windows' kill switch (K15, B-0186) lets out the VPN service alone, and a proxy runs in the app.
+  killSwitch: 'Kill switch blocks the proxy',
+};
+
+// Why Connect cannot start in a proxy mode: F8 error toasts, as every refused Connect is, each a fact and, where there is
+// one, the way out. Drafts until the copywriter.
+const PROXY_REFUSALS = {
+  port: { tone: 'error', title: `Port ${PROXY_SAMPLE.port} is in use by another app` },
+  killSwitch: { tone: 'error', title: 'Kill switch blocks the proxy. Turn it off or choose VPN' },
+  system: { tone: 'error', title: 'Windows refused the system proxy. Choose Proxy instead' },
 };
 
 // A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg.
@@ -45,11 +56,12 @@ function SettingWarning({ text }) {
 // «Connection mode» and two segments of 88 do not share the phone's 310. The desktop's ends in the segments, 28, at
 // the row's right padding, as Engine does. `wide`: the phone's block in a wider column (a tablet's 640, K36), where
 // the segments fit at the row's end, as the theme swatches do there (K14). `blocked`: Android reports the app's
-// network blocked in Proxy (lockdown) — the warning stands 8 under the segments, or as the row's second line where
-// the segments end the row.
-function ConnectionModeRow({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false }) {
+// network blocked in Proxy (lockdown); `killSwitch`: Windows' kill switch is on in a proxy mode. The warning stands 8
+// under the segments, or as the row's second line where the segments end the row.
+function ConnectionModeRow({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, killSwitch = false }) {
   const options = connectionModes(platform);
-  const warning = blocked ? <SettingWarning text={PROXY.blocked} /> : undefined;
+  const held = killSwitch && mode !== 'vpn';
+  const warning = blocked || held ? <SettingWarning text={held ? PROXY.killSwitch : PROXY.blocked} /> : undefined;
   if (density === 'desktop' || wide) {
     return <SettingsGroupRow density={density} icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} description={warning} control={<Segmented options={options} selected={mode} plate />} />;
   }
@@ -117,10 +129,10 @@ function HotspotSwitchRow({ on = false, unavailable = null, state }) {
 
 // The mode's block: the mode row and, in a proxy mode, the Proxy row. `platform`: windows offers System proxy and
 // the Wi-Fi hotspot's switch (`hotspot`: HotspotSwitchRow's props), the block's last row.
-function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, auth = true, rowState, hotspot = {} }) {
+function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, killSwitch = false, auth = true, rowState, hotspot = {} }) {
   return (
     <SettingsGroup>
-      <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} blocked={blocked} />
+      <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} blocked={blocked} killSwitch={killSwitch} />
       {mode !== 'vpn' && <ProxyRow mode={mode} auth={auth} density={density} state={rowState} />}
       {platform === 'windows' && <HotspotSwitchRow {...hotspot} />}
     </SettingsGroup>
@@ -138,18 +150,19 @@ function ProxyValueRow({ label, value, actions, message = '' }) {
 }
 
 // The port's field: five digits in code and the field's padding, at the end of its row. The panel is a form, not the
-// settings list, so a short field may end its row; its message is the row's second line, in danger.
+// settings list, so a short field may end its row; its message is the row's second line, in danger. `port`: the value where
+// the moment needs another than the sample's.
 const PORT_FIELD = { width: 96, flexShrink: 0 };
 
 // The panel's body, one content in every container and at both depths: one F19 block. Port, its field at the row's end;
 // Auth, on by default; with it on, Login (copy) and Password (regenerate, copy). In System proxy (`mode`) Port stands alone
 // (proxyAsksLogin), and what was set for Proxy is kept. No footer: a field is written when it
 // loses focus, a choice at once. `copied`: 'login' or 'password'; `portError`: the port's message.
-function ProxySettings({ density = 'phone', mode = 'proxy', auth = true, copied = null, portError = '' }) {
+function ProxySettings({ density = 'phone', mode = 'proxy', auth = true, copied = null, port = PROXY_SAMPLE.port, portError = '' }) {
   const login = proxyAsksLogin(mode, auth);
   return (
     <SettingsGroup>
-      <SettingsGroupRow density={density} label={PROXY.port} description={portError || undefined} tone="var(--danger-fg)" control={<Field type="config" singleLine messageLine={false} state={portError ? 'error' : 'filled'} value={PROXY_SAMPLE.port} style={PORT_FIELD} />} />
+      <SettingsGroupRow density={density} label={PROXY.port} description={portError || undefined} tone="var(--danger-fg)" control={<Field type="config" singleLine messageLine={false} state={portError ? 'error' : 'filled'} value={port} style={PORT_FIELD} />} />
       {mode !== 'system' && <SettingsGroupRow density={density} label={PROXY.auth.label} control={<Toggle on={auth} />} />}
       {login && <ProxyValueRow label={PROXY.login} value={PROXY_SAMPLE.login} actions={<IconBtn icon="copy" copied={copied === 'login'} />} />}
       {login && (
@@ -198,6 +211,7 @@ Object.assign(window, {
   CONNECTION_MODE,
   PROXY_ADDRESS,
   PROXY,
+  PROXY_REFUSALS,
   SettingWarning,
   ConnectionModeRow,
   proxyAsksLogin,
