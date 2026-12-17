@@ -9,11 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
 import '../../../core/l10n/connection_status_text.dart';
+import '../../../core/l10n/proxy_session.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
@@ -23,6 +25,7 @@ import '../application/live_node.dart';
 import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'advanced_details.dart';
+import 'connection_mode_line.dart';
 import 'connect_press.dart';
 import 'home_connect.dart';
 import 'server_selection_panel.dart';
@@ -138,6 +141,7 @@ class AdvancedHome extends ConsumerWidget {
                         ),
                       ),
                       const _SubscriptionsFooterHost(),
+                      const ConnectionModeLine(),
                     ],
                   ),
                 ),
@@ -179,18 +183,23 @@ class ConnectedDetails extends ConsumerWidget {
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
+    final collecting = ref.watch(homeCollectingProvider);
+    final proxyLine = proxyStatusLine(
+      translations: translations,
+      phase: phase,
+      chosen:
+          ref.watch(preferencesProvider).value?.connectionMode ??
+          ConnectionMode.vpn,
+      running: ref.watch(runningProxyProvider),
+      collecting: collecting,
+      reconnecting: reconnecting,
+    );
     if (phase != ConnectionPhase.connected) {
-      final collecting = ref.watch(homeCollectingProvider);
       return AdvancedDetails(
         phase: phase,
         killSwitchHolds:
             !collecting && ref.watch(windowsKillSwitchHoldsProvider),
-        title: connectionStatusWord(
-          translations,
-          phase,
-          collecting: collecting,
-          reconnecting: reconnecting,
-        ),
+        title: proxyLine.status,
       );
     }
 

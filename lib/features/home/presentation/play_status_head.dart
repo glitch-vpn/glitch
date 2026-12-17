@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/reduce_motion.dart';
 import '../../../core/format/units.dart';
-import '../../../core/l10n/connection_status_text.dart';
+import '../../../core/l10n/proxy_session.dart';
+import '../../../core/ui/proxy_access_panel.dart';
+import '../../../data/db/tables.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/country_flag.dart';
@@ -92,21 +94,29 @@ class PlayStatusHead extends ConsumerWidget {
       LiveNode(:final name) => name ?? '',
     };
     final sessionRuns = stats != null;
+    final proxyLine = proxyStatusLine(
+      translations: translations,
+      phase: phase,
+      chosen:
+          ref.watch(preferencesProvider).value?.connectionMode ??
+          ConnectionMode.vpn,
+      running: ref.watch(runningProxyProvider),
+      collecting: collecting,
+      reconnecting: reconnecting,
+    );
     // The time and traffic change every second. Only the status is announced.
     final status = Semantics(
       liveRegion: true,
-      child: Text(
-        connectionStatusWord(
-          translations,
-          phase,
-          collecting: collecting,
-          reconnecting: reconnecting,
-        ),
+      child: ProxyStatusWords(
+        status: proxyLine.status,
+        statusColor:
+            phase == ConnectionPhase.error ? colors.dangerFg : colors.mutedFg,
+        modeWord: proxyLine.modeWord,
+        address: proxyLine.address,
+        onAddress:
+            proxyLine.address == null ? null : () => showProxyAccess(context),
         maxLines: sessionRuns ? 1 : null,
-        style: tokens.typography.bodyS.copyWith(
-          color:
-              phase == ConnectionPhase.error ? colors.dangerFg : colors.mutedFg,
-        ),
+        compactLink: true,
       ),
     );
 
