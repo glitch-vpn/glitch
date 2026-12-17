@@ -401,21 +401,28 @@ class ConfigRepository {
 
   /// Sweeps the rows a refresh could not delete because the tunnel was on them.
   /// Called once a session ends, so the carve-out does not outlive its reason.
-  Future<Result<void, RepositoryFailure>> dropPendingRemovals() =>
-      _announcingMoves(
-        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-          final pending =
-              await (_db.select(_db.servers)
-                ..where((s) => s.pendingRemoval.equals(true))).get();
-          for (final row in pending) {
-            await _selectProviderAutoIfSelected(row);
-          }
-          await _deleteServers(pending.map((row) => row.id));
-          await _moveUpdateRoute();
-          await _settleFavouritesChoice(sessionEnded: true);
-          return const Ok(null);
-        }),
-      );
+  /// With [sessionEnded] false another session took the ended one's place, and
+  /// what that one carries stays.
+  Future<Result<void, RepositoryFailure>> dropPendingRemovals({
+    bool sessionEnded = true,
+  }) => _announcingMoves(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final marked =
+          await (_db.select(_db.servers)
+            ..where((s) => s.pendingRemoval.equals(true))).get();
+      final pending = [
+        for (final row in marked)
+          if (sessionEnded || !_active.carries(row)) row,
+      ];
+      for (final row in pending) {
+        await _selectProviderAutoIfSelected(row);
+      }
+      await _deleteServers(pending.map((row) => row.id));
+      await _moveUpdateRoute();
+      await _settleFavouritesChoice(sessionEnded: sessionEnded);
+      return const Ok(null);
+    }),
+  );
 
   /// Moves a choice that names Favourites on once Favourites has lost what it
   /// stood on while the app was closed. Called at launch with no session live:

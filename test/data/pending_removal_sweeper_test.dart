@@ -91,6 +91,40 @@ void main() {
       },
     );
 
+    test(
+      'sweeps what the replaced session carried once another took its place, '
+      'and keeps what that one carries',
+      () async {
+        final providerId = await seedProvider();
+        for (final name in ['Left', 'Carried']) {
+          await seedServer(
+            providerId,
+            link: 'vless://uuid@${name.toLowerCase()}.example.com:443#$name',
+            name: name,
+            pendingRemoval: true,
+          );
+        }
+        final carried = (await db.select(db.servers).get()).singleWhere(
+          (server) => server.name == 'Carried',
+        );
+        final over = container()..read(pendingRemovalSweeperProvider);
+
+        fake
+          ..emit(VpnStatus.connected)
+          ..emit(VpnStatus.connecting);
+        await pumpEventQueue();
+        expect(await serverNames(), {'Left', 'Carried'});
+
+        await over.read(activeConnectionProvider).started([carried.id]);
+        fake
+          ..emit(VpnStatus.connecting)
+          ..emit(VpnStatus.connected);
+        await pumpEventQueue();
+
+        expect(await serverNames(), {'Carried'});
+      },
+    );
+
     test('does not sweep without a preceding live state', () async {
       final providerId = await seedProvider();
       await seedServer(

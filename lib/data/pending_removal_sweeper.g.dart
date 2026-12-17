@@ -8,20 +8,23 @@ part of 'pending_removal_sweeper.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Runs `ConfigRepository.dropPendingRemovals` on the live-to-ended edge of a
-/// session. Watched from the composition root; nothing else reads it.
+/// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
+/// has taken another's place, which the status shows as connected, connecting
+/// and connected again. Watched from the composition root; nothing else reads it.
 
 @ProviderFor(pendingRemovalSweeper)
 final pendingRemovalSweeperProvider = PendingRemovalSweeperProvider._();
 
-/// Runs `ConfigRepository.dropPendingRemovals` on the live-to-ended edge of a
-/// session. Watched from the composition root; nothing else reads it.
+/// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
+/// has taken another's place, which the status shows as connected, connecting
+/// and connected again. Watched from the composition root; nothing else reads it.
 
 final class PendingRemovalSweeperProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
-  /// Runs `ConfigRepository.dropPendingRemovals` on the live-to-ended edge of a
-  /// session. Watched from the composition root; nothing else reads it.
+  /// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
+  /// has taken another's place, which the status shows as connected, connecting
+  /// and connected again. Watched from the composition root; nothing else reads it.
   PendingRemovalSweeperProvider._()
     : super(
         from: null,
@@ -56,7 +59,7 @@ final class PendingRemovalSweeperProvider
 }
 
 String _$pendingRemovalSweeperHash() =>
-    r'cfef57dc3e5c61dadbe3032528b2cae7e2013d47';
+    r'c0feb6fba4042cc7d621055cf192c31f072b28d8';
 
 /// Geo downloads outlive the rules that named them: a provider taking its
 /// profile back, or a user editing a URL, leaves tens of megabytes on disk that

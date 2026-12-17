@@ -261,7 +261,7 @@ endpoint's exit. A subscription's servers are the provider's: the user cannot re
 delete one, and a
 subscription's own name is its `profile-title`, so the repository refuses to rename it and the group's
 menu does not offer Rename. A provider that carries the live connection is not deleted. Only the user deletes a
-subscription; a refresh that drops the connected server keeps it until the session ends, and the
+subscription; a refresh that drops the connected server keeps it until the session ends or another replaces it, and the
 removal is swept after.
 
 ### The published pages are the spec
