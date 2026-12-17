@@ -1,0 +1,116 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/features/connection_info/application/connection_info.dart';
+import 'package:glitch/features/connection_info/presentation/connection_strip.dart';
+import 'package:glitch/features/connection_info/presentation/connection_summary_card.dart';
+import 'package:glitch/i18n/translations.g.dart';
+
+import '../../support/fixtures.dart' as fixtures;
+import '../../support/pump_screen.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+  final words = AppLocale.en.buildSync();
+  const address = '127.0.0.1:10808';
+
+  final connected = ConnectionInfo(
+    phase: ConnectionPhase.connected,
+    node: const LiveNode(
+      name: 'Amsterdam 1',
+      countryCode: 'nl',
+      protocol: ServerProtocol.vless,
+    ),
+    stats: null,
+    ipv4: const AddressReported('198.51.100.43'),
+    ipv6: const AddressUnavailable(AddressPhrase.pending),
+  );
+
+  testWidgets('the strip replaces the status with the address', (tester) async {
+    await pumpScreen(
+      tester,
+      const ConnectionStrip(),
+      mode: ShellMode.desktopAdvanced,
+      size: const Size(1124, 40),
+      overrides: [
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(connected),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+        ),
+      ],
+    );
+
+    expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+    expect(find.text(address), findsOneWidget);
+    expect(find.text('198.51.100.43'), findsOneWidget);
+    expect(find.text(words.connectionInfo.state.connected), findsNothing);
+  });
+
+  testWidgets('the phone card leads with the address while a proxy runs', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ConnectionSummaryCard(),
+      mode: ShellMode.mobile,
+      overrides: [
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(connected),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
+        ),
+      ],
+    );
+
+    expect(find.text(words.proxy.mode.systemProxy), findsOneWidget);
+    expect(find.text(address), findsOneWidget);
+  });
+
+  testWidgets('a chosen proxy with nothing listening is a dash', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ConnectionSummaryCard(),
+      mode: ShellMode.mobile,
+      settle: false,
+      tickersEnabled: true,
+      overrides: [
+        connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
+          ConnectionInfo(
+            phase: ConnectionPhase.disconnected,
+            node: connected.node,
+            stats: null,
+            ipv4: const AddressUnavailable(AddressPhrase.absent),
+            ipv6: const AddressUnavailable(AddressPhrase.absent),
+          ),
+        ),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            fixtures.preferences(connectionMode: ConnectionMode.proxy),
+          ),
+        ),
+        runningProxyProvider.overrideWithValue(null),
+      ],
+    );
+    await pumpFrames(tester);
+
+    expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+    expect(find.text(address), findsNothing);
+    expect(find.text('-'), findsWidgets);
+  });
+}

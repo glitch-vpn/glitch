@@ -1865,6 +1865,13 @@
         "light": "test/golden/goldens/share_logs_mobile_hidden_light.png"
       }
     },
+    "IM9": {
+      "status": "built test/golden/goldens/proxy_session_im9_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_im9_dark.png",
+        "light": "test/golden/goldens/proxy_session_im9_light.png"
+      }
+    },
     "IP1": {
       "status": "built test/golden/goldens/info_logs_advanced_dark.png",
       "images": {
@@ -1926,6 +1933,13 @@
       "images": {
         "dark": "test/golden/goldens/share_inspector_advanced_hidden_dark.png",
         "light": "test/golden/goldens/share_inspector_advanced_hidden_light.png"
+      }
+    },
+    "IP7": {
+      "status": "built test/golden/goldens/proxy_session_ip7_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_ip7_dark.png",
+        "light": "test/golden/goldens/proxy_session_ip7_light.png"
       }
     },
     "IP8": {
@@ -2038,6 +2052,20 @@
       "images": {
         "dark": "test/golden/goldens/play_home_lm25_dark.png",
         "light": "test/golden/goldens/play_home_lm25_light.png"
+      }
+    },
+    "LM27": {
+      "status": "built test/golden/goldens/proxy_session_lm27_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_lm27_dark.png",
+        "light": "test/golden/goldens/proxy_session_lm27_light.png"
+      }
+    },
+    "LM28": {
+      "status": "built test/golden/goldens/proxy_session_lm28_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_lm28_dark.png",
+        "light": "test/golden/goldens/proxy_session_lm28_light.png"
       }
     },
     "LM3": {
@@ -2950,6 +2978,20 @@
         "light": "test/golden/goldens/ping_all_running_sm10_light.png"
       }
     },
+    "SM12": {
+      "status": "built test/golden/goldens/proxy_session_sm12_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sm12_dark.png",
+        "light": "test/golden/goldens/proxy_session_sm12_light.png"
+      }
+    },
+    "SM13": {
+      "status": "built test/golden/goldens/proxy_session_sm13_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sm13_dark.png",
+        "light": "test/golden/goldens/proxy_session_sm13_light.png"
+      }
+    },
     "SM14": {
       "status": "built test/golden/goldens/server_favourites_list_mobile_dark.png",
       "images": {
@@ -3174,6 +3216,20 @@
         "light": "test/golden/goldens/share_server_mobile_light.png"
       }
     },
+    "SM55": {
+      "status": "built test/golden/goldens/proxy_session_sm55_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sm55_dark.png",
+        "light": "test/golden/goldens/proxy_session_sm55_light.png"
+      }
+    },
+    "SM56": {
+      "status": "built test/golden/goldens/proxy_session_sm56_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sm56_dark.png",
+        "light": "test/golden/goldens/proxy_session_sm56_light.png"
+      }
+    },
     "SM6": {
       "status": "built test/golden/goldens/home_select_server_mobile_idle_own_dark.png",
       "images": {
@@ -3314,11 +3370,32 @@
         "light": "test/golden/goldens/home_kill_switch_held_advanced_light.png"
       }
     },
+    "SP29": {
+      "status": "built test/golden/goldens/proxy_session_sp29_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sp29_dark.png",
+        "light": "test/golden/goldens/proxy_session_sp29_light.png"
+      }
+    },
     "SP3": {
       "status": "built test/golden/goldens/share_server_advanced_dark.png",
       "images": {
         "dark": "test/golden/goldens/share_server_advanced_dark.png",
         "light": "test/golden/goldens/share_server_advanced_light.png"
+      }
+    },
+    "SP5": {
+      "status": "built test/golden/goldens/proxy_session_sp5_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sp5_dark.png",
+        "light": "test/golden/goldens/proxy_session_sp5_light.png"
+      }
+    },
+    "SP6": {
+      "status": "built test/golden/goldens/proxy_session_sp6_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sp6_dark.png",
+        "light": "test/golden/goldens/proxy_session_sp6_light.png"
       }
     },
     "SP7": {
@@ -3503,6 +3580,13 @@
         "light": "test/golden/goldens/home_kill_switch_refresh_simple_light.png"
       }
     },
+    "SS39": {
+      "status": "built test/golden/goldens/proxy_session_ss39_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_ss39_dark.png",
+        "light": "test/golden/goldens/proxy_session_ss39_light.png"
+      }
+    },
     "SS4": {
       "status": "built test/golden/goldens/server_selection_servers_simple_dark.png",
       "images": {
@@ -3510,11 +3594,46 @@
         "light": "test/golden/goldens/server_selection_servers_simple_light.png"
       }
     },
+    "SS40": {
+      "status": "built test/golden/goldens/proxy_session_ss40_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_ss40_dark.png",
+        "light": "test/golden/goldens/proxy_session_ss40_light.png"
+      }
+    },
+    "SS41": {
+      "status": "built test/golden/goldens/proxy_session_ss41_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_ss41_dark.png",
+        "light": "test/golden/goldens/proxy_session_ss41_light.png"
+      }
+    },
+    "SS42": {
+      "status": "built test/golden/goldens/proxy_session_ss42_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_ss42_dark.png",
+        "light": "test/golden/goldens/proxy_session_ss42_light.png"
+      }
+    },
     "SS5": {
       "status": "built test/golden/goldens/share_server_simple_dark.png",
       "images": {
         "dark": "test/golden/goldens/share_server_simple_dark.png",
         "light": "test/golden/goldens/share_server_simple_light.png"
+      }
+    },
+    "SS7": {
+      "status": "built test/golden/goldens/proxy_session_ss7_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_ss7_dark.png",
+        "light": "test/golden/goldens/proxy_session_ss7_light.png"
+      }
+    },
+    "SS8": {
+      "status": "built test/golden/goldens/proxy_session_ss8_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_ss8_dark.png",
+        "light": "test/golden/goldens/proxy_session_ss8_light.png"
       }
     },
     "SS9": {

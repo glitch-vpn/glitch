@@ -14,7 +14,9 @@ import 'package:glitch/app/windows_tray.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -172,8 +174,50 @@ void main() {
       expect(menu.actionEnabled, enabled);
       expect(menu.showWindow, 'Show window');
       expect(menu.quit, 'Quit Glitch');
+      expect(menu.proxyLine, isNull);
     });
   }
+
+  test('a disconnected proxy names that it is not running', () {
+    final menu = trayMenu(
+      (
+        phase: ConnectionPhase.disconnected,
+        reconnecting: false,
+        server: null,
+        poolSize: null,
+        hasServers: true,
+      ),
+      words,
+      mode: ConnectionMode.proxy,
+    );
+    expect(menu.status, 'Proxy not running');
+    expect(menu.proxyLine, isNull);
+    expect(menu.tooltip, 'Glitch\nProxy not running');
+  });
+
+  test('a connected proxy adds the address and never a password', () {
+    const password = 'sample-secret-1';
+    final menu = trayMenu(
+      (
+        phase: ConnectionPhase.connected,
+        reconnecting: false,
+        server: 'Amsterdam 2',
+        poolSize: null,
+        hasServers: true,
+      ),
+      words,
+      proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+      mode: ConnectionMode.proxy,
+    );
+    expect(menu.status, 'Connected to Amsterdam 2');
+    expect(menu.proxyLine, 'Proxy 127.0.0.1:10808');
+    expect(
+      menu.tooltip,
+      'Glitch\nConnected to Amsterdam 2\nProxy 127.0.0.1:10808',
+    );
+    expect(menu.tooltip.contains(password), isFalse);
+    expect(menu.proxyLine!.contains(password), isFalse);
+  });
 
   for (final phase in [ConnectionPhase.connected, ConnectionPhase.connecting]) {
     test('a lost link reads Reconnecting while ${phase.name}', () {

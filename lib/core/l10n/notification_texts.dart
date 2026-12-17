@@ -4,11 +4,26 @@
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
+import '../../data/repositories/proxy_settings.dart';
 import '../../i18n/translations.g.dart';
+import 'proxy_session.dart';
 
 /// The words of the tunnel notification in the language slang currently holds.
-VpnNotificationTexts notificationTexts(Translations t) => VpnNotificationTexts(
-  title: t.notification.title,
+/// [running] names a proxy that is up: the title is that proxy's address, and
+/// a tunnel keeps the app name.
+VpnNotificationTexts notificationTexts(
+  Translations t, {
+  SessionProxy? running,
+}) => VpnNotificationTexts(
+  title:
+      running == null
+          ? t.notification.title
+          : proxySessionLine(
+            t,
+            running.mode,
+            proxyListenAddress(running.port),
+            notification: true,
+          ),
   channel: t.notification.channel,
   connecting: t.notification.connecting,
   reconnecting: t.connectionInfo.state.reconnecting,
