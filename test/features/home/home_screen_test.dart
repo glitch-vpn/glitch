@@ -894,6 +894,17 @@ void main() {
       expect(_status(tester).location, 'A');
     });
 
+    testWidgets('drops the flag and divider from an unsaved live name', (
+      tester,
+    ) async {
+      final vpn = await connectedThroughA(tester);
+      final picked = liveServer('🇳🇱 | Amsterdam', host: 'other.example.com');
+      vpn.emitSelection(reportedPool(servers: [picked], selected: picked));
+      await pumpFrames(tester);
+
+      expect(_status(tester).location, 'Amsterdam');
+    });
+
     /// A balancer moves its own pick mid-session, so the panel would otherwise
     /// name an exit node the tunnel has already left.
     testWidgets('follows the pick the core moves to', (tester) async {

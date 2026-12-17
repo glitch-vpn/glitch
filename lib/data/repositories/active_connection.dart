@@ -13,7 +13,7 @@ import 'package:hand_disconnect/hand_disconnect.dart';
 import '../db/app_database.dart';
 import '../server_choice.dart';
 import '../sources/link_parser.dart';
-import '../sources/link_syntax.dart' show hostInCoreSpelling;
+import '../sources/link_syntax.dart' show hostAndPort, hostInCoreSpelling;
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import '../vpn/link_verdicts.dart';
@@ -49,10 +49,15 @@ final class LiveSavedServer extends LiveConnection {
 /// subscription that refreshed under a live tunnel leaves the link it started
 /// on with no row behind it.
 final class LiveUnsavedServer extends LiveConnection {
-  const LiveUnsavedServer({required this.name, required this.protocol});
+  const LiveUnsavedServer({
+    required this.name,
+    required this.protocol,
+    this.countryCode,
+  });
 
   final String name;
   final ServerProtocol? protocol;
+  final String? countryCode;
 }
 
 /// A strategy that dispatches per connection picks no single node, so the pool
@@ -502,8 +507,13 @@ LiveConnection _identify(
     }
   }
 
+  final (:name, :countryCode) = splitCountryFlag(live.displayName);
   return LiveUnsavedServer(
-    name: live.displayName,
+    name:
+        name.isEmpty
+            ? hostAndPort(live.host, live.port == 0 ? null : live.port)
+            : name,
+    countryCode: countryCode,
     protocol:
         ServerProtocol.values
             .where((protocol) => protocol.label == live.protocol)

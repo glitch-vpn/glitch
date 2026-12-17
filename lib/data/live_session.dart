@@ -276,10 +276,12 @@ LiveNode? liveNode({
   required bool balancerSelected,
 }) => switch (live) {
   LiveSavedServer(:final provider, :final server) => _saved(provider, server),
-  LiveUnsavedServer(:final name, :final protocol) => LiveNode(
-    name: displayedText(name),
-    protocol: protocol,
-  ),
+  LiveUnsavedServer(:final name, :final protocol, :final countryCode) =>
+    LiveNode(
+      name: displayedText(name),
+      protocol: protocol,
+      countryCode: countryCode,
+    ),
   LiveBalancedPool(:final count) => LiveNode.balancer(poolSize: count),
   LiveUnreported() || null => switch (selectedServer) {
     final server? => _saved(selectedProvider, server),
