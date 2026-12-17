@@ -4,6 +4,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/l10n/notification_texts.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 void main() {
@@ -37,5 +39,29 @@ void main() {
         reason: locale.languageTag,
       );
     }
+  });
+
+  test('a running proxy titles the notification with the address', () {
+    final translations = AppLocale.en.buildSync();
+    const password = 'sample-secret-1';
+    final proxy = notificationTexts(
+      translations,
+      running: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+    );
+    final system = notificationTexts(
+      translations,
+      running: const SessionProxy(
+        mode: ConnectionMode.systemProxy,
+        port: 10808,
+      ),
+    );
+    expect(proxy.title, 'Proxy 127.0.0.1:10808');
+    expect(system.title, 'System proxy 127.0.0.1:10808');
+    expect(proxy.title.contains(password), isFalse);
+    expect(system.title.contains(password), isFalse);
+    expect(
+      notificationTexts(translations).title,
+      translations.notification.title,
+    );
   });
 }

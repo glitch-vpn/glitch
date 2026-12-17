@@ -8,10 +8,13 @@ import 'dart:ui' show AppExitResponse;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../core/l10n/proxy_session.dart';
 import '../core/result.dart';
 import '../core/utils/untrusted_input.dart';
 import '../data/data_providers.dart';
+import '../data/db/tables.dart';
 import '../data/live_session.dart';
+import '../data/repositories/proxy_settings.dart';
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/windows_kill_switch.dart';
 import '../features/home/application/home_notifier.dart';
@@ -64,6 +67,7 @@ typedef TrayMenu =
       bool actionDisconnects,
       String showWindow,
       String quit,
+      String? proxyLine,
     });
 
 TrayMenu trayMenu(
@@ -71,6 +75,8 @@ TrayMenu trayMenu(
   Translations translations, {
   bool failed = false,
   bool holdsTraffic = false,
+  SessionProxy? proxy,
+  ConnectionMode mode = ConnectionMode.vpn,
 }) {
   final words = translations.tray;
   final poolSize = connection.poolSize;
@@ -123,19 +129,34 @@ TrayMenu trayMenu(
     ),
     ConnectionPhase.disconnected => (
       WindowsTrayIcon.disconnected,
-      words.status.notConnected,
+      mode == ConnectionMode.vpn
+          ? words.status.notConnected
+          : proxyNotRunning(translations, mode),
       false,
       connection.hasServers,
     ),
   };
   final killSwitchLine =
       holdsTraffic ? translations.home.killSwitchHolds : null;
+  final proxyLine =
+      connection.phase == ConnectionPhase.connected &&
+              !connection.reconnecting &&
+              proxy != null
+          ? proxySessionLine(
+            translations,
+            proxy.mode,
+            proxyListenAddress(proxy.port),
+            notification: false,
+          )
+          : null;
   return (
     icon: icon,
     status: status,
     killSwitchHolds: killSwitchLine,
+    proxyLine: proxyLine,
     tooltip: [
       words.tooltip(status: status),
+      if (proxyLine != null) proxyLine,
       if (killSwitchLine != null) killSwitchLine,
     ].join('\n'),
     action: disconnects ? words.disconnect : words.connect,
@@ -348,6 +369,13 @@ class _WindowsTray {
         _refresh();
       });
       _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
+      _ref.listen(runningProxyProvider, (_, _) => _refresh());
+      _ref.listen(preferencesProvider, (previous, next) {
+        if (previous?.value?.connectionMode == next.value?.connectionMode) {
+          return;
+        }
+        _refresh();
+      });
       await _publish();
     });
     return _hasIcon;
@@ -367,6 +395,10 @@ class _WindowsTray {
       t,
       failed: _failed,
       holdsTraffic: _ref.read(windowsKillSwitchHoldsProvider),
+      proxy: _ref.read(runningProxyProvider),
+      mode:
+          _ref.read(preferencesProvider).value?.connectionMode ??
+          ConnectionMode.vpn,
     );
     if (_hasIcon && _lastMenu == menu) return;
     _lastMenu = menu;
@@ -381,6 +413,7 @@ class _WindowsTray {
           'actionDisconnects': menu.actionDisconnects,
           'showWindow': menu.showWindow,
           'quit': menu.quit,
+          'proxyLine': menu.proxyLine,
         }) ??
         false;
   }
