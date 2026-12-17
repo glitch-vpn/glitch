@@ -46,6 +46,9 @@ class _Writes extends QueryInterceptor {
   final updatedServerIds = <int>[];
   int serverRowsRead = 0;
   int wholeReads = 0;
+
+  /// Each way the servers were asked for in part, with one set of arguments.
+  final partialReads = <String, List<Object?>>{};
   int batches = 0;
   Future<void> Function(int)? afterBatch;
   Future<void> Function()? afterWholeRead;
@@ -111,6 +114,8 @@ class _Writes extends QueryInterceptor {
       if (!statement.contains('WHERE')) {
         wholeReads++;
         await afterWholeRead?.call();
+      } else {
+        partialReads[statement] = args;
       }
     }
     return rows;
@@ -1081,6 +1086,50 @@ void _snapshotTests() {
         );
       },
     );
+
+    test('an add and a refresh of thousands find their rows by id', () async {
+      final writes = _Writes();
+      final database = _interceptedDatabase(writes);
+      final configs = _configsFor(database);
+      final providerId =
+          valueOf(
+            await SubscriptionRepository(
+              database,
+            ).createSubscription('https://large.example.invalid/feed'),
+          ).providerId;
+      final listener = configs.watchProviders().listen((_) {});
+      addTearDown(listener.cancel);
+      for (final count in [2600, 2500]) {
+        valueOf(
+          await configs.refreshServers(
+            providerId,
+            _parsedServers(count),
+            isConnected: (_) => false,
+          ),
+        );
+        await pumpEventQueue();
+      }
+
+      expect(writes.partialReads, isNotEmpty);
+      for (final MapEntry(key: statement, value: arguments)
+          in writes.partialReads.entries.toList()) {
+        final plan =
+            await database
+                .customSelect(
+                  'EXPLAIN QUERY PLAN $statement',
+                  variables: [
+                    for (final argument in arguments) Variable(argument),
+                  ],
+                )
+                .get();
+        // The provider's index would be walked whole for every portion.
+        expect(
+          plan.map((step) => step.read<String>('detail')),
+          contains(contains('INTEGER PRIMARY KEY')),
+          reason: statement,
+        );
+      }
+    });
 
     test('a watch never sees half an add', () async {
       final writes = _Writes();

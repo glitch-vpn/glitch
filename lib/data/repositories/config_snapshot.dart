@@ -7,6 +7,9 @@ part of 'config_repository.dart';
 const _configReadPage = 2000;
 const _configWritePage = 256;
 
+/// The rows of one insert, whose ids follow one another. They are found by those
+/// ids alone: with the provider named too, SQLite would walk the provider's
+/// index, every server of it for each portion of an add.
 Future<List<SavedServer>> _readAppended(
   AppDatabase database,
   AppendedServers range,
@@ -14,17 +17,45 @@ Future<List<SavedServer>> _readAppended(
     (database.select(database.servers)
           ..where(
             (row) =>
-                row.providerId.equals(range.providerId) &
                 row.id.isBiggerThanValue(range.after) &
                 row.id.isSmallerOrEqualValue(range.through),
           )
           ..orderBy([(row) => OrderingTerm.asc(row.sortIndex)]))
         .get();
 
-Future<List<SavedServer>> _readConfigServers(
-  AppDatabase database, {
-  int? providerId,
-}) async {
+/// A provider's servers by id. Its ids come first, off its index alone; each
+/// page of rows is then found by id, since a page asked of the index would sort
+/// the whole provider again. The zero added to the provider keeps SQLite off
+/// that index.
+Future<List<SavedServer>> _readProviderServers(
+  AppDatabase database,
+  int providerId,
+) async {
+  final id = database.servers.id;
+  final ids =
+      await (database.selectOnly(database.servers)
+            ..addColumns([id])
+            ..where(database.servers.providerId.equals(providerId))
+            ..orderBy([OrderingTerm.asc(id)]))
+          .map((row) => row.read(id)!)
+          .get();
+  final rows = <SavedServer>[];
+  for (final page in ids.slices(_configReadPage)) {
+    final query =
+        database.select(database.servers)
+          ..where(
+            (row) =>
+                row.id.isBetweenValues(page.first, page.last) &
+                (row.providerId + const Constant(0)).equals(providerId),
+          )
+          ..orderBy([(row) => OrderingTerm.asc(row.id)]);
+    rows.addAll(await query.get());
+    if (page.length == _configReadPage) await nextStoredConfigPortion();
+  }
+  return rows;
+}
+
+Future<List<SavedServer>> _readConfigServers(AppDatabase database) async {
   final rows = <SavedServer>[];
   int? after;
   while (true) {
@@ -32,9 +63,6 @@ Future<List<SavedServer>> _readConfigServers(
         database.select(database.servers)
           ..orderBy([(row) => OrderingTerm.asc(row.id)])
           ..limit(_configReadPage);
-    if (providerId != null) {
-      query.where((row) => row.providerId.equals(providerId));
-    }
     if (after case final id?) {
       query.where((row) => row.id.isBiggerThanValue(id));
     }
