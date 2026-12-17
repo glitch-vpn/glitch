@@ -223,10 +223,15 @@ String mintHotspotName({Random? random}) {
 }
 
 /// Lower-case letters and digits: valid WPA2 on any adapter.
-String mintHotspotPassphrase({Random? random}) {
+String mintHotspotPassphrase({Random? random}) =>
+    mintReadableSecret(hotspotPassphraseLength, random: random);
+
+/// [length] characters of the passphrase alphabet, drawn from a secure source
+/// unless a test hands in its own.
+String mintReadableSecret(int length, {Random? random}) {
   final source = random ?? Random.secure();
   return [
-    for (var i = 0; i < hotspotPassphraseLength; i++)
+    for (var i = 0; i < length; i++)
       _passphraseAlphabet[source.nextInt(_passphraseAlphabet.length)],
   ].join();
 }

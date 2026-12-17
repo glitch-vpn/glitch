@@ -77,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
-  static const latestSchemaVersion = 50;
+  static const latestSchemaVersion = 51;
 
   /// SQLite's count of commits made by other connections: it moves for none of
   /// this connection's own.
@@ -710,6 +710,16 @@ class AppDatabase extends _$AppDatabase {
             settingsAtV49,
             settingsAtV49.vpnConsentGranted,
           );
+        });
+      }
+      if (from < 51) {
+        await _step('upgrade-to-51', () async {
+          await _addColumnOnce(m, appSettings, appSettings.connectionMode);
+          await _addColumnOnce(m, appSettings, appSettings.proxyPort);
+          await _addColumnOnce(m, appSettings, appSettings.proxyAuth);
+          await _addColumnOnce(m, appSettings, appSettings.proxyLogin);
+          await _addColumnOnce(m, appSettings, appSettings.proxyPassword);
+          await _addColumnOnce(m, appSettings, appSettings.connectedProxy);
         });
       }
       if (from < 31) {

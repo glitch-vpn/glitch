@@ -42,6 +42,28 @@ void main() {
     );
   });
 
+  test(
+    'keeps a start of the tile or the shortcut under its own trigger',
+    () async {
+      await repository.recordConnected(AutomaticStartTrigger.quickAction);
+      await repository.recordDeclined(
+        AutomaticStartTrigger.quickAction,
+        'no server',
+      );
+
+      final rows = await db.select(db.automaticStarts).get();
+      expect(rows.map((row) => row.trigger), [
+        AutomaticStartTrigger.quickAction,
+        AutomaticStartTrigger.quickAction,
+      ]);
+      expect(rows.first.trigger, isNot(AutomaticStartTrigger.alwaysOn));
+      expect((await starts()).map((row) => row.message), [
+        'connected by itself: tile or shortcut',
+        'did not connect by itself (tile or shortcut): no server',
+      ]);
+    },
+  );
+
   test('keeps the millisecond a start happened at', () async {
     now = DateTime.utc(2026, 12, 8, 21, 36, 5, 900);
     await repository.recordConnected(AutomaticStartTrigger.boot);

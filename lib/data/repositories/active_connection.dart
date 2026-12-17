@@ -23,6 +23,7 @@ import '../vpn/routing_plan.dart'
 import '../vpn/vpn_service.dart';
 import 'carried_servers.dart';
 import 'config_repository.dart';
+import 'proxy_settings.dart';
 import 'server_group.dart';
 import 'server_selection.dart';
 import 'settings_repository.dart';
@@ -649,14 +650,14 @@ class ActiveConnection implements CarriedServers {
   /// process. A start also ends an earlier disconnect by hand: a drop after
   /// it is not the user's choice. A takeover noted before this start is
   /// dropped: the next open is a connection this app holds.
-  Future<void> started(List<int> serverIds) async {
+  Future<void> started(List<int> serverIds, {SessionProxy? proxy}) async {
     _recordedThisProcess = true;
     _record(serverIds);
     _starting = true;
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
     unawaited(_hand.write(false));
-    await _remember(serverIds: serverIds);
+    await _remember(serverIds: serverIds, proxy: proxy);
     unawaited(_processEnd.rememberBoot());
     unawaited(forgetTunnelTaken());
   }
@@ -708,10 +709,11 @@ class ActiveConnection implements CarriedServers {
   /// meant to clear. A refused write loses only what a relaunch would read.
   Future<void> _remember({
     required List<int>? serverIds,
+    SessionProxy? proxy,
     bool? disconnectedByHand,
   }) =>
       _pending = _pending.then((_) async {
-        await _settings.setConnectedServerIds(serverIds);
+        await _settings.setConnectedServerIds(serverIds, proxy: proxy);
         if (disconnectedByHand != null) {
           await _hand.write(disconnectedByHand);
         }
