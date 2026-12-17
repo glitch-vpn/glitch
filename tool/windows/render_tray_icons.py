@@ -9,9 +9,11 @@ from pathlib import Path
 from typing import NamedTuple
 
 # `python -I` leaves the script's own folder off the import path.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mask_icon import RESOURCES, SAMPLES, Mask, averaged_pixel, crossings, ico, png  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "icons"))
+from mask_icon import SAMPLES, Mask, averaged_pixel, crossings, ico, png  # noqa: E402
 
+
+RESOURCES = Path(__file__).resolve().parents[2] / "windows/runner/resources"
 
 # The brand's bright colours on both taskbars: the dark block of design/tokens.css, fg, accent-{blue,green,pink}-fg,
 # warning-mark, danger-fg and, for the dark edge and the goggles, surface2. K49-tray.jsx names the same tokens.

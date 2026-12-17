@@ -43,6 +43,7 @@ areas:
     paths:
       - windows/**
       - tool/windows/**
+      - tool/icons/**
     tests:
       - flutter build windows --debug
       - flutter build windows --profile
