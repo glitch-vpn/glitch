@@ -102,6 +102,8 @@ class UngroupedSettings extends ConsumerWidget {
         GlitchTapTarget(
           focus: GlitchSurfaceFocus.inside,
           radius: tokens.metrics.roundControl,
+          semanticLabel: labels.fakeIp.title,
+          checked: preferences.fakeIp,
           onTap: setFakeIp,
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -315,6 +317,8 @@ class _GroupRow extends ConsumerWidget {
               GlitchTapTarget(
                 focus: GlitchSurfaceFocus.outside,
                 radius: tokens.metrics.roundControl,
+                semanticLabel: title,
+                toggled: group.enabled,
                 onTap: toggle,
                 child: GlitchRowToggle(value: group.enabled),
               ),

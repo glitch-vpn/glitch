@@ -188,6 +188,7 @@ class TlsFingerprintSelect extends ConsumerWidget {
     return SizedBox(
       width: width * context.tokens.metrics.scale,
       child: GlitchSelect<String?>(
+        semanticLabel: context.t.settings.tlsFingerprint.title,
         value: tlsFingerprintInForce(
           preferences.engineMode,
           preferences.tlsFingerprint,
@@ -425,6 +426,7 @@ class _ThemeSwatch extends StatelessWidget {
 
     return Tooltip(
       message: name,
+      excludeFromSemantics: true,
       child: SelectableButtonSemantics(
         label: name,
         selected: selected,
@@ -508,6 +510,7 @@ class ScaleSelect extends ConsumerWidget {
     return SizedBox(
       width: width * context.tokens.metrics.scale,
       child: GlitchSelect<double>(
+        semanticLabel: context.t.settings.scale.title,
         value: nearestInterfaceScale(scale),
         options: [
           for (final stop in interfaceScaleStops)
