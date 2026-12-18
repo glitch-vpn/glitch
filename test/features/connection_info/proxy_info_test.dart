@@ -59,6 +59,29 @@ void main() {
     expect(find.text(words.connectionInfo.state.connected), findsNothing);
   });
 
+  testWidgets('the advanced strip names the running System proxy', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ConnectionStrip(),
+      mode: ShellMode.desktopAdvanced,
+      size: const Size(1124, 40),
+      overrides: [
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(connected),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
+        ),
+      ],
+    );
+
+    expect(find.text(words.proxy.mode.systemProxy), findsOneWidget);
+    expect(find.text(words.proxy.mode.proxy), findsNothing);
+    expect(find.text(address), findsOneWidget);
+  });
+
   testWidgets('the phone card leads with the address while a proxy runs', (
     tester,
   ) async {
