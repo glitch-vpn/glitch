@@ -556,6 +556,38 @@ void main() {
       expect(find.text('Own'), findsOneWidget);
     });
 
+    testWidgets(
+      'renames an own server with the name focused and the keyboard up',
+      (tester) async {
+        await _openPickerFromHome(
+          tester,
+          groups: [
+            ProviderWithServers(
+              provider: manualProvider,
+              servers: [savedServer(1, 'Own')],
+            ),
+          ],
+        );
+        await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+        await pumpFrames(tester);
+        await tester.longPress(find.text('Own'));
+        await pumpFrames(tester);
+        await tester.tap(find.text(_labels.home.rename));
+        await pumpFrames(tester);
+
+        final field = tester.widget<EditableText>(
+          find.descendant(
+            of: find.byType(InlineNameField),
+            matching: find.byType(EditableText),
+          ),
+        );
+        expect(field.focusNode.hasFocus, isTrue);
+        expect(tester.testTextInput.isVisible, isTrue);
+        expect(field.controller.selection.baseOffset, 0);
+        expect(field.controller.selection.extentOffset, 'Own'.length);
+      },
+    );
+
     testWidgets('has no menu, so no Share, on a remote server', (tester) async {
       await openRemote(tester, servers: [savedServer(1, 'A', providerId: 2)]);
 
