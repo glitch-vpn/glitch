@@ -95,6 +95,7 @@ and speed figures come from the same stats stream as a VPN's.
   `connectionPhase` reads it alongside core reports, so a manual or unattended start is visible during
   preparation, including the wait for the Windows service. A disconnect clears the pending start and invalidates
   both the controller's preparation and any `VpnService.connect` still waiting to call the core.
+  It also cancels an Android tile or shortcut request waiting for the saved selection or the live session kind.
   A start asked while another is being prepared joins it and answers what it answers; a pick or a
   start made after takes over from the older preparation, which ends with nothing started, and a
   disconnect writes its record only if no start began while the core was stopping.

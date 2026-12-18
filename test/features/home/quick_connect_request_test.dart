@@ -87,9 +87,17 @@ void main() {
       Consumer(
         builder: (context, ref, _) {
           container = ProviderScope.containerOf(context);
-          return TextButton(
-            onPressed: () => connectAsAskedByQuickAction(context, ref),
-            child: const Text('asked'),
+          return Column(
+            children: [
+              TextButton(
+                onPressed: () => connectAsAskedByQuickAction(context, ref),
+                child: const Text('asked'),
+              ),
+              TextButton(
+                onPressed: () => endLiveSession(ref),
+                child: const Text('Disconnect'),
+              ),
+            ],
           );
         },
       ),
@@ -141,6 +149,29 @@ void main() {
     await pumpFrames(tester);
 
     expect(service.elevationAllowed, isEmpty);
+  });
+
+  // The order of Disconnect and the native reply cannot be seen in a golden.
+  testWidgets('Disconnect ends a tile request waiting for the session kind', (
+    tester,
+  ) async {
+    await pressFromQuickAction(tester, live: true);
+    settings.answer.complete();
+    await pumpFrames(tester);
+    expect(container.read(connectionPhaseProvider), ConnectionPhase.connected);
+    expect(service.elevationAllowed, isEmpty);
+
+    await tester.tap(find.text('Disconnect'));
+    await pumpFrames(tester);
+    expect(service.disconnects, 1);
+    expect(service.status.status, VpnStatus.disconnected);
+
+    service.kind.complete(VpnSessionKind.proxy);
+    await pumpFrames(tester);
+
+    expect(service.elevationAllowed, isEmpty);
+    expect(service.replacements, isEmpty);
+    expect(service.status.status, VpnStatus.disconnected);
   });
 
   testWidgets('waits for a live proxy on relaunch and keeps it on refusal', (

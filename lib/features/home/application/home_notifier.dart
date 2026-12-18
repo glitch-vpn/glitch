@@ -1055,10 +1055,17 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> connectFromQuickAction({
     required VpnStartConsent requestVpnConsent,
   }) async {
+    final starts = _starts;
+    final requestGeneration = starts.generation;
     await selectionRestored;
-    if (!ref.mounted) return const Err(StartCancelled());
+    if (!ref.mounted || starts.cancelledSince(requestGeneration)) {
+      return const Err(StartCancelled());
+    }
     await ref.read(activeConnectionProvider).restored;
-    if (!ref.mounted || state.selection == null || _starts.pending) {
+    if (!ref.mounted ||
+        starts.cancelledSince(requestGeneration) ||
+        state.selection == null ||
+        starts.pending) {
       return const Err(StartCancelled());
     }
     if (_sessionIsUp) {

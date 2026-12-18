@@ -650,7 +650,7 @@ final class SessionStartProvider
   }
 }
 
-String _$sessionStartHash() => r'fc8efc9a404238ba3d7c5dd4a2d098f0dcce8bb4';
+String _$sessionStartHash() => r'7a1f435a4f2c3025a5f3378a2cea4fd4e80abf5d';
 
 /// The start under way, from the press or the pick to the core's answer. The
 /// core has no status for the work before it is asked to start. Whatever

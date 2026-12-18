@@ -237,6 +237,8 @@ class SessionStart extends _$SessionStart {
   @override
   PendingStart build() => PendingStart.none;
 
+  int get generation => _generation;
+
   bool get pending => state.underway;
 
   /// Returns the generation the start began in, which it hands back to
