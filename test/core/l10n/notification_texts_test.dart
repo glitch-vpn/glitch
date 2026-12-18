@@ -57,6 +57,13 @@ void main() {
     expect(proxy.title.contains(password), isFalse);
     expect(system.title.contains(password), isFalse);
     expect(
+      notificationTexts(
+        translations,
+        proxy: const SessionProxy(mode: ConnectionMode.proxy, port: null),
+      ).title,
+      translations.proxy.mode.proxy,
+    );
+    expect(
       notificationTexts(translations).title,
       translations.notification.title,
     );

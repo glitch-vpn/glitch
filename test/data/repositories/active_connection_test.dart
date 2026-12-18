@@ -14,6 +14,7 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/sources/link_parser.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
@@ -152,6 +153,14 @@ class _FixedEnd implements PreviousProcessEnd {
   }
 }
 
+class _UnreadableSession extends SettingsRepository {
+  _UnreadableSession(super.db);
+
+  @override
+  Future<ConnectedSession?> readConnectedSession() async =>
+      throw const StoreUnreadable();
+}
+
 void main() {
   for (final platform in RoutingPlatform.values) {
     test(
@@ -227,10 +236,12 @@ void main() {
           FakeVpnService(platform: RoutingPlatform.android)
             ..reportedSessionKind = VpnSessionKind.proxy
             ..emit(VpnStatus.connected);
-      await settings.setProxyPort(15909);
-      final filled = await relaunch(settings, missing);
-      expect(filled.proxy?.port, 15909);
-      expect(filled.proxy?.mode, ConnectionMode.proxy);
+      final withoutPort = await relaunch(settings, missing);
+      expect(withoutPort.heldSession, HeldSession.proxy);
+      expect(withoutPort.proxy?.port, isNull);
+      expect(withoutPort.proxy?.mode, ConnectionMode.proxy);
+      expect(await settings.readConnectedProxy(), isNull);
+      expect(await settings.readConnectedServerIds(), [42]);
 
       await settings.setConnectedServerIds([42]);
       final unknown = FakeVpnService(platform: RoutingPlatform.android)
@@ -241,6 +252,22 @@ void main() {
       expect(unanswered.handedOver, [42]);
     },
   );
+
+  test('an unreadable session cannot supply the port on Android', () async {
+    final database = AppDatabase.inMemory();
+    addTearDown(database.close);
+    final service =
+        FakeVpnService(platform: RoutingPlatform.android)
+          ..reportedSessionKind = VpnSessionKind.proxy
+          ..emit(VpnStatus.connected);
+
+    final active = await relaunch(_UnreadableSession(database), service);
+
+    expect(active.heldSession, HeldSession.proxy);
+    expect(active.proxy?.mode, ConnectionMode.proxy);
+    expect(active.proxy?.port, isNull);
+    expect(await SettingsRepository(database).readConnectedProxy(), isNull);
+  });
 
   group('which node the tunnel is on', () {
     test('is the saved row at the position the core names', () {

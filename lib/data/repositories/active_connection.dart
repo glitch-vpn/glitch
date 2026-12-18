@@ -767,32 +767,17 @@ class ActiveConnection implements CarriedServers {
       }
     } on StoreFailure {
       await replayed;
-      if (_recordedThisProcess || !_service.proxyCanOutliveInterface) return;
-      if (!_sessionIsUp) return;
-      final kind = await _service.sessionKind();
-      if (_recordedThisProcess) return;
-      if (kind == VpnSessionKind.proxy) {
-        _held = HeldSession.proxy;
-        _record(
-          null,
-          proxy: const SessionProxy(
-            mode: ConnectionMode.proxy,
-            port: defaultProxyPort,
-          ),
-        );
-      } else if (kind == VpnSessionKind.tunnel) {
-        _held = HeldSession.tunnel;
-        _changes.add(handedOver);
+      if (!_recordedThisProcess &&
+          _service.proxyCanOutliveInterface &&
+          _sessionIsUp) {
+        await _restoreAndroid(null);
       }
     } finally {
       _noteSystemStopped(false);
     }
   }
 
-  /// The plugin names the session. A stored proxy fills in the port and does
-  /// not override a tunnel the service is holding. With none on record, as
-  /// after a process that died in the middle of a replace, the settings' port
-  /// is the likeliest.
+  /// The plugin names the session. A stored proxy supplies the port when known.
   Future<void> _restoreAndroid(ConnectedSession? stored) async {
     ConnectedSession? storedWith(SessionProxy? proxy) =>
         stored == null
@@ -813,12 +798,15 @@ class ActiveConnection implements CarriedServers {
         if (stored?.proxy != null) await _remember(tunnel);
       case VpnSessionKind.proxy:
         _held = HeldSession.proxy;
-        final port = stored?.proxy?.port ?? (await _settings.read()).proxy.port;
-        if (_recordedThisProcess) return;
-        final proxy = SessionProxy(mode: ConnectionMode.proxy, port: port);
+        final proxy = SessionProxy(
+          mode: ConnectionMode.proxy,
+          port: stored?.proxy?.port,
+        );
         final session = storedWith(proxy);
         _record(session, proxy: proxy);
-        if (stored?.proxy != proxy) await _remember(session);
+        if (stored?.proxy != null && stored?.proxy != proxy) {
+          await _remember(session);
+        }
       case null:
         _held = HeldSession.unknown;
         _record(stored);
@@ -928,23 +916,26 @@ class ActiveConnection implements CarriedServers {
         _finish();
       case VpnStatus.connecting || VpnStatus.connected:
         _confirmedSwitchLinks = _switchLinks;
-        if (_session case final session?) {
-          if (session.proxy case final proxy?) {
-            final credentials = _service.proxyCredentials;
-            _service.rememberProxyCredentials(credentials);
-            _record((
-              serverIds: session.serverIds,
-              selection: session.selection,
-              proxy: SessionProxy.withReportedLogin(
-                mode: proxy.mode,
-                port: proxy.port,
-                credentials: credentials,
-              ),
-            ));
-          }
+        if (_session case (
+          :final serverIds,
+          :final selection,
+          proxy: SessionProxy(:final mode, port: final port?),
+        )) {
+          final credentials = _service.proxyCredentials;
+          _service.rememberProxyCredentials(credentials);
+          _record((
+            serverIds: serverIds,
+            selection: selection,
+            proxy: SessionProxy.withReportedLogin(
+              mode: mode,
+              port: port,
+              credentials: credentials,
+            ),
+          ));
+        } else if (kindSettles) {
+          _changes.add(handedOver);
         }
         if (replacementPending) unawaited(_remember(_session));
-        if (kindSettles) _changes.add(handedOver);
       case VpnStatus.disconnecting:
         break;
     }

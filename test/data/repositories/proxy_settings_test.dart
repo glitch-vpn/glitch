@@ -156,7 +156,7 @@ void main() {
             ),
           ).encode();
 
-      expect(jsonDecode(stored), {'mode': 'proxy', 'port': 10808});
+      expect(jsonDecode(stored!), {'mode': 'proxy', 'port': 10808});
       expect(SessionProxy.decode(stored)?.canCopyUrl, isFalse);
     });
 

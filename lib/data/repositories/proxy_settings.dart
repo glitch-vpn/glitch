@@ -123,7 +123,8 @@ class ProxySettings {
   String toString() => 'ProxySettings(port: $port, auth: $auth)';
 }
 
-/// The running session's proxy. Only its mode and port are kept on disk.
+/// The running session's proxy. A kind-only reattach can leave the port unknown.
+/// Only a known mode and port are kept on disk.
 class SessionProxy {
   const SessionProxy({required this.mode, required this.port})
     : credentials = null,
@@ -132,20 +133,22 @@ class SessionProxy {
 
   const SessionProxy.withReportedLogin({
     required this.mode,
-    required this.port,
+    required int this.port,
     required this.credentials,
   }) : _authenticationReported = true,
        assert(mode != ConnectionMode.vpn, 'a tunnel has no proxy');
 
   final ConnectionMode mode;
-  final int port;
+  final int? port;
   final ProxyCredentials? credentials;
   final bool _authenticationReported;
 
   bool get canCopyUrl =>
-      _authenticationReported || mode == ConnectionMode.systemProxy;
+      port != null &&
+      (_authenticationReported || mode == ConnectionMode.systemProxy);
 
-  String encode() => jsonEncode({'mode': mode.name, 'port': port});
+  String? encode() =>
+      port == null ? null : jsonEncode({'mode': mode.name, 'port': port});
 
   /// Null for a value that is not an object this class writes: it names no
   /// session, and the next connect writes a fresh one.

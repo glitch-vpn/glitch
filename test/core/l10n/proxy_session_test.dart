@@ -123,14 +123,16 @@ void main() {
     const address = '127.0.0.1:10808';
     final tray = proxySessionLine(
       translations,
-      ConnectionMode.proxy,
-      address,
+      const SessionProxy.withReportedLogin(
+        mode: ConnectionMode.proxy,
+        port: 10808,
+        credentials: credentials,
+      ),
       notification: false,
     );
     final title = proxySessionLine(
       translations,
-      ConnectionMode.systemProxy,
-      address,
+      const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
       notification: true,
     );
     expect(tray, 'Proxy $address');
