@@ -97,7 +97,9 @@ and speed figures come from the same stats stream as a VPN's.
   start made after takes over from the older preparation, which ends with nothing started, and a
   disconnect writes its record only if no start began while the core was stopping.
 - A session whose Windows service is gone ends in the status `error` with the reason `service stopped`, and
-  `ServiceResume` (`lib/data/vpn/service_resume.dart`) connects again when the service is back, and only while the chosen mode is the VPN: a proxy runs in the app, so the service coming back never starts one. While it waits,
+  `ServiceResume` (`lib/data/vpn/service_resume.dart`) asks Home for a VPN-only start when the service is
+  back. Home checks the stored mode after restoring the selection and uses that same mode to start the
+  session. A proxy runs in the app, so the service coming back never starts one. While it waits,
   `connectionPhase` reads connecting and `linkLostProvider` true, so Home says Reconnecting. Once a second it reads
   `WindowsServicePresence`; with the service running it makes one attempt at a time, the stored selection with
   `allowElevation: false`, so no administrator prompt. A service gone again (`ServiceNotRunning`) is waited for

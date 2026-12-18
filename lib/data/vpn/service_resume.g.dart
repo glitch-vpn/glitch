@@ -8,15 +8,15 @@ part of 'service_resume.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Connects the stored selection with no administrator prompt. The data layer
-/// never imports the home: the composition root wires this to it
+/// Resumes the stored selection in VPN mode with no administrator prompt.
+/// The composition root wires this to Home
 /// (`lib/app/app_container.dart`), and where nothing is wired it does nothing.
 
 @ProviderFor(unattendedConnect)
 final unattendedConnectProvider = UnattendedConnectProvider._();
 
-/// Connects the stored selection with no administrator prompt. The data layer
-/// never imports the home: the composition root wires this to it
+/// Resumes the stored selection in VPN mode with no administrator prompt.
+/// The composition root wires this to Home
 /// (`lib/app/app_container.dart`), and where nothing is wired it does nothing.
 
 final class UnattendedConnectProvider
@@ -27,8 +27,8 @@ final class UnattendedConnectProvider
           Future<Result<void, ConnectFailure>> Function()
         >
     with $Provider<Future<Result<void, ConnectFailure>> Function()> {
-  /// Connects the stored selection with no administrator prompt. The data layer
-  /// never imports the home: the composition root wires this to it
+  /// Resumes the stored selection in VPN mode with no administrator prompt.
+  /// The composition root wires this to Home
   /// (`lib/app/app_container.dart`), and where nothing is wired it does nothing.
   UnattendedConnectProvider._()
     : super(
@@ -168,7 +168,7 @@ final class ServiceResumeProvider
   }
 }
 
-String _$serviceResumeHash() => r'8de513ff574fed1eac1c42942cec74dd65f3887c';
+String _$serviceResumeHash() => r'a634234cd4e371415aed5a62fad50e40a5b4ffe0';
 
 /// Connects again when the Windows service that carried the session is back
 /// (`docs/map/vpn.md`, *Reattach, and what the core owns*).

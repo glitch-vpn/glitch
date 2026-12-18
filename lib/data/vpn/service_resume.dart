@@ -10,16 +10,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/result.dart';
 import '../data_providers.dart';
-import '../db/tables.dart' show ConnectionMode;
 import '../live_session.dart';
-import '../repositories/store_failure.dart';
 import 'vpn_service.dart';
 import 'windows_service_presence.dart';
 
 part 'service_resume.g.dart';
 
-/// Connects the stored selection with no administrator prompt. The data layer
-/// never imports the home: the composition root wires this to it
+/// Resumes the stored selection in VPN mode with no administrator prompt.
+/// The composition root wires this to Home
 /// (`lib/app/app_container.dart`), and where nothing is wired it does nothing.
 @Riverpod(keepAlive: true)
 Future<Result<void, ConnectFailure>> Function() unattendedConnect(Ref ref) =>
@@ -124,19 +122,6 @@ class ServiceResume extends _$ServiceResume {
     _limit?.cancel();
   }
 
-  /// The mode the person chose. The watched preferences answer when the shell
-  /// is up; a resume that asks first reads the store. Null when that read
-  /// has not answered.
-  Future<ConnectionMode?> _chosenMode() async {
-    final watched = ref.read(preferencesProvider).value?.connectionMode;
-    if (watched != null) return watched;
-    try {
-      return (await ref.read(settingsRepositoryProvider).read()).connectionMode;
-    } on StoreFailure {
-      return null;
-    }
-  }
-
   void _askLater() {
     final wait = _wait;
     _nextAsk = Timer(
@@ -154,18 +139,6 @@ class ServiceResume extends _$ServiceResume {
     if (wait != _wait) return;
 
     if (presence == WindowsServicePresence.running) {
-      // The service carries a VPN. A proxy runs in the app, and a mode the
-      // person chose after the tunnel was lost is not started from here.
-      final mode = await _chosenMode();
-      if (wait != _wait) return;
-      if (mode != ConnectionMode.vpn) {
-        if (mode != null) {
-          _end();
-        } else {
-          _askLater();
-        }
-        return;
-      }
       final attempt = _attempt = _connect();
       final result = await attempt;
       if (identical(_attempt, attempt)) _attempt = null;
@@ -183,9 +156,10 @@ class ServiceResume extends _$ServiceResume {
         final sessionUp =
             status.status == VpnStatus.connected ||
             status.status == VpnStatus.connecting;
-        if (result case Err(
-          :final failure,
-        ) when !sessionUp && !isEngineRefusal(status)) {
+        if (result case Err(:final failure)
+            when failure is! StartCancelled &&
+                !sessionUp &&
+                !isEngineRefusal(status)) {
           _tell(failure);
         }
         return;

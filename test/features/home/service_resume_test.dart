@@ -15,6 +15,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
@@ -45,12 +46,25 @@ class _Presence implements WindowsServicePresenceSource {
   Future<bool> ensureRunning() async => false;
 }
 
+class _SelectionRead extends SettingsRepository {
+  _SelectionRead(super.db);
+
+  Completer<void>? gate;
+
+  @override
+  Future<ServerSelection?> readSelection() async {
+    await gate?.future;
+    return super.readSelection();
+  }
+}
+
 /// The app with the first of two servers connected through the service.
 class _Session {
-  _Session(this.async, AppDatabase db) {
+  _Session(this.async, AppDatabase db) : settings = _SelectionRead(db) {
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        settingsRepositoryProvider.overrideWith((_) => settings),
         appVersionProvider.overrideWithValue('0.0.0-test'),
         vpnServiceProvider.overrideWithValue(vpn),
         windowsServicePresenceProvider.overrideWithValue(presence),
@@ -81,6 +95,7 @@ class _Session {
   }
 
   final FakeAsync async;
+  final _SelectionRead settings;
   final vpn = FakeVpnService()..reportsSteps = true;
   final presence = _Presence();
   final told = <ConnectFailure>[];
@@ -200,6 +215,31 @@ void main() {
 
     expect(session.connects, isEmpty);
     expect(session.resume, ServiceResumeState.none);
+  });
+
+  sessionTest('a mode change while resume restores the pick starts nothing', (
+    session,
+  ) {
+    final read = session.settings.gate = Completer<void>();
+    session.container.invalidate(homeControllerProvider);
+    expect(session.container.read(homeControllerProvider).selection, isNull);
+    session.lose();
+    session.presence.running = true;
+    session.pass(const Duration(seconds: 1));
+    expect(
+      session.container.read(sessionStartProvider.notifier).pending,
+      isTrue,
+    );
+    expect(session.connects, isEmpty);
+
+    unawaited(session.settings.setConnectionMode(ConnectionMode.proxy));
+    session.pass();
+    read.complete();
+    session.pass();
+
+    expect(session.connects, isEmpty);
+    expect(session.resume, ServiceResumeState.none);
+    expect(session.told, isEmpty);
   });
 
   sessionTest(

@@ -1045,11 +1045,13 @@ class HomeController extends _$HomeController {
   /// nothing may have restored it into state yet.
   Future<Result<void, ConnectFailure>> connectStoredSelection({
     bool allowElevation = true,
-  }) => _connectSelection(allowElevation: allowElevation);
+    bool vpnOnly = false,
+  }) => _connectSelection(allowElevation: allowElevation, vpnOnly: vpnOnly);
 
   Future<Result<void, ConnectFailure>> _connectSelection({
     Future<bool>? previousAttempt,
     bool allowElevation = true,
+    bool vpnOnly = false,
   }) {
     final underway = _startUnderway;
     if (underway != null && _starts.pending) return underway;
@@ -1073,6 +1075,7 @@ class HomeController extends _$HomeController {
         state.selection,
         cancelsAtStart: cancelsAtStart,
         allowElevation: allowElevation,
+        vpnOnly: vpnOnly,
       );
     });
   }
@@ -1103,17 +1106,31 @@ class HomeController extends _$HomeController {
     required int cancelsAtStart,
     bool allowElevation = true,
     bool replaces = false,
+    bool vpnOnly = false,
   }) async {
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
     // coming to clear it, and every later delete of that server is refused.
     try {
+      final AppPreferences preferences;
+      try {
+        final stored = await ref.read(settingsRepositoryProvider).read();
+        if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
+        if (vpnOnly && stored.connectionMode != ConnectionMode.vpn) {
+          return const Err(StartCancelled());
+        }
+        preferences = await _withProxyLogin(stored);
+      } on StoreFailure {
+        await _endFailedStart(active, cancelsAtStart, replaces: replaces);
+        return const Err(ConfigsUnreadable());
+      }
       final result =
           selection == null
               ? const Err<void, ConnectFailure>(NothingSelected())
               : await _connect(
                 selection,
                 active,
+                preferences: preferences,
                 cancelsAtStart: cancelsAtStart,
                 allowElevation: allowElevation,
                 replaces: replaces,
@@ -1160,6 +1177,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _connect(
     ServerSelection selection,
     ActiveConnection active, {
+    required AppPreferences preferences,
     required int cancelsAtStart,
     required bool allowElevation,
     required bool replaces,
@@ -1174,12 +1192,8 @@ class HomeController extends _$HomeController {
     // Routing, DNS and geo are in the same encrypted store the configs came
     // from, so a read that fails here is the same unavailability, not a
     // settings-specific one.
-    final AppPreferences preferences;
     final List<RuleGroupWithRules> ruleGroups;
     try {
-      preferences = await _withProxyLogin(
-        await ref.read(settingsRepositoryProvider).read(),
-      );
       ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
     } on StoreFailure {
       return const Err(ConfigsUnreadable());

@@ -41,7 +41,7 @@ Future<Result<void, ConnectFailure>> Function() connectHomeUnattended(
 ) =>
     () => ref
         .read(homeControllerProvider.notifier)
-        .connectStoredSelection(allowElevation: false);
+        .connectStoredSelection(allowElevation: false, vpnOnly: true);
 
 ProviderContainer? _uiContainer;
 
