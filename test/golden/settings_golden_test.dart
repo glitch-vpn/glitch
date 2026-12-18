@@ -229,9 +229,6 @@ void main() {
         proxyPortProbeProvider.overrideWith(
           (ref) => (int port) async => portTaken,
         ),
-        proxySessionHoldsPortProvider.overrideWith(
-          (ref) => (int port) => false,
-        ),
       ],
       // The look follows the stored choice the overrides carry.
       reduceMotion: null,

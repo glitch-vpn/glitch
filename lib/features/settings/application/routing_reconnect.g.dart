@@ -8,12 +8,18 @@ part of 'routing_reconnect.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The routing toast captures this action before its settings route closes.
+/// Starts the connection again on the current selection, so a routing change
+/// takes hold now. Settings never imports the home feature: the shell wires
+/// this to the home's own reconnect (`lib/app/app_container.dart`), and where
+/// nothing is wired it does nothing. The result is what the caller reports.
 
 @ProviderFor(routingReconnect)
 final routingReconnectProvider = RoutingReconnectProvider._();
 
-/// The routing toast captures this action before its settings route closes.
+/// Starts the connection again on the current selection, so a routing change
+/// takes hold now. Settings never imports the home feature: the shell wires
+/// this to the home's own reconnect (`lib/app/app_container.dart`), and where
+/// nothing is wired it does nothing. The result is what the caller reports.
 
 final class RoutingReconnectProvider
     extends
@@ -23,7 +29,10 @@ final class RoutingReconnectProvider
           Future<Result<void, ConnectFailure>> Function()
         >
     with $Provider<Future<Result<void, ConnectFailure>> Function()> {
-  /// The routing toast captures this action before its settings route closes.
+  /// Starts the connection again on the current selection, so a routing change
+  /// takes hold now. Settings never imports the home feature: the shell wires
+  /// this to the home's own reconnect (`lib/app/app_container.dart`), and where
+  /// nothing is wired it does nothing. The result is what the caller reports.
   RoutingReconnectProvider._()
     : super(
         from: null,
@@ -64,28 +73,31 @@ final class RoutingReconnectProvider
 
 String _$routingReconnectHash() => r'c51dd9be2097276901a22ba7aaba2b65cfa0b691';
 
-/// Replaces a session to apply proxy settings while the requested mode still
-/// matches the panel's mode. The composition root supplies the Home action.
+/// What the proxy's panel calls once it has closed, with the settings it was
+/// opened on: a running session takes up the stored ones. Wired as
+/// [routingReconnect] is.
 
 @ProviderFor(proxyPanelReconnect)
 final proxyPanelReconnectProvider = ProxyPanelReconnectProvider._();
 
-/// Replaces a session to apply proxy settings while the requested mode still
-/// matches the panel's mode. The composition root supplies the Home action.
+/// What the proxy's panel calls once it has closed, with the settings it was
+/// opened on: a running session takes up the stored ones. Wired as
+/// [routingReconnect] is.
 
 final class ProxyPanelReconnectProvider
     extends
         $FunctionalProvider<
-          Future<Result<void, ConnectFailure>> Function(ConnectionMode),
-          Future<Result<void, ConnectFailure>> Function(ConnectionMode),
-          Future<Result<void, ConnectFailure>> Function(ConnectionMode)
+          Future<Result<void, ConnectFailure>> Function(ProxySettings opened),
+          Future<Result<void, ConnectFailure>> Function(ProxySettings opened),
+          Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
         >
     with
         $Provider<
-          Future<Result<void, ConnectFailure>> Function(ConnectionMode)
+          Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
         > {
-  /// Replaces a session to apply proxy settings while the requested mode still
-  /// matches the panel's mode. The composition root supplies the Home action.
+  /// What the proxy's panel calls once it has closed, with the settings it was
+  /// opened on: a running session takes up the stored ones. Wired as
+  /// [routingReconnect] is.
   ProxyPanelReconnectProvider._()
     : super(
         from: null,
@@ -103,12 +115,12 @@ final class ProxyPanelReconnectProvider
   @$internal
   @override
   $ProviderElement<
-    Future<Result<void, ConnectFailure>> Function(ConnectionMode)
+    Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
   >
   $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
 
   @override
-  Future<Result<void, ConnectFailure>> Function(ConnectionMode) create(
+  Future<Result<void, ConnectFailure>> Function(ProxySettings opened) create(
     Ref ref,
   ) {
     return proxyPanelReconnect(ref);
@@ -116,16 +128,16 @@ final class ProxyPanelReconnectProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(
-    Future<Result<void, ConnectFailure>> Function(ConnectionMode) value,
+    Future<Result<void, ConnectFailure>> Function(ProxySettings opened) value,
   ) {
     return $ProviderOverride(
       origin: this,
       providerOverride: $SyncValueProvider<
-        Future<Result<void, ConnectFailure>> Function(ConnectionMode)
+        Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
       >(value),
     );
   }
 }
 
 String _$proxyPanelReconnectHash() =>
-    r'5d430b0d7ffdfab62af590428ed2da933cb7e0a1';
+    r'a66dbb5c6ba3a043c28d0ae534e3649128076ed8';

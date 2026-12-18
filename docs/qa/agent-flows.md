@@ -784,7 +784,8 @@ AF-01/proxy connects. It does not open these screens.
 
 **Passed when** the segments are VPN and Proxy, and System proxy on Windows; the panel shows the port and,
 except in System proxy, the login, with the password visible; a taken port is told on the port row; closing
-a changed panel while connected reconnects once; choosing VPN while connected reconnects at once. The
+a changed panel while connected reconnects once, on the desktop also when Home was opened from the rail before
+the drawer closed; choosing VPN while connected reconnects at once. The
 tablet's and the television's Connection show no mode.
 
 ### AF-08/look — Theme and language
