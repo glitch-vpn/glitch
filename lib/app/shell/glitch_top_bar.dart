@@ -124,11 +124,16 @@ class GlitchTopBar extends StatelessWidget {
                   width: metrics.spacingMd + windowButtonGap * scale,
                 ),
               ),
-              for (final (icon, onPressed) in [
-                (tokens.icons.minimize, onMinimize),
-                (tokens.icons.close, onClose),
-              ])
-                _WindowControl(icon: icon, onPressed: onPressed),
+              _WindowControl(
+                icon: tokens.icons.minimize,
+                label: context.t.accessibility.minimize,
+                onPressed: onMinimize,
+              ),
+              _WindowControl(
+                icon: tokens.icons.close,
+                label: context.t.accessibility.close,
+                onPressed: onClose,
+              ),
             ] else
               SizedBox(width: metrics.spacingMd),
           ],
@@ -225,9 +230,14 @@ class _DragArea extends StatelessWidget {
 /// One of the window's own controls (K1): a bare cell that is not an F1
 /// button, so it has no fill and answers with a ripple.
 class _WindowControl extends StatelessWidget {
-  const _WindowControl({required this.icon, required this.onPressed});
+  const _WindowControl({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
 
   final IconData icon;
+  final String label;
   final VoidCallback? onPressed;
 
   @override
@@ -235,7 +245,7 @@ class _WindowControl extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
-    return SizedBox(
+    final control = SizedBox(
       width: GlitchTopBar.windowControlWidth * metrics.scale,
       height: metrics.windowHeader,
       child: Material(
@@ -258,6 +268,12 @@ class _WindowControl extends StatelessWidget {
               ),
         ),
       ),
+    );
+    return Semantics(
+      button: true,
+      label: label,
+      enabled: onPressed != null,
+      child: control,
     );
   }
 }

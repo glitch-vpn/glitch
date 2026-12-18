@@ -1200,6 +1200,9 @@ class Translations$accessibility$en {
 	/// en: 'Close'
 	String get close => 'Close';
 
+	/// en: 'Minimize'
+	String get minimize => 'Minimize';
+
 	/// en: 'Paste'
 	String get paste => 'Paste';
 
@@ -5111,6 +5114,7 @@ extension on Translations {
 			'accessibility.notifications' => 'Notifications',
 			'accessibility.back' => 'Back',
 			'accessibility.close' => 'Close',
+			'accessibility.minimize' => 'Minimize',
 			'accessibility.paste' => 'Paste',
 			'accessibility.update' => 'Update',
 			'accessibility.copy' => 'Copy',

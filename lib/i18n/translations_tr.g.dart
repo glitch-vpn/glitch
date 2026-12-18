@@ -671,6 +671,7 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get notifications => 'Bildirimler';
 	@override String get back => 'Geri';
 	@override String get close => 'Kapat';
+	@override String get minimize => 'Küçült';
 	@override String get paste => 'Yapıştır';
 	@override String get update => 'Güncelle';
 	@override String get copy => 'Kopyala';
@@ -3267,6 +3268,7 @@ extension on TranslationsTr {
 			'accessibility.notifications' => 'Bildirimler',
 			'accessibility.back' => 'Geri',
 			'accessibility.close' => 'Kapat',
+			'accessibility.minimize' => 'Küçült',
 			'accessibility.paste' => 'Yapıştır',
 			'accessibility.update' => 'Güncelle',
 			'accessibility.copy' => 'Kopyala',

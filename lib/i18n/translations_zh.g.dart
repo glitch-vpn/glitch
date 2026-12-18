@@ -671,6 +671,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get notifications => '通知';
 	@override String get back => '返回';
 	@override String get close => '关闭';
+	@override String get minimize => '最小化';
 	@override String get paste => '粘贴';
 	@override String get update => '更新';
 	@override String get copy => '复制';
@@ -3266,6 +3267,7 @@ extension on TranslationsZh {
 			'accessibility.notifications' => '通知',
 			'accessibility.back' => '返回',
 			'accessibility.close' => '关闭',
+			'accessibility.minimize' => '最小化',
 			'accessibility.paste' => '粘贴',
 			'accessibility.update' => '更新',
 			'accessibility.copy' => '复制',

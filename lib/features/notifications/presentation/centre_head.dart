@@ -84,6 +84,7 @@ class CentreHead extends ConsumerWidget {
         ),
         Tooltip(
           message: centre.markAllRead,
+          excludeFromSemantics: true,
           child: GlitchButton.icon(
             icon: tokens.icons.markAllAsRead,
             semanticLabel: centre.markAllRead,

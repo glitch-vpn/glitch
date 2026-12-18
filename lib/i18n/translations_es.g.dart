@@ -680,6 +680,7 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get notifications => 'Notificaciones';
 	@override String get back => 'Atrás';
 	@override String get close => 'Cerrar';
+	@override String get minimize => 'Minimizar';
 	@override String get paste => 'Pegar';
 	@override String get update => 'Actualizar';
 	@override String get copy => 'Copiar';
@@ -3287,6 +3288,7 @@ extension on TranslationsEs {
 			'accessibility.notifications' => 'Notificaciones',
 			'accessibility.back' => 'Atrás',
 			'accessibility.close' => 'Cerrar',
+			'accessibility.minimize' => 'Minimizar',
 			'accessibility.paste' => 'Pegar',
 			'accessibility.update' => 'Actualizar',
 			'accessibility.copy' => 'Copiar',

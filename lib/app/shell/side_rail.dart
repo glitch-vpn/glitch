@@ -116,6 +116,7 @@ class _RailItem extends StatelessWidget {
       child: SelectableButtonSemantics(
         label: label,
         selected: selected,
+        onTap: onTap,
         child: Material(
           color: selected ? tokens.colors.surface2 : Colors.transparent,
           borderRadius: radius,
@@ -176,6 +177,7 @@ class _ThemeToggle extends StatelessWidget {
         hovered: fill,
         pressed: fill,
         focus: GlitchSurfaceFocus.outside,
+        semanticLabel: context.t.settings.theme.title,
         onTap: onToggle,
         decoration:
             (fillColor, state) => BoxDecoration(
