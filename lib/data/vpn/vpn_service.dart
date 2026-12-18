@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -340,7 +341,9 @@ class VpnService {
     Future<void> Function(int level)? setLogsVerbosity,
     Future<void> Function(int lines)? setLogRingLength,
     Future<void> Function(bool on)? setConnectionInspector,
-  }) : _core = core ?? GlitchVpnCore.instance,
+    Future<void> Function()? drainCoreEvents,
+  }) : _drainCoreEvents = drainCoreEvents ?? _drainPostedEvents,
+       _core = core ?? GlitchVpnCore.instance,
        _initializeCore =
            initializeCore ??
            (() =>
@@ -363,6 +366,7 @@ class VpnService {
            InstalledAppsSource(core: core, platform: platform);
 
   final GlitchVpnCore _core;
+  final Future<void> Function() _drainCoreEvents;
 
   /// Set only where the core runs in the installed service: an installed
   /// release copy on Windows. A portable copy and a debug build run the core in
@@ -623,22 +627,74 @@ class VpnService {
           ? RecordRedactor.pendingStore
           : _redactor;
 
-  /// The core's lines, scrubbed by the core, at the level [setLogLevel] set.
+  /// The core's lines, scrubbed by the core.
   Stream<VpnLog> get onLog => _core.onLogsChanged;
 
   /// The last lines the plugin kept ([logCapacity]). Held in memory only: the
   /// plugin's file logging is never turned on.
   List<VpnLog> get recentLogs => _core.recentLogs;
 
+  Stream<VpnLog> get onSessionLog => onLog.where(_visibleInSession);
+
+  List<VpnLog> get recentSessionLogs =>
+      recentLogs.where(_belongsToSession).toList();
+
   LogLevelChoice _logLevel = LogLevelChoice.off;
+  int _runsHoldingDebugLevel = 0;
+  // Filtering lasts through the final restore request, while the core can
+  // still emit Debug lines.
+  int _runsFilteringSessionLines = 0;
+  // The plugin ring and the stream share each line. The mark must not keep
+  // a line alive after the ring evicts it.
+  final _diagnosticOnly = Expando<bool>();
 
   /// Off at every launch: nothing persists a level.
   LogLevelChoice get logLevel => _logLevel;
 
+  bool _belongsToSession(VpnLog line) => _diagnosticOnly[line] != true;
+
+  bool _visibleInSession(VpnLog line) =>
+      _belongsToSession(line) &&
+      (_runsFilteringSessionLines == 0 || _logLevel.admits(line.level));
+
   Future<void> setLogLevel(LogLevelChoice level) async {
-    if (await initialize() case Err()) return;
     _logLevel = level;
-    await _setLogsVerbosity(level.verbosity);
+    if (await initialize() case Err()) return;
+    if (_runsHoldingDebugLevel == 0) {
+      await _setLogsVerbosity(_logLevel.verbosity);
+    }
+  }
+
+  /// The core posts its lines to this isolate's message queue, which keeps
+  /// their order: once a message posted now arrives, every line posted before
+  /// it has been handled.
+  static Future<void> _drainPostedEvents() async {
+    final port = ReceivePort();
+    port.sendPort.send(null);
+    await port.first;
+  }
+
+  Future<void> withDiagnosticLogging(Future<void> Function() collect) async {
+    if (await initialize() case Err()) return collect();
+    final logs = onLog.listen((line) {
+      if (!_logLevel.admits(line.level)) _diagnosticOnly[line] = true;
+    });
+    _runsHoldingDebugLevel++;
+    _runsFilteringSessionLines++;
+    try {
+      await _setLogsVerbosity(LogLevelChoice.debug.verbosity);
+      await collect();
+    } finally {
+      try {
+        if (--_runsHoldingDebugLevel == 0) {
+          await _setLogsVerbosity(_logLevel.verbosity);
+          await _drainCoreEvents();
+        }
+      } finally {
+        _runsFilteringSessionLines--;
+        unawaited(logs.cancel());
+      }
+    }
   }
 
   /// One event per routed connection while [setInspector] is on. The events
@@ -704,7 +760,6 @@ class VpnService {
   /// so a launch asks for both off instead of trusting what it finds. The ring
   /// length is set here too, once, since the plugin starts at its own default.
   Future<void> _silenceCore() async {
-    _logLevel = LogLevelChoice.off;
     try {
       await _setLogRingLength(logCapacity);
     } catch (_) {
