@@ -16,7 +16,7 @@ enum BatteryOffer {
   /// The app's battery page. A restriction is lifted only there.
   page,
 
-  /// The app's info page, where MIUI keeps Autostart and its Battery saver.
+  /// The app's info page. A battery action on MIUI opens it.
   appInfo,
 
   /// Unrestricted on stock Android: nothing further to open.
@@ -52,7 +52,7 @@ Future<void> openBatteryOffer(WidgetRef ref, BatteryOffer offer) async {
     case BatteryOffer.page:
       await consents.openAppBatterySettings();
     case BatteryOffer.appInfo:
-      await ref.read(openXiaomiAutostartProvider)();
+      await ref.read(systemPermissionReadsProvider).openXiaomiAppPage();
     case BatteryOffer.none:
       break;
   }
