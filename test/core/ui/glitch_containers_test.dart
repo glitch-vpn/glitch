@@ -18,6 +18,7 @@ import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
+import 'package:glitch/i18n/translations.g.dart' show AppLocale;
 
 import '../../support/pump_screen.dart';
 
@@ -355,6 +356,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('a screen reader closes it by the scrim', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pumpHome(tester);
+      await _openSheet(tester);
+
+      tester.semantics.tap(
+        find.semantics.byLabel(AppLocale.en.translations.accessibility.close),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GlitchSheet), findsNothing);
+      handle.dispose();
     });
 
     testWidgets('stays on a tap inside the panel', (tester) async {

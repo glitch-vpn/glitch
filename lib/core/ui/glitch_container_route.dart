@@ -20,6 +20,7 @@ import 'glitch_dialog.dart';
 import 'glitch_drawer.dart';
 import 'glitch_sheet.dart';
 import 'keyboard_settle_guard.dart';
+import '../../i18n/translations.g.dart';
 
 /// What a sheet and a drawer both hold, so a caller describes its content once
 /// and the shell decides the container.
@@ -481,12 +482,20 @@ class _Scrim extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
+  Widget build(BuildContext context) => Semantics(
+    // A node of its own, or the whole route would be named and pressed as it.
+    container: true,
+    label: onTap == null ? null : context.t.accessibility.close,
     onTap: onTap,
-    child: ColoredBox(
-      color: context.tokens.colors.overlay,
-      child: const SizedBox.expand(),
+    onDismiss: onTap,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: onTap,
+      child: ColoredBox(
+        color: context.tokens.colors.overlay,
+        child: const SizedBox.expand(),
+      ),
     ),
   );
 }
@@ -718,6 +727,7 @@ class _SheetPageState extends State<_SheetPage>
       // A tap on the panel's empty parts is the panel's, not the scrim's.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: () {},
         child: KeyboardSettleGuard(
           child: GlitchSheetDragScope(
@@ -915,6 +925,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                   curved,
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
                     onTap: () {},
                     child: _PanelContentBuilder(
                       builder: builder,
