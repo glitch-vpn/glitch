@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
@@ -135,5 +136,26 @@ void main() {
     expect(find.text(words.proxy.mode.proxy), findsOneWidget);
     expect(find.text(address), findsNothing);
     expect(find.text('-'), findsWidgets);
+  });
+
+  testWidgets('the phone card has no address link for an unknown port', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ConnectionSummaryCard(),
+      mode: ShellMode.mobile,
+      overrides: [
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(connected),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.proxy, port: null),
+        ),
+      ],
+    );
+
+    expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+    expect(find.byType(ProxyAddressLink), findsNothing);
   });
 }

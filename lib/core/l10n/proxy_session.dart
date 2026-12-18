@@ -9,7 +9,8 @@ import '../../i18n/translations.g.dart';
 import 'connection_status_text.dart';
 
 /// The address a proxy on this device listens on. v1 is loopback only.
-String proxyListenAddress(int port) => '127.0.0.1:$port';
+String? proxyListenAddress(int? port) =>
+    port == null ? null : '127.0.0.1:$port';
 
 /// A SOCKS5 URL for the clipboard. The characters of a stored login are left
 /// as they are, so nothing here is encoded. The result carries the password
@@ -39,15 +40,18 @@ String proxyNotRunning(Translations translations, ConnectionMode mode) =>
 /// notification's, which has no system-proxy key of its own.
 String proxySessionLine(
   Translations translations,
-  ConnectionMode mode,
-  String address, {
+  SessionProxy proxy, {
   required bool notification,
-}) =>
-    mode == ConnectionMode.systemProxy
-        ? translations.tray.systemProxy(address: address)
-        : notification
-        ? translations.notification.proxy(address: address)
-        : translations.tray.proxy(address: address);
+}) {
+  final address = proxyListenAddress(proxy.port);
+  if (address == null) return proxyModeWord(translations, proxy.mode);
+  if (proxy.mode == ConnectionMode.systemProxy) {
+    return translations.tray.systemProxy(address: address);
+  }
+  return notification
+      ? translations.notification.proxy(address: address)
+      : translations.tray.proxy(address: address);
+}
 
 /// What a home status paints for a proxy. [address] is set only while a proxy
 /// session is up and the link is not reconnecting: the address is the link,

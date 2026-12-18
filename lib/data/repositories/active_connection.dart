@@ -672,30 +672,17 @@ class ActiveConnection implements CarriedServers {
       }
     } on StoreFailure {
       await replayed;
-      if (_recordedThisProcess || !_service.proxyCanOutliveInterface) return;
-      if (!_sessionIsUp) return;
-      final kind = await _service.sessionKind();
-      if (_recordedThisProcess) return;
-      if (kind == VpnSessionKind.proxy) {
-        _held = HeldSession.proxy;
-        _record(
-          null,
-          proxy: const SessionProxy(
-            mode: ConnectionMode.proxy,
-            port: defaultProxyPort,
-          ),
-        );
-      } else if (kind == VpnSessionKind.tunnel) {
-        _held = HeldSession.tunnel;
-        _changes.add(_handedOver);
+      if (!_recordedThisProcess &&
+          _service.proxyCanOutliveInterface &&
+          _sessionIsUp) {
+        await _restoreAndroid((serverIds: null, proxy: null));
       }
     } finally {
       _noteSystemStopped(false);
     }
   }
 
-  /// The plugin names the session. A stored proxy fills in the port and does
-  /// not override a tunnel the service is holding.
+  /// The plugin names the session. A stored proxy supplies the port when known.
   Future<void> _restoreAndroid(
     ({List<int>? serverIds, SessionProxy? proxy}) stored,
   ) async {
@@ -712,10 +699,10 @@ class ActiveConnection implements CarriedServers {
         _held = HeldSession.proxy;
         final proxy = SessionProxy(
           mode: ConnectionMode.proxy,
-          port: stored.proxy?.port ?? defaultProxyPort,
+          port: stored.proxy?.port,
         );
         _record(stored.serverIds, proxy: proxy);
-        if (stored.proxy != proxy) {
+        if (stored.proxy != null && stored.proxy != proxy) {
           await _remember(serverIds: stored.serverIds, proxy: proxy);
         }
       case null:
@@ -780,14 +767,17 @@ class ActiveConnection implements CarriedServers {
       case VpnStatus.error || VpnStatus.disconnected:
         ended();
       case VpnStatus.connecting || VpnStatus.connected:
-        if (_proxy case final proxy? when starting) {
+        if (_proxy case SessionProxy(
+          :final mode,
+          port: final port?,
+        ) when starting) {
           final credentials = _service.proxyCredentials;
           _service.rememberProxyCredentials(credentials);
           _record(
             _handedOver,
             proxy: SessionProxy.withReportedLogin(
-              mode: proxy.mode,
-              port: proxy.port,
+              mode: mode,
+              port: port,
               credentials: credentials,
             ),
           );

@@ -136,12 +136,7 @@ TrayMenu trayMenu(
       connection.phase == ConnectionPhase.connected &&
               !connection.reconnecting &&
               proxy != null
-          ? proxySessionLine(
-            translations,
-            proxy.mode,
-            proxyListenAddress(proxy.port),
-            notification: false,
-          )
+          ? proxySessionLine(translations, proxy, notification: false)
           : null;
   return (
     icon: icon,

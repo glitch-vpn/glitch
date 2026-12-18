@@ -116,6 +116,7 @@ class ConnectionStrip extends ConsumerWidget {
       stats == null ? null : formatBytes(stats.uploadBytes, units),
     );
     final running = ref.watch(runningProxyProvider);
+    final proxyAddress = proxyListenAddress(running?.port);
     final status =
         info.live && running != null
             ? Row(
@@ -129,10 +130,13 @@ class ConnectionStrip extends ConsumerWidget {
                     color: colors.mutedFg,
                   ),
                 ),
-                ProxyAddressLink(
-                  address: proxyListenAddress(running.port),
-                  onPressed: () => showProxyAccess(context),
-                ),
+                if (proxyAddress != null)
+                  ProxyAddressLink(
+                    address: proxyAddress,
+                    onPressed: () => showProxyAccess(context),
+                  )
+                else
+                  const NoValue(),
               ],
             )
             : Text(

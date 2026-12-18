@@ -61,6 +61,7 @@ class ConnectionSummaryCard extends ConsumerWidget {
 
     final labels = translations.connectionInfo;
     final running = ref.watch(runningProxyProvider);
+    final proxyAddress = proxyListenAddress(running?.port);
     final chosen =
         ref.watch(preferencesProvider).value?.connectionMode ??
         ConnectionMode.vpn;
@@ -72,9 +73,9 @@ class ConnectionSummaryCard extends ConsumerWidget {
       if (node != null && proxyMode != null)
         (
           proxyModeWord(translations, proxyMode),
-          info.live && running != null
+          info.live && proxyAddress != null
               ? ProxyAddressLink(
-                address: proxyListenAddress(running.port),
+                address: proxyAddress,
                 onPressed: () => showProxyAccess(context),
               )
               : const NoValue(),

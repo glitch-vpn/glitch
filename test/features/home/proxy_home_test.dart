@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -284,6 +285,49 @@ void main() {
     expect(find.text(_login), findsNothing);
     expect(find.text(_password), findsNothing);
   });
+
+  // The proxy goldens have an address. An Android reattach can report the kind alone.
+  for (final storedProxy in [null, 'unreadable']) {
+    testWidgets('Android reattach without a valid port ($storedProxy)', (
+      tester,
+    ) async {
+      final vpn =
+          FakeVpnService(platform: RoutingPlatform.android)
+            ..reportedSessionKind = VpnSessionKind.proxy
+            ..emit(VpnStatus.connected);
+      final database = inMemoryStore();
+      final settings = SettingsRepository(database);
+      final active = await tester.runAsync(() async {
+        await settings.setConnectedServerIds([1]);
+        await (database.update(database.appSettings)..where(
+          (row) => row.id.equals(settingsRowId),
+        )).write(AppSettingsCompanion(connectedProxy: Value(storedProxy)));
+        final session = ActiveConnection(vpn, settings);
+        await session.restored;
+        return session;
+      });
+      await pumpHome(
+        tester,
+        mode: ShellMode.mobile,
+        root: const HomeShell(animate: false),
+        overrides: [
+          ...homeOverrides(
+            vpn: vpn,
+            db: database,
+            active: active!,
+            preferences: fixtures.preferences(
+              connectionMode: ConnectionMode.proxy,
+              proxy: const ProxySettings(port: 16808),
+            ),
+          ),
+        ],
+      );
+
+      expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+      expect(find.text(_address), findsNothing);
+      expect(find.text('127.0.0.1:16808'), findsNothing);
+    });
+  }
 
   testWidgets('an error names the mode', (tester) async {
     final vpn = FakeVpnService();
