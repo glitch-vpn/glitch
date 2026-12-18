@@ -5,6 +5,7 @@
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
@@ -19,6 +20,7 @@ void main() {
   testWidgets('a pointer row opens its options by a right click', (
     tester,
   ) async {
+    var picks = 0;
     await pumpScreen(
       tester,
       Center(
@@ -28,7 +30,7 @@ void main() {
           rawLink: 'vless://alpha',
           serverId: 1,
           pingMilliseconds: 40,
-          onTap: () {},
+          onTap: () => picks++,
           end: ServerRowEnd.pointer,
           favourite: (on: false, onToggle: () {}),
           onPing: () {},
@@ -38,6 +40,16 @@ void main() {
       mode: ShellMode.desktopAdvanced,
       tickersEnabled: true,
     );
+
+    final row = tester.getSemantics(find.bySemanticsLabel('Alpha'));
+    expect(row.flagsCollection.isButton, isTrue);
+    expect(row.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    expect(find.bySemanticsLabel('Check ping'), findsOneWidget);
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      row.id,
+      SemanticsAction.tap,
+    );
+    expect(picks, 1);
 
     expect(find.text('Rename'), findsNothing);
 

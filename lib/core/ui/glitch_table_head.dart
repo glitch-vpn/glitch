@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_table_head_label.dart';
 import 'table_column_layout.dart';
 import 'text_row_extent.dart';
 
@@ -47,6 +48,13 @@ class GlitchTableHead extends StatelessWidget {
     final scale = tokens.metrics.scale;
     final layout = TableColumnLayoutScope.of(context);
     final columns = layout.columns;
+    final handleLabels = {
+      if (resizable)
+        for (var index = 0; index < columns.length - 1; index++)
+          if (layout.edgeOwnerAfter(index) case final owner?)
+            if (captions[owner.id] case GlitchTableHeadLabel(:final text))
+              owner.id: text,
+    };
 
     // An overline grows past [height] above text ×1.0, and a head that stays
     // [height] clips the caption.
@@ -75,7 +83,13 @@ class GlitchTableHead extends StatelessWidget {
                       spacing: gap,
                       children: [
                         for (final column in columns)
-                          layout.cell(column.id, captions[column.id]!),
+                          layout.cell(
+                            column.id,
+                            ExcludeSemantics(
+                              excluding: handleLabels.containsKey(column.id),
+                              child: captions[column.id]!,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -92,6 +106,7 @@ class GlitchTableHead extends StatelessWidget {
                           child: ColumnHandle(
                             layout: layout,
                             columnId: owner.id,
+                            label: handleLabels[owner.id],
                           ),
                         ),
                 ],
@@ -133,12 +148,20 @@ class GlitchTableHead extends StatelessWidget {
 /// clicks to put the column's default width back. The pointer holds the
 /// column's edge, which the column that takes the rest gives way to.
 class ColumnHandle extends StatefulWidget {
-  const ColumnHandle({required this.layout, required this.columnId, super.key});
+  const ColumnHandle({
+    required this.layout,
+    required this.columnId,
+    this.label,
+    super.key,
+  });
 
   final TableColumnLayout layout;
 
   /// The column the edge resizes.
   final String columnId;
+
+  /// The column's caption, which is what a screen reader calls the edge.
+  final String? label;
 
   /// K5's handle.
   static const hairlineHeight = 12.0;
@@ -148,6 +171,8 @@ class ColumnHandle extends StatefulWidget {
 }
 
 class _ColumnHandleState extends State<ColumnHandle> {
+  static const _accessibilityStep = 8.0;
+
   bool _hovered = false;
   bool _dragging = false;
   double _startWidth = 0;
@@ -177,6 +202,11 @@ class _ColumnHandleState extends State<ColumnHandle> {
     widget.layout.onResizeEnd?.call(widget.columnId);
   }
 
+  void _resizeTo(double width) {
+    widget.layout.onResize?.call((widget.columnId, width));
+    widget.layout.onResizeEnd?.call(widget.columnId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -188,12 +218,13 @@ class _ColumnHandleState extends State<ColumnHandle> {
       _ => colors.border,
     };
 
-    return MouseRegion(
+    final handle = MouseRegion(
       cursor: SystemMouseCursors.resizeColumn,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         dragStartBehavior: DragStartBehavior.down,
         onHorizontalDragStart: _start,
         onHorizontalDragUpdate: _update,
@@ -210,6 +241,28 @@ class _ColumnHandleState extends State<ColumnHandle> {
           ),
         ),
       ),
+    );
+    final name = widget.label;
+    if (name == null) return handle;
+    final layout = widget.layout;
+    final column = widget.columnId;
+    final width = layout.widthOf(column) / metrics.scale;
+    final wider = layout.clamp(column, width + _accessibilityStep);
+    final narrower = layout.clamp(column, width - _accessibilityStep);
+    final resizable = layout.onResize != null;
+    final reset = layout.onReset;
+    return Semantics(
+      container: true,
+      slider: true,
+      label: name,
+      value: '${width.round()}',
+      increasedValue: wider > width ? '${wider.round()}' : null,
+      decreasedValue: narrower < width ? '${narrower.round()}' : null,
+      onIncrease: resizable && wider > width ? () => _resizeTo(wider) : null,
+      onDecrease:
+          resizable && narrower < width ? () => _resizeTo(narrower) : null,
+      onTap: reset == null ? null : () => reset(column),
+      child: handle,
     );
   }
 }

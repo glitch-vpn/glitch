@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/app_icons.dart';
@@ -84,6 +85,26 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('the actions cell of a server line', () {
+    testWidgets('the table names the server and its header actions once', (
+      tester,
+    ) async {
+      final store = await _store();
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      for (final name in [
+        'Alpha',
+        _labels.serverSelection.updateAll,
+        _labels.serverSelection.pingAll,
+      ]) {
+        final finder = find.bySemanticsLabel(name);
+        expect(finder, findsOneWidget);
+        final control = tester.getSemantics(finder).getSemanticsData();
+        expect(control.flagsCollection.isButton, isTrue);
+        expect(control.hasAction(SemanticsAction.tap), isTrue);
+        expect(control.tooltip, isEmpty);
+      }
+    });
+
     testWidgets('hides the star at rest and keeps a favourite\'s filled', (
       tester,
     ) async {

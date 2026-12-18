@@ -38,6 +38,7 @@ class ChoiceRow extends StatelessWidget {
     this.onTap,
     this.onSecondaryTap,
     this.onLongPress,
+    this.semanticLabel,
     super.key,
   }) : _singleLine = false;
 
@@ -46,6 +47,7 @@ class ChoiceRow extends StatelessWidget {
     this.selected = false,
     this.onPage = false,
     this.onTap,
+    this.semanticLabel,
     super.key,
   }) : held = false,
        lifted = false,
@@ -79,6 +81,9 @@ class ChoiceRow extends StatelessWidget {
   final VoidCallback? onSecondaryTap;
   final VoidCallback? onLongPress;
 
+  /// The button name for a row that keeps its own controls reachable.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -99,6 +104,7 @@ class ChoiceRow extends StatelessWidget {
       onTap: onTap,
       onSecondaryTap: onSecondaryTap,
       onLongPress: onLongPress,
+      semanticLabel: semanticLabel,
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
@@ -236,12 +242,16 @@ class ChoiceTwoLines extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.titleEnd,
+    this.speakTitle = true,
     super.key,
   });
 
   final String title;
   final Widget subtitle;
   final Widget? titleEnd;
+
+  /// False where the row that holds these lines already says [title].
+  final bool speakTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -258,11 +268,14 @@ class ChoiceTwoLines extends StatelessWidget {
         spacing: tokens.metrics.spacing2xs,
         children: [
           if (titleEnd == null)
-            ChoiceTitle(title: title)
+            ChoiceTitle(title: title, spoken: speakTitle)
           else
             Row(
               spacing: tokens.metrics.spacingSm,
-              children: [Expanded(child: ChoiceTitle(title: title)), titleEnd],
+              children: [
+                Expanded(child: ChoiceTitle(title: title, spoken: speakTitle)),
+                titleEnd,
+              ],
             ),
           subtitle,
         ],
@@ -272,19 +285,24 @@ class ChoiceTwoLines extends StatelessWidget {
 }
 
 class ChoiceTitle extends StatelessWidget {
-  const ChoiceTitle({required this.title, super.key});
+  const ChoiceTitle({required this.title, this.spoken = true, super.key});
 
   final String title;
+
+  /// False where a parent already says [title], so the line stays on screen
+  /// and out of the tree.
+  final bool spoken;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Text(
+    final text = Text(
       title,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
     );
+    return spoken ? text : ExcludeSemantics(child: text);
   }
 }
 
@@ -757,6 +775,7 @@ class _ServerChoiceRowState extends ConsumerState<ServerChoiceRow> {
     final onPing = widget.onPing;
     Widget textBlock(Widget ping) => ChoiceTwoLines(
       title: widget.name,
+      speakTitle: false,
       titleEnd: ping,
       subtitle: switch (widget.provider) {
         _ when widget.switching => const SwitchingMark(),
@@ -779,6 +798,7 @@ class _ServerChoiceRowState extends ConsumerState<ServerChoiceRow> {
       selected: widget.selected,
       held: _menuOpen,
       onPage: widget.onPage,
+      semanticLabel: widget.renaming ? null : widget.name,
       onTap: widget.renaming ? null : widget.onTap,
       onSecondaryTap: hasMenu ? _menu.open : null,
       onLongPress: hasMenu && !desktop ? _menu.open : null,

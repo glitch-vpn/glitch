@@ -98,6 +98,6 @@ class PingAllButton extends ConsumerWidget {
             );
     return labelled && !running
         ? button
-        : Tooltip(message: name, child: button);
+        : Tooltip(message: name, excludeFromSemantics: true, child: button);
   }
 }
