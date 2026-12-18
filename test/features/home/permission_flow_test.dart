@@ -14,6 +14,10 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/permission_schedule.dart';
@@ -21,14 +25,35 @@ import 'package:glitch/core/ui/always_on_vpn_toast.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
+import 'package:glitch/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_system_consents.dart';
 import '../../support/fake_system_kill_switch.dart';
+import '../../support/fake_vpn_service.dart';
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
+
+class _SelectionWrite extends SettingsRepository {
+  _SelectionWrite(super.db);
+
+  Completer<void>? gate;
+  var waiting = false;
+
+  @override
+  Future<Result<void, RepositoryFailure>> setSelection(
+    ServerSelection? selection,
+  ) async {
+    if (gate case final write?) {
+      waiting = true;
+      await write.future;
+    }
+    return super.setSelection(selection);
+  }
+}
 
 /// A home controller that records the connects asked of it and answers with
 /// [result].
@@ -44,15 +69,28 @@ class _RecordingHome extends HomeController {
   HomeState build() => const HomeState();
 
   @override
-  Future<Result<void, ConnectFailure>> connect() async {
+  Future<Result<void, ConnectFailure>> connect({
+    VpnStartConsent? requestVpnConsent,
+  }) async {
+    if (!await _allowed(requestVpnConsent)) return const Err(StartCancelled());
     connects++;
     return result;
   }
 
   @override
-  Future<Result<void, ConnectFailure>> reconnect() async {
+  Future<Result<void, ConnectFailure>> reconnect({
+    VpnStartConsent? requestVpnConsent,
+  }) async {
+    if (!await _allowed(requestVpnConsent)) return const Err(StartCancelled());
     replaces++;
     return result;
+  }
+
+  Future<bool> _allowed(VpnStartConsent? requestVpnConsent) async {
+    final preferences = await ref.read(settingsRepositoryProvider).read();
+    return preferences.sessionProxy != null ||
+        requestVpnConsent == null ||
+        await requestVpnConsent();
   }
 }
 
@@ -144,6 +182,106 @@ Future<void> _tapLabel(WidgetTester tester, String label) async {
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('a server pick keeps its proxy mode while the choice is saved', (
+    tester,
+  ) async {
+    final db = inMemoryStore();
+    final settings = _SelectionWrite(db);
+    final vpn = FakeVpnService()..reportsSteps = true;
+    final consents = FakeSystemConsents(
+      vpnConsentAnswer: VpnConsentAnswer.refused,
+    );
+    final seed = ProviderContainer(overrides: homeOverrides(vpn: vpn, db: db));
+    final servers =
+        (await tester.runAsync(() async {
+          await seed
+              .read(configRepositoryProvider)
+              .addConfigs(
+                'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+              );
+          final servers = await db.select(db.servers).get();
+          await seed.read(activeConnectionProvider).restored;
+          seed.dispose();
+          await settings.setConnectionMode(ConnectionMode.proxy);
+          await settings.setSelection(SelectedServer(servers.first.id));
+          return servers;
+        }))!;
+    late ProviderContainer container;
+    await pumpHome(
+      tester,
+      overrides: [
+        ...homeOverrides(vpn: vpn, db: db),
+        settingsRepositoryProvider.overrideWithValue(settings),
+        systemConsentsProvider.overrideWithValue(consents),
+        vpnConsentProvider.overrideWith(
+          (_) async => consents.vpnPermissionGranted,
+        ),
+      ],
+      root: Consumer(
+        builder: (context, ref, _) {
+          container = ProviderScope.containerOf(context);
+          return Column(
+            children: [
+              for (final server in servers)
+                ServerChoiceTile(
+                  server: server,
+                  groupKey: ProviderGroupKey(server.providerId),
+                  own: true,
+                  onPicked: () {},
+                ),
+              TextButton(
+                onPressed: () => announceRoutingChange(context, ref),
+                child: const Text('change routing'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    final home = container.read(homeControllerProvider.notifier);
+    unawaited(home.connect());
+    await pumpFrames(tester);
+    expect(vpn.connected?.single.name, 'A');
+    expect(vpn.preferences?.connectionMode, ConnectionMode.proxy);
+
+    final write = settings.gate = Completer<void>();
+    await tester.tap(find.text('B'));
+    await pumpFrames(tester);
+    expect(settings.waiting, isTrue);
+    expect(vpn.connected?.single.name, 'A');
+    await tester.runAsync(() => settings.setConnectionMode(ConnectionMode.vpn));
+    write.complete();
+    await pumpFrames(tester);
+
+    expect(vpn.connected?.single.name, 'B');
+    expect(vpn.preferences?.connectionMode, ConnectionMode.proxy);
+    expect(consents.vpnConsentsRequested, 0);
+
+    await tester.tap(find.text('A'));
+    await pumpFrames(tester);
+    expect(find.byType(PermissionScreen), findsOneWidget);
+    await _tapLabel(tester, _labels.common.kContinue);
+    expect(consents.vpnConsentsRequested, 1);
+    expect(vpn.connected?.single.name, 'B');
+    expect(
+      container.read(homeControllerProvider).selectedServerId,
+      servers.last.id,
+    );
+    expect(vpn.replacements, hasLength(1));
+
+    await tester.tap(find.text('change routing'));
+    await pumpFrames(tester);
+    await tester.tap(find.text(_labels.settings.routing.reconnect));
+    await pumpFrames(tester);
+    expect(find.byType(PermissionScreen), findsOneWidget);
+    await _tapLabel(tester, _labels.common.kContinue);
+
+    expect(consents.vpnConsentsRequested, 2);
+    expect(vpn.preferences?.connectionMode, ConnectionMode.proxy);
+    expect(vpn.replacements, hasLength(1));
+    expect(vpn.disconnects, 0);
+  });
 
   group('the VPN disclosure before the first connect', () {
     testWidgets('replacing a proxy with a VPN asks for consent first', (

@@ -11,6 +11,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/repositories/automatic_start_repository.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -151,13 +152,27 @@ void main() {
     late AppDatabase db;
     late FakeVpnService vpn;
     late ProviderContainer container;
+    late bool vpnConsent;
+    late int consentReads;
 
     setUp(() {
       db = AppDatabase.inMemory();
       vpn = FakeVpnService();
+      vpnConsent = false;
+      consentReads = 0;
       container = makeContainer(
         db,
-        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          systemPermissionReadsProvider.overrideWithValue(
+            SystemPermissionReads(
+              vpnConsent: () async {
+                consentReads++;
+                return vpnConsent;
+              },
+            ),
+          ),
+        ],
       );
       adoptUiContainer(container);
       addTearDown(() => adoptUiContainer(null));
@@ -198,6 +213,45 @@ void main() {
         'did not connect by itself (always-on): Android always-on requires a VPN tunnel',
       ]);
     });
+
+    test('a background quick action declines a VPN without consent', () async {
+      await seedServer();
+      await onVpnSystemStart(VpnSystemStart.quickAction);
+
+      expect(consentReads, 1);
+      expect(vpn.connected, isNull);
+      expect(await recorded(), [
+        'did not connect by itself (tile or shortcut): cancelled',
+      ]);
+    });
+
+    test(
+      'a background quick action starts a proxy without reading consent',
+      () async {
+        await seedServer();
+        await container
+            .read(settingsRepositoryProvider)
+            .setConnectionMode(ConnectionMode.proxy);
+        await onVpnSystemStart(VpnSystemStart.quickAction);
+
+        expect(consentReads, 0);
+        expect(vpn.preferences?.connectionMode, ConnectionMode.proxy);
+        expect(await recorded(), ['connected by itself: tile or shortcut']);
+      },
+    );
+
+    test(
+      'a background quick action starts VPN with an existing grant',
+      () async {
+        await seedServer();
+        vpnConsent = true;
+        await onVpnSystemStart(VpnSystemStart.quickAction);
+
+        expect(consentReads, 1);
+        expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
+        expect(await recorded(), ['connected by itself: tile or shortcut']);
+      },
+    );
 
     test(
       'connects always-on when a server is saved and the tunnel is down',

@@ -40,7 +40,9 @@ class _TrayHome extends HomeController {
   HomeState build() => HomeState(selection: selection);
 
   @override
-  Future<Result<void, ConnectFailure>> connect() {
+  Future<Result<void, ConnectFailure>> connect({
+    VpnStartConsent? requestVpnConsent,
+  }) {
     connects++;
     return connectFinished.future;
   }

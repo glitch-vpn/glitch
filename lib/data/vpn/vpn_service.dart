@@ -166,8 +166,7 @@ final class CoreRefusedStart extends ConnectFailure {
   bool get toldByStatus => true;
 }
 
-/// A start Android asked for that the person's Disconnect ended before it
-/// connected. Nothing went wrong, and the status reads disconnected.
+/// A start cancelled before handover. The cancel has no error to show.
 final class StartCancelled extends ConnectFailure {
   const StartCancelled();
 

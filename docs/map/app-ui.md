@@ -1447,10 +1447,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   notifications' rationale (OM10, OM12), a screen of its own whose route fades in over 200 ms and whose Back is
   its way out. Continue is the one consent; Not now and Back are not. The tablet holds it in a 480 column and the
   television opens it as a `TvScreen` with the focus on Continue.
-- **The disclosure** (`connectThroughDisclosure`, `permission_flow.dart`) stands before Android's consent while
+- **The disclosure** (`startThroughDisclosure`, `permission_flow.dart`) stands before Android's consent while
   `vpnConsentProvider` does not report it granted (`GlitchVpnCore.vpnPermissionGranted`; a read that did not answer
   counts as not granted), on every platform whose `SystemConsents.asksVpnConsent` is true. Home's Connect (every
-  look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`. Not now and Back return null
+  look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`. Server picks, reconnects and
+  quick actions give Home the same consent callback. Home calls it only for the preferences it will start as VPN.
+  Not now and Back return null
   without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent`. A grant is that
   read turning true, so a connect that fails later does not bring the disclosure back, and a declined dialog returns
   null too, so nothing connects and the next Connect shows it again. A revoke, a takeover or another VPN's consent

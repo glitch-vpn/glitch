@@ -17,6 +17,7 @@ import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
+import '../../../../data/repositories/server_selection.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/failure_reporter.dart';
@@ -897,10 +898,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   Future<void> _pickServer(SavedServer server) async {
     final listed = _model!.listId;
-    await replaceThroughDisclosure(
+    await pickThroughDisclosure(
       context,
       ref,
-      () => _controller.selectServer(
+      SelectedServer(
         server.id,
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
@@ -1035,14 +1036,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }
 
   Future<void> _pickAuto() async {
-    await replaceThroughDisclosure(
-      context,
-      ref,
-      () => switch (_model!.listId) {
-        final GroupKey key => _controller.selectGroupAuto(key),
-        _ => _controller.selectAllProviders(),
-      },
-    );
+    await pickThroughDisclosure(context, ref, switch (_model!.listId) {
+      final GroupKey key => SelectedBalancer(key),
+      _ => const SelectedAllProviders(),
+    });
   }
 
   Future<void> _update() async {

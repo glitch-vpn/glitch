@@ -178,10 +178,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   }
 
   Future<void> pickServer(SavedServer server, Object listed) async {
-    await replaceThroughDisclosure(
+    await pickThroughDisclosure(
       context,
       ref,
-      () => _controller.selectServer(
+      SelectedServer(
         server.id,
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
@@ -189,22 +189,14 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   }
 
   Future<void> pickAuto(Object listed) async {
-    await replaceThroughDisclosure(
-      context,
-      ref,
-      () => switch (listed) {
-        final GroupKey key => _controller.selectGroupAuto(key),
-        _ => _controller.selectAllProviders(),
-      },
-    );
+    await pickThroughDisclosure(context, ref, switch (listed) {
+      final GroupKey key => SelectedBalancer(key),
+      _ => const SelectedAllProviders(),
+    });
   }
 
   Future<void> selectEveryProvider() async {
-    await replaceThroughDisclosure(
-      context,
-      ref,
-      _controller.selectAllProviders,
-    );
+    await pickThroughDisclosure(context, ref, const SelectedAllProviders());
   }
 
   Future<void> update(Object listed) async {

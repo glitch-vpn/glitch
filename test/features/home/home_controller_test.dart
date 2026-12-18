@@ -3289,6 +3289,54 @@ void main() {
       expect(vpn.disconnects, 0);
     });
 
+    test(
+      'a declined pick releases the pool it superseded during preparation',
+      () async {
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        final servers = await connectedThroughFirstOfTwo();
+        await _seedUserGeoRules(db);
+        final gate = Completer<void>();
+        final held = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(vpn),
+            geoPipelineProvider.overrideWithValue(
+              _FakeGeoPipeline(
+                const Ok(
+                  GeoAssets(
+                    directory: '/geo/v1',
+                    hasGeoip: true,
+                    hasGeosite: true,
+                  ),
+                ),
+                gate: gate,
+              ),
+            ),
+          ],
+        );
+        final home = held.read(homeControllerProvider.notifier);
+        final active = held.read(activeConnectionProvider);
+        await active.restored;
+        await home.selectionRestored;
+        final moving = home.selectServer(servers.last.id);
+        await pumpEventQueue();
+        expect(active.carries(servers.last), isTrue);
+
+        await settings().setConnectionMode(ConnectionMode.vpn);
+        final declined = await home.choose(
+          const SelectedAllProviders(),
+          requestVpnConsent: () async => false,
+        );
+        gate.complete();
+        await moving;
+
+        expect(failureOf(declined), isA<StartCancelled>());
+        expect(active.carries(servers.last), isFalse);
+        expect(vpn.connected?.single.name, 'A');
+        expect(vpn.disconnects, 0);
+      },
+    );
+
     test('the record names the old session until the new one starts, and both '
         'are kept from a delete', () async {
       final servers = await connectedThroughFirstOfTwo();

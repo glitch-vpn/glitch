@@ -7,62 +7,81 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/permission_screen.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
-import 'package:glitch/data/vpn/vpn_service.dart';
-import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart';
+import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/home/presentation/connect_press.dart';
+import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnSessionKind;
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_system_consents.dart';
-import '../../support/fake_system_kill_switch.dart';
+import '../../support/fake_vpn_service.dart';
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 
-/// A home controller whose stored selection arrives when `arrive` is called,
-/// and that records the connects asked of it.
-class _SlowRestoreHome extends HomeController {
-  static int connects = 0;
-  static Completer<void> restore = Completer<void>();
-  static ServerSelection? stored;
+class _SelectionRead extends SettingsRepository {
+  _SelectionRead(super.db);
+
+  final answer = Completer<void>();
 
   @override
-  HomeState build() {
-    restore = Completer<void>();
-    return const HomeState();
+  Future<ServerSelection?> readSelection() async {
+    await answer.future;
+    return super.readSelection();
+  }
+}
+
+class _AndroidService extends FakeVpnService {
+  _AndroidService() : super(platform: RoutingPlatform.android) {
+    reportsSteps = true;
   }
 
-  @override
-  bool get restoringSelection => !restore.isCompleted;
+  final kind = Completer<VpnSessionKind?>();
 
   @override
-  Future<void> get selectionRestored => restore.future;
-
-  void arrive() {
-    state = HomeState(selection: stored);
-    restore.complete();
-  }
-
-  @override
-  Future<Result<void, ConnectFailure>> connect() async {
-    connects++;
-    return const Ok(null);
-  }
+  Future<VpnSessionKind?> sessionKind() => kind.future;
 }
 
 void main() {
   setUpAll(loadAppFonts);
 
   late ProviderContainer container;
+  late _SelectionRead settings;
+  late _AndroidService service;
+  late FakeSystemConsents consents;
 
   Future<void> pressFromQuickAction(
     WidgetTester tester, {
-    ConnectionPhase phase = ConnectionPhase.disconnected,
+    bool hasServer = true,
+    bool consent = true,
+    bool live = false,
   }) async {
-    _SlowRestoreHome.connects = 0;
-    _SlowRestoreHome.stored = const SelectedAllProviders();
+    final db = inMemoryStore();
+    settings = _SelectionRead(db);
+    service = _AndroidService();
+    consents = FakeSystemConsents()..vpnPermissionGranted = consent;
+    if (hasServer) {
+      await tester.runAsync(() async {
+        final seed = ProviderContainer(
+          overrides: homeOverrides(vpn: FakeVpnService(), db: db),
+        );
+        await seed
+            .read(configRepositoryProvider)
+            .addConfigs('vless://uuid@a.example.com:443#A');
+        final server = await db.select(db.servers).getSingle();
+        await SettingsRepository(db).setSelection(SelectedServer(server.id));
+        await seed.read(activeConnectionProvider).restored;
+        seed.dispose();
+      });
+    }
+    if (live) service.emit(VpnStatus.connected);
     await pumpScreen(
       tester,
       Consumer(
@@ -75,52 +94,77 @@ void main() {
         },
       ),
       overrides: [
-        appDatabaseProvider.overrideWithValue(inMemoryStore()),
-        systemConsentsProvider.overrideWithValue(
-          FakeSystemConsents()..vpnPermissionGranted = true,
+        ...homeOverrides(
+          vpn: service,
+          db: db,
+          preferencesStream: const Stream.empty(),
         ),
-        systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(null)),
-        vpnConsentProvider.overrideWith((ref) async => true),
-        connectionPhaseProvider.overrideWithValue(phase),
-        homeControllerProvider.overrideWith(_SlowRestoreHome.new),
+        settingsRepositoryProvider.overrideWithValue(settings),
+        systemConsentsProvider.overrideWithValue(consents),
+        vpnConsentProvider.overrideWith(
+          (_) async => consents.vpnPermissionGranted,
+        ),
       ],
       settle: false,
+      tickersEnabled: true,
     );
+    container.listen(connectionPhaseProvider, (_, _) {});
     await tester.tap(find.text('asked'));
-    await tester.pump();
+    await pumpFrames(tester);
   }
 
   testWidgets('waits for the stored selection and connects once', (
     tester,
   ) async {
     await pressFromQuickAction(tester);
-    expect(_SlowRestoreHome.connects, 0);
+    expect(service.connected, isNull);
 
-    (container.read(homeControllerProvider.notifier) as _SlowRestoreHome)
-        .arrive();
+    settings.answer.complete();
     await pumpFrames(tester);
 
-    expect(_SlowRestoreHome.connects, 1);
+    expect(service.connected?.single.name, 'A');
+    expect(service.elevationAllowed, hasLength(1));
   });
 
-  testWidgets('connects nothing when no selection was stored', (tester) async {
-    await pressFromQuickAction(tester);
-    _SlowRestoreHome.stored = null;
-
-    (container.read(homeControllerProvider.notifier) as _SlowRestoreHome)
-        .arrive();
+  testWidgets('connects nothing when there is no saved server', (tester) async {
+    await pressFromQuickAction(tester, hasServer: false);
+    settings.answer.complete();
     await pumpFrames(tester);
-
-    expect(_SlowRestoreHome.connects, 0);
+    expect(service.connected, isNull);
   });
 
   testWidgets('leaves a tunnel that came up meanwhile alone', (tester) async {
-    await pressFromQuickAction(tester, phase: ConnectionPhase.connected);
-
-    (container.read(homeControllerProvider.notifier) as _SlowRestoreHome)
-        .arrive();
+    await pressFromQuickAction(tester);
+    service.emit(VpnStatus.connected);
+    service.kind.complete(VpnSessionKind.tunnel);
+    settings.answer.complete();
     await pumpFrames(tester);
 
-    expect(_SlowRestoreHome.connects, 0);
+    expect(service.elevationAllowed, isEmpty);
+  });
+
+  testWidgets('waits for a live proxy on relaunch and keeps it on refusal', (
+    tester,
+  ) async {
+    await pressFromQuickAction(tester, consent: false, live: true);
+    consents.vpnConsentAnswer = VpnConsentAnswer.refused;
+    settings.answer.complete();
+    await pumpFrames(tester);
+    expect(container.read(connectionPhaseProvider), ConnectionPhase.connected);
+    expect(container.read(connectedTunnelProvider), isFalse);
+    expect(find.byType(PermissionScreen), findsNothing);
+
+    service.kind.complete(VpnSessionKind.proxy);
+    await pumpFrames(tester);
+    expect(find.byType(PermissionScreen), findsOneWidget);
+    await tester.tap(find.text(AppLocale.en.translations.common.kContinue));
+    await pumpFrames(tester);
+
+    expect(consents.vpnConsentsRequested, 1);
+    expect(service.elevationAllowed, isEmpty);
+    expect(service.replacements, isEmpty);
+    expect(service.disconnects, 0);
+    expect(service.status.status, VpnStatus.connected);
+    expect(container.read(heldSessionKindProvider), HeldSession.proxy);
   });
 }

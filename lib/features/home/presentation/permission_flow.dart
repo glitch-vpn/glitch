@@ -12,8 +12,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/always_on_vpn_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/permission_screen.dart';
-import '../../../data/data_providers.dart';
-import '../../../data/repositories/store_failure.dart';
+import '../../../data/data_providers.dart' show systemConsentsProvider;
 import '../../../data/vpn/autostart_permissions.dart';
 import '../../../data/vpn/system_consents.dart';
 import '../../../data/vpn/vpn_service.dart';
@@ -67,48 +66,31 @@ class VpnDisclosureScreen extends StatelessWidget {
   }
 }
 
-/// Whether a start that brings up a VPN may go ahead. Null when the person
-/// declined the disclosure or Android's consent, or the route is gone: the
-/// session that is running stays. [Err] is a store that could not be read.
-/// A proxy start, and a platform that does not ask, are [Ok].
-///
-/// Home, a server picked while a session is up, Settings' reconnect, and the
-/// tile and the shortcut all ask here.
-Future<Result<void, ConnectFailure>?> allowVpnStart(
-  BuildContext context,
-  WidgetRef ref, {
-  required bool startsSession,
-}) async {
-  if (!startsSession) return const Ok(null);
+/// The disclosure and Android's consent for a start Home has resolved as VPN.
+Future<bool> _requestVpnConsent(BuildContext context, WidgetRef ref) async {
+  if (!context.mounted) return false;
   final consents = ref.read(systemConsentsProvider);
-  if (!consents.asksVpnConsent) return const Ok(null);
-  try {
-    final preferences = await ref.read(settingsRepositoryProvider).read();
-    if (!context.mounted) return null;
-    if (preferences.sessionProxy != null) return const Ok(null);
-  } on StoreFailure {
-    return const Err(ConfigsUnreadable());
-  }
+  if (!consents.asksVpnConsent) return true;
   final granted = await ref.read(vpnConsentProvider.future);
   final due = vpnDisclosureDue(
     asksConsent: consents.asksVpnConsent,
     granted: granted == true,
   );
-  if (!context.mounted) return null;
-  if (!due) return const Ok(null);
-  if (!await showVpnDisclosure(context)) return null;
-  if (!context.mounted) return null;
+  if (!context.mounted) return false;
+  if (!due) return true;
+  if (!await showVpnDisclosure(context) || !context.mounted) return false;
   switch (await consents.requestVpnConsent()) {
     case VpnConsentAnswer.granted:
+      if (!context.mounted) return false;
       // The provider keeps the answer it read before the dialog. The next
       // Connect in this session has to see the grant.
       ref.invalidate(vpnConsentProvider);
-      return const Ok(null);
+      return true;
     case VpnConsentAnswer.refused:
-      return null;
+      return false;
     case VpnConsentAnswer.closedAtOnce:
       if (context.mounted) showAlwaysOnElsewhere(context, ref);
-      return null;
+      return false;
   }
 }
 
@@ -124,16 +106,29 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   BuildContext context,
   WidgetRef ref, {
   bool replace = false,
-}) async {
-  final allowed = await allowVpnStart(context, ref, startsSession: true);
-  if (allowed == null || allowed is Err) return allowed;
-  if (!context.mounted) return null;
+}) {
   final home = ref.read(homeControllerProvider.notifier);
-  final result = await (replace ? home.reconnect() : home.connect());
+  return startThroughDisclosure(
+    context,
+    ref,
+    (request) =>
+        replace
+            ? home.reconnect(requestVpnConsent: request)
+            : home.connect(requestVpnConsent: request),
+  );
+}
+
+Future<Result<void, ConnectFailure>?> startThroughDisclosure(
+  BuildContext context,
+  WidgetRef ref,
+  Future<Result<void, ConnectFailure>> Function(VpnStartConsent) start,
+) async {
+  final result = await start(() => _requestVpnConsent(context, ref));
   if (result case Err(failure: ConsentClosedAtOnce()) when context.mounted) {
     showAlwaysOnElsewhere(context, ref);
     return null;
   }
+  if (result case Err(failure: StartCancelled())) return null;
   return result;
 }
 

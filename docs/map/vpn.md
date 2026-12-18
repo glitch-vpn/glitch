@@ -40,13 +40,15 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
 
 ### Proxy sessions
 
-`VpnService.connect` uses the stored connection mode on every start. Proxy and System proxy open
+Home reads the connection preferences for each start and hands them to `VpnService.connect`.
+Proxy and System proxy open
 SOCKS5 and HTTP on the same port at `127.0.0.1`. Proxy uses the stored login when Auth is on. System
 proxy is a Windows mode and opens the listener without authentication. Windows starts the engine in the
 app process without elevation or asking the app's installed-service manager to find or start the service.
-Android starts the plugin's foreground service without VPN consent. The tile and shortcut read that
-consent decision from the app's last publication. Always-on starts require a tunnel and are logged as
-declined when either proxy mode is selected.
+Android starts the plugin's foreground service without VPN consent for a proxy. The tile and shortcut
+use the last mode published by the app to decide whether to open it for disclosure. A quick start with
+no interface checks the current VPN grant if the mode it will start is VPN. Always-on starts require a
+tunnel and are logged as declined when either proxy mode is selected.
 
 On Windows, when the service is installed, a proxy start waits for event 601 for a bounded time before it reads the block, so a start at launch does not come up under a block the service has not reported yet. The Windows traffic block reported by event 601 refuses a proxy before handover. For a bind conflict
 both engines report `[engine] Port in use: 127.0.0.1:<port>` on the status stream. The app gives that
@@ -265,12 +267,14 @@ and speed figures come from the same stats stream as a VPN's.
 
 A session that takes a running one's place is one `VpnService.connect(replace: true)`. The status goes
 `connected`, `connecting`, `connected`. Picking a different server or Auto, changing connection mode, and reconnecting
-from an «applies on the next connection» toast all use `HomeController._replaceSession`. Settings reach it through
-`routingReconnectProvider`. The shell watches the saved connection mode while a session is up and
+from an «applies on the next connection» toast all use `HomeController._replaceSession`.
+The shell watches the saved connection mode while a session is up and
 replaces only when the running session's mode is not the one just chosen, so choosing the mode that
-already runs replaces nothing. A switch to VPN on Android goes through the disclosure when the system
-still needs consent, and so does every other start that would open a tunnel, including a pick and a
-reconnect from a proxy.
+already runs replaces nothing. During service recovery, Home's VPN-only resume decides whether to
+start again. A switch to VPN on Android goes through the disclosure when the system
+still needs consent, and so does every other start from the interface that would open a tunnel. Home
+asks for consent from the same preferences it hands to the core. For a pick, that decision happens
+before saving the selection, so a declined dialog leaves the running session and selection in place.
 
 The plugin holds traffic between compatible VPN sessions. When changing from a VPN to a proxy, Android
 keeps the old interface through startup and closes it once the proxy runs. It refuses that change if

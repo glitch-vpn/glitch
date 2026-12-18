@@ -52,7 +52,9 @@ class _ReconnectHome extends SelectedHomeController {
   int reconnects = 0;
 
   @override
-  Future<Result<void, ConnectFailure>> reconnect() async {
+  Future<Result<void, ConnectFailure>> reconnect({
+    VpnStartConsent? requestVpnConsent,
+  }) async {
     reconnects++;
     return const Ok(null);
   }

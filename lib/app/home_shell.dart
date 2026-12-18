@@ -105,6 +105,7 @@ class HomeShell extends ConsumerWidget {
       ),
       (previous, next) {
         if (previous == null || next == null || previous == next) return;
+        if (ref.read(serviceResumeProvider) != ServiceResumeState.none) return;
         final phase = ref.read(connectionPhaseProvider);
         if (phase != ConnectionPhase.connected &&
             phase != ConnectionPhase.connecting) {
