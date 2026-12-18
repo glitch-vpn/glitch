@@ -79,7 +79,7 @@ class ConnectionModeLine extends ConsumerWidget {
                   for (final mode in modes)
                     (mode, proxyModeWord(translations, mode)),
                 ],
-                chosen: chosen,
+                selected: displayedMode,
                 onPick: (mode) => _store(context, ref, mode),
               ),
               if (line.address case final address?)
@@ -111,13 +111,13 @@ class _ModeChip extends StatelessWidget {
   const _ModeChip({
     required this.label,
     required this.modes,
-    required this.chosen,
+    required this.selected,
     required this.onPick,
   });
 
   final String label;
   final List<(ConnectionMode, String)> modes;
-  final ConnectionMode chosen;
+  final ConnectionMode selected;
   final ValueChanged<ConnectionMode> onPick;
 
   @override
@@ -133,8 +133,8 @@ class _ModeChip extends StatelessWidget {
               for (final (mode, name) in modes)
                 GlitchMenuRow(
                   label: name,
-                  checked: mode == chosen,
-                  autofocus: handle.opensByKeyboard && mode == chosen,
+                  checked: mode == selected,
+                  autofocus: handle.opensByKeyboard && mode == selected,
                   onTap: () => handle.choose(() => onPick(mode)),
                 ),
             ],
