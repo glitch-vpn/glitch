@@ -211,10 +211,32 @@ void main() {
     expect(menu.proxyLine, 'Proxy 127.0.0.1:10808');
     expect(
       menu.tooltip,
-      'Glitch\nConnected to Amsterdam 2\nProxy 127.0.0.1:10808',
+      'Glitch\nProxy 127.0.0.1:10808\nConnected to Amsterdam 2',
     );
     expect(menu.tooltip.contains(password), isFalse);
     expect(menu.proxyLine!.contains(password), isFalse);
+  });
+
+  test('a long server name cannot push the address out of the tooltip', () {
+    final server = 'Amsterdam ' * 20;
+    final menu = trayMenu(
+      (
+        phase: ConnectionPhase.connected,
+        reconnecting: false,
+        server: server,
+        poolSize: null,
+        hasServers: true,
+      ),
+      words,
+      proxy: const SessionProxy(mode: ConnectionMode.systemProxy, port: 15808),
+    );
+
+    // CopyShellText reserves the last two units of szTip for ellipsis and NUL.
+    expect(
+      menu.tooltip.substring(0, 126),
+      contains('System proxy 127.0.0.1:15808'),
+    );
+    expect(menu.status, 'Connected to $server');
   });
 
   for (final phase in [ConnectionPhase.connected, ConnectionPhase.connecting]) {

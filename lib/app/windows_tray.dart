@@ -155,8 +155,8 @@ TrayMenu trayMenu(
     killSwitchHolds: killSwitchLine,
     proxyLine: proxyLine,
     tooltip: [
-      words.tooltip(status: status),
-      if (proxyLine != null) proxyLine,
+      words.tooltip(status: proxyLine ?? status),
+      if (proxyLine != null) status,
       if (killSwitchLine != null) killSwitchLine,
     ].join('\n'),
     action: disconnects ? words.disconnect : words.connect,
