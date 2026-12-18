@@ -53,6 +53,8 @@ class GlitchSurface extends StatefulWidget {
     required this.decoration,
     required this.child,
     this.onTap,
+    this.semanticLabel,
+    this.excludeFromSemantics = false,
     this.onSecondaryTap,
     this.onLongPress,
     this.enabled = true,
@@ -78,6 +80,12 @@ class GlitchSurface extends StatefulWidget {
   final Widget child;
 
   final VoidCallback? onTap;
+
+  /// The button name for a surface that can contain other controls.
+  final String? semanticLabel;
+
+  /// A parent supplies the semantic action for this surface.
+  final bool excludeFromSemantics;
 
   /// A right click, and [onLongPress] a touch held: the two ways a row opens
   /// its menu. A press that becomes either does not also tap. Both need
@@ -287,10 +295,13 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                     GlitchSurfaceFocus.outside ||
                     GlitchSurfaceFocus.none => painted(focused: visible),
                   };
-                  final tappable = ClipPath(
+                  final label = widget.semanticLabel;
+                  final ink = ClipPath(
                     clipper: ShapeBorderClipper(shape: _hitShape(decoration)),
                     clipBehavior: Clip.none,
                     child: InkWell(
+                      excludeFromSemantics:
+                          label != null || widget.excludeFromSemantics,
                       focusNode: widget.focusNode,
                       onTap: widget.enabled ? widget.onTap : null,
                       onSecondaryTap:
@@ -308,6 +319,20 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                       child: ringed,
                     ),
                   );
+                  final tappable =
+                      label == null
+                          ? ink
+                          : Semantics(
+                            button: true,
+                            label: label,
+                            enabled: widget.enabled,
+                            selected: widget.selected ? true : null,
+                            onTap: widget.enabled ? widget.onTap : null,
+                            onLongPress:
+                                widget.enabled ? widget.onLongPress : null,
+                            explicitChildNodes: true,
+                            child: ink,
+                          );
 
                   return switch (widget.focus) {
                     GlitchSurfaceFocus.outside => GlitchFocusRing.around(

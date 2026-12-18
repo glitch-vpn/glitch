@@ -711,6 +711,7 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get notifications => 'Уведомления';
 	@override String get back => 'Назад';
 	@override String get close => 'Закрыть';
+	@override String get minimize => 'Свернуть';
 	@override String get paste => 'Вставить';
 	@override String get update => 'Обновить';
 	@override String get copy => 'Копировать';
@@ -3353,6 +3354,7 @@ extension on TranslationsRu {
 			'accessibility.notifications' => 'Уведомления',
 			'accessibility.back' => 'Назад',
 			'accessibility.close' => 'Закрыть',
+			'accessibility.minimize' => 'Свернуть',
 			'accessibility.paste' => 'Вставить',
 			'accessibility.update' => 'Обновить',
 			'accessibility.copy' => 'Копировать',
