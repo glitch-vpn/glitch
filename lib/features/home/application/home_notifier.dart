@@ -473,8 +473,9 @@ class HomeController extends _$HomeController {
                 : null;
         ref.read(switchChromeProvider.notifier).dismiss();
         starts.end(cancelsAtStart);
-        await restore;
+        final restored = await restore;
         if (wasInterrupted()) return const Ok(null);
+        if (restored case Err()) return restored;
         if (result case Err(failure: SwitchFailed())) {
           final name = await _nameOf(running);
           if (wasInterrupted()) return const Ok(null);

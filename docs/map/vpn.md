@@ -260,7 +260,8 @@ an edited config). Settings reach it through `routingReconnectProvider`. Anythin
 - A change the engine cannot start (`SwitchFailed`, the plugin's `SWAP_FAILED`) leaves the old session up. The
   record and the stored choice go back to the session that runs, even if another pick was superseded. A failed
   change or reconnect names that session in `connectFailure.couldNotSwitch`. `ReplaceRefused` restores the
-  same choice silently.
+  same choice silently if the write succeeds. A refused write is reported as a choice that could
+  not be saved.
 - `confirmStart` is asked right before the core. A start waits there for the one already in the core, then goes on
   only if it still stands: of the picks made while a session stops only the last starts after it, and a disconnect,
   which ends both sessions, finds no start waiting behind it.
