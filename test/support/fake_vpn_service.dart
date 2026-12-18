@@ -34,10 +34,29 @@ final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
 /// is asked anything. Records what a connection was asked to carry.
 class FakeVpnService extends VpnService {
   FakeVpnService({
-    this.engines = const {VpnEngine.xray},
-    this.failure,
+    Set<VpnEngine> engines = const {VpnEngine.xray},
+    ConnectFailure? failure,
     LogLevelChoice initialLogLevel = LogLevelChoice.off,
-  }) : _level = initialLogLevel;
+  }) : this._(engines, failure, initialLogLevel, []);
+
+  FakeVpnService._(
+    this.engines,
+    this.failure,
+    LogLevelChoice initialLogLevel,
+    this.logLevelsSet,
+  ) : super(
+        setLogsVerbosity: (verbosity) async {
+          logLevelsSet.add(
+            LogLevelChoice.values.firstWhere(
+              (level) => level.verbosity == verbosity,
+            ),
+          );
+        },
+      ) {
+    if (initialLogLevel != LogLevelChoice.off) {
+      unawaited(setLogLevel(initialLogLevel));
+    }
+  }
 
   final Set<VpnEngine> engines;
   ConnectFailure? failure;
@@ -250,7 +269,7 @@ class FakeVpnService extends VpnService {
     }
   }
 
-  final _logs = StreamController<VpnLog>.broadcast();
+  final _logs = StreamController<VpnLog>.broadcast(sync: true);
   final _connections = StreamController<VpnConnEvent>.broadcast();
   final _refusals = StreamController<EngineRefused>.broadcast();
 
@@ -259,25 +278,14 @@ class FakeVpnService extends VpnService {
   final loggedConnections = <VpnConnEvent>[];
 
   /// Every level and inspector switch asked for, in order.
-  final logLevelsSet = <LogLevelChoice>[];
+  final List<LogLevelChoice> logLevelsSet;
   final inspectorSwitches = <bool>[];
-
-  LogLevelChoice _level;
-
-  @override
-  LogLevelChoice get logLevel => _level;
 
   @override
   Stream<VpnLog> get onLog => _logs.stream;
 
   @override
   List<VpnLog> get recentLogs => List.unmodifiable(loggedLines);
-
-  @override
-  Future<void> setLogLevel(LogLevelChoice level) async {
-    _level = level;
-    logLevelsSet.add(level);
-  }
 
   @override
   Stream<VpnConnEvent> get onConnection => _connections.stream;

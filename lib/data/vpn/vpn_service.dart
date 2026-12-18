@@ -586,22 +586,60 @@ class VpnService {
           ? RecordRedactor.pendingStore
           : _redactor;
 
-  /// The core's lines, scrubbed by the core, at the level [setLogLevel] set.
+  /// The core's lines, scrubbed by the core.
   Stream<VpnLog> get onLog => _core.onLogsChanged;
 
   /// The last lines the plugin kept ([logCapacity]). Held in memory only: the
   /// plugin's file logging is never turned on.
   List<VpnLog> get recentLogs => _core.recentLogs;
 
+  Stream<VpnLog> get onSessionLog => onLog.where(_visibleInSession);
+
+  List<VpnLog> get recentSessionLogs =>
+      recentLogs.where((line) => _diagnosticOnly[line] != true).toList();
+
   LogLevelChoice _logLevel = LogLevelChoice.off;
+  int _diagnosticLogRuns = 0;
+  // Filtering lasts through the final restore request, while the core can
+  // still emit Debug lines.
+  int _diagnosticLogWatches = 0;
+  // The plugin ring and the stream share each line. The mark must not keep
+  // a line alive after the ring evicts it.
+  final _diagnosticOnly = Expando<bool>();
 
   /// Off at every launch: nothing persists a level.
   LogLevelChoice get logLevel => _logLevel;
 
+  bool _visibleInSession(VpnLog line) =>
+      _diagnosticOnly[line] != true &&
+      (_diagnosticLogWatches == 0 || _logLevel.admits(line.level));
+
   Future<void> setLogLevel(LogLevelChoice level) async {
-    if (await initialize() case Err()) return;
     _logLevel = level;
-    await _setLogsVerbosity(level.verbosity);
+    if (await initialize() case Err()) return;
+    if (_diagnosticLogRuns == 0) await _setLogsVerbosity(_logLevel.verbosity);
+  }
+
+  Future<void> withDiagnosticLogging(Future<void> Function() collect) async {
+    if (await initialize() case Err()) return collect();
+    final logs = onLog.listen((line) {
+      if (!_logLevel.admits(line.level)) _diagnosticOnly[line] = true;
+    });
+    _diagnosticLogRuns++;
+    _diagnosticLogWatches++;
+    try {
+      await _setLogsVerbosity(LogLevelChoice.debug.verbosity);
+      await collect();
+    } finally {
+      try {
+        if (--_diagnosticLogRuns == 0) {
+          await _setLogsVerbosity(_logLevel.verbosity);
+        }
+      } finally {
+        _diagnosticLogWatches--;
+        unawaited(logs.cancel());
+      }
+    }
   }
 
   /// One event per routed connection while [setInspector] is on. The events
@@ -665,7 +703,6 @@ class VpnService {
   /// so a launch asks for both off instead of trusting what it finds. The ring
   /// length is set here too, once, since the plugin starts at its own default.
   Future<void> _silenceCore() async {
-    _logLevel = LogLevelChoice.off;
     try {
       await _setLogRingLength(logCapacity);
     } catch (_) {

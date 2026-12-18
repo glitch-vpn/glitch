@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/time/clock.dart';
@@ -53,6 +55,57 @@ void main() {
     db = AppDatabase.inMemory();
     addTearDown(db.close);
   });
+
+  test('a diagnostics line stays out of Logs when the level is Off', () async {
+    container = build();
+    await settleRecordedFrame();
+    await service.withDiagnosticLogging(() async {
+      service.emitLog(_line('gathered'));
+      await settleRecordedFrame();
+      expect(state().visible, isEmpty);
+    });
+
+    await controller().setLevel(LogLevelChoice.debug);
+    container.invalidate(logsControllerProvider);
+    expect(state().visible, isEmpty);
+  });
+
+  test(
+    'diagnostics follows the selected Logs level without changing it',
+    () async {
+      container = build();
+      final capturing = Completer<void>();
+      final finish = Completer<void>();
+      final run = service.withDiagnosticLogging(() async {
+        capturing.complete();
+        await finish.future;
+      });
+
+      await capturing.future;
+      try {
+        await controller().setLevel(LogLevelChoice.info);
+        expect(service.logLevelsSet, [LogLevelChoice.debug]);
+        service.emitLog(_line('kept'));
+        service.emitLog(
+          VpnLog(
+            at: DateTime.utc(2026, 11, 11, 12, 47, 4),
+            level: VpnLogLevel.debug,
+            component: 'proxy',
+            message: 'hidden',
+          ),
+        );
+        await settleRecordedFrame();
+        expect([for (final line in state().visible) line.message], ['kept']);
+      } finally {
+        finish.complete();
+        await run;
+      }
+      expect(service.logLevelsSet, [LogLevelChoice.debug, LogLevelChoice.info]);
+      container.invalidate(logsControllerProvider);
+      expect(state().level, LogLevelChoice.info);
+      expect([for (final line in state().visible) line.message], ['kept']);
+    },
+  );
 
   test('starts from the lines the plugin holds and takes new ones', () async {
     service.loggedLines.add(_line('first'));

@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:collection/collection.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../repositories/stored_configs.dart';
 import '../sources/vmess_link.dart';
@@ -22,6 +23,16 @@ enum LogLevelChoice {
   const LogLevelChoice(this.verbosity);
 
   final int verbosity;
+
+  /// Whether Logs shows a line of [level]. Off shows none, errors shows error
+  /// and fatal, info shows everything but debug, and debug shows all.
+  bool admits(VpnLogLevel level) => switch (this) {
+    LogLevelChoice.off => false,
+    LogLevelChoice.errors =>
+      level == VpnLogLevel.error || level == VpnLogLevel.fatal,
+    LogLevelChoice.info => level != VpnLogLevel.debug,
+    LogLevelChoice.debug => true,
+  };
 }
 
 /// Where the core sent one connection, in the app's own terms.
