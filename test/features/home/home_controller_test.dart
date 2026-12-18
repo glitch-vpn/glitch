@@ -141,6 +141,22 @@ class _UnwritableSettings extends SettingsRepository {
   ) async => const Err(StoreUnavailable(StoreUnwritable()));
 }
 
+class _RefusesSelectionWrite extends SettingsRepository {
+  _RefusesSelectionWrite(super.db);
+
+  ServerSelection? refused;
+
+  @override
+  Future<Result<void, RepositoryFailure>> setSelection(
+    ServerSelection? selection,
+  ) async {
+    if (refused != null && selection == refused) {
+      return const Err(StoreUnavailable(StoreUnwritable()));
+    }
+    return super.setSelection(selection);
+  }
+}
+
 /// A store whose first read of the selection fails, as one that is still
 /// opening does.
 class _FailsFirstSelectionRead extends SettingsRepository {
@@ -3067,6 +3083,28 @@ void main() {
         );
       },
     );
+
+    test('a refused rollback write is reported', () async {
+      final store = _RefusesSelectionWrite(db);
+      container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          settingsRepositoryProvider.overrideWithValue(store),
+        ],
+      );
+      final servers = await connectedThroughFirstOfTwo();
+      final running = SelectedServer(servers.first.id);
+      final target = SelectedServer(servers.last.id);
+      store.refused = running;
+      vpn.replaceRefused = true;
+
+      final result = await controller().selectServer(target.serverId);
+
+      expect(failureOf(result), isA<SelectionNotSaved>());
+      expect(container.read(homeControllerProvider).selection, running);
+      expect(await store.readSelection(), target);
+    });
 
     test(
       'the old row is still connected when first watched after handoff',
