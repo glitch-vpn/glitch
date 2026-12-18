@@ -3143,9 +3143,8 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// Standard's choice of resolvers; the groups' own DNS fields are Advanced's.
   final StandardDns standardDns;
 
-  /// A JSON list of the server ids the connect handed the core, in the order it
-  /// handed them: the core names its pick by position in that list. Null when no
-  /// tunnel was started.
+  /// The running choice and its ordered server ids as JSON. The core names its
+  /// pick by position in that list. Null when there is no recorded session.
   final String? connectedServerIds;
 
   /// A JSON object of the running session's `SessionProxy`, written and cleared

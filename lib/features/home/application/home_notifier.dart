@@ -450,7 +450,6 @@ class HomeController extends _$HomeController {
     final replacing =
         ref.read(vpnServiceProvider).status.status == VpnStatus.connected ||
         ref.read(sessionStartProvider) == PendingStart.replacing;
-    if (_sessionIsUp) active.rememberSelection(state.selection);
     return _startUnderway = _asOneStart(replaces: replacing, (
       cancelsAtStart,
     ) async {
@@ -458,6 +457,7 @@ class HomeController extends _$HomeController {
           !ref.mounted || starts.cancelledSince(cancelsAtStart);
 
       await before?.call();
+      await active.restored;
       if (wasInterrupted()) return const Ok(null);
       final result = await _startTunnel(
         state.selection,
@@ -467,7 +467,10 @@ class HomeController extends _$HomeController {
       if (result case Err(failure: SwitchFailed() || ReplaceRefused())) {
         if (wasInterrupted()) return const Ok(null);
         final running = active.selection;
-        final restore = running != state.selection ? _select(running) : null;
+        final restore =
+            running != null && running != state.selection
+                ? _select(running)
+                : null;
         ref.read(switchChromeProvider.notifier).dismiss();
         starts.end(cancelsAtStart);
         await restore;

@@ -11,6 +11,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
@@ -570,6 +571,40 @@ void main() {
       await repository.setConnectedServerIds([7, 3, 9]);
 
       expect(await repository.readConnectedServerIds(), [7, 3, 9]);
+    });
+
+    test('keep the running choice with the pool', () async {
+      for (final choice in [
+        const SelectedServer(7),
+        const SelectedServer(7, pickedFrom: GroupKey.favourites),
+        SelectedBalancer.ofProvider(1),
+        const SelectedBalancer(GroupKey.favourites),
+        const SelectedAllProviders(),
+      ]) {
+        await repository.setConnectedServerIds([7], selection: choice);
+
+        expect((await repository.readConnectedSession())?.selection, choice);
+      }
+    });
+
+    test('older records still identify the servers', () async {
+      await db
+          .update(db.appSettings)
+          .write(const AppSettingsCompanion(connectedServerIds: Value('[7]')));
+
+      final single = await repository.readConnectedSession();
+      expect(single?.serverIds, [7]);
+      expect(single?.selection, const SelectedServer(7));
+
+      await db
+          .update(db.appSettings)
+          .write(
+            const AppSettingsCompanion(connectedServerIds: Value('[7,3]')),
+          );
+
+      final pool = await repository.readConnectedSession();
+      expect(pool?.serverIds, [7, 3]);
+      expect(pool?.selection, isNull);
     });
 
     test('clear to no record', () async {

@@ -131,15 +131,19 @@ Future<ActiveConnection> relaunch(
 }
 
 class _FixedEnd implements PreviousProcessEnd {
-  const _FixedEnd(this.facts);
+  const _FixedEnd(this.facts, {this.beforeRead});
 
   final PreviousProcessFacts facts;
+  final Future<void> Function()? beforeRead;
 
   @override
   Future<void> rememberBoot() async {}
 
   @override
-  Future<PreviousProcessFacts> read() async => facts;
+  Future<PreviousProcessFacts> read() async {
+    await beforeRead?.call();
+    return facts;
+  }
 }
 
 void main() {
@@ -771,6 +775,29 @@ void main() {
       replay.complete();
       await relaunched.restored;
       expect(relaunched.handedOver, connected.serverIds);
+    });
+
+    test('a start during relaunch keeps its record', () async {
+      final checkingExit = Completer<void>();
+      final checkedExit = Completer<void>();
+      final relaunched = ActiveConnection(
+        FakeVpnService(),
+        settings,
+        processEnd: _FixedEnd(
+          PreviousProcessFacts.unavailable,
+          beforeRead: () {
+            checkingExit.complete();
+            return checkedExit.future;
+          },
+        ),
+      );
+      await checkingExit.future;
+      final started = SelectedServer(connected.serverIds.last);
+      await relaunched.started([started.serverId], selection: started);
+      checkedExit.complete();
+      await relaunched.restored;
+
+      expect((await settings.readConnectedSession())?.selection, started);
     });
 
     test('that ended is not read back', () async {

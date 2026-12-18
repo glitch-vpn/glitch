@@ -574,17 +574,11 @@ class ActiveConnection implements CarriedServers {
   final HandDisconnectMemory _hand;
   final PreviousProcessEnd _processEnd;
   final _changes = StreamController<List<int>?>.broadcast(sync: true);
-  List<int>? _handedOver;
+  ConnectedSession? _session;
   List<int>? _preparing;
 
   /// The record [started] took over from.
-  ({
-    List<int>? servers,
-    ServerSelection? selection,
-    VpnServerSelection? report,
-  })?
-  _replaced;
-  ServerSelection? _selection;
+  ({ConnectedSession? session, VpnServerSelection? report})? _replaced;
   bool _recordedThisProcess = false;
   Future<void> _pending = Future.value();
 
@@ -603,7 +597,7 @@ class ActiveConnection implements CarriedServers {
 
   /// The running session's servers. While another session is prepared or
   /// waits to take its place these stay the running one's.
-  List<int>? get handedOver => _handedOver;
+  List<int>? get handedOver => _session?.serverIds;
 
   /// The core can report the incoming pool before it confirms the handover.
   ({List<int>? servers, VpnServerSelection? report}) carriedBeforeStart(
@@ -611,16 +605,12 @@ class ActiveConnection implements CarriedServers {
   ) {
     final replaced = _replaced;
     return replaced == null
-        ? (servers: _handedOver, report: report)
-        : (servers: replaced.servers, report: replaced.report);
+        ? (servers: handedOver, report: report)
+        : (servers: replaced.session?.serverIds, report: replaced.report);
   }
 
   /// The choice recorded with [handedOver].
-  ServerSelection? get selection => _selection;
-
-  /// A tunnel that outlived the app still has its saved choice.
-  void rememberSelection(ServerSelection? selection) =>
-      _selection ??= selection;
+  ServerSelection? get selection => _session?.selection;
 
   /// The user disconnected in this process. A new process starts clear.
   bool get disconnectedByHand => _hand.value;
@@ -631,9 +621,9 @@ class ActiveConnection implements CarriedServers {
 
   Stream<List<int>?> get changes => _changes.stream;
 
-  void _record(List<int>? serverIds) {
-    _handedOver = serverIds;
-    _changes.add(serverIds);
+  void _record(ConnectedSession? session) {
+    _session = session;
+    _changes.add(session?.serverIds);
   }
 
   /// A record outlives the process that wrote it only while its tunnel does, so
@@ -645,7 +635,7 @@ class ActiveConnection implements CarriedServers {
   Future<void> _restore(Future<void> replayed) async {
     try {
       await _hand.load();
-      final stored = await _settings.readConnectedServerIds();
+      final stored = await _settings.readConnectedSession();
       await replayed;
       if (_recordedThisProcess) return;
 
@@ -653,8 +643,10 @@ class ActiveConnection implements CarriedServers {
         _record(stored);
       } else if (stored != null) {
         // The id list is a delete guard and dies with the tunnel.
-        _noteSystemStopped(systemKilledTheTunnel(await _processEnd.read()));
-        await _remember(serverIds: null);
+        final previousExit = await _processEnd.read();
+        if (_recordedThisProcess) return;
+        _noteSystemStopped(systemKilledTheTunnel(previousExit));
+        await _remember(null);
       }
     } on StoreFailure {
       // A store that cannot answer leaves no record to judge.
@@ -700,17 +692,13 @@ class ActiveConnection implements CarriedServers {
   }) async {
     _recordedThisProcess = true;
     _preparing = null;
-    _replaced = (
-      servers: _handedOver,
-      selection: _selection,
-      report: _service.serverSelection,
-    );
-    _selection = selection;
-    _record(serverIds);
+    _replaced = (session: _session, report: _service.serverSelection);
+    final session = (serverIds: serverIds, selection: selection, proxy: proxy);
+    _record(session);
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
     unawaited(_hand.write(false));
-    await _remember(serverIds: serverIds, proxy: proxy);
+    await _remember(session);
     unawaited(_processEnd.rememberBoot());
     unawaited(forgetTunnelTaken());
   }
@@ -736,10 +724,9 @@ class ActiveConnection implements CarriedServers {
   void replaceRefused() {
     final replaced = _replaced;
     if (replaced == null) return;
-    _selection = replaced.selection;
     _replaced = null;
-    _record(replaced.servers);
-    unawaited(_remember(serverIds: replaced.servers));
+    _record(replaced.session);
+    unawaited(_remember(replaced.session));
   }
 
   /// The user asked to disconnect. A later start in this process does not
@@ -765,35 +752,35 @@ class ActiveConnection implements CarriedServers {
 
   void _finish({bool? disconnectedByHand}) {
     _recordedThisProcess = true;
-    _selection = null;
     _replaced = null;
     _record(null);
-    unawaited(
-      _remember(serverIds: null, disconnectedByHand: disconnectedByHand),
-    );
+    unawaited(_remember(null, disconnectedByHand: disconnectedByHand));
   }
 
   /// Writes follow one another, so a clear never lands ahead of the record it
   /// meant to clear. A refused write loses only what a relaunch would read.
-  Future<void> _remember({
-    required List<int>? serverIds,
-    SessionProxy? proxy,
+  Future<void> _remember(
+    ConnectedSession? session, {
     bool? disconnectedByHand,
   }) =>
       _pending = _pending.then((_) async {
-        await _settings.setConnectedServerIds(serverIds, proxy: proxy);
+        await _settings.setConnectedServerIds(
+          session?.serverIds,
+          selection: session?.selection,
+          proxy: session?.proxy,
+        );
         if (disconnectedByHand != null) {
           await _hand.write(disconnectedByHand);
         }
       });
 
   @override
-  bool get isLive => _handedOver != null || _preparing != null || _tunnelIsUp;
+  bool get isLive => _session != null || _preparing != null || _tunnelIsUp;
 
   @override
   bool carries(SavedServer server) =>
-      (_handedOver?.contains(server.id) ?? false) ||
-      (_replaced?.servers?.contains(server.id) ?? false) ||
+      (handedOver?.contains(server.id) ?? false) ||
+      (_replaced?.session?.serverIds.contains(server.id) ?? false) ||
       (_preparing?.contains(server.id) ?? false) ||
       _reported(server);
 
