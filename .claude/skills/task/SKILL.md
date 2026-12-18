@@ -196,7 +196,10 @@ lines or fewer, and touches no high-risk area, the coordinator reads whole itsel
 The repository is `glitch-vpn/glitch`. A task's branch comes off `main`; the local branch `oss` tracks
 `origin/main`. The builder runs the tests `dart run tool/areas.dart --files <changed files>` names,
 with `flutter test --concurrency=2`. The coordinator pushes the branch and opens the pull request with
-`gh pr create`. The branch is named after the issue, `<number>-<word>` (`142-portable-zip`), and the description
+`gh pr create`. Before the first push the coordinator runs what CI would refuse at once: `dart run
+tool/areas.dart --check` after `git add` (a new test file needs an area) and `build_runner` from a clean cache
+(`.dart_tool/build` removed first), whose output must leave no diff; the tile's pull request failed on each once
+(2026-12-17). The branch is named after the issue, `<number>-<word>` (`142-portable-zip`), and the description
 follows `.github/pull_request_template.md`, whose first line `Closes #<number>` closes the card at the merge
 (`backlog`, *Closing*). One pull request is one task. Builders never push.
 
