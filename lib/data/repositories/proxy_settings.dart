@@ -48,6 +48,11 @@ bool isValidProxyCredential(String value) =>
     value.length <= maximumProxyCredentialLength &&
     value.codeUnits.every(isProxyCredentialCharacter);
 
+/// A system proxy never asks a login. The local proxy asks when the user left
+/// authentication on. A tunnel has no login.
+bool proxyAsksLogin(ConnectionMode mode, {required bool auth}) =>
+    mode == ConnectionMode.proxy && auth;
+
 /// A login and a password, which exist together or not at all. Its text names
 /// no value: a log line or an error that prints it leaks nothing.
 class ProxyCredentials {
@@ -123,16 +128,32 @@ class ProxySettings {
   String toString() => 'ProxySettings(port: $port, auth: $auth)';
 }
 
-/// The running session's proxy, stored with the connected servers. The login
-/// and the password are the settings', never part of it.
+/// The running session's proxy. A kind-only reattach can leave the port unknown.
+/// Only a known mode and port are kept on disk.
 class SessionProxy {
   const SessionProxy({required this.mode, required this.port})
-    : assert(mode != ConnectionMode.vpn, 'a tunnel has no proxy');
+    : credentials = null,
+      _authenticationReported = false,
+      assert(mode != ConnectionMode.vpn, 'a tunnel has no proxy');
+
+  const SessionProxy.withReportedLogin({
+    required this.mode,
+    required int this.port,
+    required this.credentials,
+  }) : _authenticationReported = true,
+       assert(mode != ConnectionMode.vpn, 'a tunnel has no proxy');
 
   final ConnectionMode mode;
-  final int port;
+  final int? port;
+  final ProxyCredentials? credentials;
+  final bool _authenticationReported;
 
-  String encode() => jsonEncode({'mode': mode.name, 'port': port});
+  bool get canCopyUrl =>
+      port != null &&
+      (_authenticationReported || mode == ConnectionMode.systemProxy);
+
+  String? encode() =>
+      port == null ? null : jsonEncode({'mode': mode.name, 'port': port});
 
   /// Null for a value that is not an object this class writes: it names no
   /// session, and the next connect writes a fresh one.
@@ -153,8 +174,13 @@ class SessionProxy {
 
   @override
   bool operator ==(Object other) =>
-      other is SessionProxy && other.mode == mode && other.port == port;
+      other is SessionProxy &&
+      other.mode == mode &&
+      other.port == port &&
+      other.credentials == credentials &&
+      other._authenticationReported == _authenticationReported;
 
   @override
-  int get hashCode => Object.hash(mode, port);
+  int get hashCode =>
+      Object.hash(mode, port, credentials, _authenticationReported);
 }

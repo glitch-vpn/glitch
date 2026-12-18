@@ -4,22 +4,30 @@
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
+import '../../data/repositories/proxy_settings.dart';
 import '../../i18n/translations.g.dart';
+import 'proxy_session.dart';
 
 /// The words of the tunnel notification in the language slang currently holds.
-VpnNotificationTexts notificationTexts(Translations t) => VpnNotificationTexts(
-  title: t.notification.title,
-  channel: t.notification.channel,
-  connecting: t.notification.connecting,
-  reconnecting: t.connectionInfo.state.reconnecting,
-  connected: t.notification.connected,
-  disconnecting: t.notification.disconnecting,
-  disconnectAction: t.notification.disconnectAction,
-  byteUnits: VpnByteUnits(
-    bytes: t.notification.units.bytes,
-    kilobytes: t.notification.units.kilobytes,
-    megabytes: t.notification.units.megabytes,
-    gigabytes: t.notification.units.gigabytes,
-    terabytes: t.notification.units.terabytes,
-  ),
-);
+/// A proxy's title gives its mode and any known address. A tunnel keeps the
+/// app name.
+VpnNotificationTexts notificationTexts(Translations t, {SessionProxy? proxy}) =>
+    VpnNotificationTexts(
+      title:
+          proxy == null
+              ? t.notification.title
+              : proxySessionLine(t, proxy, notification: true),
+      channel: t.notification.channel,
+      connecting: t.notification.connecting,
+      reconnecting: t.connectionInfo.state.reconnecting,
+      connected: t.notification.connected,
+      disconnecting: t.notification.disconnecting,
+      disconnectAction: t.notification.disconnectAction,
+      byteUnits: VpnByteUnits(
+        bytes: t.notification.units.bytes,
+        kilobytes: t.notification.units.kilobytes,
+        megabytes: t.notification.units.megabytes,
+        gigabytes: t.notification.units.gigabytes,
+        terabytes: t.notification.units.terabytes,
+      ),
+    );

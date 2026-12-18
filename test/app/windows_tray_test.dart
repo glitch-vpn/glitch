@@ -14,7 +14,9 @@ import 'package:glitch/app/windows_tray.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -172,8 +174,76 @@ void main() {
       expect(menu.actionEnabled, enabled);
       expect(menu.showWindow, 'Show window');
       expect(menu.quit, 'Quit Glitch');
+      expect(menu.proxyLine, isNull);
     });
   }
+
+  test('a disconnected proxy names that it is not running', () {
+    final menu = trayMenu(
+      (
+        phase: ConnectionPhase.disconnected,
+        reconnecting: false,
+        server: null,
+        poolSize: null,
+        hasServers: true,
+      ),
+      words,
+      mode: ConnectionMode.proxy,
+    );
+    expect(menu.status, 'Proxy not running');
+    expect(menu.proxyLine, isNull);
+    expect(menu.tooltip, 'Glitch\nProxy not running');
+  });
+
+  test('a connected proxy adds the address and never a password', () {
+    const password = 'sample-secret-1';
+    final menu = trayMenu(
+      (
+        phase: ConnectionPhase.connected,
+        reconnecting: false,
+        server: 'Amsterdam 2',
+        poolSize: null,
+        hasServers: true,
+      ),
+      words,
+      proxy: const SessionProxy.withReportedLogin(
+        mode: ConnectionMode.proxy,
+        port: 10808,
+        credentials: ProxyCredentials(login: 'reader12', password: password),
+      ),
+      mode: ConnectionMode.proxy,
+    );
+    expect(menu.status, 'Connected to Amsterdam 2');
+    expect(menu.proxyLine, 'Proxy 127.0.0.1:10808');
+    expect(
+      menu.tooltip,
+      'Glitch\nProxy 127.0.0.1:10808\nConnected to Amsterdam 2',
+    );
+    expect(menu.tooltip.contains(password), isFalse);
+    expect(menu.proxyLine!.contains(password), isFalse);
+  });
+
+  test('a long server name cannot push the address out of the tooltip', () {
+    final server = 'Amsterdam ' * 20;
+    final menu = trayMenu(
+      (
+        phase: ConnectionPhase.connected,
+        reconnecting: false,
+        server: server,
+        poolSize: null,
+        hasServers: true,
+      ),
+      words,
+      proxy: const SessionProxy(mode: ConnectionMode.systemProxy, port: 15808),
+    );
+
+    // CopyShellText reserves the last two units of szTip for ellipsis and NUL.
+    expect(
+      menu.tooltip.substring(0, 126),
+      contains('System proxy 127.0.0.1:15808'),
+    );
+    expect(menu.status, 'Connected to $server');
+  });
 
   for (final phase in [ConnectionPhase.connected, ConnectionPhase.connecting]) {
     test('a lost link reads Reconnecting while ${phase.name}', () {

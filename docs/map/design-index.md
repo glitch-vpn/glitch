@@ -192,8 +192,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SS3** `design/cross-platform/screens/S-desktop-servers.jsx:63` — S Server selection · Desktop · simple · Provider choice; built test/golden/goldens/server_selection_providers_simple_dark.png
 - **SS4** `design/cross-platform/screens/S-desktop-servers.jsx:64` — S Server selection · Desktop · simple · Server choice; built test/golden/goldens/server_selection_servers_simple_dark.png
 - **SS5** `design/cross-platform/screens/S-desktop-servers.jsx:65` — S Server selection · Desktop · simple · Share an own server; built test/golden/goldens/share_server_simple_dark.png
-- **SS7** `design/cross-platform/screens/S-desktop-servers.jsx:67` — S Server selection · Desktop · simple · Home, Proxy mode; approved 2026-12-17 #34
-- **SS8** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Server selection · Desktop · simple · Home, Proxy mode, address open; approved 2026-12-17 #34
+- **SS7** `design/cross-platform/screens/S-desktop-servers.jsx:67` — S Server selection · Desktop · simple · Home, Proxy mode; built test/golden/goldens/proxy_session_ss7_dark.png
+- **SS8** `design/cross-platform/screens/S-desktop-servers.jsx:69` — S Server selection · Desktop · simple · Home, Proxy mode, address open; built test/golden/goldens/proxy_session_ss8_dark.png
 - **SS9** `design/cross-platform/screens/S-desktop-servers.jsx:70` — S Server selection · Desktop · simple · Favourites; built test/golden/goldens/server_favourites_list_simple_dark.png
 - **SS10** `design/cross-platform/screens/S-desktop-servers.jsx:71` — S Server selection · Desktop · simple · Server options; unmarked
 - **SS11** `design/cross-platform/screens/S-desktop-servers.jsx:72` — S Server selection · Desktop · simple · Ping of one server; unmarked
@@ -210,10 +210,10 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SS36** `design/cross-platform/screens/S-desktop-servers.jsx:157` — S Server selection · Desktop · simple · Home, not connected, the kill switch holds: «Internet blocked by kill switch» in the empty name line; built test/golden/goldens/home_kill_switch_held_simple_dark.png
 - **SS37** `design/cross-platform/screens/S-desktop-servers.jsx:158` — S Server selection · Desktop · simple · Home, error, the kill switch holds: the line under the server; built test/golden/goldens/home_kill_switch_error_simple_dark.png
 - **SS38** `design/cross-platform/screens/S-desktop-servers.jsx:159` — S Server selection · Desktop · simple · A refresh asked for while not connected: toast «Kill switch is on. Connect first.»; built test/golden/goldens/home_kill_switch_refresh_simple_dark.png
-- **SS39** `design/cross-platform/screens/S-proxy.jsx:16` — S Server selection · Desktop · simple · Home, Proxy mode, not connected: «Proxy not running»; approved 2026-12-17 #34
-- **SS40** `design/cross-platform/screens/S-proxy.jsx:21` — S Server selection · Desktop · simple · Home, Proxy mode, Connect refused: the port in use — the error and its toast; approved 2026-12-17 #34
-- **SS41** `design/cross-platform/screens/S-proxy.jsx:32` — S Server selection · Desktop · simple · Home, Proxy mode, Connect refused: the kill switch blocks the proxy — not running, the kill switch’s line and the toast; approved 2026-12-17 #34
-- **SS42** `design/cross-platform/screens/S-proxy.jsx:38` — S Server selection · Desktop · simple · Home, System proxy mode, Connect refused by Windows — not running and the toast; approved 2026-12-17 #34
+- **SS39** `design/cross-platform/screens/S-proxy.jsx:16` — S Server selection · Desktop · simple · Home, Proxy mode, not connected: «Proxy not running»; built test/golden/goldens/proxy_session_ss39_dark.png
+- **SS40** `design/cross-platform/screens/S-proxy.jsx:21` — S Server selection · Desktop · simple · Home, Proxy mode, Connect refused: the port in use — the error and its toast; built test/golden/goldens/proxy_session_ss40_dark.png
+- **SS41** `design/cross-platform/screens/S-proxy.jsx:32` — S Server selection · Desktop · simple · Home, Proxy mode, Connect refused: the kill switch blocks the proxy — not running, the kill switch’s line and the toast; built test/golden/goldens/proxy_session_ss41_dark.png
+- **SS42** `design/cross-platform/screens/S-proxy.jsx:38` — S Server selection · Desktop · simple · Home, System proxy mode, Connect refused by Windows — not running and the toast; built test/golden/goldens/proxy_session_ss42_dark.png
 - **SS43** `design/cross-platform/screens/S-switch.jsx:37` — S Server selection · Desktop · simple · Another server asked under a connection that stays up: «Switching», the green dog with the loader, the time going on; a press cancels; approved 2026-12-17 #840
 - **SS48** `design/cross-platform/screens/S-switch.jsx:38` — S Server selection · Desktop · simple · The new server answered: Connected, and the time starts from nothing on it, in the bar below; proposal #840
 - **SS45** `design/cross-platform/screens/S-switch.jsx:39` — S Server selection · Desktop · simple · The engine cannot start with the new server: the old session as it was, and the error toast; proposal #840
@@ -234,8 +234,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SP24** `design/cross-platform/screens/S-desktop-servers.jsx:131` — S Server selection · Desktop · advanced · Reconnecting, Home — Power Comet: connecting's look, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_advanced_power_comet_dark.png
 - **SP25** `design/cross-platform/screens/S-desktop-servers.jsx:132` — S Server selection · Desktop · advanced · Reconnecting, Home — Power Comet and Reduce motion: connecting's look, K9 «Reconnecting»; built test/golden/goldens/link_lost_home_advanced_still_power_comet_dark.png
 - **SP3** `design/cross-platform/screens/S-desktop-servers.jsx:81` — S Server selection · Desktop · advanced · Share an own server; built test/golden/goldens/share_server_advanced_dark.png
-- **SP5** `design/cross-platform/screens/S-desktop-servers.jsx:83` — S Server selection · Desktop · advanced · Mode chip; approved 2026-12-17 #34
-- **SP6** `design/cross-platform/screens/S-desktop-servers.jsx:84` — S Server selection · Desktop · advanced · Mode chip, menu; approved 2026-12-17 #34
+- **SP5** `design/cross-platform/screens/S-desktop-servers.jsx:83` — S Server selection · Desktop · advanced · Mode chip; built test/golden/goldens/proxy_session_sp5_dark.png
+- **SP6** `design/cross-platform/screens/S-desktop-servers.jsx:84` — S Server selection · Desktop · advanced · Mode chip, menu; built test/golden/goldens/proxy_session_sp6_dark.png
 - **SP7** `design/cross-platform/screens/S-desktop-servers.jsx:85` — S Server selection · Desktop · advanced · Server options; built test/golden/goldens/advanced_home_options_dark.png
 - **SP8** `design/cross-platform/screens/S-desktop-servers.jsx:86` — S Server selection · Desktop · advanced · Ping of one server; built test/golden/goldens/advanced_home_pinging_dark.png
 - **SP9** `design/cross-platform/screens/S-desktop-servers.jsx:87` — S Server selection · Desktop · advanced · The last star removed; unmarked
@@ -246,7 +246,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SP26** `design/cross-platform/screens/S-desktop-edit-config.jsx:34` — S Server selection · Desktop · advanced · Edit config from an own server's ⋮ in the table: K7's editor in a drawer of its own, Save on; approved 2026-12-09 B-0691
 - **SP27** `design/cross-platform/screens/S-desktop-edit-config.jsx:35` — S Server selection · Desktop · advanced · Edit config saved on the connected server: toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
 - **SP28** `design/cross-platform/screens/S-desktop-servers.jsx:164` — S Server selection · Desktop · advanced · Home, not connected, the kill switch holds: the line 16 after the state in the details; built test/golden/goldens/home_kill_switch_held_advanced_dark.png
-- **SP29** `design/cross-platform/screens/S-proxy.jsx:17` — S Server selection · Desktop · advanced · Home, Proxy mode, not connected: «Proxy not running» in the details, the mode chip with no address; approved 2026-12-17 #34
+- **SP29** `design/cross-platform/screens/S-proxy.jsx:17` — S Server selection · Desktop · advanced · Home, Proxy mode, not connected: «Proxy not running» in the details, the mode chip with no address; built test/golden/goldens/proxy_session_sp29_dark.png
 - **SP30** `design/cross-platform/screens/S-switch.jsx:58` — S Server selection · Desktop · advanced · Another server asked under a connection that stays up: «Switching to Drexel» in the details, the row selected, the session going on; approved 2026-12-17 #840
 - **SM9** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Server selection · Mobile · Home, launch; unmarked
 - **SM1** `design/cross-platform/screens/S-phone-servers.jsx:65` — S Server selection · Mobile · Home, not connected; built test/golden/goldens/home_select_server_mobile_dark.png
@@ -278,8 +278,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SM10** `design/cross-platform/screens/S-phone-servers.jsx:75` — S Server selection · Mobile · Own servers, Ping all running — pulse is the stop, its ring gauge at 2 of 5 measured (accessibility name «Stop ping, 2 of 5»), a tap ends the run; the three rows not measured yet keep the loader in their ping slot, the two measured show their new number, and the order holds; built test/golden/goldens/ping_all_running_sm10_dark.png
 - **SM11** `design/cross-platform/screens/S-phone-servers.jsx:76` — S Server selection · Mobile · Own server, rename; unmarked
 - **SM5** `design/cross-platform/screens/S-phone-servers.jsx:71` — S Server selection · Mobile · Share an own server; built test/golden/goldens/share_server_mobile_dark.png
-- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Server selection · Mobile · Home, Proxy mode; approved 2026-12-17 #34
-- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:79` — S Server selection · Mobile · Home, Proxy mode, address open; approved 2026-12-17 #34
+- **SM12** `design/cross-platform/screens/S-phone-servers.jsx:77` — S Server selection · Mobile · Home, Proxy mode; built test/golden/goldens/proxy_session_sm12_dark.png
+- **SM13** `design/cross-platform/screens/S-phone-servers.jsx:79` — S Server selection · Mobile · Home, Proxy mode, address open; built test/golden/goldens/proxy_session_sm13_dark.png
 - **SM14** `design/cross-platform/screens/S-phone-servers.jsx:80` — S Server selection · Mobile · Favourites; built test/golden/goldens/server_favourites_list_mobile_dark.png
 - **SM15** `design/cross-platform/screens/S-phone-servers.jsx:81` — S Server selection · Mobile · Server options; unmarked
 - **SM16** `design/cross-platform/screens/S-phone-servers.jsx:82` — S Server selection · Mobile · Ping of one server; unmarked
@@ -301,8 +301,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SM52** `design/cross-platform/screens/S-phone-edit-config.jsx:41` — S Server selection · Mobile · Edit config saved on the connected server: the sheet closed, toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
 - **SM53** `design/cross-platform/screens/S-phone-edit-config.jsx:42` — S Server selection · Mobile · Edit config closed with a change not saved: F13 «Discard changes?»; approved 2026-12-09 B-0691
 - **SM54** `design/cross-platform/screens/S-phone-servers.jsx:67` — S Server selection · Mobile · Home, not connected after a session that saw Android’s lockdown: the line in the empty name line; approved 2026-12-09 B-0186
-- **SM55** `design/cross-platform/screens/S-proxy.jsx:18` — S Server selection · Mobile · Home, Proxy mode, not connected: «Proxy not running»; approved 2026-12-17 #34
-- **SM56** `design/cross-platform/screens/S-proxy.jsx:26` — S Server selection · Mobile · Home, Proxy mode, Connect refused: the port in use — the error and its toast; approved 2026-12-17 #34
+- **SM55** `design/cross-platform/screens/S-proxy.jsx:18` — S Server selection · Mobile · Home, Proxy mode, not connected: «Proxy not running»; built test/golden/goldens/proxy_session_sm55_dark.png
+- **SM56** `design/cross-platform/screens/S-proxy.jsx:26` — S Server selection · Mobile · Home, Proxy mode, Connect refused: the port in use — the error and its toast; built test/golden/goldens/proxy_session_sm56_dark.png
 - **SM57** `design/cross-platform/screens/S-switch.jsx:25` — S Server selection · Mobile · Another server asked under a connection that stays up: «Switching», the green dog with the loader, the time and the traffic going on; a tap cancels; approved 2026-12-17 #840
 - **SM59** `design/cross-platform/screens/S-switch.jsx:26` — S Server selection · Mobile · The same with Reduce motion: the dog on one frame, the loader's bars at full height; approved 2026-12-17 #840
 - **SM60** `design/cross-platform/screens/S-switch.jsx:31` — S Server selection · Mobile · The engine cannot start with the new server: the old session as it was, and the error toast; proposal #840
@@ -514,7 +514,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **IP6** `design/cross-platform/screens/I-desktop-info.jsx:55` — I Connection info · Desktop · advanced · Routing Inspector, filtered by outcome; unmarked
 - **IP4** `design/cross-platform/screens/I-desktop-info.jsx:60` — I Connection info · Desktop · advanced · Share, app names visible; built test/golden/goldens/share_logs_advanced_visible_dark.png
 - **IP5** `design/cross-platform/screens/I-desktop-info.jsx:65` — I Connection info · Desktop · advanced · Share, app names hidden; built test/golden/goldens/share_inspector_advanced_hidden_dark.png
-- **IP7** `design/cross-platform/screens/I-desktop-info.jsx:40` — I Connection info · Desktop · advanced · Proxy mode, the address and the credentials; approved 2026-12-17 #34
+- **IP7** `design/cross-platform/screens/I-desktop-info.jsx:40` — I Connection info · Desktop · advanced · Proxy mode, the address and the credentials; built test/golden/goldens/proxy_session_ip7_dark.png
 - **IP8** `design/cross-platform/screens/I-desktop-inspector.jsx:10` — I Connection info · Desktop · advanced · Routing Inspector, before the first recording; built test/golden/goldens/inspector_idle_advanced_dark.png
 - **IP9** `design/cross-platform/screens/I-desktop-inspector.jsx:15` — I Connection info · Desktop · advanced · Routing Inspector, a recording going; built test/golden/goldens/inspector_recording_advanced_dark.png
 - **IP10** `design/cross-platform/screens/I-desktop-inspector.jsx:20` — I Connection info · Desktop · advanced · Routing Inspector, the recording stopped; built test/golden/goldens/inspector_stopped_advanced_dark.png
@@ -524,7 +524,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **IS1** `design/cross-platform/screens/I-desktop-info.jsx:72` — I Connection info · Desktop · simple · Routing Inspector; built test/golden/goldens/info_inspector_simple_dark.png
 - **IS2** `design/cross-platform/screens/I-desktop-info.jsx:77` — I Connection info · Desktop · simple · Routing Inspector, a Route open; built test/golden/goldens/info_inspector_open_simple_dark.png
 - **IM1** `design/cross-platform/screens/I-phone-info.jsx:75` — I Connection info · Mobile · Connection info; built test/golden/goldens/info_mobile_dark.png
-- **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Connection info · Mobile · Proxy mode, the address and the credentials; approved 2026-12-17 #34
+- **IM9** `design/cross-platform/screens/I-phone-info.jsx:76` — I Connection info · Mobile · Proxy mode, the address and the credentials; built test/golden/goldens/proxy_session_im9_dark.png
 - **IM2** `design/cross-platform/screens/I-phone-info.jsx:77` — I Connection info · Mobile · Logs; built test/golden/goldens/logs_info_mobile_dark.png
 - **IM3** `design/cross-platform/screens/I-phone-info.jsx:78` — I Connection info · Mobile · Logs, a record open; unmarked
 - **IM4** `design/cross-platform/screens/I-phone-info.jsx:79` — I Connection info · Mobile · Routing Inspector; unmarked
@@ -739,8 +739,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **LM10** `design/cross-platform/screens/L-play-home.jsx:17` — L Home with Play · Home with Play · phone · Settings › Interface — the row «Server list on Home» is on (the words are placeholders); on the Settings tab, Play stands in the bar the same way; approved 2026-12-01 B-0605
 - **LM11** `design/cross-platform/screens/L-play-home.jsx:21` — L Home with Play · Home with Play · phone · Reduce motion, connecting — the logo in the header stands still; Play is the same as without the mode, because nothing in it moves; built test/golden/goldens/play_home_lm11_dark.png
 - **LM26** `design/cross-platform/screens/L-play-home.jsx:66` — L Home with Play · Home with Play · phone · Connecting — a finger on Play: the contour is 2 wider, a divider ring of 3; let go, and the attempt has stopped, the sign morphing into play (B-0610, B-0619); approved 2026-12-03 B-0610
-- **LM27** `design/cross-platform/screens/L-play-home.jsx:69` — L Home with Play · Home with Play · phone · Proxy mode, not connected — «Proxy not running» at the top; approved 2026-12-17 #34
-- **LM28** `design/cross-platform/screens/L-play-home.jsx:70` — L Home with Play · Home with Play · phone · Proxy mode, connected — the mode, the address for apps as a link and the time; the traffic is in Info; approved 2026-12-17 #34
+- **LM27** `design/cross-platform/screens/L-play-home.jsx:69` — L Home with Play · Home with Play · phone · Proxy mode, not connected — «Proxy not running» at the top; built test/golden/goldens/proxy_session_lm27_dark.png
+- **LM28** `design/cross-platform/screens/L-play-home.jsx:70` — L Home with Play · Home with Play · phone · Proxy mode, connected — the mode, the address for apps as a link and the time; the traffic is in Info; built test/golden/goldens/proxy_session_lm28_dark.png
 - **LM29** `design/cross-platform/screens/L-play-home.jsx:76` — L Home with Play · Home with Play · phone · Another server tapped under a connection that stays up — the head «Switching» with the new name, the time and the traffic going on; Amsterdam 1 keeps Connected, Amsterdam 3 has the hollow dot; × on Play cancels; approved 2026-12-17 #840
 - **LM14** `design/cross-platform/screens/L-play-home.jsx:28` — L Home with Play · Home with Play · phone 360 — provider and search · 360 — the provider's name in the head, with an arrow, opens the sheet; under the head, search inside this provider; built test/golden/goldens/play_home_lm14_dark.png
 - **LM15** `design/cross-platform/screens/L-play-home.jsx:29` — L Home with Play · Home with Play · phone 360 — provider and search · 360 — the sheet «Choose a provider»: the K10 search over all servers at the top, and under it K10's choice rows with a radio and the meta under the name; a tap shows the provider and closes the sheet; built test/golden/goldens/play_home_lm15_dark.png

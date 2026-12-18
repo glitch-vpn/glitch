@@ -340,6 +340,7 @@ void WindowsTray::HandleCall(
     tooltip_ = WideText(*args, "tooltip");
     status_ = MenuLabel(WideText(*args, "status"));
     kill_switch_holds_ = MenuLabel(WideText(*args, "killSwitchHolds"));
+    proxy_line_ = MenuLabel(WideText(*args, "proxyLine"));
     action_label_ = MenuLabel(WideText(*args, "action"));
     show_label_ = MenuLabel(WideText(*args, "showWindow"));
     quit_label_ = MenuLabel(WideText(*args, "quit"));
@@ -454,6 +455,9 @@ void WindowsTray::OpenMenu(POINT position) {
   if (!menu) return;
   const bool disconnects = action_disconnects_;
   AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status_.c_str());
+  if (!proxy_line_.empty()) {
+    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, proxy_line_.c_str());
+  }
   if (!kill_switch_holds_.empty()) {
     AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, kill_switch_holds_.c_str());
   }

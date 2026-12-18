@@ -11,11 +11,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/country_names.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/l10n/proxy_session.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
+import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/proxy_access_panel.dart';
 import '../../../core/ui/text_row_extent.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart';
+import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/connection_info.dart';
 import 'connection_values.dart';
@@ -54,7 +60,26 @@ class ConnectionSummaryCard extends ConsumerWidget {
         text == null ? const NoValue() : SessionFigure(text);
 
     final labels = translations.connectionInfo;
+    final running = ref.watch(runningProxyProvider);
+    final proxyAddress = proxyListenAddress(running?.port);
+    final chosen =
+        ref.watch(preferencesProvider).value?.connectionMode ??
+        ConnectionMode.vpn;
+    final ConnectionMode? proxyMode =
+        info.live
+            ? running?.mode
+            : (chosen == ConnectionMode.vpn ? null : chosen);
     final rows = <(String, Widget)>[
+      if (node != null && proxyMode != null)
+        (
+          proxyModeWord(translations, proxyMode),
+          info.live && proxyAddress != null
+              ? ProxyAddressLink(
+                address: proxyAddress,
+                onPressed: () => showProxyAccess(context),
+              )
+              : const NoValue(),
+        ),
       if (node != null) ...[
         (
           labels.provider,

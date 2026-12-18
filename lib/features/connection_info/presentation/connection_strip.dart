@@ -9,7 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
 import '../../../core/l10n/country_names.dart';
+import '../../../core/l10n/proxy_session.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/connection_status.dart';
+import '../../../core/ui/proxy_access_panel.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -112,13 +115,37 @@ class ConnectionStrip extends ConsumerWidget {
       tokens.icons.upload,
       stats == null ? null : formatBytes(stats.uploadBytes, units),
     );
-    final status = Text(
-      phaseWord(translations, info.phase),
-      maxLines: 1,
-      style: tokens.typography.labelS.copyWith(
-        color: phaseColor(colors, info.phase),
-      ),
-    );
+    final running = ref.watch(runningProxyProvider);
+    final proxyAddress = proxyListenAddress(running?.port);
+    final status =
+        info.live && running != null
+            ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: metrics.spacingXs,
+              children: [
+                Text(
+                  proxyModeWord(translations, running.mode),
+                  maxLines: 1,
+                  style: tokens.typography.labelS.copyWith(
+                    color: colors.mutedFg,
+                  ),
+                ),
+                if (proxyAddress != null)
+                  ProxyAddressLink(
+                    address: proxyAddress,
+                    onPressed: () => showProxyAccess(context),
+                  )
+                else
+                  const NoValue(),
+              ],
+            )
+            : Text(
+              phaseWord(translations, info.phase),
+              maxLines: 1,
+              style: tokens.typography.labelS.copyWith(
+                color: phaseColor(colors, info.phase),
+              ),
+            );
 
     return Material(
       type: MaterialType.transparency,

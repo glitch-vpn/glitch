@@ -145,11 +145,19 @@ void main() {
       );
     });
 
-    test('holds no login or address', () {
+    test('stores only mode and port even when the plugin reported a login', () {
       final stored =
-          const SessionProxy(mode: ConnectionMode.proxy, port: 10808).encode();
+          const SessionProxy.withReportedLogin(
+            mode: ConnectionMode.proxy,
+            port: 10808,
+            credentials: ProxyCredentials(
+              login: 'reader12',
+              password: 'sample',
+            ),
+          ).encode();
 
-      expect(jsonDecode(stored), {'mode': 'proxy', 'port': 10808});
+      expect(jsonDecode(stored!), {'mode': 'proxy', 'port': 10808});
+      expect(SessionProxy.decode(stored)?.canCopyUrl, isFalse);
     });
 
     test('reads as no session when what is stored is not one', () {

@@ -5,10 +5,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../i18n/translations.g.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_button.dart';
 import 'glyph_slot.dart';
 import 'text_row_extent.dart';
 
@@ -46,6 +48,9 @@ class ConnectionStatus extends StatelessWidget {
     this.location,
     this.session,
     this.killSwitchHolds = false,
+    this.modeWord,
+    this.address,
+    this.onAddress,
     super.key,
   });
 
@@ -87,6 +92,16 @@ class ConnectionStatus extends StatelessWidget {
   /// Drawn on the phone only; null while there is no session.
   final SessionFigures? session;
 
+  /// The proxy mode's word, beside [status] while that mode is not the
+  /// connected address. Null for a tunnel and for the not-running phrase.
+  final String? modeWord;
+
+  /// The listening address, drawn as a link in place of [status].
+  final String? address;
+
+  /// Opens the address and credentials. Used with [address].
+  final VoidCallback? onAddress;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -118,12 +133,15 @@ class ConnectionStatus extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Flexible(
-                        child: Text(
-                          status,
+                        child: ProxyStatusWords(
+                          status: status,
+                          statusColor:
+                              isError ? colors.dangerFg : colors.mutedFg,
+                          modeWord: modeWord,
+                          address: address,
+                          onAddress: onAddress,
                           maxLines: session == null ? null : 1,
-                          style: tokens.typography.bodyS.copyWith(
-                            color: isError ? colors.dangerFg : colors.mutedFg,
-                          ),
+                          compactLink: true,
                         ),
                       ),
                       if (collecting) CollectingDots(still: still),
@@ -340,6 +358,124 @@ class TrafficFigure extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The status words under the mascot and on Play. A listening proxy replaces
+/// the status word with its mode and its address; any other proxy phase keeps
+/// the status word and puts the mode in front of it.
+class ProxyStatusWords extends StatelessWidget {
+  const ProxyStatusWords({
+    required this.status,
+    required this.statusColor,
+    this.modeWord,
+    this.address,
+    this.onAddress,
+    this.maxLines,
+    this.compactLink = false,
+    super.key,
+  });
+
+  final String status;
+  final Color statusColor;
+  final String? modeWord;
+  final String? address;
+  final VoidCallback? onAddress;
+  final int? maxLines;
+
+  /// The address link is 24 on a 16 line, so the line under the mascot does
+  /// not grow.
+  final bool compactLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final address = this.address;
+    final modeWord = this.modeWord;
+    if (address != null) {
+      return _pair(
+        context,
+        modeWord ?? '',
+        ProxyAddressLink(
+          address: address,
+          onPressed: onAddress,
+          compact: compactLink,
+        ),
+      );
+    }
+    if (modeWord != null) {
+      return _pair(
+        context,
+        modeWord,
+        Text(
+          status,
+          maxLines: maxLines,
+          style: context.tokens.typography.bodyS.copyWith(color: statusColor),
+        ),
+      );
+    }
+    return Text(
+      status,
+      maxLines: maxLines,
+      style: context.tokens.typography.bodyS.copyWith(color: statusColor),
+    );
+  }
+
+  Widget _pair(BuildContext context, String mode, Widget rest) {
+    final tokens = context.tokens;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      spacing: tokens.metrics.spacingXs,
+      children: [
+        Text(
+          mode,
+          maxLines: 1,
+          style: tokens.typography.bodyS.copyWith(
+            color: tokens.colors.strongMuted,
+          ),
+        ),
+        rest,
+      ],
+    );
+  }
+}
+
+/// F1 link · code for the address a proxy listens on.
+class ProxyAddressLink extends StatelessWidget {
+  const ProxyAddressLink({
+    required this.address,
+    required this.onPressed,
+    this.compact = false,
+    super.key,
+  });
+
+  final String address;
+  final VoidCallback? onPressed;
+
+  /// Centres the 24 link on a 16 status line.
+  final bool compact;
+
+  static const linkHeight = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = GlitchButton.link(
+      label: address,
+      code: true,
+      shrinkWrap: true,
+      onPressed: onPressed,
+    );
+    if (!compact) return link;
+    final scale = context.tokens.metrics.scale;
+    return SizedBox(
+      height: ConnectionStatus.statusHeight * scale,
+      child: OverflowBox(
+        alignment: Alignment.center,
+        fit: OverflowBoxFit.deferToChild,
+        maxHeight: linkHeight * scale,
+        child: link,
+      ),
     );
   }
 }

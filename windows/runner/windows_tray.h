@@ -35,6 +35,7 @@ class WindowsTray {
   int icon_state_ = 0;
   std::wstring tooltip_;
   std::wstring kill_switch_holds_;
+  std::wstring proxy_line_;
   std::wstring status_;
   std::wstring action_label_;
   std::wstring show_label_;
