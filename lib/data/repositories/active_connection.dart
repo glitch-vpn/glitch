@@ -773,14 +773,26 @@ class ActiveConnection implements CarriedServers {
   /// An `error` or `disconnected` status means that nothing runs: the tunnel did
   /// not stay up, or a disconnect ended the start. The delete guard goes.
   void settled() {
+    final starting = _starting;
     _preparing = null;
     _starting = false;
     switch (_service.status.status) {
       case VpnStatus.error || VpnStatus.disconnected:
         ended();
-      case VpnStatus.connecting ||
-          VpnStatus.connected ||
-          VpnStatus.disconnecting:
+      case VpnStatus.connecting || VpnStatus.connected:
+        if (_proxy case final proxy? when starting) {
+          final credentials = _service.proxyCredentials;
+          _service.rememberProxyCredentials(credentials);
+          _record(
+            _handedOver,
+            proxy: SessionProxy.withReportedLogin(
+              mode: proxy.mode,
+              port: proxy.port,
+              credentials: credentials,
+            ),
+          );
+        }
+      case VpnStatus.disconnecting:
         break;
     }
   }

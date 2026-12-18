@@ -41,6 +41,10 @@ class ConnectionModeLine extends ConsumerWidget {
     final chosen =
         ref.watch(preferencesProvider).value?.connectionMode ??
         ConnectionMode.vpn;
+    final displayedMode =
+        phase == ConnectionPhase.connected
+            ? ref.watch(runningSessionModeProvider) ?? chosen
+            : chosen;
     final line = proxyStatusLine(
       translations: translations,
       phase: phase,
@@ -70,7 +74,7 @@ class ConnectionModeLine extends ConsumerWidget {
             spacing: metrics.spacingXs,
             children: [
               _ModeChip(
-                label: proxyModeWord(translations, chosen),
+                label: proxyModeWord(translations, displayedMode),
                 modes: [
                   for (final mode in modes)
                     (mode, proxyModeWord(translations, mode)),

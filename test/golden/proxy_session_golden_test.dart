@@ -110,7 +110,13 @@ void main() {
         ),
         if (live != null) liveConnectionProvider.overrideWithValue(live),
         runningProxyProvider.overrideWithValue(
-          connected ? SessionProxy(mode: connectionMode, port: 10808) : null,
+          connected
+              ? SessionProxy.withReportedLogin(
+                mode: connectionMode,
+                port: 10808,
+                credentials: preferences.proxy.credentials,
+              )
+              : null,
         ),
         homeCollectingProvider.overrideWithValue(false),
         if (killSwitch) windowsKillSwitchHoldsProvider.overrideWithValue(true),
@@ -175,9 +181,14 @@ void main() {
         connectionInfoProvider(
           ConnectionSelection.none,
         ).overrideWithValue(connectedInfo()),
+        connectionPhaseProvider.overrideWithValue(ConnectionPhase.connected),
         preferencesProvider.overrideWith((ref) => Stream.value(preferences)),
         runningProxyProvider.overrideWithValue(
-          SessionProxy(mode: connectionMode, port: 10808),
+          SessionProxy.withReportedLogin(
+            mode: connectionMode,
+            port: 10808,
+            credentials: preferences.proxy.credentials,
+          ),
         ),
       ],
     );
