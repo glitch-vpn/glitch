@@ -323,6 +323,19 @@ void main() {
     );
   });
 
+  testWidgets('a screen reader closes the menu by its scrim', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpScreen(tester, at(Alignment.topLeft), tickersEnabled: true);
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await tester.pumpAndSettle();
+
+    tester.semantics.tap(find.semantics.byLabel(_labels.accessibility.close));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GlitchMenuPanel), findsNothing);
+    handle.dispose();
+  });
+
   testWidgets('arrows walk down and up across the items and Enter chooses', (
     tester,
   ) async {

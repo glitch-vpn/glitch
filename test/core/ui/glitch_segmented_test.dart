@@ -5,6 +5,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -67,6 +68,9 @@ void main() {
 
       expect(isSelected('AUTO'), isTrue);
       expect(isSelected('XRAY-CORE'), isFalse);
+      final segment = tester.getSemantics(find.bySemanticsLabel('XRAY-CORE'));
+      expect(segment.flagsCollection.isButton, isTrue);
+      expect(segment.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       semantics.dispose();
     });
 

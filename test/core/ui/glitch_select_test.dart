@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui' show CheckedState, Tristate;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -27,6 +30,7 @@ void main() {
     WidgetTester tester, {
     ValueChanged<int>? onChanged,
     bool compact = false,
+    String? semanticLabel,
   }) => pumpScreen(
     tester,
     Align(
@@ -36,6 +40,7 @@ void main() {
         child: GlitchSelect<int>(
           value: 1,
           options: _options,
+          semanticLabel: semanticLabel,
           onChanged: onChanged,
           compact: compact,
         ),
@@ -111,6 +116,39 @@ void main() {
 
     expect(chosen, 3);
     expect(find.byType(GlitchMenuPanel), findsNothing);
+  });
+
+  testWidgets('a named select exposes its value and checked choices', (
+    tester,
+  ) async {
+    const name = 'DNS strategy';
+    await pump(tester, semanticLabel: name, onChanged: (_) {});
+
+    final trigger = tester.getSemantics(find.bySemanticsLabel(name));
+    expect(trigger.value, 'AsIs');
+    expect(trigger.flagsCollection.isExpanded, Tristate.isFalse);
+    expect(trigger.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    expect(find.bySemanticsLabel('AsIs'), findsNothing);
+
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      trigger.id,
+      SemanticsAction.tap,
+    );
+    await tester.pumpAndSettle();
+
+    expect(trigger.flagsCollection.isExpanded, Tristate.isTrue);
+    for (final (index, option) in _options.indexed) {
+      final data =
+          tester
+              .getSemantics(find.bySemanticsLabel(option.label))
+              .getSemanticsData();
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(
+        data.flagsCollection.isChecked,
+        index == 0 ? CheckedState.isTrue : CheckedState.isFalse,
+      );
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+    }
   });
 
   testWidgets('a value the user cannot change is dimmed and does not open', (

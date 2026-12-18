@@ -232,8 +232,10 @@ class TlsFingerprintRow extends StatelessWidget {
     return GlitchSettingsValueRow(
       label: translations.row.tlsFingerprint,
       control: true,
+      excludeLabelSemantics: true,
       child: GlitchSelect<String?>(
         compact: true,
+        semanticLabel: translations.row.tlsFingerprint,
         value: value,
         options: [
           (value: null, label: translations.fromSettings),

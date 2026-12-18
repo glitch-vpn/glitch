@@ -11,9 +11,10 @@ import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'app_icons.dart';
 import 'glitch_interaction.dart';
-import 'glitch_surface.dart';
-import 'glyph_slot.dart';
 import 'glitch_focus_group.dart';
+import 'glitch_surface.dart';
+import 'glitch_toggle.dart';
+import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
 import 'measure_line_width.dart';
 
@@ -263,6 +264,7 @@ class GlitchSettingsRow extends StatelessWidget {
     this.detail,
     this.address = false,
     this.control,
+    this.excludeLabelSemantics = false,
     this.trail,
     this.onTap,
     this.focusNode,
@@ -301,6 +303,9 @@ class GlitchSettingsRow extends StatelessWidget {
   /// never cut.
   final bool address;
   final Widget? control;
+
+  /// The control already exposes the row's title as its name.
+  final bool excludeLabelSemantics;
   final GlitchRowTrail? trail;
   final VoidCallback? onTap;
 
@@ -353,7 +358,10 @@ class GlitchSettingsRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: titleStyle),
+        ExcludeSemantics(
+          excluding: excludeLabelSemantics,
+          child: Text(label, style: titleStyle),
+        ),
         if (value case final text?) ...[
           SizedBox(height: tokens.metrics.spacing2xs),
           Text(
@@ -461,7 +469,12 @@ class GlitchSettingsRow extends StatelessWidget {
             );
 
     final spotlight = this.spotlight;
-    return Opacity(
+    final switched = switch (this.control) {
+      GlitchRowToggle(:final value) => value,
+      GlitchToggle(:final value) => value,
+      _ => null,
+    };
+    final row = Opacity(
       opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
       child: GlitchSurface(
         calm: fill ?? colors.surface,
@@ -491,6 +504,16 @@ class GlitchSettingsRow extends StatelessWidget {
                   },
                 ),
       ),
+    );
+    if (switched == null) return row;
+    return Semantics(
+      toggled: switched,
+      enabled: enabled && onTap != null,
+      label: label,
+      hint: description,
+      onTap: enabled ? onTap : null,
+      excludeSemantics: true,
+      child: row,
     );
   }
 }
@@ -678,6 +701,7 @@ class GlitchSettingsValueRow extends StatelessWidget {
     required this.child,
     this.actions = const [],
     this.control = false,
+    this.excludeLabelSemantics = false,
     super.key,
   });
 
@@ -686,17 +710,23 @@ class GlitchSettingsValueRow extends StatelessWidget {
   final List<Widget> actions;
   final bool control;
 
+  /// The control already exposes the row's title as its name.
+  final bool excludeLabelSemantics;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
     final hasActions = actions.isNotEmpty;
-    final labelText = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: tokens.typography.labelS.copyWith(color: tokens.colors.mutedFg),
+    final labelText = ExcludeSemantics(
+      excluding: excludeLabelSemantics,
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: tokens.typography.labelS.copyWith(color: tokens.colors.mutedFg),
+      ),
     );
 
     return Padding(
