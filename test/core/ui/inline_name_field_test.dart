@@ -9,6 +9,7 @@ import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_hit_area.dart';
 import 'package:glitch/core/ui/inline_name_field.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -57,6 +58,18 @@ void main() {
   );
 
   group('on the phone', () {
+    testWidgets('the rename field has a name and the current value', (
+      tester,
+    ) async {
+      await pumpRename(tester, mode: ShellMode.mobile);
+
+      final field = tester.getSemantics(
+        find.bySemanticsLabel(AppLocale.en.translations.home.rename),
+      );
+      expect(field.flagsCollection.isTextField, isTrue);
+      expect(field.value, 'Own');
+    });
+
     testWidgets('draws the cross and the check as 32 outside the field, 16 '
         'apart and 16 from it', (tester) async {
       await pumpRename(tester, mode: ShellMode.mobile);

@@ -329,6 +329,7 @@ class AddConfigField extends StatelessWidget {
 
     final field = GlitchField.configEditor(
       controller: flow.input,
+      semanticLabel: context.t.serverSelection.shareRows.config,
       placeholder: translations.fieldPlaceholder,
       tone: tone,
       message: message,

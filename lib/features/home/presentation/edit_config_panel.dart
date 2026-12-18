@@ -247,6 +247,7 @@ class _EditConfigBody extends StatelessWidget {
         minimumHeight: GlitchField.minimumCodeFieldHeight * metrics.scale,
         stretching: GlitchField.configEditor(
           controller: session.input,
+          semanticLabel: context.t.serverSelection.shareRows.config,
           tone: message == null ? GlitchFieldTone.none : GlitchFieldTone.error,
           message: message,
           messageLine: message != null,
