@@ -122,6 +122,7 @@ class _Item extends StatelessWidget {
               ? '${destination.label(context.t)}, ${context.t.notificationCentre.unread}'
               : destination.label(context.t),
       selected: active,
+      onTap: onSelected,
       // The ring is part of the item, not an overlay's: the item changes its
       // width in the frame the focus moves, and a ring placed a frame later
       // stays round the old size. The gap between items is wider than the

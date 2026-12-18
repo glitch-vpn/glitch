@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/bottom_bar.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
@@ -13,6 +14,7 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch/glitch_animator.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_pushed_screen.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -91,6 +93,27 @@ void main() {
     await pumpScreen(tester, _shell());
 
     expect(tester.getRect(find.byType(GlitchTopBar)).top, phoneStatusBar.top);
+  });
+
+  testWidgets('the window close button can be activated by its name', (
+    tester,
+  ) async {
+    var closes = 0;
+    await pumpScreen(
+      tester,
+      _shell(onClose: () => closes++),
+      mode: ShellMode.desktopSimple,
+    );
+
+    final name = AppLocale.en.translations.accessibility.close;
+    final close = tester.getSemantics(find.bySemanticsLabel(name));
+    expect(close.flagsCollection.isButton, isTrue);
+    expect(close.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      close.id,
+      SemanticsAction.tap,
+    );
+    expect(closes, 1);
   });
 
   group("the phone's floating bar", () {

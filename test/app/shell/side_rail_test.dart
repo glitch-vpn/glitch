@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/side_rail.dart';
@@ -13,13 +14,17 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../../support/pump_screen.dart';
 import '../../support/semantics_expectations.dart';
 
-Widget _rail(ShellMode mode) => Row(
+Widget _rail(
+  ShellMode mode, {
+  ValueChanged<ShellDestination>? onSelected,
+  VoidCallback? onToggleTheme,
+}) => Row(
   children: [
     GlitchSideRail(
       destinations: ShellDestination.of(mode, hotspotShown: true),
       selected: ShellDestination.home,
-      onSelected: (_) {},
-      onToggleTheme: () {},
+      onSelected: onSelected ?? (_) {},
+      onToggleTheme: onToggleTheme ?? () {},
     ),
   ],
 );
@@ -54,9 +59,15 @@ void main() {
   // shows.
   testWidgets('each item is a button named by its destination', (tester) async {
     final handle = tester.ensureSemantics();
+    ShellDestination? chosen;
+    var themeChanges = 0;
     await pumpScreen(
       tester,
-      _rail(ShellMode.desktopAdvanced),
+      _rail(
+        ShellMode.desktopAdvanced,
+        onSelected: (destination) => chosen = destination,
+        onToggleTheme: () => themeChanges++,
+      ),
       mode: ShellMode.desktopAdvanced,
     );
     final labels = AppLocale.en.buildSync();
@@ -68,6 +79,22 @@ void main() {
         selected: destination == ShellDestination.home,
       );
     }
+    final owner = tester.binding.renderViews.first.owner!.semanticsOwner!;
+    final settings = tester.getSemantics(
+      find.bySemanticsLabel(ShellDestination.settings.label(labels)),
+    );
+    expect(settings.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    owner.performAction(settings.id, SemanticsAction.tap);
+    expect(chosen, ShellDestination.settings);
+
+    final theme = tester.getSemantics(
+      find.bySemanticsLabel(labels.settings.theme.title),
+    );
+    expect(theme.flagsCollection.isButton, isTrue);
+    expect(theme.getSemanticsData().tooltip, isEmpty);
+    expect(theme.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    owner.performAction(theme.id, SemanticsAction.tap);
+    expect(themeChanges, 1);
     handle.dispose();
   });
 
