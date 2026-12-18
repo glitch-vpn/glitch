@@ -24,7 +24,6 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../data/repositories/proxy_settings.dart';
-import '../../../data/repositories/repository_failure.dart';
 import '../../../data/vpn/vpn_service.dart' show ConnectFailure;
 import '../../../i18n/translations.g.dart';
 import '../application/routing_reconnect.dart';
@@ -66,7 +65,7 @@ class _PanelCommit {
 /// Fields are stored when they lose focus. A change reconnects once, when the
 /// panel closes, and only while a session is up.
 Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
-  final opened = ref.read(preferencesProvider).value?.proxy;
+  final opened = ref.read(preferencesProvider).value;
   final commit = _PanelCommit();
   final portIsTaken = ref.read(proxyPortProbeProvider);
   final holds =
@@ -83,11 +82,16 @@ Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
         if (!context.mounted) return;
         // The preferences stream can still be on its way. The row is what
         // was stored.
-        final now = (await ref.read(settingsRepositoryProvider).read()).proxy;
-        if (opened == null || now == opened) return;
+        final now = await ref.read(settingsRepositoryProvider).read();
+        if (!context.mounted || opened == null) return;
+        if (now.connectionMode != opened.connectionMode ||
+            now.proxy == opened.proxy) {
+          return;
+        }
         if (!sessionIsLive(ref)) return;
-        final Result<void, ConnectFailure> result =
-            await ref.read(routingReconnectProvider)();
+        final Result<void, ConnectFailure> result = await ref.read(
+          proxyPanelReconnectProvider,
+        )(opened.connectionMode);
         if (context.mounted) report(result);
       }());
     },
@@ -203,17 +207,23 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
   }
 
   void _loginBlurred() {
-    if (!_loginFocus.hasFocus) unawaited(_commitLogin());
+    if (!_loginFocus.hasFocus) {
+      unawaited(_commitCredentials(savePassword: false));
+    }
   }
 
   void _passwordBlurred() {
-    if (!_passwordFocus.hasFocus) unawaited(_commitPassword());
+    if (!_passwordFocus.hasFocus) {
+      unawaited(_commitCredentials(saveLogin: false));
+    }
   }
 
   Future<void> _commitAll() async {
-    await _commitPort();
-    await _commitLogin();
-    await _commitPassword();
+    // Both writes read their fields before the closing route can dispose them.
+    await Future.wait([
+      _commitPort(checkAvailability: false),
+      _commitCredentials(),
+    ]);
   }
 
   /// Leaves in the field what [keep] allows, the caret where it was among it.
@@ -230,13 +240,13 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
     );
   }
 
-  Future<void> _commitPort() async {
+  Future<void> _commitPort({bool checkAvailability = true}) async {
     final stored = _stored.port;
     final text = _port.text;
     if (text.isEmpty) {
       _port.text = '$stored';
       if (mounted) setState(() => _portOutOfRange = false);
-      await _probe(stored);
+      if (checkAvailability) await _probe(stored);
       return;
     }
     final port = int.tryParse(text);
@@ -262,7 +272,7 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
         return;
       }
     }
-    await _probe(port);
+    if (checkAvailability) await _probe(port);
   }
 
   Future<void> _probe(int port) async {
@@ -277,54 +287,43 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
     setState(() => _portTaken = taken);
   }
 
-  Future<void> _commitLogin() {
-    final password = _stored.password ?? '';
-    if (!isValidProxyCredential(password)) {
-      _login.text = _stored.login ?? '';
-      return Future<void>.value();
-    }
-    return _commitCredential(
-      controller: _login,
-      stored: _stored.login ?? '',
-      write:
-          (value) => ref
-              .read(settingsRepositoryProvider)
-              .setProxyCredentials(login: value, password: password),
-    );
-  }
-
-  Future<void> _commitPassword() {
-    final login = _stored.login ?? '';
-    if (!isValidProxyCredential(login)) {
-      _password.text = _stored.password ?? '';
-      return Future<void>.value();
-    }
-    return _commitCredential(
-      controller: _password,
-      stored: _stored.password ?? '',
-      write:
-          (value) => ref
-              .read(settingsRepositoryProvider)
-              .setProxyCredentials(login: login, password: value),
-    );
-  }
-
-  Future<void> _commitCredential({
-    required TextEditingController controller,
-    required String stored,
-    required Future<Result<void, RepositoryFailure>> Function(String value)
-    write,
+  Future<void> _commitCredentials({
+    bool saveLogin = true,
+    bool savePassword = true,
   }) async {
-    final text = controller.text;
-    if (!isValidProxyCredential(text)) {
-      controller.text = stored;
+    final stored = _stored;
+    final storedLogin = stored.login ?? '';
+    final storedPassword = stored.password ?? '';
+    final login =
+        saveLogin ? _credentialOrStored(_login, storedLogin) : storedLogin;
+    final password =
+        savePassword
+            ? _credentialOrStored(_password, storedPassword)
+            : storedPassword;
+    if (!isValidProxyCredential(login) || !isValidProxyCredential(password)) {
+      if (saveLogin) _login.text = storedLogin;
+      if (savePassword) _password.text = storedPassword;
       return;
     }
-    if (text == stored) return;
-    final result = await write(text);
+    if (login == storedLogin && password == storedPassword) return;
+    final result = await ref
+        .read(settingsRepositoryProvider)
+        .setProxyCredentials(login: login, password: password);
     if (!mounted) return;
     repositoryFailureReporter(context)(result);
-    if (result is Err) controller.text = stored;
+    if (result case Err()) {
+      if (saveLogin && _login.text == login) _login.text = storedLogin;
+      if (savePassword && _password.text == password) {
+        _password.text = storedPassword;
+      }
+    }
+  }
+
+  String _credentialOrStored(TextEditingController field, String stored) {
+    final draft = field.text;
+    if (isValidProxyCredential(draft)) return draft;
+    field.text = stored;
+    return stored;
   }
 
   Future<void> _setLogin(bool on) async {

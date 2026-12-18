@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/result.dart';
 import '../data/data_providers.dart';
+import '../data/db/tables.dart' show ConnectionMode;
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/vpn_service.dart' show ConnectFailure, StartCancelled;
 import '../features/home/application/home_notifier.dart';
@@ -26,6 +27,7 @@ Future<ProviderContainer> appContainer() async {
       appVersionProvider.overrideWithValue(info.version),
       noticePushTextsProvider.overrideWithValue(const SlangNoticePushTexts()),
       routingReconnectProvider.overrideWith(reconnectHome),
+      proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy),
       unattendedConnectProvider.overrideWith(connectHomeUnattended),
     ],
   );
@@ -38,6 +40,11 @@ Future<Result<void, ConnectFailure>> Function() reconnectHome(Ref ref) {
   final routes = ref.watch(appRouteObserverProvider);
   return () => reconnectThroughDisclosure(routes.navigator);
 }
+
+@visibleForTesting
+Future<Result<void, ConnectFailure>> Function(ConnectionMode)
+reconnectHomeProxy(Ref ref) =>
+    (mode) => ref.read(homeControllerProvider.notifier).reconnectProxy(mode);
 
 /// What the data layer calls to connect again once the service is back.
 @visibleForTesting

@@ -36,6 +36,8 @@ class ConnectionModeBlock extends ConsumerStatefulWidget {
 
 class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
   StreamSubscription<void>? _tunnels;
+  StreamSubscription<bool>? _network;
+  var _networkBlocked = false;
 
   @override
   void initState() {
@@ -44,11 +46,15 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     _tunnels = killSwitch.onTunnelChanged.listen((_) {
       unawaited(_readLockdown());
     });
+    _network = killSwitch.onNetworkBlocked.listen(
+      (blocked) => setState(() => _networkBlocked = blocked),
+    );
     unawaited(_readLockdown());
   }
 
   @override
   void dispose() {
+    _network?.cancel();
     _tunnels?.cancel();
     super.dispose();
   }
@@ -76,7 +82,11 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     final lockdown = ref.watch(systemKillSwitchProvider).sawLockdown;
     final hotspotOffered =
         ref.watch(hotspotServiceProvider).isSupportedPlatform;
-    final warning = _warning(context, shown, lockdown: lockdown);
+    final warning = _warning(
+      context,
+      shown,
+      lockdown: lockdown || _networkBlocked,
+    );
     final segments = _segments(context, shown, desktop);
 
     return GlitchSettingsGroup(

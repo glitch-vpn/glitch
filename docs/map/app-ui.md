@@ -785,10 +785,12 @@ components and the containers, and this file does not repeat them.
   the number in force, one outside 1024–65535 is not stored and the row says the range, and one another
   program holds is stored and the row says so. System proxy's panel is the port alone. Otherwise the login
   switch is on by default; turning it off asks first. Login and password are written on blur, and the
-  password is shown whole. Closing the panel reconnects once, through `routingReconnectProvider`, when the
-  stored proxy changed and a session is up, and not at all when nothing changed. Windows' kill switch on in
-  a proxy mode warns under the mode. Android warns from the last lockdown it could read
-  (`SystemKillSwitch.sawLockdown`): the system answers only while a tunnel is up.
+  password is shown whole. Closing saves any focused edit before it considers a reconnect. The port probe
+  provides feedback while the panel is open. Closing reconnects once through `proxyPanelReconnectProvider`
+  when the stored proxy changed, its mode is still selected and a session is up. The mode change owns the VPN
+  disclosure and its own reconnect. Windows' kill switch on in
+  a proxy mode warns under the mode. Android warns when its default network is blocked or the last
+  tunnel lockdown answer was on (`SystemKillSwitch`).
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).

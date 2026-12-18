@@ -25,6 +25,9 @@ abstract interface class SystemKillSwitch {
   /// appears or goes.
   Stream<void> get onTunnelChanged;
 
+  /// Whether the system currently blocks the app's default network.
+  Stream<bool> get onNetworkBlocked;
+
   /// Opens the system's VPN settings.
   Future<void> openSettings();
 }
@@ -40,8 +43,15 @@ class PlatformSystemKillSwitch implements SystemKillSwitch {
     bool? isAndroid,
     Future<VpnAlwaysOn?> Function()? readAlwaysOn,
     this.onTunnelChanged = const Stream.empty(),
+    Stream<bool>? networkBlocked,
   }) : _isAndroid = isAndroid ?? Platform.isAndroid,
-       _readAlwaysOn = readAlwaysOn ?? GlitchVpnCore.alwaysOn;
+       _readAlwaysOn = readAlwaysOn ?? GlitchVpnCore.alwaysOn,
+       onNetworkBlocked =
+           networkBlocked ??
+           GlitchVpnCore.onNetworkBlocked.handleError(
+             (Object _) {},
+             test: (error) => error is PlatformException,
+           );
 
   final bool _isAndroid;
   final Future<VpnAlwaysOn?> Function() _readAlwaysOn;
@@ -49,6 +59,9 @@ class PlatformSystemKillSwitch implements SystemKillSwitch {
 
   @override
   final Stream<void> onTunnelChanged;
+
+  @override
+  final Stream<bool> onNetworkBlocked;
 
   @override
   bool get sawLockdown => _sawLockdown;
