@@ -123,7 +123,7 @@ class ConnectionStrip extends ConsumerWidget {
               spacing: metrics.spacingXs,
               children: [
                 Text(
-                  translations.proxy.mode.proxy,
+                  proxyModeWord(translations, running.mode),
                   maxLines: 1,
                   style: tokens.typography.labelS.copyWith(
                     color: colors.mutedFg,
