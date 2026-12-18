@@ -782,6 +782,32 @@ void main() {
     expect((await settings.readConnectedProxy())?.mode, ConnectionMode.proxy);
   });
 
+  testMode('closing a proxy panel keeps the mode checked by the start itself', (
+    tester,
+  ) async {
+    final closeRead = Completer<void>();
+    final startRead = Completer<void>();
+    final settings = _SettingsWithHeldRead(db);
+    await storeProxy();
+    final vpn = await openRunningProxyPanel(tester, settings: settings);
+    await tester.enterText(find.byKey(_portKey), '10810');
+    settings.nextRead = closeRead;
+    await closePanel(tester);
+    expect(settings.nextRead, isNull);
+
+    settings.nextRead = startRead;
+    closeRead.complete();
+    await pumpFrames(tester);
+    expect(settings.nextRead, isNull);
+
+    await settings.setConnectionMode(ConnectionMode.vpn);
+    expect((await stored()).connectionMode, ConnectionMode.vpn);
+    startRead.complete();
+    await pumpFrames(tester);
+    expect(vpn.replacements, isEmpty);
+    expect((await settings.readConnectedProxy())?.mode, ConnectionMode.proxy);
+  });
+
   for (final (field, name) in [
     (_loginKey, 'login'),
     (_passwordKey, 'password'),
