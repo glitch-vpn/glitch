@@ -12,6 +12,7 @@ import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -641,6 +642,8 @@ class VpnService {
 
   Stream<VpnServerSelection> get onServerSelectionChanged =>
       _core.onServerSelectionChanged;
+
+  Stream<VpnSessionChange> get onSessionChange => _core.onSessionChange;
 
   /// Null until the first in-tunnel fetch of a session completes. The channel
   /// is silent when a session ends, so a reader has to follow the status too.

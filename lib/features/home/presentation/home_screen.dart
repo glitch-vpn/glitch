@@ -158,7 +158,6 @@ class _ConnectSection extends ConsumerWidget {
     );
     final home = HomeState(selection: selection);
     final translations = context.t;
-    final live = ref.watch(liveConnectionProvider);
     final metrics = context.tokens.metrics;
 
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
@@ -171,7 +170,7 @@ class _ConnectSection extends ConsumerWidget {
       home,
     );
     final node = liveNode(
-      live: phase == ConnectionPhase.switching ? null : live,
+      live: ref.watch(displayedLiveConnectionProvider),
       selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,
@@ -291,7 +290,7 @@ class _SelectionColumn extends ConsumerWidget {
     return _SelectServer(
       now: ref.watch(statusBarMomentProvider),
       mode: context.shellMode,
-      live: ref.watch(liveConnectionProvider),
+      live: ref.watch(displayedLiveConnectionProvider),
       provider: selectedProvider,
       balancerGroup: balancerGroup,
       server: selected,

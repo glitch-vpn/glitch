@@ -578,8 +578,13 @@ class ActiveConnection implements CarriedServers {
   List<int>? _preparing;
 
   /// The record [started] took over from.
-  List<int>? _replaced;
-  bool _starting = false;
+  ({
+    List<int>? servers,
+    ServerSelection? selection,
+    VpnServerSelection? report,
+  })?
+  _replaced;
+  ServerSelection? _selection;
   bool _recordedThisProcess = false;
   Future<void> _pending = Future.value();
 
@@ -599,6 +604,23 @@ class ActiveConnection implements CarriedServers {
   /// The running session's servers. While another session is prepared or
   /// waits to take its place these stay the running one's.
   List<int>? get handedOver => _handedOver;
+
+  /// The core can report the incoming pool before it confirms the handover.
+  ({List<int>? servers, VpnServerSelection? report}) carriedBeforeStart(
+    VpnServerSelection? report,
+  ) {
+    final replaced = _replaced;
+    return replaced == null
+        ? (servers: _handedOver, report: report)
+        : (servers: replaced.servers, report: replaced.report);
+  }
+
+  /// The choice recorded with [handedOver].
+  ServerSelection? get selection => _selection;
+
+  /// A tunnel that outlived the app still has its saved choice.
+  void rememberSelection(ServerSelection? selection) =>
+      _selection ??= selection;
 
   /// The user disconnected in this process. A new process starts clear.
   bool get disconnectedByHand => _hand.value;
@@ -671,12 +693,20 @@ class ActiveConnection implements CarriedServers {
   /// process. A start also ends an earlier disconnect by hand: a drop after
   /// it is not the user's choice. A takeover noted before this start is
   /// dropped: the next open is a connection this app holds.
-  Future<void> started(List<int> serverIds, {SessionProxy? proxy}) async {
+  Future<void> started(
+    List<int> serverIds, {
+    SessionProxy? proxy,
+    ServerSelection? selection,
+  }) async {
     _recordedThisProcess = true;
     _preparing = null;
-    _replaced = _handedOver;
+    _replaced = (
+      servers: _handedOver,
+      selection: _selection,
+      report: _service.serverSelection,
+    );
+    _selection = selection;
     _record(serverIds);
-    _starting = true;
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
     unawaited(_hand.write(false));
@@ -690,7 +720,7 @@ class ActiveConnection implements CarriedServers {
   /// not stay up, or a disconnect ended the start. The delete guard goes.
   void settled() {
     _preparing = null;
-    _starting = false;
+    _replaced = null;
     switch (_service.status.status) {
       case VpnStatus.error || VpnStatus.disconnected:
         ended();
@@ -704,9 +734,12 @@ class ActiveConnection implements CarriedServers {
   /// The core refused to begin the replace [started] recorded, and the session
   /// before it runs on. A later start may be [preparing] already.
   void replaceRefused() {
-    _starting = false;
-    _record(_replaced);
-    unawaited(_remember(serverIds: _replaced));
+    final replaced = _replaced;
+    if (replaced == null) return;
+    _selection = replaced.selection;
+    _replaced = null;
+    _record(replaced.servers);
+    unawaited(_remember(serverIds: replaced.servers));
   }
 
   /// The user asked to disconnect. A later start in this process does not
@@ -726,14 +759,15 @@ class ActiveConnection implements CarriedServers {
 
   /// The running session ended on its own. A start being prepared goes on.
   void dropped() {
-    if (_starting) return;
+    if (_replaced != null) return;
     _finish();
   }
 
   void _finish({bool? disconnectedByHand}) {
     _recordedThisProcess = true;
+    _selection = null;
+    _replaced = null;
     _record(null);
-    _starting = false;
     unawaited(
       _remember(serverIds: null, disconnectedByHand: disconnectedByHand),
     );
@@ -759,6 +793,7 @@ class ActiveConnection implements CarriedServers {
   @override
   bool carries(SavedServer server) =>
       (_handedOver?.contains(server.id) ?? false) ||
+      (_replaced?.servers?.contains(server.id) ?? false) ||
       (_preparing?.contains(server.id) ?? false) ||
       _reported(server);
 

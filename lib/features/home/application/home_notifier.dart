@@ -393,11 +393,6 @@ class HomeController extends _$HomeController {
     final moved = await _replaceSession(
       before: () async => stored = await _storeChoice(selection),
     );
-    if (moved case Err(failure: SwitchFailed())) {
-      final name = await _nameOf(current);
-      await _select(current);
-      return Err(SwitchFailed(name));
-    }
     return switch (moved) {
       Err() => moved,
       Ok() => stored,
@@ -448,16 +443,44 @@ class HomeController extends _$HomeController {
   /// session carries.
   Future<Result<void, ConnectFailure>> _replaceSession({
     Future<void> Function()? before,
-  }) =>
-      _startUnderway = _asOneStart(replaces: true, (cancelsAtStart) async {
-        await before?.call();
-        if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
-        return _startTunnel(
-          state.selection,
-          cancelsAtStart: cancelsAtStart,
-          replaces: true,
-        );
-      });
+  }) {
+    final active = ref.read(activeConnectionProvider);
+    final starts = _starts;
+    // A reconnect during service recovery has no standing tunnel to switch.
+    final replacing =
+        ref.read(vpnServiceProvider).status.status == VpnStatus.connected ||
+        ref.read(sessionStartProvider) == PendingStart.replacing;
+    if (_sessionIsUp) active.rememberSelection(state.selection);
+    return _startUnderway = _asOneStart(replaces: replacing, (
+      cancelsAtStart,
+    ) async {
+      bool wasInterrupted() =>
+          !ref.mounted || starts.cancelledSince(cancelsAtStart);
+
+      await before?.call();
+      if (wasInterrupted()) return const Ok(null);
+      final result = await _startTunnel(
+        state.selection,
+        cancelsAtStart: cancelsAtStart,
+        replaces: true,
+      );
+      if (result case Err(failure: SwitchFailed() || ReplaceRefused())) {
+        if (wasInterrupted()) return const Ok(null);
+        final running = active.selection;
+        final restore = running != state.selection ? _select(running) : null;
+        ref.read(switchChromeProvider.notifier).dismiss();
+        starts.end(cancelsAtStart);
+        await restore;
+        if (wasInterrupted()) return const Ok(null);
+        if (result case Err(failure: SwitchFailed())) {
+          final name = await _nameOf(running);
+          if (wasInterrupted()) return const Ok(null);
+          return Err(SwitchFailed(name));
+        }
+      }
+      return result;
+    });
+  }
 
   /// Puts the running session on the current selection again, for a change that
   /// only a new session picks up.
@@ -1112,7 +1135,15 @@ class HomeController extends _$HomeController {
     final starts = _starts;
     final cancelsAtStart = starts.begin(replaces: replaces);
     try {
-      return await start(cancelsAtStart);
+      final result = await start(cancelsAtStart);
+      if (replaces &&
+          result is Err &&
+          ref.mounted &&
+          starts.pending &&
+          !starts.cancelledSince(cancelsAtStart)) {
+        ref.read(switchChromeProvider.notifier).dismiss();
+      }
+      return result;
     } finally {
       if (ref.mounted && !starts.cancelledSince(cancelsAtStart)) {
         starts.end(cancelsAtStart);
@@ -1294,7 +1325,7 @@ class HomeController extends _$HomeController {
               await _startInCore;
               if (_starts.cancelledSince(cancelsAtStart)) return false;
               _startInCore = inCore.future;
-              await active.started(pool.serverIds);
+              await active.started(pool.serverIds, selection: selection);
               return !_starts.cancelledSince(cancelsAtStart);
             },
           );

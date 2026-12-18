@@ -141,10 +141,7 @@ class _Status extends ConsumerWidget {
       home,
     );
     final node = liveNode(
-      live:
-          phase == ConnectionPhase.switching
-              ? null
-              : ref.watch(liveConnectionProvider),
+      live: ref.watch(displayedLiveConnectionProvider),
       selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,

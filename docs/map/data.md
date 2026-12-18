@@ -710,10 +710,10 @@ no tunnel and drop the live row. The id list is that delete guard: a launch with
 `disconnectedByHand` is the process's memory (`packages/hand_disconnect`), set only by
 `stoppedByUser`; a new process starts clear, and a new activity in the same process reads it because
 `main` runs again on the new engine. The delete guard
-carries a row if its id is in the record or the core's reported pool names its host (without regard
-to case), port and protocol, folding `wireguard` into `awg`: the core names the protocol it carries a
-link as, not the scheme it was written with. The record names the rows handed over only, so a row a
-refresh added afterwards is not in the tunnel.
+carries a row if its id is in the record, the session being prepared or the session a start is replacing.
+It also carries a row when the core's reported pool names its host (without regard to case), port and
+protocol, folding `wireguard` into `awg`: the core names the protocol it carries a link as, not the
+scheme it was written with. A row a refresh added afterwards is outside the recorded pools.
 
 ### The encrypted database
 

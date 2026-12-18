@@ -96,12 +96,9 @@ ConnectionInfo connectionInfo(Ref ref, ConnectionSelection selection) {
   final addresses = ref.watch(externalAddressesControllerProvider);
 
   return ConnectionInfo(
-    phase: phase,
+    phase: ref.watch(statusPhaseProvider),
     node: liveNode(
-      live:
-          phase == ConnectionPhase.switching
-              ? null
-              : ref.watch(liveConnectionProvider),
+      live: ref.watch(displayedLiveConnectionProvider),
       selectedProvider: selection.provider,
       selectedServer: selection.server,
       balancerSelected: selection.balancerSelected,

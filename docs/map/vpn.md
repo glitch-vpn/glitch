@@ -252,18 +252,22 @@ an edited config). Settings reach it through `routingReconnectProvider`. Anythin
   plugin answers, including a change the plugin reports on its own (`VpnStatusUpdate.switching`) and a fallback
   the plugin makes by a stop and a start (status `connecting` while the start still replaces). Home's status line
   and the button wait `switchQuiet` (0.4s) in `SwitchChrome` before they say Switching, and keep the word that
-  long after the change ends; a fallback says it at once and the look draws Connecting, because the tunnel is
-  already down. A press on Switching disconnects. A cancel under way is `PendingStart.cancelled`
+  long after a successful change. A fallback says it at once and the look draws Connecting, because the tunnel is
+  already down. A refused or cancelled change clears Switching at once. A press on Switching disconnects.
+  A cancel under way is `PendingStart.cancelled`
   (`SessionStart.stop`), so the phase is disconnecting while the stop runs and the button reads Not connected:
   a Connect pressed then waits for the stop and connects once, on Home, the tray and the tile.
 - A change the engine cannot start (`SwitchFailed`, the plugin's `SWAP_FAILED`) leaves the old session up. The
-  record names it again, the stored choice goes back to it, and Home toasts `connectFailure.couldNotSwitch`.
-  `ReplaceRefused` stays silent: the plugin refused before anything moved.
+  record and the stored choice go back to the session that runs, even if another pick was superseded. A failed
+  change or reconnect names that session in `connectFailure.couldNotSwitch`. `ReplaceRefused` restores the
+  same choice silently.
 - `confirmStart` is asked right before the core. A start waits there for the one already in the core, then goes on
   only if it still stands: of the picks made while a session stops only the last starts after it, and a disconnect,
   which ends both sessions, finds no start waiting behind it.
 - `ActiveConnection.handedOver` names the old session until `confirmStart` has let the new one through
   (`started`); from the preparation on the new session's servers are kept from a delete too (`preparing`).
+  While the core answers, `carriedBeforeStart` keeps the running session's pool and pick available to the
+  connected row. Both sets of servers are kept from a delete.
 - A replace that fails ends as a connect that fails. Where the app refused it before the core was asked, the
   controller stops the old session. One the plugin refuses before it begins (`ReplaceRefused`) leaves the old session
   up: its record stands again, the status never moves, and nothing is told.
