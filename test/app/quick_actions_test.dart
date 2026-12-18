@@ -7,7 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/quick_actions.dart';
-import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -103,7 +104,12 @@ void main() {
       );
       expect(
         payload.keys,
-        unorderedEquals(['hasServer', 'serverName', 'words']),
+        unorderedEquals([
+          'hasServer',
+          'serverName',
+          'requiresVpnConsent',
+          'words',
+        ]),
       );
       expect(
         (payload['words']! as Map).keys,
@@ -144,14 +150,17 @@ void main() {
           homeControllerProvider.overrideWith(
             () => SelectedHomeController(const SelectedServer(1)),
           ),
+          preferencesProvider.overrideWith((_) => Stream.value(preferences())),
         ],
       );
     }
 
     test('Android sends the choice once the groups have loaded', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      container(AsyncData(groups)).read(quickActionsProvider);
-      await Future<void>.delayed(Duration.zero);
+      final scope = container(AsyncData(groups));
+      scope.listen(quickActionsProvider, (_, _) {});
+      await scope.read(preferencesProvider.future);
+      await pumpEventQueue();
       expect(published, hasLength(1));
       expect(published.single['hasServer'], isTrue);
       expect(published.single['serverName'], 'Frankfurt');
@@ -169,6 +178,16 @@ void main() {
       container(AsyncData(groups)).read(quickActionsProvider);
       await Future<void>.delayed(Duration.zero);
       expect(published, isEmpty);
+    });
+
+    test('proxy mode tells Android to skip VPN consent', () {
+      final publication = quickActionsPublication(
+        groups: groups,
+        home: const HomeState(selection: SelectedServer(1)),
+        translations: english,
+        mode: ConnectionMode.proxy,
+      );
+      expect(quickActionsPayload(publication)['requiresVpnConsent'], isFalse);
     });
   });
 

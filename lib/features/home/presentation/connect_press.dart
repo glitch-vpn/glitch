@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
+import '../../../data/repositories/server_selection.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'permission_flow.dart';
@@ -54,7 +55,7 @@ Future<void> pressConnect(
 /// where the system's consent is not granted, and reports a failure.
 Future<void> connectSelection(BuildContext context, WidgetRef ref) async {
   final report = connectFailureReporter(context);
-  final result = await connectThroughDisclosure(context, ref);
+  final result = await connectThroughDisclosure(context, ref.container);
   if (result != null) report(result);
 }
 
@@ -66,13 +67,40 @@ Future<void> connectAsAskedByQuickAction(
   BuildContext context,
   WidgetRef ref,
 ) async {
-  await ref.read(homeControllerProvider.notifier).selectionRestored;
-  if (!context.mounted ||
-      _sessionLive(ref) ||
-      ref.read(homeControllerProvider).selection == null) {
-    return;
-  }
-  await connectSelection(context, ref);
+  final report = connectFailureReporter(context);
+  final home = ref.read(homeControllerProvider.notifier);
+  final result = await startThroughDisclosure(
+    context,
+    ref.container,
+    (request) => home.connectFromQuickAction(requestVpnConsent: request),
+  );
+  if (result != null) report(result);
+}
+
+/// A pick that can take the place of a running session.
+Future<void> pickThroughDisclosure(
+  BuildContext context,
+  WidgetRef ref,
+  ServerSelection selection, {
+  VoidCallback? onPicked,
+}) async {
+  final report = connectFailureReporter(context);
+  final home = ref.read(homeControllerProvider.notifier);
+  final result = await startThroughDisclosure(
+    context,
+    ref.container,
+    (request) => home.choose(
+      selection,
+      requestVpnConsent: request,
+      onPicked:
+          onPicked == null
+              ? null
+              : () {
+                if (context.mounted) onPicked();
+              },
+    ),
+  );
+  if (result != null) report(result);
 }
 
 bool _sessionLive(WidgetRef ref) {

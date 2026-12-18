@@ -5,12 +5,14 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show VpnEngine, VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
 
 import '../db/app_database.dart';
+import '../db/tables.dart' show ConnectionMode;
 import '../server_choice.dart';
 import '../sources/link_parser.dart';
 import '../sources/link_syntax.dart' show hostAndPort, hostInCoreSpelling;
@@ -541,6 +543,22 @@ bool _matches(VpnServerInfo live, SavedServer server) {
 /// The core names the protocol it carries the link as, not the scheme it was
 /// written with, and reports plain WireGuard as AmneziaWG. Comparing labels
 /// directly would never match a `[Interface]` paste against the live pool.
+/// What this process can say the running session is.
+enum HeldSession {
+  /// Android has not answered, or the answer failed, so nothing may call it a
+  /// tunnel.
+  unknown,
+
+  /// The plugin reported a tunnel, or this process started one.
+  tunnel,
+
+  /// The plugin reported a proxy, or this process started one.
+  proxy,
+
+  /// This platform does not report a session kind. The stored record decides.
+  unreported,
+}
+
 String _reportedLabelOf(ServerProtocol protocol) =>
     protocol == ServerProtocol.wireguard
         ? ServerProtocol.amneziaWg.label
@@ -566,6 +584,7 @@ class ActiveConnection implements CarriedServers {
     PreviousProcessEnd? processEnd,
   }) : _hand = hand ?? HandDisconnectMemory(),
        _processEnd = processEnd ?? PlatformPreviousProcessEnd() {
+    if (_service.proxyCanOutliveInterface) _held = HeldSession.unknown;
     restored = _restore(replayed ?? Future.value());
   }
 
@@ -575,10 +594,15 @@ class ActiveConnection implements CarriedServers {
   final PreviousProcessEnd _processEnd;
   final _changes = StreamController<List<int>?>.broadcast(sync: true);
   List<int>? _handedOver;
+  SessionProxy? _proxy;
+  HeldSession _held = HeldSession.unreported;
   List<int>? _preparing;
 
   /// The record [started] took over from.
-  List<int>? _replaced;
+  ({List<int>? serverIds, SessionProxy? proxy}) _replaced = (
+    serverIds: null,
+    proxy: null,
+  );
   bool _starting = false;
   bool _recordedThisProcess = false;
   Future<void> _pending = Future.value();
@@ -600,6 +624,12 @@ class ActiveConnection implements CarriedServers {
   /// waits to take its place these stay the running one's.
   List<int>? get handedOver => _handedOver;
 
+  SessionProxy? get proxy => _proxy;
+
+  /// The kind the plugin reported, once known. Until then an Android relaunch
+  /// does not call a live session a tunnel.
+  HeldSession get heldSession => _held;
+
   /// The user disconnected in this process. A new process starts clear.
   bool get disconnectedByHand => _hand.value;
 
@@ -609,35 +639,88 @@ class ActiveConnection implements CarriedServers {
 
   Stream<List<int>?> get changes => _changes.stream;
 
-  void _record(List<int>? serverIds) {
+  void _record(List<int>? serverIds, {SessionProxy? proxy}) {
     _handedOver = serverIds;
+    _proxy = proxy;
     _changes.add(serverIds);
   }
 
-  /// A record outlives the process that wrote it only while its tunnel does, so
-  /// it is kept when the core reports a session after the replay and cleared
-  /// when it does not: the core says nothing at launch when it has no tunnel.
+  /// Keep the record when the core replays that a session is live. A proxy on
+  /// Windows belongs to the old process even if the service replays a tunnel.
+  /// On Android the plugin's session kind wins; the stored proxy only supplies
+  /// the port.
   ///
   /// A store that cannot answer leaves no record, which a tunnel left running
   /// by an earlier process then answers for through the core's own report.
+  /// The kind is still asked, so a live proxy is not called a tunnel.
   Future<void> _restore(Future<void> replayed) async {
     try {
       await _hand.load();
-      final stored = await _settings.readConnectedServerIds();
+      final stored = await _settings.readConnectedSession();
       await replayed;
       if (_recordedThisProcess) return;
 
-      if (_tunnelIsUp) {
-        _record(stored);
-      } else if (stored != null) {
-        // The id list is a delete guard and dies with the tunnel.
-        _noteSystemStopped(systemKilledTheTunnel(await _processEnd.read()));
-        await _remember(serverIds: null);
+      if (_sessionIsUp && _service.proxyCanOutliveInterface) {
+        await _restoreAndroid(stored);
+      } else if (_sessionIsUp && stored.proxy == null) {
+        _record(stored.serverIds);
+      } else if (stored.serverIds != null) {
+        if (stored.proxy == null) {
+          _noteSystemStopped(systemKilledTheTunnel(await _processEnd.read()));
+        }
+        if (!_recordedThisProcess) await _remember(serverIds: null);
       }
     } on StoreFailure {
-      // A store that cannot answer leaves no record to judge.
+      await replayed;
+      if (_recordedThisProcess || !_service.proxyCanOutliveInterface) return;
+      if (!_sessionIsUp) return;
+      final kind = await _service.sessionKind();
+      if (_recordedThisProcess) return;
+      if (kind == VpnSessionKind.proxy) {
+        _held = HeldSession.proxy;
+        _record(
+          null,
+          proxy: const SessionProxy(
+            mode: ConnectionMode.proxy,
+            port: defaultProxyPort,
+          ),
+        );
+      } else if (kind == VpnSessionKind.tunnel) {
+        _held = HeldSession.tunnel;
+        _changes.add(_handedOver);
+      }
     } finally {
       _noteSystemStopped(false);
+    }
+  }
+
+  /// The plugin names the session. A stored proxy fills in the port and does
+  /// not override a tunnel the service is holding.
+  Future<void> _restoreAndroid(
+    ({List<int>? serverIds, SessionProxy? proxy}) stored,
+  ) async {
+    final kind = await _service.sessionKind();
+    if (_recordedThisProcess) return;
+    switch (kind) {
+      case VpnSessionKind.tunnel:
+        _held = HeldSession.tunnel;
+        _record(stored.serverIds);
+        if (stored.proxy != null) {
+          await _remember(serverIds: stored.serverIds);
+        }
+      case VpnSessionKind.proxy:
+        _held = HeldSession.proxy;
+        final proxy = SessionProxy(
+          mode: ConnectionMode.proxy,
+          port: stored.proxy?.port ?? defaultProxyPort,
+        );
+        _record(stored.serverIds, proxy: proxy);
+        if (stored.proxy != proxy) {
+          await _remember(serverIds: stored.serverIds, proxy: proxy);
+        }
+      case null:
+        _held = HeldSession.unknown;
+        _record(stored.serverIds, proxy: stored.proxy);
     }
   }
 
@@ -646,7 +729,7 @@ class ActiveConnection implements CarriedServers {
     _systemStoppedTheTunnel.complete(stopped);
   }
 
-  bool get _tunnelIsUp =>
+  bool get _sessionIsUp =>
       switch (_service.status.status) {
         VpnStatus.connected || VpnStatus.connecting => true,
         VpnStatus.disconnecting ||
@@ -674,8 +757,9 @@ class ActiveConnection implements CarriedServers {
   Future<void> started(List<int> serverIds, {SessionProxy? proxy}) async {
     _recordedThisProcess = true;
     _preparing = null;
-    _replaced = _handedOver;
-    _record(serverIds);
+    _held = proxy == null ? HeldSession.tunnel : HeldSession.proxy;
+    _replaced = (serverIds: _handedOver, proxy: _proxy);
+    _record(serverIds, proxy: proxy);
     _starting = true;
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
@@ -705,8 +789,10 @@ class ActiveConnection implements CarriedServers {
   /// before it runs on. A later start may be [preparing] already.
   void replaceRefused() {
     _starting = false;
-    _record(_replaced);
-    unawaited(_remember(serverIds: _replaced));
+    final (:serverIds, :proxy) = _replaced;
+    _held = proxy == null ? HeldSession.tunnel : HeldSession.proxy;
+    _record(serverIds, proxy: proxy);
+    unawaited(_remember(serverIds: serverIds, proxy: proxy));
   }
 
   /// The user asked to disconnect. A later start in this process does not
@@ -754,7 +840,7 @@ class ActiveConnection implements CarriedServers {
       });
 
   @override
-  bool get isLive => _handedOver != null || _preparing != null || _tunnelIsUp;
+  bool get isLive => _handedOver != null || _preparing != null || _sessionIsUp;
 
   @override
   bool carries(SavedServer server) =>

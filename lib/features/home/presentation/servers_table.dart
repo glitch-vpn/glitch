@@ -9,7 +9,6 @@ import '../../../data/ping_runs.dart';
 import '../../../data/server_display_name.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
-import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_picked.dart';
@@ -41,11 +40,12 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/table_column_widths.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
+import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/db/tables.dart';
-import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import 'connect_press.dart';
 import '../application/live_node.dart';
 import '../../../data/server_choice.dart';
 import 'add_config_panel.dart';
@@ -154,14 +154,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
     return renameServer(context, ref, serverId, name);
   }
 
-  Future<void> _pick(
-    Future<Result<void, ConnectFailure>> Function(HomeController controller)
-    select,
-  ) async {
-    final report = connectFailureReporter(context);
-    final controller = ref.read(homeControllerProvider.notifier);
-    report(await select(controller));
-  }
+  Future<void> _pick(ServerSelection selection) =>
+      pickThroughDisclosure(context, ref, selection);
 
   /// A search shows the groups that hold a match. Otherwise every group shows,
   /// Favourites empty too, so its place after Auto stays; the group of the
@@ -274,7 +268,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
           return _AutoBlock(
             servers: servers,
             selected: selectedAll,
-            onTap: () => _pick((controller) => controller.selectAllProviders()),
+            onTap: () => _pick(const SelectedAllProviders()),
           );
         }),
       );
@@ -304,10 +298,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                   final provider? => _toggle(provider),
                   null => _toggleBuiltIn(group),
                 },
-            onPickBalancer:
-                () => _pick(
-                  (controller) => controller.selectGroupAuto(group.key),
-                ),
+            onPickBalancer: () => _pick(SelectedBalancer(group.key)),
             onStartRenameProvider: switch (provider) {
               final provider? =>
                 () => setState(() => _renamingProviderId = provider.id),
@@ -341,10 +332,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                 renamingServerId: _renamingServerId,
                 onPickServer:
                     (id) => _pick(
-                      (controller) => controller.selectServer(
-                        id,
-                        pickedFrom: pickedFromOf(group.key),
-                      ),
+                      SelectedServer(id, pickedFrom: pickedFromOf(group.key)),
                     ),
                 onStartRenameServer:
                     (id) => setState(() => _renamingServerId = id),

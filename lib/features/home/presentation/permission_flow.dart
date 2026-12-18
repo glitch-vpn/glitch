@@ -12,7 +12,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/always_on_vpn_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/permission_screen.dart';
-import '../../../data/data_providers.dart';
+import '../../../data/data_providers.dart' show systemConsentsProvider;
 import '../../../data/vpn/autostart_permissions.dart';
 import '../../../data/vpn/system_consents.dart';
 import '../../../data/vpn/vpn_service.dart';
@@ -66,6 +66,37 @@ class VpnDisclosureScreen extends StatelessWidget {
   }
 }
 
+/// The disclosure and Android's consent for a start Home has resolved as VPN.
+Future<bool> _requestVpnConsent(
+  BuildContext context,
+  ProviderContainer container,
+) async {
+  if (!context.mounted) return false;
+  final consents = container.read(systemConsentsProvider);
+  if (!consents.asksVpnConsent) return true;
+  final granted = await container.read(vpnConsentProvider.future);
+  final due = vpnDisclosureDue(
+    asksConsent: consents.asksVpnConsent,
+    granted: granted == true,
+  );
+  if (!context.mounted) return false;
+  if (!due) return true;
+  if (!await showVpnDisclosure(context) || !context.mounted) return false;
+  switch (await consents.requestVpnConsent()) {
+    case VpnConsentAnswer.granted:
+      if (!context.mounted) return false;
+      // The provider keeps the answer it read before the dialog. The next
+      // Connect in this session has to see the grant.
+      container.invalidate(vpnConsentProvider);
+      return true;
+    case VpnConsentAnswer.refused:
+      return false;
+    case VpnConsentAnswer.closedAtOnce:
+      showAlwaysOnElsewhere(context);
+      return false;
+  }
+}
+
 /// Connects the selection, after the VPN disclosure while the system does not
 /// report the consent as granted. Null where the disclosure or Android's
 /// dialog was declined, so nothing is connected and nothing is reported, and
@@ -76,36 +107,43 @@ class VpnDisclosureScreen extends StatelessWidget {
 /// shows the always-on toast.
 Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   BuildContext context,
-  WidgetRef ref,
-) async {
-  final consents = ref.read(systemConsentsProvider);
-  final granted = await ref.read(vpnConsentProvider.future);
-  final due = vpnDisclosureDue(
-    asksConsent: consents.asksVpnConsent,
-    granted: granted == true,
+  ProviderContainer container, {
+  bool replace = false,
+}) {
+  final home = container.read(homeControllerProvider.notifier);
+  return startThroughDisclosure(
+    context,
+    container,
+    (request) =>
+        replace
+            ? home.reconnect(requestVpnConsent: request)
+            : home.connect(requestVpnConsent: request),
   );
-  if (!context.mounted) return null;
-  if (due) {
-    if (!await showVpnDisclosure(context)) return null;
-    if (!context.mounted) return null;
-    switch (await consents.requestVpnConsent()) {
-      case VpnConsentAnswer.granted:
-        // The provider keeps the answer it read before the dialog. The next
-        // Connect in this session has to see the grant.
-        ref.invalidate(vpnConsentProvider);
-      case VpnConsentAnswer.refused:
-        return null;
-      case VpnConsentAnswer.closedAtOnce:
-        if (context.mounted) showAlwaysOnElsewhere(context, ref);
-        return null;
-    }
-  }
-  if (!context.mounted) return null;
-  final result = await ref.read(homeControllerProvider.notifier).connect();
+}
+
+/// Reconnect actions can outlive their route. The navigator's overlay presents
+/// any consent needed by the replacement.
+Future<Result<void, ConnectFailure>> reconnectThroughDisclosure(
+  NavigatorState? navigator,
+) async {
+  final context = navigator?.overlay?.context;
+  if (context == null || !context.mounted) return const Ok(null);
+  final container = ProviderScope.containerOf(context, listen: false);
+  return await connectThroughDisclosure(context, container, replace: true) ??
+      const Ok(null);
+}
+
+Future<Result<void, ConnectFailure>?> startThroughDisclosure(
+  BuildContext context,
+  ProviderContainer container,
+  Future<Result<void, ConnectFailure>> Function(VpnStartConsent) start,
+) async {
+  final result = await start(() => _requestVpnConsent(context, container));
   if (result case Err(failure: ConsentClosedAtOnce()) when context.mounted) {
-    showAlwaysOnElsewhere(context, ref);
+    showAlwaysOnElsewhere(context);
     return null;
   }
+  if (result case Err(failure: StartCancelled())) return null;
   return result;
 }
 

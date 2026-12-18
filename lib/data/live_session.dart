@@ -10,7 +10,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/utils/untrusted_input.dart';
 import 'data_providers.dart';
 import 'db/app_database.dart';
+import 'db/tables.dart' show ConnectionMode;
 import 'repositories/active_connection.dart';
+import 'repositories/proxy_settings.dart';
 import 'server_display_name.dart';
 import 'sources/parsed_server.dart';
 import 'vpn/service_resume.dart';
@@ -123,6 +125,64 @@ class HandedOverServers extends _$HandedOverServers {
   }
 }
 
+/// The proxy handed to the core, including on reattach. Read
+/// [connectionPhaseProvider] alongside it when the listener must be up.
+@Riverpod(keepAlive: true)
+class RunningProxy extends _$RunningProxy {
+  @override
+  SessionProxy? build() {
+    final active = ref.watch(activeConnectionProvider);
+    final changes = active.changes.listen((_) => state = active.proxy);
+    ref.onDispose(changes.cancel);
+    return active.proxy;
+  }
+}
+
+/// The kind [ActiveConnection] learned from the plugin, or from a start in
+/// this process. Listeners of the handover hear a kind that changed with it.
+@Riverpod(keepAlive: true)
+class HeldSessionKind extends _$HeldSessionKind {
+  @override
+  HeldSession build() {
+    final active = ref.watch(activeConnectionProvider);
+    final changes = active.changes.listen((_) {
+      state = active.heldSession;
+    });
+    ref.onDispose(changes.cancel);
+    return active.heldSession;
+  }
+}
+
+@riverpod
+bool connectedTunnel(Ref ref) {
+  if (ref.watch(connectionPhaseProvider) != ConnectionPhase.connected) {
+    return false;
+  }
+  if (ref.watch(runningProxyProvider) != null) return false;
+  return switch (ref.watch(heldSessionKindProvider)) {
+    HeldSession.unknown || HeldSession.proxy => false,
+    HeldSession.tunnel || HeldSession.unreported => true,
+  };
+}
+
+/// The mode of the session that is up, or null while Android has not said and
+/// no proxy is on record. A change of mode compares this with the one chosen.
+@riverpod
+ConnectionMode? runningSessionMode(Ref ref) {
+  final phase = ref.watch(connectionPhaseProvider);
+  if (phase != ConnectionPhase.connected &&
+      phase != ConnectionPhase.connecting) {
+    return null;
+  }
+  final proxy = ref.watch(runningProxyProvider);
+  if (proxy != null) return proxy.mode;
+  return switch (ref.watch(heldSessionKindProvider)) {
+    HeldSession.proxy => ConnectionMode.proxy,
+    HeldSession.unknown => null,
+    HeldSession.tunnel || HeldSession.unreported => ConnectionMode.vpn,
+  };
+}
+
 /// The core reports the exit addresses only while a session is up and goes
 /// silent when one ends, so the status stream is what clears the last report.
 @Riverpod(keepAlive: true)
@@ -176,6 +236,8 @@ class SessionStart extends _$SessionStart {
 
   @override
   PendingStart build() => PendingStart.none;
+
+  int get generation => _generation;
 
   bool get pending => state.underway;
 

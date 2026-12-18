@@ -16,8 +16,8 @@ corrected here in the same change as the report.
 
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
-| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
-| AF-02 | The Android app on the phone or the emulator | install, consent, connect, dead-server, split-tunnel, disconnect, reattach, self-update-reconnect | app-ui, platform, vpn | 20 min |
+| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, proxy, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
+| AF-02 | The Android app on the phone or the emulator | install, consent, connect, proxy, dead-server, split-tunnel, disconnect, reattach, self-update-reconnect | app-ui, platform, vpn | 20 min |
 | AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
 | AF-05 | The Windows kill switch holds, on a VM | on, crash, service-stop, service-start, network, app-killed, resume, off | platform, vpn | 40 min |
@@ -142,6 +142,23 @@ real Windows sign-in.
 the advanced shell's Home panel and in Info's header (the simple shell shows the server's name under
 the status instead).
 
+### AF-01/proxy — Loopback SOCKS5 and HTTP
+
+Walk on the test VM using a test server and test credentials. Repeat on xray and mihomo.
+
+1. Start Proxy as a standard user with the VPN service stopped. With catch-all set to proxy, fetch a
+   test URL once over SOCKS5 with remote DNS and once over HTTP CONNECT at the saved loopback port.
+   Check that the requests use the chosen exit, and try each without credentials.
+2. Change the server, then replace a running VPN with Proxy and back. Watch the status, port, traffic
+   counters and exit IP. Repeat with System proxy using explicit clients at the same port without credentials.
+3. Occupy the chosen port with a test listener and connect. Release the port, enable the Windows kill switch
+   and try again. End the app process during a proxy session, then relaunch with Connect on launch off.
+
+**Passed when** both protocols carry the test requests, Proxy enforces its configured login, System proxy
+accepts requests without a login, and starting either proxy uses no elevation or service start. A replacement
+uses the new mode and the VPN-to-proxy change releases the temporary traffic hold. The occupied port and the
+kill switch give their own refusals. The Windows proxy and its session record end with the process.
+
 ### AF-01/disconnect — Disconnect
 
 1. Press the connect button again.
@@ -240,6 +257,24 @@ Needs `AF-02/connect` first.
    ends the tunnel too and is not this check.
 
 **Passed when** the app reads connected, with the same server, without a new connect.
+
+### AF-02/proxy — A proxy in the foreground service
+
+Use a test phone with a test server and credentials. Repeat on xray and mihomo.
+
+1. With VPN consent absent, connect in Proxy. Use an HTTP and SOCKS5 client on the phone, or forward the
+   device's test port with `adb forward` and use clients on the test host. Send a request through each protocol
+   with and without the saved login and compare the exit with the app's exit IP.
+2. Finish the activity with Back and reopen it. Disconnect and start from the tile and the launcher shortcut.
+   Exercise boot, package update and Connect on launch with their switches enabled.
+3. Connect in VPN mode, replace it with Proxy and replace it back. Check the Android app rule in the routing
+   preview with Proxy selected. Enable Android always-on for the test app and ask for a proxy start.
+4. Bind the proxy port in a test app and try to start Glitch on it.
+
+**Passed when** proxy starts skip VPN disclosure and consent, the foreground service keeps the port available
+after the activity finishes, and reopening recovers the same mode and port. With Proxy selected the app rule
+needs a VPN and the saved catch-all applies. The Android VPN interface goes away when the replacement proxy
+runs. Always-on declines the proxy and records the reason. The bind conflict names the chosen port.
 
 ### AF-02/quick-tile — The tile and the launcher's shortcut connect and disconnect
 

@@ -847,8 +847,9 @@ components and the containers, and this file does not repeat them.
   the filter chip, the Automatic chip and the segments share). The form retains
   text between matcher types and clears an entity when its kind changes; selecting the current kind
   preserves its value. A change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
-  (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to the home controller in
-  `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
+  (`routing_changes.dart`). The toast captures `routingReconnectProvider` before the settings route
+  closes. The app wires it to Home in `lib/app/app_container.dart`, and the navigator's overlay can
+  present VPN consent for the new connection after that route is gone. «See what applies to a server»
   (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the
   profile document through `profileFilesProvider`: a save dialog on the desktop, the share sheet on the phone,
   `file_selector` and `share_plus`) and New group can read a file back in or copy another group's rules once (`createGroupCopyingRules`).
@@ -1447,10 +1448,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   notifications' rationale (OM10, OM12), a screen of its own whose route fades in over 200 ms and whose Back is
   its way out. Continue is the one consent; Not now and Back are not. The tablet holds it in a 480 column and the
   television opens it as a `TvScreen` with the focus on Continue.
-- **The disclosure** (`connectThroughDisclosure`, `permission_flow.dart`) stands before Android's consent while
+- **The disclosure** (`startThroughDisclosure`, `permission_flow.dart`) stands before Android's consent while
   `vpnConsentProvider` does not report it granted (`GlitchVpnCore.vpnPermissionGranted`; a read that did not answer
   counts as not granted), on every platform whose `SystemConsents.asksVpnConsent` is true. Home's Connect (every
-  look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`. Not now and Back return null
+  look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`. Server picks, reconnects and
+  quick actions give Home the same consent callback. Home calls it only for the preferences it will start as VPN.
+  Not now and Back return null
   without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent`. A grant is that
   read turning true, so a connect that fails later does not bring the disclosure back, and a declined dialog returns
   null too, so nothing connects and the next Connect shows it again. A revoke, a takeover or another VPN's consent

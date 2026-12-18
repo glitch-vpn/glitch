@@ -9,7 +9,9 @@ import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/repositories/automatic_start_repository.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -22,58 +24,155 @@ import '../support/provider_container.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'connects by reason, the switches, and what the process already holds',
-    () {
-      for (final reason in VpnSystemStart.values) {
-        for (final connectOnLaunch in [false, true]) {
-          for (final hasServer in [false, true]) {
-            for (final tunnelAlreadyUp in [false, true]) {
-              for (final disconnectedByHand in [false, true]) {
-                final connects =
-                    automaticDecline(
-                      systemStart: reason,
-                      connectOnLaunch: connectOnLaunch,
-                      hasServer: hasServer,
-                      tunnelAlreadyUp: tunnelAlreadyUp,
-                      disconnectedByHand: disconnectedByHand,
-                    ) ==
-                    null;
-                final sticky =
-                    reason == VpnSystemStart.alwaysOn ||
-                    reason == VpnSystemStart.restart ||
-                    reason == VpnSystemStart.quickAction;
-                final expected =
-                    hasServer &&
-                    !tunnelAlreadyUp &&
-                    (sticky || (!disconnectedByHand && connectOnLaunch));
-                expect(
-                  connects,
-                  expected,
-                  reason:
-                      '$reason launch=$connectOnLaunch '
-                      'server=$hasServer '
-                      'up=$tunnelAlreadyUp hand=$disconnectedByHand',
-                );
-              }
-            }
-          }
-        }
-      }
-    },
-  );
+  test('always-on declines a proxy and lets a VPN through', () {
+    for (final mode in [ConnectionMode.proxy, ConnectionMode.systemProxy]) {
+      expect(
+        automaticDecline(
+          systemStart: VpnSystemStart.alwaysOn,
+          connectOnLaunch: false,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: true,
+          connectionMode: mode,
+        ),
+        alwaysOnRequiresTunnelReason,
+      );
+    }
+    expect(
+      automaticDecline(
+        systemStart: VpnSystemStart.alwaysOn,
+        connectOnLaunch: false,
+        hasServer: true,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: true,
+        connectionMode: ConnectionMode.vpn,
+      ),
+      isNull,
+    );
+  });
+
+  test('boot and an update follow Connect on launch', () {
+    for (final start in [VpnSystemStart.boot, VpnSystemStart.update]) {
+      expect(
+        automaticDecline(
+          systemStart: start,
+          connectOnLaunch: false,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: false,
+        ),
+        'Connect on launch is off',
+      );
+      expect(
+        automaticDecline(
+          systemStart: start,
+          connectOnLaunch: true,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: false,
+        ),
+        isNull,
+      );
+      expect(
+        automaticDecline(
+          systemStart: start,
+          connectOnLaunch: true,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: true,
+        ),
+        'disconnected by hand',
+      );
+    }
+  });
+
+  test('a restart and a quick action connect when a server exists and the '
+      'tunnel is down', () {
+    for (final start in [VpnSystemStart.restart, VpnSystemStart.quickAction]) {
+      expect(
+        automaticDecline(
+          systemStart: start,
+          connectOnLaunch: false,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: true,
+        ),
+        isNull,
+      );
+    }
+  });
+
+  test('no server, and a tunnel that is already up, decline', () {
+    expect(
+      automaticDecline(
+        systemStart: VpnSystemStart.boot,
+        connectOnLaunch: true,
+        hasServer: false,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: false,
+      ),
+      'no server',
+    );
+    expect(
+      automaticDecline(
+        systemStart: VpnSystemStart.restart,
+        connectOnLaunch: true,
+        hasServer: true,
+        tunnelAlreadyUp: true,
+        disconnectedByHand: false,
+      ),
+      'a tunnel already up',
+    );
+  });
+
+  test('a launch from the interface follows Connect on launch', () {
+    expect(
+      automaticDecline(
+        systemStart: null,
+        connectOnLaunch: false,
+        hasServer: true,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: false,
+      ),
+      'Connect on launch is off',
+    );
+    expect(
+      automaticDecline(
+        systemStart: null,
+        connectOnLaunch: true,
+        hasServer: true,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: false,
+      ),
+      isNull,
+    );
+  });
 
   group('onVpnSystemStart', () {
     late AppDatabase db;
     late FakeVpnService vpn;
     late ProviderContainer container;
+    late bool vpnConsent;
+    late int consentReads;
 
     setUp(() {
       db = AppDatabase.inMemory();
       vpn = FakeVpnService();
+      vpnConsent = false;
+      consentReads = 0;
       container = makeContainer(
         db,
-        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          systemPermissionReadsProvider.overrideWithValue(
+            SystemPermissionReads(
+              vpnConsent: () async {
+                consentReads++;
+                return vpnConsent;
+              },
+            ),
+          ),
+        ],
       );
       adoptUiContainer(container);
       addTearDown(() => adoptUiContainer(null));
@@ -103,6 +202,56 @@ void main() {
           await container.read(automaticStartRepositoryProvider).watch().first;
       return [for (final start in starts) start.message];
     }
+
+    test('records an always-on proxy decline and starts no engine', () async {
+      await seedServer();
+      await container
+          .read(settingsRepositoryProvider)
+          .setConnectionMode(ConnectionMode.proxy);
+      expect(await connectFor(VpnSystemStart.alwaysOn), 0);
+      expect(await recorded(), [
+        'did not connect by itself (always-on): Android always-on requires a VPN tunnel',
+      ]);
+    });
+
+    test('a background quick action declines a VPN without consent', () async {
+      await seedServer();
+      await onVpnSystemStart(VpnSystemStart.quickAction);
+
+      expect(consentReads, 1);
+      expect(vpn.connected, isNull);
+      expect(await recorded(), [
+        'did not connect by itself (tile or shortcut): cancelled',
+      ]);
+    });
+
+    test(
+      'a background quick action starts a proxy without reading consent',
+      () async {
+        await seedServer();
+        await container
+            .read(settingsRepositoryProvider)
+            .setConnectionMode(ConnectionMode.proxy);
+        await onVpnSystemStart(VpnSystemStart.quickAction);
+
+        expect(consentReads, 0);
+        expect(vpn.preferences?.connectionMode, ConnectionMode.proxy);
+        expect(await recorded(), ['connected by itself: tile or shortcut']);
+      },
+    );
+
+    test(
+      'a background quick action starts VPN with an existing grant',
+      () async {
+        await seedServer();
+        vpnConsent = true;
+        await onVpnSystemStart(VpnSystemStart.quickAction);
+
+        expect(consentReads, 1);
+        expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
+        expect(await recorded(), ['connected by itself: tile or shortcut']);
+      },
+    );
 
     test(
       'connects always-on when a server is saved and the tunnel is down',

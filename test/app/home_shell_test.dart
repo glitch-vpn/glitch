@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,10 +18,12 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/failure_reporter.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
-import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/updates/release_manifest.dart';
 import 'package:glitch/data/updates/self_update_platform.dart';
@@ -27,6 +31,8 @@ import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
@@ -35,10 +41,30 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
+import '../support/gated_settings.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
+
+class _ModeChangingHome extends SelectedHomeController {
+  _ModeChangingHome() : super(const SelectedServer(1));
+
+  final changes = <Future<Result<void, ConnectFailure>>>[];
+
+  @override
+  Future<Result<void, ConnectFailure>> changeConnectionMode(
+    ConnectionMode mode, {
+    required VpnStartConsent requestVpnConsent,
+  }) {
+    final change = super.changeConnectionMode(
+      mode,
+      requestVpnConsent: requestVpnConsent,
+    );
+    changes.add(change);
+    return change;
+  }
+}
 
 Future<FakeVpnService> _pumpShell(
   WidgetTester tester, {
@@ -73,6 +99,57 @@ final _redactor = RecordRedactor(
 
 void main() {
   setUpAll(loadAppFonts);
+
+  // A golden cannot show which mode reaches the core after a delayed read.
+  testWidgets('returning to the live mode supersedes a pending mode change', (
+    tester,
+  ) async {
+    final service = FakeVpnService(platform: RoutingPlatform.desktop);
+    final home = _ModeChangingHome();
+    final db = inMemoryStore();
+    final settings = GatedPreferenceRead(db);
+    final stored = StreamController<AppPreferences>();
+    addTearDown(stored.close);
+    await pumpHome(
+      tester,
+      overrides: [
+        ...homeOverrides(
+          db: db,
+          vpn: service,
+          preferencesStream: stored.stream,
+        ),
+        settingsRepositoryProvider.overrideWithValue(settings),
+        homeControllerProvider.overrideWith(() => home),
+      ],
+    );
+    stored.add(preferences());
+    service.emit(VpnStatus.connected);
+    await pumpFrames(tester);
+
+    final gate = Completer<AppPreferences>();
+    settings.nextRead = gate.future;
+    stored.add(preferences(connectionMode: ConnectionMode.proxy));
+    await pumpFrames(tester);
+    expect(settings.readHeld, isTrue);
+
+    stored.add(preferences(connectionMode: ConnectionMode.proxy));
+    await pumpFrames(tester);
+    expect(home.changes, hasLength(1));
+
+    stored.add(preferences());
+    await pumpFrames(tester);
+    expect(home.changes, hasLength(2));
+    gate.complete(preferences(connectionMode: ConnectionMode.proxy));
+    await pumpFrames(tester);
+    expect(
+      await Future.wait(home.changes),
+      everyElement(isA<Ok<void, ConnectFailure>>()),
+    );
+
+    expect(service.replacements, isEmpty);
+    expect(service.disconnects, 0);
+    expect(service.status.status, VpnStatus.connected);
+  });
 
   group('the mascot through a transition', () {
     /// The core answers `connect()` from `disconnecting` by tearing the tunnel

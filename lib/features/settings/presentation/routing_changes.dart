@@ -9,8 +9,8 @@ import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/repositories/rule_repository.dart' show RemovedRule;
 import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/rule_repository.dart' show RemovedRule;
 import '../../../i18n/translations.g.dart';
 import '../application/routing_reconnect.dart';
 

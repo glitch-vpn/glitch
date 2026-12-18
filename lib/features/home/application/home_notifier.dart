@@ -7,7 +7,7 @@ import 'dart:async';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show PingResult, VpnEngine;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show VoidCallback, visibleForTesting;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/l10n/notification_texts.dart';
@@ -252,6 +252,8 @@ class HomeState {
   );
 }
 
+typedef VpnStartConsent = Future<bool> Function();
+
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway
 /// through a connect.
@@ -267,8 +269,15 @@ class HomeController extends _$HomeController {
   /// The start under way, which a second Connect joins and answers with.
   Future<Result<void, ConnectFailure>>? _startUnderway;
 
-  /// The last start handed to the core, done once it answered. A later one
-  /// waits for it and then asks whether it still stands: of the picks made
+  ServerSelection? _pendingPick;
+
+  ConnectionMode? _startingMode;
+
+  /// The mode to keep if a pending start has yet to finish reading settings.
+  ConnectionMode? _modeToKeep;
+
+  /// The start handed to the core until it answers. A later one waits for
+  /// it and then asks whether it still stands: of the picks made
   /// meanwhile only the last reaches the core, and a disconnect leaves none
   /// waiting behind it.
   Future<void>? _startInCore;
@@ -364,34 +373,51 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> selectServer(
     int serverId, {
     GroupKey? pickedFrom,
-  }) => _choose(SelectedServer(serverId, pickedFrom: pickedFrom));
+  }) => choose(SelectedServer(serverId, pickedFrom: pickedFrom));
 
   Future<Result<void, ConnectFailure>> selectGroupAuto(GroupKey group) =>
-      _choose(SelectedBalancer(group));
+      choose(SelectedBalancer(group));
 
   Future<Result<void, ConnectFailure>> selectAllProviders() =>
-      _choose(const SelectedAllProviders());
+      choose(const SelectedAllProviders());
 
   /// The selection is what the tunnel runs on, so picking another node while
   /// one is up moves the tunnel onto it. Leaving it to the next connect would
   /// keep traffic on a node the user has just navigated away from.
-  Future<Result<void, ConnectFailure>> _choose(
-    ServerSelection selection,
-  ) async {
+  Future<Result<void, ConnectFailure>> choose(
+    ServerSelection selection, {
+    VpnStartConsent? requestVpnConsent,
+    VoidCallback? onPicked,
+  }) {
     final current = state.selection;
     final moves =
         (current == null || !current.sameSessionAs(selection)) &&
         (_sessionIsUp || _starts.pending);
-    if (!moves) return _storeChoice(selection);
-
-    late final Result<void, ConnectFailure> stored;
-    final moved = await _replaceSession(
-      before: () async => stored = await _storeChoice(selection),
+    final supersedesPick =
+        _starts.pending && _pendingPick?.sameSessionAs(selection) == false;
+    if (!moves && !supersedesPick) {
+      onPicked?.call();
+      return _storeChoice(selection);
+    }
+    if (!moves &&
+        _sessionIsUp &&
+        _startInCore == null &&
+        (_startingMode == null ||
+            _startingMode == ref.read(runningSessionModeProvider))) {
+      return _startUnderway = _asOneStart(replaces: true, (cancelsAtStart) {
+        ref.read(activeConnectionProvider).settled();
+        onPicked?.call();
+        if (_starts.cancelledSince(cancelsAtStart)) {
+          return Future.value(const Ok(null));
+        }
+        return _storeChoice(selection);
+      });
+    }
+    return _replaceSession(
+      pick: selection,
+      requestVpnConsent: requestVpnConsent,
+      onPicked: onPicked,
     );
-    return switch (moved) {
-      Err() => moved,
-      Ok() => stored,
-    };
   }
 
   Future<Result<void, ConnectFailure>> _storeChoice(
@@ -417,30 +443,62 @@ class HomeController extends _$HomeController {
   };
 
   /// Puts a session on the current selection in the place of the running one,
-  /// in one call of the core, which keeps the device's traffic in between. The
-  /// replace exists from here on, before [before] is awaited, so a disconnect
-  /// the user asks for meanwhile cancels it.
-  ///
-  /// The selection is read after [before], so the last pick is the one the new
-  /// session carries.
+  /// in one call of the core, which keeps the device's traffic in between.
   Future<Result<void, ConnectFailure>> _replaceSession({
-    Future<void> Function()? before,
+    ServerSelection? pick,
+    VpnStartConsent? requestVpnConsent,
+    VoidCallback? onPicked,
+    bool quickAction = false,
+    ConnectionMode? mode,
   }) =>
-      _startUnderway = _asOneStart(replaces: true, (cancelsAtStart) async {
-        await before?.call();
-        if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
-        return _startTunnel(
-          state.selection,
+      _startUnderway = _asOneStart(replaces: true, pick: pick, mode: mode, (
+        cancelsAtStart,
+      ) async {
+        if (mode != null) {
+          await _startInCore;
+          if (!ref.mounted || _starts.cancelledSince(cancelsAtStart)) {
+            return const Ok(null);
+          }
+          if (_sessionIsUp && ref.read(runningSessionModeProvider) == mode) {
+            ref.read(activeConnectionProvider).settled();
+            return const Ok(null);
+          }
+        }
+        return _startSession(
+          pick ?? state.selection,
+          pick: pick,
+          onPicked: onPicked,
           cancelsAtStart: cancelsAtStart,
           replaces: true,
+          requestVpnConsent: requestVpnConsent,
+          quickAction: quickAction,
         );
       });
 
+  Future<Result<void, ConnectFailure>> changeConnectionMode(
+    ConnectionMode mode, {
+    required VpnStartConsent requestVpnConsent,
+  }) async {
+    if (_startInCore == null &&
+        _sessionIsUp &&
+        ref.read(runningSessionModeProvider) == mode) {
+      if (!_starts.pending || _startingMode == mode) return const Ok(null);
+      if (_startingMode == null) {
+        _modeToKeep = mode;
+        return const Ok(null);
+      }
+    }
+    unawaited(_resume.end());
+    return _replaceSession(mode: mode, requestVpnConsent: requestVpnConsent);
+  }
+
   /// Puts the running session on the current selection again, for a change that
   /// only a new session picks up.
-  Future<Result<void, ConnectFailure>> reconnect() {
+  Future<Result<void, ConnectFailure>> reconnect({
+    VpnStartConsent? requestVpnConsent,
+  }) {
     unawaited(_resume.end());
-    return _replaceSession();
+    return _replaceSession(requestVpnConsent: requestVpnConsent);
   }
 
   Future<AddConfigOutcome> addConfigs(
@@ -1035,9 +1093,44 @@ class HomeController extends _$HomeController {
 
   /// A press while a start is being prepared joins it. Ending one is a
   /// [disconnect], which the press made on Connecting asks for.
-  Future<Result<void, ConnectFailure>> connect() {
+  Future<Result<void, ConnectFailure>> connect({
+    VpnStartConsent? requestVpnConsent,
+  }) {
     final attempted = _resume.end();
-    return _connectSelection(previousAttempt: attempted);
+    return _connectSelection(
+      previousAttempt: attempted,
+      requestVpnConsent: requestVpnConsent,
+    );
+  }
+
+  /// The Android tile and shortcut can arrive before the app has restored its
+  /// selection or learned what the service is running.
+  Future<Result<void, ConnectFailure>> connectFromQuickAction({
+    required VpnStartConsent requestVpnConsent,
+  }) async {
+    final starts = _starts;
+    final requestGeneration = starts.generation;
+    await selectionRestored;
+    if (!ref.mounted || starts.cancelledSince(requestGeneration)) {
+      return const Err(StartCancelled());
+    }
+    await ref.read(activeConnectionProvider).restored;
+    if (!ref.mounted ||
+        starts.cancelledSince(requestGeneration) ||
+        state.selection == null ||
+        starts.pending) {
+      return const Err(StartCancelled());
+    }
+    if (_sessionIsUp) {
+      return _replaceSession(
+        requestVpnConsent: requestVpnConsent,
+        quickAction: true,
+      );
+    }
+    return _connectSelection(
+      requestVpnConsent: requestVpnConsent,
+      quickAction: true,
+    );
   }
 
   /// For a start with no press behind it, the system's or the one after the
@@ -1045,11 +1138,20 @@ class HomeController extends _$HomeController {
   /// nothing may have restored it into state yet.
   Future<Result<void, ConnectFailure>> connectStoredSelection({
     bool allowElevation = true,
-  }) => _connectSelection(allowElevation: allowElevation);
+    ConnectFailure? proxyRefusal,
+    VpnStartConsent? requestVpnConsent,
+  }) => _connectSelection(
+    allowElevation: allowElevation,
+    proxyRefusal: proxyRefusal,
+    requestVpnConsent: requestVpnConsent,
+  );
 
   Future<Result<void, ConnectFailure>> _connectSelection({
     Future<bool>? previousAttempt,
     bool allowElevation = true,
+    ConnectFailure? proxyRefusal,
+    VpnStartConsent? requestVpnConsent,
+    bool quickAction = false,
   }) {
     final underway = _startUnderway;
     if (underway != null && _starts.pending) return underway;
@@ -1069,10 +1171,13 @@ class HomeController extends _$HomeController {
       }
       await _settleDefault();
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
-      return _startTunnel(
+      return _startSession(
         state.selection,
         cancelsAtStart: cancelsAtStart,
         allowElevation: allowElevation,
+        proxyRefusal: proxyRefusal,
+        requestVpnConsent: requestVpnConsent,
+        quickAction: quickAction,
       );
     });
   }
@@ -1082,8 +1187,13 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _asOneStart(
     Future<Result<void, ConnectFailure>> Function(int cancelsAtStart) start, {
     required bool replaces,
+    ServerSelection? pick,
+    ConnectionMode? mode,
   }) async {
     final starts = _starts;
+    _pendingPick = pick;
+    _startingMode = mode;
+    _modeToKeep = null;
     final cancelsAtStart = starts.begin(replaces: replaces);
     try {
       return await start(cancelsAtStart);
@@ -1091,43 +1201,116 @@ class HomeController extends _$HomeController {
       if (ref.mounted && !starts.cancelledSince(cancelsAtStart)) {
         starts.end(cancelsAtStart);
         _startUnderway = null;
+        _pendingPick = null;
+        _startingMode = null;
+        _modeToKeep = null;
       }
     }
   }
 
-  /// The tunnel is recorded before the core is asked rather than after: the
-  /// core answers a failed handshake through the status stream, and that
-  /// arrives while this call is still awaiting.
-  Future<Result<void, ConnectFailure>> _startTunnel(
+  /// The same preferences decide whether this start needs VPN consent and
+  /// what reaches the core. A refused prompt leaves the selection and live
+  /// session as they were.
+  Future<Result<void, ConnectFailure>> _startSession(
     ServerSelection? selection, {
     required int cancelsAtStart,
     bool allowElevation = true,
     bool replaces = false,
+    ConnectFailure? proxyRefusal,
+    VpnStartConsent? requestVpnConsent,
+    bool quickAction = false,
+    ServerSelection? pick,
+    VoidCallback? onPicked,
   }) async {
     final active = ref.read(activeConnectionProvider);
+    final starts = _starts;
+    bool cancelled() => !ref.mounted || starts.cancelledSince(cancelsAtStart);
+
+    Future<void> settleSupersededStart() async {
+      if (replaces) {
+        // A superseded start may still own a handover or guard a preparing pool.
+        await _startInCore;
+        if (!cancelled()) active.settled();
+      }
+    }
+
+    final AppPreferences preferences;
+    try {
+      final stored = await ref.read(settingsRepositoryProvider).read();
+      if (cancelled()) return const Ok(null);
+      if (_modeToKeep case final mode? when mode != stored.connectionMode) {
+        await settleSupersededStart();
+        return const Ok(null);
+      }
+      _startingMode = stored.connectionMode;
+      if (proxyRefusal != null && stored.sessionProxy != null) {
+        return Err(proxyRefusal);
+      }
+      preferences = await _withProxyLogin(stored);
+    } on StoreFailure {
+      await settleSupersededStart();
+      return const Err(ConfigsUnreadable());
+    }
+    if (cancelled()) return const Ok(null);
+    final startsVpn = preferences.sessionProxy == null;
+    if (quickAction && (_sessionIsUp || replaces)) {
+      final runningProxy =
+          active.heldSession == HeldSession.proxy || active.proxy != null;
+      if (!replaces || !_sessionIsUp || !runningProxy || !startsVpn) {
+        return const Err(StartCancelled());
+      }
+    }
+    if (startsVpn && requestVpnConsent != null) {
+      final bool granted;
+      try {
+        granted = await requestVpnConsent();
+      } catch (_) {
+        await settleSupersededStart();
+        rethrow;
+      }
+      if (cancelled()) return const Ok(null);
+      if (!granted) {
+        await settleSupersededStart();
+        return const Err(StartCancelled());
+      }
+    }
+    Result<void, ConnectFailure> storedChoice = const Ok(null);
+    if (pick != null) {
+      onPicked?.call();
+      if (cancelled()) return storedChoice;
+      storedChoice = await _storeChoice(pick);
+      if (cancelled()) return storedChoice;
+    }
     // A throw would otherwise leave the record standing with no status event
     // coming to clear it, and every later delete of that server is refused.
     try {
-      final result =
-          selection == null
-              ? const Err<void, ConnectFailure>(NothingSelected())
-              : await _connect(
-                selection,
-                active,
-                cancelsAtStart: cancelsAtStart,
-                allowElevation: allowElevation,
-                replaces: replaces,
-              );
-      if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
+      if (selection == null) {
+        await _endFailedStart(active, cancelsAtStart, replaces: replaces);
+        return const Err(NothingSelected());
+      }
+      final result = await _connect(
+        selection,
+        active,
+        preferences: preferences,
+        cancelsAtStart: cancelsAtStart,
+        allowElevation: allowElevation,
+        replaces: replaces,
+      );
+      if (cancelled()) return const Ok(null);
       switch (result) {
         case Err(failure: ReplaceRefused()):
           break;
+        case Err(failure: AlwaysOnRequiresTunnel())
+            when replaces && _sessionIsUp:
+          break;
+        case Err(failure: KillSwitchBlocksProxy()):
+          active.settled();
         case Err():
           await _endFailedStart(active, cancelsAtStart, replaces: replaces);
         case Ok():
           active.settled();
       }
-      return result;
+      return result is Err ? result : storedChoice;
     } catch (_) {
       await _endFailedStart(active, cancelsAtStart, replaces: replaces);
       rethrow;
@@ -1155,6 +1338,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _connect(
     ServerSelection selection,
     ActiveConnection active, {
+    required AppPreferences preferences,
     required int cancelsAtStart,
     required bool allowElevation,
     required bool replaces,
@@ -1169,10 +1353,8 @@ class HomeController extends _$HomeController {
     // Routing, DNS and geo are in the same encrypted store the configs came
     // from, so a read that fails here is the same unavailability, not a
     // settings-specific one.
-    final AppPreferences preferences;
     final List<RuleGroupWithRules> ruleGroups;
     try {
-      preferences = await ref.read(settingsRepositoryProvider).read();
       ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
@@ -1247,6 +1429,11 @@ class HomeController extends _$HomeController {
 
     if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
     final inCore = Completer<void>();
+    final handedOver = pool.serverIds;
+    void restoreReplacedSession() {
+      if (identical(active.handedOver, handedOver)) active.replaceRefused();
+    }
+
     try {
       final answer = await ref
           .read(vpnServiceProvider)
@@ -1268,16 +1455,45 @@ class HomeController extends _$HomeController {
               await _startInCore;
               if (_starts.cancelledSince(cancelsAtStart)) return false;
               _startInCore = inCore.future;
-              await active.started(pool.serverIds);
-              return !_starts.cancelledSince(cancelsAtStart);
+              await active.started(handedOver, proxy: preferences.sessionProxy);
+              if (!_starts.cancelledSince(cancelsAtStart)) return true;
+              restoreReplacedSession();
+              return false;
             },
           );
       // Before the next start, which takes the record over, goes to the core.
-      if (answer case Err(failure: ReplaceRefused())) active.replaceRefused();
+      if (answer case Err(failure: ReplaceRefused())) {
+        restoreReplacedSession();
+      } else if (answer case Err(
+        failure: AlwaysOnRequiresTunnel(),
+      ) when _sessionIsUp) {
+        restoreReplacedSession();
+      }
       return answer;
     } finally {
+      if (identical(_startInCore, inCore.future)) _startInCore = null;
       inCore.complete();
     }
+  }
+
+  /// Auth on and no stored login: mint and store one before the connect can
+  /// log, and tell the redactor. A store that refuses fails the start.
+  Future<AppPreferences> _withProxyLogin(AppPreferences preferences) async {
+    if (preferences.connectionMode != ConnectionMode.proxy ||
+        !preferences.proxy.auth) {
+      return preferences;
+    }
+    final service = ref.read(vpnServiceProvider);
+    if (preferences.proxy.credentials != null) {
+      service.rememberProxyCredentials(preferences.proxy.credentials);
+      return preferences;
+    }
+    final ensured =
+        await ref.read(settingsRepositoryProvider).ensureProxyCredentials();
+    if (ensured case Err()) throw const StoreUnwritable();
+    final stored = await ref.read(settingsRepositoryProvider).read();
+    service.rememberProxyCredentials(stored.proxy.credentials);
+    return stored;
   }
 
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])

@@ -56,7 +56,7 @@ final class WindowsKillSwitchHoldsProvider
 }
 
 String _$windowsKillSwitchHoldsHash() =>
-    r'edcf28426336e5854e1927cfda5e01a9145d8298';
+    r'a390bba0db20340232a5f3e0689dd42c1f179bd9';
 
 @ProviderFor(windowsAutomaticTrafficAllowed)
 final windowsAutomaticTrafficAllowedProvider =
@@ -99,7 +99,7 @@ final class WindowsAutomaticTrafficAllowedProvider
 }
 
 String _$windowsAutomaticTrafficAllowedHash() =>
-    r'73fa81afe56c451af0bcecc315044c86c2752ded';
+    r'a1ec148d6b245dd163c88de707977919ef441a16';
 
 @ProviderFor(WindowsKillSwitch)
 final windowsKillSwitchProvider = WindowsKillSwitchProvider._();

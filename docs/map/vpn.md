@@ -33,10 +33,28 @@ may be `Wiki`, which passes in seconds (2026-12-07).
 
 ### What «connected» means
 
-«Connected» says the core is up and the device's traffic goes through it. It does not say the server
-carries that traffic: whether a config works is the provider's, not a state the client shows (the
+«Connected» says the core is up. A VPN session carries traffic from the device's tunnel, and a proxy
+session carries connections to its loopback port. Whether a config works is the provider's, not a state the client shows (the
 person, 2026-11-30). With no network under the device, an engine that comes up at once, as AmneziaWG
 does, reads connected with 0 B moved (B-0598), and that is expected.
+
+### Proxy sessions
+
+Home reads the connection preferences for each start and hands them to `VpnService.connect`.
+Proxy and System proxy open
+SOCKS5 and HTTP on the same port at `127.0.0.1`. Proxy uses the stored login when Auth is on. System
+proxy is a Windows mode and opens the listener without authentication. Windows starts the engine in the
+app process without elevation or asking the app's installed-service manager to find or start the service.
+Android starts the plugin's foreground service without VPN consent for a proxy. The tile and shortcut
+use the last mode published by the app to decide whether to open it for disclosure. A quick start with
+no interface checks the current VPN grant if the mode it will start is VPN. Always-on starts require a
+tunnel and are logged as declined when either proxy mode is selected.
+
+On Windows, when the service is installed, a proxy start waits for event 601 for a bounded time before it reads the block, so a start at launch does not come up under a block the service has not reported yet. The Windows traffic block reported by event 601 refuses a proxy before handover. For a bind conflict
+both engines report `[engine] Port in use: 127.0.0.1:<port>` on the status stream. The app gives that
+port its own failure and leaves the choice of another port to the user. The engines use their in-process
+exit diallers for the exit-IP echo and liveness checks in either session type. A proxy session's traffic
+and speed figures come from the same stats stream as a VPN's.
 
 ### Reattach, and what the core owns
 
@@ -50,9 +68,13 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   the connect records the ids of the rows it handed over, in that order (`connectPoolFor`,
   `ConnectPool.serverIds`, stored in `app_settings.connected_server_ids` beside the selection), and
   the live server is the row whose id sits at the core's index. The record survives the process only
-  while its tunnel does: a relaunch keeps it when the core, once `initialize()` has replayed, reports
-  a session (`connected`, `connecting` or a server selection) and clears it otherwise, since the core
-  says nothing at launch when it has no tunnel. A connect whose handshake fails leaves none, and the
+  while its session does: a relaunch keeps it when the core, once `initialize()` has replayed, reports
+  a session (`connected`, `connecting` or a server selection). Android asks the plugin what kind of
+  session it holds. A tunnel clears a stored proxy. A proxy keeps the stored port, or the default when
+  none was stored, and the mode is the proxy. Until the plugin answers, the session is not treated as
+  a tunnel. A Windows proxy dies with the
+  process, so its old record is stale even if the Windows service replays a tunnel. `runningProxyProvider`
+  exposes the handover and restore from `ActiveConnection`. A connect whose handshake fails leaves none, and the
   end of a session clears it. A stored row moving under a live tunnel — a delete undone, a
   refresh at relaunch — moves nothing in it. The row it names stands only while its host, port and
   protocol are the ones the core names; the report is shown under the core's own name when that
@@ -73,11 +95,14 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   `connectionPhase` reads it alongside core reports, so a manual or unattended start is visible during
   preparation, including the wait for the Windows service. A disconnect clears the pending start and invalidates
   both the controller's preparation and any `VpnService.connect` still waiting to call the core.
+  It also cancels an Android tile or shortcut request waiting for the saved selection or the live session kind.
   A start asked while another is being prepared joins it and answers what it answers; a pick or a
   start made after takes over from the older preparation, which ends with nothing started, and a
   disconnect writes its record only if no start began while the core was stopping.
 - A session whose Windows service is gone ends in the status `error` with the reason `service stopped`, and
-  `ServiceResume` (`lib/data/vpn/service_resume.dart`) connects again when the service is back. While it waits,
+  `ServiceResume` (`lib/data/vpn/service_resume.dart`) asks Home for a VPN-only start when the service is
+  back. Home checks the stored mode after restoring the selection and uses that same mode to start the
+  session. A proxy runs in the app, so the service coming back never starts one. While it waits,
   `connectionPhase` reads connecting and `linkLostProvider` true, so Home says Reconnecting. Once a second it reads
   `WindowsServicePresence`; with the service running it makes one attempt at a time, the stored selection with
   `allowElevation: false`, so no administrator prompt. A service gone again (`ServiceNotRunning`) is waited for
@@ -104,7 +129,7 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   `https://[2606:4700:4700::1111]/cdn-cgi/trace`) and reads `ip` and `loc`, and only when that fails in a round
   asks ipify (`api.ipify.org` / `api6.ipify.org`), which names no country. The event carries the exit's country
   per family (`ipv4Country`, `ipv6Country`, two upper-case letters, null when unknown, so null on an ipify round);
-  the app takes the IPv4's, else the IPv6's, for a server whose link names none (`data.md`, the emoji paragraph). It is dialled through the tunnel, so the echo host learns the exit
+  the app takes the IPv4's, else the IPv6's, for a server whose link names none (`data.md`, the emoji paragraph). The core dials the selected exit in either mode, so the echo host learns the exit
   node's address and never the user's. It asks once per family when the exit is chosen, again when the
   server changes or the link comes back, and asks IPv6 only until the exit's answer is known. Its
   answer also decides IPv6 at the TUN (*IPv6 through an exit without it*). It is not a setting. On Android
@@ -241,12 +266,23 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
 
 ### A reconnect is one replace
 
-A session that takes a running one's place is one `VpnService.connect(replace: true)`, never a `disconnect()`
-and a connect: the plugin holds the device's traffic from the old session's stop to the new one's start (its wiki,
-*Replacing a session*). The status goes `connected`, `connecting`, `connected`. Two things in the app reconnect, both
-in `HomeController` through `_replaceSession`: a pick of another server or Auto over a session that is up or being
-started, and `reconnect()`, which the «applies on the next connection» toasts offer (routing, DNS, split tunnelling,
-an edited config). Settings reach it through `routingReconnectProvider`. Anything new that reconnects goes the same way.
+A session that takes a running one's place is one `VpnService.connect(replace: true)`. The status goes
+`connected`, `connecting`, `connected`. Picking a different server or Auto, changing connection mode, and reconnecting
+from an «applies on the next connection» toast all use `HomeController._replaceSession`.
+The shell watches the saved connection mode while a session is up. Returning to the running mode
+supersedes a start preparing a different mode. When the core already has a start, Home waits for its
+answer and replaces only if the mode the user chose differs from the session that runs. During
+service recovery, Home's VPN-only resume decides whether to
+start again. A switch to VPN on Android goes through the disclosure when the system
+still needs consent, and so does every other start from the interface that would open a tunnel. Home
+asks for consent from the same preferences it hands to the core. For a pick, that decision happens
+before saving the selection, so a declined dialog leaves the running session and selection in place.
+
+The plugin holds traffic between compatible VPN sessions. When changing from a VPN to a proxy, Android
+keeps the old interface through startup and closes it once the proxy runs. It refuses that change if
+Android requires the VPN for always-on. Windows releases the service's temporary hold before starting the
+in-process engine. With a proxy running, the system routes traffic that does not use the proxy. When going
+the other way, the device has no tunnel until the new VPN comes up.
 
 - The old session runs while the app prepares the new one, so `connectionPhase` reads connecting over a reported
   `connected` while `SessionStart` is `replacing`, and disconnecting over it from a disconnect until the core has
@@ -254,11 +290,16 @@ an edited config). Settings reach it through `routingReconnectProvider`. Anythin
 - `confirmStart` is asked right before the core. A start waits there for the one already in the core, then goes on
   only if it still stands: of the picks made while a session stops only the last starts after it, and a disconnect,
   which ends both sessions, finds no start waiting behind it.
+- Picking the running selection again supersedes a different pick that is still waiting to save its
+  selection. If the core has no handover in progress, Home keeps the live session.
 - `ActiveConnection.handedOver` names the old session until `confirmStart` has let the new one through
   (`started`); from the preparation on the new session's servers are kept from a delete too (`preparing`).
 - A replace that fails ends as a connect that fails. Where the app refused it before the core was asked, the
   controller stops the old session. One the plugin refuses before it begins (`ReplaceRefused`) leaves the old session
-  up: its record stands again, the status never moves, and nothing is told.
+  up: its record stands again, the status never moves, and nothing is told. Android always-on refusing a proxy
+  (`AlwaysOnRequiresTunnel`) leaves that session up as well and is told once, on a replace and on a fresh connect.
+  So does one to a proxy that the Windows
+  traffic block refuses, which is told: the running VPN goes on carrying the traffic.
 - However a start ends, `ActiveConnection` names what runs or nothing. `REPLACE_CANCELLED` can come of a disconnect
   the app did not ask for, the plugin's own when the notification's handler runs out of its time, so `settled` reads
   the status: at `disconnected` the record goes.
@@ -351,7 +392,7 @@ so a choice that is unavailable now is shown as such rather than refused. `auto`
 
 ### The core's probes go to the user's ping address
 
-The core's liveness probe through the tunnel, a balancer's health check (xray's observatory, mihomo's
+The core's liveness probe through the current exit, a balancer's health check (xray's observatory, mihomo's
 `url-test` group) and every ping (`measurePings`) request one address: the user's «Ping address»
 (`AppPreferences.probeAddress`, Settings › Connection, Advanced), by default Google's
 `https://www.google.com/generate_204`, the first of the diagnostics' check addresses
@@ -519,13 +560,19 @@ They are not synonyms, and this is the commonest place to get it wrong.
   (`TunnelSetupFailed`, as an unbuildable geo set with a user's block or proxy rule is).
   A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
   tunnel in `proxy-all` and is a no-op in `direct-all`, like any `app → direct` rule.
+  A proxy session has no VPN interface to apply these rules. The routing report marks them
+  `requiresTunnel`, connect skips the installed-apps read, and the engine keeps the saved catch-all.
 - **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a
   `process:<exe>` routing rule, where `reject` is available.
-- **`process`** is the desktop's raw exe name. It is not offered on Android, where `app` covers it.
+- **`process`** is the desktop's raw exe name. In a Windows proxy session xray's `process` matcher
+  and mihomo's process-name rule use the process that connected to the listener, when the engine can
+  identify it. A lookup that cannot identify the process leaves the other rules and catch-all to decide.
+  Android offers `app` instead.
 
 `RoutingRulesService` (`lib/data/vpn/routing_rules_service.dart`) owns this split: it decides where
 each rule goes and reports, per rule, a `RuleSupportState` in `ruleSupport`: `supported`,
-`notCarried` (the engine or platform has no equivalent) or `geoFileMissing` (a geo rule left out
+`notCarried` (the engine or platform has no equivalent), `requiresTunnel` for Android app rules in proxy mode,
+or `geoFileMissing` (a geo rule left out
 of the session because its file could not be built; the rule is no longer among the groups
 `assemble` reads, so `connect` passes the ids as `geoRuleIdsWithoutFile`, those of the enabled
 groups only); the offer set per platform is `offerableRuleKinds`. A rule the engine ignores — a `process:` rule on Android — keeps its traffic in the tunnel: it
@@ -847,7 +894,7 @@ is the only call, and event 601 is the only state of the switch: `WindowsKillSwi
 (`lib/data/vpn/windows_kill_switch.dart`) holds on, the keep it is waiting for (the trial and the seconds
 left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
-connection phase. Home and the tray show the block while disconnected or after an error. Manual subscription
+connection phase and mode. When it is on, a connected proxy is still subject to the block. Manual subscription
 refreshes, first subscription fetches, pings, update checks, geo-file refreshes and diagnostics raise the
 connect-first warning in that state. Automatic traffic waits for event 601, for the service manager to report the
 service absent or stopped, or for startup to finish with the plugin holding no report, which means the switch is

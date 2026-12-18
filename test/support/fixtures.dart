@@ -11,6 +11,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -287,6 +288,8 @@ AppPreferences preferences({
   bool announcementsEnabled = true,
   bool startWithSystem = false,
   bool connectOnLaunch = false,
+  ConnectionMode connectionMode = ConnectionMode.vpn,
+  ProxySettings proxy = const ProxySettings(),
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
@@ -299,6 +302,8 @@ AppPreferences preferences({
   announcementsEnabled: announcementsEnabled,
   startWithSystem: startWithSystem,
   connectOnLaunch: connectOnLaunch,
+  connectionMode: connectionMode,
+  proxy: proxy,
   connectLook: connectLook,
   engineMode: engineMode,
   catchAll: catchAll,

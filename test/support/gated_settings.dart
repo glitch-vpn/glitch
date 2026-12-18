@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 
 /// Holds the read of the connect's record until [open], which is the window
@@ -21,6 +22,29 @@ class GatedSettings extends SettingsRepository {
   Future<List<int>?> readConnectedServerIds() async {
     await _gate.future;
     return super.readConnectedServerIds();
+  }
+
+  @override
+  Future<({List<int>? serverIds, SessionProxy? proxy})>
+  readConnectedSession() async {
+    await _gate.future;
+    return super.readConnectedSession();
+  }
+}
+
+class GatedPreferenceRead extends SettingsRepository {
+  GatedPreferenceRead(super.db);
+
+  Future<AppPreferences>? nextRead;
+  bool readHeld = false;
+
+  @override
+  Future<AppPreferences> read() {
+    final held = nextRead;
+    if (held == null) return super.read();
+    nextRead = null;
+    readHeld = true;
+    return held;
   }
 }
 

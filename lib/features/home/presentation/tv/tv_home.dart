@@ -17,6 +17,7 @@ import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
+import '../../../../data/repositories/server_selection.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/failure_reporter.dart';
@@ -41,6 +42,7 @@ import '../../../../data/server_choice.dart';
 import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/home_notifier.dart';
+import '../connect_press.dart';
 import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
@@ -895,10 +897,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
   HomeController get _controller => ref.read(homeControllerProvider.notifier);
 
   Future<void> _pickServer(SavedServer server) async {
-    final report = connectFailureReporter(context);
     final listed = _model!.listId;
-    report(
-      await _controller.selectServer(
+    await pickThroughDisclosure(
+      context,
+      ref,
+      SelectedServer(
         server.id,
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
@@ -1033,10 +1036,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }
 
   Future<void> _pickAuto() async {
-    final report = connectFailureReporter(context);
-    report(switch (_model!.listId) {
-      final GroupKey key => await _controller.selectGroupAuto(key),
-      _ => await _controller.selectAllProviders(),
+    await pickThroughDisclosure(context, ref, switch (_model!.listId) {
+      final GroupKey key => SelectedBalancer(key),
+      _ => const SelectedAllProviders(),
     });
   }
 

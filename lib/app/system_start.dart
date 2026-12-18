@@ -14,6 +14,7 @@ import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/repositories/store_failure.dart';
+import '../data/vpn/autostart_permissions.dart';
 import '../data/vpn/vpn_service.dart';
 import '../features/home/application/home_notifier.dart';
 import 'app_container.dart';
@@ -36,7 +37,12 @@ String? automaticDecline({
   required bool tunnelAlreadyUp,
   required bool disconnectedByHand,
   required bool connectOnLaunch,
+  ConnectionMode connectionMode = ConnectionMode.vpn,
 }) {
+  if (systemStart == VpnSystemStart.alwaysOn &&
+      connectionMode != ConnectionMode.vpn) {
+    return alwaysOnRequiresTunnelReason;
+  }
   final connectOnLaunchDecides = switch (systemStart) {
     null || VpnSystemStart.boot || VpnSystemStart.update => true,
     VpnSystemStart.alwaysOn ||
@@ -53,6 +59,7 @@ String? automaticDecline({
 
 String connectFailedReason(ConnectFailure failure) => switch (failure) {
   StartCancelled() => 'cancelled',
+  AlwaysOnRequiresTunnel() => alwaysOnRequiresTunnelReason,
   _ => 'the connect failed: ${failure.runtimeType}',
 };
 
@@ -142,6 +149,7 @@ Future<void> _onVpnSystemStart(
       tunnelAlreadyUp: tunnelUp,
       disconnectedByHand: active.disconnectedByHand,
       connectOnLaunch: preferences.connectOnLaunch,
+      connectionMode: preferences.connectionMode,
     );
     if (reason != null) {
       await recordAutomaticStart(container, trigger: trigger, reason: reason);
@@ -156,7 +164,11 @@ Future<void> _onVpnSystemStart(
       return;
     }
 
-    final result = await automaticConnect(container, connect);
+    final result = await automaticConnect(
+      container,
+      connect,
+      systemStart: start,
+    );
     if (result case Err(:final failure)) {
       // The kind alone: a failure's text can carry a link or an address.
       debugPrint('System start declined: ${failure.runtimeType}');
@@ -175,12 +187,26 @@ AutomaticStartTrigger triggerFor(VpnSystemStart start) => switch (start) {
 
 Future<Result<void, ConnectFailure>> automaticConnect(
   ProviderContainer container,
-  AutomaticConnect? connect,
-) {
+  AutomaticConnect? connect, {
+  VpnSystemStart? systemStart,
+}) {
   if (connect != null) return connect(container);
   return container
       .read(homeControllerProvider.notifier)
-      .connectStoredSelection();
+      .connectStoredSelection(
+        proxyRefusal:
+            systemStart == VpnSystemStart.alwaysOn
+                ? const AlwaysOnRequiresTunnel()
+                : null,
+        requestVpnConsent:
+            systemStart == VpnSystemStart.quickAction
+                ? () async =>
+                    await container
+                        .read(systemPermissionReadsProvider)
+                        .vpnConsent() ==
+                    true
+                : null,
+      );
 }
 
 /// Writes one automatic start. A store error is the kind only: the text of a
