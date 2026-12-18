@@ -179,6 +179,13 @@ class AppIcons {
 
   /// An IP address or range as a routing entry (`lan`), and a block list's mark.
   IconData get ipAddress => GlitchIcons.lan;
+
+  /// Settings › Connection's mode (K15). The glyph of [ipAddress], so it stays
+  /// out of [all].
+  IconData get connectionMode => GlitchIcons.lan;
+
+  /// The proxy's login, on the question that turns it off (K15).
+  IconData get proxyLogin => GlitchIcons.key;
   IconData get blocked => GlitchIcons.block;
   IconData get disableIpv6 => GlitchIcons.globe2Question;
   IconData get disableUdp => GlitchIcons.phoneCancel;
@@ -289,6 +296,7 @@ class AppIcons {
     logs,
     dns,
     ipAddress,
+    proxyLogin,
     blocked,
     disableIpv6,
     disableUdp,

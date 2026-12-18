@@ -260,7 +260,7 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.text(_labels.settings.launchAtSignIn), findsOneWidget);
-      expect(find.text(_labels.settings.tab.connection), findsNothing);
+      expect(find.text(_labels.settings.tab.connection), findsOneWidget);
 
       updates.add(preferences(desktopAdvanced: true));
       await pumpFrames(tester);

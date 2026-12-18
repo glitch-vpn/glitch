@@ -567,6 +567,7 @@ void main() {
       await _toSection(tester, 'connection');
 
       expect(find.text(_t.tlsFingerprint.fromServer), findsOneWidget);
+      expect(find.text(_notices.proxy.mode.title), findsNothing);
     });
 
     testWidgets('OK opens the names with the current one focused', (

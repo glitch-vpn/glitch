@@ -114,10 +114,10 @@ components and the containers, and this file does not repeat them.
 ### The Wi-Fi hotspot
 
 - Windows only, on the desktop shells (K37, flow H); the phone, the tablet and the television draw nothing, and
-  `HotspotService.isSupportedPlatform` is the one test for it. The switch is a block of Settings ›
-  Connection (`HotspotSwitchRow`). Simple's Connection tab holds that block, and the kill switch's block
-  under it where the service is installed; advanced puts the hotspot block 24 above its own. The connection
-  modes (B-0030) are not drawn, so neither block sits under a mode row yet.
+  `HotspotService.isSupportedPlatform` is the one test for it. The switch is the last row of the connection-mode
+  block (`HotspotSwitchRow`, K15), in every mode. Simple's Connection tab holds that block, and the kill
+  switch's block under it where the service is installed; advanced keeps the connection rows under the mode
+  block, the kill switch the first of those rows.
 - While the switch is on and the system can host a hotspot, `hotspotShownProvider` adds `ShellDestination.hotspot`
   to the desktop rail before Settings (`ShellDestination.of(mode, hotspotShown:)`); a failed start keeps the item,
   since the screen says why, and the phone's and the television's bars never take it.
@@ -553,10 +553,9 @@ components and the containers, and this file does not repeat them.
   Advanced shell (`ShellMode.desktopAdvanced`: the servers table, 1180×730), Button and List the Standard
   one (`desktopSimple`: 744×730), through `shellModeProvider` over `homeStyleProvider`, so the window opens
   at the frame of the style and the empty Home (`EmptyState`) follows it. Home with Play holds under either usage mode.
-  The usage mode (`desktopAdvanced` in the preferences) changes no layout: it reveals the advanced settings,
-  sets the depth of Routing and DNS (`routingDepthOf`) and adds the desktop Settings page's Connection tab,
-  which follows the mode, not the shell, and also appears where Windows has a hotspot or the kill switch's
-  service is installed. A shell mode's name is the shell's, not the mode's.
+  The usage mode (`desktopAdvanced` in the preferences) changes no layout: it reveals the advanced settings
+  and sets the depth of Routing and DNS (`routingDepthOf`). Connection is a tab in both depths. A shell
+  mode's name is the shell's, not the mode's.
 - Simple keeps a one-line `bottom-status-bar`, and none is drawn without a subscription; advanced
   replaces it with inline tables and panels. Logs and the Routing Inspector are on the Info destination
   on every shell.
@@ -754,8 +753,7 @@ components and the containers, and this file does not repeat them.
 
 ### Settings in two depths
 
-- The page is K13: on the desktop a `GlitchTabStrip` over one column — General, Connection (advanced, or
-  where Windows has a hotspot or the kill switch's service),
+- The page is K13: on the desktop a `GlitchTabStrip` over one column — General, Connection,
   Routing, About, which shows its icons alone (the label a tooltip and semantic label) when the labels do not fit whole, as with a drawer open on the simple desktop; DNS is part of Routing, not a tab — and on the phone a home of F19 blocks with Routing as a
   screen of its own, drawn in place under the bottom navigation with its own ← header (`PhoneSettings`). The usage mode is
   the Advanced settings switch (`AdvancedSettingsRow`, K43): the phone's and the tablet's General block (`GeneralBlock`)
@@ -778,6 +776,22 @@ components and the containers, and this file does not repeat them.
 - Windows General has K49's separate F19 block (NS22) after the appearance rows and before
   Announcements, in both desktop shells. The switches read their values from Windows
   (`windowsTrayPreferencesProvider`); phone, tablet and TV do not draw them.
+- Connection mode (K15, NS12, NS13, NS30, NP35, NM47–NM50, NM63) is the first block of Connection on the
+  desktop, both depths, and on the phone (`ConnectionModeBlock`). The tablet and the television do not draw
+  it. The segments are VPN and Proxy, and on the desktop System proxy. A choice writes `setConnectionMode`.
+  While a session is up, a new mode reconnects at once through the shell's listener on `connectionMode`
+  (`home_shell.dart`), one replace. In a proxy mode the Proxy row opens `showProxyPanel`, a drawer on the
+  desktop and a sheet on the phone. The port is written when the field loses focus: an empty one returns to
+  the number in force, one outside 1024–65535 is not stored and the row says the range, and one another
+  program holds is stored and the row says so. System proxy's panel is the port alone. Otherwise the login
+  switch is on by default; turning it off asks first. Login and password are written on blur, and the
+  password is shown whole. Closing saves any focused edit before it considers a reconnect. The port probe
+  provides feedback while the panel is open. Closing reconnects once through `proxyPanelReconnectProvider`
+  when the stored proxy changed, its mode is still selected and a session is up. A connection action
+  already underway or begun during the close takes precedence. The mode change owns the VPN disclosure
+  and its own reconnect. Windows' kill switch on in
+  a proxy mode warns under the mode. Android warns when its default network is blocked or the last
+  tunnel lockdown answer was on (`SystemKillSwitch`).
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).
