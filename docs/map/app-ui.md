@@ -787,8 +787,9 @@ components and the containers, and this file does not repeat them.
   switch is on by default; turning it off asks first. Login and password are written on blur, and the
   password is shown whole. Closing saves any focused edit before it considers a reconnect. The port probe
   provides feedback while the panel is open. Closing reconnects once through `proxyPanelReconnectProvider`
-  when the stored proxy changed, its mode is still selected and a session is up. The mode change owns the VPN
-  disclosure and its own reconnect. Windows' kill switch on in
+  when the stored proxy changed, its mode is still selected and a session is up. A connection action
+  already underway or begun during the close takes precedence. The mode change owns the VPN disclosure
+  and its own reconnect. Windows' kill switch on in
   a proxy mode warns under the mode. Android warns when its default network is blocked or the last
   tunnel lockdown answer was on (`SystemKillSwitch`).
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download

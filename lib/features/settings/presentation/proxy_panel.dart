@@ -61,8 +61,8 @@ class _PanelCommit {
 }
 
 /// K15's Proxy panel: one body in the desktop's drawer and the phone's sheet.
-/// Fields are stored when they lose focus. A change reconnects once, when the
-/// panel closes, and only while a session is up.
+/// Fields are stored when they lose focus. Closing a changed panel reconnects
+/// an active session if the close is the latest connection action.
 Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
   final opened = ref.read(preferencesProvider).value;
   final commit = _PanelCommit();
@@ -76,6 +76,8 @@ Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
     mode: context.shellMode,
     onClosed: () {
       final report = connectFailureReporter(context);
+      final starts = ref.read(sessionStartProvider.notifier);
+      final closingGeneration = starts.generation;
       unawaited(() async {
         await commit();
         if (!context.mounted) return;
@@ -87,7 +89,12 @@ Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
             now.proxy == opened.proxy) {
           return;
         }
-        if (!sessionIsLive(ref)) return;
+        // A connection action can finish while the panel's writes settle.
+        if (starts.cancelledSince(closingGeneration) ||
+            ref.read(sessionStartProvider) != PendingStart.none ||
+            !sessionIsLive(ref)) {
+          return;
+        }
         final Result<void, ConnectFailure> result = await ref.read(
           proxyPanelReconnectProvider,
         )(opened.connectionMode);

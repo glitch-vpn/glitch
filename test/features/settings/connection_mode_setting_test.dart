@@ -29,6 +29,7 @@ import 'package:glitch/data/vpn/routing_rules_service.dart'
 import 'package:glitch/data/vpn/system_kill_switch.dart';
 import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/presentation/proxy_panel.dart';
@@ -224,12 +225,13 @@ void main() {
     WidgetTester tester, {
     required SettingsRepository settings,
     Future<bool> Function(int port)? portProbe,
+    List<(String, String?)> servers = const [('Test', null)],
   }) async {
     final vpn =
         FakeVpnService(platform: RoutingPlatform.android)
           ..reportedSessionKind = VpnSessionKind.proxy
           ..emit(VpnStatus.connected);
-    final server = (await seedServers(db, 1, [('Test', null)])).single;
+    final server = (await seedServers(db, 1, servers)).first;
     await settings.setSelection(SelectedServer(server.id));
     await settings.setConnectedServerIds([
       server.id,
@@ -537,6 +539,54 @@ void main() {
     expect((await stored()).proxyPort, 10810);
     expect(reconnects, 1);
   });
+
+  for (final (pickFinishesFirst, name) in [
+    (false, 'a server pick takes precedence over a pending proxy panel close'),
+    (true, 'a proxy panel close leaves a completed server pick alone'),
+  ]) {
+    testMode(name, (tester) async {
+      final closeRead = Completer<void>();
+      final pickRead = Completer<void>();
+      final settings = _SettingsWithHeldRead(db);
+      await storeProxy();
+      final vpn = await openRunningProxyPanel(
+        tester,
+        settings: settings,
+        servers: const [('First', null), ('Second', null)],
+      );
+      await tester.enterText(find.byKey(_portKey), '10810');
+      settings.nextRead = closeRead;
+      await closePanel(tester);
+      expect(settings.nextRead, isNull);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      );
+      settings.nextRead = pickRead;
+      const picked = SelectedServer(2);
+      final pick = container
+          .read(homeControllerProvider.notifier)
+          .choose(picked);
+      expect(settings.nextRead, isNull);
+
+      if (!pickFinishesFirst) {
+        closeRead.complete();
+        await pumpFrames(tester);
+      }
+      pickRead.complete();
+      await pick;
+      if (pickFinishesFirst) closeRead.complete();
+      await pumpFrames(tester);
+
+      expect(
+        (await settings.readSelection() as SelectedServer).serverId,
+        picked.serverId,
+      );
+      expect(vpn.replacements, hasLength(1));
+      expect(await settings.readConnectedServerIds(), [picked.serverId]);
+      expect(vpn.preferences?.proxy.port, 10810);
+    });
+  }
 
   testMode('closing a proxy panel cannot start a VPN before disclosure', (
     tester,
