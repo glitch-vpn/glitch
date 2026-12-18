@@ -4,9 +4,11 @@
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_metrics.dart';
 import 'package:glitch/core/ui/glitch_table_head.dart';
+import 'package:glitch/core/ui/glitch_table_head_label.dart';
 import 'package:glitch/features/connection_info/presentation/inspector_rows.dart';
 import 'package:glitch/core/ui/resizable_table.dart';
 import 'package:glitch/core/ui/table_column_layout.dart';
@@ -54,6 +56,54 @@ final _handles = find.byWidgetPredicate(
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('a column handle announces and adjusts its column width', (
+    tester,
+  ) async {
+    final resized = <(String, double)>[];
+    final finished = <String>[];
+    final resets = <String>[];
+    final layout = TableColumnLayout.resolve(
+      columns: _restFirst,
+      widths: const TableColumnWidths(),
+      tableWidth: 600,
+      reservedWidth: _gap * 2,
+      scale: 1,
+      onResize: resized.add,
+      onResizeEnd: finished.add,
+      onReset: resets.add,
+    );
+    await pumpScreen(
+      tester,
+      TableColumnLayoutScope(
+        layout: layout,
+        child: const GlitchTableHead(
+          gap: _gap,
+          captions: {
+            'server': GlitchTableHeadLabel('Server'),
+            'ping': GlitchTableHeadLabel('Ping'),
+            'updated': GlitchTableHeadLabel('Updated'),
+          },
+        ),
+      ),
+      size: const Size(600, 200),
+    );
+
+    final ping = tester.getSemantics(find.bySemanticsLabel('Ping'));
+    final owner = tester.binding.renderViews.first.owner!.semanticsOwner!;
+    expect(find.bySemanticsLabel('PING'), findsNothing);
+    expect(ping.value, '56');
+    expect(ping.flagsCollection.isSlider, isTrue);
+    for (final action in [SemanticsAction.increase, SemanticsAction.decrease]) {
+      expect(ping.getSemanticsData().hasAction(action), isTrue);
+      owner.performAction(ping.id, action);
+    }
+    expect(resized, [('ping', 64.0), ('ping', 48.0)]);
+    expect(finished, ['ping', 'ping']);
+    expect(ping.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    owner.performAction(ping.id, SemanticsAction.tap);
+    expect(resets, ['ping']);
+  });
 
   group('the column layout', () {
     test('draws the columns at their defaults and gives the rest to one', () {
