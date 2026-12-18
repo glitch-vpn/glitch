@@ -5,6 +5,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:glitch/core/ui/config_editor/config_editing_controller.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 /// The config editor holding a value it only reads: numbered, coloured and
 /// foldable, without a message line.
@@ -29,6 +30,7 @@ class _ReadOnlyConfigEditorState extends State<ReadOnlyConfigEditor> {
   @override
   Widget build(BuildContext context) => GlitchField.configEditor(
     controller: _controller,
+    semanticLabel: context.t.serverSelection.shareRows.config,
     readOnly: true,
     messageLine: false,
   );

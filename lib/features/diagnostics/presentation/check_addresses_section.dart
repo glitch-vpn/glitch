@@ -430,12 +430,13 @@ class _AddressField extends StatelessWidget {
 
     if (remote case final remote?) {
       return remote.stop(
-        label: row.saved ?? '',
+        label: row.saved ?? labels.subscriptionDetails.row.address,
         radius: context.tokens.metrics.roundControl,
         onSelect: onType,
         focusNode: row.stop..debugLabel = row.saved ?? 'new check address',
         builder:
             (focused) => GlitchField(
+              semanticLabel: labels.subscriptionDetails.row.address,
               type: GlitchFieldType.config,
               controller: row.controller,
               messageLine: false,
@@ -450,6 +451,7 @@ class _AddressField extends StatelessWidget {
         if (!focused) onCommit();
       },
       child: GlitchField(
+        semanticLabel: labels.subscriptionDetails.row.address,
         type: GlitchFieldType.config,
         controller: row.controller,
         singleValue: true,
