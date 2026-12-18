@@ -290,7 +290,12 @@ LiveNode? liveNode({
       protocol: protocol,
       countryCode: countryCode,
     ),
-  LiveBalancedPool(:final count) => LiveNode.balancer(poolSize: count),
+  // A pool report has no provider of its own. A fixed selection can belong
+  // to a different provider while the pool is still up.
+  LiveBalancedPool(:final count) => LiveNode.balancer(
+    poolSize: count,
+    provider: balancerSelected ? selectedProvider : null,
+  ),
   LiveUnreported() || null => switch (selectedServer) {
     final server? => _saved(selectedProvider, server),
     null when balancerSelected => LiveNode.balancer(provider: selectedProvider),
