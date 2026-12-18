@@ -181,7 +181,10 @@ class FakeVpnService extends VpnService {
       await Future<void>.delayed(Duration.zero);
     }
     if (replace && _sessionIsUp) {
-      if (swapFailed) return const Err(SwitchFailed());
+      if (swapFailed) {
+        await refusalGate?.future;
+        return const Err(SwitchFailed());
+      }
       if (replaceRefused) {
         await refusalGate?.future;
         return const Err(ReplaceRefused());

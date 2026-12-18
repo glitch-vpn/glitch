@@ -151,12 +151,8 @@ TrayConnection trayConnection(Ref ref) {
   final groups = ref.watch(serverGroupsProvider()).value ?? const [];
   final home = ref.watch(homeControllerProvider);
   final selected = selectionIn(groups, home);
-  final phase = ref.watch(connectionPhaseProvider);
   final node = liveNode(
-    live:
-        phase == ConnectionPhase.switching
-            ? null
-            : ref.watch(liveConnectionProvider),
+    live: ref.watch(displayedLiveConnectionProvider),
     selectedProvider: selected.provider,
     selectedServer: selected.server,
     balancerSelected: home.balanced,

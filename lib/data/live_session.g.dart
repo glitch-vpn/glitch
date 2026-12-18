@@ -134,7 +134,8 @@ abstract class _$ReportedStats extends $Notifier<VpnStats?> {
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
-/// once a session ends, so the status stream is what clears the last report.
+/// once a session ends. A standing swap may report its new pool on either
+/// side of the success event.
 
 @ProviderFor(ReportedSelectionController)
 final reportedSelectionControllerProvider =
@@ -142,13 +143,15 @@ final reportedSelectionControllerProvider =
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
-/// once a session ends, so the status stream is what clears the last report.
+/// once a session ends. A standing swap may report its new pool on either
+/// side of the success event.
 final class ReportedSelectionControllerProvider
     extends
         $NotifierProvider<ReportedSelectionController, VpnServerSelection?> {
   /// The core pushes the live pool as an event — on every balancer re-pick, and
   /// again when `initialize()` re-registers the status port — and reports nothing
-  /// once a session ends, so the status stream is what clears the last report.
+  /// once a session ends. A standing swap may report its new pool on either
+  /// side of the success event.
   ReportedSelectionControllerProvider._()
     : super(
         from: null,
@@ -177,11 +180,12 @@ final class ReportedSelectionControllerProvider
 }
 
 String _$reportedSelectionControllerHash() =>
-    r'daea2344a6085501aff7ecf0747baf771cab5265';
+    r'ebb131da32a11c855525237bd3b0a756c43bcf1b';
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
-/// once a session ends, so the status stream is what clears the last report.
+/// once a session ends. A standing swap may report its new pool on either
+/// side of the success event.
 
 abstract class _$ReportedSelectionController
     extends $Notifier<VpnServerSelection?> {
@@ -253,7 +257,55 @@ final class LiveConnectionProvider
   }
 }
 
-String _$liveConnectionHash() => r'0e5ffb64c886b3a70e38f3d9f15fa07c499179a3';
+String _$liveConnectionHash() => r'9ddf7c7b927f5c438f8be844db1807ce6944b375';
+
+/// A server change names its requested selection until it settles.
+
+@ProviderFor(displayedLiveConnection)
+final displayedLiveConnectionProvider = DisplayedLiveConnectionProvider._();
+
+/// A server change names its requested selection until it settles.
+
+final class DisplayedLiveConnectionProvider
+    extends
+        $FunctionalProvider<LiveConnection?, LiveConnection?, LiveConnection?>
+    with $Provider<LiveConnection?> {
+  /// A server change names its requested selection until it settles.
+  DisplayedLiveConnectionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'displayedLiveConnectionProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$displayedLiveConnectionHash();
+
+  @$internal
+  @override
+  $ProviderElement<LiveConnection?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LiveConnection? create(Ref ref) {
+    return displayedLiveConnection(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LiveConnection? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LiveConnection?>(value),
+    );
+  }
+}
+
+String _$displayedLiveConnectionHash() =>
+    r'e54398c6e3d6d3abfb246b405b8ddbb5f2a36490';
 
 /// The ids the connect handed the core, which the core's own position is read
 /// against. They survive the process, so a relaunch over a live tunnel has them
@@ -321,19 +373,16 @@ abstract class _$HandedOverServers extends $Notifier<List<int>?> {
   }
 }
 
-/// The core reports the exit addresses only while a session is up and goes
-/// silent when one ends, so the status stream is what clears the last report.
+/// Exit addresses belong to one session, including under a standing tunnel.
 
 @ProviderFor(ExternalAddressesController)
 final externalAddressesControllerProvider =
     ExternalAddressesControllerProvider._();
 
-/// The core reports the exit addresses only while a session is up and goes
-/// silent when one ends, so the status stream is what clears the last report.
+/// Exit addresses belong to one session, including under a standing tunnel.
 final class ExternalAddressesControllerProvider
     extends $NotifierProvider<ExternalAddressesController, ExternalAddresses> {
-  /// The core reports the exit addresses only while a session is up and goes
-  /// silent when one ends, so the status stream is what clears the last report.
+  /// Exit addresses belong to one session, including under a standing tunnel.
   ExternalAddressesControllerProvider._()
     : super(
         from: null,
@@ -362,10 +411,9 @@ final class ExternalAddressesControllerProvider
 }
 
 String _$externalAddressesControllerHash() =>
-    r'c7ae0bcf34f5767b38c5550afdfca2001b21f181';
+    r'edbf48af9494b4e7c417c06393258ef971accd9e';
 
-/// The core reports the exit addresses only while a session is up and goes
-/// silent when one ends, so the status stream is what clears the last report.
+/// Exit addresses belong to one session, including under a standing tunnel.
 
 abstract class _$ExternalAddressesController
     extends $Notifier<ExternalAddresses> {
@@ -500,7 +548,7 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'5b7a8be9bd79188825a0ccd738682506a7c9b0e4';
+String _$connectionPhaseHash() => r'c9a5869511223403c67bd4f5b73c0b04f39bf76c';
 
 /// Whether the reported tunnel is up. A new status object with the same state
 /// does not rebuild what watches this.
@@ -553,21 +601,21 @@ String _$reportedConnectedHash() => r'91f7bdfab3ed1a5a86b153c73bef459b7928b398';
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word
-/// stays for [switchQuiet] after the change ends. A fallback, whose status has
-/// left connected, says it at once: the pause is already there.
+/// stays for [switchQuiet] after a successful change. A fallback says it as
+/// soon as the tunnel goes down.
 
 @ProviderFor(SwitchChrome)
 final switchChromeProvider = SwitchChromeProvider._();
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word
-/// stays for [switchQuiet] after the change ends. A fallback, whose status has
-/// left connected, says it at once: the pause is already there.
+/// stays for [switchQuiet] after a successful change. A fallback says it as
+/// soon as the tunnel goes down.
 final class SwitchChromeProvider extends $NotifierProvider<SwitchChrome, bool> {
   /// Whether Home says «Switching» and the visor holds the loader. A change
   /// under a standing tunnel waits [switchQuiet] first, and once shown the word
-  /// stays for [switchQuiet] after the change ends. A fallback, whose status has
-  /// left connected, says it at once: the pause is already there.
+  /// stays for [switchQuiet] after a successful change. A fallback says it as
+  /// soon as the tunnel goes down.
   SwitchChromeProvider._()
     : super(
         from: null,
@@ -595,12 +643,12 @@ final class SwitchChromeProvider extends $NotifierProvider<SwitchChrome, bool> {
   }
 }
 
-String _$switchChromeHash() => r'713856d10012a9e6df2664ba59fa72d5a4d9f9c4';
+String _$switchChromeHash() => r'bc032b3979ffbc75439e98c6ad02bd635030dea8';
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word
-/// stays for [switchQuiet] after the change ends. A fallback, whose status has
-/// left connected, says it at once: the pause is already there.
+/// stays for [switchQuiet] after a successful change. A fallback says it as
+/// soon as the tunnel goes down.
 
 abstract class _$SwitchChrome extends $Notifier<bool> {
   bool build();
@@ -668,7 +716,7 @@ final class StatusPhaseProvider
   }
 }
 
-String _$statusPhaseHash() => r'bf2b66b36526c4a092cab60884416b9e111bcd72';
+String _$statusPhaseHash() => r'65791105b6af7953c1da23a172a268832e0b2678';
 
 /// The phase Connect's look draws. A fallback's tunnel is down, so the look
 /// is Connecting while the status line still says Switching.
@@ -760,7 +808,7 @@ final class CarriedServerProvider
   }
 }
 
-String _$carriedServerHash() => r'27e645dde7db52ad3cf4b8f2307fda849cedd864';
+String _$carriedServerHash() => r'00ab61ebdf1699a03f5e1f3beb7f88b393316a85';
 
 /// The server the session was on when a change began. Later reports name the
 /// server being asked for; this one stays, so the old row keeps Connected.

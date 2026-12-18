@@ -47,7 +47,7 @@ class AdvancedHome extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final phase = ref.watch(connectionPhaseProvider);
+    final phase = ref.watch(connectControlPhaseProvider);
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
     final hasServers = anyServers(groups);
     final collecting = ref.watch(homeCollectingProvider);
@@ -205,10 +205,7 @@ class ConnectedDetails extends ConsumerWidget {
     final addresses = ref.watch(externalAddressesControllerProvider);
     final units = translations.notification.units;
     final node = liveNode(
-      live:
-          phase == ConnectionPhase.switching
-              ? null
-              : ref.watch(liveConnectionProvider),
+      live: ref.watch(displayedLiveConnectionProvider),
       selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,

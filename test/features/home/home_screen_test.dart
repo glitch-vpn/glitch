@@ -12,6 +12,7 @@ import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/core/ui/selection_server_button.dart';
 import 'package:glitch/core/ui/failure_reporter.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_loader.dart';
@@ -23,6 +24,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -895,6 +897,29 @@ void main() {
       await connectedThroughA(tester);
 
       expect(_status(tester).location, 'A');
+    });
+
+    testWidgets('the selector shows Auto while the session changes to Auto', (
+      tester,
+    ) async {
+      final vpn = await connectedThroughA(tester);
+      final picked = liveServer('A');
+      vpn.emitSelection(reportedPool(servers: [picked], selected: picked));
+      await pumpFrames(tester);
+      final gate = vpn.connectGate = Completer<void>();
+
+      await _openOwnServers(tester);
+      await tester.tap(find.text(_labels.serverSelection.auto.title));
+      await pumpFrames(tester);
+      final button = tester.widget<SelectionServerButton>(
+        find.byType(SelectionServerButton),
+      );
+      gate.complete();
+      await pumpFrames(tester);
+      await tester.pump(switchQuiet);
+
+      expect(button.balancer, isTrue);
+      expect(button.server, isNull);
     });
 
     testWidgets('drops the flag and divider from an unsaved live name', (

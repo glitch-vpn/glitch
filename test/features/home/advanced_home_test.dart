@@ -11,6 +11,7 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/subscriptions_footer.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/core/ui/connect_button.dart';
@@ -32,6 +33,75 @@ Finder get _copyButton => findIconButton(_labels.accessibility.copy);
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('Connect waits for a standing server change to show its loader', (
+    tester,
+  ) async {
+    final store = await storeWithGroups(names: ['Alpha', 'Beta']);
+    final vpn = FakeVpnService();
+    await pumpAdvancedHome(
+      tester,
+      db: store.db,
+      groups: store.groups,
+      vpn: vpn,
+    );
+    final starts = advancedHomeContainer(
+      tester,
+    ).read(sessionStartProvider.notifier);
+    final button = find.byType(ConnectButton);
+    vpn.emit(VpnStatus.connected);
+    await tester.pump();
+
+    final generation = starts.begin(replaces: true);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      tester.widget<ConnectButton>(button).phase,
+      ConnectionPhase.connected,
+    );
+
+    starts.end(generation);
+    await tester.pump();
+    expect(
+      tester.widget<ConnectButton>(button).phase,
+      ConnectionPhase.connected,
+    );
+  });
+
+  testWidgets(
+    'Connect shows a fresh Connect button while a change is cancelled',
+    (tester) async {
+      final store = await storeWithGroups(names: ['Alpha', 'Beta']);
+      final vpn = FakeVpnService();
+      await pumpAdvancedHome(
+        tester,
+        db: store.db,
+        groups: store.groups,
+        vpn: vpn,
+      );
+      final starts = advancedHomeContainer(
+        tester,
+      ).read(sessionStartProvider.notifier);
+      final button = find.byType(ConnectButton);
+      vpn.emit(VpnStatus.connected);
+      await tester.pump();
+
+      starts.begin(replaces: true);
+      vpn.emit(VpnStatus.connecting);
+      await tester.pump();
+      final fallback = tester.widget<ConnectButton>(button).phase;
+
+      final stopping = starts.stop();
+      await tester.pump();
+      final cancelling = tester.widget<ConnectButton>(button).phase;
+      vpn.emit(VpnStatus.disconnected);
+      starts.end(stopping);
+      await tester.pump();
+      await tester.pump(switchQuiet);
+
+      expect(fallback, ConnectionPhase.connecting);
+      expect(cancelling, ConnectionPhase.disconnected);
+    },
+  );
 
   group('the details column', () {
     String? clipboard;

@@ -87,7 +87,8 @@ class ReportedStats extends _$ReportedStats {
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
-/// once a session ends, so the status stream is what clears the last report.
+/// once a session ends. A standing swap may report its new pool on either
+/// side of the success event.
 @Riverpod(keepAlive: true)
 class ReportedSelectionController extends _$ReportedSelectionController {
   @override
@@ -100,8 +101,21 @@ class ReportedSelectionController extends _$ReportedSelectionController {
     final statuses = service.onStatusChanged.listen((update) {
       if (update.status != VpnStatus.connected) state = null;
     });
+    VpnServerSelection? previous;
+    final changes = service.onSessionChange.listen((change) {
+      switch (change.phase) {
+        case 'switching':
+          previous = state;
+        case 'switched':
+          if (identical(state, previous)) state = null;
+          previous = null;
+        case 'failed':
+          previous = null;
+      }
+    });
     ref.onDispose(selections.cancel);
     ref.onDispose(statuses.cancel);
+    ref.onDispose(changes.cancel);
 
     return service.serverSelection;
   }
@@ -112,15 +126,25 @@ class ReportedSelectionController extends _$ReportedSelectionController {
 /// selection lands before the app is told.
 @riverpod
 LiveConnection? liveConnection(Ref ref) {
+  final reported = ref.watch(reportedSelectionControllerProvider);
   if (!ref.watch(connectionPhaseProvider).carriesSession) {
     return null;
   }
 
   return resolveLiveConnection(
-    ref.watch(reportedSelectionControllerProvider),
+    reported,
     ref.watch(handedOverServersProvider),
     ref.watch(configGroupsProvider).value ?? const [],
   );
+}
+
+/// A server change names its requested selection until it settles.
+@riverpod
+LiveConnection? displayedLiveConnection(Ref ref) {
+  final live = ref.watch(liveConnectionProvider);
+  return ref.watch(connectionPhaseProvider) == ConnectionPhase.switching
+      ? null
+      : live;
 }
 
 /// The ids the connect handed the core, which the core's own position is read
@@ -139,8 +163,7 @@ class HandedOverServers extends _$HandedOverServers {
   }
 }
 
-/// The core reports the exit addresses only while a session is up and goes
-/// silent when one ends, so the status stream is what clears the last report.
+/// Exit addresses belong to one session, including under a standing tunnel.
 @Riverpod(keepAlive: true)
 class ExternalAddressesController extends _$ExternalAddressesController {
   @override
@@ -155,8 +178,12 @@ class ExternalAddressesController extends _$ExternalAddressesController {
         state = ExternalAddresses.pending;
       }
     });
+    final changes = service.onSessionChange.listen((change) {
+      if (change.phase == 'switched') state = ExternalAddresses.pending;
+    });
     ref.onDispose(addresses.cancel);
     ref.onDispose(statuses.cancel);
+    ref.onDispose(changes.cancel);
 
     final reported = service.externalIp;
     return reported == null
@@ -251,6 +278,10 @@ ConnectionPhase connectionPhase(Ref ref) {
   // A cancel of a start that has not finished: the stop is its own phase, so
   // a Connect pressed now is not read as a second cancel.
   if (start == PendingStart.cancelled) return ConnectionPhase.disconnecting;
+  // The plugin can still report the old change while a new Connect awaits its stop.
+  if (start == PendingStart.fresh && reported?.switching != null) {
+    return ConnectionPhase.connecting;
+  }
   final preparing = start.underway || waiting;
   // From the pick, and for a change the plugin reports on its own (a client
   // that attached while one was open). A fallback to a stop and a start is
@@ -289,20 +320,36 @@ bool reportedConnected(Ref ref) =>
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word
-/// stays for [switchQuiet] after the change ends. A fallback, whose status has
-/// left connected, says it at once: the pause is already there.
+/// stays for [switchQuiet] after a successful change. A fallback says it as
+/// soon as the tunnel goes down.
 @Riverpod(keepAlive: true)
 class SwitchChrome extends _$SwitchChrome {
   Timer? _timer;
   var _shown = false;
+  var _wasSwitching = false;
 
   @override
   bool build() {
-    final switching =
-        ref.watch(connectionPhaseProvider) == ConnectionPhase.switching;
+    final phase = ref.watch(connectionPhaseProvider);
+    final switching = phase == ConnectionPhase.switching;
     final standing = ref.watch(reportedConnectedProvider);
+    ref.listen(sessionStartProvider, (_, next) {
+      if (next == PendingStart.cancelled || next == PendingStart.fresh) {
+        dismiss();
+      }
+    });
+    final changes = ref.watch(vpnServiceProvider).onSessionChange.listen((
+      event,
+    ) {
+      if (event.phase == 'failed' && !ref.read(sessionStartProvider).underway) {
+        dismiss();
+      }
+    });
+    ref.onDispose(changes.cancel);
     ref.onDispose(() => _timer?.cancel());
     _timer?.cancel();
+    if (switching && !_wasSwitching) _shown = false;
+    _wasSwitching = switching;
     if (switching && !standing) {
       _shown = true;
       return true;
@@ -315,14 +362,21 @@ class SwitchChrome extends _$SwitchChrome {
       });
       return false;
     }
-    if (_shown) {
+    if (_shown && phase == ConnectionPhase.connected) {
       _timer = Timer(switchQuiet, () {
         _shown = false;
         if (ref.mounted) state = false;
       });
       return true;
     }
+    _shown = false;
     return false;
+  }
+
+  void dismiss() {
+    _timer?.cancel();
+    _shown = false;
+    state = false;
   }
 }
 
@@ -330,11 +384,11 @@ class SwitchChrome extends _$SwitchChrome {
 /// a cancel that has not finished reads Not connected, so the press is Connect.
 @riverpod
 ConnectionPhase statusPhase(Ref ref) {
+  final chrome = ref.watch(switchChromeProvider);
   if (ref.watch(sessionStartProvider) == PendingStart.cancelled) {
     return ConnectionPhase.disconnected;
   }
   final phase = ref.watch(connectionPhaseProvider);
-  final chrome = ref.watch(switchChromeProvider);
   // Quiet for the first [switchQuiet]: the line still reads Connected.
   if (phase == ConnectionPhase.switching && !chrome) {
     return ConnectionPhase.connected;
@@ -363,20 +417,28 @@ ConnectionPhase connectControlPhase(Ref ref) {
 @Riverpod(keepAlive: true)
 class CarriedServer extends _$CarriedServer {
   int? _latched;
-  var _held = false;
 
   @override
   int? build() {
     if (ref.watch(connectionPhaseProvider) != ConnectionPhase.switching) {
-      _held = false;
       _latched = null;
       return null;
     }
-    if (_held) return _latched;
-    final live = ref.watch(liveConnectionProvider);
-    _latched = live is LiveSavedServer ? live.server.id : null;
-    _held = true;
-    return _latched;
+    if (_latched case final server?) return server;
+
+    ref.watch(handedOverServersProvider);
+    final (:servers, :report) = ref
+        .watch(activeConnectionProvider)
+        .carriedBeforeStart(ref.watch(reportedSelectionControllerProvider));
+    final live = resolveLiveConnection(
+      report,
+      servers,
+      ref.watch(configGroupsProvider).value ?? const [],
+    );
+    return _latched = switch (live) {
+      LiveSavedServer(:final server) => server.id,
+      _ => servers?.singleOrNull,
+    };
   }
 }
 

@@ -21,6 +21,7 @@ import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/net/response_policy.dart'
     show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
+import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
@@ -2966,6 +2967,128 @@ void main() {
       await pumpEventQueue();
       return servers;
     }
+
+    test(
+      'a refused slow change clears Switching as soon as it answers',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        container.listen(statusPhaseProvider, (_, _) {});
+        vpn.swapFailed = true;
+        final gate = vpn.refusalGate = Completer<void>();
+        final change = controller().selectServer(servers.last.id);
+        await Future<void>.delayed(
+          switchQuiet + const Duration(milliseconds: 30),
+        );
+        expect(container.read(statusPhaseProvider), ConnectionPhase.switching);
+
+        gate.complete();
+        expect(failureOf(await change), isA<SwitchFailed>());
+        expect(container.read(statusPhaseProvider), ConnectionPhase.connected);
+      },
+    );
+
+    test(
+      'a failed last pick restores the running server after an earlier pick',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        await controller().addConfigs('vless://uuid@c.example.com:443#C');
+        final last =
+            await (db.select(db.servers)
+              ..where((server) => server.name.equals('C'))).getSingle();
+        vpn.swapFailed = true;
+
+        final superseded = controller().selectServer(servers.last.id);
+        final failed = controller().selectServer(last.id);
+        await superseded;
+        final failure = failureOf(await failed) as SwitchFailed;
+
+        expect(failure.server, 'A');
+        expect(
+          container.read(homeControllerProvider).selectedServerId,
+          servers.first.id,
+        );
+        expect(
+          await container.read(settingsRepositoryProvider).readSelection(),
+          SelectedServer(servers.first.id),
+        );
+      },
+    );
+
+    test('a refused reconnect names the server that keeps running', () async {
+      await connectedThroughFirstOfTwo();
+      vpn.swapFailed = true;
+
+      final failure = failureOf(await controller().reconnect()) as SwitchFailed;
+      expect(failure.server, 'A');
+    });
+
+    test(
+      'a silent refusal restores the choice to the running server',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        vpn.replaceRefused = true;
+
+        expect(
+          failureOf(await controller().selectServer(servers.last.id)),
+          isA<ReplaceRefused>(),
+        );
+        expect(
+          container.read(homeControllerProvider).selectedServerId,
+          servers.first.id,
+        );
+      },
+    );
+
+    test(
+      'the old row is still connected when first watched after handoff',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        final picked = liveServer('A', host: 'a.example.com');
+        vpn.emitSelection(reportedPool(servers: [picked], selected: picked));
+        final gate = vpn.connectGate = Completer<void>();
+        final pick = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+
+        final newIds = container.read(activeConnectionProvider).handedOver;
+        final carried = container.read(carriedServerProvider);
+        gate.complete();
+        await pick;
+
+        expect(newIds, [servers.last.id]);
+        expect(carried, servers.first.id);
+      },
+    );
+
+    test(
+      'the old Auto pick stays marked after the next server reports',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        await controller().selectAllProviders();
+        container.listen(configGroupsProvider, (_, _) {});
+        final groups = await container.read(configGroupsProvider.future);
+        final first = liveServer('A', host: 'a.example.com');
+        final second = liveServer('B', host: 'b.example.com', index: 1);
+        final auto = reportedPool(servers: [first, second], selected: first);
+        final active = container.read(activeConnectionProvider);
+        expect(
+          resolveLiveConnection(auto, active.handedOver, groups),
+          isA<LiveSavedServer>(),
+        );
+        vpn.emitSelection(auto);
+        final gate = vpn.connectGate = Completer<void>();
+        final pick = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        final next = liveServer('B', host: 'b.example.com');
+        vpn.emitSelection(reportedPool(servers: [next], selected: next));
+        await pumpEventQueue();
+
+        final carried = container.read(carriedServerProvider);
+        gate.complete();
+        await pick;
+
+        expect(carried, servers.first.id);
+      },
+    );
 
     group('the connection phase', () {
       final phases = <ConnectionPhase>[];
