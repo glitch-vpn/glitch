@@ -59,6 +59,7 @@ class _SettingsWithHeldRead extends SettingsRepository {
   _SettingsWithHeldRead(super.database);
 
   Completer<void>? nextRead;
+  Completer<void>? vpnModeWatch;
 
   @override
   Future<AppPreferences> read() async {
@@ -67,6 +68,14 @@ class _SettingsWithHeldRead extends SettingsRepository {
     await waiting?.future;
     return super.read();
   }
+
+  @override
+  Stream<AppPreferences> watch() => super.watch().asyncMap((preferences) async {
+    if (preferences.connectionMode == ConnectionMode.vpn) {
+      await vpnModeWatch?.future;
+    }
+    return preferences;
+  });
 }
 
 void main() {
@@ -612,6 +621,40 @@ void main() {
     await pumpFrames(tester);
     expect(vpn.replacements, isEmpty);
     expect((await settings.readConnectedProxy())?.mode, ConnectionMode.proxy);
+  });
+
+  testMode('closing a proxy panel keeps the mode checked by the start itself', (
+    tester,
+  ) async {
+    final closeRead = Completer<void>();
+    final startRead = Completer<void>();
+    final vpnModeWatch = Completer<void>();
+    final settings = _SettingsWithHeldRead(db)..vpnModeWatch = vpnModeWatch;
+    await storeProxy();
+    final vpn = await openRunningProxyPanel(tester, settings: settings);
+    await tester.enterText(find.byKey(_portKey), '10810');
+    settings.nextRead = closeRead;
+    await closePanel(tester);
+    expect(settings.nextRead, isNull);
+
+    settings.nextRead = startRead;
+    closeRead.complete();
+    await pumpFrames(tester);
+    expect(settings.nextRead, isNull);
+
+    // The store has the new mode before the shell sees it and asks for consent.
+    await settings.setConnectionMode(ConnectionMode.vpn);
+    expect((await stored()).connectionMode, ConnectionMode.vpn);
+    startRead.complete();
+    await pumpFrames(tester);
+    final replacementsBeforeDisclosure = vpn.replacements.length;
+    final runningProxy = await settings.readConnectedProxy();
+
+    vpnModeWatch.complete();
+    await pumpFrames(tester);
+    expect(replacementsBeforeDisclosure, 0);
+    expect(runningProxy?.mode, ConnectionMode.proxy);
+    expect(find.byType(VpnDisclosureScreen), findsOneWidget);
   });
 
   for (final (field, name) in [
