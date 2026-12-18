@@ -36,6 +36,7 @@ class EveryProviderActions extends ConsumerWidget {
       children: [
         Tooltip(
           message: translations.updateAll,
+          excludeFromSemantics: true,
           child: GlitchButton.icon(
             icon: tokens.icons.refresh,
             semanticLabel: translations.updateAll,

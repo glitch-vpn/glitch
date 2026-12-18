@@ -23,7 +23,7 @@ class GlitchMenuItem {
     required this.onSelected,
     this.icon,
     this.danger = false,
-    this.checked = false,
+    this.checked,
   });
 
   final String label;
@@ -35,7 +35,7 @@ class GlitchMenuItem {
   final bool danger;
 
   /// The current choice of a menu that picks one of several: a trailing check.
-  final bool checked;
+  final bool? checked;
 }
 
 /// F18's panel on its own, hugging its items between [minWidth] and
@@ -183,7 +183,7 @@ class GlitchMenuRow extends StatefulWidget {
     this.icon,
     this.reserveIconSlot = false,
     this.danger = false,
-    this.checked = false,
+    this.checked,
     this.autofocus = false,
     super.key,
   });
@@ -198,7 +198,7 @@ class GlitchMenuRow extends StatefulWidget {
   /// labels line up.
   final bool reserveIconSlot;
   final bool danger;
-  final bool checked;
+  final bool? checked;
   final bool autofocus;
 
   @override
@@ -222,7 +222,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
         context.dependOnInheritedWidgetOfExactType<_FocusedRow>()?.link;
     assert(panelLink != null, 'a menu row belongs in a GlitchMenuPanel');
 
-    return GlitchKeyboardFocus(
+    final row = GlitchKeyboardFocus(
       builder:
           (context, focused) => CompositedTransformTarget(
             link: focused ? panelLink! : _idleLink,
@@ -266,7 +266,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
                           style: tokens.typography.label.copyWith(color: tone),
                         ),
                       ),
-                      if (widget.checked) ...[
+                      if (widget.checked == true) ...[
                         SizedBox(width: gap),
                         GlyphSlot(
                           icon: tokens.icons.check,
@@ -281,6 +281,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
             ),
           ),
     );
+    return Semantics(button: true, checked: widget.checked, child: row);
   }
 }
 
@@ -490,6 +491,11 @@ class GlitchMenuAnchor extends StatefulWidget {
 class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     with SingleTickerProviderStateMixin {
   final _portal = OverlayPortalController();
+  final _menuScope = FocusScopeNode(debugLabel: 'menu');
+
+  /// Sits over the trigger so closing can put the focus back on its button.
+  final _trigger = FocusNode(skipTraversal: true, canRequestFocus: false);
+
   late final AnimationController _controller;
   late final CurvedAnimation _reveal;
 
@@ -535,12 +541,15 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     widget.controller?._anchor = null;
     _reveal.dispose();
     _controller.dispose();
+    _menuScope.dispose();
+    _trigger.dispose();
     super.dispose();
   }
 
   Future<void> _close() async {
     if (!_portal.isShowing || _closing) return;
     _closing = true;
+    _returnToTrigger();
     // A muted ticker never advances, so there is nothing to wait for.
     if (TickerMode.valuesOf(context).enabled) {
       await _controller.reverse();
@@ -587,7 +596,44 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     }
     setState(() {});
     widget.onOpenChanged?.call(true);
+    _holdFocus();
   }
+
+  /// Keys reach the panel whichever way it opened. A scope that already holds
+  /// the focus ignores a new one's autofocus, so a Tab and then a click would
+  /// leave the page behind the panel in the focus and Esc would miss it.
+  void _holdFocus() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_portal.isShowing || _closing) return;
+      _menuScope.requestFocus();
+    });
+  }
+
+  /// Tab stays in the panel. Leaving would walk the page that stands behind it.
+  void _keepFocus() {}
+
+  /// The trigger's own button, under the focus node that only marks it.
+  FocusNode? _triggerButton() {
+    FocusNode? found;
+    void visit(FocusNode node) {
+      if (found != null) return;
+      if (node != _trigger &&
+          node.canRequestFocus &&
+          !node.skipTraversal &&
+          node.context != null) {
+        found = node;
+        return;
+      }
+      for (final child in node.children) {
+        visit(child);
+      }
+    }
+
+    visit(_trigger);
+    return found;
+  }
+
+  void _returnToTrigger() => _triggerButton()?.requestFocus();
 
   @override
   Widget build(BuildContext context) {
@@ -595,21 +641,28 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     final scale = tokens.metrics.scale;
     final open = _portal.isShowing;
 
-    return OverlayPortal(
+    final portal = OverlayPortal(
       controller: _portal,
       overlayChildBuilder:
           (overlayContext) => CallbackShortcuts(
             bindings: {
               const SingleActivator(LogicalKeyboardKey.escape): _close,
+              const SingleActivator(LogicalKeyboardKey.tab): _keepFocus,
+              const SingleActivator(LogicalKeyboardKey.tab, shift: true):
+                  _keepFocus,
             },
             child: FocusScope(
-              autofocus: true,
+              node: _menuScope,
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _close,
+                    child: Semantics(
+                      onDismiss: _close,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: _close,
+                      ),
                     ),
                   ),
                   CustomSingleChildLayout(
@@ -640,8 +693,15 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
               ),
             ),
           ),
-      child: widget.triggerBuilder(context, open, open ? _close : _open),
+      child: Focus(
+        focusNode: _trigger,
+        canRequestFocus: false,
+        skipTraversal: true,
+        child: widget.triggerBuilder(context, open, open ? _close : _open),
+      ),
     );
+    // The menu's overlay keeps its own anchor when the enclosing route closes.
+    return Semantics(container: true, child: portal);
   }
 }
 

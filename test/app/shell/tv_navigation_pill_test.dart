@@ -3,12 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tv_navigation_pill.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -24,8 +26,9 @@ void main() {
 
   Future<void> pumpPill(
     WidgetTester tester,
-    ValueNotifier<ShellDestination> focused,
-  ) async {
+    ValueNotifier<ShellDestination> focused, {
+    ValueChanged<ShellDestination>? onSelected,
+  }) async {
     final nodes = {
       for (final destination in destinations)
         destination: FocusNode(debugLabel: 'pill $destination'),
@@ -48,7 +51,7 @@ void main() {
                 focused: focus,
                 nodeOf: (destination) => nodes[destination]!,
                 onKeyEvent: (_, _) => KeyEventResult.ignored,
-                onSelected: (_) {},
+                onSelected: onSelected ?? (_) {},
               ),
         ),
       ),
@@ -57,6 +60,25 @@ void main() {
       settle: false,
     );
   }
+
+  testWidgets('a named navigation button can select its TV destination', (
+    tester,
+  ) async {
+    final focused = ValueNotifier(ShellDestination.home);
+    addTearDown(focused.dispose);
+    ShellDestination? selected;
+    await pumpPill(tester, focused, onSelected: (value) => selected = value);
+    await tester.pump();
+
+    final label = ShellDestination.settings.label(AppLocale.en.translations);
+    final button = tester.getSemantics(find.bySemanticsLabel(label));
+    expect(button.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      button.id,
+      SemanticsAction.tap,
+    );
+    expect(selected, ShellDestination.settings);
+  });
 
   testWidgets('the ring and the item it rings change in the same frame', (
     tester,

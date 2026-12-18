@@ -336,7 +336,7 @@ class _GlitchToggleState extends State<GlitchToggle>
       ),
     );
 
-    return Material(
+    final track = Material(
       type: MaterialType.transparency,
       child: Opacity(
         opacity: widget.enabled ? 1 : GlitchMetrics.disabledOpacity,
@@ -346,6 +346,11 @@ class _GlitchToggleState extends State<GlitchToggle>
           child: SizedBox(width: width, height: height, child: toggle),
         ),
       ),
+    );
+    return Semantics(
+      toggled: widget.value,
+      enabled: widget.enabled,
+      child: track,
     );
   }
 }

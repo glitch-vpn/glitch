@@ -107,11 +107,14 @@ class SelectServerButton extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.title.copyWith(color: colors.fg),
+                  ExcludeSemantics(
+                    excluding: !desktopScope,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tokens.typography.title.copyWith(color: colors.fg),
+                    ),
                   ),
                   if (provider case final provider?)
                     Row(
@@ -175,15 +178,12 @@ class SelectServerButton extends StatelessWidget {
         ),
       );
     }
-    return Semantics(
-      button: true,
-      label: title,
-      child: GlitchSurface(
-        calm: plate ? colors.surface2 : colors.surface,
-        decoration: decoration,
-        onTap: onPressed,
-        child: content,
-      ),
+    return GlitchSurface(
+      calm: plate ? colors.surface2 : colors.surface,
+      decoration: decoration,
+      semanticLabel: title,
+      onTap: onPressed,
+      child: content,
     );
   }
 }

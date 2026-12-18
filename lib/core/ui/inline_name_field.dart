@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_field.dart';
 
@@ -66,6 +67,7 @@ class _InlineNameFieldState extends State<InlineNameField> {
 
     final field = GlitchField(
       type: GlitchFieldType.rename,
+      semanticLabel: context.t.home.rename,
       controller: _controller,
       focusNode: _focus,
       autofocus: true,

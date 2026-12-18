@@ -43,6 +43,8 @@ class GlitchTopBar extends StatelessWidget {
   /// What K1 leaves between the bar's own controls and the window's.
   static const windowButtonGap = 48.0;
 
+  static const minimizeSemanticsIdentifier = 'window-minimize';
+
   /// K1's Logo Text sits in a box as tall as the bar with 4 around it.
   static const logoInset = 4.0;
 
@@ -124,11 +126,16 @@ class GlitchTopBar extends StatelessWidget {
                   width: metrics.spacingMd + windowButtonGap * scale,
                 ),
               ),
-              for (final (icon, onPressed) in [
-                (tokens.icons.minimize, onMinimize),
-                (tokens.icons.close, onClose),
-              ])
-                _WindowControl(icon: icon, onPressed: onPressed),
+              _WindowControl(
+                icon: tokens.icons.minimize,
+                identifier: minimizeSemanticsIdentifier,
+                onPressed: onMinimize,
+              ),
+              _WindowControl(
+                icon: tokens.icons.close,
+                label: context.t.accessibility.close,
+                onPressed: onClose,
+              ),
             ] else
               SizedBox(width: metrics.spacingMd),
           ],
@@ -225,9 +232,17 @@ class _DragArea extends StatelessWidget {
 /// One of the window's own controls (K1): a bare cell that is not an F1
 /// button, so it has no fill and answers with a ripple.
 class _WindowControl extends StatelessWidget {
-  const _WindowControl({required this.icon, required this.onPressed});
+  const _WindowControl({
+    required this.icon,
+    required this.onPressed,
+    this.label,
+    this.identifier,
+  });
 
   final IconData icon;
+
+  final String? label;
+  final String? identifier;
   final VoidCallback? onPressed;
 
   @override
@@ -235,7 +250,7 @@ class _WindowControl extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
-    return SizedBox(
+    final control = SizedBox(
       width: GlitchTopBar.windowControlWidth * metrics.scale,
       height: metrics.windowHeader,
       child: Material(
@@ -258,6 +273,13 @@ class _WindowControl extends StatelessWidget {
               ),
         ),
       ),
+    );
+    return Semantics(
+      button: true,
+      label: label,
+      identifier: identifier,
+      enabled: onPressed != null,
+      child: control,
     );
   }
 }

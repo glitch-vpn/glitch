@@ -18,11 +18,24 @@ class GlitchTapTarget extends StatefulWidget {
     required this.child,
     this.focus = GlitchSurfaceFocus.inside,
     this.radius = 0,
+    this.semanticLabel,
+    this.checked,
+    this.toggled,
     super.key,
   });
 
   final VoidCallback? onTap;
   final Widget child;
+
+  /// What a screen reader calls the target. The ink well's own node is then
+  /// dropped, so a checkbox or a switch inside is not a second press.
+  final String? semanticLabel;
+
+  /// Set when the target is a checkbox.
+  final bool? checked;
+
+  /// Set when the target is a switch.
+  final bool? toggled;
 
   /// Where the ring goes; [GlitchSurfaceFocus.none] draws none.
   final GlitchSurfaceFocus focus;
@@ -53,6 +66,7 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
           ),
           child: widget.child,
         );
+        final label = widget.semanticLabel;
         final target = Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -71,7 +85,7 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
           ),
         );
 
-        return switch (focus) {
+        final ringed = switch (focus) {
           GlitchSurfaceFocus.outside => GlitchFocusRing.around(
             visible: focused,
             radius: widget.radius,
@@ -79,6 +93,17 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
           ),
           GlitchSurfaceFocus.inside || GlitchSurfaceFocus.none => target,
         };
+        if (label == null) return ringed;
+        return Semantics(
+          button: widget.checked == null && widget.toggled == null,
+          label: label,
+          checked: widget.checked,
+          toggled: widget.toggled,
+          enabled: widget.onTap != null,
+          onTap: widget.onTap,
+          excludeSemantics: true,
+          child: ringed,
+        );
       },
     );
   }

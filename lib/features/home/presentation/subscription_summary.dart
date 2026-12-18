@@ -99,6 +99,7 @@ class SubscriptionSummary extends StatelessWidget {
               children: [
                 Tooltip(
                   message: translations.accessibility.update,
+                  excludeFromSemantics: true,
                   child: GlitchButton.icon(
                     icon: tokens.icons.refresh,
                     semanticLabel: translations.accessibility.update,
