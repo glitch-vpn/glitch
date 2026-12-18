@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -373,6 +374,7 @@ void main() {
     expect(find.text(words.home.killSwitchHolds), findsOneWidget);
   });
 
+  // SP6's menu shows the saved and running modes in agreement.
   testWidgets('Home names the VPN that survives a refused proxy replacement', (
     tester,
   ) async {
@@ -413,6 +415,18 @@ void main() {
     expect(find.text(words.connectionInfo.state.connected), findsNWidgets(2));
     expect(find.text(words.proxy.mode.proxy), findsNothing);
     expect(find.text(words.proxy.mode.vpn), findsOneWidget);
+
+    await tester.tap(find.text(words.proxy.mode.vpn));
+    await pumpFrames(tester);
+
+    final vpnRow = tester.widget<GlitchMenuRow>(
+      find.widgetWithText(GlitchMenuRow, words.proxy.mode.vpn),
+    );
+    final proxyRow = tester.widget<GlitchMenuRow>(
+      find.widgetWithText(GlitchMenuRow, words.proxy.mode.proxy),
+    );
+    expect(vpnRow.checked, isTrue);
+    expect(proxyRow.checked, isFalse);
   });
 
   testWidgets('the chip shows the stored mode and a listening address', (
