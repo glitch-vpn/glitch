@@ -14,6 +14,7 @@ import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/repositories/store_failure.dart';
+import '../data/vpn/session_records.dart';
 import '../data/vpn/vpn_service.dart';
 import '../features/home/application/home_notifier.dart';
 import 'app_container.dart';
@@ -53,8 +54,11 @@ String? automaticDecline({
 
 String connectFailedReason(ConnectFailure failure) => switch (failure) {
   StartCancelled() => 'cancelled',
-  _ => 'the connect failed: ${failure.runtimeType}',
+  _ => _connectFailed('${failure.runtimeType}'),
 };
+
+String _connectFailed([String? kind]) =>
+    kind == null ? 'the connect failed' : 'the connect failed: $kind';
 
 /// One automatic connect at a time. A system start and a launch can both
 /// decide to connect in the same process; the second looks again once the
@@ -156,12 +160,11 @@ Future<void> _onVpnSystemStart(
       return;
     }
 
-    final result = await automaticConnect(container, connect);
-    if (result case Err(:final failure)) {
-      // The kind alone: a failure's text can carry a link or an address.
-      debugPrint('System start declined: ${failure.runtimeType}');
-    }
-    await recordConnectResult(container, trigger: trigger, result: result);
+    await connectAndRecordAutomaticStart(
+      container,
+      trigger: trigger,
+      connect: connect,
+    );
   });
 }
 
@@ -200,15 +203,58 @@ Future<void> recordAutomaticStart(
   }
 }
 
-Future<void> recordConnectResult(
+Future<void> connectAndRecordAutomaticStart(
   ProviderContainer container, {
   required AutomaticStartTrigger trigger,
-  required Result<void, ConnectFailure> result,
-}) => recordAutomaticStart(
-  container,
-  trigger: trigger,
-  reason: switch (result) {
-    Ok() => null,
-    Err(:final failure) => connectFailedReason(failure),
-  },
-);
+  required AutomaticConnect? connect,
+}) async {
+  final vpn = container.read(vpnServiceProvider);
+  final outcome = Completer<VpnStatusUpdate>();
+  var started = false;
+  // Connect can report its outcome before it returns acceptance.
+  final reports = vpn.onStatusChanged.listen((update) {
+    if (update.status == VpnStatus.connecting) started = true;
+    if (started && _settled(update.status) && !outcome.isCompleted) {
+      outcome.complete(update);
+    }
+  });
+  try {
+    final result = await automaticConnect(container, connect);
+    final String? reason;
+    switch (result) {
+      case Err(:final failure):
+        debugPrint('Automatic start declined: ${failure.runtimeType}');
+        reason = connectFailedReason(failure);
+      case Ok():
+        final latest = vpn.status;
+        final settled =
+            outcome.isCompleted || !_settled(latest.status)
+                ? await outcome.future
+                : latest;
+        reason = switch (settled.status) {
+          VpnStatus.connected => null,
+          VpnStatus.error => _failureAfterAcceptance(settled),
+          VpnStatus.disconnected ||
+          VpnStatus.connecting ||
+          VpnStatus
+              .disconnecting => connectFailedReason(const StartCancelled()),
+        };
+    }
+    await recordAutomaticStart(container, trigger: trigger, reason: reason);
+  } finally {
+    await reports.cancel();
+  }
+}
+
+bool _settled(VpnStatus status) => switch (status) {
+  VpnStatus.connected || VpnStatus.disconnected || VpnStatus.error => true,
+  VpnStatus.connecting || VpnStatus.disconnecting => false,
+};
+
+String _failureAfterAcceptance(VpnStatusUpdate update) {
+  if (isServiceStopped(update)) return _connectFailed('service stopped');
+  // The core's reason can quote a link.
+  final reason = update.reason?.trim();
+  if (reason == null || reason.isEmpty) return _connectFailed();
+  return _connectFailed(engineRefusalKindOf(reason).name);
+}

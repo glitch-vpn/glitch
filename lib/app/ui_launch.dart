@@ -134,10 +134,10 @@ Future<void> connectNotedLaunch(
       return;
     }
 
-    await recordConnectResult(
+    await connectAndRecordAutomaticStart(
       container,
       trigger: trigger,
-      result: await automaticConnect(container, connect),
+      connect: connect,
     );
   });
 }

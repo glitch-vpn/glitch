@@ -92,9 +92,11 @@ void main() {
         reason,
         connect: (_) async {
           calls++;
+          vpn.emit(VpnStatus.connected);
           return const Ok(null);
         },
       );
+      vpn.reportedStatus = VpnStatusUpdate.now(VpnStatus.disconnected);
       return calls;
     }
 
@@ -265,6 +267,55 @@ void main() {
         'did not connect by itself (always-on): the connect failed: CoreUnavailable',
       ]);
     });
+
+    test('a start cancelled while connecting is not a connection', () async {
+      await seedServer();
+
+      var calls = 0;
+      await onVpnSystemStart(
+        VpnSystemStart.alwaysOn,
+        connect: (_) async {
+          calls++;
+          vpn.emit(VpnStatus.connecting);
+          Future<void>.delayed(Duration.zero, () {
+            vpn.emit(VpnStatus.disconnected);
+            vpn.emit(VpnStatus.connecting);
+            vpn.emit(VpnStatus.connected);
+          });
+          return const Ok(null);
+        },
+      );
+
+      expect(calls, 1);
+      expect(await recorded(), [
+        'did not connect by itself (always-on): cancelled',
+      ]);
+    });
+
+    test(
+      'a start the core accepted and then refused names the refusal',
+      () async {
+        await seedServer();
+
+        await onVpnSystemStart(
+          VpnSystemStart.alwaysOn,
+          connect: (_) async {
+            vpn.emit(VpnStatus.connecting);
+            Future<void>.delayed(Duration.zero, () {
+              vpn.emit(
+                VpnStatus.error,
+                reason: 'Failed to start: vless://example.invalid',
+              );
+            });
+            return const Ok(null);
+          },
+        );
+
+        expect(await recorded(), [
+          'did not connect by itself (always-on): the connect failed: startFailed',
+        ]);
+      },
+    );
 
     test('records a failed connect by its kind', () async {
       await seedServer();
