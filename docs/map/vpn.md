@@ -166,6 +166,8 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   never declined by Connect on launch or a disconnect by hand (`docs/map/platform.md`, *The quick settings tile*);
   their record reads «tile or shortcut».
   Returning with no engine running declines the start (`lib/app/system_start.dart`).
+  A start the core accepts is recorded from its first settled status: connected, cancelled, or failed
+  with the refusal kind.
   Every system start writes one record of why it connected or declined. A UI launch writes one
   when Connect on launch is on. The elevated process and the launch the installer brings back
   write none. The last 20 are kept and

@@ -39,6 +39,7 @@ void main() {
 
   AutomaticConnect countConnect() => (_) async {
     calls++;
+    vpn.emit(VpnStatus.connected);
     return const Ok(null);
   };
 
@@ -72,6 +73,7 @@ void main() {
 
       await onUiLaunch(container, gate: gate, connect: countConnect());
       expect(calls, 1);
+      vpn.reportedStatus = VpnStatusUpdate.now(VpnStatus.disconnected);
 
       await onUiLaunch(container, gate: gate, connect: countConnect());
       expect(calls, 2);
