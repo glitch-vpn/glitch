@@ -6,6 +6,7 @@ import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.app.UiModeManager
 import android.content.Intent
@@ -44,8 +45,8 @@ import kotlin.concurrent.thread
  * through the system's document picker, from bytes Dart hands over, and reads one it picks up to a limit
  * Dart names, refusing a larger one before it is read. Says whether the device is a television,
  * and the name its user gave it, which the device link shows the other end. On Xiaomi, reads
- * Autostart and opens its page. Tells Dart when this activity is created again against an engine
- * that is already running. Reports whether
+ * Autostart and opens the Autostart list, or App info when the list cannot be opened. Tells Dart when
+ * this activity is created again against an engine that is already running. Reports whether
  * Android calls the device low on RAM and how much memory it has, which Reduce motion reads. Reads why the
  * previous process ended. On a television,
  * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
@@ -481,7 +482,25 @@ class MainActivity : FlutterActivity() {
     private fun handleAutostart(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "read" -> result.success(readXiaomiAutostart())
-            "open" -> result.success(openXiaomiAutostart())
+            // The list is an activity private to MIUI that an update can remove, hence the fallback to App info.
+            "openList" -> result.success(
+                tryStartSettings(
+                    Intent().setComponent(
+                        ComponentName(
+                            "com.miui.securitycenter",
+                            "com.miui.permcenter.autostart.AutoStartManagementActivity",
+                        ),
+                    ),
+                ),
+            )
+            "openApp" -> result.success(
+                tryStartSettings(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null),
+                    ),
+                ),
+            )
             else -> result.notImplemented()
         }
     }
@@ -521,17 +540,13 @@ class MainActivity : FlutterActivity() {
             ""
         }
 
-    /** The app's info page. MIUI draws Autostart and its Battery saver there. */
-    private fun openXiaomiAutostart(): Boolean {
+    private fun tryStartSettings(intent: Intent): Boolean {
         return try {
-            startActivity(
-                Intent(
-                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.fromParts("package", packageName, null),
-                ),
-            )
+            startActivity(intent)
             true
         } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
             false
         }
     }
