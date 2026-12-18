@@ -157,8 +157,9 @@ void main() {
       await pumpFrames(tester);
       await tester.tap(find.text('connection reset by peer'));
       await pumpFrames(tester);
-      // The image cannot distinguish an initial level from a command to set it.
-      expect(vpn.logLevelsSet, isEmpty);
+      // The image cannot show whether the screen commanded a level: the only
+      // one set is the initial one.
+      expect(vpn.logLevelsSet, [LogLevelChoice.info]);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/info_log_open_simple_${variant.key}.png'),

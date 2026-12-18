@@ -122,7 +122,7 @@ final class LogsControllerProvider
   }
 }
 
-String _$logsControllerHash() => r'2b2dd12a6f80f89403417c343378d2f0cf3cb1c6';
+String _$logsControllerHash() => r'f81370005b64b0c2bbb1d5821a99233f03883512';
 
 abstract class _$LogsController extends $Notifier<LogsState> {
   LogsState build();

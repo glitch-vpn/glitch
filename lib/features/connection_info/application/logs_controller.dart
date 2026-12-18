@@ -162,10 +162,10 @@ class LogsController extends _$LogsController {
     final service = ref.watch(vpnServiceProvider);
     for (final line in ref
         .read(logsClearedMarkProvider.notifier)
-        .after(service.recentLogs)) {
+        .after(service.recentSessionLogs)) {
       _coreLines.add(line);
     }
-    final logs = service.onLog.listen(_appendCoreLine);
+    final logs = service.onSessionLog.listen(_appendCoreLine);
     ref.onDispose(logs.cancel);
     ref.onDispose(_onFrame.cancel);
     final starts = ref.watch(automaticStartRepositoryProvider).watch().listen(

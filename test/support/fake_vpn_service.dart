@@ -35,10 +35,36 @@ final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
 /// is asked anything. Records what a connection was asked to carry.
 class FakeVpnService extends VpnService {
   FakeVpnService({
-    this.engines = const {VpnEngine.xray},
-    this.failure,
+    Set<VpnEngine> engines = const {VpnEngine.xray},
+    ConnectFailure? failure,
     LogLevelChoice initialLogLevel = LogLevelChoice.off,
-  }) : _level = initialLogLevel;
+    bool drainsCoreEvents = false,
+  }) : this._(engines, failure, initialLogLevel, drainsCoreEvents, [], []);
+
+  FakeVpnService._(
+    this.engines,
+    this.failure,
+    LogLevelChoice initialLogLevel,
+    bool drainsCoreEvents,
+    this.logLevelsSet,
+    this.verbosityHooks,
+  ) : super(
+        // A real port never answers under fake time, where most tests run.
+        drainCoreEvents: drainsCoreEvents ? null : () async {},
+        setLogsVerbosity: (verbosity) async {
+          final level = LogLevelChoice.values.firstWhere(
+            (level) => level.verbosity == verbosity,
+          );
+          logLevelsSet.add(level);
+          for (final hook in verbosityHooks) {
+            hook(level);
+          }
+        },
+      ) {
+    if (initialLogLevel != LogLevelChoice.off) {
+      unawaited(setLogLevel(initialLogLevel));
+    }
+  }
 
   final Set<VpnEngine> engines;
   ConnectFailure? failure;
@@ -266,7 +292,7 @@ class FakeVpnService extends VpnService {
     }
   }
 
-  final _logs = StreamController<VpnLog>.broadcast();
+  final _logs = StreamController<VpnLog>.broadcast(sync: true);
   final _connections = StreamController<VpnConnEvent>.broadcast();
   final _refusals = StreamController<EngineRefused>.broadcast();
 
@@ -274,26 +300,20 @@ class FakeVpnService extends VpnService {
   final loggedLines = <VpnLog>[];
   final loggedConnections = <VpnConnEvent>[];
 
-  /// Every level and inspector switch asked for, in order.
-  final logLevelsSet = <LogLevelChoice>[];
+  /// Every level asked for, in order.
+  final List<LogLevelChoice> logLevelsSet;
+
+  /// Run as the core takes a level, before the request returns.
+  final List<void Function(LogLevelChoice)> verbosityHooks;
+
+  /// Every inspector switch asked for, in order.
   final inspectorSwitches = <bool>[];
-
-  LogLevelChoice _level;
-
-  @override
-  LogLevelChoice get logLevel => _level;
 
   @override
   Stream<VpnLog> get onLog => _logs.stream;
 
   @override
   List<VpnLog> get recentLogs => List.unmodifiable(loggedLines);
-
-  @override
-  Future<void> setLogLevel(LogLevelChoice level) async {
-    _level = level;
-    logLevelsSet.add(level);
-  }
 
   @override
   Stream<VpnConnEvent> get onConnection => _connections.stream;
