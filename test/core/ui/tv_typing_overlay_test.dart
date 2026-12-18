@@ -64,6 +64,16 @@ void main() {
     await pumpFrames(tester, frames: 3);
   }
 
+  testWidgets('a screen reader hears what the field is', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpOverlay(tester, text: 'typed');
+
+    final field = tester.getSemantics(find.byType(EditableText));
+    expect(field.label, 'Field');
+    expect(field.value, 'typed');
+    handle.dispose();
+  });
+
   testWidgets('the system hiding the keyboard shows Cancel and Save', (
     tester,
   ) async {

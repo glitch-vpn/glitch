@@ -216,12 +216,17 @@ class RoutingImportBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: tokens.metrics.spacingXs,
           children: [
-            Text(
-              labels.name,
-              style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+            ExcludeSemantics(
+              child: Text(
+                labels.name,
+                style: tokens.typography.label.copyWith(
+                  color: tokens.colors.fg,
+                ),
+              ),
             ),
             GlitchField(
               type: GlitchFieldType.appInput,
+              semanticLabel: labels.name,
               controller: flow.name,
               autofocus: true,
               tone:

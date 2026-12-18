@@ -199,7 +199,9 @@ class _NetworkBodyState extends State<_NetworkBody> {
             GlitchSettingsValueRow(
               label: labels.name,
               control: true,
+              excludeLabelSemantics: true,
               child: GlitchField(
+                semanticLabel: labels.name,
                 type: GlitchFieldType.appInput,
                 controller: draft.name,
                 focusNode: _nameFocus,
@@ -213,6 +215,7 @@ class _NetworkBodyState extends State<_NetworkBody> {
             GlitchSettingsValueRow(
               label: labels.password,
               control: true,
+              excludeLabelSemantics: true,
               actions: [
                 GlitchButton.icon(
                   // The password's eye is drawn as what pressing it does, the
@@ -244,6 +247,7 @@ class _NetworkBodyState extends State<_NetworkBody> {
                 ),
               ],
               child: GlitchField(
+                semanticLabel: labels.password,
                 type: GlitchFieldType.config,
                 controller: draft.passphrase,
                 focusNode: _passphraseFocus,

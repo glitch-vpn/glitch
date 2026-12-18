@@ -5,15 +5,44 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/link_form.dart';
 import 'package:glitch/data/net/device_link/link_direction.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
+import '../../support/semantics_expectations.dart';
 
 // A golden cannot see the keyboard type the platform is asked for.
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('Address and Code name the editable controls once', (
+    tester,
+  ) async {
+    final controller = LinkFormController(
+      open:
+          ({required address, required port, required code}) =>
+              throw UnimplementedError(),
+    );
+    addTearDown(controller.dispose);
+    await pumpScreen(
+      tester,
+      LinkForm(controller: controller, onConnect: () {}),
+    );
+
+    final labels = AppLocale.en.translations.deviceLink;
+    for (final name in [labels.address, labels.code]) {
+      final field = tester.getSemantics(find.bySemanticsLabel(name));
+      expect(field.flagsCollection.isTextField, isTrue);
+      expect(field.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(
+        semanticsLabels(tester).where((label) => label == name),
+        hasLength(1),
+      );
+    }
+  });
 
   testWidgets(
     'the Address field asks for a keyboard with digits, dot and colon, and '

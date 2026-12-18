@@ -384,12 +384,15 @@ class _LabelledField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingXs,
       children: [
-        Text(
-          label,
-          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+          ),
         ),
         GlitchField(
           type: GlitchFieldType.config,
+          semanticLabel: label,
           singleValue: true,
           minLines: 1,
           controller: controller,

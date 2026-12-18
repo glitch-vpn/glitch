@@ -313,12 +313,15 @@ class _NewGroupBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingXs,
       children: [
-        Text(
-          labels.newGroup.name,
-          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+        ExcludeSemantics(
+          child: Text(
+            labels.newGroup.name,
+            style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+          ),
         ),
         GlitchField(
           type: GlitchFieldType.appInput,
+          semanticLabel: labels.newGroup.name,
           controller: draft.name,
           tone: draft.nameTaken ? GlitchFieldTone.error : GlitchFieldTone.none,
           message: draft.nameTaken ? context.t.routingImport.nameTaken : null,
@@ -347,6 +350,7 @@ class _NewGroupBody extends StatelessWidget {
             padding: EdgeInsets.only(left: tokens.metrics.spacing2xl - 8),
             child: GlitchField(
               type: GlitchFieldType.appInput,
+              semanticLabel: labels.newGroup.fromLink,
               controller: draft.link,
             ),
           ),

@@ -68,6 +68,7 @@ class GlitchField extends StatefulWidget {
     required this.controller,
     this.focusNode,
     this.placeholder,
+    this.semanticLabel,
     this.tone = GlitchFieldTone.none,
     this.message,
     this.messageLine = true,
@@ -133,6 +134,7 @@ class GlitchField extends StatefulWidget {
     required this.controller,
     this.focusNode,
     this.placeholder,
+    this.semanticLabel,
     this.tone = GlitchFieldTone.none,
     this.message,
     this.messageLine = true,
@@ -220,6 +222,9 @@ class GlitchField extends StatefulWidget {
   /// its own and listens to it.
   final FocusNode? focusNode;
   final String? placeholder;
+
+  /// The editor's name, kept while its placeholder is hidden by text.
+  final String? semanticLabel;
   final GlitchFieldTone tone;
 
   /// The line under the field, one line of the container's budget. A message
@@ -697,7 +702,9 @@ class _Editor extends StatelessWidget {
         hintMaxLines: multiline ? null : 1,
       ),
     );
-    return editor;
+    final name = field.semanticLabel;
+    if (name == null || name.isEmpty) return editor;
+    return MergeSemantics(child: Semantics(label: name, child: editor));
   }
 }
 
