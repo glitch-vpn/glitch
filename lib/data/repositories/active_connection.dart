@@ -65,9 +65,12 @@ final class LiveUnsavedServer extends LiveConnection {
 /// A strategy that dispatches per connection picks no single node, so the pool
 /// is everything the tunnel can be said to be carrying.
 final class LiveBalancedPool extends LiveConnection {
-  const LiveBalancedPool(this.count);
+  const LiveBalancedPool(this.count, {this.provider});
 
   final int count;
+
+  /// Null when the pool mixes providers or holds a row the record cannot name.
+  final ConfigProvider? provider;
 }
 
 /// Connected, with the session's first report not in yet. The core replays the
@@ -496,8 +499,26 @@ LiveConnection resolveLiveConnection(
   return switch (reported.servers) {
     [] => const LiveUnreported(),
     [final only] => _identify(only, handedOver, groups),
-    final servers => LiveBalancedPool(servers.length),
+    final servers => LiveBalancedPool(
+      servers.length,
+      provider: _poolProvider(servers, handedOver, groups),
+    ),
   };
+}
+
+ConfigProvider? _poolProvider(
+  List<VpnServerInfo> pool,
+  List<int>? handedOver,
+  List<ProviderWithServers> groups,
+) {
+  ConfigProvider? only;
+  for (final live in pool) {
+    final identified = _identify(live, handedOver, groups);
+    if (identified is! LiveSavedServer) return null;
+    if (only != null && only.id != identified.provider.id) return null;
+    only = identified.provider;
+  }
+  return only;
 }
 
 LiveConnection _identify(

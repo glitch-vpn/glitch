@@ -436,6 +436,33 @@ void main() {
       expect(live, isA<LiveBalancedPool>().having((l) => l.count, 'count', 2));
     });
 
+    test('names the provider of the pool it counts, or none when it mixes', () {
+      ConfigProvider? providerOf(List<ProviderWithServers> groups) {
+        final live = resolveLiveConnection(
+          reportedPool(servers: [liveServer('A'), liveServer('B', index: 1)]),
+          [1, 2],
+          groups,
+        );
+        return (live as LiveBalancedPool).provider;
+      }
+
+      final one = _groups([savedServer(1, 'A'), savedServer(2, 'B')]);
+      expect(providerOf(one), one.single.provider);
+      expect(
+        providerOf([
+          ProviderWithServers(
+            provider: subscriptionProvider(1, 'One'),
+            servers: [savedServer(1, 'A')],
+          ),
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Two'),
+            servers: [savedServer(2, 'B', providerId: 2)],
+          ),
+        ]),
+        isNull,
+      );
+    });
+
     test('is unreported before the session’s first report lands', () {
       expect(
         resolveLiveConnection(null, [1], _groups([savedServer(1, 'A')])),

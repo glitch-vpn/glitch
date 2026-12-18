@@ -529,7 +529,12 @@ LiveNode? liveNode({
       protocol: protocol,
       countryCode: countryCode,
     ),
-  LiveBalancedPool(:final count) => LiveNode.balancer(poolSize: count),
+  // The provider is the running pool's, which a quiet switch leaves behind
+  // the selection. A selection that names no provider shows none.
+  LiveBalancedPool(:final count, :final provider) => LiveNode.balancer(
+    poolSize: count,
+    provider: selectedProvider == null ? null : provider,
+  ),
   LiveUnconfirmed() => const LiveNode(name: null),
   LiveUnreported() || null => switch (selectedServer) {
     final server? => _saved(selectedProvider, server),
