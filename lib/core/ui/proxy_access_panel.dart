@@ -22,7 +22,7 @@ import 'glitch_settings_group.dart';
 Future<void> showProxyAccess(BuildContext context) async {
   final container = ProviderScope.containerOf(context);
   final running = container.read(runningProxyProvider);
-  if (running == null) return;
+  if (running == null || running.port == null) return;
   final mode = running.mode;
   final wide = context.shellMode.isWide;
   return showGlitchPanel(
@@ -57,13 +57,12 @@ class _ProxyAccessRows extends ConsumerWidget {
     final translations = context.t;
     final running = _listeningProxy(ref, mode);
     if (running == null) return Text(proxyNotRunning(translations, mode));
+    final address = proxyListenAddress(running.port);
+    if (address == null) return const SizedBox.shrink();
     final credentials = running.credentials;
     return GlitchSettingsGroup(
       children: [
-        _CopyRow(
-          label: translations.deviceLink.address,
-          value: proxyListenAddress(running.port),
-        ),
+        _CopyRow(label: translations.deviceLink.address, value: address),
         if (credentials != null) ...[
           _CopyRow(label: translations.proxy.login, value: credentials.login),
           _CopyRow(
@@ -85,6 +84,8 @@ class _ProxyAccessUrlButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final running = _listeningProxy(ref, mode);
     if (running == null || !running.canCopyUrl) return const SizedBox.shrink();
+    final address = proxyListenAddress(running.port);
+    if (address == null) return const SizedBox.shrink();
     return GlitchButton.secondary(
       label: context.t.proxy.copyAsUrl,
       icon: context.tokens.icons.copy,
@@ -94,7 +95,7 @@ class _ProxyAccessUrlButton extends ConsumerWidget {
           () => Clipboard.setData(
             ClipboardData(
               text: proxyAccessUrl(
-                address: proxyListenAddress(running.port),
+                address: address,
                 credentials: running.credentials,
               ),
             ),
