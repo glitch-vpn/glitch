@@ -87,6 +87,27 @@ void main() {
       );
     });
 
+    test('a view first opened during a swap clears the old server', () async {
+      final vpn = FakeVpnService();
+      final container = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+      );
+      await container.read(vpnInitializationProvider.future);
+      final oldServer = liveServer('Old', host: 'old.example');
+      vpn.emitSelection(
+        reportedPool(servers: [oldServer], selected: oldServer),
+      );
+      await pumpEventQueue();
+      await change('switching');
+
+      VpnServerSelection? read() =>
+          container.read(reportedSelectionControllerProvider);
+      expect(read()?.selected?.host, 'old.example');
+      await change('switched');
+      expect(read(), isNull);
+    });
+
     test('a successful swap clears the exit addresses', () async {
       final container = makeContainer(db);
       ExternalAddresses read() =>
