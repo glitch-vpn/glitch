@@ -442,10 +442,35 @@ void main() {
     });
   });
 
+  test('a run at Off keeps its lines in the report and out of the session', () {
+    fakeAsync((async) {
+      final harness = _Harness(servers: 1);
+      harness.vpn.setLogLevel(LogLevelChoice.off);
+      harness.client.holding = Completer<void>();
+      harness.start();
+      _settle(async);
+      final selectedLevel = harness.vpn.logLevel;
+      final line = _line('s1.example.com during the run');
+      harness.vpn.emitLog(line);
+      _settle(async);
+      harness.client.holding!.complete();
+      _settle(async);
+
+      final log = (harness.latest.servers.single as ServerAnswered).log;
+      expect(
+        log.map((entry) => entry.messageText),
+        contains('s1.example.com during the run'),
+      );
+      expect(harness.vpn.recentSessionLogs, isEmpty);
+      expect(selectedLevel, LogLevelChoice.off);
+    });
+  });
+
   test('the log level is Debug during the run and put back after', () {
     fakeAsync((async) {
       final harness = _Harness(servers: 1);
       harness.vpn.setLogLevel(LogLevelChoice.info);
+      _settle(async);
       harness.vpn.logLevelsSet.clear();
       harness.start();
       _settle(async);
@@ -495,6 +520,7 @@ void main() {
       final harness = _Harness();
       harness.client.holding = Completer<void>();
       harness.vpn.setLogLevel(LogLevelChoice.info);
+      _settle(async);
       harness.vpn.logLevelsSet.clear();
       harness.start();
       _settle(async);

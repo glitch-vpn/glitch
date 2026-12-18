@@ -166,6 +166,8 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   never declined by Connect on launch or a disconnect by hand (`docs/map/platform.md`, *The quick settings tile*);
   their record reads «tile or shortcut».
   Returning with no engine running declines the start (`lib/app/system_start.dart`).
+  A start the core accepts is recorded from its first settled status: connected, cancelled, or failed
+  with the refusal kind.
   Every system start writes one record of why it connected or declined. A UI launch writes one
   when Connect on launch is on. The elevated process and the launch the installer brings back
   write none. The last 20 are kept and
@@ -931,8 +933,9 @@ Areas: `docs/map/areas/vpn.yaml`.
   `notCarried`, `RelayRefused` `engineRefused`) and each check address through `CheckClient.get`, the relay
   closed after the server. A server none of whose checks got a status is `ServerFailed` with the first check's
   failure. It keeps each server's last 300 log lines that name the server's host or a check address's host, in
-  the report form, and ends on `stop()` with the log level put back. A server cut off by a stop stays
-  `ServerChecking` in the final progress.
+  the report form. The core reports at Debug during the run and returns to the selected level at the end.
+  Lines above the selected level go only to the report. A server cut off by a stop stays `ServerChecking`
+  in the final progress.
 - `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, timed
   to its response headers (`CheckOutcome.connectMilliseconds`: the first connection through the server, its
   handshake included), no

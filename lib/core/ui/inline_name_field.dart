@@ -29,11 +29,28 @@ class InlineNameField extends StatefulWidget {
 }
 
 class _InlineNameFieldState extends State<InlineNameField> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initialValue,
-  );
+  late final TextEditingController _controller =
+      TextEditingController.fromValue(
+        TextEditingValue(
+          text: widget.initialValue,
+          selection: TextSelection(
+            baseOffset: 0,
+            extentOffset: widget.initialValue.length,
+          ),
+        ),
+      );
   late final FocusNode _focus = FocusNode()..addListener(_onFocusChanged);
   bool _closed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Autofocus yields to the row or menu that already holds the scope's focus.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _closed) return;
+      _focus.requestFocus();
+    });
+  }
 
   void _onFocusChanged() {
     if (!_focus.hasFocus) _submit();
@@ -68,7 +85,6 @@ class _InlineNameFieldState extends State<InlineNameField> {
       type: GlitchFieldType.rename,
       controller: _controller,
       focusNode: _focus,
-      autofocus: true,
       messageLine: false,
       actionsOutside: touch,
       textInputAction: TextInputAction.done,

@@ -6,6 +6,7 @@ import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.app.UiModeManager
 import android.content.Intent
@@ -477,7 +478,24 @@ class MainActivity : FlutterActivity() {
     private fun handleAutostart(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "read" -> result.success(readXiaomiAutostart())
-            "open" -> result.success(openXiaomiAutostart())
+            "openList" -> result.success(
+                tryStartSettings(
+                    Intent().setComponent(
+                        ComponentName(
+                            "com.miui.securitycenter",
+                            "com.miui.permcenter.autostart.AutoStartManagementActivity",
+                        ),
+                    ),
+                ),
+            )
+            "openApp" -> result.success(
+                tryStartSettings(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null),
+                    ),
+                ),
+            )
             else -> result.notImplemented()
         }
     }
@@ -517,17 +535,13 @@ class MainActivity : FlutterActivity() {
             ""
         }
 
-    /** The app's info page. MIUI draws Autostart and its Battery saver there. */
-    private fun openXiaomiAutostart(): Boolean {
+    private fun tryStartSettings(intent: Intent): Boolean {
         return try {
-            startActivity(
-                Intent(
-                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.fromParts("package", packageName, null),
-                ),
-            )
+            startActivity(intent)
             true
         } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
             false
         }
     }

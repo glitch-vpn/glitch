@@ -335,6 +335,24 @@ void main() {
       expect(find.text('Remote'), findsNothing);
     });
 
+    testWidgets('a search that matches nothing says so', (tester) async {
+      await _pumpProviders(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'Amsterdam')],
+          ),
+        ],
+      );
+
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.serverSelection.noResults), findsOneWidget);
+      expect(find.text('Amsterdam'), findsNothing);
+    });
+
     testWidgets('picks the server a search found and closes', (tester) async {
       var closed = false;
       await _pumpProviders(
@@ -538,6 +556,38 @@ void main() {
       expect(find.text('Own'), findsOneWidget);
     });
 
+    testWidgets(
+      'renames an own server with the name focused and the keyboard up',
+      (tester) async {
+        await _openPickerFromHome(
+          tester,
+          groups: [
+            ProviderWithServers(
+              provider: manualProvider,
+              servers: [savedServer(1, 'Own')],
+            ),
+          ],
+        );
+        await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+        await pumpFrames(tester);
+        await tester.longPress(find.text('Own'));
+        await pumpFrames(tester);
+        await tester.tap(find.text(_labels.home.rename));
+        await pumpFrames(tester);
+
+        final field = tester.widget<EditableText>(
+          find.descendant(
+            of: find.byType(InlineNameField),
+            matching: find.byType(EditableText),
+          ),
+        );
+        expect(field.focusNode.hasFocus, isTrue);
+        expect(tester.testTextInput.isVisible, isTrue);
+        expect(field.controller.selection.baseOffset, 0);
+        expect(field.controller.selection.extentOffset, 'Own'.length);
+      },
+    );
+
     testWidgets('has no menu, so no Share, on a remote server', (tester) async {
       await openRemote(tester, servers: [savedServer(1, 'A', providerId: 2)]);
 
@@ -609,6 +659,25 @@ void main() {
       expect(find.text('Amsterdam'), findsOneWidget);
       expect(find.text('Helsinki'), findsNothing);
       expect(find.text(_labels.serverSelection.auto.title), findsNothing);
+    });
+
+    testWidgets('a search inside the provider that matches nothing says so', (
+      tester,
+    ) async {
+      await openRemote(
+        tester,
+        servers: [
+          savedServer(1, 'Amsterdam', providerId: 2),
+          savedServer(2, 'Helsinki', providerId: 2),
+        ],
+      );
+
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.serverSelection.noResults), findsOneWidget);
+      expect(find.text('Amsterdam'), findsNothing);
+      expect(find.text('Helsinki'), findsNothing);
     });
 
     testWidgets('has no summary for the group of own configs', (tester) async {

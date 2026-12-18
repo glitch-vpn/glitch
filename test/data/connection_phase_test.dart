@@ -10,11 +10,13 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
+import '../support/fixtures.dart';
 import '../support/provider_container.dart';
 
 void main() {
@@ -110,5 +112,30 @@ void main() {
       starts.end(newer);
       expect(starts.pending, isFalse);
     });
+  });
+
+  test('a balancer that has not picked a server still names its provider', () {
+    final provider = subscriptionProvider(2, 'Remote');
+    final node = liveNode(
+      live: const LiveBalancedPool(4),
+      selectedProvider: provider,
+      selectedServer: null,
+      balancerSelected: true,
+    );
+
+    expect(node?.balancer, isTrue);
+    expect(node?.poolSize, 4);
+    expect(node?.provider, provider);
+  });
+
+  test('a running pool leaves its provider blank for a fixed selection', () {
+    final node = liveNode(
+      live: const LiveBalancedPool(4),
+      selectedProvider: subscriptionProvider(2, 'Remote'),
+      selectedServer: savedServer(2, 'Remote server', providerId: 2),
+      balancerSelected: false,
+    );
+
+    expect(node?.provider, isNull);
   });
 }

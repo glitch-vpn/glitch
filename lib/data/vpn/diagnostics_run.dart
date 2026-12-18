@@ -22,7 +22,6 @@ import 'link_verdicts.dart';
 import 'record_redaction.dart';
 import 'route_targets.dart' show sessionEngine;
 import 'server_relay.dart';
-import 'session_records.dart' show LogLevelChoice;
 import 'vpn_service.dart';
 
 /// How many log lines one server keeps: the last ones.
@@ -237,48 +236,12 @@ final class _Run implements DiagnosticsRun {
     ]);
     _emit();
 
-    final previousLevel = vpn.logLevel;
     final tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_timeLeft.started && !_closed) _emit();
     });
 
     try {
-      await vpn.setLogLevel(LogLevelChoice.debug);
-
-      final pings = await _pingServers(saved);
-      var silent = 0;
-      for (final ping in pings) {
-        if (ping.milliseconds == null) silent++;
-      }
-      _timeLeft.start(silent: silent, living: saved.length - silent);
-      _emit();
-
-      for (var index = 0; index < saved.length; index++) {
-        if (_stopRequested) break;
-        final ping = pings[index];
-        final waiting = _servers[index];
-        _step(
-          index,
-          ServerChecking(
-            server: waiting.server,
-            pingMilliseconds: ping.milliseconds,
-            pingFailure: ping.failure,
-          ),
-        );
-        final startedAt = _now();
-        final outcome = await _checkServer(
-          saved[index],
-          waiting.server,
-          pings[index],
-          _gatheredLogs[index]!,
-        );
-        if (outcome == null) break;
-        _timeLeft.finished(
-          living: ping.milliseconds != null,
-          took: _now().difference(startedAt),
-        );
-        _step(index, outcome);
-      }
+      await vpn.withDiagnosticLogging(() => _checkServers(saved));
     } on Object {
       // Nothing escapes a run: what finished is kept, and the clean-up below
       // still runs.
@@ -286,7 +249,6 @@ final class _Run implements DiagnosticsRun {
       tick.cancel();
       client.close();
       await _closeRelay();
-      await _guarded(() => vpn.setLogLevel(previousLevel));
       _emit(last: true);
       _closed = true;
       for (final listener in _listeners.toList()) {
@@ -294,6 +256,40 @@ final class _Run implements DiagnosticsRun {
       }
       _listeners.clear();
       _finished.complete();
+    }
+  }
+
+  Future<void> _checkServers(List<SavedServer> saved) async {
+    final pings = await _pingServers(saved);
+    final silent = pings.where((ping) => ping.milliseconds == null).length;
+    _timeLeft.start(silent: silent, living: saved.length - silent);
+    _emit();
+
+    for (var index = 0; index < saved.length; index++) {
+      if (_stopRequested) break;
+      final ping = pings[index];
+      final waiting = _servers[index];
+      _step(
+        index,
+        ServerChecking(
+          server: waiting.server,
+          pingMilliseconds: ping.milliseconds,
+          pingFailure: ping.failure,
+        ),
+      );
+      final startedAt = _now();
+      final outcome = await _checkServer(
+        saved[index],
+        waiting.server,
+        ping,
+        _gatheredLogs[index]!,
+      );
+      if (outcome == null) break;
+      _timeLeft.finished(
+        living: ping.milliseconds != null,
+        took: _now().difference(startedAt),
+      );
+      _step(index, outcome);
     }
   }
 
