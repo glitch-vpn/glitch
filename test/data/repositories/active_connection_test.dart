@@ -809,7 +809,8 @@ void main() {
         addTearDown(changes.cancel);
         active.settled();
         expect(told, [HeldSession.proxy]);
-        expect(active.proxy, proxy);
+        expect(active.proxy?.mode, proxy.mode);
+        expect(active.proxy?.port, proxy.port);
         await active.recorded;
       },
     );

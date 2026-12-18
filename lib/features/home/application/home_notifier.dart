@@ -1536,6 +1536,7 @@ class HomeController extends _$HomeController {
     }
 
     if (!stillCurrent()) return const Ok(null);
+    final proxy = preferences.sessionProxy;
     final inCore = Completer<void>();
     var startAccepted = false;
     var recordRefused = false;
@@ -1544,7 +1545,7 @@ class HomeController extends _$HomeController {
           .read(vpnServiceProvider)
           .connect(
             servers: [for (final pooled in pool.servers) pooled.parsed],
-            notification: notificationTexts(t),
+            notification: notificationTexts(t, proxy: proxy),
             xrayBalancerStrategy: pool.xrayBalancerStrategy,
             mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
             fingerprint: pool.fingerprint,
@@ -1564,7 +1565,7 @@ class HomeController extends _$HomeController {
               final recorded = await active.started(
                 pool.serverIds,
                 selection: selection,
-                proxy: preferences.sessionProxy,
+                proxy: proxy,
                 replacing: replacing,
                 switchLinks: {
                   if (replacing)

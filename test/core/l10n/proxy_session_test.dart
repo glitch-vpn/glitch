@@ -117,9 +117,6 @@ void main() {
       'socks5://reader12:$password@$address',
     );
     expect(proxyAccessUrl(address: address), 'socks5://$address');
-    expect(proxyAsksLogin(ConnectionMode.systemProxy, auth: true), isFalse);
-    expect(proxyAsksLogin(ConnectionMode.proxy, auth: true), isTrue);
-    expect(proxyAsksLogin(ConnectionMode.proxy, auth: false), isFalse);
   });
 
   test('a tray line and a notification title never carry the password', () {

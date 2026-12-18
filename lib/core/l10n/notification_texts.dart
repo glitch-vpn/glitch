@@ -9,33 +9,31 @@ import '../../i18n/translations.g.dart';
 import 'proxy_session.dart';
 
 /// The words of the tunnel notification in the language slang currently holds.
-/// [running] names a proxy that is up: the title is that proxy's address, and
-/// a tunnel keeps the app name.
-VpnNotificationTexts notificationTexts(
-  Translations t, {
-  SessionProxy? running,
-}) => VpnNotificationTexts(
-  title:
-      running == null
-          ? t.notification.title
-          : proxySessionLine(
-            t,
-            running.mode,
-            proxyListenAddress(running.port),
-            notification: true,
-          ),
-  channel: t.notification.channel,
-  connecting: t.notification.connecting,
-  reconnecting: t.connectionInfo.state.reconnecting,
-  switching: t.home.status.switching,
-  connected: t.notification.connected,
-  disconnecting: t.notification.disconnecting,
-  disconnectAction: t.notification.disconnectAction,
-  byteUnits: VpnByteUnits(
-    bytes: t.notification.units.bytes,
-    kilobytes: t.notification.units.kilobytes,
-    megabytes: t.notification.units.megabytes,
-    gigabytes: t.notification.units.gigabytes,
-    terabytes: t.notification.units.terabytes,
-  ),
-);
+/// A proxy's title gives its address from the first notification. A tunnel
+/// keeps the app name.
+VpnNotificationTexts notificationTexts(Translations t, {SessionProxy? proxy}) =>
+    VpnNotificationTexts(
+      title:
+          proxy == null
+              ? t.notification.title
+              : proxySessionLine(
+                t,
+                proxy.mode,
+                proxyListenAddress(proxy.port),
+                notification: true,
+              ),
+      channel: t.notification.channel,
+      connecting: t.notification.connecting,
+      reconnecting: t.connectionInfo.state.reconnecting,
+      switching: t.home.status.switching,
+      connected: t.notification.connected,
+      disconnecting: t.notification.disconnecting,
+      disconnectAction: t.notification.disconnectAction,
+      byteUnits: VpnByteUnits(
+        bytes: t.notification.units.bytes,
+        kilobytes: t.notification.units.kilobytes,
+        megabytes: t.notification.units.megabytes,
+        gigabytes: t.notification.units.gigabytes,
+        terabytes: t.notification.units.terabytes,
+      ),
+    );

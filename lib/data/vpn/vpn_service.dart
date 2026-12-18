@@ -798,6 +798,14 @@ class VpnService {
   /// Null off Android, while none is held, or when the read fails.
   Future<VpnSessionKind?> sessionKind() => GlitchVpnCore.sessionKind();
 
+  /// Credentials reported by the plugin for a proxy started in this isolate.
+  ProxyCredentials? get proxyCredentials {
+    final reported = _core.proxyCredentials;
+    return reported == null
+        ? null
+        : ProxyCredentials(login: reported.user, password: reported.pass);
+  }
+
   /// The pool the engine was handed, as the core reports it. Unlike anything
   /// the app records for itself, this survives process death while the tunnel
   /// stays up on Android.

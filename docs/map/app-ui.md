@@ -1293,13 +1293,17 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `proxy.systemNotRunning` as the whole status, on the button home, on Play and as the advanced details
   title. While a proxy is listening and the link is up, that word is replaced by the mode and the address
   as an F1 link · code, which opens one panel (`showProxyAccess`) — a drawer on a wide shell, a sheet on
-  the phone — with the address, and the login and password when the mode asks for a login. The password
-  is copied from that panel and is never a tooltip, a notification or a log line. The advanced column ends
-  in the mode chip (`ConnectionModeLine`); a pick stores the mode, and a session already up is replaced by
-  the shell that watches the stored mode. The tray's disconnected status is the same phrase, and a connected
-  proxy adds a second grey line with the address (`tray.proxy`, `tray.systemProxy`) on the tooltip and the
-  menu. The Android notification's title is that line while a proxy is connected (`notification.proxy`; a
-  system proxy uses `tray.systemProxy`) and the app name for a tunnel. The television and tablet homes keep
+  the phone — with the running address and any login and password the plugin reported for that session.
+  Copy as URL requires known authentication. The panel removes the access rows and copy controls when
+  the listener stops. The password is copied from that panel and is never a tooltip, a notification or
+  a log line. The advanced column ends in the mode chip (`ConnectionModeLine`), which names the live mode
+  while connected. A pick stores the mode, and the shell that watches the stored mode asks to replace the
+  session. If that is refused, Home still names the session that is up. The disconnected tray uses the
+  same status phrase. A connected proxy puts its mode and address (`tray.proxy`, `tray.systemProxy`) below
+  the server in the tray menu and above it in the tooltip, where Windows can clip long server names.
+  The Android notification takes that line from the session being started (`notification.proxy`; a
+  system proxy uses `tray.systemProxy`) and the app name for a tunnel. The start supplies its title even
+  when the app has no UI. Locale changes refresh the title from the live session. The television and tablet homes keep
   the tunnel's words: they share the hero this line does not change.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
   `accent-bg-pink` error), with no outline; the phone's navigation pill

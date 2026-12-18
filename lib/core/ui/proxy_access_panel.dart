@@ -6,11 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/data_providers.dart';
 import '../../data/db/tables.dart';
 import '../../data/live_session.dart';
 import '../../data/repositories/proxy_settings.dart';
-import '../../data/repositories/settings_repository.dart';
 import '../../i18n/translations.g.dart';
 import '../l10n/proxy_session.dart';
 import '../layout/shell_mode.dart';
@@ -21,72 +19,51 @@ import 'glitch_settings_group.dart';
 
 /// The address and credentials of the proxy, the same content in a drawer on
 /// a wide shell and a sheet on a phone.
-Future<void> showProxyAccess(BuildContext context) {
+Future<void> showProxyAccess(BuildContext context) async {
+  final container = ProviderScope.containerOf(context);
+  final running = container.read(runningProxyProvider);
+  if (running == null) return;
+  final mode = running.mode;
   final wide = context.shellMode.isWide;
   return showGlitchPanel(
     context,
     mode: context.shellMode,
-    builder: (panel) {
-      final shown = _shown(panel);
-      return GlitchPanelContent(
-        title: proxyModeWord(panel.t, shown.mode),
-        icon: wide ? null : panel.tokens.icons.ipAddress,
-        focusesField: false,
-        body: const ProxyAccessRows(),
-        footer: const ProxyAccessUrlButton(),
-      );
-    },
+    builder:
+        (panel) => GlitchPanelContent(
+          title: proxyModeWord(panel.t, mode),
+          icon: wide ? null : panel.tokens.icons.ipAddress,
+          focusesField: false,
+          body: _ProxyAccessRows(mode: mode),
+          footer: _ProxyAccessUrlButton(mode: mode),
+        ),
   );
 }
 
-class _ShownProxy {
-  const _ShownProxy({
-    required this.mode,
-    required this.address,
-    required this.credentials,
-  });
+SessionProxy? _listeningProxy(WidgetRef ref, ConnectionMode mode) {
+  if (ref.watch(connectionPhaseProvider) != ConnectionPhase.connected) {
+    return null;
+  }
+  final running = ref.watch(runningProxyProvider);
+  return running?.mode == mode ? running : null;
+}
+
+class _ProxyAccessRows extends ConsumerWidget {
+  const _ProxyAccessRows({required this.mode});
 
   final ConnectionMode mode;
-  final String address;
-  final ProxyCredentials? credentials;
-}
-
-_ShownProxy _shown(BuildContext context) {
-  final container = ProviderScope.containerOf(context);
-  final preferences = container.read(preferencesProvider).value;
-  final running = container.read(runningProxyProvider);
-  return _proxyOf(preferences, running);
-}
-
-_ShownProxy _proxyOf(AppPreferences? preferences, SessionProxy? running) {
-  final mode =
-      running?.mode ?? preferences?.connectionMode ?? ConnectionMode.proxy;
-  final port = running?.port ?? preferences?.proxy.port ?? defaultProxyPort;
-  final credentials =
-      proxyAsksLogin(mode, auth: preferences?.proxy.auth ?? false)
-          ? preferences?.proxy.credentials
-          : null;
-  return _ShownProxy(
-    mode: mode,
-    address: proxyListenAddress(port),
-    credentials: credentials,
-  );
-}
-
-class ProxyAccessRows extends ConsumerWidget {
-  const ProxyAccessRows({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final translations = context.t;
-    final shown = _proxyOf(
-      ref.watch(preferencesProvider).value,
-      ref.watch(runningProxyProvider),
-    );
-    final credentials = shown.credentials;
+    final running = _listeningProxy(ref, mode);
+    if (running == null) return Text(proxyNotRunning(translations, mode));
+    final credentials = running.credentials;
     return GlitchSettingsGroup(
       children: [
-        _CopyRow(label: translations.deviceLink.address, value: shown.address),
+        _CopyRow(
+          label: translations.deviceLink.address,
+          value: proxyListenAddress(running.port),
+        ),
         if (credentials != null) ...[
           _CopyRow(label: translations.proxy.login, value: credentials.login),
           _CopyRow(
@@ -99,15 +76,15 @@ class ProxyAccessRows extends ConsumerWidget {
   }
 }
 
-class ProxyAccessUrlButton extends ConsumerWidget {
-  const ProxyAccessUrlButton({super.key});
+class _ProxyAccessUrlButton extends ConsumerWidget {
+  const _ProxyAccessUrlButton({required this.mode});
+
+  final ConnectionMode mode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shown = _proxyOf(
-      ref.watch(preferencesProvider).value,
-      ref.watch(runningProxyProvider),
-    );
+    final running = _listeningProxy(ref, mode);
+    if (running == null || !running.canCopyUrl) return const SizedBox.shrink();
     return GlitchButton.secondary(
       label: context.t.proxy.copyAsUrl,
       icon: context.tokens.icons.copy,
@@ -117,8 +94,8 @@ class ProxyAccessUrlButton extends ConsumerWidget {
           () => Clipboard.setData(
             ClipboardData(
               text: proxyAccessUrl(
-                address: shown.address,
-                credentials: shown.credentials,
+                address: proxyListenAddress(running.port),
+                credentials: running.credentials,
               ),
             ),
           ),
