@@ -769,6 +769,63 @@ final class ConnectControlPhaseProvider
 String _$connectControlPhaseHash() =>
     r'0ace6fd51020a2d8be26f4c0027ee41f9b411bbf';
 
+/// The pool and node still carried while a session change is under way.
+
+@ProviderFor(carriedConnection)
+final carriedConnectionProvider = CarriedConnectionProvider._();
+
+/// The pool and node still carried while a session change is under way.
+
+final class CarriedConnectionProvider
+    extends
+        $FunctionalProvider<
+          ({LiveConnection live, List<int>? servers}),
+          ({LiveConnection live, List<int>? servers}),
+          ({LiveConnection live, List<int>? servers})
+        >
+    with $Provider<({LiveConnection live, List<int>? servers})> {
+  /// The pool and node still carried while a session change is under way.
+  CarriedConnectionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'carriedConnectionProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$carriedConnectionHash();
+
+  @$internal
+  @override
+  $ProviderElement<({LiveConnection live, List<int>? servers})> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ({LiveConnection live, List<int>? servers}) create(Ref ref) {
+    return carriedConnection(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(
+    ({LiveConnection live, List<int>? servers}) value,
+  ) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride:
+          $SyncValueProvider<({LiveConnection live, List<int>? servers})>(
+            value,
+          ),
+    );
+  }
+}
+
+String _$carriedConnectionHash() => r'ae70acf0f894101e7d0bfecc4ac118b4f02bcabe';
+
 /// The server the session was on when a change began. Later reports name the
 /// server being asked for; this one stays, so the old row keeps Connected.
 
@@ -808,7 +865,7 @@ final class CarriedServerProvider
   }
 }
 
-String _$carriedServerHash() => r'00ab61ebdf1699a03f5e1f3beb7f88b393316a85';
+String _$carriedServerHash() => r'0e5e8aa1b43976ca9ea60076c53d197bd4fec688';
 
 /// The server the session was on when a change began. Later reports name the
 /// server being asked for; this one stays, so the old row keeps Connected.

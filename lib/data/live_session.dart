@@ -412,6 +412,23 @@ ConnectionPhase connectControlPhase(Ref ref) {
   return drawn;
 }
 
+/// The pool and node still carried while a session change is under way.
+@riverpod
+({List<int>? servers, LiveConnection live}) carriedConnection(Ref ref) {
+  ref.watch(handedOverServersProvider);
+  final (:servers, :report) = ref
+      .watch(activeConnectionProvider)
+      .carriedBeforeStart(ref.watch(reportedSelectionControllerProvider));
+  return (
+    servers: servers,
+    live: resolveLiveConnection(
+      report,
+      servers,
+      ref.watch(configGroupsProvider).value ?? const [],
+    ),
+  );
+}
+
 /// The server the session was on when a change began. Later reports name the
 /// server being asked for; this one stays, so the old row keeps Connected.
 @Riverpod(keepAlive: true)
@@ -426,15 +443,7 @@ class CarriedServer extends _$CarriedServer {
     }
     if (_latched case final server?) return server;
 
-    ref.watch(handedOverServersProvider);
-    final (:servers, :report) = ref
-        .watch(activeConnectionProvider)
-        .carriedBeforeStart(ref.watch(reportedSelectionControllerProvider));
-    final live = resolveLiveConnection(
-      report,
-      servers,
-      ref.watch(configGroupsProvider).value ?? const [],
-    );
+    final (:servers, :live) = ref.watch(carriedConnectionProvider);
     return _latched = switch (live) {
       LiveSavedServer(:final server) => server.id,
       _ => servers?.singleOrNull,
