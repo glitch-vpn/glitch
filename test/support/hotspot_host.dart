@@ -4,6 +4,7 @@
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
@@ -11,12 +12,15 @@ import 'package:glitch/data/db/tables.dart' show HotspotBandChoice;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/hotspot_repository.dart';
 import 'package:glitch/data/vpn/hotspot_service.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
 import 'package:glitch/features/hotspot/presentation/hotspot_screen.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import 'fake_hotspot_service.dart';
 import 'fake_system_kill_switch.dart';
+import 'fake_vpn_service.dart';
 import 'fixtures.dart';
 import 'pump_screen.dart';
 
@@ -89,6 +93,11 @@ List<Override> hotspotOverrides({
 }) => [
   hotspotSettingsProvider.overrideWith(
     (ref) => Stream.value(settings ?? storedHotspotSettings()),
+  ),
+  vpnServiceProvider.overrideWith(
+    (ref) =>
+        FakeVpnService(platform: RoutingPlatform.desktop)
+          ..emit(tunnelUp ? VpnStatus.connected : VpnStatus.disconnected),
   ),
   connectionPhaseProvider.overrideWithValue(
     tunnelUp ? ConnectionPhase.connected : ConnectionPhase.disconnected,
