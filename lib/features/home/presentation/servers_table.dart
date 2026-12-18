@@ -886,6 +886,7 @@ class _GroupHeader extends StatelessWidget {
             if (onRefresh case final onRefresh?)
               Tooltip(
                 message: context.t.accessibility.update,
+                excludeFromSemantics: true,
                 child: GlitchButton.icon(
                   icon: tokens.icons.refresh,
                   semanticLabel: context.t.accessibility.update,
@@ -1002,6 +1003,7 @@ class _AutoLine extends StatelessWidget {
 
     return _TableLine(
       height: tokens.metrics.control,
+      semanticLabel: translations.serverSelection.auto.title,
       leadCell: Row(
         spacing: tokens.metrics.spacingXs,
         children: [
@@ -1012,7 +1014,10 @@ class _AutoLine extends StatelessWidget {
             color: colors.fg,
           ),
           Expanded(
-            child: ChoiceTitle(title: translations.serverSelection.auto.title),
+            child: ChoiceTitle(
+              title: translations.serverSelection.auto.title,
+              spoken: false,
+            ),
           ),
         ],
       ),
@@ -1102,9 +1107,14 @@ class _ServerLineState extends State<_ServerLine> {
     final colors = tokens.colors;
     final server = widget.server;
     final name = serverDisplayName(server);
+    final providerName = widget.providerName;
+    final rowName =
+        providerName == null || providerName == name
+            ? name
+            : '$name\n$providerName';
 
     final nameText =
-        widget.providerName == null
+        providerName == null
             ? Text(
               name,
               maxLines: 1,
@@ -1118,7 +1128,7 @@ class _ServerLineState extends State<_ServerLine> {
                 children: [
                   WidgetSpan(child: SizedBox(width: tokens.metrics.spacingXs)),
                   TextSpan(
-                    text: widget.providerName,
+                    text: providerName,
                     style: tokens.typography.bodyS.copyWith(
                       color: colors.mutedFg,
                     ),
@@ -1131,6 +1141,7 @@ class _ServerLineState extends State<_ServerLine> {
 
     return _TableLine(
       height: tokens.metrics.control,
+      semanticLabel: widget.renaming ? null : rowName,
       leadCell: Row(
         spacing: tokens.metrics.spacingXs,
         children: [
@@ -1143,7 +1154,7 @@ class _ServerLineState extends State<_ServerLine> {
                       onSubmitted: widget.onRenamed,
                       onCancelled: widget.onRenameCancelled,
                     )
-                    : nameText,
+                    : ExcludeSemantics(child: nameText),
           ),
         ],
       ),
@@ -1179,6 +1190,7 @@ class _TableLine extends StatelessWidget {
   const _TableLine({
     required this.height,
     required this.leadCell,
+    required this.semanticLabel,
     required this.pingMilliseconds,
     required this.protocol,
     required this.updated,
@@ -1196,6 +1208,7 @@ class _TableLine extends StatelessWidget {
 
   /// What fills the server column.
   final Widget leadCell;
+  final String? semanticLabel;
 
   /// The server whose stored ping [pingMilliseconds] is. Null on a line that
   /// draws a group's best ping, which stays the store's number during a run.
@@ -1232,6 +1245,7 @@ class _TableLine extends StatelessWidget {
         hovered: colors.surface,
         pressed: colors.surface2,
         selected: selected,
+        semanticLabel: semanticLabel,
         onTap: onTap,
         onSecondaryTap: onSecondaryTap,
         decoration:
