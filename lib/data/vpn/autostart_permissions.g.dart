@@ -284,12 +284,14 @@ final class XiaomiAutostartProvider
 
 String _$xiaomiAutostartHash() => r'a2fad6a1fb106a2745856fc1d69a925d9651957b';
 
-/// Opens the app's info page, where MIUI keeps Autostart.
+/// Opens MIUI's autostart list, and the app's info page when that list
+/// cannot be opened.
 
 @ProviderFor(openXiaomiAutostart)
 final openXiaomiAutostartProvider = OpenXiaomiAutostartProvider._();
 
-/// Opens the app's info page, where MIUI keeps Autostart.
+/// Opens MIUI's autostart list, and the app's info page when that list
+/// cannot be opened.
 
 final class OpenXiaomiAutostartProvider
     extends
@@ -299,7 +301,8 @@ final class OpenXiaomiAutostartProvider
           Future<void> Function()
         >
     with $Provider<Future<void> Function()> {
-  /// Opens the app's info page, where MIUI keeps Autostart.
+  /// Opens MIUI's autostart list, and the app's info page when that list
+  /// cannot be opened.
   OpenXiaomiAutostartProvider._()
     : super(
         from: null,

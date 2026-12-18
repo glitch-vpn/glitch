@@ -80,18 +80,25 @@ class SystemPermissionReads {
     }
   }
 
-  /// Opens the app's info page, where MIUI keeps Autostart. Off Android, and
-  /// where that page is missing, this does nothing.
   Future<void> openXiaomiAutostart() async {
     final injected = _openXiaomiAutostart;
     if (injected != null) return injected();
     if (!_isAndroid) return;
+    if (!await _openXiaomiSettings('openList')) await openXiaomiAppPage();
+  }
+
+  Future<void> openXiaomiAppPage() async {
+    if (!_isAndroid) return;
+    await _openXiaomiSettings('openApp');
+  }
+
+  Future<bool> _openXiaomiSettings(String method) async {
     try {
-      await xiaomiAutostartChannel.invokeMethod<void>('open');
+      return await xiaomiAutostartChannel.invokeMethod<bool>(method) ?? false;
     } on PlatformException {
-      // The page could not be opened.
+      return false;
     } on MissingPluginException {
-      // The same.
+      return false;
     }
   }
 }
@@ -153,7 +160,8 @@ Future<XiaomiAutostart?> xiaomiAutostart(Ref ref) {
   return ref.watch(systemPermissionReadsProvider).xiaomiAutostart();
 }
 
-/// Opens the app's info page, where MIUI keeps Autostart.
+/// Opens MIUI's autostart list, and the app's info page when that list
+/// cannot be opened.
 @Riverpod(keepAlive: true)
 Future<void> Function() openXiaomiAutostart(Ref ref) =>
     ref.watch(systemPermissionReadsProvider).openXiaomiAutostart;

@@ -96,21 +96,32 @@ void main() {
     );
   });
 
-  test('opening Autostart calls the channel on Android', () async {
-    var opened = false;
+  test('Autostart opens the MIUI list when Android can start it', () async {
+    final methods = <String>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(xiaomiAutostartChannel, (call) async {
-          expect(call.method, 'open');
-          opened = true;
-          return null;
+          methods.add(call.method);
+          return true;
         });
 
     await SystemPermissionReads(isAndroid: true).openXiaomiAutostart();
-    expect(opened, isTrue);
+    expect(methods, ['openList']);
 
-    opened = false;
+    methods.clear();
     await SystemPermissionReads(isAndroid: false).openXiaomiAutostart();
-    expect(opened, isFalse);
+    expect(methods, isEmpty);
+  });
+
+  test('Autostart opens App info when Android cannot start the list', () async {
+    final methods = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(xiaomiAutostartChannel, (call) async {
+          methods.add(call.method);
+          return call.method == 'openApp';
+        });
+
+    await SystemPermissionReads(isAndroid: true).openXiaomiAutostart();
+    expect(methods, ['openList', 'openApp']);
   });
 
   test('the consent and battery reads are the ones handed in', () async {

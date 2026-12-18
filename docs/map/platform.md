@@ -431,7 +431,7 @@ to tokens and Riverpod; never restore a file whole. Battery usage is asked after
 tunnel the app did not, and from Settings › Connection. The exemption dialog needs
 `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, declared for both flavours; a start that fails opens the
 app's battery page (`openAppBattery` on `io.github.glitchvpn/system_settings`). Xiaomi's Autostart
-opens the app's info page.
+opens MIUI's autostart list, and the app's info page when that list cannot be opened.
 
 ### Live runs
 
