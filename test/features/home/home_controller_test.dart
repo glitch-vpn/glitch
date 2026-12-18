@@ -3022,6 +3022,35 @@ void main() {
       expect(failure.server, 'A');
     });
 
+    test('a failed reconnect after relaunch restores the running pick', () async {
+      final servers = await connectedThroughFirstOfTwo();
+      final running = SelectedServer(servers.first.id);
+      final pending = SelectedServer(servers.last.id);
+      final active = container.read(activeConnectionProvider);
+      await active.recorded;
+      // The earlier process saved the pick before it could hand it to the core.
+      await settings().setSelection(pending);
+
+      final restarted = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+      );
+      final home = restarted.read(homeControllerProvider.notifier);
+      await home.selectionRestored;
+      final restored = restarted.read(activeConnectionProvider);
+      await restored.restored;
+      expect(restored.handedOver, [running.serverId]);
+      expect(restarted.read(homeControllerProvider).selection, pending);
+
+      vpn.swapFailed = true;
+      final failure = failureOf(await home.reconnect()) as SwitchFailed;
+
+      expect(vpn.connected!.single.rawLink, servers.first.rawLink);
+      expect(failure.server, 'A');
+      expect(restarted.read(homeControllerProvider).selection, running);
+      expect(await settings().readSelection(), running);
+    });
+
     test(
       'a silent refusal restores the choice to the running server',
       () async {

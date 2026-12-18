@@ -18,9 +18,9 @@ class GatedSettings extends SettingsRepository {
   void open() => _gate.complete();
 
   @override
-  Future<List<int>?> readConnectedServerIds() async {
+  Future<ConnectedSession?> readConnectedSession() async {
     await _gate.future;
-    return super.readConnectedServerIds();
+    return super.readConnectedSession();
   }
 }
 

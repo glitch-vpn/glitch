@@ -20,6 +20,9 @@ import 'server_selection.dart';
 import 'table_column_widths.dart';
 import 'store_failure.dart';
 
+typedef ConnectedSession =
+    ({List<int> serverIds, ServerSelection? selection, SessionProxy? proxy});
+
 class AppPreferences {
   const AppPreferences({
     required this.themeMode,
@@ -199,24 +202,41 @@ class SettingsRepository {
   Future<ServerSelection?> readSelection() =>
       guardedRead(() async => _selection(await _row().getSingle()));
 
-  Future<List<int>?> readConnectedServerIds() => guardedRead(
-    () async => _serverIds((await _row().getSingle()).connectedServerIds),
-  );
+  Future<ConnectedSession?> readConnectedSession() => guardedRead(() async {
+    final row = await _row().getSingle();
+    return _connectedSession(row.connectedServerIds, row.connectedProxy);
+  });
 
-  Future<SessionProxy?> readConnectedProxy() => guardedRead(
-    () async => SessionProxy.decode((await _row().getSingle()).connectedProxy),
-  );
+  Future<List<int>?> readConnectedServerIds() async =>
+      (await readConnectedSession())?.serverIds;
 
-  /// Writes the session's servers and its [proxy] in one statement, so neither
-  /// outlives the other. Null [serverIds] clears both, and a tunnel has no
-  /// [proxy].
+  Future<SessionProxy?> readConnectedProxy() async =>
+      (await readConnectedSession())?.proxy;
+
+  /// Writes the running session's servers, choice and proxy together.
   Future<Result<void, RepositoryFailure>> setConnectedServerIds(
     List<int>? serverIds, {
+    ServerSelection? selection,
     SessionProxy? proxy,
   }) => _write(
     AppSettingsCompanion(
       connectedServerIds: Value(
-        serverIds == null ? null : jsonEncode(serverIds),
+        serverIds == null
+            ? null
+            : jsonEncode({
+              'servers': serverIds,
+              'selection': switch (selection) {
+                SelectedServer(:final serverId, :final pickedFromFavourites) =>
+                  {'server': serverId, 'fromFavourites': pickedFromFavourites},
+                SelectedBalancer(group: ProviderGroupKey(:final providerId)) =>
+                  {'provider': providerId},
+                SelectedBalancer(group: FavouritesGroupKey()) => {
+                  'favourites': true,
+                },
+                SelectedAllProviders() => {'allProviders': true},
+                null => null,
+              },
+            }),
       ),
       connectedProxy: Value(serverIds == null ? null : proxy?.encode()),
     ),
@@ -619,20 +639,44 @@ class SettingsRepository {
     );
   }
 
-  /// A value that is not a list of integers reads as no record: it names no
-  /// row, and the next connect writes a fresh one.
-  List<int>? _serverIds(String? stored) {
+  ConnectedSession? _connectedSession(String? stored, String? proxy) {
     if (stored == null) return null;
 
     try {
       final decoded = jsonDecode(stored);
-      if (decoded is List && decoded.every((id) => id is int)) {
-        return decoded.cast<int>();
-      }
+      final servers = decoded is Map ? decoded['servers'] : decoded;
+      if (servers is! List || !servers.every((id) => id is int)) return null;
+
+      final selection = switch (decoded) {
+        {
+          'selection': {
+            'server': final int id,
+            'fromFavourites': final bool favourite,
+          },
+        } =>
+          SelectedServer(
+            id,
+            pickedFrom: favourite ? GroupKey.favourites : null,
+          ),
+        {'selection': {'provider': final int id}} =>
+          SelectedBalancer.ofProvider(id),
+        {'selection': {'favourites': true}} => const SelectedBalancer(
+          GroupKey.favourites,
+        ),
+        {'selection': {'allProviders': true}} => const SelectedAllProviders(),
+        // Older records only identify a single running node when the pool has
+        // one member. A pool's origin cannot be recovered from its members.
+        [final int id] => SelectedServer(id),
+        _ => null,
+      };
+      return (
+        serverIds: servers.cast<int>(),
+        selection: selection,
+        proxy: SessionProxy.decode(proxy),
+      );
     } on FormatException {
       return null;
     }
-    return null;
   }
 
   ServerSelection? _selection(Settings row) => switch (row) {

@@ -705,8 +705,9 @@ that takes the server away, in its transaction.
 The live server is named by its position in the pool the connect passed, read against the ids the
 connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds
 that record and reads it back from the store at launch, once the core has replayed, and only if a
-tunnel is up; a refresh or a delete waits for that (`restored`), since asked earlier it would find
-no tunnel and drop the live row. The id list is that delete guard: a launch with no tunnel clears it.
+tunnel is up. A refresh or delete waits for that (`restored`) to protect the live row, and a replace
+waits so it can restore the running choice if the core refuses it. The record keeps the ordered
+server ids and the choice that started the session together. A launch with no tunnel clears it.
 `disconnectedByHand` is the process's memory (`packages/hand_disconnect`), set only by
 `stoppedByUser`; a new process starts clear, and a new activity in the same process reads it because
 `main` runs again on the new engine. The delete guard

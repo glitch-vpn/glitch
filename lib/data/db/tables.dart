@@ -240,9 +240,8 @@ class AppSettings extends Table {
   TextColumn get standardDns =>
       textEnum<StandardDns>().withDefault(const Constant('automatic'))();
 
-  /// A JSON list of the server ids the connect handed the core, in the order it
-  /// handed them: the core names its pick by position in that list. Null when no
-  /// tunnel was started.
+  /// The running choice and its ordered server ids as JSON. The core names its
+  /// pick by position in that list. Null when there is no recorded session.
   TextColumn get connectedServerIds => text().nullable()();
 
   /// A JSON object of the running session's `SessionProxy`, written and cleared
