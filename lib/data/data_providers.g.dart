@@ -285,16 +285,12 @@ final class RunningProcessesSourceProvider
 String _$runningProcessesSourceHash() =>
     r'0a89d5094435f20ad41f0da146c88d31e6f50bfb';
 
-/// Nothing the service offers works before this lands, and a native library
-/// that will not load is a permanent failure the user has to be told about, so
-/// the result is watched rather than started and forgotten.
+/// Starts listening for server reports before the core can replay a session.
 
 @ProviderFor(vpnInitialization)
 final vpnInitializationProvider = VpnInitializationProvider._();
 
-/// Nothing the service offers works before this lands, and a native library
-/// that will not load is a permanent failure the user has to be told about, so
-/// the result is watched rather than started and forgotten.
+/// Starts listening for server reports before the core can replay a session.
 
 final class VpnInitializationProvider
     extends
@@ -306,9 +302,7 @@ final class VpnInitializationProvider
     with
         $FutureModifier<Result<void, ConnectFailure>>,
         $FutureProvider<Result<void, ConnectFailure>> {
-  /// Nothing the service offers works before this lands, and a native library
-  /// that will not load is a permanent failure the user has to be told about, so
-  /// the result is watched rather than started and forgotten.
+  /// Starts listening for server reports before the core can replay a session.
   VpnInitializationProvider._()
     : super(
         from: null,
@@ -335,7 +329,7 @@ final class VpnInitializationProvider
   }
 }
 
-String _$vpnInitializationHash() => r'676e160d9e7cb294c82c129104e9a01d08017d22';
+String _$vpnInitializationHash() => r'3fc0dc6162d1e8a0585fc1841dcd73ad631e07ca';
 
 /// Every start the core refused after the connect returned Ok.
 

@@ -23,6 +23,7 @@ import 'geo/geo_fetcher.dart';
 import 'geo/geo_group_fetcher.dart';
 import 'geo/geo_pipeline.dart';
 import 'geo/geo_transport.dart';
+import 'live_session.dart';
 import 'net/background_download_gate.dart';
 import 'net/download_routes.dart';
 import 'net/refresh_scheduler.dart';
@@ -155,12 +156,12 @@ InstalledAppsSource installedAppsSource(Ref ref) => InstalledAppsSource();
 RunningProcessesSource runningProcessesSource(Ref ref) =>
     defaultRunningProcesses();
 
-/// Nothing the service offers works before this lands, and a native library
-/// that will not load is a permanent failure the user has to be told about, so
-/// the result is watched rather than started and forgotten.
+/// Starts listening for server reports before the core can replay a session.
 @Riverpod(keepAlive: true)
-Future<Result<void, ConnectFailure>> vpnInitialization(Ref ref) =>
-    ref.watch(vpnServiceProvider).initialize();
+Future<Result<void, ConnectFailure>> vpnInitialization(Ref ref) {
+  ref.read(reportedSelectionControllerProvider);
+  return ref.watch(vpnServiceProvider).initialize();
+}
 
 /// Every start the core refused after the connect returned Ok.
 @Riverpod(keepAlive: true)
