@@ -70,10 +70,12 @@ object QuickActions {
      * Dart calls `publish` and `takeLaunchConnect`; the host calls `connect` when a launch that asks the
      * interface to connect reaches the running app.
      */
-    fun register(context: Context, messenger: BinaryMessenger) {
+    fun register(context: Context, messenger: BinaryMessenger): AutoCloseable {
         val app = context.applicationContext
+        dartChannel?.setMethodCallHandler(null)
+        publication = publication?.withoutInterfaceState()
         launchAsksToConnect = takeConnectRequest()
-        dartChannel = MethodChannel(messenger, CHANNEL).also { channel ->
+        val channel = MethodChannel(messenger, CHANNEL).also { channel ->
             channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "publish" -> {
@@ -92,6 +94,16 @@ object QuickActions {
                     }
                     else -> result.notImplemented()
                 }
+            }
+        }
+        dartChannel = channel
+        return AutoCloseable {
+            if (dartChannel === channel) {
+                channel.setMethodCallHandler(null)
+                dartChannel = null
+                launchAsksToConnect = false
+                publication = publication?.withoutInterfaceState()
+                refresh(app)
             }
         }
     }
@@ -123,7 +135,6 @@ object QuickActions {
         val json = JSONObject()
             .put("hasServer", received.hasServer)
             .put("serverName", received.serverName)
-            .put("connectOverStop", received.connectOverStop)
             .put(
                 "words",
                 JSONObject()
@@ -148,7 +159,6 @@ object QuickActions {
         QuickPublication(
             hasServer = json.getBoolean("hasServer"),
             serverName = json.getString("serverName"),
-            connectOverStop = json.optBoolean("connectOverStop", false),
             words = QuickWords(
                 notConnected = word("notConnected"),
                 connecting = word("connecting"),

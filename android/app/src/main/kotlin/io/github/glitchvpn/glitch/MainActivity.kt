@@ -65,11 +65,13 @@ class MainActivity : FlutterActivity() {
     private var watchingKeyboard = false
     private var keyboardUp = false
     private var selfUpdate: AutoCloseable? = null
+    private var quickActions: AutoCloseable? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         LauncherDisguise(this).register(flutterEngine)
-        QuickActions.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        quickActions?.close()
+        quickActions = QuickActions.register(this, flutterEngine.dartExecutor.binaryMessenger)
         notices.register(flutterEngine.dartExecutor.binaryMessenger, intent)
         BackgroundRefresh.register(this, flutterEngine.dartExecutor.binaryMessenger)
         BackgroundRefresh.attachedEngine = flutterEngine
@@ -107,6 +109,8 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         if (BackgroundRefresh.attachedEngine === flutterEngine) BackgroundRefresh.attachedEngine = null
+        quickActions?.close()
+        quickActions = null
         selfUpdate?.close()
         selfUpdate = null
         super.cleanUpFlutterEngine(flutterEngine)

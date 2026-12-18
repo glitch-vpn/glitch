@@ -82,6 +82,25 @@ class QuickActionsPolicyTest {
     }
 
     @Test
+    fun aDetachedInterfaceLeavesTheTileToTheLiveTunnel() {
+        val cancelling = chosen.copy(connectOverStop = true, switching = "Switching")
+        val detached = cancelling.withoutInterfaceState()
+        assertEquals(TileFace(TileTint.Active, "Frankfurt", TileIcon.Filled),
+            QuickActionsPolicy.tile(detached, SessionPhase.Connected, disguised = false))
+        assertEquals(Press.Disconnect, QuickActionsPolicy.press(detached, SessionPhase.Connected))
+    }
+
+    @Test
+    fun aStandingChangeKeepsTheConnectedTileAndUsesTheSharedStatusWord() {
+        val switching = chosen.copy(switching = "Switching")
+        assertEquals(TileFace(TileTint.Active, "Switching", TileIcon.Filled),
+            QuickActionsPolicy.tile(switching, SessionPhase.Connected, disguised = false))
+        assertEquals(TileFace(TileTint.Inactive, "Switching", TileIcon.Dots),
+            QuickActionsPolicy.tile(switching, SessionPhase.Connecting, disguised = false))
+        assertEquals(Press.Disconnect, QuickActionsPolicy.press(switching, SessionPhase.Connected))
+    }
+
+    @Test
     fun theTileIconFollowsTheState() {
         assertEquals(TileIcon.Outline, QuickActionsPolicy.tile(chosen, SessionPhase.Idle, disguised = false).icon)
         assertEquals(TileIcon.Dots, QuickActionsPolicy.tile(chosen, SessionPhase.Connecting, disguised = false).icon)

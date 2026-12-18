@@ -22,7 +22,10 @@ data class QuickPublication(
     val words: QuickWords,
     /** A cancel is under way: the tile reads Connect, so the press is not a second cancel. */
     val connectOverStop: Boolean = false,
+    val switching: String? = null,
 ) {
+    fun withoutInterfaceState() = copy(connectOverStop = false, switching = null)
+
     companion object {
         /** The channel's `publish` arguments, or null when any field is missing or of another type. */
         fun fromChannel(arguments: Map<*, *>?): QuickPublication? {
@@ -32,6 +35,7 @@ data class QuickPublication(
                 hasServer = arguments["hasServer"] as? Boolean ?: return null,
                 serverName = arguments["serverName"] as? String ?: return null,
                 connectOverStop = arguments["connectOverStop"] as? Boolean ?: false,
+                switching = (arguments["switching"] as? String)?.takeIf { it.isNotBlank() },
                 words = QuickWords(
                     notConnected = word("notConnected") ?: return null,
                     connecting = word("connecting") ?: return null,
@@ -115,13 +119,15 @@ object QuickActionsPolicy {
         }
         val words = publication.words
         val shown = if (publication.connectOverStop) SessionPhase.Idle else phase
-        return when (shown) {
+        val face = when (shown) {
             SessionPhase.Idle -> TileFace(TileTint.Inactive, words.notConnected, TileIcon.Outline)
             SessionPhase.Connecting, SessionPhase.LinkLost ->
                 TileFace(TileTint.Inactive, words.connecting, TileIcon.Dots)
             SessionPhase.Connected -> TileFace(TileTint.Active, publication.serverName, TileIcon.Filled)
             SessionPhase.Disconnecting -> TileFace(TileTint.Inactive, words.disconnecting, TileIcon.Filled)
         }
+        val switching = publication.switching
+        return if (switching != null && connectionLive(shown)) face.copy(subtitle = switching) else face
     }
 
     /**
@@ -191,11 +197,12 @@ object QuickActionsPolicy {
      * What a press decided to do, run when the tunnel may have moved on (a locked phone runs it after the
      * unlock): a connect over a tunnel that is already up, or a disconnect with none, does nothing.
      */
-    fun requested(wantConnect: Boolean, publication: QuickPublication?, phase: SessionPhase): Press =
+    fun requested(wantConnect: Boolean, publication: QuickPublication?, phase: SessionPhase): Press {
         val overStop = publication?.connectOverStop == true
-        when {
+        return when {
             wantConnect && (phase == SessionPhase.Idle || overStop) -> press(publication, phase)
             !wantConnect && connectionLive(phase) && !overStop -> press(publication, phase)
             else -> Press.Nothing
         }
+    }
 }

@@ -8,11 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/quick_actions.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 
@@ -142,9 +145,14 @@ void main() {
       messenger.setMockMethodCallHandler(quickActionsChannel, null);
     });
 
-    ProviderContainer container(AsyncValue<List<ServerGroup>> loaded) {
+    ProviderContainer container(
+      AsyncValue<List<ServerGroup>> loaded, {
+      FakeVpnService? vpn,
+    }) {
       return ProviderContainer.test(
         overrides: [
+          appDatabaseProvider.overrideWithValue(inMemoryStore()),
+          vpnServiceProvider.overrideWithValue(vpn ?? FakeVpnService()),
           serverGroupsProvider().overrideWith((_) => loaded),
           homeControllerProvider.overrideWith(
             () => SelectedHomeController(const SelectedServer(1)),
@@ -160,6 +168,34 @@ void main() {
       expect(published, hasLength(1));
       expect(published.single['hasServer'], isTrue);
       expect(published.single['serverName'], 'Frankfurt');
+    });
+
+    test('Android receives Switching only once Home shows it', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final vpn = FakeVpnService();
+      final app = container(AsyncData(groups), vpn: vpn);
+      app.listen(quickActionsProvider, (_, _) {});
+      app.read(reportedStatusProvider);
+      vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+
+      final starts = app.read(sessionStartProvider.notifier);
+      starts.begin(replaces: true);
+      await app.pump();
+      expect(app.read(connectionPhaseProvider), ConnectionPhase.switching);
+      expect(app.read(statusPhaseProvider), ConnectionPhase.connected);
+      expect(published.last['switching'], isNull);
+      await Future<void>.delayed(
+        switchQuiet + const Duration(milliseconds: 30),
+      );
+      await app.pump();
+      expect(app.read(statusPhaseProvider), ConnectionPhase.switching);
+      expect(published.last['switching'], english.home.status.switching);
+
+      starts.stop();
+      await app.pump();
+      expect(published.last['switching'], isNull);
+      expect(published.last['connectOverStop'], isTrue);
     });
 
     test('nothing goes while the groups are loading', () async {
