@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/app_container.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/permission_screen.dart';
@@ -26,6 +27,7 @@ import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -134,7 +136,7 @@ class _Host {
               onPressed: () async {
                 final result = await connectThroughDisclosure(
                   context,
-                  ref,
+                  ref.container,
                   replace: replace,
                 );
                 returnedNull = result == null;
@@ -217,6 +219,7 @@ void main() {
         vpnConsentProvider.overrideWith(
           (_) async => consents.vpnPermissionGranted,
         ),
+        routingReconnectProvider.overrideWith(reconnectHome),
       ],
       root: Consumer(
         builder: (context, ref, _) {
@@ -231,8 +234,29 @@ void main() {
                   onPicked: () {},
                 ),
               TextButton(
-                onPressed: () => announceRoutingChange(context, ref),
-                child: const Text('change routing'),
+                onPressed:
+                    () => Navigator.of(context).push<void>(
+                      PageRouteBuilder<void>(
+                        transitionDuration: Duration.zero,
+                        reverseTransitionDuration: Duration.zero,
+                        pageBuilder:
+                            (_, _, _) => Consumer(
+                              builder:
+                                  (context, ref, _) => Scaffold(
+                                    body: Center(
+                                      child: TextButton(
+                                        onPressed: () {
+                                          announceRoutingChange(context, ref);
+                                          Navigator.of(context).pop();
+                                        },
+                                        child: const Text('change routing'),
+                                      ),
+                                    ),
+                                  ),
+                            ),
+                      ),
+                    ),
+                child: const Text('open routing'),
               ),
             ],
           );
@@ -270,8 +294,12 @@ void main() {
     );
     expect(vpn.replacements, hasLength(1));
 
+    await tester.tap(find.text('open routing'));
+    await pumpFrames(tester);
+    final routingContext = tester.element(find.text('change routing'));
     await tester.tap(find.text('change routing'));
     await pumpFrames(tester);
+    expect(routingContext.mounted, isFalse);
     await tester.tap(find.text(_labels.settings.routing.reconnect));
     await pumpFrames(tester);
     expect(find.byType(PermissionScreen), findsOneWidget);
@@ -449,7 +477,7 @@ void main() {
       final host = _Host(tester, consents: FakeSystemConsents());
       await host.pump();
 
-      showAlwaysOnElsewhere(tester.element(find.text('connect')), host.ref);
+      showAlwaysOnElsewhere(tester.element(find.text('connect')));
       await pumpFrames(tester);
 
       expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);

@@ -847,8 +847,9 @@ components and the containers, and this file does not repeat them.
   the filter chip, the Automatic chip and the segments share). The form retains
   text between matcher types and clears an entity when its kind changes; selecting the current kind
   preserves its value. A change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
-  (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to the home controller in
-  `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
+  (`routing_changes.dart`). The toast captures `routingReconnectProvider` before the settings route
+  closes. The app wires it to Home in `lib/app/app_container.dart`, and the navigator's overlay can
+  present VPN consent for the new connection after that route is gone. «See what applies to a server»
   (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the
   profile document through `profileFilesProvider`: a save dialog on the desktop, the share sheet on the phone,
   `file_selector` and `share_plus`) and New group can read a file back in or copy another group's rules once (`createGroupCopyingRules`).

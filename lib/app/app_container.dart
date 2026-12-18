@@ -11,7 +11,9 @@ import '../data/data_providers.dart';
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/vpn_service.dart' show ConnectFailure, StartCancelled;
 import '../features/home/application/home_notifier.dart';
+import '../features/home/presentation/permission_flow.dart';
 import '../features/settings/application/routing_reconnect.dart';
+import 'route_observer.dart';
 import 'slang_notice_push_texts.dart';
 
 /// The composition root: the one place the overrides every entry point needs
@@ -23,16 +25,18 @@ Future<ProviderContainer> appContainer() async {
     overrides: [
       appVersionProvider.overrideWithValue(info.version),
       noticePushTextsProvider.overrideWithValue(const SlangNoticePushTexts()),
-      routingReconnectProvider.overrideWith(_reconnectHome),
+      routingReconnectProvider.overrideWith(reconnectHome),
       unattendedConnectProvider.overrideWith(connectHomeUnattended),
     ],
   );
 }
 
-/// What a feature that cannot import the home calls to put the connection back
-/// on the current selection.
-Future<Result<void, ConnectFailure>> Function() _reconnectHome(Ref ref) =>
-    () => ref.read(homeControllerProvider.notifier).reconnect();
+/// What a toast calls to start the current selection again.
+@visibleForTesting
+Future<Result<void, ConnectFailure>> Function() reconnectHome(Ref ref) {
+  final routes = ref.watch(appRouteObserverProvider);
+  return () => reconnectThroughDisclosure(routes.navigator);
+}
 
 /// What the data layer calls to connect again once the service is back.
 @visibleForTesting

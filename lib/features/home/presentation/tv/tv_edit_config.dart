@@ -122,6 +122,7 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
     final report = repositoryFailureReporter(context);
     final connectReport = connectFailureReporter(context);
     final messenger = GlitchToastMessenger.maybeOf(context);
+    final navigator = Navigator.of(context);
     final translations = context.t;
     final home = ref.read(homeControllerProvider.notifier);
     final live = ref.read(liveConnectionProvider);
@@ -141,21 +142,16 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
         setState(() => _saving = false);
         report(result);
       case Ok(value: ServerConfigReplaced(:final server)):
-        Navigator.of(context).pop();
+        navigator.pop();
         home.measureServerWhenAddressMoved(widget.server, server);
         if (!connectedHere) return;
         messenger?.show(
           type: GlitchToastType.warning,
           message: translations.settings.routing.appliesOnNextConnection,
           actionLabel: translations.settings.routing.reconnect,
-          onAction: () async {
-            final result = await connectThroughDisclosure(
-              context,
-              ref,
-              replace: true,
-            );
-            if (result != null && context.mounted) connectReport(result);
-          },
+          onAction:
+              () async =>
+                  connectReport(await reconnectThroughDisclosure(navigator)),
         );
       case Ok(:final value):
         setState(() {

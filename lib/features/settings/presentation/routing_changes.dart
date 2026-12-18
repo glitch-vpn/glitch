@@ -9,9 +9,8 @@ import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
-import '../../home/presentation/permission_flow.dart';
-import '../../../data/repositories/rule_repository.dart' show RemovedRule;
 import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/rule_repository.dart' show RemovedRule;
 import '../../../i18n/translations.g.dart';
 import '../application/routing_reconnect.dart';
 
@@ -21,19 +20,13 @@ void announceRoutingChange(BuildContext context, WidgetRef ref) {
   if (!sessionIsLive(ref)) return;
 
   final labels = context.t.settings.routing;
+  final reconnect = ref.read(routingReconnectProvider);
   final report = connectFailureReporter(context);
   GlitchToastMessenger.maybeOf(context)?.show(
     type: GlitchToastType.warning,
     message: labels.appliesOnNextConnection,
     actionLabel: labels.reconnect,
-    onAction: () async {
-      final result = await connectThroughDisclosure(
-        context,
-        ref,
-        replace: true,
-      );
-      if (result != null && context.mounted) report(result);
-    },
+    onAction: () async => report(await reconnect()),
   );
 }
 

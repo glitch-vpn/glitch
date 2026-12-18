@@ -59,7 +59,11 @@ Future<void> connectSelection(
   bool replace = false,
 }) async {
   final report = connectFailureReporter(context);
-  final result = await connectThroughDisclosure(context, ref, replace: replace);
+  final result = await connectThroughDisclosure(
+    context,
+    ref.container,
+    replace: replace,
+  );
   if (result != null) report(result);
 }
 
@@ -75,7 +79,7 @@ Future<void> connectAsAskedByQuickAction(
   final home = ref.read(homeControllerProvider.notifier);
   final result = await startThroughDisclosure(
     context,
-    ref,
+    ref.container,
     (request) => home.connectFromQuickAction(requestVpnConsent: request),
   );
   if (result != null) report(result);
@@ -92,7 +96,7 @@ Future<void> pickThroughDisclosure(
   final home = ref.read(homeControllerProvider.notifier);
   final result = await startThroughDisclosure(
     context,
-    ref,
+    ref.container,
     (request) => home.choose(
       selection,
       requestVpnConsent: request,

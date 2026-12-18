@@ -300,6 +300,7 @@ class _SaveButton extends ConsumerWidget {
     final report = repositoryFailureReporter(context);
     final connectReport = connectFailureReporter(context);
     final messenger = GlitchToastMessenger.maybeOf(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
     final translations = context.t;
     final home = ref.read(homeControllerProvider.notifier);
     final live = ref.read(liveConnectionProvider);
@@ -325,14 +326,9 @@ class _SaveButton extends ConsumerWidget {
           type: GlitchToastType.warning,
           message: translations.settings.routing.appliesOnNextConnection,
           actionLabel: translations.settings.routing.reconnect,
-          onAction: () async {
-            final result = await connectThroughDisclosure(
-              context,
-              ref,
-              replace: true,
-            );
-            if (result != null && context.mounted) connectReport(result);
-          },
+          onAction:
+              () async =>
+                  connectReport(await reconnectThroughDisclosure(navigator)),
         );
       case Ok(:final value):
         session.refuse(value);
