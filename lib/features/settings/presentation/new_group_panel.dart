@@ -334,6 +334,7 @@ class _NewGroupBody extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(left: tokens.metrics.spacing2xl - 8),
             child: GlitchSelect<int>(
+              semanticLabel: labels.newGroup.fromGroup,
               value: draft.copyFrom!,
               options: copyable,
               onChanged: draft.pickCopySource,

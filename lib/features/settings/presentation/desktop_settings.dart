@@ -243,6 +243,7 @@ class _GeneralTab extends ConsumerWidget {
             GlitchSettingsRow(
               icon: icons.interfaceScale,
               label: labels.scale.title,
+              excludeLabelSemantics: true,
               control: ScaleSelect(scale: preferences.interfaceScale),
             ),
             const ReduceMotionRow(),
@@ -388,6 +389,7 @@ class _ConnectionTab extends ConsumerWidget {
         GlitchSettingsRow(
           icon: icons.shieldLock,
           label: labels.tlsFingerprint.title,
+          excludeLabelSemantics: true,
           description: labels.tlsFingerprint.description,
           control: TlsFingerprintSelect(preferences: preferences),
         ),

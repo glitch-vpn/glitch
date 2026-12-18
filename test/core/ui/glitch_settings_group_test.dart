@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -220,6 +223,43 @@ void main() {
 
       expect(find.byIcon(glyph), findsOneWidget, reason: '$trail');
     }
+  });
+
+  testWidgets('a toggle row exposes one switch with its state and action', (
+    tester,
+  ) async {
+    const name = 'Reduce motion';
+    var toggled = false;
+    await pumpRow(
+      tester,
+      GlitchSettingsRow(
+        label: name,
+        control: const GlitchRowToggle(value: false),
+        onTap: () => toggled = true,
+      ),
+    );
+    final row = find.bySemanticsLabel(name);
+    final control = tester.getSemantics(row);
+    expect(control.flagsCollection.isToggled, Tristate.isFalse);
+    expect(control.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      control.id,
+      SemanticsAction.tap,
+    );
+    expect(toggled, isTrue);
+
+    await pumpRow(
+      tester,
+      const GlitchSettingsRow(
+        label: name,
+        enabled: false,
+        control: GlitchToggle(value: true, enabled: false),
+      ),
+    );
+    final disabled = tester.getSemantics(row).getSemanticsData();
+    expect(disabled.flagsCollection.isToggled, Tristate.isTrue);
+    expect(disabled.flagsCollection.isEnabled, Tristate.isFalse);
+    expect(disabled.hasAction(SemanticsAction.tap), isFalse);
   });
 
   testWidgets('a divider stands between rows only', (tester) async {

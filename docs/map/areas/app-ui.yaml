@@ -189,6 +189,7 @@ areas:
       - test/features/home/auto_across_providers_test.dart
       - test/features/home/country_server_list_test.dart
       - test/features/home/subscription_details_test.dart
+      - test/features/home/tls_fingerprint_row_test.dart
       - test/support/subscription_details_fixture.dart
       - test/golden/subscription_details_golden_test.dart
       - test/golden/goldens/subscription_details_*

@@ -23,7 +23,7 @@ class GlitchMenuItem {
     required this.onSelected,
     this.icon,
     this.danger = false,
-    this.checked = false,
+    this.checked,
   });
 
   final String label;
@@ -35,7 +35,7 @@ class GlitchMenuItem {
   final bool danger;
 
   /// The current choice of a menu that picks one of several: a trailing check.
-  final bool checked;
+  final bool? checked;
 }
 
 /// F18's panel on its own, hugging its items between [minWidth] and
@@ -183,7 +183,7 @@ class GlitchMenuRow extends StatefulWidget {
     this.icon,
     this.reserveIconSlot = false,
     this.danger = false,
-    this.checked = false,
+    this.checked,
     this.autofocus = false,
     super.key,
   });
@@ -198,7 +198,7 @@ class GlitchMenuRow extends StatefulWidget {
   /// labels line up.
   final bool reserveIconSlot;
   final bool danger;
-  final bool checked;
+  final bool? checked;
   final bool autofocus;
 
   @override
@@ -222,7 +222,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
         context.dependOnInheritedWidgetOfExactType<_FocusedRow>()?.link;
     assert(panelLink != null, 'a menu row belongs in a GlitchMenuPanel');
 
-    return GlitchKeyboardFocus(
+    final row = GlitchKeyboardFocus(
       builder:
           (context, focused) => CompositedTransformTarget(
             link: focused ? panelLink! : _idleLink,
@@ -266,7 +266,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
                           style: tokens.typography.label.copyWith(color: tone),
                         ),
                       ),
-                      if (widget.checked) ...[
+                      if (widget.checked == true) ...[
                         SizedBox(width: gap),
                         GlyphSlot(
                           icon: tokens.icons.check,
@@ -281,6 +281,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
             ),
           ),
     );
+    return Semantics(button: true, checked: widget.checked, child: row);
   }
 }
 
@@ -637,7 +638,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     final scale = tokens.metrics.scale;
     final open = _portal.isShowing;
 
-    return OverlayPortal(
+    final portal = OverlayPortal(
       controller: _portal,
       overlayChildBuilder:
           (overlayContext) => CallbackShortcuts(
@@ -649,9 +650,16 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
+                    child: Semantics(
+                      container: true,
+                      label: overlayContext.t.accessibility.close,
                       onTap: _close,
+                      onDismiss: _close,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: _close,
+                      ),
                     ),
                   ),
                   CustomSingleChildLayout(
@@ -689,6 +697,8 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
         child: widget.triggerBuilder(context, open, open ? _close : _open),
       ),
     );
+    // The menu's overlay keeps its own anchor when the enclosing route closes.
+    return Semantics(container: true, child: portal);
   }
 }
 

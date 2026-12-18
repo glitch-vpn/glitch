@@ -328,6 +328,7 @@ class _Segment extends StatelessWidget {
     final textColor = selected ? picked.text : colors.strongMuted;
 
     final face = Semantics(
+      button: true,
       inMutuallyExclusiveGroup: true,
       checked: selected,
       selected: selected,
@@ -394,7 +395,9 @@ class _Segment extends StatelessWidget {
         ),
       ),
     );
-    return iconsOnly ? Tooltip(message: label, child: face) : face;
+    return iconsOnly
+        ? Tooltip(message: label, excludeFromSemantics: true, child: face)
+        : face;
   }
 }
 

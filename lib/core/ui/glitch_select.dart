@@ -26,6 +26,7 @@ class GlitchSelect<T> extends StatelessWidget {
     required this.options,
     required this.onChanged,
     this.compact = false,
+    this.semanticLabel,
     this.applyAfterClose = false,
     this.visibleRows,
     this.onOpen,
@@ -37,6 +38,10 @@ class GlitchSelect<T> extends StatelessWidget {
   final List<({T value, String label})> options;
   final ValueChanged<T>? onChanged;
   final bool compact;
+
+  /// What the control is, read with the chosen option as its value. The
+  /// option's own text stays on screen and is not read again.
+  final String? semanticLabel;
 
   /// A pick is handed to [onChanged] once the list has closed, for a choice
   /// that moves what stands under the pointer.
@@ -81,6 +86,7 @@ class GlitchSelect<T> extends StatelessWidget {
       triggerBuilder:
           (context, open, toggle) => _Trigger(
             label: _label,
+            semanticLabel: semanticLabel,
             open: open,
             enabled: _enabled,
             height: compact ? compactHeight * scale : tokens.metrics.control,
@@ -93,6 +99,7 @@ class GlitchSelect<T> extends StatelessWidget {
 class _Trigger extends StatelessWidget {
   const _Trigger({
     required this.label,
+    required this.semanticLabel,
     required this.open,
     required this.enabled,
     required this.height,
@@ -100,6 +107,7 @@ class _Trigger extends StatelessWidget {
   });
 
   final String label;
+  final String? semanticLabel;
   final bool open;
   final bool enabled;
   final double height;
@@ -112,7 +120,7 @@ class _Trigger extends StatelessWidget {
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundControl);
 
-    return GlitchKeyboardFocus(
+    final trigger = GlitchKeyboardFocus(
       builder:
           (context, focused) => GlitchFocusRing.around(
             visible: focused && enabled,
@@ -144,12 +152,14 @@ class _Trigger extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tokens.typography.body.copyWith(
-                              color: colors.fg,
+                          child: ExcludeSemantics(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tokens.typography.body.copyWith(
+                                color: colors.fg,
+                              ),
                             ),
                           ),
                         ),
@@ -169,6 +179,14 @@ class _Trigger extends StatelessWidget {
               ),
             ),
           ),
+    );
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      expanded: open,
+      label: semanticLabel ?? label,
+      value: semanticLabel == null ? null : label,
+      child: trigger,
     );
   }
 }

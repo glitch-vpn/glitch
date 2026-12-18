@@ -69,6 +69,7 @@ class CentreHead extends ConsumerWidget {
                 maxWidth: filterWidth * tokens.metrics.scale,
               ),
               child: GlitchSelect<int?>(
+                semanticLabel: translations.connectionInfo.provider,
                 value: filter,
                 options: options,
                 onChanged: notifier.to,

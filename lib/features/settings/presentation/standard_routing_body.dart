@@ -498,6 +498,8 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
             trailing: GlitchTapTarget(
               focus: GlitchSurfaceFocus.outside,
               radius: metrics.roundControl,
+              semanticLabel: group.label ?? t.settings.routing.ownServers,
+              toggled: group.group.enabled,
               onTap: () async {
                 final result = await ref
                     .read(standardRoutingEditorProvider)
