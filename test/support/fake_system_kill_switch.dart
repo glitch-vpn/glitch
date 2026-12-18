@@ -21,6 +21,9 @@ class FakeSystemKillSwitch implements SystemKillSwitch {
   Stream<void> get onTunnelChanged => const Stream.empty();
 
   @override
+  Stream<bool> get onNetworkBlocked => const Stream.empty();
+
+  @override
   bool get sawLockdown => _sawLockdown ?? on == true;
 
   @override

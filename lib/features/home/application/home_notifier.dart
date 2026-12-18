@@ -426,6 +426,7 @@ class HomeController extends _$HomeController {
     VpnStartConsent? requestVpnConsent,
     VoidCallback? onPicked,
     bool quickAction = false,
+    ConnectionMode? proxyMode,
   }) =>
       _startUnderway = _asOneStart(replaces: true, (cancelsAtStart) {
         return _startSession(
@@ -436,6 +437,7 @@ class HomeController extends _$HomeController {
           replaces: true,
           requestVpnConsent: requestVpnConsent,
           quickAction: quickAction,
+          proxyMode: proxyMode,
         );
       });
 
@@ -446,6 +448,14 @@ class HomeController extends _$HomeController {
   }) {
     unawaited(_resume.end());
     return _replaceSession(requestVpnConsent: requestVpnConsent);
+  }
+
+  /// Panel edits can replace a proxy while its mode is still selected. A VPN
+  /// start belongs to the mode change that asks for disclosure.
+  Future<Result<void, ConnectFailure>> reconnectProxy(ConnectionMode mode) {
+    if (mode == ConnectionMode.vpn) return Future.value(const Ok(null));
+    unawaited(_resume.end());
+    return _replaceSession(proxyMode: mode);
   }
 
   Future<AddConfigOutcome> addConfigs(
@@ -1160,6 +1170,7 @@ class HomeController extends _$HomeController {
     bool quickAction = false,
     ServerSelection? pick,
     VoidCallback? onPicked,
+    ConnectionMode? proxyMode,
   }) async {
     final active = ref.read(activeConnectionProvider);
     final starts = _starts;
@@ -1186,6 +1197,10 @@ class HomeController extends _$HomeController {
       return const Err(ConfigsUnreadable());
     }
     if (cancelled()) return const Ok(null);
+    if (proxyMode != null && preferences.connectionMode != proxyMode) {
+      await settleSupersededStart();
+      return const Ok(null);
+    }
     final startsVpn = preferences.sessionProxy == null;
     if (quickAction && (_sessionIsUp || replaces)) {
       final runningProxy =

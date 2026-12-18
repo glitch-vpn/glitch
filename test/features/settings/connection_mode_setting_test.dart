@@ -2,33 +2,50 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/app_container.dart' show reconnectHomeProxy;
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/shell/shell_controller.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart'
+    show vpnConsentProvider;
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
+import 'package:glitch/data/vpn/system_kill_switch.dart';
 import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/presentation/proxy_panel.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show VpnEngine, VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/copy_button.dart';
 import '../../support/fake_hotspot_service.dart';
+import '../../support/fake_system_consents.dart';
 import '../../support/fake_system_kill_switch.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fake_windows_kill_switch.dart';
 import '../../support/pump_screen.dart';
+import '../../support/seed_servers.dart';
 
 final _labels = AppLocale.en.buildSync();
 final _proxy = _labels.proxy;
@@ -36,6 +53,20 @@ final _proxy = _labels.proxy;
 const _portKey = Key('proxy-port-field');
 const _loginKey = Key('proxy-login-field');
 const _passwordKey = Key('proxy-password-field');
+
+class _SettingsWithHeldRead extends SettingsRepository {
+  _SettingsWithHeldRead(super.database);
+
+  Completer<void>? nextRead;
+
+  @override
+  Future<AppPreferences> read() async {
+    final waiting = nextRead;
+    nextRead = null;
+    await waiting?.future;
+    return super.read();
+  }
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -55,30 +86,50 @@ void main() {
   List<Override> overrides({
     VpnStatus status = VpnStatus.disconnected,
     bool killSwitchOn = false,
-    FakeSystemKillSwitch? lockdown,
+    SystemKillSwitch? lockdown,
+    FakeVpnService? vpn,
+    Future<bool> Function(int port)? portProbe,
+    FakeSystemConsents? consents,
+    SettingsRepository? settings,
   }) => [
     subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
     configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
     appDatabaseProvider.overrideWithValue(db),
-    settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+    settingsRepositoryProvider.overrideWithValue(
+      settings ?? SettingsRepository(db),
+    ),
     availableEnginesProvider.overrideWith(
       (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
     ),
-    vpnServiceProvider.overrideWithValue(FakeVpnService()..emit(status)),
+    vpnServiceProvider.overrideWithValue(
+      vpn ?? (FakeVpnService()..emit(status)),
+    ),
+    if (consents != null) ...[
+      systemConsentsProvider.overrideWithValue(consents),
+      vpnConsentProvider.overrideWith(
+        (ref) async => consents.vpnPermissionGranted,
+      ),
+    ],
     systemKillSwitchProvider.overrideWithValue(
       lockdown ?? FakeSystemKillSwitch(false),
     ),
     windowsKillSwitchProvider.overrideWith(
       () => FakeWindowsKillSwitch(WindowsKillSwitchState(on: killSwitchOn)),
     ),
-    proxyPortProbeProvider.overrideWith((ref) => (int port) async => portTaken),
-    proxySessionHoldsPortProvider.overrideWith((ref) => (int port) => false),
-    routingReconnectProvider.overrideWith(
-      (ref) => () async {
-        reconnects++;
-        return const Ok<void, ConnectFailure>(null);
-      },
+    proxyPortProbeProvider.overrideWith(
+      (ref) => portProbe ?? (int port) async => portTaken,
     ),
+    if (vpn == null)
+      proxySessionHoldsPortProvider.overrideWith((ref) => (int port) => false),
+    if (vpn != null)
+      proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy)
+    else
+      proxyPanelReconnectProvider.overrideWith(
+        (ref) => (_) async {
+          reconnects++;
+          return const Ok<void, ConnectFailure>(null);
+        },
+      ),
   ];
 
   Future<void> pumpSettings(
@@ -86,7 +137,7 @@ void main() {
     ShellMode mode, {
     VpnStatus status = VpnStatus.disconnected,
     bool killSwitchOn = false,
-    FakeSystemKillSwitch? lockdown,
+    SystemKillSwitch? lockdown,
     FakeHotspotService? hotspot,
   }) async {
     // Widget tests report Android. System proxy is kept only on Windows, which
@@ -167,6 +218,44 @@ void main() {
   Future<void> closePanel(WidgetTester tester) async {
     Navigator.of(tester.element(find.byKey(_portKey))).pop();
     await letWritesFinish(tester);
+  }
+
+  Future<FakeVpnService> openRunningProxyPanel(
+    WidgetTester tester, {
+    required SettingsRepository settings,
+    Future<bool> Function(int port)? portProbe,
+  }) async {
+    final vpn =
+        FakeVpnService(platform: RoutingPlatform.android)
+          ..reportedSessionKind = VpnSessionKind.proxy
+          ..emit(VpnStatus.connected);
+    final server = (await seedServers(db, 1, [('Test', null)])).single;
+    await settings.setSelection(SelectedServer(server.id));
+    await settings.setConnectedServerIds([
+      server.id,
+    ], proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808));
+    // The shell also runs the live mascot, so pump bounded frames.
+    await pumpScreen(
+      tester,
+      const HomeShell(),
+      overrides: overrides(
+        vpn: vpn,
+        consents: FakeSystemConsents(offersStatusNotification: false),
+        settings: settings,
+        portProbe: portProbe,
+      ),
+      settle: false,
+      tickersEnabled: true,
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    );
+    container
+        .read(shellControllerProvider.notifier)
+        .select(ShellDestination.settings);
+    await pumpFrames(tester);
+    await openPanel(tester);
+    return vpn;
   }
 
   /// The binding checks the platform override before a teardown runs.
@@ -282,6 +371,32 @@ void main() {
     );
 
     expect(find.text(_proxy.warning.blockWithoutVpn), findsOneWidget);
+  });
+
+  testMode('the phone warns when Android blocks its network at launch', (
+    tester,
+  ) async {
+    final blocked = StreamController<bool>.broadcast();
+    addTearDown(blocked.close);
+    await storeProxy();
+    await pumpSettings(
+      tester,
+      ShellMode.mobile,
+      lockdown: PlatformSystemKillSwitch(
+        isAndroid: true,
+        readAlwaysOn: () async => null,
+        networkBlocked: blocked.stream,
+      ),
+    );
+    expect(find.text(_proxy.warning.blockWithoutVpn), findsNothing);
+
+    blocked.add(true);
+    await pumpFrames(tester);
+    expect(find.text(_proxy.warning.blockWithoutVpn), findsOneWidget);
+
+    blocked.add(false);
+    await pumpFrames(tester);
+    expect(find.text(_proxy.warning.blockWithoutVpn), findsNothing);
   });
 
   testMode('an empty port returns and an out-of-range port is not stored', (
@@ -422,6 +537,74 @@ void main() {
     expect((await stored()).proxyPort, 10810);
     expect(reconnects, 1);
   });
+
+  testMode('closing a proxy panel cannot start a VPN before disclosure', (
+    tester,
+  ) async {
+    final closeRead = Completer<void>();
+    final settings = _SettingsWithHeldRead(db);
+    await storeProxy();
+    final vpn = await openRunningProxyPanel(tester, settings: settings);
+    await tester.enterText(find.byKey(_portKey), '10810');
+    settings.nextRead = closeRead;
+    await closePanel(tester);
+    expect((await stored()).proxyPort, 10810);
+    expect(settings.nextRead, isNull);
+
+    final vpnSegment = find.text(_proxy.mode.vpn);
+    await Scrollable.ensureVisible(tester.element(vpnSegment), alignment: 0.35);
+    await pumpFrames(tester);
+    await tester.tap(vpnSegment.hitTestable());
+    await pumpFrames(tester);
+    expect(find.byType(VpnDisclosureScreen), findsOneWidget);
+
+    closeRead.complete();
+    await pumpFrames(tester);
+    expect(vpn.replacements, isEmpty);
+    expect((await settings.readConnectedProxy())?.mode, ConnectionMode.proxy);
+  });
+
+  for (final (field, name) in [
+    (_loginKey, 'login'),
+    (_passwordKey, 'password'),
+  ]) {
+    testMode('closing saves the focused $name during a port probe', (
+      tester,
+    ) async {
+      final probe = Completer<bool>();
+      var probed = false;
+      await storeProxy(port: 10810);
+      final settings = SettingsRepository(db);
+      final vpn = await openRunningProxyPanel(
+        tester,
+        settings: settings,
+        portProbe: (_) {
+          probed = true;
+          return probe.future;
+        },
+      );
+      expect(probed, isTrue);
+      await tester.enterText(find.byKey(field), 'edited');
+      await closePanel(tester);
+      expect(find.byKey(field, skipOffstage: false), findsNothing);
+
+      final replacementBeforeProbeFinished = vpn.preferences?.proxy;
+      probe.complete(false);
+      await pumpFrames(tester);
+      final saved = await stored();
+      expect(
+        field == _loginKey ? saved.proxyLogin : saved.proxyPassword,
+        'edited',
+      );
+      expect(
+        field == _loginKey
+            ? replacementBeforeProbeFinished?.login
+            : replacementBeforeProbeFinished?.password,
+        'edited',
+      );
+      expect(vpn.replacements, hasLength(1));
+    });
+  }
 
   testMode('a change while disconnected waits for the next connection', (
     tester,
