@@ -269,9 +269,10 @@ and speed figures come from the same stats stream as a VPN's.
 A session that takes a running one's place is one `VpnService.connect(replace: true)`. The status goes
 `connected`, `connecting`, `connected`. Picking a different server or Auto, changing connection mode, and reconnecting
 from an «applies on the next connection» toast all use `HomeController._replaceSession`.
-The shell watches the saved connection mode while a session is up and
-replaces only when the running session's mode is not the one just chosen, so choosing the mode that
-already runs replaces nothing. During service recovery, Home's VPN-only resume decides whether to
+The shell watches the saved connection mode while a session is up. Returning to the running mode
+supersedes a start preparing a different mode. When the core already has a start, Home waits for its
+answer and replaces only if the mode the user chose differs from the session that runs. During
+service recovery, Home's VPN-only resume decides whether to
 start again. A switch to VPN on Android goes through the disclosure when the system
 still needs consent, and so does every other start from the interface that would open a tunnel. Home
 asks for consent from the same preferences it hands to the core. For a pick, that decision happens
@@ -289,6 +290,8 @@ the other way, the device has no tunnel until the new VPN comes up.
 - `confirmStart` is asked right before the core. A start waits there for the one already in the core, then goes on
   only if it still stands: of the picks made while a session stops only the last starts after it, and a disconnect,
   which ends both sessions, finds no start waiting behind it.
+- Picking the running selection again supersedes a different pick that is still waiting to save its
+  selection. If the core has no handover in progress, Home keeps the live session.
 - `ActiveConnection.handedOver` names the old session until `confirmStart` has let the new one through
   (`started`); from the preparation on the new session's servers are kept from a delete too (`preparing`).
 - A replace that fails ends as a connect that fails. Where the app refused it before the core was asked, the

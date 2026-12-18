@@ -269,8 +269,15 @@ class HomeController extends _$HomeController {
   /// The start under way, which a second Connect joins and answers with.
   Future<Result<void, ConnectFailure>>? _startUnderway;
 
-  /// The last start handed to the core, done once it answered. A later one
-  /// waits for it and then asks whether it still stands: of the picks made
+  ServerSelection? _pendingPick;
+
+  ConnectionMode? _startingMode;
+
+  /// The mode to keep if a pending start has yet to finish reading settings.
+  ConnectionMode? _modeToKeep;
+
+  /// The start handed to the core until it answers. A later one waits for
+  /// it and then asks whether it still stands: of the picks made
   /// meanwhile only the last reaches the core, and a disconnect leaves none
   /// waiting behind it.
   Future<void>? _startInCore;
@@ -386,9 +393,25 @@ class HomeController extends _$HomeController {
     final moves =
         (current == null || !current.sameSessionAs(selection)) &&
         (_sessionIsUp || _starts.pending);
-    if (!moves) {
+    final supersedesPick =
+        _starts.pending && _pendingPick?.sameSessionAs(selection) == false;
+    if (!moves && !supersedesPick) {
       onPicked?.call();
       return _storeChoice(selection);
+    }
+    if (!moves &&
+        _sessionIsUp &&
+        _startInCore == null &&
+        (_startingMode == null ||
+            _startingMode == ref.read(runningSessionModeProvider))) {
+      return _startUnderway = _asOneStart(replaces: true, (cancelsAtStart) {
+        ref.read(activeConnectionProvider).settled();
+        onPicked?.call();
+        if (_starts.cancelledSince(cancelsAtStart)) {
+          return Future.value(const Ok(null));
+        }
+        return _storeChoice(selection);
+      });
     }
     return _replaceSession(
       pick: selection,
@@ -426,8 +449,21 @@ class HomeController extends _$HomeController {
     VpnStartConsent? requestVpnConsent,
     VoidCallback? onPicked,
     bool quickAction = false,
+    ConnectionMode? mode,
   }) =>
-      _startUnderway = _asOneStart(replaces: true, (cancelsAtStart) {
+      _startUnderway = _asOneStart(replaces: true, pick: pick, mode: mode, (
+        cancelsAtStart,
+      ) async {
+        if (mode != null) {
+          await _startInCore;
+          if (!ref.mounted || _starts.cancelledSince(cancelsAtStart)) {
+            return const Ok(null);
+          }
+          if (_sessionIsUp && ref.read(runningSessionModeProvider) == mode) {
+            ref.read(activeConnectionProvider).settled();
+            return const Ok(null);
+          }
+        }
         return _startSession(
           pick ?? state.selection,
           pick: pick,
@@ -438,6 +474,23 @@ class HomeController extends _$HomeController {
           quickAction: quickAction,
         );
       });
+
+  Future<Result<void, ConnectFailure>> changeConnectionMode(
+    ConnectionMode mode, {
+    required VpnStartConsent requestVpnConsent,
+  }) async {
+    if (_startInCore == null &&
+        _sessionIsUp &&
+        ref.read(runningSessionModeProvider) == mode) {
+      if (!_starts.pending || _startingMode == mode) return const Ok(null);
+      if (_startingMode == null) {
+        _modeToKeep = mode;
+        return const Ok(null);
+      }
+    }
+    unawaited(_resume.end());
+    return _replaceSession(mode: mode, requestVpnConsent: requestVpnConsent);
+  }
 
   /// Puts the running session on the current selection again, for a change that
   /// only a new session picks up.
@@ -1134,8 +1187,13 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _asOneStart(
     Future<Result<void, ConnectFailure>> Function(int cancelsAtStart) start, {
     required bool replaces,
+    ServerSelection? pick,
+    ConnectionMode? mode,
   }) async {
     final starts = _starts;
+    _pendingPick = pick;
+    _startingMode = mode;
+    _modeToKeep = null;
     final cancelsAtStart = starts.begin(replaces: replaces);
     try {
       return await start(cancelsAtStart);
@@ -1143,6 +1201,9 @@ class HomeController extends _$HomeController {
       if (ref.mounted && !starts.cancelledSince(cancelsAtStart)) {
         starts.end(cancelsAtStart);
         _startUnderway = null;
+        _pendingPick = null;
+        _startingMode = null;
+        _modeToKeep = null;
       }
     }
   }
@@ -1177,6 +1238,11 @@ class HomeController extends _$HomeController {
     try {
       final stored = await ref.read(settingsRepositoryProvider).read();
       if (cancelled()) return const Ok(null);
+      if (_modeToKeep case final mode? when mode != stored.connectionMode) {
+        await settleSupersededStart();
+        return const Ok(null);
+      }
+      _startingMode = stored.connectionMode;
       if (proxyRefusal != null && stored.sessionProxy != null) {
         return Err(proxyRefusal);
       }
@@ -1211,6 +1277,7 @@ class HomeController extends _$HomeController {
     Result<void, ConnectFailure> storedChoice = const Ok(null);
     if (pick != null) {
       onPicked?.call();
+      if (cancelled()) return storedChoice;
       storedChoice = await _storeChoice(pick);
       if (cancelled()) return storedChoice;
     }
@@ -1362,6 +1429,11 @@ class HomeController extends _$HomeController {
 
     if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
     final inCore = Completer<void>();
+    final handedOver = pool.serverIds;
+    void restoreReplacedSession() {
+      if (identical(active.handedOver, handedOver)) active.replaceRefused();
+    }
+
     try {
       final answer = await ref
           .read(vpnServiceProvider)
@@ -1383,23 +1455,23 @@ class HomeController extends _$HomeController {
               await _startInCore;
               if (_starts.cancelledSince(cancelsAtStart)) return false;
               _startInCore = inCore.future;
-              await active.started(
-                pool.serverIds,
-                proxy: preferences.sessionProxy,
-              );
-              return !_starts.cancelledSince(cancelsAtStart);
+              await active.started(handedOver, proxy: preferences.sessionProxy);
+              if (!_starts.cancelledSince(cancelsAtStart)) return true;
+              restoreReplacedSession();
+              return false;
             },
           );
       // Before the next start, which takes the record over, goes to the core.
       if (answer case Err(failure: ReplaceRefused())) {
-        active.replaceRefused();
+        restoreReplacedSession();
       } else if (answer case Err(
         failure: AlwaysOnRequiresTunnel(),
       ) when _sessionIsUp) {
-        active.replaceRefused();
+        restoreReplacedSession();
       }
       return answer;
     } finally {
+      if (identical(_startInCore, inCore.future)) _startInCore = null;
       inCore.complete();
     }
   }

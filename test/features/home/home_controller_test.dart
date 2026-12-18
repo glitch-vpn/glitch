@@ -22,6 +22,7 @@ import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/net/response_policy.dart'
     show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
@@ -44,6 +45,7 @@ import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
+import '../../support/gated_settings.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
 
@@ -154,6 +156,23 @@ class _FailsFirstSelectionRead extends SettingsRepository {
   }
 }
 
+class _GatedSessionWrite extends GatedPreferenceRead {
+  _GatedSessionWrite(super.db);
+
+  Future<void>? nextSessionWrite;
+
+  @override
+  Future<Result<void, RepositoryFailure>> setConnectedServerIds(
+    List<int>? serverIds, {
+    SessionProxy? proxy,
+  }) async {
+    final gate = nextSessionWrite;
+    nextSessionWrite = null;
+    if (gate != null) await gate;
+    return super.setConnectedServerIds(serverIds, proxy: proxy);
+  }
+}
+
 /// A geo pipeline that answers `buildAssets` with a fixed result and records
 /// nothing else, so a connect can be driven past geo preparation without the
 /// fetch, blob store and slice the real one needs.
@@ -164,12 +183,14 @@ class _FakeGeoPipeline implements GeoPipeline {
 
   /// Holds the build open until it completes.
   final Completer<void>? gate;
+  int builds = 0;
 
   @override
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
   }) async {
+    builds++;
     await gate?.future;
     return _result;
   }
@@ -252,13 +273,18 @@ void main() {
   late AppDatabase db;
   late ProviderContainer container;
   late FakeVpnService vpn;
+  late _GatedSessionWrite preferenceRead;
 
   setUp(() {
     db = AppDatabase.inMemory();
     vpn = FakeVpnService();
+    preferenceRead = _GatedSessionWrite(db);
     container = makeContainer(
       db,
-      overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        settingsRepositoryProvider.overrideWithValue(preferenceRead),
+      ],
     );
   });
 
@@ -3405,6 +3431,165 @@ void main() {
       expect(vpn.replacements, isEmpty);
       expect(vpn.connected!.single.rawLink, servers.first.rawLink);
     });
+
+    test(
+      'picking the running node supersedes a pick waiting for preferences',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        final record = container.read(activeConnectionProvider);
+        final previousPreferences = await settings().read();
+        final gate = Completer<AppPreferences>();
+        preferenceRead.nextRead = gate.future;
+        var staleConsentRequests = 0;
+        final stale = controller().choose(
+          SelectedServer(servers.last.id),
+          requestVpnConsent: () async {
+            staleConsentRequests++;
+            return true;
+          },
+        );
+        expect(preferenceRead.readHeld, isTrue);
+
+        final latest = controller().selectServer(servers.first.id);
+        gate.complete(previousPreferences);
+        await Future.wait([stale, latest]);
+        await record.recorded;
+
+        expect(staleConsentRequests, 0);
+        expect(
+          container.read(homeControllerProvider).selectedServerId,
+          servers.first.id,
+        );
+        expect(
+          await settings().readSelection(),
+          SelectedServer(servers.first.id),
+        );
+        expect(vpn.replacements, isEmpty);
+        expect(vpn.disconnects, 0);
+        expect(record.handedOver, [servers.first.id]);
+        expect(container.read(sessionStartProvider), PendingStart.none);
+      },
+    );
+
+    test(
+      'returning to VPN follows a proxy handover already in the core',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        final stop = vpn.replacedStopGate = Completer<void>();
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        final proxy = controller().changeConnectionMode(
+          ConnectionMode.proxy,
+          requestVpnConsent: () async => false,
+        );
+        await pumpEventQueue();
+        expect(vpn.replacements, hasLength(1));
+
+        await settings().setConnectionMode(ConnectionMode.vpn);
+        var vpnConsentRequests = 0;
+        final tunnel = controller().changeConnectionMode(
+          ConnectionMode.vpn,
+          requestVpnConsent: () async {
+            vpnConsentRequests++;
+            return true;
+          },
+        );
+        expect(vpnConsentRequests, 0);
+        stop.complete();
+        await Future.wait([proxy, tunnel]);
+
+        expect(vpnConsentRequests, 1);
+        expect(vpn.replacements, hasLength(2));
+        expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
+        expect(await settings().readConnectedProxy(), isNull);
+        expect(vpn.connected!.single.rawLink, servers.first.rawLink);
+        expect(vpn.disconnects, 0);
+      },
+    );
+
+    test(
+      'disconnect clears the provisional handover even while its write waits',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        final active = container.read(activeConnectionProvider);
+        final gate = Completer<void>();
+        preferenceRead.nextSessionWrite = gate.future;
+
+        final handedOver = active.changes.firstWhere(
+          (serverIds) => serverIds?.single == servers.last.id,
+        );
+        final pick = controller().selectServer(servers.last.id);
+        await handedOver;
+        expect(vpn.replacements, isEmpty);
+        final cleared = active.changes.firstWhere((servers) => servers == null);
+        final stopped = controller().disconnect();
+        await cleared;
+        gate.complete();
+        await Future.wait([pick, stopped]);
+        await active.recorded;
+
+        expect(active.handedOver, isNull);
+        expect(await settings().readConnectedServerIds(), isNull);
+        expect(active.disconnectedByHand, isTrue);
+        expect(vpn.replacements, isEmpty);
+        expect(vpn.status.status, VpnStatus.disconnected);
+      },
+    );
+
+    for (final reconnectMode in [ConnectionMode.vpn, ConnectionMode.proxy]) {
+      test('returning to the live proxy keeps only a reconnect in proxy mode '
+          'when reconnecting in $reconnectMode', () async {
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        final servers = await connectedThroughFirstOfTwo();
+        await _seedUserGeoRules(db);
+        final gate = Completer<void>();
+        final geo = _FakeGeoPipeline(
+          const Ok(
+            GeoAssets(directory: '/geo/v1', hasGeoip: true, hasGeosite: true),
+          ),
+          gate: gate,
+        );
+        final held = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(vpn),
+            geoPipelineProvider.overrideWithValue(geo),
+          ],
+        );
+        final home = held.read(homeControllerProvider.notifier);
+        final active = held.read(activeConnectionProvider);
+        await active.restored;
+        await home.selectionRestored;
+        await settings().setConnectionMode(ConnectionMode.vpn);
+        final declined = await home.changeConnectionMode(
+          ConnectionMode.vpn,
+          requestVpnConsent: () async => false,
+        );
+        expect(failureOf(declined), isA<StartCancelled>());
+
+        await settings().setConnectionMode(reconnectMode);
+        final reconnect = home.reconnect(requestVpnConsent: () async => true);
+        await pumpEventQueue();
+        expect(geo.builds, 1);
+        expect(vpn.replacements, isEmpty);
+
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        await home.changeConnectionMode(
+          ConnectionMode.proxy,
+          requestVpnConsent: () async => true,
+        );
+        gate.complete();
+        await reconnect;
+        await active.recorded;
+
+        expect(
+          vpn.replacements,
+          hasLength(reconnectMode == ConnectionMode.proxy ? 1 : 0),
+        );
+        expect(vpn.preferences?.connectionMode, ConnectionMode.proxy);
+        expect(active.handedOver, [servers.first.id]);
+        expect(vpn.disconnects, 0);
+      });
+    }
 
     test('starts nothing while no tunnel is up', () async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');

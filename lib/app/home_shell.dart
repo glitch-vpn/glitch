@@ -111,10 +111,18 @@ class HomeShell extends ConsumerWidget {
             phase != ConnectionPhase.connecting) {
           return;
         }
-        // The chosen mode can stand over a session that did not change. Going
-        // back to the mode that is running replaces nothing.
-        if (ref.read(runningSessionModeProvider) == next) return;
-        unawaited(connectSelection(context, ref, replace: true));
+        final report = connectFailureReporter(context);
+        final home = ref.read(homeControllerProvider.notifier);
+        unawaited(
+          startThroughDisclosure(
+            context,
+            ref.container,
+            (request) =>
+                home.changeConnectionMode(next, requestVpnConsent: request),
+          ).then((result) {
+            if (result != null) report(result);
+          }),
+        );
       },
     );
 

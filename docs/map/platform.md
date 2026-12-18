@@ -180,9 +180,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   connect: the request is a time in the process (`QuickActions.connectRequestedAt`, the monotonic clock), which
   `MainActivity` takes once, as it starts or gets a new intent, if it is not older than 30 s
   (`connectRequestStands`). It hands it to Dart over the channel (`takeLaunchConnect` at start, `connect` on a new
-  intent), so an intent Android relaunches from Recents carries none. `HomeShell` runs Home's Connect
-  (`connectSelection`: the disclosure, then Android's question) unless no server is chosen or a session is already the mode the press would start. A live proxy whose chosen mode is the VPN still goes through the disclosure, after
-  the stored selection has been read (`selectionRestored`), since a cold start asks before it is.
+  intent), so an intent Android relaunches from Recents carries none. `HomeShell` hands the press to
+  `connectFromQuickAction` through `startThroughDisclosure`. Home waits for the stored selection and
+  the running session's kind. It asks for consent if it can start a VPN, including over a live proxy
+  when the chosen mode is VPN.
   What only the interface knows is sent over `io.github.glitchvpn/quick_actions` `publish`
   (`lib/app/quick_actions.dart`, started in `GlitchApp`): whether a server is chosen, its name (Auto for a pool),
   whether the selected mode needs the VPN consent and the words in the app's language (`home.status.*`, `notification.*`, `tray.*`), kept in preferences for a start with no

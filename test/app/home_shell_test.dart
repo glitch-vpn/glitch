@@ -41,22 +41,28 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
+import '../support/gated_settings.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
 
-class _ReconnectHome extends SelectedHomeController {
-  _ReconnectHome() : super(const SelectedServer(1));
+class _ModeChangingHome extends SelectedHomeController {
+  _ModeChangingHome() : super(const SelectedServer(1));
 
-  int reconnects = 0;
+  final changes = <Future<Result<void, ConnectFailure>>>[];
 
   @override
-  Future<Result<void, ConnectFailure>> reconnect({
-    VpnStartConsent? requestVpnConsent,
-  }) async {
-    reconnects++;
-    return const Ok(null);
+  Future<Result<void, ConnectFailure>> changeConnectionMode(
+    ConnectionMode mode, {
+    required VpnStartConsent requestVpnConsent,
+  }) {
+    final change = super.changeConnectionMode(
+      mode,
+      requestVpnConsent: requestVpnConsent,
+    );
+    changes.add(change);
+    return change;
   }
 }
 
@@ -94,17 +100,25 @@ final _redactor = RecordRedactor(
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('changing connection mode replaces a connected session', (
+  // A golden cannot show which mode reaches the core after a delayed read.
+  testWidgets('returning to the live mode supersedes a pending mode change', (
     tester,
   ) async {
     final service = FakeVpnService(platform: RoutingPlatform.desktop);
-    final home = _ReconnectHome();
+    final home = _ModeChangingHome();
+    final db = inMemoryStore();
+    final settings = GatedPreferenceRead(db);
     final stored = StreamController<AppPreferences>();
     addTearDown(stored.close);
     await pumpHome(
       tester,
       overrides: [
-        ...homeOverrides(vpn: service, preferencesStream: stored.stream),
+        ...homeOverrides(
+          db: db,
+          vpn: service,
+          preferencesStream: stored.stream,
+        ),
+        settingsRepositoryProvider.overrideWithValue(settings),
         homeControllerProvider.overrideWith(() => home),
       ],
     );
@@ -112,18 +126,29 @@ void main() {
     service.emit(VpnStatus.connected);
     await pumpFrames(tester);
 
+    final gate = Completer<AppPreferences>();
+    settings.nextRead = gate.future;
     stored.add(preferences(connectionMode: ConnectionMode.proxy));
     await pumpFrames(tester);
-    expect(home.reconnects, 1);
+    expect(settings.readHeld, isTrue);
 
     stored.add(preferences(connectionMode: ConnectionMode.proxy));
     await pumpFrames(tester);
-    expect(home.reconnects, 1);
+    expect(home.changes, hasLength(1));
 
     stored.add(preferences());
     await pumpFrames(tester);
-    // The session that is up is still the VPN: choosing it again replaces nothing.
-    expect(home.reconnects, 1);
+    expect(home.changes, hasLength(2));
+    gate.complete(preferences(connectionMode: ConnectionMode.proxy));
+    await pumpFrames(tester);
+    expect(
+      await Future.wait(home.changes),
+      everyElement(isA<Ok<void, ConnectFailure>>()),
+    );
+
+    expect(service.replacements, isEmpty);
+    expect(service.disconnects, 0);
+    expect(service.status.status, VpnStatus.connected);
   });
 
   group('the mascot through a transition', () {

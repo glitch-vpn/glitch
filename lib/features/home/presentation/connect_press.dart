@@ -53,17 +53,9 @@ Future<void> pressConnect(
 
 /// Connects the selection as Home's Connect does, through the VPN disclosure
 /// where the system's consent is not granted, and reports a failure.
-Future<void> connectSelection(
-  BuildContext context,
-  WidgetRef ref, {
-  bool replace = false,
-}) async {
+Future<void> connectSelection(BuildContext context, WidgetRef ref) async {
   final report = connectFailureReporter(context);
-  final result = await connectThroughDisclosure(
-    context,
-    ref.container,
-    replace: replace,
-  );
+  final result = await connectThroughDisclosure(context, ref.container);
   if (result != null) report(result);
 }
 
