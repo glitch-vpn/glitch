@@ -28,8 +28,10 @@ import 'package:glitch/data/vpn/autostart_permissions.dart'
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
 import 'package:glitch/data/vpn/system_kill_switch.dart';
-import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
+import 'package:glitch/data/vpn/vpn_service.dart'
+    show AlwaysOnRequiresTunnel, ConnectFailure;
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/presentation/hotspot_switch_row.dart';
@@ -61,12 +63,20 @@ class _SettingsWithHeldRead extends SettingsRepository {
 
   Completer<void>? nextRead;
 
+  /// Holds a read that already has its answer, so what is stored meanwhile is
+  /// not in it.
+  Completer<void>? nextAnswer;
+
   @override
   Future<AppPreferences> read() async {
     final waiting = nextRead;
     nextRead = null;
     await waiting?.future;
-    return super.read();
+    final answer = await super.read();
+    final held = nextAnswer;
+    nextAnswer = null;
+    await held?.future;
+    return answer;
   }
 }
 
@@ -74,12 +84,10 @@ void main() {
   setUpAll(loadAppFonts);
 
   late AppDatabase db;
-  late int reconnects;
   var portTaken = false;
 
   setUp(() {
     db = AppDatabase.inMemory();
-    reconnects = 0;
     portTaken = false;
   });
 
@@ -123,17 +131,7 @@ void main() {
     proxyPortProbeProvider.overrideWith(
       (ref) => portProbe ?? (int port) async => portTaken,
     ),
-    if (vpn == null)
-      proxySessionHoldsPortProvider.overrideWith((ref) => (int port) => false),
-    if (vpn != null)
-      proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy)
-    else
-      proxyPanelReconnectProvider.overrideWith(
-        (ref) => (_) async {
-          reconnects++;
-          return const Ok<void, ConnectFailure>(null);
-        },
-      ),
+    proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy),
   ];
 
   Future<void> pumpSettings(
@@ -143,6 +141,7 @@ void main() {
     bool killSwitchOn = false,
     SystemKillSwitch? lockdown,
     FakeHotspotService? hotspot,
+    FakeVpnService? vpn,
   }) async {
     // Widget tests report Android. System proxy is kept only on Windows, which
     // is the desktop these shells stand in for.
@@ -159,6 +158,7 @@ void main() {
         status: status,
         killSwitchOn: killSwitchOn,
         lockdown: lockdown,
+        vpn: vpn,
       ),
       settle: false,
       tickersEnabled: true,
@@ -224,27 +224,36 @@ void main() {
     await letWritesFinish(tester);
   }
 
-  Future<FakeVpnService> openRunningProxyPanel(
+  /// The Connection settings of a whole app over a running session: a proxy
+  /// where [running] is given, a tunnel otherwise.
+  Future<FakeVpnService> pumpRunningSession(
     WidgetTester tester, {
     required SettingsRepository settings,
+    required SessionProxy? running,
     Future<bool> Function(int port)? portProbe,
+    List<(String, String?)> servers = const [('Test', null)],
+    ShellMode mode = ShellMode.mobile,
   }) async {
+    if (mode.isDesktopScope) {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    }
     final vpn =
         FakeVpnService(platform: RoutingPlatform.android)
-          ..reportedSessionKind = VpnSessionKind.proxy
+          ..reportedSessionKind =
+              running == null ? VpnSessionKind.tunnel : VpnSessionKind.proxy
           ..emit(VpnStatus.connected);
-    final server = (await seedServers(db, 1, [('Test', null)])).single;
+    final server = (await seedServers(db, 1, servers)).first;
     await settings.setSelection(SelectedServer(server.id));
-    await settings.setConnectedServerIds([
-      server.id,
-    ], proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808));
+    await settings.setConnectedServerIds([server.id], proxy: running);
     // The shell also runs the live mascot, so pump bounded frames.
     await pumpScreen(
       tester,
       const HomeShell(),
+      mode: mode,
       overrides: overrides(
         vpn: vpn,
-        consents: FakeSystemConsents(offersStatusNotification: false),
+        consents: FakeSystemConsents(offersStatusNotification: false)
+          ..vpnPermissionGranted = running == null,
         settings: settings,
         portProbe: portProbe,
       ),
@@ -258,6 +267,30 @@ void main() {
         .read(shellControllerProvider.notifier)
         .select(ShellDestination.settings);
     await pumpFrames(tester);
+    if (mode.isDesktopScope) await openConnection(tester);
+    return vpn;
+  }
+
+  Future<Result<void, ConnectFailure>> reconnect(WidgetTester tester) =>
+      ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      ).read(homeControllerProvider.notifier).reconnect();
+
+  Future<FakeVpnService> openRunningProxyPanel(
+    WidgetTester tester, {
+    required SettingsRepository settings,
+    Future<bool> Function(int port)? portProbe,
+    List<(String, String?)> servers = const [('Test', null)],
+    ShellMode mode = ShellMode.mobile,
+  }) async {
+    final vpn = await pumpRunningSession(
+      tester,
+      settings: settings,
+      running: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+      portProbe: portProbe,
+      servers: servers,
+      mode: mode,
+    );
     await openPanel(tester);
     return vpn;
   }
@@ -445,7 +478,6 @@ void main() {
 
     expect((await stored()).proxyPort, 10809);
     expect(find.text(_proxy.port.inUse), findsOneWidget);
-    expect(reconnects, 0);
   });
 
   testMode('turning auth off asks, and cancel keeps it', (tester) async {
@@ -519,35 +551,210 @@ void main() {
 
   testMode('closing an unchanged panel does not reconnect', (tester) async {
     await storeProxy();
-    await pumpSettings(
+    final vpn = await openRunningProxyPanel(
       tester,
-      ShellMode.desktopSimple,
-      status: VpnStatus.connected,
+      settings: SettingsRepository(db),
     );
-    await openConnection(tester);
-    await openPanel(tester);
     await closePanel(tester);
 
-    expect(reconnects, 0);
+    expect(vpn.replacements, isEmpty);
   });
 
   testMode('closing a changed panel reconnects once while connected', (
     tester,
   ) async {
     await storeProxy();
-    await pumpSettings(
+    final vpn = await openRunningProxyPanel(
       tester,
-      ShellMode.desktopSimple,
-      status: VpnStatus.connected,
+      settings: SettingsRepository(db),
     );
-    await openConnection(tester);
-    await openPanel(tester);
     await tester.enterText(find.byKey(_portKey), '10810');
     await closePanel(tester);
 
-    expect((await stored()).proxyPort, 10810);
-    expect(reconnects, 1);
+    expect(vpn.replacements, hasLength(1));
+    expect(vpn.preferences?.proxy.port, 10810);
   });
+
+  testMode('a drawer closed over Home reconnects as one closed over Settings', (
+    tester,
+  ) async {
+    await storeProxy();
+    final vpn = await openRunningProxyPanel(
+      tester,
+      settings: SettingsRepository(db),
+      mode: ShellMode.desktopSimple,
+    );
+    ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    ).read(shellControllerProvider.notifier).select(ShellDestination.home);
+    await pumpFrames(tester);
+    expect(find.byType(SettingsScreen), findsNothing);
+
+    await tester.enterText(find.byKey(_portKey), '10810');
+    await blur();
+    await letWritesFinish(tester);
+    await closePanel(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(vpn.replacements, hasLength(1));
+    expect(vpn.preferences?.proxy.port, 10810);
+  });
+
+  testMode('an edit made while a server change prepares is not lost', (
+    tester,
+  ) async {
+    final pickRead = Completer<void>();
+    final settings = _SettingsWithHeldRead(db);
+    await storeProxy();
+    final vpn = await openRunningProxyPanel(
+      tester,
+      settings: settings,
+      servers: const [('First', null), ('Second', null)],
+    );
+    settings.nextAnswer = pickRead;
+    final pick = ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    ).read(homeControllerProvider.notifier).selectServer(2);
+    await pumpFrames(tester);
+    expect(settings.nextAnswer, isNull);
+
+    await tester.enterText(find.byKey(_portKey), '10810');
+    await closePanel(tester);
+    expect(vpn.replacements, isEmpty);
+
+    pickRead.complete();
+    await pick;
+    await pumpFrames(tester);
+    expect(vpn.replacements, hasLength(2));
+    expect(vpn.preferences?.proxy.port, 10810);
+    expect(await settings.readConnectedServerIds(), [2]);
+  });
+
+  testMode('an edit the last connection already took up does not reconnect', (
+    tester,
+  ) async {
+    await storeProxy();
+    final vpn = await openRunningProxyPanel(
+      tester,
+      settings: SettingsRepository(db),
+    );
+    await tester.enterText(find.byKey(_portKey), '10810');
+    await blur();
+    await letWritesFinish(tester);
+    await reconnect(tester);
+    await pumpFrames(tester);
+    expect(vpn.replacements, hasLength(1));
+
+    await closePanel(tester);
+    expect(vpn.replacements, hasLength(1));
+  });
+
+  for (final edited in [false, true]) {
+    testMode('a panel closed over a VPN that refused the proxy leaves it '
+        'running, edited: $edited', (tester) async {
+      final settings = SettingsRepository(db);
+      await storeProxy(mode: ConnectionMode.vpn, login: null, password: null);
+      final vpn = await pumpRunningSession(
+        tester,
+        settings: settings,
+        running: null,
+      );
+      await reconnect(tester);
+      await pumpFrames(tester);
+      expect(vpn.replacements, hasLength(1));
+
+      vpn.refusalBeforeHandover = const AlwaysOnRequiresTunnel();
+      await settings.setConnectionMode(ConnectionMode.proxy);
+      await letWritesFinish(tester);
+      expect((await stored()).proxyLogin, isNotNull);
+      expect(vpn.replacements, hasLength(1));
+
+      vpn.refusalBeforeHandover = null;
+      await openPanel(tester);
+      if (edited) await tester.enterText(find.byKey(_portKey), '10810');
+      await closePanel(tester);
+
+      expect((await stored()).proxyPort, edited ? 10810 : 10808);
+      expect(vpn.replacements, hasLength(1));
+    });
+  }
+
+  testMode('an edit made while the change from VPN prepares is not lost', (
+    tester,
+  ) async {
+    final changeRead = Completer<void>();
+    final settings = _SettingsWithHeldRead(db);
+    await storeProxy(mode: ConnectionMode.vpn);
+    final vpn = await pumpRunningSession(
+      tester,
+      settings: settings,
+      running: null,
+    );
+    await settings.setConnectionMode(ConnectionMode.proxy);
+    settings.nextAnswer = changeRead;
+    await pumpFrames(tester);
+    expect(settings.nextAnswer, isNull);
+
+    await openPanel(tester);
+    await tester.enterText(find.byKey(_portKey), '10810');
+    await closePanel(tester);
+    expect(vpn.replacements, isEmpty);
+
+    changeRead.complete();
+    await pumpFrames(tester);
+    await pumpFrames(tester);
+    expect(vpn.replacements, hasLength(2));
+    expect(vpn.preferences?.proxy.port, 10810);
+  });
+
+  for (final (pickFinishesFirst, name) in [
+    (false, 'a server pick takes precedence over a pending proxy panel close'),
+    (true, 'a proxy panel close leaves a completed server pick alone'),
+  ]) {
+    testMode(name, (tester) async {
+      final closeRead = Completer<void>();
+      final pickRead = Completer<void>();
+      final settings = _SettingsWithHeldRead(db);
+      await storeProxy();
+      final vpn = await openRunningProxyPanel(
+        tester,
+        settings: settings,
+        servers: const [('First', null), ('Second', null)],
+      );
+      await tester.enterText(find.byKey(_portKey), '10810');
+      settings.nextRead = closeRead;
+      await closePanel(tester);
+      expect(settings.nextRead, isNull);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      );
+      settings.nextRead = pickRead;
+      const picked = 2;
+      final pick = container
+          .read(homeControllerProvider.notifier)
+          .selectServer(picked);
+      await tester.pump();
+      expect(settings.nextRead, isNull);
+
+      if (!pickFinishesFirst) {
+        closeRead.complete();
+        await pumpFrames(tester);
+      }
+      pickRead.complete();
+      await pick;
+      if (pickFinishesFirst) closeRead.complete();
+      await pumpFrames(tester);
+
+      expect(
+        (await settings.readSelection() as SelectedServer).serverId,
+        picked,
+      );
+      expect(vpn.replacements, hasLength(1));
+      expect(await settings.readConnectedServerIds(), [picked]);
+      expect(vpn.preferences?.proxy.port, 10810);
+    });
+  }
 
   testMode('closing a proxy panel cannot start a VPN before disclosure', (
     tester,
@@ -620,14 +827,43 @@ void main() {
   testMode('a change while disconnected waits for the next connection', (
     tester,
   ) async {
+    final vpn = FakeVpnService();
     await storeProxy();
-    await pumpSettings(tester, ShellMode.desktopSimple);
+    await pumpSettings(tester, ShellMode.desktopSimple, vpn: vpn);
     await openConnection(tester);
     await openPanel(tester);
     await tester.enterText(find.byKey(_portKey), '10811');
     await closePanel(tester);
 
     expect((await stored()).proxyPort, 10811);
-    expect(reconnects, 0);
+    expect(vpn.replacements, isEmpty);
+    expect(vpn.preferences, isNull);
+  });
+
+  testMode('a refused character leaves the caret where it was typed', (
+    tester,
+  ) async {
+    await storeProxy();
+    await pumpSettings(tester, ShellMode.desktopSimple);
+    await openConnection(tester);
+    await openPanel(tester);
+
+    await tester.showKeyboard(find.byKey(_loginKey));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'proxy@user',
+        selection: TextSelection.collapsed(offset: 6),
+      ),
+    );
+    await tester.pump();
+
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(_loginKey),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.controller.text, 'proxyuser');
+    expect(field.controller.selection.baseOffset, 5);
   });
 }

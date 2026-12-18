@@ -8,20 +8,24 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 
 import '../../../core/result.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/db/tables.dart' show ConnectionMode;
+import '../../../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../../../data/vpn/vpn_service.dart' show ConnectFailure;
 
 part 'routing_reconnect.g.dart';
 
-/// The routing toast captures this action before its settings route closes.
+/// Starts the connection again on the current selection, so a routing change
+/// takes hold now. Settings never imports the home feature: the shell wires
+/// this to the home's own reconnect (`lib/app/app_container.dart`), and where
+/// nothing is wired it does nothing. The result is what the caller reports.
 @Riverpod(keepAlive: true)
 Future<Result<void, ConnectFailure>> Function() routingReconnect(Ref ref) =>
     () async => const Ok(null);
 
-/// Replaces a session to apply proxy settings while the requested mode still
-/// matches the panel's mode. The composition root supplies the Home action.
+/// What the proxy's panel calls once it has closed, with the settings it was
+/// opened on: a running session takes up the stored ones. Wired as
+/// [routingReconnect] is.
 @Riverpod(keepAlive: true)
-Future<Result<void, ConnectFailure>> Function(ConnectionMode)
+Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
 proxyPanelReconnect(Ref ref) => (_) async => const Ok(null);
 
 /// Whether a session is up or coming up, which is when a routing change waits

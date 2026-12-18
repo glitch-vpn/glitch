@@ -21,6 +21,7 @@ import '../../../data/net/first_fetch.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/proxy_settings.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/server_group.dart';
@@ -269,6 +270,10 @@ class HomeController extends _$HomeController {
 
   /// The start under way, which a second Connect joins and answers with.
   Future<Result<void, ConnectFailure>>? _startUnderway;
+
+  /// The proxy settings the last start to succeed in this process read. Null
+  /// when it started a VPN, which none of them reach.
+  ProxySettings? _startedProxy;
 
   /// The disconnect a cancel asked for, until it has returned. A Connect
   /// pressed while it runs waits for it, then starts.
@@ -520,7 +525,8 @@ class HomeController extends _$HomeController {
   ///
   /// The selection is read after [before], so the last pick is the one the new
   /// session carries. A session that is being stopped is waited for, and the
-  /// new one starts fresh after it.
+  /// new one starts fresh after it. [proxyMode] restarts one for changed proxy
+  /// settings, unless another mode has been chosen by then.
   Future<Result<void, ConnectFailure>> _replaceSession({
     required bool consentGranted,
     Future<void> Function()? before,
@@ -590,12 +596,54 @@ class HomeController extends _$HomeController {
     return _replaceSession(consentGranted: consentGranted);
   }
 
-  /// Panel edits can replace a proxy while its mode is still selected. A VPN
-  /// start belongs to the mode change that asks for disclosure.
-  Future<Result<void, ConnectFailure>> reconnectProxy(ConnectionMode mode) {
-    if (mode == ConnectionMode.vpn) return Future.value(const Ok(null));
+  /// Reconnects the running session when the proxy it was started with is not
+  /// the stored one. A start under way settles first: one begun before an edit
+  /// has already read the settings without it. [assumed] stands for a session
+  /// this process did not start. A session in another mode than the stored one
+  /// is left to the change of mode, which asks for disclosure: a refused change
+  /// leaves such a session running.
+  Future<Result<void, ConnectFailure>> applyProxySettings(
+    ProxySettings assumed,
+  ) async {
+    await _startsSettled();
+    if (!ref.mounted) return const Ok(null);
+    final settled = _starts.generation;
+    final AppPreferences stored;
+    try {
+      stored = await ref.read(settingsRepositoryProvider).read();
+    } on StoreFailure {
+      return const Err(ConfigsUnreadable());
+    }
+    // A start begun since then reads the stored proxy itself.
+    if (!ref.mounted ||
+        _starts.cancelledSince(settled) ||
+        _stopping != null ||
+        !_sessionIsUp) {
+      return const Ok(null);
+    }
+    final running = ref.read(runningSessionModeProvider);
+    if (stored.connectionMode == ConnectionMode.vpn ||
+        (running != null && running != stored.connectionMode) ||
+        stored.proxy == (_startedProxy ?? assumed)) {
+      return const Ok(null);
+    }
     unawaited(_resume.end());
-    return _replaceSession(consentGranted: false, proxyMode: mode);
+    return _replaceSession(
+      consentGranted: false,
+      proxyMode: stored.connectionMode,
+    );
+  }
+
+  Future<void> _startsSettled() async {
+    while (ref.mounted && _starts.pending) {
+      final start = _startUnderway;
+      if (start == null) return;
+      try {
+        await start;
+      } catch (_) {
+        // Whoever began the start reports how it ended.
+      }
+    }
   }
 
   Future<AddConfigOutcome> addConfigs(
@@ -1541,6 +1589,8 @@ class HomeController extends _$HomeController {
         case Err(failure: SwitchSessionEnded() || StartCancelled()):
           active.startEnded();
         case Ok() when startAccepted && _stopping == null:
+          _startedProxy =
+              preferences.sessionProxy == null ? null : preferences.proxy;
           active.settled(keepPreparing: !stillCurrent());
           if (replaces) await active.recorded;
         // The start taking over can be refused before the core, and then only

@@ -786,9 +786,13 @@ components and the containers, and this file does not repeat them.
   program holds is stored and the row says so. System proxy's panel is the port alone. Otherwise the login
   switch is on by default; turning it off asks first. Login and password are written on blur, and the
   password is shown whole. Closing saves any focused edit before it considers a reconnect. The port probe
-  provides feedback while the panel is open. Closing reconnects once through `proxyPanelReconnectProvider`
-  when the stored proxy changed, its mode is still selected and a session is up. The mode change owns the VPN
-  disclosure and its own reconnect. Windows' kill switch on in
+  provides feedback while the panel is open. The rail stays live beside the desktop's drawer, so the panel
+  can close over another page: what its close needs is taken before it opens, never from the Settings page's
+  `context` or `ref`. A close calls `proxyPanelReconnectProvider`, Home's `applyProxySettings`, which waits for
+  a start under way, then reconnects once if the session was started with other proxy settings than the stored
+  ones: a start begun before an edit read the old ones, and one begun after it already has the new. The mode
+  change owns the VPN disclosure and its own reconnect, so a session in another mode than the stored one, as a
+  refused change leaves it, is not touched. Windows' kill switch on in
   a proxy mode warns under the mode. Android warns when its default network is blocked or the last
   tunnel lockdown answer was on (`SystemKillSwitch`).
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download

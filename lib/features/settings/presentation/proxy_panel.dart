@@ -24,7 +24,6 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../data/repositories/proxy_settings.dart';
-import '../../../data/vpn/vpn_service.dart' show ConnectFailure;
 import '../../../i18n/translations.g.dart';
 import '../application/routing_reconnect.dart';
 
@@ -32,11 +31,6 @@ import '../application/routing_reconnect.dart';
 /// it; the default asks the loopback address.
 final proxyPortProbeProvider = Provider<Future<bool> Function(int port)>(
   (ref) => loopbackProxyPortIsTaken,
-);
-
-/// A stand-in for the running session's port. Null reads [runningProxyProvider].
-final proxySessionHoldsPortProvider = Provider<bool Function(int port)?>(
-  (ref) => null,
 );
 
 /// Whether [port] is already taken on this device's loopback. A failure to
@@ -62,37 +56,24 @@ class _PanelCommit {
 }
 
 /// K15's Proxy panel: one body in the desktop's drawer and the phone's sheet.
-/// Fields are stored when they lose focus. A change reconnects once, when the
-/// panel closes, and only while a session is up.
+/// Fields are stored when they lose focus, and at the close. A running session
+/// then takes up what was stored, once.
 Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
-  final opened = ref.read(preferencesProvider).value;
+  // The rail stays live beside the desktop's drawer, so the page that opened
+  // the panel can be gone before the panel is.
+  final container = ProviderScope.containerOf(context, listen: false);
+  final report = connectFailureReporter(context);
+  final opened = ref.read(preferencesProvider).value?.proxy;
   final commit = _PanelCommit();
-  final portIsTaken = ref.read(proxyPortProbeProvider);
-  final holds =
-      ref.read(proxySessionHoldsPortProvider) ??
-      (int port) => _runningSessionHolds(ref, port);
 
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
     onClosed: () {
-      final report = connectFailureReporter(context);
       unawaited(() async {
         await commit();
-        if (!context.mounted) return;
-        // The preferences stream can still be on its way. The row is what
-        // was stored.
-        final now = await ref.read(settingsRepositoryProvider).read();
-        if (!context.mounted || opened == null) return;
-        if (now.connectionMode != opened.connectionMode ||
-            now.proxy == opened.proxy) {
-          return;
-        }
-        if (!sessionIsLive(ref)) return;
-        final Result<void, ConnectFailure> result = await ref.read(
-          proxyPanelReconnectProvider,
-        )(opened.connectionMode);
-        if (context.mounted) report(result);
+        if (opened == null) return;
+        report(await container.read(proxyPanelReconnectProvider)(opened));
       }());
     },
     builder: (panel) {
@@ -101,19 +82,10 @@ Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
         title: labels.mode.proxy,
         icon: panel.tokens.icons.device,
         focusesField: false,
-        body: _ProxyPanel(
-          commit: commit,
-          portIsTaken: portIsTaken,
-          sessionHoldsPort: holds,
-        ),
+        body: _ProxyPanel(commit: commit),
       );
     },
   );
-}
-
-bool _runningSessionHolds(WidgetRef ref, int port) {
-  final running = ref.read(runningProxyProvider);
-  return running != null && running.port == port;
 }
 
 /// Digits only, five at most: 65535 is the longest port the field can hold.
@@ -135,15 +107,9 @@ String proxyCredentialFieldText(String value) {
 }
 
 class _ProxyPanel extends ConsumerStatefulWidget {
-  const _ProxyPanel({
-    required this.commit,
-    required this.portIsTaken,
-    required this.sessionHoldsPort,
-  });
+  const _ProxyPanel({required this.commit});
 
   final _PanelCommit commit;
-  final Future<bool> Function(int port) portIsTaken;
-  final bool Function(int port) sessionHoldsPort;
 
   static const portFieldWidth = 96.0;
 
@@ -278,11 +244,13 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
   Future<void> _probe(int port) async {
     if (!isValidProxyPort(port)) return;
     final serial = ++_probeSerial;
-    if (widget.sessionHoldsPort(port)) {
+    // The session's own listener may already hold the port while it is still
+    // coming up, so the phase is not asked.
+    if (ref.read(runningProxyProvider)?.port == port) {
       if (mounted && serial == _probeSerial) setState(() => _portTaken = false);
       return;
     }
-    final taken = await widget.portIsTaken(port);
+    final taken = await ref.read(proxyPortProbeProvider)(port);
     if (!mounted || serial != _probeSerial) return;
     setState(() => _portTaken = taken);
   }
@@ -306,11 +274,12 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
       return;
     }
     if (login == storedLogin && password == storedPassword) return;
+    final report = repositoryFailureReporter(context);
     final result = await ref
         .read(settingsRepositoryProvider)
         .setProxyCredentials(login: login, password: password);
+    report(result);
     if (!mounted) return;
-    repositoryFailureReporter(context)(result);
     if (result case Err()) {
       if (saveLogin && _login.text == login) _login.text = storedLogin;
       if (savePassword && _password.text == password) {

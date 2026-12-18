@@ -8,7 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/result.dart';
 import '../data/data_providers.dart';
-import '../data/db/tables.dart' show ConnectionMode;
+import '../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/vpn_service.dart' show ConnectFailure, StartCancelled;
 import '../features/home/application/home_notifier.dart';
@@ -42,9 +42,10 @@ Future<Result<void, ConnectFailure>> Function() reconnectHome(Ref ref) {
 }
 
 @visibleForTesting
-Future<Result<void, ConnectFailure>> Function(ConnectionMode)
+Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
 reconnectHomeProxy(Ref ref) =>
-    (mode) => ref.read(homeControllerProvider.notifier).reconnectProxy(mode);
+    (opened) =>
+        ref.read(homeControllerProvider.notifier).applyProxySettings(opened);
 
 /// What the data layer calls to connect again once the service is back.
 @visibleForTesting
