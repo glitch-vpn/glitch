@@ -67,6 +67,10 @@ Its `workspace-write` sandbox keeps git's metadata read-only, and a worktree's m
 to add and a message file beside it, and the coordinator makes the commits. Running Codex outside its sandbox is not
 done.
 
+Codex ends a review of the Windows kill switch's filters (the core's WFP code and the hold between sessions) with
+no report: «This content was flagged for possible cybersecurity risk» (2026-12-17). That review goes to a Claude or
+a Gemini model.
+
 ## Antigravity (agy)
 
 ```sh
