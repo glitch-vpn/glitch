@@ -5,13 +5,33 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
+
+/// What one semantics update says about a node, besides the children the
+/// bridge already checks.
+typedef _ReadNode =
+    ({
+      String identifier,
+      String label,
+      String tooltip,
+      String hint,
+      bool button,
+      bool textField,
+      int actions,
+      List<int> children,
+    });
 
 /// The widgets test binding, with every semantics update it sends also given
 /// to [tree]. A suite creates it first thing in `main`, before anything asks
 /// for a binding.
 class ScreenReaderBinding extends AutomatedTestWidgetsFlutterBinding {
-  final tree = ScreenReaderTree();
+  ScreenReaderBinding({Set<String> controlsAwaitingNames = const {}})
+    : tree = ScreenReaderTree(controlsAwaitingNames);
+
+  final ScreenReaderTree tree;
 
   @override
   ui.SemanticsUpdateBuilder createSemanticsUpdateBuilder() =>
@@ -24,8 +44,11 @@ class ScreenReaderBinding extends AutomatedTestWidgetsFlutterBinding {
 /// answers a broken rule by standing still, and ends the process a few updates
 /// later; here it is a line in [faults].
 class ScreenReaderTree {
+  ScreenReaderTree(this._controlsAwaitingNames);
+
   static const _root = 0;
 
+  final Set<String> _controlsAwaitingNames;
   final faults = <String>[];
   final _childrenOf = <int, List<int>>{};
 
@@ -34,7 +57,7 @@ class ScreenReaderTree {
     _childrenOf.clear();
   }
 
-  void apply(Map<int, ({String label, List<int> children})> update) {
+  void _apply(Map<int, _ReadNode> update) {
     _removeMoved(update);
     for (final MapEntry(key: id, value: node) in update.entries) {
       _childrenOf[id] = node.children;
@@ -62,11 +85,60 @@ class ScreenReaderTree {
       }
     }
     _childrenOf.removeWhere((id, _) => !reached.contains(id));
+    _refuseUnnamed(update, reached);
+  }
+
+  /// A pressable control with nothing to call it, a text field with nothing to
+  /// call it, and a name that is said again in the same node.
+  void _refuseUnnamed(Map<int, _ReadNode> update, Set<int> reached) {
+    for (final MapEntry(key: id, value: node) in update.entries) {
+      if (!reached.contains(id)) continue;
+      final name = node.label.trim();
+      final tip = node.tooltip.trim();
+      final spoken = name.isEmpty ? tip : name;
+      final pressable =
+          node.button || (node.actions & ui.SemanticsAction.tap.index) != 0;
+      if (pressable &&
+          !node.textField &&
+          spoken.isEmpty &&
+          !_controlsAwaitingNames.contains(node.identifier)) {
+        faults.add('$id can be pressed and has no name');
+      }
+      if (node.textField && spoken.isEmpty && node.hint.trim().isEmpty) {
+        faults.add('$id is a text field and has no name');
+      }
+      if ((pressable || node.textField) && _saidTwice(name, tip)) {
+        faults.add('$id says «$spoken» twice');
+      }
+    }
+  }
+
+  /// A switch the screen shows, whose node does not say whether it is on.
+  List<String> switchFaults() {
+    final found = <String>[];
+    for (final element in find.byType(GlitchToggle).evaluate()) {
+      final node = _switchNode(element);
+      if (node == null) {
+        found.add('a switch is not in the tree');
+        continue;
+      }
+      if (node.flagsCollection.isToggled == ui.Tristate.none) {
+        final name = node.label.isEmpty ? node.tooltip : node.label;
+        found.add('a switch «$name» has no state');
+      } else {
+        final toggle = element.widget as GlitchToggle;
+        final isOn = node.flagsCollection.isToggled == ui.Tristate.isTrue;
+        if (toggle.value != isOn) {
+          found.add('a switch «${node.label}» announces the wrong state');
+        }
+      }
+    }
+    return found;
   }
 
   /// A node given to another parent leaves with everything under it, so the
   /// update has to hold that whole subtree again.
-  void _removeMoved(Map<int, ({String label, List<int> children})> update) {
+  void _removeMoved(Map<int, _ReadNode> update) {
     final parentOf = {
       for (final MapEntry(key: id, value: children) in _childrenOf.entries)
         for (final child in children) child: id,
@@ -93,7 +165,7 @@ class _ReadUpdateBuilder implements ui.SemanticsUpdateBuilder {
   _ReadUpdateBuilder(this._tree);
 
   final ScreenReaderTree _tree;
-  final _nodes = <int, ({String label, List<int> children})>{};
+  final _nodes = <int, _ReadNode>{};
 
   @override
   void updateNode({
@@ -144,7 +216,13 @@ class _ReadUpdateBuilder implements ui.SemanticsUpdateBuilder {
     required String maxValue,
   }) {
     _nodes[id] = (
-      label: label.isEmpty ? tooltip : label,
+      identifier: identifier,
+      label: label,
+      tooltip: tooltip,
+      hint: hint,
+      button: flags.isButton,
+      textField: flags.isTextField,
+      actions: actions,
       children: childrenInTraversalOrder,
     );
   }
@@ -159,7 +237,36 @@ class _ReadUpdateBuilder implements ui.SemanticsUpdateBuilder {
 
   @override
   ui.SemanticsUpdate build() {
-    _tree.apply(_nodes);
+    _tree._apply(_nodes);
     return ui.SemanticsUpdateBuilder().build();
   }
+}
+
+bool _saidTwice(String label, String tooltip) {
+  if (label.isNotEmpty && label == tooltip) return true;
+  final names = label
+      .split(RegExp(r'\.\s+|\n'))
+      .where((name) => name.isNotEmpty);
+  return names.contains(tooltip) || names.toSet().length < names.length;
+}
+
+/// The semantics node that says whether [element]'s switch is on. The flag
+/// may sit on the row that holds the switch, not on the paint.
+SemanticsNode? _switchNode(Element element) {
+  SemanticsNode? nearest;
+  SemanticsNode? take(Element candidate) {
+    final node = candidate.renderObject?.debugSemantics;
+    if (node == null) return null;
+    nearest ??= node;
+    return node.flagsCollection.isToggled == ui.Tristate.none ? null : node;
+  }
+
+  final own = take(element);
+  if (own != null) return own;
+  SemanticsNode? found;
+  element.visitAncestorElements((ancestor) {
+    found = take(ancestor);
+    return found == null;
+  });
+  return found ?? nearest;
 }

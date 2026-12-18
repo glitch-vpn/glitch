@@ -481,12 +481,16 @@ class _Scrim extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: ColoredBox(
-      color: context.tokens.colors.overlay,
-      child: const SizedBox.expand(),
+  Widget build(BuildContext context) => Semantics(
+    onDismiss: onTap,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: onTap,
+      child: ColoredBox(
+        color: context.tokens.colors.overlay,
+        child: const SizedBox.expand(),
+      ),
     ),
   );
 }
@@ -718,6 +722,7 @@ class _SheetPageState extends State<_SheetPage>
       // A tap on the panel's empty parts is the panel's, not the scrim's.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: () {},
         child: KeyboardSettleGuard(
           child: GlitchSheetDragScope(
@@ -915,6 +920,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                   curved,
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
                     onTap: () {},
                     child: _PanelContentBuilder(
                       builder: builder,
