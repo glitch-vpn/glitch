@@ -524,6 +524,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _replaceSession({
     required bool consentGranted,
     Future<void> Function()? before,
+    ConnectionMode? proxyMode,
   }) {
     final active = ref.read(activeConnectionProvider);
     final starts = _starts;
@@ -551,6 +552,7 @@ class HomeController extends _$HomeController {
         cancelsAtStart: cancelsAtStart,
         replaces: true,
         disclosed: consentGranted,
+        proxyMode: proxyMode,
       );
       if (result case Err(:final failure) when failure.keepsRunningSession) {
         if (wasInterrupted()) return const Ok(null);
@@ -586,6 +588,14 @@ class HomeController extends _$HomeController {
   }) {
     unawaited(_resume.end());
     return _replaceSession(consentGranted: consentGranted);
+  }
+
+  /// Panel edits can replace a proxy while its mode is still selected. A VPN
+  /// start belongs to the mode change that asks for disclosure.
+  Future<Result<void, ConnectFailure>> reconnectProxy(ConnectionMode mode) {
+    if (mode == ConnectionMode.vpn) return Future.value(const Ok(null));
+    unawaited(_resume.end());
+    return _replaceSession(consentGranted: false, proxyMode: mode);
   }
 
   Future<AddConfigOutcome> addConfigs(
@@ -1284,6 +1294,7 @@ class HomeController extends _$HomeController {
     bool disclosed = true,
     ConnectFailure? proxyRefusal,
     ConnectFailure? vpnRefusal,
+    ConnectionMode? proxyMode,
   }) async {
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
@@ -1301,6 +1312,7 @@ class HomeController extends _$HomeController {
                 disclosed: disclosed,
                 proxyRefusal: proxyRefusal,
                 vpnRefusal: vpnRefusal,
+                proxyMode: proxyMode,
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
@@ -1353,6 +1365,7 @@ class HomeController extends _$HomeController {
     required bool disclosed,
     required ConnectFailure? proxyRefusal,
     required ConnectFailure? vpnRefusal,
+    required ConnectionMode? proxyMode,
   }) async {
     bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
 
@@ -1373,6 +1386,9 @@ class HomeController extends _$HomeController {
       ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
+    }
+    if (proxyMode != null && preferences.connectionMode != proxyMode) {
+      return const Ok(null);
     }
     if (preferences.sessionProxy != null) {
       if (proxyRefusal != null) return Err(proxyRefusal);
