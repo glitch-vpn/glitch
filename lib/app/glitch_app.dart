@@ -61,14 +61,13 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
   }
 
   void _sendNotificationTexts() {
-    final running =
-        ref.read(connectionPhaseProvider).carriesSession
-            ? ref.read(runningProxyProvider)
-            : null;
+    if (!ref.read(connectionPhaseProvider).carriesSession) return;
+    final proxy = ref.read(runningProxyProvider);
+    if (proxy == null && !ref.read(connectedTunnelProvider)) return;
     unawaited(
       ref
           .read(vpnServiceProvider)
-          .updateNotificationTexts(notificationTexts(t, running: running)),
+          .updateNotificationTexts(notificationTexts(t, proxy: proxy)),
     );
   }
 
@@ -92,6 +91,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
       _applyLocale(next.value?.localeCode);
     });
     ref.listen(connectionPhaseProvider, (_, _) => _sendNotificationTexts());
+    ref.listen(connectedTunnelProvider, (_, _) => _sendNotificationTexts());
     ref.listen(runningProxyProvider, (_, _) => _sendNotificationTexts());
 
     // Above MaterialApp, not inside `home:`: a pushed route renders in the

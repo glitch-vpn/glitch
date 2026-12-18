@@ -15,7 +15,9 @@ import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/automatic_start_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
@@ -522,4 +524,48 @@ void main() {
       ['did not connect by itself (service restart): no server'],
     );
   });
+
+  for (final start in [
+    VpnSystemStart.boot,
+    VpnSystemStart.update,
+    VpnSystemStart.quickAction,
+  ]) {
+    test(
+      'a headless ${start.name} starts with the proxy notification',
+      () async {
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
+        final vpn = FakeVpnService()..reportsSteps = true;
+        final seed = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+        );
+        final settings = SettingsRepository(db);
+        await seed.read(configRepositoryProvider).addConfigs(oneServerLink);
+        await settings.setConnectionMode(ConnectionMode.proxy);
+        await settings.setProxyPort(15808);
+        await settings.setConnectOnLaunch(true);
+        await settings.setLocaleCode('en');
+
+        adoptUiContainer(null);
+        headlessContainerForTesting =
+            () async => ProviderContainer(
+              overrides: [
+                appDatabaseProvider.overrideWithValue(db),
+                appVersionProvider.overrideWithValue('0.0.0-test'),
+                vpnServiceProvider.overrideWithValue(vpn),
+              ],
+            );
+        addTearDown(() => headlessContainerForTesting = null);
+
+        await onVpnSystemStart(start);
+
+        final words = AppLocale.en.buildSync();
+        expect(
+          vpn.notification?.title,
+          words.notification.proxy(address: '127.0.0.1:15808'),
+        );
+      },
+    );
+  }
 }

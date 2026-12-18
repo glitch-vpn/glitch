@@ -46,14 +46,11 @@ void main() {
     const password = 'sample-secret-1';
     final proxy = notificationTexts(
       translations,
-      running: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+      proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
     );
     final system = notificationTexts(
       translations,
-      running: const SessionProxy(
-        mode: ConnectionMode.systemProxy,
-        port: 10808,
-      ),
+      proxy: const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
     );
     expect(proxy.title, 'Proxy 127.0.0.1:10808');
     expect(system.title, 'System proxy 127.0.0.1:10808');

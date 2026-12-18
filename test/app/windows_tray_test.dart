@@ -204,7 +204,11 @@ void main() {
         hasServers: true,
       ),
       words,
-      proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+      proxy: const SessionProxy.withReportedLogin(
+        mode: ConnectionMode.proxy,
+        port: 10808,
+        credentials: ProxyCredentials(login: 'reader12', password: password),
+      ),
       mode: ConnectionMode.proxy,
     );
     expect(menu.status, 'Connected to Amsterdam 2');

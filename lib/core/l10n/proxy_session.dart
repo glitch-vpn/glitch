@@ -97,13 +97,10 @@ ProxyStatusLine proxyStatusLine({
   }
 
   final ConnectionMode? mode = switch (phase) {
-    ConnectionPhase.disconnected ||
-    ConnectionPhase.error => chosen == ConnectionMode.vpn ? null : chosen,
+    ConnectionPhase.disconnected || ConnectionPhase.error => chosen,
     ConnectionPhase.connecting ||
-    ConnectionPhase.disconnecting ||
-    ConnectionPhase.switching ||
-    ConnectionPhase.connected =>
-      running?.mode ?? (chosen == ConnectionMode.vpn ? null : chosen),
+    ConnectionPhase.disconnecting => running?.mode ?? chosen,
+    ConnectionPhase.connected || ConnectionPhase.switching => running?.mode,
   };
   if (mode == null || mode == ConnectionMode.vpn) {
     return ProxyStatusLine(status: status);

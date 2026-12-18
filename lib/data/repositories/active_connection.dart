@@ -928,6 +928,21 @@ class ActiveConnection implements CarriedServers {
         _finish();
       case VpnStatus.connecting || VpnStatus.connected:
         _confirmedSwitchLinks = _switchLinks;
+        if (_session case final session?) {
+          if (session.proxy case final proxy?) {
+            final credentials = _service.proxyCredentials;
+            _service.rememberProxyCredentials(credentials);
+            _record((
+              serverIds: session.serverIds,
+              selection: session.selection,
+              proxy: SessionProxy.withReportedLogin(
+                mode: proxy.mode,
+                port: proxy.port,
+                credentials: credentials,
+              ),
+            ));
+          }
+        }
         if (replacementPending) unawaited(_remember(_session));
         if (kindSettles) _changes.add(handedOver);
       case VpnStatus.disconnecting:

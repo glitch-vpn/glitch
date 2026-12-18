@@ -17,6 +17,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
@@ -121,6 +122,9 @@ class FakeVpnService extends VpnService {
   /// What [sessionKind] answers. Null is no report.
   VpnSessionKind? reportedSessionKind;
 
+  @override
+  ProxyCredentials? proxyCredentials;
+
   /// The core's own teardown: a start force-cleans a tunnel left in
   /// `disconnecting` and says `disconnected` doing so, with the new session
   /// already recorded.
@@ -151,6 +155,7 @@ class FakeVpnService extends VpnService {
   String? mihomoStrategy;
   String? fingerprint;
   AppPreferences? preferences;
+  VpnNotificationTexts? notification;
   List<RuleGroupWithRules> groups = const [];
   ServerScope? scope;
   String? geoAssetsDir;
@@ -262,6 +267,7 @@ class FakeVpnService extends VpnService {
     this.groups = groups;
     this.scope = scope;
     this.preferences = preferences;
+    this.notification = notification;
     this.geoAssetsDir = geoAssetsDir;
     this.geoRuleIdsWithoutFile = geoRuleIdsWithoutFile;
     final refused = failure;
