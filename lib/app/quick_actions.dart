@@ -43,6 +43,7 @@ typedef QuickActionsPublication =
       bool hasServer,
       String serverName,
       bool connectOverStop,
+      String? switching,
       QuickActionsWords words,
     });
 
@@ -54,12 +55,14 @@ QuickActionsPublication quickActionsPublication({
   required HomeState home,
   required Translations translations,
   bool connectOverStop = false,
+  bool switching = false,
 }) {
   final chosen = selectionIn(groups, home).server;
   final name = home.balanced || chosen == null ? null : chosen.name;
   return (
     hasServer: anyServers(groups),
     connectOverStop: connectOverStop,
+    switching: switching ? translations.home.status.switching : null,
     serverName:
         name == null
             ? translations.serverSelection.auto.title
@@ -80,6 +83,7 @@ Map<String, Object> quickActionsPayload(QuickActionsPublication publication) =>
       'hasServer': publication.hasServer,
       'serverName': publication.serverName,
       'connectOverStop': publication.connectOverStop,
+      if (publication.switching case final switching?) 'switching': switching,
       'words': {
         'notConnected': publication.words.notConnected,
         'connecting': publication.words.connecting,
@@ -97,26 +101,45 @@ Map<String, Object> quickActionsPayload(QuickActionsPublication publication) =>
 void quickActions(Ref ref) {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
   QuickActionsPublication? last;
+  var publicationQueued = false;
 
   void publish() {
     // Groups still loading would read as no server and dim the tile for a moment.
     final groups = ref.read(serverGroupsProvider()).value;
     if (groups == null) return;
+    final connectOverStop =
+        ref.read(sessionStartProvider) == PendingStart.cancelled;
     final publication = quickActionsPublication(
       groups: groups,
       home: ref.read(homeControllerProvider),
       translations: t,
-      connectOverStop: ref.read(sessionStartProvider) == PendingStart.cancelled,
+      connectOverStop: connectOverStop,
+      switching:
+          !connectOverStop &&
+          ref.read(statusPhaseProvider) == ConnectionPhase.switching,
     );
     if (publication == last) return;
     last = publication;
     unawaited(_send(publication));
   }
 
-  ref.listen(serverGroupsProvider(), (_, _) => publish());
-  ref.listen(homeControllerProvider, (_, _) => publish());
-  ref.listen(sessionStartProvider, (_, _) => publish());
-  final language = LocaleSettings.getLocaleStream().listen((_) => publish());
+  // A refusal updates the chosen server and the phase together.
+  void queuePublication() {
+    if (publicationQueued) return;
+    publicationQueued = true;
+    scheduleMicrotask(() {
+      publicationQueued = false;
+      if (ref.mounted) publish();
+    });
+  }
+
+  ref.listen(serverGroupsProvider(), (_, _) => queuePublication());
+  ref.listen(homeControllerProvider, (_, _) => queuePublication());
+  ref.listen(sessionStartProvider, (_, _) => queuePublication());
+  ref.listen(statusPhaseProvider, (_, _) => queuePublication());
+  final language = LocaleSettings.getLocaleStream().listen(
+    (_) => queuePublication(),
+  );
   ref.onDispose(language.cancel);
   publish();
 }
