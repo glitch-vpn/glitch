@@ -11,6 +11,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
@@ -19,6 +20,7 @@ import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
+import '../support/fixtures.dart';
 import '../support/provider_container.dart';
 
 void main() {
@@ -315,19 +317,73 @@ void main() {
     },
   );
 
-  test('Info waits before it displays Switching', () {
+  test('Info names the carried server until it displays Switching', () {
     fakeAsync((clock) {
       final vpn = FakeVpnService();
       final container = open(vpn);
       clock.flushMicrotasks();
       report(clock, vpn, VpnStatus.connected);
-      final info = connectionInfoProvider(ConnectionSelection.none);
+      final carried = liveServer('Carried', host: 'old.example');
+      vpn.emitSelection(reportedPool(servers: [carried], selected: carried));
+      clock.flushMicrotasks();
+      final info = connectionInfoProvider(
+        ConnectionSelection(server: savedServer(2, 'Target')),
+      );
       container.listen(info, (_, _) {});
+      expect(container.read(info).node?.name, 'Carried');
+
       container.read(sessionStartProvider.notifier).begin(replaces: true);
 
       expect(container.read(info).phase, ConnectionPhase.connected);
+      expect(container.read(info).node?.name, 'Carried');
       clock.elapse(switchQuiet);
       expect(container.read(info).phase, ConnectionPhase.switching);
+      expect(container.read(info).node?.name, 'Target');
     });
   });
+
+  test(
+    'Info keeps the carried row when two servers share an endpoint',
+    () async {
+      final vpn = FakeVpnService()..emit(VpnStatus.connected);
+      final carried = savedServer(
+        1,
+        'Carried',
+      ).copyWith(host: 'shared.example');
+      final target = savedServer(2, 'Target').copyWith(host: carried.host);
+      final container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          configGroupsProvider.overrideWith(
+            (_) => Stream.value([
+              ProviderWithServers(
+                provider: manualProvider,
+                servers: [carried, target],
+              ),
+            ]),
+          ),
+        ],
+      );
+      final active = container.read(activeConnectionProvider);
+      await active.restored;
+      await active.started([carried.id]);
+      active.settled();
+      container.listen(configGroupsProvider, (_, _) {});
+      await container.read(configGroupsProvider.future);
+      final report = liveServer('Carried', host: carried.host);
+      vpn.emitSelection(reportedPool(servers: [report], selected: report));
+      final info = connectionInfoProvider(ConnectionSelection(server: target));
+      container.listen(info, (_, _) {});
+      await pumpEventQueue();
+      expect(container.read(info).node?.name, carried.name);
+
+      container.read(sessionStartProvider.notifier).begin(replaces: true);
+      final handedOver = active.started([target.id]);
+      addTearDown(() => handedOver);
+
+      expect(container.read(info).phase, ConnectionPhase.connected);
+      expect(container.read(info).node?.name, carried.name);
+    },
+  );
 }

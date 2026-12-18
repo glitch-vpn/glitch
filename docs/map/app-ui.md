@@ -1207,7 +1207,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   A server change under a session that is up is `ConnectionPhase.switching`. The status line reads it through
   `statusPhaseProvider` and the button through `connectControlPhaseProvider`: both stay Connected for
   `switchQuiet` and then say Switching, and the word stays that long after a successful change. Connection Info
-  reads the same status as Home. A failure or cancel clears Switching immediately. The new server's
+  reads the same status as Home and names the running node during the quiet window. A failure or
+  cancel clears Switching immediately. The new server's
   name is shown from the pick. The row the session was on keeps Connected (`carriedServerProvider`); the row
   it is moving to shows `SwitchingMark` once the word is up. A press cancels by disconnecting. While that stop
   runs the button reads Connect, and the press connects once the stop is done.
