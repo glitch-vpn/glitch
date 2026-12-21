@@ -48,6 +48,7 @@
     "tunnelNotPrepared": "Tünel hazırlanmadı",
     "other": "Bağlantı başlatılamadı",
     "couldNotSwitch": "Geçilemedi. Hâlâ $server sunucusunda.",
+    "switchUnconfirmed": "Sunucu değişikliği doğrulanamadı",
     "portInUse": "$port portu başka bir uygulamada kullanımda",
     "killSwitchBlocksProxy": "Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın",
     "systemProxyRefused": "Windows sistem proxy'sine izin vermedi. Bunun yerine Proxy'yi seçin"
@@ -918,7 +919,6 @@
     "connect": "Bağlan",
     "disconnect": "Kes",
     "cancelConnection": "Bağlanmayı iptal et",
-    "cancelSwitching": "Geçişi iptal et",
     "retry": "Yeniden dene",
     "connecting": "Bağlanıyor",
     "disconnecting": "Kesiliyor"

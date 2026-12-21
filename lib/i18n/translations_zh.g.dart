@@ -162,6 +162,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get tunnelNotPrepared => '隧道尚未准备好';
 	@override String get other => '无法开始连接';
 	@override String couldNotSwitch({required Object server}) => '无法切换。仍连接 ${server}。';
+	@override String get switchUnconfirmed => '无法确认是否已切换服务器';
 	@override String portInUse({required Object port}) => '端口 ${port} 已被其他应用占用';
 	@override String get killSwitchBlocksProxy => '开启断网保护时代理无法使用。请关闭它以使用代理模式';
 	@override String get systemProxyRefused => 'Windows 拒绝了系统代理。请改选“代理”';
@@ -684,7 +685,6 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get connect => '连接';
 	@override String get disconnect => '断开';
 	@override String get cancelConnection => '取消连接';
-	@override String get cancelSwitching => '取消切换';
 	@override String get retry => '重试';
 	@override String get connecting => '正在连接';
 	@override String get disconnecting => '正在断开';
@@ -2670,6 +2670,7 @@ extension on TranslationsZh {
 			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
 			'connectFailure.other' => '无法开始连接',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => '无法切换。仍连接 ${server}。',
+			'connectFailure.switchUnconfirmed' => '无法确认是否已切换服务器',
 			'connectFailure.portInUse' => ({required Object port}) => '端口 ${port} 已被其他应用占用',
 			'connectFailure.killSwitchBlocksProxy' => '开启断网保护时代理无法使用。请关闭它以使用代理模式',
 			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理。请改选“代理”',
@@ -3139,9 +3140,9 @@ extension on TranslationsZh {
 			'settings.autostart.vpnAccess.allowed' => '已允许',
 			'settings.autostart.vpnAccess.notAllowed' => '未允许',
 			'settings.autostart.batteryUsage.title' => '电池用量',
-			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '已优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
@@ -3279,7 +3280,6 @@ extension on TranslationsZh {
 			'accessibility.connect' => '连接',
 			'accessibility.disconnect' => '断开',
 			'accessibility.cancelConnection' => '取消连接',
-			'accessibility.cancelSwitching' => '取消切换',
 			'accessibility.retry' => '重试',
 			'accessibility.connecting' => '正在连接',
 			'accessibility.disconnecting' => '正在断开',

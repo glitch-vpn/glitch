@@ -48,6 +48,7 @@
     "tunnelNotPrepared": "隧道尚未准备好",
     "other": "无法开始连接",
     "couldNotSwitch": "无法切换。仍连接 $server。",
+    "switchUnconfirmed": "无法确认是否已切换服务器",
     "portInUse": "端口 $port 已被其他应用占用",
     "killSwitchBlocksProxy": "开启断网保护时代理无法使用。请关闭它以使用代理模式",
     "systemProxyRefused": "Windows 拒绝了系统代理。请改选“代理”"
@@ -917,7 +918,6 @@
     "connect": "连接",
     "disconnect": "断开",
     "cancelConnection": "取消连接",
-    "cancelSwitching": "取消切换",
     "retry": "重试",
     "connecting": "正在连接",
     "disconnecting": "正在断开"

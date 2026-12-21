@@ -162,6 +162,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
 	@override String get other => 'Bağlantı başlatılamadı';
 	@override String couldNotSwitch({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.';
+	@override String get switchUnconfirmed => 'Sunucu değişikliği doğrulanamadı';
 	@override String portInUse({required Object port}) => '${port} portu başka bir uygulamada kullanımda';
 	@override String get killSwitchBlocksProxy => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın';
 	@override String get systemProxyRefused => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin';
@@ -684,7 +685,6 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get connect => 'Bağlan';
 	@override String get disconnect => 'Kes';
 	@override String get cancelConnection => 'Bağlanmayı iptal et';
-	@override String get cancelSwitching => 'Geçişi iptal et';
 	@override String get retry => 'Yeniden dene';
 	@override String get connecting => 'Bağlanıyor';
 	@override String get disconnecting => 'Kesiliyor';
@@ -2671,6 +2671,7 @@ extension on TranslationsTr {
 			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
 			'connectFailure.other' => 'Bağlantı başlatılamadı',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.',
+			'connectFailure.switchUnconfirmed' => 'Sunucu değişikliği doğrulanamadı',
 			'connectFailure.portInUse' => ({required Object port}) => '${port} portu başka bir uygulamada kullanımda',
 			'connectFailure.killSwitchBlocksProxy' => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın',
 			'connectFailure.systemProxyRefused' => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin',
@@ -3140,9 +3141,9 @@ extension on TranslationsTr {
 			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
-			'settings.autostart.batteryUsage.unrestricted' => 'Sınırsız',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => 'Sınırsız',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edildi',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
@@ -3280,7 +3281,6 @@ extension on TranslationsTr {
 			'accessibility.connect' => 'Bağlan',
 			'accessibility.disconnect' => 'Kes',
 			'accessibility.cancelConnection' => 'Bağlanmayı iptal et',
-			'accessibility.cancelSwitching' => 'Geçişi iptal et',
 			'accessibility.retry' => 'Yeniden dene',
 			'accessibility.connecting' => 'Bağlanıyor',
 			'accessibility.disconnecting' => 'Kesiliyor',

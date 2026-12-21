@@ -48,6 +48,7 @@
     "tunnelNotPrepared": "Der Tunnel wurde nicht vorbereitet",
     "other": "Die Verbindung konnte nicht gestartet werden",
     "couldNotSwitch": "Wechseln nicht möglich. Weiterhin verbunden mit $server.",
+    "switchUnconfirmed": "Serverwechsel konnte nicht bestätigt werden",
     "portInUse": "Port $port wird von einer anderen App verwendet",
     "killSwitchBlocksProxy": "Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden",
     "systemProxyRefused": "Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy"
@@ -933,7 +934,6 @@
     "connect": "Verbinden",
     "disconnect": "Trennen",
     "cancelConnection": "Verbindung abbrechen",
-    "cancelSwitching": "Wechsel abbrechen",
     "retry": "Erneut versuchen",
     "connecting": "Verbinde",
     "disconnecting": "Trenne"

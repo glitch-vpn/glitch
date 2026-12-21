@@ -101,14 +101,14 @@ The installer's messages (`installer/inno/glitch_vpn.iss`), the store listing (`
 The tunnel notification's words are slang keys (`notification.*`), built into the plugin's
 `VpnNotificationTexts` from the global `t` in the home notifier (`notificationTexts`,
 `lib/core/l10n/notification_texts.dart`), since a system start has no widget tree to read them from.
-While Home says Switching, both the connecting and the connected notification texts are
-`home.status.switching`: the plugin's texts have no field for a change under a standing tunnel.
+The notification uses `home.status.switching` for the plugin's switching phase.
 
 A server change uses `home.status.switching` («Switching» / «Переключение» / «Wechsel» / «Cambiando» /
 «Geçiliyor» / «正在切换»), `home.status.switchingTo` and `tray.status.switching` («Switching to $server»
-and the same shape in the other locales), `accessibility.cancelSwitching`, and
+and the same shape in the other locales), `accessibility.disconnect`, and
 `connectFailure.couldNotSwitch` («Couldn't switch. Still on $server.» / «Не удалось переключиться.
-Работает прежний сервер: $server.»).
+Работает прежний сервер: $server.») when the previous session was restored. An unconfirmed
+outcome uses `connectFailure.switchUnconfirmed`.
 
 ### Commands
 

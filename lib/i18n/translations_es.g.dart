@@ -162,6 +162,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get tunnelNotPrepared => 'El túnel no está preparado';
 	@override String get other => 'No se pudo iniciar la conexión';
 	@override String couldNotSwitch({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.';
+	@override String get switchUnconfirmed => 'No se pudo confirmar el cambio de servidor';
 	@override String portInUse({required Object port}) => 'El puerto ${port} está en uso por otra app';
 	@override String get killSwitchBlocksProxy => 'El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy';
 	@override String get systemProxyRefused => 'Windows rechazó el proxy del sistema. Elige Proxy en su lugar';
@@ -693,7 +694,6 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get connect => 'Conectar';
 	@override String get disconnect => 'Desconectar';
 	@override String get cancelConnection => 'Cancelar conexión';
-	@override String get cancelSwitching => 'Cancelar cambio';
 	@override String get retry => 'Reintentar';
 	@override String get connecting => 'Conectando';
 	@override String get disconnecting => 'Desconectando';
@@ -2691,6 +2691,7 @@ extension on TranslationsEs {
 			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
 			'connectFailure.other' => 'No se pudo iniciar la conexión',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.',
+			'connectFailure.switchUnconfirmed' => 'No se pudo confirmar el cambio de servidor',
 			'connectFailure.portInUse' => ({required Object port}) => 'El puerto ${port} está en uso por otra app',
 			'connectFailure.killSwitchBlocksProxy' => 'El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy',
 			'connectFailure.systemProxyRefused' => 'Windows rechazó el proxy del sistema. Elige Proxy en su lugar',
@@ -3160,9 +3161,9 @@ extension on TranslationsEs {
 			'settings.autostart.vpnAccess.allowed' => 'Permitido',
 			'settings.autostart.vpnAccess.notAllowed' => 'No permitido',
 			'settings.autostart.batteryUsage.title' => 'Uso de batería',
-			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
@@ -3300,7 +3301,6 @@ extension on TranslationsEs {
 			'accessibility.connect' => 'Conectar',
 			'accessibility.disconnect' => 'Desconectar',
 			'accessibility.cancelConnection' => 'Cancelar conexión',
-			'accessibility.cancelSwitching' => 'Cancelar cambio',
 			'accessibility.retry' => 'Reintentar',
 			'accessibility.connecting' => 'Conectando',
 			'accessibility.disconnecting' => 'Desconectando',
