@@ -583,6 +583,7 @@ class ActiveConnection implements CarriedServers {
   final _changes = StreamController<List<int>?>.broadcast(sync: true);
   ConnectedSession? _session;
   List<int>? _preparing;
+  bool _clearingForReplacement = false;
   bool _replacementPending = false;
   Map<int, String> _switchLinks = const {};
   Map<int, String> _confirmedSwitchLinks = const {};
@@ -715,11 +716,27 @@ class ActiveConnection implements CarriedServers {
     bool Function()? stillCurrent,
   }) async {
     final preparing = _preparing;
-    if (replacing && (await _remember(null)) is Err) {
-      if (identical(_preparing, preparing)) _preparing = null;
+    if (replacing) {
+      final sessionBeforeClear = _session;
+      final Result<void, RepositoryFailure> cleared;
+      _clearingForReplacement = true;
+      try {
+        cleared = await _remember(null);
+      } finally {
+        _clearingForReplacement = false;
+      }
+      final refused = cleared is Err;
+      if (refused && identical(_preparing, preparing)) _preparing = null;
+      if (refused || stillCurrent?.call() == false) {
+        final running = _session;
+        if (running != null && !identical(running, sessionBeforeClear)) {
+          unawaited(_remember(running));
+        }
+        return false;
+      }
+    } else if (stillCurrent?.call() == false) {
       return false;
     }
-    if (stillCurrent != null && !stillCurrent()) return false;
     _recordedThisProcess = true;
     if (identical(_preparing, preparing)) _preparing = null;
     _unconfirmedChange = null;
@@ -802,7 +819,9 @@ class ActiveConnection implements CarriedServers {
     _unconfirmedServers.clear();
     _unconfirmedReport = null;
     _record(confirmed);
-    unawaited(_remember(confirmed));
+    // A replacement must enter the core with an empty durable record. If its
+    // clear is in flight, started writes the confirmed session on refusal.
+    if (!_clearingForReplacement) unawaited(_remember(confirmed));
     return switched
         ? null
         : (

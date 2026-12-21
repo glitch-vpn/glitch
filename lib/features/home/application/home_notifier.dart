@@ -308,9 +308,7 @@ class HomeController extends _$HomeController {
     final statuses = vpn.onStatusChanged.listen(_releaseOnDrop);
     ref.onDispose(statuses.cancel);
     final changes = vpn.onSessionChange.listen((change) {
-      if (_starts.pending ||
-          _stopping != null ||
-          vpn.status.status != VpnStatus.connected) {
+      if (_stopping != null || vpn.status.status != VpnStatus.connected) {
         return;
       }
       final switched = change.phase == 'switched';
@@ -321,7 +319,7 @@ class HomeController extends _$HomeController {
       if (restored case (
         :final requested,
         previous: final previous?,
-      ) when state.selection == requested) {
+      ) when !_starts.pending && state.selection == requested) {
         unawaited(_select(previous));
       }
     });

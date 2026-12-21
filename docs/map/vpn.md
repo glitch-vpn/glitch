@@ -268,8 +268,10 @@ an edited config). Settings reach it through `routingReconnectProvider`. Anythin
 - When the outcome is unconfirmed (`SWAP_UNANSWERED`), the selected choice stands. `ActiveConnection` clears the
   provisional record and guards both pools while the tunnel is up. A later report can name the current server
   without assigning it a saved row. A late result with the same request ID recovers the matching saved record
-  while the app still holds it and no newer operation is pending. A late restoration also returns the choice to
-  the running session if the failed request's choice still stands. Picking the requested server again retries
+  while the app still holds the ticket, including during preparation of a newer pick. While the newer pick clears
+  the stored record, that confirmation updates the running session in memory. The app writes it back if the newer
+  pick cannot proceed and that session still runs. A late restoration returns the choice to the running session
+  if the failed request's choice still stands and no start is pending. Picking the requested server again retries
   the switch. A superseded request follows the same record path silently.
 - A successful switch invalidates the old exit address, counters and server report. When a snapshot recovers the
   outcome, the app keeps the new reports replayed before it. A confirmed restoration keeps the previous counters
