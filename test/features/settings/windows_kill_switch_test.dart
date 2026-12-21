@@ -33,6 +33,7 @@ import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/features/settings/presentation/windows_kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:glitch_vpn_core/vpn_traffic_block_channel.dart';
 
 import '../../support/fake_windows_service_presence.dart';
@@ -176,6 +177,31 @@ void main() {
       }
     }
   });
+
+  test(
+    'automatic traffic waits for the tunnel during a fallback switch',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final reports = VpnStatusChannel.instance;
+      addTearDown(() => reports.emit(VpnStatus.disconnected));
+      final box = container(phase: ConnectionPhase.switching);
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+
+      reports.emit(VpnStatus.connected);
+      await pumpEventQueue();
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isTrue);
+
+      reports.emit(VpnStatus.connecting);
+      await pumpEventQueue();
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+
+      reports.emit(VpnStatus.connected);
+      await pumpEventQueue();
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isTrue);
+    },
+  );
 
   group('event 601', () {
     for (final presence in WindowsServicePresence.values) {

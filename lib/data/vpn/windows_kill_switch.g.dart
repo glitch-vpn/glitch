@@ -99,7 +99,7 @@ final class WindowsAutomaticTrafficAllowedProvider
 }
 
 String _$windowsAutomaticTrafficAllowedHash() =>
-    r'25c9379c72f8d0c9f9dc840e53d290ebc69cd20b';
+    r'0c488797e2daa7e4d34ae8940dbe49e4b6719200';
 
 @ProviderFor(WindowsKillSwitch)
 final windowsKillSwitchProvider = WindowsKillSwitchProvider._();
