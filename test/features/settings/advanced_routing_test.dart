@@ -2,8 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show AsyncValueExtensions, ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
@@ -19,6 +23,7 @@ import 'package:glitch/core/ui/glitch_radio.dart';
 import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart'
     show manualProviderDefaultName;
 import 'package:glitch/data/db/tables.dart';
@@ -38,8 +43,9 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../../support/advanced_routing_host.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart'
-    show hysteriaServer, savedServer, subscriptionProvider;
+    show hysteriaServer, preferences, savedServer, subscriptionProvider;
 import '../../support/pump_screen.dart';
+import '../../support/routing_fixtures.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -92,6 +98,103 @@ void main() {
     await tester.tap(find.widgetWithText(GlitchButton, common.add));
     await pumpFrames(tester, frames: 12);
   }
+
+  testWidgets('opening Rules checks links saved while the screen was closed', (
+    tester,
+  ) async {
+    final rulesVisible = ValueNotifier(false);
+    final savedGroups = StreamController<List<ProviderWithServers>>();
+    final vpn = FakeVpnService();
+    final initialGroups = sampleProviders();
+    final newServer = savedServer(104, 'refreshed', providerId: 42);
+    final ruleGroup = routingGroup(
+      id: 1,
+      position: 0,
+      isDefault: true,
+      rules: [
+        ruleView(1, RuleKind.domain, 'example.org', RuleOutcome.direct),
+        ruleView(2, RuleKind.app, 'org.mozilla.firefox', RuleOutcome.direct),
+      ],
+    );
+    addTearDown(rulesVisible.dispose);
+    addTearDown(savedGroups.close);
+
+    await pumpScreen(
+      tester,
+      Scaffold(
+        body: ValueListenableBuilder(
+          valueListenable: rulesVisible,
+          builder:
+              (context, visible, _) => CustomScrollView(
+                slivers: [if (visible) RoutingRulesSection(group: ruleGroup)],
+              ),
+        ),
+      ),
+      mode: ShellMode.mobile,
+      settle: false,
+      tickersEnabled: true,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(RoutingState(groups: [ruleGroup])),
+        ),
+        configGroupsProvider.overrideWith((ref) => savedGroups.stream),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(preferences(desktopAdvanced: true)),
+        ),
+      ],
+    );
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(CustomScrollView)),
+    );
+    // The store and parse cache stay in use while nothing displays verdicts.
+    final configSubscription = container.listen(
+      configGroupsProvider,
+      (_, _) {},
+    );
+    final cacheSubscription = container.listen(
+      storedLinkCacheProvider,
+      (_, _) {},
+    );
+    final routingSubscription = container.listen(
+      routingControllerProvider,
+      (_, _) {},
+    );
+    final preferencesSubscription = container.listen(
+      preferencesProvider,
+      (_, _) {},
+    );
+    final previousVerdicts = container.listen(linkVerdictsProvider, (_, _) {});
+    savedGroups.add(initialGroups);
+    await tester.pumpAndSettle();
+    await tester.pump();
+    expect(previousVerdicts.read().hasValue, isTrue);
+    expect(routingSubscription.read().hasValue, isTrue);
+    expect(preferencesSubscription.read().hasValue, isTrue);
+    previousVerdicts.close();
+
+    savedGroups.add([
+      ProviderWithServers(
+        provider: initialGroups.first.provider,
+        servers: [...initialGroups.first.servers, newServer],
+      ),
+      initialGroups.last,
+    ]);
+    await tester.pumpAndSettle();
+    rulesVisible.value = true;
+    await tester.pumpAndSettle();
+
+    expect(find.text('example.org'), findsOneWidget);
+    expect(
+      vpn.checkedLinkBatches.expand((batch) => batch.links),
+      contains(newServer.rawLink),
+    );
+    preferencesSubscription.close();
+    routingSubscription.close();
+    cacheSubscription.close();
+    configSubscription.close();
+  });
 
   testWidgets('lists the groups in one order, each saying where it applies', (
     tester,

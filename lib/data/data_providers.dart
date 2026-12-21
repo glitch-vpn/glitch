@@ -687,26 +687,33 @@ Future<LinkCheckBatches?> storedLinkChecks(Ref ref) async {
 @Riverpod(keepAlive: true)
 Future<LinkVerdicts> linkVerdicts(Ref ref) async {
   final vpn = ref.watch(vpnServiceProvider);
-  final checks = ref.watch(storedLinkChecksProvider.future);
+  final checks =
+      ref.listen(storedLinkChecksProvider.future, (_, _) {
+        // Opening a screen can rebuild the batches during the widget's build.
+        scheduleMicrotask(() {
+          if (ref.mounted) ref.invalidateSelf(asReload: true);
+        });
+      }).read();
   // A connect that stores verdicts after this read failed replaces the error.
   var failed = false;
   final laterCheck = vpn.onLinkVerdicts.listen((_) {
     if (failed) ref.invalidateSelf();
   });
   ref.onDispose(laterCheck.cancel);
-  final batches = await checks;
+  var batches = await checks;
   if (!ref.mounted) return vpn.linkVerdicts;
   if (batches == null) {
     final stored = ref.watch(configGroupsProvider);
-    // Groups are still being read. Completing with the service's cache would
-    // leave that value visible once the check starts. Waiting on the groups
-    // keeps this read pending, and it restarts with the batches.
+    // The first batch can finish before the store answers. Wait for the
+    // store and its batches so callers keep waiting for those verdicts.
     if (!stored.hasValue && !stored.hasError) {
-      await ref.watch(configGroupsProvider.future);
+      await ref.read(configGroupsProvider.future);
+      if (!ref.mounted) return vpn.linkVerdicts;
     }
-    return vpn.linkVerdicts;
+    batches = await ref.read(storedLinkChecksProvider.future);
+    if (!ref.mounted) return vpn.linkVerdicts;
   }
-  if (batches.isEmpty) return vpn.linkVerdicts;
+  if (batches == null || batches.isEmpty) return vpn.linkVerdicts;
 
   switch (await vpn.ensureLinkVerdictBatches(batches.byFingerprint)) {
     case Ok(:final value):
