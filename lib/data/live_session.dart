@@ -28,16 +28,16 @@ enum ConnectionPhase {
   disconnecting,
   error,
 
-  /// A server change under a session that is up, from the pick until the
-  /// plugin's answer. The word and the loader wait ([switchQuiet]); the phase
-  /// itself does not.
+  /// From the server pick until the plugin answers, including a replacement
+  /// that brings up a new tunnel. The word and loader wait under a standing
+  /// tunnel ([switchQuiet]).
   switching;
 
   /// The visor holds the loader: coming up, going down, or changing server.
   bool get busy =>
       this == connecting || this == disconnecting || this == switching;
 
-  /// A session is running, including while its server changes.
+  /// Keeps the session visible while its server changes, including a fallback.
   bool get carriesSession => this == connected || this == switching;
 }
 
@@ -80,8 +80,8 @@ class ReportedStats extends _$ReportedStats {
     final subscription = service.onStatsChanged.listen(
       (stats) => state = stats,
     );
-    final statuses = service.onStatusChanged.listen((update) {
-      if (update.status != VpnStatus.connected) state = null;
+    ref.listen(reportedStatusProvider, (_, update) {
+      if (update?.status != VpnStatus.connected) state = null;
     });
     final changes = service.onSessionChange.listen((change) {
       if (change.phase == 'switched' && !change.replayed) state = null;
@@ -93,7 +93,6 @@ class ReportedStats extends _$ReportedStats {
       }
     });
     ref.onDispose(subscription.cancel);
-    ref.onDispose(statuses.cancel);
     ref.onDispose(changes.cancel);
     return null;
   }
@@ -276,9 +275,9 @@ class SessionStart extends _$SessionStart {
     return _generation;
   }
 
-  /// A disconnect. A start that had not finished stays [PendingStart.cancelled]
-  /// until [end], so a Connect pressed while the stop runs is not taken for
-  /// another cancel.
+  /// Keeps an unfinished start or plugin-reported switch in
+  /// [PendingStart.cancelled] until [end], so a Connect pressed while the stop
+  /// runs is taken as a new start.
   int stop({bool switching = false}) {
     _generation++;
     state = switch (state) {

@@ -3026,7 +3026,7 @@ void main() {
       () async {
         final servers = await connectedThroughFirstOfTwo();
         container.listen(statusPhaseProvider, (_, _) {});
-        vpn.swapFailed = true;
+        vpn.swapFailure = const SwitchFailed();
         final gate = vpn.refusalGate = Completer<void>();
         final change = controller().selectServer(servers.last.id);
         await Future<void>.delayed(
@@ -3048,7 +3048,7 @@ void main() {
         final last =
             await (db.select(db.servers)
               ..where((server) => server.name.equals('C'))).getSingle();
-        vpn.swapFailed = true;
+        vpn.swapFailure = const SwitchFailed();
 
         final superseded = controller().selectServer(servers.last.id);
         final failed = controller().selectServer(last.id);
@@ -3069,7 +3069,7 @@ void main() {
 
     test('a refused reconnect names the server that keeps running', () async {
       await connectedThroughFirstOfTwo();
-      vpn.swapFailed = true;
+      vpn.swapFailure = const SwitchFailed();
 
       final failure = failureOf(await controller().reconnect()) as SwitchFailed;
       expect(failure.server, 'A');
@@ -3434,7 +3434,7 @@ void main() {
       expect(restored.handedOver, [running.serverId]);
       expect(restarted.read(homeControllerProvider).selection, pending);
 
-      vpn.swapFailed = true;
+      vpn.swapFailure = const SwitchFailed();
       final failure = failureOf(await home.reconnect()) as SwitchFailed;
 
       expect(vpn.connected!.single.rawLink, servers.first.rawLink);
@@ -3686,7 +3686,7 @@ void main() {
       'a change the engine cannot start leaves the running server',
       () async {
         final servers = await connectedThroughFirstOfTwo();
-        vpn.swapFailed = true;
+        vpn.swapFailure = const SwitchFailed();
 
         final moved = await controller().selectServer(servers.last.id);
 

@@ -178,7 +178,8 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   the same as Home. Another VPN taking the tunnel ends the session without that record, and the toast
   waits until the interface is open (`docs/map/app-ui.md`, *The permission screens*).
 - `connect()` refuses with a `PlatformException` code: `REPLACE_CANCELLED` (a disconnect ended a replace,
-  which `VpnService` answers with `Ok`), `BUSY`, `ENGINE_NOT_IN_BUILD`,
+  which `VpnService` returns as `Err(StartCancelled())` with `toldByStatus` true, and Home ends
+  the start's record), `BUSY`, `ENGINE_NOT_IN_BUILD`,
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `SERVICE_NOT_RUNNING`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
   `CONSENT_CLOSED_AT_ONCE`) and the engine start codes. The service maps `DENIED`,

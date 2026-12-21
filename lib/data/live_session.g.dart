@@ -110,7 +110,7 @@ final class ReportedStatsProvider
   }
 }
 
-String _$reportedStatsHash() => r'28e62fee2e18a245828ba17b177276f2a10a4dfd';
+String _$reportedStatsHash() => r'259d00431bb6ba252bdcab767d1480c73b395a90';
 
 /// The newest session figures the core reported, null until its first report.
 

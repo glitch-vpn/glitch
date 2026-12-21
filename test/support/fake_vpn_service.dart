@@ -68,7 +68,6 @@ class FakeVpnService extends VpnService {
   bool replaceRefused = false;
 
   /// The new engine does not start. The running session stays up.
-  bool swapFailed = false;
   ConnectFailure? swapFailure;
   Completer<void>? refusalGate;
 
@@ -192,12 +191,8 @@ class FakeVpnService extends VpnService {
     if (replace && _sessionIsUp) {
       if (swapFailure case final failed?) {
         await refusalGate?.future;
-        if (failed is SwitchSessionEnded) await _step(VpnStatus.error);
+        if (failed case SwitchSessionEnded()) await _step(VpnStatus.error);
         return Err(failed);
-      }
-      if (swapFailed) {
-        await refusalGate?.future;
-        return const Err(SwitchFailed());
       }
       if (replaceRefused) {
         await refusalGate?.future;

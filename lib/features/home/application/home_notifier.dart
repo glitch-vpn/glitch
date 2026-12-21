@@ -313,10 +313,10 @@ class HomeController extends _$HomeController {
       }
       final switched = change.phase == 'switched';
       if (!switched && change.reason != 'start') return;
-      final restored = ref
+      final reconciliation = ref
           .read(activeConnectionProvider)
           .reconcileSwitch(change.id, switched: switched);
-      if (restored case (
+      if (reconciliation case SwitchRestored(
         :final requested,
         previous: final previous?,
       ) when !_starts.pending && state.selection == requested) {
@@ -1201,7 +1201,7 @@ class HomeController extends _$HomeController {
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
         case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed()):
-        case Err(failure: SwitchUnconfirmed()):
+        case Err(failure: SwitchUnconfirmed() || SwitchSuperseded()):
         case Err(failure: SwitchRecordNotSaved()):
         case Err(failure: SwitchSessionEnded()) ||
             Err(failure: StartCancelled()):
@@ -1243,6 +1243,8 @@ class HomeController extends _$HomeController {
     required bool allowElevation,
     required bool replaces,
   }) async {
+    bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
+
     final List<ProviderWithServers> groups;
     try {
       groups = await ref.read(configRepositoryProvider).loadProviders();
@@ -1286,7 +1288,7 @@ class HomeController extends _$HomeController {
         case Ok(:final value):
           verdicts = value;
         case Err():
-          return _starts.cancelledSince(cancelsAtStart)
+          return !stillCurrent()
               ? const Ok(null)
               : const Err(LinkCheckFailed());
       }
@@ -1311,7 +1313,7 @@ class HomeController extends _$HomeController {
     }
     // A record made after the disconnect would refuse deletes with no session
     // and forget that the user disconnected.
-    if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
+    if (!stillCurrent()) return const Ok(null);
     active.preparing(pool.serverIds);
 
     final scope = serverScopeOf(selection, pool);
@@ -1329,7 +1331,7 @@ class HomeController extends _$HomeController {
       return Err(RouteRuleUnresolved(unresolved.first.value));
     }
 
-    if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
+    if (!stillCurrent()) return const Ok(null);
     final inCore = Completer<void>();
     var startAccepted = false;
     var recordRefused = false;
@@ -1352,10 +1354,9 @@ class HomeController extends _$HomeController {
             replace: replaces,
             confirmStart: () async {
               await _startInCore;
-              if (_starts.cancelledSince(cancelsAtStart)) return false;
+              if (!stillCurrent()) return false;
               _startInCore = inCore.future;
               final replacing = replaces && _sessionIsUp;
-              bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
               final recorded = await active.started(
                 pool.serverIds,
                 selection: selection,
@@ -1367,27 +1368,34 @@ class HomeController extends _$HomeController {
                 },
                 stillCurrent: stillCurrent,
               );
-              recordRefused = !recorded && stillCurrent();
-              startAccepted = recorded && stillCurrent();
+              if (!stillCurrent()) return false;
+              switch (recorded) {
+                case Err():
+                  recordRefused = true;
+                case Ok(value: ConnectionStartRecord.recorded):
+                  startAccepted = true;
+                case Ok(value: ConnectionStartRecord.cancelled):
+                  break;
+              }
               return startAccepted;
             },
           );
       if (recordRefused) return const Err(SwitchRecordNotSaved());
       // Before the next start, which takes the record over, goes to the core.
-      if (answer
-          case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed())) {
-        active.replaceRefused();
-      } else if (answer case Err(
-        failure: SwitchUnconfirmed(:final requestId),
-      )) {
-        active.switchUnconfirmed(requestId);
-      } else if (answer case Err(
-        failure: SwitchSessionEnded() || StartCancelled(),
-      )) {
-        active.startEnded();
-      } else if (answer is Ok && startAccepted && _stopping == null) {
-        active.settled(keepPreparing: _starts.cancelledSince(cancelsAtStart));
-        if (replaces) await active.recorded;
+      switch (answer) {
+        case Err(failure: ReplaceRefused() || SwitchFailed()):
+          active.replaceRefused();
+        case Err(failure: SwitchUnconfirmed(:final requestId)):
+          active.switchUnconfirmed(requestId);
+        case Err(failure: SwitchSuperseded()):
+          active.switchUnconfirmed(null);
+        case Err(failure: SwitchSessionEnded() || StartCancelled()):
+          active.startEnded();
+        case Ok() when startAccepted && _stopping == null:
+          active.settled(keepPreparing: !stillCurrent());
+          if (replaces) await active.recorded;
+        case Ok() || Err():
+          break;
       }
       return answer;
     } finally {
