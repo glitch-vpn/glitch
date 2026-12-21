@@ -103,7 +103,6 @@ class TvServerRow extends ConsumerStatefulWidget {
   /// second line's place.
   final bool live;
 
-  /// The server a change is moving to: a hollow dot and «Switching».
   final bool switching;
 
   /// This server's own ping is running.

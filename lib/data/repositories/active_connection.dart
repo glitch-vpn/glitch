@@ -10,6 +10,7 @@ import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
 
+import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../server_choice.dart';
 import '../sources/link_parser.dart';
@@ -24,6 +25,7 @@ import '../vpn/vpn_service.dart';
 import 'carried_servers.dart';
 import 'config_repository.dart';
 import 'proxy_settings.dart';
+import 'repository_failure.dart';
 import 'server_group.dart';
 import 'server_selection.dart';
 import 'settings_repository.dart';
@@ -74,6 +76,11 @@ final class LiveBalancedPool extends LiveConnection {
 /// repopulates the channel.
 final class LiveUnreported extends LiveConnection {
   const LiveUnreported();
+}
+
+/// A switch left no confirmed saved selection or server report.
+final class LiveUnconfirmed extends LiveConnection {
+  const LiveUnconfirmed();
 }
 
 final class PooledServer {
@@ -576,6 +583,13 @@ class ActiveConnection implements CarriedServers {
   final _changes = StreamController<List<int>?>.broadcast(sync: true);
   ConnectedSession? _session;
   List<int>? _preparing;
+  bool _replacementPending = false;
+  Map<int, String> _switchLinks = const {};
+  Map<int, String> _confirmedSwitchLinks = const {};
+  final _unconfirmedServers = <int>{};
+  VpnServerSelection? _unconfirmedReport;
+  ({String id, ConnectedSession? previous, ConnectedSession? requested})?
+  _unconfirmedChange;
 
   /// The record [started] took over from.
   ({ConnectedSession? session, VpnServerSelection? report})? _replaced;
@@ -598,6 +612,14 @@ class ActiveConnection implements CarriedServers {
   /// The running session's servers. While another session is prepared or
   /// waits to take its place these stay the running one's.
   List<int>? get handedOver => _session?.serverIds;
+
+  String? confirmedSwitchLink(int serverId) => _confirmedSwitchLinks[serverId];
+
+  bool get switchOutcomeUnconfirmed => _unconfirmedServers.isNotEmpty;
+
+  bool lacksConfirmedReport(VpnServerSelection? report) =>
+      switchOutcomeUnconfirmed &&
+      (report == null || identical(report, _unconfirmedReport));
 
   /// The core can report the incoming pool before it confirms the handover.
   ({List<int>? servers, VpnServerSelection? report}) carriedBeforeStart(
@@ -679,44 +701,62 @@ class ActiveConnection implements CarriedServers {
   /// `disconnected` arrives with the new session already recorded, and reading
   /// it as the new session dropping is what leaves a live server deletable.
   ///
-  /// The record is stored before the core is asked, so a process that dies under
-  /// the tunnel finds it. The boot count and the process id are stored with
-  /// that record, so a later launch can tell a reboot from a kill of that
-  /// process. A start also ends an earlier disconnect by hand: a drop after
-  /// it is not the user's choice. A takeover noted before this start is
-  /// dropped: the next open is a connection this app holds.
-  Future<void> started(
+  /// A fresh start stores the record before asking the core. During a replace,
+  /// both candidates stay in memory and the stored record waits for the result.
+  /// A relaunch can show what the core reports without assigning it the saved
+  /// row of a provisional choice. A start clears a prior manual disconnect or
+  /// takeover, since the user is connected through this app again.
+  Future<bool> started(
     List<int> serverIds, {
     SessionProxy? proxy,
     ServerSelection? selection,
+    bool replacing = false,
+    Map<int, String> switchLinks = const {},
+    bool Function()? stillCurrent,
   }) async {
+    final preparing = _preparing;
+    if (replacing && (await _remember(null)) is Err) {
+      if (identical(_preparing, preparing)) _preparing = null;
+      return false;
+    }
+    if (stillCurrent != null && !stillCurrent()) return false;
     _recordedThisProcess = true;
-    _preparing = null;
+    if (identical(_preparing, preparing)) _preparing = null;
+    _unconfirmedChange = null;
+    _switchLinks = switchLinks;
     _replaced = (session: _session, report: _service.serverSelection);
+    _replacementPending = replacing;
     final session = (serverIds: serverIds, selection: selection, proxy: proxy);
     _record(session);
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
     unawaited(_hand.write(false));
-    await _remember(session);
+    if (!replacing) await _remember(session);
     unawaited(_processEnd.rememberBoot());
     unawaited(forgetTunnelTaken());
+    return true;
   }
 
   /// The connect returned, so a reported drop is this session's own from here.
   /// An `error` or `disconnected` status means that nothing runs: the tunnel did
   /// not stay up, or a disconnect ended the start. The delete guard goes.
-  void settled() {
-    _preparing = null;
+  void settled({bool keepPreparing = false}) {
+    if (!keepPreparing) _preparing = null;
     _replaced = null;
+    _unconfirmedServers.clear();
+    _unconfirmedReport = null;
+    final replacementPending = _replacementPending;
+    _replacementPending = false;
     switch (_service.status.status) {
       case VpnStatus.error || VpnStatus.disconnected:
-        ended();
-      case VpnStatus.connecting ||
-          VpnStatus.connected ||
-          VpnStatus.disconnecting:
+        _finish();
+      case VpnStatus.connecting || VpnStatus.connected:
+        _confirmedSwitchLinks = _switchLinks;
+        if (replacementPending) unawaited(_remember(_session));
+      case VpnStatus.disconnecting:
         break;
     }
+    _switchLinks = const {};
   }
 
   /// The core refused to begin the replace [started] recorded, and the session
@@ -725,9 +765,54 @@ class ActiveConnection implements CarriedServers {
     final replaced = _replaced;
     if (replaced == null) return;
     _replaced = null;
+    _replacementPending = false;
+    _switchLinks = const {};
     _record(replaced.session);
     unawaited(_remember(replaced.session));
   }
+
+  /// Keep the candidate rows guarded until a new session is confirmed or the
+  /// tunnel ends. Neither candidate can identify the live pool by index.
+  void switchUnconfirmed(String? requestId) {
+    final previous = _replaced?.session;
+    _unconfirmedChange =
+        requestId == null
+            ? null
+            : (id: requestId, previous: previous, requested: _session);
+    _unconfirmedServers.addAll(handedOver ?? const []);
+    _unconfirmedServers.addAll(previous?.serverIds ?? const []);
+    _replaced = null;
+    _replacementPending = false;
+    _unconfirmedReport = _service.serverSelection;
+    _record(null);
+    unawaited(_remember(null));
+  }
+
+  ({ServerSelection? requested, ServerSelection? previous})? reconcileSwitch(
+    String requestId, {
+    required bool switched,
+  }) {
+    final change = _unconfirmedChange;
+    if (change == null || change.id != requestId) return null;
+    _unconfirmedChange = null;
+    final confirmed = switched ? change.requested : change.previous;
+    if (confirmed == null) return null;
+    if (switched) _confirmedSwitchLinks = _switchLinks;
+    _switchLinks = const {};
+    _unconfirmedServers.clear();
+    _unconfirmedReport = null;
+    _record(confirmed);
+    unawaited(_remember(confirmed));
+    return switched
+        ? null
+        : (
+          requested: change.requested?.selection,
+          previous: confirmed.selection,
+        );
+  }
+
+  /// The native start ended, possibly with a later selection in preparation.
+  void startEnded() => _finish();
 
   /// The user asked to disconnect. A later start in this process does not
   /// connect over that choice.
@@ -753,26 +838,36 @@ class ActiveConnection implements CarriedServers {
   void _finish({bool? disconnectedByHand}) {
     _recordedThisProcess = true;
     _replaced = null;
+    _replacementPending = false;
+    _unconfirmedServers.clear();
+    _unconfirmedReport = null;
+    _unconfirmedChange = null;
+    _switchLinks = const {};
+    _confirmedSwitchLinks = const {};
     _record(null);
     unawaited(_remember(null, disconnectedByHand: disconnectedByHand));
   }
 
   /// Writes follow one another, so a clear never lands ahead of the record it
-  /// meant to clear. A refused write loses only what a relaunch would read.
-  Future<void> _remember(
+  /// meant to clear.
+  Future<Result<void, RepositoryFailure>> _remember(
     ConnectedSession? session, {
     bool? disconnectedByHand,
-  }) =>
-      _pending = _pending.then((_) async {
-        await _settings.setConnectedServerIds(
-          session?.serverIds,
-          selection: session?.selection,
-          proxy: session?.proxy,
-        );
-        if (disconnectedByHand != null) {
-          await _hand.write(disconnectedByHand);
-        }
-      });
+  }) {
+    final write = _pending.then((_) async {
+      final result = await _settings.setConnectedServerIds(
+        session?.serverIds,
+        selection: session?.selection,
+        proxy: session?.proxy,
+      );
+      if (disconnectedByHand != null) {
+        await _hand.write(disconnectedByHand);
+      }
+      return result;
+    });
+    _pending = write.then((_) {});
+    return write;
+  }
 
   @override
   bool get isLive => _session != null || _preparing != null || _tunnelIsUp;
@@ -782,6 +877,7 @@ class ActiveConnection implements CarriedServers {
       (handedOver?.contains(server.id) ?? false) ||
       (_replaced?.session?.serverIds.contains(server.id) ?? false) ||
       (_preparing?.contains(server.id) ?? false) ||
+      _unconfirmedServers.contains(server.id) ||
       _reported(server);
 
   bool _reported(SavedServer server) {

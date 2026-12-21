@@ -11,6 +11,7 @@ import 'live_session.dart';
 import 'repositories/active_connection.dart';
 import 'sources/link_label.dart';
 import 'sources/link_parser.dart';
+import 'vpn/vpn_service.dart';
 
 part 'exit_country_learning.g.dart';
 
@@ -38,12 +39,15 @@ void exitCountryLearning(Ref ref) {
         carriedLinks.clear();
       case LiveSavedServer(:final server):
         carriedLinks.putIfAbsent(server.id, () => server.rawLink);
-      case LiveUnsavedServer() || LiveBalancedPool() || LiveUnreported():
+      case LiveUnsavedServer() ||
+          LiveBalancedPool() ||
+          LiveUnreported() ||
+          LiveUnconfirmed():
         break;
     }
   });
 
-  ref.listen(externalAddressesControllerProvider, (_, addresses) {
+  void learn(ExternalAddresses addresses) {
     final country = addresses.country;
     if (country == null) return;
 
@@ -52,14 +56,45 @@ void exitCountryLearning(Ref ref) {
       LiveUnsavedServer() ||
       LiveBalancedPool() ||
       LiveUnreported() ||
+      LiveUnconfirmed() ||
       null => null,
     };
     if (server == null || _linkNamesCountry(server.rawLink)) return;
 
+    final confirmedLink = ref
+        .read(activeConnectionProvider)
+        .confirmedSwitchLink(server.id);
+    if (confirmedLink != null) carriedLinks[server.id] = confirmedLink;
     final link = _carriedLink(carriedLinks, server.id, server.rawLink);
     if (_linkNamesCountry(link)) return;
 
     unawaited(configs.learnCountry(server.id, link, country));
+  }
+
+  ExternalAddresses? reportedDuringSwitch;
+  ref.listen(externalAddressesControllerProvider, (_, addresses) {
+    if (ref.read(connectionPhaseProvider) == ConnectionPhase.switching) {
+      reportedDuringSwitch = addresses;
+    } else {
+      scheduleMicrotask(() {
+        if (ref.mounted &&
+            identical(
+              ref.read(externalAddressesControllerProvider),
+              addresses,
+            ) &&
+            ref.read(connectionPhaseProvider) == ConnectionPhase.connected) {
+          learn(addresses);
+        }
+      });
+    }
+  });
+  ref.listen(connectionPhaseProvider, (_, phase) {
+    if (phase == ConnectionPhase.switching) return;
+    final addresses = reportedDuringSwitch;
+    reportedDuringSwitch = null;
+    if (phase == ConnectionPhase.connected && addresses != null) {
+      learn(addresses);
+    }
   });
 }
 

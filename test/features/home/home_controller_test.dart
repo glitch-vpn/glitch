@@ -23,6 +23,7 @@ import 'package:glitch/data/net/response_policy.dart'
     show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
@@ -154,6 +155,28 @@ class _RefusesSelectionWrite extends SettingsRepository {
       return const Err(StoreUnavailable(StoreUnwritable()));
     }
     return super.setSelection(selection);
+  }
+}
+
+class _RefusesConnectedClear extends SettingsRepository {
+  _RefusesConnectedClear(super.db);
+
+  var refuseClear = false;
+
+  @override
+  Future<Result<void, RepositoryFailure>> setConnectedServerIds(
+    List<int>? serverIds, {
+    ServerSelection? selection,
+    SessionProxy? proxy,
+  }) async {
+    if (refuseClear && serverIds == null) {
+      return const Err(StoreUnavailable(StoreUnwritable()));
+    }
+    return super.setConnectedServerIds(
+      serverIds,
+      selection: selection,
+      proxy: proxy,
+    );
   }
 }
 
@@ -3037,6 +3060,235 @@ void main() {
       final failure = failureOf(await controller().reconnect()) as SwitchFailed;
       expect(failure.server, 'A');
     });
+
+    test(
+      'failed restoration clears the record and keeps the new pick',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        final requested = servers.last;
+        vpn.swapFailure = const SwitchSessionEnded();
+
+        final failure = failureOf(
+          await controller().selectServer(requested.id),
+        );
+        expect(failure, isA<SwitchSessionEnded>());
+        expect(failure.toldByStatus, isTrue);
+        expect(vpn.disconnects, 0);
+        final active = container.read(activeConnectionProvider);
+        await active.recorded;
+        expect(active.handedOver, isNull);
+        expect(active.carries(servers.first), isFalse);
+        expect(active.carries(requested), isFalse);
+        expect(await settings().readConnectedSession(), isNull);
+        expect(await settings().readSelection(), SelectedServer(requested.id));
+        expect(container.read(connectionPhaseProvider), ConnectionPhase.error);
+      },
+    );
+
+    test('an unanswered switch guards both pools and allows a retry', () async {
+      final servers = await connectedThroughFirstOfTwo();
+      final requested = servers.last;
+      vpn.swapFailure = const SwitchUnconfirmed();
+
+      final failed = await controller().selectServer(requested.id);
+      expect(failureOf(failed), isA<SwitchUnconfirmed>());
+      expect(vpn.disconnects, 0);
+      expect(vpn.status.status, VpnStatus.connected);
+      final active = container.read(activeConnectionProvider);
+      await active.recorded;
+      expect(active.handedOver, isNull);
+      expect(active.carries(servers.first), isTrue);
+      expect(active.carries(requested), isTrue);
+      expect(await settings().readConnectedSession(), isNull);
+      expect(await settings().readSelection(), SelectedServer(requested.id));
+      expect(container.read(liveConnectionProvider), isA<LiveUnconfirmed>());
+
+      vpn.swapFailure = null;
+      expect(
+        await controller().selectServer(requested.id),
+        isA<Ok<void, ConnectFailure>>(),
+      );
+      expect(active.handedOver, [requested.id]);
+      expect(active.carries(servers.first), isFalse);
+    });
+
+    test(
+      'only the matching late outcome can restore a saved identity',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        final requested = servers.last;
+        vpn.swapFailure = const SwitchUnconfirmed(requestId: 'change');
+        await controller().selectServer(requested.id);
+        final active = container.read(activeConnectionProvider);
+
+        vpn.emitSessionChange('switched', id: 'another');
+        await pumpEventQueue();
+        expect(active.handedOver, isNull);
+
+        vpn.emitSessionChange('switched', id: 'change');
+        await pumpEventQueue();
+        await active.recorded;
+        expect(active.handedOver, [requested.id]);
+        expect(await settings().readConnectedServerIds(), [requested.id]);
+        expect(active.carries(servers.first), isFalse);
+      },
+    );
+
+    test(
+      'late rollback restores the running choice while it is current',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        final running = SelectedServer(servers.first.id);
+        final requested = SelectedServer(servers.last.id);
+        vpn.swapFailure = const SwitchUnconfirmed(requestId: 'change');
+        await controller().selectServer(requested.serverId);
+        expect(await settings().readSelection(), requested);
+
+        vpn.emitSessionChange('failed', id: 'change');
+        await pumpEventQueue();
+        expect(container.read(homeControllerProvider).selection, running);
+        expect(await settings().readSelection(), running);
+
+        await controller().selectServer(requested.serverId);
+        vpn.swapFailure = null;
+        await controller().selectAllProviders();
+        vpn.emitSessionChange('failed', id: 'change');
+        await pumpEventQueue();
+        expect(
+          container.read(homeControllerProvider).selection,
+          const SelectedAllProviders(),
+        );
+        expect(await settings().readSelection(), const SelectedAllProviders());
+      },
+    );
+
+    test(
+      'a rejected record clear cannot switch between matching endpoints',
+      () async {
+        final store = _RefusesConnectedClear(db);
+        container = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(vpn),
+            settingsRepositoryProvider.overrideWithValue(store),
+          ],
+        );
+        await controller().addConfigs(
+          'vless://first@shared.example.com:443#A\n'
+          'vless://second@shared.example.com:443#B',
+        );
+        final servers = await db.select(db.servers).get();
+        final previous = servers.first;
+        await controller().selectServer(previous.id);
+        await controller().connect();
+        vpn.emit(VpnStatus.connected);
+        await pumpEventQueue();
+        store.refuseClear = true;
+
+        final outcome = await controller().selectServer(servers.last.id);
+
+        expect(failureOf(outcome), isA<SwitchRecordNotSaved>());
+        expect(vpn.replacements, isEmpty);
+        expect(vpn.disconnects, 0);
+        expect(vpn.connected?.single.rawLink, previous.rawLink);
+        expect(await store.readConnectedServerIds(), [previous.id]);
+        expect(await store.readSelection(), SelectedServer(previous.id));
+      },
+    );
+
+    test(
+      'a restart never guesses between two rows at the same endpoint',
+      () async {
+        await controller().addConfigs(
+          'vless://first@shared.example.com:443#A\n'
+          'vless://second@shared.example.com:443#B',
+        );
+        final servers = await db.select(db.servers).get();
+        final previous = servers.first;
+        final requested = servers.last;
+        await controller().selectServer(previous.id);
+        final opening = vpn.connectGate = Completer<void>();
+        final connecting = controller().connect();
+        await pumpEventQueue();
+        expect(await settings().readConnectedServerIds(), [previous.id]);
+        opening.complete();
+        await connecting;
+        vpn.emit(VpnStatus.connected);
+        final oldReport = liveServer('A', host: previous.host);
+        vpn.emitSelection(
+          reportedPool(servers: [oldReport], selected: oldReport),
+        );
+        await pumpEventQueue();
+
+        Future<LiveConnection?> reattach() async {
+          final restarted = makeContainer(
+            db,
+            overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+          );
+          restarted.listen(liveConnectionProvider, (_, _) {});
+          await restarted.read(activeConnectionProvider).restored;
+          await restarted.read(configGroupsProvider.future);
+          await pumpEventQueue();
+          return restarted.read(liveConnectionProvider);
+        }
+
+        final switching = vpn.connectGate = Completer<void>();
+        final pending = controller().selectServer(requested.id);
+        await pumpEventQueue();
+        expect(await settings().readConnectedServerIds(), isNull);
+        expect(
+          await reattach(),
+          isA<LiveUnsavedServer>().having(
+            (live) => live.name,
+            'reported name',
+            'A',
+          ),
+        );
+
+        final newReport = liveServer('B', host: requested.host);
+        vpn.emitSelection(
+          reportedPool(servers: [newReport], selected: newReport),
+        );
+        switching.complete();
+        await pending;
+        await container.read(activeConnectionProvider).recorded;
+        expect(await settings().readConnectedServerIds(), [requested.id]);
+        expect(
+          await reattach(),
+          isA<LiveSavedServer>().having(
+            (live) => live.server.id,
+            'saved identity',
+            requested.id,
+          ),
+        );
+      },
+    );
+
+    test(
+      'Connect after an inherited switch stop waits for the stop report',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        vpn
+          ..reportsSteps = true
+          ..stopReportsLater = true
+          ..emit(VpnStatus.connected, switching: 'xray');
+        await pumpEventQueue();
+        final stopping = controller().disconnect();
+        await pumpEventQueue();
+        expect(vpn.status.status, VpnStatus.disconnecting);
+
+        final starts = vpn.elevationAllowed.length;
+        final connecting = controller().connect();
+        await pumpEventQueue();
+        expect(vpn.elevationAllowed.length, starts);
+
+        vpn.emit(VpnStatus.disconnected);
+        await stopping;
+        expect(await connecting, isA<Ok<void, ConnectFailure>>());
+        expect(vpn.elevationAllowed.length, starts + 1);
+        expect(vpn.connected?.single.rawLink, servers.first.rawLink);
+      },
+    );
 
     test('a failed reconnect after relaunch restores the running pick', () async {
       final servers = await connectedThroughFirstOfTwo();

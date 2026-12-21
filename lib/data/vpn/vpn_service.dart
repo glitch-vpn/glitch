@@ -174,6 +174,30 @@ final class SwitchFailed extends ConnectFailure {
   final String? server;
 }
 
+/// The switch ended the tunnel. Status reports the terminal reason.
+final class SwitchSessionEnded extends ConnectFailure {
+  const SwitchSessionEnded();
+
+  @override
+  bool get toldByStatus => true;
+}
+
+/// Clearing the stored running identity failed before a switch could begin.
+final class SwitchRecordNotSaved extends ConnectFailure {
+  const SwitchRecordNotSaved();
+}
+
+/// The attempted switch did not establish which session is now running.
+final class SwitchUnconfirmed extends ConnectFailure {
+  const SwitchUnconfirmed({this.superseded = false, this.requestId});
+
+  final bool superseded;
+  final String? requestId;
+
+  @override
+  bool get toldByStatus => superseded;
+}
+
 /// The core refused to check which engines carry the links (`LINK_CHECK_FAILED`).
 final class LinkCheckFailed extends ConnectFailure {
   const LinkCheckFailed();
@@ -981,11 +1005,24 @@ class VpnService {
         );
       }
     } on PlatformException catch (error) {
-      // A disconnect asked before the new session's engine was.
-      if (error.code == 'REPLACE_CANCELLED') return const Ok(null);
-      // The new engine did not start. The old session was not touched.
-      if (error.code == 'SWAP_FAILED') return const Err(SwitchFailed());
-      // Any later refusal ends the running session and its status.
+      switch (error.code) {
+        case 'REPLACE_CANCELLED':
+          return const Err(StartCancelled());
+        case 'SWAP_FAILED':
+          return const Err(SwitchFailed());
+        case 'SWAP_RESTORE_FAILED':
+        case 'SWAP_INTERFACE_CHANGED':
+          return const Err(SwitchSessionEnded());
+        case 'SWAP_UNANSWERED':
+          final requestId = error.details;
+          return Err(
+            SwitchUnconfirmed(
+              requestId: requestId is String ? requestId : null,
+            ),
+          );
+        case 'SWAP_SUPERSEDED':
+          return const Err(SwitchUnconfirmed(superseded: true));
+      }
       if (replace &&
           (status.status == VpnStatus.connected ||
               status.status == VpnStatus.connecting)) {
@@ -1008,6 +1045,20 @@ class VpnService {
   Future<void> disconnect() async {
     _connectGeneration++;
     await _core.disconnect();
+  }
+
+  /// The stop call is acknowledged before the engine and tunnel come down.
+  Future<void> waitForStop() async {
+    if (status.status != VpnStatus.disconnecting) return;
+    try {
+      await onStatusChanged
+          .where((update) => update.status != VpnStatus.disconnecting)
+          .timeout(GlitchVpnCore.stopReportLimit)
+          .first;
+    } on TimeoutException {
+      // The plugin checks a stop that outlived its report window.
+      if (status.status == VpnStatus.disconnecting) await _core.disconnect();
+    }
   }
 
   /// Waits for the stop report, within the runner's end-session budget.

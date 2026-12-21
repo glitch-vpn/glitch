@@ -758,13 +758,26 @@ void main() {
       verifyNever(() => core.disconnect());
     });
 
-    test('ended by a disconnect is no failure', () async {
-      expect(
-        await replaceWith(error: PlatformException(code: 'REPLACE_CANCELLED')),
-        isA<Ok<void, ConnectFailure>>(),
-      );
-      expect(replaces, [true]);
-    });
+    for (final (code, failure) in [
+      ('REPLACE_CANCELLED', isA<StartCancelled>()),
+      ('SWAP_FAILED', isA<SwitchFailed>()),
+      ('SWAP_RESTORE_FAILED', isA<SwitchSessionEnded>()),
+      ('SWAP_INTERFACE_CHANGED', isA<SwitchSessionEnded>()),
+      ('SWAP_UNANSWERED', isA<SwitchUnconfirmed>()),
+      ('SWAP_SUPERSEDED', isA<SwitchUnconfirmed>()),
+    ]) {
+      test('$code classifies before the standing-session refusal', () async {
+        when(
+          () => core.status,
+        ).thenReturn(VpnStatusUpdate.now(VpnStatus.connected));
+        final refused = failureOf(
+          await replaceWith(error: PlatformException(code: code)),
+        );
+        expect(refused, failure);
+        if (refused is SwitchSessionEnded) expect(refused.toldByStatus, isTrue);
+        expect(replaces, [true]);
+      });
+    }
 
     for (final (status, failure) in [
       (VpnStatus.connected, isA<ReplaceRefused>()),

@@ -14,9 +14,7 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart';
-import 'package:glitch_vpn_core/vpn_ip_channel.dart';
-import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -30,97 +28,104 @@ void main() {
   tearDown(() => db.close());
 
   group('reports across a standing swap', () {
-    const oldReport = '{"engine":"xray","servers":[{"host":"old.example"}]}';
-    const newReport = '{"engine":"xray","servers":[{"host":"new.example"}]}';
-
-    Future<void> change(String phase) => GlitchVpnCore.debugOnCoreEvent(
-      510,
-      '{"phase":"$phase","engine":"xray","from":"xray"}',
-    );
+    late FakeVpnService vpn;
+    late ProviderContainer container;
 
     setUp(() {
-      GlitchVpnCore.debugResetInitialization();
-      VpnServerChannel.instance.reset();
-      VpnIpChannel.instance.reset();
-      VpnStatusChannel.instance.emit(VpnStatus.connected);
-    });
-
-    tearDown(() {
-      VpnServerChannel.instance.reset();
-      VpnIpChannel.instance.reset();
-      VpnStatusChannel.instance.emit(VpnStatus.disconnected);
-    });
-
-    test(
-      'a successful swap clears the old server until the new report',
-      () async {
-        final container = makeContainer(db);
-        VpnServerSelection? read() =>
-            container.read(reportedSelectionControllerProvider);
-        expect(read(), isNull);
-        await GlitchVpnCore.debugOnCoreEvent(302, oldReport);
-        expect(read()?.servers.single.host, 'old.example');
-
-        await change('switching');
-        await change('switched');
-        expect(read(), isNull);
-        await GlitchVpnCore.debugOnCoreEvent(302, newReport);
-        expect(read()?.servers.single.host, 'new.example');
-      },
-    );
-
-    test('a server reported before the swap answer is retained', () async {
-      final container = makeContainer(db);
-      container.read(reportedSelectionControllerProvider);
-      await GlitchVpnCore.debugOnCoreEvent(302, oldReport);
-      await change('switching');
-      await GlitchVpnCore.debugOnCoreEvent(302, newReport);
-      await change('switched');
-
-      expect(
-        container
-            .read(reportedSelectionControllerProvider)
-            ?.servers
-            .single
-            .host,
-        'new.example',
-      );
-    });
-
-    test('a view first opened during a swap clears the old server', () async {
-      final vpn = FakeVpnService();
-      final container = makeContainer(
+      vpn = FakeVpnService()..emit(VpnStatus.connected);
+      container = makeContainer(
         db,
         overrides: [vpnServiceProvider.overrideWithValue(vpn)],
       );
-      await container.read(vpnInitializationProvider.future);
-      final oldServer = liveServer('Old', host: 'old.example');
-      vpn.emitSelection(
-        reportedPool(servers: [oldServer], selected: oldServer),
-      );
-      await pumpEventQueue();
-      await change('switching');
-
-      VpnServerSelection? read() =>
-          container.read(reportedSelectionControllerProvider);
-      expect(read()?.selected?.host, 'old.example');
-      await change('switched');
-      expect(read(), isNull);
     });
 
-    test('a successful swap clears the exit addresses', () async {
-      final container = makeContainer(db);
-      ExternalAddresses read() =>
-          container.read(externalAddressesControllerProvider);
-      expect(read(), ExternalAddresses.pending);
-      await GlitchVpnCore.debugOnCoreEvent(303, '{"ipv4":"203.0.113.5"}');
-      expect(read().ipv4, isA<ExternalAddressReported>());
+    void reportServer(String name, String host) {
+      final server = liveServer(name, host: host);
+      vpn.emitSelection(reportedPool(servers: [server], selected: server));
+    }
 
-      await change('switching');
-      await change('switched');
-      expect(read(), ExternalAddresses.pending);
-      await GlitchVpnCore.debugOnCoreEvent(303, '{"ipv4":"203.0.113.9"}');
-      expect(read().ipv4, isA<ExternalAddressReported>());
+    for (final openedDuringSwitch in [false, true]) {
+      test('a successful swap clears the old server, '
+          'opened during switch: $openedDuringSwitch', () async {
+        if (!openedDuringSwitch) {
+          container.read(reportedSelectionControllerProvider);
+        }
+        reportServer('Old', 'old.example');
+        vpn.emitSessionChange('switching');
+        await pumpEventQueue();
+        expect(
+          container.read(reportedSelectionControllerProvider)?.selected?.host,
+          'old.example',
+        );
+
+        vpn.reportedSelection = null;
+        vpn.emitSessionChange('switched');
+        await pumpEventQueue();
+        expect(container.read(reportedSelectionControllerProvider), isNull);
+      });
+    }
+
+    for (final replayed in [false, true]) {
+      test(
+        'a confirmed swap keeps only current reports, replay: $replayed',
+        () async {
+          container.read(reportedSelectionControllerProvider);
+          container.read(externalAddressesControllerProvider);
+          container.read(reportedStatsProvider);
+          reportServer('Old', 'old.example');
+          vpn.emitExternalIp(ipv4: '203.0.113.5', ipv4Country: 'GB');
+          vpn.emitStats(VpnStats.now(90, 40, 30000, linkUp: true));
+          vpn.emitSessionChange('switching');
+          await pumpEventQueue();
+          expect(container.read(reportedStatsProvider)?.durationMs, 30000);
+
+          reportServer('New', 'new.example');
+          if (replayed) {
+            vpn.emitExternalIp(ipv4: '203.0.113.9', ipv4Country: 'CH');
+            vpn.emitStats(VpnStats.now(3, 2, 600));
+          } else {
+            vpn.reportedExternalIp = null;
+          }
+          vpn.emitSessionChange('switched', replayed: replayed);
+          await pumpEventQueue();
+
+          expect(
+            container.read(reportedSelectionControllerProvider)?.selected?.host,
+            'new.example',
+          );
+          final addresses = container.read(externalAddressesControllerProvider);
+          final stats = container.read(reportedStatsProvider);
+          if (replayed) {
+            expect(addresses.country, 'ch');
+            expect(stats?.durationMs, 600);
+            expect(stats?.downloadBytes, 3);
+            expect(stats?.uploadBytes, 2);
+            expect(stats?.linkUp, isNull);
+          } else {
+            expect(addresses, ExternalAddresses.pending);
+            expect(stats, isNull);
+          }
+        },
+      );
+    }
+
+    test('a restored session keeps its reports and counters', () async {
+      container.read(reportedSelectionControllerProvider);
+      container.read(externalAddressesControllerProvider);
+      container.read(reportedStatsProvider);
+      reportServer('Old', 'old.example');
+      vpn.emitExternalIp(ipv4: '203.0.113.5', ipv4Country: 'GB');
+      vpn.emitStats(VpnStats.now(90, 40, 30000, linkUp: true));
+      vpn.emitSessionChange('switching');
+      vpn.emitSessionChange('failed');
+      await pumpEventQueue();
+
+      expect(container.read(reportedStatsProvider)?.durationMs, 30000);
+      expect(container.read(externalAddressesControllerProvider).country, 'gb');
+      expect(
+        container.read(reportedSelectionControllerProvider)?.selected?.host,
+        'old.example',
+      );
     });
   });
 

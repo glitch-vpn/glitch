@@ -9,6 +9,7 @@ import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:glitch/core/l10n/notification_texts.dart';
@@ -68,7 +69,11 @@ class FakeVpnService extends VpnService {
 
   /// The new engine does not start. The running session stays up.
   bool swapFailed = false;
+  ConnectFailure? swapFailure;
   Completer<void>? refusalGate;
+
+  /// Delivers the end of a native stop separately from its acknowledgement.
+  bool stopReportsLater = false;
 
   /// The core's own teardown: a start force-cleans a tunnel left in
   /// `disconnecting` and says `disconnected` doing so, with the new session
@@ -93,6 +98,7 @@ class FakeVpnService extends VpnService {
   final _stats = StreamController<VpnStats>.broadcast();
   final _externalIp = StreamController<VpnExternalIp>.broadcast();
   final _selections = StreamController<VpnServerSelection>.broadcast();
+  final _sessionChanges = StreamController<VpnSessionChange>.broadcast();
 
   List<ParsedServer>? connected;
   String? xrayStrategy;
@@ -122,6 +128,9 @@ class FakeVpnService extends VpnService {
 
   @override
   Stream<VpnServerSelection> get onServerSelectionChanged => _selections.stream;
+
+  @override
+  Stream<VpnSessionChange> get onSessionChange => _sessionChanges.stream;
 
   /// What the core would answer when asked cold, which is what a reconnect
   /// reads to decide whether a tunnel is up.
@@ -181,6 +190,11 @@ class FakeVpnService extends VpnService {
       await Future<void>.delayed(Duration.zero);
     }
     if (replace && _sessionIsUp) {
+      if (swapFailure case final failed?) {
+        await refusalGate?.future;
+        if (failed is SwitchSessionEnded) await _step(VpnStatus.error);
+        return Err(failed);
+      }
       if (swapFailed) {
         await refusalGate?.future;
         return const Err(SwitchFailed());
@@ -251,7 +265,7 @@ class FakeVpnService extends VpnService {
     }
     if (reportsSteps) {
       await _step(VpnStatus.disconnecting);
-      await _step(VpnStatus.disconnected);
+      if (!stopReportsLater) await _step(VpnStatus.disconnected);
     } else {
       reportedStatus = VpnStatusUpdate.now(VpnStatus.disconnected);
     }
@@ -329,6 +343,25 @@ class FakeVpnService extends VpnService {
   }
 
   void emitStats(VpnStats stats) => _stats.add(stats);
+
+  void emitSessionChange(
+    String phase, {
+    String id = '',
+    bool replayed = false,
+  }) {
+    _sessionChanges.add(
+      VpnSessionChange(
+        id: id,
+        phase: phase,
+        engine: 'xray',
+        from: 'xray',
+        reason: phase == 'failed' ? 'start' : null,
+        text: null,
+        replayed: replayed,
+        at: DateTime.utc(2026),
+      ),
+    );
+  }
 
   void emitExternalIp({
     String? ipv4,
