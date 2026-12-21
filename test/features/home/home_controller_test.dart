@@ -162,6 +162,17 @@ class _RefusesConnectedClear extends SettingsRepository {
   _RefusesConnectedClear(super.db);
 
   var refuseClear = false;
+  Completer<void>? clearStarted;
+  Future<void>? clearGate;
+  Future<void>? selectionGate;
+
+  @override
+  Future<Result<void, RepositoryFailure>> setSelection(
+    ServerSelection? selection,
+  ) async {
+    await selectionGate;
+    return super.setSelection(selection);
+  }
 
   @override
   Future<Result<void, RepositoryFailure>> setConnectedServerIds(
@@ -169,8 +180,11 @@ class _RefusesConnectedClear extends SettingsRepository {
     ServerSelection? selection,
     SessionProxy? proxy,
   }) async {
-    if (refuseClear && serverIds == null) {
-      return const Err(StoreUnavailable(StoreUnwritable()));
+    if (serverIds == null) {
+      clearStarted?.complete();
+      clearStarted = null;
+      await clearGate;
+      if (refuseClear) return const Err(StoreUnavailable(StoreUnwritable()));
     }
     return super.setConnectedServerIds(
       serverIds,
@@ -3161,6 +3175,116 @@ void main() {
         expect(await settings().readSelection(), const SelectedAllProviders());
       },
     );
+
+    for (final phase in ['switched', 'failed']) {
+      for (final arriveDuringClear in [false, true]) {
+        for (final refuseClear in [false, true]) {
+          final timing = arriveDuringClear ? 'during' : 'before';
+          final clearResult = refuseClear ? 'refused' : 'accepted';
+          test('late $phase $timing the next $clearResult clear', () async {
+            final store = _RefusesConnectedClear(db);
+            container = makeContainer(
+              db,
+              overrides: [
+                vpnServiceProvider.overrideWithValue(vpn),
+                settingsRepositoryProvider.overrideWithValue(store),
+              ],
+            );
+            final servers = await connectedThroughFirstOfTwo();
+            await controller().addConfigs('vless://uuid@c.example.com:443#C');
+            final newer =
+                await (db.select(db.servers)
+                  ..where((server) => server.name.equals('C'))).getSingle();
+            vpn.swapFailure = const SwitchUnconfirmed(requestId: 'change');
+            await controller().selectServer(servers.last.id);
+            final active = container.read(activeConnectionProvider);
+            await active.recorded;
+
+            final confirmed =
+                phase == 'switched' ? servers.last : servers.first;
+            final retired = phase == 'switched' ? servers.first : servers.last;
+            final enteredClear = store.clearStarted = Completer<void>();
+            final held = Completer<void>();
+            if (arriveDuringClear) {
+              store.clearGate = held.future;
+            } else {
+              store.selectionGate = held.future;
+            }
+            store.refuseClear = refuseClear;
+            vpn.swapFailure = null;
+            final native = vpn.connectGate = Completer<void>();
+            final picking = controller().selectServer(newer.id);
+            if (arriveDuringClear) await enteredClear.future;
+
+            vpn.emitSessionChange(phase, id: 'change');
+            await pumpEventQueue();
+            expect(active.handedOver, [confirmed.id]);
+            expect(active.carries(retired), isFalse);
+            expect(active.switchOutcomeUnconfirmed, isFalse);
+            expect(
+              container.read(homeControllerProvider).selectedServerId,
+              newer.id,
+            );
+
+            held.complete();
+            await enteredClear.future;
+            if (refuseClear) {
+              expect(failureOf(await picking), isA<SwitchRecordNotSaved>());
+              await active.recorded;
+              expect(vpn.replacements, isEmpty);
+              expect(active.handedOver, [confirmed.id]);
+              expect(await store.readConnectedServerIds(), [confirmed.id]);
+              expect(await store.readSelection(), SelectedServer(confirmed.id));
+            } else {
+              await pumpEventQueue();
+              expect(vpn.replacements.single.single.rawLink, newer.rawLink);
+              await active.recorded;
+              expect(await store.readConnectedServerIds(), isNull);
+              native.complete();
+              expect(await picking, isA<Ok<void, ConnectFailure>>());
+              expect(active.handedOver, [newer.id]);
+              expect(await store.readConnectedServerIds(), [newer.id]);
+              expect(await store.readSelection(), SelectedServer(newer.id));
+            }
+          });
+        }
+      }
+    }
+
+    test('a disconnect ignores a late result during the next clear', () async {
+      final store = _RefusesConnectedClear(db);
+      container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          settingsRepositoryProvider.overrideWithValue(store),
+        ],
+      );
+      final servers = await connectedThroughFirstOfTwo();
+      vpn.swapFailure = const SwitchUnconfirmed(requestId: 'change');
+      await controller().selectServer(servers.last.id);
+      final active = container.read(activeConnectionProvider);
+      await active.recorded;
+
+      final enteredClear = store.clearStarted = Completer<void>();
+      final held = Completer<void>();
+      store.clearGate = held.future;
+      vpn.swapFailure = null;
+      final picking = controller().reconnect();
+      await enteredClear.future;
+      final stopping = controller().disconnect();
+      vpn.emitSessionChange('failed', id: 'change');
+      await pumpEventQueue();
+      held.complete();
+
+      await picking;
+      await stopping;
+      expect(vpn.replacements, isEmpty);
+      expect(active.handedOver, isNull);
+      expect(active.switchOutcomeUnconfirmed, isFalse);
+      expect(await store.readConnectedServerIds(), isNull);
+      expect(await store.readSelection(), SelectedServer(servers.last.id));
+    });
 
     test(
       'a rejected record clear cannot switch between matching endpoints',
