@@ -286,11 +286,15 @@ String _$runningProcessesSourceHash() =>
     r'0a89d5094435f20ad41f0da146c88d31e6f50bfb';
 
 /// Starts listening for server reports before the core can replay a session.
+/// Callers watch the result so a native library that cannot load is reported
+/// as a permanent failure.
 
 @ProviderFor(vpnInitialization)
 final vpnInitializationProvider = VpnInitializationProvider._();
 
 /// Starts listening for server reports before the core can replay a session.
+/// Callers watch the result so a native library that cannot load is reported
+/// as a permanent failure.
 
 final class VpnInitializationProvider
     extends
@@ -303,6 +307,8 @@ final class VpnInitializationProvider
         $FutureModifier<Result<void, ConnectFailure>>,
         $FutureProvider<Result<void, ConnectFailure>> {
   /// Starts listening for server reports before the core can replay a session.
+  /// Callers watch the result so a native library that cannot load is reported
+  /// as a permanent failure.
   VpnInitializationProvider._()
     : super(
         from: null,

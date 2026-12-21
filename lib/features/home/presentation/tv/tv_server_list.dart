@@ -103,6 +103,7 @@ class TvServerRow extends ConsumerStatefulWidget {
   /// second line's place.
   final bool live;
 
+  /// Takes the second line's place while this pick waits for confirmation.
   final bool switching;
 
   /// This server's own ping is running.

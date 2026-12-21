@@ -548,6 +548,8 @@ class FavouritesChoiceRow extends StatelessWidget {
   }
 }
 
+/// The pending choice uses a hollow dot so it cannot be mistaken for the
+/// confirmed server.
 class SwitchingMark extends StatelessWidget {
   const SwitchingMark({super.key});
 
@@ -712,6 +714,7 @@ class ServerChoiceRow extends ConsumerStatefulWidget {
   /// protocol line's place.
   final bool connected;
 
+  /// Takes the protocol or provider line's place until the choice settles.
   final bool switching;
 
   /// What the star and the ping button take at the end of a touch row, so

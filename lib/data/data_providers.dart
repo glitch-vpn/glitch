@@ -157,6 +157,8 @@ RunningProcessesSource runningProcessesSource(Ref ref) =>
     defaultRunningProcesses();
 
 /// Starts listening for server reports before the core can replay a session.
+/// Callers watch the result so a native library that cannot load is reported
+/// as a permanent failure.
 @Riverpod(keepAlive: true)
 Future<Result<void, ConnectFailure>> vpnInitialization(Ref ref) {
   ref.read(reportedSelectionControllerProvider);

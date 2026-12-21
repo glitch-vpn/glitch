@@ -2441,7 +2441,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/flows/flow-S-steps-switch.js` — S Server selection
 
-- :5 — 32 · Another server under a connection that stays up
+- :4 — 32 · Another server under a connection that stays up
 
 ### `design/cross-platform/flows/flow-N-steps-1-12.js` — N Settings
 
