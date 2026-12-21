@@ -214,7 +214,8 @@ extension ConnectFailureText on ConnectFailure {
     StartCancelled() ||
     SwitchSessionEnded() ||
     ReplaceRefused() => t.connectFailure.other,
-    SwitchUnconfirmed() => t.connectFailure.switchUnconfirmed,
+    SwitchUnconfirmed() ||
+    SwitchSuperseded() => t.connectFailure.switchUnconfirmed,
     SwitchRecordNotSaved() => t.storeFailure.notSaved,
     SwitchFailed(server: final server?) => t.connectFailure.couldNotSwitch(
       server: server,

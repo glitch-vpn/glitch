@@ -143,6 +143,32 @@ void main() {
     GlitchVpnCore.debugCheckLinksJsonProvider = null;
   });
 
+  test(
+    'a stop without a terminal report is requested again after 15 seconds',
+    () {
+      fakeAsync((clock) {
+        final reports = StreamController<VpnStatusUpdate>.broadcast();
+        when(
+          () => core.status,
+        ).thenReturn(VpnStatusUpdate.now(VpnStatus.disconnecting));
+        when(() => core.onStatusChanged).thenAnswer((_) => reports.stream);
+        when(() => core.disconnect()).thenAnswer((_) async {});
+        final service = VpnService(core: core);
+        var finished = false;
+
+        unawaited(service.waitForStop().then((_) => finished = true));
+        clock.elapse(const Duration(seconds: 14, milliseconds: 999));
+        verifyNever(() => core.disconnect());
+        expect(finished, isFalse);
+
+        clock.elapse(const Duration(milliseconds: 1));
+        verify(() => core.disconnect()).called(1);
+        expect(finished, isTrue);
+        unawaited(reports.close());
+      });
+    },
+  );
+
   test('quit waits for the stop report after disconnect returns', () async {
     final service = VpnService(core: core);
     final reports = VpnStatusChannel.instance;
@@ -758,13 +784,18 @@ void main() {
       verifyNever(() => core.disconnect());
     });
 
+    final sessionEnded = isA<SwitchSessionEnded>().having(
+      (failure) => failure.toldByStatus,
+      'toldByStatus',
+      isTrue,
+    );
     for (final (code, failure) in [
       ('REPLACE_CANCELLED', isA<StartCancelled>()),
       ('SWAP_FAILED', isA<SwitchFailed>()),
-      ('SWAP_RESTORE_FAILED', isA<SwitchSessionEnded>()),
-      ('SWAP_INTERFACE_CHANGED', isA<SwitchSessionEnded>()),
+      ('SWAP_RESTORE_FAILED', sessionEnded),
+      ('SWAP_INTERFACE_CHANGED', sessionEnded),
       ('SWAP_UNANSWERED', isA<SwitchUnconfirmed>()),
-      ('SWAP_SUPERSEDED', isA<SwitchUnconfirmed>()),
+      ('SWAP_SUPERSEDED', isA<SwitchSuperseded>()),
     ]) {
       test('$code classifies before the standing-session refusal', () async {
         when(
@@ -774,7 +805,6 @@ void main() {
           await replaceWith(error: PlatformException(code: code)),
         );
         expect(refused, failure);
-        if (refused is SwitchSessionEnded) expect(refused.toldByStatus, isTrue);
         expect(replaces, [true]);
       });
     }

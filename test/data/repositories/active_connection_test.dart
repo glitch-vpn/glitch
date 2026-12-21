@@ -842,8 +842,11 @@ void main() {
     setUp(() {
       vpn = FakeVpnService();
       final db = AppDatabase.inMemory();
-      addTearDown(db.close);
       active = ActiveConnection(vpn, SettingsRepository(db));
+      addTearDown(() async {
+        await active.recorded;
+        await db.close();
+      });
     });
 
     /// The core tears the previous tunnel down from inside its own `connect()`,

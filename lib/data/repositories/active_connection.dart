@@ -553,6 +553,27 @@ String _reportedLabelOf(ServerProtocol protocol) =>
         ? ServerProtocol.amneziaWg.label
         : protocol.label;
 
+enum ConnectionStartRecord { recorded, cancelled }
+
+sealed class SwitchReconciliation {
+  const SwitchReconciliation();
+}
+
+final class NoSwitchRecord extends SwitchReconciliation {
+  const NoSwitchRecord();
+}
+
+final class SwitchConfirmed extends SwitchReconciliation {
+  const SwitchConfirmed();
+}
+
+final class SwitchRestored extends SwitchReconciliation {
+  const SwitchRestored({required this.requested, required this.previous});
+
+  final ServerSelection? requested;
+  final ServerSelection? previous;
+}
+
 /// Which saved servers the tunnel is carrying, which is what a delete has to be
 /// refused against. The answer is the union of two sources because neither
 /// covers the whole session: the connect's record of the ids it handed the core,
@@ -704,10 +725,9 @@ class ActiveConnection implements CarriedServers {
   ///
   /// A fresh start stores the record before asking the core. During a replace,
   /// both candidates stay in memory and the stored record waits for the result.
-  /// A relaunch can show what the core reports without assigning it the saved
-  /// row of a provisional choice. A start clears a prior manual disconnect or
-  /// takeover, since the user is connected through this app again.
-  Future<bool> started(
+  /// A start clears a prior manual disconnect or takeover, since the user is
+  /// connected through this app again.
+  Future<Result<ConnectionStartRecord, RepositoryFailure>> started(
     List<int> serverIds, {
     SessionProxy? proxy,
     ServerSelection? selection,
@@ -725,17 +745,19 @@ class ActiveConnection implements CarriedServers {
       } finally {
         _clearingForReplacement = false;
       }
-      final refused = cleared is Err;
-      if (refused && identical(_preparing, preparing)) _preparing = null;
-      if (refused || stillCurrent?.call() == false) {
+      if (cleared is Err || stillCurrent?.call() == false) {
         final running = _session;
         if (running != null && !identical(running, sessionBeforeClear)) {
           unawaited(_remember(running));
         }
-        return false;
+        if (cleared case Err(:final failure)) {
+          if (identical(_preparing, preparing)) _preparing = null;
+          return Err(failure);
+        }
+        return const Ok(ConnectionStartRecord.cancelled);
       }
     } else if (stillCurrent?.call() == false) {
-      return false;
+      return const Ok(ConnectionStartRecord.cancelled);
     }
     _recordedThisProcess = true;
     if (identical(_preparing, preparing)) _preparing = null;
@@ -751,12 +773,13 @@ class ActiveConnection implements CarriedServers {
     if (!replacing) await _remember(session);
     unawaited(_processEnd.rememberBoot());
     unawaited(forgetTunnelTaken());
-    return true;
+    return const Ok(ConnectionStartRecord.recorded);
   }
 
   /// The connect returned, so a reported drop is this session's own from here.
   /// An `error` or `disconnected` status means that nothing runs: the tunnel did
   /// not stay up, or a disconnect ended the start. The delete guard goes.
+  /// [keepPreparing] preserves the delete guard for a start taking over.
   void settled({bool keepPreparing = false}) {
     if (!keepPreparing) _preparing = null;
     _replaced = null;
@@ -805,15 +828,15 @@ class ActiveConnection implements CarriedServers {
     unawaited(_remember(null));
   }
 
-  ({ServerSelection? requested, ServerSelection? previous})? reconcileSwitch(
+  SwitchReconciliation reconcileSwitch(
     String requestId, {
     required bool switched,
   }) {
     final change = _unconfirmedChange;
-    if (change == null || change.id != requestId) return null;
+    if (change == null || change.id != requestId) return const NoSwitchRecord();
     _unconfirmedChange = null;
     final confirmed = switched ? change.requested : change.previous;
-    if (confirmed == null) return null;
+    if (confirmed == null) return const NoSwitchRecord();
     if (switched) _confirmedSwitchLinks = _switchLinks;
     _switchLinks = const {};
     _unconfirmedServers.clear();
@@ -822,15 +845,14 @@ class ActiveConnection implements CarriedServers {
     // A replacement must enter the core with an empty durable record. If its
     // clear is in flight, started writes the confirmed session on refusal.
     if (!_clearingForReplacement) unawaited(_remember(confirmed));
-    return switched
-        ? null
-        : (
-          requested: change.requested?.selection,
-          previous: confirmed.selection,
-        );
+    if (switched) return const SwitchConfirmed();
+    return SwitchRestored(
+      requested: change.requested?.selection,
+      previous: confirmed.selection,
+    );
   }
 
-  /// The native start ended, possibly with a later selection in preparation.
+  /// A start taking over keeps its delete guard when the older start ends.
   void startEnded() => _finish();
 
   /// The user asked to disconnect. A later start in this process does not

@@ -189,13 +189,17 @@ final class SwitchRecordNotSaved extends ConnectFailure {
 
 /// The attempted switch did not establish which session is now running.
 final class SwitchUnconfirmed extends ConnectFailure {
-  const SwitchUnconfirmed({this.superseded = false, this.requestId});
+  const SwitchUnconfirmed({this.requestId});
 
-  final bool superseded;
   final String? requestId;
+}
+
+/// Another request took over before this switch could confirm its outcome.
+final class SwitchSuperseded extends ConnectFailure {
+  const SwitchSuperseded();
 
   @override
-  bool get toldByStatus => superseded;
+  bool get toldByStatus => true;
 }
 
 /// The core refused to check which engines carry the links (`LINK_CHECK_FAILED`).
@@ -1021,7 +1025,7 @@ class VpnService {
             ),
           );
         case 'SWAP_SUPERSEDED':
-          return const Err(SwitchUnconfirmed(superseded: true));
+          return const Err(SwitchSuperseded());
       }
       if (replace &&
           (status.status == VpnStatus.connected ||
