@@ -9,6 +9,7 @@ areas:
       - CLAUDE.md
       - docs/map/**
       - .claude/**
+      - .codex/agents/*.toml
     tests:
       - dart run tool/areas.dart --check
     checks: []

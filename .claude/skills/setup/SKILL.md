@@ -29,8 +29,12 @@ Afterwards, change the file when a fact changes, in the session that finds it, w
   know of.
 - How they want them used: which tool builds by default, whether reviews run on another model, whether remote or
   cloud agents are allowed for this checkout.
-- For each role in `.claude/agents/` that runs outside Claude Code, which model in which tool. A role's `model` and
-  `effort` say what it needs; offer the closest model the contributor has.
+- For every role, record both Claude Code and Codex alternatives with explicit model and effort.
+  Read Claude frontmatter and the Codex comment in `.claude/agents/<role>.md`. Keep the defaults
+  where supported, list exceptions, and mark unavailable combinations. Include ordinary and complex
+  coordination plus high-risk review. Check CLI versions, supported effort levels, local overrides
+  and rules for included usage. Keep the person's active coordinator choice. Follow the effort ceiling
+  in AGENTS.md. Validate the wrappers with `agent-clis` and choose a private journal path for `usage`.
 - Which attached phones and TVs are test devices, whether anything personal is on them, and what may be installed,
   removed or reset on them.
 - Anything on the machine that agents must leave alone (an installed Glitch and its service, another app's
@@ -98,7 +102,7 @@ Afterwards, change the file when a fact changes, in the session that finds it, w
 <each tool: where it is, its version, the subscription, its models, the limits known, its permissions>
 <how they are used: the default builder, the reviewers, remote agents allowed or not>
 | Role | Claude Code | Codex | Antigravity | Cursor |
-<one row per role run outside Claude Code>
+<one row per role and coordination tier with model and effort, availability and any exceptions>
 
 ## The machine
 <the OS, display language and system locale, administrator or not; the one path to build from; where the
@@ -121,4 +125,4 @@ and on a ROM that asks before an install, where its install button is, read off 
 | A walk that reboots, installs filters or a service, or needs a machine without one | `windows-vm` |
 | A phone or an emulator on adb | `android-device` |
 | A golden to compare or redraw | `goldens` |
-| A role to run in Codex, Antigravity or Cursor | `agent-clis` |
+| A role to run in Claude Code, Codex, Antigravity or Cursor | `agent-clis` |

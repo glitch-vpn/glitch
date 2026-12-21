@@ -5,6 +5,7 @@ effort: high
 description: Review changes against the Glitch threat model — config/key material, untrusted subscription and deep-link input, routing and split-tunnel correctness, log redaction, FFI boundary
 tools: Read, Grep, Glob, Bash, ReportFindings
 ---
+<!-- Codex: gpt-6.3-astra high -->
 
 # Security Reviewer
 

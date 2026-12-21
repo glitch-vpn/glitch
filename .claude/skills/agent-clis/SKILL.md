@@ -1,24 +1,40 @@
 ---
 name: agent-clis
-description: Running a Glitch role in another agent's CLI — Codex, Antigravity (agy) or Cursor — instead of Claude Code — picking the tool and model from AGENTS.local.md, writing the brief, each tool's command line and the traps that end a run with no answer, Codex's commit plan, what to do when a tool's limit runs out part-way, and never waiting for a reset. Load it before launching a builder or a reviewer in Codex, agy or Cursor, and when one of their runs fails or stalls.
+description: Select and run Glitch agents in Claude Code, Codex, Antigravity or Cursor from either coordinator. Use before dispatch, when changing a role, and when recovering a stalled run.
 ---
 
-# Roles in other agents' CLIs
-
-A role in `.claude/agents/<role>.md` names its Claude model and effort; which model runs it in each other tool, and
-whether the contributor has that tool at all, is in `AGENTS.local.md` (the `setup` skill writes it). The `task` skill
-says which roles a task needs; this skill says how one runs outside Claude Code.
+# Running a role from either CLI
 
 ## Which tool
 
-The contributor's `AGENTS.local.md` says which tools they have and how they want them used: which builds by
-default, which reviews. Where it says nothing, a role runs in Claude Code. A reviewer runs on a model other than the
-builder's where the contributor has one (`task`, §2a *Who reviews*).
+Read `AGENTS.local.md` for available tools, priorities and hard spending limits. The `task` skill section 2a
+chooses the level of expertise. Respect the AGENTS.md effort ceiling on every launch, including fallback
+and resume. Check for environment overrides and inherited effort before dispatch. If the requested
+combination cannot be selected, pick an available equivalent within the ceiling and report the change.
+Record the effective model, effort and outcome in `usage`. Keep work involving devices and keys local.
 
-Work never waits for a limit to reset while another tool or model can do it (the person, 2026-12-05). A limit
-message names one pool, not always the whole tool, so before deferring, send the other models a one-line prompt and
-see who answers. A review with no other model left runs in Claude Code, in an agent with a fresh context and none of
-the earlier reviews' conclusions.
+Use a fresh reviewer from the other family when available. Pair Sonnet with Sol, Opus with Astra,
+and Haiku with Luna or stronger. For two reviews use different models where possible. When one tool
+runs out of included usage, preserve the work and use an allowed alternative. If only one model remains,
+review from a fresh context without earlier verdicts and report the limitation. No paid overages or
+probes outside the contributor's permissions. A policy refusal is a boundary, never a reason to retry
+the same operation in another tool.
+
+## Shared roles
+
+Each `.claude/agents/<role>.md` supplies one common prompt, Claude frontmatter and a Codex model/effort
+comment. Use one line per frontmatter field. Run `python .claude/skills/agent-clis/sync_roles.py` after
+editing roles and commit the corresponding `.codex/agents/*.toml` wrappers. Remove a retired wrapper
+explicitly. Run with `--check` to verify parity. Keep personal alternatives in `AGENTS.local.md`.
+Use the mobile checkout's role file even when the worktree belongs to another repository.
+
+Native dispatch uses the named role with a fresh brief. A Codex role file pins both fields and overrides
+spawn parameters. For a different level, an unavailable role or a stale session registry, use a fresh
+generic agent with explicit model and effort and the same role file, or the CLI below. Claude's
+`CLAUDE_CODE_EFFORT_LEVEL` can override a role or invocation. Check it before dispatch. If an override
+would break the ceiling, stop that launch and choose a permitted configuration. Never change global settings.
+
+## Availability
 
 A limit comes back on its own, and nobody should have to say so (the person, 2026-12-06). When one runs out, write in
 `AGENTS.local.md` when it resets, as the tool says it:
@@ -32,10 +48,9 @@ A limit comes back on its own, and nobody should have to say so (the person, 202
 - agy names the hours left ("resets about 143 hours later"), and `agy usage` lists every limit at any time: per model
   family (Gemini; Claude and GPT) the weekly and the five-hour window, the share left and the reset in UTC.
 
-Before choosing a tool for a role, `agy usage` answers for agy without spending a request; every other tool whose reset
-has passed, falls today or was never given gets a one-line prompt (`codex exec -C <worktree> -s read-only "Reply with the single word OK." < /dev/null`, the same through
-`cursor-agent.ps1 --model <m>` or `agy -p … --model <m>`), and what answers goes back into the choice and into
-`AGENTS.local.md`.
+Prefer a non-billable status check such as `agy usage`. When a reset is due and no status is available,
+a minimal read-only check is sufficient within authorized quotas. Apply the contributor's Cursor checks
+first. Check only the tool needed now. Keep observations dated and private.
 
 ## The brief
 
@@ -50,14 +65,34 @@ A reviewer whose worktree a builder is still editing reads the code at a commit 
 A builder that runs the core's gate is a heavy job for as long as it runs (`task`, *One heavy job at a time*): its
 brief asks for `go test -p 4`, and nothing else heavy starts beside it.
 
+## Claude Code
+
+From the mobile checkout, use a project role or read its absolute path in the brief when running from
+another worktree. For a read-only inspection from Codex or another coordinator, for example:
+
+```sh
+claude --agent explorer --model claude-haiku-5-5 --effort medium --tools Read Grep Glob \
+  --permission-mode dontAsk --strict-mcp-config --output-format json -p "<one-line prompt>" \
+  < /dev/null > "<private result.json>"
+```
+
+For implementation select the builder role, its model and effort and the task worktree. Grant only the
+tools the role needs under normal permissions. Use the project MCP configuration only where required.
+Never bypass permission checks. For a custom level verify the effective selection, or use an ordinary
+fresh invocation with the role file in the brief. Keep the result for the `usage` skill.
+
 ## Codex
 
 ```sh
-codex exec -C <worktree> -m <codex-model> -s workspace-write \
-  -c 'sandbox_workspace_write.network_access=true' \
+codex exec -C <worktree> -m <codex-model> -c 'model_reasoning_effort="<effort>"' -s workspace-write \
   -c 'sandbox_workspace_write.writable_roots=["<scratch folder>"]' \
   --json -o <report file> "<one-line prompt>" < /dev/null
 ```
+
+From Claude Code or another coordinator include the role file and its tool limits in the brief.
+Use `-s read-only` without extra writable roots for inspections. The examples use POSIX redirection.
+In PowerShell close stdin with an empty pipeline input, pass arguments separately and write JSON with
+UTF-8 encoding to private scratch. Verify the CLI result and exit status before interpreting output.
 
 `codex exec` waits for more input on an open stdin, so a background run closes it (`< /dev/null`). A follow-up round
 continues the thread: `codex exec resume <thread id> -c sandbox_mode='"workspace-write"' …`.
@@ -67,9 +102,8 @@ Its `workspace-write` sandbox keeps git's metadata read-only, and a worktree's m
 to add and a message file beside it, and the coordinator makes the commits. Running Codex outside its sandbox is not
 done.
 
-Codex ends a review of the Windows kill switch's filters (the core's WFP code and the hold between sessions) with
-no report: «This content was flagged for possible cybersecurity risk» (2026-12-17). That review goes to a Claude or
-a Gemini model.
+For defensive review of Windows kill switch filters, prefer the contributor's Claude or Gemini reviewer.
+Keep the review within permitted scope and record any unverified behaviour.
 
 ## Antigravity (agy)
 
@@ -122,7 +156,7 @@ than taking the model off the work (the person, 2026-12-05).
 
 ## A run that stops part-way
 
-Out of credits, a limit, a refused command, the harness stopping it for low memory: its work stays in the worktree,
+Load `handoff` and preserve the current state and usage before transferring work. Out of credits, a limit, a refused command, the harness stopping it for low memory: its work stays in the worktree,
 committed or not. Another tool's run — or the same tool once the cause is gone (`task`, *One heavy job at a time*) —
 finishes it from the same brief, with a paragraph added: what the first run left (its commits, `git status`), and to
 continue from there rather than start over.

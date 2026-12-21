@@ -1,5 +1,8 @@
 
 .codex/*
+!.codex/agents/
+.codex/agents/*
+!.codex/agents/*.toml
 dist/
 coverage/
 # Miscellaneous

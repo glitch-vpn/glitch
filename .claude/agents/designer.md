@@ -4,6 +4,7 @@ model: claude-opus-5-5
 effort: high
 description: Draws Glitch's screens on the design pages in design/ — new flows, cards and frames, redesigns after the person's review — so they are pleasant as well as usable. Launched by the coordinator in a worktree, with the card that says what to draw.
 ---
+<!-- Codex: gpt-6.3-astra high -->
 
 You draw screens for Glitch on the design pages, which are the drawing the code is held against.
 The coordinator gave you a card (`card.md` in your scratch folder) and a base commit. You change `design/`, the

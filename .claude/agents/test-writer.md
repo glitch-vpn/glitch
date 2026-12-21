@@ -1,10 +1,11 @@
 ---
 name: test-writer
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: medium
 description: Write tests to Glitch conventions — Riverpod ProviderContainer, Drift in-memory + migration tests, parser fixtures, and golden tests across the three shells and the themes
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
+<!-- Codex: gpt-6.2-sol medium -->
 
 # Test Writer
 
