@@ -304,11 +304,28 @@ class HomeController extends _$HomeController {
 
   @override
   HomeState build() {
-    final statuses = ref
-        .watch(vpnServiceProvider)
-        .onStatusChanged
-        .listen(_releaseOnDrop);
+    final vpn = ref.watch(vpnServiceProvider);
+    final statuses = vpn.onStatusChanged.listen(_releaseOnDrop);
     ref.onDispose(statuses.cancel);
+    final changes = vpn.onSessionChange.listen((change) {
+      if (_starts.pending ||
+          _stopping != null ||
+          vpn.status.status != VpnStatus.connected) {
+        return;
+      }
+      final switched = change.phase == 'switched';
+      if (!switched && change.reason != 'start') return;
+      final restored = ref
+          .read(activeConnectionProvider)
+          .reconcileSwitch(change.id, switched: switched);
+      if (restored case (
+        :final requested,
+        previous: final previous?,
+      ) when state.selection == requested) {
+        unawaited(_select(previous));
+      }
+    });
+    ref.onDispose(changes.cancel);
     final moves = ref
         .watch(configRepositoryProvider)
         .selectionInputChanges
@@ -385,7 +402,9 @@ class HomeController extends _$HomeController {
   ) async {
     final current = state.selection;
     final moves =
-        (current == null || !current.sameSessionAs(selection)) &&
+        (current == null ||
+            !current.sameSessionAs(selection) ||
+            ref.read(activeConnectionProvider).switchOutcomeUnconfirmed) &&
         (_sessionIsUp || _starts.pending);
     if (!moves) return _storeChoice(selection);
 
@@ -464,7 +483,9 @@ class HomeController extends _$HomeController {
         cancelsAtStart: cancelsAtStart,
         replaces: true,
       );
-      if (result case Err(failure: SwitchFailed() || ReplaceRefused())) {
+      if (result case Err(
+        failure: SwitchFailed() || ReplaceRefused() || SwitchRecordNotSaved(),
+      )) {
         if (wasInterrupted()) return const Ok(null);
         final running = active.selection;
         final restore =
@@ -476,9 +497,9 @@ class HomeController extends _$HomeController {
         final restored = await restore;
         if (wasInterrupted()) return const Ok(null);
         if (restored case Err()) return restored;
-        if (result case Err(failure: SwitchFailed())) {
+        if (result case Err(failure: SwitchFailed()) when running != null) {
           final name = await _nameOf(running);
-          if (wasInterrupted()) return const Ok(null);
+          if (wasInterrupted() || !_sessionIsUp) return const Ok(null);
           return Err(SwitchFailed(name));
         }
       }
@@ -1182,11 +1203,15 @@ class HomeController extends _$HomeController {
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
         case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed()):
+        case Err(failure: SwitchUnconfirmed()):
+        case Err(failure: SwitchRecordNotSaved()):
+        case Err(failure: SwitchSessionEnded()) ||
+            Err(failure: StartCancelled()):
           break;
         case Err():
           await _endFailedStart(active, cancelsAtStart, replaces: replaces);
         case Ok():
-          active.settled();
+          break;
       }
       return result;
     } catch (_) {
@@ -1308,6 +1333,8 @@ class HomeController extends _$HomeController {
 
     if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
     final inCore = Completer<void>();
+    var startAccepted = false;
+    var recordRefused = false;
     try {
       final answer = await ref
           .read(vpnServiceProvider)
@@ -1329,14 +1356,40 @@ class HomeController extends _$HomeController {
               await _startInCore;
               if (_starts.cancelledSince(cancelsAtStart)) return false;
               _startInCore = inCore.future;
-              await active.started(pool.serverIds, selection: selection);
-              return !_starts.cancelledSince(cancelsAtStart);
+              final replacing = replaces && _sessionIsUp;
+              bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
+              final recorded = await active.started(
+                pool.serverIds,
+                selection: selection,
+                replacing: replacing,
+                switchLinks: {
+                  if (replacing)
+                    for (final server in pool.servers)
+                      server.saved.id: server.saved.rawLink,
+                },
+                stillCurrent: stillCurrent,
+              );
+              recordRefused = !recorded && stillCurrent();
+              startAccepted = recorded && stillCurrent();
+              return startAccepted;
             },
           );
+      if (recordRefused) return const Err(SwitchRecordNotSaved());
       // Before the next start, which takes the record over, goes to the core.
       if (answer
           case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed())) {
         active.replaceRefused();
+      } else if (answer case Err(
+        failure: SwitchUnconfirmed(:final requestId),
+      )) {
+        active.switchUnconfirmed(requestId);
+      } else if (answer case Err(
+        failure: SwitchSessionEnded() || StartCancelled(),
+      )) {
+        active.startEnded();
+      } else if (answer is Ok && startAccepted && _stopping == null) {
+        active.settled(keepPreparing: _starts.cancelledSince(cancelsAtStart));
+        if (replaces) await active.recorded;
       }
       return answer;
     } finally {
@@ -1410,10 +1463,12 @@ class HomeController extends _$HomeController {
   ) async {
     unawaited(_resume.end());
     final starts = _starts;
-    final stopAsked = starts.stop();
+    final vpn = ref.read(vpnServiceProvider);
+    final stopAsked = starts.stop(switching: vpn.status.switching != null);
     final active = ref.read(activeConnectionProvider);
     try {
-      await ref.read(vpnServiceProvider).disconnect();
+      await vpn.disconnect();
+      await vpn.waitForStop();
     } finally {
       starts.end(stopAsked);
     }

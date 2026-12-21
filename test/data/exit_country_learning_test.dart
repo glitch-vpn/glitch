@@ -241,6 +241,34 @@ void main() {
     expect(await countryOf(serverA), 'de');
   });
 
+  for (final replayed in [false, true]) {
+    test(
+      'a switch learns only the new exit country, replay: $replayed',
+      () async {
+        final container = start([serverA, serverB]);
+        await connect(container, _infoA);
+        final starts = container.read(sessionStartProvider.notifier);
+        final generation = starts.begin(replaces: true);
+        vpn.emitSelection(_pick(_infoB));
+        vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+        await settle();
+        expect(await countryOf(serverB), isNull);
+
+        if (replayed) {
+          vpn.emitExternalIp(ipv4: '203.0.113.9', ipv4Country: 'SE');
+        } else {
+          vpn.reportedExternalIp = null;
+        }
+        vpn.emitSessionChange('switched', replayed: replayed);
+        await settle();
+        starts.end(generation);
+        await settle();
+
+        expect(await countryOf(serverB), replayed ? 'se' : null);
+      },
+    );
+  }
+
   test('a pool that dispatches per connection learns nothing', () async {
     final container = start([serverA, serverB]);
     await container.read(configGroupsProvider.future);
@@ -328,4 +356,48 @@ void main() {
 
     expect(await countryOf(id), 'de');
   });
+
+  test(
+    'a confirmed switch learns for the edited link of the same row',
+    () async {
+      const editedLink = 'vless://other@one.example.com:443?type=tcp#One';
+      final (:id, :container) = await connectOwn(
+        'vless://uuid@one.example.com:443?type=tcp#One',
+      );
+      final active = container.read(activeConnectionProvider);
+      await active.restored;
+      await active.started([id]);
+      active.settled();
+      await container
+          .read(configRepositoryProvider)
+          .replaceServerConfig(id, editedLink);
+      final starts = container.read(sessionStartProvider.notifier);
+      final failed = starts.begin(replaces: true);
+      await active.started(
+        [id],
+        replacing: true,
+        switchLinks: {id: editedLink},
+      );
+      vpn.emitSessionChange('failed');
+      active.replaceRefused();
+      starts.end(failed);
+      vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
+      await settle();
+      expect(await countryOf(id), isNull);
+
+      final switched = starts.begin(replaces: true);
+      await active.started(
+        [id],
+        replacing: true,
+        switchLinks: {id: editedLink},
+      );
+      vpn.reportedExternalIp = null;
+      vpn.emitSessionChange('switched');
+      active.settled();
+      starts.end(switched);
+      vpn.emitExternalIp(ipv4: '203.0.113.9', ipv4Country: 'SE');
+      await settle();
+      expect(await countryOf(id), 'se');
+    },
+  );
 }

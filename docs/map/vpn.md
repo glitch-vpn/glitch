@@ -242,8 +242,9 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
 ### A reconnect is one replace
 
 A session that takes a running one's place is one `VpnService.connect(replace: true)`, never a `disconnect()`
-and a connect: the plugin holds the device's traffic from the old session's stop to the new one's start (its wiki,
-*Replacing a session*). The status goes `connected`, `connecting`, `connected`. Two things in the app reconnect, both
+and a connect. The plugin changes the engine session under the standing tunnel when it can. If the interface must
+change, it holds traffic from the old session's stop to the new one's start and reports `connecting` (its wiki,
+*Replacing a session*). Two things in the app reconnect, both
 in `HomeController` through `_replaceSession`: a pick of another server or Auto over a session that is up or being
 started, and `reconnect()`, which the «applies on the next connection» toasts offer (routing, DNS, split tunnelling,
 an edited config). Settings reach it through `routingReconnectProvider`. Anything new that reconnects goes the same way.
@@ -256,25 +257,39 @@ an edited config). Settings reach it through `routingReconnectProvider`. Anythin
   already down. A refused or cancelled change clears Switching at once. A press on Switching disconnects.
   A cancel under way is `PendingStart.cancelled`
   (`SessionStart.stop`), so the phase is disconnecting while the stop runs and the button reads Not connected:
-  a Connect pressed then waits for the stop and connects once, on Home, the tray and the tile.
-- A change the engine cannot start (`SwitchFailed`, the plugin's `SWAP_FAILED`) leaves the old session up. The
-  record and the stored choice go back to the session that runs, even if another pick was superseded. A failed
-  change or reconnect names that session in `connectFailure.couldNotSwitch`. `ReplaceRefused` restores the
+  a Connect pressed then waits for the terminal stop report and connects once, on Home, the tray and the tile.
+- The plugin reports `SWAP_FAILED` after confirming that the previous session runs. The record and the stored choice
+  return to that session, even if another pick was superseded, and `connectFailure.couldNotSwitch` names it when
+  its recorded choice is available. A failed restoration (`SWAP_RESTORE_FAILED`) or an Android interface that
+  changed during the switch (`SWAP_INTERFACE_CHANGED`) ends the session, clears its record and reports the reason
+  through status. `ReplaceRefused` restores the
   same choice silently if the write succeeds. A refused write is reported as a choice that could
   not be saved.
+- When the outcome is unconfirmed (`SWAP_UNANSWERED`), the selected choice stands. `ActiveConnection` clears the
+  provisional record and guards both pools while the tunnel is up. A later report can name the current server
+  without assigning it a saved row. A late result with the same request ID recovers the matching saved record
+  while the app still holds it and no newer operation is pending. A late restoration also returns the choice to
+  the running session if the failed request's choice still stands. Picking the requested server again retries
+  the switch. A superseded request follows the same record path silently.
+- A successful switch invalidates the old exit address, counters and server report. When a snapshot recovers the
+  outcome, the app keeps the new reports replayed before it. A confirmed restoration keeps the previous counters
+  and addresses. Country learning waits for the switch to settle before applying an echo that arrives during it
+  and uses the link the confirmed replacement carried, including a new config for the same saved row.
 - `confirmStart` is asked right before the core. A start waits there for the one already in the core, then goes on
   only if it still stands: of the picks made while a session stops only the last starts after it, and a disconnect,
   which ends both sessions, finds no start waiting behind it.
 - `ActiveConnection.handedOver` names the old session until `confirmStart` has let the new one through
   (`started`); from the preparation on the new session's servers are kept from a delete too (`preparing`).
   While the core answers, `carriedBeforeStart` keeps the running session's pool and pick available to the
-  connected row. Both sets of servers are kept from a delete.
+  connected row. Both sets of servers are kept from a delete. A fresh start stores the handed-over ids before
+  asking the core. During a pending replacement the stored record is empty until the outcome is confirmed, so
+  a restart cannot use the wrong saved row to identify a replayed endpoint. If that clear fails, the app leaves the
+  previous session running and reports the storage failure before submitting any replacement.
 - A replace that fails ends as a connect that fails. Where the app refused it before the core was asked, the
   controller stops the old session. One the plugin refuses before it begins (`ReplaceRefused`) leaves the old session
   up: its record stands again, the status never moves, and nothing is told.
-- However a start ends, `ActiveConnection` names what runs or nothing. `REPLACE_CANCELLED` can come of a disconnect
-  the app did not ask for, the plugin's own when the notification's handler runs out of its time, so `settled` reads
-  the status: at `disconnected` the record goes.
+- `REPLACE_CANCELLED` ends the start's record. This also covers a disconnect initiated by the plugin when the
+  notification's handler runs out of time.
 - With nothing running, `replace` is a plain connect. Connect, the system's starts and `ServiceResume` pass no
   replace: a session that is up after all keeps running, and the plugin answers `BUSY`.
 - What waits for a session's end sees none here: the rows kept for the old session (`pendingRemoval`) are swept

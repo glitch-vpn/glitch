@@ -548,8 +548,6 @@ class FavouritesChoiceRow extends StatelessWidget {
   }
 }
 
-/// The server a change is moving to: a hollow green dot and «Switching», in
-/// the second line of its row.
 class SwitchingMark extends StatelessWidget {
   const SwitchingMark({super.key});
 
@@ -714,8 +712,6 @@ class ServerChoiceRow extends ConsumerStatefulWidget {
   /// protocol line's place.
   final bool connected;
 
-  /// The server a change under the standing tunnel is moving to: a hollow
-  /// green dot and «Switching» in the second line's place.
   final bool switching;
 
   /// What the star and the ping button take at the end of a touch row, so

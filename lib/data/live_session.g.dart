@@ -110,7 +110,7 @@ final class ReportedStatsProvider
   }
 }
 
-String _$reportedStatsHash() => r'ffd21b58b1316a8bb0f1680ce38070a8355e1aa9';
+String _$reportedStatsHash() => r'28e62fee2e18a245828ba17b177276f2a10a4dfd';
 
 /// The newest session figures the core reported, null until its first report.
 
@@ -180,7 +180,7 @@ final class ReportedSelectionControllerProvider
 }
 
 String _$reportedSelectionControllerHash() =>
-    r'ebb131da32a11c855525237bd3b0a756c43bcf1b';
+    r'7ab39c5d9aeff4d5d0d94602910a27fba8181158';
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
@@ -257,7 +257,7 @@ final class LiveConnectionProvider
   }
 }
 
-String _$liveConnectionHash() => r'9ddf7c7b927f5c438f8be844db1807ce6944b375';
+String _$liveConnectionHash() => r'40cb19471a5c537b209353406618e2f051b9dd15';
 
 /// A server change names its requested selection until it settles.
 
@@ -411,7 +411,7 @@ final class ExternalAddressesControllerProvider
 }
 
 String _$externalAddressesControllerHash() =>
-    r'edbf48af9494b4e7c417c06393258ef971accd9e';
+    r'47fc9e6c6f1678119b5ed1f7b6b2c98ef68b31d8';
 
 /// Exit addresses belong to one session, including under a standing tunnel.
 
@@ -482,7 +482,7 @@ final class SessionStartProvider
   }
 }
 
-String _$sessionStartHash() => r'182828bddf59e59718e97d81b132e09788defa8b';
+String _$sessionStartHash() => r'6c7619f5a850c2d036cb3d319c2ffdeab2aa862e';
 
 /// The start under way, from the press or the pick to the core's answer. The
 /// core has no status for the work before it is asked to start. Whatever
@@ -824,7 +824,7 @@ final class CarriedConnectionProvider
   }
 }
 
-String _$carriedConnectionHash() => r'ae70acf0f894101e7d0bfecc4ac118b4f02bcabe';
+String _$carriedConnectionHash() => r'aea98ec22c0c6591a27e22432a97c93faac38227';
 
 /// The server the session was on when a change began. Later reports name the
 /// server being asked for; this one stays, so the old row keeps Connected.

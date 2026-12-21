@@ -76,11 +76,25 @@ class ReportedStatus extends _$ReportedStatus {
 class ReportedStats extends _$ReportedStats {
   @override
   VpnStats? build() {
-    final subscription = ref
-        .watch(vpnServiceProvider)
-        .onStatsChanged
-        .listen((stats) => state = stats);
+    final service = ref.watch(vpnServiceProvider);
+    final subscription = service.onStatsChanged.listen(
+      (stats) => state = stats,
+    );
+    final statuses = service.onStatusChanged.listen((update) {
+      if (update.status != VpnStatus.connected) state = null;
+    });
+    final changes = service.onSessionChange.listen((change) {
+      if (change.phase == 'switched' && !change.replayed) state = null;
+    });
+    ref.listen(handedOverServersProvider, (_, servers) {
+      if (servers == null &&
+          ref.read(activeConnectionProvider).switchOutcomeUnconfirmed) {
+        state = null;
+      }
+    });
     ref.onDispose(subscription.cancel);
+    ref.onDispose(statuses.cancel);
+    ref.onDispose(changes.cancel);
     return null;
   }
 }
@@ -101,17 +115,8 @@ class ReportedSelectionController extends _$ReportedSelectionController {
     final statuses = service.onStatusChanged.listen((update) {
       if (update.status != VpnStatus.connected) state = null;
     });
-    VpnServerSelection? previous;
     final changes = service.onSessionChange.listen((change) {
-      switch (change.phase) {
-        case 'switching':
-          previous = state;
-        case 'switched':
-          if (identical(state, previous)) state = null;
-          previous = null;
-        case 'failed':
-          previous = null;
-      }
+      if (change.phase == 'switched') state = service.serverSelection;
     });
     ref.onDispose(selections.cancel);
     ref.onDispose(statuses.cancel);
@@ -131,9 +136,13 @@ LiveConnection? liveConnection(Ref ref) {
     return null;
   }
 
+  final handedOver = ref.watch(handedOverServersProvider);
+  if (ref.watch(activeConnectionProvider).lacksConfirmedReport(reported)) {
+    return const LiveUnconfirmed();
+  }
   return resolveLiveConnection(
     reported,
-    ref.watch(handedOverServersProvider),
+    handedOver,
     ref.watch(configGroupsProvider).value ?? const [],
   );
 }
@@ -179,13 +188,27 @@ class ExternalAddressesController extends _$ExternalAddressesController {
       }
     });
     final changes = service.onSessionChange.listen((change) {
-      if (change.phase == 'switched') state = ExternalAddresses.pending;
+      if (change.phase != 'switched' && change.reason != 'start') return;
+      final reported = service.externalIp;
+      state =
+          reported == null
+              ? ExternalAddresses.pending
+              : ExternalAddresses.from(reported);
+    });
+    ref.listen(handedOverServersProvider, (_, servers) {
+      if (servers == null &&
+          ref.read(activeConnectionProvider).switchOutcomeUnconfirmed) {
+        state = ExternalAddresses.pending;
+      }
     });
     ref.onDispose(addresses.cancel);
     ref.onDispose(statuses.cancel);
     ref.onDispose(changes.cancel);
 
-    final reported = service.externalIp;
+    final reported =
+        ref.read(activeConnectionProvider).switchOutcomeUnconfirmed
+            ? null
+            : service.externalIp;
     return reported == null
         ? ExternalAddresses.pending
         : ExternalAddresses.from(reported);
@@ -256,13 +279,14 @@ class SessionStart extends _$SessionStart {
   /// A disconnect. A start that had not finished stays [PendingStart.cancelled]
   /// until [end], so a Connect pressed while the stop runs is not taken for
   /// another cancel.
-  int stop() {
+  int stop({bool switching = false}) {
     _generation++;
     state = switch (state) {
       PendingStart.fresh ||
       PendingStart.replacing ||
       PendingStart.cancelled => PendingStart.cancelled,
-      PendingStart.none => PendingStart.none,
+      PendingStart.none =>
+        switching ? PendingStart.cancelled : PendingStart.none,
     };
     return _generation;
   }
@@ -416,16 +440,20 @@ ConnectionPhase connectControlPhase(Ref ref) {
 @riverpod
 ({List<int>? servers, LiveConnection live}) carriedConnection(Ref ref) {
   ref.watch(handedOverServersProvider);
-  final (:servers, :report) = ref
-      .watch(activeConnectionProvider)
-      .carriedBeforeStart(ref.watch(reportedSelectionControllerProvider));
+  final active = ref.watch(activeConnectionProvider);
+  final (:servers, :report) = active.carriedBeforeStart(
+    ref.watch(reportedSelectionControllerProvider),
+  );
   return (
     servers: servers,
-    live: resolveLiveConnection(
-      report,
-      servers,
-      ref.watch(configGroupsProvider).value ?? const [],
-    ),
+    live:
+        active.lacksConfirmedReport(report)
+            ? const LiveUnconfirmed()
+            : resolveLiveConnection(
+              report,
+              servers,
+              ref.watch(configGroupsProvider).value ?? const [],
+            ),
   );
 }
 
@@ -503,6 +531,7 @@ LiveNode? liveNode({
       countryCode: countryCode,
     ),
   LiveBalancedPool(:final count) => LiveNode.balancer(poolSize: count),
+  LiveUnconfirmed() => const LiveNode(name: null),
   LiveUnreported() || null => switch (selectedServer) {
     final server? => _saved(selectedProvider, server),
     null when balancerSelected => LiveNode.balancer(provider: selectedProvider),

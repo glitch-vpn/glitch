@@ -222,6 +222,7 @@ bool tunnelCarriesServer(LiveConnection? live, int serverId) => switch (live) {
   LiveUnsavedServer() ||
   LiveBalancedPool() ||
   LiveUnreported() ||
+  LiveUnconfirmed() ||
   null => false,
 };
 
