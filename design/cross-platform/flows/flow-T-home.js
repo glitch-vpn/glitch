@@ -31,7 +31,7 @@ const labels = {
   168: 'Proxy mode, Home, connected — the address for apps in the state’s place, to read; the login is in Settings › Connection › Proxy (TV43); D-pad: the mascot (OK — disconnect)',
   169: 'Proxy mode, Connect refused: the port in use — the error and its toast, which takes no focus and leaves by itself; D-pad: the mascot RETRY',
   171: 'Proxy mode, Back on Home — the dialog «Exit Glitch?» with «The proxy stays on.», focus on Cancel; Back = Cancel',
-  172: 'Another server asked under a connection that stays up — OK on Amsterdam 3: «Switching» in the lead with the loader in the visor, the time and the traffic going on; its row has the hollow dot, Amsterdam 1 keeps Connected; D-pad: stays on the row, ← the mascot (OK — cancel)',
+  172: 'Amsterdam 3 is selected and the visor shows the loader. The D-pad stays on the row. Left moves to the mascot and OK disconnects.',
 };
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.

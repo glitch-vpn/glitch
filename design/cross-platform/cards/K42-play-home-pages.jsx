@@ -41,7 +41,7 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 // core's first status. `sheet` is the providers' sheet up, `sheetSearch` its search across every server holding text.
 // `search` is the search inside the open provider holding text: the head, the field and the results (or, `search`
 // 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9, #840) the status names
-// `selected`, the server asked, and the list keeps `connected` on the old one, which carries the traffic.
+// `selected` and the list keeps `connected` on the last confirmed server.
 function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };

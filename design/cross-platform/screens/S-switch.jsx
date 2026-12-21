@@ -1,9 +1,4 @@
-// Area: servers | SS43, SS45–SS48, SP30, SM57–SM63 · The server changed under a connection that stays up (K9 Switching, #840, approved
-// 2026-12-17), desktop simple and advanced and the phone: the new server asked while the old one carries the traffic, and the
-// engine unable to start with the new server at all, which leaves the old session as it was and raises the ordinary error toast
-// of a refused connect, and Power Comet's look while it switches. Home with Play's is LM29, the TV's TV172.
-
-// The refused switch: the session is the old one's, as it was, and the toast stands where the shell's toast layer puts it.
+// Area: servers | SS43, SS45–SS48, SP30, SM57–SM63 · Switching servers and returning to the previous server (K9).
 const SwitchRefusedHome = ({ phone = false, children }) => (
   <div style={FILL}>
     {children}
@@ -13,7 +8,7 @@ const SwitchRefusedHome = ({ phone = false, children }) => (
   </div>
 );
 
-// The new server answered: Connected again, and the time and the traffic count the new server from nothing (K9).
+// The new session starts its own timer and traffic totals (K9).
 const FRANKFURT_UP = { duration: '3s', down: '0.4 MB', up: '33 KB' };
 
 // Advanced: Drexel picked in the table while the connection runs through StreamGuard's Automatic. The pick takes the

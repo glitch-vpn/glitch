@@ -129,7 +129,7 @@ const DETAILS_STATUS = {
 // the session knew, and nothing passes until the link is back. `killSwitch`: the kill switch holds traffic (K15, B-0186, a
 // proposal) — not connected or after an error, its line stands 16 after the state, in the same row; a longer language wraps it under the state.
 // `mode`: in a proxy mode (K15) the state at rest is K9's phrase, «Proxy not running».
-// `switching` (K9, #840): the green dot and the session's values stay, since the old server carries the traffic, and
+// `switching` (K9, #840): the green dot and the session's values stay while the tunnel is up, and
 // the line, which holds the server's place while connected, names the one it goes to, `switchingTo`.
 function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo }) {
   const connected = state === 'connected' || state === 'switching';

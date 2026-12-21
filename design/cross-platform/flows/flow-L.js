@@ -46,7 +46,7 @@ const playLabels = {
   LM27: 'Proxy mode, not connected — «Proxy not running» at the top',
   LM28: 'Proxy mode, connected — the mode, the address for apps as a link and the time; the traffic is in Info',
   LS13: 'Desktop Standard, Proxy mode, not connected — «Proxy not running» beside Play',
-  LM29: 'Another server tapped under a connection that stays up — the head «Switching» with the new name, the time and the traffic going on; Amsterdam 1 keeps Connected, Amsterdam 3 has the hollow dot; × on Play cancels',
+  LM29: 'The new selection has a hollow dot and the last confirmed server keeps its filled dot. The stop square disconnects.',
   LS14: 'Desktop Standard, Proxy mode, connected — the address for apps as a link beside Play; a click opens the K22 drawer',
   LB1: 'Tablet, portrait 800 × 1280, connected — full width inside the margins of 24: the provider in the head, Update and Ping all in words, the search, Auto; the countries as a column of 200 beside the servers, and the column and the list each scroll on their own; the bar with Play is centred. Approved (q60): a row is wide enough for the name, the ping, ★ and pulse, with no empty middle',
 };

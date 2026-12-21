@@ -214,11 +214,11 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SS40** `design/cross-platform/screens/S-proxy.jsx:21` — S Server selection · Desktop · simple · Home, Proxy mode, Connect refused: the port in use — the error and its toast; approved 2026-12-17 #34
 - **SS41** `design/cross-platform/screens/S-proxy.jsx:32` — S Server selection · Desktop · simple · Home, Proxy mode, Connect refused: the kill switch blocks the proxy — not running, the kill switch’s line and the toast; approved 2026-12-17 #34
 - **SS42** `design/cross-platform/screens/S-proxy.jsx:38` — S Server selection · Desktop · simple · Home, System proxy mode, Connect refused by Windows — not running and the toast; approved 2026-12-17 #34
-- **SS43** `design/cross-platform/screens/S-switch.jsx:37` — S Server selection · Desktop · simple · Another server asked under a connection that stays up: «Switching», the green dog with the loader, the time going on; a press cancels; approved 2026-12-17 #840
-- **SS48** `design/cross-platform/screens/S-switch.jsx:38` — S Server selection · Desktop · simple · The new server answered: Connected, and the time starts from nothing on it, in the bar below; proposal #840
-- **SS45** `design/cross-platform/screens/S-switch.jsx:39` — S Server selection · Desktop · simple · The engine cannot start with the new server: the old session as it was, and the error toast; proposal #840
-- **SS46** `design/cross-platform/screens/S-switch.jsx:52` — S Server selection · Desktop · simple · Power Comet: the contour and the sign stay green, the comet of connecting runs on the contour in green, «Switching» under it; proposal #840
-- **SS47** `design/cross-platform/screens/S-switch.jsx:57` — S Server selection · Desktop · simple · Power Comet and Reduce motion: the closed green contour stands, «Switching» under it; proposal #840
+- **SS43** `design/cross-platform/screens/S-switch.jsx:32` — S Server selection · Desktop · simple · The visor shows the loader while the tunnel stays up. A press disconnects.; approved 2026-12-17 #840
+- **SS48** `design/cross-platform/screens/S-switch.jsx:33` — S Server selection · Desktop · simple · Connected to the selected server. The timer starts over in the bar below.; proposal #840
+- **SS45** `design/cross-platform/screens/S-switch.jsx:34` — S Server selection · Desktop · simple · The previous server is active again. The toast confirms its name.; proposal #840
+- **SS46** `design/cross-platform/screens/S-switch.jsx:47` — S Server selection · Desktop · simple · Power Comet: the contour and the sign stay green, the comet of connecting runs on the contour in green, «Switching» under it; proposal #840
+- **SS47** `design/cross-platform/screens/S-switch.jsx:52` — S Server selection · Desktop · simple · Power Comet and Reduce motion: the closed green contour stands, «Switching» under it; proposal #840
 - **SP1** `design/cross-platform/screens/S-desktop-servers.jsx:79` — S Server selection · Desktop · advanced · Home, not connected; built test/golden/goldens/advanced_home_favourites_dark.png
 - **SP2** `design/cross-platform/screens/S-desktop-servers.jsx:80` — S Server selection · Desktop · advanced · Home, connected; built test/golden/goldens/advanced_home_connected_dark.png
 - **SP14** `design/cross-platform/screens/S-desktop-servers.jsx:107` — S Server selection · Desktop · advanced · Power Comet and Reduce motion, Home, not connected; built test/golden/goldens/reduce_motion_home_advanced_disconnected_dark.png
@@ -247,7 +247,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SP27** `design/cross-platform/screens/S-desktop-edit-config.jsx:35` — S Server selection · Desktop · advanced · Edit config saved on the connected server: toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
 - **SP28** `design/cross-platform/screens/S-desktop-servers.jsx:164` — S Server selection · Desktop · advanced · Home, not connected, the kill switch holds: the line 16 after the state in the details; built test/golden/goldens/home_kill_switch_held_advanced_dark.png
 - **SP29** `design/cross-platform/screens/S-proxy.jsx:17` — S Server selection · Desktop · advanced · Home, Proxy mode, not connected: «Proxy not running» in the details, the mode chip with no address; approved 2026-12-17 #34
-- **SP30** `design/cross-platform/screens/S-switch.jsx:58` — S Server selection · Desktop · advanced · Another server asked under a connection that stays up: «Switching to Drexel» in the details, the row selected, the session going on; approved 2026-12-17 #840
+- **SP30** `design/cross-platform/screens/S-switch.jsx:53` — S Server selection · Desktop · advanced · The selected row and «Switching to Drexel» in the details identify the requested server.; approved 2026-12-17 #840
 - **SM9** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Server selection · Mobile · Home, launch; unmarked
 - **SM1** `design/cross-platform/screens/S-phone-servers.jsx:65` — S Server selection · Mobile · Home, not connected; built test/golden/goldens/home_select_server_mobile_dark.png
 - **SM2** `design/cross-platform/screens/S-phone-servers.jsx:68` — S Server selection · Mobile · Home, connected; built test/golden/goldens/home_select_server_mobile_connected_subscription_dark.png
@@ -303,12 +303,12 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SM54** `design/cross-platform/screens/S-phone-servers.jsx:67` — S Server selection · Mobile · Home, not connected after a session that saw Android’s lockdown: the line in the empty name line; approved 2026-12-09 B-0186
 - **SM55** `design/cross-platform/screens/S-proxy.jsx:18` — S Server selection · Mobile · Home, Proxy mode, not connected: «Proxy not running»; approved 2026-12-17 #34
 - **SM56** `design/cross-platform/screens/S-proxy.jsx:26` — S Server selection · Mobile · Home, Proxy mode, Connect refused: the port in use — the error and its toast; approved 2026-12-17 #34
-- **SM57** `design/cross-platform/screens/S-switch.jsx:25` — S Server selection · Mobile · Another server asked under a connection that stays up: «Switching», the green dog with the loader, the time and the traffic going on; a tap cancels; approved 2026-12-17 #840
-- **SM59** `design/cross-platform/screens/S-switch.jsx:26` — S Server selection · Mobile · The same with Reduce motion: the dog on one frame, the loader's bars at full height; approved 2026-12-17 #840
-- **SM60** `design/cross-platform/screens/S-switch.jsx:31` — S Server selection · Mobile · The engine cannot start with the new server: the old session as it was, and the error toast; proposal #840
-- **SM61** `design/cross-platform/screens/S-switch.jsx:46` — S Server selection · Mobile · Power Comet: the contour and the sign stay green, the comet of connecting runs on the contour in green, «Switching» under it; proposal #840
-- **SM62** `design/cross-platform/screens/S-switch.jsx:51` — S Server selection · Mobile · Power Comet and Reduce motion: the closed green contour stands, «Switching» under it; proposal #840
-- **SM63** `design/cross-platform/screens/S-switch.jsx:36` — S Server selection · Mobile · The new server answered: Connected, and the time and the traffic start from nothing on it; proposal #840
+- **SM57** `design/cross-platform/screens/S-switch.jsx:20` — S Server selection · Mobile · The status reads «Switching» and the green dog shows the loader. A tap disconnects.; approved 2026-12-17 #840
+- **SM59** `design/cross-platform/screens/S-switch.jsx:21` — S Server selection · Mobile · The same with Reduce motion: the dog on one frame, the loader's bars at full height; approved 2026-12-17 #840
+- **SM60** `design/cross-platform/screens/S-switch.jsx:26` — S Server selection · Mobile · The previous server is active again. The toast confirms its name.; proposal #840
+- **SM61** `design/cross-platform/screens/S-switch.jsx:41` — S Server selection · Mobile · Power Comet: the contour and the sign stay green, the comet of connecting runs on the contour in green, «Switching» under it; proposal #840
+- **SM62** `design/cross-platform/screens/S-switch.jsx:46` — S Server selection · Mobile · Power Comet and Reduce motion: the closed green contour stands, «Switching» under it; proposal #840
+- **SM63** `design/cross-platform/screens/S-switch.jsx:31` — S Server selection · Mobile · The new session starts its own timer and traffic totals.; proposal #840
 - **NS1** `design/cross-platform/screens/N-desktop-settings.jsx:83` — N Settings · Desktop · simple · General; unmarked
 - **NS16** `design/cross-platform/screens/N-desktop-settings.jsx:32` — N Settings · Desktop · simple · Interface, Reduce motion on (Reduce motion, K40); built test/golden/goldens/settings_reduce_motion_simple_dark.png
 - **NS17** `design/cross-platform/screens/N-desktop-settings.jsx:46` — N Settings · Desktop · simple · Interface per K43 — Advanced settings off in its own block, Home style thumbnails in place (Button selected, the pointer over Table) and Connect button (Glitch Dog), Interface scale is a select; built test/golden/goldens/settings_simple_dark.png
@@ -587,7 +587,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV168** `design/cross-platform/screens/T-tv-home.jsx:249` — T Android TV · Android TV · Home, Proxy mode · Proxy mode, Home, connected — the address for apps in the state’s place, to read; the login is in Settings › Connection › Proxy (TV43); D-pad: the mascot (OK — disconnect); approved 2026-12-17 #34
 - **TV169** `design/cross-platform/screens/T-tv-home.jsx:254` — T Android TV · Android TV · Home, Proxy mode · Proxy mode, Connect refused: the port in use — the error and its toast, which takes no focus and leaves by itself; D-pad: the mascot RETRY; approved 2026-12-17 #34
 - **TV171** `design/cross-platform/screens/T-tv-home.jsx:268` — T Android TV · Android TV · Home, Proxy mode · Proxy mode, Back on Home — the dialog «Exit Glitch?» with «The proxy stays on.», focus on Cancel; Back = Cancel; approved 2026-12-17 #34
-- **TV172** `design/cross-platform/screens/T-tv-home.jsx:286` — T Android TV · Android TV · Home, another server under a connection that stays up · Another server asked under a connection that stays up — OK on Amsterdam 3: «Switching» in the lead with the loader in the visor, the time and the traffic going on; its row has the hollow dot, Amsterdam 1 keeps Connected; D-pad: stays on the row, ← the mascot (OK — cancel); approved 2026-12-17 #840
+- **TV172** `design/cross-platform/screens/T-tv-home.jsx:286` — T Android TV · Android TV · Home, another server under a connection that stays up · Amsterdam 3 is selected and the visor shows the loader. The D-pad stays on the row. Left moves to the mascot and OK disconnects.; approved 2026-12-17 #840
 - **TV8** `design/cross-platform/screens/T-tv-servers.jsx:12` — T Android TV · Android TV · provider and server on Home · The Example VPN tile — D-pad: ←→ along the shelf, the servers under it change at once; past the key line the row travels under the focus (Auto cut off on the left); ↓ or OK — onto Auto, another ↓ — into the list; ↑ navigation in the lead; ← from the first tile — the mascot. Enter: from the mascot by →, or Back from anywhere in the list; leave: Back — the mascot.; built test/golden/goldens/tv_home_tv8_dark.png
 - **TV9** `design/cross-platform/screens/T-tv-servers.jsx:22` — T Android TV · Android TV · provider and server on Home · The list, the Amsterdam 2 row — D-pad: ↑↓ through the servers (country heads are skipped); → ★, then the ping; ← the country column, it expands with the ring on the country in view; OK selects and reconnects; ↑ from the top — Example VPN’s Auto, then the shelf. While the D-pad is in the servers, the country column is collapsed to flags (the country in view is surface3, its head at the top of the list), the rows took the width; Auto for the whole provider is pinned under the head. Enter: from TV8 through Auto — focus on a list row, the shelf collapsed to a strip above the head; leave: ↑ from the top row — Auto and the expanded shelf, another ↑ — the tile (TV8); Back — straight to the shelf, on the open tile.; built test/golden/goldens/tv_home_tv9_dark.png
 - **TV73** `design/cross-platform/screens/T-tv-servers.jsx:33` — T Android TV · Android TV · provider and server on Home · The list with no focus — the D-pad left the Frankfurt 2 row by ← onto the country column and another ← onto the mascot: the shelf expanded, the country column expanded with Germany in view, the list stays where it was left. No row holds the D-pad — rows have no ping-button slot, the ★ slot remains (a filled ★ on a favourite), and each row’s ping stands at the right edge of the list (B-0565). Chosen: the ping at the end of the row in every state, the ★ and ping buttons before it. Rejected: the old order “ping, ★, ping button” with only the ★ slot (non-favourites had an empty 36 at the edge — the same hole, smaller); buttons only on the focused row (the focused row’s ping would jump on every D-pad step); not expanding the country column (that does not close the hole on the right, and countries lose their names). D-pad: OK — disconnect; ↓ Auto in effect, another ↓ — the first row of the country in view (TV74); → the shelf. Enter: from a list row ← onto the country column, another ← — the mascot; leave: ↓ — Auto, then the list (TV74).; built test/golden/goldens/tv_home_tv73_dark.png
@@ -741,7 +741,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **LM26** `design/cross-platform/screens/L-play-home.jsx:66` — L Home with Play · Home with Play · phone · Connecting — a finger on Play: the contour is 2 wider, a divider ring of 3; let go, and the attempt has stopped, the sign morphing into play (B-0610, B-0619); approved 2026-12-03 B-0610
 - **LM27** `design/cross-platform/screens/L-play-home.jsx:69` — L Home with Play · Home with Play · phone · Proxy mode, not connected — «Proxy not running» at the top; approved 2026-12-17 #34
 - **LM28** `design/cross-platform/screens/L-play-home.jsx:70` — L Home with Play · Home with Play · phone · Proxy mode, connected — the mode, the address for apps as a link and the time; the traffic is in Info; approved 2026-12-17 #34
-- **LM29** `design/cross-platform/screens/L-play-home.jsx:76` — L Home with Play · Home with Play · phone · Another server tapped under a connection that stays up — the head «Switching» with the new name, the time and the traffic going on; Amsterdam 1 keeps Connected, Amsterdam 3 has the hollow dot; × on Play cancels; approved 2026-12-17 #840
+- **LM29** `design/cross-platform/screens/L-play-home.jsx:76` — L Home with Play · Home with Play · phone · The new selection has a hollow dot and the last confirmed server keeps its filled dot. The stop square disconnects.; approved 2026-12-17 #840
 - **LM14** `design/cross-platform/screens/L-play-home.jsx:28` — L Home with Play · Home with Play · phone 360 — provider and search · 360 — the provider's name in the head, with an arrow, opens the sheet; under the head, search inside this provider; built test/golden/goldens/play_home_lm14_dark.png
 - **LM15** `design/cross-platform/screens/L-play-home.jsx:29` — L Home with Play · Home with Play · phone 360 — provider and search · 360 — the sheet «Choose a provider»: the K10 search over all servers at the top, and under it K10's choice rows with a radio and the meta under the name; a tap shows the provider and closes the sheet; built test/golden/goldens/play_home_lm15_dark.png
 - **LM20** `design/cross-platform/screens/L-play-home.jsx:33` — L Home with Play · Home with Play · phone 360 — provider and search · Search inside the provider — «Amst»: Auto and the countries strip have given way to the results, K11 rows by ping; Amsterdam 1 is selected (surface3); the keyboard is down (Done); built test/golden/goldens/play_home_lm20_dark.png
@@ -1603,8 +1603,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `PlayStopGrid` :258 — used by K42
 - `PlayMorphGrid` :290 — used by K42
 - `PlaySpeechTable` :310 — What a screen reader says, state by state: the button's label and whether it is available, and the status line's live announcement. — used by K42
-- `PlayPlacementGrid` :346 — used by K42
-- `PlayButtonSpecimens` :380 — used by K42
+- `PlayPlacementGrid` :347 — used by K42
+- `PlayButtonSpecimens` :381 — used by K42
 
 ### `design/cross-platform/cards/K42-play-home-pages.jsx`
 
@@ -2064,7 +2064,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/screens/S-switch.jsx`
 
-- `SwitchRefusedHome` :7 — The refused switch: the session is the old one's, as it was, and the toast stands where the shell's toast layer puts it. — used by SS45, SM60
+- `SwitchRefusedHome` :2 — Area: servers | SS43, SS45–SS48, SP30, SM57–SM63 · Switching servers and returning to the previous server (K9). — used by SS45, SM60
 
 ### `design/cross-platform/screens/T-tv-edit-config.jsx`
 
@@ -2201,9 +2201,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ### `design/cross-platform/system/F4-connect-button.jsx`
 
 - `maskOf` :9 — used by K9, K32, K33, K40, K43, K44, K52, AS0, AS1, AS2, AS3, AS4 and 370 more (7 cards, 375 frames)
-- `VisorFocusRing` :73 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 360 more (6 cards, 366 frames)
-- `Visor` :116 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 360 more (6 cards, 366 frames)
-- `ConnectBtn` :163 — UI-kit F4 — connect-btn, the extension's mascot. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 360 more (6 cards, 366 frames)
+- `VisorFocusRing` :72 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 360 more (6 cards, 366 frames)
+- `Visor` :115 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 360 more (6 cards, 366 frames)
+- `ConnectBtn` :162 — UI-kit F4 — connect-btn, the extension's mascot. — used by K9, K32, K33, K40, K44, K52, AS0, AS1, AS2, AS3, AS4, AS5 and 360 more (6 cards, 366 frames)
 
 ### `design/cross-platform/system/F5-cards.jsx`
 
