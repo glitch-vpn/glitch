@@ -249,6 +249,9 @@ class Translations$connectFailure$en {
 	/// en: 'Couldn't switch. Still on $server.'
 	String couldNotSwitch({required Object server}) => 'Couldn\'t switch. Still on ${server}.';
 
+	/// en: 'Couldn’t confirm the server switch'
+	String get switchUnconfirmed => 'Couldn’t confirm the server switch';
+
 	/// en: 'Port $port is in use by another app'
 	String portInUse({required Object port}) => 'Port ${port} is in use by another app';
 
@@ -1238,9 +1241,6 @@ class Translations$accessibility$en {
 
 	/// en: 'Cancel connection'
 	String get cancelConnection => 'Cancel connection';
-
-	/// en: 'Cancel switching'
-	String get cancelSwitching => 'Cancel switching';
 
 	/// en: 'Retry'
 	String get retry => 'Retry';
@@ -4515,6 +4515,7 @@ extension on Translations {
 			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
 			'connectFailure.other' => 'The connection could not be started',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Couldn\'t switch. Still on ${server}.',
+			'connectFailure.switchUnconfirmed' => 'Couldn’t confirm the server switch',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} is in use by another app',
 			'connectFailure.killSwitchBlocksProxy' => 'The proxy doesn\'t work with Kill switch on. Turn it off to use Proxy mode',
 			'connectFailure.systemProxyRefused' => 'Windows refused the system proxy. Choose Proxy instead',
@@ -4984,9 +4985,9 @@ extension on Translations {
 			'settings.autostart.vpnAccess.allowed' => 'Allowed',
 			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
 			'settings.autostart.batteryUsage.title' => 'Battery usage',
-			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
@@ -5124,7 +5125,6 @@ extension on Translations {
 			'accessibility.connect' => 'Connect',
 			'accessibility.disconnect' => 'Disconnect',
 			'accessibility.cancelConnection' => 'Cancel connection',
-			'accessibility.cancelSwitching' => 'Cancel switching',
 			'accessibility.retry' => 'Retry',
 			'accessibility.connecting' => 'Connecting',
 			'accessibility.disconnecting' => 'Disconnecting',

@@ -162,6 +162,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
 	@override String get other => 'Не удалось начать подключение';
 	@override String couldNotSwitch({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.';
+	@override String get switchUnconfirmed => 'Не удалось подтвердить смену сервера';
 	@override String portInUse({required Object port}) => 'Порт ${port} занят другим приложением';
 	@override String get killSwitchBlocksProxy => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси';
 	@override String get systemProxyRefused => 'Windows не разрешила системный прокси. Выберите «Прокси»';
@@ -724,7 +725,6 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get connect => 'Подключиться';
 	@override String get disconnect => 'Отключиться';
 	@override String get cancelConnection => 'Отменить подключение';
-	@override String get cancelSwitching => 'Отменить переключение';
 	@override String get retry => 'Повторить';
 	@override String get connecting => 'Подключение';
 	@override String get disconnecting => 'Отключение';
@@ -2757,6 +2757,7 @@ extension on TranslationsRu {
 			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
 			'connectFailure.other' => 'Не удалось начать подключение',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.',
+			'connectFailure.switchUnconfirmed' => 'Не удалось подтвердить смену сервера',
 			'connectFailure.portInUse' => ({required Object port}) => 'Порт ${port} занят другим приложением',
 			'connectFailure.killSwitchBlocksProxy' => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси',
 			'connectFailure.systemProxyRefused' => 'Windows не разрешила системный прокси. Выберите «Прокси»',
@@ -3226,9 +3227,9 @@ extension on TranslationsRu {
 			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
-			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'Оптимизировано',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
@@ -3366,7 +3367,6 @@ extension on TranslationsRu {
 			'accessibility.connect' => 'Подключиться',
 			'accessibility.disconnect' => 'Отключиться',
 			'accessibility.cancelConnection' => 'Отменить подключение',
-			'accessibility.cancelSwitching' => 'Отменить переключение',
 			'accessibility.retry' => 'Повторить',
 			'accessibility.connecting' => 'Подключение',
 			'accessibility.disconnecting' => 'Отключение',

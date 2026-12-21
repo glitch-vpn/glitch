@@ -198,8 +198,6 @@ class _PlayButtonState extends State<PlayButton> with TickerProviderStateMixin {
       _blocked
           ? translations.accessibility.disconnecting
           : switch (_phase) {
-            ConnectionPhase.switching =>
-              translations.accessibility.cancelSwitching,
             ConnectionPhase.connecting when !widget.reconnecting =>
               translations.accessibility.cancelConnection,
             _ when _stops => translations.accessibility.disconnect,

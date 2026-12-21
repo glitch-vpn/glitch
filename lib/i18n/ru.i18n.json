@@ -48,6 +48,7 @@
     "tunnelNotPrepared": "Туннель не подготовлен",
     "other": "Не удалось начать подключение",
     "couldNotSwitch": "Не удалось переключиться. Работает прежний сервер: $server.",
+    "switchUnconfirmed": "Не удалось подтвердить смену сервера",
     "portInUse": "Порт $port занят другим приложением",
     "killSwitchBlocksProxy": "Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси",
     "systemProxyRefused": "Windows не разрешила системный прокси. Выберите «Прокси»"
@@ -984,7 +985,6 @@
     "connect": "Подключиться",
     "disconnect": "Отключиться",
     "cancelConnection": "Отменить подключение",
-    "cancelSwitching": "Отменить переключение",
     "retry": "Повторить",
     "connecting": "Подключение",
     "disconnecting": "Отключение"

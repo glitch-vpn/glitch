@@ -162,6 +162,7 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get tunnelNotPrepared => 'Der Tunnel wurde nicht vorbereitet';
 	@override String get other => 'Die Verbindung konnte nicht gestartet werden';
 	@override String couldNotSwitch({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.';
+	@override String get switchUnconfirmed => 'Serverwechsel konnte nicht bestätigt werden';
 	@override String portInUse({required Object port}) => 'Port ${port} wird von einer anderen App verwendet';
 	@override String get killSwitchBlocksProxy => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden';
 	@override String get systemProxyRefused => 'Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy';
@@ -693,7 +694,6 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String get connect => 'Verbinden';
 	@override String get disconnect => 'Trennen';
 	@override String get cancelConnection => 'Verbindung abbrechen';
-	@override String get cancelSwitching => 'Wechsel abbrechen';
 	@override String get retry => 'Erneut versuchen';
 	@override String get connecting => 'Verbinde';
 	@override String get disconnecting => 'Trenne';
@@ -2691,6 +2691,7 @@ extension on TranslationsDe {
 			'connectFailure.tunnelNotPrepared' => 'Der Tunnel wurde nicht vorbereitet',
 			'connectFailure.other' => 'Die Verbindung konnte nicht gestartet werden',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.',
+			'connectFailure.switchUnconfirmed' => 'Serverwechsel konnte nicht bestätigt werden',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} wird von einer anderen App verwendet',
 			'connectFailure.killSwitchBlocksProxy' => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden',
 			'connectFailure.systemProxyRefused' => 'Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy',
@@ -3160,9 +3161,9 @@ extension on TranslationsDe {
 			'settings.autostart.vpnAccess.allowed' => 'Erlaubt',
 			'settings.autostart.vpnAccess.notAllowed' => 'Nicht erlaubt',
 			'settings.autostart.batteryUsage.title' => 'Akkunutzung',
-			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
 			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
@@ -3300,7 +3301,6 @@ extension on TranslationsDe {
 			'accessibility.connect' => 'Verbinden',
 			'accessibility.disconnect' => 'Trennen',
 			'accessibility.cancelConnection' => 'Verbindung abbrechen',
-			'accessibility.cancelSwitching' => 'Wechsel abbrechen',
 			'accessibility.retry' => 'Erneut versuchen',
 			'accessibility.connecting' => 'Verbinde',
 			'accessibility.disconnecting' => 'Trenne',
