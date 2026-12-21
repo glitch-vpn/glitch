@@ -48,7 +48,7 @@
     "tunnelNotPrepared": "The tunnel was not prepared",
     "other": "The connection could not be started",
     "couldNotSwitch": "Couldn't switch. Still on $server.",
-    "switchUnconfirmed": "Couldn’t confirm the server switch",
+    "switchUnconfirmed": "Couldn't confirm the server switch",
     "portInUse": "Port $port is in use by another app",
     "killSwitchBlocksProxy": "The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode",
     "systemProxyRefused": "Windows refused the system proxy. Choose Proxy instead"
