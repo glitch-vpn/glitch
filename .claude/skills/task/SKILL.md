@@ -12,6 +12,11 @@ keeps the backlog. It reads maps and reports, not whole domains: its context car
 and spending it on edits and test loops is what forces a compaction. A one-line fix it makes itself
 only where launching an agent would cost more.
 
+Load `usage` when opening a card. Mark the coordinator's starting boundary before delegation and record
+each round as it ends. Checkpoint with `handoff` at milestones, before a limit or transfer and on a pause.
+Propose a new session when the next stage has little use for the old context or repeated compactions lose
+decisions. Explain the benefit and keep the session active until the person decides.
+
 ## 1. The card
 
 Every task has an issue (the `backlog` skill says how one is made). A task the person asks for gets one too,
@@ -61,35 +66,26 @@ took 609k. A fix found while a builder runs goes to a run of its own, not into t
 
 ## 2a. Which model, and how hard it thinks
 
-Each agent type names its model and its usual effort in its frontmatter: the builders (`domain-dev`,
-`fullstack`), `copywriter` and `design-system-sync` run on Sonnet, the reviewers, `qa` and `designer`
-on Opus. Drawing on the design pages is the `designer`'s, never a builder's: a builder's drawing came
-back usable and ugly (the person, 2026-11-16). A design round holds one or two points of a review and goes to a
-fresh designer: points added to a running designer kept it working for an hour on a context of half
-a million tokens.
-Pass `effort` on a launch where this table differs from the type's own:
+Use `agent-clis` and the contributor's available tools. Either CLI can coordinate, launch work in the other,
+and recover it. Ordinary coordination uses Opus medium or Sol high. For a complex decision use Opus high
+or Astra high. Preserve an explicit session choice. Apply the AGENTS.md effort ceiling to every run.
 
-| Role | Ordinary areas | A high-risk area touched |
-|---|---|---|
-| `domain-dev` | the type's own | the type's own |
-| `fullstack` | the type's own | the type's own |
-| `domain-reviewer` | `effort: "high"` | `effort: "xhigh"` |
-| `security-reviewer` | — | the type's own |
-| `copywriter` | `effort: "medium"` | — |
-| `qa` | `effort: "medium"` | `effort: "medium"` |
-| reading and rewriting: a map, an area file, moving text | `effort: "low"` | the same |
-| continuing a branch after a second blocking review | — | `effort: "high"` |
+- Give each agent a fresh, bounded brief with the relevant sources, constraints and stop conditions.
+  Keep full logs in scratch. Prefer a script for repeatable steps, `runner` for a bounded operation
+  and `explorer` for facts. The latter two report evidence and leave decisions to their owners.
+  Send visual walks to `qa`. For UI style review use Haiku high or Sol medium with the style role brief.
+  Reserve Luna for non-UI style checks. Escalate uncertain findings to a fresh Sonnet or Sol review.
+- Use the role's defaults for ordinary work. Raise a difficult build or investigation to high when a
+  counterexample or a second blocked review warrants it. After two unsuccessful lightweight attempts,
+  pass evidence, failed approaches and remaining work to Sonnet or Sol. A permission refusal remains binding.
+- For high-risk domain review use Opus high or Astra high. Reserve xhigh for a specific unresolved
+  architectural question with competing constraints or difficult failure paths. Record why effort changed.
+- Only `designer` draws on the design pages. Give a fresh designer one or two review points per round.
 
 **Spend.** How many agents run at once is set by the machine's free memory, not by a count (the person,
 2026-12-14 and 2026-12-15): `AGENTS.local.md` gives this machine's numbers — what a builder costs, the headroom to
-keep, and no more than two Flutter builders in their test phase at once. Reviews, design and reads are light. A separate reviewer goes to a branch that touches a
-high-risk area, the core or the plugin (both public), or what leaves outside the tunnel; any other
-branch the coordinator reads whole against its card and runs its tests. The goldens run in CI on the
-pull request (§8). No golden pass runs on this machine.
-
-Effort buys reasoning at each step; what an agent reads costs the same whatever it is. So it goes
-where something must be thought through — a review, a change where a mistake is quiet — and not where
-something must be carried over carefully. `max` is for the person to ask for.
+keep, and no more than two Flutter builders in their test phase at once. Reviews, design and reads are light.
+Goldens run in CI on the pull request's head (section 8).
 
 **Who reviews.** A reviewer is never the agent that built the change: it is a fresh agent, given the card, the
 branch and the commit range, and nothing of the build's context. Where the contributor has another model
@@ -113,6 +109,28 @@ one, or it reports it is stuck, a new agent continues on the same branch, given 
 and the findings. A builder whose context has passed about 300k tokens hands its review round to a new agent
 at once: every turn re-reads the whole context, and a fresh agent given the findings costs less
 (2026-11-19, a 480k overlay builder).
+
+## 2b. Architecture before implementation
+
+Use both `architect` and `architecture-reviewer` for a new cross-domain contract, a change in resource
+ownership or cross-repository architecture, or a material change to VPN lifetime or security guarantees.
+For a recurring systemic defect use an architect and review the design if risk warrants it. Use judgment
+for large features and migrations. Skip this stage for local fixes, known patterns and prepared UI designs.
+
+Start with the existing mechanism. Choose the simplest change that meets today's requirements. Limit scope,
+prefer deletion and a single owner of each fact, and minimize mutable state. No speculative extension
+points, parallel paths or unrelated redesigns. Each extra mechanism needs a concrete case that breaks
+the simpler solution. These rules apply to builders and reviewers throughout implementation.
+
+1. Give the architect the card, constraints, pinned sources and a private location for `architecture.md`.
+   A finding that the existing design suffices is a valid result.
+2. Give a fresh reviewer the same inputs and the proposal. Prefer the other CLI family. Require separate
+   checks for correctness and simplicity. Unjustified complexity blocks implementation.
+3. The coordinator verifies evidence, constraints and disposition of findings. Resolve disagreement at the
+   source, then with a bounded experiment if needed. Reassess with new evidence. If still unresolved,
+   escalate the precise question for expert or user judgment. Do not loop or choose by persuasiveness.
+4. Record the accepted contract, owners and checks on the card before section 5. Keep product decisions with the
+   person. Architecture review never substitutes for implementation reviews in section 7.
 
 ## 3. Copy before UI
 
@@ -183,13 +201,14 @@ several agents*.
 
 ## 7. Review
 
-For each domain's branch, a `domain-reviewer` with the card, the domain and the commit range; where
-the branch touches a high-risk area that crosses a trust boundary — keys, subscription or deep-link
-input, what leaves outside the tunnel — a `security-reviewer` beside it. Ask a reviewer to measure,
-not to reason. Check a finding as AGENTS.md, *Finishing the work*, says, and say so when a reviewer
+Require two independent reviewers for core and plugin branches and every trust boundary (section 2a).
+Give a `domain-reviewer` the card, domain and commit range. For keys, untrusted inputs or what leaves
+the tunnel, assign a `security-reviewer` independently. Require evidence for each finding.
+Check a finding as AGENTS.md, *Finishing the work*, says, and say so when a reviewer
 turns out to be wrong. Blocking findings go back to that domain's agent
-(`SendMessage`), not to a new one — once; then as step 2a says. A branch whose code diff is about 100
-lines or fewer, and touches no high-risk area, the coordinator reads whole itself instead.
+(`SendMessage`), not to a new one — once; then as step 2a says. The coordinator may review a change of
+at most about 100 lines directly only outside high-risk areas, core, plugin and trust boundaries.
+The precommit style review still applies.
 
 ## 8. The pull request
 
@@ -253,12 +272,11 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
 
 - Every defect an agent reported and did not fix: the `backlog` skill — a security defect as a private
   card.
-- The card's `## Done` and `## Cost`, as a comment on the issue at the merge (`backlog`, *Closing*). The cost: for each agent its role, model and effort, its tokens, tool calls and minutes
-  from its notification, and how many blocking findings its review had. It is what step 2's size
-  threshold and step 2a's table are tuned by.
-- Tell the person: what changed, what is verified and how, what is not, their checklists, decisions
+- The card's `## Done` and `## Cost`, as a comment on the issue at the merge (`backlog`, *Closing*). Use the
+  `usage` skill's public summary. Keep financial estimates, subscription data, limits and raw logs local.
+  - Tell the person: what changed, what is verified and how, what is not, their checklists, decisions
   waiting on them. Short. A user checklist goes to them only for a change they can see on a screen;
-  a theme, data or engine change is walked by the coordinator itself, on the phone over adb and on
+  the coordinator assigns a theme, data or engine walk to QA on the phone and on
   Windows. Questions for them are collected and asked together, not one at a time and not scattered
   through progress messages: each with what it is about, the options, a recommendation, and the link to
   the frame on the comparison page where it can be seen. They go on one private page (an Artifact), not

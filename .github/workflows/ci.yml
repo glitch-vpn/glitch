@@ -27,6 +27,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check shared agent roles and private usage accounting
+        run: |
+          python3 .claude/skills/agent-clis/sync_roles.py --check
+          python3 -B -m unittest discover -s .claude/skills/usage
+
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}

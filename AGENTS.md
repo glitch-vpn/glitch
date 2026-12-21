@@ -66,9 +66,19 @@ per-test results, the images looked at and the options rejected go into `report.
 scratch folder, and the report names that file. Before reporting, an agent stops every background
 command it started: one still running delivers the report again when it ends.
 
-A role names its Claude model and effort in its frontmatter, which also say what it needs anywhere else: a
-strong model thinking hard, or a lighter one. Which model runs it in another agent's CLI is the contributor's choice,
-in `AGENTS.local.md`; the `agent-clis` skill says how to run it there.
+Either Claude Code or Codex can coordinate. Each `.claude/agents/<role>.md` defines both CLI defaults
+and the shared instructions. The `agent-clis` skill covers launch, overrides, fallbacks and syncing the
+Codex files. Read `AGENTS.local.md` for available tools and limits. Keep personal settings local.
+
+**Effort ceiling.** Set model and effort explicitly. The highest automatic effort is `xhigh` for every
+coordinator, agent, retry and fallback. Only the person may authorize `max` or `ultra` for a named
+task or run at that level. Before proposing it, explain the obstacle, what the extra effort could gain,
+the expected cost if known and the cheaper alternatives in plain language. Wait for explicit approval.
+Never inherit this exception, delegate the decision or treat a deadline as consent.
+
+The coordinator loads `usage` at task start and records its own work as well as every agent round.
+Use `handoff` for checkpoints and recovery. Proactively suggest a fresh session when carrying the context
+costs more than it helps. Explain why and wait for the person's choice before switching.
 
 ## Environment
 

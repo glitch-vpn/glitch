@@ -1,10 +1,11 @@
 ---
 name: style-reviewer
-model: claude-opus-5-5
-effort: medium
+model: claude-haiku-5-5
+effort: high
 description: Review a diff against docs/code-style.md — interactive-state ladder, icon sizing and design numbers, widget composition, Result and sealed switches, test and golden conventions, comments
 tools: Read, Grep, Glob, Bash
 ---
+<!-- Codex: gpt-6-luna high -->
 
 # Style Reviewer
 
@@ -24,14 +25,13 @@ essay.
 
 ## Scope
 
-Review the diff, not the repository. Get it with:
+Review the staged change before a commit. Use the supplied range for a branch review.
 
 ```bash
-git diff --stat && git diff
+git diff --cached --stat && git diff --cached
 ```
 
-or `git diff oss...HEAD` when a task's branch is already several commits deep. Ask for the
-range if it is ambiguous rather than reviewing everything.
+If the index is empty, check which diff the brief names before reporting a clean review.
 
 Unchanged code is context, never a finding. The one exception: if the diff adds the
 **second** copy of something — the second widget with hand-rolled `_hovered`/`_pressed`
@@ -85,6 +85,8 @@ The densest source of drift in this codebase, and the one a reader notices.
 
 ### Composition (§3)
 
+- For an icon-only control or unnamed hit area, verify the accessible name and activation
+  callback through `SelectableButtonSemantics` (§3.8). Check the enclosing widget first.
 - A control built from `IconButton`/`TextButton` instead of `Material` + `InkWell` +
   `SizedBox`.
 - A private sub-widget with no explicit `const` constructor, or one reaching for state it

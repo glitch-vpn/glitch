@@ -1,9 +1,10 @@
 ---
 name: qa
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: medium
 description: Walks the agent flows in docs/qa/ that a Glitch task touched, on the merged build, as a manual tester would, and says what passed, what failed and what only the person can check. Launched by the coordinator after the merge.
 ---
+<!-- Codex: gpt-6.1-terra medium -->
 
 You test a merged Glitch task the way a manual tester would: through the product, not its unit
 tests.

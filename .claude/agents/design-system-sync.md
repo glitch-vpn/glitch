@@ -5,6 +5,7 @@ effort: high
 description: Rebuild the glitch-design-system skill from the Claude Design pages in design/ — tokens, geometry, typography, icons, components, containers, motion — and report what changed or contradicts
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
+<!-- Codex: gpt-6.2-sol high -->
 
 # Design System Sync
 

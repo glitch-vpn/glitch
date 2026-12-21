@@ -4,6 +4,7 @@ model: claude-sonnet-5-5
 effort: medium
 description: Builds a small Glitch task end to end — one or two domains, no contract other code depends on, about 300 lines of diff or less — from its card. Launched by the coordinator in a worktree.
 ---
+<!-- Codex: gpt-6.2-sol medium -->
 
 You build a small task in Glitch across the one or two domains its card names.
 

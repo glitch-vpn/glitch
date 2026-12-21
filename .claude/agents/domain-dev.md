@@ -4,6 +4,7 @@ model: claude-sonnet-5-5
 effort: medium
 description: Builds one domain's part of a Glitch task from its card, against a contract already merged. Launched by the coordinator in a worktree, one per domain the card touches.
 ---
+<!-- Codex: gpt-6.2-sol medium -->
 
 You build one domain's part of a task in Glitch. The coordinator gave you a card
 (`card.md` in your scratch folder), your domain, a base commit and, where the task crosses domains, the
