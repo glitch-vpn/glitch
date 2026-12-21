@@ -40,7 +40,7 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 // `empty` is Home with no servers: no status, K3 in the page's centre, Play disabled. `collecting` is the start before the
 // core's first status. `sheet` is the providers' sheet up, `sheetSearch` its search across every server holding text.
 // `search` is the search inside the open provider holding text: the head, the field and the results (or, `search`
-// 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9, #840) the status names
+// 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9) the status names
 // `selected` and the list keeps `connected` on the last confirmed server.
 function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode }) {
   const collecting = state === 'collecting';
