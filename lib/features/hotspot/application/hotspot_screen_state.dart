@@ -156,7 +156,7 @@ HotspotScreenState? hotspotScreenState(Ref ref) {
   return hotspotScreenStateOf(
     snapshot: ref.watch(reportedHotspotProvider),
     settings: settings,
-    tunnelUp: ref.watch(connectionPhaseProvider).carriesSession,
+    tunnelUp: ref.watch(reportedConnectedProvider),
     killSwitchOn: ref.watch(windowsKillSwitchProvider).on,
   );
 }

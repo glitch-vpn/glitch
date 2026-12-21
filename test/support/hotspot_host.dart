@@ -14,6 +14,7 @@ import 'package:glitch/data/vpn/hotspot_service.dart';
 import 'package:glitch/features/hotspot/presentation/hotspot_screen.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import 'fake_hotspot_service.dart';
 import 'fake_system_kill_switch.dart';
@@ -90,8 +91,11 @@ List<Override> hotspotOverrides({
   hotspotSettingsProvider.overrideWith(
     (ref) => Stream.value(settings ?? storedHotspotSettings()),
   ),
-  connectionPhaseProvider.overrideWithValue(
-    tunnelUp ? ConnectionPhase.connected : ConnectionPhase.disconnected,
+  reportedStatusProvider.overrideWithValue(
+    VpnStatusUpdate(
+      tunnelUp ? VpnStatus.connected : VpnStatus.disconnected,
+      at: DateTime.utc(2026),
+    ),
   ),
 ];
 

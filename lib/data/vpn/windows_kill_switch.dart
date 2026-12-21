@@ -36,7 +36,7 @@ bool windowsAutomaticTrafficAllowed(Ref ref) {
   if (defaultTargetPlatform != TargetPlatform.windows) return true;
   final killSwitch = ref.watch(windowsKillSwitchProvider);
   if (!killSwitch.known) return false;
-  return !killSwitch.on || ref.watch(connectionPhaseProvider).carriesSession;
+  return !killSwitch.on || ref.watch(reportedConnectedProvider);
 }
 
 /// The kill switch as event 601 reports it, and whether the service is there
