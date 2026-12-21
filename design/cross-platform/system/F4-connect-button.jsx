@@ -22,8 +22,7 @@ function maskOf(file, size = 'contain') {
 
 // The colours per state: dog fill, visor frame, lens. Neither the dog nor the frame has a stroke outside its
 // silhouette (F4). Connected draws its dog from the page's --mascot-connected-* variables, which the theme sets.
-// Switching (K9, #840) is connected with the loader in the visor: the old server carries the traffic while the
-// new one is asked, and a press cancels the switch.
+// Switching keeps Disconnect available while the loader fills the visor (K9).
 const CONNECT_LOOK = {
   disconnected: { dog: 'var(--accent-bg-blue)', frame: 'var(--brand-blue)', lens: 'var(--accent-bg-blue)', label: 'CONNECT' },
   connecting: { dog: 'var(--accent-bg-yellow)', frame: 'var(--brand-gold)', lens: 'var(--accent-bg-yellow)', label: null },

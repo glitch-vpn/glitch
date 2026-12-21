@@ -7,10 +7,7 @@ Status: approved 2026-12-03 B-0619
 - At rest: a neutral ring of 1 in border (the pill's ring), play in accent-blue-fg — Orbit's idle blue glyph.
 - Connecting: a closed contour and stop in warning-mark; a tap cancels the attempt (the person, q53; so do the mascot's Connect and Orbit's — B-0610, K9). Pointer, press and focus are as in the other states (the grid «Connecting and reconnecting take the pointer…»; the person, 2026-12-03, q80, B-0610).
 - Connected: a closed contour and stop in accent-green-fg; a tap disconnects.
-- Switching to another server under a connection that stays up (K9, #840, approved 2026-12-17): connected's closed contour, and close (×) in accent-green-fg
-  once the wait passes 0.4 s; a tap cancels the switch and the old server stays. × rather than stop: the glyph says what a tap will do,
-  and here it does not end the session. Rejected: stop left as it is — one glyph for two actions, and the wrong guess costs the connection; the mascot's
-  loader in the button — it says that something runs, not what a tap does.
+- Switching servers keeps the green stop square and closed contour. A tap disconnects, even while the status reads «Switching» (K9).
 - Disconnecting: a closed contour and play in warning-mark — the glyph already says what comes next; a tap is not taken (a fraction of a second, the core is still closing the tunnel).
 - Error: a danger contour with one 56° gap at the top right (the border ring shows in the gap), play in danger-fg; a tap retries to the same server. The gap is the only shape that sets an error apart without colour.
 - Reconnecting after the link drops: as connecting — a yellow contour and stop; a tap stops the attempts and disconnects. What sets it apart from connecting is the status line: «Reconnecting» and the session's time in muted-fg (the session goes on, there is no traffic).

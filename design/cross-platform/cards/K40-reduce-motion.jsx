@@ -51,7 +51,7 @@ function ConnectLookOn({ look = 'comet', children }) {
 // Nothing lies under the sign: no gradient, no glow. `comet` marks the states whose contour is the running comet outside
 // Reduce motion (COMET); under it the button stands still in every state. `contour` is the ring's colour and `glyph` the
 // sign's, each the state's shade for a ring and a lone glyph, 3:1 or more on bg in every theme. `label` is what a screen
-// reader says, the mascot's word. `keep` (switching, K9 #840): the connection is up while another server is asked, so the
+// reader says, the mascot's word. `keep` (switching, K9 #840): the tunnel stays up during a server change, so the
 // contour stays, as the track's line, in the state's green and the comet of connecting runs over it in the same green, a
 // lap in COMET.lapMs; under Reduce motion the closed green contour stands, as Connected's.
 const POWER_LOOK = {
@@ -59,7 +59,7 @@ const POWER_LOOK = {
   connecting: { ring: 'closed', comet: true, contour: 'var(--warning-mark)', glyph: 'var(--warning-mark)', label: 'Connecting' },
   connected: { ring: 'closed', contour: 'var(--accent-green-fg)', glyph: 'var(--accent-green-fg)', label: 'Disconnect' },
   reconnecting: { ring: 'closed', comet: true, contour: 'var(--warning-mark)', glyph: 'var(--warning-mark)', label: 'Disconnect' },
-  switching: { ring: 'closed', comet: true, keep: true, contour: 'var(--accent-green-fg)', glyph: 'var(--accent-green-fg)', label: 'Cancel switching' },
+  switching: { ring: 'closed', comet: true, keep: true, contour: 'var(--accent-green-fg)', glyph: 'var(--accent-green-fg)', label: 'Disconnect' },
   error: { ring: 'broken', contour: 'var(--danger)', glyph: 'var(--danger-fg)', label: 'Retry' },
 };
 

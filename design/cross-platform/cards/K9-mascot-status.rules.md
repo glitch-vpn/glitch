@@ -85,60 +85,25 @@ Status: approved 2026-12-03 B-0610
   with no colour it reads as connected, and it is a new F4 combination for one state. A look of its own (a dash, a blink,
   its own word in the visor) — a dash is the same outline, thinner; a blink moves under Reduce motion; the word repeats K9.
 
-## Another server under a connection that stays up — Switching (#840, approved 2026-12-17)
+## Switching servers while the tunnel stays up
 
-Chosen by the person on 2026-12-17 from `design/explorations/840-server-switch.html`: the connected look with the new name
-(proposal 1); the other two proposals, the old name until the new one answers and only the server button waiting, are
-there, playable, marked not taken. It keeps «protected» true on screen while it is true.
-
-- The new server is asked while the old one carries all the traffic: a fraction of a second as a rule, up to 5 s when it is slow
-  (the core's check). The person has pressed and is still protected, and Home says both: the name becomes the new server's
-  at once, as does the server button or the row; everything that says «protected» stays — the green dog and frame,
-  the timer running on in accent-green-fg, the traffic, in advanced the green dot and the session's values.
-- The first 0.4 s show nothing more, so an ordinary switch is one change of the name and no flash. Longer, the status word is
-  «Switching» in place of «Connected», body-s muted-fg, and the visor's word gives way to the loader. Once shown they stay for at
-  least 0.4 s, so an answer at 0.45 s does not flash them either. Under a proxy mode the word follows the mode's, as Connecting does.
-- A press on Connect under the loader cancels: the old server stays, its name comes back, and there is no toast, since the
-  person did it. The loader in the visor already means that a press stops what is going (B-0610). In the first 0.4 s the visor
-  reads DISCONNECT and a press disconnects: the word is the action. What a press does is settled as it goes down, so a press
-  begun on the loader never disconnects, even when the answer comes under the finger. A pick of the old server in the list
-  cancels too, and a pick of a third one takes the place of the second. To disconnect while it switches: cancel, then disconnect.
-- **The time and the traffic start from nothing on each server** (the person, 2026-12-17). While Home reads Switching the old
-  server's time and traffic go on, since it still carries them; when the new server has answered they start over, 0s and
-  0 B, and count the new server (SM63, SS48: Frankfurt 1 three seconds in). Rejected: they go on across the switch — they
-  would count the connection, and the person wants a number that belongs to the server Home names.
-- **There is no «does not answer»** (the person, 2026-12-17). A pick is done whether the new server answers or not: the old server
-  is not kept for a question. When the new one does not answer within the check, Home reads Reconnecting, as it does today when
-  a server stops answering (SS27, SM35, LM24, TV121 and their looks), the new name staying and the yellow dog or comet running; its
-  time is K9's own for that state. Rejected: a warning toast with «Switch anyway» over the old server, which kept a connection the
-  person had left and asked a question about a server they had already chosen; switching regardless with no state of its own.
-- What stays is the engine unable to start with the new server at all (the config it reads is not valid for it): nothing was
-  switched, so the old session stays exactly as it was — the old name, the green dog, the running time — and the ordinary
-  error toast of a refused connect says why (SM60, SS45): an F8 error toast, a fact with no action, here «The server config is not valid for the
-  engine» (`connectFailure.invalidConfig`), as for every refused Connect (K15). Home does not go to its Error: the connection works.
-- The screen reader: Connect's label under the loader is «Cancel switching» (Russian «Отменить переключение»), and the pointer's tip is the
-  same; the status line, the polite live region, says «Switching to Frankfurt 1». The tray and Android's notification keep
-  Connected with the old server until the new one has answered.
-- Power Comet (K40, SM61, SS46): the connection is up, so the sign and the contour stay in accent-green-fg and the comet of connecting
-  runs over the contour — its lap, its 120° tail, its width — in the same green. Under it the contour is a line of the track's
-  width at 45 % of its colour, so the comet, which is the only thing moving, stands out of it as it does out of connecting's
-  neutral track; the sign keeps the full colour. Under Reduce motion nothing runs and the closed green contour stands as Connected's
-  (SM62, SS47); «Switching» in K9's line and «Cancel switching» to a screen reader tell them apart, as «Reconnecting» tells its
-  yellow contour from Connecting's. Play is K42, the lists are K33, advanced is K5.
-  Rejected: the contour broken or dashed — a new shape for a state that lasts under a second as a rule; the sign changed to × as
-  Play's is — Power Comet's sign is the power button's through connecting too, and a press there cancels as it does there; the
-  contour back to the neutral track under the green comet — it takes «protected» off the screen.
-- Where it does not apply: the old link is already down (Reconnecting), or the switch needs a new tunnel (another engine, a changed list of
-  apps). Then there is a pause, and Connecting is the truth.
-- Rejected: Connecting with the yellow dog, as before — it says the protection is gone when it is not. The old server's name
-  until the new one answers, with «Switching to Frankfurt 1» in a line under it — the truest, and yet for 5 s the largest words are the server
-  the person has just left; the line takes the traffic's place on the phone and needs a line of its own on the desktop. Only
-  the server button waiting, with Cancel on it — the lead shows no sign that the press was taken, and Home with Play and advanced
-  have no such button. The word and the loader at once, with no 0.4 s — a flash on every ordinary switch. The timer started over
-  at the pick — 0s beside Connected reads as a connection that had broken, which is why it starts over only when the new server is up.
-- The frames: SM57 and SS43 asked, SM59 with Reduce motion, SM63 and SS48 the new server up, SM60 and SS45 the refused switch,
-  SM61 and SS46 Power Comet, SM62 and SS47 Power Comet with Reduce motion, SP30 advanced, LM29 Home with Play, TV172. The tablet
-  differs from them in nothing: its lead is the TV's and its rows are K33's.
+- Home shows the requested name immediately. The tunnel holds new traffic while the engine restarts.
+  The dog and frame stay green. Advanced details keep the green dot and the session values.
+- For the first 0.4 s the visor still reads DISCONNECT. If the switch takes longer, the visor shows the loader
+  and «Switching» replaces «Connected» in body-s muted-fg. The loader and status stay visible for at least
+  0.4 s on success (SM57, SS43, SM59 with Reduce motion). Advanced details name the destination (SP30).
+- A press disconnects throughout the switch, including while the loader runs. The accessible name is
+  «Disconnect». The status announces «Switching to Frankfurt 1». A further pick replaces the pending choice.
+- When the engine starts on the chosen server, time and traffic start at zero (SM63, SS48). A silent
+  server remains selected. Home shows Reconnecting when the link check fails.
+- If the engine cannot start and the previous configuration is restored, Home returns to the previous
+  server and keeps its timer and traffic. The error toast identifies the restored server (SM60, SS45).
+  An unconfirmed outcome uses `connectFailure.switchUnconfirmed`. If the session ends, Home leaves the
+  connected state.
+- Power Comet keeps the sign in accent-green-fg. Its green comet runs over the contour at 45% opacity
+  (K40, SM61, SS46). Reduce motion shows the closed green contour (SM62, SS47). The status distinguishes
+  the switch from Connected. Play keeps the green stop square (K42, LM29). The TV uses the same action (TV172).
+- Changing engines can keep the tunnel. A change that requires a new interface shows Connecting.
 
 ## Connect while connecting (B-0610)
 

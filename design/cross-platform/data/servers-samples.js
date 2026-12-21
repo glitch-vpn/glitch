@@ -105,12 +105,9 @@ const SELECTION = {
 // least ping of the favourites is Home router, a server of the user's own, so there is none.
 const FAVOURITES_AUTO = { title: 'Home router', flag: null, auto: true, provider: 'Favourites', ping: 24 };
 
-// A switch of the server under a session that stays up (K9, #840): the server that carries the traffic, and the one picked in
-// its place. SWITCH_REFUSED is the ordinary error toast of a connect the engine cannot start (connectFailure.invalidConfig):
-// the old session stays as it was.
 const SWITCH_FROM = { title: 'Amsterdam 1', flag: FLAG_NL, provider: 'Example VPN', ping: 87 };
 const SWITCH_TO = { title: 'Frankfurt 1', flag: FLAG_DE, provider: 'Example VPN', ping: 112 };
-const SWITCH_REFUSED = { tone: 'error', title: 'The server config is not valid for the engine' };
+const SWITCH_REFUSED = { tone: 'error', title: `Couldn't switch. Still on ${SWITCH_FROM.title}.` };
 
 // One server picked from the favourites (SS15, SM21, SM22): the choice remembers the group it was picked from, so the
 // provider choice selects Favourites, not Example VPN. The button names the server's own provider: it is one server, not a
