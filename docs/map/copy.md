@@ -71,7 +71,8 @@ design's annotations are not product copy.
 - **Proxy** and **System proxy** name the connection modes beside VPN, and a running session is named by its mode
   wherever its state is read — Home, Info, a server's row, the tray, Android's notification — with the address where there
   is room: «Proxy 127.0.0.1:10808». Never «Connected», «protected» or the VPN's words: a proxy carries only the apps set
-  to use it (the person, 2026-12-18). Not connected is «Proxy not running».
+  to use it (the person, 2026-12-18). Not connected is «Proxy not running». A setting's line that promises protection
+  is not shown in a proxy mode: Disable IPv6 has no «Prevents IPv6 leaks» there (2026-12-22, #34).
 - **Auto** (`serverSelection.auto.title`) selects the automatic pool for the current list. Advanced
   settings name the strategy separately for each engine.
 

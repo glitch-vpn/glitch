@@ -253,7 +253,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   alone, and what advanced set stays in force there, B-0368): one F19 block (K13; `density` `desktop`, a replica comment says so; the K15
   card's own Desktop text still describes 240-column rows, see the report) of rows 40, 48 with a description —
   HWID «Share HWID with providers»
-  «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks», UDP with no description, only a
+  «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks» (in a proxy mode no line, below), UDP with no description, only a
   `danger` line «Breaks QUIC, DoH and WebRTC» — an icon, the label, the description under it in body-s
   `muted-fg`, the F3 toggler at the row's right padding. Defaults: HWID on, IPv6 and UDP not disabled.
   **TLS fingerprint** (B-0132, DRAFT) under Disable UDP: a row of the same block, «Replaces the one each
@@ -367,6 +367,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   leaves when it is turned off, the focus going to the chosen mode (NS12, NP44). On the phone and the tablet the row stands
   only while Android reports the block (NM50; otherwise NM64, TB19). Rejected: the row locked while off; no row and a
   «Turn off» link in the warning (`design/explorations/34-proxy-kill-switch.html`).
+- **K15 Disable IPv6 in a proxy mode (approved 2026-12-22, #34):** the row stays with no line under it (NP35, NP43, NP44; the
+  phone and the tablet the same), a one-line row, 40 on the desktop and 48 on the phone: other programs' IPv6 goes direct,
+  so «Prevents IPv6 leaks» is said in VPN mode alone. Rejected: the row gone, since the switch works; another line.
 - **K15 Wi-Fi hotspot switch (Windows only, B-0486; K37, flow H):** the last row of the mode's block on Connection,
   simple and advanced — «Wi-Fi hotspot» (`wifi_tethering`) and a toggler, nothing more: the network, the password, the
   block without VPN and the devices are the hotspot's screen (K37: one F19 facts row with › that opens the «Wi-Fi network» drawer with Save, the «Block connections without VPN» switch, «Share Wi-Fi» with the QR code and copyable credentials, and DEVICES). While it is on, the rail carries the hotspot's item before settings (NS14,

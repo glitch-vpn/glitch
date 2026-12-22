@@ -100,6 +100,17 @@ Status: approved 2026-12-09 B-0186
   fact, and the second does not fit the row in Russian. A word on leaks or protection — a warning on a mode the person
   chose, and it frightens without saying what to do. No line — the names alone leave the mistake standing.
 
+## Disable IPv6 in a proxy mode (approved 2026-12-22, #34)
+
+- In Proxy and System proxy the Disable IPv6 row stands with no line under it (NP35, NP43, NP44), on the desktop, the phone
+  and the tablet alike; the row takes a one-line row's height, 40 on the desktop and 48 on the phone. In VPN it says
+  «Prevents IPv6 leaks» as before. The switch still refuses IPv6 sent through the proxy, but the other programs' IPv6 goes
+  direct, so the line would promise what a proxy does not do (the person, 2026-12-18: a proxy mode promises no protection
+  from leaks).
+- Rejected: the line kept — a promise about traffic the proxy never carries. The row gone with it, as Kill switch's — the
+  switch works in a proxy mode, and hiding it would hide a setting in force. Another line for a proxy mode — Advanced does
+  not explain what the label says.
+
 ## Desktop
 
 - The Connection tab is in both modes: the connection mode first (above), and in advanced, 24 under it, an F19
@@ -107,8 +118,8 @@ Status: approved 2026-12-09 B-0186
   description in body-s muted-fg, an F3 toggle at the end. The row is 48. In simple the tab holds only the mode.
   The other values, set in advanced, stay in force (B-0368). Rejected: the mode on the simple General tab —
   changing Standard / Advanced would move the setting between tabs.
-- A description is one short line: HWID «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks».
-  Disable UDP has no description, only a line in danger — «Breaks QUIC, DoH and WebRTC».
+- A description is one short line: HWID «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks»,
+  in VPN mode alone (above). Disable UDP has no description, only a line in danger — «Breaks QUIC, DoH and WebRTC».
 - By default HWID is on, and IPv6 and UDP are not disabled.
 - Under Disable UDP — «TLS fingerprint» (B-0132, DRAFT): a row with the description «Replaces the one each server
   sets», and at the end a K14 select of 200 × 32. By default «From the server» — each server takes the fingerprint
@@ -142,7 +153,7 @@ Status: approved 2026-12-09 B-0186
 
 - The CONNECTION section is one block, an F19 settings group. In Standard it holds two rows — Kill switch (in Proxy only
   while Android blocks, above) and Background downloads on Wi-Fi only. In Advanced: Kill switch, Share HWID with providers, Disable IPv6, Disable
-  UDP — rows of 56 with an icon, a label, a description line and a toggle. UDP's row is in danger. Under them,
+  UDP — rows of 56 with an icon, a label, a description line and a toggle (Disable IPv6 in a proxy mode 48, with no line). UDP's row is in danger. Under them,
   Engine (K14, B-0411) — the engine on a second line and ›, opening an F6 sheet of the engines. Straight after it,
   its balancer strategies (K14), rows of 56 with the value on a second line and ›, opening an F6 sheet of that
   engine's strategies: with Auto, Xray balancer and Mihomo balancer; with an engine chosen, only its own. Then TLS

@@ -8,6 +8,10 @@ const CONNECTION_SETTINGS = {
   udp: { icon: 'phone_cancel', label: 'Disable UDP', danger: 'Breaks QUIC, DoH and WebRTC' },
 };
 
+// A setting's line under its label. In a proxy mode Disable IPv6 has none: the switch refuses IPv6 sent through the proxy,
+// while other programs' IPv6 goes direct, so «Prevents IPv6 leaks» holds for the VPN alone (#34).
+const connectionSettingLine = (id, mode) => (id === 'ipv6' && mode !== 'vpn' ? undefined : CONNECTION_SETTINGS[id].description || CONNECTION_SETTINGS[id].danger);
+
 const CONNECTION_DEFAULTS = { hwid: true, ipv6: false, udp: false };
 
 // The Connection tab (advanced only): one F19 block of rows, three ending in their toggle, then the TLS
@@ -16,13 +20,13 @@ const CONNECTION_DEFAULTS = { hwid: true, ipv6: false, udp: false };
 // the route); the last two open their drawers. An open select hangs over the block's edge, so the block does
 // not clip then.
 // `ownTraffic`: K50's row in the place of how updates download (B-0460, a proposal). `killSwitch`: the Windows kill
-// switch's row first (KillSwitchDesktopRow's props; B-0186).
-function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct', ownTraffic, killSwitch }) {
+// switch's row first (KillSwitchDesktopRow's props; B-0186). `mode`: the connection mode, which decides Disable IPv6's line.
+function ConnectionRows({ mode = 'vpn', values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct', ownTraffic, killSwitch }) {
   return (
     <SettingsGroup style={fingerprint.state === 'open' ? { overflow: 'visible' } : undefined}>
       {killSwitch && <KillSwitchDesktopRow {...killSwitch} />}
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
-        <SettingsGroupRow key={id} density="desktop" icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={values[id]} />} />
+        <SettingsGroupRow key={id} density="desktop" icon={s.icon} label={s.label} description={connectionSettingLine(id, mode)} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={values[id]} />} />
       ))}
       <FingerprintDesktopRow {...fingerprint} />
       <ProbeAddressDesktopRow stored={probe} />
@@ -32,10 +36,10 @@ function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe 
 }
 
 // The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under
-// the label — the description in muted-fg, or the danger note in danger.
-function ConnectionRow({ id, on = CONNECTION_DEFAULTS[id] }) {
+// the label — the description in muted-fg, or the danger note in danger. `mode` as ConnectionRows'.
+function ConnectionRow({ id, mode = 'vpn', on = CONNECTION_DEFAULTS[id] }) {
   const s = CONNECTION_SETTINGS[id];
-  return <SettingsGroupRow icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={on} />} />;
+  return <SettingsGroupRow icon={s.icon} label={s.label} description={connectionSettingLine(id, mode)} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={on} />} />;
 }
 
 // ── K15: the kill switch on the phone ──
@@ -62,13 +66,13 @@ function WifiOnlyRow({ on = false }) {
 // hidden, their values are not reset. `engine`: the Engine row's choice; `updates`: the route of the Advanced
 // row of how updates download; `killSwitch`: the state the kill switch row reads (KillSwitchRow); `probe`:
 // the stored ping address, '' for the default (ProbeAddressRow). `mode` and `blocked`: in a proxy mode the kill
-// switch's row stands only while Android reports the block (#34). The Advanced rows are a list, not a fragment:
+// switch's row stands only while Android reports the block, and Disable IPv6 has no line (#34). The Advanced rows are a list, not a fragment:
 // SettingsGroup flattens lists and draws its dividers between the rows it gets, and a fragment is one row.
 // `ownTraffic`: K50's row, last in both modes, in the place of Advanced's updates row (B-0460, a proposal).
 function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = '', mode = 'vpn', blocked = false, ownTraffic }) {
   const advancedRows = advanced
     ? [
-        Object.keys(CONNECTION_SETTINGS).map((id) => <ConnectionRow key={id} id={id} on={values[id]} />),
+        Object.keys(CONNECTION_SETTINGS).map((id) => <ConnectionRow key={id} id={id} mode={mode} on={values[id]} />),
         <EngineRow key="engine" selected={engine} />,
         balancerEngines(engine).map((id) => <BalancerStrategyRow key={id} engine={id} />),
         <FingerprintRow key="fingerprint" value={fingerprint} />,
@@ -101,7 +105,7 @@ function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {
   return (
     <Sections>
       <ConnectionModeGroup mode={mode} platform="windows" density="desktop" hotspot={hotspot} killSwitch={on} advanced={advanced} {...proxy} />
-      {advanced ? <ConnectionRows killSwitch={shown} {...rows} /> : simpleGroup || simpleKillSwitch}
+      {advanced ? <ConnectionRows mode={mode} killSwitch={shown} {...rows} /> : simpleGroup || simpleKillSwitch}
     </Sections>
   );
 }
