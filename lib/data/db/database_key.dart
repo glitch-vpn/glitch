@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -55,9 +56,14 @@ class DatabaseKey {
 
   final FlutterSecureStorage _storage;
 
-  Future<String> obtain() async {
+  /// Makes the key when there is neither one nor a [database] file yet. With a
+  /// database there, a missing key is reported and nothing is written: Windows'
+  /// storage answers null for a failed read too, and a new key would replace the
+  /// only one that opens the file.
+  Future<String> obtain({required File database}) async {
     final existing = await _storage.read(key: _storageKey);
     if (existing != null && existing.isNotEmpty) return existing;
+    if (database.existsSync()) throw const DatabaseKeyUnavailable();
 
     final generated = _generate();
     await _storage.write(key: _storageKey, value: generated);
