@@ -59,10 +59,10 @@ Future<void> connectSelection(BuildContext context, WidgetRef ref) async {
   if (result != null) report(result);
 }
 
-/// The Connect a tile or shortcut press hands to the app when Android has to
-/// ask for the consent: the selection connects, and nothing else, so a tunnel
-/// that came up meanwhile is left alone. A cold start answers while the stored
-/// selection is still being read, so the press waits for it.
+/// The Connect a tile or shortcut press, or a launch, hands to the app when
+/// Android has to ask for the consent: the selection connects, and nothing
+/// else, so a tunnel that came up meanwhile is left alone. A cold start answers
+/// while the stored selection is still being read, so the press waits for it.
 Future<void> connectAsAskedByQuickAction(
   BuildContext context,
   WidgetRef ref,

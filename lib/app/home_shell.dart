@@ -95,7 +95,8 @@ class HomeShell extends ConsumerWidget {
     });
 
     // A tile or shortcut press that needs Android's consent opened the app to
-    // connect: the disclosure and Android's question are Home's own.
+    // connect, or a launch lacked it: the disclosure and Android's question are
+    // Home's own.
     ref.listen(quickConnectRequestsProvider, (_, next) {
       if (next.hasValue) unawaited(connectAsAskedByQuickAction(context, ref));
     });

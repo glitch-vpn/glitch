@@ -1482,7 +1482,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent`. A grant is that
   read turning true, so a connect that fails later does not bring the disclosure back, and a declined dialog returns
   null too, so nothing connects and the next Connect shows it again. A revoke, a takeover or another VPN's consent
-  makes the read false, and the disclosure stands again. A system start with no screen (always-on) never shows it.
+  makes the read false, and the disclosure stands again. A system start with no screen (always-on) never shows it;
+  a Connect on launch that lacked the grant does, once.
   With a proxy mode chosen, as `preferencesProvider` has it at the press, nothing is asked and the grant is not read.
 - **The rationale** is offered by `HomeShell` at each transition to Connected, and `NotificationRationaleAsk.due`
   decides (`permission_schedule.dart`): the first Connected, one more in a later process with Don't ask again as its way

@@ -8,6 +8,7 @@ import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/repositories/store_failure.dart';
+import 'quick_actions.dart';
 import 'start_with_system.dart';
 import 'system_start.dart';
 
@@ -73,7 +74,8 @@ Future<void> onUiLaunch(
 }
 
 /// Connects for a launch already [UiLaunchGate.note]d, and only once. Connect
-/// on launch without the VPN consent starts nothing and is logged for it.
+/// on launch without the VPN consent starts nothing and is logged for it, and
+/// Home is left to ask: the person is in front of a launch.
 Future<void> connectNotedLaunch(
   ProviderContainer container, {
   UiLaunchGate? gate,
@@ -81,9 +83,10 @@ Future<void> connectNotedLaunch(
   bool elevatedConnect = false,
   bool afterUpdate = false,
   bool? sessionOnRecord,
-}) {
+}) async {
   final launches = gate ?? uiLaunchGate;
-  return runOneAutomaticConnect(() async {
+  var lacksConsent = false;
+  await runOneAutomaticConnect(() async {
     if (!launches.take()) return;
     // Before the core's replay: ActiveConnection clears the record once that
     // replay says no tunnel is behind it.
@@ -132,6 +135,7 @@ Future<void> connectNotedLaunch(
       vpnConsentMissing: vpnConsentMissing,
     );
     if (reason != null) {
+      lacksConsent = reason == noVpnConsentReason;
       await recordAutomaticStart(container, trigger: trigger, reason: reason);
       return;
     }
@@ -151,4 +155,8 @@ Future<void> connectNotedLaunch(
       connectionMode: preferences.connectionMode,
     );
   });
+  // Other automatic starts go on while the person answers.
+  if (!lacksConsent) return;
+  final request = container.read(launchLacksConsentProvider);
+  if (!request.isCompleted) request.complete();
 }
