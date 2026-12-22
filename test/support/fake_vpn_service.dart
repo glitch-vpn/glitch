@@ -325,7 +325,7 @@ class FakeVpnService extends VpnService {
 
   final _logs = StreamController<VpnLog>.broadcast(sync: true);
   final _connections = StreamController<VpnConnEvent>.broadcast();
-  final _refusals = StreamController<EngineRefused>.broadcast();
+  final _refusals = StreamController<ReportedConnectFailure>.broadcast();
 
   /// What the plugin's rings would hold.
   final loggedLines = <VpnLog>[];
@@ -358,7 +358,7 @@ class FakeVpnService extends VpnService {
       inspectorSwitches.add(on);
 
   @override
-  Stream<EngineRefused> get onEngineRefused => _refusals.stream;
+  Stream<ReportedConnectFailure> get onEngineRefused => _refusals.stream;
 
   void emitLog(VpnLog line) {
     loggedLines.add(line);
@@ -370,7 +370,8 @@ class FakeVpnService extends VpnService {
     _connections.add(event);
   }
 
-  void emitEngineRefused(EngineRefused refusal) => _refusals.add(refusal);
+  void emitEngineRefused(ReportedConnectFailure refusal) =>
+      _refusals.add(refusal);
 
   void emit(VpnStatus status, {String? reason, String? switching}) {
     reportedStatus = VpnStatusUpdate.now(

@@ -32,6 +32,7 @@ const _failures = <ConnectFailure>[
   RouteTargetsNotInBuild(),
   CoreRefusedStart(),
   EngineStartFailed(VpnEngine.mihomo),
+  SystemProxyRefused(),
 ];
 
 const _addresses = <ExternalAddress>[

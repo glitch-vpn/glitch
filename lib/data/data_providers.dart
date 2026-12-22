@@ -55,6 +55,7 @@ import 'vpn/link_verdicts.dart';
 import 'vpn/running_processes.dart';
 import 'vpn/system_consents.dart';
 import 'vpn/system_kill_switch.dart';
+import 'vpn/system_proxy.dart';
 import 'vpn/vpn_service.dart';
 import 'vpn/windows_kill_switch.dart';
 import 'vpn/windows_service_presence.dart';
@@ -73,14 +74,24 @@ AppDatabase appDatabase(Ref ref) {
 }
 
 @Riverpod(keepAlive: true)
-VpnService vpnService(Ref ref) => VpnService(
-  installedAppsSource: ref.watch(installedAppsSourceProvider),
-  useWindowsService: ref.watch(portableDataDirectoryProvider) == null,
-  installedServicePresence:
-      _coreRunsInInstalledService(ref)
-          ? ref.watch(windowsServicePresenceProvider)
-          : null,
-);
+VpnService vpnService(Ref ref) {
+  final service = VpnService(
+    installedAppsSource: ref.watch(installedAppsSourceProvider),
+    useWindowsService: ref.watch(portableDataDirectoryProvider) == null,
+    installedServicePresence:
+        _coreRunsInInstalledService(ref)
+            ? ref.watch(windowsServicePresenceProvider)
+            : null,
+    systemProxy: ref.watch(systemProxyProvider),
+  );
+  ref.onDispose(service.dispose);
+  return service;
+}
+
+/// Windows' proxy setting; null on a system whose setting the app leaves alone.
+@Riverpod(keepAlive: true)
+SystemProxy? systemProxy(Ref ref) =>
+    Platform.isWindows ? PlatformSystemProxy() : null;
 
 /// A debug build runs the core in its own process, and a portable copy has no
 /// service of its own, so only an installed release copy on Windows does.

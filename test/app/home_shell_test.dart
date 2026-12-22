@@ -178,6 +178,20 @@ void main() {
       );
     });
 
+    testWidgets('names Windows where it refused the system proxy', (
+      tester,
+    ) async {
+      final vpn = await _pumpShell(tester);
+
+      vpn.emitEngineRefused(const SystemProxyRefused());
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_labels.connectFailure.systemProxyRefused),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('logs the kind and never the detail', (tester) async {
       final vpn = await _pumpShell(tester);
       final printed = <String?>[];

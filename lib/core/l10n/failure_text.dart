@@ -208,6 +208,7 @@ extension ConnectFailureText on ConnectFailure {
     VpnPermissionDenied() ||
     VpnConsentMissing() => t.connectFailure.permissionDenied,
     ProxyPortInUse(:final port) => t.connectFailure.portInUse(port: port),
+    SystemProxyRefused() => t.connectFailure.systemProxyRefused,
     KillSwitchBlocksProxy() => t.connectFailure.killSwitchBlocksProxy,
     AdministratorRightsNeeded() => t.connectFailure.administratorRightsNeeded,
     ServiceNotRunning() => t.settings.killSwitch.unavailable,

@@ -89,7 +89,53 @@ final class VpnServiceProvider
   }
 }
 
-String _$vpnServiceHash() => r'be24e6a34b1886a15b50f818aad6296762327d1b';
+String _$vpnServiceHash() => r'f2d4e96f08ee26db8cc0ec6f60cf2c8bf55483cb';
+
+/// Windows' proxy setting; null on a system whose setting the app leaves alone.
+
+@ProviderFor(systemProxy)
+final systemProxyProvider = SystemProxyProvider._();
+
+/// Windows' proxy setting; null on a system whose setting the app leaves alone.
+
+final class SystemProxyProvider
+    extends $FunctionalProvider<SystemProxy?, SystemProxy?, SystemProxy?>
+    with $Provider<SystemProxy?> {
+  /// Windows' proxy setting; null on a system whose setting the app leaves alone.
+  SystemProxyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'systemProxyProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$systemProxyHash();
+
+  @$internal
+  @override
+  $ProviderElement<SystemProxy?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SystemProxy? create(Ref ref) {
+    return systemProxy(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SystemProxy? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SystemProxy?>(value),
+    );
+  }
+}
+
+String _$systemProxyHash() => r'263cba06f2f92c15abcae7254a9900e6362398cd';
 
 /// Tells [VpnService] every stored server, the proxy modes' login and
 /// password, and the hosts its subscriptions are fetched from, so what a refusal
