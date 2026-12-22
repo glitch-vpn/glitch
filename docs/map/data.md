@@ -191,8 +191,9 @@ keeps a subscription's row when the link is the same, or when a dropped row and 
 same without their names (`linkWithoutName`: the fragment, or VMess `ps`, and nothing else; a
 reordered query is another server) and that text is one dropped row and one new link, none other on
 either side. The kept row keeps its id, so the selection and rules that name it survive a provider's
-rename. It takes the fresh link, name and transport from the parse. A flag in the fresh name
-sets the country; without a flag the row keeps its country. A changed credential, host, port or any
+rename. It takes the fresh link, name, protocol, transport, host and port from the parse: where the
+link reads as another address than the row holds, the row's last ping goes. A flag in the fresh name
+sets the country; without a flag the row keeps its country while the host is the same. A changed credential, host, port or any
 other part is another server, and an ambiguous pair is two deletions and two inserts: never guess which
 id became which link. A refresh never rewrites or pairs a row of the user's own.
 A server whose link carries no flag takes the country of the session's exit, which the core's echo names with

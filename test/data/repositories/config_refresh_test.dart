@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -317,6 +318,48 @@ void main() {
         );
       },
     );
+
+    test('takes the address the link reads as now, without the measurements '
+        'and the country of the one before', () async {
+      final providerId = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      Future<SavedServer> onlyRow() =>
+          (db.select(db.servers)
+            ..where((s) => s.providerId.equals(providerId))).getSingle();
+      await repository.refreshServers(providerId, [
+        a,
+      ], isConnected: isNotConnected);
+      await (db.update(db.servers)..where(
+        (s) => s.providerId.equals(providerId),
+      )).write(const ServersCompanion(countryCode: Value('de')));
+      final id = (await onlyRow()).id;
+      await repository.savePings([
+        ServerPing(serverId: id, alive: true, delayMs: 87),
+      ]);
+
+      await repository.refreshServers(providerId, [
+        const ParsedServer(
+          rawLink: 'vless://a',
+          protocol: ServerProtocol.amneziaWg,
+          name: 'A',
+          host: 'moved.example.com',
+          port: 8443,
+        ),
+      ], isConnected: isNotConnected);
+
+      final row = await onlyRow();
+      expect(row.id, id);
+      expect(row.countryCode, isNull);
+      expect(row.protocol, ServerProtocol.amneziaWg);
+      expect((row.host, row.port), ('moved.example.com', 8443));
+      expect((row.lastPingMs, row.lastPingAt, row.alive), (null, null, null));
+    });
 
     test('marks a gone-but-connected row instead of deleting it', () async {
       await repository.refreshServers(providerId, [
