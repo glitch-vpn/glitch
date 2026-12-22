@@ -65,7 +65,7 @@ const _gpl3Text = 'assets/licenses/gpl-3.0.txt';
 /// The direct requirements of `libglitchcore`'s `go.mod` at the release the
 /// plugin pins (`libglitchcore_version` in its `pubspec.yaml`) that the shipped
 /// binary links, with the Wintun binary its Makefile fetches, the fonts, the
-/// icon set and the encrypted database's native library. The modules these
+/// icon set, the flags and the encrypted database's native library. The modules these
 /// pull in are the plugin's notices file, under one entry. Each text is the
 /// upstream project's own file at the version `go.mod` names; a fork carries
 /// its own, and the modules a name stands for are in the comment beside it.
@@ -187,6 +187,14 @@ const licensedComponents = <LicensedComponent>[
     licence: 'Apache-2.0',
     group: LicenceGroup.fonts,
     assets: ['assets/icons_src/NOTICE', 'assets/icons_src/LICENSE'],
+  ),
+  // The pictures in `assets/images/sq-flags`, which `tool/make_flags.py` draws
+  // and whose text it writes.
+  LicensedComponent(
+    name: 'country-flag-icons',
+    licence: 'MIT',
+    group: LicenceGroup.fonts,
+    assets: ['assets/licenses/country-flag-icons.txt'],
   ),
   // libsqlite3mc.so and sqlite3mc.dll, the library the `sqlite3` package's build
   // hook downloads for `source: sqlite3mc` in `pubspec.yaml`; the text names the

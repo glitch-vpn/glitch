@@ -48,6 +48,8 @@ class CountryFlag extends StatelessWidget {
   final double width;
   final double height;
   final double glyphSize;
+
+  /// Drawn by `tool/make_flags.py`, one `<code>.png` to a country.
   static const assetDirectory = 'assets/images/sq-flags';
 
   final String? countryCode;

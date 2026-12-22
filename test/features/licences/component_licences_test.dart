@@ -30,6 +30,7 @@ const _shippedEverywhere = [
   'Fira Sans',
   'JetBrains Mono',
   'Material Symbols',
+  'country-flag-icons',
   'SQLite3 Multiple Ciphers',
 ];
 
