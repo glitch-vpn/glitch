@@ -697,6 +697,8 @@ components and the containers, and this file does not repeat them.
   height a one-line button has at that text size.
 - Large text: two answers side by side are a `GlitchButtonPair`, never a `Row` of halves. As soon as one label does not
   fit its half on one line it stands them one above the other, the right one (the verb) on top.
+- Large text: `ThumbnailTiles` measures its names and, where one does not fit its tile on one line, stands the whole set
+  as a column, one choice a row; a picker never lays its tiles out itself.
 - Share (K29) is the F18 menu item of a server of the user's own, and of none a provider gave. The picker
   swaps its content to `ShareServerBody` with ← (`showServerSelection`); a table row opens the same body
   in a container of its own without ← (`showShareServer`). The link is the server's `rawLink` and holds

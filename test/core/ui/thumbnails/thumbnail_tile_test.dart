@@ -3,7 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/selectable_button_semantics.dart';
 import 'package:glitch/core/ui/thumbnails/home_style_thumbnail.dart';
 import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
@@ -59,5 +61,85 @@ void main() {
         semantics.label: semantics.selected,
     };
     expect(selected, {'button': false, 'list': true});
+  });
+
+  testWidgets('one name too long for its tile turns the whole set into rows, '
+      'the name beside its picture', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final picked = <String>[];
+    await pumpScreen(
+      tester,
+      Material(
+        child: ThumbnailTiles(
+          children: [
+            for (final name in ['Glitch', 'Fast Weather'])
+              ThumbnailTile(
+                label: name,
+                selected: false,
+                onTap: () => picked.add(name),
+                thumbnail: const SizedBox.square(dimension: 32),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    final short = tester.getRect(find.byType(ThumbnailTile).first);
+    final long = tester.getRect(find.byType(ThumbnailTile).last);
+    final metrics = tester.element(find.byType(ThumbnailTiles)).tokens.metrics;
+    expect(long.top - short.bottom, metrics.spacingXs);
+    expect(long.width, short.width);
+    expect(
+      tester.getRect(find.text('Glitch')).left - short.left,
+      ThumbnailTile.insetIn(metrics) + 32 + metrics.spacingSm,
+    );
+    final name = tester.renderObject<RenderParagraph>(
+      find.text('Fast Weather'),
+    );
+    expect(name.didExceedMaxLines, isFalse);
+
+    await tester.tap(find.text('Fast Weather'));
+    expect(picked, ['Fast Weather']);
+  });
+
+  testWidgets('tiles that share the width stand as rows by the same rule, the '
+      'caption under its name', (tester) async {
+    Future<void> pumpWidth(double width) => pumpScreen(
+      tester,
+      Material(
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: ThumbnailTiles.filling(
+              children: [
+                for (final name in ['Glitch', 'Fast Weather'])
+                  ThumbnailTile.captioned(
+                    label: name,
+                    caption: '$name caption',
+                    selected: false,
+                    onTap: () {},
+                    thumbnail: const SizedBox.square(dimension: 32),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final tiles = find.byType(ThumbnailTile);
+
+    await pumpWidth(300);
+    final gap = tester.element(tiles.first).tokens.metrics.spacingSm;
+    expect(tester.getRect(tiles.first).width, (300 - gap) / 2);
+    expect(tester.getRect(tiles.last).top, tester.getRect(tiles.first).top);
+
+    await pumpWidth(180);
+    expect(tester.getRect(tiles.first).width, 180);
+    expect(
+      tester.getRect(find.text('Glitch caption')).left,
+      tester.getRect(find.text('Glitch')).left,
+    );
   });
 }

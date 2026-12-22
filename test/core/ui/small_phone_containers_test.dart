@@ -15,6 +15,7 @@ import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_segmented.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
+import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
@@ -285,6 +286,7 @@ void main() {
       tester,
     ) async {
       await _openMimic(tester, locale);
+      expectNothingCut(tester, find.byType(ThumbnailTile));
       final app = find.text(locale.translations.settings.mimic.camera);
       await expectInReach(tester, app);
       await tester.tap(app);
