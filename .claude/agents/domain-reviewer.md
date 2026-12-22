@@ -1,6 +1,6 @@
 ---
 name: domain-reviewer
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: high
 description: Reviews one domain's diff of a Glitch task against its card, its contract and its domain's rules, changing nothing. Launched by the coordinator after a domain-dev finishes.
 tools: Read, Grep, Glob, Bash, PowerShell, Skill

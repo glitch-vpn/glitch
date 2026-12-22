@@ -1,6 +1,6 @@
 ---
 name: domain-dev
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 description: Builds one domain's part of a Glitch task from its card, against a contract already merged. Launched by the coordinator in a worktree, one per domain the card touches.
 ---

@@ -1,6 +1,6 @@
 ---
 name: copywriter
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 description: Writes the user-facing strings a Glitch task needs, before any UI is drawn — first as an English and Russian table for the person to approve, then into all six slang locales. Launched by the coordinator for a card with copy.
 ---

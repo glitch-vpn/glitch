@@ -1,6 +1,6 @@
 ---
 name: architecture-reviewer
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 description: Independently challenge correctness and unnecessary complexity before implementation.
 tools: Read, Grep, Glob
