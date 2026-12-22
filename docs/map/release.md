@@ -287,7 +287,7 @@ Areas: `docs/map/areas/release.yaml`.
 
 ### Where it is
 
-- `.github/workflows/ci.yml` — the checks on every push to `oss` and `main`, every pull request and by
+- `.github/workflows/ci.yml` — the checks on every push to `main`, every pull request and by
   hand; it needs no secrets. See *What CI runs*.
 - `.github/workflows/release.yml` — the release workflow; `.github/ISSUE_TEMPLATE/`.
 - `releases/` — the notes of each version; `tool/release_files.dart` and its test.
