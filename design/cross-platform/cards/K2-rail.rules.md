@@ -3,6 +3,8 @@
 ## Rail — desktop
 
 - Width 56, the full height under the window header; surface fill, a border on the right, no blur; padding 8.
+- That border and the window header's (K1) cross at the content's corner (#904). The proposals for the corner, none chosen yet, are played in
+  `design/explorations/904-content-corner.html`.
 - What it holds, by mode: advanced has three — home, mobiledata_arrows (Info), settings; simple has two — home and settings.
   Simple has no info screen of its own: connection details are Details in the status bar, support is Settings › About ›
   Support. Opening simple from Info lands on home.
