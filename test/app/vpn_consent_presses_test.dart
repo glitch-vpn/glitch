@@ -253,6 +253,12 @@ void main() {
     expect(active.proxy?.mode, ConnectionMode.proxy);
   }
 
+  Future<void> expectChoiceOnA() async {
+    final chosen = SelectedServer(servers.first.id);
+    expect(container.read(homeControllerProvider).selection, chosen);
+    expect(await settings.readSelection(), chosen);
+  }
+
   final replacements = <String, Future<void> Function(WidgetTester tester)>{
     'a Reconnect': pressReconnect,
     'a pick': (tester) => pick(tester, servers.last),
@@ -293,10 +299,11 @@ void main() {
         await start(tester);
         expect(disclosure, findsOneWidget);
         expectProxyOnA();
+        await expectChoiceOnA();
         await answer(tester, labels.common.notNow);
 
         expectProxyOnA();
-        expect(await settings.readSelection(), SelectedServer(servers[0].id));
+        await expectChoiceOnA();
 
         await start(tester);
         await answer(tester, labels.common.kContinue);
@@ -383,9 +390,7 @@ void main() {
         await answer(tester, labels.common.kContinue);
 
         expectProxyOnA();
-        final chosen = SelectedServer(servers.first.id);
-        expect(container.read(homeControllerProvider).selection, chosen);
-        expect(await settings.readSelection(), chosen);
+        await expectChoiceOnA();
         expect(
           find.text(labels.connectFailure.nothingSelected),
           findsOneWidget,
@@ -495,6 +500,33 @@ void main() {
     }
   });
 
+  testWidgets("Home's toggle pressed while the core reports the stop connects "
+      'after Continue', (tester) async {
+    await pumpProxyWithVpnChosen(tester);
+    vpn.stopReportsLater = true;
+    await disconnect(tester);
+    expect(vpn.status.status, VpnStatus.disconnecting);
+    expect(
+      container.read(connectionPhaseProvider),
+      ConnectionPhase.disconnecting,
+    );
+
+    await pressConnectOnHome(tester);
+    expect(disclosure, findsOneWidget);
+    expect(vpn.disconnects, 1);
+    expect(vpn.elevationAllowed, hasLength(1));
+
+    vpn.emit(VpnStatus.disconnected);
+    await pumpFrames(tester);
+    expect(vpn.elevationAllowed, hasLength(1));
+
+    await answer(tester, labels.common.kContinue);
+    expect(consents.vpnConsentsRequested, 1);
+    expect(vpn.elevationAllowed, hasLength(2));
+    expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
+    expect(vpn.status.status, VpnStatus.connected);
+  });
+
   group('without the consent and nothing running', () {
     testWidgets('Connect asks and calls the core after Yes alone', (
       tester,
@@ -589,9 +621,17 @@ void main() {
       await pumpApp(tester, granted: true);
       await pressConnectOnHome(tester);
 
+      // Heard after the shell's own listener, in the same turn.
+      final startsWhenHeard = <PendingStart>[];
+      container.listen(
+        preferencesProvider.select((read) => read.value?.connectionMode),
+        (_, _) => startsWhenHeard.add(container.read(sessionStartProvider)),
+      );
       for (final mode in [ConnectionMode.proxy, ConnectionMode.vpn]) {
         vpn.replacements.clear();
+        startsWhenHeard.clear();
         await chooseMode(tester, mode);
+        expect(startsWhenHeard, [PendingStart.replacing]);
         expect(vpn.replacements, hasLength(1));
         expect(vpn.preferences?.connectionMode, mode);
       }
