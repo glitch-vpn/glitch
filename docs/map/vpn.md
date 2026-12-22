@@ -99,6 +99,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   Info and the tray say Proxy with the address, whose URL can be copied. `HomeController` compares a chosen mode with the one the session was started in, since that
   listener asks for no login. The runner tells of a setting taken while connected (`SystemProxy.onTaken`), which reads
   the same.
+- An end nobody asked for, an error or not, raises a notice from the tray, once, with the window out of sight: programs
+  go direct from that moment. A session that had lost the setting raises none.
 - A point answered after its session ended is undone by one more restore, unless a later point has been sent.
 - A restore that failed is tried again at the next end or start in another mode.
 - The Windows service coming back starts a VPN, which touches the setting only where a restore is still owed.

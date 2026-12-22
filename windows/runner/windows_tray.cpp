@@ -327,7 +327,7 @@ void WindowsTray::HandleCall(
     action_disconnects_ = disconnects != args->end() &&
                           disconnects->second == EncodableValue(true);
     result->Success(EncodableValue(UpdateIcon()));
-  } else if (method == "showFirstCloseNotice" && args) {
+  } else if (method == "showNotice" && args) {
     auto data = TrayData(window_);
     data.uFlags = NIF_INFO;
     // Explorer can refuse a custom balloon icon even with a registered tray icon.

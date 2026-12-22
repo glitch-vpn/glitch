@@ -13,21 +13,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/windows_tray.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
-import 'package:glitch/data/data_providers.dart';
-import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart' show SessionProxy;
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/vpn/system_proxy.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/link_lost.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../support/fake_system_proxy.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
+import '../support/link_verdicts.dart';
+import '../support/reporting_core.dart';
 
 class _TrayHome extends HomeController {
   _TrayHome([this.selection]);
@@ -509,6 +518,10 @@ void main() {
       bool shouldHide = true,
       bool hasIcon = true,
       bool hasServers = true,
+      ConnectionMode? runningMode,
+      bool Function()? appOnScreen,
+      VpnService? service,
+      ActiveConnection? active,
     }) async {
       messenger.setMockMethodCallHandler(windowsTrayChannel, (call) async {
         trayCalls.add(call.method);
@@ -517,7 +530,7 @@ void main() {
         }
         return switch (call.method) {
           'update' when !hasIcon => throw PlatformException(code: 'NO_ICON'),
-          'update' || 'showFirstCloseNotice' => true,
+          'update' || 'showNotice' => true,
           'readSettings' => {'minimizeOnClose': shouldHide},
           _ => null,
         };
@@ -525,7 +538,7 @@ void main() {
       final container = ProviderContainer.test(
         overrides: [
           homeControllerProvider.overrideWith(() => home),
-          vpnServiceProvider.overrideWithValue(vpn),
+          vpnServiceProvider.overrideWithValue(service ?? vpn),
           vpnInitializationProvider.overrideWith((_) async => const Ok(null)),
           trayConnectionProvider.overrideWith(
             (ref) => (
@@ -536,9 +549,19 @@ void main() {
               hasServers: hasServers,
             ),
           ),
-          connectionPhaseProvider.overrideWith(
-            (ref) => ref.watch(_phaseProvider),
-          ),
+          if (service == null)
+            connectionPhaseProvider.overrideWith(
+              (ref) => ref.watch(_phaseProvider),
+            ),
+          if (active != null)
+            activeConnectionProvider.overrideWithValue(active)
+          else
+            runningProxyProvider.overrideWithValue(
+              runningMode == null
+                  ? null
+                  : SessionProxy(mode: runningMode, port: 10808),
+            ),
+          appOnScreenProvider.overrideWithValue(appOnScreen ?? () => true),
         ],
       );
       expect(await container.read(windowsTrayProvider.future), hasIcon);
@@ -589,6 +612,152 @@ void main() {
         expect(trayUpdates.last['tooltip'], 'Glitch\nConnection failed');
       },
     );
+
+    for (final (mode, onScreen, notices) in [
+      (ConnectionMode.systemProxy, false, 1),
+      (ConnectionMode.systemProxy, true, 0),
+      (ConnectionMode.proxy, false, 0),
+      (null, false, 0),
+    ]) {
+      test('notices of an error that ends ${mode?.name ?? 'a VPN'}, '
+          'the window on screen: $onScreen', () async {
+        final container = await start(
+          runningMode: mode,
+          appOnScreen: () => onScreen,
+        );
+        final phase = container.read(_phaseProvider.notifier);
+        for (final next in [
+          ConnectionPhase.connecting,
+          ConnectionPhase.connected,
+          ConnectionPhase.error,
+          ConnectionPhase.connecting,
+          ConnectionPhase.error,
+        ]) {
+          phase.report(next);
+          await pumpEventQueue();
+        }
+        expect(
+          trayCalls.where((method) => method == 'showNotice'),
+          hasLength(notices),
+        );
+      });
+    }
+
+    group('a System proxy session out of sight', () {
+      late FakeSystemProxy setting;
+      late ReportingCore core;
+      late VpnService service;
+
+      setUp(() {
+        setting = FakeSystemProxy();
+        core = ReportingCore(setting);
+        service = VpnService(
+          core: core,
+          isWindows: true,
+          systemProxy: setting,
+          initializeCore: () async {},
+          readLinkedEngines: () async => const {VpnEngine.xray},
+        );
+        addTearDown(service.dispose);
+        GlitchVpnCore.debugCheckLinksJsonProvider = stubCheckLinksJson(
+          (link, _) => defaultStubVerdict(link),
+        );
+        addTearDown(() => GlitchVpnCore.debugCheckLinksJsonProvider = null);
+      });
+
+      Future<void> connect() async {
+        await start(
+          runningMode: ConnectionMode.systemProxy,
+          appOnScreen: () => false,
+          service: service,
+        );
+        await service.connect(
+          servers: const [
+            ParsedServer(
+              rawLink: 'vless://uuid@vless.example.com:443?security=tls',
+              protocol: ServerProtocol.vless,
+              name: 'vless',
+              host: 'vless.example.com',
+              port: 443,
+            ),
+          ],
+          notification: testNotificationTexts,
+          preferences: preferences(connectionMode: ConnectionMode.systemProxy),
+        );
+        await pumpEventQueue();
+        core.report(VpnStatus.connected);
+        await pumpEventQueue();
+      }
+
+      int notices() => trayCalls.where((name) => name == 'showNotice').length;
+
+      test('is never called connected where Windows refused it', () async {
+        setting.pointOutcome = const SystemProxyPolicyForbids();
+        await connect();
+        expect(service.status.status, VpnStatus.error);
+        expect(trayUpdates.map((update) => update['icon']), [
+          'disconnected',
+          'connecting',
+          'error',
+        ]);
+        expect(notices(), 0);
+      });
+
+      for (final (end, expected) in [
+        (VpnStatus.error, 1),
+        (VpnStatus.disconnected, 1),
+      ]) {
+        test('raises a notice when it ends in ${end.name} unasked', () async {
+          await connect();
+          expect(trayUpdates.last['icon'], 'connected');
+          core.report(end);
+          await pumpEventQueue();
+          expect(notices(), expected);
+        });
+      }
+
+      test('raises none for a disconnect', () async {
+        await connect();
+        await service.disconnect();
+        await pumpEventQueue();
+        expect(service.status.status, VpnStatus.disconnected);
+        expect(notices(), 0);
+      });
+    });
+
+    test('a session that lost the setting reads Proxy with its address, and '
+        'raises no notice at its end', () async {
+      final database = AppDatabase.inMemory();
+      addTearDown(database.close);
+      final active = ActiveConnection(vpn, SettingsRepository(database));
+      await active.restored;
+      await active.started(
+        [1],
+        proxy: const SessionProxy(
+          mode: ConnectionMode.systemProxy,
+          port: 10808,
+        ),
+      );
+      vpn.emit(VpnStatus.connected);
+      active.settled();
+      final container = await start(active: active, appOnScreen: () => false);
+      final phase = container.read(_phaseProvider.notifier);
+      phase.report(ConnectionPhase.connected);
+      await pumpEventQueue();
+      expect(trayUpdates.last['status'], 'System proxy 127.0.0.1:10808');
+
+      vpn.takeSystemProxy();
+      await pumpEventQueue();
+      expect(trayUpdates.last['status'], 'Proxy 127.0.0.1:10808');
+      expect(
+        trayUpdates.last['tooltip'],
+        'Glitch\nProxy 127.0.0.1:10808\nAuto',
+      );
+
+      phase.report(ConnectionPhase.error);
+      await pumpEventQueue();
+      expect(trayCalls, isNot(contains('showNotice')));
+    });
 
     test('connect and disconnect honor the state and quit guards', () async {
       final container = await start();
@@ -695,7 +864,7 @@ void main() {
           'listenForWindowClose',
           'update',
           'readSettings',
-          'showFirstCloseNotice',
+          'showNotice',
           'setFirstCloseNotified',
         ]);
         expect(vpn.quits, 0);

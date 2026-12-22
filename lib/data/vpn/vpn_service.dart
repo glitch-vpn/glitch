@@ -832,6 +832,8 @@ class VpnService {
   Stream<bool> get onSystemProxyTakenChanged =>
       _systemProxySession?.onSettingTakenChanged ?? const Stream.empty();
 
+  bool get systemProxyEndAsked => _systemProxySession?.endAsked ?? false;
+
   void dispose() => _systemProxySession?.dispose();
 
   /// The session the Android service holds, including across a relaunch.

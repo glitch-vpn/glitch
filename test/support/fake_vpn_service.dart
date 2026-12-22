@@ -200,6 +200,9 @@ class FakeVpnService extends VpnService {
   bool get systemProxyTaken => _taken;
 
   @override
+  bool systemProxyEndAsked = false;
+
+  @override
   Stream<bool> get onSystemProxyTakenChanged => _systemProxyTakenChanges.stream;
 
   @override
