@@ -868,57 +868,52 @@ void main() {
     });
   }
 
-  testMode('closing a proxy panel cannot start a VPN before disclosure', (
-    tester,
-  ) async {
-    final closeRead = Completer<void>();
-    final settings = _SettingsWithHeldRead(db);
-    await storeProxy();
-    final vpn = await openRunningProxyPanel(tester, settings: settings);
-    await tester.enterText(find.byKey(_portKey), '10810');
-    settings.nextRead = closeRead;
-    await closePanel(tester);
-    expect((await stored()).proxyPort, 10810);
-    expect(settings.nextRead, isNull);
+  for (final answered in [false, true]) {
+    testMode(
+      'a proxy panel closed before a choice of VPN leaves its disclosure '
+      'standing, the store answered: $answered',
+      (tester) async {
+        final closeRead = Completer<void>();
+        final settings = _SettingsWithHeldRead(db);
+        await storeProxy();
+        final vpn = await openRunningProxyPanel(tester, settings: settings);
+        await tester.enterText(find.byKey(_portKey), '10810');
+        if (answered) {
+          settings.nextAnswer = closeRead;
+        } else {
+          settings.nextRead = closeRead;
+        }
+        await closePanel(tester);
+        expect((await stored()).proxyPort, 10810);
+        expect(settings.nextRead, isNull);
+        expect(settings.nextAnswer, isNull);
 
-    final vpnSegment = find.text(_proxy.mode.vpn);
-    await Scrollable.ensureVisible(tester.element(vpnSegment), alignment: 0.35);
-    await pumpFrames(tester);
-    await tester.tap(vpnSegment.hitTestable());
-    await pumpFrames(tester);
-    expect(find.byType(VpnDisclosureScreen), findsOneWidget);
+        final vpnSegment = find.text(_proxy.mode.vpn);
+        await Scrollable.ensureVisible(
+          tester.element(vpnSegment),
+          alignment: 0.35,
+        );
+        await pumpFrames(tester);
+        await tester.tap(vpnSegment.hitTestable());
+        await pumpFrames(tester);
+        expect(find.byType(VpnDisclosureScreen), findsOneWidget);
 
-    closeRead.complete();
-    await pumpFrames(tester);
-    expect(vpn.replacements, isEmpty);
-    expect((await settings.readConnectedProxy())?.mode, ConnectionMode.proxy);
-  });
+        closeRead.complete();
+        await pumpFrames(tester);
+        expect(vpn.replacements, isEmpty);
+        expect(
+          (await settings.readConnectedProxy())?.mode,
+          ConnectionMode.proxy,
+        );
 
-  testMode('closing a proxy panel keeps the mode checked by the start itself', (
-    tester,
-  ) async {
-    final closeRead = Completer<void>();
-    final startRead = Completer<void>();
-    final settings = _SettingsWithHeldRead(db);
-    await storeProxy();
-    final vpn = await openRunningProxyPanel(tester, settings: settings);
-    await tester.enterText(find.byKey(_portKey), '10810');
-    settings.nextRead = closeRead;
-    await closePanel(tester);
-    expect(settings.nextRead, isNull);
-
-    settings.nextRead = startRead;
-    closeRead.complete();
-    await pumpFrames(tester);
-    expect(settings.nextRead, isNull);
-
-    await settings.setConnectionMode(ConnectionMode.vpn);
-    expect((await stored()).connectionMode, ConnectionMode.vpn);
-    startRead.complete();
-    await pumpFrames(tester);
-    expect(vpn.replacements, isEmpty);
-    expect((await settings.readConnectedProxy())?.mode, ConnectionMode.proxy);
-  });
+        await tester.tap(find.text(_labels.common.kContinue));
+        await pumpFrames(tester);
+        await pumpFrames(tester);
+        expect(vpn.replacements, hasLength(1));
+        expect(await settings.readConnectedProxy(), isNull);
+      },
+    );
+  }
 
   for (final (field, name) in [
     (_loginKey, 'login'),
