@@ -69,6 +69,12 @@ class StandardRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
+    // At the ordinary text size the row's least height holds its lines; larger
+    // ones grow it and need room of their own.
+    final room =
+        isTextEnlarged(context, tokens.typography.bodyS)
+            ? metrics.spacingXs
+            : metrics.spacing2xs;
 
     return GlitchSurface(
       calm: Colors.transparent,
@@ -88,8 +94,8 @@ class StandardRow extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.only(
-            top: metrics.spacing2xs,
-            bottom: metrics.spacing2xs,
+            top: room,
+            bottom: room,
             start: metrics.spacingSm,
             end:
                 grouped || endsAtBlockInset

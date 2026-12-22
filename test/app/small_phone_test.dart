@@ -17,6 +17,8 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/presentation/home_connect.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/core/ui/vpn_consent.dart';
+import 'package:glitch/features/home/presentation/play_status_head.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/first_run_host.dart';
 import '../support/panel_host.dart';
@@ -109,6 +111,36 @@ void main() {
             tester.getBottomLeft(find.byType(ConnectionStatus)).dy,
         greaterThanOrEqualTo(16),
       );
+    });
+
+    testWidgets('the List home keeps the status and its time whole, $name', (
+      tester,
+    ) async {
+      useSmallPhone(tester);
+      await pumpPlayHome(
+        tester,
+        locale: locale,
+        size: smallPhoneSize,
+        connected: true,
+        linkLost: true,
+      );
+      final head = find.byType(PlayStatusHead).last;
+      Rect line(String text) => tester.getRect(
+        find.descendant(of: head, matching: find.textContaining(text)),
+      );
+
+      final status = line(
+        locale.translations.connectionInfo.state.reconnecting,
+      );
+      final time = line('23m');
+      for (final part in [status, time]) {
+        expect(part.right, lessThanOrEqualTo(smallPhoneSize.width - 16));
+      }
+      // The German status is short enough to keep the time beside it.
+      if (locale == AppLocale.ru) {
+        expect(time.top, greaterThanOrEqualTo(status.bottom));
+        expect(time.left, status.left);
+      }
     });
 
     testWidgets('the List home with nothing added keeps Add in reach, $name', (

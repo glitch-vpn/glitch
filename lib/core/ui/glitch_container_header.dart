@@ -8,6 +8,7 @@ import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
+import 'measure_line_width.dart';
 
 /// Where Tab starts in a sheet and a drawer: the first field of the body, else
 /// its main button, then the footer, and the header's buttons last.
@@ -148,11 +149,9 @@ class GlitchContainerTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final style = tokens.typography.title.copyWith(color: tokens.colors.fg);
-    final size = style.fontSize!;
-    final enlarged = MediaQuery.textScalerOf(context).scale(size) > size;
     return Text(
       title,
-      maxLines: enlarged ? null : _lines,
+      maxLines: isTextEnlarged(context, style) ? null : _lines,
       overflow: TextOverflow.clip,
       style: style,
     );

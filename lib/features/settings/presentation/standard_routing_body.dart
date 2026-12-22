@@ -19,6 +19,7 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
@@ -397,9 +398,15 @@ class _StatusText extends StatelessWidget {
 }
 
 /// «Downloading…», a 4 bar and the size, while the geo file a country waits for
-/// is being fetched.
+/// is being fetched. Where the three do not fit one line, the bar and the size
+/// go under the words together (K16).
 class _DownloadStatus extends StatelessWidget {
   const _DownloadStatus({required this.download});
+
+  static const _barMinWidth = 24.0;
+  static const _barMaxWidth = 160.0;
+  static const _barHeight = 4.0;
+  static const _lineHeight = 16.0;
 
   final GeoDownload download;
 
@@ -407,45 +414,66 @@ class _DownloadStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
+    final words = context.t.settings.routing.geo.downloading;
+    final wordsStyle = tokens.typography.bodyS.copyWith(color: colors.mutedFg);
+    final wordsText = Text(words, style: wordsStyle);
     final total = download.total;
-    final style = tokens.typography.bodyS.copyWith(color: colors.mutedFg);
-    const megabyte = 1024 * 1024;
+    if (total == null || total <= 0) return wordsText;
 
-    return SizedBox(
-      height: 16 * scale,
-      child: Row(
-        spacing: tokens.metrics.spacingXs,
-        children: [
-          Text(context.t.settings.routing.geo.downloading, style: style),
-          if (total != null && total > 0) ...[
-            Flexible(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: 24 * scale,
-                  maxWidth: 160 * scale,
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
-                  child: LinearProgressIndicator(
-                    value: (download.received / total).clamp(0, 1),
-                    minHeight: 4 * scale,
-                    backgroundColor: colors.surface3,
-                    color: colors.accentGreen,
-                  ),
-                ),
-              ),
+    const megabyte = 1024 * 1024;
+    final sizeText = context.t.settings.routing.entryStatus.progress(
+      done: download.received ~/ megabyte,
+      total: total ~/ megabyte,
+    );
+    final sizeStyle = tokens.typography.codeS.copyWith(color: colors.mutedFg);
+    final barAndSize = [
+      Flexible(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: _barMinWidth * scale,
+            maxWidth: _barMaxWidth * scale,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(metrics.roundPill),
+            child: LinearProgressIndicator(
+              value: (download.received / total).clamp(0, 1),
+              minHeight: _barHeight * scale,
+              backgroundColor: colors.surface3,
+              color: colors.accentGreen,
             ),
-            Text(
-              context.t.settings.routing.entryStatus.progress(
-                done: download.received ~/ megabyte,
-                total: total ~/ megabyte,
-              ),
-              style: tokens.typography.codeS.copyWith(color: colors.mutedFg),
-            ),
-          ],
-        ],
+          ),
+        ),
       ),
+      Text(sizeText, style: sizeStyle),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final oneLine =
+            measureLineWidth(context, words, wordsStyle) +
+                _barMinWidth * scale +
+                measureLineWidth(context, sizeText, sizeStyle) +
+                2 * metrics.spacingXs <=
+            constraints.maxWidth;
+        return oneLine
+            ? ConstrainedBox(
+              constraints: BoxConstraints(minHeight: _lineHeight * scale),
+              child: Row(
+                spacing: metrics.spacingXs,
+                children: [wordsText, ...barAndSize],
+              ),
+            )
+            : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: metrics.spacing2xs,
+              children: [
+                wordsText,
+                Row(spacing: metrics.spacingXs, children: barAndSize),
+              ],
+            );
+      },
     );
   }
 }

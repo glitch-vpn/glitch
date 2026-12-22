@@ -599,6 +599,7 @@ areas:
       - lib/core/ui/glyph_slot.dart
       - lib/core/ui/server_row_actions.dart
       - lib/core/ui/measure_line_width.dart
+      - test/core/ui/measure_line_width_test.dart
       - lib/core/ui/search_fits_beside.dart
       - lib/core/ui/selectable_button_semantics.dart
       - lib/core/ui/control_semantics.dart

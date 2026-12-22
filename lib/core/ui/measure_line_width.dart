@@ -10,13 +10,68 @@ import 'package:flutter/widgets.dart';
 /// [style] laid over the inherited text style, at the context's text scale.
 ///
 /// A layout that picks between two forms by whether a label fits measures it
-/// here, so the choice agrees with what the label's own `Text` then paints.
+/// here, so the choice agrees with what the label's own `Text` then paints. A
+/// line measured before is not shaped again.
 double measureLineWidth(BuildContext context, String text, TextStyle style) {
-  final painter = _textPainter(context, text, style, maxLines: 1)..layout();
-  final width = painter.width.ceilToDouble();
-  painter.dispose();
-  return width;
+  final line = (
+    text: text,
+    style: _paintedStyle(context, style),
+    direction: Directionality.of(context),
+    scaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  );
+  return _lineWidths.widthOf(line);
 }
+
+typedef _Line =
+    ({
+      String text,
+      TextStyle style,
+      TextDirection direction,
+      TextScaler scaler,
+      Locale? locale,
+    });
+
+final _lineWidths = _LineWidths();
+
+/// The widths of the lines measured last, forgotten when the system's fonts
+/// change.
+class _LineWidths {
+  _LineWidths() {
+    PaintingBinding.instance.systemFonts.addListener(_widths.clear);
+  }
+
+  /// More than one screen measures at once.
+  static const _capacity = 64;
+
+  /// From the line asked for longest ago to the latest.
+  final _widths = <_Line, double>{};
+
+  double widthOf(_Line line) {
+    final width = _widths.remove(line) ?? _measure(line);
+    _widths[line] = width;
+    if (_widths.length > _capacity) _widths.remove(_widths.keys.first);
+    return width;
+  }
+
+  static double _measure(_Line line) {
+    final painter = TextPainter(
+      text: TextSpan(text: line.text, style: line.style),
+      textDirection: line.direction,
+      textScaler: line.scaler,
+      locale: line.locale,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width;
+  }
+}
+
+/// Whether the system draws text of [style] larger than the design does, which
+/// is where a line written to a budget may take more room.
+bool isTextEnlarged(BuildContext context, TextStyle style) =>
+    MediaQuery.textScalerOf(context).scale(style.fontSize!) > style.fontSize!;
 
 /// The least width that keeps the text's longest unbreakable part whole.
 double measureUnbrokenWidth(
@@ -24,36 +79,27 @@ double measureUnbrokenWidth(
   String text,
   TextStyle style,
 ) {
-  final painter =
-      _textPainter(context, text, style)
-        ..locale = Localizations.maybeLocaleOf(context)
-        ..layout();
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: _paintedStyle(context, style)),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout();
   final width = painter.minIntrinsicWidth;
   painter.dispose();
   return width;
 }
 
-TextPainter _textPainter(
-  BuildContext context,
-  String text,
-  TextStyle style, {
-  int? maxLines,
-}) => TextPainter(
-  text: TextSpan(
-    text: text,
-    style: DefaultTextStyle.of(context).style
+/// [style] as a `Text` in [context] paints it, bold under the system's bold
+/// text.
+TextStyle _paintedStyle(BuildContext context, TextStyle style) =>
+    DefaultTextStyle.of(context).style
         .merge(style)
         .merge(
-          // As `Text` does under the system's bold text.
           MediaQuery.boldTextOf(context)
               ? const TextStyle(fontWeight: FontWeight.bold)
               : null,
-        ),
-  ),
-  textDirection: Directionality.of(context),
-  textScaler: MediaQuery.textScalerOf(context),
-  maxLines: maxLines,
-);
+        );
 
 /// The height of one line of [style] at the context's text scale.
 ///

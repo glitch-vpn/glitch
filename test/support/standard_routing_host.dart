@@ -53,17 +53,21 @@ final sampleStandardProjection = StandardProjection.read(
   ],
 );
 
-const _geoSource = GeoSourceView(
+GeoSourceView _geoSource({GeoDownload? download}) => GeoSourceView(
   url: 'https://example.com/geo.dat',
   fetchedAt: null,
   bytes: null,
   refusedTooLarge: false,
-  download: null,
+  download: download,
 );
 
-/// What Standard Routing reads, as plain values: [projection] and a geo state
-/// with no download, so no stream outlives the tree.
-List<Override> standardRoutingOverrides({StandardProjection? projection}) => [
+/// What Standard Routing reads, as plain values, so no stream outlives the
+/// tree: [projection] and a geo state with the countries' file at
+/// [geoipDownload].
+List<Override> standardRoutingOverrides({
+  StandardProjection? projection,
+  GeoDownload? geoipDownload,
+}) => [
   standardRoutingProvider.overrideWith(
     (ref) => Stream.value(projection ?? sampleStandardProjection),
   ),
@@ -73,7 +77,10 @@ List<Override> standardRoutingOverrides({StandardProjection? projection}) => [
     geositeUrl: null,
   ).overrideWith(
     () => StaticGeoSettingsController(
-      (_, _) => const GeoSettingsState(geoip: _geoSource, geosite: _geoSource),
+      (_, _) => GeoSettingsState(
+        geoip: _geoSource(download: geoipDownload),
+        geosite: _geoSource(),
+      ),
     ),
   ),
 ];
