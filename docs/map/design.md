@@ -56,6 +56,12 @@ digest, rather than the pages.
 
 ### Reading the pages
 
+- **The pages are read at their newest approved state, not at the branch's.** Whoever builds or reviews
+  interface fetches, then reads them as `git show origin/main:design/<path>` (the index the same way), or in
+  a detached worktree at `origin/main` that the coordinating session keeps refreshed. A frame's place in the
+  index is `origin/main`'s, so look it up there too. A branch that draws the pages reads its own.
+- **An approved frame that changed under a task is taken into it**, and the builder's report says which frame
+  and what changed.
 - **The assembled frame decides the container.** Before building a screen, check what holds it — a
   screen, a card that expands in place, a sheet, a drawer — against the assembled frame, and list its
   children so nothing prominent is dropped. A component shows what a piece looks like, not where it
