@@ -854,6 +854,7 @@ class _Translations$proxy$de extends Translations$proxy$en {
 	@override String get auth => 'Authentifizierung';
 	@override String get noAuth => 'Keine Authentifizierung';
 	@override String get login => 'Benutzername';
+	@override String get characters => 'Lateinische Buchstaben, Ziffern und - . _ ~';
 	@override late final _Translations$proxy$warning$de warning = _Translations$proxy$warning$de._(_root);
 	@override late final _Translations$proxy$port$de port = _Translations$proxy$port$de._(_root);
 	@override late final _Translations$proxy$disableAuth$de disableAuth = _Translations$proxy$disableAuth$de._(_root);
@@ -3439,6 +3440,7 @@ extension on TranslationsDe {
 			'proxy.auth' => 'Authentifizierung',
 			'proxy.noAuth' => 'Keine Authentifizierung',
 			'proxy.login' => 'Benutzername',
+			'proxy.characters' => 'Lateinische Buchstaben, Ziffern und - . _ ~',
 			'proxy.warning.blockWithoutVpn' => '„Verbindungen ohne VPN blockieren“ ist aktiv',
 			'proxy.warning.killSwitch' => 'Der Kill Switch blockiert den Proxy',
 			'proxy.port.inUse' => 'Port von anderer App belegt',

@@ -844,6 +844,7 @@ class _Translations$proxy$tr extends Translations$proxy$en {
 	@override String get auth => 'Kimlik doğrulama';
 	@override String get noAuth => 'Kimlik doğrulama yok';
 	@override String get login => 'Kullanıcı adı';
+	@override String get characters => 'Latin harfleri, rakamlar ve - . _ ~';
 	@override late final _Translations$proxy$warning$tr warning = _Translations$proxy$warning$tr._(_root);
 	@override late final _Translations$proxy$port$tr port = _Translations$proxy$port$tr._(_root);
 	@override late final _Translations$proxy$disableAuth$tr disableAuth = _Translations$proxy$disableAuth$tr._(_root);
@@ -3419,6 +3420,7 @@ extension on TranslationsTr {
 			'proxy.auth' => 'Kimlik doğrulama',
 			'proxy.noAuth' => 'Kimlik doğrulama yok',
 			'proxy.login' => 'Kullanıcı adı',
+			'proxy.characters' => 'Latin harfleri, rakamlar ve - . _ ~',
 			'proxy.warning.blockWithoutVpn' => '“VPN\'si olmayan bağlantıları engelle” açık',
 			'proxy.warning.killSwitch' => 'Kill switch proxy\'yi engelliyor',
 			'proxy.port.inUse' => 'Port başka uygulamada kullanımda',

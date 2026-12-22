@@ -17,6 +17,7 @@ import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tablet_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -583,6 +584,65 @@ void main() {
     await tester.tap(findIconButton(_labels.accessibility.copy).first);
     await pumpFrames(tester);
     expect(copied, ['abcd']);
+  });
+
+  testMode('a field that left a character out says so until it is entered '
+      'again', (tester) async {
+    await storeProxy();
+    await pumpSettings(tester, ShellMode.desktopSimple);
+    await openConnection(tester);
+    await openPanel(tester);
+    final message = find.text(_proxy.characters);
+    String? messageOf(Key field) =>
+        tester.widget<GlitchField>(find.byKey(field)).message;
+
+    await tester.enterText(find.byKey(_loginKey), 'ivan');
+    await tester.pump();
+    expect(message, findsNothing);
+
+    await tester.enterText(find.byKey(_loginKey), 'ivan@home');
+    await tester.pump();
+    expect(messageOf(_loginKey), _proxy.characters);
+    expect(messageOf(_passwordKey), isNull);
+
+    await blur();
+    await letWritesFinish(tester);
+    expect((await stored()).proxyLogin, 'ivanhome');
+    expect(messageOf(_loginKey), _proxy.characters);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(_loginKey),
+        matching: find.byType(EditableText),
+      ),
+    );
+    await pumpFrames(tester);
+    expect(message, findsNothing);
+
+    await tester.enterText(find.byKey(_passwordKey), 'P@ssw0rd!');
+    await tester.pump();
+    expect(messageOf(_passwordKey), _proxy.characters);
+    await tester.tap(findIconButton(_labels.hotspot.newPassword));
+    await letWritesFinish(tester);
+    expect(message, findsNothing);
+  });
+
+  testMode('a login cut at its length names no characters', (tester) async {
+    await storeProxy();
+    await pumpSettings(tester, ShellMode.desktopSimple);
+    await openConnection(tester);
+    await openPanel(tester);
+
+    await tester.enterText(
+      find.byKey(_loginKey),
+      'a' * (maximumProxyCredentialLength + 1),
+    );
+    await tester.pump();
+    expect(
+      fieldText(tester, _loginKey),
+      hasLength(maximumProxyCredentialLength),
+    );
+    expect(find.text(_proxy.characters), findsNothing);
   });
 
   testMode('a new password replaces the one in force', (tester) async {

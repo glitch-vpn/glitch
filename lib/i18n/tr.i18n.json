@@ -1115,6 +1115,7 @@
     "auth": "Kimlik doğrulama",
     "noAuth": "Kimlik doğrulama yok",
     "login": "Kullanıcı adı",
+    "characters": "Latin harfleri, rakamlar ve - . _ ~",
     "warning": {
       "blockWithoutVpn": "“VPN'si olmayan bağlantıları engelle” açık",
       "killSwitch": "Kill switch proxy'yi engelliyor"

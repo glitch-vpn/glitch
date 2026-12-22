@@ -1548,6 +1548,9 @@ class Translations$proxy$en {
 	/// en: 'Login'
 	String get login => 'Login';
 
+	/// en: 'Latin letters, digits and - . _ ~'
+	String get characters => 'Latin letters, digits and - . _ ~';
+
 	late final Translations$proxy$warning$en warning = Translations$proxy$warning$en.internal(_root);
 	late final Translations$proxy$port$en port = Translations$proxy$port$en.internal(_root);
 	late final Translations$proxy$disableAuth$en disableAuth = Translations$proxy$disableAuth$en.internal(_root);
@@ -5271,6 +5274,7 @@ extension on Translations {
 			'proxy.auth' => 'Auth',
 			'proxy.noAuth' => 'No auth',
 			'proxy.login' => 'Login',
+			'proxy.characters' => 'Latin letters, digits and - . _ ~',
 			'proxy.warning.blockWithoutVpn' => 'Block connections without VPN is on',
 			'proxy.warning.killSwitch' => 'Kill switch blocks the proxy',
 			'proxy.port.inUse' => 'Port in use by another app',

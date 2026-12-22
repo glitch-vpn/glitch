@@ -129,6 +129,9 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
   var _portTaken = false;
   var _probeSerial = 0;
 
+  /// The fields that left a character out since they were last entered.
+  final _leftOut = <TextEditingController>{};
+
   /// The proxy the preferences hold, which a blur compares before it writes.
   ProxySettings get _stored =>
       ref.read(preferencesProvider).value?.proxy ?? const ProxySettings();
@@ -141,8 +144,8 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
     _login = TextEditingController(text: proxy.login ?? '');
     _password = TextEditingController(text: proxy.password ?? '');
     _portFocus = FocusNode()..addListener(_portBlurred);
-    _loginFocus = FocusNode()..addListener(_loginBlurred);
-    _passwordFocus = FocusNode()..addListener(_passwordBlurred);
+    _loginFocus = FocusNode()..addListener(_loginFocusChanged);
+    _passwordFocus = FocusNode()..addListener(_passwordFocusChanged);
     widget.commit.run = _commitAll;
     unawaited(_probe(proxy.port));
   }
@@ -172,14 +175,18 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
     if (!_portFocus.hasFocus) unawaited(_commitPort());
   }
 
-  void _loginBlurred() {
-    if (!_loginFocus.hasFocus) {
+  void _loginFocusChanged() {
+    if (_loginFocus.hasFocus) {
+      setState(() => _leftOut.remove(_login));
+    } else {
       unawaited(_commitCredentials(savePassword: false));
     }
   }
 
-  void _passwordBlurred() {
-    if (!_passwordFocus.hasFocus) {
+  void _passwordFocusChanged() {
+    if (_passwordFocus.hasFocus) {
+      setState(() => _leftOut.remove(_password));
+    } else {
       unawaited(_commitCredentials(saveLogin: false));
     }
   }
@@ -204,6 +211,13 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
         offset: keep(typed.substring(0, caret)).length,
       ),
     );
+  }
+
+  void _filterCredential(TextEditingController field) {
+    if (!field.text.codeUnits.every(isProxyCredentialCharacter)) {
+      setState(() => _leftOut.add(field));
+    }
+    _filter(field, proxyCredentialFieldText);
   }
 
   Future<void> _commitPort({bool checkAvailability = true}) async {
@@ -324,7 +338,10 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
         .setProxyCredentials(login: login, password: password);
     report(result);
     if (!mounted) return;
-    if (result is Ok && !_passwordFocus.hasFocus) _password.text = password;
+    if (result is Ok) {
+      setState(() => _leftOut.remove(_password));
+      if (!_passwordFocus.hasFocus) _password.text = password;
+    }
   }
 
   Widget _panel(BuildContext context) {
@@ -398,8 +415,9 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
               focusNode: _loginFocus,
               minLines: 1,
               singleValue: true,
-              messageLine: false,
-              onChanged: (_) => _filter(_login, proxyCredentialFieldText),
+              tone: _credentialTone(_login),
+              message: _leftOut.contains(_login) ? labels.characters : null,
+              onChanged: (_) => _filterCredential(_login),
             ),
           ),
         if (login)
@@ -430,13 +448,19 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
               focusNode: _passwordFocus,
               minLines: 1,
               singleValue: true,
-              messageLine: false,
-              onChanged: (_) => _filter(_password, proxyCredentialFieldText),
+              tone: _credentialTone(_password),
+              message: _leftOut.contains(_password) ? labels.characters : null,
+              onChanged: (_) => _filterCredential(_password),
             ),
           ),
       ],
     );
   }
+
+  /// The value a field holds is good and is saved, so what it left out is a
+  /// warning.
+  GlitchFieldTone _credentialTone(TextEditingController field) =>
+      _leftOut.contains(field) ? GlitchFieldTone.warning : GlitchFieldTone.none;
 
   /// A stored value the user is not editing replaces what the field shows, so
   /// a new password appears, and a refused write does not stay on screen.
