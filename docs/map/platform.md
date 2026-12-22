@@ -441,10 +441,22 @@ proxy follows the session*.
   the port and the process that pointed, and never a login. Every copy and build shares the key, Debug too, so each
   finds what another left. A record that cannot be read is a failure, never «no record»: it is kept, and no point is
   made over it. A damaged one takes the dead address away and leaves no manual proxy, and goes once every connection could
-  be listed; one that lost its port too is told by our exceptions list.
+  be listed. One that lost its port too is told by the port this process pointed at, else by an address of this computer
+  with our exceptions at a port nobody answers at: another client can write the same exceptions, and its proxy is served.
+  A listener answers there from `127.0.0.1` or from every address, not from a single other one. A table of listeners
+  that cannot be read counts as served.
+- **A setting is ours only when every proxy in it is our address and port**, `http`, `https` and `socks` alike. One that
+  names another beside ours is another program's: a point calls it `notOurs`, and it is neither restored over nor cleared,
+  though the entry at our port is dead once the app is gone.
 - **Our own address is never saved as the person's**: a point first puts back what this copy or another saved. An address
-  at the app's own port that is still there is another program's that died, or one this app now serves itself: it is
-  saved as no proxy.
+  at the app's own port, with no other beside it, that is still there is another program's that died, or one this app now
+  serves itself: it is saved as no proxy.
+- **What is excepted** is `localhost`, the exact `127.0.0.1` and `<local>`, the names without a dot: they belong to this
+  computer and this network, and the server's end cannot resolve them. `127.0.0.1` is there for programs that do not skip
+  it by themselves, since xray dials direct from the network's interface and does not reach it. No pattern of addresses
+  is excepted. Windows compares text and cannot tell an address from a name, while the core can: it sends this network's
+  addresses direct itself (`localNetworksDirect`, tried on both engines through a router's page, 2026-12-22). A setting
+  or a record with the longer list of builds of before 2026-12-23 is still ours to put back.
 - **A restore** touches a connection only while it points at our port. A script, automatic detection or an exceptions list
   changed since is kept; the exceptions are compared as a set, since Windows' own dialogs move `<local>` to the end. A
   connection that cannot be listed is never taken for a deleted one: its record stays. It does nothing while the process
@@ -506,8 +518,8 @@ Left uncovered:
 - A setting the person or another program changes in the instant between our last look and our write, in a point or a
   restore: Windows has no write on condition.
 - An app that points in the instant between the last look and the write of a restore that goes on without the lock.
-- A public name that reads like a private address, `10.example.com`, goes past the proxy: Windows matches the exceptions as
-  text.
+- A service of this computer asked for by another loopback address (`127.0.0.2`, `[::1]`), from a program that hands even
+  that to the proxy: xray does not reach it, mihomo does.
 - An app that hangs without ending, until it is ended.
 - Programs that do not read this setting, which go past the proxy: services and others on WinHTTP's own
   (`netsh winhttp`), Firefox with its own proxy or none, a browser whose policy or extension sets one, and command-line

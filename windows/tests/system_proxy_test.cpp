@@ -2,14 +2,19 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+// First: it brings winsock2.h, which has to come before windows.h.
+#include "port_listeners.h"
+
 #include "system_proxy.h"
 
 #include <wininet.h>
 
 #include <crtdbg.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <functional>
+#include <initializer_list>
 #include <map>
 #include <set>
 #include <vector>
@@ -31,6 +36,7 @@ using Connections = std::map<std::wstring, ProxySetting>;
 constexpr int kPort = 10808;
 constexpr int kNextPort = 10809;
 constexpr int kUnlimited = 1000;
+constexpr wchar_t kOurExceptions[] = L"localhost;127.0.0.1;<local>";
 const ProcessIdentity kApp = {100, 1};
 const ProcessIdentity kOtherCopy = {200, 2};
 const ProcessIdentity kWatcher = {300, 3};
@@ -47,6 +53,13 @@ const ProxySetting kScriptAndDetection = {
     PROXY_TYPE_DIRECT | PROXY_TYPE_AUTO_PROXY_URL | PROXY_TYPE_AUTO_DETECT,
     L"switched-off.example:8080", L"", L"http://wpad.office.example/proxy.pac"};
 
+// Another program's, whichever entry it changed and wherever ours stands.
+const wchar_t* const kMixedServers[] = {
+    L"http=127.0.0.1:10808;https=secure.example:3128",
+    L"http=proxy.example:3128;https=127.0.0.1:10808",
+    L"http=127.0.0.1:10808;https=127.0.0.1:10808;socks=127.0.0.1:2080",
+    L"http=127.0.0.1:10808;https="};
+
 struct SignInEntry {
   std::wstring executable;
   SignInRestore restore;
@@ -62,6 +75,7 @@ struct FakeWindows {
   std::optional<std::vector<std::wstring>> damaged;
   std::optional<SignInEntry> sign_in;
   std::set<DWORD> running;
+  std::set<int> served;  // Ports a program listens at.
   bool another_account = false;
   bool policy_forbids = false;
   bool turn_is_taken = false;
@@ -174,6 +188,7 @@ class FakeProcess : public ProxySettings, public SavedProxyStore, public ProxyHo
   }
   bool SessionEnds() override { return windows_.session_ends; }
   bool SettingsArePerMachine() override { return windows_.per_machine; }
+  bool PortIsServed(int port) override { return windows_.served.count(port) > 0; }
   ProcessIdentity Self() override { return self_; }
   ProcessState StateOf(const ProcessIdentity& process) override {
     if (windows_.elevated.count(process.id)) return ProcessState::kUnknown;
@@ -225,8 +240,7 @@ class FakeProcess : public ProxySettings, public SavedProxyStore, public ProxyHo
 bool IsOurs(const ProxySetting& setting, int port) {
   return setting.flags == (PROXY_TYPE_DIRECT | PROXY_TYPE_PROXY) &&
          setting.server == L"127.0.0.1:" + std::to_wstring(port) &&
-         setting.exceptions.find(L"localhost;127.*;10.*;") == 0 &&
-         setting.exceptions.rfind(L";<local>") == setting.exceptions.size() - 8 &&
+         setting.exceptions == kOurExceptions &&
          setting.script.empty();
 }
 
@@ -381,7 +395,7 @@ void AddressWindowsRewroteIsStillOurs() {
   for (const wchar_t* server :
        {L"http://127.0.0.1:10808", L"http://127.0.0.1:10808/",
         L"http=127.0.0.1:10808;https=127.0.0.1:10808",
-        L"ftp=files.example:21 https=http://127.0.0.1:10808"}) {
+        L"http=http://127.0.0.1:10808; https=127.0.0.1:10808;"}) {
     FakeWindows windows;
     FakeProcess app(windows, kApp);
     app.Point(kPort);
@@ -396,6 +410,24 @@ void AddressWindowsRewroteIsStillOurs() {
     app.Point(kPort);
     windows.connections[L""].server = server;
     EXPECT(app.Restore().outcome == ProxyOutcome::kNotOurs);
+  }
+}
+
+void ASettingWithAnotherProxyBesideOursIsNotOurs() {
+  for (const wchar_t* server : kMixedServers) {
+    FakeWindows windows;
+    FakeProcess app(windows, kApp);
+    app.Point(kPort);
+    windows.connections[L""].server = server;
+    const auto mixed = windows.connections[L""];
+    EXPECT(app.Point(kPort).outcome == ProxyOutcome::kNotOurs);
+    EXPECT(app.Restore().outcome == ProxyOutcome::kNotOurs);
+    EXPECT(windows.connections[L""] == mixed);
+
+    // Nor is it cleared as a dead address by a point and its restore.
+    app.Point(kPort);
+    app.Restore();
+    EXPECT(windows.connections[L""] == mixed);
   }
 }
 
@@ -812,6 +844,21 @@ void ExceptionsWindowsRewroteAreNotThePersonsEdit() {
   EXPECT(windows.connections[L""] == kOffice);
 }
 
+void ExceptionsWithAddressesAreStillOurs() {
+  constexpr wchar_t kWithAddresses[] =
+      L"localhost;127.*;10.*;172.16.*;172.17.*;172.18.*;172.19.*;"
+      L"172.20.*;172.21.*;172.22.*;172.23.*;172.24.*;172.25.*;172.26.*;172.27.*;"
+      L"172.28.*;172.29.*;172.30.*;172.31.*;192.168.*;169.254.*;<local>";
+  for (const bool record_lost_its_port : {false, true}) {
+    FakeWindows windows;
+    FakeProcess(windows, kApp).Point(kPort);
+    for (auto& [name, setting] : windows.connections) setting.exceptions = kWithAddresses;
+    if (record_lost_its_port) windows.damaged = std::vector<std::wstring>{L"port="};
+    EXPECT(FakeProcess(windows, kNextStart).Restore().outcome == ProxyOutcome::kDone);
+    EXPECT(windows.connections[L""] == (record_lost_its_port ? kDirect : kOffice));
+  }
+}
+
 void UnlistedDialUpConnectionsDoNotCountAsDeleted() {
   FakeWindows windows;
   const auto before = windows.connections;
@@ -1107,6 +1154,71 @@ void DamagedRecordWithoutItsPortLeavesOtherProxiesAlone() {
   EXPECT(!windows.damaged);
 }
 
+// Another client wrote the same exceptions, and serves its port.
+void DamagedRecordWithoutItsPortLeavesAServedProxy() {
+  const ProxySetting other = {PROXY_TYPE_DIRECT | PROXY_TYPE_PROXY,
+                              L"http=127.0.0.1:2080;https=127.0.0.1:2080",
+                              kOurExceptions, L""};
+  for (const bool served : {true, false}) {
+    FakeWindows windows;
+    windows.connections[L""] = other;
+    windows.damaged = std::vector<std::wstring>{L"nonsense"};
+    if (served) windows.served = {2080};
+    FakeProcess(windows, kNextStart).Restore();
+    EXPECT(windows.connections[L""] == (served ? other : kDirect));
+    EXPECT(!windows.damaged);
+  }
+}
+
+void DamagedRecordWithoutItsPortLeavesAnotherProxyBesideADeadOne() {
+  for (const wchar_t* server : kMixedServers) {
+    for (const bool pointed : {false, true}) {
+      FakeWindows windows;
+      FakeProcess app(windows, kApp);
+      if (pointed) app.Point(kPort);
+      windows.connections[L""] = {PROXY_TYPE_DIRECT | PROXY_TYPE_PROXY, server,
+                                  kOurExceptions, L""};
+      const auto mixed = windows.connections[L""];
+      windows.damaged = std::vector<std::wstring>{L"port="};
+      EXPECT(app.Restore().outcome == ProxyOutcome::kNotOurs);
+      EXPECT(windows.connections[L""] == mixed);
+      EXPECT(!windows.damaged);
+    }
+  }
+}
+
+// The app restores before its listener stops.
+void DamagedRecordStillGivesUpThePortThisAppServes() {
+  FakeWindows windows;
+  FakeProcess app(windows, kApp);
+  app.Point(kPort);
+  windows.served = {kPort};
+  windows.damaged = std::vector<std::wstring>{L"port="};
+  EXPECT(app.Restore().outcome == ProxyOutcome::kDone);
+  EXPECT(windows.connections[L""] == kDirect);
+}
+
+void OnlyAListenerThatAnswersAtLoopbackServesThePort() {
+  const auto v4 = [](std::initializer_list<BYTE> address, int port) {
+    MIB_TCPROW_OWNER_PID row = {};
+    std::copy(address.begin(), address.end(), reinterpret_cast<BYTE*>(&row.dwLocalAddr));
+    row.dwLocalPort = _byteswap_ushort(static_cast<unsigned short>(port));
+    return row;
+  };
+  EXPECT(AnswersAtLoopback(v4({127, 0, 0, 1}, kPort), kPort));
+  EXPECT(AnswersAtLoopback(v4({0, 0, 0, 0}, kPort), kPort));
+  EXPECT(!AnswersAtLoopback(v4({127, 0, 0, 1}, kNextPort), kPort));
+  EXPECT(!AnswersAtLoopback(v4({192, 168, 1, 9}, kPort), kPort));
+  EXPECT(!AnswersAtLoopback(v4({127, 0, 0, 2}, kPort), kPort));
+
+  MIB_TCP6ROW_OWNER_PID v6 = {};
+  v6.dwLocalPort = _byteswap_ushort(kPort);
+  EXPECT(AnswersAtLoopback(v6, kPort));
+  EXPECT(!AnswersAtLoopback(v6, kNextPort));
+  v6.ucLocalAddr[15] = 1;  // ::1
+  EXPECT(!AnswersAtLoopback(v6, kPort));
+}
+
 void EveryLineOfARecordIsNeeded() {
   const SavedProxy whole = {
       kPort, kApp, {{L"", kOffice}, {L"Office VPN", kScriptAndDetection}}};
@@ -1144,6 +1256,7 @@ int main() {
   RestoreLeavesAProxyThePersonSwitchedOff();
   RestoreKeepsAScriptOrDetectionTurnedOnSince();
   AddressWindowsRewroteIsStillOurs();
+  ASettingWithAnotherProxyBesideOursIsNotOurs();
   DeadAddressAtOurPortIsNotSavedAsThePersons();
   RefusalChangesNothing();
   RefusedSecondPointTouchesNothing();
@@ -1169,6 +1282,7 @@ int main() {
   DeletedDialUpConnectionDoesNotHoldTheRecord();
   ExceptionsEditedSinceStayAfterARestore();
   ExceptionsWindowsRewroteAreNotThePersonsEdit();
+  ExceptionsWithAddressesAreStillOurs();
   UnlistedDialUpConnectionsDoNotCountAsDeleted();
   WindowsIsToldAgainWhenAnEarlierRestoreWasCutShort();
   DeathAtAnyStepIsPutRight();
@@ -1188,6 +1302,10 @@ int main() {
   KeeperReplacesNoEntryAndWaitsForTheOneThatRan();
   DamagedRecordStillRemovesTheDeadAddress();
   DamagedRecordWithoutItsPortLeavesOtherProxiesAlone();
+  DamagedRecordWithoutItsPortLeavesAServedProxy();
+  DamagedRecordWithoutItsPortLeavesAnotherProxyBesideADeadOne();
+  DamagedRecordStillGivesUpThePortThisAppServes();
+  OnlyAListenerThatAnswersAtLoopbackServesThePort();
   EveryLineOfARecordIsNeeded();
   std::printf(failures ? "%d failed\n" : "All passed\n", failures);
   return failures ? EXIT_FAILURE : EXIT_SUCCESS;

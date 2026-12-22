@@ -2,6 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+// First: it brings winsock2.h, which has to come before windows.h.
+#include "port_listeners.h"
+
 #include "system_proxy_windows.h"
 
 #include <exdisp.h>
@@ -187,6 +190,28 @@ std::optional<DWORD> PolicyNumber(HKEY root, const wchar_t* key, const wchar_t* 
   if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND) return unset;
   if (error) return std::nullopt;
   return value;
+}
+
+// The listeners of |family|; nullopt when Windows cannot say.
+template <typename Table>
+std::optional<std::vector<BYTE>> ListenersOf(ULONG family) {
+  DWORD size = sizeof(Table);
+  std::vector<BYTE> data;
+  DWORD error = ERROR_INSUFFICIENT_BUFFER;
+  for (int attempt = 0; attempt < 5 && error == ERROR_INSUFFICIENT_BUFFER; ++attempt) {
+    data.resize(size);
+    error = ::GetExtendedTcpTable(data.data(), &size, FALSE, family,
+                                  TCP_TABLE_OWNER_PID_LISTENER, 0);
+  }
+  if (error) return std::nullopt;
+  return data;
+}
+
+template <typename Table>
+bool AnyAnswersAt(const std::vector<BYTE>& data, int port) {
+  const auto* table = reinterpret_cast<const Table*>(data.data());
+  return std::any_of(table->table, table->table + table->dwNumEntries,
+                     [port](const auto& row) { return AnswersAtLoopback(row, port); });
 }
 
 // The settings of the account this process runs as.
@@ -485,6 +510,13 @@ class WindowsProxyHost : public ProxyHost {
                         L"Internet Settings",
                         L"ProxySettingsPerUser", 1)
                .value_or(0) == 0;
+  }
+
+  bool PortIsServed(int port) override {
+    const auto v4 = ListenersOf<MIB_TCPTABLE_OWNER_PID>(AF_INET);
+    const auto v6 = ListenersOf<MIB_TCP6TABLE_OWNER_PID>(AF_INET6);
+    return !v4 || !v6 || AnyAnswersAt<MIB_TCPTABLE_OWNER_PID>(*v4, port) ||
+           AnyAnswersAt<MIB_TCP6TABLE_OWNER_PID>(*v6, port);
   }
 
   ProcessIdentity Self() override {
