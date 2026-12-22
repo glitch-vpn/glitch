@@ -43,7 +43,7 @@
     "invalidOptions": "Движок отклонил параметры подключения",
     "invalidConfig": "Конфигурация сервера недопустима для движка",
     "coreConflict": "Другое ядро VPN уже запущено",
-    "adapterHeld": "Служба установленного Glitch занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться",
+    "adapterHeld": "Служба установленного @:appName занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться",
     "administratorRightsNeeded": "Для подключения нужны права администратора. Подключитесь снова и разрешите",
     "tunnelNotPrepared": "Туннель не подготовлен",
     "other": "Не удалось начать подключение",
@@ -94,7 +94,7 @@
     "level": "Уровень",
     "levelHead": "Level",
     "levels": {
-      "off": "Выкл.",
+      "off": "Выкл",
       "errors": "Error",
       "info": "Info",
       "debug": "Debug"
@@ -150,7 +150,7 @@
       "body": "VPN остаётся включённым.",
       "verb": "Выйти"
     },
-    "balancer": "Балансер",
+    "balancer": "Балансировщик",
     "updated": "Обновлено: $date",
     "empty": {
       "title": "Нет серверов",
@@ -166,7 +166,7 @@
     "rename": "Переименовать",
     "deleteServer": {
       "message": "Сервер удалён",
-      "undo": "Отмена"
+      "undo": "Отменить"
     },
     "status": {
       "notConnected": "Не подключено",
@@ -225,7 +225,7 @@
       "serverUnavailable": "Сервер недоступен ($status)",
       "tooManyRequests": "Слишком много запросов ($status)",
       "timeout": "Превышено время ожидания",
-      "tls": "Не удалось установить TLS-соединение",
+      "tls": "Сбой TLS-рукопожатия",
       "notFound": "Не найдено ($status)",
       "rejected": "Отклонено провайдером ($status)",
       "other": "Не удалось загрузить",
@@ -259,7 +259,7 @@
     }
   },
   "configImport": {
-    "unsupportedScheme": "Схема \"$scheme\" не поддерживается",
+    "unsupportedScheme": "Схема «$scheme» не поддерживается",
     "notAConfigLink": "Это не ссылка на конфигурацию",
     "malformedLink": "Не удалось разобрать ссылку",
     "missingEndpoint": "В ссылке нет адреса сервера"
@@ -397,7 +397,7 @@
   },
   "geo": {
     "sourceMissing": "Этой базы geo больше нет",
-    "prepFailed": "Не удалось подготовить гео-базы. Проверьте настройки",
+    "prepFailed": "Не удалось подготовить базы geo. Проверьте настройки",
     "refresh": {
       "tooLarge": "База geo слишком большая для загрузки",
       "unreachable": "Не удалось загрузить базу geo",
@@ -769,7 +769,7 @@
       "batteryUsage": {
         "title": "Использование батареи",
         "unrestricted": "Без ограничений",
-        "optimized": "Оптимизировано",
+        "optimized": "С оптимизацией",
         "restricted": "Ограничено"
       },
       "xiaomiAutostart": "Автозапуск",
@@ -1016,7 +1016,7 @@
     "connecting": "Подключение…",
     "connected": "Подключено",
     "disconnecting": "Отключение…",
-    "disconnectAction": "Отключить",
+    "disconnectAction": "Отключиться",
     "units": {
       "bytes": "Б",
       "kilobytes": "КБ",
@@ -1067,7 +1067,7 @@
       "ending": {
         "text": {
           "zero": "Подписка закончится через $n дней, $date",
-          "one": "Подписка закончится через день, $date",
+          "one": "Подписка закончится через $n день, $date",
           "few": "Подписка закончится через $n дня, $date",
           "many": "Подписка закончится через $n дней, $date",
           "other": "Подписка закончится через $n дня, $date"
@@ -1216,7 +1216,7 @@
     "sendToAnotherDevice": "Отправить на другое устройство",
     "chooseSendToTv": "В @:appName на другом устройстве выберите «Отправить на ТВ» и введите адрес и код",
     "chooseReceiveFromTv": "В @:appName на другом устройстве выберите «Получить с ТВ» и введите адрес и код",
-    "scanWithCamera": "Отсканируйте камерой телефона",
+    "scanWithCamera": "Наведите камеру телефона",
     "sameNetwork": "Оба устройства в одной сети",
     "address": "Адрес",
     "code": "Код",

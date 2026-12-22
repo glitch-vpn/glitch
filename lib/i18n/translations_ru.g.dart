@@ -157,7 +157,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get invalidOptions => 'Движок отклонил параметры подключения';
 	@override String get invalidConfig => 'Конфигурация сервера недопустима для движка';
 	@override String get coreConflict => 'Другое ядро VPN уже запущено';
-	@override String get adapterHeld => 'Служба установленного Glitch занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться';
+	@override String get adapterHeld => 'Служба установленного ${_root.appName} занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться';
 	@override String get administratorRightsNeeded => 'Для подключения нужны права администратора. Подключитесь снова и разрешите';
 	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
 	@override String get other => 'Не удалось начать подключение';
@@ -284,7 +284,7 @@ class _Translations$home$ru extends Translations$home$en {
 
 	// Translations
 	@override late final _Translations$home$exit$ru exit = _Translations$home$exit$ru._(_root);
-	@override String get balancer => 'Балансер';
+	@override String get balancer => 'Балансировщик';
 	@override String updated({required Object date}) => 'Обновлено: ${date}';
 	@override late final _Translations$home$empty$ru empty = _Translations$home$empty$ru._(_root);
 	@override String get delete => 'Удалить';
@@ -360,7 +360,7 @@ class _Translations$configImport$ru extends Translations$configImport$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String unsupportedScheme({required Object scheme}) => 'Схема "${scheme}" не поддерживается';
+	@override String unsupportedScheme({required Object scheme}) => 'Схема «${scheme}» не поддерживается';
 	@override String get notAConfigLink => 'Это не ссылка на конфигурацию';
 	@override String get malformedLink => 'Не удалось разобрать ссылку';
 	@override String get missingEndpoint => 'В ссылке нет адреса сервера';
@@ -534,7 +534,7 @@ class _Translations$geo$ru extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Этой базы geo больше нет';
-	@override String get prepFailed => 'Не удалось подготовить гео-базы. Проверьте настройки';
+	@override String get prepFailed => 'Не удалось подготовить базы geo. Проверьте настройки';
 	@override late final _Translations$geo$refresh$ru refresh = _Translations$geo$refresh$ru._(_root);
 }
 
@@ -761,7 +761,7 @@ class _Translations$notification$ru extends Translations$notification$en {
 	@override String get connecting => 'Подключение…';
 	@override String get connected => 'Подключено';
 	@override String get disconnecting => 'Отключение…';
-	@override String get disconnectAction => 'Отключить';
+	@override String get disconnectAction => 'Отключиться';
 	@override late final _Translations$notification$units$ru units = _Translations$notification$units$ru._(_root);
 	@override String get channelUpdates => 'Обновления приложения';
 	@override String get channelEnding => 'Окончание подписки';
@@ -909,7 +909,7 @@ class _Translations$deviceLink$ru extends Translations$deviceLink$en {
 	@override String get sendToAnotherDevice => 'Отправить на другое устройство';
 	@override String get chooseSendToTv => 'В ${_root.appName} на другом устройстве выберите «Отправить на ТВ» и введите адрес и код';
 	@override String get chooseReceiveFromTv => 'В ${_root.appName} на другом устройстве выберите «Получить с ТВ» и введите адрес и код';
-	@override String get scanWithCamera => 'Отсканируйте камерой телефона';
+	@override String get scanWithCamera => 'Наведите камеру телефона';
 	@override String get sameNetwork => 'Оба устройства в одной сети';
 	@override String get address => 'Адрес';
 	@override String get code => 'Код';
@@ -1093,7 +1093,7 @@ class _Translations$logs$levels$ru extends Translations$logs$levels$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get off => 'Выкл.';
+	@override String get off => 'Выкл';
 	@override String get errors => 'Error';
 	@override String get info => 'Info';
 	@override String get debug => 'Debug';
@@ -1143,7 +1143,7 @@ class _Translations$home$deleteServer$ru extends Translations$home$deleteServer$
 
 	// Translations
 	@override String get message => 'Сервер удалён';
-	@override String get undo => 'Отмена';
+	@override String get undo => 'Отменить';
 }
 
 // Path: home.status
@@ -1210,7 +1210,7 @@ class _Translations$addConfig$failure$ru extends Translations$addConfig$failure$
 	@override String serverUnavailable({required Object status}) => 'Сервер недоступен (${status})';
 	@override String tooManyRequests({required Object status}) => 'Слишком много запросов (${status})';
 	@override String get timeout => 'Превышено время ожидания';
-	@override String get tls => 'Не удалось установить TLS-соединение';
+	@override String get tls => 'Сбой TLS-рукопожатия';
 	@override String notFound({required Object status}) => 'Не найдено (${status})';
 	@override String rejected({required Object status}) => 'Отклонено провайдером (${status})';
 	@override String get other => 'Не удалось загрузить';
@@ -2525,7 +2525,7 @@ class _Translations$settings$autostart$batteryUsage$ru extends Translations$sett
 	// Translations
 	@override String get title => 'Использование батареи';
 	@override String get unrestricted => 'Без ограничений';
-	@override String get optimized => 'Оптимизировано';
+	@override String get optimized => 'С оптимизацией';
 	@override String get restricted => 'Ограничено';
 }
 
@@ -2646,7 +2646,7 @@ class _Translations$notificationCentre$kind$ending$ru extends Translations$notif
 	// Translations
 	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: 'Подписка закончится через ${n} дней, ${date}',
-		one: 'Подписка закончится через день, ${date}',
+		one: 'Подписка закончится через ${n} день, ${date}',
 		few: 'Подписка закончится через ${n} дня, ${date}',
 		many: 'Подписка закончится через ${n} дней, ${date}',
 		other: 'Подписка закончится через ${n} дня, ${date}',
@@ -2757,7 +2757,7 @@ extension on TranslationsRu {
 			'connectFailure.invalidOptions' => 'Движок отклонил параметры подключения',
 			'connectFailure.invalidConfig' => 'Конфигурация сервера недопустима для движка',
 			'connectFailure.coreConflict' => 'Другое ядро VPN уже запущено',
-			'connectFailure.adapterHeld' => 'Служба установленного Glitch занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться',
+			'connectFailure.adapterHeld' => 'Служба установленного ${_root.appName} занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться',
 			'connectFailure.administratorRightsNeeded' => 'Для подключения нужны права администратора. Подключитесь снова и разрешите',
 			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
 			'connectFailure.other' => 'Не удалось начать подключение',
@@ -2791,7 +2791,7 @@ extension on TranslationsRu {
 			'logs.title' => 'Логи',
 			'logs.level' => 'Уровень',
 			'logs.levelHead' => 'Level',
-			'logs.levels.off' => 'Выкл.',
+			'logs.levels.off' => 'Выкл',
 			'logs.levels.errors' => 'Error',
 			'logs.levels.info' => 'Info',
 			'logs.levels.debug' => 'Debug',
@@ -2828,7 +2828,7 @@ extension on TranslationsRu {
 			'home.exit.title' => 'Выйти из ${_root.appName}?',
 			'home.exit.body' => 'VPN остаётся включённым.',
 			'home.exit.verb' => 'Выйти',
-			'home.balancer' => 'Балансер',
+			'home.balancer' => 'Балансировщик',
 			'home.updated' => ({required Object date}) => 'Обновлено: ${date}',
 			'home.empty.title' => 'Нет серверов',
 			'home.empty.description' => 'Добавьте вашу подписку на VPN или свою конфигурацию',
@@ -2839,7 +2839,7 @@ extension on TranslationsRu {
 			'home.confirmDelete.serverTitle' => 'Удалить сервер?',
 			'home.rename' => 'Переименовать',
 			'home.deleteServer.message' => 'Сервер удалён',
-			'home.deleteServer.undo' => 'Отмена',
+			'home.deleteServer.undo' => 'Отменить',
 			'home.status.notConnected' => 'Не подключено',
 			'home.status.noServer' => 'Нет сервера',
 			'home.status.collecting' => 'Сбор информации',
@@ -2886,7 +2886,7 @@ extension on TranslationsRu {
 			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Сервер недоступен (${status})',
 			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Слишком много запросов (${status})',
 			'addConfig.failure.timeout' => 'Превышено время ожидания',
-			'addConfig.failure.tls' => 'Не удалось установить TLS-соединение',
+			'addConfig.failure.tls' => 'Сбой TLS-рукопожатия',
 			'addConfig.failure.notFound' => ({required Object status}) => 'Не найдено (${status})',
 			'addConfig.failure.rejected' => ({required Object status}) => 'Отклонено провайдером (${status})',
 			'addConfig.failure.other' => 'Не удалось загрузить',
@@ -2903,7 +2903,7 @@ extension on TranslationsRu {
 			'editConfig.discard.title' => 'Отбросить изменения?',
 			'editConfig.discard.body' => 'Сервер сохранит прежний конфиг.',
 			'editConfig.discard.verb' => 'Отбросить',
-			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема "${scheme}" не поддерживается',
+			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема «${scheme}» не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',
 			'configImport.missingEndpoint' => 'В ссылке нет адреса сервера',
@@ -2991,7 +2991,7 @@ extension on TranslationsRu {
 			'duration.seconds' => 'с',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
-			'geo.prepFailed' => 'Не удалось подготовить гео-базы. Проверьте настройки',
+			'geo.prepFailed' => 'Не удалось подготовить базы geo. Проверьте настройки',
 			'geo.refresh.tooLarge' => 'База geo слишком большая для загрузки',
 			'geo.refresh.unreachable' => 'Не удалось загрузить базу geo',
 			'geo.refresh.notFetched' => 'База geo ещё не загружена',
@@ -3235,7 +3235,7 @@ extension on TranslationsRu {
 			_ => null,
 		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
-			'settings.autostart.batteryUsage.optimized' => 'Оптимизировано',
+			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
@@ -3395,7 +3395,7 @@ extension on TranslationsRu {
 			'notification.connecting' => 'Подключение…',
 			'notification.connected' => 'Подключено',
 			'notification.disconnecting' => 'Отключение…',
-			'notification.disconnectAction' => 'Отключить',
+			'notification.disconnectAction' => 'Отключиться',
 			'notification.units.bytes' => 'Б',
 			'notification.units.kilobytes' => 'КБ',
 			'notification.units.megabytes' => 'МБ',
@@ -3424,7 +3424,7 @@ extension on TranslationsRu {
 			'notificationCentre.kind.version.text' => ({required Object version}) => 'Доступна версия ${_root.appName} ${version}',
 			'notificationCentre.kind.security.title' => 'Обновление безопасности',
 			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} исправляет уязвимость',
-			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Подписка закончится через ${n} дней, ${date}', one: 'Подписка закончится через день, ${date}', few: 'Подписка закончится через ${n} дня, ${date}', many: 'Подписка закончится через ${n} дней, ${date}', other: 'Подписка закончится через ${n} дня, ${date}', ), 
+			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Подписка закончится через ${n} дней, ${date}', one: 'Подписка закончится через ${n} день, ${date}', few: 'Подписка закончится через ${n} дня, ${date}', many: 'Подписка закончится через ${n} дней, ${date}', other: 'Подписка закончится через ${n} дня, ${date}', ), 
 			'notificationCentre.kind.refused.text' => 'Не удалось обновить подписку',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
 			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} новых уведомлений', one: '${n} новое уведомление', few: '${n} новых уведомления', many: '${n} новых уведомлений', other: '${n} новых уведомления', ), 
@@ -3521,7 +3521,7 @@ extension on TranslationsRu {
 			'deviceLink.sendToAnotherDevice' => 'Отправить на другое устройство',
 			'deviceLink.chooseSendToTv' => 'В ${_root.appName} на другом устройстве выберите «Отправить на ТВ» и введите адрес и код',
 			'deviceLink.chooseReceiveFromTv' => 'В ${_root.appName} на другом устройстве выберите «Получить с ТВ» и введите адрес и код',
-			'deviceLink.scanWithCamera' => 'Отсканируйте камерой телефона',
+			'deviceLink.scanWithCamera' => 'Наведите камеру телефона',
 			'deviceLink.sameNetwork' => 'Оба устройства в одной сети',
 			'deviceLink.address' => 'Адрес',
 			'deviceLink.code' => 'Код',
