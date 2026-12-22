@@ -293,13 +293,9 @@ class _WindowsTray {
             (await _ref.read(
               windowsTrayPreferencesProvider.future,
             )).firstCloseNotified,
-    show: () async {
+    show: () {
       final words = t.tray.firstClose;
-      return await windowsTrayChannel.invokeMethod<bool>(
-            'showFirstCloseNotice',
-            {'title': words.title, 'body': words.body},
-          ) ??
-          false;
+      return _showNotice(title: words.title, body: words.body);
     },
     markNotified:
         () => windowsTrayChannel.invokeMethod<void>(
@@ -307,6 +303,47 @@ class _WindowsTray {
           true,
         ),
   );
+
+  var _windowsWasPointed = false;
+
+  Future<bool> _showNotice({
+    required String title,
+    required String body,
+  }) async =>
+      await windowsTrayChannel.invokeMethod<bool>('showNotice', {
+        'title': title,
+        'body': body,
+      }) ??
+      false;
+
+  /// A System proxy session that ends unasked sends every program direct at
+  /// once, and a window out of sight shows nobody its end.
+  void _noticeProxyLost(ConnectionPhase phase) {
+    switch (phase) {
+      case ConnectionPhase.connected:
+        _windowsWasPointed =
+            _ref.read(runningProxyProvider)?.mode == ConnectionMode.systemProxy;
+      case ConnectionPhase.disconnected || ConnectionPhase.error:
+        final wasAsked =
+            phase == ConnectionPhase.disconnected &&
+            _ref.read(vpnServiceProvider).systemProxyEndAsked;
+        final lost = _windowsWasPointed && !wasAsked;
+        _windowsWasPointed = false;
+        if (!lost || _ref.read(appOnScreenProvider)()) return;
+        unawaited(
+          _reportErrors(
+            () => _showNotice(
+              title: t.tray.status.failed,
+              body: t.proxy.systemNotRunning,
+            ),
+          ),
+        );
+      case ConnectionPhase.connecting ||
+          ConnectionPhase.disconnecting ||
+          ConnectionPhase.switching:
+        break;
+    }
+  }
 
   var _windowsSessionEnding = false;
   Future<void>? _sessionStop;
@@ -376,8 +413,15 @@ class _WindowsTray {
         }
         _refresh();
       });
+      _ref.listen(
+        connectionPhaseProvider,
+        (_, phase) => _noticeProxyLost(phase),
+      );
+      _ref.listen(runningProxyProvider, (_, proxy) {
+        if (proxy?.mode == ConnectionMode.proxy) _windowsWasPointed = false;
+        _refresh();
+      });
       _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
-      _ref.listen(runningProxyProvider, (_, _) => _refresh());
       _ref.listen(statusModeProvider, (_, _) => _refresh());
       await _publish();
     });

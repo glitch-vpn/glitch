@@ -69,6 +69,9 @@ class SystemProxySession {
   var _ending = false;
   Future<void>? _closing;
 
+  var _endAsked = false;
+  bool get endAsked => _endAsked;
+
   /// The refused session that is being stopped, until its end is reported.
   Object? _refusal;
 
@@ -118,6 +121,7 @@ class SystemProxySession {
     _wantedPort = port;
     _startUnderway = true;
     _ending = false;
+    _endAsked = false;
     _refusal = null;
     if (port == null || _pointedPort != port) await _giveBack();
     return handover;
@@ -158,6 +162,7 @@ class SystemProxySession {
   }
 
   Future<void> _end() async {
+    _endAsked = true;
     _ending = _wantedPort != null || _replacedPort != null;
     _wantedPort = null;
     _replacedPort = null;
