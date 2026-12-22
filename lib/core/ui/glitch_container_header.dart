@@ -135,9 +135,34 @@ class GlitchInputHeldScope extends InheritedWidget {
       held != oldWidget.held;
 }
 
+/// The title of a sheet, a drawer or a dialog, written to two lines at the
+/// ordinary text size; a larger one takes the lines it needs.
+class GlitchContainerTitle extends StatelessWidget {
+  const GlitchContainerTitle(this.title, {super.key});
+
+  static const _lines = 2;
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = tokens.typography.title.copyWith(color: tokens.colors.fg);
+    final size = style.fontSize!;
+    final enlarged = MediaQuery.textScalerOf(context).scale(size) > size;
+    return Text(
+      title,
+      maxLines: enlarged ? null : _lines,
+      overflow: TextOverflow.clip,
+      style: style,
+    );
+  }
+}
+
 /// The row a sheet and a drawer share: a back arrow or an icon, the title in
-/// up to two lines, and the close button. The title never truncates; the
-/// copy is written to the container's budget.
+/// up to two lines, and the close button. The title never truncates: the copy
+/// is written to the container's budget, and at a large text size it takes the
+/// lines it needs.
 class GlitchContainerHeader extends StatelessWidget {
   const GlitchContainerHeader({
     required this.title,
@@ -149,8 +174,6 @@ class GlitchContainerHeader extends StatelessWidget {
     this.actions,
     super.key,
   });
-
-  static const titleLines = 2;
 
   final String title;
 
@@ -196,14 +219,7 @@ class GlitchContainerHeader extends StatelessWidget {
               ),
               SizedBox(width: tokens.metrics.spacingXs),
             ],
-            Expanded(
-              child: Text(
-                title,
-                maxLines: titleLines,
-                overflow: TextOverflow.clip,
-                style: tokens.typography.title.copyWith(color: colors.fg),
-              ),
-            ),
+            Expanded(child: GlitchContainerTitle(title)),
             if (actions case final actions?) ...[
               SizedBox(width: tokens.metrics.spacingXs),
               actions,

@@ -5,10 +5,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/launcher_identity.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_container_header.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_segmented.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
@@ -288,6 +290,7 @@ void main() {
       await tester.tap(app);
       await tester.pumpAndSettle();
       await expectInReach(tester, _buttonsIn(GlitchDialog));
+      expectNothingCut(tester, find.byType(GlitchContainerTitle));
       final confirm = locale.translations.settings.mimic.confirm.action;
       final cancel = locale.translations.common.cancel;
       expect(

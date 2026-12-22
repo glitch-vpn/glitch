@@ -169,14 +169,7 @@ class GlitchDialog extends StatelessWidget {
                             ),
                           ),
                         ),
-                      Text(
-                        title,
-                        maxLines: GlitchContainerHeader.titleLines,
-                        overflow: TextOverflow.clip,
-                        style: tokens.typography.title.copyWith(
-                          color: colors.fg,
-                        ),
-                      ),
+                      GlitchContainerTitle(title),
                       if (body != null)
                         Text(
                           body!,
