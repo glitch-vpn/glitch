@@ -12,16 +12,19 @@ import 'connection_status_text.dart';
 String? proxyListenAddress(int? port) =>
     port == null ? null : '127.0.0.1:$port';
 
-/// A SOCKS5 URL for the clipboard. The characters of a stored login are left
-/// as they are, so nothing here is encoded. The result carries the password
-/// when [credentials] is set: it is copied, never written to a log.
+/// An HTTP proxy's URL for the clipboard: the port serves HTTP and SOCKS5, and
+/// under `socks5://` a program may ask for a site's address itself, past the
+/// proxy, where an HTTP proxy is always given the name. The characters of a
+/// stored login are left as they are, so nothing here is encoded. The result
+/// carries the password when [credentials] is set: it is copied, never written
+/// to a log.
 String proxyAccessUrl({
   required String address,
   ProxyCredentials? credentials,
 }) =>
     credentials == null
-        ? 'socks5://$address'
-        : 'socks5://${credentials.login}:${credentials.password}@$address';
+        ? 'http://$address'
+        : 'http://${credentials.login}:${credentials.password}@$address';
 
 String proxyModeWord(Translations translations, ConnectionMode mode) =>
     switch (mode) {

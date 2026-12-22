@@ -193,6 +193,17 @@ void main() {
       );
     });
 
+    test('a line that prints it names neither the login nor the password', () {
+      const credentials = ProxyCredentials(
+        login: 'reader12',
+        password: 'sample-secret-1',
+      );
+      final printed =
+          '${const SessionProxy.withReportedLogin(mode: ConnectionMode.proxy, port: 10808, credentials: credentials)} $credentials';
+      expect(printed, isNot(contains(credentials.login)));
+      expect(printed, isNot(contains(credentials.password)));
+    });
+
     test('reads as no session when what is stored is not one', () {
       for (final stored in [
         null,
