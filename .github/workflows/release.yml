@@ -23,18 +23,46 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.44.6'
-  TAG_PATTERN: '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
 
 jobs:
-  android:
-    name: Android
+  # What a tag must meet before anything is built.
+  tag:
+    name: Check the tag
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
-      - name: Check the tag
+      - name: The tag names a version
         run: |
-          [[ "$GITHUB_REF_NAME" =~ $TAG_PATTERN ]] || { echo "Not a release tag: $GITHUB_REF_NAME"; exit 1; }
+          pattern='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
+          [[ "$GITHUB_REF_NAME" =~ $pattern ]] || { echo "::error::Not a release tag: $GITHUB_REF_NAME"; exit 1; }
 
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # The release runs no tests: the merge queue ran them on the commit it put on main.
+      # A fork has no such queue.
+      - name: The tagged commit passed the merge queue
+        if: github.repository == 'glitch-vpn/glitch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&event=merge_group&status=success" --jq .total_count)
+          echo "successful merge queue runs of $sha: $runs"
+          if ! [ "$runs" -gt 0 ]; then
+            echo "::error::$sha has no successful merge_group run of ci.yml. Tag a commit the merge queue put on main."
+            exit 1
+          fi
+
+  android:
+    name: Android
+    needs: tag
+    runs-on: ubuntu-latest
+    steps:
       # The core's two Android ABIs are about 80 MB each, and the APK and the AAB build them
       # twice; the runner's preinstalled toolchains this build never uses leave too little disk.
       - name: Free disk space
@@ -136,14 +164,9 @@ jobs:
 
   windows:
     name: Windows
-    if: github.event_name == 'push'
+    needs: tag
     runs-on: windows-latest
     steps:
-      - name: Check the tag
-        shell: bash
-        run: |
-          [[ "$GITHUB_REF_NAME" =~ $TAG_PATTERN ]] || { echo "Not a release tag: $GITHUB_REF_NAME"; exit 1; }
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -214,10 +237,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Check the tag
-        run: |
-          [[ "$GITHUB_REF_NAME" =~ $TAG_PATTERN ]] || { echo "Not a release tag: $GITHUB_REF_NAME"; exit 1; }
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false

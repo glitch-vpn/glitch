@@ -22,6 +22,9 @@ Cutting a release on a machine: the `release` skill.
   sends nothing anywhere else. A tag with a `-` suffix is a pre-release. The AAB and Play's «What's new»
   are workflow artefacts; nothing uploads them to Play. `pubspec.yaml`'s
   `version:` is the semantic version; the build number is CI's run number.
+- A tag is built only from a commit the merge queue passed: `release.yml`'s first job asks for a successful
+  `merge_group` run of `ci.yml` on it, a pre-release tag's commit included, and nothing builds without
+  one. A fork has no queue, so there the step is skipped.
 - A release job that needs a secret skips cleanly when the secret is absent, so a fork still builds.
   Where the secrets live: AGENTS.md, *Hard rules*.
 
@@ -309,7 +312,8 @@ two groups at a time at most (`max_entries_to_build`). The plugin requires `Anal
 `ffigen bindings match pinned header`, which run on the pull request and on the group.
 
 The queue's run is the only one on the commit it puts on `main`. The core's release workflow runs no
-tests: it builds a tagged commit only if that commit has a successful `merge_group` run of `ci.yml`.
+tests: it builds a tagged commit only if that commit has a successful `merge_group` run of `ci.yml`, as
+the app's does (*Channels*).
 
 ## Map
 
