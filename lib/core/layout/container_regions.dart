@@ -48,6 +48,10 @@ class ContainerRegionsState extends State<ContainerRegions> {
     for (final region in ContainerRegion.values)
       region: ValueNotifier<EdgeInsets?>(null),
   };
+  final _corners = {
+    for (final region in ContainerRegion.values)
+      region: ValueNotifier<BorderRadius?>(null),
+  };
   final _open = {
     for (final kind in ContainerKind.values) kind: ValueNotifier<bool>(false),
   };
@@ -57,6 +61,10 @@ class ContainerRegionsState extends State<ContainerRegions> {
 
   ValueListenable<EdgeInsets?> insetsOf(ContainerRegion region) =>
       _insets[region]!;
+
+  /// The corners the window rounds [region] by, or null where it is square.
+  ValueListenable<BorderRadius?> cornersOf(ContainerRegion region) =>
+      _corners[region]!;
 
   /// True while a container of [kind] is open: the top bar, which a dialog
   /// leaves outside its scrim, holds its actions, and the shell lays the body
@@ -82,8 +90,14 @@ class ContainerRegionsState extends State<ContainerRegions> {
     _afterFrame(() => _open[kind]!.value = count > 0);
   }
 
-  void _setInsets(ContainerRegion region, EdgeInsets? insets) =>
-      _afterFrame(() => _insets[region]!.value = insets);
+  void _setRegion(
+    ContainerRegion region,
+    EdgeInsets? insets,
+    BorderRadius? corners,
+  ) => _afterFrame(() {
+    _insets[region]!.value = insets;
+    _corners[region]!.value = corners;
+  });
 
   void _afterFrame(VoidCallback apply) {
     SchedulerBinding.instance
@@ -97,6 +111,9 @@ class ContainerRegionsState extends State<ContainerRegions> {
   void dispose() {
     _disposed = true;
     for (final notifier in _insets.values) {
+      notifier.dispose();
+    }
+    for (final notifier in _corners.values) {
       notifier.dispose();
     }
     for (final notifier in _open.values) {
@@ -120,18 +137,20 @@ class _RegionsScope extends InheritedWidget {
   bool updateShouldNotify(_RegionsScope oldWidget) => false;
 }
 
-/// Tells [ContainerRegions] how far [region] sits inside the window, for as
-/// long as it is in the tree.
+/// Tells [ContainerRegions] how far [region] sits inside the window, and how
+/// its corners are rounded, for as long as it is in the tree.
 class ContainerRegionInset extends StatefulWidget {
   const ContainerRegionInset({
     required this.region,
     required this.insets,
     required this.child,
+    this.corners,
     super.key,
   });
 
   final ContainerRegion region;
   final EdgeInsets insets;
+  final BorderRadius? corners;
   final Widget child;
 
   @override
@@ -145,24 +164,25 @@ class _ContainerRegionInsetState extends State<ContainerRegionInset> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _regions = ContainerRegions.maybeOf(context);
-    _regions?._setInsets(widget.region, widget.insets);
+    _regions?._setRegion(widget.region, widget.insets, widget.corners);
   }
 
   @override
   void didUpdateWidget(ContainerRegionInset oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.region != widget.region) {
-      _regions?._setInsets(oldWidget.region, null);
+      _regions?._setRegion(oldWidget.region, null, null);
     }
     if (oldWidget.region != widget.region ||
-        oldWidget.insets != widget.insets) {
-      _regions?._setInsets(widget.region, widget.insets);
+        oldWidget.insets != widget.insets ||
+        oldWidget.corners != widget.corners) {
+      _regions?._setRegion(widget.region, widget.insets, widget.corners);
     }
   }
 
   @override
   void dispose() {
-    _regions?._setInsets(widget.region, null);
+    _regions?._setRegion(widget.region, null, null);
     super.dispose();
   }
 
@@ -195,7 +215,8 @@ class ContainerOpenBuilder extends StatelessWidget {
 }
 
 /// Lays its child out in a region of the window, or over the whole window
-/// where the shell has not inset one, and cuts what slides in from outside it.
+/// where the shell has not inset one, and cuts what slides in from outside it,
+/// by the region's corners where it has them.
 class ContainerRegionFrame extends StatelessWidget {
   const ContainerRegionFrame({
     required this.region,
@@ -208,16 +229,40 @@ class ContainerRegionFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final insets = ContainerRegions.maybeOf(context)?.insetsOf(region);
-    if (insets == null) return child;
+    final regions = ContainerRegions.maybeOf(context);
+    if (regions == null) return child;
 
     return ValueListenableBuilder<EdgeInsets?>(
-      valueListenable: insets,
+      valueListenable: regions.insetsOf(region),
       builder:
-          (context, value, _) =>
-              _InsetFrame(insets: value ?? EdgeInsets.zero, child: child),
+          (context, insets, _) => _InsetFrame(
+            insets: insets ?? EdgeInsets.zero,
+            child: ValueListenableBuilder<BorderRadius?>(
+              valueListenable: regions.cornersOf(region),
+              builder:
+                  (context, corners, _) => ClipRRect(
+                    // A clipper, unlike a radius alone, cuts hit testing too:
+                    // the corner that is cut off takes no press.
+                    clipper: corners == null ? null : _RegionCorners(corners),
+                    clipBehavior: corners == null ? Clip.none : Clip.antiAlias,
+                    child: child,
+                  ),
+            ),
+          ),
     );
   }
+}
+
+class _RegionCorners extends CustomClipper<RRect> {
+  const _RegionCorners(this.corners);
+
+  final BorderRadius corners;
+
+  @override
+  RRect getClip(Size size) => corners.toRRect(Offset.zero & size);
+
+  @override
+  bool shouldReclip(_RegionCorners oldClipper) => corners != oldClipper.corners;
 }
 
 class _InsetFrame extends SingleChildRenderObjectWidget {

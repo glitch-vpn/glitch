@@ -38,43 +38,27 @@ class GlitchSideRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final scale = metrics.scale;
 
     return SizedBox(
       width: metrics.rail,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ColoredBox(
-              color: tokens.colors.surface,
-              child: Padding(
-                padding: EdgeInsets.all(metrics.spacingXs),
-                child: Column(
-                  spacing: metrics.spacingXs,
-                  children: [
-                    for (final destination in destinations)
-                      _RailItem(
-                        destination: destination,
-                        selected: destination == selected,
-                        onTap: () => onSelected(destination),
-                      ),
-                    const Spacer(),
-                    _ThemeToggle(onToggle: onToggleTheme),
-                  ],
+      child: ColoredBox(
+        color: tokens.colors.surface,
+        child: Padding(
+          padding: EdgeInsets.all(metrics.spacingXs),
+          child: Column(
+            spacing: metrics.spacingXs,
+            children: [
+              for (final destination in destinations)
+                _RailItem(
+                  destination: destination,
+                  selected: destination == selected,
+                  onTap: () => onSelected(destination),
                 ),
-              ),
-            ),
+              const Spacer(),
+              _ThemeToggle(onToggle: onToggleTheme),
+            ],
           ),
-          // Painted over the fill rather than as a `Border`, which would take
-          // a pixel from the rail's width and push the icons off its centre line.
-          Positioned(
-            top: 0,
-            bottom: 0,
-            right: 0,
-            width: scale,
-            child: ColoredBox(color: tokens.colors.border),
-          ),
-        ],
+        ),
       ),
     );
   }

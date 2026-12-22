@@ -23,6 +23,8 @@ class GlitchDrawer extends StatefulWidget {
     this.actions,
     this.scrollController,
     this.bodyKey,
+    this.topLine = false,
+    this.footLine = false,
     super.key,
   }) : assert(
          (body == null) != (slivers == null),
@@ -61,6 +63,12 @@ class GlitchDrawer extends StatefulWidget {
   /// See `GlitchPanelContent.bodyKey`.
   final Object? bodyKey;
 
+  /// The panel's line, on its left, goes on along the edge it shares with the
+  /// window's chrome (K2): its top, under the header, and its foot, over the
+  /// status bar.
+  final bool topLine;
+  final bool footLine;
+
   @override
   State<GlitchDrawer> createState() => _GlitchDrawerState();
 }
@@ -83,6 +91,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
     final metrics = tokens.metrics;
     final gutter = EdgeInsets.symmetric(horizontal: metrics.spacingMd);
     final ringReach = GlitchFocusRing.reach(metrics);
+    final line = BorderSide(color: colors.border, width: metrics.scale);
 
     return Semantics(
       scopesRoute: true,
@@ -91,13 +100,15 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
       label: widget.title,
       child: Material(
         color: colors.surface,
-        // The left edge is a ring painted over the panel, not a border that
+        // The edges are a ring painted over the panel, not a border that
         // would take 1 off the 536.
         child: DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             border: Border(
-              left: BorderSide(color: colors.border, width: metrics.scale),
+              left: line,
+              top: widget.topLine ? line : BorderSide.none,
+              bottom: widget.footLine ? line : BorderSide.none,
             ),
           ),
           child: Padding(

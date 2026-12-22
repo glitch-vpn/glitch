@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -897,6 +898,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
       reverseCurve: GlitchMotion.sharedCurve,
     );
     final metrics = context.tokens.metrics;
+    final corners = regions?.cornersOf(ContainerRegion.drawer);
 
     return ContainerRegionFrame(
       region: ContainerRegion.drawer,
@@ -927,20 +929,26 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                     behavior: HitTestBehavior.opaque,
                     excludeFromSemantics: true,
                     onTap: () {},
-                    child: _PanelContentBuilder(
-                      builder: builder,
-                      rebuildOn: rebuildOn,
-                      panel:
-                          (content) => GlitchDrawer(
-                            title: content.title,
-                            body: content.body,
-                            slivers: content.slivers,
-                            onBack: content.onBack,
-                            footer: content.footer,
-                            focusesField: content.focusesField,
-                            actions: content.actions,
-                            scrollController: content.scrollController,
-                            bodyKey: content.bodyKey,
+                    child: _LinedByChrome(
+                      corners: corners,
+                      builder:
+                          (topLine, footLine) => _PanelContentBuilder(
+                            builder: builder,
+                            rebuildOn: rebuildOn,
+                            panel:
+                                (content) => GlitchDrawer(
+                                  title: content.title,
+                                  body: content.body,
+                                  slivers: content.slivers,
+                                  onBack: content.onBack,
+                                  footer: content.footer,
+                                  focusesField: content.focusesField,
+                                  actions: content.actions,
+                                  scrollController: content.scrollController,
+                                  bodyKey: content.bodyKey,
+                                  topLine: topLine,
+                                  footLine: footLine,
+                                ),
                           ),
                     ),
                   ),
@@ -963,6 +971,31 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
             ).animate(curved),
             child: child,
           );
+}
+
+/// Says which of its edges a drawer shares with the window's chrome, read off
+/// the [corners] the shell rounds its region by (K2): the top one wherever the
+/// region has corners, the foot where the bottom left one is round too.
+class _LinedByChrome extends StatelessWidget {
+  const _LinedByChrome({required this.corners, required this.builder});
+
+  final ValueListenable<BorderRadius?>? corners;
+  final Widget Function(bool topLine, bool footLine) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final corners = this.corners;
+    if (corners == null) return builder(false, false);
+
+    return ValueListenableBuilder<BorderRadius?>(
+      valueListenable: corners,
+      builder:
+          (context, value, _) => builder(
+            value != null,
+            value != null && value.bottomLeft != Radius.zero,
+          ),
+    );
+  }
 }
 
 // --------------------------------------------------------------- dialog

@@ -15,6 +15,16 @@ components and the containers, and this file does not repeat them.
   for the window's resize to land, since drawing it in the smaller window overflows its columns;
   shrinking, the smaller shell is drawn at once. A phone and a television have no window to wait for.
 
+### The desktop's content panel
+
+- `ContentPanel` (`app/shell/content_panel.dart`) is K2's `bg` panel on the shell's `surface`: no line between it
+  and the header, the rail or the status bar, and a clip of 16 where two of them meet. A screen draws no edge of its
+  own against them.
+- Its fades are drawn there for every page, by the panel's scroll behaviour, over each vertical scroll view that is
+  not inside another: under the header once one that reaches the panel's top has moved, over the status bar while one
+  that reaches its foot has more below. They are painted from the position, so they stand from the first frame, and give
+  way to a keyboard's focus ring under them. A page adds none of its own.
+
 ### Names that came from outside
 
 - A server's name, a provider's name and a host that came from a link or a subscription are drawn
