@@ -56,7 +56,7 @@ Object.assign(XP.screens, {
 // a server, the pools in place; TV151 the toast over Home, the D-pad on Settings at once.
 XP.screens.TV148 = () => (
   <TvSettingsPage active="connection">
-    <TvConnectionBody mode="vpn" focus="ownTraffic" ownTraffic={<OwnTrafficDesktopRow />} />
+    <TvConnectionBody focus="ownTraffic" ownTraffic={<OwnTrafficDesktopRow />} />
   </TvSettingsPage>
 );
 

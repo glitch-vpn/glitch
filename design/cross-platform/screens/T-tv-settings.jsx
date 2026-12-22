@@ -1,7 +1,7 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108, TV119, TV120 · Android TV, Settings,
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107, TV119, TV120 · Android TV, Settings,
 // the diagnostics and Info (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info are
 // pages with the navigation; a section is a plain list, and a choice opens in place in its column; what opens from them
-// as more than a choice is a screen whose band names the page Back returns to (K32). Flow N's TV row, TV40–TV43, is in
+// as more than a choice is a screen whose band names the page Back returns to (K32). Flow N's TV row, TV40, TV41 and TV165, is in
 // N-tv-settings.jsx.
 
 // TV23 Interface, a plain list: Language and App theme with their values and ›, Reduce motion's switch; the D-pad on
@@ -64,9 +64,6 @@ XP.screens.TV66 = () => <TvSettingsChoice section="connection" title="TLS finger
 // TV107 OK on Routing mode: its two modes in place, All through VPN in force, the D-pad passed down to Selected only.
 // A pick with the tunnel up returns to the row with K16's toast, as TV44.
 XP.screens.TV107 = () => <TvSettingsChoice section="routing" title="Routing mode" options={TV_ROUTING_MODE_CHOICES} selected="proxy" focus="direct" />;
-
-// TV108 OK on Connection mode: VPN and Proxy in place, Proxy in force and under the D-pad.
-XP.screens.TV108 = () => <TvSettingsChoice section="connection" title="Connection mode" options={TV_CONNECTION_MODE_CHOICES} selected="proxy" />;
 
 // TV25 Routing (Standard), a plain list, the D-pad on Ads and trackers.
 XP.screens.TV25 = () => (

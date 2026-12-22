@@ -8,7 +8,7 @@
 // sections and the main column follows at once; → goes into it, ← and Back come back. A row does one thing on OK: a
 // switch toggles in place; a row with its value and › opens what it sets — a choice opens in place, in the main column,
 // under the section's name and the setting's title, while the lead keeps the sections; a pick applies and returns to
-// the row. What is more than a choice (split tunnelling, the proxy, the licences, the diagnostics) opens as a screen.
+// the row. What is more than a choice (split tunnelling, the licences, the diagnostics) opens as a screen.
 const TV_SECTIONS = [
   { id: 'interface', icon: 'palette', label: 'Interface' },
   { id: 'connection', icon: 'globe', label: 'Connection' },
@@ -119,9 +119,8 @@ const tvRow = (props) => <SettingsGroupRow density="desktop" {...props} />;
 // A choice opened in place: the main column shows, over the choices, the section's name in body-s muted-fg — where
 // Back and ← return, to the row — and the setting's title in display; the lead keeps the sections with this one
 // shown. The choices are K16's choice rows, the radio alone marking the one in force; the level opens with the D-pad
-// on it. A level taller than the column runs under its foot into a fade and scrolls with the D-pad. `children` stand in
-// the choices' place where the level is a list of settings of its own (the proxy's).
-function TvSettingsChoice({ section, title, options, selected, focus = selected, overlay, children }) {
+// on it. A level taller than the column runs under its foot into a fade and scrolls with the D-pad.
+function TvSettingsChoice({ section, title, options, selected, focus = selected, overlay }) {
   const sectionLabel = TV_SECTIONS.find((s) => s.id === section).label;
   return (
     <TvPage active="settings" lead={<TvSectionList active={section} />} overlay={overlay}>
@@ -130,7 +129,7 @@ function TvSettingsChoice({ section, title, options, selected, focus = selected,
         <span style={{ ...T.display, color: 'var(--fg)' }}>{title}</span>
       </div>
       <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
-        {children || <TvChoices options={options} selected={selected} focus={focus} />}
+        <TvChoices options={options} selected={selected} focus={focus} />
         <MoreBelowIfTall />
       </div>
     </TvPage>
@@ -161,10 +160,9 @@ function MoreBelowIfTall() {
 }
 
 // The choices each setting opens. App theme's lead is the theme's swatch (K14's colour, 24, radius 4, no ring, as K14's),
-// so the four themes still read as colours; the language, the modes and TLS fingerprint are words alone.
+// so the four themes still read as colours; the language, the routing mode and TLS fingerprint are words alone.
 const TV_LANGUAGE_CHOICES = LANGUAGES.map((label) => ({ id: label, label }));
 const TV_THEME_CHOICES = THEMES.map((t) => ({ id: t.id, label: t.name, lead: <span style={{ width: 24, height: 24, borderRadius: 4, background: t.swatch }} /> }));
-const TV_CONNECTION_MODE_CHOICES = connectionModes('android').map((m) => ({ id: m.id, label: m.label }));
 const TV_ROUTING_MODE_CHOICES = ROUTING_MODES.map((m) => ({ id: m.id, label: m.label }));
 const TV_FINGERPRINT_CHOICES = [FROM_SERVER, ...tlsFingerprintsFor('auto')].map((label) => ({ id: label, label }));
 
@@ -273,47 +271,17 @@ function TvToastLayer({ children }) {
   return <div style={TV_TOAST_BOX}>{children}</div>;
 }
 
-// Connection on a TV holds the connection mode (K15): VPN and Proxy, Android's two, a row with the mode in force and ›
-// whose choice opens in place; in Proxy the Proxy row under it, with what is in force and ›, which opens the proxy's
-// settings in place too. Then TLS fingerprint, which holds in either mode: its value
-// as the second line and ›, a choice opened in place, as Language's.
-const TV_NEW_PASSWORD = 'New password';
-
-// `ownTraffic`: K50's row, last (B-0460, a proposal); its focus is `focus` ownTraffic. `autostart`: K51's rows after the
-// mode's (B-0672, a proposal), which carry their own focus.
-function TvConnectionBody({ mode = 'proxy', fingerprint = FROM_SERVER, focus = null, ownTraffic, autostart }) {
+// Connection on a TV holds TLS fingerprint, its value as the second line and ›, a choice opened in place, as Language's. The
+// TV has the VPN alone, so there is no connection mode (K15) to choose. `autostart`: K51's rows, first, which carry their
+// own focus (B-0672). `ownTraffic`: K50's row, last (B-0460); its focus is `focus` ownTraffic.
+function TvConnectionBody({ fingerprint = FROM_SERVER, focus = null, ownTraffic, autostart }) {
   return (
     <TvList>
-      <TvListRow on={focus === 'mode'}>{tvRow({ icon: CONNECTION_MODE.icon, label: CONNECTION_MODE.label, value: connectionModeWord(mode), trail: 'link' })}</TvListRow>
-      {mode !== 'vpn' && (
-        <TvListRow on={focus === 'proxy'}>
-          <ProxyRow density="desktop" />
-        </TvListRow>
-      )}
       {autostart}
       <TvListRow on={focus === 'fingerprint'}>
         <FingerprintRow density="desktop" value={fingerprint} />
       </TvListRow>
       {ownTraffic && <TvListRow on={focus === 'ownTraffic'}>{ownTraffic}</TvListRow>}
-    </TvList>
-  );
-}
-
-// The proxy's settings on a TV: K15's content as the column's plain list, opened in place from the Proxy row. A remote has
-// no clipboard, so the login and the password are values to read, with no focus of their own; the password's row carries
-// «New password», an F1 secondary compact with reset, a word beside the glyph as everything a remote reaches (K32). Port
-// opens the typing overlay (K34), since a port another app holds has to be changed here too. `portError`: the port's
-// message, under its value. `focus`: 'port', 'auth' or 'password'.
-function TvProxyBody({ focus = null, portError = '' }) {
-  const value = (v) => <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v}</span>;
-  return (
-    <TvList>
-      <TvListRow on={focus === 'port'}>{tvRow({ label: PROXY.port, value: value(PROXY_SAMPLE.port), description: portError || undefined, tone: 'var(--danger-fg)', trail: 'link' })}</TvListRow>
-      <TvListRow on={focus === 'auth'}>{tvRow({ label: PROXY.auth.label, control: <Toggle on /> })}</TvListRow>
-      <SettingsGroupValueRow label={PROXY.login}>{value(PROXY_SAMPLE.login)}</SettingsGroupValueRow>
-      <SettingsGroupValueRow label={PROXY.password} actions={<div style={focus === 'password' ? { ...TV_FOCUS, borderRadius: 8 } : undefined}><BtnSecondary label={TV_NEW_PASSWORD} icon="reset" size="compact" /></div>}>
-        {value(PROXY_SAMPLE.password)}
-      </SettingsGroupValueRow>
     </TvList>
   );
 }
@@ -401,8 +369,7 @@ XP.specs.K35 = () => (
         rows={[
           tvSettingsCell('sections', <TvSectionList active="routing" focus="interface" />, 216),
           tvSettingsCell('interface · focus language', <TvInterfaceBody focus="language" />),
-          tvSettingsCell('connection · Proxy, focus proxy', <TvConnectionBody focus="proxy" />),
-          tvSettingsCell('connection · VPN, focus TLS fingerprint', <TvConnectionBody mode="vpn" focus="fingerprint" />),
+          tvSettingsCell('connection · focus TLS fingerprint', <TvConnectionBody focus="fingerprint" />),
           tvSettingsCell('routing · focus DNS server', <TvRoutingBody focus="dns" />),
           tvSettingsCell('announcements · focus SecureNet VPN', <TvNotificationsBody focus="SecureNet VPN" />),
           tvSettingsCell('about · focus diagnostics', <TvAboutBody focus="diagnostics" />),
@@ -416,12 +383,9 @@ XP.specs.K35 = () => (
         align="start"
         rows={[
           tvSettingsCell('App theme · sample at row start', <TvChoices options={TV_THEME_CHOICES} selected="dark" focus="light-rose" />),
-          tvSettingsCell('Connection mode', <TvChoices options={TV_CONNECTION_MODE_CHOICES} selected="proxy" />),
           tvSettingsCell('Routing mode', <TvChoices options={TV_ROUTING_MODE_CHOICES} selected="proxy" focus="direct" />),
           tvSettingsCell('Language', <TvChoices options={TV_LANGUAGE_CHOICES} selected="English" />),
           tvSettingsCell('split tunneling · lead, focus Through VPN', <TvSplitTunnelingLead ruleType="direct" focus="proxy" />, 260),
-          tvSettingsCell('proxy · focus Port', <TvProxyBody focus="port" />),
-          tvSettingsCell('proxy · the port in use', <TvProxyBody focus="port" portError={PROXY.portInUse} />),
         ]}
       />
     </div>
@@ -445,7 +409,6 @@ Object.assign(window, {
   TvChoices,
   TV_LANGUAGE_CHOICES,
   TV_THEME_CHOICES,
-  TV_CONNECTION_MODE_CHOICES,
   TV_ROUTING_MODE_CHOICES,
   TV_FINGERPRINT_CHOICES,
   TV_DNS_CUSTOM,
@@ -458,7 +421,6 @@ Object.assign(window, {
   TV_TOAST_BOX,
   TvToastLayer,
   TvConnectionBody,
-  TvProxyBody,
   TvNotificationsBody,
   TvAboutBody,
   TvLicencesList,

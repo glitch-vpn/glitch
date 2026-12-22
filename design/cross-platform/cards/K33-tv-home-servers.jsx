@@ -30,7 +30,8 @@ const BUTTON_SLOT = { width: 'var(--icon-btn)', height: 'var(--icon-btn)', displ
 const TvListHeld = React.createContext(false);
 
 // The connection mode (K15) of the Home the list stands in: in a proxy mode the live node's row says the mode's word in
-// «Connected»'s place, the dot as it is (K42, #34). Every Home sets it from its `mode`.
+// «Connected»'s place, the dot as it is (K42, #34). Every Home that has the modes sets it
+// from its `mode`; the TV's has the VPN alone.
 const LiveRowMode = React.createContext('vpn');
 
 const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed: 'var(--surface3)' };

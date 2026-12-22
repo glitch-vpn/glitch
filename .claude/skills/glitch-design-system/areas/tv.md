@@ -7,7 +7,7 @@ its available actions and their state. TV81–TV83 and K39 show the control layo
 
 **Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/cards/` — `K32-tv-shell.jsx` with `K32-tv-focus.jsx` (the focus choice's record), `K33-tv-home.jsx` with `K33-tv-home-shelf.jsx`, `-servers.jsx` and `-provider.jsx`, `K34-tv-link.jsx`, `K35-tv-settings.jsx`, each card's rules in its `.rules.md` beside it — on `system/tv-stage.jsx` (the stage, the focus, the density) and `data/tv-samples.js` (the sample data); frames `TV1`–`TV93` and `TV104`–`TV113` in
 `screens/T-tv-home.jsx`, `T-tv-servers.jsx`, `T-tv-link.jsx`, `T-tv-settings.jsx`, `T-tv-inspector.jsx` and `T-tv-focus.jsx`, flow N's
-`TV40`–`TV43` in `screens/N-tv-settings.jsx`; the step
+`TV40`, `TV41` and `TV165` in `screens/N-tv-settings.jsx`; the step
 rules and every frame's label are `design/cross-platform/flows/flow-T.js`. TV is a v1 target (B-0469). K33's servers part is also reused by Home with Play (K42, `areas/servers.md`) at three more densities in `DENSITY` (`system/tv-stage.jsx`): `phone` (touch in a phone's column: the ★ alone in a row, ping in the long press's menu; `TvPaneHead`'s actions as 32 icon-buttons 16 apart), `portrait` (the phone's page in the tablet's portrait column, ★ and ping kept) and `pointer` (the TV's density at 1:1 under a mouse). Everything is
 drawn on a 960 × 540 dp canvas (1920 × 1080 at xhdpi; the person's stick is 1280 × 720 at 213 dpi), inside a
 safe area of 48 dp at the sides and 27 dp above and below, from the app's own components: the stage is the
@@ -28,7 +28,7 @@ named in the rules of K32–K35.
 | a subscription's details | TV63–TV65 | K33 |
 | the focus at the main column's edges | TV104 (the first tile), TV105 (the last, Add) | K32 |
 | link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served), TV84–TV86 (step 4 added subscription, outside link confirmation) | K34 (the back band: K32) |
-| Settings, diagnostics and Info | TV23–TV28, TV106–TV108 (App theme, Routing mode and Connection mode in place), TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint), TV93 (Interface with Reduce motion on) | K35 (the back band: K32; the overlay: K34) |
+| Settings, diagnostics and Info | TV23–TV28, TV106, TV107 (App theme and Routing mode in place), TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint; the whole Connection section is flow G's TV158), TV93 (Interface with Reduce motion on) | K35 (the back band: K32; the overlay: K34) |
 
 - **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
   tokens (`--control` 32, list row 48, F19 row 40) times 1.25 (`TV_SCALE`): body 14 reads as 17.5 dp, a 48
@@ -92,7 +92,7 @@ named in the rules of K32–K35.
   buttons without labels (a glyph without a word does not read from three metres).
 - **K32 leaving a screen:** the back button in the screen's band. The pages (Home, Info, Settings) are the
   navigation's tabs; everything that opens from them (the ways to add, the link, Logs, Inspector, split
-  tunnelling and the proxy, the diagnostics steps) is a screen — but a setting's choice, which opens in place in its section (K35) — and its band keeps the page's places: where
+  tunnelling, the licences, the diagnostics steps) is a screen — but a setting's choice, which opens in place in its section (K35) — and its band keeps the page's places: where
   the page has the logo — the back button, an F1 secondary with `arrow_back` and the name of the page Back
   leads to («Info», «Settings», «Home»), at the lead's left edge; at the start of main — the screen's
   title in display; at the right — the screen's actions (Send, Stop). Going down a level the band changes
@@ -253,7 +253,7 @@ named in the rules of K32–K35.
   separate screen with no exit); a full-height shelf always (52 more of height, one more row, and deep in
   the list too); a hint «↑ Providers» at the bottom (it takes no focus and speaks of a remote key). **Three
   marks:** the ring is focus; `surface3` is the choice that will run (as a selected row everywhere; `check`
-  only on its provider's tile); a green dot and «Connected» (in a proxy mode «Proxy», TV168) in the second line's place is the node the tunnel
+  only on its provider's tile); a green dot and «Connected» in the second line's place is the node the tunnel
   runs through (its protocol is in Info). Under Auto chosen and Amsterdam 1 connected, both are visible.
 - **K33 options and delete (the person's review, 2026-11-19: «a server cannot be deleted on the TV»; a second round the
   same day; TV50–TV58):** the way in is a long OK. On a server of the user's own — a long OK on the row, and
@@ -309,7 +309,7 @@ named in the rules of K32–K35.
 - **K33 details, address and fingerprint:** the subscription's address is under the mask, with no show and no copy:
   a TV is a screen across a room and the address is the key to the subscription; there is nowhere to copy to.
   CONNECTION (the provider's TLS fingerprint) does not carry over: on the TV TLS fingerprint is the general setting
-  alone, a row in Settings › Connection (K35, TV42, its choice in place TV66), with no choice per provider (the
+  alone, a row in Settings › Connection (K35, TV158, its choice in place TV66), with no choice per provider (the
   person, 2026-11-23); the one chosen for a provider on the phone does not move to the TV.
   Rejected: one column in main in the phone's order (Subscription, Updates, …) — the screen would open with the focus
   mid-page and an empty lead would stand under the back button; everything on one screen with no scroll — five
@@ -477,14 +477,13 @@ named in the rules of K32–K35.
   an error, and it stands under the list, far from the row in focus; a toast — it goes by itself while the person looks
   for what is wrong.
 - **K35 what stays on the TV:** the sections: Interface (Language, App theme, Reduce motion: an F3 toggle row after App theme, K14, TV93; OK
-  switches it and Home takes the look at once; Connect button, a value row whose looks open in place with a thumbnail each, Power Comet by default, K43, TV119, TV120; no Home style row: the TV's Home is one), Connection (the connection mode and
-  TLS fingerprint), Routing in Standard (Routing
+  switches it and Home takes the look at once; Connect button, a value row whose looks open in place with a thumbnail each, Power Comet by default, K43, TV119, TV120; no Home style row: the TV's Home is one), Connection (Connect on launch and
+  Start automatically, K51; TLS fingerprint; the app's own traffic, K50; TV158), Routing in Standard (Routing
   mode, Ads and trackers, Split tunneling, DNS server: the ready ones and an own address, Custom), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
-  copying, then the Telegram group's address written out in `code-s` to read, with no focus, since a TV has no browser to hand it to (TV165, B-0687, approved 2026-12-09), then Collect diagnostics and the licences' row). Connection holds the connection mode and TLS fingerprint (below): VPN
-  and Proxy (K15), a row with its value whose choice opens in place (TV108), and in Proxy the Proxy row, which opens the proxy's panel as a
-  screen under Settings (TV42, TV43);
-  the Kill switch cannot
+  copying, then the Telegram group's address written out in `code-s` to read, with no focus, since a TV has no browser to hand it to (TV165, B-0687, approved 2026-12-09), then Collect diagnostics and the licences' row). **No proxy mode on the TV** (the person,
+  2026-12-22, #34; K15): the TV has the VPN alone, so no Connection mode and no Proxy row, and Home, the servers' rows and the Exit dialog have
+  the VPN's words alone; settings received from another device or restored leave it on the VPN. The Kill switch cannot
   be opened on a TV (a stick has no `ACTION_VPN_SETTINGS`), the rest of it is Advanced. Rejected on the TV: Mode Advanced and all of it (rules,
   Geo files, Ping address, Download updates: all of it is typed), the scale (the TV is fixed, K32), Mimic
   (the phone app's).
@@ -494,15 +493,15 @@ named in the rules of K32–K35.
   F19 block and no overline, as Google TV lists its settings; only the row under the D-pad has a fill (hover `surface2`
   and K32's flush ring). ↑↓ along the sections change main at once, → goes into it. A row does one thing: a switch
   toggles in place; a row with its value and › opens what it sets, → as OK — so nothing in a row is walked with ←→: the
-  segments of Routing mode and Connection mode and App theme's swatches became rows with values. **A choice opens in
+  segments of Routing mode and App theme's swatches became rows with values. **A choice opens in
   place** (`TvSettingsChoice`): main shows the section's name in body-s `muted-fg` (where Back and ← return) over the
   setting's title in display, then K16's choice rows (`TvChoices`), the radio marking the one in force, the level opening on
   it; the lead keeps the sections with this one shown (`surface3`), no focus there. OK applies and returns to the row (with
   the tunnel up, the toast below); Back and ← return to the row unchanged; ↑ from the first choice goes nowhere. App
   theme's choices lead with the theme's swatch (K14's colour, 24, radius 4). A level taller than the column runs under its
   foot into a fade and scrolls (TV66). Choices in place: Language (TV24), App theme (TV106), TLS fingerprint (TV66), DNS
-  server (TV39; Custom typed in K34's overlay, TV46, TV47), Routing mode (TV107), Connection mode (TV108). What is more
-  than a choice opens as a screen under Settings (K32's band): split tunnelling (TV60), the proxy (TV43), the licences
+  server (TV39; Custom typed in K34's overlay, TV46, TV47), Routing mode (TV107). What is more
+  than a choice opens as a screen under Settings (K32's band): split tunnelling (TV60), the licences
   (TV40, TV41), the diagnostics. Back: choice → row → section → navigation. Rejected: Settings as a panel at the right
   over the current screen, a level at a time, on an F12 drawer variant (option 1) — the person: «the drawer looks very
   outdated», option 2 is closer to Google TV; choice screens with a band and a back button (as it was) — a level more and a
@@ -512,7 +511,7 @@ named in the rules of K32–K35.
   draw.
 - **K35 TLS fingerprint (the person, 2026-11-23):** a general setting with no choice per provider: a subscription's
   details on the TV do not have it (TV63). The phone's K15 row (`shield_lock`, «TLS fingerprint», the value as the second
-  line, ›) after the mode, since it holds in either mode. OK opens its choice in place (TV66), as the language's (TV24):
+  line, ›) after Start automatically (K51). OK opens its choice in place (TV66), as the language's (TV24):
   «From the server» and K15's names under Engine Auto (`tlsFingerprintsFor('auto')`: the TV has no Engine row), K16's
   choice rows, the one in force marked by its radio and in focus on entry; the list runs under the column's foot into a
   fade, and the D-pad scrolls it. A pick applies and returns to the row; Back returns to the row with no change.
@@ -595,11 +594,11 @@ named in the rules of K32–K35.
   With no network on the TV a card of the dead code with its own glyph and words stands in the QR's place, «New code»
   in focus (TV69, TV70); while a phone or a computer that proved the code is served, a card «Receiving from <name>» or
   «Sending to <name>» with a loader stands there instead of the countdown (TV71, TV72).
-  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV119, TV120, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106–TV108 (K35): a
-  full-screen page, the sections in the lead, a section in main as a plain list (Interface, Connection with the mode and TLS
+  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV119, TV120, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107 (K35): a
+  full-screen page, the sections in the lead, a section in main as a plain list (Interface, Connection with the start-up switches and TLS
   fingerprint, Routing in Standard, Announcements, About with Collect diagnostics). A row with its value and › opens its
   choice in place, in main under the section's name and the title, the lead keeping the sections (the language, the theme,
-  the connection mode, Routing mode; TLS fingerprint, a general setting with no choice per provider, TV66; DNS server, and
+  Routing mode; TLS fingerprint, a general setting with no choice per provider, TV66; DNS server, and
   Custom with an own address). A text field is typed in K34's overlay:
   the screen goes dim, the panel with the field and its label stands on the system keyboard and grows upward; Done
   writes; the first Back hides the keyboard — under the field Cancel and Save, the focus on Save; the second Back or

@@ -3,34 +3,24 @@ Status: approved 2026-12-01 B-0593
 
 ## What stays on TV
 
-- Sections: Interface (Language, App theme, Reduce motion), Connection (connection mode and TLS fingerprint),
+- Sections: Interface (Language, App theme, Reduce motion), Connection (start-up, TLS fingerprint and own traffic),
   Routing in Standard (Routing mode, Ads and trackers, Split tunneling, DNS server: presets and one's own
   address, Custom), Announcements (K30's switches; that is the section's name in the app,
   settings.announcementsSection), About (K20's versions, nothing to copy, Collect diagnostics, and the
-  licences). Connection is connection mode and TLS fingerprint (below): Kill switch cannot be opened on TV
+  licences). In Connection Kill switch cannot be opened on TV
   (the stick has no ACTION_VPN_SETTINGS); the rest of that section is Advanced.
 - TLS fingerprint (the person's decision, 2026-11-23) is one shared setting, not a choice per provider:
   subscription details on TV do not have it (TV63). The phone's K15 row (shield_lock, «TLS fingerprint», the
-  value on the second line, ›) follows the mode — it applies in every mode. OK opens the choice in place
+  value on the second line, ›) stands after Start automatically (K51). OK opens the choice in place
   (TV66), as language does (TV24): «From the server» and K15's names at Engine Auto
   (tlsFingerprintsFor('auto'): TV has no Engine row), K16's choice rows, the one in force marked with a radio
   and focused on entry. A list longer than the column runs off the bottom into a fade; the D-pad scrolls.
   Choosing applies and returns to the row; Back returns to the row unchanged. Rejected: a K14 select in the
   row, as on the desktop — eleven items open on a remote is the same sheet, with no place of its own;
   segments — eleven names do not fit in a row.
-- Connection (B-0030) is K15's connection mode: VPN and Proxy, as on Android, a row with its value and
-  ›, the choice in place (TV108); in Proxy, a Proxy row under it with the value in force and › (TV42). OK
-  opens the proxy's settings in place (TV43), «Proxy» over them as a choice's title is: K15's panel as the column's
-  plain list — Port, Auth, Login, Password — with the sections still in the lead. The login and the password are for
-  reading, not copying (TV has no clipboard): they are entered in the app that will use the proxy, so their rows take
-  no focus. The password has F1 secondary compact «New password», with reset — on a remote a glyph always has its
-  word (K32). Port is a row with its value and ›: OK opens the typing overlay (K34) over the list (TV170);
-  Done with a number out of range keeps the overlay, the field in danger with K15's message, as DNS does (TV47); a
-  port in use is stored, and the row says so under the value. Turning Auth off asks
-  with K15's dialog. D-pad: ↑↓ Port, Auth, New password; ← and Back return to the Proxy row.
-  Rejected: a screen of its own with a band and «Settings» on it, as drawn before — it held a second column, the
-  choice of a network, and without it the left of the screen stands empty (#34); a port to read only, as drawn
-  before — where another app holds the port, the TV would say so and offer no way out.
+- No proxy mode (the person, 2026-12-22, #34): the TV offers the VPN alone, so Connection has no Connection mode and no
+  Proxy row. It holds Connect on launch and Start automatically (K51), TLS fingerprint, and the app's own traffic (K50):
+  TV158. Why, and what was rejected: K15, «No proxy mode on the TV».
 - Rejected on TV: Mode Advanced and everything in it (rules, Geo files, Ping address, Download updates — all
   of it is typed), scale (TV is fixed, K32), Mimic (it is the phone's app).
 
@@ -45,10 +35,10 @@ Status: approved 2026-12-01 B-0593
   (surface2) and K32's ring, flush, at the list row's radius. ↑↓ on the sections change main at once; →
   enters it.
 - A row does one thing. A switch switches in place; a row with a value and › opens what it sets. So nothing
-  on a row is walked with ←→: the Routing mode and Connection mode segments, and the App theme swatches,
+  on a row is walked with ←→: the Routing mode segments and the App theme swatches
   became rows with a value, and their choice opens in place. → on a row with › is OK, as on Google TV.
 - The choice in place (Language TV24, App theme TV106, TLS fingerprint TV66, DNS server TV39, Routing mode
-  TV107, Connection mode TV108): above it, main shows the section's name as a body-s muted-fg caption —
+  TV107): above it, main shows the section's name as a body-s muted-fg caption —
   where Back and ← lead — and the setting's title in display. Lead keeps the sections; the open one is
   marked (surface3), and focus is not there. Options are K16 choice rows; a radio marks the one in force;
   the level opens on it. OK applies and returns to the row with the new value (tunnel up — a toast, below);
