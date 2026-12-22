@@ -235,7 +235,7 @@ class Translations$connectFailure$en {
 	String get coreConflict => 'Another VPN core is already running';
 
 	/// en: 'The installed Glitch's service holds the VPN adapter. Stop GlitchVpnCore to connect'
-	String get adapterHeld => 'The installed Glitch\'s service holds the VPN adapter. Stop GlitchVpnCore to connect';
+	String get adapterHeld => 'The installed ${_root.appName}\'s service holds the VPN adapter. Stop GlitchVpnCore to connect';
 
 	/// en: 'Administrator rights are needed to connect. Connect again and allow them'
 	String get administratorRightsNeeded => 'Administrator rights are needed to connect. Connect again and allow them';
@@ -4491,7 +4491,7 @@ extension on Translations {
 			'connectFailure.invalidOptions' => 'The engine rejected the connection options',
 			'connectFailure.invalidConfig' => 'The server config is not valid for the engine',
 			'connectFailure.coreConflict' => 'Another VPN core is already running',
-			'connectFailure.adapterHeld' => 'The installed Glitch\'s service holds the VPN adapter. Stop GlitchVpnCore to connect',
+			'connectFailure.adapterHeld' => 'The installed ${_root.appName}\'s service holds the VPN adapter. Stop GlitchVpnCore to connect',
 			'connectFailure.administratorRightsNeeded' => 'Administrator rights are needed to connect. Connect again and allow them',
 			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
 			'connectFailure.other' => 'The connection could not be started',

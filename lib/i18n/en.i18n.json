@@ -43,7 +43,7 @@
     "invalidOptions": "The engine rejected the connection options",
     "invalidConfig": "The server config is not valid for the engine",
     "coreConflict": "Another VPN core is already running",
-    "adapterHeld": "The installed Glitch's service holds the VPN adapter. Stop GlitchVpnCore to connect",
+    "adapterHeld": "The installed @:appName's service holds the VPN adapter. Stop GlitchVpnCore to connect",
     "administratorRightsNeeded": "Administrator rights are needed to connect. Connect again and allow them",
     "tunnelNotPrepared": "The tunnel was not prepared",
     "other": "The connection could not be started",
