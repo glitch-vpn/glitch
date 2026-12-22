@@ -33,8 +33,8 @@
   },
   "connectFailure": {
     "nothingSelected": "Nichts zum Verbinden",
-    "noEngineCarriesGroup": "Keine einzelne Engine trägt $protocols zusammen. Dieser Build enthält nur $engines",
-    "permissionDenied": "Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden",
+    "noEngineCarriesGroup": "Keine Engine unterstützt $protocols gleichzeitig. Dieser Build enthält nur $engines",
+    "permissionDenied": "VPN-Berechtigung abgelehnt. Zum Verbinden erlauben",
     "tunnelSetupFailed": "Die Tunnel-Schnittstelle konnte nicht erstellt werden",
     "engineStartFailed": "Die Engine $engine ist nicht gestartet",
     "coreUnavailable": "Der VPN-Kern konnte nicht geladen werden",
@@ -42,16 +42,16 @@
     "selectionNotSaved": "Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren",
     "invalidOptions": "Die Engine hat die Verbindungsoptionen abgelehnt",
     "invalidConfig": "Die Serverkonfiguration ist für die Engine ungültig",
-    "coreConflict": "Ein anderer VPN-Core läuft bereits",
-    "adapterHeld": "Der Dienst des installierten Glitch belegt den VPN-Adapter. Beenden Sie GlitchVpnCore, um zu verbinden",
-    "administratorRightsNeeded": "Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie",
+    "coreConflict": "Ein anderer VPN-Kern läuft bereits",
+    "adapterHeld": "Der Dienst des installierten @:appName belegt den VPN-Adapter. Zum Verbinden GlitchVpnCore beenden",
+    "administratorRightsNeeded": "Zum Verbinden sind Administratorrechte nötig. Erneut verbinden und zulassen",
     "tunnelNotPrepared": "Der Tunnel wurde nicht vorbereitet",
     "other": "Die Verbindung konnte nicht gestartet werden",
     "couldNotSwitch": "Wechseln nicht möglich. Weiterhin verbunden mit $server.",
     "switchUnconfirmed": "Serverwechsel konnte nicht bestätigt werden",
     "portInUse": "Port $port wird von einer anderen App verwendet",
-    "killSwitchBlocksProxy": "Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden",
-    "systemProxyRefused": "Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy"
+    "killSwitchBlocksProxy": "Der Proxy funktioniert nicht bei aktivem Kill Switch. Für den Proxy-Modus den Kill Switch ausschalten",
+    "systemProxyRefused": "Windows hat den Systemproxy abgelehnt. Stattdessen „Proxy“ wählen"
   },
   "connectionInfo": {
     "title": "Verbindungsinfo",
@@ -92,7 +92,7 @@
     "levelHead": "Level",
     "levels": {
       "off": "Aus",
-      "errors": "Fehler",
+      "errors": "Error",
       "info": "Info",
       "debug": "Debug"
     },
@@ -148,7 +148,7 @@
     "updated": "Aktualisiert: $date",
     "empty": {
       "title": "Keine Server",
-      "description": "Füge dein VPN-Abo oder deine eigene Konfiguration hinzu",
+      "description": "VPN-Abo oder eigene Konfiguration hinzufügen",
       "action": "Konfiguration hinzufügen"
     },
     "delete": "Löschen",
@@ -177,8 +177,8 @@
     "submit": "Hinzufügen",
     "added": "$count hinzugefügt",
     "duplicates": "$count bereits in der Gruppe",
-    "rejected": "$count konnten nicht gelesen werden",
-    "unstored": "$count konnten nicht gespeichert werden",
+    "rejected": "Nicht lesbar: $count",
+    "unstored": "Nicht gespeichert: $count",
     "cryptUnsupported": "crypt-Links werden nicht unterstützt",
     "unsupportedFormat": "Format wird nicht unterstützt",
     "rejectedEntry": "$entry: $reason",
@@ -242,7 +242,7 @@
       "one": "$n Server gefunden, einen behalten",
       "other": "$n Server gefunden, einen behalten"
     },
-    "duplicate": "Bereits in @:serverSelection.myOwnServers",
+    "duplicate": "Bereits in „@:serverSelection.myOwnServers“",
     "discard": {
       "title": "Änderungen verwerfen?",
       "body": "Der Server behält seine Konfiguration.",
@@ -250,7 +250,7 @@
     }
   },
   "configImport": {
-    "unsupportedScheme": "Schema \"$scheme\" wird nicht unterstützt",
+    "unsupportedScheme": "Schema „$scheme“ wird nicht unterstützt",
     "notAConfigLink": "Das ist kein Konfigurationslink",
     "malformedLink": "Der Link konnte nicht gelesen werden",
     "missingEndpoint": "Der Link enthält keine Serveradresse"
@@ -269,8 +269,8 @@
     "serverNameEmpty": "Name darf nicht leer sein",
     "serverMissing": "Diesen Server gibt es nicht mehr",
     "serverManaged": "Server werden von „$name“ verwaltet",
-    "serverConnected": "Sie sind über „$name“ verbunden. Trennen Sie die Verbindung, um ihn zu löschen",
-    "groupConnected": "Sie sind über einen Server in „$name“ verbunden. Trennen Sie die Verbindung, um die Gruppe zu löschen",
+    "serverConnected": "Verbunden über „$name“. Zum Löschen zuerst trennen",
+    "groupConnected": "Verbunden über einen Server in „$name“. Zum Löschen der Gruppe zuerst trennen",
     "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert",
     "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist",
     "nameManaged": "Du kannst den Namen des Anbieters nicht ändern"
@@ -288,7 +288,7 @@
     "paymentRequired": "Zahlung erforderlich. Anbieter kontaktieren",
     "updateFailed": "Aktualisierung fehlgeschlagen, wird wiederholt",
     "updateRejected": "Der Anbieter hat die Aktualisierung abgelehnt",
-    "ended": "Dieses Abo ist beendet",
+    "ended": "Dieses Abo ist abgelaufen",
     "expiresIn": {
       "one": "noch $n Tag",
       "other": "noch $n Tage"
@@ -363,7 +363,7 @@
     "unavailable": "k. A."
   },
   "statusBar": {
-    "subscriptions": "Abonnements",
+    "subscriptions": "Abos",
     "none": "noch keine",
     "manageAll": "Alle verwalten",
     "more": "$n weitere",
@@ -379,12 +379,12 @@
   },
   "geo": {
     "sourceMissing": "Diese Geo-Datenbank existiert nicht mehr",
-    "prepFailed": "Die Geo-Datenbanken konnten nicht vorbereitet werden. Überprüfe deine Einstellungen",
+    "prepFailed": "Die Geo-Datenbanken konnten nicht vorbereitet werden. Einstellungen prüfen",
     "refresh": {
       "tooLarge": "Die Geo-Datenbank ist zu groß zum Herunterladen",
       "unreachable": "Die Geo-Datenbank konnte nicht heruntergeladen werden",
       "notFetched": "Die Geo-Datenbank wurde noch nicht heruntergeladen",
-      "blobMissing": "Die heruntergeladene Geo-Datenbank fehlt. Lade sie erneut herunter",
+      "blobMissing": "Die heruntergeladene Geo-Datenbank fehlt. Erneut herunterladen",
       "unparseable": "Die heruntergeladene Datei ist keine gültige Geo-Datenbank",
       "sliceUnsound": "Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden",
       "unwritable": "Die Geo-Datenbank konnte nicht gespeichert werden"
@@ -395,7 +395,7 @@
     "groupManaged": "Regeln aus „$name“ werden bei jeder Aktualisierung ersetzt",
     "ruleMissing": "Diese Regel existiert nicht mehr",
     "valueEmpty": "Der Wert darf nicht leer sein",
-    "appCannotReject": "Eine App-Regel kann den Verkehr leiten, aber nicht blockieren",
+    "appCannotReject": "Eine App-Regel kann den Datenverkehr leiten, aber nicht blockieren",
     "entryInvalid": "„$value“ ist keine Regel, die diese App anwenden kann"
   },
   "balancer": {
@@ -463,7 +463,7 @@
       "title": "Routing",
       "catchAll": {
         "title": "Standardregel",
-        "description": "Wohin der Verkehr geht, wenn keine Regel passt"
+        "description": "Wohin der Datenverkehr geht, wenn keine Regel passt"
       },
       "userRules": "Meine Regeln",
       "providerRules": "Anbieterregeln",
@@ -654,15 +654,15 @@
         "geoMissing": "Geo-Datei fehlt"
       },
       "moreRules": {
-        "one": "$n weitere Regel im Erweitert-Modus",
-        "other": "$n weitere Regeln im Erweitert-Modus"
+        "one": "$n weitere Regel im erweiterten Modus",
+        "other": "$n weitere Regeln im erweiterten Modus"
       },
       "namedInTable": {
-        "one": "$n Regel mit Server steht in Tabelle",
-        "other": "$n Regeln mit Server stehen in Tabelle"
+        "one": "$n Regel mit Server steht in „Tabelle“",
+        "other": "$n Regeln mit Server stehen in „Tabelle“"
       },
       "adsPreset": "Werbung und Tracker",
-      "ownServers": "Nur eigene Server",
+      "ownServers": "Nur seine Server",
       "priority": "Priorität",
       "removed": {
         "one": "Regel entfernt",
@@ -711,7 +711,7 @@
     },
     "disableUdp": {
       "title": "UDP deaktivieren",
-      "warning": "Bricht QUIC, DoH und WebRTC"
+      "warning": "QUIC, DoH und WebRTC funktionieren nicht mehr"
     },
     "tlsFingerprint": {
       "title": "TLS-Fingerabdruck",
@@ -771,7 +771,7 @@
     },
     "updates": {
       "title": "Updates herunterladen",
-      "description": "Abonnements und Geo-Dateien",
+      "description": "Abos und Geo-Dateien",
       "direct": "Direkt",
       "proxy": "Über meinen Proxy",
       "server": "Über einen Server",
@@ -874,24 +874,24 @@
     "addAddress": "Adresse hinzufügen",
     "addressRemoved": "Adresse entfernt",
     "run": "Starten",
-    "stop": "Stoppen",
+    "stop": "Stopp",
     "waiting": "Wartet",
     "connect": "Aufbau",
     "checks": "Tests",
     "progress": {
       "one": "$done von $n Server",
-      "other": "$done von $n Server"
+      "other": "$done von $n Servern"
     },
     "serversToCheck": {
       "other": "$n Server, $checked werden geprüft"
     },
     "answering": {
       "one": "$answering von $n Server antwortet",
-      "other": "$answering von $n Server antworten"
+      "other": "$answering von $n Servern antworten"
     },
     "stoppedAt": {
       "one": "Gestoppt bei $checked von $n Server",
-      "other": "Gestoppt bei $checked von $n Server"
+      "other": "Gestoppt bei $checked von $n Servern"
     },
     "openProviderSupport": "Anbieter-Support öffnen",
     "saveFailed": "Der Bericht konnte nicht gespeichert werden",
@@ -1031,9 +1031,9 @@
     }
   },
   "subscriptionDetails": {
-    "title": "Abonnement-Details",
+    "title": "Abo-Details",
     "section": {
-      "subscription": "Abonnement",
+      "subscription": "Abo",
       "updates": "Aktualisierungen",
       "routingProfile": "Routingprofil",
       "connection": "Verbindung"
@@ -1042,7 +1042,7 @@
       "address": "Adresse",
       "updated": "Aktualisiert",
       "interval": "Intervall",
-      "throughVpn": "Über VPN",
+      "throughVpn": "Über das VPN",
       "bypassVpn": "Am VPN vorbei",
       "tlsFingerprint": "TLS-Fingerabdruck"
     },
@@ -1060,7 +1060,7 @@
     }
   },
   "subscriptionMove": {
-    "title": "Neue Abonnementadresse",
+    "title": "Neue Abo-Adresse",
     "row": {
       "current": "Aktuell",
       "proposed": "Neu"
@@ -1086,7 +1086,7 @@
       "noAdapter": "Kein WLAN-Adapter",
       "noConnection": "Keine Internetverbindung",
       "cannotHost": "Adapter kann keinen Hotspot hosten",
-      "bandUnavailable": "Band neben deinem WLAN nicht verfügbar",
+      "bandUnavailable": "Band neben dem aktuellen WLAN nicht verfügbar",
       "sharingBroken": "Windows-Freigabedienst defekt",
       "serviceUnavailable": "VPN-Dienst antwortet nicht",
       "needsAdmin": "Administratorrechte erforderlich"
@@ -1116,7 +1116,7 @@
     "noDevices": "Keine Geräte verbunden",
     "unnamedDevice": "Unbenanntes Gerät",
     "block": "Blockieren",
-    "unblock": "Entblocken",
+    "unblock": "Zulassen",
     "blocked": "Blockiert",
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort ausblenden",
@@ -1156,7 +1156,7 @@
     "sendToAnotherDevice": "An anderes Gerät senden",
     "chooseSendToTv": "In @:appName auf dem anderen Gerät „An TV senden“ wählen und Adresse und Code eingeben",
     "chooseReceiveFromTv": "In @:appName auf dem anderen Gerät „Vom TV empfangen“ wählen und Adresse und Code eingeben",
-    "scanWithCamera": "Mit der Telefonkamera scannen",
+    "scanWithCamera": "Mit der Handykamera scannen",
     "sameNetwork": "Beide Geräte im selben Netzwerk",
     "address": "Adresse",
     "code": "Code",
@@ -1181,7 +1181,7 @@
     "tvNotReached": "TV nicht erreicht",
     "scanAgain": "Erneut scannen",
     "tooLarge": "Zu groß für die Übertragung",
-    "connectionLost": "Verbindung unterbrochen. Versuche es erneut",
+    "connectionLost": "Verbindung unterbrochen. Erneut versuchen",
     "unreadableData": "Daten können nicht gelesen werden",
     "closed": "Verbindung geschlossen",
     "to": "An: $name",
@@ -1220,13 +1220,13 @@
     "otherWays": "Weitere Möglichkeiten",
     "vpnDisclosure": {
       "title": "VPN-Verbindung",
-      "line": "@:appName verbindet über den VPN-Dienst von Android.",
+      "line": "@:appName verbindet sich über den VPN-Dienst von Android.",
       "routeTitle": "Daten laufen über den gewählten Server",
       "routeDescription": "Welcher Datenverkehr es ist, bestimmen die Routing-Regeln.",
       "telemetryTitle": "Keine Telemetrie",
       "telemetryDescription": "@:appName sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.",
       "next": "Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll.",
-      "killSwitchLine": "@:appName verbindet über den VPN-Dienst von Android. Kill Switch funktioniert nur für Apps, die ihn nutzen dürfen.",
+      "killSwitchLine": "@:appName verbindet sich über den VPN-Dienst von Android. Der Kill Switch funktioniert nur für Apps, die diesen Dienst nutzen dürfen.",
       "killSwitchNext": "Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll, dann öffnen sich die VPN-Einstellungen."
     },
     "notifications": {
@@ -1237,7 +1237,7 @@
     }
   },
   "vpnConsent": {
-    "alwaysOnElsewhere": "Eine andere App ist als Always-on-VPN festgelegt",
+    "alwaysOnElsewhere": "Eine andere App ist als durchgehend aktives VPN festgelegt",
     "vpnSettings": "VPN-Einstellungen",
     "taken": "Eine andere VPN-App hat die Verbindung übernommen"
   },
@@ -1264,24 +1264,24 @@
     "disconnects": "Das VPN trennt sich während der Installation und verbindet sich danach selbst wieder.",
     "stopsDuringInstall": "Das VPN stoppt während der Installation. Zum Verbinden die App öffnen.",
     "connectsAfterInstall": "Das VPN verbindet sich nach der Installation selbst.",
-    "autostartPath": "Einstellungen › Verbindung › Automatisch starten",
+    "autostartPath": "Optionen › Verbindung › Automatisch starten",
     "failed": {
       "network": "Keine Verbindung. Der Download wurde abgebrochen.",
       "damaged": "Die Datei war beschädigt und wurde gelöscht.",
       "refused": "Android hat das Update nicht installiert."
     },
-    "tryAgain": "Wiederholen",
+    "tryAgain": "Erneut versuchen",
     "openRelease": "Release öffnen",
     "allow": {
       "title": "Installationen aus @:appName erlauben",
-      "line": "Android fragt einmal nach. „Aus dieser Quelle zulassen“ aktivieren, dann zurückkehren."
+      "line": "Android fragt einmal nach. „Dieser Quelle vertrauen“ aktivieren, dann zurückkehren."
     },
     "openSettings": "Einstellungen öffnen",
     "tvAllow": {
       "line": "Android installiert Updates nur aus erlaubten Apps.",
       "steps": "Einstellungen öffnen, @:appName aktivieren und Zurück drücken.",
       "where": "Falls sich die Einstellungen nicht öffnen",
-      "path": "Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Quellen"
+      "path": "Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Herkunft"
     }
   }
 }
