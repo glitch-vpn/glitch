@@ -18,6 +18,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
@@ -162,6 +163,18 @@ void main() {
         onPicked: onPicked,
       ),
     );
+  }
+
+  Future<void> pickAuto(WidgetTester tester, GroupKey group) async {
+    final element = shell(tester);
+    unawaited(
+      pickThroughDisclosure(
+        element,
+        element as WidgetRef,
+        SelectedBalancer(group),
+      ),
+    );
+    await pumpFrames(tester);
   }
 
   Future<void> pick(
@@ -350,6 +363,34 @@ void main() {
       expect(vpn.elevationAllowed, hasLength(1));
       expect(await settings.readSelection(), SelectedServer(servers.last.id));
     });
+
+    for (final auto in [false, true]) {
+      testWidgets('${auto ? "a group's Auto" : 'a server'} that goes behind '
+          'its question changes nothing and is told', (tester) async {
+        await pumpProxyWithVpnChosen(tester);
+        final configs = container.read(configRepositoryProvider);
+        if (auto) {
+          await configs.toggleServerFavourite(servers.last.id);
+          await pickAuto(tester, GroupKey.favourites);
+        } else {
+          await pick(tester, servers.last);
+        }
+        expect(disclosure, findsOneWidget);
+        await configs.deleteServer(servers.last.id);
+        await pumpFrames(tester);
+
+        await answer(tester, labels.common.kContinue);
+
+        expectProxyOnA();
+        final chosen = SelectedServer(servers.first.id);
+        expect(container.read(homeControllerProvider).selection, chosen);
+        expect(await settings.readSelection(), chosen);
+        expect(
+          find.text(labels.connectFailure.nothingSelected),
+          findsOneWidget,
+        );
+      });
+    }
 
     testWidgets('a press while the question stands is dropped, and the first '
         'one gets the answer', (tester) async {
