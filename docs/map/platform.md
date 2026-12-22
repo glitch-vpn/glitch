@@ -455,7 +455,8 @@ leaves a person without internet after the app is gone, so the decisions are pla
   with every child; a process whose parent is Explorer lives through both (walked on Windows 11 build 26300,
   2026-12-22). It waits for the app to end, restores only what that app saved, and exits. Explorer that does not answer
   in five seconds, or a session without it, fails the point; it is asked once, and a late answer counts for the next
-  point. Explorer starts it unelevated, so it cannot wait for an elevated app: it exits and leaves the setting alone.
+  point. Explorer starts it unelevated. Where Windows does not let it wait for an elevated app, it exits and leaves the
+  setting alone; for an administrator's own account it did wait (walked, 2026-12-22).
   The app does not open itself to it, since whoever may do that may read its command line, which can hold a subscription
   link.
 - **The sign-in entry** is `RunOnce`'s `!GlitchSystemProxy`. Windows deletes it within a second of running it, whatever
@@ -467,8 +468,8 @@ leaves a person without internet after the app is gone, so the decisions are pla
 | What ends | Who restores |
 |---|---|
 | The session (disconnect, an error's end, quit) | Dart, through `restore()`; the window's end once more |
-| The app's process, killed or crashed, not elevated | The watcher, `glitch.exe --watch-system-proxy=<process>`, with no window and no engine |
-| The app and the watcher together, or an elevated app | The next start of any copy, before its window; else the next sign-in |
+| The app's process, killed or crashed | The watcher, `glitch.exe --watch-system-proxy=<process>`, with no window and no engine |
+| The app and the watcher together, or an elevated app the watcher may not wait for | The next start of any copy, before its window; else the next sign-in |
 | The Windows session | The runner at `WM_ENDSESSION`, while it asks Dart, four seconds for both; a point under way stops waiting and writes nothing more, and a later one is refused. What does not make it is the watcher's and the sign-in entry's. `WM_QUERYENDSESSION` changes nothing, since another program may still stop the sign-out. The watcher is set to end after the app |
 | Power | The sign-in entry, `glitch.exe --restore-system-proxy-at-sign-in`, and at the sign-in after it `--restore-system-proxy` |
 | An update or an uninstall | Each signed-in account's own watcher, in the five seconds it has while Setup ends the app; then Setup, once its files are in place, or the uninstaller, once, with `glitch.exe --restore-system-proxy` for the account it runs as (`docs/map/release.md`, *The installer*). It never opens another account's registry |
@@ -481,8 +482,8 @@ Left uncovered:
   drops it. Another copy puts the setting back at its start; without one the person turns the proxy off by hand, in
   Settings › Network & internet › Proxy › Manual proxy setup › Edit, «Use a proxy server» off. The app keeps nothing
   outside its folder to cover this (the person, 2026-12-22).
-- **An elevated app that crashes or is killed**: no watcher waits for it, and its setting is put back at the next start
-  of the app or the next sign-in. Its own orderly end, and a sign-out, restore as ever.
+- **An elevated app that crashes or is killed, where the watcher may not wait for it**: its setting is put back at the
+  next start of the app or the next sign-in. Its own orderly end, and a sign-out, restore as ever.
 - An id that a process we may not open took again within one sign-in, after an owner that ended without restoring: the
   setting waits for a start after that process ends, for the next sign-in, or for the next connect in System proxy. A
   second session of the account, or a program that holds its registry, keeps the key past a sign-out, and the wait goes on

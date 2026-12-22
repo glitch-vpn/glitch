@@ -284,7 +284,7 @@ ProxyResult SystemProxy::RestoreWhere(const OwnerTest& may_restore) {
 }
 
 void SystemProxy::Watch(const ProcessIdentity& app) {
-  // An elevated app cannot be waited for from here, and lives on.
+  // An elevated app that may not be waited for from here lives on.
   if (!host_.WaitForEnd(app)) return;
   RestoreWhere([&app](const ProcessIdentity& owner) { return owner == app; });
 }

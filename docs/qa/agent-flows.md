@@ -1117,11 +1117,13 @@ the first sign-in, and it comes back after the second.
 2. Disconnect, connect again, and quit from the tray.
 3. Start it elevated again, connect, and `Stop-Process -Force` it from an elevated prompt. Read the setting after ten
    seconds, then start the app without elevation.
-4. Run step 3 up to the kill, then sign out and in instead of starting the app.
+4. Run step 3 again, and end the app and its watcher (`glitch.exe --watch-system-proxy=…`) in one command.
+5. Run step 4 up to the kill, then sign out and in instead of starting the app.
 
-**Passed when** at step 1 the setting stays ours with Record True; at step 2 it comes back each time; at step 3 it stays
-ours after the kill, since an unelevated watcher cannot wait for an elevated app, and comes back at the start; at step 4
-it comes back after the sign-in.
+**Passed when** at step 1 the setting stays ours with Record True; at step 2 it comes back each time; at step 3 it comes
+back at once where Windows lets the unelevated watcher wait for the elevated app, as for an administrator's own account
+(walked, 2026-12-22), and else at the start; at step 4 it stays ours until the start; at step 5 it comes back after the
+sign-in.
 
 ### AF-11/downloaded — The portable ZIP from a browser
 
