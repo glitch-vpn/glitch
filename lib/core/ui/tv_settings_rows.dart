@@ -9,7 +9,9 @@ import 'package:flutter/services.dart' show KeyDownEvent;
 
 import '../layout/tv_layout.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_checkbox.dart';
 import 'glitch_settings_group.dart';
+import 'glitch_toggle.dart' show switchValueOf;
 import 'keyboard_focus.dart' show GlitchFocusRing;
 import 'tv_focus.dart';
 import 'tv_lazy_list.dart';
@@ -116,6 +118,8 @@ class TvFocusBox extends StatefulWidget {
     this.enabled = true,
     this.autofocus = false,
     this.selected = false,
+    this.toggled,
+    this.checked,
     this.clearBelow = 0,
     this.focusNode,
     this.onSelect,
@@ -135,6 +139,12 @@ class TvFocusBox extends StatefulWidget {
   /// The element is the one a screen reader hears as chosen, such as the
   /// section shown.
   final bool selected;
+
+  /// Set when the element is a switch: what is drawn inside it is not read.
+  final bool? toggled;
+
+  /// Set when the element is a checkbox.
+  final bool? checked;
 
   /// How much of its scroll view the element keeps free under it once it is
   /// reached, such as the height of the fade a list ends in.
@@ -230,7 +240,12 @@ class _TvFocusBoxState extends State<TvFocusBox> {
 
     return Semantics(
       container: true,
-      button: widget.onSelect != null,
+      button:
+          widget.onSelect != null &&
+          widget.toggled == null &&
+          widget.checked == null,
+      toggled: widget.toggled,
+      checked: widget.checked,
       focusable: widget.enabled,
       selected: widget.selected,
       focused: focused,
@@ -402,6 +417,11 @@ class TvSettingsRow extends StatelessWidget {
       autofocus: autofocus,
       clearBelow: clearBelow,
       focusNode: focusNode,
+      toggled: switchValueOf(control),
+      checked: switch (control) {
+        GlitchCheckbox(:final value) => value,
+        _ => null,
+      },
       onSelect: onSelect,
       onKeyEvent: (event) {
         final handled = onKeyEvent?.call(event) ?? KeyEventResult.ignored;

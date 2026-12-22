@@ -428,6 +428,7 @@ class TvLazyRow extends StatefulWidget {
     this.onSelect,
     this.onKeyEvent,
     this.keepChildSemantics = false,
+    this.checked,
     this.allowsChildFocus = false,
   }) : super(key: ValueKey(itemKey));
 
@@ -446,6 +447,9 @@ class TvLazyRow extends StatefulWidget {
   final VoidCallback? onSelect;
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
   final bool keepChildSemantics;
+
+  /// Set when the row is a checkbox.
+  final bool? checked;
   final bool allowsChildFocus;
 
   @override
@@ -614,7 +618,8 @@ class _TvLazyRowState extends State<TvLazyRow> {
 
     return Semantics(
       container: true,
-      button: widget.onSelect != null,
+      button: widget.onSelect != null && widget.checked == null,
+      checked: widget.checked,
       focusable: true,
       focused: focused,
       label: widget.label,

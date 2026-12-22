@@ -225,46 +225,47 @@ class _TileState extends State<_Tile> {
     Widget buildCard(
       BuildContext context,
       KeyEventResult Function(KeyEvent event) onKeyEvent,
-    ) => _FocusGrow(
-      focused: focused,
-      child: TvFocusFrame(
-        node: widget.hub.node(widget.spot),
-        ringed: focused,
-        radius: TvLayout.rowRadius * metrics.scale,
-        onKeyEvent: onKeyEvent,
-        child: Container(
-          width: TvLayout.tileWidth * metrics.scale,
-          height: TvLayout.tileHeight * metrics.scale,
-          decoration: BoxDecoration(
-            color:
-                focused || widget.lifted
-                    ? colors.surface2
-                    : widget.open
-                    ? colors.surface3
-                    : colors.surface,
-            borderRadius: BorderRadius.circular(
-              TvLayout.rowRadius * metrics.scale,
+    ) => Semantics(
+      button: true,
+      selected: widget.open,
+      onTap: () => widget.onSelect(widget.spot),
+      child: _FocusGrow(
+        focused: focused,
+        child: TvFocusFrame(
+          node: widget.hub.node(widget.spot),
+          ringed: focused,
+          radius: TvLayout.rowRadius * metrics.scale,
+          onKeyEvent: onKeyEvent,
+          child: Container(
+            width: TvLayout.tileWidth * metrics.scale,
+            height: TvLayout.tileHeight * metrics.scale,
+            decoration: BoxDecoration(
+              color:
+                  focused || widget.lifted
+                      ? colors.surface2
+                      : widget.open
+                      ? colors.surface3
+                      : colors.surface,
+              borderRadius: BorderRadius.circular(
+                TvLayout.rowRadius * metrics.scale,
+              ),
             ),
+            child: ShelfTileContent(tile: tile, nameRuns: focused),
           ),
-          child: ShelfTileContent(tile: tile, nameRuns: focused),
         ),
       ),
     );
 
-    return Semantics(
-      button: true,
-      selected: widget.open,
-      child: TvLongOkMenu(
-        spot: widget.spot,
-        hub: widget.hub,
-        longOk: widget.longOk,
-        onShort: () => widget.onSelect(widget.spot),
-        onKeyEvent: widget.onKeyEvent,
-        onMenuChanged: widget.onMenuChanged,
-        items: tile.menuItems,
-        endAligned: false,
-        builder: buildCard,
-      ),
+    return TvLongOkMenu(
+      spot: widget.spot,
+      hub: widget.hub,
+      longOk: widget.longOk,
+      onShort: () => widget.onSelect(widget.spot),
+      onKeyEvent: widget.onKeyEvent,
+      onMenuChanged: widget.onMenuChanged,
+      items: tile.menuItems,
+      endAligned: false,
+      builder: buildCard,
     );
   }
 }
@@ -315,6 +316,7 @@ class _AddTile extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      onTap: () => onSelect(_spot),
       child: _FocusGrow(
         focused: focused,
         child: TvFocusFrame(

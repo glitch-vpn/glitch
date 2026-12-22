@@ -355,6 +355,13 @@ class _GlitchToggleState extends State<GlitchToggle>
   }
 }
 
+/// Whether the switch a row draws as its [control] is on; null where the
+/// control is none.
+bool? switchValueOf(Widget? control) => switch (control) {
+  GlitchRowToggle(:final value) || GlitchToggle(:final value) => value,
+  _ => null,
+};
+
 /// A [GlitchToggle] drawn with the hover, press and focus of the surface or
 /// tap target around it.
 class GlitchRowToggle extends StatelessWidget {

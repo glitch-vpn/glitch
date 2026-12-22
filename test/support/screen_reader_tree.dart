@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/glitch_checkbox.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 
 /// What one semantics update says about a node, besides the children the
@@ -131,11 +132,35 @@ class ScreenReaderTree {
       ],
   ];
 
+  /// A checkbox the screen shows, whose node does not say whether it is ticked.
+  List<String> checkboxFaults() {
+    final found = <String>[];
+    for (final element in find.byType(GlitchCheckbox).evaluate()) {
+      final node = _stateNode(
+        element,
+        (flags) => flags.isChecked != ui.CheckedState.none,
+      );
+      final ticked = (element.widget as GlitchCheckbox).value;
+      if (node == null) {
+        found.add('a checkbox is not in the tree');
+      } else if (node.flagsCollection.isChecked == ui.CheckedState.none) {
+        found.add('a checkbox «${node.label}» has no state');
+      } else if (ticked !=
+          (node.flagsCollection.isChecked == ui.CheckedState.isTrue)) {
+        found.add('a checkbox «${node.label}» announces the wrong state');
+      }
+    }
+    return found;
+  }
+
   /// A switch the screen shows, whose node does not say whether it is on.
   List<String> switchFaults() {
     final found = <String>[];
     for (final element in find.byType(GlitchToggle).evaluate()) {
-      final node = _switchNode(element);
+      final node = _stateNode(
+        element,
+        (flags) => flags.isToggled != ui.Tristate.none,
+      );
       if (node == null) {
         found.add('a switch is not in the tree');
         continue;
@@ -269,15 +294,18 @@ bool _saidTwice(String label, String tooltip) {
   return names.contains(tooltip) || names.toSet().length < names.length;
 }
 
-/// The semantics node that says whether [element]'s switch is on. The flag
-/// may sit on the row that holds the switch, not on the paint.
-SemanticsNode? _switchNode(Element element) {
+/// The semantics node that says the state [element] draws. The flag may sit on
+/// the row that holds the control, not on the paint.
+SemanticsNode? _stateNode(
+  Element element,
+  bool Function(ui.SemanticsFlags flags) saysState,
+) {
   SemanticsNode? nearest;
   SemanticsNode? take(Element candidate) {
     final node = candidate.renderObject?.debugSemantics;
     if (node == null) return null;
     nearest ??= node;
-    return node.flagsCollection.isToggled == ui.Tristate.none ? null : node;
+    return saysState(node.flagsCollection) ? node : null;
   }
 
   final own = take(element);

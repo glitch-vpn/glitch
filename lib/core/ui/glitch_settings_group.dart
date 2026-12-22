@@ -470,11 +470,7 @@ class GlitchSettingsRow extends StatelessWidget {
             );
 
     final spotlight = this.spotlight;
-    final switched = switch (this.control) {
-      GlitchRowToggle(:final value) => value,
-      GlitchToggle(:final value) => value,
-      _ => null,
-    };
+    final switched = switchValueOf(this.control);
     final row = Opacity(
       opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
       child: GlitchSurface(

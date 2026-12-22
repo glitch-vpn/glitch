@@ -212,60 +212,65 @@ class _TvServerRowState extends ConsumerState<TvServerRow> {
     ) => Row(
       children: [
         Expanded(
-          child: Focus(
-            focusNode: widget.hub.node(rowSpot),
-            onKeyEvent: (_, event) => onKeyEvent(event),
-            child: Row(
-              spacing: metrics.spacingSm,
-              children: [
-                CountryFlag.row(countryCode: server.countryCode),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: metrics.spacing2xs,
-                    children: [
-                      Row(
-                        spacing: metrics.spacingSm,
-                        children: [
-                          Expanded(
-                            child: TvRunningText(
-                              serverDisplayName(server),
-                              running: here && !widget.lifted,
-                              style: tokens.typography.rowTitle.copyWith(
-                                color: colors.fg,
+          child: Semantics(
+            button: true,
+            selected: widget.selected,
+            onTap: () => widget.actions.onPickServer(server),
+            child: Focus(
+              focusNode: widget.hub.node(rowSpot),
+              onKeyEvent: (_, event) => onKeyEvent(event),
+              child: Row(
+                spacing: metrics.spacingSm,
+                children: [
+                  CountryFlag.row(countryCode: server.countryCode),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: metrics.spacing2xs,
+                      children: [
+                        Row(
+                          spacing: metrics.spacingSm,
+                          children: [
+                            Expanded(
+                              child: TvRunningText(
+                                serverDisplayName(server),
+                                running: here && !widget.lifted,
+                                style: tokens.typography.rowTitle.copyWith(
+                                  color: colors.fg,
+                                ),
                               ),
                             ),
-                          ),
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minWidth: TvLayout.pingWidth * metrics.scale,
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minWidth: TvLayout.pingWidth * metrics.scale,
+                              ),
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                widthFactor: 1,
+                                child:
+                                    pending ||
+                                            (widget.pinging && !widget.listHeld)
+                                        ? GlitchLoader(
+                                          bars: 3,
+                                          height:
+                                              PingBadge.loaderHeight *
+                                              metrics.scale,
+                                        )
+                                        : ServerPingBadge(
+                                          serverId: server.id,
+                                          storedMilliseconds: server.lastPingMs,
+                                        ),
+                              ),
                             ),
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              widthFactor: 1,
-                              child:
-                                  pending ||
-                                          (widget.pinging && !widget.listHeld)
-                                      ? GlitchLoader(
-                                        bars: 3,
-                                        height:
-                                            PingBadge.loaderHeight *
-                                            metrics.scale,
-                                      )
-                                      : ServerPingBadge(
-                                        serverId: server.id,
-                                        storedMilliseconds: server.lastPingMs,
-                                      ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      subLine,
-                    ],
+                          ],
+                        ),
+                        subLine,
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -309,7 +314,6 @@ class _TvServerRowState extends ConsumerState<TvServerRow> {
 
     return Semantics(
       container: true,
-      selected: widget.selected,
       child: GlitchFocusRing.above(
         visible: ringed,
         radius: TvLayout.rowRadius * metrics.scale,
@@ -448,55 +452,60 @@ class TvAutoRow extends StatelessWidget {
     final metrics = tokens.metrics;
     final focused = hub.isCurrent(spot);
 
-    return TvFocusFrame(
-      node: hub.node(spot),
-      ringed: focused,
-      radius: TvLayout.rowRadius * metrics.scale,
-      onKeyEvent: (event) {
-        final result = longOk.handle(event, onShort: onPick);
-        if (result == KeyEventResult.handled) return result;
-        return onKeyEvent(spot, event);
-      },
-      child: Container(
-        height: metrics.listRow,
-        padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
-        decoration: BoxDecoration(
-          color:
-              selected
-                  ? colors.surface3
-                  : focused
-                  ? colors.surface2
-                  : null,
-          borderRadius: BorderRadius.circular(
-            TvLayout.rowRadius * metrics.scale,
+    return Semantics(
+      button: true,
+      selected: selected,
+      onTap: onPick,
+      child: TvFocusFrame(
+        node: hub.node(spot),
+        ringed: focused,
+        radius: TvLayout.rowRadius * metrics.scale,
+        onKeyEvent: (event) {
+          final result = longOk.handle(event, onShort: onPick);
+          if (result == KeyEventResult.handled) return result;
+          return onKeyEvent(spot, event);
+        },
+        child: Container(
+          height: metrics.listRow,
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+          decoration: BoxDecoration(
+            color:
+                selected
+                    ? colors.surface3
+                    : focused
+                    ? colors.surface2
+                    : null,
+            borderRadius: BorderRadius.circular(
+              TvLayout.rowRadius * metrics.scale,
+            ),
           ),
-        ),
-        child: Row(
-          spacing: metrics.spacingSm,
-          children: [
-            SizedBox(
-              width: CountryFlag.rowWidth * metrics.scale,
-              child: Center(
-                child: GlyphSlot(
-                  icon: tokens.icons.vpnLock,
-                  size: TvLayout.rowGlyph,
-                  color: colors.fg,
+          child: Row(
+            spacing: metrics.spacingSm,
+            children: [
+              SizedBox(
+                width: CountryFlag.rowWidth * metrics.scale,
+                child: Center(
+                  child: GlyphSlot(
+                    icon: tokens.icons.vpnLock,
+                    size: TvLayout.rowGlyph,
+                    color: colors.fg,
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: ChoiceTitle(title: context.t.serverSelection.auto.title),
-            ),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: TvLayout.pingWidth * metrics.scale,
+              Expanded(
+                child: ChoiceTitle(title: context.t.serverSelection.auto.title),
               ),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: PingBadge(milliseconds: pingMilliseconds),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: TvLayout.pingWidth * metrics.scale,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: PingBadge(milliseconds: pingMilliseconds),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -652,49 +661,58 @@ class _CountryItemState extends State<_CountryItem> {
     final metrics = tokens.metrics;
     final reduced = MediaQuery.disableAnimationsOf(context);
 
-    return TvFocusFrame(
-      node: _node,
-      ringed: focused,
-      radius: metrics.roundControl,
-      onKeyEvent: (event) {
-        if (isTvSelect(event)) {
-          widget.onEnter(country.code);
-          return KeyEventResult.handled;
-        }
-        return widget.onKeyEvent(_spot, event);
-      },
-      child: Container(
-        height: TvLayout.countryRow * metrics.scale,
-        padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
-        decoration: BoxDecoration(
-          color:
-              focused
-                  ? colors.surface2
-                  : inView
-                  ? colors.surface3
-                  : null,
-          borderRadius: BorderRadius.circular(metrics.roundControl),
-        ),
-        child: Row(
-          spacing: metrics.spacingXs,
-          children: [
-            CountryFlag.row(countryCode: country.code),
-            Expanded(
-              child: AnimatedOpacity(
-                duration: reduced ? Duration.zero : TvLayout.foldFade,
-                opacity: widget.folded ? 0 : 1,
-                child: Text(
-                  country.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                  style: tokens.typography.body.copyWith(
-                    color: focused || inView ? colors.fg : colors.strongMuted,
+    return Semantics(
+      button: true,
+      selected: inView,
+      label: country.name,
+      onTap: () => widget.onEnter(country.code),
+      child: TvFocusFrame(
+        node: _node,
+        ringed: focused,
+        radius: metrics.roundControl,
+        onKeyEvent: (event) {
+          if (isTvSelect(event)) {
+            widget.onEnter(country.code);
+            return KeyEventResult.handled;
+          }
+          return widget.onKeyEvent(_spot, event);
+        },
+        child: Container(
+          height: TvLayout.countryRow * metrics.scale,
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+          decoration: BoxDecoration(
+            color:
+                focused
+                    ? colors.surface2
+                    : inView
+                    ? colors.surface3
+                    : null,
+            borderRadius: BorderRadius.circular(metrics.roundControl),
+          ),
+          child: Row(
+            spacing: metrics.spacingXs,
+            children: [
+              CountryFlag.row(countryCode: country.code),
+              Expanded(
+                child: AnimatedOpacity(
+                  duration: reduced ? Duration.zero : TvLayout.foldFade,
+                  opacity: widget.folded ? 0 : 1,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      country.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: tokens.typography.body.copyWith(
+                        color:
+                            focused || inView ? colors.fg : colors.strongMuted,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
