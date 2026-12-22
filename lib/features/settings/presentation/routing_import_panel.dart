@@ -13,13 +13,13 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_segmented.dart' show GlitchOutboundTone;
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/data_providers.dart';
@@ -258,6 +258,8 @@ class _RuleList extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final outside = rules.where((rule) => rule.bypassesVpn).length;
+    final rowExtent =
+        _ImportRuleRow.heightIn(context) + tokens.metrics.spacingXs;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -268,10 +270,10 @@ class _RuleList extends StatelessWidget {
             text: context.t.routingImport.outsideVpn(n: outside),
           ),
         SizedBox(
-          height: _listHeight(tokens.metrics),
+          height: min(rules.length, _rowsBeforeScrolling) * rowExtent,
           child: ListView.builder(
             primary: false,
-            itemExtent: _rowExtent(tokens.metrics),
+            itemExtent: rowExtent,
             itemCount: rules.length,
             itemBuilder:
                 (context, index) => Padding(
@@ -287,12 +289,6 @@ class _RuleList extends StatelessWidget {
   /// The rows a profile shows before its list scrolls on its own: a link holds
   /// thousands of rules, and only the ones in view are built.
   static const _rowsBeforeScrolling = 12;
-
-  double _rowExtent(GlitchMetrics metrics) =>
-      (_ImportRuleRow._height * metrics.scale) + metrics.spacingXs;
-
-  double _listHeight(GlitchMetrics metrics) =>
-      min(rules.length, _rowsBeforeScrolling) * _rowExtent(metrics);
 }
 
 /// K16's rule row at the width of a sheet: the kind chip, the value on one line,
@@ -302,10 +298,23 @@ class _RuleList extends StatelessWidget {
 class _ImportRuleRow extends StatelessWidget {
   const _ImportRuleRow({required this.rule});
 
-  static const _height = 32.0;
+  static const _minimumHeight = 32.0;
   static const _kindColumn = 72.0;
   static const _outcomeColumn = 48.0;
   static const _maximumValue = 256;
+
+  /// The row's own height, or its line at a large text size with 4 clear above
+  /// and below.
+  static double heightIn(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    return heightHoldingLine(
+      context,
+      tokens.typography.codeS,
+      minimum: _minimumHeight * metrics.scale,
+      clearance: metrics.spacing2xs,
+    );
+  }
 
   final RuleSpec rule;
 
@@ -318,7 +327,7 @@ class _ImportRuleRow extends StatelessWidget {
     final marked = rule.bypassesVpn;
 
     return Container(
-      height: _height * metrics.scale,
+      height: heightIn(context),
       padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
       decoration: BoxDecoration(
         color: colors.surface2,
@@ -397,10 +406,13 @@ class _KindChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
+            ),
           ),
         ],
       ),
@@ -461,7 +473,7 @@ class _ProfileSummary extends StatelessWidget {
 class _Fact extends StatelessWidget {
   const _Fact(this.label, this.value);
 
-  static const height = 24.0;
+  static const minimumHeight = 24.0;
 
   final String label;
   final String value;
@@ -471,8 +483,10 @@ class _Fact extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
 
-    return SizedBox(
-      height: height * tokens.metrics.scale,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: minimumHeight * tokens.metrics.scale,
+      ),
       child: Row(
         spacing: tokens.metrics.spacingSm,
         children: [
