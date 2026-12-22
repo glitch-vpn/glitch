@@ -417,7 +417,7 @@ class HomeController extends _$HomeController {
         (current == null ||
             !current.sameSessionAs(selection) ||
             ref.read(activeConnectionProvider).switchOutcomeUnconfirmed) &&
-        (_sessionIsUp || _starts.pending);
+        _sessionWanted;
     if (!moves) return _storeChoice(selection);
 
     late final Result<void, ConnectFailure> stored;
@@ -465,22 +465,30 @@ class HomeController extends _$HomeController {
     VpnStatus.error => false,
   };
 
+  /// Whether a session runs or is being started. One that a disconnect is
+  /// ending still reports itself up until the core has stopped.
+  bool get _sessionWanted =>
+      _starts.pending || (_sessionIsUp && _stopping == null);
+
   /// Puts a session on the current selection in the place of the running one,
   /// in one call of the core, which keeps the device's traffic in between. The
   /// replace exists from here on, before [before] is awaited, so a disconnect
   /// the user asks for meanwhile cancels it.
   ///
   /// The selection is read after [before], so the last pick is the one the new
-  /// session carries.
+  /// session carries. A session that is being stopped is waited for, and the
+  /// new one starts fresh after it.
   Future<Result<void, ConnectFailure>> _replaceSession({
     Future<void> Function()? before,
   }) {
     final active = ref.read(activeConnectionProvider);
     final starts = _starts;
+    final stopping = _stopping;
     // A reconnect during service recovery has no standing tunnel to switch.
     final replacing =
-        ref.read(vpnServiceProvider).status.status == VpnStatus.connected ||
-        ref.read(sessionStartProvider) == PendingStart.replacing;
+        stopping == null &&
+        (ref.read(vpnServiceProvider).status.status == VpnStatus.connected ||
+            ref.read(sessionStartProvider) == PendingStart.replacing);
     if (ref.read(sessionStartProvider) != PendingStart.replacing) {
       _choiceBeforeReplace = state.selection;
     }
@@ -492,6 +500,7 @@ class HomeController extends _$HomeController {
 
       await before?.call();
       await active.restored;
+      await stopping;
       if (wasInterrupted()) return const Ok(null);
       final result = await _startTunnel(
         state.selection,

@@ -2383,6 +2383,68 @@ void main() {
       expect(vpn.connected, isNotNull);
     });
 
+    group('while a session is being stopped', () {
+      late Completer<void> stopGate;
+      late Future<void> stopping;
+
+      setUp(() async {
+        vpn.reportsSteps = true;
+        await controller().connect();
+        expect(vpn.connected?.single.name, 'A');
+        stopGate = vpn.stopGate = Completer<void>();
+        stopping = controller().disconnect();
+        await pumpEventQueue();
+        expect(vpn.status.status, VpnStatus.connected);
+      });
+
+      test('a pick is stored and starts nothing', () async {
+        final picked = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        stopGate.complete();
+        await stopping;
+
+        expect(await picked, isA<Ok<void, ConnectFailure>>());
+        expect(vpn.elevationAllowed, hasLength(1));
+        expect(vpn.status.status, VpnStatus.disconnected);
+        expect(
+          container.read(activeConnectionProvider).disconnectedByHand,
+          isTrue,
+        );
+        expect(
+          await settings().readSelection(),
+          SelectedServer(servers.last.id),
+        );
+      });
+
+      test('a pick over a Connect that waits starts once after it', () async {
+        final connecting = controller().connect();
+        final picked = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        expect(vpn.elevationAllowed, hasLength(1));
+        expect(container.read(sessionStartProvider), PendingStart.fresh);
+
+        stopGate.complete();
+        await Future.wait([stopping, connecting, picked]);
+
+        expect(vpn.elevationAllowed, hasLength(2));
+        expect(vpn.replacements, isEmpty);
+        expect(vpn.connected?.single.name, 'B');
+        expect(vpn.status.status, VpnStatus.connected);
+      });
+
+      test('a second Disconnect ends the pick that waits', () async {
+        final connecting = controller().connect();
+        final picked = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        final again = controller().disconnect();
+        stopGate.complete();
+        await Future.wait([stopping, connecting, picked, again]);
+
+        expect(vpn.elevationAllowed, hasLength(1));
+        expect(vpn.status.status, VpnStatus.disconnected);
+      });
+    });
+
     test(
       'a Connect joins an automatic start instead of cancelling it',
       () async {
