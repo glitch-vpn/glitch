@@ -280,6 +280,10 @@ class HomeController extends _$HomeController {
   /// waiting behind it.
   Future<void>? _startInCore;
 
+  /// The choice before the replace under way, which the picks that take that
+  /// replace over leave as it is.
+  ServerSelection? _choiceBeforeReplace;
+
   bool get restoringSelection => _selectionRestore != null;
 
   /// Completes once the stored selection is in state; at once when none is
@@ -477,6 +481,9 @@ class HomeController extends _$HomeController {
     final replacing =
         ref.read(vpnServiceProvider).status.status == VpnStatus.connected ||
         ref.read(sessionStartProvider) == PendingStart.replacing;
+    if (ref.read(sessionStartProvider) != PendingStart.replacing) {
+      _choiceBeforeReplace = state.selection;
+    }
     return _startUnderway = _asOneStart(replaces: replacing, (
       cancelsAtStart,
     ) async {
@@ -498,10 +505,11 @@ class HomeController extends _$HomeController {
         await _startInCore;
         if (wasInterrupted()) return const Ok(null);
         final running = active.selection;
+        // A proxy an earlier process left can have no choice on record.
+        final kept =
+            running ?? (active.proxy != null ? _choiceBeforeReplace : null);
         final restore =
-            running != null && running != state.selection
-                ? _select(running)
-                : null;
+            kept != null && kept != state.selection ? _select(kept) : null;
         ref.read(switchChromeProvider.notifier).dismiss();
         starts.end(cancelsAtStart);
         final restored = await restore;

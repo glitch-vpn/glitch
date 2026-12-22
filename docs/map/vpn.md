@@ -347,6 +347,8 @@ use the proxy. When going the other way, the device has no tunnel until the new 
   answer names the session that runs.
 - `confirmStart` can wait seconds for the start before it, so the Windows traffic block is read once more after it. A
   proxy refused there gives the running session its record back.
+- A proxy that Android reattached to with no session on record names no choice, so a refused pick returns to the one
+  from before the picks (`_choiceBeforeReplace`).
 - A refusal before the handover leaves alone the record of an earlier start still in the core, and the choice follows
   that start's answer. A replacement cancelled while it clears the stored record writes the running session's back.
 - `REPLACE_CANCELLED` ends the start's record. This also covers a disconnect initiated by the plugin when the

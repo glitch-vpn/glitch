@@ -35,12 +35,15 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show VpnEngine, VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -4245,6 +4248,46 @@ void main() {
         });
       }
     }
+
+    test('a refused pick over a proxy with no session on record keeps the '
+        'choice from before the picks', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B\n'
+        'vless://uuid@c.example.com:443#C',
+      );
+      final servers = await db.select(db.servers).get();
+      await controller().selectServer(servers[0].id);
+      final reattached =
+          FakeVpnService(platform: RoutingPlatform.android)
+            ..reportedSessionKind = VpnSessionKind.proxy
+            ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connected);
+      final consent = Completer<bool?>();
+      final held = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(reattached),
+          systemPermissionReadsProvider.overrideWithValue(
+            SystemPermissionReads(vpnConsent: () => consent.future),
+          ),
+          vpnConsentProvider.overrideWith((ref) async => false),
+        ],
+      );
+      final home = held.read(homeControllerProvider.notifier);
+      await home.selectionRestored;
+      await held.read(activeConnectionProvider).restored;
+
+      final superseded = home.selectServer(servers[1].id);
+      await pumpEventQueue();
+      final refused = home.selectServer(servers[2].id);
+      await pumpEventQueue();
+      consent.complete(false);
+      await superseded;
+
+      expect(failureOf(await refused), isA<VpnConsentMissing>());
+      expect(reattached.replacements, isEmpty);
+      expect(held.read(homeControllerProvider).selectedServerId, servers[0].id);
+      expect(await settings().readSelection(), SelectedServer(servers[0].id));
+    });
 
     test('another server for a running proxy is one replace', () async {
       await settings().setConnectionMode(ConnectionMode.proxy);
