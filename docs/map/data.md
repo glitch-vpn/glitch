@@ -862,7 +862,7 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
 - A step that reads a table through its Dart class reads it as the latest schema has it, columns a
   later step adds included, and fails on a database that has not got them yet. Such a read runs after
   the last step (`record-geo-tag-checks`), never inside the step of the version it belongs to.
-- Android backup is off, because a restored database is one nothing can decrypt: `docs/map/platform.md`,
+- Android backup and transfer are off, because a restored database is one nothing can decrypt: `docs/map/platform.md`,
   *Android*.
 
 ### The device link

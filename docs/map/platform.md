@@ -25,9 +25,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   transparent, with no contrast scrim, and sets its icons from the surface's brightness; the status bar
   stays with `GlitchPushedScreen`. Content keeps above the bar through `MediaQuery` padding
   (`SafeArea`, a sheet's own bottom pad), not by the window ending early.
-- **Backup is off**: `allowBackup="false"` plus `res/xml/data_extraction_rules.xml`. The database key
-  is wrapped by the AndroidKeyStore and cannot travel, so a restored database is one nothing can
-  decrypt, and the app would silently make a new key and orphan it.
+- **Backup and the phone-to-phone transfer are off**: `allowBackup="false"`, which Android 12 and later
+  do not apply to a transfer, plus `res/xml/data_extraction_rules.xml`, which names every domain, since
+  Android copies each apart. The database key is wrapped by the AndroidKeyStore and cannot travel, so a
+  copied database is one nothing can decrypt. `test/app/android_backup_rules_test.dart` holds the list.
 - **`QUERY_ALL_PACKAGES` stays.** The manifest declares it, with `tools:ignore`, for the app picker.
   A review flagged it as a permission Play polices, where the plugin's narrower `<queries>` for
   MAIN/LAUNCHER would do; it stays because the listing already carries it and was accepted with it,
