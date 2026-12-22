@@ -42,12 +42,12 @@ XP.screens.GB1 = () => (
   </TabletSettings>
 );
 
-// The TV: TV158 Settings › Connection, both switches off after the mode, the D-pad on Start automatically; TV159 both on, the VPN consent taken by
+// The TV: TV158 Settings › Connection, both switches off at the head of the list, the D-pad on Start automatically; TV159 both on, the VPN consent taken by
 // another VPN app, the D-pad on its row — OK opens the VPN disclosure, then Android's dialog; TV160 the update screen at Install, connected, not
 // ready: the line and the setting's path; TV161 the same, ready — K47's own line.
 const TvAutostartConnection = ({ connect, on, states, focus }) => (
   <TvSettingsPage active="connection">
-    <TvConnectionBody mode="vpn" autostart={<TvAutostartRows connect={connect} on={on} states={states} focus={focus} />} ownTraffic={<OwnTrafficDesktopRow />} />
+    <TvConnectionBody autostart={<TvAutostartRows connect={connect} on={on} states={states} focus={focus} />} ownTraffic={<OwnTrafficDesktopRow />} />
   </TvSettingsPage>
 );
 

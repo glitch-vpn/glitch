@@ -57,7 +57,7 @@
 - The subscription address stays masked, no reveal and no copy: a TV is a screen across the room, and the
   address is the key to the subscription; nowhere to copy on TV. CONNECTION (the provider's TLS fingerprint)
   does not come to TV: on TV the TLS fingerprint is only the shared setting, the row Settings › Connection
-  (K35, TV42, the in-place choice TV66), with no per-provider choice (the person's decision, 2026-11-23); one
+  (K35, TV158, the in-place choice TV66), with no per-provider choice (the person's decision, 2026-11-23); one
   chosen for a provider on the phone does not carry over.
 - Rejected: one column in main, in the phone's order (Subscription, Updates, …) — the screen would open with
   focus mid-page, and an empty lead would sit under the back button; everything on one screen, no scroll —

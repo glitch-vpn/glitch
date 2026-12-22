@@ -5,9 +5,9 @@ Status: approved 2026-12-09 B-0186
 
 - How the app carries traffic. VPN — the tunnel. Proxy — a local SOCKS and HTTP port through the chosen server,
   with no tunnel. System proxy — the same port, written into the Windows system proxy. Android has no system
-  proxy — only VPN and Proxy. Windows has all three. The mode is a setting of both depths: the first block of
+  proxy — only VPN and Proxy. Windows has all three, and a TV the VPN alone (below). The mode is a setting of both depths: the first block of
   Connection — the desktop tabs in simple and in advanced, the phone's CONNECTION section, the tablet's Connection
-  section, and TV. Its own F19 block, 24 above the other connection settings.
+  section. Its own F19 block, 24 above the other connection settings.
 - A «Connection mode» row (the lan icon) with K14 segments on a surface2 plate (F19 is a filled container). On the
   desktop the segments are 28 at the end of the row, like Engine. On the phone the row is a tall F19: the label on
   a line of 24, and 12 below the segments at the full width — the label and two segments of 88 do not fit a row of
@@ -18,8 +18,8 @@ Status: approved 2026-12-09 B-0186
   mode's segments. In a proxy mode, one «Proxy» row under it (the devices icon). On a second line, what is in
   force — the address for apps in code-s and, 8 after it, «Auth» or «No auth» (two slots, no separator mark: the
   brief's «127.0.0.1:10808 · Auth» is written without the «·», by S2 «Separators»). › 12. The whole row opens the
-  «Proxy» panel: an F12 drawer on the desktop, an F6 sheet with no × on the phone, a touch drawer on the tablet, in
-  place in the column on TV (K35). Rejected: port, login and password fields in the list — that
+  «Proxy» panel: an F12 drawer on the desktop, an F6 sheet with no × on the phone, a touch drawer on the tablet.
+  Rejected: port, login and password fields in the list — that
   was the first drawing, and the person rejected it.
 - The panel is one content everywhere (ProxySettings). An F19 block: Port — a value row with an F2 field in code
   on one line, and a message line («Port in use by another app» in danger). Auth (key, a toggle) — on by default,
@@ -64,13 +64,26 @@ Status: approved 2026-12-09 B-0186
   one would lose it.
 - Connect refused in a proxy mode (#34, approved 2026-12-17) reads as every refused Connect: an F8 error toast, a fact and the way
   out, with no action. The port taken — «Port 10808 is in use by another app»: the engine tried, so Home stands at the
-  error with RETRY (SS40, SM56, TV169). The kill switch — «The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode»,
+  error with RETRY (SS40, SM56). The kill switch — «The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode»,
   Windows — «Windows refused the system proxy. Choose Proxy instead» (a policy of the organization, or the app running as
   another account than the desktop's): nothing was started, so Home stays at not running (SS41, SS42). In a proxy mode a
   refresh the kill switch holds says the same as Connect, not «Connect first». Rejected: a Settings action on the toast —
   no refused Connect has one, and the words name the place; one wording for every refusal — the three have three ways
   out; a standing line under the mode for Windows' refusal — the app learns it only when it writes, and a policy may
   change between two attempts.
+
+## No proxy mode on the TV (approved 2026-12-22, #34)
+
+- The phone, the tablet and the desktop have the modes; a TV has the VPN alone (the person, 2026-12-22). The proxy is open
+  to its own device only, and what a TV runs has hardly a place to enter one: the video apps have none, Kodi and a few
+  browsers do, and the VPN carries them already. A port and a password typed with a remote are a poor way to get there.
+- So the TV's Settings › Connection has no Connection mode and no Proxy row (K35, TV158), its Home, its servers' rows and
+  its Exit dialog have the VPN's words alone (K9, K32, K33), and Connect on a TV is never refused for a proxy's reason.
+- A TV that receives settings from another device, or restores them, stays on the VPN: the mode in them is not taken,
+  and nothing is said, since the TV shows no mode.
+- Rejected: VPN and Proxy on the TV as on the phone, the first drawing, with the proxy's settings in the column and the
+  port in the typing overlay. What is given up with it: the few programs that take a proxy, and a TV where another app has
+  to hold the VPN. A Connection mode row with VPN as its one value — a choice of one.
 
 ## The kill switch in a proxy mode (approved 2026-12-22, #34)
 
@@ -95,7 +108,7 @@ Status: approved 2026-12-09 B-0186
   Proxy and System proxy (NS12, NS35, NM64, TB19), in body-s muted-fg where the warning stands: the row's second line, or 8
   under the phone's segments. A warning takes its place (NS30, NM50). No segment's name says that the rest of the traffic
   goes past the proxy, which is what a person coming from the VPN gets wrong. VPN has no line, Advanced none, since there the
-  term says it (NP44), and the TV none, where the mode is a row with its value (TV42).
+  term says it (NP44).
 - Rejected: a line each — «Only apps set to use it», «Only apps that use Windows proxy settings»: two strings for one
   fact, and the second does not fit the row in Russian. A word on leaks or protection — a warning on a mode the person
   chose, and it frightens without saying what to do. No line — the names alone leave the mistake standing.

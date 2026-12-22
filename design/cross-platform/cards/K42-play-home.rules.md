@@ -33,8 +33,8 @@ Status: approved 2026-12-01 B-0605
 - In a proxy mode the status line takes K9's words and the proxy's address as a link (LM27, LM30, LS13, LS14, #34, approved 2026-12-17); the phone's traffic gives its room to the address.
 - While the port is not known — Android has started the app again and the session's record is not read yet — the status on every Home is the mode's word alone, «Proxy», with no address and never «Proxy Connected» (#34, approved 2026-12-22). The address comes into its place when it is read.
 - In a proxy mode the live server's row says the mode's word, «Proxy» or «System proxy», in «Connected»'s place, the green
-  dot as it is (#34, approved 2026-12-22): the phone (LM30), the desktop (LS14), the tablet (TB38, TB39) and the TV
-  (TV168, TV171), one row on them all. Rejected: the dot alone — a state told by colour only; «Running» — it reads as the server's own
+  dot as it is (#34, approved 2026-12-22): the phone (LM30), the desktop (LS14) and the tablet (TB38, TB39). The TV has
+  the VPN alone (K15), so its row says «Connected». Rejected: the dot alone — a state told by colour only; «Running» — it reads as the server's own
   state.
 - Desktop: Play on the left, the session's time in the K4 band at the bottom, as in K9 on the desktop; the traffic is not written (it is in Info).
 - With no servers there is no block: there is nothing to name; the K3 empty state stands in the centre (LM6).

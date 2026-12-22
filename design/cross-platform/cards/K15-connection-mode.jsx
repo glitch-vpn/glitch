@@ -6,7 +6,8 @@
 // How the app carries traffic (B-0030): VPN, the tunnel; Proxy, a local SOCKS and HTTP port through the chosen
 // server with no tunnel; System proxy, the same port written into Windows' proxy settings. Android has no system
 // proxy, so it offers VPN and Proxy alone. The mode is a setting of both depths, the first block of Connection:
-// the desktop's Connection tab in simple and advanced alike, the phone's CONNECTION section. The strings are drafts.
+// the desktop's Connection tab in simple and advanced alike, the phone's and the tablet's CONNECTION section. A TV has
+// the VPN alone and no such block. The strings are drafts.
 const CONNECTION_MODES = [
   { id: 'vpn', label: 'VPN' },
   { id: 'proxy', label: 'Proxy' },
@@ -95,8 +96,8 @@ function ProxyInForce({ mode = 'proxy', auth = true }) {
 }
 
 // The Proxy row, under the mode row in a proxy mode: the label, what is in force as its second line, › 12; the whole
-// row opens the panel (an F12 drawer on the desktop, an F6 sheet on the phone, the touch drawer on a tablet, a
-// screen on a TV).
+// row opens the panel (an F12 drawer on the desktop, an F6 sheet on the phone, the touch drawer on a
+// tablet).
 function ProxyRow({ mode = 'proxy', auth = true, density = 'phone', state }) {
   return <SettingsGroupRow density={density} icon={PROXY.row.icon} label={PROXY.row.label} value={<ProxyInForce mode={mode} auth={auth} />} trail="link" state={state} />;
 }

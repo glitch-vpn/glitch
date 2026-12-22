@@ -20,14 +20,14 @@ const TV_HERO = {
 };
 
 // `killSwitch`: the kill switch holds traffic (K15, B-0186): not connected or after an error its line takes the
-// empty traffic line. `mode` proxy (K15): K9's words, the proxy's address in the state's place — a link on a tablet
-// (`link`), to read on a TV, where the hero has nothing to press but Connect.
-function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false, killSwitch = false, mode = 'vpn', link = false }) {
+// empty traffic line. `mode` proxy (K15), a tablet's alone, since the TV has the VPN alone: K9's words, the proxy's
+// address in the state's place.
+function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false, killSwitch = false, mode = 'vpn' }) {
   const tone = state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)';
   return (
     <div style={{ width, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
       <span style={{ ...T.bodyS, color: tone, display: 'flex', gap: 8, whiteSpace: 'nowrap' }}>
-        <StatusWords state={state} mode={mode} word={hero.status} link={link} />
+        <StatusWords state={state} mode={mode} word={hero.status} />
         {hero.timer && <span style={{ ...T.codeS, color: hero.held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>{hero.timer}</span>}
       </span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', minWidth: 0 }}>
@@ -70,7 +70,7 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, navDot
       {head && <TvLeadHead active="home" focus={navFocus} dot={navDot} />}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: d.statusGap }}>
         <HomeConnect state={empty ? 'disconnected' : state} width={d.mascot} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} focusHover={!d.touch} />
-        {!empty && <TvHeroStatus state={state} hero={{ ...TV_HERO[state], ...choice }} width={d.lead} mode={mode} link={Boolean(d.touch)} />}
+        {!empty && <TvHeroStatus state={state} hero={{ ...TV_HERO[state], ...choice }} width={d.lead} mode={mode} />}
       </div>
     </div>
   );
@@ -85,16 +85,16 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, navDot
 // mascot.
 // `tileMenuAt` and `tileMenu` are a provider's options, opened by a long OK on its tile (TvShelf's `menuAt`, `menu`).
 // `navDot`: the navigation item with the unread dot (K46).
-function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot = null, tiles = TV_TILES, tileFocus = null, open = 'Example VPN', selected = 'Example VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, mode = 'vpn', children }) {
+function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot = null, tiles = TV_TILES, tileFocus = null, open = 'Example VPN', selected = 'Example VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
-        <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} navDot={navDot} empty={empty} choice={choice} mode={mode} />
+        <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} navDot={navDot} empty={empty} choice={choice} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
           {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} menuAt={tileMenuAt} menu={tileMenu} focusedRun={focusedTileRun} />}
           {scrolled && !empty && <TvShelfStrip tiles={tiles} open={open} start={shelfStart} />}
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <LiveRowMode.Provider value={mode}>{children}</LiveRowMode.Provider>
+            {children}
           </div>
         </div>
       </div>

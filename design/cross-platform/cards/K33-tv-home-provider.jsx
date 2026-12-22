@@ -78,7 +78,7 @@ const TV_PROVIDER_OPTIONS = [
 // never cut, so their length is the provider's: each block is one D-pad stop, a reading stop with the hover fill and
 // the ring outside it, as the licence's text (TV41), and the column scrolls to hold it whole. OK on it does nothing.
 // CONNECTION's TLS fingerprint is left out: on the TV it is the general setting alone, in Settings › Connection (K35,
-// TV42), with no choice per provider (the person, 2026-11-23).
+// TV158), with no choice per provider (the person, 2026-11-23).
 
 const TV_UPDATE_FAILED = "Couldn't update — it will retry";
 

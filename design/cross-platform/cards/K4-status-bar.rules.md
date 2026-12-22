@@ -50,7 +50,7 @@
 - The menu is an F18 panel, 4 above the chip, its left edge on the chip (the row is the bottom of the window): VPN, Proxy, System proxy, the current one with a check
   accent-green. The choice applies at once; while connected — a reconnect in the new mode, no dialog: changing mode
   loses nothing. The login, the password and the port live in Connection; the chip has none of them.
-- Advanced desktop only: in simple, on the phone, the tablet and TV, the mode is only in settings. Rejected: a chip in the details header
+- Advanced desktop only: in simple, on the phone and the tablet, the mode is only in settings; the TV has none (K15). Rejected: a chip in the details header
   beside «● Amsterdam 1» — that is the server's state, and the mode belongs to the whole window; a switch on the mascot —
   Home has no switch, by decision; segments instead of a chip — three labels take 280 of 392 for a setting
   that rarely changes.

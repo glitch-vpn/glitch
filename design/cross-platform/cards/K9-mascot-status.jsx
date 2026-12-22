@@ -46,16 +46,16 @@ const PROXY_NOT_RUNNING = { proxy: 'Proxy not running', system: 'System proxy no
 const proxyRunning = (mode = 'proxy') => `${connectionModeWord(mode)} ${PROXY_ADDRESS}`;
 const STATUS_LINK = { margin: '-4px 0' };
 
-// The status line's words, in every Home's line (K9, the TV's hero K33, Home with Play K42): the state's word, and in a
-// proxy mode what stands in its place. `link` false where nothing presses it (a TV): the address to read.
-function StatusWords({ state, mode = 'vpn', word = STATUS_WORD[state], link = true, linkState }) {
+// The status line's words, in every Home's line (K9, the TV's and the tablet's hero K33, Home with Play K42): the state's word, and in a
+// proxy mode what stands in its place.
+function StatusWords({ state, mode = 'vpn', word = STATUS_WORD[state], linkState }) {
   const proxy = mode !== 'vpn';
   if (proxy && state === 'disconnected') return <span>{PROXY_NOT_RUNNING[mode]}</span>;
   return (
     <>
       {proxy && <span style={{ color: 'var(--strong-muted)' }}>{connectionModeWord(mode)}</span>}
       {proxy && state === 'connected' ? (
-        link ? <BtnLink code label={PROXY_ADDRESS} state={linkState} style={STATUS_LINK} /> : <span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>{PROXY_ADDRESS}</span>
+        <BtnLink code label={PROXY_ADDRESS} state={linkState} style={STATUS_LINK} />
       ) : (
         <span>
           {word}

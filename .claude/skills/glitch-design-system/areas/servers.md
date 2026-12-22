@@ -110,14 +110,14 @@ Step rules:
     address is followed by the timer, below it the server's name and the traffic (SM12). Without a connection the
     line is one phrase, «Proxy not running». The mascot keeps CONNECT / DISCONNECT: the visor's label is the action,
     one in every mode. The server-choice button and the K4 bar are as in VPN. In the lists that mark the live server (Home
-    with Play LM30, LS14; the tablet TB38, TB39; the TV TV168, TV171) the mark reads «Proxy» or «System proxy», not
+    with Play LM30, LS14; the tablet TB38, TB39; the TV has the VPN alone) the mark reads «Proxy» or «System proxy», not
     «Connected» (K42, #34, approved 2026-12-22). While the port is not known the status is the mode's word alone.
 13. **Advanced: the mode chip** (SP5; K4, B-0030, drafts). The last line of the details column, under the
     subscriptions' footer across a line: the chip of the connection mode — `lan` 12, the mode's word, ⌄ — and in a
     proxy mode the address for apps as the same F1 link · code as under the mascot, which opens K22's drawer with the
     address and the credentials (in SP1–SP3 the chip reads VPN). A click on the chip opens an F18 menu above it: VPN,
     Proxy, System proxy, the current one with `check` (SP6); a pick applies at once, and while connected reconnects in
-    the new mode. Advanced desktop only: in simple, on the phone, the tablet and the TV the mode is a setting alone.
+    the new mode. Advanced desktop only: in simple, on the phone and the tablet the mode is a setting alone, and the TV has none.
 15. **Home, the proxy's address open** (SS8, SM13; K22, B-0030, drafts). A click on the address in the status opens the
     panel with what an app needs: on the desktop the F12 drawer (×, Esc, scrim), on the phone the F6 sheet without ×
     with the `lan` icon (swipe, Back, scrim). The title is the mode's word. One F19 block of value rows — Address,

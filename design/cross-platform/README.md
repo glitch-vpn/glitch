@@ -187,7 +187,7 @@ loads the same files before its own cards, since some of its specimens are drawn
 | `screens/T-tv-servers.jsx` | TV8–TV17, TV34, TV35, TV50–TV59, TV63–TV65, TV73–TV75: the provider and the server on Home, the options and delete, a subscription's details |
 | `screens/T-tv-link.jsx` | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72: adding without a keyboard, sending a report or the logs to another device |
 | `screens/T-tv-settings.jsx` | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68: Settings, the diagnostics and Info |
-| `screens/N-tv-settings.jsx` | TV40–TV43, flow N's TV row: Connection in Proxy, the proxy's panel, the licences and a licence's text |
+| `screens/N-tv-settings.jsx` | TV40, TV41, TV165, flow N's TV row: the licences, a licence's text and About with the Telegram group |
 | `flows/flow-T.js` | Flow T's head and steps |
 | `flows/flow-T-home.js`, `-servers.js`, `-link.js`, `-settings.js`, `-inspector.js` | Flow T's rows of frames and their labels, one file per `screens/T-tv-*.jsx` |
 
@@ -310,7 +310,7 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 
 Each card's rules are in `.rules.md` beside it, for K14–K16 beside the card's main file. The General tab ends in K30's
 switches and the ping address falls back to the first of diagnostics' check addresses, so the view `#settings` also
-runs `cards/K30-notifications.jsx` and `data/diagnostics-samples.js`. The TV's Settings frames (TV40–TV43, K35) and the tablet's (TB18, TB19)
+runs `cards/K30-notifications.jsx` and `data/diagnostics-samples.js`. The TV's Settings frames (TV40, TV41, TV165, K35) and the tablet's (TB18, TB19)
 draw the settings cards from the TV's and the tablet's files.
 
 ## Home and the shell (K1–K5 and K9, the view `#shell`)

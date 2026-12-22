@@ -47,7 +47,7 @@
   the mascot (K9). Advanced — at the strip's right edge, in place of «Connected», a slot like IPv4's: «Proxy» in
   label-s muted-fg for both proxy modes — the shortest word, and the server's name yields to it — and 8 after it
   the address (IP7). The phone — the mode's word is the card's header, and the address its first row, «Address» (IM15,
-  below). The link opens the same panel: an F12 drawer on the desktop, an F6 sheet with no × on the
+  below). A TV's card has none of it: the TV has the VPN alone (K15). The link opens the same panel: an F12 drawer on the desktop, an F6 sheet with no × on the
   phone (ProxyAccessDrawer, ProxyAccessSheet) — from Home (SS8, SM13), from the advanced mode chip (K4), and from
   here.
 - The panel — the title is the mode's word («Proxy», «System proxy»), one F19 block of value rows: Address, Login,
