@@ -50,8 +50,8 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
 ## Rules
 
 - Never bypass a hook or signing.
-- A change to the workflow keeps its secret-needing jobs skipping as `docs/map/release.md`,
-  *Channels*, says.
+- A change to the workflow keeps a final tag failing without the release key, and a fork building
+  without secrets, as `docs/map/release.md`, *Channels*, says.
 - `NOTICE.md` is checked against the engines the build carries (`docs/map/release.md`, *What a
   shipped build is*).
 - A step that still uploads to S3, reads a DNS manifest or initialises submodules is left over from the
