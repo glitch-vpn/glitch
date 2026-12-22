@@ -293,8 +293,8 @@ Use a test phone with a test server and credentials. Repeat on xray and mihomo.
 after the activity finishes, and reopening recovers the same mode and port. With Proxy selected the app rule
 needs a VPN and the saved catch-all applies. The Android VPN interface goes away when the replacement proxy
 runs. Always-on declines the proxy and records the reason. The bind conflict names the chosen port. Without the
-consent the reboot and the launch ask nothing and are each logged as «no VPN consent». The proxy goes on behind the
-disclosure, and Continue after the Disconnect brings neither Android's dialog nor a connection.
+consent the reboot asks nothing, the launch shows the disclosure once, and each is logged as
+«no VPN consent». The proxy goes on behind the disclosure, and Continue after the Disconnect brings neither Android's dialog nor a connection.
 
 ### AF-02/quick-tile — The tile and the launcher's shortcut connect and disconnect
 

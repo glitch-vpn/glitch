@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/quick_actions.dart';
+import 'package:glitch/app/system_start.dart';
+import 'package:glitch/app/ui_launch.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -74,6 +76,7 @@ void main() {
     ConnectionMode mode = ConnectionMode.vpn,
     bool granted = false,
     bool recovering = false,
+    bool connectOnLaunch = false,
   }) async {
     db = inMemoryStore();
     vpn = FakeVpnService(platform: RoutingPlatform.android)
@@ -94,6 +97,7 @@ void main() {
       servers = await db.select(db.servers).get();
       await settings.setSelection(SelectedServer(servers.first.id));
       await settings.setConnectionMode(mode);
+      await settings.setConnectOnLaunch(connectOnLaunch);
       await seed.read(activeConnectionProvider).restored;
       seed.dispose();
     });
@@ -524,6 +528,68 @@ void main() {
     await chooseMode(tester, ConnectionMode.proxy);
 
     expect(vpn.elevationAllowed, isEmpty);
+  });
+
+  group('a launch without the consent', () {
+    Future<void> launch(WidgetTester tester) async {
+      unawaited(onUiLaunch(container, gate: UiLaunchGate()));
+      await pumpFrames(tester);
+    }
+
+    testWidgets('is recorded and leaves the question to Home, which connects '
+        'after Yes', (tester) async {
+      await pumpApp(tester, connectOnLaunch: true);
+      await launch(tester);
+
+      expect(disclosure, findsOneWidget);
+      expect(vpn.elevationAllowed, isEmpty);
+      final starts = await tester.runAsync(
+        () => container.read(automaticStartRepositoryProvider).watch().first,
+      );
+      expect(starts!.single.message, endsWith('no VPN consent'));
+
+      await answer(tester, labels.common.kContinue);
+      expect(consents.vpnConsentsRequested, 1);
+      expect(vpn.connected?.single.name, 'A');
+      expect(vpn.elevationAllowed, hasLength(1));
+    });
+
+    testWidgets('holds up no other automatic start behind its question', (
+      tester,
+    ) async {
+      await pumpApp(tester, connectOnLaunch: true);
+      await launch(tester);
+      expect(disclosure, findsOneWidget);
+      var ran = false;
+      unawaited(runOneAutomaticConnect(() async => ran = true));
+      await pumpFrames(tester);
+
+      expect(ran, isTrue);
+    });
+
+    testWidgets('and the tile that opened the app ask once', (tester) async {
+      await pumpApp(tester, connectOnLaunch: true);
+      await launch(tester);
+      await pressTile(tester);
+      await answer(tester, labels.common.kContinue);
+
+      expect(disclosure, findsNothing);
+      expect(vpn.elevationAllowed, hasLength(1));
+    });
+
+    testWidgets('asks nothing once the question has stood in the process', (
+      tester,
+    ) async {
+      await pumpApp(tester, connectOnLaunch: true);
+      await pressTile(tester);
+      await answer(tester, labels.common.notNow);
+      await launch(tester);
+      expect(disclosure, findsNothing);
+      expect(vpn.elevationAllowed, isEmpty);
+
+      await pressConnectOnHome(tester);
+      expect(disclosure, findsOneWidget);
+    });
   });
 
   testWidgets('a VPN that runs without a readable consent takes a pick with no '

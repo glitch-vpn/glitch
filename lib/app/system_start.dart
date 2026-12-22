@@ -58,8 +58,10 @@ String? automaticDecline({
     if (disconnectedByHand) return 'disconnected by hand';
     if (!connectOnLaunch) return 'Connect on launch is off';
   }
-  return vpnConsentMissing ? 'no VPN consent' : null;
+  return vpnConsentMissing ? noVpnConsentReason : null;
 }
+
+const noVpnConsentReason = 'no VPN consent';
 
 /// Whether a start with nobody in front of it lacks Android's VPN consent. A
 /// read that did not answer counts as missing. Android grants the consent of

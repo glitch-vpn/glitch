@@ -15,6 +15,7 @@ import '../data/live_session.dart';
 import '../data/repositories/server_group.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
+import '../features/home/application/permission_schedule.dart';
 import '../i18n/translations.g.dart';
 
 part 'quick_actions.g.dart';
@@ -152,9 +153,14 @@ void quickActions(Ref ref) {
   publish();
 }
 
+/// Completes when Connect on launch declined for want of the VPN consent.
+@Riverpod(keepAlive: true)
+Completer<void> launchLacksConsent(Ref ref) => Completer<void>();
+
 /// A press on the tile or the shortcut that needs Android's consent opens the
-/// app and asks it to connect. Each request is a number, so two in a row both
-/// reach a listener. Only Android has either.
+/// app and asks it to connect. A launch that lacks the consent asks the same
+/// way, unless the question has stood in this process already. Each request is
+/// a number, so two in a row both reach a listener. Only Android has either.
 @Riverpod(keepAlive: true)
 Stream<int> quickConnectRequests(Ref ref) {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
@@ -176,6 +182,11 @@ Stream<int> quickConnectRequests(Ref ref) {
   unawaited(
     _launchAsksToConnect().then((asks) {
       if (asks) ask();
+    }),
+  );
+  unawaited(
+    ref.read(launchLacksConsentProvider).future.then((_) {
+      if (ref.mounted && !ref.read(vpnConsentQuestionProvider)) ask();
     }),
   );
   return requests.stream;

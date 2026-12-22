@@ -59,23 +59,74 @@ final class QuickActionsProvider extends $FunctionalProvider<void, void, void>
 
 String _$quickActionsHash() => r'c23015dfdca883605c81540cbe77edde8c421748';
 
+/// Completes when Connect on launch declined for want of the VPN consent.
+
+@ProviderFor(launchLacksConsent)
+final launchLacksConsentProvider = LaunchLacksConsentProvider._();
+
+/// Completes when Connect on launch declined for want of the VPN consent.
+
+final class LaunchLacksConsentProvider
+    extends
+        $FunctionalProvider<Completer<void>, Completer<void>, Completer<void>>
+    with $Provider<Completer<void>> {
+  /// Completes when Connect on launch declined for want of the VPN consent.
+  LaunchLacksConsentProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'launchLacksConsentProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$launchLacksConsentHash();
+
+  @$internal
+  @override
+  $ProviderElement<Completer<void>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Completer<void> create(Ref ref) {
+    return launchLacksConsent(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Completer<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Completer<void>>(value),
+    );
+  }
+}
+
+String _$launchLacksConsentHash() =>
+    r'4580a2fef8a84d7ae1e50dd3d9dd08c05b24a18c';
+
 /// A press on the tile or the shortcut that needs Android's consent opens the
-/// app and asks it to connect. Each request is a number, so two in a row both
-/// reach a listener. Only Android has either.
+/// app and asks it to connect. A launch that lacks the consent asks the same
+/// way, unless the question has stood in this process already. Each request is
+/// a number, so two in a row both reach a listener. Only Android has either.
 
 @ProviderFor(quickConnectRequests)
 final quickConnectRequestsProvider = QuickConnectRequestsProvider._();
 
 /// A press on the tile or the shortcut that needs Android's consent opens the
-/// app and asks it to connect. Each request is a number, so two in a row both
-/// reach a listener. Only Android has either.
+/// app and asks it to connect. A launch that lacks the consent asks the same
+/// way, unless the question has stood in this process already. Each request is
+/// a number, so two in a row both reach a listener. Only Android has either.
 
 final class QuickConnectRequestsProvider
     extends $FunctionalProvider<AsyncValue<int>, int, Stream<int>>
     with $FutureModifier<int>, $StreamProvider<int> {
   /// A press on the tile or the shortcut that needs Android's consent opens the
-  /// app and asks it to connect. Each request is a number, so two in a row both
-  /// reach a listener. Only Android has either.
+  /// app and asks it to connect. A launch that lacks the consent asks the same
+  /// way, unless the question has stood in this process already. Each request is
+  /// a number, so two in a row both reach a listener. Only Android has either.
   QuickConnectRequestsProvider._()
     : super(
         from: null,
@@ -102,4 +153,4 @@ final class QuickConnectRequestsProvider
 }
 
 String _$quickConnectRequestsHash() =>
-    r'5f130b7c1b06a925cc0b7945e028286aed540d53';
+    r'dfa323b397766fc976333124ba09838500a6db4f';
