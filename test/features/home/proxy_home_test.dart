@@ -214,7 +214,7 @@ void main() {
 
     await tester.tap(find.text(words.proxy.copyAsUrl));
     await tester.pump();
-    expect(copied, 'socks5://$_login:$_password@$_address');
+    expect(copied, 'http://$_login:$_password@$_address');
   });
 
   testWidgets('the system proxy panel stops offering access on disconnect', (
@@ -247,7 +247,7 @@ void main() {
     expect(find.text(_login), findsNothing);
     await tester.tap(find.text(words.proxy.copyAsUrl));
     await tester.pump();
-    expect(copied, 'socks5://$_address');
+    expect(copied, 'http://$_address');
 
     vpn.emit(VpnStatus.disconnected);
     await pumpFrames(tester);

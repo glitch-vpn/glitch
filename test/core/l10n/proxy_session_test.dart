@@ -133,13 +133,14 @@ void main() {
     expect(shown.status, translations.connectionInfo.state.reconnecting);
   });
 
-  test('the clipboard URL carries a login only when the mode asks', () {
+  // Under socks5:// curl and others resolve a site's name themselves.
+  test('the clipboard URL is an HTTP proxy, with a login where it asks', () {
     const address = '127.0.0.1:10808';
     expect(
       proxyAccessUrl(address: address, credentials: credentials),
-      'socks5://reader12:$password@$address',
+      'http://reader12:$password@$address',
     );
-    expect(proxyAccessUrl(address: address), 'socks5://$address');
+    expect(proxyAccessUrl(address: address), 'http://$address');
   });
 
   test('the tray and the notification give the mode and the address', () {

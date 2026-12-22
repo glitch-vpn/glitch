@@ -141,8 +141,8 @@ const proxyAccessValues = (auth) => [
   { id: 'address', label: PROXY_ACCESS.address, value: PROXY_ADDRESS },
   ...(auth ? [{ id: 'login', label: PROXY.login, value: PROXY_SAMPLE.login }, { id: 'password', label: PROXY.password, value: PROXY_SAMPLE.password }] : []),
 ];
-// What «Copy as URL» copies: socks5://login:password@host:port, or socks5://host:port without Auth.
-const proxyUrl = (auth = true) => `socks5://${auth ? `${PROXY_SAMPLE.login}:${PROXY_SAMPLE.password}@` : ''}${PROXY_ADDRESS}`;
+// What «Copy as URL» copies: http://login:password@host:port, or http://host:port without Auth.
+const proxyUrl = (auth = true) => `http://${auth ? `${PROXY_SAMPLE.login}:${PROXY_SAMPLE.password}@` : ''}${PROXY_ADDRESS}`;
 
 // The address where a status names it — under the mascot (K9), at the strip's end, in the phone's card, beside the
 // advanced home's mode chip (K4): an F1 link · code that opens the panel below.

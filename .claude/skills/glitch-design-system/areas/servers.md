@@ -122,7 +122,7 @@ Step rules:
     panel with what an app needs: on the desktop the F12 drawer (×, Esc, scrim), on the phone the F6 sheet without ×
     with the `lan` icon (swipe, Back, scrim). The title is the mode's word. One F19 block of value rows — Address,
     Login, Password — the value in code-s and copy at the right of the label's line, and at the bottom a full-width F1
-    secondary «Copy as URL» (`socks5://login:password@host:port`). The button itself confirms a copy (SS8 — the URL,
+    secondary «Copy as URL» (`http://login:password@host:port`). The button itself confirms a copy (SS8 — the URL,
     SM13 — the password), no toast. Nothing is edited here: the values are set in Settings › Connection › Proxy (K15).
     The same drawer opens from the mode chip's address (SP5) and from the address in Info (IP7, IM15).
 16. **Favourites** (SS9, SM14, SP1; B-0471). A server is marked by one press of the star in its row and
