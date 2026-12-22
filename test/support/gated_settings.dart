@@ -24,6 +24,22 @@ class GatedSettings extends SettingsRepository {
   }
 }
 
+class GatedPreferenceRead extends SettingsRepository {
+  GatedPreferenceRead(super.db);
+
+  Future<AppPreferences>? nextRead;
+  bool readHeld = false;
+
+  @override
+  Future<AppPreferences> read() {
+    final held = nextRead;
+    if (held == null) return super.read();
+    nextRead = null;
+    readHeld = true;
+    return held;
+  }
+}
+
 /// Whether [asked] has answered by the time the event queue drains, which says
 /// whether it waited on something held open.
 Future<bool> answeredByNow(Future<Object?> asked) async {

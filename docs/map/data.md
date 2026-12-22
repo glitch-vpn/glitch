@@ -807,7 +807,9 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   A stored `systemProxy` read on a system other than Windows is the proxy mode, and its login applies. Windows reads it as system proxy.
   `connected_proxy` is the running session's `SessionProxy` (mode and port, as JSON, no login and no address: the
   listener is 127.0.0.1 always). `setConnectedServerIds(ids, proxy:)` writes it with `connected_server_ids` in one
-  statement, and `ActiveConnection` clears both where it cleared the ids, so a proxy record never outlives the servers.
+  statement. `readConnectedSession` reads both from one row snapshot. `ActiveConnection` restores them together on
+  Android from the kind the plugin reports, using the stored port or else the settings', drops a Windows proxy record at relaunch, and clears both when the
+  connection ends. During a session its port and mode come from the handover, even if the user edits the saved settings.
   `RecordRedactor` takes the pairs (`proxyCredentials`) and cuts each login and password from every line, record and
   report as given and as `login:password` in base64, padded and not, last of all (after the host pass of a report), and only where no letter or digit touches the value.
   `VpnService.rememberProxyCredentials` keeps every pair it was told this process, so a pair the user replaced is cut

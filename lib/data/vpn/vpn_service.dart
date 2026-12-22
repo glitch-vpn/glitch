@@ -425,6 +425,8 @@ class VpnService {
   final CoreVersionsReader _readCoreVersions;
   final RoutingPlatform _platform;
   final bool _isWindows;
+
+  bool get proxyCanOutliveInterface => _platform == RoutingPlatform.android;
   final InstalledAppsSource _installedAppsSource;
   Set<VpnEngine>? _available;
   late final Future<Result<void, ConnectFailure>> _initialization =
@@ -762,6 +764,10 @@ class VpnService {
   }
 
   VpnStatusUpdate get status => _core.status;
+
+  /// The session the Android service holds, including across a relaunch.
+  /// Null off Android, while none is held, or when the read fails.
+  Future<VpnSessionKind?> sessionKind() => GlitchVpnCore.sessionKind();
 
   /// The pool the engine was handed, as the core reports it. Unlike anything
   /// the app records for itself, this survives process death while the tunnel

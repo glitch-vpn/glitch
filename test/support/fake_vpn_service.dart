@@ -113,6 +113,9 @@ class FakeVpnService extends VpnService {
   /// Delivers the end of a native stop separately from its acknowledgement.
   bool stopReportsLater = false;
 
+  /// What [sessionKind] answers. Null is no report.
+  VpnSessionKind? reportedSessionKind;
+
   /// The core's own teardown: a start force-cleans a tunnel left in
   /// `disconnecting` and says `disconnected` doing so, with the new session
   /// already recorded.
@@ -176,6 +179,9 @@ class FakeVpnService extends VpnService {
 
   @override
   VpnStatusUpdate get status => reportedStatus;
+
+  @override
+  Future<VpnSessionKind?> sessionKind() async => reportedSessionKind;
 
   /// While set, [initialize] waits for it: the core has not said anything yet.
   Completer<void>? initializing;

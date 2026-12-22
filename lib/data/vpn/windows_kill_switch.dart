@@ -27,6 +27,7 @@ bool windowsKillSwitchHolds(Ref ref) {
   if (!ref.watch(windowsKillSwitchProvider).on) return false;
   return switch (ref.watch(connectionPhaseProvider)) {
     ConnectionPhase.disconnected || ConnectionPhase.error => true,
+    ConnectionPhase.connected => !ref.watch(connectedTunnelProvider),
     _ => false,
   };
 }
@@ -36,7 +37,7 @@ bool windowsAutomaticTrafficAllowed(Ref ref) {
   if (defaultTargetPlatform != TargetPlatform.windows) return true;
   final killSwitch = ref.watch(windowsKillSwitchProvider);
   if (!killSwitch.known) return false;
-  return !killSwitch.on || ref.watch(reportedConnectedProvider);
+  return !killSwitch.on || ref.watch(connectedTunnelProvider);
 }
 
 /// The kill switch as event 601 reports it, and whether the service is there

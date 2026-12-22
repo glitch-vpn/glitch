@@ -373,6 +373,275 @@ abstract class _$HandedOverServers extends $Notifier<List<int>?> {
   }
 }
 
+/// The proxy handed to the core, including on reattach. Read
+/// [connectionPhaseProvider] alongside it when the listener must be up.
+
+@ProviderFor(RunningProxy)
+final runningProxyProvider = RunningProxyProvider._();
+
+/// The proxy handed to the core, including on reattach. Read
+/// [connectionPhaseProvider] alongside it when the listener must be up.
+final class RunningProxyProvider
+    extends $NotifierProvider<RunningProxy, SessionProxy?> {
+  /// The proxy handed to the core, including on reattach. Read
+  /// [connectionPhaseProvider] alongside it when the listener must be up.
+  RunningProxyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'runningProxyProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$runningProxyHash();
+
+  @$internal
+  @override
+  RunningProxy create() => RunningProxy();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SessionProxy? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SessionProxy?>(value),
+    );
+  }
+}
+
+String _$runningProxyHash() => r'd3ca2feb4c24e9a662ff2856b1f661a19bbf8c16';
+
+/// The proxy handed to the core, including on reattach. Read
+/// [connectionPhaseProvider] alongside it when the listener must be up.
+
+abstract class _$RunningProxy extends $Notifier<SessionProxy?> {
+  SessionProxy? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SessionProxy?, SessionProxy?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SessionProxy?, SessionProxy?>,
+              SessionProxy?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The kind [ActiveConnection] learned from the plugin, or from a start in
+/// this process. Listeners of the handover hear a kind that changed with it.
+
+@ProviderFor(HeldSessionKind)
+final heldSessionKindProvider = HeldSessionKindProvider._();
+
+/// The kind [ActiveConnection] learned from the plugin, or from a start in
+/// this process. Listeners of the handover hear a kind that changed with it.
+final class HeldSessionKindProvider
+    extends $NotifierProvider<HeldSessionKind, HeldSession> {
+  /// The kind [ActiveConnection] learned from the plugin, or from a start in
+  /// this process. Listeners of the handover hear a kind that changed with it.
+  HeldSessionKindProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'heldSessionKindProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$heldSessionKindHash();
+
+  @$internal
+  @override
+  HeldSessionKind create() => HeldSessionKind();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HeldSession value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HeldSession>(value),
+    );
+  }
+}
+
+String _$heldSessionKindHash() => r'02a23a2126a1c181aea25174baf6a43693c4bf5b';
+
+/// The kind [ActiveConnection] learned from the plugin, or from a start in
+/// this process. Listeners of the handover hear a kind that changed with it.
+
+abstract class _$HeldSessionKind extends $Notifier<HeldSession> {
+  HeldSession build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<HeldSession, HeldSession>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<HeldSession, HeldSession>,
+              HeldSession,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(connectedTunnel)
+final connectedTunnelProvider = ConnectedTunnelProvider._();
+
+final class ConnectedTunnelProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  ConnectedTunnelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'connectedTunnelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$connectedTunnelHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return connectedTunnel(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$connectedTunnelHash() => r'659402c14afec38122e4fa34fe859e73bf25745b';
+
+/// The mode of the session that is up, or null while Android has not said and
+/// no proxy is on record, and while a start has yet to hand its session over.
+/// A change of mode compares this with the one chosen.
+
+@ProviderFor(runningSessionMode)
+final runningSessionModeProvider = RunningSessionModeProvider._();
+
+/// The mode of the session that is up, or null while Android has not said and
+/// no proxy is on record, and while a start has yet to hand its session over.
+/// A change of mode compares this with the one chosen.
+
+final class RunningSessionModeProvider
+    extends
+        $FunctionalProvider<ConnectionMode?, ConnectionMode?, ConnectionMode?>
+    with $Provider<ConnectionMode?> {
+  /// The mode of the session that is up, or null while Android has not said and
+  /// no proxy is on record, and while a start has yet to hand its session over.
+  /// A change of mode compares this with the one chosen.
+  RunningSessionModeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'runningSessionModeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$runningSessionModeHash();
+
+  @$internal
+  @override
+  $ProviderElement<ConnectionMode?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ConnectionMode? create(Ref ref) {
+    return runningSessionMode(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ConnectionMode? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ConnectionMode?>(value),
+    );
+  }
+}
+
+String _$runningSessionModeHash() =>
+    r'b3dec850e3faff04b06e8b11fa8f89d81385e0bf';
+
+/// Whether the words for the session say proxy. With none up, or while its
+/// kind is not known, the chosen mode decides.
+
+@ProviderFor(sessionReadsAsProxy)
+final sessionReadsAsProxyProvider = SessionReadsAsProxyProvider._();
+
+/// Whether the words for the session say proxy. With none up, or while its
+/// kind is not known, the chosen mode decides.
+
+final class SessionReadsAsProxyProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the words for the session say proxy. With none up, or while its
+  /// kind is not known, the chosen mode decides.
+  SessionReadsAsProxyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sessionReadsAsProxyProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sessionReadsAsProxyHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return sessionReadsAsProxy(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$sessionReadsAsProxyHash() =>
+    r'd8d94946a84ca7541cdccbde4fc24123b663834b';
+
 /// Exit addresses belong to one session, including under a standing tunnel.
 
 @ProviderFor(ExternalAddressesController)
