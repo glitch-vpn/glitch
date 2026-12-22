@@ -91,6 +91,11 @@ class _ConnectButtonState extends State<ConnectButton> {
     // A press ends a connect in progress, so connecting answers hover, press
     // and focus like every state; only disconnecting takes none (K9).
     final blocked = widget.phase == ConnectionPhase.disconnecting;
+    final onTap = ConnectButton.tapWhile(
+      blocked: blocked,
+      hasRemote: remote != null,
+      onPressed: widget.onPressed,
+    );
     final layout = look.layout(
       slotWidth: widget.slotWidth,
       scale: context.tokens.metrics.scale,
@@ -118,17 +123,14 @@ class _ConnectButtonState extends State<ConnectButton> {
           child: Semantics(
             button: true,
             label: _semanticLabel(context.t),
+            enabled: onTap != null,
             child: GlitchKeyboardFocus(
               includeSemantics: false,
               builder:
                   (context, keyboardFocused) => InkWell(
                     focusNode: remote,
                     customBorder: look.hitShape,
-                    onTap: ConnectButton.tapWhile(
-                      blocked: blocked,
-                      hasRemote: remote != null,
-                      onPressed: widget.onPressed,
-                    ),
+                    onTap: onTap,
                     mouseCursor: glitchClickCursor,
                     overlayColor: const WidgetStatePropertyAll(
                       Colors.transparent,

@@ -11,6 +11,7 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/process_picker_controller.dart';
+import '../../../core/ui/control_semantics.dart';
 
 /// K18's search line on Windows: the F2 search across the rest, at least 200,
 /// and the K14 segmented «Installed | Running» raised to the line's control
@@ -91,40 +92,39 @@ class UseNameRow extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
 
-    return Semantics(
+    return ControlSemantics(
       button: true,
+      onTap: onTap,
       label: context.t.settings.routing.appPicker.useName(name: name),
-      child: ExcludeSemantics(
-        child: GlitchSurface(
-          calm: Colors.transparent,
-          hovered: colors.surface2,
-          pressed: colors.surface3,
-          onTap: onTap,
-          decoration:
-              (fill, _) => BoxDecoration(
-                color: fill,
-                borderRadius: BorderRadius.circular(metrics.roundControl),
-              ),
-          child: SizedBox(
-            height: metrics.listRow,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
-              child: Row(
-                spacing: metrics.spacingSm,
-                children: [
-                  GlyphSlot(icon: tokens.icons.add, size: 16, box: 32),
-                  Expanded(
-                    child: Text(
-                      context.t.settings.routing.appPicker.useName(name: name),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.rowTitle.copyWith(
-                        color: colors.fg,
-                      ),
+      child: GlitchSurface(
+        calm: Colors.transparent,
+        hovered: colors.surface2,
+        pressed: colors.surface3,
+        onTap: onTap,
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(metrics.roundControl),
+            ),
+        child: SizedBox(
+          height: metrics.listRow,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+            child: Row(
+              spacing: metrics.spacingSm,
+              children: [
+                GlyphSlot(icon: tokens.icons.add, size: 16, box: 32),
+                Expanded(
+                  child: Text(
+                    context.t.settings.routing.appPicker.useName(name: name),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.rowTitle.copyWith(
+                      color: colors.fg,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

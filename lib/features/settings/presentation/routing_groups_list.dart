@@ -103,6 +103,7 @@ class UngroupedSettings extends ConsumerWidget {
           focus: GlitchSurfaceFocus.inside,
           radius: tokens.metrics.roundControl,
           semanticLabel: labels.fakeIp.title,
+          semanticHint: labels.fakeIp.description,
           checked: preferences.fakeIp,
           onTap: setFakeIp,
           child: Padding(

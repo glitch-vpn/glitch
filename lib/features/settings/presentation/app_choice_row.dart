@@ -76,13 +76,11 @@ class AppChoiceRow extends StatelessWidget {
       checked: checked,
       button: checked == null,
       label: app.label,
-      onTap: onTap,
       child: GlitchSurface(
         calm: lifted ? colors.surface2 : Colors.transparent,
         hovered: colors.surface2,
         pressed: colors.surface3,
         onTap: onTap,
-        excludeFromSemantics: true,
         decoration:
             (fill, _) => BoxDecoration(
               color: fill,

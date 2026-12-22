@@ -96,7 +96,8 @@ void main() {
         _labels.serverSelection.updateAll,
         _labels.serverSelection.pingAll,
       ]) {
-        final finder = find.bySemanticsLabel(name);
+        // A server's line reads its cells after the name.
+        final finder = find.bySemanticsLabel(RegExp('^$name(\n|\$)'));
         expect(finder, findsOneWidget);
         final control = tester.getSemantics(finder).getSemanticsData();
         expect(control.flagsCollection.isButton, isTrue);

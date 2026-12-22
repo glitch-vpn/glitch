@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -362,6 +363,84 @@ void main() {
     expect(repository.restored.single.map((entry) => entry.rule.value), [
       '.ru',
     ]);
+  });
+
+  testWidgets('a rule\'s row says whether it is ticked and keeps Edit and '
+      'Delete apart', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester);
+
+    final row = find.bySemanticsLabel(RegExp(r'\.ru'));
+    expect(
+      tester.getSemantics(row).flagsCollection.isChecked,
+      CheckedState.isFalse,
+    );
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(RoutingRulesSection),
+            matching: find.byType(GlitchCheckbox),
+          )
+          .first,
+    );
+    await pumpFrames(tester);
+
+    final node = tester.getSemantics(row);
+    expect(node.flagsCollection.isChecked, CheckedState.isTrue);
+    expect(node.flagsCollection.isFocused, isNot(Tristate.none));
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    for (final action in [common.edit, common.delete]) {
+      final button = tester.getSemantics(find.bySemanticsLabel(action).first);
+      expect(button.id, isNot(node.id));
+      expect(button.flagsCollection.isChecked, CheckedState.none);
+      expect(button.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    }
+    handle.dispose();
+  });
+
+  testWidgets('New group\'s sources say which one is picked', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester);
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+
+    void expectPicked(String picked) {
+      for (final label in [
+        labels.newGroup.empty,
+        labels.newGroup.fromGroup,
+        labels.newGroup.fromLink,
+        labels.newGroup.fromFile,
+      ]) {
+        final node = tester.getSemantics(
+          find
+              .ancestor(
+                of: find.text(label),
+                matching: find.byType(GlitchSurface),
+              )
+              .first,
+        );
+        expect(node.label, label);
+        final flags = node.flagsCollection;
+        expect(
+          flags.isChecked,
+          label == picked ? CheckedState.isTrue : CheckedState.isFalse,
+          reason: label,
+        );
+        expect(flags.isInMutuallyExclusiveGroup, isTrue, reason: label);
+        expect(flags.isFocused, isNot(Tristate.none), reason: label);
+        expect(
+          node.getSemanticsData().hasAction(SemanticsAction.tap),
+          isTrue,
+          reason: label,
+        );
+      }
+    }
+
+    expectPicked(labels.newGroup.empty);
+    await tester.tap(find.text(labels.newGroup.fromLink));
+    await pumpFrames(tester);
+    expectPicked(labels.newGroup.fromLink);
+    handle.dispose();
   });
 
   // The routing goldens show no toast, so the count in the removal toast and its Undo are only seen here.

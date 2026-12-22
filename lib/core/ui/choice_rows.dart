@@ -24,6 +24,7 @@ import 'glyph_slot.dart';
 import 'inline_name_field.dart';
 import 'text_row_extent.dart';
 import '../../data/sources/parsed_server.dart';
+import 'control_semantics.dart';
 
 /// A choice row in K10 and K11. The container it sits in is `surface`, so
 /// the pointer's tint is one rung up; the picked row is the neutral `surface3`
@@ -183,11 +184,12 @@ class RadioChoiceRow extends StatelessWidget {
       );
     }
 
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
+    return ControlSemantics(
+      oneOfGroup: true,
       checked: picked,
       label: name,
-      child: ExcludeSemantics(child: row()),
+      onTap: onPicked,
+      child: row(),
     );
   }
 }
@@ -210,27 +212,24 @@ class RadioChoiceItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
+    return ControlSemantics(
+      oneOfGroup: true,
       checked: picked,
       label: name,
-      child: ExcludeSemantics(
-        child: ChoiceRow.singleLine(
-          onTap: onPicked,
-          children: [
-            GlitchRadio(value: picked),
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tokens.typography.label.copyWith(
-                  color: tokens.colors.fg,
-                ),
-              ),
+      onTap: onPicked,
+      child: ChoiceRow.singleLine(
+        onTap: onPicked,
+        children: [
+          GlitchRadio(value: picked),
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.typography.label.copyWith(color: tokens.colors.fg),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -17,6 +17,7 @@ import 'glitch_toggle.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
 import 'measure_line_width.dart';
+import 'control_semantics.dart';
 
 /// The trailing glyph of a [GlitchSettingsRow]; no chevron points left.
 enum GlitchRowTrail {
@@ -506,13 +507,11 @@ class GlitchSettingsRow extends StatelessWidget {
       ),
     );
     if (switched == null) return row;
-    return Semantics(
+    return ControlSemantics(
       toggled: switched,
-      enabled: enabled && onTap != null,
       label: label,
       hint: description,
       onTap: enabled ? onTap : null,
-      excludeSemantics: true,
       child: row,
     );
   }

@@ -1288,7 +1288,16 @@ class RuleRow extends ConsumerWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onLongPress: desktopScope ? null : onLongPress,
-      child: Opacity(opacity: dimmed ? 0.4 : 1, child: surface),
+      child: Opacity(
+        opacity: dimmed ? 0.4 : 1,
+        // The row holds Edit and Delete, so its tick is said on a node of its
+        // own round the surface and not by [ControlSemantics].
+        child: Semantics(
+          container: true,
+          checked: showCheckbox ? checked : null,
+          child: surface,
+        ),
+      ),
     );
   }
 }

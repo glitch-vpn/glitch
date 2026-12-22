@@ -47,37 +47,32 @@ class AppSearchLine extends ConsumerWidget {
       spacing: metrics.spacingSm,
       children: [
         GlitchSearchField(placeholder: placeholder, onChanged: onChanged),
-        Semantics(
+        GlitchTapTarget(
+          semanticLabel: label,
           checked: hidden,
-          label: label,
-          child: ExcludeSemantics(
-            child: GlitchTapTarget(
-              focus: GlitchSurfaceFocus.inside,
-              radius: metrics.roundControl,
-              onTap:
-                  () => ref.read(hideSystemAppsProvider.notifier).set(!hidden),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: metrics.control),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: metrics.spacingXs,
-                  children: [
-                    SizedBox(
-                      height: firstLine,
-                      child: Center(child: GlitchCheckbox(value: hidden)),
-                    ),
-                    Flexible(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: (firstLine - labelLine) / 2,
-                        ),
-                        child: Text(label, style: labelStyle),
-                      ),
-                    ),
-                  ],
+          focus: GlitchSurfaceFocus.inside,
+          radius: metrics.roundControl,
+          onTap: () => ref.read(hideSystemAppsProvider.notifier).set(!hidden),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: metrics.control),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: metrics.spacingXs,
+              children: [
+                SizedBox(
+                  height: firstLine,
+                  child: Center(child: GlitchCheckbox(value: hidden)),
                 ),
-              ),
+                Flexible(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: (firstLine - labelLine) / 2,
+                    ),
+                    child: Text(label, style: labelStyle),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

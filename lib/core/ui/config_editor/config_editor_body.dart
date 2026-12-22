@@ -538,23 +538,19 @@ class _Gutter extends StatelessWidget {
                   return Tooltip(
                     message: label,
                     excludeFromSemantics: true,
-                    child: Semantics(
-                      button: true,
-                      label: label,
-                      excludeSemantics: true,
-                      child: GlitchTapTarget(
-                        onTap: () => onToggle(chevron.line),
-                        child: Padding(
-                          padding: EdgeInsets.only(left: metrics.spacing2xs),
-                          child: Center(
-                            child: GlyphSlot(
-                              icon:
-                                  chevron.closed
-                                      ? tokens.icons.expand
-                                      : tokens.icons.chevronDown,
-                              size: _chevronSize,
-                              color: tokens.colors.mutedFg,
-                            ),
+                    child: GlitchTapTarget(
+                      semanticLabel: label,
+                      onTap: () => onToggle(chevron.line),
+                      child: Padding(
+                        padding: EdgeInsets.only(left: metrics.spacing2xs),
+                        child: Center(
+                          child: GlyphSlot(
+                            icon:
+                                chevron.closed
+                                    ? tokens.icons.expand
+                                    : tokens.icons.chevronDown,
+                            size: _chevronSize,
+                            color: tokens.colors.mutedFg,
                           ),
                         ),
                       ),

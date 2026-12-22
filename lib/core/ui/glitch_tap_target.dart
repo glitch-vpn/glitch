@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'control_semantics.dart';
 import 'glitch_interaction.dart';
 import 'glitch_surface.dart';
 import 'keyboard_focus.dart';
@@ -19,6 +20,7 @@ class GlitchTapTarget extends StatefulWidget {
     this.focus = GlitchSurfaceFocus.inside,
     this.radius = 0,
     this.semanticLabel,
+    this.semanticHint,
     this.checked,
     this.toggled,
     super.key,
@@ -27,9 +29,12 @@ class GlitchTapTarget extends StatefulWidget {
   final VoidCallback? onTap;
   final Widget child;
 
-  /// What a screen reader calls the target. The ink well's own node is then
-  /// dropped, so a checkbox or a switch inside is not a second press.
+  /// What a screen reader calls the target, read alone ([ControlSemantics]), so
+  /// a checkbox or a switch inside is not a second press.
   final String? semanticLabel;
+
+  /// The second line drawn in the target, read after its name.
+  final String? semanticHint;
 
   /// Set when the target is a checkbox.
   final bool? checked;
@@ -54,8 +59,9 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
   @override
   Widget build(BuildContext context) {
     final focus = widget.focus;
+    final label = widget.semanticLabel;
 
-    return GlitchKeyboardFocus(
+    final target = GlitchKeyboardFocus(
       ownFocusOnly: true,
       builder: (context, focused) {
         final scoped = GlitchInteractionScope(
@@ -66,7 +72,6 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
           ),
           child: widget.child,
         );
-        final label = widget.semanticLabel;
         final target = Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -85,7 +90,7 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
           ),
         );
 
-        final ringed = switch (focus) {
+        return switch (focus) {
           GlitchSurfaceFocus.outside => GlitchFocusRing.around(
             visible: focused,
             radius: widget.radius,
@@ -93,18 +98,17 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
           ),
           GlitchSurfaceFocus.inside || GlitchSurfaceFocus.none => target,
         };
-        if (label == null) return ringed;
-        return Semantics(
-          button: widget.checked == null && widget.toggled == null,
-          label: label,
-          checked: widget.checked,
-          toggled: widget.toggled,
-          enabled: widget.onTap != null,
-          onTap: widget.onTap,
-          excludeSemantics: true,
-          child: ringed,
-        );
       },
+    );
+    if (label == null) return target;
+    return ControlSemantics(
+      button: widget.checked == null && widget.toggled == null,
+      label: label,
+      hint: widget.semanticHint,
+      checked: widget.checked,
+      toggled: widget.toggled,
+      onTap: widget.onTap,
+      child: target,
     );
   }
 }
