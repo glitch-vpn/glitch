@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/launcher_identity.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/settings/presentation/settings_mimic.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -23,6 +25,7 @@ void main() {
     required Future<LauncherIdentity> Function() read,
     required Future<LauncherIdentity> Function(LauncherIdentity) select,
     bool settle = true,
+    ConnectionMode? runningMode,
   }) => pumpScreen(
     tester,
     GlitchSettingsGroup(
@@ -31,6 +34,10 @@ void main() {
     // The tests drive asynchronous selection and the control's focus animation.
     tickersEnabled: true,
     settle: settle,
+    overrides: [
+      if (runningMode != null)
+        runningSessionModeProvider.overrideWithValue(runningMode),
+    ],
   );
 
   final labels = t.settings.mimic;
@@ -171,6 +178,21 @@ void main() {
       );
     },
   );
+
+  testWidgets('the question names the proxy that stays on', (tester) async {
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.glitch,
+      select: (identity) async => identity,
+      runningMode: ConnectionMode.proxy,
+    );
+    await openSheet(tester);
+    await tester.tap(find.text(labels.weather));
+    await tester.pumpAndSettle();
+
+    expect(find.text(labels.confirm.proxyBody), findsOneWidget);
+    expect(find.text(labels.confirm.body), findsNothing);
+  });
 
   testWidgets('the active tile asks nothing and closes the sheet', (
     tester,
