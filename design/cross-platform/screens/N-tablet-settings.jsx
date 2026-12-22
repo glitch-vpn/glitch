@@ -1,17 +1,17 @@
-// Area: tablet | TB18, TB19, TB36 · Settings on an Android tablet, flow N's tablet row: the proxy's panel from Connection and the
+// Area: tablet | TB18, TB19, TB36, TB40 · Settings on an Android tablet, flow N's tablet row: the proxy's panel from Connection and the
 // open-source licences from About, each in the right drawer at touch density over the 640 column (K36); About with the
 // Telegram group.
 
 // TB19 Settings › Connection in Proxy (K15, B-0030): the phone's CONNECTION — the mode's block with the Proxy row,
 // then 24 under it the connection's group — in the 640 column; the Proxy row has opened the proxy's panel in the
-// right drawer at touch density, the login just copied.
-XP.screens.TB19 = () => (
+// right drawer at touch density, in TB19 the login just copied.
+const ProxyPanelTablet = (panel) => (
   <TabletSettings
     section="connection"
     more
     overlay={
       <RightDrawer touch title={PROXY.row.label}>
-        <ProxySettings copied="login" />
+        <ProxySettings {...panel} />
       </RightDrawer>
     }
   >
@@ -19,6 +19,10 @@ XP.screens.TB19 = () => (
     <ConnectionGroup mode="proxy" />
   </TabletSettings>
 );
+
+XP.screens.TB19 = () => <ProxyPanelTablet copied="login" />;
+// TB40: the login left out what it cannot hold (#828): «ivan@home» was typed.
+XP.screens.TB40 = () => <ProxyPanelTablet leftOut="login" />;
 
 
 // TB18 Settings › About, the open-source licences (K20): About's blocks in the 640 column, the licences' list in

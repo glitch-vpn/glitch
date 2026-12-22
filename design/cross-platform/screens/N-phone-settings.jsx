@@ -88,6 +88,8 @@ Object.assign(XP.screens, {
   NM48: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet />} dialog={<AuthOffDialog />} />,
   // NM63: the port another app holds, said on its row in the panel (#34).
   NM63: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet portError={PROXY.portInUse} />} />,
+  // NM65: the password left out what it cannot hold (#828).
+  NM65: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet leftOut="password" />} />,
   NM50: () => <MobileSettings section="Connection" mode="proxy" proxy={{ blocked: true }} killSwitch />,
   // NM62: not connected — Android tells the app nothing about lockdown, so the kill switch row has no value (K15, B-0186).
   NM62: () => <MobileSettings section="Connection" killSwitch={null} />,
