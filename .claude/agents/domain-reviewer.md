@@ -19,6 +19,7 @@ domain's tests if a finding needs proof.
 4. The diff of the commit range you were given, and the code around each change that you need to judge
    it.
 5. For `app-ui`: the `glitch-design-system` skill (the core, then only the `areas/` files the frames touch), for the frames the card names.
+   Hold the diff to those frames at the newest `origin/main`, fetched first, not at the branch's (`docs/map/design.md`, *Reading the pages*).
 
 Stay inside the domain. Where the diff meets another domain, check only that it keeps the contract.
 

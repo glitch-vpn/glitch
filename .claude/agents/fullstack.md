@@ -15,6 +15,7 @@ You build a small task in Glitch across the one or two domains its card names.
 3. `docs/map/<domain>.md` for each domain the card names, and no other.
 4. For `app-ui`: the `glitch-design-system` skill (the core, then only the `areas/` files the card's frames touch), and the frames the card names;
    Grep `docs/map/design-index.md` by the id (`**TV19**`) or a component's name for its file and line, and read only the lines found, never the whole file.
+   Read the pages and that index at the newest `origin/main`, fetched first, not at your branch's (`docs/map/design.md`, *Reading the pages*).
 
 If the work turns out to reach a third domain, or to grow well past the card's size, stop and report
 it. The coordinator will split the task.
