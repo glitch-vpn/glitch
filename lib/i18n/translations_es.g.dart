@@ -157,7 +157,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get invalidOptions => 'El motor rechazó las opciones de conexión';
 	@override String get invalidConfig => 'La configuración del servidor no es válida para el motor';
 	@override String get coreConflict => 'Ya hay otro núcleo VPN en ejecución';
-	@override String get adapterHeld => 'El servicio del Glitch instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar';
+	@override String get adapterHeld => 'El servicio del ${_root.appName} instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar';
 	@override String get administratorRightsNeeded => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos';
 	@override String get tunnelNotPrepared => 'El túnel no está preparado';
 	@override String get other => 'No se pudo iniciar la conexión';
@@ -199,7 +199,7 @@ class _Translations$logs$es extends Translations$logs$en {
 
 	// Translations
 	@override String get title => 'Registros';
-	@override String get level => 'Nivel de log';
+	@override String get level => 'Nivel de registro';
 	@override String get levelHead => 'Nivel';
 	@override late final _Translations$logs$levels$es levels = _Translations$logs$levels$es._(_root);
 	@override String get search => 'Buscar en registros';
@@ -289,7 +289,7 @@ class _Translations$home$es extends Translations$home$en {
 	@override String get rename => 'Renombrar';
 	@override late final _Translations$home$deleteServer$es deleteServer = _Translations$home$deleteServer$es._(_root);
 	@override late final _Translations$home$status$es status = _Translations$home$status$es._(_root);
-	@override String get killSwitchHolds => 'Kill switch bloquea internet';
+	@override String get killSwitchHolds => 'El kill switch bloquea internet';
 }
 
 // Path: addConfig
@@ -302,10 +302,10 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override String get title => 'Añadir configuración';
 	@override String get titleShort => 'Añadir configuración';
 	@override String get submit => 'Añadir';
-	@override String added({required Object count}) => '${count} añadidos';
+	@override String added({required Object count}) => 'Añadidos: ${count}';
 	@override String duplicates({required Object count}) => '${count} ya en el grupo';
-	@override String rejected({required Object count}) => '${count} no se pudieron leer';
-	@override String unstored({required Object count}) => '${count} no se pudieron guardar';
+	@override String rejected({required Object count}) => 'No se pudieron leer: ${count}';
+	@override String unstored({required Object count}) => 'No se pudieron guardar: ${count}';
 	@override String get cryptUnsupported => 'Los enlaces crypt no son compatibles';
 	@override String get unsupportedFormat => 'Formato no compatible';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
@@ -354,7 +354,7 @@ class _Translations$configImport$es extends Translations$configImport$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String unsupportedScheme({required Object scheme}) => 'Esquema "${scheme}" no admitido';
+	@override String unsupportedScheme({required Object scheme}) => 'Esquema «${scheme}» no admitido';
 	@override String get notAConfigLink => 'Esto no es un enlace de configuración';
 	@override String get malformedLink => 'No se pudo leer el enlace';
 	@override String get missingEndpoint => 'El enlace no tiene dirección de servidor';
@@ -534,7 +534,7 @@ class _Translations$routingRules$es extends Translations$routingRules$en {
 	@override String groupManaged({required Object name}) => 'Las reglas de «${name}» se reemplazan en cada actualización';
 	@override String get ruleMissing => 'Esta regla ya no existe';
 	@override String get valueEmpty => 'El valor no puede estar vacío';
-	@override String get appCannotReject => 'Una regla de aplicación puede enrutar el tráfico, pero no bloquearlo';
+	@override String get appCannotReject => 'Una regla de app puede enrutar el tráfico, pero no bloquearlo';
 	@override String entryInvalid({required Object value}) => '«${value}» no es una regla que esta app pueda aplicar';
 }
 
@@ -570,7 +570,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get announcementsSection => 'Anuncios';
 	@override late final _Translations$settings$reduceMotion$es reduceMotion = _Translations$settings$reduceMotion$es._(_root);
 	@override String get minimizeToTrayOnClose => 'Minimizar a la bandeja al cerrar';
-	@override String get launchAtSignIn => 'Iniciar al iniciar sesión';
+	@override String get launchAtSignIn => 'Abrir al iniciar sesión';
 	@override late final _Translations$settings$homeStyle$es homeStyle = _Translations$settings$homeStyle$es._(_root);
 	@override late final _Translations$settings$connectButton$es connectButton = _Translations$settings$connectButton$es._(_root);
 	@override late final _Translations$settings$advancedSettings$es advancedSettings = _Translations$settings$advancedSettings$es._(_root);
@@ -592,7 +592,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override late final _Translations$settings$engine$es engine = _Translations$settings$engine$es._(_root);
 	@override late final _Translations$settings$mimic$es mimic = _Translations$settings$mimic$es._(_root);
 	@override late final _Translations$settings$updates$es updates = _Translations$settings$updates$es._(_root);
-	@override String get backgroundWifiOnly => 'Descargas de fondo solo con Wi-Fi';
+	@override String get backgroundWifiOnly => 'Descargas automáticas solo con Wi-Fi';
 	@override late final _Translations$settings$about$es about = _Translations$settings$about$es._(_root);
 	@override late final _Translations$settings$killSwitch$es killSwitch = _Translations$settings$killSwitch$es._(_root);
 	@override late final _Translations$settings$notifications$es notifications = _Translations$settings$notifications$es._(_root);
@@ -829,7 +829,7 @@ class _Translations$hotspot$es extends Translations$hotspot$en {
 	@override String get band24 => '2,4 GHz';
 	@override String get band5 => '5 GHz';
 	@override String get blockWithoutVpn => 'Bloquear conexiones sin VPN';
-	@override String get blockLockedByKillSwitch => 'Kill switch activado';
+	@override String get blockLockedByKillSwitch => 'El kill switch está activado';
 	@override String get devices => 'Dispositivos';
 	@override String deviceCount({required Object count, required Object max}) => '${count} de ${max}';
 	@override String get noDevices => 'Ningún dispositivo conectado';
@@ -949,7 +949,7 @@ class _Translations$vpnConsent$es extends Translations$vpnConsent$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get alwaysOnElsewhere => 'Otra app está configurada como VPN siempre activa';
+	@override String get alwaysOnElsewhere => 'Otra app está configurada como VPN siempre activada';
 	@override String get vpnSettings => 'Ajustes de VPN';
 	@override String get taken => 'Otra app de VPN tomó el control de la conexión';
 }
@@ -1050,7 +1050,7 @@ class _Translations$logs$levels$es extends Translations$logs$levels$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get off => 'Off';
+	@override String get off => 'Desactivado';
 	@override String get errors => 'Error';
 	@override String get info => 'Info';
 	@override String get debug => 'Debug';
@@ -1456,8 +1456,8 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 		other: '${n} reglas más en modo Avanzado',
 	);
 	@override String namedInTable({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
-		one: '${n} regla con servidor está en Tabla',
-		other: '${n} reglas con servidor están en Tabla',
+		one: '${n} regla con servidor está en «Tabla»',
+		other: '${n} reglas con servidor están en «Tabla»',
 	);
 	@override String get adsPreset => 'Anuncios y rastreadores';
 	@override String get ownServers => 'Solo sus servidores';
@@ -1508,7 +1508,7 @@ class _Translations$settings$disableUdp$es extends Translations$settings$disable
 
 	// Translations
 	@override String get title => 'Desactivar UDP';
-	@override String get warning => 'Rompe QUIC, DoH y WebRTC';
+	@override String get warning => 'QUIC, DoH y WebRTC dejan de funcionar';
 }
 
 // Path: settings.tlsFingerprint
@@ -1641,9 +1641,9 @@ class _Translations$settings$killSwitch$es extends Translations$settings$killSwi
 	@override String get serviceNotAutomatic => 'El servicio VPN no se inicia automáticamente';
 	@override late final _Translations$settings$killSwitch$confirm$es confirm = _Translations$settings$killSwitch$confirm$es._(_root);
 	@override late final _Translations$settings$killSwitch$launchOff$es launchOff = _Translations$settings$killSwitch$launchOff$es._(_root);
-	@override String get connectFirst => 'Kill switch activado. Conéctate primero.';
+	@override String get connectFirst => 'El kill switch está activado. Conéctate primero.';
 	@override late final _Translations$settings$killSwitch$keep$es keep = _Translations$settings$killSwitch$keep$es._(_root);
-	@override String get notKept => 'Kill switch desactivado. No se mantuvo.';
+	@override String get notKept => 'El kill switch está desactivado. No se mantuvo.';
 }
 
 // Path: settings.notifications
@@ -1995,7 +1995,7 @@ class _Translations$onboarding$vpnDisclosure$es extends Translations$onboarding$
 	@override String get telemetryTitle => 'Sin telemetría';
 	@override String get telemetryDescription => '${_root.appName} no envía nada sobre ti. Quien gestiona el servidor ve el tráfico que pasa por él.';
 	@override String get next => 'A continuación, Android pedirá permiso para la conexión.';
-	@override String get killSwitchLine => '${_root.appName} se conecta mediante el servicio VPN de Android. Kill switch solo funciona con las aplicaciones autorizadas a usarlo.';
+	@override String get killSwitchLine => '${_root.appName} se conecta mediante el servicio VPN de Android. El kill switch solo funciona con las apps que pueden usar ese servicio.';
 	@override String get killSwitchNext => 'A continuación, Android pedirá permiso para la conexión y después se abrirán los ajustes de VPN.';
 }
 
@@ -2044,7 +2044,7 @@ class _Translations$appUpdate$allow$es extends Translations$appUpdate$allow$en {
 
 	// Translations
 	@override String get title => 'Permitir instalaciones desde ${_root.appName}';
-	@override String get line => 'Android lo pregunta una sola vez. Activa «Permitir desde esta fuente» y vuelve.';
+	@override String get line => 'Android lo pregunta una sola vez. Activa «Autorizar de esta fuente» y vuelve.';
 }
 
 // Path: appUpdate.tvAllow
@@ -2055,9 +2055,9 @@ class _Translations$appUpdate$tvAllow$es extends Translations$appUpdate$tvAllow$
 
 	// Translations
 	@override String get line => 'Android solo instala actualizaciones de las apps permitidas.';
-	@override String get steps => 'Abrir ajustes, activar ${_root.appName} y pulsar Atrás.';
+	@override String get steps => 'Abre los ajustes, activa ${_root.appName} y pulsa Atrás.';
 	@override String get where => 'Si no se abren los ajustes';
-	@override String get path => 'Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Orígenes desconocidos';
+	@override String get path => 'Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Fuentes desconocidas';
 }
 
 // Path: settings.routing.catchAll
@@ -2184,7 +2184,7 @@ class _Translations$settings$routing$scope$es extends Translations$settings$rout
 
 	// Translations
 	@override String provider({required Object provider}) => 'Servidores de ${provider}';
-	@override String get all => 'Cualquier servidor';
+	@override String get all => 'Todos los servidores';
 	@override String get selected => 'Servidores seleccionados';
 	@override String get none => 'Ningún servidor';
 	@override String get appliesToNone => 'No se aplica a ningún servidor';
@@ -2490,7 +2490,7 @@ class _Translations$settings$about$licences$es extends Translations$settings$abo
 	// Translations
 	@override String get title => 'Licencias de código abierto';
 	@override String get backLabel => 'Licencias';
-	@override String get note => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0';
+	@override String get note => 'Esta app, en su conjunto, se distribuye bajo GPL-3.0';
 	@override String get sourceCode => 'Código fuente';
 	@override String get goModules => 'Módulos de Go';
 	@override late final _Translations$settings$about$licences$groups$es groups = _Translations$settings$about$licences$groups$es._(_root);
@@ -2521,8 +2521,8 @@ class _Translations$settings$killSwitch$confirm$es extends Translations$settings
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '¿Activar Kill switch?';
-	@override String get body => 'Las aplicaciones solo acceden a internet a través de la VPN, incluso después de desconectar o reiniciar. ${_root.appName} también se inicia al iniciar sesión. Si la aplicación no se abre, busca Kill switch en el menú Inicio.';
+	@override String get title => '¿Activar el kill switch?';
+	@override String get body => 'Las apps solo acceden a internet a través de la VPN, incluso después de desconectar o reiniciar. ${_root.appName} también se abre al iniciar sesión. Si la app no se abre, busca Kill switch en el menú Inicio.';
 	@override String get action => 'Activar';
 }
 
@@ -2533,7 +2533,7 @@ class _Translations$settings$killSwitch$launchOff$es extends Translations$settin
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Kill switch sigue activado tras reiniciar';
+	@override String get title => 'El kill switch sigue activado tras reiniciar';
 }
 
 // Path: settings.killSwitch.keep
@@ -2543,7 +2543,7 @@ class _Translations$settings$killSwitch$keep$es extends Translations$settings$ki
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '¿Mantener Kill switch activado?';
+	@override String get title => '¿Mantener el kill switch activado?';
 	@override String body({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Se desactiva en ${n} segundo si no lo mantienes.',
 		other: 'Se desactiva en ${n} segundos si no lo mantienes.',
@@ -2640,7 +2640,7 @@ class _Translations$settings$about$licences$groups$es extends Translations$setti
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get app => 'Aplicación';
+	@override String get app => 'App';
 	@override String get core => 'Núcleo y motores';
 	@override String get fonts => 'Fuentes e iconos';
 	@override String get packages => 'Paquetes de Flutter';
@@ -2691,7 +2691,7 @@ extension on TranslationsEs {
 			'connectFailure.invalidOptions' => 'El motor rechazó las opciones de conexión',
 			'connectFailure.invalidConfig' => 'La configuración del servidor no es válida para el motor',
 			'connectFailure.coreConflict' => 'Ya hay otro núcleo VPN en ejecución',
-			'connectFailure.adapterHeld' => 'El servicio del Glitch instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar',
+			'connectFailure.adapterHeld' => 'El servicio del ${_root.appName} instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar',
 			'connectFailure.administratorRightsNeeded' => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos',
 			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
 			'connectFailure.other' => 'No se pudo iniciar la conexión',
@@ -2723,9 +2723,9 @@ extension on TranslationsEs {
 			'connectionInfo.state.disconnected' => 'Desconectado',
 			'connectionInfo.state.error' => 'Error',
 			'logs.title' => 'Registros',
-			'logs.level' => 'Nivel de log',
+			'logs.level' => 'Nivel de registro',
 			'logs.levelHead' => 'Nivel',
-			'logs.levels.off' => 'Off',
+			'logs.levels.off' => 'Desactivado',
 			'logs.levels.errors' => 'Error',
 			'logs.levels.info' => 'Info',
 			'logs.levels.debug' => 'Debug',
@@ -2779,14 +2779,14 @@ extension on TranslationsEs {
 			'home.status.collecting' => 'Recopilando información',
 			'home.status.switching' => 'Cambiando',
 			'home.status.switchingTo' => ({required Object server}) => 'Cambiando a ${server}',
-			'home.killSwitchHolds' => 'Kill switch bloquea internet',
+			'home.killSwitchHolds' => 'El kill switch bloquea internet',
 			'addConfig.title' => 'Añadir configuración',
 			'addConfig.titleShort' => 'Añadir configuración',
 			'addConfig.submit' => 'Añadir',
-			'addConfig.added' => ({required Object count}) => '${count} añadidos',
+			'addConfig.added' => ({required Object count}) => 'Añadidos: ${count}',
 			'addConfig.duplicates' => ({required Object count}) => '${count} ya en el grupo',
-			'addConfig.rejected' => ({required Object count}) => '${count} no se pudieron leer',
-			'addConfig.unstored' => ({required Object count}) => '${count} no se pudieron guardar',
+			'addConfig.rejected' => ({required Object count}) => 'No se pudieron leer: ${count}',
+			'addConfig.unstored' => ({required Object count}) => 'No se pudieron guardar: ${count}',
 			'addConfig.cryptUnsupported' => 'Los enlaces crypt no son compatibles',
 			'addConfig.unsupportedFormat' => 'Formato no compatible',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
@@ -2837,7 +2837,7 @@ extension on TranslationsEs {
 			'editConfig.discard.title' => '¿Descartar los cambios?',
 			'editConfig.discard.body' => 'El servidor conserva su configuración.',
 			'editConfig.discard.verb' => 'Descartar',
-			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema "${scheme}" no admitido',
+			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema «${scheme}» no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',
 			'configImport.malformedLink' => 'No se pudo leer el enlace',
 			'configImport.missingEndpoint' => 'El enlace no tiene dirección de servidor',
@@ -2937,7 +2937,7 @@ extension on TranslationsEs {
 			'routingRules.groupManaged' => ({required Object name}) => 'Las reglas de «${name}» se reemplazan en cada actualización',
 			'routingRules.ruleMissing' => 'Esta regla ya no existe',
 			'routingRules.valueEmpty' => 'El valor no puede estar vacío',
-			'routingRules.appCannotReject' => 'Una regla de aplicación puede enrutar el tráfico, pero no bloquearlo',
+			'routingRules.appCannotReject' => 'Una regla de app puede enrutar el tráfico, pero no bloquearlo',
 			'routingRules.entryInvalid' => ({required Object value}) => '«${value}» no es una regla que esta app pueda aplicar',
 			'balancer.xrayTitle' => 'Balanceador de Xray',
 			'balancer.mihomoTitle' => 'Balanceador de Mihomo',
@@ -2956,7 +2956,7 @@ extension on TranslationsEs {
 			'settings.reduceMotion.title' => 'Reducir movimiento',
 			'settings.reduceMotion.description' => 'Logotipo y botón de conexión fijos',
 			'settings.minimizeToTrayOnClose' => 'Minimizar a la bandeja al cerrar',
-			'settings.launchAtSignIn' => 'Iniciar al iniciar sesión',
+			'settings.launchAtSignIn' => 'Abrir al iniciar sesión',
 			'settings.homeStyle.title' => 'Estilo de Inicio',
 			'settings.homeStyle.button' => 'Botón',
 			'settings.homeStyle.list' => 'Lista',
@@ -3033,7 +3033,7 @@ extension on TranslationsEs {
 			'settings.routing.viewMode.table' => 'Tabla',
 			'settings.routing.viewMode.text' => 'Texto',
 			'settings.routing.scope.provider' => ({required Object provider}) => 'Servidores de ${provider}',
-			'settings.routing.scope.all' => 'Cualquier servidor',
+			'settings.routing.scope.all' => 'Todos los servidores',
 			'settings.routing.scope.selected' => 'Servidores seleccionados',
 			'settings.routing.scope.none' => 'Ningún servidor',
 			'settings.routing.scope.appliesToNone' => 'No se aplica a ningún servidor',
@@ -3120,7 +3120,7 @@ extension on TranslationsEs {
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Cadena no compatible con ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Falta el archivo geo',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla más en modo Avanzado', other: '${n} reglas más en modo Avanzado', ), 
-			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla con servidor está en Tabla', other: '${n} reglas con servidor están en Tabla', ), 
+			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla con servidor está en «Tabla»', other: '${n} reglas con servidor están en «Tabla»', ), 
 			'settings.routing.adsPreset' => 'Anuncios y rastreadores',
 			'settings.routing.ownServers' => 'Solo sus servidores',
 			'settings.routing.priority' => 'Prioridad',
@@ -3151,7 +3151,7 @@ extension on TranslationsEs {
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableIpv6.description' => 'Evita fugas de IPv6',
 			'settings.disableUdp.title' => 'Desactivar UDP',
-			'settings.disableUdp.warning' => 'Rompe QUIC, DoH y WebRTC',
+			'settings.disableUdp.warning' => 'QUIC, DoH y WebRTC dejan de funcionar',
 			'settings.tlsFingerprint.title' => 'Huella TLS',
 			'settings.tlsFingerprint.description' => 'Sustituye la huella del servidor',
 			'settings.tlsFingerprint.fromServer' => 'Del servidor',
@@ -3200,17 +3200,17 @@ extension on TranslationsEs {
 			'settings.updates.providerReset' => ({required Object provider}) => 'Las actualizaciones ahora van por ${provider} Auto',
 			'settings.updates.ownReset' => 'Las actualizaciones ahora van directamente',
 			'settings.updates.proxyInvalid' => 'No es una dirección de proxy',
-			'settings.backgroundWifiOnly' => 'Descargas de fondo solo con Wi-Fi',
+			'settings.backgroundWifiOnly' => 'Descargas automáticas solo con Wi-Fi',
 			'settings.about.core' => 'Núcleo',
 			'settings.about.support' => 'Soporte',
 			'settings.about.collectDiagnostics' => 'Recopilar diagnóstico',
 			'settings.about.telegramGroup' => 'Grupo de Telegram',
 			'settings.about.licences.title' => 'Licencias de código abierto',
 			'settings.about.licences.backLabel' => 'Licencias',
-			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
+			'settings.about.licences.note' => 'Esta app, en su conjunto, se distribuye bajo GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Código fuente',
 			'settings.about.licences.goModules' => 'Módulos de Go',
-			'settings.about.licences.groups.app' => 'Aplicación',
+			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Núcleo y motores',
 			'settings.about.licences.groups.fonts' => 'Fuentes e iconos',
 			'settings.about.licences.groups.packages' => 'Paquetes de Flutter',
@@ -3231,16 +3231,16 @@ extension on TranslationsEs {
 			'settings.killSwitch.unavailable' => 'El servicio VPN no se está ejecutando',
 			'settings.killSwitch.needsRestart' => 'El servicio VPN necesita reiniciarse',
 			'settings.killSwitch.serviceNotAutomatic' => 'El servicio VPN no se inicia automáticamente',
-			'settings.killSwitch.confirm.title' => '¿Activar Kill switch?',
-			'settings.killSwitch.confirm.body' => 'Las aplicaciones solo acceden a internet a través de la VPN, incluso después de desconectar o reiniciar. ${_root.appName} también se inicia al iniciar sesión. Si la aplicación no se abre, busca Kill switch en el menú Inicio.',
+			'settings.killSwitch.confirm.title' => '¿Activar el kill switch?',
+			'settings.killSwitch.confirm.body' => 'Las apps solo acceden a internet a través de la VPN, incluso después de desconectar o reiniciar. ${_root.appName} también se abre al iniciar sesión. Si la app no se abre, busca Kill switch en el menú Inicio.',
 			'settings.killSwitch.confirm.action' => 'Activar',
-			'settings.killSwitch.launchOff.title' => 'Kill switch sigue activado tras reiniciar',
-			'settings.killSwitch.connectFirst' => 'Kill switch activado. Conéctate primero.',
-			'settings.killSwitch.keep.title' => '¿Mantener Kill switch activado?',
+			'settings.killSwitch.launchOff.title' => 'El kill switch sigue activado tras reiniciar',
+			'settings.killSwitch.connectFirst' => 'El kill switch está activado. Conéctate primero.',
+			'settings.killSwitch.keep.title' => '¿Mantener el kill switch activado?',
 			'settings.killSwitch.keep.body' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Se desactiva en ${n} segundo si no lo mantienes.', other: 'Se desactiva en ${n} segundos si no lo mantienes.', ), 
 			'settings.killSwitch.keep.turnOff' => 'Desactivar',
 			'settings.killSwitch.keep.keep' => 'Mantener',
-			'settings.killSwitch.notKept' => 'Kill switch desactivado. No se mantuvo.',
+			'settings.killSwitch.notKept' => 'El kill switch está desactivado. No se mantuvo.',
 			'settings.notifications.announcementsOn' => ({required Object on, required Object total}) => '${on} de ${total} activados',
 			'settings.notifications.off' => 'Desactivado',
 			'settings.notifications.systemSection' => 'Notificaciones del sistema',
@@ -3421,7 +3421,7 @@ extension on TranslationsEs {
 			'hotspot.band24' => '2,4 GHz',
 			'hotspot.band5' => '5 GHz',
 			'hotspot.blockWithoutVpn' => 'Bloquear conexiones sin VPN',
-			'hotspot.blockLockedByKillSwitch' => 'Kill switch activado',
+			'hotspot.blockLockedByKillSwitch' => 'El kill switch está activado',
 			'hotspot.devices' => 'Dispositivos',
 			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} de ${max}',
 			'hotspot.noDevices' => 'Ningún dispositivo conectado',
@@ -3508,13 +3508,13 @@ extension on TranslationsEs {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Sin telemetría',
 			'onboarding.vpnDisclosure.telemetryDescription' => '${_root.appName} no envía nada sobre ti. Quien gestiona el servidor ve el tráfico que pasa por él.',
 			'onboarding.vpnDisclosure.next' => 'A continuación, Android pedirá permiso para la conexión.',
-			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} se conecta mediante el servicio VPN de Android. Kill switch solo funciona con las aplicaciones autorizadas a usarlo.',
+			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} se conecta mediante el servicio VPN de Android. El kill switch solo funciona con las apps que pueden usar ese servicio.',
 			'onboarding.vpnDisclosure.killSwitchNext' => 'A continuación, Android pedirá permiso para la conexión y después se abrirán los ajustes de VPN.',
 			'onboarding.notifications.title' => 'Notificaciones',
 			'onboarding.notifications.line' => 'Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.',
 			'onboarding.notifications.next' => 'A continuación, Android pedirá permiso para las notificaciones.',
 			'onboarding.notifications.dontAskAgain' => 'No volver a preguntar',
-			'vpnConsent.alwaysOnElsewhere' => 'Otra app está configurada como VPN siempre activa',
+			'vpnConsent.alwaysOnElsewhere' => 'Otra app está configurada como VPN siempre activada',
 			'vpnConsent.vpnSettings' => 'Ajustes de VPN',
 			'vpnConsent.taken' => 'Otra app de VPN tomó el control de la conexión',
 			'batteryRequest.stoppedBySystem' => 'El sistema detuvo la VPN en segundo plano',
@@ -3540,12 +3540,12 @@ extension on TranslationsEs {
 			'appUpdate.tryAgain' => 'Reintentar',
 			'appUpdate.openRelease' => 'Abrir versión',
 			'appUpdate.allow.title' => 'Permitir instalaciones desde ${_root.appName}',
-			'appUpdate.allow.line' => 'Android lo pregunta una sola vez. Activa «Permitir desde esta fuente» y vuelve.',
+			'appUpdate.allow.line' => 'Android lo pregunta una sola vez. Activa «Autorizar de esta fuente» y vuelve.',
 			'appUpdate.openSettings' => 'Abrir ajustes',
 			'appUpdate.tvAllow.line' => 'Android solo instala actualizaciones de las apps permitidas.',
-			'appUpdate.tvAllow.steps' => 'Abrir ajustes, activar ${_root.appName} y pulsar Atrás.',
+			'appUpdate.tvAllow.steps' => 'Abre los ajustes, activa ${_root.appName} y pulsa Atrás.',
 			'appUpdate.tvAllow.where' => 'Si no se abren los ajustes',
-			'appUpdate.tvAllow.path' => 'Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Orígenes desconocidos',
+			'appUpdate.tvAllow.path' => 'Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Fuentes desconocidas',
 			_ => null,
 		};
 	}
