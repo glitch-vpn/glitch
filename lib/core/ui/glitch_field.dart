@@ -17,6 +17,7 @@ import 'glitch_field_box.dart';
 import 'glitch_hit_area.dart';
 import 'glitch_interaction.dart';
 import 'glyph_slot.dart';
+import 'measure_line_width.dart';
 
 /// F2's five field types. `appInput`, `search` and `rename` are set in body;
 /// `code` and `config` in code, placeholder included.
@@ -170,17 +171,17 @@ class GlitchField extends StatefulWidget {
   /// token of its own.
   static const textVerticalPadding = 6.0;
 
-  /// A line of `code` text, 14/20.
-  static const codeLineHeight = 20.0;
-
   /// Below this many lines a config editor stops giving way to a short
   /// container and the container's body scrolls instead (F2, *Config editor*).
   static const minimumCodeLines = 3;
 
-  /// [minimumCodeLines] of [codeLineHeight], with [textVerticalPadding] above
-  /// and below, in the page's unscaled pixels.
-  static const minimumCodeFieldHeight =
-      2 * textVerticalPadding + minimumCodeLines * codeLineHeight;
+  /// [minimumCodeLines] at the context's text size, with the padding above and
+  /// below them.
+  static double minimumCodeFieldHeightIn(BuildContext context) {
+    final tokens = context.tokens;
+    return minimumCodeLines * lineHeightOf(context, tokens.typography.code) +
+        _textPadding(tokens.metrics).vertical;
+  }
 
   /// An empty editor leaves enough room for the hint even when the panel's
   /// body scrolls.
@@ -190,11 +191,11 @@ class GlitchField extends StatefulWidget {
     required String? placeholder,
   }) {
     final tokens = context.tokens;
-    final minimumHeight = minimumCodeFieldHeight * tokens.metrics.scale;
-    if (placeholder == null) return minimumHeight;
-
     final padding = _textPadding(tokens.metrics);
     final code = tokens.typography.code;
+    final minimumHeight = minimumCodeFieldHeightIn(context);
+    if (placeholder == null) return minimumHeight;
+
     final painter = TextPainter(
       text: TextSpan(
         text: placeholder,

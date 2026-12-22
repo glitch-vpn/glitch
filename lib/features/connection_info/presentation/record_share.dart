@@ -184,10 +184,7 @@ class _ShareBody extends StatelessWidget {
         (receivedFrom == null
             ? 0
             : LinkPeerLine.height(tokens) + metrics.spacingSm);
-    final minimumPreviewHeight =
-        (2 * GlitchField.textVerticalPadding +
-            GlitchField.minimumCodeLines * GlitchField.codeLineHeight) *
-        metrics.scale;
+    final minimumPreviewHeight = GlitchField.minimumCodeFieldHeightIn(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

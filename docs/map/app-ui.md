@@ -696,12 +696,21 @@ components and the containers, and this file does not repeat them.
   grows from its own height; a label in a button that hugs it stays on one line. `secondaryIcon` is a square of the
   height a one-line button has at that text size.
 - Large text: two answers side by side are a `GlitchButtonPair`, never a `Row` of halves. As soon as one label does not
-  fit its half on one line it stands them one above the other, the right one (the verb) on top.
+  fit its half on one line it stands them one above the other, the right one (the verb) on top. Tab and a remote follow
+  the screen; a dialog opens on Cancel either way.
 - Large text: `ThumbnailTiles` measures its names and, where one does not fit its tile on one line, stands the whole set
   as a column, one choice a row; a picker never lays its tiles out itself.
 - Large text: a line of facts (the List home's status and time, a geo file's download, a routing value and its tag)
   measures its parts with `measureLineWidth` and puts what does not fit under the line, at its left edge, whole. The
-  List home's traffic leaves first, since Info has it.
+  List home's traffic leaves first, since Info has it. `measureLineWidth` keeps the widths it measured last, so a line
+  that a statistics tick rebuilds unchanged is not shaped again.
+- Short screens: a header over a scroll is a `PinnedEdgesLayout`. Where the pinned header would leave the body under
+  `PinnedEdgesLayout.minimumBody` (144), it tells the body to scroll the header instead: a sheet keeps the handle alone
+  and brings the field with the caret up to it, the List home, at an enlarged text size only, scrolls its status with
+  the servers. A part that is only measured takes no focus and still follows its providers, since its
+  height decides when it is pinned again. The body keeps the
+  header's place in its scroll while it is pinned, or a field would lose its focus, and the keyboard with it, as the
+  keyboard rises. `GlitchPanelContent.footerWhenShort` lets the footer go down with the body (K7's Add).
 - Share (K29) is the F18 menu item of a server of the user's own, and of none a provider gave. The picker
   swaps its content to `ShareServerBody` with ← (`showServerSelection`); a table row opens the same body
   in a container of its own without ← (`showShareServer`). The link is the server's `rawLink` and holds

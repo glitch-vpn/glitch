@@ -133,6 +133,12 @@ GlitchPanelContent addConfigStepperContent(
     return qrScanContent(context, scan, onBack: flow.leaveScanner);
   }
 
+  final actions = AddConfigStepperActions(
+    flow: flow,
+    onSubmit: onSubmit,
+    onDeleteUnfetched: onDeleteUnfetched,
+    onClose: () => closeGlitchPanel(context),
+  );
   return GlitchPanelContent(
     title:
         step == AddConfigStep.added
@@ -141,12 +147,8 @@ GlitchPanelContent addConfigStepperContent(
     icon: context.tokens.icons.vpnLock,
     bodyKey: step == AddConfigStep.added || step == AddConfigStep.linkConfirm,
     body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
-    footer: AddConfigStepperActions(
-      flow: flow,
-      onSubmit: onSubmit,
-      onDeleteUnfetched: onDeleteUnfetched,
-      onClose: () => closeGlitchPanel(context),
-    ),
+    footer: actions,
+    footerWhenShort: actions,
   );
 }
 

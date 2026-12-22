@@ -33,6 +33,7 @@ class GlitchPanelContent {
     this.iconColor,
     this.onBack,
     this.footer,
+    this.footerWhenShort,
     this.bodyKey,
     this.focusesField = true,
     this.onRefresh,
@@ -58,7 +59,8 @@ class GlitchPanelContent {
     this.scrollController,
     this.inputHeld = false,
     this.onInputTransitionEnded,
-  }) : body = null;
+  }) : body = null,
+       footerWhenShort = null;
 
   final String title;
 
@@ -71,6 +73,11 @@ class GlitchPanelContent {
   final Color? iconColor;
   final VoidCallback? onBack;
   final Widget? footer;
+
+  /// What ends the body's scroll on a sheet too short to pin its header, and
+  /// takes the pinned [footer]'s place there; null leaves the footer pinned. For
+  /// a body whose field needs that room more than the actions do (K7).
+  final Widget? footerWhenShort;
 
   /// A sheet crossfades when this changes; a drawer swaps at once. Either
   /// starts the new body's scroll over.
@@ -112,6 +119,7 @@ class GlitchPanelContent {
             iconColor: iconColor,
             onBack: onBack,
             footer: footer,
+            footerWhenShort: footerWhenShort,
             bodyKey: bodyKey,
             focusesField: focusesField,
             onRefresh: onRefresh,
@@ -746,6 +754,7 @@ class _SheetPageState extends State<_SheetPage>
                       iconColor: content.iconColor,
                       onBack: content.onBack,
                       footer: content.footer,
+                      footerWhenShort: content.footerWhenShort,
                       showClose: widget.showClose,
                       bodyKey: content.bodyKey,
                       focusesField: content.focusesField,

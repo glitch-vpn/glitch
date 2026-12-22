@@ -246,7 +246,7 @@ class _EditConfigBody extends StatelessWidget {
       constraints: BoxConstraints(minHeight: minHeight * metrics.scale),
       child: BudgetedColumn(
         budget: GlitchPanelBodyBudget.maybeOf(context),
-        minimumHeight: GlitchField.minimumCodeFieldHeight * metrics.scale,
+        minimumHeight: GlitchField.minimumCodeFieldHeightIn(context),
         stretching: GlitchField.configEditor(
           controller: session.input,
           semanticLabel: context.t.serverSelection.shareRows.config,
