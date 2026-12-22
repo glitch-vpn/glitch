@@ -66,8 +66,11 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   final _slots = <int, BuildContext>{};
   final _reveal = GlitchLazyRowReveal();
 
-  /// Where each row key sits, built once for the rows this build was given.
-  Map<LocalKey, int> _indexByKey = const {};
+  /// Where the row keys read so far sit, of the rows this build was given.
+  /// A list of thousands is rebuilt on every letter of a search, and the rows
+  /// it asks after stand near its top, so [_itemIndexOf] reads only as far.
+  final _indexByKey = <LocalKey, int>{};
+  int _keysRead = 0;
 
   /// Where each child starts, for rows that differ in extent.
   Float64List? _offsets;
@@ -548,22 +551,17 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
   int? _itemIndexOf(Key key) {
     final itemKey = widget.itemKey;
     if (itemKey == null) return key is _SlotIndex ? key.index : null;
-    if (key is! LocalKey) return null;
-    return _indexByKey[key];
-  }
-
-  void _indexKeys() {
-    final itemKey = widget.itemKey;
-    if (itemKey == null) {
-      _indexByKey = const {};
-      return;
+    // A row with no key of its own is found by no other index, and looking for
+    // one would read every row's.
+    if (key is! LocalKey || key is _SlotIndex) return null;
+    var index = _indexByKey[key];
+    while (index == null && _keysRead < widget.itemCount) {
+      final read = itemKey(_keysRead);
+      if (read != null) _indexByKey[read] = _keysRead;
+      if (read == key) index = _keysRead;
+      _keysRead++;
     }
-    final next = <LocalKey, int>{};
-    for (var index = 0; index < widget.itemCount; index++) {
-      final key = itemKey(index);
-      if (key != null) next[key] = index;
-    }
-    _indexByKey = next;
+    return index;
   }
 
   void _focus(FocusNode node, {required bool backward}) {
@@ -589,7 +587,8 @@ class _GlitchLazySliverState extends State<GlitchLazySliver> {
 
   @override
   Widget build(BuildContext context) {
-    _indexKeys();
+    _indexByKey.clear();
+    _keysRead = 0;
     _offsets = null;
     final known = widget.itemExtent != null || widget.itemExtentAt != null;
     if (!known) {
