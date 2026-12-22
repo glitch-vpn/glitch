@@ -683,9 +683,6 @@ class Translations$providerGroup$en {
 
 	/// en: '"$name" cannot be brought back because the same link is in the group again'
 	String serverAlreadyInGroup({required Object name}) => '"${name}" cannot be brought back because the same link is in the group again';
-
-	/// en: 'You can't change the provider's name'
-	String get nameManaged => 'You can\'t change the provider\'s name';
 }
 
 // Path: subscription
@@ -707,12 +704,6 @@ class Translations$subscription$en {
 
 	/// en: 'Limit (reached): $value'
 	String limitReached({required Object value}) => 'Limit (reached): ${value}';
-
-	/// en: 'Limit resets on: $date'
-	String limitResets({required Object date}) => 'Limit resets on: ${date}';
-
-	/// en: '∞'
-	String get unlimited => '∞';
 
 	/// en: 'Expires: $date'
 	String expires({required Object date}) => 'Expires: ${date}';
@@ -884,12 +875,6 @@ class Translations$duration$en {
 
 	/// en: 'h'
 	String get hours => 'h';
-
-	/// en: 'm'
-	String get minutes => 'm';
-
-	/// en: 's'
-	String get seconds => 's';
 }
 
 // Path: url
@@ -1033,10 +1018,6 @@ class Translations$settings$en {
 	String get connectOnLaunch => 'Connect on launch';
 
 	late final Translations$settings$autostart$en autostart = Translations$settings$autostart$en.internal(_root);
-
-	/// en: 'Not available yet'
-	String get comingSoon => 'Not available yet';
-
 	late final Translations$settings$tab$en tab = Translations$settings$tab$en.internal(_root);
 
 	/// en: 'About'
@@ -1223,18 +1204,6 @@ class Translations$accessibility$en {
 
 	/// en: 'More options'
 	String get moreOptions => 'More options';
-
-	/// en: 'Remove server'
-	String get removeServer => 'Remove server';
-
-	/// en: 'Send'
-	String get sendIcon => 'Send';
-
-	/// en: 'Receive'
-	String get receiveIcon => 'Receive';
-
-	/// en: 'QR code. Address $address, code $code'
-	String linkQr({required Object address, required Object code}) => 'QR code. Address ${address}, code ${code}';
 
 	/// en: 'Connect'
 	String get connect => 'Connect';
@@ -2567,9 +2536,6 @@ class Translations$settings$routing$en {
 		one: 'Rule removed',
 		other: '${n} rules removed',
 	);
-
-	/// en: 'Drag to reorder'
-	String get dragToReorder => 'Drag to reorder';
 
 	/// en: 'Split tunneling'
 	String get splitTunneling => 'Split tunneling';
@@ -4690,13 +4656,10 @@ extension on Translations {
 			'providerGroup.groupConnected' => ({required Object name}) => 'You\'re connected through a server in "${name}". Disconnect to delete the group',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back because its group is gone',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" cannot be brought back because the same link is in the group again',
-			'providerGroup.nameManaged' => 'You can\'t change the provider\'s name',
 			'subscription.updating' => 'Updating…',
 			'subscription.urlInvalid' => 'This is not a subscription address',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (reached): ${value}',
-			'subscription.limitResets' => ({required Object date}) => 'Limit resets on: ${date}',
-			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Expires: ${date}',
 			'subscription.expired' => 'Expired',
 			'subscription.insecure' => 'Warning: the provider uses an insecure connection (http)',
@@ -4755,8 +4718,6 @@ extension on Translations {
 			'statusBar.more' => ({required Object n}) => '${n} more',
 			'statusBar.nothingRunningLow' => 'nothing running low',
 			'duration.hours' => 'h',
-			'duration.minutes' => 'm',
-			'duration.seconds' => 's',
 			'url.schemeUnsupported' => 'Only http and https addresses are supported',
 			'geo.sourceMissing' => 'This geo database is no longer set up',
 			'geo.prepFailed' => 'Couldn\'t prepare the geo databases. Check your settings',
@@ -4959,7 +4920,6 @@ extension on Translations {
 			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
-			'settings.routing.dragToReorder' => 'Drag to reorder',
 			'settings.routing.splitTunneling' => 'Split tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Step ${step} of ${steps}',
@@ -5000,16 +4960,15 @@ extension on Translations {
 			'settings.autostart.vpnAccess.allowed' => 'Allowed',
 			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
 			'settings.autostart.batteryUsage.title' => 'Battery usage',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.off' => 'Off',
-			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
 			'settings.tab.about' => 'About',
@@ -5134,10 +5093,6 @@ extension on Translations {
 			'accessibility.showAddress' => 'Show address',
 			'accessibility.hideAddress' => 'Hide address',
 			'accessibility.moreOptions' => 'More options',
-			'accessibility.removeServer' => 'Remove server',
-			'accessibility.sendIcon' => 'Send',
-			'accessibility.receiveIcon' => 'Receive',
-			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR code. Address ${address}, code ${code}',
 			'accessibility.connect' => 'Connect',
 			'accessibility.disconnect' => 'Disconnect',
 			'accessibility.cancelConnection' => 'Cancel connection',

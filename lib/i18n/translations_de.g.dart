@@ -391,7 +391,6 @@ class _Translations$providerGroup$de extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Verbunden über einen Server in „${name}“. Zum Löschen der Gruppe zuerst trennen';
 	@override String serverGroupMissing({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert';
 	@override String serverAlreadyInGroup({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist';
-	@override String get nameManaged => 'Du kannst den Namen des Anbieters nicht ändern';
 }
 
 // Path: subscription
@@ -405,8 +404,6 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String get urlInvalid => 'Das ist keine Abo-Adresse';
 	@override String limit({required Object value}) => 'Limit: ${value}';
 	@override String limitReached({required Object value}) => 'Limit (erreicht): ${value}';
-	@override String limitResets({required Object date}) => 'Limit wird zurückgesetzt: ${date}';
-	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Läuft ab: ${date}';
 	@override String get expired => 'Abgelaufen';
 	@override String get insecure => 'Warnung: Anbieter nutzt unsichere Verbindung (http)';
@@ -497,8 +494,6 @@ class _Translations$duration$de extends Translations$duration$en {
 
 	// Translations
 	@override String get hours => 'h';
-	@override String get minutes => 'min';
-	@override String get seconds => 's';
 }
 
 // Path: url
@@ -586,7 +581,6 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override late final _Translations$settings$pingAddress$de pingAddress = _Translations$settings$pingAddress$de._(_root);
 	@override String get connectOnLaunch => 'Beim Start verbinden';
 	@override late final _Translations$settings$autostart$de autostart = _Translations$settings$autostart$de._(_root);
-	@override String get comingSoon => 'Noch nicht verfügbar';
 	@override late final _Translations$settings$tab$de tab = _Translations$settings$tab$de._(_root);
 	@override String get aboutSection => 'Über';
 	@override late final _Translations$settings$engine$de engine = _Translations$settings$engine$de._(_root);
@@ -688,10 +682,6 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String get showAddress => 'Adresse anzeigen';
 	@override String get hideAddress => 'Adresse ausblenden';
 	@override String get moreOptions => 'Weitere Optionen';
-	@override String get removeServer => 'Server entfernen';
-	@override String get sendIcon => 'Senden';
-	@override String get receiveIcon => 'Empfangen';
-	@override String linkQr({required Object address, required Object code}) => 'QR-Code. Adresse ${address}, Code ${code}';
 	@override String get connect => 'Verbinden';
 	@override String get disconnect => 'Trennen';
 	@override String get cancelConnection => 'Verbindung abbrechen';
@@ -1466,7 +1456,6 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 		one: 'Regel entfernt',
 		other: '${n} Regeln entfernt',
 	);
-	@override String get dragToReorder => 'Zum Sortieren ziehen';
 	@override String get splitTunneling => 'Split-Tunneling';
 	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: '${n} App',
@@ -2856,13 +2845,10 @@ extension on TranslationsDe {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Verbunden über einen Server in „${name}“. Zum Löschen der Gruppe zuerst trennen',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist',
-			'providerGroup.nameManaged' => 'Du kannst den Namen des Anbieters nicht ändern',
 			'subscription.updating' => 'Wird aktualisiert…',
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (erreicht): ${value}',
-			'subscription.limitResets' => ({required Object date}) => 'Limit wird zurückgesetzt: ${date}',
-			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Läuft ab: ${date}',
 			'subscription.expired' => 'Abgelaufen',
 			'subscription.insecure' => 'Warnung: Anbieter nutzt unsichere Verbindung (http)',
@@ -2921,8 +2907,6 @@ extension on TranslationsDe {
 			'statusBar.more' => ({required Object n}) => '${n} weitere',
 			'statusBar.nothingRunningLow' => 'nichts wird knapp',
 			'duration.hours' => 'h',
-			'duration.minutes' => 'min',
-			'duration.seconds' => 's',
 			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
 			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',
 			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Einstellungen prüfen',
@@ -3125,7 +3109,6 @@ extension on TranslationsDe {
 			'settings.routing.ownServers' => 'Nur seine Server',
 			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
-			'settings.routing.dragToReorder' => 'Zum Sortieren ziehen',
 			'settings.routing.splitTunneling' => 'Split-Tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} App', other: '${n} Apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Schritt ${step} von ${steps}',
@@ -3166,16 +3149,15 @@ extension on TranslationsDe {
 			'settings.autostart.vpnAccess.allowed' => 'Erlaubt',
 			'settings.autostart.vpnAccess.notAllowed' => 'Nicht erlaubt',
 			'settings.autostart.batteryUsage.title' => 'Akkunutzung',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
 			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Nicht prüfbar',
 			'settings.autostart.on' => 'An',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.off' => 'Aus',
-			'settings.comingSoon' => 'Noch nicht verfügbar',
 			'settings.tab.general' => 'Allgemein',
 			'settings.tab.connection' => 'Verbindung',
 			'settings.tab.about' => 'Über',
@@ -3300,10 +3282,6 @@ extension on TranslationsDe {
 			'accessibility.showAddress' => 'Adresse anzeigen',
 			'accessibility.hideAddress' => 'Adresse ausblenden',
 			'accessibility.moreOptions' => 'Weitere Optionen',
-			'accessibility.removeServer' => 'Server entfernen',
-			'accessibility.sendIcon' => 'Senden',
-			'accessibility.receiveIcon' => 'Empfangen',
-			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR-Code. Adresse ${address}, Code ${code}',
 			'accessibility.connect' => 'Verbinden',
 			'accessibility.disconnect' => 'Trennen',
 			'accessibility.cancelConnection' => 'Verbindung abbrechen',

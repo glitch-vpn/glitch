@@ -272,16 +272,13 @@
     "serverConnected": "Verbunden über „$name“. Zum Löschen zuerst trennen",
     "groupConnected": "Verbunden über einen Server in „$name“. Zum Löschen der Gruppe zuerst trennen",
     "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert",
-    "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist",
-    "nameManaged": "Du kannst den Namen des Anbieters nicht ändern"
+    "serverAlreadyInGroup": "„$name“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist"
   },
   "subscription": {
     "updating": "Wird aktualisiert…",
     "urlInvalid": "Das ist keine Abo-Adresse",
     "limit": "Limit: $value",
     "limitReached": "Limit (erreicht): $value",
-    "limitResets": "Limit wird zurückgesetzt: $date",
-    "unlimited": "∞",
     "expires": "Läuft ab: $date",
     "expired": "Abgelaufen",
     "insecure": "Warnung: Anbieter nutzt unsichere Verbindung (http)",
@@ -370,9 +367,7 @@
     "nothingRunningLow": "nichts wird knapp"
   },
   "duration": {
-    "hours": "h",
-    "minutes": "min",
-    "seconds": "s"
+    "hours": "h"
   },
   "url": {
     "schemeUnsupported": "Nur http- und https-Adressen werden unterstützt"
@@ -668,7 +663,6 @@
         "one": "Regel entfernt",
         "other": "$n Regeln entfernt"
       },
-      "dragToReorder": "Zum Sortieren ziehen",
       "splitTunneling": "Split-Tunneling",
       "appCount": {
         "one": "$n App",
@@ -744,7 +738,6 @@
       "on": "An",
       "off": "Aus"
     },
-    "comingSoon": "Noch nicht verfügbar",
     "tab": {
       "general": "Allgemein",
       "connection": "Verbindung",
@@ -928,10 +921,6 @@
     "showAddress": "Adresse anzeigen",
     "hideAddress": "Adresse ausblenden",
     "moreOptions": "Weitere Optionen",
-    "removeServer": "Server entfernen",
-    "sendIcon": "Senden",
-    "receiveIcon": "Empfangen",
-    "linkQr": "QR-Code. Adresse $address, Code $code",
     "connect": "Verbinden",
     "disconnect": "Trennen",
     "cancelConnection": "Verbindung abbrechen",

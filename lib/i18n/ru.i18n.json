@@ -281,16 +281,13 @@
     "serverConnected": "Вы подключены через «$name». Отключитесь, чтобы удалить сервер",
     "groupConnected": "Вы подключены через сервер из «$name». Отключитесь, чтобы удалить группу",
     "serverGroupMissing": "«$name» нельзя вернуть, так как его группы больше нет",
-    "serverAlreadyInGroup": "«$name» нельзя вернуть, так как эта ссылка снова есть в группе",
-    "nameManaged": "Вы не можете изменить имя провайдера"
+    "serverAlreadyInGroup": "«$name» нельзя вернуть, так как эта ссылка снова есть в группе"
   },
   "subscription": {
     "updating": "Обновление…",
     "urlInvalid": "Это не адрес подписки",
     "limit": "Лимит: $value",
     "limitReached": "Лимит (исчерпан): $value",
-    "limitResets": "Лимит обновится: $date",
-    "unlimited": "∞",
     "expires": "Истекает: $date",
     "expired": "Истекла",
     "insecure": "Внимание: провайдер использует http-соединение",
@@ -388,9 +385,7 @@
     "nothingRunningLow": "ничего не заканчивается"
   },
   "duration": {
-    "hours": "ч",
-    "minutes": "мин",
-    "seconds": "с"
+    "hours": "ч"
   },
   "url": {
     "schemeUnsupported": "Поддерживаются только адреса http и https"
@@ -698,7 +693,6 @@
         "many": "Удалено $n правил",
         "other": "Удалено $n правила"
       },
-      "dragToReorder": "Перетащите для сортировки",
       "splitTunneling": "Раздельное туннелирование",
       "appCount": {
         "zero": "$n приложений",
@@ -777,7 +771,6 @@
       "on": "Вкл",
       "off": "Выкл"
     },
-    "comingSoon": "Пока недоступно",
     "tab": {
       "general": "Общие",
       "connection": "Подключение",
@@ -979,10 +972,6 @@
     "showAddress": "Показать адрес",
     "hideAddress": "Скрыть адрес",
     "moreOptions": "Ещё",
-    "removeServer": "Удалить сервер",
-    "sendIcon": "Отправить",
-    "receiveIcon": "Получить",
-    "linkQr": "QR-код. Адрес $address, код $code",
     "connect": "Подключиться",
     "disconnect": "Отключиться",
     "cancelConnection": "Отменить подключение",

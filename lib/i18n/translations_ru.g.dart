@@ -397,7 +397,6 @@ class _Translations$providerGroup$ru extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Вы подключены через сервер из «${name}». Отключитесь, чтобы удалить группу';
 	@override String serverGroupMissing({required Object name}) => '«${name}» нельзя вернуть, так как его группы больше нет';
 	@override String serverAlreadyInGroup({required Object name}) => '«${name}» нельзя вернуть, так как эта ссылка снова есть в группе';
-	@override String get nameManaged => 'Вы не можете изменить имя провайдера';
 }
 
 // Path: subscription
@@ -411,8 +410,6 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String get urlInvalid => 'Это не адрес подписки';
 	@override String limit({required Object value}) => 'Лимит: ${value}';
 	@override String limitReached({required Object value}) => 'Лимит (исчерпан): ${value}';
-	@override String limitResets({required Object date}) => 'Лимит обновится: ${date}';
-	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Истекает: ${date}';
 	@override String get expired => 'Истекла';
 	@override String get insecure => 'Внимание: провайдер использует http-соединение';
@@ -512,8 +509,6 @@ class _Translations$duration$ru extends Translations$duration$en {
 
 	// Translations
 	@override String get hours => 'ч';
-	@override String get minutes => 'мин';
-	@override String get seconds => 'с';
 }
 
 // Path: url
@@ -601,7 +596,6 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$pingAddress$ru pingAddress = _Translations$settings$pingAddress$ru._(_root);
 	@override String get connectOnLaunch => 'Подключать при запуске';
 	@override late final _Translations$settings$autostart$ru autostart = _Translations$settings$autostart$ru._(_root);
-	@override String get comingSoon => 'Пока недоступно';
 	@override late final _Translations$settings$tab$ru tab = _Translations$settings$tab$ru._(_root);
 	@override String get aboutSection => 'О приложении';
 	@override late final _Translations$settings$engine$ru engine = _Translations$settings$engine$ru._(_root);
@@ -719,10 +713,6 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get showAddress => 'Показать адрес';
 	@override String get hideAddress => 'Скрыть адрес';
 	@override String get moreOptions => 'Ещё';
-	@override String get removeServer => 'Удалить сервер';
-	@override String get sendIcon => 'Отправить';
-	@override String get receiveIcon => 'Получить';
-	@override String linkQr({required Object address, required Object code}) => 'QR-код. Адрес ${address}, код ${code}';
 	@override String get connect => 'Подключиться';
 	@override String get disconnect => 'Отключиться';
 	@override String get cancelConnection => 'Отменить подключение';
@@ -1518,7 +1508,6 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 		many: 'Удалено ${n} правил',
 		other: 'Удалено ${n} правила',
 	);
-	@override String get dragToReorder => 'Перетащите для сортировки';
 	@override String get splitTunneling => 'Раздельное туннелирование';
 	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: '${n} приложений',
@@ -2922,13 +2911,10 @@ extension on TranslationsRu {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Вы подключены через сервер из «${name}». Отключитесь, чтобы удалить группу',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть, так как его группы больше нет',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» нельзя вернуть, так как эта ссылка снова есть в группе',
-			'providerGroup.nameManaged' => 'Вы не можете изменить имя провайдера',
 			'subscription.updating' => 'Обновление…',
 			'subscription.urlInvalid' => 'Это не адрес подписки',
 			'subscription.limit' => ({required Object value}) => 'Лимит: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Лимит (исчерпан): ${value}',
-			'subscription.limitResets' => ({required Object date}) => 'Лимит обновится: ${date}',
-			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Истекает: ${date}',
 			'subscription.expired' => 'Истекла',
 			'subscription.insecure' => 'Внимание: провайдер использует http-соединение',
@@ -2987,8 +2973,6 @@ extension on TranslationsRu {
 			'statusBar.more' => ({required Object n}) => 'ещё ${n}',
 			'statusBar.nothingRunningLow' => 'ничего не заканчивается',
 			'duration.hours' => 'ч',
-			'duration.minutes' => 'мин',
-			'duration.seconds' => 'с',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
 			'geo.prepFailed' => 'Не удалось подготовить базы geo. Проверьте настройки',
@@ -3191,7 +3175,6 @@ extension on TranslationsRu {
 			'settings.routing.ownServers' => 'Только его серверы',
 			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
-			'settings.routing.dragToReorder' => 'Перетащите для сортировки',
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} приложений', one: '${n} приложение', few: '${n} приложения', many: '${n} приложений', other: '${n} приложения', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Шаг ${step} из ${steps}',
@@ -3232,16 +3215,15 @@ extension on TranslationsRu {
 			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			'settings.autostart.on' => 'Вкл',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.off' => 'Выкл',
-			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
 			'settings.tab.about' => 'О приложении',
@@ -3366,10 +3348,6 @@ extension on TranslationsRu {
 			'accessibility.showAddress' => 'Показать адрес',
 			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
-			'accessibility.removeServer' => 'Удалить сервер',
-			'accessibility.sendIcon' => 'Отправить',
-			'accessibility.receiveIcon' => 'Получить',
-			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR-код. Адрес ${address}, код ${code}',
 			'accessibility.connect' => 'Подключиться',
 			'accessibility.disconnect' => 'Отключиться',
 			'accessibility.cancelConnection' => 'Отменить подключение',

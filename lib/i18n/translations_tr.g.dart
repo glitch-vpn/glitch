@@ -389,7 +389,6 @@ class _Translations$providerGroup$tr extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => 'Şu anda “${name}” içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin';
 	@override String serverGroupMissing({required Object name}) => '“${name}” geri getirilemiyor, çünkü ait olduğu grup artık yok';
 	@override String serverAlreadyInGroup({required Object name}) => '“${name}” geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var';
-	@override String get nameManaged => 'Sağlayıcının adını değiştiremezsiniz';
 }
 
 // Path: subscription
@@ -403,8 +402,6 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String get urlInvalid => 'Bu bir abonelik adresi değil';
 	@override String limit({required Object value}) => 'Sınır: ${value}';
 	@override String limitReached({required Object value}) => 'Sınır (doldu): ${value}';
-	@override String limitResets({required Object date}) => 'Sınır sıfırlanır: ${date}';
-	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => 'Bitiş: ${date}';
 	@override String get expired => 'Süresi doldu';
 	@override String get insecure => 'Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor';
@@ -492,8 +489,6 @@ class _Translations$duration$tr extends Translations$duration$en {
 
 	// Translations
 	@override String get hours => 'sa';
-	@override String get minutes => 'dk';
-	@override String get seconds => 'sn';
 }
 
 // Path: url
@@ -581,7 +576,6 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$pingAddress$tr pingAddress = _Translations$settings$pingAddress$tr._(_root);
 	@override String get connectOnLaunch => 'Açılışta bağlan';
 	@override late final _Translations$settings$autostart$tr autostart = _Translations$settings$autostart$tr._(_root);
-	@override String get comingSoon => 'Henüz kullanılamıyor';
 	@override late final _Translations$settings$tab$tr tab = _Translations$settings$tab$tr._(_root);
 	@override String get aboutSection => 'Hakkında';
 	@override late final _Translations$settings$engine$tr engine = _Translations$settings$engine$tr._(_root);
@@ -679,10 +673,6 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get showAddress => 'Adresi göster';
 	@override String get hideAddress => 'Adresi gizle';
 	@override String get moreOptions => 'Diğer seçenekler';
-	@override String get removeServer => 'Sunucuyu kaldır';
-	@override String get sendIcon => 'Gönder';
-	@override String get receiveIcon => 'Al';
-	@override String linkQr({required Object address, required Object code}) => 'QR kodu. Adres ${address}, kod ${code}';
 	@override String get connect => 'Bağlan';
 	@override String get disconnect => 'Bağlantıyı kes';
 	@override String get cancelConnection => 'Bağlanmayı iptal et';
@@ -1450,7 +1440,6 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} kural kaldırıldı',
 	);
-	@override String get dragToReorder => 'Sıralamak için sürükleyin';
 	@override String get splitTunneling => 'Bölünmüş tünelleme';
 	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		one: '${n} uygulama',
@@ -2836,13 +2825,10 @@ extension on TranslationsTr {
 			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda “${name}” içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '“${name}” geri getirilemiyor, çünkü ait olduğu grup artık yok',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '“${name}” geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var',
-			'providerGroup.nameManaged' => 'Sağlayıcının adını değiştiremezsiniz',
 			'subscription.updating' => 'Güncelleniyor…',
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
 			'subscription.limit' => ({required Object value}) => 'Sınır: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Sınır (doldu): ${value}',
-			'subscription.limitResets' => ({required Object date}) => 'Sınır sıfırlanır: ${date}',
-			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => 'Bitiş: ${date}',
 			'subscription.expired' => 'Süresi doldu',
 			'subscription.insecure' => 'Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor',
@@ -2901,8 +2887,6 @@ extension on TranslationsTr {
 			'statusBar.more' => ({required Object n}) => '${n} daha',
 			'statusBar.nothingRunningLow' => 'azalan yok',
 			'duration.hours' => 'sa',
-			'duration.minutes' => 'dk',
-			'duration.seconds' => 'sn',
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
 			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin',
@@ -3105,7 +3089,6 @@ extension on TranslationsTr {
 			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
 			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
-			'settings.routing.dragToReorder' => 'Sıralamak için sürükleyin',
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} uygulama', other: '${n} uygulama', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Adım ${step} / ${steps}',
@@ -3146,16 +3129,15 @@ extension on TranslationsTr {
 			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.off' => 'Kapalı',
-			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
 			'settings.tab.about' => 'Hakkında',
@@ -3280,10 +3262,6 @@ extension on TranslationsTr {
 			'accessibility.showAddress' => 'Adresi göster',
 			'accessibility.hideAddress' => 'Adresi gizle',
 			'accessibility.moreOptions' => 'Diğer seçenekler',
-			'accessibility.removeServer' => 'Sunucuyu kaldır',
-			'accessibility.sendIcon' => 'Gönder',
-			'accessibility.receiveIcon' => 'Al',
-			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR kodu. Adres ${address}, kod ${code}',
 			'accessibility.connect' => 'Bağlan',
 			'accessibility.disconnect' => 'Bağlantıyı kes',
 			'accessibility.cancelConnection' => 'Bağlanmayı iptal et',

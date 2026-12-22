@@ -389,7 +389,6 @@ class _Translations$providerGroup$zh extends Translations$providerGroup$en {
 	@override String groupConnected({required Object name}) => '当前正通过“${name}”中的服务器连接，断开连接后即可删除该分组';
 	@override String serverGroupMissing({required Object name}) => '“${name}”无法恢复，它所属的分组已不存在';
 	@override String serverAlreadyInGroup({required Object name}) => '“${name}”无法恢复，相同的链接已再次存在于该分组中';
-	@override String get nameManaged => '你无法更改提供商的名称';
 }
 
 // Path: subscription
@@ -403,8 +402,6 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get urlInvalid => '这不是订阅地址';
 	@override String limit({required Object value}) => '限额：${value}';
 	@override String limitReached({required Object value}) => '限额（已用尽）：${value}';
-	@override String limitResets({required Object date}) => '限额重置：${date}';
-	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => '到期：${date}';
 	@override String get expired => '已到期';
 	@override String get insecure => '警告：提供商使用不安全的连接（http）';
@@ -492,8 +489,6 @@ class _Translations$duration$zh extends Translations$duration$en {
 
 	// Translations
 	@override String get hours => '时';
-	@override String get minutes => '分';
-	@override String get seconds => '秒';
 }
 
 // Path: url
@@ -581,7 +576,6 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$pingAddress$zh pingAddress = _Translations$settings$pingAddress$zh._(_root);
 	@override String get connectOnLaunch => '启动时连接';
 	@override late final _Translations$settings$autostart$zh autostart = _Translations$settings$autostart$zh._(_root);
-	@override String get comingSoon => '尚不可用';
 	@override late final _Translations$settings$tab$zh tab = _Translations$settings$tab$zh._(_root);
 	@override String get aboutSection => '关于';
 	@override late final _Translations$settings$engine$zh engine = _Translations$settings$engine$zh._(_root);
@@ -679,10 +673,6 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get showAddress => '显示地址';
 	@override String get hideAddress => '隐藏地址';
 	@override String get moreOptions => '更多选项';
-	@override String get removeServer => '移除服务器';
-	@override String get sendIcon => '发送';
-	@override String get receiveIcon => '接收';
-	@override String linkQr({required Object address, required Object code}) => '二维码。地址 ${address}，代码 ${code}';
 	@override String get connect => '连接';
 	@override String get disconnect => '断开';
 	@override String get cancelConnection => '取消连接';
@@ -1450,7 +1440,6 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '已移除 ${n} 条规则',
 	);
-	@override String get dragToReorder => '拖动以重新排序';
 	@override String get splitTunneling => '分流';
 	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${n} 个应用',
@@ -2835,13 +2824,10 @@ extension on TranslationsZh {
 			'providerGroup.groupConnected' => ({required Object name}) => '当前正通过“${name}”中的服务器连接，断开连接后即可删除该分组',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '“${name}”无法恢复，它所属的分组已不存在',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '“${name}”无法恢复，相同的链接已再次存在于该分组中',
-			'providerGroup.nameManaged' => '你无法更改提供商的名称',
 			'subscription.updating' => '正在更新…',
 			'subscription.urlInvalid' => '这不是订阅地址',
 			'subscription.limit' => ({required Object value}) => '限额：${value}',
 			'subscription.limitReached' => ({required Object value}) => '限额（已用尽）：${value}',
-			'subscription.limitResets' => ({required Object date}) => '限额重置：${date}',
-			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => '到期：${date}',
 			'subscription.expired' => '已到期',
 			'subscription.insecure' => '警告：提供商使用不安全的连接（http）',
@@ -2900,8 +2886,6 @@ extension on TranslationsZh {
 			'statusBar.more' => ({required Object n}) => '还有 ${n} 个',
 			'statusBar.nothingRunningLow' => '没有即将用尽的',
 			'duration.hours' => '时',
-			'duration.minutes' => '分',
-			'duration.seconds' => '秒',
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',
 			'geo.prepFailed' => '无法准备 geo 数据库，请检查设置',
@@ -3104,7 +3088,6 @@ extension on TranslationsZh {
 			'settings.routing.ownServers' => '仅其服务器',
 			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
-			'settings.routing.dragToReorder' => '拖动以重新排序',
 			'settings.routing.splitTunneling' => '分流',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => '第 ${step} 步，共 ${steps} 步',
@@ -3145,16 +3128,15 @@ extension on TranslationsZh {
 			'settings.autostart.vpnAccess.allowed' => '已允许',
 			'settings.autostart.vpnAccess.notAllowed' => '未允许',
 			'settings.autostart.batteryUsage.title' => '电池用量',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.off' => '关闭',
-			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
 			'settings.tab.about' => '关于',
@@ -3279,10 +3261,6 @@ extension on TranslationsZh {
 			'accessibility.showAddress' => '显示地址',
 			'accessibility.hideAddress' => '隐藏地址',
 			'accessibility.moreOptions' => '更多选项',
-			'accessibility.removeServer' => '移除服务器',
-			'accessibility.sendIcon' => '发送',
-			'accessibility.receiveIcon' => '接收',
-			'accessibility.linkQr' => ({required Object address, required Object code}) => '二维码。地址 ${address}，代码 ${code}',
 			'accessibility.connect' => '连接',
 			'accessibility.disconnect' => '断开',
 			'accessibility.cancelConnection' => '取消连接',
