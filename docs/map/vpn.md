@@ -510,6 +510,9 @@ recording: the notification carries the tunnel's state alone (the person, 2026-1
   flow: a proxied name is asked through the proxy, a direct one of the direct resolvers, and the
   resolvers the user set answer the apps' queries on both engines. A WireGuard or AmneziaWG outbound on
   mihomo resolves names inside its own tunnel.
+  On Android the interface names only the tunnel's own resolver, so Private DNS on Automatic falls back to
+  it, and both engines answer Firefox's `use-application-dns.net` with NXDOMAIN. Private DNS set to a host
+  name and a program with a DNS-over-HTTPS server of its own still get real addresses (#856).
 
 ### `app` rules and `process` rules take different paths
 
