@@ -11,6 +11,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_button_pair.dart';
 import '../../../core/ui/glitch_button_loader.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
@@ -223,7 +224,7 @@ class _ShareBody extends StatelessWidget {
   }
 }
 
-/// Copy and Share: two secondaries of equal width, 12 apart. Both are off
+/// Copy and Share: two secondaries of equal width. Both are off
 /// while lines are loading or there is nothing to hand over. Copy is also off
 /// when the newest non-empty line does not fit [clipboardCopyByteLimit]; Share
 /// still sends the file. Share is off while one file is being handed over, so a
@@ -264,32 +265,24 @@ class _ShareActionsState extends ConsumerState<_ShareActions> {
     final lines = widget.lines;
     final hasText = lines != null && lines.any((line) => line.isNotEmpty);
 
-    return Row(
-      spacing: tokens.metrics.spacingSm,
-      children: [
-        Expanded(
-          child: GlitchButton.secondary(
-            label: context.t.shareSheet.copy,
-            icon: tokens.icons.copy,
-            block: true,
-            confirmsCopy: true,
-            onPressed:
-                lines != null && newestLineFitsClipboard(lines)
-                    ? () => unawaited(
-                      ref.read(recordShareTargetProvider).copy(lines),
-                    )
-                    : null,
-          ),
-        ),
-        Expanded(
-          child: GlitchButton.secondary(
-            label: context.t.serverSelection.share,
-            icon: tokens.icons.share,
-            block: true,
-            onPressed: hasText && !_sharing ? _share : null,
-          ),
-        ),
-      ],
+    return GlitchButtonPair(
+      leading: GlitchButton.secondary(
+        label: context.t.shareSheet.copy,
+        icon: tokens.icons.copy,
+        block: true,
+        confirmsCopy: true,
+        onPressed:
+            lines != null && newestLineFitsClipboard(lines)
+                ? () =>
+                    unawaited(ref.read(recordShareTargetProvider).copy(lines))
+                : null,
+      ),
+      trailing: GlitchButton.secondary(
+        label: context.t.serverSelection.share,
+        icon: tokens.icons.share,
+        block: true,
+        onPressed: hasText && !_sharing ? _share : null,
+      ),
     );
   }
 }

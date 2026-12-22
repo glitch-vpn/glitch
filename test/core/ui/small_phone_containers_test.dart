@@ -288,6 +288,12 @@ void main() {
       await tester.tap(app);
       await tester.pumpAndSettle();
       await expectInReach(tester, _buttonsIn(GlitchDialog));
+      final confirm = locale.translations.settings.mimic.confirm.action;
+      final cancel = locale.translations.common.cancel;
+      expect(
+        tester.getRect(find.widgetWithText(GlitchButton, confirm)).bottom,
+        lessThan(tester.getRect(find.widgetWithText(GlitchButton, cancel)).top),
+      );
     });
   }
 }

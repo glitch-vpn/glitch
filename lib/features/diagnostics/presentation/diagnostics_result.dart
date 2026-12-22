@@ -13,6 +13,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_button_pair.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/utils/off_ui_thread.dart';
@@ -212,19 +213,14 @@ class _DiagnosticsResultActionsState
               onPressed: () => widget.openUrl(support),
             ),
           ),
-        Row(
-          spacing: metrics.spacingSm,
-          children: [
-            Expanded(child: desktopScope ? shareButton : saveButton),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  right: GlitchEffects.buttonPrimaryReach * metrics.scale,
-                ),
-                child: desktopScope ? saveButton : shareButton,
-              ),
+        GlitchButtonPair(
+          leading: desktopScope ? shareButton : saveButton,
+          trailing: Padding(
+            padding: EdgeInsets.only(
+              right: GlitchEffects.buttonPrimaryReach * metrics.scale,
             ),
-          ],
+            child: desktopScope ? saveButton : shareButton,
+          ),
         ),
       ],
     );

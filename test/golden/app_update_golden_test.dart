@@ -175,8 +175,10 @@ void main() {
     Future<void> pumpSelfUpdate(
       WidgetTester tester,
       ThemeVariant variant,
-      SelfUpdateState initialState,
-    ) async {
+      SelfUpdateState initialState, {
+      AppLocale locale = AppLocale.en,
+      ShellMode mode = ShellMode.mobile,
+    }) async {
       final controller = SelfUpdateController(
         release: _release(),
         platform: _NoopSelfUpdatePlatform(),
@@ -193,13 +195,13 @@ void main() {
                   onPressed:
                       () => showGlitchDialogWidget<void>(
                         context,
-                        mode: ShellMode.mobile,
+                        mode: mode,
                         scrimCancels: true,
                         child: SelfUpdateDialog(
                           release: _release(),
                           installedVersion: '1.0.1',
                           controller: controller,
-                          mode: ShellMode.mobile,
+                          mode: mode,
                           onOpenRelease: () async {},
                         ),
                       ),
@@ -207,8 +209,9 @@ void main() {
                 ),
               ),
         ),
-        mode: ShellMode.mobile,
+        mode: mode,
         variant: variant,
+        locale: locale,
         overrides: [
           // The install step draws the reconnect line. A start that is not
           // ready draws a different one.
@@ -249,6 +252,29 @@ void main() {
             'app_update_self_${entry.key}_mobile_${variant.key}',
           );
         });
+      }
+
+      // «Open settings» is longer than half the card in these two, so the
+      // answers stand one above the other (F1). The tablet's card is as wide as
+      // the phone's.
+      for (final locale in [AppLocale.ru, AppLocale.de]) {
+        for (final shell
+            in {
+              'mobile': ShellMode.mobile,
+              'tablet': ShellMode.tablet,
+            }.entries) {
+          final name = '${locale.languageCode}_${shell.key}_${variant.key}';
+          testWidgets('allow, stacked answers $name', (tester) async {
+            await pumpSelfUpdate(
+              tester,
+              variant.value,
+              steps['allow']!,
+              locale: locale,
+              mode: shell.value,
+            );
+            await expectWindow(tester, 'app_update_self_allow_$name');
+          });
+        }
       }
     }
   });
