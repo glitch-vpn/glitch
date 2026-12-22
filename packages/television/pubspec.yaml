@@ -1,0 +1,19 @@
+name: television
+description: Whether the device is a television.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: ^3.7.2
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.github.glitchvpn.television
+        pluginClass: TelevisionPlugin

@@ -65,7 +65,6 @@ Future<void> main([List<String> arguments = const []]) async {
     }
     if (reveal) await revealDesktopWindow();
   }
-  unawaited(storeVpnOnTelevision(container));
   // Read before the first frame, so a weak device never starts what Reduce
   // motion then stops.
   await container.read(isWeakDeviceProvider.future);

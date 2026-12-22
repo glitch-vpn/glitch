@@ -35,6 +35,8 @@ dependencies:
     path: packages/hand_disconnect
   process_end:
     path: packages/process_end
+  television:
+    path: packages/television
 
   collection: any
   window_manager: ^0.5.1

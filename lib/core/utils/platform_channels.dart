@@ -13,8 +13,7 @@ import 'package:flutter/services.dart';
 /// `TOO_LARGE`, `READ_FAILED`, `NO_PICKER` or `BUSY`.
 const documentsChannel = MethodChannel('io.github.glitchvpn/documents');
 
-/// `TELEVISION_CHANNEL`: whether the device is a television, and the keyboard
-/// a television's text field shows.
+/// `TELEVISION_CHANNEL`: the keyboard a television's text field shows.
 const televisionChannel = MethodChannel('io.github.glitchvpn/television');
 
 /// `DEVICE_CHANNEL`: the device's own facts: the name its user gave it, how much

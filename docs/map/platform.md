@@ -274,6 +274,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **A disconnect the user asked for is process memory** (`packages/hand_disconnect`, channel
   `io.github.glitchvpn/hand_disconnect`). Every engine registers the plugin, including a headless one,
   and a new process starts clear.
+- **Whether the device is a television is the `packages/television` plugin's channel `io.github.glitchvpn/device_kind`**
+  (`isTelevisionProvider`), which every engine registers: a start with no interface asks it before it reads the settings.
 - **Autostart is read on MIUI and HyperOS only**, told by `ro.miui.ui.version.name` or
   `ro.mi.os.version.name`. Anywhere else the read answers `absent`.
 - **Whether notifications are allowed** is the one channel `io.github.glitchvpn/notifications`
@@ -554,6 +556,7 @@ Areas: `docs/map/areas/platform.yaml`.
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
 - `packages/hand_disconnect/` — process memory of a disconnect the user asked for.
 - `packages/process_end/` — the boot count, the process id and a takeover flag stored while a tunnel is up.
+- `packages/television/` — whether the device is a television.
 - `android/app/src/main/kotlin/**/Quick*.kt`, `lib/app/quick_actions.dart` and `android/app/src/test/` — the tile and the
   shortcut.
 - `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and

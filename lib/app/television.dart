@@ -5,8 +5,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-import '../core/utils/platform_channels.dart';
+import 'package:television/television.dart';
 
 part 'television.g.dart';
 
@@ -17,7 +16,7 @@ part 'television.g.dart';
 Future<bool> isTelevision(Ref ref) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
   try {
-    return await televisionChannel.invokeMethod<bool>('isTelevision') ?? false;
+    return await deviceKindChannel.invokeMethod<bool>('isTelevision') ?? false;
   } on PlatformException {
     return false;
   } on MissingPluginException {

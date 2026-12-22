@@ -8,6 +8,7 @@ areas:
       - android/**
       - packages/hand_disconnect/**
       - packages/process_end/**
+      - packages/television/**
       - test/flutter_test_config.dart
       - tool/android/**
       - lib/app/background_refresh.dart

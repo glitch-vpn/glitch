@@ -50,4 +50,4 @@ final class IsTelevisionProvider
   }
 }
 
-String _$isTelevisionHash() => r'd2d540f79d16eeba30acf84edeff97bfe2203cf1';
+String _$isTelevisionHash() => r'38b6b029bb284649717251a313b5cb40a5d7c951';

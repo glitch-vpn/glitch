@@ -1169,6 +1169,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  television:
+    dependency: "direct main"
+    description:
+      path: "packages/television"
+      relative: true
+    source: path
+    version: "0.0.1"
   term_glyph:
     dependency: transitive
     description:

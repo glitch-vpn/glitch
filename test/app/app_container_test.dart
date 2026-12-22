@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
@@ -11,6 +12,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:television/television.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -27,28 +29,37 @@ void main() {
   tearDown(() => adoptUiContainer(null));
 
   for (final television in [true, false]) {
-    test('the interface leaves the VPN stored for a start with none, '
+    test('a stored proxy is read by what the plugin of every engine says, '
         'television: $television', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        deviceKindChannel,
+        (call) async => television,
+      );
+      addTearDown(() {
+        debugDefaultTargetPlatformOverride = null;
+        messenger.setMockMethodCallHandler(deviceKindChannel, null);
+      });
       final db = AppDatabase.inMemory();
       addTearDown(db.close);
-      final stored = SettingsRepository(db);
-      await stored.setConnectionMode(ConnectionMode.proxy);
+      await SettingsRepository(db).setConnectionMode(ConnectionMode.proxy);
       final container = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
-          isTelevisionProvider.overrideWith((ref) async => television),
           settingsRepositoryProvider.overrideWith(settingsOnThisDevice),
         ],
       );
       addTearDown(container.dispose);
 
       await container.read(isTelevisionProvider.future);
-      final mode = television ? ConnectionMode.vpn : ConnectionMode.proxy;
-      final settings = container.read(settingsRepositoryProvider);
-      expect((await settings.read()).connectionMode, mode);
-
-      await storeVpnOnTelevision(container);
-      expect((await stored.read()).connectionMode, mode);
+      final preferences =
+          await container.read(settingsRepositoryProvider).read();
+      expect(
+        preferences.connectionMode,
+        television ? ConnectionMode.vpn : ConnectionMode.proxy,
+      );
     });
   }
 

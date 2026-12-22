@@ -8,7 +8,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/result.dart';
 import '../data/data_providers.dart';
-import '../data/db/tables.dart' show ConnectionMode;
 import '../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../data/repositories/settings_repository.dart';
 import '../data/vpn/service_resume.dart';
@@ -47,16 +46,6 @@ SettingsRepository settingsOnThisDevice(Ref ref) => SettingsRepository(
   ref.watch(appDatabaseProvider),
   television: ref.watch(isTelevisionProvider).requireValue,
 );
-
-/// Only the interface's engine can ask whether the device is a television: a
-/// start with no interface goes by the stored mode, so on a television the
-/// interface leaves the VPN there.
-Future<void> storeVpnOnTelevision(ProviderContainer container) async {
-  if (!await container.read(isTelevisionProvider.future)) return;
-  await container
-      .read(settingsRepositoryProvider)
-      .setConnectionMode(ConnectionMode.vpn);
-}
 
 /// What a feature that cannot import the home calls to put the connection back
 /// on the current selection.
