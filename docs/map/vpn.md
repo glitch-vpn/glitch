@@ -296,8 +296,9 @@ changed comes up in the new one.
 
 `HomeShell` listens to the chosen mode and decides as it changes (`modeStartsSession`): with nothing running or being
 started, or with the session already in that mode and no start pending, the mode is only saved; otherwise it
-reconnects. During service recovery the resume decides. A declined question leaves the new mode saved and the old
-session running, so the next Reconnect or pick asks again.
+reconnects. While service recovery waits, the mode is only saved and the resume reads it; once the resume's start is
+under way, it reconnects as over any other start. A declined question leaves the new mode saved and the old session
+running, so the next Reconnect or pick asks again.
 
 A replacement with a proxy on either side has no standing tunnel to change under: the plugin stops the running
 session and starts the new one inside the same call, so there is no `SWAP_*` answer, and a start that fails after

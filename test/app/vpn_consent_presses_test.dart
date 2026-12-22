@@ -25,6 +25,7 @@ import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
+import 'package:glitch/data/vpn/vpn_service.dart' show StartCancelled;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/connect_press.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
@@ -609,6 +610,27 @@ void main() {
     await chooseMode(tester, ConnectionMode.proxy);
 
     expect(vpn.elevationAllowed, isEmpty);
+  });
+
+  testWidgets('a mode chosen while service recovery is starting the session '
+      'replaces that start', (tester) async {
+    await pumpApp(tester, granted: true, recovering: true);
+    final starting = vpn.connectGate = Completer<void>();
+    unawaited(
+      home().connectStoredSelection(
+        allowElevation: false,
+        proxyRefusal: const StartCancelled(),
+      ),
+    );
+    await pumpFrames(tester);
+    expect(vpn.elevationAllowed, [false]);
+
+    await chooseMode(tester, ConnectionMode.proxy);
+    starting.complete();
+    await pumpFrames(tester);
+
+    expect(vpn.preferences?.connectionMode, ConnectionMode.proxy);
+    expect(vpn.status.status, VpnStatus.connected);
   });
 
   group('a launch without the consent', () {
