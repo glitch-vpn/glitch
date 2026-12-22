@@ -51,9 +51,9 @@ use the last mode published by the app to decide whether to open it for disclosu
 
 A press or a change of mode that enters the VPN without the grant asks for it first and starts after it, so a running
 proxy goes on behind the question (`docs/map/app-ui.md`, *The permission screens*). The answer the press decided on can
-be out of date, so a start that has no VPN to take over from and that follows no disclosure for a Connect reads the
-grant itself (`_lacksVpnConsent`): a pick or a Reconnect that enters the VPN from a proxy, or a Connect that found a proxy mode chosen and VPN by the time it began. Without the
-grant it is `VpnConsentMissing`: the core is not asked, the running proxy and its choice stand, and the person reads
+be out of date, so a start that has no VPN to take over from and that Android has not just granted the consent for
+reads the grant itself (`_lacksVpnConsent`): a pick or a Reconnect that enters the VPN from a proxy with no question,
+or a Connect that found a proxy mode chosen and VPN by the time it began. Without the grant it is `VpnConsentMissing`: the core is not asked, the running proxy and its choice stand, and the person reads
 that the permission was denied.
 A start by the system (boot, an update, a restart, the tile or the shortcut with no interface) or by Connect on launch
 reads the grant if the chosen mode is VPN: without it the start is logged as «no VPN consent» and nothing is asked.

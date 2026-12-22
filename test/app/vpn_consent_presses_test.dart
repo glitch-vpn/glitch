@@ -407,17 +407,33 @@ void main() {
       expect(vpn.connected?.single.name, 'B');
     });
 
-    testWidgets('a consent that cannot be read counts as missing', (
-      tester,
-    ) async {
-      await pumpApp(tester, mode: ConnectionMode.proxy);
-      readGrant = () async => null;
-      await pressConnectOnHome(tester);
-      await chooseMode(tester, ConnectionMode.vpn);
+    for (final MapEntry(key: press, value: start)
+        in {
+          'choosing VPN': (WidgetTester tester) async {
+            await chooseMode(tester, ConnectionMode.proxy);
+            await chooseMode(tester, ConnectionMode.vpn);
+          },
+          ...replacements,
+        }.entries) {
+      testWidgets('a consent that cannot be read counts as missing for $press, '
+          "and Android's answer counts all the same", (tester) async {
+        await pumpProxyWithVpnChosen(tester);
+        readGrant = () async => null;
+        container.invalidate(vpnConsentProvider);
+        await pumpFrames(tester);
+        expect(container.read(vpnConsentProvider).hasValue, isTrue);
+        expect(container.read(vpnConsentProvider).value, isNull);
 
-      expect(disclosure, findsOneWidget);
-      expectProxyOnA();
-    });
+        await start(tester);
+        expect(disclosure, findsOneWidget);
+        expectProxyOnA();
+
+        await answer(tester, labels.common.kContinue);
+        expect(consents.vpnConsentsRequested, 1);
+        expect(vpn.replacements, hasLength(1));
+        expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
+      });
+    }
   });
 
   group('a Connect while a proxy is being stopped', () {
