@@ -28,11 +28,13 @@ function EntryMark({ kind, value, flag, code }) {
 // An entry's status line. downloading: «Downloading…» with a 4 bar and the size; ipOnly: the geo file has
 // no category for the country, so only its addresses match; unsupported: the entry is left out of the
 // connection, `reason` saying why (RULE_LEFT_OUT); overrides: a provider's rule disagrees and the priority lets this one win.
-function EntryStatus({ status, reason, done = 12, total = 32 }) {
+// `under`: the words, a bar of 24 and the size do not fit one line, so the bar and the size go under the words; nothing
+// is cut.
+function EntryStatus({ status, reason, done = 12, total = 32, under = false }) {
   if (status === 'downloading') {
     return (
-      <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap' }}>Downloading…</span>
+      <div style={{ minHeight: 16, display: 'flex', alignItems: 'center', gap: under ? '4px 8px' : 8, flexWrap: under ? 'wrap' : undefined, minWidth: 0 }}>
+        <span style={{ ...SET_DESCRIPTION, ...(under ? { width: '100%' } : { whiteSpace: 'nowrap' }) }}>Downloading…</span>
         <span style={{ flex: 1, minWidth: 24, maxWidth: 160, height: 4, borderRadius: 999, background: 'var(--surface3)', overflow: 'hidden' }}>
           <span style={{ display: 'block', width: `${(done / total) * 100}%`, height: '100%', borderRadius: 999, background: 'var(--accent-green)' }} />
         </span>
@@ -68,10 +70,10 @@ function ListRow({ lead, tall = false, grouped = false, state = 'calm', trailing
 }
 
 // The value and its tag on one line: the value in code-s (or the label role for a name), the tag in body-s
-// muted after it.
-function ValueLine({ value, tag, name = false, dim = 1 }) {
+// muted after it; `under`: where the two do not fit, the tag goes under the value.
+function ValueLine({ value, tag, name = false, dim = 1, under = false }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0, opacity: dim }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: under ? '4px 8px' : 8, flexWrap: under ? 'wrap' : undefined, minWidth: 0, opacity: dim }}>
       <span style={{ ...(name ? SET_LABEL : { ...T.codeS, color: 'var(--fg)' }), ...ONE_LINE }}>{value}</span>
       {tag && <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap', flexShrink: 0 }}>{tag}</span>}
     </div>
@@ -88,12 +90,12 @@ function RemoveSlot() {
   );
 }
 
-function EntryRow({ kind, value, flag, code, status, state, ...progress }) {
+function EntryRow({ kind, value, flag, code, status, state, under, ...progress }) {
   const dim = status === 'unsupported' ? 0.4 : 1;
   return (
-    <ListRow tall={Boolean(status)} grouped state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} value={value} flag={flag} code={code} /></span>} trailing={<RemoveSlot />}>
-      <ValueLine value={value} tag={ENTRY_KIND[kind].tag} dim={dim} />
-      {status && <EntryStatus status={status} {...progress} />}
+    <ListRow tall={Boolean(status)} grouped state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} value={value} flag={flag} code={code} /></span>} trailing={<RemoveSlot />} style={under ? { padding: '8px 12px' } : undefined}>
+      <ValueLine value={value} tag={ENTRY_KIND[kind].tag} dim={dim} under={under} />
+      {status && <EntryStatus status={status} under={under} {...progress} />}
     </ListRow>
   );
 }
@@ -181,13 +183,14 @@ function PriorityRow({ selected = 'mine' }) {
 // The toolbar over Standard's lists. Desktop: one row of 32 — «Add rule» at the left, the routing mode at
 // the column's right edge, the segmented row raised to the button's 32 (--control); when both do not fit
 // whole the segments drop under «Add rule», at the left, and the toolbar grows: neither is cut. Phone:
-// «Add rule» across the column, the routing mode under it at full width.
-function RoutingToolbar({ form = 'desktop', mode = 'proxy' }) {
+// «Add rule» across the column, the routing mode under it at full width; `modeForm` is K14's form where its labels do
+// not fit one row.
+function RoutingToolbar({ form = 'desktop', mode = 'proxy', modeForm }) {
   if (form === 'phone') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <BtnSecondary label="Add rule" icon="add" block />
-        <Segmented options={ROUTING_MODES} selected={mode} fill itemWidth={0} />
+        {modeForm ? <SegmentedForm options={ROUTING_MODES} selected={mode} form={modeForm} /> : <Segmented options={ROUTING_MODES} selected={mode} fill itemWidth={0} />}
       </div>
     );
   }
@@ -216,10 +219,10 @@ function BlockRows({ ads = true, block = BLOCK_ENTRIES }) {
 // surface: a group is a thing with its own content. A provider's group applies on its provider's servers
 // alone and the user's rules on all servers; a stored «All servers» is not shown here. `dns`: DnsStandard's
 // props.
-function StandardRouting({ form = 'desktop', mode = 'proxy', entries = STANDARD_ENTRIES, block = BLOCK_ENTRIES, ads = true, providers = STANDARD_PROVIDERS, openProvider = 'glitch', priority = 'mine', more = 3, dns = {} }) {
+function StandardRouting({ form = 'desktop', mode = 'proxy', entries = STANDARD_ENTRIES, block = BLOCK_ENTRIES, ads = true, providers = STANDARD_PROVIDERS, openProvider = 'glitch', priority = 'mine', more = 3, dns = {}, modeForm }) {
   return (
     <Sections>
-      <RoutingToolbar form={form} mode={mode} />
+      <RoutingToolbar form={form} mode={mode} modeForm={modeForm} />
       <Section title={LIST_TITLE[mode]}>
         <EntryRows entries={entries} />
       </Section>

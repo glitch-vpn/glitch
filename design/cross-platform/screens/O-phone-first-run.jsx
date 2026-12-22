@@ -1,4 +1,4 @@
-// Area: onboarding | OM1–OM24 · The first run and the permission screens on the phone (flow O, B-0611, B-0151): the three
+// Area: onboarding | OM1–OM25 · The first run and the permission screens on the phone (flow O, B-0611, B-0151): the three
 // steps (K44), the steps after a provider's import link, the VPN disclosure before Android's consent and the dialog after
 // it (K45), the notifications' rationale, Android's prompt, the rationale after a refusal and the Settings row that stays;
 // the VPN refused by Android or taken by another app, Battery usage after a stop by the system, and MIUI's list of autostart; the consent asked at Kill switch's row (#892).
@@ -35,6 +35,20 @@ XP.screens.OM11 = () => (
   </div>
 );
 XP.screens.OM12 = () => <PhoneNotifyRationale again />;
+// OM12 on a small phone at text size 2.0 (OM25, #909), in Russian, whose way out takes two lines (F1).
+XP.screens.OM25 = () => (
+  <SmallPhone plate="var(--bg)">
+    <PhonePermissionScreen
+      scrolls
+      icon="notifications"
+      title="Уведомления"
+      line="Состояние подключения, объявления, окончание подписки и обновления приложения."
+      next="Далее Android попросит разрешить уведомления."
+      verb="Продолжить"
+      out="Больше не спрашивать"
+    />
+  </SmallPhone>
+);
 XP.screens.OM13 = ({ theme }) => (
   <MobileSettings section="Connection" past={-12} general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled theme={theme} />} connectionLead={<StatusNotificationGroup />} />
 );

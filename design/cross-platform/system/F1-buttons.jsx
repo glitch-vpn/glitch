@@ -68,8 +68,8 @@ const SECONDARY_LOOK = {
 // The heights and paddings are the page's per-platform tokens: the phone and the popup 40 (padding 0 16)
 // and compact 32 (0 12); the desktop, inside a [data-platform="desktop"] scope, 32 (0 12) and compact 24 (0 8).
 const BUTTON_SIZE = {
-  regular: { height: 'var(--control)', padding: '0 var(--control-pad)', label: { ...T.label, whiteSpace: 'nowrap' } },
-  compact: { height: 'var(--control-compact)', padding: '0 var(--control-pad-compact)', label: { ...T.labelS, whiteSpace: 'nowrap' } },
+  regular: { height: 'var(--control)', side: 'var(--control-pad)', label: { ...T.label, whiteSpace: 'nowrap' } },
+  compact: { height: 'var(--control-compact)', side: 'var(--control-pad-compact)', label: { ...T.labelS, whiteSpace: 'nowrap' } },
 };
 
 // UI-kit F1 — stop: a run the button started is going, and a press stops it (Ping all, proposal #725). The button keeps
@@ -116,20 +116,24 @@ const ButtonFace = ({ icon, glyph, label, labelStyle, hidden = false }) => (
 
 // Radius 8, gap 8, icon 16. size: regular — label (Tektur 500 14/20); compact — label-s (Tektur 500
 // 12/16), the CTAs of toasts and the inbox (F8). Heights by platform, BUTTON_SIZE.
-// state: calm | hover | pressed | focus | loading | disabled. `block` stretches to the parent width.
+// state: calm | hover | pressed | focus | loading | disabled. `block` stretches to the parent width, and a label that does
+// not fit it goes onto further lines, centred. The label keeps 4 clear of the button's edge above and below: grown text or
+// a second line makes the button taller, and the label is never cut (F1, «A label that does not fit»).
 // `copied`: for 1s after a copy the icon is check in accent-green and the label stays. `stop`: the run it started is
 // going (PingGauge above, at `run`), in any state but loading and disabled.
 function ButtonBox({ look, label, icon, state, square, block, size = 'regular', copied = false, stop = false, run = PING_RUN, style }) {
   const metrics = BUTTON_SIZE[size];
+  const labelStyle = block ? { ...metrics.label, whiteSpace: 'normal', textAlign: 'center' } : metrics.label;
   return (
     <div
       data-ctl="button"
       aria-label={stop ? stopPingName(run) : undefined}
       title={stop ? stopPingName(run) : undefined}
       style={{
-        height: metrics.height,
+        height: square ? metrics.height : 'fit-content',
+        minHeight: metrics.height,
         width: square ? metrics.height : block ? '100%' : undefined,
-        padding: square ? 0 : metrics.padding,
+        padding: square ? 0 : `4px ${metrics.side}`,
         boxSizing: 'border-box',
         borderRadius: 8,
         display: 'inline-flex',
@@ -152,7 +156,7 @@ function ButtonBox({ look, label, icon, state, square, block, size = 'regular', 
       ) : (
         <>
           {icon && <Icon name={copied ? 'check' : icon} size={16} color={copied ? COPIED.color : undefined} />}
-          {label && <span style={metrics.label}>{label}</span>}
+          {label && <span style={labelStyle}>{label}</span>}
         </>
       )}
     </div>

@@ -30,6 +30,7 @@ function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false, s
   const geometry = NAV_SIZE[size];
   return (
     <div
+      data-text-keeps-size
       style={{
         height: geometry.height,
         boxSizing: 'border-box',

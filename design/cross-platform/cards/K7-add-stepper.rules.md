@@ -48,6 +48,9 @@
   the container's body scrolls.
 - A phone with the keyboard up: the sheet rises above the keyboard and gets shorter, so the field hits its maximum
   sooner and starts to scroll sooner; Paste and Add stay in the sheet, above the keyboard.
+- Where that leaves the body less than 144 — a small phone, a large text size — the sheet's header scrolls away with the
+  body (F6, a proposal, #909). The field takes three lines at most and stands under the handle while it has the caret, Paste
+  under it; Add is a scroll down, or the keyboard's hide (AM35).
 - Line numbers — when the value is more than one line: a column on the left, code-s muted-fg, aligned right, as wide as the longest
   number, 12 from the text. A line wrapped by width gets no number: the continuation sits under the text, not under the
   column. One subscription link — no column.

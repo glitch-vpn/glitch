@@ -77,12 +77,14 @@ def anatomy():
 def constraints():
     table = ctable([
         ('when', ['Everything but confirmations: reading, a form, a choice, steps. A destructive action, or confirming that you are leaving the app, → dialog (F13, the neutral kind).']),
-        ('height', ['By content. At most 80% of the screen: popup 480 of 600, phone 675 of 844.']),
+        ('height', ['By content. At most 80% of the screen: popup 480 of 600, phone 675 of 844.',
+                    'A short sheet (a proposal, #909): where the pinned header would leave the body less than 144, three rows of 48 — a small phone with the keyboard up — the header scrolls away with the body and the handle alone stays; there is no fade. A field that takes the caret scrolls up to the handle (Cross-platform AM35). A pinned footer takes at most 40% of the height the keyboard leaves, then scrolls.',
+                    'Rejected: one line for the title (it is never cut), a smaller title, the handle going too (it is the way to close).']),
         ('width', ['The full width of the app column: 360 in the popup, 390 on the phone. The panel is never wider than 500.']),
         ('title', ['Wraps, up to 2 lines, never cut.',
                    f'Popup 360, header with an icon and ×, title 248 = 360 − 2 × 16 − icon 40 − × 40: {budget_text(248)}.',
                    f'Phone 390, header with an icon and no ×, title 318 = 390 − 2 × 16 − icon 40: {budget_text(318)}.',
-                   'Localized titles are written to the budget.']),
+                   'Localized titles are written to the budget. At a large text size the title takes the lines it needs (a proposal, #909).']),
         ('close', ['A tap on the scrim, Esc, a swipe down on the handle past 30% of the height.',
                    '× follows the platform: in the browser and on desktop a sheet always has ×, so the extension popup keeps it. The phone has no × — swipe, back, or the scrim. Mobile UI running on desktop gets × too.']),
         ('exit', ['Closing after useful unfinished work — the link is in and checked, the servers are in, “Add” was not pressed — opens F13 “Stop adding?” whichever way it closes. With no such work the sheet closes at once.']),

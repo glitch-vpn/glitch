@@ -151,7 +151,7 @@ UIKIT.cards.F13 = () => (
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Dialog in the popup, title 280 = 328 − 2 × 24: up to 28 characters a line, up to 2 lines — 56 for the title.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Dialog on the phone, title 310 = 358 − 2 × 24: up to 32 characters a line, up to 2 lines — 64 for the title.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Dialog on desktop, title 352 = 400 − 2 × 24: up to 36 characters a line, up to 2 lines — 72 for the title.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Localized titles are written to the budget.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Localized titles are written to the budget. At a large text size the title takes the lines it needs (a proposal, #909).</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>exit</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -173,6 +173,7 @@ UIKIT.cards.F13 = () => (
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>actions</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Two buttons of equal width: “Cancel” on the left, the verb on the right — on every OS; the verb is danger, and on a neutral dialog it is primary; a verb that leaves the app (news, an outbound link) is secondary. No third button and no ×.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A label that does not fit its half (a proposal, #909): the two stand one above the other, the verb on top, “Cancel” under it, 8 apart (F1, “A label that does not fit”; Cross-platform NM66).</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>dismiss</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -186,7 +187,7 @@ UIKIT.cards.F13 = () => (
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Popup and phone: the column width minus 16 on each side.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Desktop: 400 at any window width. The window top-bar sits outside the scrim: add and notices are disabled at 0.4, the window buttons stay live. The rail, the body, the status bar and an open drawer sit under the scrim.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Height follows the content, with no inner scroll. If it does not fit, it is not a dialog. The notes of a new version therefore stay inside a budget of 400 characters.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Height follows the content, with no inner scroll; only a short screen or a large text size scrolls what the card says, and its buttons stay (a proposal, #909). If it does not fit at the ordinary size, it is not a dialog. The notes of a new version therefore stay inside a budget of 400 characters.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>look</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>

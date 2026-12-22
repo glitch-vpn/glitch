@@ -62,6 +62,10 @@
   value in code-s and a tag in body-s muted (Site, App, Country, IP address), a status «Downloading…» with a bar,
   «IP only», the reason a record does not apply, in muted with the row itself at 0.4 — «Geo file missing», «Not
   supported on Android» (drafts), «Overrides Example VPN rule», × 12 in a slot of 32.
+- Where a line's parts do not fit — a large text size — what does not fit goes under, at the left edge, and nothing is
+  cut (K27's rule for its time; a proposal, #909, NM68): the bar and the size go together under «Downloading…», the bar
+  taking what the size leaves, 24 at least; the tag goes under the value. The row grows, 8 above and below. Rejected:
+  dropping the bar or the size — a long download then reads as stuck.
 - An app rule — in the Standard list, and in a provider's rule rows — carries the app's icon of 24 in the column
   of 24. In the Advanced table (RuleRow) the icon of 16 stands on the value's first line, 8 before it. An app's
   icon is its own, of the installed app, clipped to a circle, and the same in every theme. Until it has arrived,

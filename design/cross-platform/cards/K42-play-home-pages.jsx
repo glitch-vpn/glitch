@@ -42,13 +42,13 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 // `search` is the search inside the open provider holding text: the head, the field and the results (or, `search`
 // 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9) the status names
 // `selected` and the list keeps `connected` on the last confirmed server.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn' }) {
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   return (
     <div style={FILL}>
       <MobileHeader unread={unread} />
-      {!empty && <PlayStatusHead state={state} name={state === 'switching' ? selected : connected || selected} traffic={width >= 340} mode={mode} />}
+      {!empty && <PlayStatusHead state={state} name={state === 'switching' ? selected : connected || selected} traffic={width >= 340} mode={mode} wraps={wraps} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         <LiveRowMode.Provider value={mode}>
           <TvDensity.Provider value={density}>

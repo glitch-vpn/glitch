@@ -283,6 +283,7 @@ Object.assign(window, {
   SplitTunnelingDrawer,
   AboutPage,
   MobileSettings,
+  MobileScreen,
   SHEET_APPS,
   PhoneRouting,
   PhoneAdvanced,

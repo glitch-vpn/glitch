@@ -110,42 +110,44 @@ function ScaleSlider({ selected = '1', focus = null, width = CONTROL_COLUMN }) {
 // The first run's Home style (K44) takes the large tile: `grow` shares the column's width among a fixed set of tiles,
 // padding 12, and `caption` puts one line under the name in body-s muted-fg, where a newcomer cannot yet read the
 // picture alone.
+// `row`: a name of the set does not fit its tile on one line, so the whole set stands as a column, one choice a row: the
+// picture at the left, the name beside it on as many lines as it takes (K14, «Tiles whose names do not fit»).
 const PICKER_TILE = 96;
 
-function PickerTile({ label, caption, selected = false, hover = false, grow = false, children }) {
+function PickerTile({ label, caption, selected = false, hover = false, grow = false, row = false, children }) {
   return (
     <div
       role="radio"
       aria-checked={selected}
       aria-label={label}
       style={{
-        width: grow ? undefined : PICKER_TILE,
-        flex: grow ? '1 1 0' : undefined,
+        width: row ? '100%' : grow ? undefined : PICKER_TILE,
+        flex: grow && !row ? '1 1 0' : undefined,
         boxSizing: 'border-box',
-        padding: grow ? 12 : 8,
+        padding: grow && !row ? 12 : 8,
         borderRadius: 8,
         background: hover && !selected ? 'var(--surface2)' : 'transparent',
         boxShadow: selected ? ring(PICKED.ring) : 'none',
         display: 'flex',
-        flexDirection: 'column',
+        flexDirection: row ? 'row' : 'column',
         alignItems: 'center',
-        gap: 8,
+        gap: row ? 12 : 8,
         minWidth: 0,
         flexShrink: 0,
       }}
     >
       {children}
-      <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, maxWidth: '100%' }}>
-        <span style={{ ...T.labelS, color: 'var(--fg)', ...ONE_LINE, maxWidth: '100%' }}>{label}</span>
-        {caption && <span style={{ ...T.bodyS, color: 'var(--muted-fg)', textAlign: 'center', textWrap: 'balance' }}>{caption}</span>}
+      <span style={{ display: 'flex', flexDirection: 'column', alignItems: row ? 'flex-start' : 'center', gap: 4, maxWidth: '100%', minWidth: 0 }}>
+        <span style={{ ...T.labelS, color: 'var(--fg)', ...(row ? null : ONE_LINE), maxWidth: '100%' }}>{label}</span>
+        {caption && <span style={{ ...T.bodyS, color: 'var(--muted-fg)', textAlign: row ? 'left' : 'center', textWrap: 'balance' }}>{caption}</span>}
       </span>
     </div>
   );
 }
 
-function PickerTiles({ children }) {
+function PickerTiles({ column = false, children }) {
   return (
-    <div role="radiogroup" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+    <div role="radiogroup" style={{ display: 'flex', flexWrap: 'wrap', gap: column ? 8 : 12 }}>
       {children}
     </div>
   );
@@ -161,11 +163,11 @@ const MIMICS = [
 ];
 const MIMIC = { icon: 'visibility_off', label: 'Mimic to app', description: "Changes the app's name and icon" };
 
-function MimicChoices({ selected = 'glitch' }) {
+function MimicChoices({ selected = 'glitch', column = false }) {
   return (
-    <PickerTiles>
+    <PickerTiles column={column}>
       {MIMICS.map((app) => (
-        <PickerTile key={app.id} label={app.name} selected={app.id === selected}>
+        <PickerTile key={app.id} label={app.name} selected={app.id === selected} row={column}>
           <img src={MIMIC_ART + app.art} alt="" width={32} height={32} style={{ display: 'block', flexShrink: 0 }} />
         </PickerTile>
       ))}
@@ -197,9 +199,9 @@ function ThemeDesktopRow({ selected = 'dark' }) {
 
 // A tap on a tile other than the active one asks first, since Android closes the app's window when the
 // launcher identity changes; the tunnel's service lives on in the same process. The strings are drafts.
-function MimicDialog({ to = 'weather' }) {
+function MimicDialog({ to = 'weather', stacked = false }) {
   const app = MIMICS.find((mimic) => mimic.id === to);
-  return <Dialog tone="neutral" icon="visibility_off" title={`Switch to ${app.name}?`} body="The app closes. The VPN stays on." verb="Switch" />;
+  return <Dialog tone="neutral" icon="visibility_off" title={`Switch to ${app.name}?`} body="The app closes. The VPN stays on." verb="Switch" stacked={stacked} />;
 }
 
 // A taller row's control spans the block's width less the row's padding 12 at each side.
@@ -317,12 +319,12 @@ function ScaleSelectRow({ selected = '1', state = 'calm', up = false }) {
 }
 
 // Mimic to app's sheet: its one line, then the tiles. A tap on another app asks first (MimicDialog, over the sheet); a
-// tap on the one in use closes the sheet.
-function MimicSheet({ selected = 'glitch' }) {
+// tap on the one in use closes the sheet. `maxHeight`: the cap on a screen that is not the pages' 844.
+function MimicSheet({ selected = 'glitch', column = false, maxHeight = PHONE_SHEET_MAX }) {
   return (
-    <Sheet title={MIMIC.label} icon={MIMIC.icon} close={false} maxHeight={PHONE_SHEET_MAX}>
+    <Sheet title={MIMIC.label} icon={MIMIC.icon} close={false} maxHeight={maxHeight}>
       <span style={SET_DESCRIPTION}>{MIMIC.description}</span>
-      <MimicChoices selected={selected} />
+      <MimicChoices selected={selected} column={column} />
     </Sheet>
   );
 }
