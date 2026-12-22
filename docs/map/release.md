@@ -36,11 +36,12 @@ Cutting a release on a machine: the `release` skill.
 - A tag is built only from a commit the merge queue passed: `release.yml`'s first job asks for a successful
   `merge_group` run of `ci.yml` on it, a pre-release tag's commit included, and nothing builds without
   one. A fork has no queue, so there the step is skipped.
-- A final tag in `glitch-vpn/glitch` is signed with the release key or not built: the first job fails when
-  one of the four signing secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) is not
-  set, and after the build each APK's certificate is held to `RELEASE_CERTIFICATE` in `release.yml`, the one
-  place its SHA-256 stands. An APK under another key could never be updated: Android refuses the next one.
-- A pre-release tag never reads the secrets, and a fork need not have them: their APKs are signed with a key
+- A final or candidate tag in `glitch-vpn/glitch` is signed with the release key or not built, so that a
+  candidate's installs update to the final and keep their servers (the person, 2026-12-22): the first job fails when
+  one of the four signing secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) is not set,
+  and after the build each APK's certificate is held to `RELEASE_CERTIFICATE` in `release.yml`, the one place its
+  SHA-256 stands. An APK under another key could never be updated: Android refuses the next one.
+- A test tag never reads the secrets, and a fork need not have them: their APKs are signed with a key
   made for the run, and the run says so in a warning. No other build installs over such an APK.
   Where the secrets live: AGENTS.md, *Hard rules*.
 
