@@ -405,7 +405,7 @@ components and the containers, and this file does not repeat them.
   built rows are not a run: never read "built" from a `FocusNode`, whose `context` outlives its row. A focused stop that is not a `TvFocusBox` (a button) is wrapped in
   `TvRevealOnFocus`, or the column does not scroll it into view (its `revealWith` brings the control's block, title and top edge, in with it). On the television `GlitchSurface` changes its fill at once: a remote steps
   faster than the 200 ms fade. A pop that follows a write checks `ModalRoute.isCurrent`, since a second OK can
-  arrive before the write returns. The Connection section waits for the proxy modes; the device link has no television layout yet.
+  arrive before the write returns.
 - **Info on the television** (K35, TV31) stands on the same two slots: `TvInfoLinks` in the lead (the Logs and
   Routing Inspector rows, entry Logs; ↑ from the first goes to the navigation) and `TvInfoMain` in main, which
   `HomeShell` chooses on the television instead of `ConnectionInfoPage` (K22's card, no focus). `info_toolbar.dart` is not

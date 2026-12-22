@@ -109,8 +109,8 @@ void main() {
     await pressKeys(tester, [_right, _select]);
   });
 
-  // TV42: Connection, the D-pad on the TLS fingerprint row.
-  _frames('tv42', 'Connection', (tester, variant) async {
+  // TV158: Connection, the D-pad on the TLS fingerprint row.
+  _frames('tv158', 'Connection', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_down, _right, _down, _down]);
   });
