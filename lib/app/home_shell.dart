@@ -16,6 +16,7 @@ import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/live_session.dart';
+import '../data/vpn/autostart_permissions.dart';
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/vpn_service.dart' show EngineRefused, ProxyPortInUse;
 import '../features/connection_info/application/connection_info.dart';
@@ -98,6 +99,26 @@ class HomeShell extends ConsumerWidget {
     ref.listen(quickConnectRequestsProvider, (_, next) {
       if (next.hasValue) unawaited(connectAsAskedByQuickAction(context, ref));
     });
+
+    // A press decides in its own tap whether the consent is there.
+    ref.listen(vpnConsentProvider, (_, _) {});
+
+    // A chosen mode applies to the running session at once. During service
+    // recovery the resume starts whatever is chosen by then.
+    ref.listen(
+      preferencesProvider.select(
+        (preferences) => preferences.value?.connectionMode,
+      ),
+      (previous, chosen) {
+        if (previous == null || chosen == null || previous == chosen) return;
+        if (ref.read(serviceResumeProvider) != ServiceResumeState.none) return;
+        final home = ref.read(homeControllerProvider.notifier);
+        if (!home.modeStartsSession(chosen)) return;
+        final navigator = Navigator.of(context, rootNavigator: true);
+        final report = connectFailureReporter(context);
+        unawaited(reconnectThroughDisclosure(navigator).then(report));
+      },
+    );
 
     // The notifications' rationale stands at the first Connected, once the
     // tunnel is there to notify about.

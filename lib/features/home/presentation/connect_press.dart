@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
+import '../../../data/repositories/server_selection.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'permission_flow.dart';
@@ -73,6 +74,24 @@ Future<void> connectAsAskedByQuickAction(
     return;
   }
   await connectSelection(context, ref);
+}
+
+/// A pick in a list of servers, reported from the shell, which outlives the
+/// panel [onPicked] closes.
+Future<void> pickThroughDisclosure(
+  BuildContext context,
+  WidgetRef ref,
+  ServerSelection selection, {
+  VoidCallback? onPicked,
+}) async {
+  final report = connectFailureReporter(context);
+  final result = await selectThroughDisclosure(
+    context,
+    ref,
+    selection,
+    onPicked: onPicked,
+  );
+  if (result != null) report(result);
 }
 
 bool _sessionLive(WidgetRef ref) {

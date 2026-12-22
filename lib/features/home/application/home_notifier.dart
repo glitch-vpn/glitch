@@ -412,13 +412,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _choose(
     ServerSelection selection,
   ) async {
-    final current = state.selection;
-    final moves =
-        (current == null ||
-            !current.sameSessionAs(selection) ||
-            ref.read(activeConnectionProvider).switchOutcomeUnconfirmed) &&
-        _sessionWanted;
-    if (!moves) return _storeChoice(selection);
+    if (!startsSession(selection)) return _storeChoice(selection);
 
     late final Result<void, ConnectFailure> stored;
     final moved = await _replaceSession(
@@ -429,6 +423,27 @@ class HomeController extends _$HomeController {
       Ok() => stored,
     };
   }
+
+  /// Whether a pick of [selection] starts a session on it, rather than only
+  /// being stored for the next connect.
+  bool startsSession(ServerSelection selection) {
+    final current = state.selection;
+    return (current == null ||
+            !current.sameSessionAs(selection) ||
+            ref.read(activeConnectionProvider).switchOutcomeUnconfirmed) &&
+        _sessionWanted;
+  }
+
+  /// Whether choosing [mode] starts a session in it now, rather than only being
+  /// stored for the next connect.
+  bool modeStartsSession(ConnectionMode mode) =>
+      _sessionWanted &&
+      (_starts.pending || ref.read(runningSessionModeProvider) != mode);
+
+  /// Whether a start takes the place of a VPN that is up, which needs no
+  /// consent of its own.
+  bool get replacesRunningVpn =>
+      _stopping == null && ref.read(connectedTunnelProvider);
 
   /// What Home calls [selection], for the toast that a refused change leaves
   /// the running server in place.

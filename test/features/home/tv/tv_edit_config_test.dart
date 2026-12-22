@@ -16,12 +16,15 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/features/home/application/config_receiver.dart';
+import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/features/home/presentation/send_to_tv_step.dart';
 import 'package:glitch/features/home/presentation/tv/tv_edit_config.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/fake_listening_link.dart';
+import '../../../support/fake_system_consents.dart';
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/home_harness.dart';
@@ -129,6 +132,10 @@ Future<FakeConfigReceiver> _open(
       configReceiverOpenerProvider.overrideWithValue(receiver.opener),
       receivedConfigReaderProvider.overrideWithValue(readReceivedAtOnce),
       if (live != null) liveConnectionProvider.overrideWith((ref) => live),
+      systemConsentsProvider.overrideWithValue(FakeSystemConsents()),
+      systemPermissionReadsProvider.overrideWithValue(
+        SystemPermissionReads(vpnConsent: () async => false),
+      ),
     ],
   );
   await tester.tap(find.text('open edit'));
@@ -320,7 +327,8 @@ void main() {
     });
   });
 
-  testWidgets('the connected server offers Reconnect, which takes the ring', (
+  // The toast's action must still work after the editor route is disposed.
+  testWidgets('editing a connected server focuses a working Reconnect', (
     tester,
   ) async {
     await underAndroid(() async {
@@ -332,15 +340,21 @@ void main() {
       );
       await _send(tester, receiver, tvReceivedServer);
 
+      final editor = tester.element(find.text(_t.editConfig.title));
       await pressKeys(tester, [LogicalKeyboardKey.select]);
       await pumpFrames(tester);
 
+      expect(editor.mounted, isFalse);
       expect(
         find.text(_t.settings.routing.appliesOnNextConnection),
         findsOneWidget,
       );
       expect(find.text(_t.settings.routing.reconnect), findsOneWidget);
       expect(focusedSpot(), 'toast action');
+
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+      await pumpFrames(tester);
+      expect(find.byType(VpnDisclosureScreen), findsOneWidget);
     });
   });
 

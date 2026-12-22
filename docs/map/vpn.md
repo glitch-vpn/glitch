@@ -49,9 +49,10 @@ app process without elevation or starting the installed service.
 Android starts the plugin's foreground service without VPN consent for a proxy. The tile and shortcut
 use the last mode published by the app to decide whether to open it for disclosure.
 
-Connect passes the VPN disclosure (`docs/map/app-ui.md`, *The permission screens*). A start that no disclosure stood
-before and that has no VPN to take over from reads the grant itself (`_lacksVpnConsent`): a pick or a Reconnect that
-enters the VPN from a proxy, or a Connect that found a proxy mode chosen and VPN by the time it began. Without the
+A press or a change of mode that enters the VPN without the grant asks for it first and starts after it, so a running
+proxy goes on behind the question (`docs/map/app-ui.md`, *The permission screens*). The answer the press decided on can
+be out of date, so a start that has no VPN to take over from and that follows no disclosure for a Connect reads the
+grant itself (`_lacksVpnConsent`): a pick or a Reconnect that enters the VPN from a proxy, or a Connect that found a proxy mode chosen and VPN by the time it began. Without the
 grant it is `VpnConsentMissing`: the core is not asked, the running proxy and its choice stand, and the person reads
 that the permission was denied.
 A start by the system (boot, an update, a restart, the tile or the shortcut with no interface) or by Connect on launch reads the
@@ -284,11 +285,17 @@ and speed figures come from the same stats stream as a VPN's.
 A session that takes a running one's place is one `VpnService.connect(replace: true)`, never a `disconnect()`
 and a connect. The plugin changes the engine session under the standing tunnel when it can. If the interface must
 change, it holds traffic from the old session's stop to the new one's start and reports `connecting` (its wiki,
-*Replacing a session*). Two things in the app reconnect, both
+*Replacing a session*). Three things in the app reconnect, all
 in `HomeController` through `_replaceSession`: a pick of another server or Auto over a session that is up or being
 started, and `reconnect()`, which the «applies on the next connection» toasts offer (routing, DNS, split tunnelling,
-an edited config). Settings reach it through `routingReconnectProvider`. Anything new that reconnects goes the same way.
-Each reads the chosen connection mode as it starts, so a session replaced after the mode changed comes up in the new one.
+an edited config) and a change of mode calls. Settings reach it through `routingReconnectProvider`. Anything new that
+reconnects goes the same way. Each reads the chosen connection mode as it starts, so a session replaced after the mode
+changed comes up in the new one.
+
+`HomeShell` listens to the chosen mode and decides as it changes (`modeStartsSession`): with nothing running or being
+started, or with the session already in that mode and no start pending, the mode is only saved; otherwise it
+reconnects. During service recovery the resume decides. A declined question leaves the new mode saved and the old
+session running, so the next Reconnect or pick asks again.
 
 A replacement with a proxy on either side has no standing tunnel to change under: the plugin stops the running
 session and starts the new one inside the same call, so there is no `SWAP_*` answer, and a start that fails after

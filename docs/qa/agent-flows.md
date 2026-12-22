@@ -283,7 +283,8 @@ Use a test phone with a test server and credentials. Repeat on xray and mihomo.
    with and without the saved login and compare the exit with the app's exit IP.
 2. Finish the activity with Back and reopen it. Disconnect and start from the tile and the launcher shortcut.
    Exercise boot, package update and Connect on launch with their switches enabled.
-   With VPN chosen and its consent absent, reboot with Connect on launch on, and open the app after it.
+   With VPN chosen and its consent absent, reboot with Connect on launch on, and open the app after it. Then, over a
+   running proxy, choose VPN, press Disconnect in the shade while the disclosure stands, return and press Continue.
 3. Connect in VPN mode, replace it with Proxy and replace it back. Check the Android app rule in the routing
    preview with Proxy selected. Enable Android always-on for the test app and ask for a proxy start.
 4. Bind the proxy port in a test app and try to start Glitch on it.
@@ -292,7 +293,8 @@ Use a test phone with a test server and credentials. Repeat on xray and mihomo.
 after the activity finishes, and reopening recovers the same mode and port. With Proxy selected the app rule
 needs a VPN and the saved catch-all applies. The Android VPN interface goes away when the replacement proxy
 runs. Always-on declines the proxy and records the reason. The bind conflict names the chosen port. Without the
-consent the reboot and the launch ask nothing and are each logged as «no VPN consent».
+consent the reboot and the launch ask nothing and are each logged as «no VPN consent». The proxy goes on behind the
+disclosure, and Continue after the Disconnect brings neither Android's dialog nor a connection.
 
 ### AF-02/quick-tile — The tile and the launcher's shortcut connect and disconnect
 

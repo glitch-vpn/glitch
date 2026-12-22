@@ -265,7 +265,7 @@ void main() {
       final host = _Host(tester, consents: FakeSystemConsents());
       await host.pump();
 
-      showAlwaysOnElsewhere(tester.element(find.text('connect')), host.ref);
+      showAlwaysOnElsewhere(tester.element(find.text('connect')));
       await pumpFrames(tester);
 
       expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
