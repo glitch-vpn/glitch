@@ -33,10 +33,26 @@ may be `Wiki`, which passes in seconds (2026-12-07).
 
 ### What «connected» means
 
-«Connected» says the core is up and the device's traffic goes through it. It does not say the server
-carries that traffic: whether a config works is the provider's, not a state the client shows (the
+«Connected» says the core is up. A VPN session carries traffic from the device's tunnel, and a proxy
+session carries connections to its loopback port. Whether a config works is the provider's, not a state the client shows (the
 person, 2026-11-30). With no network under the device, an engine that comes up at once, as AmneziaWG
 does, reads connected with 0 B moved (B-0598), and that is expected.
+
+### Proxy sessions
+
+Home reads the connection preferences for each start and hands them to `VpnService.connect`.
+Proxy and System proxy open
+SOCKS5 and HTTP on the same port at `127.0.0.1`. Proxy uses the stored login when Auth is on. System
+proxy is a Windows mode and opens the listener without authentication. Windows starts the engine in the
+app process without elevation or starting the installed service.
+Android starts the plugin's foreground service without VPN consent for a proxy. The tile and shortcut
+use the last mode published by the app to decide whether to open it for disclosure.
+
+On Windows, when the installed service is running, a proxy start waits for event 601 for a bounded time before it reads the block, so a start at launch does not come up under a block the service has not reported yet. The Windows traffic block reported by event 601 refuses a proxy before handover. For a bind conflict
+both engines report `[engine] Port in use: 127.0.0.1:<port>` on the status stream. The app gives that
+port its own failure and leaves the choice of another port to the user. The engines use their in-process
+exit diallers for the exit-IP echo and liveness checks in either session type. A proxy session's traffic
+and speed figures come from the same stats stream as a VPN's.
 
 ### Reattach, and what the core owns
 
@@ -104,7 +120,7 @@ does, reads connected with 0 B moved (B-0598), and that is expected.
   `https://[2606:4700:4700::1111]/cdn-cgi/trace`) and reads `ip` and `loc`, and only when that fails in a round
   asks ipify (`api.ipify.org` / `api6.ipify.org`), which names no country. The event carries the exit's country
   per family (`ipv4Country`, `ipv6Country`, two upper-case letters, null when unknown, so null on an ipify round);
-  the app takes the IPv4's, else the IPv6's, for a server whose link names none (`data.md`, the emoji paragraph). It is dialled through the tunnel, so the echo host learns the exit
+  the app takes the IPv4's, else the IPv6's, for a server whose link names none (`data.md`, the emoji paragraph). The core dials the selected exit in either mode, so the echo host learns the exit
   node's address and never the user's. It asks once per family when the exit is chosen, again when the
   server changes or the link comes back, and asks IPv6 only until the exit's answer is known. Its
   answer also decides IPv6 at the TUN (*IPv6 through an exit without it*). It is not a setting. On Android
@@ -252,6 +268,15 @@ change, it holds traffic from the old session's stop to the new one's start and 
 in `HomeController` through `_replaceSession`: a pick of another server or Auto over a session that is up or being
 started, and `reconnect()`, which the «applies on the next connection» toasts offer (routing, DNS, split tunnelling,
 an edited config). Settings reach it through `routingReconnectProvider`. Anything new that reconnects goes the same way.
+Each reads the chosen connection mode as it starts, so a session replaced after the mode changed comes up in the new one.
+
+A replacement with a proxy on either side has no standing tunnel to change under: the plugin stops the running
+session and starts the new one inside the same call, so there is no `SWAP_*` answer, and a start that fails after
+that stop ends both. This covers another server for a running proxy as well as a change of mode. When changing from
+a VPN to a proxy, Android keeps the old interface through startup and closes it once the proxy runs. It refuses
+that change, with nothing stopped, if Android requires the VPN for always-on. Windows releases the service's
+temporary hold before starting the in-process engine. With a proxy running, the system routes traffic that does not
+use the proxy. When going the other way, the device has no tunnel until the new VPN comes up.
 
 - The old session runs while its server changes, so `connectionPhase` reads `switching` from the pick until the
   plugin answers, including a change the plugin reports on its own (`VpnStatusUpdate.switching`) and a fallback
@@ -385,7 +410,7 @@ so a choice that is unavailable now is shown as such rather than refused. `auto`
 
 ### The core's probes go to the user's ping address
 
-The core's liveness probe through the tunnel, a balancer's health check (xray's observatory, mihomo's
+The core's liveness probe through the current exit, a balancer's health check (xray's observatory, mihomo's
 `url-test` group) and every ping (`measurePings`) request one address: the user's «Ping address»
 (`AppPreferences.probeAddress`, Settings › Connection, Advanced), by default Google's
 `https://www.google.com/generate_204`, the first of the diagnostics' check addresses
@@ -556,13 +581,19 @@ They are not synonyms, and this is the commonest place to get it wrong.
   (`TunnelSetupFailed`, as an unbuildable geo set with a user's block or proxy rule is).
   A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
   tunnel in `proxy-all` and is a no-op in `direct-all`, like any `app → direct` rule.
+  A proxy session has no VPN interface to apply these rules. The routing report marks them
+  `requiresTunnel`, connect skips the installed-apps read, and the engine keeps the saved catch-all.
 - **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a
   `process:<exe>` routing rule, where `reject` is available.
-- **`process`** is the desktop's raw exe name. It is not offered on Android, where `app` covers it.
+- **`process`** is the desktop's raw exe name. In a Windows proxy session xray's `process` matcher
+  and mihomo's process-name rule use the process that connected to the listener, when the engine can
+  identify it. A lookup that cannot identify the process leaves the other rules and catch-all to decide.
+  Android offers `app` instead.
 
 `RoutingRulesService` (`lib/data/vpn/routing_rules_service.dart`) owns this split: it decides where
 each rule goes and reports, per rule, a `RuleSupportState` in `ruleSupport`: `supported`,
-`notCarried` (the engine or platform has no equivalent) or `geoFileMissing` (a geo rule left out
+`notCarried` (the engine or platform has no equivalent), `requiresTunnel` for Android app rules in proxy mode,
+or `geoFileMissing` (a geo rule left out
 of the session because its file could not be built; the rule is no longer among the groups
 `assemble` reads, so `connect` passes the ids as `geoRuleIdsWithoutFile`, those of the enabled
 groups only); the offer set per platform is `offerableRuleKinds`. A rule the engine ignores — a `process:` rule on Android — keeps its traffic in the tunnel: it

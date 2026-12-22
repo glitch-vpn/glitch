@@ -1267,7 +1267,7 @@ class HomeController extends _$HomeController {
     final AppPreferences preferences;
     final List<RuleGroupWithRules> ruleGroups;
     try {
-      preferences = await ref.read(settingsRepositoryProvider).read();
+      preferences = await _startPreferences();
       ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
@@ -1410,6 +1410,21 @@ class HomeController extends _$HomeController {
     } finally {
       inCore.complete();
     }
+  }
+
+  /// The settings a start runs on. A proxy that asks for a login gets one here
+  /// where none is stored, before anything is asked of the core.
+  Future<AppPreferences> _startPreferences() async {
+    final settings = ref.read(settingsRepositoryProvider);
+    final stored = await settings.read();
+    if (stored.connectionMode != ConnectionMode.proxy ||
+        !stored.proxy.auth ||
+        stored.proxy.credentials != null) {
+      return stored;
+    }
+    final minted = await settings.ensureProxyCredentials();
+    if (minted case Err()) throw const StoreUnwritable();
+    return settings.read();
   }
 
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])

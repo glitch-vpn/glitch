@@ -801,9 +801,10 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   its own percent-encoding in every language, no `:` or `&` splits it where a header or a line joins fields, and none starts
   like a redaction mark; one character is one byte under SOCKS5's length byte. `setProxyCredentials` throws
   `ArgumentError`, with no value in the message, and `ProxyCredentials` prints none. `setConnectionMode` mints both once, in the same transaction, the first
-  time a proxy mode is chosen and the pair is not stored: a 12-character login holding a digit (so it is no ordinary word
+  time a proxy mode is chosen and the pair is missing or blank. `ensureProxyCredentials` does the same for a start that finds none: a 12-character login holding a digit (so it is no ordinary word
   and cutting it from a log cuts nothing else) and a 16-character password, from the hotspot's alphabet and
   `Random.secure`. Later choices keep them; the password sits in the encrypted database as the servers' keys do.
+  A stored `systemProxy` read on a system other than Windows is the proxy mode, and its login applies. Windows reads it as system proxy.
   `connected_proxy` is the running session's `SessionProxy` (mode and port, as JSON, no login and no address: the
   listener is 127.0.0.1 always). `setConnectedServerIds(ids, proxy:)` writes it with `connected_server_ids` in one
   statement, and `ActiveConnection` clears both where it cleared the ids, so a proxy record never outlives the servers.

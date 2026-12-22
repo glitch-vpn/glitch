@@ -82,6 +82,9 @@ class RuleSupport {
 enum RuleSupportState {
   supported,
 
+  /// An Android app rule needs the VPN interface to admit or exclude a package.
+  requiresTunnel,
+
   /// The engine or the platform has no equivalent of the rule's kind.
   notCarried,
 
@@ -399,25 +402,18 @@ class RoutingRulesService {
     ResolvedRoutes routes = ResolvedRoutes.none,
   }) {
     final included = plan.groups;
-    final onListProvider = switch (scope) {
-      ProviderServers(:final providerId) =>
-        included
-            .where((group) => group.group.providerId == providerId)
-            .firstOrNull,
-      EveryProviderServers() => null,
-    };
-
-    // Split tunneling is VpnService.Builder, which exists only on Android; on
-    // desktop an `app:` intention is a `process:` rule resolved upstream. It is
-    // engine-agnostic though, so it is not gated on the engine.
+    final hasAndroidTunnel =
+        platform == RoutingPlatform.android &&
+        preferences.connectionMode == ConnectionMode.vpn;
     final split =
-        platform == RoutingPlatform.android
-            ? _splitTunnel(
-              included,
-              preferences.catchAll,
-              onListProvider,
-              installedApps,
-            )
+        hasAndroidTunnel
+            ? _splitTunnel(included, plan.catchAll, switch (scope) {
+              ProviderServers(:final providerId) =>
+                included
+                    .where((group) => group.group.providerId == providerId)
+                    .firstOrNull,
+              EveryProviderServers() => null,
+            }, installedApps)
             : null;
 
     // Only listed apps enter a whitelisted tun, so a `direct-all` catch-all
@@ -429,7 +425,7 @@ class RoutingRulesService {
 
     final routing = VpnRouting(
       mode: _modeFor(
-        tunHoldsListedAppsOnly ? CatchAll.proxyAll : preferences.catchAll,
+        tunHoldsListedAppsOnly ? CatchAll.proxyAll : plan.catchAll,
       ),
       tiers: [
         for (final group in included)
@@ -458,7 +454,13 @@ class RoutingRulesService {
           for (final rule in group.rules)
             RuleSupport(
               ruleId: rule.id,
-              support: _supportOf(rule, engine, platform, routes),
+              support: _supportOf(
+                rule,
+                engine,
+                platform,
+                hasAndroidTunnel,
+                routes,
+              ),
             ),
         for (final ruleId in geoRuleIdsWithoutFile)
           RuleSupport(ruleId: ruleId, support: RuleSupportState.geoFileMissing),
@@ -612,8 +614,14 @@ class RoutingRulesService {
     RoutingRule rule,
     VpnEngine engine,
     RoutingPlatform platform,
+    bool hasAndroidTunnel,
     ResolvedRoutes routes,
   ) {
+    if (rule.kind == RuleKind.app &&
+        platform == RoutingPlatform.android &&
+        !hasAndroidTunnel) {
+      return RuleSupportState.requiresTunnel;
+    }
     if (rule.outcome == RuleOutcome.route) {
       return switch (routes.faultOf(rule.id)) {
         null => RuleSupportState.supported,

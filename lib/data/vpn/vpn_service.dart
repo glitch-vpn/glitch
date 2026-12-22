@@ -6,7 +6,8 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -18,6 +19,7 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../core/result.dart';
+import '../db/tables.dart' show ConnectionMode;
 import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/proxy_settings.dart' show ProxyCredentials;
@@ -99,7 +101,11 @@ final class TunnelSetupFailed extends ConnectFailure {
 
 /// The core accepted the start and then refused it, which arrives on the status
 /// stream alone as `VpnStatus.error` with a reason ([VpnService.onEngineRefused]).
-final class EngineRefused extends ConnectFailure {
+sealed class ReportedConnectFailure extends ConnectFailure {
+  const ReportedConnectFailure();
+}
+
+final class EngineRefused extends ReportedConnectFailure {
   const EngineRefused({required this.kind, required this.detail, this.engine});
 
   final EngineRefusalKind kind;
@@ -110,6 +116,20 @@ final class EngineRefused extends ConnectFailure {
 
   /// The core's reason, redacted: the text can quote a link or an address.
   final RedactedText detail;
+}
+
+final class ProxyPortInUse extends ReportedConnectFailure {
+  const ProxyPortInUse(this.port);
+
+  final int port;
+}
+
+final class KillSwitchBlocksProxy extends ConnectFailure {
+  const KillSwitchBlocksProxy();
+}
+
+final class AlwaysOnRequiresTunnel extends ConnectFailure {
+  const AlwaysOnRequiresTunnel();
 }
 
 /// A rule routes to a named server, group or chain and the core in the build
@@ -148,8 +168,8 @@ final class CoreRefusedStart extends ConnectFailure {
   bool get toldByStatus => true;
 }
 
-/// A start Android asked for that the person's Disconnect ended before it
-/// connected. Nothing went wrong, and the status reads disconnected.
+/// A start that ended before it connected with nothing gone wrong, as after
+/// the person's Disconnect. The status reads disconnected.
 final class StartCancelled extends ConnectFailure {
   const StartCancelled();
 
@@ -310,12 +330,24 @@ bool isServiceStopped(VpnStatusUpdate update) =>
     update.status == VpnStatus.error &&
     update.reason?.trim() == _serviceStoppedReason;
 
+/// Why always-on declines a proxy, in the log.
+const alwaysOnRequiresTunnelReason = 'Android always-on requires a VPN tunnel';
+
+/// The plugin's code when always-on holds the VPN against a proxy. A fresh
+/// start sets the status to `error` with the code inside its reason; a replace
+/// leaves the status where it was.
+const _alwaysOnRefusal = 'ALWAYS_ON_REQUIRES_VPN';
+
 /// A start the core refused after accepting it: a status `error` that carries a
-/// reason of the engine's.
-bool isEngineRefusal(VpnStatusUpdate update) =>
-    update.status == VpnStatus.error &&
-    (update.reason?.trim().isNotEmpty ?? false) &&
-    !isServiceStopped(update);
+/// reason of the engine's. The always-on refusal is told from the connect
+/// ([AlwaysOnRequiresTunnel]), so it is not one.
+bool isEngineRefusal(VpnStatusUpdate update) {
+  final reason = update.reason?.trim() ?? '';
+  return update.status == VpnStatus.error &&
+      reason.isNotEmpty &&
+      !isServiceStopped(update) &&
+      !reason.contains(_alwaysOnRefusal);
+}
 
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
@@ -333,10 +365,12 @@ class VpnService {
     LinkedEngineReader? readLinkedEngines,
     CoreVersionsReader? readCoreVersions,
     RoutingPlatform? platform,
+    bool? isWindows,
     InstalledAppsSource? installedAppsSource,
     bool useWindowsService = true,
     WindowsServicePresenceSource? installedServicePresence,
     Duration serviceStartTimeout = const Duration(seconds: 15),
+    Duration trafficBlockReportTimeout = const Duration(seconds: 2),
     Future<void> Function()? initializeCore,
     Future<void> Function(int level)? setLogsVerbosity,
     Future<void> Function(int lines)? setLogRingLength,
@@ -358,9 +392,12 @@ class VpnService {
            setConnectionInspector ?? GlitchVpnCore.setConnectionInspector,
        _installedServicePresence = installedServicePresence,
        _serviceStartTimeout = serviceStartTimeout,
+       _trafficBlockReportTimeout = trafficBlockReportTimeout,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
        _readCoreVersions = readCoreVersions ?? GlitchVpnCore.getCoreVersions,
        _platform = platform ?? defaultRoutingPlatform(),
+       _isWindows =
+           isWindows ?? defaultTargetPlatform == TargetPlatform.windows,
        _installedAppsSource =
            installedAppsSource ??
            InstalledAppsSource(core: core, platform: platform);
@@ -375,6 +412,11 @@ class VpnService {
 
   /// How long a connect waits for the service to start.
   final Duration _serviceStartTimeout;
+
+  /// How long a proxy start waits for the service's first word on the block.
+  /// The replay follows registration of the status port; a service that says
+  /// nothing in this time is not known to be holding.
+  final Duration _trafficBlockReportTimeout;
   final Future<void> Function() _initializeCore;
   final Future<void> Function(int level) _setLogsVerbosity;
   final Future<void> Function(int lines) _setLogRingLength;
@@ -382,6 +424,7 @@ class VpnService {
   final LinkedEngineReader _readLinkedEngines;
   final CoreVersionsReader _readCoreVersions;
   final RoutingPlatform _platform;
+  final bool _isWindows;
   final InstalledAppsSource _installedAppsSource;
   Set<VpnEngine>? _available;
   late final Future<Result<void, ConnectFailure>> _initialization =
@@ -445,11 +488,12 @@ class VpnService {
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
 
   /// Every [isEngineRefusal] the plugin reports.
-  Stream<EngineRefused> get onEngineRefused => _refusals();
-
-  Stream<EngineRefused> _refusals() =>
+  Stream<ReportedConnectFailure> get onEngineRefused =>
       _core.onStatusChanged.where(isEngineRefusal).map((update) {
         final reason = update.reason!.trim();
+        if (_proxyPortFromReason(reason) case final port?) {
+          return ProxyPortInUse(port);
+        }
         return EngineRefused(
           kind: engineRefusalKindOf(reason),
           detail: recordRedactor.text(reason),
@@ -826,20 +870,17 @@ class VpnService {
   /// connecting when the engine does not list the name, so one it does not list
   /// is left out and the link's own stands.
   ///
-  /// [preferences] switches the routing path on: without it the engine is
-  /// picked automatically and nothing but the config and balancer reaches the
-  /// core. With it the pinned engine mode applies and [groups], the ones in
-  /// force on [scope], are planned for the engine settled on and assembled into
-  /// routing, DNS, split tunneling and the router strategy.
+  /// [preferences] selects the connection mode and supplies the engine and
+  /// routing settings. The [groups] in force on [scope] are planned for the
+  /// chosen engine. Split tunneling applies to Android VPN sessions.
   ///
-  /// [allowElevation] false never raises Windows' administrator prompt: with no
+  /// For a VPN connection, [allowElevation] false skips the administrator prompt. With no
   /// running service the answer is [ServiceNotRunning]. An installed copy
   /// starts a stopped service itself and never raises the prompt; a service that
   /// does not start in time is [ServiceNotRunning] too.
   ///
-  /// [replace] puts this session in the place of the running one, which holds
-  /// the device's traffic until the new one takes it (`docs/map/vpn.md`, *A
-  /// reconnect is one replace*). With no session running it is a plain connect.
+  /// [replace] puts this session in the place of the running one
+  /// (`docs/map/vpn.md`, *A reconnect is one replace*).
   ///
   /// [confirmStart] is asked last, with nothing left to wait for before the
   /// core. False starts nothing, which is [Ok].
@@ -861,7 +902,16 @@ class VpnService {
   }) async {
     // Before any line of this connect can be logged, and whether or not the
     // interface watches the settings.
-    rememberProxyCredentials(preferences?.proxy.credentials);
+    final storedProxy = preferences?.proxy;
+    rememberProxyCredentials(storedProxy?.credentials);
+    final proxy = preferences?.sessionProxy;
+    final proxyAuth =
+        proxy?.mode == ConnectionMode.proxy && storedProxy?.auth == true;
+    final credentials = proxyAuth ? storedProxy?.credentials : null;
+    if (proxyAuth && credentials == null) return const Err(ConfigsUnreadable());
+    bool killSwitchBlocksProxy() =>
+        proxy != null && _isWindows && trafficBlock?.on == true;
+
     final generation = _connectGeneration;
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());
@@ -882,8 +932,9 @@ class VpnService {
       return abandoned();
     }
 
-    var elevationAllowed = allowElevation;
-    if (_installedServicePresence case final presenceSource?) {
+    var elevationAllowed = proxy == null && allowElevation;
+    if (_installedServicePresence case final presenceSource?
+        when proxy == null) {
       final presence = await _readServicePresence(presenceSource);
       if (abandoned() case final failure?) return failure;
       if (presence != WindowsServicePresence.absent) {
@@ -904,6 +955,9 @@ class VpnService {
     if (initialization case final Err<void, ConnectFailure> failure) {
       return failure;
     }
+    if (proxy != null && _isWindows) await _awaitTrafficBlock();
+    if (abandoned() case final failure?) return failure;
+    if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
     final available = await availableEngines();
     if (abandoned() case final failure?) return failure;
     final protocols = servers.map((s) => s.protocol).toSet();
@@ -985,19 +1039,8 @@ class VpnService {
     final effectiveStrategy = servers.length > 1 ? strategy : '';
 
     try {
-      if (preferences == null) {
-        if (await declined() case final answer?) return answer;
-        await _core.connect(
-          engine: engine,
-          config: config,
-          notification: notification,
-          balancerStrategy: effectiveStrategy,
-          fingerprint: acceptedFingerprint,
-          probeUrl: defaultProbeAddress,
-          allowElevation: elevationAllowed,
-          replace: replace,
-        );
-      } else {
+      var assembled = const AssembledRouting();
+      if (preferences != null) {
         final plan = planRouting(
           groups: groups,
           scope: scope,
@@ -1005,10 +1048,13 @@ class VpnService {
           preferences: preferences,
           engine: engine,
         );
-        final need = RoutingRulesService.installedAppsNeed(
-          plan.groups,
-          plan.catchAll,
-        );
+        final need =
+            proxy == null
+                ? RoutingRulesService.installedAppsNeed(
+                  plan.groups,
+                  plan.catchAll,
+                )
+                : InstalledAppsNeed.none;
         Set<String>? installedApps;
         if (need != InstalledAppsNeed.none) {
           final named = RoutingRulesService.packagesSentThroughTunnel(
@@ -1030,7 +1076,7 @@ class VpnService {
           engine: engine,
           verdicts: verdicts,
         );
-        final assembled = const RoutingRulesService().assemble(
+        assembled = const RoutingRulesService().assemble(
           engine: engine,
           platform: _platform,
           plan: plan,
@@ -1045,28 +1091,39 @@ class VpnService {
             return const Err(RouteTargetsNotInBuild());
           }
         }
-        if (await declined() case final answer?) return answer;
-        await _core.connect(
-          engine: engine,
-          config: config,
-          notification: notification,
-          balancerStrategy: effectiveStrategy,
-          fingerprint: acceptedFingerprint,
-          routing: assembled.routing,
-          dns: assembled.dns,
-          domainStrategy: assembled.domainStrategy,
-          splitTunnelingType: assembled.splitTunnelingType,
-          splitTunnelingApps: assembled.splitTunnelingApps,
-          geoAssetsDir: geoAssetsDir,
-          probeUrl: preferences.effectiveProbeAddress,
-          allowElevation: elevationAllowed,
-          replace: replace,
-        );
       }
+      if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
+      if (await declined() case final answer?) return answer;
+      await _core.connect(
+        engine: engine,
+        config: config,
+        notification: notification,
+        balancerStrategy: effectiveStrategy,
+        fingerprint: acceptedFingerprint,
+        routing: assembled.routing,
+        dns: assembled.dns,
+        domainStrategy: assembled.domainStrategy,
+        splitTunnelingType: assembled.splitTunnelingType,
+        splitTunnelingApps:
+            preferences == null ? null : assembled.splitTunnelingApps,
+        geoAssetsDir: preferences == null ? '' : geoAssetsDir,
+        probeUrl: preferences?.effectiveProbeAddress ?? defaultProbeAddress,
+        proxyPort: proxy?.port,
+        proxyAuth: proxy == null || proxyAuth,
+        proxyUser: credentials?.login,
+        proxyPass: credentials?.password,
+        allowElevation: elevationAllowed,
+        replace: replace,
+      );
     } on PlatformException catch (error) {
       switch (error.code) {
         case 'REPLACE_CANCELLED':
           return const Err(StartCancelled());
+        // Over a running session Android refuses the proxy before it stops
+        // anything and sets no error status. The person is told from this
+        // result, once.
+        case _alwaysOnRefusal:
+          return const Err(AlwaysOnRequiresTunnel());
         case 'SWAP_FAILED':
           return const Err(SwitchFailed());
         case 'SWAP_RESTORE_FAILED':
@@ -1092,6 +1149,29 @@ class VpnService {
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
     }
     return const Ok(null);
+  }
+
+  /// The installed service replays event 601 when the status port is
+  /// registered, which [initialize] has just done. A proxy start that reads
+  /// the block before that replay would come up under it.
+  Future<void> _awaitTrafficBlock() async {
+    if (trafficBlock != null || _installedServicePresence == null) return;
+    final presence = await _readServicePresence(_installedServicePresence);
+    // A stopped service reports nothing.
+    if (presence != WindowsServicePresence.running || trafficBlock != null) {
+      return;
+    }
+    final reported = Completer<void>();
+    final subscription = onTrafficBlockChanged.listen((_) {
+      if (!reported.isCompleted) reported.complete();
+    });
+    try {
+      await reported.future.timeout(_trafficBlockReportTimeout);
+    } on TimeoutException {
+      // The service said nothing. The block is not known to be on.
+    } finally {
+      await subscription.cancel();
+    }
   }
 
   Future<WindowsServicePresence> _readServicePresence(
@@ -1280,3 +1360,11 @@ ConnectFailure _connectFailureOf(
   'SYSTEM_START_CANCELLED' => const StartCancelled(),
   _ => const CoreRefusedStart(),
 };
+
+final _proxyPortInUseReason = RegExp(
+  r'^\[[^\]]+\] Port in use: 127\.0\.0\.1:(\d+)$',
+  caseSensitive: false,
+);
+
+int? _proxyPortFromReason(String reason) =>
+    int.tryParse(_proxyPortInUseReason.firstMatch(reason)?.group(1) ?? '');
