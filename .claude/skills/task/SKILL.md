@@ -117,6 +117,11 @@ ownership or cross-repository architecture, or a material change to VPN lifetime
 For a recurring systemic defect use an architect and review the design if risk warrants it. Use judgment
 for large features and migrations. Skip this stage for local fixes, known patterns and prepared UI designs.
 
+The coordinator does not propose how the code should work: whether a defect needs a change, which change, the
+threshold or limit that decides it. It brings the facts and the question to `architect`, which reads the code and
+proposes; a reviewer checks the proposal where the conditions above hold, and the person decides (the person,
+2026-12-22, #887). An agent that measures reports numbers and draws no conclusion from them.
+
 Start with the existing mechanism. Choose the simplest change that meets today's requirements. Limit scope,
 prefer deletion and a single owner of each fact, and minimize mutable state. No speculative extension
 points, parallel paths or unrelated redesigns. Each extra mechanism needs a concrete case that breaks

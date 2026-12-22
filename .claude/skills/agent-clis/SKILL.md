@@ -95,7 +95,9 @@ In PowerShell close stdin with an empty pipeline input, pass arguments separatel
 UTF-8 encoding to private scratch. Verify the CLI result and exit status before interpreting output.
 
 `codex exec` waits for more input on an open stdin, so a background run closes it (`< /dev/null`). A follow-up round
-continues the thread: `codex exec resume <thread id> -c sandbox_mode='"workspace-write"' …`.
+continues the thread: `codex exec resume <thread id> -m <codex-model> -c 'model_reasoning_effort="<effort>"'
+-c sandbox_mode='"workspace-write"' …`. Without `-m` it runs on the user's default model: four second rounds of Sol
+runs went to Astra on 21 Dec 2026.
 
 Its `workspace-write` sandbox keeps git's metadata read-only, and a worktree's metadata lives in the main checkout's
 `.git`. So a Codex builder does not commit: it writes a plan, `commits.md`, with a section per commit naming the paths
