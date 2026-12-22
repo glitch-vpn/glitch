@@ -19,6 +19,8 @@ typedef _ReadNode =
       String hint,
       bool button,
       bool textField,
+      bool disabled,
+      bool focusable,
       int actions,
       List<int> children,
     });
@@ -50,10 +52,12 @@ class ScreenReaderTree {
 
   final faults = <String>[];
   final _childrenOf = <int, List<int>>{};
+  final _sent = <int, _ReadNode>{};
 
   void clear() {
     faults.clear();
     _childrenOf.clear();
+    _sent.clear();
   }
 
   void _apply(Map<int, _ReadNode> update) {
@@ -84,6 +88,9 @@ class ScreenReaderTree {
       }
     }
     _childrenOf.removeWhere((id, _) => !reached.contains(id));
+    _sent
+      ..addAll(update)
+      ..removeWhere((id, _) => !reached.contains(id));
     _refuseUnnamed(update, reached);
   }
 
@@ -107,6 +114,22 @@ class ScreenReaderTree {
       }
     }
   }
+
+  /// A control in the tree as it stands whose press or focus is on another node
+  /// than its name. A route takes a frame to let its controls have the focus, so
+  /// this is asked of a screen at rest and not of each update.
+  List<String> controlFaults() => [
+    for (final MapEntry(key: id, value: node) in _sent.entries)
+      if (node.pressable && !node.disabled && !node.textField) ...[
+        if (!node.can(ui.SemanticsAction.tap))
+          '$id «${node.label}» is a button and has no press',
+        // A scrim and a column's handle are no stops of the keyboard.
+        if (!node.focusable &&
+            !node.can(ui.SemanticsAction.dismiss) &&
+            !node.can(ui.SemanticsAction.increase))
+          '$id «${node.label}» can be pressed and does not take the focus',
+      ],
+  ];
 
   /// A switch the screen shows, whose node does not say whether it is on.
   List<String> switchFaults() {
@@ -216,6 +239,8 @@ class _ReadUpdateBuilder implements ui.SemanticsUpdateBuilder {
       hint: hint,
       button: flags.isButton,
       textField: flags.isTextField,
+      disabled: flags.isEnabled == ui.Tristate.isFalse,
+      focusable: flags.isFocused != ui.Tristate.none,
       actions: actions,
       children: childrenInTraversalOrder,
     );

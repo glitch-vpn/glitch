@@ -147,7 +147,12 @@ void main() {
           isButton: true,
           isSelected: true,
           hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          isFocused: true,
           hasTapAction: true,
+          hasFocusAction: true,
         ),
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);

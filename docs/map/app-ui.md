@@ -1054,10 +1054,17 @@ components and the containers, and this file does not repeat them.
   (`SelectableButtonSemantics`), with `excludeFromSemantics` where the child already has the name; a row with a
   tooltip inside it leaves its parts unread one by one (`AppChoiceRow`). An anchored menu or a portal
   inside another's anchor gets `Semantics(container: true)` so its overlay stays attached during route
-  transitions. `GlitchFocusRing.above` paints its ring in an `OverlayEntry`.
-  `test/app/screen_reader_tree_test.dart` walks the shells and holds each update to the bridge's rules.
-  A new screen with an overlay joins that walk. It also checks that controls announce a single name
-  and switches expose their on or off state.
+  transitions. An overlay with nothing to read, such as the ring of `GlitchFocusRing.above`, is an
+  `OverlayEntry`, which adds no node.
+  `test/app/screen_reader_tree_test.dart` walks the shells and holds each
+  update to the bridge's rules. A new screen with an overlay joins that walk.
+- **One node carries a control's name, role, state, action and focus**, and the walk fails on a control whose
+  press or focus is on another node than its name. `excludeSemantics: true` or `ExcludeSemantics` over an
+  `InkWell` drops the focus and the press with the texts, and `explicitChildNodes: true` leaves them on a
+  nameless child. So a control read as one name is a `ControlSemantics` (`GlitchTapTarget`,
+  `SelectableButtonSemantics` and a switch row are built on it), and a surface that holds other controls takes
+  `GlitchSurface.semanticLabel`, whose texts join the name. A scrim is a `container` of its own, or its
+  Close becomes the route's name.
 - Material's tooltip enforces a minimum height (24 on a desktop, 32 on Android) that stretches a
   custom box: set `constraints: BoxConstraints()`. It places a tooltip above or below its target,
   which for a rail item lands on the rail or the top bar; place it beside the item.

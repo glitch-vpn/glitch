@@ -205,38 +205,31 @@ class _PickName extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
-    return Semantics(
-      button: true,
-      label: name,
-      child: ExcludeSemantics(
-        child: GlitchTapTarget(
-          onTap: onTap,
-          radius: metrics.roundControl,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: name),
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: Padding(
-                    padding: EdgeInsets.only(left: metrics.spacingXs),
-                    child: GlyphSlot(
-                      icon:
-                          open
-                              ? tokens.icons.chevronUp
-                              : tokens.icons.chevronDown,
-                      size: GlitchMetrics.chevronGlyphSize,
-                      color: tokens.colors.fg,
-                    ),
-                  ),
+    return GlitchTapTarget(
+      onTap: onTap,
+      semanticLabel: name,
+      radius: metrics.roundControl,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: name),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: EdgeInsets.only(left: metrics.spacingXs),
+                child: GlyphSlot(
+                  icon:
+                      open ? tokens.icons.chevronUp : tokens.icons.chevronDown,
+                  size: GlitchMetrics.chevronGlyphSize,
+                  color: tokens.colors.fg,
                 ),
-              ],
+              ),
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          ),
+          ],
         ),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: style,
       ),
     );
   }

@@ -9,6 +9,7 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/control_semantics.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/disposes_with.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -279,35 +280,49 @@ class _NewGroupBody extends StatelessWidget {
     final tokens = context.tokens;
     final labels = context.t.settings.routing;
 
-    Widget choice(_Source value, String label) => GlitchSurface(
-      calm: tokens.colors.surface,
-      onTap: value == _Source.file ? onPickFile : () => draft.pick(value),
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-          ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: tokens.metrics.listRow),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingSm),
-          child: Row(
-            spacing: tokens.metrics.spacingSm,
-            children: [
-              GlitchRadio(value: draft.source == value),
-              Expanded(
-                child: Text(
-                  label,
-                  style: tokens.typography.rowTitle.copyWith(
-                    color: tokens.colors.fg,
-                  ),
-                ),
+    Widget choice(_Source value, String label) {
+      final picked = draft.source == value;
+      final onPicked =
+          value == _Source.file ? onPickFile : () => draft.pick(value);
+
+      return ControlSemantics(
+        oneOfGroup: true,
+        checked: picked,
+        label: label,
+        onTap: onPicked,
+        child: GlitchSurface(
+          calm: tokens.colors.surface,
+          onTap: onPicked,
+          decoration:
+              (fill, _) => BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
               ),
-            ],
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: tokens.metrics.listRow),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: tokens.metrics.spacingSm,
+              ),
+              child: Row(
+                spacing: tokens.metrics.spacingSm,
+                children: [
+                  GlitchRadio(value: picked),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: tokens.typography.rowTitle.copyWith(
+                        color: tokens.colors.fg,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -52,8 +52,13 @@ class _Visitor {
   final WidgetTester tester;
   final TestGesture? _pointer;
 
+
   void expectWhole(String after) => expect(
-    [..._binding.tree.faults, ..._binding.tree.switchFaults()],
+    [
+      ..._binding.tree.faults,
+      ..._binding.tree.controlFaults(),
+      ..._binding.tree.switchFaults(),
+    ],
     isEmpty,
     reason: 'after $after',
   );
@@ -89,6 +94,16 @@ class _Visitor {
     expectWhole(name);
   }
 
+  Future<void> walk(
+    String screen,
+    LogicalKeyboardKey direction,
+    int stops,
+  ) async {
+    for (var stop = 1; stop <= stops; stop++) {
+      await key(direction, 'stop $stop on $screen');
+    }
+  }
+
   Future<void> leave(String name, {bool menu = false}) async {
     if (_pointer == null) {
       if (menu) {
@@ -117,9 +132,7 @@ class _Visitor {
     LogicalKeyboardKey next = LogicalKeyboardKey.tab,
   }) async {
     await restOnEach(screen);
-    for (var stop = 0; stop < 24; stop++) {
-      await key(next, 'stop ${stop + 1} on $screen');
-    }
+    await walk(screen, next, 24);
     GlitchFocusVisibility.instance.reset();
     await pumpFrames(tester, frames: 2);
     expectWhole('the ring leaving $screen');
@@ -189,7 +202,7 @@ class _Visitor {
         find.byType(ServerChoiceRow).evaluate().isEmpty) {
       await press(find.text(ownServers).hitTestable(), ownServers);
     }
-    final server = find.bySemanticsLabel('A').hitTestable();
+    final server = find.bySemanticsLabel(RegExp(r'^A\n')).hitTestable();
     final data = tester.getSemantics(server).getSemanticsData();
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
@@ -308,6 +321,13 @@ void main() {
             child: const SizedBox.square(dimension: 24),
           ),
           Semantics(
+            button: true,
+            onTap: () {},
+            label: 'Amsterdam',
+            explicitChildNodes: true,
+            child: const Focus(child: Text('32 ms')),
+          ),
+          Semantics(
             onDismiss: () {},
             child: const SizedBox.square(dimension: 24),
           ),
@@ -325,6 +345,12 @@ void main() {
         (fault) => fault.endsWith('can be pressed and has no name'),
       ),
       hasLength(2),
+    );
+    expect(
+      _binding.tree.controlFaults(),
+      contains(
+        endsWith('«Amsterdam» can be pressed and does not take the focus'),
+      ),
     );
     expect(
       _binding.tree.faults,

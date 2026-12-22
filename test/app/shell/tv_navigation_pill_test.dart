@@ -10,6 +10,7 @@ import 'package:glitch/app/shell/tv_navigation_pill.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/selectable_button_semantics.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
@@ -106,7 +107,7 @@ void main() {
         find
             .descendant(
               of: find.byType(TvNavigationPill),
-              matching: find.byType(Focus),
+              matching: find.byType(SelectableButtonSemantics),
             )
             .at(destinations.indexOf(destination)),
       );

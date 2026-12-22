@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -41,8 +43,9 @@ void main() {
       tickersEnabled: true,
     );
 
-    final row = tester.getSemantics(find.bySemanticsLabel('Alpha'));
+    final row = tester.getSemantics(find.bySemanticsLabel(RegExp(r'^Alpha\n')));
     expect(row.flagsCollection.isButton, isTrue);
+    expect(row.flagsCollection.isFocused, isNot(Tristate.none));
     expect(row.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     expect(find.bySemanticsLabel('Check ping'), findsOneWidget);
     tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(

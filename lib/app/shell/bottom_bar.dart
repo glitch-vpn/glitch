@@ -265,6 +265,7 @@ class _BottomBarItem extends StatelessWidget {
     return SelectableButtonSemantics(
       label: destination.label(context.t),
       selected: selected,
+      onTap: onTap,
       child: GlitchSurface(
         calm: clear,
         hovered: selected ? clear : colors.surface,

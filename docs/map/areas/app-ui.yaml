@@ -581,6 +581,7 @@ areas:
       - lib/core/ui/measure_line_width.dart
       - lib/core/ui/search_fits_beside.dart
       - lib/core/ui/selectable_button_semantics.dart
+      - lib/core/ui/control_semantics.dart
       - lib/core/ui/keyboard_focus.dart
       - lib/core/ui/pushed_screen_presence.dart
       - lib/core/ui/keyboard_settle_guard.dart
@@ -631,6 +632,7 @@ areas:
       - test/features/home/subscription_expiry_fit_test.dart
       - test/core/ui/glitch_*_test.dart
       - test/core/ui/nested_keyboard_focus_test.dart
+      - test/core/ui/control_semantics_test.dart
       - test/core/ui/config_editor_test.dart
       - test/core/ui/config_folds_test.dart
       - test/core/ui/config_syntax_test.dart

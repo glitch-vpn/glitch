@@ -9,6 +9,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_checkbox.dart';
 import 'glitch_radio.dart';
 import 'glitch_surface.dart';
+import 'control_semantics.dart';
 
 /// One choice of a set (K16, `ChoiceRow`): the F3 radio (the F3 checkbox when
 /// [checkbox] says several are ticked together), an optional 24 lead,
@@ -78,95 +79,93 @@ class StandardChoiceRow extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(titleSize) /
         titleSize;
 
-    return Semantics(
-      inMutuallyExclusiveGroup: !checkbox,
+    return ControlSemantics(
+      oneOfGroup: !checkbox,
       checked: selected,
-      enabled: enabled,
       label: label,
-      child: ExcludeSemantics(
-        child: GlitchSurface(
-          calm: lifted ? colors.surface2 : Colors.transparent,
-          hovered: colors.surface2,
-          pressed: colors.surface3,
-          enabled: enabled,
-          onTap: enabled ? onTap : null,
-          decoration:
-              (fill, _) => BoxDecoration(
-                color: fill,
-                borderRadius: BorderRadius.circular(
-                  grouped ? 0 : metrics.roundCard,
-                ),
+      onTap: enabled ? onTap : null,
+      child: GlitchSurface(
+        calm: lifted ? colors.surface2 : Colors.transparent,
+        hovered: colors.surface2,
+        pressed: colors.surface3,
+        enabled: enabled,
+        onTap: enabled ? onTap : null,
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(
+                grouped ? 0 : metrics.roundCard,
               ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight:
-                  description == null ? metrics.listRow : metrics.listRowTall,
             ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: metrics.spacingSm,
-                vertical: description == null ? 0 : metrics.spacingXs,
-              ),
-              child: Row(
-                spacing: metrics.spacingSm,
-                children: [
-                  if (checkbox)
-                    GlitchCheckbox(value: selected, enabled: enabled)
-                  else
-                    GlitchRadio(value: selected, enabled: enabled),
-                  if (lead != null)
-                    Opacity(
-                      opacity: enabled ? 1 : 0.4,
-                      child: SizedBox.square(
-                        dimension: leadSize,
-                        child: Center(child: lead),
-                      ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight:
+                description == null ? metrics.listRow : metrics.listRowTall,
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: metrics.spacingSm,
+              vertical: description == null ? 0 : metrics.spacingXs,
+            ),
+            child: Row(
+              spacing: metrics.spacingSm,
+              children: [
+                if (checkbox)
+                  GlitchCheckbox(value: selected, enabled: enabled)
+                else
+                  GlitchRadio(value: selected, enabled: enabled),
+                if (lead != null)
+                  Opacity(
+                    opacity: enabled ? 1 : 0.4,
+                    child: SizedBox.square(
+                      dimension: leadSize,
+                      child: Center(child: lead),
                     ),
-                  _labelSlot(
-                    child: Opacity(
-                      opacity: enabled ? 1 : 0.4,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: metrics.spacing2xs,
-                        children: [
-                          Text(
-                            label,
-                            maxLines: description == null ? 1 : null,
-                            overflow:
-                                description == null
-                                    ? TextOverflow.ellipsis
-                                    : null,
-                            style: tokens.typography.rowTitle.copyWith(
-                              color: colors.fg,
-                            ),
+                  ),
+                _labelSlot(
+                  child: Opacity(
+                    opacity: enabled ? 1 : 0.4,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: metrics.spacing2xs,
+                      children: [
+                        Text(
+                          label,
+                          maxLines: description == null ? 1 : null,
+                          overflow:
+                              description == null
+                                  ? TextOverflow.ellipsis
+                                  : null,
+                          style: tokens.typography.rowTitle.copyWith(
+                            color: colors.fg,
                           ),
-                          if (description case final note?)
-                            Text(
-                              note,
-                              style: (address
-                                      ? tokens.typography.codeS
-                                      : tokens.typography.bodyS)
-                                  .copyWith(color: colors.mutedFg),
-                            ),
-                        ],
+                        ),
+                        if (description case final note?)
+                          Text(
+                            note,
+                            style: (address
+                                    ? tokens.typography.codeS
+                                    : tokens.typography.bodyS)
+                                .copyWith(color: colors.mutedFg),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (hint != null)
+                  Expanded(
+                    child: Text(
+                      hint!,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: tokens.typography.bodyS.copyWith(
+                        color: colors.mutedFg,
                       ),
                     ),
                   ),
-                  if (hint != null)
-                    Expanded(
-                      child: Text(
-                        hint!,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: tokens.typography.bodyS.copyWith(
-                          color: colors.mutedFg,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
