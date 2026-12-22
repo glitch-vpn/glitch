@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math';
+
 import '../db/tables.dart';
 import '../geo/geo_file_tags.dart' show maximumGeoCodeLength;
 
@@ -24,12 +26,17 @@ import '../geo/geo_file_tags.dart' show maximumGeoCodeLength;
 bool isWellFormedMatcher(RuleKind kind, String value) {
   final matcher = value.trim();
   return reachesSession(kind, matcher) &&
-      (kind != RuleKind.ip || _isAddressOrRange(matcher));
+      switch (kind) {
+        RuleKind.ip => _isAddressOrRange(matcher),
+        RuleKind.regexp => _compilesInEngines(matcher),
+        _ => true,
+      };
 }
 
 /// Whether a stored rule is handed to the core. It takes an `ip` value the core
-/// reads as a domain, which [isWellFormedMatcher] refuses: a rule is not left
-/// out in silence where the core can judge it.
+/// reads as a domain and a regexp an engine may not compile, which
+/// [isWellFormedMatcher] refuses: a rule left out in silence lets its traffic
+/// past, while the core refuses a start over a regexp it cannot compile.
 bool reachesSession(RuleKind kind, String value) {
   final matcher = value.trim();
   if (matcher.isEmpty) return false;
@@ -371,6 +378,73 @@ bool _compiles(String pattern) {
     RegExp(pattern);
   } on FormatException {
     return false;
+  }
+  return true;
+}
+
+/// The most copies nested `{n}` repeats may ask for in Go's `regexp`.
+const _maximumRegexpRepeat = 1000;
+
+/// One piece of a regexp that Go's `regexp` (xray) and regexp2 (mihomo) both
+/// compile. Dart takes more: look-around, back-references, any escaped letter,
+/// a class that opens with `]` and a range that ends in `\d`. It also reads `\a`
+/// as the letter and not the bell, so `\a` is refused. The groups are an
+/// opening and a closing parenthesis, the least count of a repeat, its most,
+/// and a one-character quantifier.
+final _engineRegexpPiece = RegExp(
+  r'(\((?:\?:|\?<[A-Za-z_]\w*>|(?!\?)))'
+  r'|(\))'
+  r'|\{(\d+)(?:,(\d*))?\}'
+  r'|([*+?])'
+  '|\\\\[bBAz]|$_regexpSetEscape|$_regexpCharacterEscape'
+  '|\\[(?:\\^|(?!\\^))(?:$_regexpClassItem)+\\]'
+  r'|[^\\\[(]',
+);
+
+const _regexpCharacterEscape =
+    r'\\(?:[ftnrv]|x[0-9A-Fa-f]{2}|[^0-9A-Za-z_\u0080-\uffff])';
+
+const _regexpSetEscape =
+    r'\\(?:[dDsSwW]|[pP]\{(?:C[cfos]?|L[lmotu]?|M[cen]?|N[dlo]?|P[cdefios]?|S[ckmo]?|Z[lps]?)\})';
+
+const _regexpClassCharacter =
+    '(?:(?!-[-\\[])[^\\]\\\\\\[]|\\[(?!:)|$_regexpCharacterEscape)';
+
+const _regexpClassItem =
+    '$_regexpSetEscape'
+    '|$_regexpClassCharacter(?:-(?![-\\[])$_regexpClassCharacter|(?!-[^\\]]))';
+
+/// Whether both engines compile [pattern], given that Dart does. It catches what
+/// people copy from other dialects and is not complete, the total size of a
+/// pattern among what it leaves: the core decides, and fails the whole start
+/// over a regexp its engine does not compile.
+bool _compilesInEngines(String pattern) {
+  final enclosing = <int>[];
+  var widest = 1;
+  var copies = 1;
+
+  for (var offset = 0; offset < pattern.length;) {
+    final piece = _engineRegexpPiece.matchAsPrefix(pattern, offset);
+    if (piece == null) return false;
+    offset = piece.end;
+
+    if (piece[1] != null) {
+      enclosing.add(widest);
+      widest = copies = 1;
+    } else if (piece[2] != null) {
+      if (enclosing.isEmpty) return false;
+      copies = widest;
+      widest = max(enclosing.removeLast(), copies);
+    } else if (piece[3] case final least?) {
+      final most = (piece[4] ?? '').isEmpty ? least : piece[4]!;
+      final count = int.tryParse(most);
+      if (count == null || count > _maximumRegexpRepeat) return false;
+      copies *= max(count, 1);
+      if (copies > _maximumRegexpRepeat) return false;
+      widest = max(widest, copies);
+    } else if (piece[5] == null) {
+      copies = 1;
+    }
   }
   return true;
 }

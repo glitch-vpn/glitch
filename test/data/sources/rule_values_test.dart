@@ -287,6 +287,62 @@ void main() {
       expect(isWellFormedMatcher(RuleKind.regexp, r'(unclosed'), isFalse);
       expect(isWellFormedMatcher(RuleKind.regexp, r'a{2,1}'), isFalse);
     });
+
+    test('takes what both engines compile and refuses the rest', () {
+      for (final pattern in const [
+        r'^(?:www\.)?ads[0-9]{1,3}\.example\.(com|net)$',
+        r'(?<name>ads)',
+        r'\bads\b.*\d+\w*\s?\x41\p{L}',
+        r'[\w-]+[\w.-]*[^a-z\d_-][.\]]',
+        r'a{1000}',
+        r'(a{10}){100}',
+        r'(a{500}|b{500})c{500}',
+        r'(a{300}b{300}){2}',
+        r'a{,5}',
+      ]) {
+        expect(
+          isWellFormedMatcher(RuleKind.regexp, pattern),
+          isTrue,
+          reason: pattern,
+        );
+      }
+
+      for (final pattern in const [
+        r'^(?!ads).*',
+        r'a(?=b)',
+        r'(?<=x)y',
+        r'(?<!x)y',
+        r'(a)\1',
+        r'(?<n>a)\k<n>',
+        r'a{1001}',
+        r'a{2,1001}',
+        r'a{99999999999999999999}',
+        r'(a{100}){11}',
+        r'([a-z]{1,63}\.){1,126}',
+        r'\p{Foo}',
+        r'\u0041',
+        r'\e',
+        r'a[]',
+        r'a[^]',
+        r'[]a]',
+        r'[.-[]',
+        r'[a-\d]',
+        r'[A-\a]',
+        r'a\_b',
+        r'[[:foo:]]',
+      ]) {
+        expect(
+          isWellFormedMatcher(RuleKind.regexp, pattern),
+          isFalse,
+          reason: pattern,
+        );
+        expect(
+          matcherFault(RuleKind.regexp, pattern),
+          MatcherFault.other,
+          reason: pattern,
+        );
+      }
+    });
   });
 
   group('the kinds with no alphabet of their own', () {
