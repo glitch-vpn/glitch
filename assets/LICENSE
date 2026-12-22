@@ -19,4 +19,7 @@ Exceptions, which are third-party works and carry their own terms:
                           Which files are derivatives and which are original to this project
                           is not marked per file.
 
+  images/sq-flags/        Drawn from country-flag-icons by catamphetamine, MIT — see
+                          licenses/country-flag-icons.txt.
+
   fonts/glitch_icons/     Generated from icons_src/, so it inherits the same terms.

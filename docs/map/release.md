@@ -98,13 +98,14 @@ Output names carry it: `app-github-debug.apk`, `app-<abi>-github-release.apk`,
 - The licence of each component a build carries is shown in the app: `assets/licenses/` holds the texts of the
   core and its engines and of Wintun, each the upstream project's file at the version `libglitchcore`'s
   `go.mod` names, and `features/licences/data/component_licences.dart` registers them with the fonts' and
-  the icon set's, and the Go modules the core links come as one more entry, the plugin's
+  the icon set's and the flags', and the Go modules the core links come as one more entry, the plugin's
   `THIRD_PARTY_GO_MODULES.txt` (`coreGoModuleNoticesAsset`). The database library's text (`sqlite3mc.txt`) names the release the `sqlite3` package's hook downloads (`lib/src/hook/assets.dart` and the package's tag): a bump of `sqlite3` re-reads it. A change to the engines or the core's pin changes that manifest and `NOTICE.md` in the
   same release (`docs/map/app-ui.md`, *Open-source licences*).
 - `assets/` is not under the code licence. The mascot, the logo and the images are all rights reserved
   (`assets/LICENSE`); its exceptions are third-party works with their own terms — Tektur, Fira Sans and
   JetBrains Mono under the OFL, and the icon vectors, with the font built from them, as Material
-  Symbols derivatives under Apache-2.0 (`assets/icons_src/LICENSE`). `assets/LICENSE` lists them, and
+  Symbols derivatives under Apache-2.0 (`assets/icons_src/LICENSE`); the flags are country-flag-icons under MIT,
+  drawn from a pinned release by `tool/make_flags.py`, never edited by hand. `assets/LICENSE` lists them, and
   `assets/icons_src/NOTICE` stays accurate when a glyph is added or its provenance changes.
 - No registered trademark exists, so never write that one does — and never write the opposite, since
   rights in an unregistered mark arise from use and a public waiver gives them away. `TRADEMARK.md`

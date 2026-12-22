@@ -880,6 +880,7 @@ areas:
       - assets/fonts/fira_sans/**
       - assets/fonts/jetbrains_mono/**
       - assets/images/**
+      - tool/make_flags.py
     tests:
       - flutter test test/golden
     checks: []
