@@ -99,12 +99,17 @@ Future<bool> askVpnConsent(
 /// nothing is left to report: the question was declined or stood already, or a
 /// disconnect or another start came before the answer.
 ///
+/// [refusalAfterWait] is asked once the consent is there: what the press was
+/// made on can have gone meanwhile. A failure is the answer, with [press] not
+/// run.
+///
 /// The question stands over the root navigator, so the panel the press was made
 /// in can close meanwhile.
 Future<Result<void, ConnectFailure>?> _throughDisclosure(
   BuildContext context,
   Future<Result<void, ConnectFailure>> Function(HomeController home) press, {
   bool startsSession = true,
+  Future<ConnectFailure?> Function(HomeController home)? refusalAfterWait,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final home = container.read(homeControllerProvider.notifier);
@@ -119,7 +124,10 @@ Future<Result<void, ConnectFailure>?> _throughDisclosure(
     container,
     stillWanted: stillWanted,
   );
-  return granted && stillWanted() ? press(home) : null;
+  if (!granted || !stillWanted()) return null;
+  final refusal = await refusalAfterWait?.call(home);
+  if (!stillWanted()) return null;
+  return refusal == null ? press(home) : Err(refusal);
 }
 
 /// Whether a start needs the VPN consent and does not have it. The grant is the
@@ -149,7 +157,8 @@ Future<Result<void, ConnectFailure>> reconnectThroughDisclosure(
 
 /// Picks [selection], after the VPN consent where the pick enters the VPN
 /// without it: until the answer the old choice stands and [onPicked], which
-/// closes the panel of the pick, is not called.
+/// closes the panel of the pick, is not called. A pick with no server left by
+/// then changes nothing and says so.
 Future<Result<void, ConnectFailure>?> selectThroughDisclosure(
   BuildContext context,
   WidgetRef ref,
@@ -160,6 +169,7 @@ Future<Result<void, ConnectFailure>?> selectThroughDisclosure(
   startsSession: ref
       .read(homeControllerProvider.notifier)
       .startsSession(selection),
+  refusalAfterWait: (home) => home.pickRefusal(selection),
   (home) {
     if (context.mounted) onPicked?.call();
     return switch (selection) {

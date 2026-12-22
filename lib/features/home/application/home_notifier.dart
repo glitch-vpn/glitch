@@ -434,6 +434,22 @@ class HomeController extends _$HomeController {
         _sessionWanted;
   }
 
+  /// Why [selection] cannot be connected as the store stands now: no server is
+  /// left behind it, or the store does not answer. Null where it can.
+  Future<ConnectFailure?> pickRefusal(ServerSelection selection) async {
+    try {
+      final groups = await ref.read(configRepositoryProvider).loadProviders();
+      final pool = connectPoolFor(
+        selection,
+        groups,
+        parse: ref.read(storedLinkCacheProvider).parse,
+      );
+      return pool == null ? const NothingSelected() : null;
+    } on StoreFailure {
+      return const ConfigsUnreadable();
+    }
+  }
+
   /// Whether choosing [mode] starts a session in it now, rather than only being
   /// stored for the next connect.
   bool modeStartsSession(ConnectionMode mode) =>

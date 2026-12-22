@@ -1478,7 +1478,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   does nothing before the answer, so the running proxy, the choice and the picker stand behind the question. One
   question stands at a time and a press made meanwhile is dropped (`VpnConsentQuestion`). Any Disconnect or other
   start before the answer ends the press, and Android's dialog is then not raised, since its OK takes the tunnel from
-  another app; `askVpnConsent` is the question with no press behind it. Not now and Back return null
+  another app. A pick is looked at again after the answer: with no server left behind it, it changes nothing and says
+  so (`HomeController.pickRefusal`). `askVpnConsent` is the question with no press behind it. Not now and Back return null
   without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent`. A grant is that
   read turning true, so a connect that fails later does not bring the disclosure back, and a declined dialog returns
   null too, so nothing connects and the next Connect shows it again. A revoke, a takeover or another VPN's consent
