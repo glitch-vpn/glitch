@@ -257,6 +257,109 @@ proxies:
       expect(server.rawLink, link);
     });
 
+    group('names the endpoint the core connects to', () {
+      const interface = '[Interface]\nPrivateKey = abc\n';
+      String peer(String endpoint, String allowedIps) =>
+          '[Peer]\nEndpoint = $endpoint\nAllowedIPs = $allowedIps\n';
+
+      final configs = {
+        'the last of a repeated key':
+            '$interface[Peer]\nEndpoint = a.example:1\n'
+            'Endpoint = b.example:2\n',
+        'the peer that holds the IPv4 default route':
+            '$interface${peer('a.example:1', '10.9.9.9/32')}'
+            '${peer('b.example:2', '0.0.0.0/0, ::/0')}',
+        'the IPv4 default route ahead of the IPv6 one':
+            '$interface${peer('a.example:1', '::/0')}'
+            '${peer('b.example:2', '0.0.0.0/0')}${peer('a.example:1', '::/0')}',
+        'the IPv6 default route ahead of a narrower IPv4 one':
+            '$interface${peer('a.example:1', '10.0.0.0/8')}'
+            '${peer('b.example:2', '::/0')}${peer('a.example:1', '10.0.0.0/8')}',
+        'the widest route where none is the default':
+            '$interface${peer('a.example:1', '10.1.0.0/16')}'
+            '${peer('b.example:2', '10.0.0.0/8')}'
+            '${peer('a.example:1', '10.1.0.0/16')}',
+        'the last of peers with equal routes':
+            '$interface${peer('a.example:1', '0.0.0.0/0')}'
+            '${peer('b.example:2', '0.0.0.0/0')}',
+        'a peer whose wider range is excluded only':
+            '$interface${peer('a.example:1', '-0.0.0.0/0, 10.1.0.0/16')}'
+            '${peer('b.example:2', '10.0.0.0/8')}',
+        'a peer whose wider range is malformed':
+            '$interface${peer('a.example:1', '10.1.0.0/16')}'
+            '${peer('b.example:2', '10.0.0.0/8')}'
+            '${peer('a.example:1', 'name/0')}',
+        'only a section named exactly Peer':
+            '$interface[Peer-note]\nEndpoint = a.example:1\n'
+            '${peer('b.example:2', '0.0.0.0/0')}',
+        'no key behind a byte order mark':
+            '$interface[Peer]\n\ufeffEndpoint = a.example:1\n'
+            'Endpoint = b.example:2\n\ufeffEndpoint = a.example:1\n',
+        'a key with the dotted capital I':
+            '$interface${peer('a.example:1', '0.0.0.0/0')}'
+            'Endpo\u0130nt = b.example:2\n',
+      };
+      for (final MapEntry(key: rule, value: ini) in configs.entries) {
+        test(rule, () {
+          final raw = parsedServer(ini);
+          final link = parsedServer(awgLinkFor(ini));
+
+          expect((raw.host, raw.port), ('b.example', 2));
+          expect((link.host, link.port), ('b.example', 2));
+        });
+      }
+    });
+
+    test('refuses an endpoint the core does not split', () {
+      for (final endpoint in const [
+        '2001:db8::1:51820',
+        'a.example]:51820',
+        'a.example:0x100',
+        ':51820',
+      ]) {
+        expect(
+          parseFailureOf(
+            '[Interface]\nPrivateKey = abc\n[Peer]\nEndpoint = $endpoint\n',
+          ),
+          isA<MissingEndpoint>(),
+          reason: endpoint,
+        );
+      }
+    });
+
+    test('stores a file without its byte order mark, and no link to one', () {
+      const ini =
+          '\ufeff[Interface]\nPrivateKey = abc\n'
+          '[Peer]\nEndpoint = a.example:1\n';
+
+      final named = parseLink(ini, wireguardConfigName: 'Home router');
+      expect((named as LinkParsed).server.rawLink, ini.substring(1));
+      expect(parseFailureOf(awgLinkFor(ini)), isA<MalformedLink>());
+    });
+
+    test('names the same peer for a file as for its stored text', () {
+      const ini =
+          '\ufeff \ufeff[Peer]\nEndpoint = a.example:1\nAllowedIPs = 0.0.0.0/0\n'
+          '[Interface]\nPrivateKey = abc\n'
+          '[Peer]\nEndpoint = b.example:2\n';
+
+      final file = parseLink(ini, wireguardConfigName: 'Home router');
+      final server = (file as LinkParsed).server;
+      final stored = parseLink(server.rawLink) as LinkParsed;
+      expect(server.host, stored.server.host);
+    });
+
+    test('fails when the peer the core connects to has no endpoint', () {
+      expect(
+        parseFailureOf(
+          '[Interface]\nPrivateKey = abc\n'
+          '[Peer]\nEndpoint = a.example:1\nAllowedIPs = 10.0.0.0/8\n'
+          '[Peer]\nAllowedIPs = 0.0.0.0/0\n',
+        ),
+        isA<MissingEndpoint>(),
+      );
+    });
+
     test('fails when the INI has no peer endpoint', () {
       expect(
         parseFailureOf(
