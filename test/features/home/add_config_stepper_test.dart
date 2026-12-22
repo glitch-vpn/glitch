@@ -17,6 +17,7 @@ import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -25,6 +26,7 @@ import 'package:glitch/features/home/application/qr_scanner.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/copy_button.dart';
 import '../../support/fake_qr_scanner.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
@@ -154,6 +156,30 @@ bool _addEnabled(WidgetTester tester) =>
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('the address on the confirmation is copied as a secret', (
+    tester,
+  ) async {
+    final secrets = <String?>[];
+    captureSecretClipboard(secrets.add);
+    final run = _Run();
+    await run.open(tester);
+    run.flow.confirmIncoming(
+      const IncomingSubscription(
+        url: _subscriptionLink,
+        maskedAddress: 'spellbox.io',
+      ),
+      replacing: true,
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      findIconButton(AppLocale.en.buildSync().accessibility.copy),
+    );
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(secrets, [_subscriptionLink]);
+  });
 
   for (final interfaceScale in [1.0, 1.5]) {
     testWidgets(

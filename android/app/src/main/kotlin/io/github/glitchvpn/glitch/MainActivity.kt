@@ -69,6 +69,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         LauncherDisguise(this).register(flutterEngine)
+        SecretClipboard(this).register(flutterEngine.dartExecutor.binaryMessenger)
         quickActions?.close()
         quickActions = QuickActions.register(this, flutterEngine.dartExecutor.binaryMessenger)
         notices.register(flutterEngine.dartExecutor.binaryMessenger, intent)

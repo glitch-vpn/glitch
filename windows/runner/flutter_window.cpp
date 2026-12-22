@@ -9,6 +9,7 @@
 #include <winsvc.h>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "secret_clipboard.h"
 #include "system_proxy_windows.h"
 #include "utils.h"
 
@@ -252,6 +253,26 @@ bool FlutterWindow::OnCreate() {
           RestoreSystemProxy(answer);
         }
       });
+  secret_clipboard_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(),
+          "io.github.glitchvpn/secret_clipboard",
+          &flutter::StandardMethodCodec::GetInstance());
+  secret_clipboard_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        const auto* text = call.arguments()
+                               ? std::get_if<std::string>(call.arguments())
+                               : nullptr;
+        if (call.method_name() != "copy" || !text) {
+          result->NotImplemented();
+        } else if (CopySecretToClipboard(GetHandle(), *text)) {
+          result->Success();
+        } else {
+          result->Error("COPY_FAILED");
+        }
+      });
   // An unelevated second instance can only restore this window and send a
   // link. Neither message takes a tray action.
   ::ChangeWindowMessageFilterEx(GetHandle(), WM_COPYDATA, MSGFLT_ALLOW,
@@ -276,6 +297,7 @@ void FlutterWindow::OnDestroy() {
   pending_service_starts_.clear();
   pending_proxy_calls_.clear();
   tray_.reset();
+  secret_clipboard_channel_ = nullptr;
   system_proxy_channel_ = nullptr;
   service_channel_ = nullptr;
   device_channel_ = nullptr;

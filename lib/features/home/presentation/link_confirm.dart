@@ -3,13 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/utils/secret_clipboard.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/parsed_server.dart';
 import '../../../i18n/translations.g.dart';
@@ -101,8 +101,7 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
             maskedText: subscription.maskedAddress,
             revealedText: _revealed ? subscription.url : null,
             onToggle: () => setState(() => _revealed = !_revealed),
-            onCopy:
-                () => Clipboard.setData(ClipboardData(text: subscription.url)),
+            onCopy: () => copySecret(subscription.url),
           )
         else
           GlitchSettingsValueRow(

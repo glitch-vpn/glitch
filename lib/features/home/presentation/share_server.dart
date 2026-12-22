@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/server_display_name.dart';
@@ -15,6 +14,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_qr_code.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/text_sharer.dart';
+import '../../../core/utils/secret_clipboard.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/sources/link_label.dart';
 import '../../../data/sources/link_parser.dart' show isRawWireguardConfig;
@@ -74,7 +74,7 @@ class ShareServerBody extends ConsumerWidget {
               icon: tokens.icons.copy,
               semanticLabel: translations.accessibility.copy,
               confirmsCopy: true,
-              onPressed: () => Clipboard.setData(ClipboardData(text: link)),
+              onPressed: () => copySecret(link),
             ),
             GlitchButton.icon(
               icon: tokens.icons.share,

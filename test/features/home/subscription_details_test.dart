@@ -41,7 +41,7 @@ void main() {
 
   setUp(() {
     clipboard = null;
-    captureClipboard((text) => clipboard = text);
+    captureSecretClipboard((text) => clipboard = text);
   });
 
   /// A subscription of provider 42 in the store, which the writes go to, with

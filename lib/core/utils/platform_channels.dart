@@ -38,3 +38,9 @@ const backgroundChannel = MethodChannel('io.github.glitchvpn/background');
 /// Reports `supportedAbis`, checks and opens unknown-sources settings, installs
 /// a verified APK through `PackageInstaller`.
 const selfUpdateChannel = MethodChannel('io.github.glitchvpn/self_update');
+
+/// `SecretClipboard.CHANNEL`: `copy` puts a text on the clipboard marked as a
+/// secret. Named also in `windows/runner/flutter_window.cpp`.
+const secretClipboardChannel = MethodChannel(
+  'io.github.glitchvpn/secret_clipboard',
+);

@@ -842,19 +842,21 @@ areas:
     checklists: [UC-01, UC-02]
 
   - id: app-ui/format
-    what: Units, dates, the shared clock and the URL opener the screens use
+    what: Units, dates, the shared clock, the URL opener and the copy of a secret the screens use
     paths:
       - lib/core/format/**
       - lib/core/time/**
       - lib/core/utils/timestamp_format.dart
       - lib/core/utils/open_url.dart
+      - lib/core/utils/secret_clipboard.dart
       - lib/core/utils/off_ui_thread.dart
       - lib/core/utils/off_ui_thread.g.dart
       - test/core/format/**
+      - test/core/utils/secret_clipboard_test.dart
       - test/core/utils/timestamp_format_test.dart
       - test/core/format/**
     tests:
-      - flutter test test/core/format test/core/utils/timestamp_format_test.dart
+      - flutter test test/core/format test/core/utils/secret_clipboard_test.dart test/core/utils/timestamp_format_test.dart
     checks: []
     checklists: []
 

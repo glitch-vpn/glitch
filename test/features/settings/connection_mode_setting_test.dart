@@ -576,7 +576,7 @@ void main() {
   ) async {
     await storeProxy();
     final copied = <String?>[];
-    captureClipboard(copied.add);
+    captureSecretClipboard(copied.add);
     await pumpSettings(tester, ShellMode.desktopSimple);
     await openConnection(tester);
     await openPanel(tester);
@@ -590,6 +590,10 @@ void main() {
     await tester.tap(findIconButton(_labels.accessibility.copy).first);
     await pumpFrames(tester);
     expect(copied, ['abcd']);
+
+    await tester.tap(findIconButton(_labels.accessibility.copy).last);
+    await pumpFrames(tester);
+    expect(copied.last, fieldText(tester, _passwordKey));
   });
 
   testMode('a field that left a character out says so until it is entered '

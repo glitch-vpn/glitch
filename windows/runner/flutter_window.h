@@ -62,6 +62,11 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       service_channel_;
 
+  // `copy` of a text marked as a secret: `io.github.glitchvpn/secret_clipboard`,
+  // named also in lib/core/utils/platform_channels.dart.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      secret_clipboard_channel_;
+
   // `point` and `restore` of Windows' proxy setting:
   // `io.github.glitchvpn/system_proxy`, named also in
   // lib/data/vpn/system_proxy.dart.

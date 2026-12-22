@@ -18,6 +18,7 @@ import 'package:glitch/features/hotspot/application/wifi_join_payload.dart';
 import 'package:glitch/features/hotspot/presentation/hotspot_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/copy_button.dart';
 import '../../support/fake_hotspot_service.dart';
 import '../../support/hotspot_host.dart';
 import '../../support/pump_screen.dart';
@@ -399,6 +400,17 @@ void main() {
       expect(tester.widget<GlitchButton>(save()).onPressed, isNotNull);
     });
 
+    testWidgets('the password is copied as a secret', (tester) async {
+      final secrets = <String?>[];
+      captureSecretClipboard(secrets.add);
+      await openPanel(tester);
+
+      await tester.tap(findIconButton(_labels.accessibility.copy));
+      await pumpFrames(tester);
+
+      expect(secrets, [hotspotTestPassphrase]);
+    });
+
     testWidgets('a band the adapter lacks is not offered', (tester) async {
       await pumpHotspotScreen(
         tester,
@@ -425,6 +437,24 @@ void main() {
 
       expect(find.text(hotspotTestPassphrase), findsOneWidget);
       expect(find.text(hotspotTestName), findsWidgets);
+    });
+
+    testWidgets('copies the password alone as a secret', (tester) async {
+      final plain = <String?>[];
+      final secrets = <String?>[];
+      captureClipboard(plain.add);
+      captureSecretClipboard(secrets.add);
+      await pumpHotspotScreen(tester);
+      await tester.tap(find.text(_labels.hotspot.share));
+      await pumpFrames(tester);
+
+      final copies = findIconButton(_labels.accessibility.copy);
+      await tester.tap(copies.first);
+      await tester.tap(copies.last);
+      await pumpFrames(tester);
+
+      expect(plain, [hotspotTestName]);
+      expect(secrets, [hotspotTestPassphrase]);
     });
   });
 

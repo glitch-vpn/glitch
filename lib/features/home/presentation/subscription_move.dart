@@ -5,7 +5,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
@@ -18,6 +17,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/utils/secret_clipboard.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/subscription_move.dart';
 import '../../../data/repositories/subscription_repository.dart';
@@ -209,10 +209,7 @@ class _SubscriptionMoveBodyState extends ConsumerState<SubscriptionMoveBody> {
                       () => setState(
                         () => _revealedProposed = !_revealedProposed,
                       ),
-                  onCopy:
-                      () => Clipboard.setData(
-                        ClipboardData(text: proposal.target),
-                      ),
+                  onCopy: () => copySecret(proposal.target),
                 ),
               ],
             ),

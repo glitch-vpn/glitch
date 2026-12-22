@@ -12,6 +12,7 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_qr_code.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/utils/secret_clipboard.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/hotspot_screen_state.dart';
 import '../application/wifi_join_payload.dart';
@@ -42,11 +43,11 @@ class HotspotShareBody extends ConsumerWidget {
     final tokens = context.tokens;
     final labels = context.t.hotspot;
 
-    Widget copy(String text) => GlitchButton.icon(
+    Widget copy(VoidCallback onPressed) => GlitchButton.icon(
       icon: tokens.icons.copy,
       semanticLabel: context.t.accessibility.copy,
       confirmsCopy: true,
-      onPressed: () => Clipboard.setData(ClipboardData(text: text)),
+      onPressed: onPressed,
     );
 
     return Column(
@@ -66,7 +67,9 @@ class HotspotShareBody extends ConsumerWidget {
           children: [
             GlitchSettingsValueRow(
               label: labels.name,
-              actions: [copy(state.name)],
+              actions: [
+                copy(() => Clipboard.setData(ClipboardData(text: state.name))),
+              ],
               child: Text(
                 state.name,
                 style: tokens.typography.body.copyWith(color: tokens.colors.fg),
@@ -74,7 +77,7 @@ class HotspotShareBody extends ConsumerWidget {
             ),
             GlitchSettingsValueRow(
               label: labels.password,
-              actions: [copy(state.passphrase)],
+              actions: [copy(() => copySecret(state.passphrase))],
               child: Text(
                 state.passphrase,
                 style: tokens.typography.code.copyWith(color: tokens.colors.fg),

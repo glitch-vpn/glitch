@@ -36,7 +36,7 @@ void main() {
   setUp(() {
     clipboard = null;
     shared = [];
-    captureClipboard((text) => clipboard = text);
+    captureSecretClipboard((text) => clipboard = text);
   });
 
   List<Override> overrides() => [

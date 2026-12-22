@@ -37,7 +37,7 @@ void main() {
       testWidgets('subscription details ${shell.key} ${variant.key}', (
         tester,
       ) async {
-        captureClipboard((_) {});
+        captureSecretClipboard((_) {});
         final mode = shell.value;
         final db = inMemoryStore();
         await db

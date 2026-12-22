@@ -29,6 +29,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   do not apply to a transfer, plus `res/xml/data_extraction_rules.xml`, which names every domain, since
   Android copies each apart. The database key is wrapped by the AndroidKeyStore and cannot travel, so a
   copied database is one nothing can decrypt. `test/app/android_backup_rules_test.dart` holds the list.
+- **A copied link, subscription address, hotspot password or proxy login is marked as a secret**: `copySecret`
+  (`lib/core/utils/secret_clipboard.dart`) goes through `io.github.glitchvpn/secret_clipboard`.
+  `SecretClipboard.kt` sets `EXTRA_IS_SENSITIVE`, which hides the text in the preview from Android 13;
+  the Windows runner adds the format `ExcludeClipboardContentFromMonitorProcessing`, which keeps it out of
+  Win+V and of the sync between devices. Anything else that is copied goes through Flutter's `Clipboard`.
 - **`QUERY_ALL_PACKAGES` stays.** The manifest declares it, with `tools:ignore`, for the app picker.
   A review flagged it as a permission Play polices, where the plugin's narrower `<queries>` for
   MAIN/LAUNCHER would do; it stays because the listing already carries it and was accepted with it,

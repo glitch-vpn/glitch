@@ -33,7 +33,7 @@ void main() {
 
   setUp(() {
     clipboard = null;
-    captureClipboard((text) => clipboard = text);
+    captureSecretClipboard((text) => clipboard = text);
   });
 
   Future<({BuildContext context, WidgetRef ref})> open(
