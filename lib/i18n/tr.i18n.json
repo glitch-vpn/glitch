@@ -140,8 +140,7 @@
     "exit": {
       "title": "@:appName'ten çıkılsın mı?",
       "body": "VPN açık kalır.",
-      "verb": "Çık",
-      "proxyBody": "Proxy açık kalır."
+      "verb": "Çık"
     },
     "balancer": "Dengeleyici",
     "updated": "Güncellendi: $date",

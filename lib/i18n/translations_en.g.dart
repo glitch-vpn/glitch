@@ -1932,9 +1932,6 @@ class Translations$home$exit$en {
 
 	/// en: 'Exit'
 	String get verb => 'Exit';
-
-	/// en: 'The proxy stays on.'
-	String get proxyBody => 'The proxy stays on.';
 }
 
 // Path: home.empty
@@ -4599,7 +4596,6 @@ extension on Translations {
 			'home.exit.title' => 'Exit ${_root.appName}?',
 			'home.exit.body' => 'The VPN stays on.',
 			'home.exit.verb' => 'Exit',
-			'home.exit.proxyBody' => 'The proxy stays on.',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Updated: ${date}',
 			'home.empty.title' => 'No servers',
@@ -5003,9 +4999,9 @@ extension on Translations {
 			'settings.autostart.vpnAccess.title' => 'VPN access',
 			'settings.autostart.vpnAccess.allowed' => 'Allowed',
 			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
+			'settings.autostart.batteryUsage.title' => 'Battery usage',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.batteryUsage.title' => 'Battery usage',
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',

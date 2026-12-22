@@ -1109,7 +1109,6 @@ class _Translations$home$exit$ru extends Translations$home$exit$en {
 	@override String get title => 'Выйти из ${_root.appName}?';
 	@override String get body => 'VPN остаётся включённым.';
 	@override String get verb => 'Выйти';
-	@override String get proxyBody => 'Прокси остаётся включённым.';
 }
 
 // Path: home.empty
@@ -2829,7 +2828,6 @@ extension on TranslationsRu {
 			'home.exit.title' => 'Выйти из ${_root.appName}?',
 			'home.exit.body' => 'VPN остаётся включённым.',
 			'home.exit.verb' => 'Выйти',
-			'home.exit.proxyBody' => 'Прокси остаётся включённым.',
 			'home.balancer' => 'Балансер',
 			'home.updated' => ({required Object date}) => 'Обновлено: ${date}',
 			'home.empty.title' => 'Нет серверов',
@@ -3233,9 +3231,9 @@ extension on TranslationsRu {
 			'settings.autostart.vpnAccess.title' => 'Доступ к VPN',
 			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
+			'settings.autostart.batteryUsage.title' => 'Использование батареи',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.batteryUsage.title' => 'Использование батареи',
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'Оптимизировано',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',

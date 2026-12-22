@@ -142,8 +142,7 @@
     "exit": {
       "title": "¿Salir de @:appName?",
       "body": "La VPN sigue activa.",
-      "verb": "Salir",
-      "proxyBody": "El proxy sigue activo."
+      "verb": "Salir"
     },
     "balancer": "Balanceador",
     "updated": "Actualizado: $date",

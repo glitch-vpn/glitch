@@ -1053,7 +1053,6 @@ class _Translations$home$exit$tr extends Translations$home$exit$en {
 	@override String get title => '${_root.appName}\'ten çıkılsın mı?';
 	@override String get body => 'VPN açık kalır.';
 	@override String get verb => 'Çık';
-	@override String get proxyBody => 'Proxy açık kalır.';
 }
 
 // Path: home.empty
@@ -2743,7 +2742,6 @@ extension on TranslationsTr {
 			'home.exit.title' => '${_root.appName}\'ten çıkılsın mı?',
 			'home.exit.body' => 'VPN açık kalır.',
 			'home.exit.verb' => 'Çık',
-			'home.exit.proxyBody' => 'Proxy açık kalır.',
 			'home.balancer' => 'Dengeleyici',
 			'home.updated' => ({required Object date}) => 'Güncellendi: ${date}',
 			'home.empty.title' => 'Sunucu yok',
@@ -3147,9 +3145,9 @@ extension on TranslationsTr {
 			'settings.autostart.vpnAccess.title' => 'VPN erişimi',
 			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
+			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			'settings.autostart.batteryUsage.unrestricted' => 'Sınırsız',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edildi',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
