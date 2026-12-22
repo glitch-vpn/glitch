@@ -200,6 +200,17 @@ The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); f
 `dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
 `test/golden`. On Windows: `flutter test test/golden`, since the images are drawn there. A new
 top-level directory under `test/` that holds tests goes into one of the two lists in the workflow.
+The Linux job also holds `docs/map/design-index.md` to the pages (`tool/design/design_index.py`) and
+probes them (`tool/design/probe_page.py`), both in the runner's Chrome, and checks the agent roles and
+the usage journal.
+
+A change of the design pages and documents alone runs neither the generators, the analyzer nor a
+Flutter test: both jobs still report under their names, which the ruleset requires, and pass after
+what such a change can break. `tool/ci_scope.py` decides, and holds the one list of those paths. A path
+joins it only when no test, generator or build reads it; anything else, in doubt too, runs everything,
+as a push to `main` and a run by hand always do. A pull request is compared as a whole, its merge commit
+with that commit's base; a group in the merge queue is compared with `main`, so the code queued ahead of
+it counts as its own.
 Only a pull request's head is checked, not each of its commits (B-0684, the person, 2026-12-09).
 Flutter is pinned to 3.44.6. No secrets, no upload; forks run it as it is. The workflow's
 permission is `contents: read`.
@@ -300,6 +311,8 @@ Areas: `docs/map/areas/release.yaml`.
 
 - `.github/workflows/ci.yml` — the checks on every push to `main`, every pull request and by
   hand; it needs no secrets. See *What CI runs*.
+- `tool/ci_scope.py` — which of those checks a change needs; `tool/test_ci_scope.py` holds it to the
+  cases that must run everything.
 - `.github/workflows/release.yml` — the release workflow; `.github/ISSUE_TEMPLATE/`.
 - `releases/` — the notes of each version; `tool/release_files.dart` and its test.
 - `tool/release_sources.py` — the corresponding source archive and its tag and commit metadata.
