@@ -154,6 +154,14 @@ class SystemProxy {
   // kPolicyForbids, which SettingsArePerMachine gives.
   ProxyResult Restore();
 
+  // Whether another changed the default connection's setting since the point that
+  // stands. Said once for a change, a point's kNotOurs included. nullopt when the
+  // setting cannot be read.
+  std::optional<bool> TakenSincePoint();
+
+  // Whether a point stands, and nobody was found to have changed its setting.
+  bool HoldsSetting() const { return pointed_port_ && !taken_told_; }
+
   // Waits for |app| to end, then restores what it left; nothing while it still
   // runs, as an elevated one can. It waits even with
   // nothing saved: a later point of the same process relies on it.
@@ -180,6 +188,7 @@ class SystemProxy {
   ProxyHost& host_;
   // From a point that succeeded to the next restore.
   std::optional<int> pointed_port_;
+  bool taken_told_ = false;
 };
 
 // The record as text lines, none of them empty: one REG_MULTI_SZ value, so it is

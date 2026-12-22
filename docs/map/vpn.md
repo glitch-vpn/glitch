@@ -89,11 +89,16 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   once it has begun.
 - A change of server keeps the setting. A change of the port or the mode restores after `confirmStart`, before the core
   stops the old listener; the new port is pointed at once it is served. Where the core refuses the replace and the old
-  session runs on, Windows points at it again, and the session reads connected once that is confirmed.
-  Only the start that handed over last answers for the handover.
+  session runs on, Windows points at it again, and the session reads connected once that is confirmed. A session that
+  had lost the setting stays a plain proxy: a refused replace takes nothing back. Only the start that handed over last
+  answers for the handover.
 - A point that is refused or fails restores, stops the core and ends the session in `error` with
   `systemProxyRefusedReason`, which `onEngineRefused` tells as `SystemProxyRefused`. It reads connecting until the core
-  has stopped, then the error. A call that throws is a failed one. `notOurs` is no failure: the session goes on.
+  has stopped, then the error. A call that throws is a failed one.
+- `notOurs` is no failure: the session goes on, and `ActiveConnection.namedProxy` calls it a plain proxy, so Home,
+  Info and the tray say Proxy with the address, whose URL can be copied. `HomeController` compares a chosen mode with the one the session was started in, since that
+  listener asks for no login. The runner tells of a setting taken while connected (`SystemProxy.onTaken`), which reads
+  the same.
 - A point answered after its session ended is undone by one more restore, unless a later point has been sent.
 - A restore that failed is tried again at the next end or start in another mode.
 - The Windows service coming back starts a VPN, which touches the setting only where a restore is still owed.

@@ -329,6 +329,28 @@ void main() {
     },
   );
 
+  test('a system proxy whose setting was taken is named a proxy, before and '
+      'while another takes its place', () async {
+    final database = AppDatabase.inMemory();
+    addTearDown(database.close);
+    final service = FakeVpnService();
+    final active = await relaunch(SettingsRepository(database), service);
+    const systemProxy = SessionProxy(
+      mode: ConnectionMode.systemProxy,
+      port: 10808,
+    );
+    await active.started([42], proxy: systemProxy);
+    service.emit(VpnStatus.connected);
+    active.settled();
+    service.takeSystemProxy();
+    expect(active.namedProxy?.mode, ConnectionMode.proxy);
+    expect(active.namedProxy?.port, 10808);
+    expect(active.proxy?.mode, ConnectionMode.systemProxy);
+
+    await active.started([43], proxy: systemProxy, replacing: true);
+    expect(active.replacedMode, ConnectionMode.proxy);
+  });
+
   test('unreadable preferences cost a proxy only its login', () async {
     final database = AppDatabase.inMemory();
     addTearDown(database.close);

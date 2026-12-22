@@ -222,8 +222,17 @@ bool FlutterWindow::OnCreate() {
           flutter_controller_->engine()->messenger(),
           "io.github.glitchvpn/system_proxy",
           &flutter::StandardMethodCodec::GetInstance());
+  const auto post_outcome = [outcomes = proxy_outcomes_, window = GetHandle()](
+                         std::optional<uint64_t> id, const ProxyResult& outcome) {
+    {
+      std::lock_guard<std::mutex> lock(outcomes->mutex);
+      outcomes->done.emplace_back(id, outcome);
+    }
+    ::PostMessageW(window, kGlitchVpnSystemProxyAnsweredMessage, 0, 0);
+  };
+  ListenForSystemProxyTaken([post_outcome] { post_outcome(std::nullopt, {}); });
   system_proxy_channel_->SetMethodCallHandler(
-      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+      [this, post_outcome](const flutter::MethodCall<flutter::EncodableValue>& call,
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
                  result) {
         const bool points = call.method_name() == "point";
@@ -239,13 +248,8 @@ bool FlutterWindow::OnCreate() {
         }
         const uint64_t id = next_proxy_call_id_++;
         pending_proxy_calls_.emplace(id, std::move(result));
-        const auto answer = [outcomes = proxy_outcomes_, window = GetHandle(),
-                             id](const ProxyResult& outcome) {
-          {
-            std::lock_guard<std::mutex> lock(outcomes->mutex);
-            outcomes->done.emplace(id, outcome);
-          }
-          ::PostMessageW(window, kGlitchVpnSystemProxyAnsweredMessage, 0, 0);
+        const auto answer = [post_outcome, id](const ProxyResult& outcome) {
+          post_outcome(id, outcome);
         };
         if (points) {
           PointSystemProxy(*port, answer);
@@ -377,13 +381,17 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       return 0;
     }
     case kGlitchVpnSystemProxyAnsweredMessage: {
-      std::map<uint64_t, ProxyResult> done;
+      decltype(proxy_outcomes_->done) done;
       {
         std::lock_guard<std::mutex> lock(proxy_outcomes_->mutex);
         done.swap(proxy_outcomes_->done);
       }
       for (const auto& [id, outcome] : done) {
-        const auto pending = pending_proxy_calls_.find(id);
+        if (!id) {
+          if (system_proxy_channel_) system_proxy_channel_->InvokeMethod("taken", nullptr);
+          continue;
+        }
+        const auto pending = pending_proxy_calls_.find(*id);
         if (pending == pending_proxy_calls_.end()) continue;
         pending->second->Success(EncodedProxyResult(outcome));
         pending_proxy_calls_.erase(pending);

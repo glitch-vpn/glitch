@@ -20,6 +20,9 @@ using SystemProxyAnswer = std::function<void(const ProxyResult&)>;
 void PointSystemProxy(int port, SystemProxyAnswer answer);
 void RestoreSystemProxy(SystemProxyAnswer answer);
 
+// Calls |taken|, on that thread, when another changes the setting a point made.
+void ListenForSystemProxyTaken(std::function<void()> taken);
+
 std::future<void> StartSystemProxyRestore();
 
 // Refuses every point from now on, cuts short the one under way, and restores.

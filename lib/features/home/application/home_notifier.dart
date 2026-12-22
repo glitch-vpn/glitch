@@ -476,8 +476,16 @@ class HomeController extends _$HomeController {
   /// Whether choosing [mode] starts a session in it now, rather than only being
   /// stored for the next connect.
   bool modeStartsSession(ConnectionMode mode) =>
-      _sessionWanted &&
-      (_starts.pending || ref.read(runningSessionModeProvider) != mode);
+      _sessionWanted && (_starts.pending || _startedMode != mode);
+
+  /// The mode the running session was started in, which stays System proxy where
+  /// [runningProxyProvider] calls it a plain proxy: that one asks for no login.
+  ConnectionMode? get _startedMode {
+    final running = ref.read(runningSessionModeProvider);
+    return running == ConnectionMode.proxy
+        ? ref.read(activeConnectionProvider).proxy?.mode ?? running
+        : running;
+  }
 
   /// Whether a start takes the place of a VPN that is up, which needs no
   /// consent of its own.
@@ -636,7 +644,7 @@ class HomeController extends _$HomeController {
     // Another mode can be chosen after the store answered. Its change may stand
     // on the disclosure by now, which a start begun here would cancel.
     final chosen = ref.read(preferencesProvider).value?.connectionMode;
-    final running = ref.read(runningSessionModeProvider);
+    final running = _startedMode;
     if (stored.connectionMode == ConnectionMode.vpn ||
         (chosen != null && chosen != stored.connectionMode) ||
         (running != null && running != stored.connectionMode) ||

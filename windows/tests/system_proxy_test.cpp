@@ -7,6 +7,9 @@
 
 #include "system_proxy.h"
 
+#include "proxy_thread.h"
+#include "registry_changes.h"
+
 #include <wininet.h>
 
 #include <crtdbg.h>
@@ -112,6 +115,8 @@ class FakeProcess : public ProxySettings, public SavedProxyStore, public ProxyHo
 
   ProxyResult Point(int port) { return proxy_.Point(port); }
   ProxyResult Restore() { return proxy_.Restore(); }
+  std::optional<bool> TakenSincePoint() { return proxy_.TakenSincePoint(); }
+  SystemProxy& Proxy() { return proxy_; }
   void Watch() { proxy_.Watch(kApp); }
   ProxyResult RestoreAtSignIn() { return proxy_.RestoreAtSignIn(); }
   void KeepSignInEntry() { proxy_.KeepSignInEntry(kSignIn); }
@@ -322,6 +327,35 @@ void PointAtTheSamePortLeavesWhatAnotherClientSetSince() {
   app.Restore();
   EXPECT(windows.connections[L""] == kAnotherClient);
   EXPECT(windows.connections[L"Office VPN"] == kScriptAndDetection);
+}
+
+void ASettingAnotherTakesIsToldOnce() {
+  FakeWindows windows;
+  FakeProcess app(windows, kApp);
+  EXPECT(app.TakenSincePoint() == false);
+  app.Point(kPort);
+  EXPECT(app.TakenSincePoint() == false);
+
+  windows.connections[L""] = kAnotherClient;
+  windows.refuses_reads_of = L"";
+  EXPECT(app.TakenSincePoint() == std::nullopt);
+  windows.refuses_reads_of = L"none";
+  EXPECT(app.TakenSincePoint() == true);
+  EXPECT(app.TakenSincePoint() == false);
+  EXPECT(app.Point(kPort).outcome == ProxyOutcome::kNotOurs);
+  EXPECT(app.TakenSincePoint() == false);
+
+  app.Restore();
+  EXPECT(app.TakenSincePoint() == false);
+  app.Point(kPort);
+  EXPECT(app.TakenSincePoint() == false);
+  windows.connections[L""].flags = PROXY_TYPE_DIRECT;
+  EXPECT(app.TakenSincePoint() == true);
+
+  app.Restore();
+  app.Point(kPort);
+  windows.connections[L""].server = kMixedServers[0];
+  EXPECT(app.TakenSincePoint() == true);
 }
 
 void PointAfterARestoreSavesWhatAnotherClientSetSince() {
@@ -1238,6 +1272,120 @@ void EveryLineOfARecordIsNeeded() {
   EXPECT(SavedProxyFromLines(LinesFromSavedProxy(no_default)).connections.empty());
 }
 
+// The tests' own, in place of the one Windows keeps the setting in.
+constexpr wchar_t kKey[] = L"Software\\GlitchRunnerTests";
+
+void WriteTestKey(const wchar_t* path, DWORD value) {
+  HKEY key = nullptr;
+  EXPECT(!::RegCreateKeyExW(HKEY_CURRENT_USER, path, 0, nullptr, REG_OPTION_VOLATILE,
+                            KEY_WRITE, nullptr, &key, nullptr));
+  EXPECT(!::RegSetValueExW(key, L"Value", 0, REG_DWORD,
+                           reinterpret_cast<const BYTE*>(&value), sizeof(value)));
+  ::RegCloseKey(key);
+}
+
+void RegistryChangesTellsOfEachChange() {
+  constexpr wchar_t kInner[] = L"Software\\GlitchRunnerTests\\Connections";
+  ::RegDeleteTreeW(HKEY_CURRENT_USER, kKey);
+  RegistryChanges changes(HKEY_CURRENT_USER, kKey);
+  const auto told = [&](DWORD wait) {
+    return ::WaitForSingleObject(changes.Changed(), wait) == WAIT_OBJECT_0;
+  };
+  EXPECT(changes.Watch() == ERROR_FILE_NOT_FOUND);
+
+  WriteTestKey(kKey, 1);
+  WriteTestKey(kInner, 1);
+  EXPECT(changes.Watch() == ERROR_SUCCESS);
+  EXPECT(!told(0));
+  for (const wchar_t* path : {kKey, kInner}) {
+    WriteTestKey(path, 2);
+    EXPECT(told(2000));
+    EXPECT(changes.Watch() == ERROR_SUCCESS);
+    EXPECT(!told(0));
+  }
+
+  ::RegDeleteTreeW(HKEY_CURRENT_USER, kKey);
+  EXPECT(told(2000));
+  WriteTestKey(kKey, 3);
+  EXPECT(changes.Watch() == ERROR_SUCCESS);
+  told(0);
+  WriteTestKey(kKey, 4);
+  EXPECT(told(2000));
+  ::RegDeleteTreeW(HKEY_CURRENT_USER, kKey);
+}
+
+constexpr DWORD kLookAgainMilliseconds = 500;
+
+// A pointed app whose thread this one plays.
+struct WatchedApp {
+  explicit WatchedApp(FakeWindows& windows) : app(windows, kApp) {
+    thread.Listen([this] { ++taken; });
+    thread.Post([this] {
+      thread.WatchSetting();
+      app.Point(kPort);
+    });
+    thread.RunOnce();
+  }
+
+  FakeProcess app;
+  ProxyThread thread{app.Proxy(), HKEY_CURRENT_USER, kKey, kLookAgainMilliseconds};
+  int taken = 0;
+};
+
+void AWatchThatFailedIsAskedForAgain() {
+  ::RegDeleteTreeW(HKEY_CURRENT_USER, kKey);
+  FakeWindows windows;
+  WatchedApp watched(windows);
+  WriteTestKey(kKey, 1);
+  watched.thread.RunOnce();
+  EXPECT(watched.taken == 0);
+
+  // Set by now: it tells of the change at once.
+  windows.connections[L""] = kAnotherClient;
+  const ULONGLONG changed = ::GetTickCount64();
+  WriteTestKey(kKey, 2);
+  watched.thread.RunOnce();
+  EXPECT(::GetTickCount64() - changed < kLookAgainMilliseconds);
+  EXPECT(watched.taken == 1);
+  ::RegDeleteTreeW(HKEY_CURRENT_USER, kKey);
+}
+
+void AChangeWithNoWatchSetIsStillTold() {
+  ::RegDeleteTreeW(HKEY_CURRENT_USER, kKey);
+  FakeWindows windows;
+  WatchedApp watched(windows);
+  windows.connections[L""] = kAnotherClient;
+  watched.thread.RunOnce();
+  EXPECT(watched.taken == 1);
+}
+
+void AChangeThatCouldNotBeReadIsReadAgain() {
+  WriteTestKey(kKey, 1);
+  FakeWindows windows;
+  WatchedApp watched(windows);
+  windows.connections[L""] = kAnotherClient;
+  windows.refuses_reads_of = L"";
+  WriteTestKey(kKey, 2);
+  watched.thread.RunOnce();
+  EXPECT(watched.taken == 0);
+  windows.refuses_reads_of = L"none";
+  watched.thread.RunOnce();
+  EXPECT(watched.taken == 1);
+  ::RegDeleteTreeW(HKEY_CURRENT_USER, kKey);
+}
+
+void AFailedEventNeitherSpinsNorHoldsTheCalls() {
+  FakeWindows windows;
+  FakeProcess app(windows, kApp);
+  ProxyThread thread(app.Proxy(), HKEY_CURRENT_USER, kKey, kLookAgainMilliseconds, nullptr);
+  int calls = 0;
+  thread.Post([&] { ++calls; });
+  const ULONGLONG started = ::GetTickCount64();
+  for (int i = 0; i < 3; ++i) thread.RunOnce();
+  EXPECT(calls == 1);
+  EXPECT(::GetTickCount64() - started >= 500);
+}
+
 }  // namespace
 
 int main() {
@@ -1250,6 +1398,7 @@ int main() {
   AnotherCopyDoesNotTakeTheFirstsAddressForThePersons();
   RestoreLeavesWhatAnotherClientSetSince();
   PointAtTheSamePortLeavesWhatAnotherClientSetSince();
+  ASettingAnotherTakesIsToldOnce();
   PointAfterARestoreSavesWhatAnotherClientSetSince();
   PointAfterAFailedRestorePointsAgain();
   PointAtThePortThatStoodThereBeforeLeavesNoDeadAddress();
@@ -1307,6 +1456,11 @@ int main() {
   DamagedRecordStillGivesUpThePortThisAppServes();
   OnlyAListenerThatAnswersAtLoopbackServesThePort();
   EveryLineOfARecordIsNeeded();
+  RegistryChangesTellsOfEachChange();
+  AWatchThatFailedIsAskedForAgain();
+  AChangeWithNoWatchSetIsStillTold();
+  AChangeThatCouldNotBeReadIsReadAgain();
+  AFailedEventNeitherSpinsNorHoldsTheCalls();
   std::printf(failures ? "%d failed\n" : "All passed\n", failures);
   return failures ? EXIT_FAILURE : EXIT_SUCCESS;
 }

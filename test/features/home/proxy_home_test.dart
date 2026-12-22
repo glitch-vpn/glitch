@@ -261,6 +261,52 @@ void main() {
     expect(find.text(words.proxy.copyAsUrl), findsNothing);
   });
 
+  testWidgets('a system proxy whose setting was taken is a proxy with its '
+      'address and a URL', (tester) async {
+    String? copied;
+    captureSecretClipboard((text) => copied = text);
+    final vpn = FakeVpnService();
+    final database = inMemoryStore();
+    final active = ActiveConnection(vpn, SettingsRepository(database));
+    final preferences = proxyPreferences(mode: ConnectionMode.systemProxy);
+    await tester.runAsync(() async {
+      await active.restored;
+      await active.started([1], proxy: preferences.sessionProxy);
+    });
+    await pumpHome(
+      tester,
+      mode: ShellMode.desktopSimple,
+      root: const HomeShell(animate: false),
+      overrides: [
+        ...homeOverrides(
+          vpn: vpn,
+          db: database,
+          active: active,
+          preferences: preferences,
+        ),
+      ],
+    );
+    vpn.emit(VpnStatus.connected);
+    await tester.runAsync(() async {
+      active.settled();
+      await active.recorded;
+    });
+    await pumpFrames(tester);
+    expect(find.text(words.proxy.mode.systemProxy), findsOneWidget);
+
+    vpn.takeSystemProxy();
+    await pumpFrames(tester);
+    expect(find.text(words.proxy.mode.systemProxy), findsNothing);
+    expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+
+    await tester.tap(find.text(_address));
+    await pumpFrames(tester);
+    expect(find.text(_login), findsNothing);
+    await tester.tap(find.text(words.proxy.copyAsUrl));
+    await tester.pump();
+    expect(copied, 'http://$_address');
+  });
+
   testWidgets('an Android reattach offers only the recorded address', (
     tester,
   ) async {

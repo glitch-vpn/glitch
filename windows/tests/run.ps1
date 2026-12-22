@@ -3,7 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Builds and runs the runner's tests with the CMake of the installed Visual Studio,
-# which is not on PATH. They change no setting of the machine.
+# which is not on PATH. They change no setting of the machine: what they write
+# to the registry is under HKCU\Software\GlitchRunnerTests, and goes with them.
 
 $ErrorActionPreference = 'Stop'
 

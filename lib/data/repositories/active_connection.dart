@@ -717,6 +717,17 @@ class ActiveConnection implements CarriedServers {
   /// [heldSession] is unknown then.
   SessionProxy? get proxy => _changesKind ? null : _proxy;
 
+  /// [proxy] as the words name it: a System proxy Windows no longer points at is
+  /// a plain one.
+  SessionProxy? get namedProxy => _named(proxy);
+
+  SessionProxy? _named(SessionProxy? proxy) => switch (proxy) {
+    SessionProxy(mode: ConnectionMode.systemProxy, :final port)
+        when _service.systemProxyTaken =>
+      SessionProxy.leftBySystem(port: port),
+    _ => proxy,
+  };
+
   /// The kind the plugin reported, once known. Until then an Android relaunch
   /// does not call a live session a tunnel. While a tunnel and a proxy take each
   /// other's place either one can be running, so neither is named. The same goes
@@ -740,7 +751,7 @@ class ActiveConnection implements CarriedServers {
         !identical(replaced.status, _service.status)) {
       return null;
     }
-    return replaced.proxy?.mode ?? replaced.held.mode;
+    return _named(replaced.proxy)?.mode ?? replaced.held.mode;
   }
 
   /// The user disconnected in this process. A new process starts clear.

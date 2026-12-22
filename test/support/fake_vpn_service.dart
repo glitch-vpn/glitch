@@ -190,6 +190,18 @@ class FakeVpnService extends VpnService {
   @override
   VpnStatusUpdate get status => reportedStatus;
 
+  final _systemProxyTakenChanges = StreamController<bool>.broadcast(sync: true);
+  bool _taken = false;
+
+  /// Another program sets Windows' proxy elsewhere under the session.
+  void takeSystemProxy() => _systemProxyTakenChanges.add(_taken = true);
+
+  @override
+  bool get systemProxyTaken => _taken;
+
+  @override
+  Stream<bool> get onSystemProxyTakenChanged => _systemProxyTakenChanges.stream;
+
   @override
   Future<VpnSessionKind?> sessionKind() async => reportedSessionKind;
 

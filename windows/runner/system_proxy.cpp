@@ -160,7 +160,8 @@ ProxyResult SystemProxy::Point(int port) {
   if (pointed_port_ == port) {
     ProxySetting now;
     if (const DWORD error = settings_.Read(L"", &now)) return Failed(error);
-    return {PointsAt(now, port) ? ProxyOutcome::kDone : ProxyOutcome::kNotOurs};
+    taken_told_ = !PointsAt(now, port);
+    return {taken_told_ ? ProxyOutcome::kNotOurs : ProxyOutcome::kDone};
   }
   // Whoever left it, so that no address of the app is saved as the person's.
   const auto earlier = RestoreWhere([](const ProcessIdentity&) { return true; });
@@ -203,7 +204,16 @@ ProxyResult SystemProxy::Point(int port) {
   }
   settings_.Announce();
   pointed_port_ = port;
+  taken_told_ = false;
   return {};
+}
+
+std::optional<bool> SystemProxy::TakenSincePoint() {
+  if (!HoldsSetting()) return false;
+  ProxySetting now;
+  if (settings_.Read(L"", &now)) return std::nullopt;
+  taken_told_ = !PointsAt(now, *pointed_port_);
+  return taken_told_;
 }
 
 DWORD SystemProxy::PointConnection(const ConnectionProxy& before, int port) {

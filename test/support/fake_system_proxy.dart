@@ -25,6 +25,22 @@ class FakeSystemProxy implements SystemProxy {
   /// Every call in order: the port of a point, null for a restore.
   final List<int?> calls = [];
 
+  final _taken = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get onTaken => _taken.stream;
+
+  bool get isHeard => _taken.hasListener;
+
+  /// Another program sets the system elsewhere, which the runner tells at once
+  /// unless [tells] is false.
+  void takeOver({bool tells = true}) {
+    pointedAt = null;
+    pointOutcome = const SystemProxyNotOurs();
+    restoreOutcome = const SystemProxyNotOurs();
+    if (tells) _taken.add(null);
+  }
+
   /// Holds the calls made while it is set until it completes. They take effect
   /// and answer in the order sent, as the runner's do.
   Completer<void>? gate;

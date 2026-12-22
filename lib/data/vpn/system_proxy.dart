@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -64,10 +65,15 @@ abstract interface class SystemProxy {
   /// Puts back what stood there. Any number of calls does no harm, one with
   /// nothing pointed included.
   Future<SystemProxyOutcome> restore();
+
+  /// Another program or the person changed the setting since the last point, told
+  /// once and at once. A later point at the same port answers
+  /// [SystemProxyNotOurs] while that stands.
+  Stream<void> get onTaken;
 }
 
-/// `point` and `restore`, answered by the Windows runner. Named also in
-/// `windows/runner/flutter_window.cpp`.
+/// `point` and `restore`, answered by the Windows runner, and its own `taken`.
+/// Named also in `windows/runner/flutter_window.cpp`.
 const systemProxyChannel = MethodChannel('io.github.glitchvpn/system_proxy');
 
 class PlatformSystemProxy implements SystemProxy {
@@ -75,6 +81,17 @@ class PlatformSystemProxy implements SystemProxy {
     : _isWindows = isWindows ?? Platform.isWindows;
 
   final bool _isWindows;
+
+  late final StreamController<void> _taken = StreamController.broadcast(
+    onListen:
+        () => systemProxyChannel.setMethodCallHandler((call) async {
+          if (call.method == 'taken') _taken.add(null);
+        }),
+    onCancel: () => systemProxyChannel.setMethodCallHandler(null),
+  );
+
+  @override
+  Stream<void> get onTaken => _isWindows ? _taken.stream : const Stream.empty();
 
   @override
   Future<SystemProxyOutcome> point(int port) => _call('point', port);

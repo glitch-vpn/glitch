@@ -825,6 +825,13 @@ class VpnService {
 
   VpnStatusUpdate get status => _systemProxySession?.status ?? _core.status;
 
+  /// Whether the running System proxy session lost Windows' setting to another
+  /// program or the person ([SystemProxySession.settingTaken]).
+  bool get systemProxyTaken => _systemProxySession?.settingTaken ?? false;
+
+  Stream<bool> get onSystemProxyTakenChanged =>
+      _systemProxySession?.onSettingTakenChanged ?? const Stream.empty();
+
   void dispose() => _systemProxySession?.dispose();
 
   /// The session the Android service holds, including across a relaunch.
