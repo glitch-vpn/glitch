@@ -4,7 +4,7 @@
 
 # Probes the design's views from disk, one area at a time: the cards and frames each view draws, the icons the font
 # lacks (data-missing) in any card or frame, separator glyphs and sideways scrollers inside the frames, and any card or
-# frame that failed to draw. Prints one JSON line; an area's entry lists only what it found.
+# frame that failed to draw. Prints one JSON line; an area's entry lists only what it found. Exits 1 when any did.
 #   python -I tool/design/probe_page.py [area ...]
 
 import html
@@ -96,7 +96,8 @@ def main():
         report[area] = {'frames': found.get('frames', 0), 'cards': found.get('cards', 0), **problems}
     sys.stdout.reconfigure(encoding='utf-8')
     print(json.dumps({'clean': clean, 'areas': report}, ensure_ascii=False))
+    return 0 if clean else 1
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

@@ -10,7 +10,10 @@ areas:
     paths:
       - .github/workflows/**
       - tool/release_sources.py
-    tests: []
+      - tool/ci_scope.py
+      - tool/test_ci_scope.py
+    tests:
+      - python -B tool/test_ci_scope.py
     checks: []
     checklists: [UC-08]
     risk: high

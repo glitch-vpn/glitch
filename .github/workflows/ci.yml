@@ -26,11 +26,22 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          # A pull request's merge commit with its parents, which the next step reads.
+          fetch-depth: 2
+
+      # A change of the design pages and documents alone cannot break the code, so the
+      # steps that build and test it are held to `code` (tool/ci_scope.py lists the
+      # paths). The job still runs and reports under its name, which `main` requires.
+      - name: Tell whether the change touches code
+        id: scope
+        shell: bash
+        run: python -I tool/ci_scope.py >> "$GITHUB_OUTPUT"
 
       - name: Check shared agent roles and private usage accounting
         run: |
           python3 .claude/skills/agent-clis/sync_roles.py --check
           python3 -B -m unittest discover -s .claude/skills/usage
+          python3 -B tool/test_ci_scope.py
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -41,22 +52,34 @@ jobs:
       - run: flutter pub get
 
       - name: Generate
+        if: steps.scope.outputs.code != 'false'
         run: |
           dart run build_runner build --delete-conflicting-outputs
           dart run slang
 
       - name: Generators leave the tree unchanged
+        if: steps.scope.outputs.code != 'false'
         run: git diff --exit-code
 
       - run: flutter analyze
+        if: steps.scope.outputs.code != 'false'
 
       - run: dart run tool/areas.dart --check
+
+      - name: The design index is current
+        run: |
+          python3 -I tool/design/design_index.py
+          git diff --exit-code docs/map/design-index.md design/views/index.json
+
+      - name: The design pages draw every card and frame
+        run: python3 -I tool/design/probe_page.py
 
       # Every directory under test/ that holds tests is run by exactly one job:
       # test/golden here is skipped and runs in the goldens job, because the
       # images are drawn on Windows. Add a new top-level test directory to one
       # of the two lists. test/fixtures and test/support hold no tests.
       - name: Test
+        if: steps.scope.outputs.code != 'false'
         run: flutter test --concurrency=4 test/app test/conformance test/core test/data test/features test/i18n test/tool
 
   goldens:
@@ -66,19 +89,31 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          # A pull request's merge commit with its parents, which the next step reads.
+          fetch-depth: 2
+
+      # As in the job above.
+      - name: Tell whether the change touches code
+        id: scope
+        shell: bash
+        run: python -I tool/ci_scope.py >> "$GITHUB_OUTPUT"
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        if: steps.scope.outputs.code != 'false'
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
 
       - run: flutter pub get
+        if: steps.scope.outputs.code != 'false'
 
       # The images print times in the machine's zone, and they are drawn in
       # Central European time (the goldens skill).
       - name: Set the time zone the goldens were drawn in
+        if: steps.scope.outputs.code != 'false'
         run: tzutil /s "Central Europe Standard Time"
 
       - name: Test goldens
+        if: steps.scope.outputs.code != 'false'
         run: flutter test --concurrency=4 test/golden
