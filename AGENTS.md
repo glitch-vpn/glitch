@@ -134,7 +134,10 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
 - **No telemetry, analytics, crash reporting or any phone-home** — not behind a flag, not opt-in. A
   dependency that adds one does not go in, and every new dependency's licence is checked first: a
   GPL-incompatible one is refused. The only traffic the app starts on its own: the subscription
-  addresses the user gave, the core's probes (liveness, a balancer's health check, ping) to the user's
+  addresses the user gave and, when one fails, the `fallback-url` its own answer named (held to that
+  subscription's transport and address rules, asked with the same `x-hwid`), name lookups by the system's
+  or the session's resolvers, and by 1.1.1.1 (on Android under mihomo 8.8.8.8 too) where a session names
+  none, the core's probes (liveness, a balancer's health check, ping) to the user's
   ping address, by default Google's generate_204, the routing profile at an address a subscription
   named in its own answer (`autorouting`, held to that subscription's transport), geo databases from
   addresses the user can change or an enabled provider's routing profile named (held to the same
