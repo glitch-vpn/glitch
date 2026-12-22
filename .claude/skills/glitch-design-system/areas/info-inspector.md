@@ -53,7 +53,7 @@ Step rules:
    server selected «Server not selected»; an address the core did not report is the
    `connectionInfo.address` phrase under its label.
 2. **Logs.** The «Logs» tab is active (K13). The toolbar is one 48 line, every control 32 on one axis:
-   «Log level» and the K14 Segmented «Off | Errors | Info | Debug» (−1 / 0 / 1 / 2, Off by default),
+   «Log level» and the K14 Segmented «Off | Error | Info | Debug» (−1 / 0 / 1 / 2, Off by default),
    Info selected, green; the F2 compact search «Search logs», pause, Clear, Share. The K23 table: an
    overline head TIME, LEVEL, COMPONENT, MESSAGE; rows 32 in code-s with no zebra, the level in its
    colour — error `danger`, warning `accent-yellow`, info `accent-blue`, debug `strong-muted`; at Info
@@ -148,7 +148,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K22-con
   one axis, 12 apart: «Log level» label `muted-fg` and the K14 Segmented, the F2 compact search «Search
   logs» across the remaining width, icon-btn pause, F1 secondary «Clear» (32, the desktop's control height) with
   `delete_forever`, icon-btn `share`. Levels are `setLogsVerbosity`: Off −1 (the default: no logs),
-  Errors 0, Info 1 (with warnings), Debug 2. The selected one is K14's green; the options have no
+  Error 0, Info 1 (with warnings), Debug 2. The selected one is K14's green; the options have no
   colours of their own. There is no separate logs switch — Off is it. Pause holds the stream, its icon
   turns into `play_arrow`; Clear empties the list with no dialog; Share opens K31 — the preview of what
   leaves, «Hide app names», Copy and Share. The search narrows rows by component and message; it has no

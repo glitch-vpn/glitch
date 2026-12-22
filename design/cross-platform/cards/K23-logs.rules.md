@@ -3,9 +3,9 @@
 ## Level and toolbar
 
 - The toolbar is one strip of 48, padding 0 16, a border line along the bottom; every control is 32, on one axis, 12 apart: «Log level», label
-  muted-fg, and Segmented K14 «Off | Errors | Info | Debug» at a height of 32, an F2 compact search «Search logs» on all the width
+  muted-fg, and Segmented K14 «Off | Error | Info | Debug» at a height of 32, an F2 compact search «Search logs» on all the width
   left, a ghost icon-btn pause in a box of 32, F1 secondary 32 «Clear» with delete_forever, a ghost icon-btn share in a box of 32.
-- The levels are setLogsVerbosity: Off −1 (the default: no logs), Errors 0, Info 1 (with warnings), Debug 2. The selected one
+- The levels are setLogsVerbosity: Off −1 (the default: no logs), Error 0, Info 1 (with warnings), Debug 2. The selected one
   is K14 green, and the options have no colours of their own. There is no separate logs switch — Off does that job.
 - Pause holds the stream, and the icon changes to play_arrow; Clear clears the list with no dialog; Share opens K31 — a preview
   of what will go, «Hide app names», Copy and Share. Search narrows the rows by component and message; the search has no errors and no
