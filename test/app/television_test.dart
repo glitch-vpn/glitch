@@ -7,11 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/television.dart';
-import 'package:glitch/core/utils/platform_channels.dart';
+import 'package:television/television.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = televisionChannel;
+  const channel = deviceKindChannel;
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 

@@ -805,9 +805,8 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   and cutting it from a log cuts nothing else) and a 16-character password, from the hotspot's alphabet and
   `Random.secure`. Later choices keep them; the password sits in the encrypted database as the servers' keys do.
   A stored `systemProxy` read on a system other than Windows is the proxy mode, and its login applies. Windows reads it as system proxy.
-  A television has the VPN alone: `SettingsRepository(television:)` reads any stored mode as `vpn`. Only the interface's
-  engine can ask whether the device is one, so there `storeVpnOnTelevision` (`lib/app/app_container.dart`) also stores
-  `vpn`, which is what a start with no interface reads.
+  A television has the VPN alone: `SettingsRepository(television:)` reads any stored mode as `vpn`, in a
+  start with no interface too (`docs/map/platform.md`, `packages/television`).
   `connected_proxy` is the running session's `SessionProxy` (mode and port, as JSON, no login and no address: the
   listener is 127.0.0.1 always). `setConnectedServerIds(ids, proxy:)` writes it with `connected_server_ids` in one
   statement. `readConnectedSession` reads both from one row snapshot. `ActiveConnection` restores them together on

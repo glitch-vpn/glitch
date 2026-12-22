@@ -8,10 +8,8 @@ import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
-import android.app.UiModeManager
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
@@ -43,8 +41,8 @@ import kotlin.concurrent.thread
  * the app's notifications and opens the page that changes it. Opens the system's VPN
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
  * through the system's document picker, from bytes Dart hands over, and reads one it picks up to a limit
- * Dart names, refusing a larger one before it is read. Says whether the device is a television,
- * and the name its user gave it, which the device link shows the other end. On Xiaomi, reads
+ * Dart names, refusing a larger one before it is read. Says the name the device's user gave it, which
+ * the device link shows the other end. On Xiaomi, reads
  * Autostart and opens the Autostart list, or App info when the list cannot be opened. Tells Dart when
  * this activity is created again against an engine that is already running. Reports whether
  * Android calls the device low on RAM and how much memory it has, which Reduce motion reads. Reads why the
@@ -205,13 +203,6 @@ class MainActivity : FlutterActivity() {
 
     private fun handleTelevision(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "isTelevision" -> {
-                val uiMode = getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
-                result.success(
-                    uiMode.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
-                        packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-                )
-            }
             "showKeyboardForced" -> {
                 showKeyboardForced()
                 result.success(null)
