@@ -40,6 +40,7 @@ import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_transport.dart';
@@ -3135,11 +3136,11 @@ void main() {
         await controller().selectServer(requested.id);
         final active = container.read(activeConnectionProvider);
 
-        vpn.emitSessionChange('switched', id: 'another');
+        vpn.emitSwitched(id: 'another');
         await pumpEventQueue();
         expect(active.handedOver, isNull);
 
-        vpn.emitSessionChange('switched', id: 'change');
+        vpn.emitSwitched(id: 'change');
         await pumpEventQueue();
         await active.recorded;
         expect(active.handedOver, [requested.id]);
@@ -3147,6 +3148,36 @@ void main() {
         expect(active.carries(servers.first), isFalse);
       },
     );
+
+    for (final reason in [
+      VpnSessionChangeReason.superseded,
+      VpnSessionChangeReason.restore,
+      VpnSessionChangeReason.interface,
+    ]) {
+      test('${reason.name} leaves the running record unconfirmed', () async {
+        final servers = await connectedThroughFirstOfTwo();
+        vpn.swapFailure = const SwitchUnconfirmed(requestId: 'change');
+        await controller().selectServer(servers.last.id);
+        final active = container.read(activeConnectionProvider);
+        await active.recorded;
+        final before = await settings().readConnectedServerIds();
+        expect(active.switchOutcomeUnconfirmed, isTrue);
+
+        vpn.emitSwitchFailure(reason, id: 'change');
+        await pumpEventQueue();
+        await active.recorded;
+        expect(active.switchOutcomeUnconfirmed, isTrue);
+        expect(active.handedOver, isNull);
+        expect(await settings().readConnectedServerIds(), before);
+
+        vpn.emitSwitchFailure(VpnSessionChangeReason.start, id: 'change');
+        await pumpEventQueue();
+        await active.recorded;
+        expect(active.switchOutcomeUnconfirmed, isFalse);
+        expect(active.handedOver, [servers.first.id]);
+        expect(await settings().readConnectedServerIds(), [servers.first.id]);
+      });
+    }
 
     test(
       'late rollback restores the running choice while it is current',
@@ -3158,7 +3189,7 @@ void main() {
         await controller().selectServer(requested.serverId);
         expect(await settings().readSelection(), requested);
 
-        vpn.emitSessionChange('failed', id: 'change');
+        vpn.emitSwitchFailure(VpnSessionChangeReason.start, id: 'change');
         await pumpEventQueue();
         expect(container.read(homeControllerProvider).selection, running);
         expect(await settings().readSelection(), running);
@@ -3166,7 +3197,7 @@ void main() {
         await controller().selectServer(requested.serverId);
         vpn.swapFailure = null;
         await controller().selectAllProviders();
-        vpn.emitSessionChange('failed', id: 'change');
+        vpn.emitSwitchFailure(VpnSessionChangeReason.start, id: 'change');
         await pumpEventQueue();
         expect(
           container.read(homeControllerProvider).selection,
@@ -3176,12 +3207,13 @@ void main() {
       },
     );
 
-    for (final phase in ['switched', 'failed']) {
+    for (final switched in [true, false]) {
+      final outcome = switched ? 'switched' : 'failed';
       for (final arriveDuringClear in [false, true]) {
         for (final refuseClear in [false, true]) {
           final timing = arriveDuringClear ? 'during' : 'before';
           final clearResult = refuseClear ? 'refused' : 'accepted';
-          test('late $phase $timing the next $clearResult clear', () async {
+          test('late $outcome $timing the next $clearResult clear', () async {
             final store = _RefusesConnectedClear(db);
             container = makeContainer(
               db,
@@ -3200,9 +3232,8 @@ void main() {
             final active = container.read(activeConnectionProvider);
             await active.recorded;
 
-            final confirmed =
-                phase == 'switched' ? servers.last : servers.first;
-            final retired = phase == 'switched' ? servers.first : servers.last;
+            final confirmed = switched ? servers.last : servers.first;
+            final retired = switched ? servers.first : servers.last;
             final enteredClear = store.clearStarted = Completer<void>();
             final held = Completer<void>();
             if (arriveDuringClear) {
@@ -3216,7 +3247,11 @@ void main() {
             final picking = controller().selectServer(newer.id);
             if (arriveDuringClear) await enteredClear.future;
 
-            vpn.emitSessionChange(phase, id: 'change');
+            if (switched) {
+              vpn.emitSwitched(id: 'change');
+            } else {
+              vpn.emitSwitchFailure(VpnSessionChangeReason.start, id: 'change');
+            }
             await pumpEventQueue();
             expect(active.handedOver, [confirmed.id]);
             expect(active.carries(retired), isFalse);
@@ -3273,7 +3308,7 @@ void main() {
       final picking = controller().reconnect();
       await enteredClear.future;
       final stopping = controller().disconnect();
-      vpn.emitSessionChange('failed', id: 'change');
+      vpn.emitSwitchFailure(VpnSessionChangeReason.start, id: 'change');
       await pumpEventQueue();
       held.complete();
 

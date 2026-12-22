@@ -15,6 +15,7 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -51,7 +52,7 @@ void main() {
           container.read(reportedSelectionControllerProvider);
         }
         reportServer('Old', 'old.example');
-        vpn.emitSessionChange('switching');
+        vpn.emitSwitching();
         await pumpEventQueue();
         expect(
           container.read(reportedSelectionControllerProvider)?.selected?.host,
@@ -59,7 +60,7 @@ void main() {
         );
 
         vpn.reportedSelection = null;
-        vpn.emitSessionChange('switched');
+        vpn.emitSwitched();
         await pumpEventQueue();
         expect(container.read(reportedSelectionControllerProvider), isNull);
       });
@@ -75,7 +76,7 @@ void main() {
           reportServer('Old', 'old.example');
           vpn.emitExternalIp(ipv4: '203.0.113.5', ipv4Country: 'GB');
           vpn.emitStats(VpnStats.now(90, 40, 30000, linkUp: true));
-          vpn.emitSessionChange('switching');
+          vpn.emitSwitching();
           await pumpEventQueue();
           expect(container.read(reportedStatsProvider)?.durationMs, 30000);
 
@@ -86,7 +87,7 @@ void main() {
           } else {
             vpn.reportedExternalIp = null;
           }
-          vpn.emitSessionChange('switched', replayed: replayed);
+          vpn.emitSwitched(replayed: replayed);
           await pumpEventQueue();
 
           expect(
@@ -109,6 +110,33 @@ void main() {
       );
     }
 
+    for (final reason in [
+      VpnSessionChangeReason.superseded,
+      VpnSessionChangeReason.restore,
+      VpnSessionChangeReason.interface,
+    ]) {
+      test(
+        '${reason.name} leaves the exit address alone until a start failure',
+        () async {
+          final addresses = externalAddressesControllerProvider;
+          container.read(addresses);
+          vpn.emitExternalIp(ipv4: '203.0.113.5', ipv4Country: 'GB');
+          await pumpEventQueue();
+          final reported = container.read(addresses);
+          expect(reported.country, 'gb');
+
+          vpn.reportedExternalIp = null;
+          vpn.emitSwitchFailure(reason);
+          await pumpEventQueue();
+          expect(container.read(addresses), same(reported));
+
+          vpn.emitSwitchFailure(VpnSessionChangeReason.start);
+          await pumpEventQueue();
+          expect(container.read(addresses), ExternalAddresses.pending);
+        },
+      );
+    }
+
     test('a restored session keeps its reports and counters', () async {
       container.read(reportedSelectionControllerProvider);
       container.read(externalAddressesControllerProvider);
@@ -116,8 +144,8 @@ void main() {
       reportServer('Old', 'old.example');
       vpn.emitExternalIp(ipv4: '203.0.113.5', ipv4Country: 'GB');
       vpn.emitStats(VpnStats.now(90, 40, 30000, linkUp: true));
-      vpn.emitSessionChange('switching');
-      vpn.emitSessionChange('failed');
+      vpn.emitSwitching();
+      vpn.emitSwitchFailure(VpnSessionChangeReason.start);
       await pumpEventQueue();
 
       expect(container.read(reportedStatsProvider)?.durationMs, 30000);

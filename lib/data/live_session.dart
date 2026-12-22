@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -84,7 +85,12 @@ class ReportedStats extends _$ReportedStats {
       if (update?.status != VpnStatus.connected) state = null;
     });
     final changes = service.onSessionChange.listen((change) {
-      if (change.phase == 'switched' && !change.replayed) state = null;
+      switch (change) {
+        case VpnSessionChangeSwitched():
+          if (!change.replayed) state = null;
+        case VpnSessionChangeSwitching() || VpnSessionChangeFailed():
+          break;
+      }
     });
     ref.listen(handedOverServersProvider, (_, servers) {
       if (servers == null &&
@@ -115,7 +121,12 @@ class ReportedSelectionController extends _$ReportedSelectionController {
       if (update.status != VpnStatus.connected) state = null;
     });
     final changes = service.onSessionChange.listen((change) {
-      if (change.phase == 'switched') state = service.serverSelection;
+      switch (change) {
+        case VpnSessionChangeSwitched():
+          state = service.serverSelection;
+        case VpnSessionChangeSwitching() || VpnSessionChangeFailed():
+          break;
+      }
     });
     ref.onDispose(selections.cancel);
     ref.onDispose(statuses.cancel);
@@ -187,7 +198,13 @@ class ExternalAddressesController extends _$ExternalAddressesController {
       }
     });
     final changes = service.onSessionChange.listen((change) {
-      if (change.phase != 'switched' && change.reason != 'start') return;
+      final refresh = switch (change) {
+        VpnSessionChangeSwitched() => true,
+        VpnSessionChangeFailed(:final reason) =>
+          reason.leavesPreviousSessionRunning,
+        VpnSessionChangeSwitching() => false,
+      };
+      if (!refresh) return;
       final reported = service.externalIp;
       state =
           reported == null
@@ -364,8 +381,11 @@ class SwitchChrome extends _$SwitchChrome {
     final changes = ref.watch(vpnServiceProvider).onSessionChange.listen((
       event,
     ) {
-      if (event.phase == 'failed' && !ref.read(sessionStartProvider).underway) {
-        dismiss();
+      switch (event) {
+        case VpnSessionChangeFailed():
+          if (!ref.read(sessionStartProvider).underway) dismiss();
+        case VpnSessionChangeSwitching() || VpnSessionChangeSwitched():
+          break;
       }
     });
     ref.onDispose(changes.cancel);
