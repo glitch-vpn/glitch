@@ -120,7 +120,12 @@ class ReportedSelectionController extends _$ReportedSelectionController {
       (report) => state = report,
     );
     final statuses = service.onStatusChanged.listen((update) {
-      if (update.status != VpnStatus.connected) state = null;
+      // A replace that was refused leaves the session up, and the core does not
+      // report its pool again.
+      state =
+          update.status == VpnStatus.connected
+              ? state ?? service.serverSelection
+              : null;
     });
     final changes = service.onSessionChange.listen((change) {
       switch (change) {
@@ -286,6 +291,9 @@ class ExternalAddressesController extends _$ExternalAddressesController {
     final statuses = service.onStatusChanged.listen((update) {
       if (update.status != VpnStatus.connected) {
         state = ExternalAddresses.pending;
+      } else if (service.externalIp case final reported?
+          when state == ExternalAddresses.pending) {
+        state = ExternalAddresses.from(reported);
       }
     });
     final changes = service.onSessionChange.listen((change) {

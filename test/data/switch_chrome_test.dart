@@ -110,6 +110,29 @@ void main() {
       );
     }
 
+    test('a session a refused replace leaves up keeps its reports', () async {
+      container.read(reportedSelectionControllerProvider);
+      container.read(externalAddressesControllerProvider);
+      reportServer('Old', 'old.example');
+      vpn.emitExternalIp(ipv4: '203.0.113.5', ipv4Country: 'GB');
+      await pumpEventQueue();
+
+      vpn.emit(VpnStatus.connecting);
+      await pumpEventQueue();
+      expect(
+        container.read(externalAddressesControllerProvider),
+        ExternalAddresses.pending,
+      );
+      vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+
+      expect(
+        container.read(reportedSelectionControllerProvider)?.selected?.host,
+        'old.example',
+      );
+      expect(container.read(externalAddressesControllerProvider).country, 'gb');
+    });
+
     for (final reason in [
       VpnSessionChangeReason.superseded,
       VpnSessionChangeReason.restore,

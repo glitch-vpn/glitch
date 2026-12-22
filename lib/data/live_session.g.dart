@@ -180,7 +180,7 @@ final class ReportedSelectionControllerProvider
 }
 
 String _$reportedSelectionControllerHash() =>
-    r'0f31a830cdfdf4f41a8acb9a734b34c32ae5f27c';
+    r'347bfd75ceb1be0696cc1a63e6a08b379a8640bb';
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
@@ -734,7 +734,7 @@ final class ExternalAddressesControllerProvider
 }
 
 String _$externalAddressesControllerHash() =>
-    r'4430fbfaf40b584624c0373e6b589d1c00d015bc';
+    r'61e77d6f363616dbeb4d6a633097794d3c134eea';
 
 /// Exit addresses belong to one session, including under a standing tunnel.
 
