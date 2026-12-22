@@ -142,8 +142,7 @@
     "exit": {
       "title": "Exit @:appName?",
       "body": "The VPN stays on.",
-      "verb": "Exit",
-      "proxyBody": "The proxy stays on."
+      "verb": "Exit"
     },
     "balancer": "Balancer",
     "updated": "Updated: $date",

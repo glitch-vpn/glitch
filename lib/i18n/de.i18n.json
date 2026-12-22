@@ -142,8 +142,7 @@
     "exit": {
       "title": "@:appName beenden?",
       "body": "Das VPN bleibt aktiv.",
-      "verb": "Beenden",
-      "proxyBody": "Der Proxy bleibt aktiv."
+      "verb": "Beenden"
     },
     "balancer": "Balancer",
     "updated": "Aktualisiert: $date",

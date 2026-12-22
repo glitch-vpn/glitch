@@ -1066,7 +1066,6 @@ class _Translations$home$exit$de extends Translations$home$exit$en {
 	@override String get title => '${_root.appName} beenden?';
 	@override String get body => 'Das VPN bleibt aktiv.';
 	@override String get verb => 'Beenden';
-	@override String get proxyBody => 'Der Proxy bleibt aktiv.';
 }
 
 // Path: home.empty
@@ -2763,7 +2762,6 @@ extension on TranslationsDe {
 			'home.exit.title' => '${_root.appName} beenden?',
 			'home.exit.body' => 'Das VPN bleibt aktiv.',
 			'home.exit.verb' => 'Beenden',
-			'home.exit.proxyBody' => 'Der Proxy bleibt aktiv.',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Aktualisiert: ${date}',
 			'home.empty.title' => 'Keine Server',
@@ -3167,9 +3165,9 @@ extension on TranslationsDe {
 			'settings.autostart.vpnAccess.title' => 'VPN-Zugriff',
 			'settings.autostart.vpnAccess.allowed' => 'Erlaubt',
 			'settings.autostart.vpnAccess.notAllowed' => 'Nicht erlaubt',
+			'settings.autostart.batteryUsage.title' => 'Akkunutzung',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.batteryUsage.title' => 'Akkunutzung',
 			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
 			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',

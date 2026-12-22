@@ -1053,7 +1053,6 @@ class _Translations$home$exit$zh extends Translations$home$exit$en {
 	@override String get title => '退出 ${_root.appName}？';
 	@override String get body => 'VPN 保持开启。';
 	@override String get verb => '退出';
-	@override String get proxyBody => '代理保持开启。';
 }
 
 // Path: home.empty
@@ -2742,7 +2741,6 @@ extension on TranslationsZh {
 			'home.exit.title' => '退出 ${_root.appName}？',
 			'home.exit.body' => 'VPN 保持开启。',
 			'home.exit.verb' => '退出',
-			'home.exit.proxyBody' => '代理保持开启。',
 			'home.balancer' => '负载均衡',
 			'home.updated' => ({required Object date}) => '更新于：${date}',
 			'home.empty.title' => '没有服务器',
@@ -3146,9 +3144,9 @@ extension on TranslationsZh {
 			'settings.autostart.vpnAccess.title' => 'VPN 权限',
 			'settings.autostart.vpnAccess.allowed' => '已允许',
 			'settings.autostart.vpnAccess.notAllowed' => '未允许',
+			'settings.autostart.batteryUsage.title' => '电池用量',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.batteryUsage.title' => '电池用量',
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '已优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
