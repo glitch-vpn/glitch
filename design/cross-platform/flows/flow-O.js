@@ -78,7 +78,7 @@ XP.flows.O = {
     { name: 'First run · phone', size: '390 × 844', note: 'K44.', w: '390px', h: '844px', r: '24px', frames: ['OM1', 'OM2', 'OM3', 'OM4', 'OM5'].map(firstRunFrame) },
     { name: 'VPN disclosure · phone', size: '390 × 844', note: 'K45.', w: '390px', h: '844px', r: '24px', frames: ['OM6', 'OM9'].map(firstRunFrame) },
     { name: 'Notifications · phone', size: '390 × 844', note: 'K45.', w: '390px', h: '844px', r: '24px', frames: ['OM10', 'OM11', 'OM12', 'OM13'].map(onboardingFrame) },
-    { name: 'Notifications · small phone, large text', size: '320 × 480', note: 'K45, F1; text size 2.0, #909.', w: '320px', h: '480px', r: '24px', frames: [{ id: 'OM25', label: firstRunLabels.OM25, status: 'proposal #909' }] },
+    { name: 'Notifications · small phone, large text', size: '320 × 480', note: 'K45, F1; text size 2.0, #909.', w: '320px', h: '480px', r: '24px', frames: [{ id: 'OM25', label: firstRunLabels.OM25, status: 'approved 2026-12-22 #909' }] },
     { name: 'VPN refused or taken · phone', size: '390 × 844', note: 'K45, F8.', w: '390px', h: '844px', r: '24px', frames: ['OM14', 'OM15'].map(backgroundFrame) },
     { name: 'Battery usage and Xiaomi · phone', size: '390 × 844', note: 'K45, K51.', w: '390px', h: '844px', r: '24px', frames: ['OM16', 'OM17', 'OM18', 'OM19', 'OM20'].map(backgroundFrame) },
     { name: 'Kill switch, the VPN consent · phone', size: '390 × 844', note: 'K15, K45, F8; from NM62.', w: '390px', h: '844px', r: '24px', frames: ['OM21', 'OM22', 'OM23', 'OM24'].map(killSwitchConsentFrame) },
