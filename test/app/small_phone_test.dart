@@ -5,8 +5,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/l10n/proxy_session.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
@@ -14,12 +16,16 @@ import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/presentation/home_connect.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import '../support/first_run_host.dart';
 import '../support/panel_host.dart';
@@ -163,6 +169,67 @@ void main() {
       }
     });
 
+    for (final (connectionMode, linkLost) in [
+      (ConnectionMode.proxy, false),
+      (ConnectionMode.systemProxy, false),
+      (ConnectionMode.systemProxy, true),
+    ]) {
+      final state =
+          '${connectionMode.name} ${linkLost ? 'reconnecting' : 'running'}';
+      final session = [
+        statusModeProvider.overrideWithValue(connectionMode),
+        runningProxyProvider.overrideWithValue(
+          SessionProxy(mode: connectionMode, port: 10808),
+        ),
+      ];
+      // The words are the locale's only once a screen has loaded it.
+      List<String> parts() => [
+        proxyModeWord(locale.translations, connectionMode),
+        linkLost
+            ? locale.translations.connectionInfo.state.reconnecting
+            : '127.0.0.1:10808',
+        '23m',
+      ];
+
+      testWidgets('the List home keeps $state whole, $name', (tester) async {
+        useSmallPhone(tester);
+        await pumpPlayHome(
+          tester,
+          locale: locale,
+          size: smallPhoneSize,
+          connected: true,
+          linkLost: linkLost,
+          extraOverrides: session,
+        );
+        _expectWholeAndApart(tester, find.byType(PlayStatusHead), parts());
+      });
+
+      testWidgets('Home keeps $state whole, $name', (tester) async {
+        useSmallPhone(tester);
+        final service = await pumpHomeOver(
+          tester,
+          locale: locale,
+          size: smallPhoneSize,
+          mode: ShellMode.mobile,
+          root: const HomeShell(animate: false),
+          selection: const SelectedServer(11),
+          connected: true,
+          liveServerId: 11,
+          extraOverrides: session,
+        );
+        for (final linkUp in [true, if (linkLost) false]) {
+          service.emitStats(
+            VpnStats.now(4404019, 439398, 1438000, linkUp: linkUp),
+          );
+          await pumpFrames(tester);
+        }
+        _expectWholeAndApart(tester, find.byType(ConnectionStatus), [
+          ...parts(),
+          if (!linkLost) '4.2',
+        ]);
+      });
+    }
+
     testWidgets('the List home scrolls its status away with the list, $name', (
       tester,
     ) async {
@@ -240,4 +307,40 @@ void main() {
       expect(tester.getRect(head), place);
     });
   });
+}
+
+/// Each of [texts] within [status] is drawn whole, inside the page's sides, and
+/// over none of the others.
+void _expectWholeAndApart(
+  WidgetTester tester,
+  Finder status,
+  List<String> texts,
+) {
+  final drawn = <Rect>[];
+  for (final text in texts) {
+    final line = find.descendant(
+      of: status,
+      matching: find.textContaining(text),
+    );
+    expectNothingCut(tester, line);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: line,
+        matching: find.byType(RichText),
+        matchRoot: true,
+      ),
+    );
+    expect(
+      paragraph.size.height,
+      greaterThanOrEqualTo(paragraph.textSize.height),
+      reason: text,
+    );
+    final rect = tester.getRect(line);
+    expect(rect.left, greaterThanOrEqualTo(16), reason: text);
+    expect(rect.right, lessThanOrEqualTo(smallPhoneSize.width - 16));
+    for (final other in drawn) {
+      expect(rect.overlaps(other), isFalse, reason: '$rect over $other');
+    }
+    drawn.add(rect);
+  }
 }

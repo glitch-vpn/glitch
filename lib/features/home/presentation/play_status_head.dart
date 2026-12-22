@@ -172,6 +172,8 @@ class PlayStatusHead extends ConsumerWidget {
                   children: [
                     if (timeGoesUnder)
                       Wrap(
+                        // Beside the last line of a status that wraps.
+                        crossAxisAlignment: WrapCrossAlignment.end,
                         spacing: metrics.spacingXs,
                         runSpacing: metrics.spacing2xs,
                         children: [
