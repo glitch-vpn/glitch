@@ -83,15 +83,18 @@ class GlitchTopBar extends StatelessWidget {
       HeaderBell(unread: unreadNotifications, onPressed: onNotifications),
     ];
 
-    // A `DecoratedBox` paints the rule without insetting the row: the window's
-    // controls are as tall as the bar and sit over its rule (K1), where the
-    // phone's row stops above it.
+    // The desktop's header is one surface with the rail and the content's panel
+    // stands off it (K2); the phone's row stops above its rule, which a
+    // `DecoratedBox` paints without insetting it.
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.colors.surface,
-        border: Border(
-          bottom: BorderSide(color: tokens.colors.border, width: scale),
-        ),
+        border:
+            desktopScope
+                ? null
+                : Border(
+                  bottom: BorderSide(color: tokens.colors.border, width: scale),
+                ),
       ),
       child: Container(
         height: heightFor(mode, metrics),

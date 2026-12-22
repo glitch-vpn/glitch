@@ -16,6 +16,7 @@ import '../../core/ui/glitch_status_bar.dart';
 import '../../core/ui/pushed_screen_presence.dart';
 import '../../core/ui/select_server_button.dart';
 import 'bottom_bar.dart';
+import 'content_panel.dart';
 import 'glitch_top_bar.dart';
 import 'play_bar.dart';
 import 'shell_destination.dart';
@@ -126,6 +127,11 @@ class GlitchShell extends StatelessWidget {
     required bool hideTopBar,
   }) {
     final desktopScope = mode.isDesktopScope;
+    final footed = statusBar != null;
+    final corners = contentPanelCorners(
+      context.tokens.metrics.roundDialog,
+      footed: footed,
+    );
 
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,
@@ -167,6 +173,7 @@ class GlitchShell extends StatelessWidget {
                         insets: EdgeInsets.only(top: topInset),
                         child: ContainerRegionInset(
                           region: ContainerRegion.drawer,
+                          corners: corners,
                           insets: EdgeInsets.only(
                             top: topInset,
                             left: railEdge,
@@ -189,15 +196,20 @@ class GlitchShell extends StatelessWidget {
                                     Expanded(
                                       child: GlitchFocusGroup(
                                         order: GlitchShellFocusOrder.page,
-                                        child: _DrawerStrip(
-                                          slidesUnderDrawer:
-                                              mode == ShellMode.desktopSimple &&
-                                              selected ==
-                                                  ShellDestination.home &&
-                                              !homeFillsItsPlace,
-                                          child: SafeArea(
-                                            top: false,
-                                            child: body,
+                                        child: ContentPanel(
+                                          corners: corners,
+                                          footed: footed,
+                                          child: _DrawerStrip(
+                                            slidesUnderDrawer:
+                                                mode ==
+                                                    ShellMode.desktopSimple &&
+                                                selected ==
+                                                    ShellDestination.home &&
+                                                !homeFillsItsPlace,
+                                            child: SafeArea(
+                                              top: false,
+                                              child: body,
+                                            ),
                                           ),
                                         ),
                                       ),

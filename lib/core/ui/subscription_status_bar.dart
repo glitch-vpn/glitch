@@ -117,66 +117,59 @@ class _DesktopBar extends StatelessWidget {
       color: colors.surface,
       child: SizedBox(
         height: SubscriptionStatusBar.height * metrics.scale,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: colors.border, width: metrics.scale),
-            ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    spacing: metrics.spacingLg,
-                    children: [
-                      if (sessionDuration case final duration?)
-                        Text(
-                          duration,
-                          maxLines: 1,
-                          style: tokens.typography.code.copyWith(
-                            color:
-                                sessionHeld
-                                    ? colors.mutedFg
-                                    : colors.accentGreenFg,
-                          ),
-                        ),
-                      // The name gives way to the facts, which keep their
-                      // whole width.
-                      Flexible(
-                        child: Text(
-                          status.providerName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tokens.typography.body.copyWith(
-                            color: colors.strongMuted,
-                          ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+          child: Row(
+            children: [
+              Expanded(
+                child: Row(
+                  spacing: metrics.spacingLg,
+                  children: [
+                    if (sessionDuration case final duration?)
+                      Text(
+                        duration,
+                        maxLines: 1,
+                        style: tokens.typography.code.copyWith(
+                          color:
+                              sessionHeld
+                                  ? colors.mutedFg
+                                  : colors.accentGreenFg,
                         ),
                       ),
-                      SubscriptionInfo(
-                        status: status,
-                        form: SubscriptionInfoForm.bar,
-                        calmFiguresColor: colors.mutedFg,
+                    // The name gives way to the facts, which keep their
+                    // whole width.
+                    Flexible(
+                      child: Text(
+                        status.providerName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.body.copyWith(
+                          color: colors.strongMuted,
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                    SubscriptionInfo(
+                      status: status,
+                      form: SubscriptionInfoForm.bar,
+                      calmFiguresColor: colors.mutedFg,
+                    ),
+                  ],
                 ),
-                Builder(
-                  builder:
-                      (context) => ChevronTextButton(
-                        label: context.t.serverSelection.details,
-                        icon:
-                            detailsOpen
-                                ? context.tokens.icons.chevronDown
-                                : context.tokens.icons.chevronUp,
-                        calm: context.tokens.colors.surface,
-                        expanded: detailsOpen,
-                        onTap: onToggleDetails,
-                      ),
-                ),
-              ],
-            ),
+              ),
+              Builder(
+                builder:
+                    (context) => ChevronTextButton(
+                      label: context.t.serverSelection.details,
+                      icon:
+                          detailsOpen
+                              ? context.tokens.icons.chevronDown
+                              : context.tokens.icons.chevronUp,
+                      calm: context.tokens.colors.surface,
+                      expanded: detailsOpen,
+                      onTap: onToggleDetails,
+                    ),
+              ),
+            ],
           ),
         ),
       ),
