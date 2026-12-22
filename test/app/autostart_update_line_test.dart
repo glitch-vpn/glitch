@@ -14,6 +14,10 @@ import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/system_start_readiness.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
+import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/active_connection.dart'
+    show HeldSession;
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -43,6 +47,8 @@ void main() {
     required bool vpnConnected,
     SystemStartReadiness readiness = _notReady,
     bool directNull = false,
+    ConnectionMode? connectionMode,
+    HeldSession? held,
   }) async {
     await pumpScreen(
       tester,
@@ -73,10 +79,42 @@ void main() {
       tickersEnabled: true,
       overrides: [
         systemStartReadinessProvider.overrideWith((ref) async => readiness),
+        if (held != null)
+          heldSessionKindProvider.overrideWithBuild((_, _) => held),
+        if (connectionMode != null)
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(preferences(connectionMode: connectionMode)),
+          ),
       ],
     );
     await pumpFrames(tester);
   }
+
+  testWidgets('a running VPN keeps its warning when a proxy is chosen', (
+    tester,
+  ) async {
+    await pumpLine(
+      tester,
+      mode: ShellMode.mobile,
+      vpnConnected: true,
+      connectionMode: ConnectionMode.proxy,
+    );
+
+    expect(find.text(_words.appUpdate.stopsDuringInstall), findsOneWidget);
+  });
+
+  testWidgets('a session of unknown kind keeps the warning: it can be a VPN', (
+    tester,
+  ) async {
+    await pumpLine(
+      tester,
+      mode: ShellMode.mobile,
+      vpnConnected: true,
+      held: HeldSession.unknown,
+    );
+
+    expect(find.text(_words.appUpdate.stopsDuringInstall), findsOneWidget);
+  });
 
   testWidgets('a ready tunnel reuses the reconnect line', (tester) async {
     await pumpLine(

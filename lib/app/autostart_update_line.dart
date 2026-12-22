@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/glitch_button.dart';
+import '../data/data_providers.dart';
+import '../data/live_session.dart';
 import '../features/notifications/application/notice_centre.dart';
 import '../features/settings/application/autostart_row_found.dart';
 import '../features/settings/application/settings_section.dart';
@@ -47,6 +49,15 @@ Widget? autostartInstallStatus(
   required bool vpnConnected,
   required SystemStartReadiness? readiness,
 }) {
+  final proxyRuns = ref.watch(runningProxyProvider) != null;
+  // A VPN that is up keeps its warning, including when the chosen mode is a
+  // proxy the running session did not become.
+  final vpnRuns = vpnConnected && !proxyRuns;
+  if (!vpnRuns &&
+      (proxyRuns ||
+          ref.watch(preferencesProvider).value?.sessionProxy != null)) {
+    return null;
+  }
   final mode = context.shellMode;
   final words = context.t.appUpdate;
   final tokens = context.tokens;
