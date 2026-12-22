@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 description: Review changes against the Glitch threat model — config/key material, untrusted subscription and deep-link input, routing and split-tunnel correctness, log redaction, FFI boundary
 tools: Read, Grep, Glob, Bash, ReportFindings

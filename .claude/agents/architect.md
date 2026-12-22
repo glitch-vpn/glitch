@@ -1,6 +1,6 @@
 ---
 name: architect
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 description: Design the smallest correct change when domains share a new contract or the owner of a resource changes.
 tools: Read, Grep, Glob, Write

@@ -1,6 +1,6 @@
 ---
 name: designer
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 description: Draws Glitch's screens on the design pages in design/ — new flows, cards and frames, redesigns after the person's review — so they are pleasant as well as usable. Launched by the coordinator in a worktree, with the card that says what to draw.
 ---
