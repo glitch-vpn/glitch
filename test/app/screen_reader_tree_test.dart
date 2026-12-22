@@ -20,6 +20,7 @@ import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/settings/application/settings_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -30,6 +31,9 @@ import '../support/process_picker_host.dart';
 import '../support/pump_screen.dart';
 import '../support/read_only_config_editor.dart';
 import '../support/screen_reader_tree.dart';
+import '../support/tv_harness.dart';
+import '../support/tv_settings_harness.dart';
+import '../support/tv_split_tunneling_host.dart';
 
 final _binding = ScreenReaderBinding();
 final _labels = AppLocale.en.translations;
@@ -38,7 +42,8 @@ final _labels = AppLocale.en.translations;
 /// tooltip, opens every menu and every row that leads somewhere, and walks the
 /// keyboard's stops. The tree a screen reader is given is checked after each.
 class _Visitor {
-  _Visitor(this.tester, this._pointer);
+  _Visitor(this.tester, this._pointer, {int framesAfterKey = 3})
+    : _framesAfterKey = framesAfterKey;
 
   static Future<_Visitor> withMouse(WidgetTester tester) async {
     final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -49,15 +54,21 @@ class _Visitor {
 
   static _Visitor withFinger(WidgetTester tester) => _Visitor(tester, null);
 
+  static _Visitor withRemote(WidgetTester tester) =>
+      _Visitor(tester, null, framesAfterKey: 10);
+
   final WidgetTester tester;
   final TestGesture? _pointer;
 
+  /// A list the D-pad scrolls takes no press until the scroll lands.
+  final int _framesAfterKey;
 
   void expectWhole(String after) => expect(
     [
       ..._binding.tree.faults,
       ..._binding.tree.controlFaults(),
       ..._binding.tree.switchFaults(),
+      ..._binding.tree.checkboxFaults(),
     ],
     isEmpty,
     reason: 'after $after',
@@ -90,7 +101,7 @@ class _Visitor {
 
   Future<void> key(LogicalKeyboardKey key, String name) async {
     await tester.sendKeyEvent(key);
-    await pumpFrames(tester, frames: 3);
+    await pumpFrames(tester, frames: _framesAfterKey);
     expectWhole(name);
   }
 
@@ -433,6 +444,45 @@ void main() {
       await visitor.press(_destination(destination), destination.name);
       await visitor.explore(destination.name);
     }
+  });
+
+  testWidgets('a remote round Home on the television', (tester) async {
+    await pumpHomeOver(tester);
+    final visitor = _Visitor.withRemote(tester);
+    visitor.expectWhole('the first frame');
+    await visitor.walk('Home', LogicalKeyboardKey.arrowDown, 10);
+    await visitor.walk('Home', LogicalKeyboardKey.arrowRight, 3);
+  });
+
+  testWidgets('a remote round Settings on the television', (tester) async {
+    await pumpTvSettings(tester);
+    final visitor = _Visitor.withRemote(tester);
+    visitor.expectWhole('Settings');
+    for (final section in SettingsSection.values) {
+      final name = 'Settings, ${section.name}';
+      final lead = 'tv section $section';
+      expect(focusedSpot(), lead);
+      await visitor.walk(name, LogicalKeyboardKey.arrowRight, 1);
+      await visitor.walk(name, LogicalKeyboardKey.arrowDown, 12);
+      for (var level = 0; level < 3 && focusedSpot() != lead; level++) {
+        await pressBack(tester);
+        visitor.expectWhole('Back in $name');
+      }
+      await visitor.walk(name, LogicalKeyboardKey.arrowDown, 1);
+    }
+  });
+
+  testWidgets('a remote round Split tunneling on the television', (
+    tester,
+  ) async {
+    await openTvSplitTunneling(tester);
+    final visitor = _Visitor.withRemote(tester);
+    visitor.expectWhole('Split tunneling');
+    await visitor.walk('the apps', LogicalKeyboardKey.arrowDown, 8);
+    await visitor.key(LogicalKeyboardKey.select, 'ticking an app');
+    await visitor.key(LogicalKeyboardKey.arrowLeft, 'the lead');
+    await visitor.walk('the lead', LogicalKeyboardKey.arrowUp, 3);
+    await visitor.key(LogicalKeyboardKey.select, 'Hide system apps');
   });
 
   testWidgets('phone Back removes the server list and its open menu', (

@@ -49,6 +49,7 @@ class TvChoiceRow extends StatelessWidget {
       label: label,
       radius: radius,
       enabled: enabled,
+      selected: selected,
       autofocus: autofocus,
       clearBelow: clearBelow,
       focusNode: focusNode,

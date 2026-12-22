@@ -342,6 +342,7 @@ class _TvSplitTunnelingScreenState
           walk: _walk,
           itemKey: row.app.value,
           label: row.app.label,
+          checked: row.placement is AppPlacedHere,
           radius: radius,
           clearBelow: TvLayout.lazyClearBelow * scale,
           onSelect: () => _toggle(row.app.value, groupRules),
