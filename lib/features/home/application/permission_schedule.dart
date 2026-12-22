@@ -13,6 +13,28 @@ part 'permission_schedule.g.dart';
 bool vpnDisclosureDue({required bool asksConsent, required bool granted}) =>
     asksConsent && !granted;
 
+/// The VPN consent's question, one at a time. Holds whether it has stood in
+/// this process.
+@Riverpod(keepAlive: true)
+class VpnConsentQuestion extends _$VpnConsentQuestion {
+  var _open = false;
+
+  @override
+  bool build() => false;
+
+  /// What [question] answers, or false at once while another one stands.
+  Future<bool> ask(Future<bool> Function() question) async {
+    if (_open) return false;
+    _open = true;
+    state = true;
+    try {
+      return await question();
+    } finally {
+      _open = false;
+    }
+  }
+}
+
 /// Which screen the notifications' rationale is, or that there is none.
 enum NotificationRationale {
   none,

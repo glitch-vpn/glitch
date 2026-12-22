@@ -11,10 +11,8 @@ import '../../../data/server_display_name.dart';
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
-import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -28,9 +26,10 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
-import '../../../data/vpn/vpn_service.dart';
+import '../../../data/repositories/server_selection.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import 'connect_press.dart';
 import '../application/live_node.dart';
 import '../application/send_to_tv_flow.dart' show SendChoice;
 import '../application/send_to_tv_from_options.dart';
@@ -218,21 +217,6 @@ Widget providerChoiceActions(BuildContext context) {
   );
 }
 
-/// Closes the panel on a pick and lets the selection go on behind it: a
-/// failure is toasted from the shell, which outlives the panel.
-Future<void> _pick(
-  BuildContext context,
-  WidgetRef ref,
-  VoidCallback onPicked,
-  Future<Result<void, ConnectFailure>> Function(HomeController controller)
-  select,
-) async {
-  final report = connectFailureReporter(context);
-  final controller = ref.read(homeControllerProvider.notifier);
-  onPicked();
-  report(await select(controller));
-}
-
 bool _searchMatchedNothing(String query, List<Object> matches) =>
     queryWords(query).isNotEmpty && matches.isEmpty;
 
@@ -380,11 +364,11 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
               leadWidth: ChoiceRow.trailingSlot,
               selected: home.selectedAllProviders,
               onTap:
-                  () => _pick(
+                  () => pickThroughDisclosure(
                     context,
                     ref,
-                    widget.onPicked,
-                    (controller) => controller.selectAllProviders(),
+                    const SelectedAllProviders(),
+                    onPicked: widget.onPicked,
                   ),
             ),
           ),
@@ -694,11 +678,11 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                             : null,
                     selected: autoSelected,
                     onTap:
-                        () => _pick(
+                        () => pickThroughDisclosure(
                           context,
                           ref,
-                          widget.onPicked,
-                          (controller) => controller.selectGroupAuto(group.key),
+                          SelectedBalancer(group.key),
+                          onPicked: widget.onPicked,
                         ),
                   ),
                 ),
@@ -860,14 +844,14 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
       },
       onRenameCancelled: () => _rename(false),
       onTap:
-          () => _pick(
+          () => pickThroughDisclosure(
             context,
             ref,
-            widget.onPicked,
-            (controller) => controller.selectServer(
+            SelectedServer(
               server.id,
               pickedFrom: pickedFromOf(widget.groupKey),
             ),
+            onPicked: widget.onPicked,
           ),
     );
   }
