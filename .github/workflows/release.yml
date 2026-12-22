@@ -3,8 +3,9 @@ name: Release
 # A `v*` tag builds the APKs (the `github` flavour), the AAB (the `play` flavour), the Windows
 # installer, portable ZIP and source archive. The draft GitHub release holds the APKs, installer,
 # ZIP, sources, SHA-256 sums and `release.json`. Play's «What's new» is a workflow
-# artefact. Nothing leaves GitHub. A tag with a `-` suffix (`v0.0.0-ci.1`) makes a draft pre-release
-# and never reads the signing secrets.
+# artefact. Nothing leaves GitHub. A tag with a suffix makes a draft pre-release: a release candidate
+# (`v1.0.0-rc.1`) is signed with the release key, so that its installs update to the final; a test
+# tag (`v0.0.0-ci.1`) never reads the signing secrets.
 #
 # Run by hand (`play-available`), it rewrites a published release's `release.json` once
 # releases/<version>.json says Google Play offers that version to everyone.
@@ -26,8 +27,8 @@ env:
   # The SHA-256 of the release key's certificate, as `apksigner` prints it. It is public: every
   # signed APK carries the certificate. Android installs an update only under the same one.
   RELEASE_CERTIFICATE: 25a3eab2a44ea138e45d8b3985d6ed33cbbfd35ab40ff569a69708e0a4576a20
-  # A final tag in this repository: the only run whose APKs people keep and update.
-  FINAL_RELEASE: ${{ github.repository == 'glitch-vpn/glitch' && !contains(github.ref_name, '-') }}
+  # A final or candidate tag: people keep its installs and update them.
+  KEPT_BUILD: ${{ !contains(github.ref_name, '-') || contains(github.ref_name, '-rc.') }}
 
 jobs:
   # What a tag must meet before anything is built.
@@ -48,7 +49,7 @@ jobs:
 
       # Whether each secret is set, never its value.
       - name: The signing secrets are set
-        if: env.FINAL_RELEASE == 'true'
+        if: github.repository == 'glitch-vpn/glitch' && env.KEPT_BUILD == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 != '' }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD != '' }}
@@ -60,7 +61,7 @@ jobs:
             [ "${!secret}" = true ] || missing="$missing $secret"
           done
           if [ -n "$missing" ]; then
-            echo "::error::A final release is signed with the release key, and these secrets are not set:$missing"
+            echo "::error::A release or a candidate is signed with the release key, and these secrets are not set:$missing"
             exit 1
           fi
 
@@ -126,14 +127,14 @@ jobs:
           cache: true
 
       # The Gradle build signs a release with android/key.properties. The secrets reach this
-      # step only on a final tag; a pre-release tag, or a fork without them, signs with a key
-      # made here for the run.
+      # step only on a final or candidate tag; a test tag, or a fork without them, signs with a
+      # key made here for the run.
       - name: Set up signing
         env:
-          KEYSTORE_BASE64: ${{ !contains(github.ref_name, '-') && secrets.KEYSTORE_BASE64 || '' }}
-          KEYSTORE_PASSWORD: ${{ !contains(github.ref_name, '-') && secrets.KEYSTORE_PASSWORD || '' }}
-          KEY_ALIAS: ${{ !contains(github.ref_name, '-') && secrets.KEY_ALIAS || '' }}
-          KEY_PASSWORD: ${{ !contains(github.ref_name, '-') && secrets.KEY_PASSWORD || '' }}
+          KEYSTORE_BASE64: ${{ env.KEPT_BUILD == 'true' && secrets.KEYSTORE_BASE64 || '' }}
+          KEYSTORE_PASSWORD: ${{ env.KEPT_BUILD == 'true' && secrets.KEYSTORE_PASSWORD || '' }}
+          KEY_ALIAS: ${{ env.KEPT_BUILD == 'true' && secrets.KEY_ALIAS || '' }}
+          KEY_PASSWORD: ${{ env.KEPT_BUILD == 'true' && secrets.KEY_PASSWORD || '' }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
@@ -181,7 +182,7 @@ jobs:
           cp build/app/outputs/bundle/playRelease/app-play-release.aab "dist/aab/Glitch-${VERSION}.aab"
 
       - name: The APKs carry the release key's certificate
-        if: env.FINAL_RELEASE == 'true'
+        if: github.repository == 'glitch-vpn/glitch' && env.KEPT_BUILD == 'true'
         run: |
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           for apk in dist/apk/*.apk; do

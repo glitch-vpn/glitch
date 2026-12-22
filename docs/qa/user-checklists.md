@@ -113,5 +113,7 @@ No item here has been walked yet.
   leaves a draft pre-release with an APK per ABI, the installer, the portable ZIP, the source archive,
   `SHA256SUMS.txt` and `release.json`. The AAB is among the run's artefacts and goes nowhere else:
   Google Play comes after v1.
-- **On a final tag also:** the run compares each APK's certificate with the release key's and is green. A
-  final tag with a signing secret missing fails in its first job.
+- **On a final or candidate tag also (`v1.0.0-rc.1`):** the run compares each APK's certificate with the
+  release key's and is green. Such a tag with a signing secret missing fails in its first job.
+- **A candidate:** its install names itself `1.0.0-rc.1` in About, and the final installs over it on Android
+  and Windows with its servers kept.

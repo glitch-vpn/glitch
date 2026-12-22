@@ -46,14 +46,15 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
 5. **Once the app is on Google Play and a version's rollout reaches everyone**, commit `play: true` in
    the version's file and run the release workflow by hand with the version (`docs/map/release.md`, *Release notes*).
 6. **Commit** the version and the notes, as AGENTS.md says. **Tag and push only when the person asks**, and
-   tag the commit the merge queue put on `main`: the release refuses any other. A final tag also needs the
-   signing secrets set (`docs/map/release.md`, *Channels*).
+   tag the commit the merge queue put on `main`: the release refuses any other. A candidate is the same commit
+   and notes tagged `v<version>-rc.<n>`, with `pubspec.yaml` at `<version>`. A final or candidate tag also needs
+   the signing secrets set (`docs/map/release.md`, *Channels*).
 7. **Report** the artefacts' paths and sizes, and any analysis or test warning.
 
 ## Rules
 
 - Never bypass a hook or signing.
-- A change to the workflow keeps a final tag failing without the release key, and a fork building
+- A change to the workflow keeps a final or candidate tag failing without the release key, and a fork building
   without secrets, as `docs/map/release.md`, *Channels*, says.
 - `NOTICE.md` is checked against the engines the build carries (`docs/map/release.md`, *What a
   shipped build is*).
