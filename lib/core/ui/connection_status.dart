@@ -11,6 +11,7 @@ import '../../i18n/translations.g.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'glitch_tap_reach.dart';
 import 'glyph_slot.dart';
 import 'measure_line_width.dart';
 import 'text_row_extent.dart';
@@ -467,7 +468,8 @@ class ProxyStatusWords extends StatelessWidget {
   }
 }
 
-/// F1 link · code for the address a proxy listens on.
+/// F1 link · code for the address a proxy listens on. A `GlitchTapReach`
+/// around its line brings it a finger's 48.
 class ProxyAddressLink extends StatelessWidget {
   const ProxyAddressLink({
     required this.address,
@@ -486,11 +488,14 @@ class ProxyAddressLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
     final linkHeight = GlitchButton.linkHeight * metrics.scale;
-    final link = GlitchButton.link(
-      label: address,
-      code: true,
-      shrinkWrap: true,
-      onPressed: onPressed,
+    final link = GlitchTapReachTarget(
+      minimum: metrics.isDesktopScope ? linkHeight : metrics.iconButtonHit,
+      child: GlitchButton.link(
+        label: address,
+        code: true,
+        shrinkWrap: true,
+        onPressed: onPressed,
+      ),
     );
     if (!compact) return link;
     return SizedBox(

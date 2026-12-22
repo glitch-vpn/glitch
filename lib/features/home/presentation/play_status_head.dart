@@ -12,6 +12,7 @@ import '../../../data/db/tables.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glitch_tap_reach.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/select_server_button.dart';
@@ -160,90 +161,95 @@ class PlayStatusHead extends ConsumerWidget {
 
         return Material(
           type: MaterialType.transparency,
-          child: Padding(
-            padding: blockPadding,
-            child: _withPlay(
-              metrics.spacingMd,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: metrics.spacing2xs,
-                children: [
-                  if (timeGoesUnder)
-                    Wrap(
-                      spacing: metrics.spacingXs,
-                      runSpacing: metrics.spacing2xs,
-                      children: [
-                        status,
-                        if (collecting) CollectingDots(still: still),
-                        timer,
-                      ],
-                    )
-                  else
+          child: GlitchTapReach(
+            child: Padding(
+              padding: blockPadding,
+              child: _withPlay(
+                metrics.spacingMd,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: metrics.spacing2xs,
+                  children: [
+                    if (timeGoesUnder)
+                      Wrap(
+                        spacing: metrics.spacingXs,
+                        runSpacing: metrics.spacing2xs,
+                        children: [
+                          status,
+                          if (collecting) CollectingDots(still: still),
+                          timer,
+                        ],
+                      )
+                    else
+                      ConstrainedBox(
+                        constraints: ConnectionStatus.statusConstraints(
+                          context,
+                          withDuration: sessionRuns,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          spacing: metrics.spacingXs,
+                          children: [
+                            if (sessionRuns)
+                              status
+                            else
+                              Flexible(child: status),
+                            if (collecting) CollectingDots(still: still),
+                            if (sessionRuns) timer,
+                            if (showTraffic) const Spacer(),
+                            if (showTraffic)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: metrics.spacingMd,
+                                children: [
+                                  TrafficFigure(
+                                    icon: tokens.icons.download,
+                                    value: download,
+                                    gap: metrics.spacing2xs,
+                                  ),
+                                  TrafficFigure(
+                                    icon: tokens.icons.upload,
+                                    value: upload,
+                                    gap: metrics.spacing2xs,
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
                     ConstrainedBox(
-                      constraints: ConnectionStatus.statusConstraints(
-                        context,
-                        withDuration: sessionRuns,
+                      constraints: BoxConstraints(
+                        minHeight:
+                            ConnectionStatus.locationHeight * metrics.scale,
                       ),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        spacing: metrics.spacingXs,
+                        spacing: metrics.spacingSm,
                         children: [
-                          if (sessionRuns) status else Flexible(child: status),
-                          if (collecting) CollectingDots(still: still),
-                          if (sessionRuns) timer,
-                          if (showTraffic) const Spacer(),
-                          if (showTraffic)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: metrics.spacingMd,
-                              children: [
-                                TrafficFigure(
-                                  icon: tokens.icons.download,
-                                  value: download,
-                                  gap: metrics.spacing2xs,
-                                ),
-                                TrafficFigure(
-                                  icon: tokens.icons.upload,
-                                  value: upload,
-                                  gap: metrics.spacing2xs,
-                                ),
-                              ],
+                          if (flagged != null)
+                            CountryFlag.card(countryCode: flagged.countryCode)
+                          else
+                            GlyphSlot(
+                              icon: tokens.icons.vpnLock,
+                              size: SelectServerButton.balancingMarkSize,
+                              box: CountryFlag.cardWidth,
+                              color: colors.fg,
                             ),
+                          Expanded(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tokens.typography.headline.copyWith(
+                                color: colors.fg,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight:
-                          ConnectionStatus.locationHeight * metrics.scale,
-                    ),
-                    child: Row(
-                      spacing: metrics.spacingSm,
-                      children: [
-                        if (flagged != null)
-                          CountryFlag.card(countryCode: flagged.countryCode)
-                        else
-                          GlyphSlot(
-                            icon: tokens.icons.vpnLock,
-                            size: SelectServerButton.balancingMarkSize,
-                            box: CountryFlag.cardWidth,
-                            color: colors.fg,
-                          ),
-                        Expanded(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tokens.typography.headline.copyWith(
-                              color: colors.fg,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

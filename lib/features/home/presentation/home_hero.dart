@@ -12,6 +12,7 @@ import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glitch_tap_reach.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/proxy_access_panel.dart';
 import '../../../core/ui/tv_focus.dart';
@@ -103,7 +104,9 @@ class HomeHero extends ConsumerWidget {
         if (!dimmed)
           SizedBox(
             width: width ?? TvLayout.leadWidth * scale,
-            child: _Status(connectFocused: connectFocused),
+            child: GlitchTapReach(
+              child: _Status(connectFocused: connectFocused),
+            ),
           ),
       ],
     );
