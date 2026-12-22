@@ -24,12 +24,8 @@ double measureUnbrokenWidth(
   String text,
   TextStyle style,
 ) {
-  final titleStyle =
-      MediaQuery.boldTextOf(context)
-          ? style.merge(const TextStyle(fontWeight: FontWeight.bold))
-          : style;
   final painter =
-      _textPainter(context, text, titleStyle)
+      _textPainter(context, text, style)
         ..locale = Localizations.maybeLocaleOf(context)
         ..layout();
   final width = painter.minIntrinsicWidth;
@@ -45,7 +41,14 @@ TextPainter _textPainter(
 }) => TextPainter(
   text: TextSpan(
     text: text,
-    style: DefaultTextStyle.of(context).style.merge(style),
+    style: DefaultTextStyle.of(context).style
+        .merge(style)
+        .merge(
+          // As `Text` does under the system's bold text.
+          MediaQuery.boldTextOf(context)
+              ? const TextStyle(fontWeight: FontWeight.bold)
+              : null,
+        ),
   ),
   textDirection: Directionality.of(context),
   textScaler: MediaQuery.textScalerOf(context),

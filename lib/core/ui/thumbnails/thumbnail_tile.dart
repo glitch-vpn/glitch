@@ -2,11 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/glitch_metrics.dart';
 import '../../theme/glitch_tokens.dart';
 import '../glitch_surface.dart';
+import '../measure_line_width.dart';
 import '../selectable_button_semantics.dart';
 
 /// K43's tile of a thumbnail picker, which Mimic to app (K14) shares: the
@@ -14,7 +18,8 @@ import '../selectable_button_semantics.dart';
 /// chosen one alone carries a cue, the picked ring. A tile with no [onTap] is
 /// disabled and dims. A [ThumbnailTile.captioned] tile takes the width its
 /// parent gives it and reads a line under the name, as the first run's picker
-/// does (K44).
+/// does (K44). [ThumbnailTiles] holds the set and says whether its tiles stand
+/// as rows.
 class ThumbnailTile extends StatelessWidget {
   const ThumbnailTile({
     required this.label,
@@ -36,6 +41,11 @@ class ThumbnailTile extends StatelessWidget {
 
   static const width = 96.0;
 
+  /// The tile's own room round its picture and name.
+  static double insetIn(GlitchMetrics metrics) => metrics.spacingXs;
+
+  static TextStyle labelStyle(GlitchTokens tokens) => tokens.typography.labelS;
+
   final String label;
   final bool selected;
   final VoidCallback? onTap;
@@ -50,9 +60,25 @@ class ThumbnailTile extends StatelessWidget {
 
     final enabled = onTap != null;
     final colors = tokens.colors;
+    final asRow = _TilesAsRows.contains(context);
+
+    final name = Text(
+      label,
+      maxLines: asRow ? null : 1,
+      overflow: asRow ? null : TextOverflow.ellipsis,
+      style: labelStyle(tokens).copyWith(color: colors.fg),
+    );
+    final line = switch (caption) {
+      null => null,
+      final caption => Text(
+        caption,
+        textAlign: asRow ? TextAlign.start : TextAlign.center,
+        style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
+      ),
+    };
 
     return SizedBox(
-      width: grow ? null : width * metrics.scale,
+      width: grow || asRow ? null : width * metrics.scale,
       child: SelectableButtonSemantics(
         label: label,
         selected: selected,
@@ -73,28 +99,27 @@ class ThumbnailTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(metrics.roundControl),
                 ),
             child: Padding(
-              padding: EdgeInsets.all(metrics.spacingXs),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: metrics.spacingXs,
-                children: [
-                  thumbnail,
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.labelS.copyWith(color: colors.fg),
-                  ),
-                  if (caption case final caption?)
-                    Text(
-                      caption,
-                      textAlign: TextAlign.center,
-                      style: tokens.typography.bodyS.copyWith(
-                        color: colors.mutedFg,
+              padding: EdgeInsets.all(insetIn(metrics)),
+              child:
+                  asRow
+                      ? Row(
+                        spacing: metrics.spacingSm,
+                        children: [
+                          thumbnail,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: metrics.spacing2xs,
+                              children: [name, if (line != null) line],
+                            ),
+                          ),
+                        ],
+                      )
+                      : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: metrics.spacingXs,
+                        children: [thumbnail, name, if (line != null) line],
                       ),
-                    ),
-                ],
-              ),
             ),
           ),
         ),
@@ -104,15 +129,71 @@ class ThumbnailTile extends StatelessWidget {
 }
 
 /// The tiles of one picker from the column's left edge, wrapping onto further
-/// lines as the list of choices grows.
+/// lines as the list of choices grows; [ThumbnailTiles.filling] shares the
+/// column's width between them on one line. Where a name does not fit its tile on
+/// one line, the whole set stands as a column, one choice a row (K14, «Tiles
+/// whose names do not fit»).
 class ThumbnailTiles extends StatelessWidget {
-  const ThumbnailTiles({required this.children, super.key});
+  const ThumbnailTiles({required this.children, super.key}) : fills = false;
 
-  final List<Widget> children;
+  const ThumbnailTiles.filling({required this.children, super.key})
+    : fills = true;
+
+  final List<ThumbnailTile> children;
+  final bool fills;
 
   @override
   Widget build(BuildContext context) {
-    final gap = context.tokens.metrics.spacingSm;
-    return Wrap(spacing: gap, runSpacing: gap, children: children);
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final gap = metrics.spacingSm;
+    final widestName = children
+        .map(
+          (tile) => measureLineWidth(
+            context,
+            tile.label,
+            ThumbnailTile.labelStyle(tokens),
+          ),
+        )
+        .fold(0.0, math.max);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth =
+            fills
+                ? (constraints.maxWidth - gap * (children.length - 1)) /
+                    children.length
+                : ThumbnailTile.width * metrics.scale;
+        final nameRoom = tileWidth - 2 * ThumbnailTile.insetIn(metrics);
+        if (widestName > nameRoom + precisionErrorTolerance) {
+          return _TilesAsRows(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacingXs,
+              children: children,
+            ),
+          );
+        }
+        if (!fills) {
+          return Wrap(spacing: gap, runSpacing: gap, children: children);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: gap,
+          children: [for (final tile in children) Expanded(child: tile)],
+        );
+      },
+    );
   }
+}
+
+/// Stands above the tiles of a set drawn as a column.
+class _TilesAsRows extends InheritedWidget {
+  const _TilesAsRows({required super.child});
+
+  static bool contains(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TilesAsRows>() != null;
+
+  @override
+  bool updateShouldNotify(_TilesAsRows oldWidget) => false;
 }

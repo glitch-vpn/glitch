@@ -219,31 +219,27 @@ class _HomeLookBody extends ConsumerWidget {
       HomeStyle.table => t.onboarding.homeStyle.captionTable,
     };
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: context.tokens.metrics.spacingSm,
+    return ThumbnailTiles.filling(
       children: [
         for (final style in homeStylesFor(mode))
-          Expanded(
-            child: ThumbnailTile.captioned(
-              label: homeStyleName(t, style),
-              caption: caption(style),
-              selected: style == chosen,
-              thumbnail:
-                  mode.isDesktopScope
-                      ? HomeStyleThumbnail.window(
-                        style: style,
-                        magnification: magnification,
-                      )
-                      : HomeStyleThumbnail.phone(
-                        style: style,
-                        magnification: magnification,
-                      ),
-              onTap: () async {
-                if (style == chosen) return;
-                report(await repository.setHomeStyle(style));
-              },
-            ),
+          ThumbnailTile.captioned(
+            label: homeStyleName(t, style),
+            caption: caption(style),
+            selected: style == chosen,
+            thumbnail:
+                mode.isDesktopScope
+                    ? HomeStyleThumbnail.window(
+                      style: style,
+                      magnification: magnification,
+                    )
+                    : HomeStyleThumbnail.phone(
+                      style: style,
+                      magnification: magnification,
+                    ),
+            onTap: () async {
+              if (style == chosen) return;
+              report(await repository.setHomeStyle(style));
+            },
           ),
       ],
     );
