@@ -35,6 +35,7 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/live_session.dart';
@@ -4154,6 +4155,95 @@ void main() {
       await start;
       expect(container.read(runningSessionModeProvider), ConnectionMode.proxy);
     });
+
+    for (final granted in [true, false, null]) {
+      late int consentReads;
+      ProviderContainer withConsent() => makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          systemPermissionReadsProvider.overrideWithValue(
+            SystemPermissionReads(
+              vpnConsent: () async {
+                consentReads++;
+                return granted;
+              },
+            ),
+          ),
+          // The provider's own build listens to the app's lifecycle, which
+          // needs a binding.
+          vpnConsentProvider.overrideWith(
+            (ref) => ref.watch(systemPermissionReadsProvider).vpnConsent(),
+          ),
+        ],
+      );
+
+      setUp(() => consentReads = 0);
+
+      test('an undisclosed Connect that finds VPN chosen, the consent read as '
+          '$granted', () async {
+        await controller().addConfigs(oneServerLink);
+        final server = (await db.select(db.servers).get()).single;
+        await controller().selectServer(server.id);
+        final home = withConsent().read(homeControllerProvider.notifier);
+
+        final result = await home.connectWithoutDisclosure();
+
+        expect(vpn.connected != null, granted == true);
+        expect(
+          result,
+          granted == true
+              ? isA<Ok<void, ConnectFailure>>()
+              : isA<Err<void, ConnectFailure>>(),
+        );
+      });
+
+      for (final picks in [true, false]) {
+        test('a ${picks ? 'pick' : 'Reconnect'} that enters the VPN from a '
+            'proxy, the consent read as $granted', () async {
+          await settings().setConnectionMode(ConnectionMode.proxy);
+          final servers = await connectedThroughFirstOfTwo();
+          final held = withConsent();
+          final home = held.read(homeControllerProvider.notifier);
+          final active = held.read(activeConnectionProvider);
+          await home.selectionRestored;
+          await home.reconnect();
+          final replaced = vpn.replacements.length;
+          await held.read(vpnConsentProvider.future);
+          expect(consentReads, 1);
+          await settings().setConnectionMode(ConnectionMode.vpn);
+
+          final result =
+              await (picks
+                  ? home.selectServer(servers.last.id)
+                  : home.reconnect());
+          await active.recorded;
+
+          expect(vpn.disconnects, 0);
+          if (granted == true) {
+            expect(result, isA<Ok<void, ConnectFailure>>());
+            expect(vpn.replacements, hasLength(replaced + 1));
+            expect(active.proxy, isNull);
+            return;
+          }
+          expect(failureOf(result), isA<VpnConsentMissing>());
+          expect(vpn.replacements, hasLength(replaced));
+          expect(vpn.status.status, VpnStatus.connected);
+          expect(active.proxy?.mode, ConnectionMode.proxy);
+          expect(active.handedOver, [servers.first.id]);
+          expect(active.carries(servers.last), isFalse);
+          expect(
+            await settings().readSelection(),
+            SelectedServer(servers.first.id),
+          );
+          expect(held.read(sessionStartProvider), PendingStart.none);
+          // The next Connect asks on a grant read anew.
+          expect(consentReads, 2);
+          await held.read(vpnConsentProvider.future);
+          expect(consentReads, 3);
+        });
+      }
+    }
 
     test('another server for a running proxy is one replace', () async {
       await settings().setConnectionMode(ConnectionMode.proxy);
