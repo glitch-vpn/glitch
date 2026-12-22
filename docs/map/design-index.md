@@ -84,7 +84,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K42** `design/cross-platform/cards/K42-play-home.jsx:350` — Home with Play — a round Play button by the bottom bar, the state and the chosen server at the top, countries in a strip, server search, a row in Settings; rules `design/cross-platform/cards/K42-play-home.rules.md`; approved 2026-12-01 B-0605
 - **K43** `design/cross-platform/cards/K43-home-style.jsx:268` — Home style and connect button — Home style (Button, List, Table) and Connect button (Glitch Dog, Power Comet) as thumbnails, the Advanced settings switch on its own; rules `design/cross-platform/cards/K43-home-style.rules.md`; approved 2026-12-02 B-0628
 - **K44** `design/cross-platform/cards/K44-first-run.jsx:250` — First run — at most three steps, each one skippable: Add servers, Home style as K43 thumbnails, Settings mode; phone, tablet, desktop, TV; rules `design/cross-platform/cards/K44-first-run.rules.md`; approved 2026-12-03 B-0611
-- **K45** `design/cross-platform/cards/K45-permissions.jsx:457` — Permission screens — the VPN disclosure before the system consent, the notification explanation before Android’s request, after a denial, and a row in Settings; the VPN refused or taken, Battery usage after a stop by the system, Xiaomi’s Autostart, and the system’s state at the head of Connection; rules `design/cross-platform/cards/K45-permissions.rules.md`; approved 2026-12-09 B-0151
+- **K45** `design/cross-platform/cards/K45-permissions.jsx:461` — Permission screens — the VPN disclosure before the system consent, the notification explanation before Android’s request, after a denial, and a row in Settings; the VPN refused or taken, Battery usage after a stop by the system, Xiaomi’s Autostart, and the system’s state at the head of Connection; rules `design/cross-platform/cards/K45-permissions.rules.md`; approved 2026-12-09 B-0151
 - **K46** `design/cross-platform/cards/K46-notification-history.jsx:552` — Notification centre with history — providers’ announcements and the app’s notices (a version, a subscription ending), Clear all, notification settings, channels and the Android notification, the centre on TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
 - **K47** `design/cross-platform/cards/K47-app-update.jsx:491` — App updates — a new-version window by the install source, and its variant for a security fix, the About row with Check now, one switch in Notifications, a GitHub build updating itself on Android (B-0149); rules `design/cross-platform/cards/K47-app-update.rules.md`; approved 2026-12-04 B-0149
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Plain markup and links in a notice — italic, bold, https and http links, the full address before it opens, a warning with the host and the address, a QR on TV, plain text in the sheet; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
@@ -778,7 +778,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **OM17** `design/cross-platform/screens/O-phone-first-run.jsx:67` — O First run and permissions · Battery usage and Xiaomi · phone · Battery usage, while Optimized — Android's exemption request over Home, Deny and Allow; the system's screen, not the app's; approved 2026-12-09 B-0151
 - **OM18** `design/cross-platform/screens/O-phone-first-run.jsx:75` — O First run and permissions · Battery usage and Xiaomi · phone · Settings › Connection — at its head what the system holds: VPN status On, Battery usage Optimized, each with ↗; built test/golden/goldens/autostart_om18_dark.png
 - **OM19** `design/cross-platform/screens/O-phone-first-run.jsx:76` — O First run and permissions · Battery usage and Xiaomi · phone · Xiaomi, Start automatically on — Autostart joins the head, the battery and Autostart read warning-fg; under the switch only VPN access; built test/golden/goldens/autostart_om19_dark.png
-- **OM20** `design/cross-platform/screens/O-phone-first-run.jsx:78` — O First run and permissions · Battery usage and Xiaomi · phone · MIUI's App info, where Autostart's ↗ leads — Autostart and MIUI's Battery saver on one page; the system's screen; approved 2026-12-09 B-0151
+- **OM20** `design/cross-platform/screens/O-phone-first-run.jsx:78` — O First run and permissions · Battery usage and Xiaomi · phone · MIUI's list «Background autostart», where Autostart's ↗ leads — the apps allowed to start, then the ones that are not, Glitch among them; the system's screen; proposal #855
 - **OS1** `design/cross-platform/screens/O-desktop-first-run.jsx:4` — O First run and permissions · First run · desktop · Desktop, Add servers — a window with no rail, a column of 560; with no camera, one row, Paste link or config; Skip on the right; built test/golden/goldens/first_run_os1_dark.png
 - **OS2** `design/cross-platform/screens/O-desktop-first-run.jsx:5` — O First run and permissions · First run · desktop · Desktop, Home style — Button, List and Table, the pointer over List (surface2); Back on the left, Next on the right; built test/golden/goldens/first_run_os2_dark.png
 - **OS3** `design/cross-platform/screens/O-desktop-first-run.jsx:6` — O First run and permissions · First run · desktop · Desktop, Settings mode — Standard selected; Done; built test/golden/goldens/first_run_os3_dark.png
@@ -1700,11 +1700,12 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `StatusNotificationGroup` :305 — The row that stays, first in Settings › Connection: VPN status, the state Android holds as its value, and ↗ — the permission is Android's, so the row opens t… — used by K45, OM13
 - `AndroidBatteryRequest` :334 — REQUEST_IGNORE_BATTERY_OPTIMIZATIONS's dialog, as Android 12–15 words it. — used by K45, OM17
 - `SystemStateGroup` :364 — used by K45, K51, OM18, OM19, OB5, GM1, GM2, GM3, GM6, GB1
-- `MiuiSwitch` :391 — MIUI's App info page, where the Autostart row's ↗ and the Xiaomi toast lead: the system's chrome, not the app's, drawn on the theme's tokens so the frame rea… — used by OM20
-- `MiuiRow` :399 — used by OM20
-- `MiuiAppInfo` :409 — used by OM20
-- `permissionStage` :443 — used by K45
-- `permissionSpecimen` :449 — used by K45
+- `MiuiSwitch` :397 — used by OM20
+- `MiuiAppRow` :405 — used by OM20
+- `MiuiAppGroup` :417 — used by OM20
+- `MiuiAutostartList` :426 — used by OM20
+- `permissionStage` :447 — used by K45
+- `permissionSpecimen` :453 — used by K45
 
 ### `design/cross-platform/cards/K46-notification-history.jsx`
 
