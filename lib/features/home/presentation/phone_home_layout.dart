@@ -12,7 +12,9 @@ import '../../../core/ui/glitch_sheet.dart';
 /// bottom of the body, [bottomGap] above the navigation's container, and the
 /// mascot with its status centres in what is above it. The column is the
 /// button and, only when [statusBar] is given, the K4 status 8 under it; an
-/// absent bar leaves nothing reserved.
+/// absent bar leaves nothing reserved. A body shorter than
+/// [pinnedMinimumHeight] cannot hold the column beside the mascot, so the whole
+/// page scrolls.
 class PhoneHomeLayout extends StatelessWidget {
   const PhoneHomeLayout({
     required this.hero,
@@ -29,6 +31,10 @@ class PhoneHomeLayout extends StatelessWidget {
   /// In a wide window the shell's own column (`GlitchSheet.maxWidth`, TB16) is
   /// the column, with no inset, so the select button fills it.
   static const columnInset = 10.0;
+
+  /// The height above the navigation under which the column stops hanging from
+  /// the bottom: the mascot would be left less than Connect takes.
+  static const pinnedMinimumHeight = 300.0;
 
   /// Whether [width] is the shell's own column of a wide window, which the
   /// content fills.
@@ -50,38 +56,59 @@ class PhoneHomeLayout extends StatelessWidget {
                 ? 0.0
                 : columnInset * metrics.scale;
 
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            inset,
-            0,
-            inset,
-            BottomBarPlayScope.clearanceOf(context) + bottomGap * metrics.scale,
-          ),
-          child: Column(
-            children: [
-              // Centred while it fits; a short screen or a large scale scrolls it.
-              Expanded(
-                child: LayoutBuilder(
-                  builder:
-                      (context, constraints) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: Center(child: hero),
-                        ),
-                      ),
-                ),
-              ),
-              selectButton,
-              if (statusBar case final bar?) ...[
-                SizedBox(height: metrics.spacingXs),
-                bar,
-              ],
+        final bottom =
+            BottomBarPlayScope.clearanceOf(context) + bottomGap * metrics.scale;
+        final column = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            selectButton,
+            if (statusBar case final bar?) ...[
+              SizedBox(height: metrics.spacingXs),
+              bar,
             ],
-          ),
+          ],
+        );
+        final pinned =
+            constraints.maxHeight - bottom >=
+            pinnedMinimumHeight * metrics.scale;
+
+        return Padding(
+          padding: EdgeInsets.fromLTRB(inset, 0, inset, bottom),
+          child:
+              pinned
+                  ? Column(
+                    children: [
+                      // Centred while it fits; a large text size scrolls it.
+                      Expanded(child: _Centered(child: hero)),
+                      column,
+                    ],
+                  )
+                  : _Centered(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [hero, column],
+                    ),
+                  ),
         );
       },
     );
   }
+}
+
+/// [child] in the middle of the height, scrolling where it is taller.
+class _Centered extends StatelessWidget {
+  const _Centered({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder:
+        (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(child: child),
+          ),
+        ),
+  );
 }
