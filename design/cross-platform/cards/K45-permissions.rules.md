@@ -37,6 +37,7 @@ Status: approved 2026-12-09 B-0151
 ## After a refusal
 
 - Once more — once (q88): at the first Connected of the next session, the same screen, the way out Don't ask again (OM12). Android allows one more ask after the first refusal, and a second refusal closes the request for good; Don't ask again names that honestly. After that the app does not ask on its own.
+- At a large text size the way out takes two lines and what the screen says scrolls above the two answers (F1; OM25, a proposal, #909).
 - The row VPN status stays, first in Settings › Connection (OM13), named as the app's channel in Android's notification settings (q164): the value is what Android holds (On or Off), ↗ opens the app's notification settings in Android — the permission belongs to the system, and after the second refusal there is no other way. Rejected: a switch on the row (the app cannot turn it on itself); the row only when Off (a setting that is there and then not); a reminder on Home (Home is for connecting).
 
 ## The system's dialogs

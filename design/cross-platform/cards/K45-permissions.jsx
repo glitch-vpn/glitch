@@ -37,15 +37,16 @@ function ConsentActions({ verb = 'Continue', out = 'Not now', focus = null }) {
   );
 }
 
-function PhonePermissionScreen({ out, children, ...words }) {
+// `scrolls`: on a short screen or at a large text size what the screen says scrolls above its two answers.
+function PhonePermissionScreen({ out, verb, scrolls = false, children, ...words }) {
   return (
     <div style={FILL}>
       <IosStatusBar plate="var(--bg)" />
-      <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', padding: '0 16px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', padding: scrolls ? '16px 16px 0' : '0 16px', display: 'flex', flexDirection: 'column', justifyContent: scrolls ? 'flex-start' : 'center', overflowY: scrolls ? 'auto' : undefined, scrollbarWidth: 'none' }}>
         <PermissionBody {...words}>{children}</PermissionBody>
       </div>
       <div style={{ flexShrink: 0, padding: '16px 16px 24px' }}>
-        <ConsentActions out={out} />
+        <ConsentActions verb={verb} out={out} />
       </div>
     </div>
   );

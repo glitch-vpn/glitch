@@ -48,6 +48,15 @@ Status: approved 2026-12-02 B-0628
   a column alone — 284 for five short choices; the K14 select — it hides the choices behind a tap and loses the
   outbounds' colours.
 
+## Tiles whose names do not fit
+
+- A proposal, #909, for every picker of tiles: Mimic to app, Home style, Connect button (K43) and the first run's (K44).
+  The tiles stand as they do while every name fits its tile on one line. Where one does not, the whole set becomes a
+  column, as a switch does: one choice a row, 8 apart, padding 8, the picture at the left, the name 12 after it on as many
+  lines as it takes, a caption under the name. The chosen row keeps the tile's ring. NM67.
+- Rejected: a second line under the picture — «Weather» alone is wider than a tile of 96 at 2.0; wider tiles, fewer to a
+  row — the width would follow the longest name and leave a hole beside the last.
+
 ## Mode
 
 - The person's decision (q67, 2026-12-02, B-0618): Mode becomes the Advanced settings switch — it only opens the

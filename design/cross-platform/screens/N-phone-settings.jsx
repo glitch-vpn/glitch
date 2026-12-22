@@ -93,4 +93,24 @@ Object.assign(XP.screens, {
   NM50: () => <MobileSettings section="Connection" mode="proxy" proxy={{ blocked: true }} killSwitch />,
   // NM62: not connected — Android tells the app nothing about lockdown, so the kill switch row has no value (K15, B-0186).
   NM62: () => <MobileSettings section="Connection" killSwitch={null} />,
+
+  // A small phone at text size 2.0 (#909): NM66 the dialog's answers one above the other (F13), NM67 Mimic's tiles as a
+  // column (K14), NM68 a geo file's download in two lines (K16).
+  NM66: () => (
+    <SmallPhone>
+      <MobileSettings sheet={<MimicSheet column maxHeight={SMALL_PHONE_SHEET_MAX} />} dialog={<MimicDialog stacked />} />
+    </SmallPhone>
+  ),
+  NM67: () => (
+    <SmallPhone>
+      <MobileSettings sheet={<MimicSheet column maxHeight={SMALL_PHONE_SHEET_MAX} />} />
+    </SmallPhone>
+  ),
+  NM68: () => (
+    <SmallPhone>
+      <MobileScreen title="Routing" section={LIST_TITLE.proxy}>
+        <StandardRouting form="phone" modeForm="column" entries={[STANDARD_ENTRIES[0], STANDARD_ENTRIES[2], STANDARD_ENTRIES[4]].map((entry) => ({ ...entry, under: true }))} />
+      </MobileScreen>
+    </SmallPhone>
+  ),
 });

@@ -25,13 +25,13 @@ const SUBSCRIPTION_FACTS = [
   ['Expires', '28.09.2026'],
 ];
 
-// Paste stretches beside the phone's QR button and hugs its label on desktop, which has no QR.
+// Paste stretches beside the phone's QR button, a square of its height, and hugs its label on desktop, which has no QR.
 function PasteRow({ qr, disabled }) {
   const state = disabled ? 'disabled' : 'calm';
   return (
-    <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'center', width: '100%' }}>
+    <div style={{ display: 'flex', gap: 'var(--spacing-sm)', alignItems: 'stretch', width: '100%' }}>
       <BtnSecondary label="Paste" icon="content_paste" state={state} style={qr ? { flex: '1 0 0', minWidth: 0 } : undefined} />
-      {qr && <BtnSecondaryIcon icon="qr_scan" state={state} />}
+      {qr && <BtnSecondaryIcon icon="qr_scan" state={state} style={{ height: 'auto', width: 'auto', aspectRatio: '1' }} />}
     </div>
   );
 }
@@ -90,7 +90,8 @@ function FetchFailure({ reason = 'Server unavailable (503)' }) {
 // false leaves out the Paste button, since a TV has no clipboard to take from.
 // sendToTv: K38's way to a TV, the F1 link · icon «Send to TV» at the right end of the formats line — step 1 only,
 //     while the field is empty: once a value is in the field the person is adding it here.
-function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true }) {
+// typing: the caret is in the field.
+function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true, typing = false }) {
   const failed = step === '3.1';
   const fetching = step === '3' || failed;
   const added = step === '4';
@@ -118,7 +119,7 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
             </div>
           ) : (
             <>
-              <Field type="config" {...STEP_FIELD[step]} {...(value !== undefined ? { value } : null)} editor messageLine={MESSAGE_STATES.includes(STEP_FIELD[step].state)} />
+              <Field type="config" {...STEP_FIELD[step]} {...(value !== undefined ? { value } : null)} {...(typing ? { state: 'focused' } : null)} editor messageLine={MESSAGE_STATES.includes(STEP_FIELD[step].state)} />
               {paste && <PasteRow qr={qr} disabled={fetching} />}
             </>
           )}

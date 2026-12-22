@@ -109,6 +109,7 @@
     "cross-platform/system/F6-F12-F13-containers.jsx",
     "cross-platform/system/F8-notifications.jsx",
     "cross-platform/system/shell-layout.jsx",
+    "cross-platform/system/small-phone.jsx",
     "cross-platform/cards/K1-window-header.jsx",
     "cross-platform/cards/K2-rail.jsx",
     "cross-platform/cards/K3-empty-state.jsx",

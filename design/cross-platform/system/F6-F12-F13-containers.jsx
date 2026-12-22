@@ -40,12 +40,38 @@ function useMoreBelow() {
 // actions: the content's own F1 ghost icon-btns in the header row, between the title and the close.
 // What the panel takes around its body, so a body that must fit the cap can be held to it: padding 8,
 // the handle 4, gap 12, the header 32, gap 12, padding 16.
+// short: the body under a pinned header would keep less than 144 — a small phone with the keyboard up —, so the header
+// scrolls away with the body and the handle alone stays, with no fade, which would dim the row in hand; `scrolled` shows it gone, the body's first line under the handle.
 const SHEET_CHROME = 8 + 4 + 12 + 32 + 12 + 16;
 // What a footer of one row of F1 buttons adds to it: the panel's gap 12 and the button's --control.
 const SHEET_FOOTER = 'calc(12px + var(--control))';
 
-function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = true, maxHeight = '80%', footer, actions, children }) {
+function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = true, maxHeight = '80%', short = false, scrolled = false, footer, actions, children }) {
   const { scroller, content, moreBelow, measure } = useMoreBelow();
+  const header = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (!scrolled) return undefined;
+    const apply = () => {
+      scroller.current.scrollTop = header.current.offsetHeight + 12;
+      measure();
+    };
+    apply();
+    const timer = setTimeout(apply, 200);
+    return () => clearTimeout(timer);
+  });
+  const heading = (
+    <div ref={header} style={{ minHeight: 32, display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+      {back && <IconBtn icon="arrow_back" />}
+      {icon && !back && (
+        <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Icon name={icon} size={16} color={iconColor} />
+        </div>
+      )}
+      <span style={TITLE_IN_ROW}>{title}</span>
+      {actions}
+      {close && <IconBtn icon="close" />}
+    </div>
+  );
   return (
     <div
       style={{
@@ -77,25 +103,16 @@ function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = tru
         }}
       >
         <div style={{ alignSelf: 'center', width: 48, height: 4, borderRadius: 999, background: 'var(--divider)', opacity: 0.8, flexShrink: 0 }} />
-        <div style={{ minHeight: 32, display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          {back && <IconBtn icon="arrow_back" />}
-          {icon && !back && (
-            <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Icon name={icon} size={16} color={iconColor} />
-            </div>
-          )}
-          <span style={TITLE_IN_ROW}>{title}</span>
-          {actions}
-          {close && <IconBtn icon="close" />}
-        </div>
+        {!short && heading}
         {/* The scroller clips to its box, so it is 4 larger each side (the focus ring's 2px and its offset 2) and inset by the same: a focused field's ring is not cut and nothing moves. */}
         <div style={{ position: 'relative', flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           <div ref={scroller} onScroll={measure} style={{ flex: '0 1 auto', minHeight: 0, margin: '-4px', padding: '4px', overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'thin' }}>
             <div ref={content} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {short && heading}
               {children}
             </div>
           </div>
-          {moreBelow && (
+          {moreBelow && !short && (
             <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 36, background: 'linear-gradient(to top, var(--surface), transparent)', pointerEvents: 'none' }} />
           )}
         </div>
@@ -306,9 +323,28 @@ const DIALOG_TONE = {
 // browser, a way out of the app as the news's is, and is F1 secondary too (approved 2026-12-04 B-0651).
 // `head` stands over the icon: the step indicator (K16's StepSegments, the first run's) of a confirmation that takes two
 // steps, the second replacing the first in the same card (F13 «steps», approved 2026-12-10 B-0701).
-function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, verbState = 'calm', tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, head, children }) {
+// `stacked`: one of the two labels does not fit its half, so the answers stand one above the other, the verb first, as
+// K45's Continue and Not now (F1, «A label that does not fit»). On a short screen what the card says scrolls above them.
+function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, verbState = 'calm', tone = 'destructive', news = false, desktop = false, tablet = false, focus = null, head, stacked = false, children }) {
   const look = DIALOG_TONE[tone];
   const Verb = news || address ? BtnSecondary : look.Verb;
+  const says = (
+    <>
+      {head}
+      {icon && (
+        <div style={{ width: 40, height: 40, borderRadius: 8, background: look.plate, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Icon name={icon} size={24} color={look.ink} />
+        </div>
+      )}
+      <span style={CONTAINER_TITLE}>{title}</span>
+      {body && <span style={DIALOG_BODY}>{body}</span>}
+      {scope && <DialogScope scope={scope} />}
+      {address && <AddressScope {...address} />}
+      {children}
+    </>
+  );
+  const cancelAnswer = <BtnSecondary label={cancel} block state={focus === 'cancel' ? 'focus' : 'calm'} />;
+  const verbAnswer = <Verb label={verb} block state={focus === 'verb' ? 'focus' : verbState} />;
   return (
     <div
       data-platform={desktop ? 'desktop' : undefined}
@@ -337,23 +373,25 @@ function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, ve
           flexDirection: 'column',
           gap: 16,
           color: 'var(--fg)',
+          maxHeight: stacked ? '100%' : undefined,
         }}
       >
-        {head}
-        {icon && (
-          <div style={{ width: 40, height: 40, borderRadius: 8, background: look.plate, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={icon} size={24} color={look.ink} />
+        {stacked ? (
+          <div style={{ flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 16, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' }}>{says}</div>
+        ) : (
+          says
+        )}
+        {stacked ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
+            {verbAnswer}
+            {cancelAnswer}
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            {cancelAnswer}
+            {verbAnswer}
           </div>
         )}
-        <span style={CONTAINER_TITLE}>{title}</span>
-        {body && <span style={DIALOG_BODY}>{body}</span>}
-        {scope && <DialogScope scope={scope} />}
-        {address && <AddressScope {...address} />}
-        {children}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <BtnSecondary label={cancel} block state={focus === 'cancel' ? 'focus' : 'calm'} />
-          <Verb label={verb} block state={focus === 'verb' ? 'focus' : verbState} />
-        </div>
       </div>
     </div>
   );

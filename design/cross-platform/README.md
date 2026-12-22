@@ -318,6 +318,7 @@ draw the settings cards from the TV's and the tablet's files.
 | File | Holds |
 |---|---|
 | `system/shell-layout.jsx` | What every frame stands on: the boxes a drawer, a dialog, a sheet and a toast are placed in, the simple window's width and its slide under a drawer, a scrolled frame's end, the homes with no servers, and `Stage`, the stage a card shows its components on |
+| `system/small-phone.jsx` | A small phone at a large text size: `SmallPhone`, a stage of 320 × 480 with Android's bars and its keyboard round any phone frame, and `LargeText`, which grows a frame's text as the system's text size does |
 | `cards/K1-window-header.jsx` | K1, the window and the header: the logo and its art, the window controls, the bell, win-header, the iOS status bar, the phone's header and a pushed screen's header |
 | `cards/K2-rail.jsx` | K2, the rail with the hotspot's item, the quick theme toggler, the phone's bottom navigation |
 | `cards/K3-empty-state.jsx` | K3, the empty state, No servers |
