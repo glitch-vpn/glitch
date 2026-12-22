@@ -6,8 +6,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/utils/untrusted_input.dart'
+    show maximumDisplayedText;
 import 'package:glitch/data/sources/clash_document.dart';
 import 'package:glitch/data/sources/flexible_base64.dart';
+import 'package:glitch/data/sources/link_parser.dart' show maximumLinkLength;
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/subscription_body.dart';
@@ -581,6 +584,65 @@ proxies:
     test('reports a proxy without a password under its name', () {
       expect(body.failures.single, isA<MalformedLink>());
       expect(body.failures.single.entry, 'NoPassword');
+    });
+  });
+
+  group('a clash field that takes text', () {
+    String proxyNamed(String name) => '''
+proxies:
+  - name: $name
+    type: trojan
+    server: de.example.com
+    port: 443
+    password: 12345
+''';
+
+    test('reads a number and a boolean, not a sequence or a mapping', () {
+      for (final name in ['2024', '1.5', 'true']) {
+        final server = parseSubscriptionBody(proxyNamed(name)).servers.single;
+
+        expect(server.name, name);
+      }
+      for (final name in ['[a, b]', '{a: b}']) {
+        final server = parseSubscriptionBody(proxyNamed(name)).servers.single;
+
+        expect(server.name, 'de.example.com:443');
+      }
+    });
+
+    test('keeps the scalars of a list and drops what nests in it', () {
+      final body = parseSubscriptionBody(
+        '${proxyNamed('Berlin')}    alpn: [h2, [a, b], http/1.1]\n',
+      );
+
+      expect(
+        Uri.parse(body.servers.single.rawLink).queryParameters['alpn'],
+        'h2,http/1.1',
+      );
+    });
+
+    test('is refused under its own name once its aliases outgrow a link', () {
+      final aliases = List.filled(
+        maximumLinkLength ~/ 1000 + 1,
+        '*text',
+      ).join(', ');
+      final body = parseSubscriptionBody(
+        '${proxyNamed('Berlin')}    sni: &text ${'a' * 1000}\n'
+        '    alpn: [$aliases]\n',
+      );
+
+      expect(body.servers, isEmpty);
+      final failure = body.failures.single as MalformedLink;
+      expect(failure.entry, 'Berlin');
+      expect(failure.reason, 'too long');
+    });
+
+    test('is refused under a cut name when the name outgrows a link', () {
+      final body = parseSubscriptionBody(
+        proxyNamed('a' * (maximumLinkLength + 1)),
+      );
+
+      expect(body.failures.single.entry, hasLength(maximumDisplayedText));
     });
   });
 
