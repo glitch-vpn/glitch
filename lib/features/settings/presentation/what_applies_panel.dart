@@ -23,6 +23,7 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/routing_plan.dart';
+import '../../../data/vpn/routing_rules_service.dart' show RuleSupportState;
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
@@ -212,7 +213,12 @@ class _PreviewBody extends ConsumerWidget {
     final sections =
         plan == null
             ? const <Widget>[]
-            : _sections(context, plan, ref.watch(serverGroupChoicesProvider));
+            : _sections(
+              context,
+              plan,
+              ref.watch(serverGroupChoicesProvider),
+              ref.watch(ruleSupportProvider),
+            );
 
     return SliverMainAxisGroup(
       slivers: [
@@ -229,6 +235,7 @@ class _PreviewBody extends ConsumerWidget {
     BuildContext context,
     RoutingPlan plan,
     List<ServerGroupChoice> choices,
+    RuleSupportReport support,
   ) {
     final tokens = context.tokens;
     final colors = tokens.colors;
@@ -351,6 +358,15 @@ class _PreviewBody extends ConsumerWidget {
                         ),
                         Expanded(child: RouteTargetLine(target: target)),
                       ],
+                    ),
+                  ),
+                if (plannedRule.rule.kind == RuleKind.app &&
+                    support.states[plannedRule.rule.id] ==
+                        RuleSupportState.requiresTunnel)
+                  Text(
+                    t.settings.routing.entryLeftOut.android,
+                    style: tokens.typography.bodyS.copyWith(
+                      color: colors.mutedFg,
                     ),
                   ),
               ],
