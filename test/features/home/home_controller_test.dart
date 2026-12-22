@@ -4311,6 +4311,44 @@ void main() {
       }
     }
 
+    test('a proxy edit starts nothing once the VPN is chosen, its consent '
+        'granted', () async {
+      await settings().setConnectionMode(ConnectionMode.proxy);
+      await connectedThroughFirstOfTwo();
+      final assumed = (await settings().read()).proxy;
+      await settings().setProxyPort(15808);
+      final edited = await settings().read();
+      final reads = GatedPreferenceRead(db);
+      final held = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          settingsRepositoryProvider.overrideWithValue(reads),
+          systemPermissionReadsProvider.overrideWithValue(
+            SystemPermissionReads(vpnConsent: () async => true),
+          ),
+        ],
+      );
+      final home = held.read(homeControllerProvider.notifier);
+      await home.selectionRestored;
+      final decision = Completer<AppPreferences>();
+      final start = Completer<AppPreferences>();
+      reads.nextRead = decision.future;
+      final applied = home.applyProxySettings(assumed);
+      await pumpEventQueue();
+      expect(reads.nextRead, isNull);
+      reads.nextRead = start.future;
+      decision.complete(edited);
+      await pumpEventQueue();
+      expect(reads.nextRead, isNull);
+
+      await settings().setConnectionMode(ConnectionMode.vpn);
+      start.complete(await settings().read());
+
+      expect(await applied, isA<Ok<void, ConnectFailure>>());
+      expect(vpn.replacements, isEmpty);
+    });
+
     for (final beforeRestore in [false, true]) {
       test('a refused pick over a proxy with no session on record keeps the '
           'choice from before the picks, picked before it was read: '

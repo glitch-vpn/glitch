@@ -627,8 +627,12 @@ class HomeController extends _$HomeController {
         !_sessionIsUp) {
       return const Ok(null);
     }
+    // Another mode can be chosen after the store answered. Its change may stand
+    // on the disclosure by now, which a start begun here would cancel.
+    final chosen = ref.read(preferencesProvider).value?.connectionMode;
     final running = ref.read(runningSessionModeProvider);
     if (stored.connectionMode == ConnectionMode.vpn ||
+        (chosen != null && chosen != stored.connectionMode) ||
         (running != null && running != stored.connectionMode) ||
         stored.proxy == (_startedProxy ?? assumed)) {
       return const Ok(null);
