@@ -205,7 +205,8 @@ extension ConnectFailureText on ConnectFailure {
           protocols: protocols.map((protocol) => protocol.label).join(', '),
           engines: available.map((engine) => engine.name).join(', '),
         ),
-    VpnPermissionDenied() => t.connectFailure.permissionDenied,
+    VpnPermissionDenied() ||
+    VpnConsentMissing() => t.connectFailure.permissionDenied,
     ProxyPortInUse(:final port) => t.connectFailure.portInUse(port: port),
     KillSwitchBlocksProxy() => t.connectFailure.killSwitchBlocksProxy,
     AdministratorRightsNeeded() => t.connectFailure.administratorRightsNeeded,

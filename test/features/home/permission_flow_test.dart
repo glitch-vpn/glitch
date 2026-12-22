@@ -13,6 +13,7 @@ import 'package:glitch/core/ui/permission_screen.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/permission_schedule.dart';
@@ -35,6 +36,7 @@ class _RecordingHome extends HomeController {
   _RecordingHome(this.result);
 
   static int connects = 0;
+  static int undisclosedConnects = 0;
 
   final Result<void, ConnectFailure> result;
 
@@ -44,6 +46,12 @@ class _RecordingHome extends HomeController {
   @override
   Future<Result<void, ConnectFailure>> connect() async {
     connects++;
+    return result;
+  }
+
+  @override
+  Future<Result<void, ConnectFailure>> connectWithoutDisclosure() async {
+    undisclosedConnects++;
     return result;
   }
 }
@@ -74,6 +82,7 @@ class _Host {
 
   Future<void> pump({ShellMode mode = ShellMode.mobile}) async {
     _RecordingHome.connects = 0;
+    _RecordingHome.undisclosedConnects = 0;
     await pumpScreen(
       tester,
       Consumer(
@@ -398,6 +407,34 @@ void main() {
       expect(vpnDisclosureDue(asksConsent: true, granted: true), isFalse);
       expect(vpnDisclosureDue(asksConsent: false, granted: false), isFalse);
     });
+
+    // Nothing on the screen tells a skipped question from a held consent.
+    testWidgets(
+      'a proxy mode connects with no disclosure and no consent read',
+      (tester) async {
+        final consents = FakeSystemConsents();
+        final host = _Host(
+          tester,
+          consents: consents,
+          consentRead: () async => throw StateError('the consent was read'),
+        );
+        await host.pump();
+        final mode = host.container.listen(preferencesProvider, (_, _) {});
+        await tester.runAsync(
+          () => host.container
+              .read(settingsRepositoryProvider)
+              .setConnectionMode(ConnectionMode.proxy),
+        );
+        await pumpFrames(tester);
+
+        await host.connect();
+
+        expect(host.disclosure, findsNothing);
+        expect(consents.vpnConsentsRequested, 0);
+        expect(_RecordingHome.undisclosedConnects, 1);
+        mode.close();
+      },
+    );
 
     testWidgets('a platform with no consent connects at once', (tester) async {
       final host = _Host(

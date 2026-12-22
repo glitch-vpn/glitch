@@ -29,6 +29,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
+import '../../../data/vpn/autostart_permissions.dart';
 import '../../../data/vpn/engine_support.dart' show engineFor;
 import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/routing_plan.dart';
@@ -1120,6 +1121,14 @@ class HomeController extends _$HomeController {
     return _connectSelection(previousAttempt: attempted);
   }
 
+  /// [connect] for a press that found a proxy mode chosen, so no disclosure
+  /// stood before it. With VPN chosen by the time it starts, it needs the
+  /// consent to be there already.
+  Future<Result<void, ConnectFailure>> connectWithoutDisclosure() {
+    final attempted = _resume.end();
+    return _connectSelection(previousAttempt: attempted, disclosed: false);
+  }
+
   /// For a start with no press behind it, the system's or the one after the
   /// service came back: the selection is read from the store here, since
   /// nothing may have restored it into state yet.
@@ -1130,6 +1139,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _connectSelection({
     Future<bool>? previousAttempt,
     bool allowElevation = true,
+    bool disclosed = true,
   }) {
     final underway = _startUnderway;
     if (underway != null && _starts.pending) return underway;
@@ -1156,6 +1166,7 @@ class HomeController extends _$HomeController {
         state.selection,
         cancelsAtStart: cancelsAtStart,
         allowElevation: allowElevation,
+        disclosed: disclosed,
       );
     });
   }
@@ -1194,6 +1205,7 @@ class HomeController extends _$HomeController {
     required int cancelsAtStart,
     bool allowElevation = true,
     bool replaces = false,
+    bool disclosed = true,
   }) async {
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
@@ -1208,9 +1220,11 @@ class HomeController extends _$HomeController {
                 cancelsAtStart: cancelsAtStart,
                 allowElevation: allowElevation,
                 replaces: replaces,
+                disclosed: disclosed,
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
+        case Err(failure: VpnConsentMissing()):
         case Err(failure: KillSwitchBlocksProxy() || AlwaysOnRequiresTunnel())
             when _sessionIsUp:
           active.preparationEnded();
@@ -1256,6 +1270,7 @@ class HomeController extends _$HomeController {
     required int cancelsAtStart,
     required bool allowElevation,
     required bool replaces,
+    required bool disclosed,
   }) async {
     bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
 
@@ -1276,6 +1291,16 @@ class HomeController extends _$HomeController {
       ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
+    }
+    if (preferences.sessionProxy == null &&
+        await _lacksVpnConsent(
+          active,
+          replaces: replaces,
+          disclosed: disclosed,
+        )) {
+      // The next Connect reads the grant again and shows the disclosure.
+      if (ref.mounted) ref.invalidate(vpnConsentProvider);
+      return const Err(VpnConsentMissing());
     }
 
     final built = connectPoolFor(
@@ -1438,6 +1463,22 @@ class HomeController extends _$HomeController {
     final minted = await settings.ensureProxyCredentials();
     if (minted case Err()) throw const StoreUnwritable();
     return settings.read();
+  }
+
+  /// Whether a VPN start has neither the disclosure behind it nor a VPN to take
+  /// over from, and Android does not report the consent. A read that did not
+  /// answer counts as missing.
+  Future<bool> _lacksVpnConsent(
+    ActiveConnection active, {
+    required bool replaces,
+    required bool disclosed,
+  }) async {
+    final overTunnel = switch (active.heldSession) {
+      HeldSession.tunnel || HeldSession.unreported => true,
+      HeldSession.proxy || HeldSession.unknown => false,
+    };
+    if (replaces ? overTunnel : disclosed) return false;
+    return await ref.read(systemPermissionReadsProvider).vpnConsent() != true;
   }
 
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])

@@ -49,6 +49,11 @@ app process without elevation or starting the installed service.
 Android starts the plugin's foreground service without VPN consent for a proxy. The tile and shortcut
 use the last mode published by the app to decide whether to open it for disclosure.
 
+Connect passes the VPN disclosure (`docs/map/app-ui.md`, *The permission screens*). A start that no disclosure stood
+before and that has no VPN to take over from reads the grant itself (`_lacksVpnConsent`): a pick or a Reconnect that
+enters the VPN from a proxy, or a Connect that found a proxy mode chosen and VPN by the time it began. Without the
+grant it is `VpnConsentMissing`: the core is not asked, the running proxy and its choice stand, and the person reads
+that the permission was denied.
 On Windows, when the installed service is running, a proxy start waits for event 601 for a bounded time before it reads the block, so a start at launch does not come up under a block the service has not reported yet. The Windows traffic block reported by event 601 refuses a proxy before handover. For a bind conflict
 both engines report `[engine] Port in use: 127.0.0.1:<port>` on the status stream. The app gives that
 port its own failure and leaves the choice of another port to the user. The engines use their in-process
@@ -323,8 +328,8 @@ use the proxy. When going the other way, the device has no tunnel until the new 
   previous session running and reports the storage failure before submitting any replacement.
 - Two kinds of failed replace. `ConnectFailure.keepsRunningSession` marks those the running session outlives: the plugin's
   refusal before it begins (`ReplaceRefused`), a switch that fell back to the previous session (`SwitchFailed`), a
-  record that could not be saved, Android always-on refusing a proxy (`AlwaysOnRequiresTunnel`) and the Windows
-  traffic block refusing one (`KillSwitchBlocksProxy`). The running
+  record that could not be saved, Android always-on refusing a proxy (`AlwaysOnRequiresTunnel`), the Windows
+  traffic block refusing one (`KillSwitchBlocksProxy`) and a VPN with no consent (`VpnConsentMissing`). The running
   session's record, its kind and the stored choice stand again, whichever of them answered; every one but
   `ReplaceRefused` is told once. Any other ends as a connect that fails, and where the app refused it before the core
   was asked, the controller stops the old session.

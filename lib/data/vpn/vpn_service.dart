@@ -187,6 +187,15 @@ final class StartCancelled extends ConnectFailure {
   bool get toldByStatus => true;
 }
 
+/// The app refused a VPN start that no disclosure stood before, because Android
+/// does not report the consent. The core was not asked.
+final class VpnConsentMissing extends ConnectFailure {
+  const VpnConsentMissing();
+
+  @override
+  bool get keepsRunningSession => true;
+}
+
 /// The plugin refused a replace before it stopped anything, and the running
 /// session goes on as it was. The status still reads that session, so there is
 /// no error to tell.

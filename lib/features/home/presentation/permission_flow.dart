@@ -73,11 +73,15 @@ class VpnDisclosureScreen extends StatelessWidget {
 /// read ([vpnConsentProvider]): a revoke, a takeover or another VPN's consent
 /// makes it false, and a connect that fails after a grant does not. A read
 /// that did not answer counts as not granted. A dialog Android closes at once
-/// shows the always-on toast.
+/// shows the always-on toast. A proxy takes no tunnel, so with a proxy mode
+/// chosen nothing is asked.
 Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   BuildContext context,
   WidgetRef ref,
 ) async {
+  if (ref.read(preferencesProvider).value?.sessionProxy != null) {
+    return ref.read(homeControllerProvider.notifier).connectWithoutDisclosure();
+  }
   final consents = ref.read(systemConsentsProvider);
   final granted = await ref.read(vpnConsentProvider.future);
   final due = vpnDisclosureDue(
