@@ -119,9 +119,10 @@ class ConnectionStrip extends ConsumerWidget {
     final proxyAddress = proxyListenAddress(
       ref.watch(runningProxyProvider)?.port,
     );
-    final isProxy = ref.watch(statusModeProvider) != ConnectionMode.vpn;
+    final mode = ref.watch(statusModeProvider);
+    final isProxy = mode != ConnectionMode.vpn;
     final status =
-        info.live && isProxy
+        info.phase == ConnectionPhase.connected && isProxy
             ? Row(
               mainAxisSize: MainAxisSize.min,
               spacing: metrics.spacingXs,
@@ -141,7 +142,9 @@ class ConnectionStrip extends ConsumerWidget {
               ],
             )
             : Text(
-              phaseWord(translations, info.phase),
+              info.phase == ConnectionPhase.disconnected && isProxy
+                  ? proxyNotRunning(translations, mode)
+                  : phaseWord(translations, info.phase),
               maxLines: 1,
               style: tokens.typography.labelS.copyWith(
                 color: phaseColor(colors, info.phase),

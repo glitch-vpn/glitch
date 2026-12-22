@@ -949,6 +949,7 @@ areas:
       - test/support/geo_settings_host.dart
       - test/support/console.dart
       - test/support/copy_button.dart
+      - test/support/pressable_height.dart
       - test/support/semantics_expectations.dart
       - test/support/app_lifecycle.dart
     tests:

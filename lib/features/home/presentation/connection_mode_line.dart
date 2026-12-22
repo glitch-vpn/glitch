@@ -20,15 +20,21 @@ import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
 import 'home_status_line.dart';
+import 'permission_flow.dart';
 
 /// The last line of the advanced details column: the connection mode, and the
-/// address while a proxy is listening. A pick is stored; a session that is
-/// already up is replaced by the shell that watches the stored mode.
+/// address while a proxy is listening, under the chip where the column is too
+/// narrow for both. A pick is stored, and the shell that watches the stored
+/// mode replaces the session that is up. The stored mode picked over a session
+/// in another, as a refused change leaves it, asks for that again.
 class ConnectionModeLine extends ConsumerWidget {
   const ConnectionModeLine({super.key});
 
   static const lineHeight = 40.0;
   static const chipHeight = 24.0;
+
+  /// Above and below the chip, so the line grows with a second row.
+  static const verticalPadding = (lineHeight - chipHeight) / 2;
   static const chipGlyphSize = 12.0;
 
   @override
@@ -53,11 +59,16 @@ class ConnectionModeLine extends ConsumerWidget {
         ),
       ),
       child: SizedBox(
-        height: lineHeight * metrics.scale,
+        width: double.infinity,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
-          child: Row(
+          padding: EdgeInsets.symmetric(
+            horizontal: metrics.spacingMd,
+            vertical: verticalPadding * metrics.scale,
+          ),
+          child: Wrap(
             spacing: metrics.spacingXs,
+            runSpacing: metrics.spacing2xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _ModeChip(
                 label: proxyModeWord(translations, mode),
@@ -66,7 +77,7 @@ class ConnectionModeLine extends ConsumerWidget {
                     (mode, proxyModeWord(translations, mode)),
                 ],
                 selected: mode,
-                onPick: (mode) => _store(context, ref, mode),
+                onPick: (mode) => _choose(context, ref, mode),
               ),
               if (line.address case final address?)
                 ProxyAddressLink(
@@ -80,11 +91,19 @@ class ConnectionModeLine extends ConsumerWidget {
     );
   }
 
-  Future<void> _store(
+  Future<void> _choose(
     BuildContext context,
     WidgetRef ref,
     ConnectionMode mode,
   ) async {
+    if (ref.read(preferencesProvider).value?.connectionMode == mode) {
+      // A start under way already reads this mode.
+      if (ref.read(statusModeProvider) != mode &&
+          !ref.read(sessionStartProvider).underway) {
+        applyChosenMode(context, ref, mode);
+      }
+      return;
+    }
     final report = repositoryFailureReporter(context);
     final result = await ref
         .read(settingsRepositoryProvider)
@@ -126,48 +145,57 @@ class _ModeChip extends StatelessWidget {
             ],
           ),
       triggerBuilder:
-          (context, open, toggle) => GlitchSurface(
-            calm: colors.bg,
-            hovered: colors.surface,
-            pressed: colors.surface,
-            ring: open ? colors.fg : colors.strongMuted,
-            focus: GlitchSurfaceFocus.outside,
-            semanticLabel: context.t.proxy.mode.title,
-            onTap: toggle,
-            decoration:
-                (fill, _) => BoxDecoration(
-                  color: fill,
-                  borderRadius: BorderRadius.circular(metrics.roundControl),
-                ),
-            child: SizedBox(
-              height: ConnectionModeLine.chipHeight * metrics.scale,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: metrics.spacing2xs,
-                  children: [
-                    GlyphSlot(
-                      icon: tokens.icons.ipAddress,
-                      size: ConnectionModeLine.chipGlyphSize,
-                      color: colors.strongMuted,
-                    ),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      style: tokens.typography.labelS.copyWith(
+          (context, open, toggle) => Semantics(
+            container: true,
+            button: true,
+            expanded: open,
+            label: context.t.proxy.mode.title,
+            value: label,
+            child: GlitchSurface(
+              calm: colors.bg,
+              ring: open ? colors.fg : colors.strongMuted,
+              focus: GlitchSurfaceFocus.outside,
+              onTap: toggle,
+              decoration:
+                  (fill, _) => BoxDecoration(
+                    color: fill,
+                    borderRadius: BorderRadius.circular(metrics.roundControl),
+                  ),
+              child: SizedBox(
+                height: ConnectionModeLine.chipHeight * metrics.scale,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: metrics.spacing2xs,
+                    children: [
+                      GlyphSlot(
+                        icon: tokens.icons.ipAddress,
+                        size: ConnectionModeLine.chipGlyphSize,
                         color: colors.strongMuted,
                       ),
-                    ),
-                    GlyphSlot(
-                      icon:
-                          open
-                              ? tokens.icons.chevronUp
-                              : tokens.icons.chevronDown,
-                      size: ConnectionModeLine.chipGlyphSize,
-                      color: colors.strongMuted,
-                    ),
-                  ],
+                      Flexible(
+                        child: ExcludeSemantics(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.labelS.copyWith(
+                              color: colors.strongMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                      GlyphSlot(
+                        icon:
+                            open
+                                ? tokens.icons.chevronUp
+                                : tokens.icons.chevronDown,
+                        size: ConnectionModeLine.chipGlyphSize,
+                        color: colors.strongMuted,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

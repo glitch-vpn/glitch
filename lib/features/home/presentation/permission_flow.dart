@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,13 +12,16 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/always_on_vpn_toast.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/permission_screen.dart';
 import '../../../core/ui/vpn_consent.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart' show ConnectionMode;
 import '../../../data/live_session.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/autostart_permissions.dart';
+import '../../../data/vpn/service_resume.dart';
 import '../../../data/vpn/vpn_consent_question.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
@@ -97,6 +102,25 @@ Future<Result<void, ConnectFailure>> reconnectThroughDisclosure(
             home.reconnect(consentGranted: consentGranted),
       ) ??
       const Ok(null);
+}
+
+/// A chosen mode applies at once to a session that runs or is being started.
+/// While service recovery waits there is none, and the resume reads the mode
+/// when it starts.
+void applyChosenMode(
+  BuildContext context,
+  WidgetRef ref,
+  ConnectionMode chosen,
+) {
+  if (ref.read(serviceResumeProvider) != ServiceResumeState.none &&
+      !ref.read(sessionStartProvider).underway) {
+    return;
+  }
+  final home = ref.read(homeControllerProvider.notifier);
+  if (!home.modeStartsSession(chosen)) return;
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final report = connectFailureReporter(context);
+  unawaited(reconnectThroughDisclosure(navigator).then(report));
 }
 
 /// Picks [selection], after the VPN consent where the pick enters the VPN

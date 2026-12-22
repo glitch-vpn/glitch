@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
 import '../../../core/l10n/provider_name.dart';
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connection_status.dart';
@@ -77,11 +76,11 @@ class HomeHero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final collecting = ref.watch(homeCollectingProvider);
-    final scale = context.tokens.metrics.scale;
+    final metrics = context.tokens.metrics;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: context.tokens.metrics.spacing2xs,
+      spacing: metrics.spacing2xs,
       children: [
         _keyed(
           HomeConnect(
@@ -103,7 +102,7 @@ class HomeHero extends ConsumerWidget {
         ),
         if (!dimmed)
           SizedBox(
-            width: width ?? TvLayout.leadWidth * scale,
+            width: width ?? TvLayout.leadWidth * metrics.scale,
             child: GlitchTapReach(
               child: _Status(connectFocused: connectFocused),
             ),
@@ -189,10 +188,7 @@ class _Status extends ConsumerWidget {
                         : colors.mutedFg,
                 modeWord: statusLine.modeWord,
                 address: statusLine.address,
-                onAddress:
-                    context.shellMode.isTelevision
-                        ? null
-                        : () => showProxyAccess(context),
+                onAddress: () => showProxyAccess(context),
                 maxLines: 1,
               ),
             ),

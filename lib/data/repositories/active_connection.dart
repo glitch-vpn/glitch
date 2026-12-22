@@ -845,7 +845,6 @@ class ActiveConnection implements CarriedServers {
             port: other?.port,
           ),
         };
-        _service.rememberProxyCredentials(proxy.credentials);
         final session = _withStoredProxy(stored, proxy);
         _record(session, proxy: proxy);
         if (stored?.proxy != null && stored?.proxy != proxy) {

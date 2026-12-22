@@ -403,8 +403,7 @@ class ProxyStatusWords extends StatelessWidget {
   final String? modeWord;
   final String? address;
 
-  /// Null draws [address] to be read: the television's hero has nothing to
-  /// press but Connect.
+  /// Opens the address and the login.
   final VoidCallback? onAddress;
   final int? maxLines;
 
@@ -436,19 +435,7 @@ class ProxyStatusWords extends StatelessWidget {
           ),
         ),
       if (address case final address?)
-        onAddress == null
-            ? Text(
-              address,
-              maxLines: 1,
-              style: tokens.typography.codeS.copyWith(
-                color: colors.strongMuted,
-              ),
-            )
-            : ProxyAddressLink(
-              address: address,
-              onPressed: onAddress,
-              compact: true,
-            ),
+        ProxyAddressLink(address: address, onPressed: onAddress, compact: true),
       if (status case final status?)
         Flexible(
           child: Text(

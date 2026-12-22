@@ -556,8 +556,9 @@ void main() {
     );
     final heard = tester.getSemantics(chip).getSemanticsData();
     expect(heard.flagsCollection.isButton, isTrue);
-    expect(heard.label, contains(_labels.proxy.mode.title));
-    expect(heard.label, contains(_labels.proxy.mode.proxy));
+    expect(heard.label, _labels.proxy.mode.title);
+    expect(heard.value, _labels.proxy.mode.proxy);
+    expect(heard.flagsCollection.isExpanded, Tristate.isFalse);
 
     await visitor.press(chip, 'the mode chip');
     await visitor.look('the mode menu');
