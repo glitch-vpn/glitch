@@ -180,7 +180,8 @@ accepts requests without a login, and starting either proxy uses no elevation or
 uses the new mode and the VPN-to-proxy change releases the temporary traffic hold. The occupied port and the
 kill switch give their own refusals. The Windows proxy and its session record end with the process. The
 address opens the same panel on Home and on Info, the copies match what is listening, and the password is
-not in the tray. A proxy that is not running reads as such, and the chip's choice is the mode a later
+not in the tray. While the proxy runs nothing says Connected: Home, Info, the server's row and the tray name the mode,
+and the tray gives the address first with the server's name under it. A proxy that is not running reads as such, and the chip's choice is the mode a later
 connect uses.
 
 ### AF-01/disconnect — Disconnect
@@ -296,8 +297,8 @@ Use a test phone with a test server and credentials. Repeat on xray and mihomo.
 3. Connect in VPN mode, replace it with Proxy and replace it back. Check the Android app rule in the routing
    preview with Proxy selected. Enable Android always-on for the test app and ask for a proxy start.
 4. Bind the proxy port in a test app and try to start Glitch on it.
-5. While the proxy is connected, read the foreground notification's title and press the address on Home
-   and on Info. Disconnect and read the status.
+5. While the proxy is connected, read the foreground notification and press the address on Home
+   and on Info. Swipe the app away, open it again and press the address. Disconnect and read the status.
 
 **Passed when** proxy starts skip VPN disclosure and consent, the foreground service keeps the port available
 after the activity finishes, and reopening recovers the same mode and port. With Proxy selected the app rule
@@ -305,7 +306,8 @@ needs a VPN and the saved catch-all applies. The Android VPN interface goes away
 runs. Always-on declines the proxy and records the reason. The bind conflict names the chosen port. Without the
 consent the reboot asks nothing, the launch shows the disclosure once, and each is logged as
 «no VPN consent». The proxy goes on behind the disclosure, and Continue after the Disconnect brings neither Android's dialog nor a connection.
-The notification's title names the proxy address while it runs, and Home and Info open the same panel.
+The notification's title names the proxy address while it runs, with no Connected under it, and Home and Info open the
+same panel. The reopened app gives the same address, login and password.
 
 ### AF-02/quick-tile — The tile and the launcher's shortcut connect and disconnect
 

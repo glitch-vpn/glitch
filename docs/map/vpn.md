@@ -360,7 +360,8 @@ use the proxy. When going the other way, the device has no tunnel until the new 
   was asked, the controller stops the old session.
 - While a tunnel and a proxy take each other's place, or a session of unknown kind is replaced,
   `ActiveConnection.heldSession` is unknown and `proxy` null, so nothing calls the device's traffic tunnelled until the
-  answer names the session that runs.
+  answer names the session that runs. The words for the session keep the old one's mode (`replacedMode`) until the
+  plugin reports its stop.
 - `confirmStart` can wait seconds for the start before it, so the Windows traffic block is read once more after it. A
   proxy refused there gives the running session its record back.
 - A proxy that Android reattached to with no session on record names no choice, so a refused pick returns to the one

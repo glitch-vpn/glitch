@@ -378,8 +378,8 @@ void main() {
       await capture(tester, 'proxy_session_lm27_${variant.key}');
     });
 
-    // Design golden: LM28 goldens/proxy_session_lm28
-    testWidgets('LM28 Play connected ${variant.key}', (tester) async {
+    // Design golden: LM30 goldens/proxy_session_lm30
+    testWidgets('LM30 Play connected ${variant.key}', (tester) async {
       await pumpProxyHome(
         tester,
         mode: ShellMode.mobile,
@@ -388,8 +388,23 @@ void main() {
         connected: true,
       );
       expect(find.text(_address), findsOneWidget);
-      await capture(tester, 'proxy_session_lm28_${variant.key}');
+      expect(find.text(words.connectionInfo.state.connected), findsNothing);
+      await capture(tester, 'proxy_session_lm30_${variant.key}');
     });
+
+    // Design golden: LS14 goldens/proxy_session_ls14
+    testWidgets('LS14 desktop Play connected ${variant.key}', (tester) async {
+      await pumpProxyHome(
+        tester,
+        mode: ShellMode.desktopSimple,
+        variant: variant.value,
+        play: true,
+        connected: true,
+      );
+      expect(find.text(_address), findsOneWidget);
+      expect(find.text(words.connectionInfo.state.connected), findsNothing);
+      await capture(tester, 'proxy_session_ls14_${variant.key}');
+    }, variant: _windows);
 
     // Design golden: IP7 goldens/proxy_session_ip7
     testWidgets('IP7 info strip ${variant.key}', (tester) async {
@@ -404,17 +419,18 @@ void main() {
       await capture(tester, 'proxy_session_ip7_${variant.key}');
     });
 
-    // Design golden: IM9 goldens/proxy_session_im9
-    testWidgets('IM9 info card ${variant.key}', (tester) async {
+    // Design golden: IM15 goldens/proxy_session_im15
+    testWidgets('IM15 info card ${variant.key}', (tester) async {
       await pumpInfo(
         tester,
         ShellMode.mobile,
         variant.value,
         ConnectionMode.proxy,
       );
-      expect(find.text(words.proxy.mode.proxy), findsWidgets);
+      expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+      expect(find.text(words.deviceLink.address), findsOneWidget);
       expect(find.text(_address), findsOneWidget);
-      await capture(tester, 'proxy_session_im9_${variant.key}');
+      await capture(tester, 'proxy_session_im15_${variant.key}');
     });
   }
 }

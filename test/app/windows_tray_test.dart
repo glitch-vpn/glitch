@@ -16,7 +16,6 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
-import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -172,7 +171,7 @@ void main() {
       expect(menu.actionEnabled, enabled);
       expect(menu.showWindow, 'Show window');
       expect(menu.quit, 'Quit Glitch');
-      expect(menu.proxyLine, isNull);
+      expect(menu.serverLine, isNull);
     });
   }
 
@@ -189,40 +188,58 @@ void main() {
       mode: ConnectionMode.proxy,
     );
     expect(menu.status, 'Proxy not running');
-    expect(menu.proxyLine, isNull);
+    expect(menu.serverLine, isNull);
     expect(menu.tooltip, 'Glitch\nProxy not running');
   });
 
-  test('a connected proxy adds the address and never a password', () {
-    const password = 'sample-secret-1';
-    final menu = trayMenu(
+  test('a running proxy leads with its address, the server under it', () {
+    TrayMenu running(
+      ConnectionMode mode, {
+      ConnectionPhase phase = ConnectionPhase.connected,
+      String? server = 'Amsterdam 2',
+      int? poolSize,
+      int? port = 10808,
+    }) => trayMenu(
       (
-        phase: ConnectionPhase.connected,
+        phase: phase,
         reconnecting: false,
-        server: 'Amsterdam 2',
-        poolSize: null,
+        server: server,
+        poolSize: poolSize,
         hasServers: true,
       ),
       words,
-      proxy: const SessionProxy.withReportedLogin(
-        mode: ConnectionMode.proxy,
-        port: 10808,
-        credentials: ProxyCredentials(login: 'reader12', password: password),
+      mode: mode,
+      proxyPort: port,
+    );
+
+    for (final (menu, status, server) in [
+      (running(ConnectionMode.proxy), 'Proxy 127.0.0.1:10808', 'Amsterdam 2'),
+      (
+        running(ConnectionMode.systemProxy, server: null, poolSize: 4),
+        'System proxy 127.0.0.1:10808',
+        'Balancing across 4 servers',
       ),
-      mode: ConnectionMode.proxy,
+      (running(ConnectionMode.proxy, port: null), 'Proxy', 'Amsterdam 2'),
+      (
+        running(ConnectionMode.proxy, phase: ConnectionPhase.disconnecting),
+        'Proxy 127.0.0.1:10808',
+        'Amsterdam 2',
+      ),
+    ]) {
+      expect(menu.status, status);
+      expect(menu.serverLine, server);
+      expect(menu.tooltip, 'Glitch\n$status\n$server');
+    }
+    final connecting = running(
+      ConnectionMode.proxy,
+      phase: ConnectionPhase.connecting,
     );
-    expect(menu.status, 'Connected to Amsterdam 2');
-    expect(menu.proxyLine, 'Proxy 127.0.0.1:10808');
-    expect(
-      menu.tooltip,
-      'Glitch\nProxy 127.0.0.1:10808\nConnected to Amsterdam 2',
-    );
-    expect(menu.tooltip.contains(password), isFalse);
-    expect(menu.proxyLine!.contains(password), isFalse);
+    expect(connecting.status, 'Connecting to Amsterdam 2…');
+    expect(connecting.serverLine, isNull);
   });
 
-  test('a long server name cannot push the address out of the tooltip', () {
-    final server = 'Amsterdam ' * 20;
+  test('the tooltip shortens a long server name and keeps the address', () {
+    final server = 'Amsterdam ' * 10;
     final menu = trayMenu(
       (
         phase: ConnectionPhase.connected,
@@ -232,15 +249,17 @@ void main() {
         hasServers: true,
       ),
       words,
-      proxy: const SessionProxy(mode: ConnectionMode.systemProxy, port: 15808),
+      mode: ConnectionMode.systemProxy,
+      proxyPort: 15808,
     );
 
-    // CopyShellText reserves the last two units of szTip for ellipsis and NUL.
+    expect(menu.tooltip, hasLength(maximumTrayTooltip));
     expect(
-      menu.tooltip.substring(0, 126),
-      contains('System proxy 127.0.0.1:15808'),
+      menu.tooltip,
+      startsWith('Glitch\nSystem proxy 127.0.0.1:15808\nAmsterdam '),
     );
-    expect(menu.status, 'Connected to $server');
+    expect(menu.tooltip, endsWith('…'));
+    expect(menu.serverLine, server);
   });
 
   for (final phase in [ConnectionPhase.connected, ConnectionPhase.connecting]) {

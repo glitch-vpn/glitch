@@ -79,7 +79,9 @@ class ConnectionStatus extends StatelessWidget {
   }
 
   final ShellMode mode;
-  final String status;
+
+  /// Null while a running proxy's [modeWord] stands in its place.
+  final String? status;
   final bool collecting;
   final bool still;
   final bool isError;
@@ -93,8 +95,8 @@ class ConnectionStatus extends StatelessWidget {
   /// Drawn on the phone only; null while there is no session.
   final SessionFigures? session;
 
-  /// The proxy mode's word, beside [status] while that mode is not the
-  /// connected address. Null for a tunnel and for the not-running phrase.
+  /// The proxy mode's word, before [status] or [address], or alone. Null for a
+  /// tunnel and for the not-running phrase.
   final String? modeWord;
 
   /// The listening address, drawn as a link in place of [status].
@@ -142,7 +144,6 @@ class ConnectionStatus extends StatelessWidget {
                           address: address,
                           onAddress: onAddress,
                           maxLines: session == null ? null : 1,
-                          compactLink: true,
                         ),
                       ),
                       if (collecting) CollectingDots(still: still),
@@ -382,9 +383,9 @@ class TrafficFigure extends StatelessWidget {
   }
 }
 
-/// The status words under the mascot and on Play. A listening proxy replaces
-/// the status word with its mode and its address; any other proxy phase keeps
-/// the status word and puts the mode in front of it.
+/// The status words of every Home (K9). A running proxy says its mode and its
+/// address in the status word's place, or its mode alone while the port is not
+/// known; coming up, failing or leaving, the mode stands before the word.
 class ProxyStatusWords extends StatelessWidget {
   const ProxyStatusWords({
     required this.status,
@@ -393,20 +394,18 @@ class ProxyStatusWords extends StatelessWidget {
     this.address,
     this.onAddress,
     this.maxLines,
-    this.compactLink = false,
     super.key,
   });
 
-  final String status;
+  final String? status;
   final Color statusColor;
   final String? modeWord;
   final String? address;
+
+  /// Null draws [address] to be read: the television's hero has nothing to
+  /// press but Connect.
   final VoidCallback? onAddress;
   final int? maxLines;
-
-  /// The address link is 24 on a 16 line, so the line under the mascot does
-  /// not grow.
-  final bool compactLink;
 
   /// The width of the words on one line, whole.
   double widthIn(BuildContext context) {
@@ -415,61 +414,55 @@ class ProxyStatusWords extends StatelessWidget {
       if (modeWord case final modeWord?)
         measureLineWidth(context, modeWord, typography.bodyS),
       if (address case final address?)
-        measureLineWidth(context, address, typography.codeS)
-      else
+        measureLineWidth(context, address, typography.codeS),
+      if (status case final status?)
         measureLineWidth(context, status, typography.bodyS),
     ].reduce((line, word) => line + context.tokens.metrics.spacingXs + word);
   }
 
   @override
   Widget build(BuildContext context) {
-    final address = this.address;
-    final modeWord = this.modeWord;
-    if (address != null) {
-      return _pair(
-        context,
-        modeWord ?? '',
-        ProxyAddressLink(
-          address: address,
-          onPressed: onAddress,
-          compact: compactLink,
-        ),
-      );
-    }
-    if (modeWord != null) {
-      return _pair(
-        context,
-        modeWord,
-        Text(
-          status,
-          maxLines: maxLines,
-          style: context.tokens.typography.bodyS.copyWith(color: statusColor),
-        ),
-      );
-    }
-    return Text(
-      status,
-      maxLines: maxLines,
-      style: context.tokens.typography.bodyS.copyWith(color: statusColor),
-    );
-  }
-
-  Widget _pair(BuildContext context, String mode, Widget rest) {
     final tokens = context.tokens;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: tokens.metrics.spacingXs,
-      children: [
-        Text(
-          mode,
-          maxLines: 1,
-          style: tokens.typography.bodyS.copyWith(
-            color: tokens.colors.strongMuted,
+    final colors = tokens.colors;
+    final words = [
+      if (modeWord case final modeWord?)
+        Flexible(
+          child: Text(
+            modeWord,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tokens.typography.bodyS.copyWith(color: colors.strongMuted),
           ),
         ),
-        rest,
-      ],
+      if (address case final address?)
+        onAddress == null
+            ? Text(
+              address,
+              maxLines: 1,
+              style: tokens.typography.codeS.copyWith(
+                color: colors.strongMuted,
+              ),
+            )
+            : ProxyAddressLink(
+              address: address,
+              onPressed: onAddress,
+              compact: true,
+            ),
+      if (status case final status?)
+        Flexible(
+          child: Text(
+            status,
+            maxLines: maxLines,
+            style: tokens.typography.bodyS.copyWith(color: statusColor),
+          ),
+        ),
+    ];
+    if (words case [Flexible(:final child)]) return child;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: tokens.metrics.spacingXs,
+      children: words,
     );
   }
 }
@@ -486,13 +479,13 @@ class ProxyAddressLink extends StatelessWidget {
   final String address;
   final VoidCallback? onPressed;
 
-  /// Centres the 24 link on a 16 status line.
+  /// Centres the 24 link on a 16 line of text, which does not grow.
   final bool compact;
-
-  static const linkHeight = 24.0;
 
   @override
   Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final linkHeight = GlitchButton.linkHeight * metrics.scale;
     final link = GlitchButton.link(
       label: address,
       code: true,
@@ -500,13 +493,11 @@ class ProxyAddressLink extends StatelessWidget {
       onPressed: onPressed,
     );
     if (!compact) return link;
-    final scale = context.tokens.metrics.scale;
     return SizedBox(
-      height: ConnectionStatus.statusHeight * scale,
+      height: ConnectionStatus.statusHeight * metrics.scale,
       child: OverflowBox(
-        alignment: Alignment.center,
         fit: OverflowBoxFit.deferToChild,
-        maxHeight: linkHeight * scale,
+        maxHeight: linkHeight,
         child: link,
       ),
     );

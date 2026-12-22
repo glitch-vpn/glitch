@@ -581,7 +581,15 @@ enum HeldSession {
   proxy,
 
   /// This platform does not report a session kind. The stored record decides.
-  unreported,
+  unreported;
+
+  /// The mode of a session with no proxy on record. Null while its kind is not
+  /// known.
+  ConnectionMode? get mode => switch (this) {
+    proxy => ConnectionMode.proxy,
+    unknown => null,
+    tunnel || unreported => ConnectionMode.vpn,
+  };
 }
 
 /// The core names the protocol it carries the link as, not the scheme it was
@@ -661,6 +669,7 @@ class ActiveConnection implements CarriedServers {
     VpnServerSelection? report,
     SessionProxy? proxy,
     HeldSession held,
+    VpnStatusUpdate status,
   })?
   _replaced;
   bool _recordedThisProcess = false;
@@ -719,6 +728,19 @@ class ActiveConnection implements CarriedServers {
     if (replaced == null || !_replacementPending) return false;
     return replaced.held == HeldSession.unknown ||
         (replaced.held == HeldSession.proxy) != (_held == HeldSession.proxy);
+  }
+
+  /// The mode of the session a replacement is to end, until the plugin's first
+  /// report after the handover: it stops a proxy, or the VPN before one, under
+  /// a status of its own.
+  ConnectionMode? get replacedMode {
+    final replaced = _replaced;
+    if (replaced == null ||
+        !_replacementPending ||
+        !identical(replaced.status, _service.status)) {
+      return null;
+    }
+    return replaced.proxy?.mode ?? replaced.held.mode;
   }
 
   /// The user disconnected in this process. A new process starts clear.
@@ -885,6 +907,7 @@ class ActiveConnection implements CarriedServers {
       report: _service.serverSelection,
       proxy: _proxy,
       held: _held,
+      status: _service.status,
     );
     _replacementPending = replacing;
     _held = proxy == null ? HeldSession.tunnel : HeldSession.proxy;

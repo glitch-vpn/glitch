@@ -590,22 +590,68 @@ final class RunningSessionModeProvider
 }
 
 String _$runningSessionModeHash() =>
-    r'b3dec850e3faff04b06e8b11fa8f89d81385e0bf';
+    r'56ee131d45ca21542aa3ebc5f91164f364e84d7b';
 
-/// Whether the words for the session say proxy. With none up, or while its
-/// kind is not known, the chosen mode decides.
+/// The mode the words for the session take: the session's own until it has
+/// stopped. With none up, or while its kind is not known, the chosen mode.
+
+@ProviderFor(statusMode)
+final statusModeProvider = StatusModeProvider._();
+
+/// The mode the words for the session take: the session's own until it has
+/// stopped. With none up, or while its kind is not known, the chosen mode.
+
+final class StatusModeProvider
+    extends $FunctionalProvider<ConnectionMode, ConnectionMode, ConnectionMode>
+    with $Provider<ConnectionMode> {
+  /// The mode the words for the session take: the session's own until it has
+  /// stopped. With none up, or while its kind is not known, the chosen mode.
+  StatusModeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'statusModeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$statusModeHash();
+
+  @$internal
+  @override
+  $ProviderElement<ConnectionMode> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ConnectionMode create(Ref ref) {
+    return statusMode(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ConnectionMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ConnectionMode>(value),
+    );
+  }
+}
+
+String _$statusModeHash() => r'996b2eec738761b645ab5797c8e501725939383a';
+
+/// Whether the words for the session say proxy.
 
 @ProviderFor(sessionReadsAsProxy)
 final sessionReadsAsProxyProvider = SessionReadsAsProxyProvider._();
 
-/// Whether the words for the session say proxy. With none up, or while its
-/// kind is not known, the chosen mode decides.
+/// Whether the words for the session say proxy.
 
 final class SessionReadsAsProxyProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether the words for the session say proxy. With none up, or while its
-  /// kind is not known, the chosen mode decides.
+  /// Whether the words for the session say proxy.
   SessionReadsAsProxyProvider._()
     : super(
         from: null,
@@ -640,7 +686,7 @@ final class SessionReadsAsProxyProvider
 }
 
 String _$sessionReadsAsProxyHash() =>
-    r'd8d94946a84ca7541cdccbde4fc24123b663834b';
+    r'07d9be354147b9732ee70f39da3ba04a8cc17531';
 
 /// Exit addresses belong to one session, including under a standing tunnel.
 

@@ -14,7 +14,6 @@ import '../core/utils/untrusted_input.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/live_session.dart';
-import '../data/repositories/proxy_settings.dart';
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/windows_kill_switch.dart';
 import '../features/home/application/home_notifier.dart';
@@ -67,16 +66,22 @@ typedef TrayMenu =
       bool actionDisconnects,
       String showWindow,
       String quit,
-      String? proxyLine,
+      String? serverLine,
     });
 
+/// What the Shell's `szTip` holds before its closing NUL, in UTF-16 units.
+const maximumTrayTooltip = 127;
+
+/// [mode] is the one the session's words take and [proxyPort] the running
+/// proxy's. A running proxy's status is its mode and address, with the server's
+/// bare name under it in `serverLine` (K49).
 TrayMenu trayMenu(
   TrayConnection connection,
   Translations translations, {
   bool failed = false,
   bool holdsTraffic = false,
-  SessionProxy? proxy,
   ConnectionMode mode = ConnectionMode.vpn,
+  int? proxyPort,
 }) {
   final words = translations.tray;
   final poolSize = connection.poolSize;
@@ -89,6 +94,16 @@ TrayMenu trayMenu(
       failed && connection.phase == ConnectionPhase.disconnected
           ? ConnectionPhase.error
           : connection.phase;
+  final isProxy = mode != ConnectionMode.vpn;
+  final running =
+      isProxy
+          ? proxySessionLine(
+            translations,
+            mode: mode,
+            port: proxyPort,
+            notification: false,
+          )
+          : words.status.connected(server: server);
   final (icon, status, disconnects, enabled) = switch (phase) {
     ConnectionPhase.connected ||
     ConnectionPhase.connecting when connection.reconnecting => (
@@ -99,7 +114,7 @@ TrayMenu trayMenu(
     ),
     ConnectionPhase.connected => (
       WindowsTrayIcon.connected,
-      words.status.connected(server: server),
+      running,
       true,
       true,
     ),
@@ -111,7 +126,7 @@ TrayMenu trayMenu(
     ),
     ConnectionPhase.disconnecting => (
       WindowsTrayIcon.connected,
-      words.status.connected(server: server),
+      running,
       true,
       false,
     ),
@@ -129,29 +144,27 @@ TrayMenu trayMenu(
     ),
     ConnectionPhase.disconnected => (
       WindowsTrayIcon.disconnected,
-      mode == ConnectionMode.vpn
-          ? words.status.notConnected
-          : proxyNotRunning(translations, mode),
+      isProxy ? proxyNotRunning(translations, mode) : words.status.notConnected,
       false,
       connection.hasServers,
     ),
   };
   final killSwitchLine =
       holdsTraffic ? translations.home.killSwitchHolds : null;
-  final proxyLine =
-      connection.phase == ConnectionPhase.connected &&
-              !connection.reconnecting &&
-              proxy != null
-          ? proxySessionLine(translations, proxy, notification: false)
-          : null;
+  final serverLine = isProxy && status == running ? server : null;
+  final tooltip = words.tooltip(status: status);
   return (
     icon: icon,
     status: status,
     killSwitchHolds: killSwitchLine,
-    proxyLine: proxyLine,
+    serverLine: serverLine,
     tooltip: [
-      words.tooltip(status: proxyLine ?? status),
-      if (proxyLine != null) status,
+      tooltip,
+      if (serverLine != null)
+        clippedToLength(
+          serverLine,
+          maximum: maximumTrayTooltip - tooltip.length - 1,
+        ),
       if (killSwitchLine != null) killSwitchLine,
     ].join('\n'),
     action: disconnects ? words.disconnect : words.connect,
@@ -365,12 +378,7 @@ class _WindowsTray {
       });
       _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
       _ref.listen(runningProxyProvider, (_, _) => _refresh());
-      _ref.listen(preferencesProvider, (previous, next) {
-        if (previous?.value?.connectionMode == next.value?.connectionMode) {
-          return;
-        }
-        _refresh();
-      });
+      _ref.listen(statusModeProvider, (_, _) => _refresh());
       await _publish();
     });
     return _hasIcon;
@@ -390,10 +398,8 @@ class _WindowsTray {
       t,
       failed: _failed,
       holdsTraffic: _ref.read(windowsKillSwitchHoldsProvider),
-      proxy: _ref.read(runningProxyProvider),
-      mode:
-          _ref.read(preferencesProvider).value?.connectionMode ??
-          ConnectionMode.vpn,
+      mode: _ref.read(statusModeProvider),
+      proxyPort: _ref.read(runningProxyProvider)?.port,
     );
     if (_hasIcon && _lastMenu == menu) return;
     _lastMenu = menu;
@@ -408,7 +414,7 @@ class _WindowsTray {
           'actionDisconnects': menu.actionDisconnects,
           'showWindow': menu.showWindow,
           'quit': menu.quit,
-          'proxyLine': menu.proxyLine,
+          'serverLine': menu.serverLine,
         }) ??
         false;
   }

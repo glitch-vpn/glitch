@@ -235,22 +235,36 @@ ConnectionMode? runningSessionMode(Ref ref) {
       ref.watch(handedOverServersProvider) == null) {
     return null;
   }
-  return switch (ref.watch(heldSessionKindProvider)) {
-    HeldSession.proxy => ConnectionMode.proxy,
-    HeldSession.unknown => null,
-    HeldSession.tunnel || HeldSession.unreported => ConnectionMode.vpn,
-  };
+  return ref.watch(heldSessionKindProvider).mode;
 }
 
-/// Whether the words for the session say proxy. With none up, or while its
-/// kind is not known, the chosen mode decides.
+/// The mode the words for the session take: the session's own until it has
+/// stopped. With none up, or while its kind is not known, the chosen mode.
 @riverpod
-bool sessionReadsAsProxy(Ref ref) {
-  final mode =
-      ref.watch(runningSessionModeProvider) ??
-      ref.watch(preferencesProvider).value?.connectionMode;
-  return mode != null && mode != ConnectionMode.vpn;
+ConnectionMode statusMode(Ref ref) {
+  final running = ref.watch(runningSessionModeProvider);
+  // Both tell of a replacement: its record, and the stop of what it replaces.
+  ref.watch(handedOverServersProvider);
+  ref.watch(reportedStatusProvider);
+  final replaced = ref.watch(activeConnectionProvider).replacedMode;
+  if (replaced ?? running case final mode?) return mode;
+  if (ref.watch(connectionPhaseProvider) == ConnectionPhase.disconnecting) {
+    final proxy = ref.watch(runningProxyProvider);
+    if (proxy != null) return proxy.mode;
+    final held = ref.watch(heldSessionKindProvider);
+    if (ref.watch(handedOverServersProvider) != null &&
+        (held == HeldSession.tunnel || held == HeldSession.unreported)) {
+      return ConnectionMode.vpn;
+    }
+  }
+  return ref.watch(preferencesProvider).value?.connectionMode ??
+      ConnectionMode.vpn;
 }
+
+/// Whether the words for the session say proxy.
+@riverpod
+bool sessionReadsAsProxy(Ref ref) =>
+    ref.watch(statusModeProvider) != ConnectionMode.vpn;
 
 /// Exit addresses belong to one session, including under a standing tunnel.
 @Riverpod(keepAlive: true)

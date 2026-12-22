@@ -17,6 +17,7 @@ import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/measure_line_width.dart';
+import '../../../data/db/tables.dart' show ConnectionMode;
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/connection_info.dart';
@@ -115,16 +116,18 @@ class ConnectionStrip extends ConsumerWidget {
       tokens.icons.upload,
       stats == null ? null : formatBytes(stats.uploadBytes, units),
     );
-    final running = ref.watch(runningProxyProvider);
-    final proxyAddress = proxyListenAddress(running?.port);
+    final proxyAddress = proxyListenAddress(
+      ref.watch(runningProxyProvider)?.port,
+    );
+    final isProxy = ref.watch(statusModeProvider) != ConnectionMode.vpn;
     final status =
-        info.live && running != null
+        info.live && isProxy
             ? Row(
               mainAxisSize: MainAxisSize.min,
               spacing: metrics.spacingXs,
               children: [
                 Text(
-                  proxyModeWord(translations, running.mode),
+                  translations.proxy.mode.proxy,
                   maxLines: 1,
                   style: tokens.typography.labelS.copyWith(
                     color: colors.mutedFg,
@@ -134,9 +137,7 @@ class ConnectionStrip extends ConsumerWidget {
                   ProxyAddressLink(
                     address: proxyAddress,
                     onPressed: () => showProxyAccess(context),
-                  )
-                else
-                  const NoValue(),
+                  ),
               ],
             )
             : Text(

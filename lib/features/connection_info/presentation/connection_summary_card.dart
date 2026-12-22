@@ -19,7 +19,6 @@ import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/proxy_access_panel.dart';
 import '../../../core/ui/text_row_extent.dart';
-import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
@@ -29,7 +28,8 @@ import 'connection_values.dart';
 /// K22's connection card, IM1: the phone's Info screen. A `surface` card with
 /// the status word in its colour on its header and, under it, a row of 24 for
 /// each fact: the label at the left, the value at the right edge. It does not
-/// collapse; it is the screen's main content.
+/// collapse; it is the screen's main content. A proxy mode is named in the
+/// status word's place, with its address on the first row (IM15).
 class ConnectionSummaryCard extends ConsumerWidget {
   const ConnectionSummaryCard({
     this.selection = ConnectionSelection.none,
@@ -60,23 +60,31 @@ class ConnectionSummaryCard extends ConsumerWidget {
         text == null ? const NoValue() : SessionFigure(text);
 
     final labels = translations.connectionInfo;
-    final running = ref.watch(runningProxyProvider);
-    final proxyAddress = proxyListenAddress(running?.port);
-    final chosen =
-        ref.watch(preferencesProvider).value?.connectionMode ??
-        ConnectionMode.vpn;
-    final ConnectionMode? proxyMode =
-        info.live
-            ? running?.mode
-            : (chosen == ConnectionMode.vpn ? null : chosen);
+    final mode = ref.watch(statusModeProvider);
+    final isProxy = mode != ConnectionMode.vpn;
+    final proxyAddress = proxyListenAddress(
+      ref.watch(runningProxyProvider)?.port,
+    );
+    final word = switch (info.phase) {
+      ConnectionPhase.connected when isProxy => proxyModeWord(
+        translations,
+        mode,
+      ),
+      ConnectionPhase.disconnected when isProxy => proxyNotRunning(
+        translations,
+        mode,
+      ),
+      _ => phaseWord(translations, info.phase),
+    };
     final rows = <(String, Widget)>[
-      if (node != null && proxyMode != null)
+      if (node != null && isProxy)
         (
-          proxyModeWord(translations, proxyMode),
+          translations.deviceLink.address,
           info.live && proxyAddress != null
               ? ProxyAddressLink(
                 address: proxyAddress,
                 onPressed: () => showProxyAccess(context),
+                compact: true,
               )
               : const NoValue(),
         ),
@@ -182,7 +190,7 @@ class ConnectionSummaryCard extends ConsumerWidget {
                   GlyphSlot(icon: tokens.icons.info, size: 16, box: 32),
                   Expanded(
                     child: Text(
-                      phaseWord(translations, info.phase),
+                      word,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tokens.typography.label.copyWith(

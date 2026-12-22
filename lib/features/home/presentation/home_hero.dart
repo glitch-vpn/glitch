@@ -6,13 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
-import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/proxy_access_panel.dart';
 import '../../../core/ui/tv_focus.dart';
 import '../../../core/ui/tv_running_text.dart';
 import '../../../data/data_providers.dart';
@@ -23,6 +24,7 @@ import '../application/link_lost.dart';
 import '../application/live_node.dart';
 import 'connect_press.dart';
 import 'home_connect.dart';
+import 'home_status_line.dart';
 
 /// K33's hero under the lead's head: Connect, and under it what it will connect
 /// or has connected. Connect is the mascot at D 140 with its focus in the
@@ -101,10 +103,7 @@ class HomeHero extends ConsumerWidget {
         if (!dimmed)
           SizedBox(
             width: width ?? TvLayout.leadWidth * scale,
-            child: _Status(
-              collecting: collecting,
-              connectFocused: connectFocused,
-            ),
+            child: _Status(connectFocused: connectFocused),
           ),
       ],
     );
@@ -117,9 +116,7 @@ class HomeHero extends ConsumerWidget {
 }
 
 class _Status extends ConsumerWidget {
-  const _Status({required this.collecting, required this.connectFocused});
-
-  final bool collecting;
+  const _Status({required this.connectFocused});
 
   /// The name under the mascot runs while the D-pad is on the mascot, as a
   /// row's name runs while the D-pad is on the row.
@@ -132,7 +129,6 @@ class _Status extends ConsumerWidget {
     final metrics = tokens.metrics;
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
-    final shown = ref.watch(statusPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
@@ -147,12 +143,7 @@ class _Status extends ConsumerWidget {
       balancerSelected: home.balanced,
     );
 
-    final status = connectionStatusWord(
-      translations,
-      shown,
-      collecting: collecting,
-      reconnecting: reconnecting,
-    );
+    final statusLine = watchHomeStatusLine(ref, translations);
     final stats =
         phase.carriesSession ? ref.watch(reportedStatsProvider) : null;
     final units = translations.notification.units;
@@ -186,14 +177,20 @@ class _Status extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: metrics.spacingXs,
           children: [
-            Text(
-              status,
-              maxLines: 1,
-              style: tokens.typography.bodyS.copyWith(
-                color:
+            Flexible(
+              child: ProxyStatusWords(
+                status: statusLine.status,
+                statusColor:
                     phase == ConnectionPhase.error
                         ? colors.dangerFg
                         : colors.mutedFg,
+                modeWord: statusLine.modeWord,
+                address: statusLine.address,
+                onAddress:
+                    context.shellMode.isTelevision
+                        ? null
+                        : () => showProxyAccess(context),
+                maxLines: 1,
               ),
             ),
             if (stats != null)

@@ -9,19 +9,24 @@ import '../../i18n/translations.g.dart';
 import 'proxy_session.dart';
 
 /// The words of the tunnel notification in the language slang currently holds.
-/// A proxy's title gives its mode and any known address. A tunnel keeps the
-/// app name.
+/// A proxy's title gives its mode and any known address, and nothing under it
+/// says «Connected» (K46). A tunnel keeps the app name.
 VpnNotificationTexts notificationTexts(Translations t, {SessionProxy? proxy}) =>
     VpnNotificationTexts(
       title:
           proxy == null
               ? t.notification.title
-              : proxySessionLine(t, proxy, notification: true),
+              : proxySessionLine(
+                t,
+                mode: proxy.mode,
+                port: proxy.port,
+                notification: true,
+              ),
       channel: t.notification.channel,
       connecting: t.notification.connecting,
       reconnecting: t.connectionInfo.state.reconnecting,
       switching: t.home.status.switching,
-      connected: t.notification.connected,
+      connected: proxy == null ? t.notification.connected : '',
       disconnecting: t.notification.disconnecting,
       disconnectAction: t.notification.disconnectAction,
       byteUnits: VpnByteUnits(
