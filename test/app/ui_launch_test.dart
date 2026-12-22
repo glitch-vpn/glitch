@@ -227,6 +227,29 @@ void main() {
       });
     }
 
+    test('is not read for a launch that carries a connect over', () async {
+      vpnConsent = () async => throw StateError('the consent was read');
+      await seedServer();
+
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        elevatedConnect: true,
+      );
+      expect(calls, 1);
+      vpn.reportedStatus = VpnStatusUpdate.now(VpnStatus.disconnected);
+
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: countConnect(),
+        afterUpdate: true,
+        sessionOnRecord: true,
+      );
+      expect(calls, 2);
+    });
+
     test('is not read for a proxy', () async {
       vpnConsent = () async => throw StateError('the consent was read');
       await seedServer();

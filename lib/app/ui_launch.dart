@@ -72,8 +72,8 @@ Future<void> onUiLaunch(
   );
 }
 
-/// Connects for a launch already [UiLaunchGate.note]d, and only once. Without
-/// the VPN consent it starts nothing and is logged for it.
+/// Connects for a launch already [UiLaunchGate.note]d, and only once. Connect
+/// on launch without the VPN consent starts nothing and is logged for it.
 Future<void> connectNotedLaunch(
   ProviderContainer container, {
   UiLaunchGate? gate,
@@ -103,6 +103,18 @@ Future<void> connectNotedLaunch(
     // the core did not start.
     await active.restored;
     final hasServer = await anySavedServer(container);
+    if (elevatedConnect || resumeSession) {
+      // No automatic-start record. A disconnect in this process does not
+      // decline a press the person already made.
+      if (!hasServer || initialized is Err) return;
+      if (tunnelAlreadyUp(container.read(vpnServiceProvider))) return;
+      await automaticConnect(
+        container,
+        connect,
+        connectionMode: preferences.connectionMode,
+      );
+      return;
+    }
     final vpnConsentMissing =
         initialized is Ok &&
         await needsVpnConsent(container, preferences.connectionMode);
@@ -111,18 +123,6 @@ Future<void> connectNotedLaunch(
       Ok() => tunnelAlreadyUp(container.read(vpnServiceProvider)),
       Err() => false,
     };
-    if (elevatedConnect || resumeSession) {
-      // No automatic-start record. A disconnect in this process does not
-      // decline a press the person already made.
-      if (!hasServer || tunnelUp) return;
-      if (initialized case Err()) return;
-      await automaticConnect(
-        container,
-        connect,
-        connectionMode: preferences.connectionMode,
-      );
-      return;
-    }
     const trigger = AutomaticStartTrigger.connectOnLaunch;
     final reason = automaticDecline(
       hasServer: hasServer,
