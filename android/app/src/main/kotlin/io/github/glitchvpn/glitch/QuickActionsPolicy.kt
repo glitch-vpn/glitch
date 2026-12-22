@@ -20,6 +20,7 @@ data class QuickPublication(
     val hasServer: Boolean,
     val serverName: String,
     val words: QuickWords,
+    val requiresVpnConsent: Boolean = true,
     /** A cancel is under way: the tile reads Connect, so the press is not a second cancel. */
     val connectOverStop: Boolean = false,
     val switching: String? = null,
@@ -34,6 +35,7 @@ data class QuickPublication(
             return QuickPublication(
                 hasServer = arguments["hasServer"] as? Boolean ?: return null,
                 serverName = arguments["serverName"] as? String ?: return null,
+                requiresVpnConsent = arguments["requiresVpnConsent"] as? Boolean ?: true,
                 connectOverStop = arguments["connectOverStop"] as? Boolean ?: false,
                 switching = (arguments["switching"] as? String)?.takeIf { it.isNotBlank() },
                 words = QuickWords(
@@ -86,9 +88,9 @@ class PressRunner(
     private val disconnect: () -> Unit,
     private val openApp: () -> Unit,
 ) {
-    fun run(press: Press) {
+    fun run(press: Press, requiresVpnConsent: Boolean = true) {
         when (press) {
-            Press.Connect -> if (consentGranted()) connect() else openApp()
+            Press.Connect -> if (!requiresVpnConsent || consentGranted()) connect() else openApp()
             Press.Disconnect -> disconnect()
             Press.Nothing -> Unit
         }

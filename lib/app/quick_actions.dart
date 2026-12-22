@@ -10,6 +10,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/utils/untrusted_input.dart';
 import '../data/data_providers.dart';
+import '../data/db/tables.dart' show ConnectionMode;
 import '../data/live_session.dart';
 import '../data/repositories/server_group.dart';
 import '../features/home/application/home_notifier.dart';
@@ -42,6 +43,7 @@ typedef QuickActionsPublication =
     ({
       bool hasServer,
       String serverName,
+      bool requiresVpnConsent,
       bool connectOverStop,
       String? switching,
       QuickActionsWords words,
@@ -54,6 +56,7 @@ QuickActionsPublication quickActionsPublication({
   required List<ServerGroup> groups,
   required HomeState home,
   required Translations translations,
+  ConnectionMode mode = ConnectionMode.vpn,
   bool connectOverStop = false,
   bool switching = false,
 }) {
@@ -61,6 +64,7 @@ QuickActionsPublication quickActionsPublication({
   final name = home.balanced || chosen == null ? null : chosen.name;
   return (
     hasServer: anyServers(groups),
+    requiresVpnConsent: mode == ConnectionMode.vpn,
     connectOverStop: connectOverStop,
     switching: switching ? translations.home.status.switching : null,
     serverName:
@@ -82,6 +86,7 @@ Map<String, Object> quickActionsPayload(QuickActionsPublication publication) =>
     {
       'hasServer': publication.hasServer,
       'serverName': publication.serverName,
+      'requiresVpnConsent': publication.requiresVpnConsent,
       'connectOverStop': publication.connectOverStop,
       if (publication.switching case final switching?) 'switching': switching,
       'words': {
@@ -106,13 +111,15 @@ void quickActions(Ref ref) {
   void publish() {
     // Groups still loading would read as no server and dim the tile for a moment.
     final groups = ref.read(serverGroupsProvider()).value;
-    if (groups == null) return;
+    final mode = ref.read(preferencesProvider).value?.connectionMode;
+    if (groups == null || mode == null) return;
     final connectOverStop =
         ref.read(sessionStartProvider) == PendingStart.cancelled;
     final publication = quickActionsPublication(
       groups: groups,
       home: ref.read(homeControllerProvider),
       translations: t,
+      mode: mode,
       connectOverStop: connectOverStop,
       switching:
           !connectOverStop &&
@@ -135,6 +142,7 @@ void quickActions(Ref ref) {
 
   ref.listen(serverGroupsProvider(), (_, _) => queuePublication());
   ref.listen(homeControllerProvider, (_, _) => queuePublication());
+  ref.listen(preferencesProvider, (_, _) => queuePublication());
   ref.listen(sessionStartProvider, (_, _) => queuePublication());
   ref.listen(statusPhaseProvider, (_, _) => queuePublication());
   final language = LocaleSettings.getLocaleStream().listen(

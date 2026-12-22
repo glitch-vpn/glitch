@@ -57,7 +57,7 @@ final class QuickActionsProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$quickActionsHash() => r'29379971811475245b7b3a6e1b19833c529d10db';
+String _$quickActionsHash() => r'c23015dfdca883605c81540cbe77edde8c421748';
 
 /// A press on the tile or the shortcut that needs Android's consent opens the
 /// app and asks it to connect. Each request is a number, so two in a row both

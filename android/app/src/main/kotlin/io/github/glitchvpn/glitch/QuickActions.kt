@@ -135,6 +135,7 @@ object QuickActions {
         val json = JSONObject()
             .put("hasServer", received.hasServer)
             .put("serverName", received.serverName)
+            .put("requiresVpnConsent", received.requiresVpnConsent)
             .put(
                 "words",
                 JSONObject()
@@ -167,6 +168,7 @@ object QuickActions {
                 connect = word("connect"),
                 disconnect = word("disconnect"),
             ),
+            requiresVpnConsent = json.optBoolean("requiresVpnConsent", true),
         )
     } catch (error: org.json.JSONException) {
         null
@@ -182,18 +184,18 @@ object QuickActions {
                 // A cancel still stopping is the app's connect: it waits for the
                 // stop, then starts once. The plugin's own start would race it.
                 val overStop = publication(context)?.connectOverStop == true
-                if (!overStop || !askRunningApp()) startTunnel(context)
+                if (!overStop || !askRunningApp()) startSession(context)
             },
-            disconnect = { stopTunnel(context) },
+            disconnect = { stopSession(context) },
             openApp = {
                 connectRequestedAt = SystemClock.elapsedRealtime()
                 launchIntent(context)?.let(openApp)
             },
-        ).run(press)
+        ).run(press, requiresVpnConsent = publication(context)?.requiresVpnConsent != false)
     }
 
     /** The plugin's system start for a press outside the app: it connects the stored selection with no interface. */
-    private fun startTunnel(context: Context) {
+    private fun startSession(context: Context) {
         val start = Intent(context, GlitchVpnService::class.java).setAction(GlitchVpnService.ACTION_QUICK_START)
         try {
             ContextCompat.startForegroundService(context, start)
@@ -205,7 +207,7 @@ object QuickActions {
     }
 
     /** The notification's Disconnect, which also cancels a start the plugin is still preparing. */
-    private fun stopTunnel(context: Context) {
+    private fun stopSession(context: Context) {
         try {
             context.startService(
                 Intent(context, GlitchVpnService::class.java).setAction(GlitchVpnService.ACTION_DISCONNECT)
