@@ -19,6 +19,13 @@ The coordinator opens, watches and merges pull requests; a builder never pushes.
 and the branch only after the pull request has merged. A rebase that stops leaves the branch as the
 only copy of its commits.
 
+After every rebase, and before a review or a push, check that the branch undoes nothing of `main`:
+`git diff --diff-filter=D --name-only origin/main HEAD` lists only files the task deletes, and `git diff --shortstat
+origin/main...HEAD` is about the size it was before. Where it is not, look at `git show --stat` of each commit. A
+history rebuilt by hand (`commit-tree`, a tree checked out onto a new base) gives its first commit the old tree, which
+puts every file `main` changed since back as it was. The tests stay green, since the ones that would fail went back too:
+#825 lost 84 files of the screen reader work this way and passed 7,805 tests (22 Dec 2026). Rebase the commits instead.
+
 By hand, after a rebase, regenerate before trusting the analyzer:
 `dart run build_runner build --delete-conflicting-outputs` and `dart run slang`; a schema change
 also needs its `drift_dev` steps (AGENTS.md, *A build does not run what it did not generate*). Then
