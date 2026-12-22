@@ -94,16 +94,25 @@ class _PlayHomeState extends ConsumerState<PlayHome>
     final clearance =
         layout.playsInBottomBar ? BottomBarPlayScope.clearanceOf(context) : 0.0;
     if (!anyServers(loaded)) {
+      final empty = EmptyState(
+        title: context.t.home.empty.title,
+        description: context.t.home.empty.description,
+        actionLabel: context.t.home.empty.action,
+        mode: context.shellMode,
+        onAction: () => showAddConfig(context, ref),
+      );
       return Padding(
         padding: EdgeInsets.only(bottom: clearance),
-        child: Center(
-          child: EmptyState(
-            title: context.t.home.empty.title,
-            description: context.t.home.empty.description,
-            actionLabel: context.t.home.empty.action,
-            mode: context.shellMode,
-            onAction: () => showAddConfig(context, ref),
-          ),
+        // Scrolls where a short screen or a large text size leaves no room
+        // for the button.
+        child: LayoutBuilder(
+          builder:
+              (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Center(child: empty),
+                ),
+              ),
         ),
       );
     }
