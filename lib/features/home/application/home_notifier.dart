@@ -1471,6 +1471,10 @@ class HomeController extends _$HomeController {
         case Ok() when startAccepted && _stopping == null:
           active.settled(keepPreparing: !stillCurrent());
           if (replaces) await active.recorded;
+        // The start taking over can be refused before the core, and then only
+        // this one knows that nothing runs.
+        case Err() when startAccepted && !stillCurrent() && !_sessionIsUp:
+          active.startEnded();
         case Ok() || Err():
           break;
       }

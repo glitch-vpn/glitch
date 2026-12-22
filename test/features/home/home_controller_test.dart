@@ -4289,6 +4289,36 @@ void main() {
       expect(await settings().readSelection(), SelectedServer(servers[0].id));
     });
 
+    test('a pick refused while the start before it fails in the core leaves '
+        'no session on record', () async {
+      await connectedThroughFirstOfTwo();
+      await controller().addConfigs('vless://uuid@c.example.com:443#C');
+      final servers = await db.select(db.servers).get();
+      vpn
+        ..reportsSteps = true
+        ..failure = const EngineStartFailed(VpnEngine.xray);
+      final stop = vpn.replacedStopGate = Completer<void>();
+      final inCore = controller().selectServer(servers[1].id);
+      await pumpEventQueue();
+      expect(vpn.replacements, hasLength(1));
+
+      await settings().setConnectionMode(ConnectionMode.proxy);
+      vpn.refusalBeforeHandover = const KillSwitchBlocksProxy();
+      final refused = controller().selectServer(servers[2].id);
+      await pumpEventQueue();
+      stop.complete();
+      await inCore;
+
+      expect(failureOf(await refused), isA<KillSwitchBlocksProxy>());
+      expect(vpn.status.status, VpnStatus.error);
+      final active = container.read(activeConnectionProvider);
+      await active.recorded;
+      expect(active.handedOver, isNull);
+      expect(servers.where(active.carries), isEmpty);
+      expect(await settings().readConnectedServerIds(), isNull);
+      expect(await settings().readSelection(), SelectedServer(servers[2].id));
+    });
+
     test('another server for a running proxy is one replace', () async {
       await settings().setConnectionMode(ConnectionMode.proxy);
       final servers = await connectedThroughFirstOfTwo();
