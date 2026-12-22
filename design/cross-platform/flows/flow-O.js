@@ -14,6 +14,7 @@ const onboardingSteps = [
   { n: '9', name: 'Battery usage', rule: 'K45, K51, OM16–OM18, OB5 (approved 2026-12-09 B-0151). Never asked at the first run or the first Connect. Asked where there is a reason: Start automatically\'s rows (K51), and on the next open after the system stopped a tunnel that was up with no Disconnect, no revoke and no error — a warning toast whose action Battery usage opens Android\'s exemption request while the app is Optimized (OM17), and the app\'s battery page while it is Restricted. Deny changes nothing; the toast comes again only after the next stop. The state stays at the head of Settings › Connection, under the status notification: the value Android holds and ↗ to where it is changed (OM18, OB5).' },
   { n: '10', name: 'Xiaomi', rule: 'K45, K51, OM19, OM20 (approved 2026-12-09 B-0151). MIUI and HyperOS add their own Autostart (app op 10008) and freeze a process off the battery allowlist. The head of Connection adds Autostart; the battery and Autostart read warning-fg while Start automatically needs them (OM19). Autostart\'s ↗ opens MIUI\'s list «Background autostart» (OM20), and App info only where the list does not open (the person, 2026-12-22, #855). The toast on a Xiaomi already Unrestricted opens App info, for its Battery row.' },
   { n: '11', name: 'Android TV', rule: 'K45, TV129, TV166 (approved 2026-12-09 B-0151). The TV asks for the VPN consent alone, as the phone does (TV129, then Android\'s dialog). No notification permission: there is no shade. No battery request: on the Mi TV Stick (Android TV 10) REQUEST_IGNORE_BATTERY_OPTIMIZATIONS and the allowlist page resolve to a stub, and a TV on mains never enters deep Doze. No VPN settings page either (ACTION_VPN_SETTINGS resolves to nothing), so an Always-on held by another app, which only adb or a device policy can set there, has no way to show; the toast takes no action.' },
+  { n: '12', name: 'Kill switch, the VPN consent', rule: 'K15, K45, OM21–OM24, a proposal (#892). Android\'s VPN page lists only the apps that hold the VPN consent, so on the phone and the tablet Kill switch\'s row (NM62) asks for it first when it is missing: the VPN disclosure with the row\'s reason (OM21), Android\'s dialog (OM22), and after OK the VPN page with Glitch in its list (OM23). Nothing connects. With the consent held, the row opens the page at once. Not now, Back and Cancel in Android\'s dialog return to Settings › Connection where it stood, with no page and no toast, and the next press asks again. Another app set as always-on VPN: Android closes the consent before drawing it, and OM14\'s toast stands over Settings, its VPN settings opening the page where Always-on is changed (OM24). Another VPN app merely connected: Android\'s dialog appears as usual, and OK ends that app\'s connection, as at Connect. The tablet is the same path, the disclosure in OB3\'s 480 column. The TV has no row.' },
 ];
 
 const firstRunLabels = {
@@ -35,6 +36,10 @@ const firstRunLabels = {
   OM18: 'Settings › Connection — at its head what the system holds: VPN status On, Battery usage Optimized, each with ↗',
   OM19: 'Xiaomi, Start automatically on — Autostart joins the head, the battery and Autostart read warning-fg; under the switch only VPN access',
   OM20: 'MIUI\'s list «Background autostart», where Autostart\'s ↗ leads — the apps allowed to start, then the ones that are not, Glitch among them; the system\'s screen',
+  OM21: 'Kill switch pressed in NM62 with no VPN consent — the disclosure: the line adds why Kill switch leads here, the last line names the VPN settings; Not now goes back to Settings',
+  OM22: 'Continue — Android\'s dialog over Settings › Connection; Cancel leaves Settings as it was; the system\'s screen, not the app\'s',
+  OM23: 'OK — Android\'s VPN page with Glitch in its list, where Always-on VPN and «Block connections without VPN» are turned on; the system\'s screen',
+  OM24: 'Continue, and Android closes the consent before drawing it: another app is set as always-on VPN — OM14\'s toast over Settings, VPN settings opens Android\'s page',
   OB5: 'Tablet, Settings › Connection — what the system holds at its head, as OM18, then the mode and the connection',
   TV166: 'TV — another VPN app took the tunnel: Home at Disconnected, the toast with no action leaves by itself',
   OS1: 'Desktop, Add servers — a window with no rail, a column of 560; with no camera, one row, Paste link or config; Skip on the right',
@@ -55,13 +60,15 @@ const rationaleStatus = { OM10: 'approved 2026-12-04 B-0651', OM12: 'approved 20
 const backgroundStatus = 'approved 2026-12-09 B-0151';
 // OM20, MIUI's list, waits for the person's look on #855.
 const backgroundFrame = (id) => ({ id, label: firstRunLabels[id], status: id === 'OM20' ? 'proposal #855' : backgroundStatus });
+// Kill switch's row asking for the VPN consent, drawn for the person's look on #892.
+const killSwitchConsentFrame = (id) => ({ id, label: firstRunLabels[id], status: 'proposal #892' });
 const onboardingFrame = (id) => (rationaleStatus[id] ? { id, label: firstRunLabels[id], status: rationaleStatus[id] } : firstRunFrame(id));
 
 XP.flows.O = {
   id: 'O',
   name: 'First run and permissions',
   short: 'Short first-run steps — servers, the Home style, the settings mode — and the screens before the system requests: the VPN disclosure before the first Connect, and the notifications rationale; the VPN refused or taken, Battery usage after a stop by the system, and Xiaomi\'s own Autostart.',
-  note: 'B-0611, approved 2026-12-03 (q85–q88): phone, desktop, tablet and TV. The decisions and the rejected options are in the K44 and K45 rules; what was rejected live is design/explorations/B-0611-first-run.html. Steps 8–11 and their frames are B-0151\'s proposal.',
+  note: 'B-0611, approved 2026-12-03 (q85–q88): phone, desktop, tablet and TV. The decisions and the rejected options are in the K44 and K45 rules; what was rejected live is design/explorations/B-0611-first-run.html. Steps 8–11 and their frames are B-0151\'s proposal; step 12 and its frames are #892\'s.',
   steps: onboardingSteps,
   rows: [
     { name: 'First run · phone', size: '390 × 844', note: 'K44.', w: '390px', h: '844px', r: '24px', frames: ['OM1', 'OM2', 'OM3', 'OM4', 'OM5'].map(firstRunFrame) },
@@ -69,6 +76,7 @@ XP.flows.O = {
     { name: 'Notifications · phone', size: '390 × 844', note: 'K45.', w: '390px', h: '844px', r: '24px', frames: ['OM10', 'OM11', 'OM12', 'OM13'].map(onboardingFrame) },
     { name: 'VPN refused or taken · phone', size: '390 × 844', note: 'K45, F8.', w: '390px', h: '844px', r: '24px', frames: ['OM14', 'OM15'].map(backgroundFrame) },
     { name: 'Battery usage and Xiaomi · phone', size: '390 × 844', note: 'K45, K51.', w: '390px', h: '844px', r: '24px', frames: ['OM16', 'OM17', 'OM18', 'OM19', 'OM20'].map(backgroundFrame) },
+    { name: 'Kill switch, the VPN consent · phone', size: '390 × 844', note: 'K15, K45, F8; from NM62.', w: '390px', h: '844px', r: '24px', frames: ['OM21', 'OM22', 'OM23', 'OM24'].map(killSwitchConsentFrame) },
     { name: 'First run · desktop', size: '744 × 730', note: 'K44; no rail.', w: '744px', h: '730px', r: '16px', frames: ['OS1', 'OS2', 'OS3'].map(firstRunFrame) },
     { name: 'First run and permissions · Tablet', size: '1280 × 800', note: 'K44, K45, K36.', w: '1280px', h: '800px', r: '16px', frames: [...['OB1', 'OB2', 'OB3', 'OB4'].map(onboardingFrame), backgroundFrame('OB5')] },
     { name: 'First run and VPN disclosure · Android TV', size: '960 × 540', note: 'K44, K45, K34.', w: '960px', h: '540px', r: '16px', frames: [...['TV128', 'TV129'].map(firstRunFrame), backgroundFrame('TV166')] },

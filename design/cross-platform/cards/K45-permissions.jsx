@@ -1,6 +1,6 @@
 // Area: onboarding | K45 · The permission screens, each asked where it is needed and never as a step of the first run:
 // the VPN disclosure right before Android's VPN consent at the first Connect (phone, tablet, TV; Google Play's
-// VpnService rule), and the notifications' rationale before Android's notification prompt, with its shape after a
+// VpnService rule) and at Kill switch's row (phone, tablet; #892), and the notifications' rationale before Android's notification prompt, with its shape after a
 // refusal and the Settings row that stays; the VPN refused by Android or taken by another app, Battery usage after a stop
 // by the system, Xiaomi's Autostart and the system's state at the head of Connection (approved 2026-12-09 B-0151). Android's and
 // MIUI's own screens are drawn as the system's chrome. Its rules: K45-permissions.rules.md.
@@ -21,7 +21,7 @@ function PermissionBody({ icon, title, line, next, children }) {
         </div>
       </div>
       {children}
-      <span style={{ ...T.bodyS, color: 'var(--muted-fg)', textAlign: 'center' }}>{next}</span>
+      <span style={{ ...T.bodyS, color: 'var(--muted-fg)', textAlign: 'center', textWrap: 'balance' }}>{next}</span>
     </div>
   );
 }
@@ -67,17 +67,17 @@ function TabletPermissionScreen({ out, children, ...words }) {
 
 // ── The VPN disclosure ──
 
-// The words, drafts until the copywriter, and only for the app: Glitch is a client, not a provider, so it speaks
+// The words as built (onboarding.vpnDisclosure.*), and only for the app: Glitch is a client, not a provider, so it speaks
 // for what it does and leaves the server's side to the provider. Why the app needs the VPN service and how it uses
 // it, then what comes next: Google Play asks for a disclosure of its own that says what the service does with the
 // traffic and that is consented to by an explicit action; Back, Home and Not now are not consent.
 const VPN_DISCLOSURE = {
   icon: 'vpn_lock',
   title: 'VPN connection',
-  line: "To connect, Glitch uses Android's VPN service.",
+  line: "Glitch connects through Android's VPN service.",
   facts: [
-    { icon: 'route', label: 'Traffic goes through your server', description: "The VPN service carries this device's traffic to the server you chose, as your routing rules say." },
-    { icon: 'shield_lock', label: 'No telemetry', description: 'Glitch reports nothing about you. What the server sees is up to your provider.' },
+    { icon: 'route', label: 'Traffic goes through the server you chose', description: 'Your routing rules decide which traffic.' },
+    { icon: 'shield_lock', label: 'No telemetry', description: 'Glitch reports nothing about you. Whoever runs the server sees the traffic it carries.' },
   ],
   next: 'Android asks you to allow the connection next.',
 };
@@ -95,17 +95,25 @@ function VpnFacts({ density }) {
 
 const vpnDisclosureWords = { icon: VPN_DISCLOSURE.icon, title: VPN_DISCLOSURE.title, line: VPN_DISCLOSURE.line, next: VPN_DISCLOSURE.next };
 
-function VpnDisclosureBody() {
+// The same screen opened by Kill switch's row (a proposal, #892): nothing connects after it, so the line adds why the
+// row leads here, and the last line names the page that opens after Android's dialog. The rest is Connect's.
+const killSwitchDisclosureWords = {
+  ...vpnDisclosureWords,
+  line: `${VPN_DISCLOSURE.line} Kill switch works only for apps allowed to use it.`,
+  next: 'Android asks you to allow the connection next, then its VPN settings open.',
+};
+
+function VpnDisclosureBody({ words = vpnDisclosureWords }) {
   return (
-    <PermissionBody {...vpnDisclosureWords}>
+    <PermissionBody {...words}>
       <VpnFacts />
     </PermissionBody>
   );
 }
 
-function PhoneVpnDisclosure() {
+function PhoneVpnDisclosure({ words = vpnDisclosureWords }) {
   return (
-    <PhonePermissionScreen {...vpnDisclosureWords} out="Not now">
+    <PhonePermissionScreen {...words} out="Not now">
       <VpnFacts />
     </PhonePermissionScreen>
   );
@@ -442,6 +450,49 @@ function MiuiAutostartList() {
   );
 }
 
+// Android's VPN page (ACTION_VPN_SETTINGS), where Kill switch's row leads (OM23): the system's chrome on the theme's
+// tokens, laid out as the Redmi shows it (MIUI V140). It lists only the apps that hold the VPN consent; Glitch's row opens
+// Always-on VPN and «Block connections without VPN». The other apps' names and marks are made up.
+const ANDROID_VPN_APPS = [['Cedar Tunnel', 'shield_lock'], ['Glitch'], ['Harbor VPN', 'key'], ['Office Gateway', 'public']];
+
+function AndroidVpnAppRow({ name, glyph }) {
+  return (
+    <div style={{ height: 68, padding: '0 28px', display: 'flex', alignItems: 'center', gap: 20 }}>
+      <span style={{ width: 48, height: 48, borderRadius: 12, overflow: 'hidden', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        {glyph ? <Icon name={glyph} size={24} color="var(--muted-fg)" /> : <img alt="" src="./assets/images/mimic/glitch-vpn.svg" width="48" height="48" style={{ display: 'block' }} />}
+      </span>
+      <span style={{ flex: 1, fontSize: 18, lineHeight: '24px', fontWeight: 500, color: 'var(--fg)' }}>{name}</span>
+      <span style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
+      </span>
+    </div>
+  );
+}
+
+function AndroidVpnSettings() {
+  return (
+    <div style={{ ...FILL, background: 'var(--bg)', fontFamily: ANDROID_FONT }}>
+      <IosStatusBar plate="var(--bg)" />
+      <div style={{ height: 56, flexShrink: 0, padding: '0 28px', display: 'flex', alignItems: 'center' }}>
+        <Icon name="arrow_back" size={24} color="var(--fg)" />
+      </div>
+      <div style={{ padding: '16px 28px 24px', fontSize: 32, lineHeight: '40px', fontWeight: 300, color: 'var(--fg)' }}>VPN</div>
+      <div style={{ margin: '0 28px', padding: '16px 0 32px', borderBottom: '1px solid var(--surface3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span style={{ fontSize: 18, lineHeight: '24px', fontWeight: 500, color: 'var(--fg)' }}>VPN</span>
+        <MiuiSwitch on={false} />
+      </div>
+      <div style={{ padding: '32px 28px 12px', fontSize: 14, lineHeight: '20px', color: 'var(--muted-fg)' }}>SETTINGS</div>
+      <div style={{ flex: 1, minHeight: 0 }}>
+        {ANDROID_VPN_APPS.map(([name, glyph]) => <AndroidVpnAppRow key={name} name={name} glyph={glyph} />)}
+      </div>
+      <div style={{ flexShrink: 0, padding: '16px 0 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+        <Icon name="add" size={24} color="var(--fg)" />
+        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--fg)' }}>New VPN network</span>
+      </div>
+    </div>
+  );
+}
+
 // ── K45: the specimens ──
 
 const permissionStage = (node, width = 390, height) => (
@@ -464,6 +515,10 @@ XP.specs.K45 = () => (
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="screen contents">{permissionSpecimen(<VpnDisclosureBody />, 'Not now')}</Specimen>
       <Specimen caption="system Android dialog — VpnService.prepare">{permissionStage(<AndroidVpnConsent />, 390, 420)}</Specimen>
+    </div>
+    <span style={SPEC_HEAD}>Opened by Kill switch’s row (a proposal, #892) — the same screen when the consent is missing; the line says why, the last line names the page that opens</span>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      <Specimen caption="screen contents, from Kill switch">{permissionSpecimen(<VpnDisclosureBody words={killSwitchDisclosureWords} />, 'Not now')}</Specimen>
     </div>
     <span style={SPEC_HEAD}>Notifications — same-kind screen before the Android prompt on first Connected; after refusal — once more and Settings row</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -491,6 +546,7 @@ XP.specs.K45 = () => (
 Object.assign(window, {
   ANDROID_FONT,
   VPN_DISCLOSURE,
+  killSwitchDisclosureWords,
   NOTIFY_RATIONALE,
   PermissionBody,
   ConsentActions,
@@ -519,4 +575,5 @@ Object.assign(window, {
   SystemStateGroup,
   SYSTEM_STATE_SAMPLES,
   MiuiAutostartList,
+  AndroidVpnSettings,
 });

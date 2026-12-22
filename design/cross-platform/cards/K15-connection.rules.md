@@ -171,12 +171,19 @@ Status: approved 2026-12-09 B-0186
   switch», the description «Set in Android VPN settings», and on the right the state in body muted-fg — «On» or
   «Off» — and ↗ 12 (arrow_outward). The row leaves the app. There is no toggle: Android can hold traffic with no
   VPN only through its own Always-on VPN with Block connections without VPN, and the person turns those on.
-  The app cannot. A press on the whole row opens the system VPN settings (Settings.ACTION_VPN_SETTINGS). The state
+  The app cannot. A press on the whole row opens the system VPN settings (Settings.ACTION_VPN_SETTINGS); with the VPN
+  consent missing it asks for it first, below. The state
   is what the service learns from the system (Android 10 and above: the always-on VPN and the block), and Android
   answers only while the app's tunnel is up. Connected: «On» — both are on, otherwise «Off». Not connected, and on
   Android 9 and below, there is no value, and the row has only the description and ↗ (NM62): «Off» would be a guess
   (the coordinator, 2026-11-11, B-0379, as built). Rejected: the system's secure settings, which throw
   SecurityException for an app from Android 12. Back from the system settings, a connected row shows the new state.
+- Kill switch with the VPN consent missing (a proposal, #892; the person, 2026-12-22): Android's VPN page lists only the
+  apps that hold the consent, so the row would lead to a list without Glitch. It asks first: K45's disclosure with the
+  row's reason (OM21), Android's dialog (OM22), then the page (OM23). Not now, Back and Cancel return to Connection as it
+  stood, the page does not open, and the next press asks again. The row itself does not change: no value or mark says the
+  consent is missing. Rejected: a warning on the row (nothing is wrong until it is pressed); opening the page after a
+  refusal (it is the list without Glitch again).
 - The icons: block, person_alert, globe_2_question, phone_cancel. The toggle and the checkbox are the F3 replicas
   in system/F3-toggles.jsx. The switch is the whole row, and the row has F19's hover and pressed.
 
