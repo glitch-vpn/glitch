@@ -316,10 +316,6 @@ class ConfigRepository {
 
       selected = await _serverIsSelected(serverId);
 
-      // A measurement of the previous endpoint says nothing about another.
-      final hostOrPortChanged =
-          current.host != parsedServer.host ||
-          current.port != parsedServer.port;
       final Value<String?> countryCode = switch (parsedServer.countryCode) {
         final String country => Value(country),
         null when current.host == parsedServer.host => const Value.absent(),
@@ -327,19 +323,7 @@ class ConfigRepository {
       };
       await _writeServer(
         serverId,
-        ServersCompanion(
-          rawLink: Value(parsedServer.rawLink),
-          protocol: Value(parsedServer.protocol),
-          transport: Value(parsedServer.transport),
-          host: Value(parsedServer.host),
-          port: Value(parsedServer.port),
-          countryCode: countryCode,
-          lastPingMs:
-              hostOrPortChanged ? const Value(null) : const Value.absent(),
-          lastPingAt:
-              hostOrPortChanged ? const Value(null) : const Value.absent(),
-          alive: hostOrPortChanged ? const Value(null) : const Value.absent(),
-        ),
+        _configOf(current, parsedServer).copyWith(countryCode: countryCode),
       );
 
       final updated = await _findServer(serverId);
@@ -511,16 +495,18 @@ class ConfigRepository {
         final name = namedByProvider ? fresh.name : row.name;
         final country =
             namedByProvider
-                ? fresh.countryCode ?? row.countryCode
+                ? fresh.countryCode ??
+                    (row.host == fresh.host ? row.countryCode : null)
                 : row.countryCode;
         if (row.rawLink != fresh.rawLink ||
+            row.protocol != fresh.protocol ||
             row.transport != fresh.transport ||
+            row.host != fresh.host ||
+            row.port != fresh.port ||
             row.name != name ||
             row.countryCode != country ||
             row.pendingRemoval) {
-          updates[row.id] = ServersCompanion(
-            rawLink: Value(fresh.rawLink),
-            transport: Value(fresh.transport),
+          updates[row.id] = _configOf(row, fresh).copyWith(
             name: Value(name),
             countryCode: Value(country),
             pendingRemoval: const Value(false),
@@ -619,6 +605,25 @@ class ConfigRepository {
       );
       if (portion.length == _configWritePage) await nextStoredConfigPortion();
     }
+  }
+
+  /// What [row] takes from the config [server] was read from. A measurement of
+  /// the previous endpoint says nothing about another.
+  ServersCompanion _configOf(SavedServer row, ParsedServer server) {
+    final measurement =
+        row.host == server.host && row.port == server.port
+            ? const Value<Never>.absent()
+            : const Value(null);
+    return ServersCompanion(
+      rawLink: Value(server.rawLink),
+      protocol: Value(server.protocol),
+      transport: Value(server.transport),
+      host: Value(server.host),
+      port: Value(server.port),
+      lastPingMs: measurement,
+      lastPingAt: measurement,
+      alive: measurement,
+    );
   }
 
   ServersCompanion _newServer(
