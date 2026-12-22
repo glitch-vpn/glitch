@@ -367,14 +367,14 @@ class SessionStart extends _$SessionStart {
   /// Keeps an unfinished start or plugin-reported switch in
   /// [PendingStart.cancelled] until [end], so a Connect pressed while the stop
   /// runs is taken as a new start.
-  int stop({bool switching = false}) {
+  int stop({bool startUnfinished = false}) {
     _generation++;
     state = switch (state) {
       PendingStart.fresh ||
       PendingStart.replacing ||
       PendingStart.cancelled => PendingStart.cancelled,
       PendingStart.none =>
-        switching ? PendingStart.cancelled : PendingStart.none,
+        startUnfinished ? PendingStart.cancelled : PendingStart.none,
     };
     return _generation;
   }

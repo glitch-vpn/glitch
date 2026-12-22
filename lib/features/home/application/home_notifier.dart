@@ -1720,7 +1720,12 @@ class HomeController extends _$HomeController {
     unawaited(_resume.end());
     final starts = _starts;
     final vpn = ref.read(vpnServiceProvider);
-    final stopAsked = starts.stop(switching: vpn.status.switching != null);
+    // The start call returns once the core accepts it, so a start the core is
+    // still making shows only in the status.
+    final reported = vpn.status;
+    final startUnfinished =
+        reported.status == VpnStatus.connecting || reported.switching != null;
+    final stopAsked = starts.stop(startUnfinished: startUnfinished);
     final active = ref.read(activeConnectionProvider);
     try {
       await vpn.disconnect();
