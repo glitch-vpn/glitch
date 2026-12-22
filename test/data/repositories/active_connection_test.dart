@@ -161,6 +161,13 @@ class _UnreadableSession extends SettingsRepository {
       throw const StoreUnreadable();
 }
 
+class _UnreadablePreferences extends SettingsRepository {
+  _UnreadablePreferences(super.db);
+
+  @override
+  Future<AppPreferences> read() async => throw const StoreUnreadable();
+}
+
 void main() {
   for (final platform in RoutingPlatform.values) {
     test(
@@ -252,6 +259,108 @@ void main() {
       expect(unanswered.handedOver, [42]);
     },
   );
+
+  test('a new Android process knows the login of the proxy it finds', () async {
+    final database = AppDatabase.inMemory();
+    addTearDown(database.close);
+    final settings = SettingsRepository(database);
+    await settings.setConnectionMode(ConnectionMode.proxy);
+    final credentials = (await settings.read()).proxy.credentials!;
+    FakeVpnService service() =>
+        FakeVpnService(platform: RoutingPlatform.android)
+          ..reportedSessionKind = VpnSessionKind.proxy
+          ..emit(VpnStatus.connected);
+
+    final first = await relaunch(
+      settings,
+      service()..proxyCredentials = credentials,
+    );
+    await first.started([
+      42,
+    ], proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808));
+    first.settled();
+    await first.recorded;
+
+    final reopened = await relaunch(settings, service());
+    expect(reopened.proxy?.credentials, credentials);
+    expect(reopened.proxy?.canCopyUrl, isTrue);
+
+    // The listener keeps the login it started with.
+    await settings.setProxyCredentials(
+      login: credentials.login,
+      password: 'another-password',
+    );
+    final afterChange = await relaunch(settings, service());
+    expect(afterChange.proxy?.port, 10808);
+    expect(afterChange.proxy?.credentials, isNull);
+    expect(afterChange.proxy?.canCopyUrl, isFalse);
+  });
+
+  test(
+    'a proxy that a system proxy replaces is named until it stops',
+    () async {
+      final database = AppDatabase.inMemory();
+      addTearDown(database.close);
+      final service = FakeVpnService();
+      final active = await relaunch(SettingsRepository(database), service);
+      await active.started([
+        42,
+      ], proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808));
+      service.emit(VpnStatus.connected);
+      active.settled();
+      expect(active.replacedMode, isNull);
+
+      await active.started(
+        [42],
+        proxy: const SessionProxy(
+          mode: ConnectionMode.systemProxy,
+          port: 10808,
+        ),
+        replacing: true,
+      );
+      expect(active.replacedMode, ConnectionMode.proxy);
+
+      service
+        ..emit(VpnStatus.connecting)
+        ..emit(VpnStatus.connected);
+      expect(active.replacedMode, isNull);
+      active.settled();
+      expect(active.replacedMode, isNull);
+    },
+  );
+
+  test('unreadable preferences cost a proxy only its login', () async {
+    final database = AppDatabase.inMemory();
+    addTearDown(database.close);
+    final settings = SettingsRepository(database);
+    await settings.setConnectionMode(ConnectionMode.proxy);
+    final credentials = (await settings.read()).proxy.credentials!;
+    await settings.setConnectedServerIds(
+      [42],
+      selection: const SelectedServer(42),
+      proxy: SessionProxy.withReportedLogin(
+        mode: ConnectionMode.proxy,
+        port: 15808,
+        credentials: credentials,
+      ),
+    );
+    FakeVpnService service() =>
+        FakeVpnService(platform: RoutingPlatform.android)
+          ..reportedSessionKind = VpnSessionKind.proxy
+          ..emit(VpnStatus.connected);
+
+    final active = await relaunch(_UnreadablePreferences(database), service());
+
+    expect(active.proxy?.port, 15808);
+    expect(active.proxy?.credentials, isNull);
+    expect(active.proxy?.canCopyUrl, isFalse);
+    expect(active.handedOver, [42]);
+    expect(active.selection, const SelectedServer(42));
+
+    // The next process, whose read answers, finds the login again.
+    final reopened = await relaunch(settings, service());
+    expect(reopened.proxy?.credentials, credentials);
+  });
 
   test('an unreadable session cannot supply the port on Android', () async {
     final database = AppDatabase.inMemory();

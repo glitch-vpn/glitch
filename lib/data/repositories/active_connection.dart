@@ -761,8 +761,8 @@ class ActiveConnection implements CarriedServers {
 
   /// Keep the record when the core replays that a session is live. A proxy on
   /// Windows belongs to the old process even if the service replays a tunnel.
-  /// On Android the plugin's session kind wins; the stored proxy only supplies
-  /// the port.
+  /// On Android the plugin's session kind wins; the stored proxy supplies the
+  /// port, and the login where the settings still hold it.
   ///
   /// A store that cannot answer leaves no record, which a tunnel left running
   /// by an earlier process then answers for through the core's own report.
@@ -775,7 +775,12 @@ class ActiveConnection implements CarriedServers {
       if (_recordedThisProcess) return;
 
       if (_sessionIsUp && _service.proxyCanOutliveInterface) {
-        await _restoreAndroid(stored);
+        final proxy = switch (stored?.proxy) {
+          null => null,
+          final proxy => await _withStoredLogin(proxy),
+        };
+        if (_recordedThisProcess) return;
+        await _restoreAndroid(_withStoredProxy(stored, proxy));
       } else if (_sessionIsUp && stored?.proxy == null) {
         _record(stored);
       } else if (stored != null) {
@@ -799,32 +804,49 @@ class ActiveConnection implements CarriedServers {
     }
   }
 
-  /// The plugin names the session. A stored proxy supplies the port when known.
-  Future<void> _restoreAndroid(ConnectedSession? stored) async {
-    ConnectedSession? storedWith(SessionProxy? proxy) =>
-        stored == null
-            ? null
-            : (
-              serverIds: stored.serverIds,
-              selection: stored.selection,
-              proxy: proxy,
-            );
+  /// Settings that cannot be read cost the proxy its login alone.
+  Future<SessionProxy> _withStoredLogin(SessionProxy proxy) async {
+    try {
+      return proxy.withLoginOf((await _settings.read()).proxy);
+    } on StoreFailure {
+      return proxy;
+    }
+  }
 
+  static ConnectedSession? _withStoredProxy(
+    ConnectedSession? stored,
+    SessionProxy? proxy,
+  ) =>
+      stored == null
+          ? null
+          : (
+            serverIds: stored.serverIds,
+            selection: stored.selection,
+            proxy: proxy,
+          );
+
+  /// The plugin names the session. A stored proxy supplies the port and the
+  /// login when known.
+  Future<void> _restoreAndroid(ConnectedSession? stored) async {
     final kind = await _service.sessionKind();
     if (_recordedThisProcess) return;
     switch (kind) {
       case VpnSessionKind.tunnel:
         _held = HeldSession.tunnel;
-        final tunnel = storedWith(null);
+        final tunnel = _withStoredProxy(stored, null);
         _record(tunnel);
         if (stored?.proxy != null) await _remember(tunnel);
       case VpnSessionKind.proxy:
         _held = HeldSession.proxy;
-        final proxy = SessionProxy(
-          mode: ConnectionMode.proxy,
-          port: stored?.proxy?.port,
-        );
-        final session = storedWith(proxy);
+        final proxy = switch (stored?.proxy) {
+          final proxy? when proxy.mode == ConnectionMode.proxy => proxy,
+          final other => SessionProxy(
+            mode: ConnectionMode.proxy,
+            port: other?.port,
+          ),
+        };
+        _service.rememberProxyCredentials(proxy.credentials);
+        final session = _withStoredProxy(stored, proxy);
         _record(session, proxy: proxy);
         if (stored?.proxy != null && stored?.proxy != proxy) {
           await _remember(session);
@@ -955,10 +977,11 @@ class ActiveConnection implements CarriedServers {
               credentials: credentials,
             ),
           ));
-        } else if (kindSettles) {
-          _changes.add(handedOver);
+          unawaited(_remember(_session));
+        } else {
+          if (replacementPending) unawaited(_remember(_session));
+          if (kindSettles) _changes.add(handedOver);
         }
-        if (replacementPending) unawaited(_remember(_session));
       case VpnStatus.disconnecting:
         break;
     }

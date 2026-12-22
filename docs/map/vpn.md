@@ -89,10 +89,11 @@ and speed figures come from the same stats stream as a VPN's.
   the plugin answers, the session is not treated as a tunnel. A Windows proxy dies with the process,
   so its old record is stale even if the Windows service replays a tunnel. `runningProxyProvider`
   exposes the handover and restore from `ActiveConnection`. After a start settles, `ActiveConnection`
-  retains the plugin's reported proxy credentials in memory. A refused replacement restores the previous
-  session's credentials. The plugin's Android reattach response only reports the session kind, so
-  authentication is unknown when a new isolate reattaches. Without a readable port in the session
-  record the app knows the mode alone. A connect whose handshake fails leaves no
+  retains the plugin's reported proxy credentials in memory and stores their digest with the session record, never
+  the login or the password. A refused replacement restores the previous session's credentials. The plugin's Android
+  reattach response only reports the session kind, so a new isolate finds the login by that digest in the settings
+  (`SessionProxy.withLoginOf`); one changed since is not the listener's, and authentication stays unknown. Without a
+  readable port in the session record the app knows the mode alone. A connect whose handshake fails leaves no
   session record, and the end of a session clears it. A stored row moving under a live tunnel — a delete undone, a
   refresh at relaunch — moves nothing in it. The row it names stands only while its host, port and
   protocol are the ones the core names; the report is shown under the core's own name when that

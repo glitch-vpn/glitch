@@ -1609,7 +1609,7 @@ class HomeController extends _$HomeController {
           _startedProxy =
               preferences.sessionProxy == null ? null : preferences.proxy;
           active.settled(keepPreparing: !stillCurrent());
-          if (replaces) await active.recorded;
+          if (replaces || proxy != null) await active.recorded;
         // The start taking over can be refused before the core, and then only
         // this one knows that nothing runs.
         case Err() when startAccepted && !stillCurrent() && !_sessionIsUp:
