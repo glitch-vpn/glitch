@@ -147,8 +147,8 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => 'Nichts zum Verbinden';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Keine einzelne Engine trägt ${protocols} zusammen. Dieser Build enthält nur ${engines}';
-	@override String get permissionDenied => 'Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden';
+	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Keine Engine unterstützt ${protocols} gleichzeitig. Dieser Build enthält nur ${engines}';
+	@override String get permissionDenied => 'VPN-Berechtigung abgelehnt. Zum Verbinden erlauben';
 	@override String get tunnelSetupFailed => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden';
 	@override String engineStartFailed({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet';
 	@override String get coreUnavailable => 'Der VPN-Kern konnte nicht geladen werden';
@@ -156,16 +156,16 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get selectionNotSaved => 'Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren';
 	@override String get invalidOptions => 'Die Engine hat die Verbindungsoptionen abgelehnt';
 	@override String get invalidConfig => 'Die Serverkonfiguration ist für die Engine ungültig';
-	@override String get coreConflict => 'Ein anderer VPN-Core läuft bereits';
-	@override String get adapterHeld => 'Der Dienst des installierten Glitch belegt den VPN-Adapter. Beenden Sie GlitchVpnCore, um zu verbinden';
-	@override String get administratorRightsNeeded => 'Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie';
+	@override String get coreConflict => 'Ein anderer VPN-Kern läuft bereits';
+	@override String get adapterHeld => 'Der Dienst des installierten ${_root.appName} belegt den VPN-Adapter. Zum Verbinden GlitchVpnCore beenden';
+	@override String get administratorRightsNeeded => 'Zum Verbinden sind Administratorrechte nötig. Erneut verbinden und zulassen';
 	@override String get tunnelNotPrepared => 'Der Tunnel wurde nicht vorbereitet';
 	@override String get other => 'Die Verbindung konnte nicht gestartet werden';
 	@override String couldNotSwitch({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.';
 	@override String get switchUnconfirmed => 'Serverwechsel konnte nicht bestätigt werden';
 	@override String portInUse({required Object port}) => 'Port ${port} wird von einer anderen App verwendet';
-	@override String get killSwitchBlocksProxy => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden';
-	@override String get systemProxyRefused => 'Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy';
+	@override String get killSwitchBlocksProxy => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Für den Proxy-Modus den Kill Switch ausschalten';
+	@override String get systemProxyRefused => 'Windows hat den Systemproxy abgelehnt. Stattdessen „Proxy“ wählen';
 }
 
 // Path: connectionInfo
@@ -304,8 +304,8 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get submit => 'Hinzufügen';
 	@override String added({required Object count}) => '${count} hinzugefügt';
 	@override String duplicates({required Object count}) => '${count} bereits in der Gruppe';
-	@override String rejected({required Object count}) => '${count} konnten nicht gelesen werden';
-	@override String unstored({required Object count}) => '${count} konnten nicht gespeichert werden';
+	@override String rejected({required Object count}) => 'Nicht lesbar: ${count}';
+	@override String unstored({required Object count}) => 'Nicht gespeichert: ${count}';
 	@override String get cryptUnsupported => 'crypt-Links werden nicht unterstützt';
 	@override String get unsupportedFormat => 'Format wird nicht unterstützt';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
@@ -343,7 +343,7 @@ class _Translations$editConfig$de extends Translations$editConfig$en {
 		one: '${n} Server gefunden, einen behalten',
 		other: '${n} Server gefunden, einen behalten',
 	);
-	@override String get duplicate => 'Bereits in ${_root.serverSelection.myOwnServers}';
+	@override String get duplicate => 'Bereits in „${_root.serverSelection.myOwnServers}“';
 	@override late final _Translations$editConfig$discard$de discard = _Translations$editConfig$discard$de._(_root);
 }
 
@@ -354,7 +354,7 @@ class _Translations$configImport$de extends Translations$configImport$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String unsupportedScheme({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt';
+	@override String unsupportedScheme({required Object scheme}) => 'Schema „${scheme}“ wird nicht unterstützt';
 	@override String get notAConfigLink => 'Das ist kein Konfigurationslink';
 	@override String get malformedLink => 'Der Link konnte nicht gelesen werden';
 	@override String get missingEndpoint => 'Der Link enthält keine Serveradresse';
@@ -387,8 +387,8 @@ class _Translations$providerGroup$de extends Translations$providerGroup$en {
 	@override String get serverNameEmpty => 'Name darf nicht leer sein';
 	@override String get serverMissing => 'Diesen Server gibt es nicht mehr';
 	@override String serverManaged({required Object name}) => 'Server werden von „${name}“ verwaltet';
-	@override String serverConnected({required Object name}) => 'Sie sind über „${name}“ verbunden. Trennen Sie die Verbindung, um ihn zu löschen';
-	@override String groupConnected({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden. Trennen Sie die Verbindung, um die Gruppe zu löschen';
+	@override String serverConnected({required Object name}) => 'Verbunden über „${name}“. Zum Löschen zuerst trennen';
+	@override String groupConnected({required Object name}) => 'Verbunden über einen Server in „${name}“. Zum Löschen der Gruppe zuerst trennen';
 	@override String serverGroupMissing({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert';
 	@override String serverAlreadyInGroup({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist';
 	@override String get nameManaged => 'Du kannst den Namen des Anbieters nicht ändern';
@@ -413,7 +413,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String get paymentRequired => 'Zahlung erforderlich. Anbieter kontaktieren';
 	@override String get updateFailed => 'Aktualisierung fehlgeschlagen, wird wiederholt';
 	@override String get updateRejected => 'Der Anbieter hat die Aktualisierung abgelehnt';
-	@override String get ended => 'Dieses Abo ist beendet';
+	@override String get ended => 'Dieses Abo ist abgelaufen';
 	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: 'noch ${n} Tag',
 		other: 'noch ${n} Tage',
@@ -482,7 +482,7 @@ class _Translations$statusBar$de extends Translations$statusBar$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get subscriptions => 'Abonnements';
+	@override String get subscriptions => 'Abos';
 	@override String get none => 'noch keine';
 	@override String get manageAll => 'Alle verwalten';
 	@override String more({required Object n}) => '${n} weitere';
@@ -519,7 +519,7 @@ class _Translations$geo$de extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Diese Geo-Datenbank existiert nicht mehr';
-	@override String get prepFailed => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Überprüfe deine Einstellungen';
+	@override String get prepFailed => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Einstellungen prüfen';
 	@override late final _Translations$geo$refresh$de refresh = _Translations$geo$refresh$de._(_root);
 }
 
@@ -534,7 +534,7 @@ class _Translations$routingRules$de extends Translations$routingRules$en {
 	@override String groupManaged({required Object name}) => 'Regeln aus „${name}“ werden bei jeder Aktualisierung ersetzt';
 	@override String get ruleMissing => 'Diese Regel existiert nicht mehr';
 	@override String get valueEmpty => 'Der Wert darf nicht leer sein';
-	@override String get appCannotReject => 'Eine App-Regel kann den Verkehr leiten, aber nicht blockieren';
+	@override String get appCannotReject => 'Eine App-Regel kann den Datenverkehr leiten, aber nicht blockieren';
 	@override String entryInvalid({required Object value}) => '„${value}“ ist keine Regel, die diese App anwenden kann';
 }
 
@@ -640,24 +640,24 @@ class _Translations$diagnostics$de extends Translations$diagnostics$en {
 	@override String get addAddress => 'Adresse hinzufügen';
 	@override String get addressRemoved => 'Adresse entfernt';
 	@override String get run => 'Starten';
-	@override String get stop => 'Stoppen';
+	@override String get stop => 'Stopp';
 	@override String get waiting => 'Wartet';
 	@override String get connect => 'Aufbau';
 	@override String get checks => 'Tests';
 	@override String progress({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: '${done} von ${n} Server',
-		other: '${done} von ${n} Server',
+		other: '${done} von ${n} Servern',
 	);
 	@override String serversToCheck({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		other: '${n} Server, ${checked} werden geprüft',
 	);
 	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: '${answering} von ${n} Server antwortet',
-		other: '${answering} von ${n} Server antworten',
+		other: '${answering} von ${n} Servern antworten',
 	);
 	@override String stoppedAt({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: 'Gestoppt bei ${checked} von ${n} Server',
-		other: 'Gestoppt bei ${checked} von ${n} Server',
+		other: 'Gestoppt bei ${checked} von ${n} Servern',
 	);
 	@override String get openProviderSupport => 'Anbieter-Support öffnen';
 	@override String get saveFailed => 'Der Bericht konnte nicht gespeichert werden';
@@ -771,7 +771,7 @@ class _Translations$subscriptionDetails$de extends Translations$subscriptionDeta
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Abonnement-Details';
+	@override String get title => 'Abo-Details';
 	@override late final _Translations$subscriptionDetails$section$de section = _Translations$subscriptionDetails$section$de._(_root);
 	@override late final _Translations$subscriptionDetails$row$de row = _Translations$subscriptionDetails$row$de._(_root);
 	@override String get intervalAuto => 'Auto';
@@ -796,7 +796,7 @@ class _Translations$subscriptionMove$de extends Translations$subscriptionMove$en
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Neue Abonnementadresse';
+	@override String get title => 'Neue Abo-Adresse';
 	@override late final _Translations$subscriptionMove$row$de row = _Translations$subscriptionMove$row$de._(_root);
 	@override String get move => 'Verschieben';
 	@override String get keep => 'Aktuelle Adresse behalten';
@@ -835,7 +835,7 @@ class _Translations$hotspot$de extends Translations$hotspot$en {
 	@override String get noDevices => 'Keine Geräte verbunden';
 	@override String get unnamedDevice => 'Unbenanntes Gerät';
 	@override String get block => 'Blockieren';
-	@override String get unblock => 'Entblocken';
+	@override String get unblock => 'Zulassen';
 	@override String get blocked => 'Blockiert';
 	@override String get showPassword => 'Passwort anzeigen';
 	@override String get hidePassword => 'Passwort ausblenden';
@@ -875,7 +875,7 @@ class _Translations$deviceLink$de extends Translations$deviceLink$en {
 	@override String get sendToAnotherDevice => 'An anderes Gerät senden';
 	@override String get chooseSendToTv => 'In ${_root.appName} auf dem anderen Gerät „An TV senden“ wählen und Adresse und Code eingeben';
 	@override String get chooseReceiveFromTv => 'In ${_root.appName} auf dem anderen Gerät „Vom TV empfangen“ wählen und Adresse und Code eingeben';
-	@override String get scanWithCamera => 'Mit der Telefonkamera scannen';
+	@override String get scanWithCamera => 'Mit der Handykamera scannen';
 	@override String get sameNetwork => 'Beide Geräte im selben Netzwerk';
 	@override String get address => 'Adresse';
 	@override String get code => 'Code';
@@ -900,7 +900,7 @@ class _Translations$deviceLink$de extends Translations$deviceLink$en {
 	@override String get tvNotReached => 'TV nicht erreicht';
 	@override String get scanAgain => 'Erneut scannen';
 	@override String get tooLarge => 'Zu groß für die Übertragung';
-	@override String get connectionLost => 'Verbindung unterbrochen. Versuche es erneut';
+	@override String get connectionLost => 'Verbindung unterbrochen. Erneut versuchen';
 	@override String get unreadableData => 'Daten können nicht gelesen werden';
 	@override String get closed => 'Verbindung geschlossen';
 	@override String to({required Object name}) => 'An: ${name}';
@@ -949,7 +949,7 @@ class _Translations$vpnConsent$de extends Translations$vpnConsent$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get alwaysOnElsewhere => 'Eine andere App ist als Always-on-VPN festgelegt';
+	@override String get alwaysOnElsewhere => 'Eine andere App ist als durchgehend aktives VPN festgelegt';
 	@override String get vpnSettings => 'VPN-Einstellungen';
 	@override String get taken => 'Eine andere VPN-App hat die Verbindung übernommen';
 }
@@ -993,9 +993,9 @@ class _Translations$appUpdate$de extends Translations$appUpdate$en {
 	@override String get disconnects => 'Das VPN trennt sich während der Installation und verbindet sich danach selbst wieder.';
 	@override String get stopsDuringInstall => 'Das VPN stoppt während der Installation. Zum Verbinden die App öffnen.';
 	@override String get connectsAfterInstall => 'Das VPN verbindet sich nach der Installation selbst.';
-	@override String get autostartPath => 'Einstellungen › Verbindung › Automatisch starten';
+	@override String get autostartPath => 'Optionen › Verbindung › Automatisch starten';
 	@override late final _Translations$appUpdate$failed$de failed = _Translations$appUpdate$failed$de._(_root);
-	@override String get tryAgain => 'Wiederholen';
+	@override String get tryAgain => 'Erneut versuchen';
 	@override String get openRelease => 'Release öffnen';
 	@override late final _Translations$appUpdate$allow$de allow = _Translations$appUpdate$allow$de._(_root);
 	@override String get openSettings => 'Einstellungen öffnen';
@@ -1051,7 +1051,7 @@ class _Translations$logs$levels$de extends Translations$logs$levels$en {
 
 	// Translations
 	@override String get off => 'Aus';
-	@override String get errors => 'Fehler';
+	@override String get errors => 'Error';
 	@override String get info => 'Info';
 	@override String get debug => 'Debug';
 }
@@ -1076,7 +1076,7 @@ class _Translations$home$empty$de extends Translations$home$empty$en {
 
 	// Translations
 	@override String get title => 'Keine Server';
-	@override String get description => 'Füge dein VPN-Abo oder deine eigene Konfiguration hinzu';
+	@override String get description => 'VPN-Abo oder eigene Konfiguration hinzufügen';
 	@override String get action => 'Konfiguration hinzufügen';
 }
 
@@ -1303,7 +1303,7 @@ class _Translations$geo$refresh$de extends Translations$geo$refresh$en {
 	@override String get tooLarge => 'Die Geo-Datenbank ist zu groß zum Herunterladen';
 	@override String get unreachable => 'Die Geo-Datenbank konnte nicht heruntergeladen werden';
 	@override String get notFetched => 'Die Geo-Datenbank wurde noch nicht heruntergeladen';
-	@override String get blobMissing => 'Die heruntergeladene Geo-Datenbank fehlt. Lade sie erneut herunter';
+	@override String get blobMissing => 'Die heruntergeladene Geo-Datenbank fehlt. Erneut herunterladen';
 	@override String get unparseable => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank';
 	@override String get sliceUnsound => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden';
 	@override String get unwritable => 'Die Geo-Datenbank konnte nicht gespeichert werden';
@@ -1452,15 +1452,15 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$entryStatus$de entryStatus = _Translations$settings$routing$entryStatus$de._(_root);
 	@override late final _Translations$settings$routing$entryLeftOut$de entryLeftOut = _Translations$settings$routing$entryLeftOut$de._(_root);
 	@override String moreRules({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: '${n} weitere Regel im Erweitert-Modus',
-		other: '${n} weitere Regeln im Erweitert-Modus',
+		one: '${n} weitere Regel im erweiterten Modus',
+		other: '${n} weitere Regeln im erweiterten Modus',
 	);
 	@override String namedInTable({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: '${n} Regel mit Server steht in Tabelle',
-		other: '${n} Regeln mit Server stehen in Tabelle',
+		one: '${n} Regel mit Server steht in „Tabelle“',
+		other: '${n} Regeln mit Server stehen in „Tabelle“',
 	);
 	@override String get adsPreset => 'Werbung und Tracker';
-	@override String get ownServers => 'Nur eigene Server';
+	@override String get ownServers => 'Nur seine Server';
 	@override String get priority => 'Priorität';
 	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: 'Regel entfernt',
@@ -1508,7 +1508,7 @@ class _Translations$settings$disableUdp$de extends Translations$settings$disable
 
 	// Translations
 	@override String get title => 'UDP deaktivieren';
-	@override String get warning => 'Bricht QUIC, DoH und WebRTC';
+	@override String get warning => 'QUIC, DoH und WebRTC funktionieren nicht mehr';
 }
 
 // Path: settings.tlsFingerprint
@@ -1600,7 +1600,7 @@ class _Translations$settings$updates$de extends Translations$settings$updates$en
 
 	// Translations
 	@override String get title => 'Updates herunterladen';
-	@override String get description => 'Abonnements und Geo-Dateien';
+	@override String get description => 'Abos und Geo-Dateien';
 	@override String get direct => 'Direkt';
 	@override String get proxy => 'Über meinen Proxy';
 	@override String get server => 'Über einen Server';
@@ -1799,7 +1799,7 @@ class _Translations$subscriptionDetails$section$de extends Translations$subscrip
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get subscription => 'Abonnement';
+	@override String get subscription => 'Abo';
 	@override String get updates => 'Aktualisierungen';
 	@override String get routingProfile => 'Routingprofil';
 	@override String get connection => 'Verbindung';
@@ -1815,7 +1815,7 @@ class _Translations$subscriptionDetails$row$de extends Translations$subscription
 	@override String get address => 'Adresse';
 	@override String get updated => 'Aktualisiert';
 	@override String get interval => 'Intervall';
-	@override String get throughVpn => 'Über VPN';
+	@override String get throughVpn => 'Über das VPN';
 	@override String get bypassVpn => 'Am VPN vorbei';
 	@override String get tlsFingerprint => 'TLS-Fingerabdruck';
 }
@@ -1880,7 +1880,7 @@ class _Translations$hotspot$reason$de extends Translations$hotspot$reason$en {
 	@override String get noAdapter => 'Kein WLAN-Adapter';
 	@override String get noConnection => 'Keine Internetverbindung';
 	@override String get cannotHost => 'Adapter kann keinen Hotspot hosten';
-	@override String get bandUnavailable => 'Band neben deinem WLAN nicht verfügbar';
+	@override String get bandUnavailable => 'Band neben dem aktuellen WLAN nicht verfügbar';
 	@override String get sharingBroken => 'Windows-Freigabedienst defekt';
 	@override String get serviceUnavailable => 'VPN-Dienst antwortet nicht';
 	@override String get needsAdmin => 'Administratorrechte erforderlich';
@@ -1989,13 +1989,13 @@ class _Translations$onboarding$vpnDisclosure$de extends Translations$onboarding$
 
 	// Translations
 	@override String get title => 'VPN-Verbindung';
-	@override String get line => '${_root.appName} verbindet über den VPN-Dienst von Android.';
+	@override String get line => '${_root.appName} verbindet sich über den VPN-Dienst von Android.';
 	@override String get routeTitle => 'Daten laufen über den gewählten Server';
 	@override String get routeDescription => 'Welcher Datenverkehr es ist, bestimmen die Routing-Regeln.';
 	@override String get telemetryTitle => 'Keine Telemetrie';
 	@override String get telemetryDescription => '${_root.appName} sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.';
 	@override String get next => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll.';
-	@override String get killSwitchLine => '${_root.appName} verbindet über den VPN-Dienst von Android. Kill Switch funktioniert nur für Apps, die ihn nutzen dürfen.';
+	@override String get killSwitchLine => '${_root.appName} verbindet sich über den VPN-Dienst von Android. Der Kill Switch funktioniert nur für Apps, die diesen Dienst nutzen dürfen.';
 	@override String get killSwitchNext => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll, dann öffnen sich die VPN-Einstellungen.';
 }
 
@@ -2044,7 +2044,7 @@ class _Translations$appUpdate$allow$de extends Translations$appUpdate$allow$en {
 
 	// Translations
 	@override String get title => 'Installationen aus ${_root.appName} erlauben';
-	@override String get line => 'Android fragt einmal nach. „Aus dieser Quelle zulassen“ aktivieren, dann zurückkehren.';
+	@override String get line => 'Android fragt einmal nach. „Dieser Quelle vertrauen“ aktivieren, dann zurückkehren.';
 }
 
 // Path: appUpdate.tvAllow
@@ -2057,7 +2057,7 @@ class _Translations$appUpdate$tvAllow$de extends Translations$appUpdate$tvAllow$
 	@override String get line => 'Android installiert Updates nur aus erlaubten Apps.';
 	@override String get steps => 'Einstellungen öffnen, ${_root.appName} aktivieren und Zurück drücken.';
 	@override String get where => 'Falls sich die Einstellungen nicht öffnen';
-	@override String get path => 'Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Quellen';
+	@override String get path => 'Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Herkunft';
 }
 
 // Path: settings.routing.catchAll
@@ -2068,7 +2068,7 @@ class _Translations$settings$routing$catchAll$de extends Translations$settings$r
 
 	// Translations
 	@override String get title => 'Standardregel';
-	@override String get description => 'Wohin der Verkehr geht, wenn keine Regel passt';
+	@override String get description => 'Wohin der Datenverkehr geht, wenn keine Regel passt';
 }
 
 // Path: settings.routing.invalid
@@ -2681,8 +2681,8 @@ extension on TranslationsDe {
 			'connect.disconnect' => 'TRENNEN',
 			'connect.error' => 'WIEDERHOLEN',
 			'connectFailure.nothingSelected' => 'Nichts zum Verbinden',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Keine einzelne Engine trägt ${protocols} zusammen. Dieser Build enthält nur ${engines}',
-			'connectFailure.permissionDenied' => 'Die VPN-Berechtigung wurde abgelehnt. Erlauben Sie sie, um zu verbinden',
+			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Keine Engine unterstützt ${protocols} gleichzeitig. Dieser Build enthält nur ${engines}',
+			'connectFailure.permissionDenied' => 'VPN-Berechtigung abgelehnt. Zum Verbinden erlauben',
 			'connectFailure.tunnelSetupFailed' => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet',
 			'connectFailure.coreUnavailable' => 'Der VPN-Kern konnte nicht geladen werden',
@@ -2690,16 +2690,16 @@ extension on TranslationsDe {
 			'connectFailure.selectionNotSaved' => 'Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren',
 			'connectFailure.invalidOptions' => 'Die Engine hat die Verbindungsoptionen abgelehnt',
 			'connectFailure.invalidConfig' => 'Die Serverkonfiguration ist für die Engine ungültig',
-			'connectFailure.coreConflict' => 'Ein anderer VPN-Core läuft bereits',
-			'connectFailure.adapterHeld' => 'Der Dienst des installierten Glitch belegt den VPN-Adapter. Beenden Sie GlitchVpnCore, um zu verbinden',
-			'connectFailure.administratorRightsNeeded' => 'Zum Verbinden sind Administratorrechte nötig. Verbinden Sie erneut und erlauben Sie sie',
+			'connectFailure.coreConflict' => 'Ein anderer VPN-Kern läuft bereits',
+			'connectFailure.adapterHeld' => 'Der Dienst des installierten ${_root.appName} belegt den VPN-Adapter. Zum Verbinden GlitchVpnCore beenden',
+			'connectFailure.administratorRightsNeeded' => 'Zum Verbinden sind Administratorrechte nötig. Erneut verbinden und zulassen',
 			'connectFailure.tunnelNotPrepared' => 'Der Tunnel wurde nicht vorbereitet',
 			'connectFailure.other' => 'Die Verbindung konnte nicht gestartet werden',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Serverwechsel konnte nicht bestätigt werden',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} wird von einer anderen App verwendet',
-			'connectFailure.killSwitchBlocksProxy' => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Deaktivieren Sie ihn, um den Proxy-Modus zu verwenden',
-			'connectFailure.systemProxyRefused' => 'Windows hat den Systemproxy abgelehnt. Wählen Sie stattdessen Proxy',
+			'connectFailure.killSwitchBlocksProxy' => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Für den Proxy-Modus den Kill Switch ausschalten',
+			'connectFailure.systemProxyRefused' => 'Windows hat den Systemproxy abgelehnt. Stattdessen „Proxy“ wählen',
 			'connectionInfo.title' => 'Verbindungsinfo',
 			'connectionInfo.provider' => 'Anbieter',
 			'connectionInfo.serverName' => 'Servername',
@@ -2726,7 +2726,7 @@ extension on TranslationsDe {
 			'logs.level' => 'Log-Level',
 			'logs.levelHead' => 'Level',
 			'logs.levels.off' => 'Aus',
-			'logs.levels.errors' => 'Fehler',
+			'logs.levels.errors' => 'Error',
 			'logs.levels.info' => 'Info',
 			'logs.levels.debug' => 'Debug',
 			'logs.search' => 'Logs durchsuchen',
@@ -2765,7 +2765,7 @@ extension on TranslationsDe {
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Aktualisiert: ${date}',
 			'home.empty.title' => 'Keine Server',
-			'home.empty.description' => 'Füge dein VPN-Abo oder deine eigene Konfiguration hinzu',
+			'home.empty.description' => 'VPN-Abo oder eigene Konfiguration hinzufügen',
 			'home.empty.action' => 'Konfiguration hinzufügen',
 			'home.delete' => 'Löschen',
 			'home.confirmDelete.providerTitle' => 'Anbieter löschen?',
@@ -2785,8 +2785,8 @@ extension on TranslationsDe {
 			'addConfig.submit' => 'Hinzufügen',
 			'addConfig.added' => ({required Object count}) => '${count} hinzugefügt',
 			'addConfig.duplicates' => ({required Object count}) => '${count} bereits in der Gruppe',
-			'addConfig.rejected' => ({required Object count}) => '${count} konnten nicht gelesen werden',
-			'addConfig.unstored' => ({required Object count}) => '${count} konnten nicht gespeichert werden',
+			'addConfig.rejected' => ({required Object count}) => 'Nicht lesbar: ${count}',
+			'addConfig.unstored' => ({required Object count}) => 'Nicht gespeichert: ${count}',
 			'addConfig.cryptUnsupported' => 'crypt-Links werden nicht unterstützt',
 			'addConfig.unsupportedFormat' => 'Format wird nicht unterstützt',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
@@ -2833,11 +2833,11 @@ extension on TranslationsDe {
 			'addConfig.exit.verb' => 'Abbrechen',
 			'editConfig.title' => 'Konfiguration bearbeiten',
 			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Server gefunden, einen behalten', other: '${n} Server gefunden, einen behalten', ), 
-			'editConfig.duplicate' => 'Bereits in ${_root.serverSelection.myOwnServers}',
+			'editConfig.duplicate' => 'Bereits in „${_root.serverSelection.myOwnServers}“',
 			'editConfig.discard.title' => 'Änderungen verwerfen?',
 			'editConfig.discard.body' => 'Der Server behält seine Konfiguration.',
 			'editConfig.discard.verb' => 'Verwerfen',
-			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema "${scheme}" wird nicht unterstützt',
+			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Schema „${scheme}“ wird nicht unterstützt',
 			'configImport.notAConfigLink' => 'Das ist kein Konfigurationslink',
 			'configImport.malformedLink' => 'Der Link konnte nicht gelesen werden',
 			'configImport.missingEndpoint' => 'Der Link enthält keine Serveradresse',
@@ -2852,8 +2852,8 @@ extension on TranslationsDe {
 			'providerGroup.serverNameEmpty' => 'Name darf nicht leer sein',
 			'providerGroup.serverMissing' => 'Diesen Server gibt es nicht mehr',
 			'providerGroup.serverManaged' => ({required Object name}) => 'Server werden von „${name}“ verwaltet',
-			'providerGroup.serverConnected' => ({required Object name}) => 'Sie sind über „${name}“ verbunden. Trennen Sie die Verbindung, um ihn zu löschen',
-			'providerGroup.groupConnected' => ({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden. Trennen Sie die Verbindung, um die Gruppe zu löschen',
+			'providerGroup.serverConnected' => ({required Object name}) => 'Verbunden über „${name}“. Zum Löschen zuerst trennen',
+			'providerGroup.groupConnected' => ({required Object name}) => 'Verbunden über einen Server in „${name}“. Zum Löschen der Gruppe zuerst trennen',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil die Gruppe nicht mehr existiert',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden, weil derselbe Link wieder in der Gruppe ist',
 			'providerGroup.nameManaged' => 'Du kannst den Namen des Anbieters nicht ändern',
@@ -2869,7 +2869,7 @@ extension on TranslationsDe {
 			'subscription.paymentRequired' => 'Zahlung erforderlich. Anbieter kontaktieren',
 			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen, wird wiederholt',
 			'subscription.updateRejected' => 'Der Anbieter hat die Aktualisierung abgelehnt',
-			'subscription.ended' => 'Dieses Abo ist beendet',
+			'subscription.ended' => 'Dieses Abo ist abgelaufen',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'noch ${n} Tag', other: 'noch ${n} Tage', ), 
 			'subscription.expiresOn' => ({required Object date}) => 'läuft am ${date} ab',
 			'subscription.refill' => ({required Object date}) => 'Reset ${date}',
@@ -2915,7 +2915,7 @@ extension on TranslationsDe {
 			'serverSelection.table.updated' => 'Stand',
 			'ping.unit' => 'ms',
 			'ping.unavailable' => 'k. A.',
-			'statusBar.subscriptions' => 'Abonnements',
+			'statusBar.subscriptions' => 'Abos',
 			'statusBar.none' => 'noch keine',
 			'statusBar.manageAll' => 'Alle verwalten',
 			'statusBar.more' => ({required Object n}) => '${n} weitere',
@@ -2925,11 +2925,11 @@ extension on TranslationsDe {
 			'duration.seconds' => 's',
 			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
 			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',
-			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Überprüfe deine Einstellungen',
+			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Einstellungen prüfen',
 			'geo.refresh.tooLarge' => 'Die Geo-Datenbank ist zu groß zum Herunterladen',
 			'geo.refresh.unreachable' => 'Die Geo-Datenbank konnte nicht heruntergeladen werden',
 			'geo.refresh.notFetched' => 'Die Geo-Datenbank wurde noch nicht heruntergeladen',
-			'geo.refresh.blobMissing' => 'Die heruntergeladene Geo-Datenbank fehlt. Lade sie erneut herunter',
+			'geo.refresh.blobMissing' => 'Die heruntergeladene Geo-Datenbank fehlt. Erneut herunterladen',
 			'geo.refresh.unparseable' => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank',
 			'geo.refresh.sliceUnsound' => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden',
 			'geo.refresh.unwritable' => 'Die Geo-Datenbank konnte nicht gespeichert werden',
@@ -2937,7 +2937,7 @@ extension on TranslationsDe {
 			'routingRules.groupManaged' => ({required Object name}) => 'Regeln aus „${name}“ werden bei jeder Aktualisierung ersetzt',
 			'routingRules.ruleMissing' => 'Diese Regel existiert nicht mehr',
 			'routingRules.valueEmpty' => 'Der Wert darf nicht leer sein',
-			'routingRules.appCannotReject' => 'Eine App-Regel kann den Verkehr leiten, aber nicht blockieren',
+			'routingRules.appCannotReject' => 'Eine App-Regel kann den Datenverkehr leiten, aber nicht blockieren',
 			'routingRules.entryInvalid' => ({required Object value}) => '„${value}“ ist keine Regel, die diese App anwenden kann',
 			'balancer.xrayTitle' => 'Xray-Balancer',
 			'balancer.mihomoTitle' => 'Mihomo-Balancer',
@@ -2983,7 +2983,7 @@ extension on TranslationsDe {
 			'settings.hwid.description' => 'Lässt Anbieter Gerätelimits durchsetzen',
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Standardregel',
-			'settings.routing.catchAll.description' => 'Wohin der Verkehr geht, wenn keine Regel passt',
+			'settings.routing.catchAll.description' => 'Wohin der Datenverkehr geht, wenn keine Regel passt',
 			'settings.routing.userRules' => 'Meine Regeln',
 			'settings.routing.providerRules' => 'Anbieterregeln',
 			'settings.routing.rulesLabel' => 'Regeln',
@@ -3119,10 +3119,10 @@ extension on TranslationsDe {
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Von ${engine} nicht unterstützt',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Kette von ${engine} nicht unterstützt',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo-Datei fehlt',
-			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im Erweitert-Modus', other: '${n} weitere Regeln im Erweitert-Modus', ), 
-			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in Tabelle', other: '${n} Regeln mit Server stehen in Tabelle', ), 
+			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im erweiterten Modus', other: '${n} weitere Regeln im erweiterten Modus', ), 
+			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in „Tabelle“', other: '${n} Regeln mit Server stehen in „Tabelle“', ), 
 			'settings.routing.adsPreset' => 'Werbung und Tracker',
-			'settings.routing.ownServers' => 'Nur eigene Server',
+			'settings.routing.ownServers' => 'Nur seine Server',
 			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.dragToReorder' => 'Zum Sortieren ziehen',
@@ -3151,7 +3151,7 @@ extension on TranslationsDe {
 			'settings.disableIpv6.title' => 'IPv6 deaktivieren',
 			'settings.disableIpv6.description' => 'Verhindert IPv6-Lecks',
 			'settings.disableUdp.title' => 'UDP deaktivieren',
-			'settings.disableUdp.warning' => 'Bricht QUIC, DoH und WebRTC',
+			'settings.disableUdp.warning' => 'QUIC, DoH und WebRTC funktionieren nicht mehr',
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
 			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
@@ -3193,7 +3193,7 @@ extension on TranslationsDe {
 			'settings.mimic.confirm.action' => 'Wechseln',
 			'settings.mimic.confirm.proxyBody' => 'Die App wird geschlossen. Der Proxy bleibt aktiv.',
 			'settings.updates.title' => 'Updates herunterladen',
-			'settings.updates.description' => 'Abonnements und Geo-Dateien',
+			'settings.updates.description' => 'Abos und Geo-Dateien',
 			'settings.updates.direct' => 'Direkt',
 			'settings.updates.proxy' => 'Über meinen Proxy',
 			'settings.updates.server' => 'Über einen Server',
@@ -3263,14 +3263,14 @@ extension on TranslationsDe {
 			'diagnostics.addAddress' => 'Adresse hinzufügen',
 			'diagnostics.addressRemoved' => 'Adresse entfernt',
 			'diagnostics.run' => 'Starten',
-			'diagnostics.stop' => 'Stoppen',
+			'diagnostics.stop' => 'Stopp',
 			'diagnostics.waiting' => 'Wartet',
 			'diagnostics.connect' => 'Aufbau',
 			'diagnostics.checks' => 'Tests',
-			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${done} von ${n} Server', other: '${done} von ${n} Server', ), 
+			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${done} von ${n} Server', other: '${done} von ${n} Servern', ), 
 			'diagnostics.serversToCheck' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, other: '${n} Server, ${checked} werden geprüft', ), 
-			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${answering} von ${n} Server antwortet', other: '${answering} von ${n} Server antworten', ), 
-			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Gestoppt bei ${checked} von ${n} Server', other: 'Gestoppt bei ${checked} von ${n} Server', ), 
+			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${answering} von ${n} Server antwortet', other: '${answering} von ${n} Servern antworten', ), 
+			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Gestoppt bei ${checked} von ${n} Server', other: 'Gestoppt bei ${checked} von ${n} Servern', ), 
 			'diagnostics.openProviderSupport' => 'Anbieter-Support öffnen',
 			'diagnostics.saveFailed' => 'Der Bericht konnte nicht gespeichert werden',
 			'diagnostics.failure.refused' => 'Verbindung abgelehnt',
@@ -3364,15 +3364,15 @@ extension on TranslationsDe {
 			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} neue Benachrichtigung', other: '${n} neue Benachrichtigungen', ), 
 			'notificationCentre.private' => 'Neue Benachrichtigung',
 			'notificationCentre.action.renew' => 'Verlängern',
-			'subscriptionDetails.title' => 'Abonnement-Details',
-			'subscriptionDetails.section.subscription' => 'Abonnement',
+			'subscriptionDetails.title' => 'Abo-Details',
+			'subscriptionDetails.section.subscription' => 'Abo',
 			'subscriptionDetails.section.updates' => 'Aktualisierungen',
 			'subscriptionDetails.section.routingProfile' => 'Routingprofil',
 			'subscriptionDetails.section.connection' => 'Verbindung',
 			'subscriptionDetails.row.address' => 'Adresse',
 			'subscriptionDetails.row.updated' => 'Aktualisiert',
 			'subscriptionDetails.row.interval' => 'Intervall',
-			'subscriptionDetails.row.throughVpn' => 'Über VPN',
+			'subscriptionDetails.row.throughVpn' => 'Über das VPN',
 			'subscriptionDetails.row.bypassVpn' => 'Am VPN vorbei',
 			'subscriptionDetails.row.tlsFingerprint' => 'TLS-Fingerabdruck',
 			'subscriptionDetails.intervalAuto' => 'Auto',
@@ -3381,7 +3381,7 @@ extension on TranslationsDe {
 			'linkConfirm.row.name' => 'Name',
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Pfad',
-			'subscriptionMove.title' => 'Neue Abonnementadresse',
+			'subscriptionMove.title' => 'Neue Abo-Adresse',
 			'subscriptionMove.row.current' => 'Aktuell',
 			'subscriptionMove.row.proposed' => 'Neu',
 			'subscriptionMove.move' => 'Verschieben',
@@ -3400,7 +3400,7 @@ extension on TranslationsDe {
 			'hotspot.reason.noAdapter' => 'Kein WLAN-Adapter',
 			'hotspot.reason.noConnection' => 'Keine Internetverbindung',
 			'hotspot.reason.cannotHost' => 'Adapter kann keinen Hotspot hosten',
-			'hotspot.reason.bandUnavailable' => 'Band neben deinem WLAN nicht verfügbar',
+			'hotspot.reason.bandUnavailable' => 'Band neben dem aktuellen WLAN nicht verfügbar',
 			'hotspot.reason.sharingBroken' => 'Windows-Freigabedienst defekt',
 			'hotspot.reason.serviceUnavailable' => 'VPN-Dienst antwortet nicht',
 			'hotspot.reason.needsAdmin' => 'Administratorrechte erforderlich',
@@ -3427,7 +3427,7 @@ extension on TranslationsDe {
 			'hotspot.noDevices' => 'Keine Geräte verbunden',
 			'hotspot.unnamedDevice' => 'Unbenanntes Gerät',
 			'hotspot.block' => 'Blockieren',
-			'hotspot.unblock' => 'Entblocken',
+			'hotspot.unblock' => 'Zulassen',
 			'hotspot.blocked' => 'Blockiert',
 			'hotspot.showPassword' => 'Passwort anzeigen',
 			'hotspot.hidePassword' => 'Passwort ausblenden',
@@ -3455,7 +3455,7 @@ extension on TranslationsDe {
 			'deviceLink.sendToAnotherDevice' => 'An anderes Gerät senden',
 			'deviceLink.chooseSendToTv' => 'In ${_root.appName} auf dem anderen Gerät „An TV senden“ wählen und Adresse und Code eingeben',
 			'deviceLink.chooseReceiveFromTv' => 'In ${_root.appName} auf dem anderen Gerät „Vom TV empfangen“ wählen und Adresse und Code eingeben',
-			'deviceLink.scanWithCamera' => 'Mit der Telefonkamera scannen',
+			'deviceLink.scanWithCamera' => 'Mit der Handykamera scannen',
 			'deviceLink.sameNetwork' => 'Beide Geräte im selben Netzwerk',
 			'deviceLink.address' => 'Adresse',
 			'deviceLink.code' => 'Code',
@@ -3474,7 +3474,7 @@ extension on TranslationsDe {
 			'deviceLink.tvNotReached' => 'TV nicht erreicht',
 			'deviceLink.scanAgain' => 'Erneut scannen',
 			'deviceLink.tooLarge' => 'Zu groß für die Übertragung',
-			'deviceLink.connectionLost' => 'Verbindung unterbrochen. Versuche es erneut',
+			'deviceLink.connectionLost' => 'Verbindung unterbrochen. Erneut versuchen',
 			'deviceLink.unreadableData' => 'Daten können nicht gelesen werden',
 			'deviceLink.closed' => 'Verbindung geschlossen',
 			'deviceLink.to' => ({required Object name}) => 'An: ${name}',
@@ -3502,19 +3502,19 @@ extension on TranslationsDe {
 			'onboarding.mode.advanced' => 'Erweitert',
 			'onboarding.otherWays' => 'Weitere Möglichkeiten',
 			'onboarding.vpnDisclosure.title' => 'VPN-Verbindung',
-			'onboarding.vpnDisclosure.line' => '${_root.appName} verbindet über den VPN-Dienst von Android.',
+			'onboarding.vpnDisclosure.line' => '${_root.appName} verbindet sich über den VPN-Dienst von Android.',
 			'onboarding.vpnDisclosure.routeTitle' => 'Daten laufen über den gewählten Server',
 			'onboarding.vpnDisclosure.routeDescription' => 'Welcher Datenverkehr es ist, bestimmen die Routing-Regeln.',
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Keine Telemetrie',
 			'onboarding.vpnDisclosure.telemetryDescription' => '${_root.appName} sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.',
 			'onboarding.vpnDisclosure.next' => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll.',
-			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} verbindet über den VPN-Dienst von Android. Kill Switch funktioniert nur für Apps, die ihn nutzen dürfen.',
+			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} verbindet sich über den VPN-Dienst von Android. Der Kill Switch funktioniert nur für Apps, die diesen Dienst nutzen dürfen.',
 			'onboarding.vpnDisclosure.killSwitchNext' => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll, dann öffnen sich die VPN-Einstellungen.',
 			'onboarding.notifications.title' => 'Benachrichtigungen',
 			'onboarding.notifications.line' => 'Verbindungsstatus, Ankündigungen, Ablauf von Abos und App-Updates.',
 			'onboarding.notifications.next' => 'Als Nächstes fragt Android, ob Benachrichtigungen erlaubt werden sollen.',
 			'onboarding.notifications.dontAskAgain' => 'Nicht mehr fragen',
-			'vpnConsent.alwaysOnElsewhere' => 'Eine andere App ist als Always-on-VPN festgelegt',
+			'vpnConsent.alwaysOnElsewhere' => 'Eine andere App ist als durchgehend aktives VPN festgelegt',
 			'vpnConsent.vpnSettings' => 'VPN-Einstellungen',
 			'vpnConsent.taken' => 'Eine andere VPN-App hat die Verbindung übernommen',
 			'batteryRequest.stoppedBySystem' => 'Das System hat das VPN im Hintergrund beendet',
@@ -3533,19 +3533,19 @@ extension on TranslationsDe {
 			'appUpdate.disconnects' => 'Das VPN trennt sich während der Installation und verbindet sich danach selbst wieder.',
 			'appUpdate.stopsDuringInstall' => 'Das VPN stoppt während der Installation. Zum Verbinden die App öffnen.',
 			'appUpdate.connectsAfterInstall' => 'Das VPN verbindet sich nach der Installation selbst.',
-			'appUpdate.autostartPath' => 'Einstellungen › Verbindung › Automatisch starten',
+			'appUpdate.autostartPath' => 'Optionen › Verbindung › Automatisch starten',
 			'appUpdate.failed.network' => 'Keine Verbindung. Der Download wurde abgebrochen.',
 			'appUpdate.failed.damaged' => 'Die Datei war beschädigt und wurde gelöscht.',
 			'appUpdate.failed.refused' => 'Android hat das Update nicht installiert.',
-			'appUpdate.tryAgain' => 'Wiederholen',
+			'appUpdate.tryAgain' => 'Erneut versuchen',
 			'appUpdate.openRelease' => 'Release öffnen',
 			'appUpdate.allow.title' => 'Installationen aus ${_root.appName} erlauben',
-			'appUpdate.allow.line' => 'Android fragt einmal nach. „Aus dieser Quelle zulassen“ aktivieren, dann zurückkehren.',
+			'appUpdate.allow.line' => 'Android fragt einmal nach. „Dieser Quelle vertrauen“ aktivieren, dann zurückkehren.',
 			'appUpdate.openSettings' => 'Einstellungen öffnen',
 			'appUpdate.tvAllow.line' => 'Android installiert Updates nur aus erlaubten Apps.',
 			'appUpdate.tvAllow.steps' => 'Einstellungen öffnen, ${_root.appName} aktivieren und Zurück drücken.',
 			'appUpdate.tvAllow.where' => 'Falls sich die Einstellungen nicht öffnen',
-			'appUpdate.tvAllow.path' => 'Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Quellen',
+			'appUpdate.tvAllow.path' => 'Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Herkunft',
 			_ => null,
 		};
 	}
