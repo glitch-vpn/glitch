@@ -777,7 +777,7 @@ components and the containers, and this file does not repeat them.
 - Windows General has K49's separate F19 block (NS22) after the appearance rows and before
   Announcements, in both desktop shells. The switches read their values from Windows
   (`windowsTrayPreferencesProvider`); phone, tablet and TV do not draw them.
-- Connection mode (K15, NS12, NS13, NS30, NS31, NS35, NP35, NP43, NP44, NM48–NM50, NM63, NM64, TB19) is the first block of Connection on the
+- Connection mode (K15, NS12, NS13, NS30, NS31, NS35, NP35, NP43, NP44, NM48–NM50, NM63–NM65, NS36, TB19, TB40) is the first block of Connection on the
   desktop, both depths, and on the phone and the tablet (`ConnectionModeBlock`), whose segments stand under the label on
   the phone and end the row elsewhere. The television offers the VPN alone and does not draw it. The segments are VPN and
   Proxy, and on the desktop System proxy. A choice writes `setConnectionMode`.
@@ -787,7 +787,9 @@ components and the containers, and this file does not repeat them.
   the number in force, one outside 1024–65535 is not stored and the row says the range, and one another
   program holds is stored and the row says so. System proxy's panel is the port alone. Otherwise the login
   switch is on by default; turning it off asks first. Login and password are written on blur, and the
-  password is shown whole. Closing saves any focused edit before it considers a reconnect. The port probe
+  password is shown whole. A field that left out a character it cannot hold warns with what it takes
+  (`proxy.characters`) until it is entered again, a new password comes or the panel closes: the value left is good and is
+  saved. Closing saves any focused edit before it considers a reconnect. The port probe
   provides feedback while the panel is open. The rail stays live beside the desktop's drawer, so the panel
   can close over another page: what its close needs is taken before it opens, never from the Settings page's
   `context` or `ref`. A close calls `proxyPanelReconnectProvider`, Home's `applyProxySettings`, which waits for

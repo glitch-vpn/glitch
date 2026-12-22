@@ -1133,6 +1133,7 @@
     "auth": "Authentifizierung",
     "noAuth": "Keine Authentifizierung",
     "login": "Benutzername",
+    "characters": "Lateinische Buchstaben, Ziffern und - . _ ~",
     "warning": {
       "blockWithoutVpn": "„Verbindungen ohne VPN blockieren“ ist aktiv",
       "killSwitch": "Der Kill Switch blockiert den Proxy"

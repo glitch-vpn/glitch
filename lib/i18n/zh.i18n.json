@@ -1114,6 +1114,7 @@
     "auth": "身份验证",
     "noAuth": "无身份验证",
     "login": "用户名",
+    "characters": "拉丁字母、数字和 - . _ ~",
     "warning": {
       "blockWithoutVpn": "已开启“屏蔽未使用 VPN 的所有连接”",
       "killSwitch": "断网保护会阻止代理"

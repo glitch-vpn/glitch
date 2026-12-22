@@ -1193,6 +1193,7 @@
     "auth": "Авторизация",
     "noAuth": "Без авторизации",
     "login": "Логин",
+    "characters": "Латинские буквы, цифры и - . _ ~",
     "warning": {
       "blockWithoutVpn": "Включено «Блокировать соединения без VPN»",
       "killSwitch": "Kill switch блокирует прокси"

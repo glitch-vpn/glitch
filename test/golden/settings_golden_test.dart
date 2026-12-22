@@ -919,6 +919,31 @@ void main() {
       );
     });
 
+    // Design golden: NS36 goldens/settings_proxy_characters_simple
+    testWidgets('proxy characters simple ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+        hotspot: FakeHotspotService.supported(),
+      );
+      await openConnection(tester, ShellMode.desktopSimple);
+      await openProxy(tester);
+      await tester.enterText(
+        find.byKey(const Key('proxy-password-field')),
+        'P@ssw0rd!',
+      );
+      // Without the ring and the caret, whose blink a frame would catch.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await pumpFrames(tester);
+      await expectOverlay(
+        tester,
+        'settings_proxy_characters_simple_${variant.key}',
+      );
+    });
+
     // Design golden: NP35 goldens/settings_system_proxy_advanced
     testWidgets('system proxy advanced ${variant.key}', (tester) async {
       await pumpSettings(
@@ -1001,6 +1026,30 @@ void main() {
       await expectOverlay(
         tester,
         'settings_proxy_port_taken_mobile_${variant.key}',
+      );
+    });
+
+    // Design golden: NM65 goldens/settings_proxy_characters_mobile
+    testWidgets('proxy characters mobile ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        connectionMode: ConnectionMode.proxy,
+        proxy: sampleProxy,
+      );
+      await openConnection(tester, ShellMode.mobile);
+      await openProxy(tester);
+      await tester.enterText(
+        find.byKey(const Key('proxy-password-field')),
+        'P@ssw0rd!',
+      );
+      // Without the ring and the caret, whose blink a frame would catch.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await pumpFrames(tester);
+      await expectOverlay(
+        tester,
+        'settings_proxy_characters_mobile_${variant.key}',
       );
     });
 

@@ -888,6 +888,7 @@ class _Translations$proxy$ru extends Translations$proxy$en {
 	@override String get auth => 'Авторизация';
 	@override String get noAuth => 'Без авторизации';
 	@override String get login => 'Логин';
+	@override String get characters => 'Латинские буквы, цифры и - . _ ~';
 	@override late final _Translations$proxy$warning$ru warning = _Translations$proxy$warning$ru._(_root);
 	@override late final _Translations$proxy$port$ru port = _Translations$proxy$port$ru._(_root);
 	@override late final _Translations$proxy$disableAuth$ru disableAuth = _Translations$proxy$disableAuth$ru._(_root);
@@ -3505,6 +3506,7 @@ extension on TranslationsRu {
 			'proxy.auth' => 'Авторизация',
 			'proxy.noAuth' => 'Без авторизации',
 			'proxy.login' => 'Логин',
+			'proxy.characters' => 'Латинские буквы, цифры и - . _ ~',
 			'proxy.warning.blockWithoutVpn' => 'Включено «Блокировать соединения без VPN»',
 			'proxy.warning.killSwitch' => 'Kill switch блокирует прокси',
 			'proxy.port.inUse' => 'Порт занят другим приложением',

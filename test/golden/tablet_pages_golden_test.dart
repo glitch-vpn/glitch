@@ -108,39 +108,62 @@ void main() {
       });
     });
 
+    Future<void> openProxyPanel(WidgetTester tester) async {
+      await pumpTabletPage(
+        tester,
+        variant.value,
+        ShellDestination.settings,
+        const TabletPage(
+          lead: TabletSettingsSections(),
+          main: TabletSettingsDetail(),
+        ),
+        storedPreferences: preferences(
+          themeMode: variant.value.mode,
+          connectionMode: ConnectionMode.proxy,
+          proxy: const ProxySettings(
+            login: 'u5k2m9qd',
+            password: 'Xr7pQ2vLm9KdT4wz',
+          ),
+        ),
+        extraOverrides: [
+          proxyPortProbeProvider.overrideWithValue((_) async => false),
+        ],
+      );
+      await tester.tap(find.text(_labels.settings.tab.connection));
+      await pumpFrames(tester);
+      await tester.tap(find.byKey(const Key('proxy-row')));
+      await pumpFrames(tester, frames: 20);
+    }
+
     // Design golden: TB19 goldens/tablet_settings_tb19
     testWidgets('tb19 the proxy panel, ${variant.key}', (tester) async {
       await underAndroid(() async {
         captureClipboard((_) {});
-        await pumpTabletPage(
-          tester,
-          variant.value,
-          ShellDestination.settings,
-          const TabletPage(
-            lead: TabletSettingsSections(),
-            main: TabletSettingsDetail(),
-          ),
-          storedPreferences: preferences(
-            themeMode: variant.value.mode,
-            connectionMode: ConnectionMode.proxy,
-            proxy: const ProxySettings(
-              login: 'u5k2m9qd',
-              password: 'Xr7pQ2vLm9KdT4wz',
-            ),
-          ),
-          extraOverrides: [
-            proxyPortProbeProvider.overrideWithValue((_) async => false),
-          ],
-        );
-        await tester.tap(find.text(_labels.settings.tab.connection));
-        await pumpFrames(tester);
-        await tester.tap(find.byKey(const Key('proxy-row')));
-        await pumpFrames(tester, frames: 20);
+        await openProxyPanel(tester);
         await tester.tap(findIconButton(_labels.accessibility.copy).first);
         await pumpFrames(tester);
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/tablet_settings_tb19_${variant.key}.png'),
+        );
+      });
+    });
+
+    // Design golden: TB40 goldens/tablet_settings_tb40
+    testWidgets('tb40 the login left a character out, ${variant.key}', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openProxyPanel(tester);
+        await tester.enterText(
+          find.byKey(const Key('proxy-login-field')),
+          'ivan@home',
+        );
+        FocusManager.instance.primaryFocus?.unfocus();
+        await pumpFrames(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/tablet_settings_tb40_${variant.key}.png'),
         );
       });
     });

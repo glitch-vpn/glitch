@@ -844,6 +844,7 @@ class _Translations$proxy$zh extends Translations$proxy$en {
 	@override String get auth => '身份验证';
 	@override String get noAuth => '无身份验证';
 	@override String get login => '用户名';
+	@override String get characters => '拉丁字母、数字和 - . _ ~';
 	@override late final _Translations$proxy$warning$zh warning = _Translations$proxy$warning$zh._(_root);
 	@override late final _Translations$proxy$port$zh port = _Translations$proxy$port$zh._(_root);
 	@override late final _Translations$proxy$disableAuth$zh disableAuth = _Translations$proxy$disableAuth$zh._(_root);
@@ -3418,6 +3419,7 @@ extension on TranslationsZh {
 			'proxy.auth' => '身份验证',
 			'proxy.noAuth' => '无身份验证',
 			'proxy.login' => '用户名',
+			'proxy.characters' => '拉丁字母、数字和 - . _ ~',
 			'proxy.warning.blockWithoutVpn' => '已开启“屏蔽未使用 VPN 的所有连接”',
 			'proxy.warning.killSwitch' => '断网保护会阻止代理',
 			'proxy.port.inUse' => '端口已被其他应用占用',
