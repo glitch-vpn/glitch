@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/data/data_providers.dart';
@@ -32,6 +33,7 @@ import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnSessionKind;
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/copy_button.dart';
@@ -39,6 +41,7 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart' as fixtures;
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
+import '../../support/tv_harness.dart';
 
 const _password = 'sample-secret-1';
 const _login = 'reader12';
@@ -159,7 +162,10 @@ void main() {
       ],
     );
     vpn.emit(VpnStatus.connected);
-    active.settled();
+    await tester.runAsync(() async {
+      active.settled();
+      await active.recorded;
+    });
     await pumpFrames(tester);
 
     expect(find.text(words.connectionInfo.state.connected), findsNothing);
@@ -325,10 +331,80 @@ void main() {
       );
 
       expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+      expect(find.text(words.connectionInfo.state.connected), findsNothing);
       expect(find.text(_address), findsNothing);
       expect(find.text('127.0.0.1:16808'), findsNothing);
     });
   }
+
+  // A turned or unfolded phone takes the tablet's Home. No golden shows it or the television in a proxy mode.
+  for (final shell in [ShellMode.tablet, ShellMode.television]) {
+    testWidgets('the hero of the ${shell.name} names a running proxy', (
+      tester,
+    ) async {
+      final vpn = FakeVpnService();
+      await pumpHome(
+        tester,
+        mode: shell,
+        root: const HomeShell(animate: false),
+        overrides: [
+          ...homeOverrides(
+            vpn: vpn,
+            groups: homeGroups(),
+            preferences: proxyPreferences(),
+          ),
+          runningProxyProvider.overrideWithValue(
+            const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+          ),
+        ],
+      );
+      expect(find.text(words.proxy.notRunning), findsOneWidget);
+
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+      expect(find.text(words.connectionInfo.state.connected), findsNothing);
+      expect(find.text(_address), findsOneWidget);
+      expect(
+        find.byType(ProxyAddressLink),
+        shell == ShellMode.tablet ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  testWidgets('the traffic gives its room to the address', (tester) async {
+    for (final (mode, figures) in [
+      (ConnectionMode.vpn, 2),
+      (ConnectionMode.proxy, 0),
+    ]) {
+      await pumpScreen(
+        tester,
+        PlayStatusHead(key: ValueKey(mode)),
+        mode: ShellMode.mobile,
+        settle: false,
+        tickersEnabled: true,
+        overrides: [
+          ...homeOverrides(
+            vpn: FakeVpnService(),
+            preferences: proxyPreferences(mode: mode),
+          ),
+          connectionPhaseProvider.overrideWithValue(ConnectionPhase.connected),
+          reportedStatsProvider.overrideWithBuild(
+            (_, _) => VpnStats.now(4404019, 439398, 1438000),
+          ),
+          runningProxyProvider.overrideWithValue(
+            mode == ConnectionMode.vpn
+                ? null
+                : const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+          ),
+          homeCollectingProvider.overrideWithValue(false),
+          linkLostProvider.overrideWithValue(false),
+        ],
+      );
+      await pumpFrames(tester);
+      expect(find.byType(TrafficFigure), findsNWidgets(figures));
+      expect(find.text('23m 58s'), findsOneWidget);
+    }
+  });
 
   testWidgets('an error names the mode', (tester) async {
     final vpn = FakeVpnService();

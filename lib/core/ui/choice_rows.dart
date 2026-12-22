@@ -5,8 +5,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/db/tables.dart' show ConnectionMode;
+import '../../data/live_session.dart';
 import '../../data/ping_runs.dart';
 import '../../i18n/translations.g.dart';
+import '../l10n/proxy_session.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
@@ -599,15 +602,18 @@ class SwitchingMark extends StatelessWidget {
   }
 }
 
-/// The node the tunnel runs through: a green dot and «Connected», in the
-/// second line of its row.
-class ConnectedMark extends StatelessWidget {
+/// The node the session runs through, in the second line of its row: a green
+/// dot and «Connected», or the mode's word in a proxy mode, which promises no
+/// protection (K42).
+class ConnectedMark extends ConsumerWidget {
   const ConnectedMark({super.key});
 
   static const dotSize = 8.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final translations = context.t;
+    final mode = ref.watch(statusModeProvider);
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
@@ -625,7 +631,9 @@ class ConnectedMark extends StatelessWidget {
           ),
         ),
         Text(
-          context.t.connectionInfo.state.connected,
+          mode == ConnectionMode.vpn
+              ? translations.connectionInfo.state.connected
+              : proxyModeWord(translations, mode),
           maxLines: 1,
           style: tokens.typography.bodyS.copyWith(color: colors.accentGreenFg),
         ),

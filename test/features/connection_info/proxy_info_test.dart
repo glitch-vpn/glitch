@@ -48,6 +48,7 @@ void main() {
         connectionInfoProvider(
           ConnectionSelection.none,
         ).overrideWithValue(connected),
+        connectionPhaseProvider.overrideWithValue(connected.phase),
         runningProxyProvider.overrideWithValue(
           const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
         ),
@@ -60,7 +61,7 @@ void main() {
     expect(find.text(words.connectionInfo.state.connected), findsNothing);
   });
 
-  testWidgets('the advanced strip names the running System proxy', (
+  testWidgets('the strip keeps the short word for a system proxy', (
     tester,
   ) async {
     await pumpScreen(
@@ -72,39 +73,44 @@ void main() {
         connectionInfoProvider(
           ConnectionSelection.none,
         ).overrideWithValue(connected),
+        connectionPhaseProvider.overrideWithValue(connected.phase),
         runningProxyProvider.overrideWithValue(
           const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
         ),
       ],
     );
 
-    expect(find.text(words.proxy.mode.systemProxy), findsOneWidget);
-    expect(find.text(words.proxy.mode.proxy), findsNothing);
+    expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+    expect(find.text(words.proxy.mode.systemProxy), findsNothing);
     expect(find.text(address), findsOneWidget);
   });
 
-  testWidgets('the phone card leads with the address while a proxy runs', (
-    tester,
-  ) async {
-    await pumpScreen(
-      tester,
-      const ConnectionSummaryCard(),
-      mode: ShellMode.mobile,
-      overrides: [
-        connectionInfoProvider(
-          ConnectionSelection.none,
-        ).overrideWithValue(connected),
-        runningProxyProvider.overrideWithValue(
-          const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
-        ),
-      ],
-    );
+  testWidgets(
+    'the phone card names the mode and the address of a running proxy',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        const ConnectionSummaryCard(),
+        mode: ShellMode.mobile,
+        overrides: [
+          connectionInfoProvider(
+            ConnectionSelection.none,
+          ).overrideWithValue(connected),
+          connectionPhaseProvider.overrideWithValue(connected.phase),
+          runningProxyProvider.overrideWithValue(
+            const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
+          ),
+        ],
+      );
 
-    expect(find.text(words.proxy.mode.systemProxy), findsOneWidget);
-    expect(find.text(address), findsOneWidget);
-  });
+      expect(find.text(words.proxy.mode.systemProxy), findsOneWidget);
+      expect(find.text(words.deviceLink.address), findsOneWidget);
+      expect(find.text(address), findsOneWidget);
+      expect(find.text(words.connectionInfo.state.connected), findsNothing);
+    },
+  );
 
-  testWidgets('a chosen proxy with nothing listening is a dash', (
+  testWidgets('the phone card says that the chosen proxy is not running', (
     tester,
   ) async {
     await pumpScreen(
@@ -128,12 +134,14 @@ void main() {
             fixtures.preferences(connectionMode: ConnectionMode.proxy),
           ),
         ),
+        connectionPhaseProvider.overrideWithValue(ConnectionPhase.disconnected),
         runningProxyProvider.overrideWithValue(null),
       ],
     );
     await pumpFrames(tester);
 
-    expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+    expect(find.text(words.proxy.notRunning), findsOneWidget);
+    expect(find.text(words.deviceLink.address), findsOneWidget);
     expect(find.text(address), findsNothing);
     expect(find.text('-'), findsWidgets);
   });
@@ -149,6 +157,7 @@ void main() {
         connectionInfoProvider(
           ConnectionSelection.none,
         ).overrideWithValue(connected),
+        connectionPhaseProvider.overrideWithValue(connected.phase),
         runningProxyProvider.overrideWithValue(
           const SessionProxy(mode: ConnectionMode.proxy, port: null),
         ),
@@ -156,6 +165,7 @@ void main() {
     );
 
     expect(find.text(words.proxy.mode.proxy), findsOneWidget);
+    expect(find.text(words.connectionInfo.state.connected), findsNothing);
     expect(find.byType(ProxyAddressLink), findsNothing);
   });
 }

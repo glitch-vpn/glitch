@@ -4,7 +4,7 @@
 
 import '../../data/db/tables.dart';
 import '../../data/live_session.dart';
-import '../../data/repositories/proxy_settings.dart';
+import '../../data/repositories/proxy_settings.dart' show ProxyCredentials;
 import '../../i18n/translations.g.dart';
 import 'connection_status_text.dart';
 
@@ -36,16 +36,18 @@ String proxyNotRunning(Translations translations, ConnectionMode mode) =>
         ? translations.proxy.systemNotRunning
         : translations.proxy.notRunning;
 
-/// The second line under a connected proxy: the tray's own words, or the
-/// notification's, which has no system-proxy key of its own.
+/// A running proxy in one line: the mode and the address, or the mode alone
+/// while the port is not known. The notification has no system-proxy key of
+/// its own and takes the tray's.
 String proxySessionLine(
-  Translations translations,
-  SessionProxy proxy, {
+  Translations translations, {
+  required ConnectionMode mode,
+  required int? port,
   required bool notification,
 }) {
-  final address = proxyListenAddress(proxy.port);
-  if (address == null) return proxyModeWord(translations, proxy.mode);
-  if (proxy.mode == ConnectionMode.systemProxy) {
+  final address = proxyListenAddress(port);
+  if (address == null) return proxyModeWord(translations, mode);
+  if (mode == ConnectionMode.systemProxy) {
     return translations.tray.systemProxy(address: address);
   }
   return notification
@@ -53,30 +55,26 @@ String proxySessionLine(
       : translations.tray.proxy(address: address);
 }
 
-/// What a home status paints for a proxy. [address] is set only while a proxy
-/// session is up and the link is not reconnecting: the address is the link,
-/// and [status] is not shown. [modeWord] stands beside [status] while a proxy
-/// mode is coming up, failing, or leaving. A disconnected proxy is [status]
-/// alone, the not-running phrase.
+/// What a home status paints. [modeWord] is the mode of a proxy that runs, is
+/// coming up, failing or leaving, and [status] the word after it. A running
+/// proxy has no [status]: its [address] stands there once the port is known. A
+/// tunnel, and a proxy that is not running, are [status] alone.
 class ProxyStatusLine {
-  const ProxyStatusLine({
-    required this.status,
-    this.modeWord,
-    this.address,
-    this.mode,
-  });
+  const ProxyStatusLine({this.status, this.modeWord, this.address})
+    : assert(status != null || modeWord != null, 'a status says something');
 
-  final String status;
+  final String? status;
   final String? modeWord;
   final String? address;
-  final ConnectionMode? mode;
 }
 
+/// [mode] is the one the session's words take (`statusModeProvider`), [port]
+/// the running proxy's.
 ProxyStatusLine proxyStatusLine({
   required Translations translations,
   required ConnectionPhase phase,
-  required ConnectionMode chosen,
-  required SessionProxy? running,
+  required ConnectionMode mode,
+  required int? port,
   bool collecting = false,
   bool reconnecting = false,
 }) {
@@ -86,38 +84,17 @@ ProxyStatusLine proxyStatusLine({
     collecting: collecting,
     reconnecting: reconnecting,
   );
-  if (collecting && phase == ConnectionPhase.disconnected) {
-    return ProxyStatusLine(status: status);
-  }
+  if (mode == ConnectionMode.vpn) return ProxyStatusLine(status: status);
 
-  final sessionUp = phase == ConnectionPhase.connected && !reconnecting;
-  if (sessionUp && running != null) {
-    return ProxyStatusLine(
-      status: status,
-      modeWord: proxyModeWord(translations, running.mode),
-      address: proxyListenAddress(running.port),
-      mode: running.mode,
-    );
-  }
-
-  final ConnectionMode? mode = switch (phase) {
-    ConnectionPhase.disconnected || ConnectionPhase.error => chosen,
-    ConnectionPhase.connecting ||
-    ConnectionPhase.disconnecting => running?.mode ?? chosen,
-    ConnectionPhase.connected || ConnectionPhase.switching => running?.mode,
+  final modeWord = proxyModeWord(translations, mode);
+  return switch (phase) {
+    ConnectionPhase.disconnected => ProxyStatusLine(
+      status: collecting ? status : proxyNotRunning(translations, mode),
+    ),
+    ConnectionPhase.connected when !reconnecting => ProxyStatusLine(
+      modeWord: modeWord,
+      address: proxyListenAddress(port),
+    ),
+    _ => ProxyStatusLine(status: status, modeWord: modeWord),
   };
-  if (mode == null || mode == ConnectionMode.vpn) {
-    return ProxyStatusLine(status: status);
-  }
-  if (phase == ConnectionPhase.disconnected) {
-    return ProxyStatusLine(
-      status: proxyNotRunning(translations, mode),
-      mode: mode,
-    );
-  }
-  return ProxyStatusLine(
-    status: status,
-    modeWord: proxyModeWord(translations, mode),
-    mode: mode,
-  );
 }

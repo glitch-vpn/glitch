@@ -9,7 +9,6 @@ import '../../../app/connect_look_provider.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../app/shell/play_bar.dart';
 import '../../../core/format/units.dart';
-import '../../../core/l10n/proxy_session.dart';
 import '../../../core/ui/proxy_access_panel.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -36,6 +35,7 @@ import 'add_config_panel.dart';
 import 'advanced_home.dart';
 import 'connect_press.dart';
 import 'home_connect.dart';
+import 'home_status_line.dart';
 import 'phone_home_layout.dart';
 import 'server_selection_panel.dart';
 import 'subscription_status_host.dart';
@@ -152,7 +152,6 @@ class _ConnectSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(connectionPhaseProvider);
-    final shown = ref.watch(statusPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
     final selection = ref.watch(
       homeControllerProvider.select((home) => home.selection),
@@ -166,16 +165,7 @@ class _ConnectSection extends ConsumerWidget {
     // While collecting the mascot rests, dimmed and not pressable, and the
     // line says so (K9 `collecting`, SM9).
     final collecting = ref.watch(homeCollectingProvider);
-    final proxyLine = proxyStatusLine(
-      translations: translations,
-      phase: shown,
-      chosen:
-          ref.watch(preferencesProvider).value?.connectionMode ??
-          ConnectionMode.vpn,
-      running: ref.watch(runningProxyProvider),
-      collecting: collecting,
-      reconnecting: reconnecting,
-    );
+    final statusLine = watchHomeStatusLine(ref, translations);
     final (provider: selectedProvider, server: selected) = selectionIn(
       groups,
       home,
@@ -209,11 +199,10 @@ class _ConnectSection extends ConsumerWidget {
               ref.watch(windowsKillSwitchHoldsProvider),
           collecting: collecting,
           still: collecting && ref.watch(reduceMotionProvider),
-          status: proxyLine.status,
-          modeWord: proxyLine.modeWord,
-          address: proxyLine.address,
-          onAddress:
-              proxyLine.address == null ? null : () => showProxyAccess(context),
+          status: statusLine.status,
+          modeWord: statusLine.modeWord,
+          address: statusLine.address,
+          onAddress: () => showProxyAccess(context),
           reconnecting: reconnecting,
           isError: phase == ConnectionPhase.error,
           location: _location(

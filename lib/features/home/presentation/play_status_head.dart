@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/reduce_motion.dart';
 import '../../../core/format/units.dart';
-import '../../../core/l10n/proxy_session.dart';
 import '../../../core/ui/proxy_access_panel.dart';
 import '../../../data/db/tables.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -22,15 +21,17 @@ import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
+import 'home_status_line.dart';
 
 /// K42's status at the top of Home with Play: what Play acts on. The status in
 /// body-s, the session's time beside it and, at the line's right end, the
 /// traffic; under it the chosen server, its flag and its name in headline, in
 /// every state; this page has no select-server button.
 ///
-/// The traffic leaves the line on a screen under [trafficFrom] and wherever the
-/// three do not fit; Info has it. Where the time does not fit beside the status
-/// either, it goes under it, and a status longer than the line wraps.
+/// The traffic leaves the line in a proxy mode, whose address takes its room,
+/// on a screen under [trafficFrom] and wherever the three do not fit; Info has
+/// it. Where the time does not fit beside the status either, it goes under it,
+/// and a status longer than the line wraps.
 ///
 /// With [play] the desktop's Standard window draws it: the button stands at the
 /// start of the two lines, there is no bottom bar, and the session's time and
@@ -61,7 +62,6 @@ class PlayStatusHead extends ConsumerWidget {
     final metrics = tokens.metrics;
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
-    final shown = ref.watch(statusPhaseProvider);
     final collecting = ref.watch(homeCollectingProvider);
     final still = collecting && ref.watch(reduceMotionProvider);
     final reconnecting = ref.watch(linkLostProvider);
@@ -97,25 +97,15 @@ class PlayStatusHead extends ConsumerWidget {
       LiveNode(:final name) => name ?? '',
     };
     final sessionRuns = stats != null;
-    final proxyLine = proxyStatusLine(
-      translations: translations,
-      phase: shown,
-      chosen:
-          ref.watch(preferencesProvider).value?.connectionMode ??
-          ConnectionMode.vpn,
-      running: ref.watch(runningProxyProvider),
-      collecting: collecting,
-      reconnecting: reconnecting,
-    );
+    final statusLine = watchHomeStatusLine(ref, translations);
+    final hasTrafficRoom = ref.watch(statusModeProvider) == ConnectionMode.vpn;
     final words = ProxyStatusWords(
-      status: proxyLine.status,
+      status: statusLine.status,
       statusColor:
           phase == ConnectionPhase.error ? colors.dangerFg : colors.mutedFg,
-      modeWord: proxyLine.modeWord,
-      address: proxyLine.address,
-      onAddress:
-          proxyLine.address == null ? null : () => showProxyAccess(context),
-      compactLink: true,
+      modeWord: statusLine.modeWord,
+      address: statusLine.address,
+      onAddress: () => showProxyAccess(context),
     );
     // The time and traffic change every second. Only the status is announced.
     final status = Semantics(liveRegion: true, child: words);
@@ -148,6 +138,7 @@ class PlayStatusHead extends ConsumerWidget {
         final showTraffic =
             sessionRuns &&
             !reconnecting &&
+            hasTrafficRoom &&
             constraints.maxWidth >=
                 PlayStatusHead.trafficFrom * metrics.scale &&
             // The line's own gap stands on each side of the slack before it.

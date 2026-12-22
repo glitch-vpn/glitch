@@ -7,6 +7,7 @@ import 'package:glitch/core/l10n/notification_texts.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 void main() {
   test(
@@ -41,31 +42,35 @@ void main() {
     }
   });
 
-  test('a running proxy titles the notification with the address', () {
-    final translations = AppLocale.en.buildSync();
-    const password = 'sample-secret-1';
-    final proxy = notificationTexts(
-      translations,
-      proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
-    );
-    final system = notificationTexts(
-      translations,
-      proxy: const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
-    );
-    expect(proxy.title, 'Proxy 127.0.0.1:10808');
-    expect(system.title, 'System proxy 127.0.0.1:10808');
-    expect(proxy.title.contains(password), isFalse);
-    expect(system.title.contains(password), isFalse);
-    expect(
-      notificationTexts(
-        translations,
-        proxy: const SessionProxy(mode: ConnectionMode.proxy, port: null),
-      ).title,
-      translations.proxy.mode.proxy,
-    );
-    expect(
-      notificationTexts(translations).title,
-      translations.notification.title,
-    );
-  });
+  test(
+    'a running proxy is its mode and address, and nothing says Connected',
+    () {
+      final translations = AppLocale.en.buildSync();
+      VpnNotificationTexts texts(SessionProxy? proxy) =>
+          notificationTexts(translations, proxy: proxy);
+      for (final (proxy, title) in const [
+        (
+          SessionProxy.withReportedLogin(
+            mode: ConnectionMode.proxy,
+            port: 10808,
+            credentials: ProxyCredentials(
+              login: 'reader12',
+              password: 'sample-secret-1',
+            ),
+          ),
+          'Proxy 127.0.0.1:10808',
+        ),
+        (
+          SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
+          'System proxy 127.0.0.1:10808',
+        ),
+        (SessionProxy(mode: ConnectionMode.proxy, port: null), 'Proxy'),
+      ]) {
+        expect(texts(proxy).title, title);
+        expect(texts(proxy).connected, isEmpty);
+      }
+      expect(texts(null).title, translations.notification.title);
+      expect(texts(null).connected, translations.notification.connected);
+    },
+  );
 }

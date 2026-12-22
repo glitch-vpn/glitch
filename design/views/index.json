@@ -1856,6 +1856,13 @@
         "light": "test/golden/goldens/info_recording_mobile_light.png"
       }
     },
+    "IM15": {
+      "status": "built test/golden/goldens/proxy_session_im15_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_im15_dark.png",
+        "light": "test/golden/goldens/proxy_session_im15_light.png"
+      }
+    },
     "IM2": {
       "status": "built test/golden/goldens/logs_info_mobile_dark.png",
       "images": {
@@ -1875,13 +1882,6 @@
       "images": {
         "dark": "test/golden/goldens/share_logs_mobile_hidden_dark.png",
         "light": "test/golden/goldens/share_logs_mobile_hidden_light.png"
-      }
-    },
-    "IM9": {
-      "status": "built test/golden/goldens/proxy_session_im9_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/proxy_session_im9_dark.png",
-        "light": "test/golden/goldens/proxy_session_im9_light.png"
       }
     },
     "IP1": {
@@ -2073,18 +2073,18 @@
         "light": "test/golden/goldens/proxy_session_lm27_light.png"
       }
     },
-    "LM28": {
-      "status": "built test/golden/goldens/proxy_session_lm28_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/proxy_session_lm28_dark.png",
-        "light": "test/golden/goldens/proxy_session_lm28_light.png"
-      }
-    },
     "LM3": {
       "status": "built test/golden/goldens/play_home_lm3_dark.png",
       "images": {
         "dark": "test/golden/goldens/play_home_lm3_dark.png",
         "light": "test/golden/goldens/play_home_lm3_light.png"
+      }
+    },
+    "LM30": {
+      "status": "built test/golden/goldens/proxy_session_lm30_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_lm30_dark.png",
+        "light": "test/golden/goldens/proxy_session_lm30_light.png"
       }
     },
     "LM4": {
@@ -2148,6 +2148,13 @@
       "images": {
         "dark": "test/golden/goldens/play_home_ls11_dark.png",
         "light": "test/golden/goldens/play_home_ls11_light.png"
+      }
+    },
+    "LS14": {
+      "status": "built test/golden/goldens/proxy_session_ls14_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_ls14_dark.png",
+        "light": "test/golden/goldens/proxy_session_ls14_light.png"
       }
     },
     "LS2": {

@@ -19,8 +19,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/home_notifier.dart';
-import '../application/link_lost.dart';
+import 'home_status_line.dart';
 
 /// The last line of the advanced details column: the connection mode, and the
 /// address while a proxy is listening. A pick is stored; a session that is
@@ -30,6 +29,7 @@ class ConnectionModeLine extends ConsumerWidget {
 
   static const lineHeight = 40.0;
   static const chipHeight = 24.0;
+  static const chipGlyphSize = 12.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,22 +37,8 @@ class ConnectionModeLine extends ConsumerWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final colors = tokens.colors;
-    final phase = ref.watch(statusPhaseProvider);
-    final chosen =
-        ref.watch(preferencesProvider).value?.connectionMode ??
-        ConnectionMode.vpn;
-    final displayedMode =
-        phase == ConnectionPhase.connected
-            ? ref.watch(runningSessionModeProvider) ?? chosen
-            : chosen;
-    final line = proxyStatusLine(
-      translations: translations,
-      phase: phase,
-      chosen: chosen,
-      running: ref.watch(runningProxyProvider),
-      collecting: ref.watch(homeCollectingProvider),
-      reconnecting: ref.watch(linkLostProvider),
-    );
+    final mode = ref.watch(statusModeProvider);
+    final line = watchHomeStatusLine(ref, translations);
     final modes = [
       ConnectionMode.vpn,
       ConnectionMode.proxy,
@@ -74,12 +60,12 @@ class ConnectionModeLine extends ConsumerWidget {
             spacing: metrics.spacingXs,
             children: [
               _ModeChip(
-                label: proxyModeWord(translations, displayedMode),
+                label: proxyModeWord(translations, mode),
                 modes: [
                   for (final mode in modes)
                     (mode, proxyModeWord(translations, mode)),
                 ],
-                selected: displayedMode,
+                selected: mode,
                 onPick: (mode) => _store(context, ref, mode),
               ),
               if (line.address case final address?)
@@ -162,7 +148,7 @@ class _ModeChip extends StatelessWidget {
                   children: [
                     GlyphSlot(
                       icon: tokens.icons.ipAddress,
-                      size: 12,
+                      size: ConnectionModeLine.chipGlyphSize,
                       color: colors.strongMuted,
                     ),
                     Text(
@@ -177,7 +163,7 @@ class _ModeChip extends StatelessWidget {
                           open
                               ? tokens.icons.chevronUp
                               : tokens.icons.chevronDown,
-                      size: 12,
+                      size: ConnectionModeLine.chipGlyphSize,
                       color: colors.strongMuted,
                     ),
                   ],

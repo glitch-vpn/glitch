@@ -16,15 +16,15 @@ void main() {
 
   ProxyStatusLine line({
     required ConnectionPhase phase,
-    ConnectionMode chosen = ConnectionMode.vpn,
-    SessionProxy? running,
+    ConnectionMode mode = ConnectionMode.vpn,
+    int? port,
     bool collecting = false,
     bool reconnecting = false,
   }) => proxyStatusLine(
     translations: translations,
     phase: phase,
-    chosen: chosen,
-    running: running,
+    mode: mode,
+    port: port,
     collecting: collecting,
     reconnecting: reconnecting,
   );
@@ -32,7 +32,7 @@ void main() {
   test('a disconnected proxy is the not-running phrase', () {
     final proxy = line(
       phase: ConnectionPhase.disconnected,
-      chosen: ConnectionMode.proxy,
+      mode: ConnectionMode.proxy,
     );
     expect(proxy.status, 'Proxy not running');
     expect(proxy.modeWord, isNull);
@@ -40,7 +40,7 @@ void main() {
 
     final system = line(
       phase: ConnectionPhase.disconnected,
-      chosen: ConnectionMode.systemProxy,
+      mode: ConnectionMode.systemProxy,
     );
     expect(system.status, 'System proxy not running');
     expect(system.address, isNull);
@@ -59,7 +59,7 @@ void main() {
   test('collecting stays the collecting word in a proxy mode', () {
     final shown = line(
       phase: ConnectionPhase.disconnected,
-      chosen: ConnectionMode.proxy,
+      mode: ConnectionMode.proxy,
       collecting: true,
     );
     expect(shown.status, translations.home.status.collecting);
@@ -69,19 +69,42 @@ void main() {
   test('a listening proxy is the mode and the address, not Connected', () {
     final shown = line(
       phase: ConnectionPhase.connected,
-      chosen: ConnectionMode.proxy,
-      running: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+      mode: ConnectionMode.proxy,
+      port: 10808,
     );
     expect(shown.modeWord, 'Proxy');
     expect(shown.address, '127.0.0.1:10808');
-    expect(shown.status, translations.connectionInfo.state.connected);
+    expect(shown.status, isNull);
+  });
+
+  test('a running proxy is the mode alone while its port is not known', () {
+    for (final (mode, word) in [
+      (ConnectionMode.proxy, 'Proxy'),
+      (ConnectionMode.systemProxy, 'System proxy'),
+    ]) {
+      final shown = line(phase: ConnectionPhase.connected, mode: mode);
+      expect(shown.modeWord, word);
+      expect(shown.address, isNull);
+      expect(shown.status, isNull);
+    }
+  });
+
+  test('a server change names the mode and the state', () {
+    final shown = line(
+      phase: ConnectionPhase.switching,
+      mode: ConnectionMode.proxy,
+      port: 10808,
+    );
+    expect(shown.modeWord, 'Proxy');
+    expect(shown.status, translations.home.status.switching);
+    expect(shown.address, isNull);
   });
 
   test('the address is not the link while the session is still coming up', () {
     final shown = line(
       phase: ConnectionPhase.connecting,
-      chosen: ConnectionMode.proxy,
-      running: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+      mode: ConnectionMode.proxy,
+      port: 10808,
     );
     expect(shown.address, isNull);
     expect(shown.modeWord, 'Proxy');
@@ -91,7 +114,7 @@ void main() {
   test('an error names the mode and the state', () {
     final shown = line(
       phase: ConnectionPhase.error,
-      chosen: ConnectionMode.proxy,
+      mode: ConnectionMode.proxy,
     );
     expect(shown.modeWord, 'Proxy');
     expect(shown.status, translations.connectionInfo.state.error);
@@ -101,8 +124,8 @@ void main() {
   test('a reconnecting proxy names the mode and hides the address', () {
     final shown = line(
       phase: ConnectionPhase.connected,
-      chosen: ConnectionMode.proxy,
-      running: const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+      mode: ConnectionMode.proxy,
+      port: 10808,
       reconnecting: true,
     );
     expect(shown.address, isNull);
@@ -119,25 +142,24 @@ void main() {
     expect(proxyAccessUrl(address: address), 'socks5://$address');
   });
 
-  test('a tray line and a notification title never carry the password', () {
+  test('the tray and the notification give the mode and the address', () {
     const address = '127.0.0.1:10808';
-    final tray = proxySessionLine(
-      translations,
-      const SessionProxy.withReportedLogin(
-        mode: ConnectionMode.proxy,
-        port: 10808,
-        credentials: credentials,
-      ),
-      notification: false,
-    );
-    final title = proxySessionLine(
-      translations,
-      const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
-      notification: true,
-    );
-    expect(tray, 'Proxy $address');
-    expect(title, 'System proxy $address');
-    expect(tray.contains(password), isFalse);
-    expect(title.contains(password), isFalse);
+    String text(ConnectionMode mode, {required bool notification}) =>
+        proxySessionLine(
+          translations,
+          mode: mode,
+          port: 10808,
+          notification: notification,
+        );
+    for (final notification in [false, true]) {
+      expect(
+        text(ConnectionMode.proxy, notification: notification),
+        'Proxy $address',
+      );
+      expect(
+        text(ConnectionMode.systemProxy, notification: notification),
+        'System proxy $address',
+      );
+    }
   });
 }
