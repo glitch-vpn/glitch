@@ -117,7 +117,8 @@ components and the containers, and this file does not repeat them.
   `HotspotService.isSupportedPlatform` is the one test for it. The switch is the last row of the connection-mode
   block (`HotspotSwitchRow`, K15), in every mode. Simple's Connection tab holds that block, and the kill
   switch's block under it where the service is installed; advanced keeps the connection rows under the mode
-  block, the kill switch the first of those rows.
+  block, the kill switch the first of those rows. In a proxy mode the kill switch's row stands only while the
+  switch is on (*Settings in two depths*).
 - While the switch is on and the system can host a hotspot, `hotspotShownProvider` adds `ShellDestination.hotspot`
   to the desktop rail before Settings (`ShellDestination.of(mode, hotspotShown:)`); a failed start keeps the item,
   since the screen says why, and the phone's and the television's bars never take it.
@@ -776,7 +777,7 @@ components and the containers, and this file does not repeat them.
 - Windows General has K49's separate F19 block (NS22) after the appearance rows and before
   Announcements, in both desktop shells. The switches read their values from Windows
   (`windowsTrayPreferencesProvider`); phone, tablet and TV do not draw them.
-- Connection mode (K15, NS12, NS13, NS30, NP35, NM47–NM50, NM63) is the first block of Connection on the
+- Connection mode (K15, NS12, NS13, NS30, NS31, NS35, NP35, NP43, NP44, NM48–NM50, NM63, NM64) is the first block of Connection on the
   desktop, both depths, and on the phone (`ConnectionModeBlock`). The tablet and the television do not draw
   it. The segments are VPN and Proxy, and on the desktop System proxy. A choice writes `setConnectionMode`.
   While a session is up, a new mode reconnects at once through the shell's listener on `connectionMode`
@@ -792,9 +793,14 @@ components and the containers, and this file does not repeat them.
   a start under way, then reconnects once if the session was started with other proxy settings than the stored
   ones: a start begun before an edit read the old ones, and one begun after it already has the new. The mode
   change owns the VPN disclosure and its own reconnect, so a session in another mode than the stored one, as a
-  refused change leaves it, is not touched. Windows' kill switch on in
-  a proxy mode warns under the mode. Android warns when its default network is blocked or the last
-  tunnel lockdown answer was on (`SystemKillSwitch`).
+  refused change leaves it, is not touched.
+- In a proxy mode (K15, #34) the mode's row says what stands in the proxy's way: Windows' kill switch on, or
+  Android's «Block connections without VPN» (`androidProxyBlockProvider`: the default network is blocked, or
+  the last tunnel had lockdown on and the block has not lifted since). With neither, Standard says that apps
+  outside the proxy connect directly (`proxy.scope`) and Advanced says nothing. The kill switch's row stands on
+  the same condition as the warning, since a proxy mode does not offer the switch. `GlitchLeavingRow` closes it
+  in 200 ms, at once with Reduce motion, and a focus that was in it goes to the chosen mode's segment
+  (`connectionModeFocusProvider`).
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).
@@ -1779,7 +1785,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/core/ui/` — the kit: `glitch_surface`, `glitch_tap_target`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
   `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares; the panel stays inside the safe area, clear of the system bars), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
   `glitch_segmented` (K14, K16's outbound selector; `glitch_segmented_form` holds the choice of one row, two rows or a column, from the labels measured at the text size), `glitch_step_bars`, `keyboard_focus`,
-  `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
+  `glitch_expandable_card`, `glitch_leaving_row` (a row that closes its height as it leaves a block), `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
   `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, and `mascot_look` and `power_comet_look` in `connect_looks/`),
   `connection_status` (K9), `play_button` (K42), the badges, the glitch animator (`glitch/`), `app_icons.dart`.
 - `lib/core/theme/` — `glitch_colors.dart`, `glitch_typography.dart`, `glitch_effects.dart`,

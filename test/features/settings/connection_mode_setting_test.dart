@@ -31,15 +31,19 @@ import 'package:glitch/data/vpn/system_kill_switch.dart';
 import 'package:glitch/data/vpn/vpn_service.dart'
     show AlwaysOnRequiresTunnel, ConnectFailure;
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
+import 'package:glitch/features/settings/application/kill_switch_row_focus.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/presentation/hotspot_switch_row.dart';
+import 'package:glitch/features/settings/presentation/kill_switch_row.dart';
 import 'package:glitch/features/settings/presentation/proxy_panel.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
+import 'package:glitch/features/settings/presentation/windows_kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show VpnEngine, VpnSessionKind;
+    show VpnAlwaysOn, VpnEngine, VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/copy_button.dart';
@@ -96,6 +100,7 @@ void main() {
   List<Override> overrides({
     VpnStatus status = VpnStatus.disconnected,
     bool killSwitchOn = false,
+    FakeWindowsKillSwitch? killSwitch,
     SystemKillSwitch? lockdown,
     FakeVpnService? vpn,
     Future<bool> Function(int port)? portProbe,
@@ -126,7 +131,9 @@ void main() {
       lockdown ?? FakeSystemKillSwitch(false),
     ),
     windowsKillSwitchProvider.overrideWith(
-      () => FakeWindowsKillSwitch(WindowsKillSwitchState(on: killSwitchOn)),
+      () =>
+          killSwitch ??
+          FakeWindowsKillSwitch(WindowsKillSwitchState(on: killSwitchOn)),
     ),
     proxyPortProbeProvider.overrideWith(
       (ref) => portProbe ?? (int port) async => portTaken,
@@ -139,6 +146,7 @@ void main() {
     ShellMode mode, {
     VpnStatus status = VpnStatus.disconnected,
     bool killSwitchOn = false,
+    FakeWindowsKillSwitch? killSwitch,
     SystemKillSwitch? lockdown,
     FakeHotspotService? hotspot,
     FakeVpnService? vpn,
@@ -157,6 +165,7 @@ void main() {
       overrides: overrides(
         status: status,
         killSwitchOn: killSwitchOn,
+        killSwitch: killSwitch,
         lockdown: lockdown,
         vpn: vpn,
       ),
@@ -175,6 +184,7 @@ void main() {
     bool auth = true,
     String? login = 'proxyuser',
     String? password = 'proxypass',
+    bool advanced = false,
   }) async {
     await stored();
     await db
@@ -186,6 +196,7 @@ void main() {
             proxyAuth: Value(auth),
             proxyLogin: Value(login),
             proxyPassword: Value(password),
+            desktopAdvanced: Value(advanced),
           ),
         );
   }
@@ -892,4 +903,164 @@ void main() {
     expect(field.controller.text, 'proxyuser');
     expect(field.controller.selection.baseOffset, 5);
   });
+
+  for (final mode in [ShellMode.desktopSimple, ShellMode.mobile]) {
+    testMode('Standard on ${mode.name} says what a proxy leaves out', (
+      tester,
+    ) async {
+      await pumpSettings(tester, mode);
+      if (mode.isDesktopScope) await openConnection(tester);
+      expect(find.text(_proxy.scope), findsNothing);
+
+      await storeProxy();
+      await letWritesFinish(tester);
+      expect(find.text(_proxy.scope), findsOneWidget);
+    });
+
+    testMode('Advanced on ${mode.name} leaves the term to say it', (
+      tester,
+    ) async {
+      await storeProxy(advanced: true);
+      await pumpSettings(tester, mode);
+      if (mode.isDesktopScope) await openConnection(tester);
+
+      expect(find.byKey(const Key('proxy-row')), findsOneWidget);
+      expect(find.text(_proxy.scope), findsNothing);
+    });
+  }
+
+  FocusNode? segmentFocus(WidgetTester tester, String label) =>
+      Focus.maybeOf(tester.element(find.text(label).first));
+
+  for (final advanced in [false, true]) {
+    testMode('the kill switch leaves a proxy mode once it is off, advanced: '
+        '$advanced', (tester) async {
+      await storeProxy(advanced: advanced);
+      final killSwitch = FakeWindowsKillSwitch(
+        const WindowsKillSwitchState(
+          service: WindowsServicePresence.running,
+          on: true,
+          reported: true,
+        ),
+      );
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        killSwitch: killSwitch,
+      );
+      await openConnection(tester);
+      final row = find.byType(WindowsKillSwitchRow);
+      expect(row, findsOneWidget);
+      expect(find.text(_proxy.warning.killSwitch), findsOneWidget);
+      expect(find.text(_proxy.scope), findsNothing);
+      final standing = tester.getSize(row);
+
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: row,
+            matching: find.text(_labels.settings.killSwitch.title),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
+      killSwitch.setOn(false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(row, findsOneWidget);
+      expect(tester.getSize(row), standing);
+      expect(find.text(_proxy.warning.killSwitch), findsNothing);
+      expect(segmentFocus(tester, _proxy.mode.proxy)?.hasPrimaryFocus, isTrue);
+
+      await tester.pump(const Duration(milliseconds: 110));
+      await tester.pump();
+      expect(row, findsNothing);
+
+      await tester.tap(find.text(_proxy.mode.vpn));
+      await letWritesFinish(tester);
+      expect(row, findsOneWidget);
+    });
+  }
+
+  testMode('the phone shows its kill switch in a proxy mode only while Android '
+      'blocks', (tester) async {
+    final blocked = StreamController<bool>.broadcast();
+    addTearDown(blocked.close);
+    await storeProxy();
+    await pumpSettings(
+      tester,
+      ShellMode.mobile,
+      lockdown: PlatformSystemKillSwitch(
+        isAndroid: true,
+        readAlwaysOn: () async => null,
+        networkBlocked: blocked.stream,
+      ),
+    );
+    final row = find.byType(KillSwitchRow);
+    expect(row, findsNothing);
+
+    blocked.add(true);
+    await pumpFrames(tester);
+    expect(row, findsOneWidget);
+
+    blocked.add(false);
+    await pumpFrames(tester);
+    await pumpFrames(tester);
+    expect(row, findsNothing);
+
+    await storeProxy(mode: ConnectionMode.vpn);
+    await letWritesFinish(tester);
+    expect(row, findsOneWidget);
+  });
+
+  testMode('a block Android lifts takes the lockdown seen before with it', (
+    tester,
+  ) async {
+    final blocked = StreamController<bool>.broadcast();
+    addTearDown(blocked.close);
+    await storeProxy();
+    VpnAlwaysOn? answer = const VpnAlwaysOn(enabled: true, lockdown: true);
+    await pumpSettings(
+      tester,
+      ShellMode.mobile,
+      lockdown: PlatformSystemKillSwitch(
+        isAndroid: true,
+        readAlwaysOn: () async => answer,
+        networkBlocked: blocked.stream,
+      ),
+    );
+    answer = null;
+    blocked.add(true);
+    await pumpFrames(tester);
+    expect(find.text(_proxy.warning.blockWithoutVpn), findsOneWidget);
+
+    blocked.add(false);
+    await pumpFrames(tester);
+    expect(find.text(_proxy.warning.blockWithoutVpn), findsNothing);
+  });
+
+  testMode(
+    'a request for the kill switch is taken when a proxy hides its row',
+    (tester) async {
+      await storeProxy();
+      await pumpSettings(
+        tester,
+        ShellMode.desktopSimple,
+        killSwitch: FakeWindowsKillSwitch(
+          const WindowsKillSwitchState(
+            service: WindowsServicePresence.running,
+            reported: true,
+          ),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      container.read(killSwitchRowFocusProvider.notifier).request();
+      await pumpFrames(tester);
+
+      expect(container.read(killSwitchRowFocusProvider), 0);
+      expect(find.text(_proxy.mode.title), findsNothing);
+    },
+  );
 }

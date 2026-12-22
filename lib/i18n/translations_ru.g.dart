@@ -884,6 +884,7 @@ class _Translations$proxy$ru extends Translations$proxy$en {
 
 	// Translations
 	@override late final _Translations$proxy$mode$ru mode = _Translations$proxy$mode$ru._(_root);
+	@override String get scope => 'Приложения без прокси идут напрямую';
 	@override String get auth => 'Авторизация';
 	@override String get noAuth => 'Без авторизации';
 	@override String get login => 'Логин';
@@ -3500,6 +3501,7 @@ extension on TranslationsRu {
 			'proxy.mode.vpn' => 'VPN',
 			'proxy.mode.proxy' => 'Прокси',
 			'proxy.mode.systemProxy' => 'Системный прокси',
+			'proxy.scope' => 'Приложения без прокси идут напрямую',
 			'proxy.auth' => 'Авторизация',
 			'proxy.noAuth' => 'Без авторизации',
 			'proxy.login' => 'Логин',

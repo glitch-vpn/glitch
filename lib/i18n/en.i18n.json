@@ -1129,6 +1129,7 @@
       "proxy": "Proxy",
       "systemProxy": "System proxy"
     },
+    "scope": "Apps that don't use the proxy connect directly",
     "auth": "Auth",
     "noAuth": "No auth",
     "login": "Login",

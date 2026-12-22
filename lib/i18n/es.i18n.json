@@ -1129,6 +1129,7 @@
       "proxy": "Proxy",
       "systemProxy": "Proxy del sistema"
     },
+    "scope": "Las apps sin proxy se conectan directamente",
     "auth": "Autenticación",
     "noAuth": "Sin autenticación",
     "login": "Usuario",

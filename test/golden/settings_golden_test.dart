@@ -813,25 +813,71 @@ void main() {
     await pumpFrames(tester);
   }
 
+  /// The kill switch's service is installed, so its row can stand.
+  WindowsKillSwitchState killSwitch({required bool on}) =>
+      WindowsKillSwitchState(
+        service: WindowsServicePresence.running,
+        on: on,
+        reported: true,
+      );
+
   Future<void> openProxy(WidgetTester tester) async {
     await tester.tap(find.byKey(const Key('proxy-row')));
     await pumpFrames(tester);
   }
 
   for (final variant in goldenVariants.entries) {
-    // Design golden: NS12 goldens/settings_mode_proxy_simple
-    testWidgets('connection mode proxy simple ${variant.key}', (tester) async {
-      await pumpSettings(
-        tester,
+    for (final (name, shell, connectionMode, killSwitchOn) in const [
+      // Design golden: NS12 goldens/settings_mode_proxy_simple
+      (
+        'settings_mode_proxy_simple',
         ShellMode.desktopSimple,
-        variant.value,
-        connectionMode: ConnectionMode.proxy,
-        proxy: sampleProxy,
-        hotspot: FakeHotspotService.supported(),
-      );
-      await openConnection(tester, ShellMode.desktopSimple);
-      await expectFrame(tester, 'settings_mode_proxy_simple_${variant.key}');
-    });
+        ConnectionMode.proxy,
+        false,
+      ),
+      // Design golden: NS35 goldens/settings_mode_system_proxy_simple
+      (
+        'settings_mode_system_proxy_simple',
+        ShellMode.desktopSimple,
+        ConnectionMode.systemProxy,
+        false,
+      ),
+      // Design golden: NP44 goldens/settings_mode_system_proxy_advanced
+      (
+        'settings_mode_system_proxy_advanced',
+        ShellMode.desktopAdvanced,
+        ConnectionMode.systemProxy,
+        false,
+      ),
+      // Design golden: NS30 goldens/settings_proxy_kill_switch_simple
+      (
+        'settings_proxy_kill_switch_simple',
+        ShellMode.desktopSimple,
+        ConnectionMode.proxy,
+        true,
+      ),
+      // Design golden: NP43 goldens/settings_proxy_kill_switch_advanced
+      (
+        'settings_proxy_kill_switch_advanced',
+        ShellMode.desktopAdvanced,
+        ConnectionMode.systemProxy,
+        true,
+      ),
+    ]) {
+      testWidgets('$name ${variant.key}', (tester) async {
+        await pumpSettings(
+          tester,
+          shell,
+          variant.value,
+          connectionMode: connectionMode,
+          proxy: sampleProxy,
+          hotspot: FakeHotspotService.supported(),
+          windowsKillSwitch: killSwitch(on: killSwitchOn),
+        );
+        await openConnection(tester, shell);
+        await expectFrame(tester, '${name}_${variant.key}');
+      });
+    }
 
     // Design golden: NS13 goldens/settings_proxy_drawer_simple
     testWidgets('proxy drawer simple ${variant.key}', (tester) async {
@@ -891,29 +937,7 @@ void main() {
       );
     });
 
-    // Design golden: NS30 goldens/settings_proxy_kill_switch_simple
-    testWidgets('proxy kill switch simple ${variant.key}', (tester) async {
-      await pumpSettings(
-        tester,
-        ShellMode.desktopSimple,
-        variant.value,
-        connectionMode: ConnectionMode.proxy,
-        proxy: sampleProxy,
-        hotspot: FakeHotspotService.supported(),
-        windowsKillSwitch: const WindowsKillSwitchState(
-          service: WindowsServicePresence.running,
-          on: true,
-          reported: true,
-        ),
-      );
-      await openConnection(tester, ShellMode.desktopSimple);
-      await expectFrame(
-        tester,
-        'settings_proxy_kill_switch_simple_${variant.key}',
-      );
-    });
-
-    // Design golden: NM47 goldens/settings_mode_proxy_mobile
+    // Design golden: NM64 goldens/settings_mode_proxy_mobile
     testWidgets('connection mode proxy mobile ${variant.key}', (tester) async {
       await pumpSettings(
         tester,

@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,6 +14,8 @@ import '../../../core/ui/glyph_slot.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/android_proxy_block.dart';
+import '../application/connection_mode_focus.dart';
 import 'hotspot_switch_row.dart';
 import 'proxy_panel.dart';
 
@@ -35,35 +35,17 @@ class ConnectionModeBlock extends ConsumerStatefulWidget {
 }
 
 class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
-  StreamSubscription<void>? _tunnels;
-  StreamSubscription<bool>? _network;
-  var _networkBlocked = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final killSwitch = ref.read(systemKillSwitchProvider);
-    _tunnels = killSwitch.onTunnelChanged.listen((_) {
-      unawaited(_readLockdown());
-    });
-    _network = killSwitch.onNetworkBlocked.listen(
-      (blocked) => setState(() => _networkBlocked = blocked),
-    );
-    unawaited(_readLockdown());
-  }
+  final _segmentFocus = {
+    for (final mode in ConnectionMode.values)
+      mode: FocusNode(debugLabel: 'connection mode ${mode.name}'),
+  };
 
   @override
   void dispose() {
-    _network?.cancel();
-    _tunnels?.cancel();
+    for (final node in _segmentFocus.values) {
+      node.dispose();
+    }
     super.dispose();
-  }
-
-  /// Android answers only while its tunnel is up. Reading keeps the last
-  /// lockdown on the switch, which is what a proxy can still warn about.
-  Future<void> _readLockdown() async {
-    await ref.read(systemKillSwitchProvider).isOn();
-    if (mounted) setState(() {});
   }
 
   @override
@@ -79,13 +61,12 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
             ? mode
             : ConnectionMode.proxy;
     final labels = context.t.proxy;
-    final lockdown = ref.watch(systemKillSwitchProvider).sawLockdown;
     final hotspotOffered =
         ref.watch(hotspotServiceProvider).isSupportedPlatform;
-    final warning = _warning(
-      context,
-      shown,
-      lockdown: lockdown || _networkBlocked,
+    final note = _note(context, shown, advanced: preferences.desktopAdvanced);
+    ref.listen(
+      connectionModeFocusProvider,
+      (_, _) => _segmentFocus[shown]!.requestFocus(),
     );
     final segments = _segments(context, shown, desktop);
 
@@ -95,7 +76,7 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
           GlitchSettingsRow(
             icon: tokens.icons.connectionMode,
             label: labels.mode.title,
-            detail: warning,
+            detail: note,
             control: segments,
           )
         else
@@ -105,7 +86,7 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: tokens.metrics.spacingXs,
-              children: [segments, if (warning != null) warning],
+              children: [segments, if (note != null) note],
             ),
           ),
         if (shown != ConnectionMode.vpn)
@@ -126,23 +107,29 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     );
   }
 
-  /// The phone puts the warning under the segments. The desktop puts it on
-  /// the mode row's second line, beside the segments.
-  Widget? _warning(
+  /// What stands with a proxy mode: the warning, or in Standard what the proxy
+  /// leaves out. The phone puts it under the segments, the desktop on the mode
+  /// row's second line.
+  Widget? _note(
     BuildContext context,
     ConnectionMode mode, {
-    required bool lockdown,
+    required bool advanced,
   }) {
     if (mode == ConnectionMode.vpn) return null;
-    final labels = context.t.proxy.warning;
-    final text =
-        _desktop(context) && widget.windowsKillSwitchOn
-            ? labels.killSwitch
-            : context.shellMode == ShellMode.mobile && lockdown
-            ? labels.blockWithoutVpn
-            : null;
-    if (text == null) return null;
-    return _ModeWarning(text: text);
+    final labels = context.t.proxy;
+    if (_desktop(context)) {
+      if (widget.windowsKillSwitchOn) {
+        return _ModeWarning(text: labels.warning.killSwitch);
+      }
+    } else if (ref.watch(androidProxyBlockProvider)) {
+      return _ModeWarning(text: labels.warning.blockWithoutVpn);
+    }
+    if (advanced) return null;
+    final tokens = context.tokens;
+    return Text(
+      labels.scope,
+      style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
+    );
   }
 
   Widget _segments(
@@ -159,6 +146,7 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     return GlitchSegmented<ConnectionMode>(
       plate: true,
       fill: !desktop,
+      focusNodes: _segmentFocus,
       options: [
         for (final (choice, label) in choices)
           GlitchSegment(value: choice, label: label),

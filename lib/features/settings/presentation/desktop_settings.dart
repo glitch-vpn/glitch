@@ -6,17 +6,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/home_style.dart';
+import '../../../app/reduce_motion.dart';
 import '../../../app/windows_tray_settings.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/settings_column.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_leaving_row.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../data/db/tables.dart' show ConnectionMode;
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
@@ -24,6 +27,7 @@ import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
 import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
+import '../application/connection_mode_focus.dart';
 import '../application/kill_switch_row_focus.dart';
 import 'connection_mode_block.dart';
 import 'windows_kill_switch_row.dart';
@@ -68,11 +72,17 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
     // Connection holds the mode in both depths. The kill switch's row, where
     // the service is installed, is what a launch toast asks to show.
     final killSwitch = ref.watch(windowsKillSwitchProvider);
+    // A proxy mode does not offer the switch, and its row stands only while the
+    // switch is on and has to be turned off.
+    final killSwitchShown =
+        killSwitch.shown &&
+        (widget.preferences.connectionMode == ConnectionMode.vpn ||
+            killSwitch.on);
     // Show on the launch toast asks for Connection. The row takes the request
     // when it is in the tree, focus or none. When the row is absent the page
     // takes it and leaves the open tab.
     if (ref.watch(killSwitchRowFocusProvider) != 0) {
-      if (killSwitch.shown) {
+      if (killSwitchShown) {
         _selected = _Tab.connection;
       } else {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -111,6 +121,7 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
         preferences: widget.preferences,
         advanced: advanced,
         windowsKillSwitchOn: killSwitch.on,
+        windowsKillSwitchShown: killSwitchShown,
       ),
       _Tab.routing => RoutingSettingsBody(
         onOpenMode: () => setState(() => _selected = _Tab.general),
@@ -320,11 +331,13 @@ class _ConnectionTab extends ConsumerWidget {
     required this.preferences,
     required this.advanced,
     required this.windowsKillSwitchOn,
+    required this.windowsKillSwitchShown,
   });
 
   final AppPreferences preferences;
   final bool advanced;
   final bool windowsKillSwitchOn;
+  final bool windowsKillSwitchShown;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -333,86 +346,105 @@ class _ConnectionTab extends ConsumerWidget {
     final icons = tokens.icons;
 
     final mode = ConnectionModeBlock(windowsKillSwitchOn: windowsKillSwitchOn);
-    final killSwitch = ref.watch(windowsKillSwitchProvider).shown;
-    final killSwitchBlock = GlitchSettingsGroup(
-      children: const [WindowsKillSwitchRow(simple: true)],
-    );
+    final still = ref.watch(reduceMotionProvider);
+    void focusMode() =>
+        ref.read(connectionModeFocusProvider.notifier).request();
     if (!advanced) {
-      if (!killSwitch) return mode;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: tokens.metrics.spacingLg,
-        children: [mode, killSwitchBlock],
+      return GlitchLeavingRow(
+        shown: windowsKillSwitchShown,
+        still: still,
+        onFocusLost: focusMode,
+        row: Padding(
+          padding: EdgeInsets.only(top: tokens.metrics.spacingLg),
+          child: const GlitchSettingsGroup(
+            children: [WindowsKillSwitchRow(simple: true)],
+          ),
+        ),
+        builder:
+            (context, killSwitch) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [mode, if (killSwitch != null) killSwitch],
+            ),
       );
     }
 
-    final connection = GlitchSettingsGroup(
-      children: [
-        if (killSwitch) const WindowsKillSwitchRow(simple: false),
-        SettingToggleRow(
-          icon: icons.shareHwid,
-          label: labels.hwid.title,
-          description: labels.hwid.description,
-          value: preferences.shareHwid,
-          write:
-              (repository) => repository.setShareHwid(!preferences.shareHwid),
-        ),
-        SettingToggleRow(
-          icon: icons.disableIpv6,
-          label: labels.disableIpv6.title,
-          appliesOnNextConnection: true,
-          description: labels.disableIpv6.description,
-          value: preferences.disableIpv6,
-          write:
-              (repository) =>
-                  repository.setDisableIpv6(!preferences.disableIpv6),
-        ),
-        SettingToggleRow(
-          icon: icons.disableUdp,
-          label: labels.disableUdp.title,
-          appliesOnNextConnection: true,
-          description: labels.disableUdp.warning,
-          descriptionColor: tokens.colors.dangerFg,
-          value: preferences.disableUdp,
-          write:
-              (repository) => repository.setDisableUdp(!preferences.disableUdp),
-        ),
-        GlitchSettingsRow(
-          icon: icons.shieldLock,
-          label: labels.tlsFingerprint.title,
-          excludeLabelSemantics: true,
-          description: labels.tlsFingerprint.description,
-          control: TlsFingerprintSelect(preferences: preferences),
-        ),
-        GlitchSettingsRow(
-          icon: icons.measurePing,
-          label: labels.pingAddress.title,
-          value: preferences.effectiveProbeAddress,
-          address: true,
-          description: labels.pingAddress.description,
-          trail: GlitchRowTrail.link,
-          onTap:
-              () => showPingAddressPanel(
-                context,
-                ref,
-                stored: preferences.probeAddress,
-              ),
-        ),
-        GlitchSettingsRow(
-          icon: icons.download,
-          label: labels.updates.title,
-          value: updateRouteLabel(context.t, preferences),
-          description: labels.updates.description,
-          trail: GlitchRowTrail.link,
-          onTap: () => showUpdatesPanel(context),
-        ),
-      ],
-    );
+    List<Widget> connectionRows() => [
+      SettingToggleRow(
+        icon: icons.shareHwid,
+        label: labels.hwid.title,
+        description: labels.hwid.description,
+        value: preferences.shareHwid,
+        write: (repository) => repository.setShareHwid(!preferences.shareHwid),
+      ),
+      SettingToggleRow(
+        icon: icons.disableIpv6,
+        label: labels.disableIpv6.title,
+        appliesOnNextConnection: true,
+        description: labels.disableIpv6.description,
+        value: preferences.disableIpv6,
+        write:
+            (repository) => repository.setDisableIpv6(!preferences.disableIpv6),
+      ),
+      SettingToggleRow(
+        icon: icons.disableUdp,
+        label: labels.disableUdp.title,
+        appliesOnNextConnection: true,
+        description: labels.disableUdp.warning,
+        descriptionColor: tokens.colors.dangerFg,
+        value: preferences.disableUdp,
+        write:
+            (repository) => repository.setDisableUdp(!preferences.disableUdp),
+      ),
+      GlitchSettingsRow(
+        icon: icons.shieldLock,
+        label: labels.tlsFingerprint.title,
+        excludeLabelSemantics: true,
+        description: labels.tlsFingerprint.description,
+        control: TlsFingerprintSelect(preferences: preferences),
+      ),
+      GlitchSettingsRow(
+        icon: icons.measurePing,
+        label: labels.pingAddress.title,
+        value: preferences.effectiveProbeAddress,
+        address: true,
+        description: labels.pingAddress.description,
+        trail: GlitchRowTrail.link,
+        onTap:
+            () => showPingAddressPanel(
+              context,
+              ref,
+              stored: preferences.probeAddress,
+            ),
+      ),
+      GlitchSettingsRow(
+        icon: icons.download,
+        label: labels.updates.title,
+        value: updateRouteLabel(context.t, preferences),
+        description: labels.updates.description,
+        trail: GlitchRowTrail.link,
+        onTap: () => showUpdatesPanel(context),
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
-      children: [mode, connection],
+      children: [
+        mode,
+        GlitchLeavingRow(
+          shown: windowsKillSwitchShown,
+          still: still,
+          onFocusLost: focusMode,
+          row: const WindowsKillSwitchRow(simple: false),
+          builder:
+              (context, killSwitch) => GlitchSettingsGroup(
+                children: [
+                  if (killSwitch != null) killSwitch,
+                  ...connectionRows(),
+                ],
+              ),
+        ),
+      ],
     );
   }
 }

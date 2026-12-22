@@ -840,6 +840,7 @@ class _Translations$proxy$zh extends Translations$proxy$en {
 
 	// Translations
 	@override late final _Translations$proxy$mode$zh mode = _Translations$proxy$mode$zh._(_root);
+	@override String get scope => '未使用代理的应用将直连';
 	@override String get auth => '身份验证';
 	@override String get noAuth => '无身份验证';
 	@override String get login => '用户名';
@@ -3413,6 +3414,7 @@ extension on TranslationsZh {
 			'proxy.mode.vpn' => 'VPN',
 			'proxy.mode.proxy' => '代理',
 			'proxy.mode.systemProxy' => '系统代理',
+			'proxy.scope' => '未使用代理的应用将直连',
 			'proxy.auth' => '身份验证',
 			'proxy.noAuth' => '无身份验证',
 			'proxy.login' => '用户名',
