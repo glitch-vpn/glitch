@@ -254,7 +254,6 @@ Future<bool> showGlitchDialog(
       tone: tone,
       desktop: mode.isDesktopScope,
       tablet: mode == ShellMode.tablet,
-      cancelHoldsFocus: mode.isTelevision,
     ),
   );
   return confirmed ?? false;

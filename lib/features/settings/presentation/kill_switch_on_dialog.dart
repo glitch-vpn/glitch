@@ -205,7 +205,6 @@ class _KillSwitchOnDialogState extends ConsumerState<KillSwitchOnDialog> {
         tone: GlitchDialogTone.neutral,
         desktop: context.shellMode.isDesktopScope,
         tablet: context.shellMode == ShellMode.tablet,
-        cancelHoldsFocus: true,
         icon: tokens.icons.blocked,
         head: GlitchStepBars(
           step: step,

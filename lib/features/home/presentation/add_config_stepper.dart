@@ -11,6 +11,7 @@ import '../../../core/format/units.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_button_pair.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_field.dart';
@@ -682,39 +683,32 @@ class _FetchFailedActions extends StatelessWidget {
             ],
           ),
         ),
-        Row(
-          spacing: metrics.spacingSm,
-          children: [
-            Expanded(
-              child: _wrapForRemote(
-                context,
-                remote,
-                context.t.home.delete,
-                onDelete,
-                GlitchButton.secondary(
-                  label: context.t.home.delete,
-                  icon: tokens.icons.delete,
-                  block: true,
-                  onPressed: onDelete,
-                ),
-                autofocus: false,
-              ),
+        GlitchButtonPair(
+          leading: _wrapForRemote(
+            context,
+            remote,
+            context.t.home.delete,
+            onDelete,
+            GlitchButton.secondary(
+              label: context.t.home.delete,
+              icon: tokens.icons.delete,
+              block: true,
+              onPressed: onDelete,
             ),
-            Expanded(
-              child: _wrapForRemote(
-                context,
-                remote,
-                translations.keep,
-                onKeep,
-                GlitchButton.secondary(
-                  label: translations.keep,
-                  icon: tokens.icons.check,
-                  block: true,
-                  onPressed: onKeep,
-                ),
-              ),
+            autofocus: false,
+          ),
+          trailing: _wrapForRemote(
+            context,
+            remote,
+            translations.keep,
+            onKeep,
+            GlitchButton.secondary(
+              label: translations.keep,
+              icon: tokens.icons.check,
+              block: true,
+              onPressed: onKeep,
             ),
-          ],
+          ),
         ),
       ],
     );

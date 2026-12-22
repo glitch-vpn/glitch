@@ -10,6 +10,7 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_button_pair.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -415,27 +416,18 @@ class _RuleFormFooter extends ConsumerWidget {
           onPressed:
               draft.value.canCommit ? () => writer.save(context, ref) : null,
         )
-        : Row(
-          spacing: context.tokens.metrics.spacingSm,
-          children: [
-            Expanded(
-              child: GlitchButton.danger(
-                label: common.delete,
-                block: true,
-                onPressed: () => writer.delete(context, ref),
-              ),
-            ),
-            Expanded(
-              child: GlitchButton.secondary(
-                label: common.save,
-                block: true,
-                onPressed:
-                    draft.value.canCommit
-                        ? () => writer.save(context, ref)
-                        : null,
-              ),
-            ),
-          ],
+        : GlitchButtonPair(
+          leading: GlitchButton.danger(
+            label: common.delete,
+            block: true,
+            onPressed: () => writer.delete(context, ref),
+          ),
+          trailing: GlitchButton.secondary(
+            label: common.save,
+            block: true,
+            onPressed:
+                draft.value.canCommit ? () => writer.save(context, ref) : null,
+          ),
         );
   }
 }

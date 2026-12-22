@@ -8,6 +8,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_container_header.dart';
 import 'glitch_dialog_card.dart';
 import 'glitch_button.dart';
+import 'glitch_button_pair.dart';
 import 'glyph_slot.dart';
 
 /// The affected object of a destructive dialog: its name on one line and, under
@@ -55,7 +56,6 @@ class GlitchDialog extends StatelessWidget {
     this.tone = GlitchDialogTone.destructive,
     this.desktop = false,
     this.tablet = false,
-    this.cancelHoldsFocus = false,
     this.verbEnabled = true,
     this.onCancel,
     this.onVerb,
@@ -95,10 +95,6 @@ class GlitchDialog extends StatelessWidget {
   final GlitchDialogTone tone;
   final bool desktop;
   final bool tablet;
-
-  /// Cancel takes the focus when the card opens, for a remote that has no
-  /// pointer to reach it with (the television's exit, K32).
-  final bool cancelHoldsFocus;
 
   /// When false, the verb button is disabled (for example while an in-app
   /// update downloads, VM15).
@@ -194,51 +190,45 @@ class GlitchDialog extends StatelessWidget {
                   ),
                 ),
               ),
-              Row(
-                spacing: metrics.spacingSm,
-                children: [
-                  Expanded(
-                    child: GlitchButton.secondary(
-                      label: cancel,
-                      block: true,
-                      autofocus: cancelHoldsFocus,
-                      onPressed:
-                          onCancel ?? () => Navigator.of(context).pop(false),
-                    ),
-                  ),
-                  Expanded(
-                    child:
-                        news
-                            ? GlitchButton.secondary(
-                              label: verb,
-                              block: true,
-                              onPressed:
-                                  verbEnabled
-                                      ? (onVerb ??
-                                          () => Navigator.of(context).pop(true))
-                                      : null,
-                            )
-                            : neutral
-                            ? GlitchButton.primary(
-                              label: verb,
-                              block: true,
-                              onPressed:
-                                  verbEnabled
-                                      ? (onVerb ??
-                                          () => Navigator.of(context).pop(true))
-                                      : null,
-                            )
-                            : GlitchButton.danger(
-                              label: verb,
-                              block: true,
-                              onPressed:
-                                  verbEnabled
-                                      ? (onVerb ??
-                                          () => Navigator.of(context).pop(true))
-                                      : null,
-                            ),
-                  ),
-                ],
+              GlitchButtonPair(
+                leading: GlitchButton.secondary(
+                  label: cancel,
+                  block: true,
+                  // The card opens on the answer that changes nothing, wherever
+                  // the pair puts it.
+                  autofocus: true,
+                  onPressed: onCancel ?? () => Navigator.of(context).pop(false),
+                ),
+                trailing:
+                    news
+                        ? GlitchButton.secondary(
+                          label: verb,
+                          block: true,
+                          onPressed:
+                              verbEnabled
+                                  ? (onVerb ??
+                                      () => Navigator.of(context).pop(true))
+                                  : null,
+                        )
+                        : neutral
+                        ? GlitchButton.primary(
+                          label: verb,
+                          block: true,
+                          onPressed:
+                              verbEnabled
+                                  ? (onVerb ??
+                                      () => Navigator.of(context).pop(true))
+                                  : null,
+                        )
+                        : GlitchButton.danger(
+                          label: verb,
+                          block: true,
+                          onPressed:
+                              verbEnabled
+                                  ? (onVerb ??
+                                      () => Navigator.of(context).pop(true))
+                                  : null,
+                        ),
               ),
             ],
           ),

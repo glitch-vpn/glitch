@@ -695,6 +695,8 @@ components and the containers, and this file does not repeat them.
 - Large text: a `block` button's label takes the lines it needs, 4 clear of the edge above and below, and the button
   grows from its own height; a label in a button that hugs it stays on one line. `secondaryIcon` is a square of the
   height a one-line button has at that text size.
+- Large text: two answers side by side are a `GlitchButtonPair`, never a `Row` of halves. As soon as one label does not
+  fit its half on one line it stands them one above the other, the right one (the verb) on top.
 - Share (K29) is the F18 menu item of a server of the user's own, and of none a provider gave. The picker
   swaps its content to `ShareServerBody` with ← (`showServerSelection`); a table row opens the same body
   in a container of its own without ← (`showShareServer`). The link is the server's `rawLink` and holds
