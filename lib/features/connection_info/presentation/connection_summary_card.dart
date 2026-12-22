@@ -16,6 +16,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glitch_tap_reach.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/proxy_access_panel.dart';
 import '../../../core/ui/text_row_extent.dart';
@@ -170,46 +171,48 @@ class ConnectionSummaryCard extends ConsumerWidget {
     return Material(
       color: colors.surface,
       borderRadius: BorderRadius.circular(metrics.roundCard),
-      child: Padding(
-        padding: EdgeInsets.all(metrics.spacingSm),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: metrics.spacingXs,
-          children: [
-            SizedBox(
-              height: textRowExtent(
-                context: context,
-                designHeight: headerHeight * metrics.scale,
-                style: tokens.typography.label,
-                lines: 1,
-              ),
-              child: Row(
-                spacing: metrics.spacingXs,
-                children: [
-                  GlyphSlot(icon: tokens.icons.info, size: 16, box: 32),
-                  Expanded(
-                    child: Text(
-                      word,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.label.copyWith(
-                        color: phaseColor(colors, info.phase),
+      child: GlitchTapReach(
+        child: Padding(
+          padding: EdgeInsets.all(metrics.spacingSm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: metrics.spacingXs,
+            children: [
+              SizedBox(
+                height: textRowExtent(
+                  context: context,
+                  designHeight: headerHeight * metrics.scale,
+                  style: tokens.typography.label,
+                  lines: 1,
+                ),
+                child: Row(
+                  spacing: metrics.spacingXs,
+                  children: [
+                    GlyphSlot(icon: tokens.icons.info, size: 16, box: 32),
+                    Expanded(
+                      child: Text(
+                        word,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.label.copyWith(
+                          color: phaseColor(colors, info.phase),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (node == null)
-              Text(
-                labels.notSelected,
-                style: tokens.typography.body.copyWith(color: colors.mutedFg),
-              )
-            else
-              for (final (label, value) in rows)
-                _Row(label: label, value: value),
-          ],
+              if (node == null)
+                Text(
+                  labels.notSelected,
+                  style: tokens.typography.body.copyWith(color: colors.mutedFg),
+                )
+              else
+                for (final (label, value) in rows)
+                  _Row(label: label, value: value),
+            ],
+          ),
         ),
       ),
     );

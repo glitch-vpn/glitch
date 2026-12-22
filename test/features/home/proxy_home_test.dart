@@ -371,6 +371,43 @@ void main() {
     });
   }
 
+  // Bounds a golden cannot see.
+  for (final (homeStyle, name) in [
+    (HomeStyle.button, 'under the mascot'),
+    (HomeStyle.list, 'on Home with Play'),
+  ]) {
+    testWidgets('the address $name takes a finger 48 high', (tester) async {
+      final vpn = FakeVpnService();
+      await pumpHome(
+        tester,
+        mode: ShellMode.mobile,
+        root: const HomeShell(animate: false),
+        overrides: [
+          ...homeOverrides(
+            vpn: vpn,
+            groups: homeGroups(),
+            preferences: proxyPreferences(homeStyle: homeStyle),
+          ),
+          runningProxyProvider.overrideWithValue(
+            const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+          ),
+        ],
+      );
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+
+      final center = tester.getCenter(find.byType(ProxyAddressLink));
+      for (final below in [-20.0, 0.0, 20.0]) {
+        await tester.tapAt(center.translate(0, below));
+        await pumpFrames(tester);
+        expect(find.text(words.deviceLink.address), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await pumpFrames(tester, frames: 16);
+        expect(find.text(words.deviceLink.address), findsNothing);
+      }
+    });
+  }
+
   testWidgets('the traffic gives its room to the address', (tester) async {
     for (final (mode, figures) in [
       (ConnectionMode.vpn, 2),

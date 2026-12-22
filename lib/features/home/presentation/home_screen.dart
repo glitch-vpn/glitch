@@ -14,6 +14,7 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connection_status.dart';
+import '../../../core/ui/glitch_tap_reach.dart';
 import '../../../core/ui/select_server_button.dart';
 import '../../../core/ui/selection_server_button.dart';
 import '../../../core/ui/empty_state.dart';
@@ -177,7 +178,7 @@ class _ConnectSection extends ConsumerWidget {
       balancerSelected: home.balanced,
     );
 
-    return Column(
+    final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -214,6 +215,7 @@ class _ConnectSection extends ConsumerWidget {
         ),
       ],
     );
+    return GlitchTapReach(child: column);
   }
 }
 
