@@ -289,6 +289,9 @@ class HomeController extends _$HomeController {
   /// replace over leave as it is.
   ServerSelection? _choiceBeforeReplace;
 
+  /// Counts the picks, so one that waited knows whether a newer one was made.
+  var _picks = 0;
+
   bool get restoringSelection => _selectionRestore != null;
 
   /// Completes once the stored selection is in state; at once when none is
@@ -428,11 +431,14 @@ class HomeController extends _$HomeController {
     ServerSelection selection, {
     required bool consentGranted,
   }) async {
+    final pick = ++_picks;
     if (!startsSession(selection)) return _storeChoice(selection);
 
     Result<void, ConnectFailure> stored = const Ok(null);
     final moved = await _replaceSession(
-      before: () async => stored = await _storeChoice(selection),
+      before: () async {
+        if (pick == _picks) stored = await _storeChoice(selection);
+      },
       consentGranted: consentGranted,
     );
     return switch (moved) {
