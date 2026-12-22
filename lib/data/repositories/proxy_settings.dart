@@ -5,6 +5,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
+
 import '../db/tables.dart';
 import 'hotspot_repository.dart' show mintReadableSecret;
 
@@ -55,6 +57,11 @@ class ProxyCredentials {
 
   final String login;
   final String password;
+
+  /// Tells this pair from another without holding it. No `:` can stand in
+  /// either half ([isProxyCredentialCharacter]).
+  String get digest =>
+      sha256.convert(utf8.encode('$login:$password')).toString();
 
   @override
   bool operator ==(Object other) =>
@@ -124,11 +131,13 @@ class ProxySettings {
 }
 
 /// The running session's proxy. A kind-only reattach can leave the port unknown.
-/// Only a known mode and port are kept on disk.
+/// On disk it is a mode, a port and the digest of the login the plugin reported,
+/// by which a later process finds that login in the settings ([withLoginOf]).
 class SessionProxy {
   const SessionProxy({required this.mode, required this.port})
     : credentials = null,
       _authenticationReported = false,
+      _storedLogin = null,
       assert(mode != ConnectionMode.vpn, 'a tunnel has no proxy');
 
   const SessionProxy.withReportedLogin({
@@ -136,19 +145,54 @@ class SessionProxy {
     required int this.port,
     required this.credentials,
   }) : _authenticationReported = true,
+       _storedLogin = null,
        assert(mode != ConnectionMode.vpn, 'a tunnel has no proxy');
+
+  const SessionProxy._stored(this.mode, this.port, this._storedLogin)
+    : credentials = null,
+      _authenticationReported = false;
 
   final ConnectionMode mode;
   final int? port;
   final ProxyCredentials? credentials;
   final bool _authenticationReported;
 
+  /// What an earlier process stored: the digest, [_noLogin], or null when the
+  /// plugin had reported nothing by then.
+  final String? _storedLogin;
+
+  static const _noLogin = '';
+
+  String? get _loginRecord =>
+      _authenticationReported ? credentials?.digest ?? _noLogin : _storedLogin;
+
+  /// The same proxy with the login it listens with, where [settings] still hold
+  /// it. A login changed since is not this listener's, so none is given.
+  SessionProxy withLoginOf(ProxySettings settings) {
+    final port = this.port;
+    final stored = _storedLogin;
+    if (port == null || stored == null) return this;
+    final credentials = settings.credentials;
+    if (stored != _noLogin && stored != credentials?.digest) return this;
+    return SessionProxy.withReportedLogin(
+      mode: mode,
+      port: port,
+      credentials: stored == _noLogin ? null : credentials,
+    );
+  }
+
   bool get canCopyUrl =>
       port != null &&
       (_authenticationReported || mode == ConnectionMode.systemProxy);
 
   String? encode() =>
-      port == null ? null : jsonEncode({'mode': mode.name, 'port': port});
+      port == null
+          ? null
+          : jsonEncode({
+            'mode': mode.name,
+            'port': port,
+            if (_loginRecord case final login?) 'login': login,
+          });
 
   /// Null for a value that is not an object this class writes: it names no
   /// session, and the next connect writes a fresh one.
@@ -161,7 +205,8 @@ class SessionProxy {
       final port = decoded['port'];
       if (mode == null || mode == ConnectionMode.vpn) return null;
       if (port is! int || !isValidProxyPort(port)) return null;
-      return SessionProxy(mode: mode, port: port);
+      final login = decoded['login'];
+      return SessionProxy._stored(mode, port, login is String ? login : null);
     } on FormatException {
       return null;
     }
@@ -173,9 +218,15 @@ class SessionProxy {
       other.mode == mode &&
       other.port == port &&
       other.credentials == credentials &&
-      other._authenticationReported == _authenticationReported;
+      other._authenticationReported == _authenticationReported &&
+      other._storedLogin == _storedLogin;
 
   @override
-  int get hashCode =>
-      Object.hash(mode, port, credentials, _authenticationReported);
+  int get hashCode => Object.hash(
+    mode,
+    port,
+    credentials,
+    _authenticationReported,
+    _storedLogin,
+  );
 }

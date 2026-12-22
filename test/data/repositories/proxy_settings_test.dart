@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -145,19 +144,53 @@ void main() {
       );
     });
 
-    test('stores only mode and port even when the plugin reported a login', () {
-      final stored =
-          const SessionProxy.withReportedLogin(
-            mode: ConnectionMode.proxy,
-            port: 10808,
-            credentials: ProxyCredentials(
-              login: 'reader12',
-              password: 'sample',
-            ),
-          ).encode();
+    test('finds its login in the settings again and stores none of it', () {
+      const session = SessionProxy.withReportedLogin(
+        mode: ConnectionMode.proxy,
+        port: 10808,
+        credentials: ProxyCredentials(login: 'reader12', password: 'sample'),
+      );
+      final stored = session.encode()!;
+      expect(stored, isNot(contains('reader12')));
+      expect(stored, isNot(contains('sample')));
 
-      expect(jsonDecode(stored!), {'mode': 'proxy', 'port': 10808});
-      expect(SessionProxy.decode(stored)?.canCopyUrl, isFalse);
+      final restored = SessionProxy.decode(stored)!;
+      expect(restored.canCopyUrl, isFalse);
+      expect(restored.encode(), stored);
+      expect(
+        restored.withLoginOf(
+          const ProxySettings(login: 'reader12', password: 'sample'),
+        ),
+        session,
+      );
+      for (final changed in const [
+        ProxySettings(login: 'reader12', password: 'another'),
+        ProxySettings(),
+      ]) {
+        expect(restored.withLoginOf(changed).credentials, isNull);
+        expect(restored.withLoginOf(changed).canCopyUrl, isFalse);
+      }
+    });
+
+    test('is known to ask no login after a restore too', () {
+      const session = SessionProxy.withReportedLogin(
+        mode: ConnectionMode.proxy,
+        port: 10808,
+        credentials: null,
+      );
+      const settings = ProxySettings(login: 'reader12', password: 'sample');
+
+      expect(
+        SessionProxy.decode(session.encode())!.withLoginOf(settings),
+        session,
+      );
+      const unreported = SessionProxy(mode: ConnectionMode.proxy, port: 10808);
+      expect(
+        SessionProxy.decode(
+          unreported.encode(),
+        )!.withLoginOf(settings).canCopyUrl,
+        isFalse,
+      );
     });
 
     test('reads as no session when what is stored is not one', () {
