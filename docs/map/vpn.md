@@ -329,6 +329,8 @@ use the proxy. When going the other way, the device has no tunnel until the new 
 - `confirmStart` is asked right before the core. A start waits there for the one already in the core, then goes on
   only if it still stands: of the picks made while a session stops only the last starts after it, and a disconnect,
   which ends both sessions, finds no start waiting behind it.
+- A session that a disconnect is ending is not one to replace, though the core still reports it up: a pick is only
+  stored, and a pick or a Reconnect over a Connect that waits for the stop waits with it and starts fresh, once.
 - `ActiveConnection.handedOver` names the old session until `confirmStart` has let the new one through
   (`started`); from the preparation on the new session's servers are kept from a delete too (`preparing`).
   While the core answers, `carriedBeforeStart` keeps the running session's pool and pick available to the
