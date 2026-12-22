@@ -63,7 +63,7 @@
   «IP only», the reason a record does not apply, in muted with the row itself at 0.4 — «Geo file missing», «Not
   supported on Android» (drafts), «Overrides Example VPN rule», × 12 in a slot of 32.
 - Where a line's parts do not fit — a large text size — what does not fit goes under, at the left edge, and nothing is
-  cut (K27's rule for its time; a proposal, #909, NM68): the bar and the size go together under «Downloading…», the bar
+  cut (K27's rule for its time; approved 2026-12-22, #909, NM68): the bar and the size go together under «Downloading…», the bar
   taking what the size leaves, 24 at least; the tag goes under the value. The row grows, 8 above and below. Rejected:
   dropping the bar or the size — a long download then reads as stuck.
 - An app rule — in the Standard list, and in a provider's rule rows — carries the app's icon of 24 in the column

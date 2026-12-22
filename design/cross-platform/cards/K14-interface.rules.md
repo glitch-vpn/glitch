@@ -50,7 +50,7 @@ Status: approved 2026-12-02 B-0628
 
 ## Tiles whose names do not fit
 
-- A proposal, #909, for every picker of tiles: Mimic to app, Home style, Connect button (K43) and the first run's (K44).
+- Approved 2026-12-22, #909, for every picker of tiles: Mimic to app, Home style, Connect button (K43) and the first run's (K44).
   The tiles stand as they do while every name fits its tile on one line. Where one does not, the whole set becomes a
   column, as a switch does: one choice a row, 8 apart, padding 8, the picture at the left, the name 12 after it on as many
   lines as it takes, a caption under the name. The chosen row keeps the tile's ring. NM67.
