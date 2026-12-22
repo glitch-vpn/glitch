@@ -818,7 +818,7 @@ components and the containers, and this file does not repeat them.
   install with the way to the setting. A down tunnel says it connects after the install when a system start
   connects, and says nothing otherwise. The phone's and the tablet's name is a link that opens
   Settings on Connection with the switch found (GM6); the television prints the path and does not
-  focus it. A VPN that runs while a proxy is chosen only says that it stops, since the next start is the proxy's.
+  focus it. While a proxy runs or is chosen there is no line: the next start is the proxy's, so nothing brings a VPN back.
   The desktop window says the tunnel pauses and reconnects while it is up, and says
   nothing while it is down.
 - The TLS fingerprint (K15, NP19, NM28; Advanced only, on the Connection tab and the phone's CONNECTION group) writes
