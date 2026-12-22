@@ -385,6 +385,23 @@ void main() {
     expect(find.text(_proxy.mode.title), findsNothing);
   });
 
+  for (final shell in [ShellMode.desktopAdvanced, ShellMode.mobile]) {
+    testMode('Disable IPv6 promises no leak protection in a proxy mode on '
+        '${shell.name}', (tester) async {
+      final ipv6 = _labels.settings.disableIpv6;
+      await storeProxy(mode: ConnectionMode.vpn, advanced: true);
+      await pumpSettings(tester, shell);
+      if (shell.isDesktopScope) await openConnection(tester);
+      await tester.scrollUntilVisible(find.text(ipv6.title), 200);
+      expect(find.text(ipv6.description), findsOneWidget);
+
+      await storeProxy(advanced: true);
+      await letWritesFinish(tester);
+      expect(find.text(ipv6.title), findsOneWidget);
+      expect(find.text(ipv6.description), findsNothing);
+    });
+  }
+
   testMode('a hotspot the desktop can host is the last row of the mode', (
     tester,
   ) async {

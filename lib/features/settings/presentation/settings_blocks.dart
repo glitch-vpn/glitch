@@ -174,7 +174,11 @@ class ConnectionBlock extends ConsumerWidget {
                   icon: icons.disableIpv6,
                   label: labels.disableIpv6.title,
                   appliesOnNextConnection: true,
-                  description: labels.disableIpv6.description,
+                  // A proxy leaves the IPv6 of the programs outside it alone.
+                  description:
+                      preferences.connectionMode == ConnectionMode.vpn
+                          ? labels.disableIpv6.description
+                          : null,
                   value: preferences.disableIpv6,
                   write:
                       (repository) =>

@@ -800,7 +800,8 @@ components and the containers, and this file does not repeat them.
   outside the proxy connect directly (`proxy.scope`) and Advanced says nothing. The kill switch's row stands on
   the same condition as the warning, since a proxy mode does not offer the switch. `GlitchLeavingRow` closes it
   in 200 ms, at once with Reduce motion, and a focus that was in it goes to the chosen mode's segment
-  (`connectionModeFocusProvider`).
+  (`connectionModeFocusProvider`). Disable IPv6 has no line in a proxy mode: the programs outside the proxy keep
+  their IPv6.
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).
