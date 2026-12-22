@@ -9,10 +9,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/permission_screen.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
+import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/fake_system_consents.dart';
@@ -71,7 +73,9 @@ void main() {
       startWithSystem: true,
       connectOnLaunch: true,
       extraOverrides: [
-        vpnConsentProvider.overrideWith((ref) async => false),
+        vpnConsentProvider.overrideWith(
+          (ref) async => consents.vpnPermissionGranted,
+        ),
         systemConsentsProvider.overrideWithValue(consents),
       ],
     );
@@ -91,8 +95,61 @@ void main() {
     );
 
     await pressKeys(tester, [_select]);
+    await pumpFrames(tester);
+    expect(find.byType(PermissionScreen), findsOneWidget);
+    expect(find.text(_labels.navigation.settings), findsOneWidget);
+    expect(find.text(_labels.navigation.home), findsNothing);
+    expect(consents.vpnConsentsRequested, 0);
+
+    // Continue has the focus.
+    await pressKeys(tester, [_select]);
+    await pumpFrames(tester);
     expect(consents.vpnConsentsRequested, 1);
+    expect(
+      find.text(_labels.settings.autostart.vpnAccess.allowed),
+      findsOneWidget,
+    );
+    expect(focusedSpot(), _labels.settings.autostart.title);
+    await pressKeys(tester, [_down]);
+    expect(focusedSpot(), _labels.settings.tlsFingerprint.title);
   });
+
+  for (final (name, answer, key, requested) in [
+    ('refused', VpnConsentAnswer.refused, <LogicalKeyboardKey>[], 1),
+    ('Not now', VpnConsentAnswer.granted, [_right], 0),
+    (
+      'closed at once',
+      VpnConsentAnswer.closedAtOnce,
+      <LogicalKeyboardKey>[],
+      1,
+    ),
+  ]) {
+    testWidgets('a consent $name leaves the row as it was', (tester) async {
+      final consents = FakeSystemConsents(vpnConsentAnswer: answer);
+      await pumpTvSettings(
+        tester,
+        startWithSystem: true,
+        extraOverrides: [
+          vpnConsentProvider.overrideWith((ref) async => false),
+          systemConsentsProvider.overrideWithValue(consents),
+        ],
+      );
+      await pumpFrames(tester);
+      await pressKeys(tester, [_down, _right, _down, _down, _select]);
+      await pumpFrames(tester);
+      await pressKeys(tester, [...key, _select]);
+      await pumpFrames(tester);
+
+      expect(find.byType(PermissionScreen), findsNothing);
+      expect(consents.vpnConsentsRequested, requested);
+      // The television shows no toast, having no VPN settings to open.
+      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
+      expect(
+        find.text(_labels.settings.autostart.vpnAccess.notAllowed),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('a granted VPN row is drawn and skipped', (tester) async {
     await pumpTvSettings(
@@ -190,6 +247,9 @@ void main() {
 
     expect(focusedSpot(), _labels.settings.autostart.vpnAccess.title);
     expect(find.text(_labels.settings.autostart.unreadable), findsOneWidget);
+    await pressKeys(tester, [_select]);
+    await pumpFrames(tester);
+    expect(find.byType(PermissionScreen), findsOneWidget);
   });
 }
 

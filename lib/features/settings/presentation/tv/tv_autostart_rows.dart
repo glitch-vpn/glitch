@@ -8,8 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/result.dart';
-import '../../../../core/ui/always_on_vpn_toast.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/vpn_consent.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toggle.dart';
@@ -77,7 +77,12 @@ List<Widget> tvAutostartRows(BuildContext context, WidgetRef ref) {
           onSelect:
               state.granted
                   ? null
-                  : () => unawaited(grantVpnAccess(context, ref)),
+                  : () => unawaited(
+                    askVpnConsentFromSettings(
+                      context,
+                      VpnConsentAsker.vpnAccessRow,
+                    ),
+                  ),
         ),
       ),
     );

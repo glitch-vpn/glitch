@@ -1484,7 +1484,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   tablet's Kill switch row asks through `askVpnConsentFromSettings` when the consent is missing or unreadable, in
   OM21's words; both read the grant afresh at the press and after Continue, so one held by then asks Android nothing.
   Granted, the row opens Android's VPN page, whose list holds only the apps that have the consent;
-  refused, it opens nothing. Not now and Back return null
+  refused, it opens nothing. VPN access
+  under Start automatically asks in Connect's words and reads Allowed after, and its television's band leads back to
+  Settings (`VpnConsentAsker`). Not now and Back return null
   without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent`. A grant is that
   read turning true, so a connect that fails later does not bring the disclosure back, and a declined dialog returns
   null too, so nothing connects and the next Connect shows it again. A revoke, a takeover or another VPN's consent

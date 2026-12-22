@@ -14,8 +14,9 @@ import '../theme/glitch_tokens.dart';
 import 'always_on_vpn_toast.dart';
 import 'permission_screen.dart';
 
-/// Where the VPN question is raised from, which the disclosure's words follow.
-enum VpnConsentAsker { connect, killSwitchRow }
+/// Where the VPN question is raised from, which the disclosure's words and the
+/// television's way back follow.
+enum VpnConsentAsker { connect, vpnAccessRow, killSwitchRow }
 
 /// K45's VPN disclosure, OM6, OB3, TV129 and OM21: a screen of its own right
 /// before Android's consent. True only for Continue; Not now and Back leave it
@@ -48,6 +49,10 @@ class VpnDisclosureScreen extends StatelessWidget {
       title: labels.title,
       subtitle: fromKillSwitch ? labels.killSwitchLine : labels.line,
       systemNote: fromKillSwitch ? labels.killSwitchNext : labels.next,
+      tvBackLabel:
+          asker == VpnConsentAsker.connect
+              ? t.navigation.home
+              : t.navigation.settings,
       continueLabel: t.common.kContinue,
       notNowLabel: t.common.notNow,
       onContinue: () => Navigator.of(context).pop(true),

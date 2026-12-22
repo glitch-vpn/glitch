@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
@@ -12,11 +13,13 @@ import 'package:glitch/core/ui/permission_screen.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
+import 'package:glitch/features/settings/presentation/autostart_block.dart';
 import 'package:glitch/features/settings/presentation/kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_system_consents.dart';
 import '../../support/fake_system_kill_switch.dart';
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
@@ -38,6 +41,7 @@ class _Row {
     Widget row, {
     required ShellMode mode,
     required _Read read,
+    List<Override> extra = const [],
   }) async {
     consents.vpnPermissionGranted = read == _Read.held;
     await pumpScreen(
@@ -55,6 +59,7 @@ class _Row {
               ? null
               : consents.vpnPermissionGranted;
         }),
+        ...extra,
       ],
     );
     await pumpFrames(tester);
@@ -206,6 +211,114 @@ void main() {
 
         expect(find.byType(PermissionScreen), findsOneWidget);
         expect(row.killSwitch.settingsOpened, 0);
+      });
+    });
+
+    group('VPN access row, ${mode.name},', () {
+      final vpnAccess = _labels.settings.autostart.vpnAccess;
+
+      Future<_Row> pumpRow(
+        WidgetTester tester,
+        _Read read, {
+        VpnConsentAnswer answer = VpnConsentAnswer.granted,
+      }) async {
+        final row = _Row(tester, FakeSystemConsents(vpnConsentAnswer: answer));
+        await row.pump(
+          const AutostartBlock(),
+          mode: mode,
+          read: read,
+          extra: [
+            preferencesProvider.overrideWith(
+              (ref) => Stream.value(preferences(startWithSystem: true)),
+            ),
+          ],
+        );
+        return row;
+      }
+
+      testWidgets('consent held is not a press', (tester) async {
+        final row = await pumpRow(tester, _Read.held);
+
+        await row.press(vpnAccess.allowed);
+
+        expect(find.byType(PermissionScreen), findsNothing);
+        expect(row.consents.vpnConsentsRequested, 0);
+      });
+
+      testWidgets('consent missing asks in Connect\'s words', (tester) async {
+        final row = await pumpRow(tester, _Read.missing);
+
+        await row.press(vpnAccess.notAllowed);
+        expect(find.text(words.line), findsOneWidget);
+        expect(find.text(words.next), findsOneWidget);
+        expect(row.consents.vpnConsentsRequested, 0);
+
+        await row.answer(_labels.common.kContinue);
+        expect(row.consents.vpnConsentsRequested, 1);
+        expect(find.text(vpnAccess.allowed), findsOneWidget);
+      });
+
+      testWidgets('a grant the row has not read yet asks nothing', (
+        tester,
+      ) async {
+        final row = await pumpRow(tester, _Read.missing);
+        row.consents.vpnPermissionGranted = true;
+
+        await row.press(vpnAccess.notAllowed);
+
+        expect(find.byType(PermissionScreen), findsNothing);
+        expect(row.consents.vpnConsentsRequested, 0);
+        expect(find.text(vpnAccess.allowed), findsOneWidget);
+      });
+
+      testWidgets('a grant that arrives while the screen stands asks Android '
+          'nothing', (tester) async {
+        final row = await pumpRow(tester, _Read.missing);
+
+        await row.press(vpnAccess.notAllowed);
+        row.consents.vpnPermissionGranted = true;
+        await row.answer(_labels.common.kContinue);
+
+        expect(row.consents.vpnConsentsRequested, 0);
+        expect(find.text(vpnAccess.allowed), findsOneWidget);
+      });
+
+      for (final (name, answer, button, requested) in [
+        ('a refusal', VpnConsentAnswer.refused, _labels.common.kContinue, 1),
+        ('Not now', VpnConsentAnswer.granted, _labels.common.notNow, 0),
+      ]) {
+        testWidgets('$name leaves the row as it was', (tester) async {
+          final row = await pumpRow(tester, _Read.missing, answer: answer);
+
+          await row.press(vpnAccess.notAllowed);
+          await row.answer(button);
+
+          expect(row.consents.vpnConsentsRequested, requested);
+          expect(find.text(vpnAccess.notAllowed), findsOneWidget);
+          expect(find.text(toast), findsNothing);
+        });
+      }
+
+      testWidgets('closed at once shows the toast', (tester) async {
+        final row = await pumpRow(
+          tester,
+          _Read.missing,
+          answer: VpnConsentAnswer.closedAtOnce,
+        );
+
+        await row.press(vpnAccess.notAllowed);
+        await row.answer(_labels.common.kContinue);
+
+        expect(find.text(toast), findsOneWidget);
+        expect(find.text(vpnAccess.notAllowed), findsOneWidget);
+      });
+
+      testWidgets('an unreadable consent asks', (tester) async {
+        final row = await pumpRow(tester, _Read.unreadable);
+
+        await row.press(_labels.settings.autostart.unreadable);
+
+        expect(find.byType(PermissionScreen), findsOneWidget);
       });
     });
   }
