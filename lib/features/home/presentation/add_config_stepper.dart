@@ -367,9 +367,11 @@ class _FetchingKind extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              translations.subscriptionKind,
-              style: tokens.typography.title.copyWith(color: colors.fg),
+            Flexible(
+              child: Text(
+                translations.subscriptionKind,
+                style: tokens.typography.title.copyWith(color: colors.fg),
+              ),
             ),
             Text(
               translations.valid,

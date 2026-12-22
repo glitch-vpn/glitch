@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 /// The width, rounded up to a whole pixel, that [text] takes on one line in
@@ -76,3 +78,12 @@ double lineHeightOf(
   painter.dispose();
   return height;
 }
+
+/// [minimum], or one line of [style] at the context's text scale with
+/// [clearance] above and below it where that is taller.
+double heightHoldingLine(
+  BuildContext context,
+  TextStyle style, {
+  required double minimum,
+  required double clearance,
+}) => math.max(minimum, lineHeightOf(context, style) + 2 * clearance);

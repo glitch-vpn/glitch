@@ -80,10 +80,12 @@ class DiagnosticsSummary extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: metrics.spacingXs,
                   children: [
-                    Text(
-                      diagnosticFailureText(key, context.t),
-                      style: tokens.typography.labelS.copyWith(
-                        color: colors.mutedFg,
+                    Flexible(
+                      child: Text(
+                        diagnosticFailureText(key, context.t),
+                        style: tokens.typography.labelS.copyWith(
+                          color: colors.mutedFg,
+                        ),
                       ),
                     ),
                     Text(
