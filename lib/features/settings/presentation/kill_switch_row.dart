@@ -9,12 +9,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/vpn_consent.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 
 /// The phone's kill switch row: Android holds traffic without a VPN only
 /// through its own always-on setting, so the row reports that setting and a
-/// tap opens the system's VPN settings. It reads the setting again whenever
+/// tap opens the system's VPN settings, after the VPN consent where it is
+/// missing, since that page lists only the apps that hold it. It reads the setting again whenever
 /// the app returns from there; where the system does not say, no value shows.
 class KillSwitchRow extends ConsumerStatefulWidget {
   const KillSwitchRow({super.key});
@@ -57,6 +59,18 @@ class _KillSwitchRowState extends ConsumerState<KillSwitchRow>
     if (mounted) setState(() => _on = on);
   }
 
+  Future<void> _openSystemSettings() async {
+    final systemKillSwitch = ref.read(systemKillSwitchProvider);
+    if (ref.read(systemConsentsProvider).asksVpnConsent &&
+        !await askVpnConsentFromSettings(
+          context,
+          VpnConsentAsker.killSwitchRow,
+        )) {
+      return;
+    }
+    await systemKillSwitch.openSettings();
+  }
+
   @override
   Widget build(BuildContext context) {
     final labels = context.t.settings.killSwitch;
@@ -72,7 +86,7 @@ class _KillSwitchRowState extends ConsumerState<KillSwitchRow>
               ? labels.on
               : labels.off,
       trail: GlitchRowTrail.external,
-      onTap: ref.read(systemKillSwitchProvider).openSettings,
+      onTap: _openSystemSettings,
     );
   }
 }

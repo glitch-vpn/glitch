@@ -1468,7 +1468,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   notifications' rationale (OM10, OM12), a screen of its own whose route fades in over 200 ms and whose Back is
   its way out. Continue is the one consent; Not now and Back are not. The tablet holds it in a 480 column and the
   television opens it as a `TvScreen` with the focus on Continue.
-- **The disclosure** (`permission_flow.dart`) stands before Android's consent while
+- **The disclosure** (`lib/core/ui/vpn_consent.dart`; the presses that wait for it are `permission_flow.dart`'s)
+  stands before Android's consent while
   `vpnConsentProvider` does not report it granted (`GlitchVpnCore.vpnPermissionGranted`; a read that did not answer
   counts as not granted), on every platform whose `SystemConsents.asksVpnConsent` is true. Home's Connect (every
   look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`; the server picks that start a
@@ -1479,7 +1480,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   question stands at a time and a press made meanwhile is dropped (`VpnConsentQuestion`). Any Disconnect or other
   start before the answer ends the press, and Android's dialog is then not raised, since its OK takes the tunnel from
   another app. A pick is looked at again after the answer: with no server left behind it, it changes nothing and says
-  so (`HomeController.pickRefusal`). `askVpnConsent` is the question with no press behind it. Not now and Back return null
+  so (`HomeController.pickRefusal`). `askVpnConsent` is the question with no press behind it, which the phone's and the
+  tablet's Kill switch row asks through `askVpnConsentFromSettings` when the consent is missing or unreadable, in
+  OM21's words; both read the grant afresh at the press and after Continue, so one held by then asks Android nothing.
+  Granted, the row opens Android's VPN page, whose list holds only the apps that have the consent;
+  refused, it opens nothing. Not now and Back return null
   without connecting; Continue raises Android's dialog through `SystemConsents.requestVpnConsent`. A grant is that
   read turning true, so a connect that fails later does not bring the disclosure back, and a declined dialog returns
   null too, so nothing connects and the next Connect shows it again. A revoke, a takeover or another VPN's consent

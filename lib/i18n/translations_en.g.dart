@@ -3414,6 +3414,12 @@ class Translations$onboarding$vpnDisclosure$en {
 
 	/// en: 'Android asks you to allow the connection next.'
 	String get next => 'Android asks you to allow the connection next.';
+
+	/// en: 'Glitch connects through Android's VPN service. Kill switch works only for apps allowed to use it.'
+	String get killSwitchLine => '${_root.appName} connects through Android\'s VPN service. Kill switch works only for apps allowed to use it.';
+
+	/// en: 'Android asks you to allow the connection next, then its VPN settings open.'
+	String get killSwitchNext => 'Android asks you to allow the connection next, then its VPN settings open.';
 }
 
 // Path: onboarding.notifications
@@ -5328,6 +5334,8 @@ extension on Translations {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'No telemetry',
 			'onboarding.vpnDisclosure.telemetryDescription' => '${_root.appName} reports nothing about you. Whoever runs the server sees the traffic it carries.',
 			'onboarding.vpnDisclosure.next' => 'Android asks you to allow the connection next.',
+			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} connects through Android\'s VPN service. Kill switch works only for apps allowed to use it.',
+			'onboarding.vpnDisclosure.killSwitchNext' => 'Android asks you to allow the connection next, then its VPN settings open.',
 			'onboarding.notifications.title' => 'Notifications',
 			'onboarding.notifications.line' => 'Connection status, announcements, subscription endings and app updates.',
 			'onboarding.notifications.next' => 'Android asks you to allow notifications next.',

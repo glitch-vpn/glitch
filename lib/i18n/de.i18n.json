@@ -1223,7 +1223,9 @@
       "routeDescription": "Welcher Datenverkehr es ist, bestimmen die Routing-Regeln.",
       "telemetryTitle": "Keine Telemetrie",
       "telemetryDescription": "@:appName sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.",
-      "next": "Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll."
+      "next": "Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll.",
+      "killSwitchLine": "@:appName verbindet über den VPN-Dienst von Android. Kill Switch funktioniert nur für Apps, die ihn nutzen dürfen.",
+      "killSwitchNext": "Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll, dann öffnen sich die VPN-Einstellungen."
     },
     "notifications": {
       "title": "Benachrichtigungen",

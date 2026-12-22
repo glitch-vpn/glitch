@@ -2823,6 +2823,13 @@
         "light": "test/golden/goldens/first_run_om2_light.png"
       }
     },
+    "OM21": {
+      "status": "built test/golden/goldens/permission_vpn_disclosure_kill_switch_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/permission_vpn_disclosure_kill_switch_mobile_dark.png",
+        "light": "test/golden/goldens/permission_vpn_disclosure_kill_switch_mobile_light.png"
+      }
+    },
     "OM3": {
       "status": "built test/golden/goldens/first_run_om3_dark.png",
       "images": {

@@ -1976,6 +1976,8 @@ class _Translations$onboarding$vpnDisclosure$zh extends Translations$onboarding$
 	@override String get telemetryTitle => '无遥测';
 	@override String get telemetryDescription => '${_root.appName} 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。';
 	@override String get next => '接下来 Android 会请求你允许连接。';
+	@override String get killSwitchLine => '${_root.appName} 通过 Android 的 VPN 服务连接。断网保护仅适用于获准使用该服务的应用。';
+	@override String get killSwitchNext => '接下来 Android 会请求你允许连接，然后打开 VPN 设置。';
 }
 
 // Path: onboarding.notifications
@@ -3481,6 +3483,8 @@ extension on TranslationsZh {
 			'onboarding.vpnDisclosure.telemetryTitle' => '无遥测',
 			'onboarding.vpnDisclosure.telemetryDescription' => '${_root.appName} 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。',
 			'onboarding.vpnDisclosure.next' => '接下来 Android 会请求你允许连接。',
+			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} 通过 Android 的 VPN 服务连接。断网保护仅适用于获准使用该服务的应用。',
+			'onboarding.vpnDisclosure.killSwitchNext' => '接下来 Android 会请求你允许连接，然后打开 VPN 设置。',
 			'onboarding.notifications.title' => '通知',
 			'onboarding.notifications.line' => '连接状态、公告、订阅到期和应用更新。',
 			'onboarding.notifications.next' => '接下来 Android 会请求你允许通知。',

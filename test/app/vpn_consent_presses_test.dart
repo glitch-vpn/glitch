@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/app/app_container.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/quick_actions.dart';
@@ -28,7 +29,6 @@ import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/data/vpn/vpn_service.dart' show StartCancelled;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/connect_press.dart';
-import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -421,6 +421,36 @@ void main() {
       expect(vpn.connected?.single.name, 'A');
       expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
     });
+
+    for (final MapEntry(key: press, value: start)
+        in <String, Future<void> Function(WidgetTester)>{
+          'Connect': pressConnectOnHome,
+          'the tile': pressTile,
+        }.entries) {
+      testWidgets("$press pressed while a Settings row's question stands is "
+          'dropped, and the grant connects nothing', (tester) async {
+        await pumpApp(tester);
+        readGrant = () async => consents.vpnPermissionGranted;
+        bool? granted;
+        unawaited(
+          askVpnConsentFromSettings(
+            shell(tester),
+            VpnConsentAsker.killSwitchRow,
+          ).then((answer) => granted = answer),
+        );
+        await pumpFrames(tester);
+
+        await start(tester);
+        expect(disclosure, findsOneWidget);
+        await answer(tester, labels.common.kContinue);
+
+        expect(granted, isTrue);
+        expect(consents.vpnConsentsRequested, 1);
+        expect(vpn.elevationAllowed, isEmpty);
+        expect(vpn.connected, isNull);
+        expect(vpn.status.status, VpnStatus.disconnected);
+      });
+    }
 
     testWidgets('a press while the question stands is dropped, and the first '
         'one gets the answer', (tester) async {

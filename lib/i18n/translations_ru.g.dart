@@ -2052,6 +2052,8 @@ class _Translations$onboarding$vpnDisclosure$ru extends Translations$onboarding$
 	@override String get telemetryTitle => 'Без телеметрии';
 	@override String get telemetryDescription => 'Приложение ничего о вас не передаёт. Трафик виден тому, кто управляет сервером.';
 	@override String get next => 'Далее Android попросит разрешить подключение.';
+	@override String get killSwitchLine => '${_root.appName} подключается через службу VPN Android. Kill switch работает только для приложений, которым она разрешена.';
+	@override String get killSwitchNext => 'Далее Android попросит разрешить подключение, затем откроются настройки VPN.';
 }
 
 // Path: onboarding.notifications
@@ -3568,6 +3570,8 @@ extension on TranslationsRu {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Без телеметрии',
 			'onboarding.vpnDisclosure.telemetryDescription' => 'Приложение ничего о вас не передаёт. Трафик виден тому, кто управляет сервером.',
 			'onboarding.vpnDisclosure.next' => 'Далее Android попросит разрешить подключение.',
+			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} подключается через службу VPN Android. Kill switch работает только для приложений, которым она разрешена.',
+			'onboarding.vpnDisclosure.killSwitchNext' => 'Далее Android попросит разрешить подключение, затем откроются настройки VPN.',
 			'onboarding.notifications.title' => 'Уведомления',
 			'onboarding.notifications.line' => 'Состояние подключения, объявления, окончание подписки и обновления приложения.',
 			'onboarding.notifications.next' => 'Далее Android попросит разрешить уведомления.',

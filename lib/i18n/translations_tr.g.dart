@@ -1977,6 +1977,8 @@ class _Translations$onboarding$vpnDisclosure$tr extends Translations$onboarding$
 	@override String get telemetryTitle => 'Telemetri yok';
 	@override String get telemetryDescription => '${_root.appName} hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.';
 	@override String get next => 'Ardından Android bağlantıya izin vermenizi isteyecek.';
+	@override String get killSwitchLine => '${_root.appName}, Android\'in VPN hizmeti üzerinden bağlanır. Kill switch yalnızca bu hizmete izin verilen uygulamalar için çalışır.';
+	@override String get killSwitchNext => 'Ardından Android bağlantıya izin vermenizi isteyecek, sonra VPN ayarları açılacak.';
 }
 
 // Path: onboarding.notifications
@@ -3482,6 +3484,8 @@ extension on TranslationsTr {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Telemetri yok',
 			'onboarding.vpnDisclosure.telemetryDescription' => '${_root.appName} hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.',
 			'onboarding.vpnDisclosure.next' => 'Ardından Android bağlantıya izin vermenizi isteyecek.',
+			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName}, Android\'in VPN hizmeti üzerinden bağlanır. Kill switch yalnızca bu hizmete izin verilen uygulamalar için çalışır.',
+			'onboarding.vpnDisclosure.killSwitchNext' => 'Ardından Android bağlantıya izin vermenizi isteyecek, sonra VPN ayarları açılacak.',
 			'onboarding.notifications.title' => 'Bildirimler',
 			'onboarding.notifications.line' => 'Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.',
 			'onboarding.notifications.next' => 'Ardından Android bildirimlere izin vermenizi isteyecek.',

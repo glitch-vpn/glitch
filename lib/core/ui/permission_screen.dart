@@ -17,13 +17,13 @@ import 'glyph_slot.dart';
 import 'tv_focus.dart';
 import 'tv_screen.dart';
 
-/// K45's screen of its own over Home for a permission asked where it is
-/// needed: the mark, the title and the line centred, what the screen is about
-/// in [body], what Android asks next, and the two ways at the bottom. Continue
-/// is the one consent; Not now, and Back with it, leave without it.
+/// K45's screen of its own for a permission asked where it is needed: the
+/// mark, the title and the line centred, what the screen is about in [body],
+/// what Android asks next, and the two ways at the bottom. Continue is the one
+/// consent; Not now, and Back with it, leave without it.
 ///
 /// The tablet keeps the phone's screen in a column of [tabletColumn], and the
-/// television's is a screen opened from Home with the focus on Continue.
+/// television's is a screen of its own with the focus on Continue.
 class PermissionScreen extends StatelessWidget {
   const PermissionScreen({
     required this.icon,
@@ -259,9 +259,9 @@ class _ColumnPermission extends StatelessWidget {
   }
 }
 
-/// TV129: a screen opened from Home, whose band's way back is Not now. The
-/// line, the body and what comes next stand in the main column, the two ways
-/// under them side by side, and the focus starts on Continue.
+/// TV129: a screen whose band's way back is Not now. The line, the body and
+/// what comes next stand in the main column, the two ways under them side by
+/// side, and the focus starts on Continue.
 class _TvPermission extends StatefulWidget {
   const _TvPermission({required this.screen});
 
@@ -356,7 +356,7 @@ class _TvPermissionState extends State<_TvPermission> {
   }
 }
 
-/// Opens [builder]'s screen over Home: it fades in as a first-run step does,
+/// Opens [builder]'s screen over the current one: it fades in as a first-run step does,
 /// and a television opens it at once, where Back and the remote have no
 /// gesture to follow. Resolves with what the screen popped.
 Future<T?> pushPermissionScreen<T>(
