@@ -881,7 +881,7 @@ void main() {
 
     // Design golden: NS13 goldens/settings_proxy_drawer_simple
     testWidgets('proxy drawer simple ${variant.key}', (tester) async {
-      captureClipboard((_) {});
+      captureSecretClipboard((_) {});
       await pumpSettings(
         tester,
         ShellMode.desktopSimple,
@@ -977,7 +977,7 @@ void main() {
 
     // Design golden: NM49 goldens/settings_proxy_sheet_mobile
     testWidgets('proxy sheet mobile ${variant.key}', (tester) async {
-      captureClipboard((_) {});
+      captureSecretClipboard((_) {});
       await pumpSettings(
         tester,
         ShellMode.mobile,

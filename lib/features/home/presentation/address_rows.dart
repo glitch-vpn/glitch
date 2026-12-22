@@ -3,10 +3,10 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/utils/secret_clipboard.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_field.dart';
@@ -138,8 +138,7 @@ class _StoredAddressRowState extends ConsumerState<StoredAddressRow> {
     if (mounted) setState(() => _revealed = address);
   }
 
-  Future<void> _copy() async =>
-      Clipboard.setData(ClipboardData(text: await _stored()));
+  Future<void> _copy() async => copySecret(await _stored());
 
   @override
   Widget build(BuildContext context) => SubscriptionAddressRow(

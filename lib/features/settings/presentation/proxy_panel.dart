@@ -20,6 +20,7 @@ import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
+import '../../../core/utils/secret_clipboard.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
@@ -438,8 +439,7 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
                 icon: tokens.icons.copy,
                 semanticLabel: context.t.accessibility.copy,
                 confirmsCopy: true,
-                onPressed:
-                    () => Clipboard.setData(ClipboardData(text: _login.text)),
+                onPressed: () => copySecret(_login.text),
               ),
             ],
             control: true,
@@ -470,9 +470,7 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
                 icon: tokens.icons.copy,
                 semanticLabel: context.t.accessibility.copy,
                 confirmsCopy: true,
-                onPressed:
-                    () =>
-                        Clipboard.setData(ClipboardData(text: _password.text)),
+                onPressed: () => copySecret(_password.text),
               ),
             ],
             control: true,

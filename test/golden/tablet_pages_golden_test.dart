@@ -138,7 +138,7 @@ void main() {
     // Design golden: TB19 goldens/tablet_settings_tb19
     testWidgets('tb19 the proxy panel, ${variant.key}', (tester) async {
       await underAndroid(() async {
-        captureClipboard((_) {});
+        captureSecretClipboard((_) {});
         await openProxyPanel(tester);
         await tester.tap(findIconButton(_labels.accessibility.copy).first);
         await pumpFrames(tester);

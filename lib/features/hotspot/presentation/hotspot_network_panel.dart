@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/hotspot_text.dart';
@@ -16,6 +15,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/utils/secret_clipboard.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show HotspotBandChoice;
 import '../../../data/repositories/hotspot_repository.dart'
@@ -240,10 +240,7 @@ class _NetworkBodyState extends State<_NetworkBody> {
                   icon: tokens.icons.copy,
                   semanticLabel: context.t.accessibility.copy,
                   confirmsCopy: true,
-                  onPressed:
-                      () => Clipboard.setData(
-                        ClipboardData(text: draft.passphrase.text),
-                      ),
+                  onPressed: () => copySecret(draft.passphrase.text),
                 ),
               ],
               child: GlitchField(

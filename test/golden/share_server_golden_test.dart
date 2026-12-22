@@ -62,7 +62,7 @@ void main() {
     for (final variant in goldenVariants.entries) {
       for (final shell in shells.entries) {
         testWidgets('$subject ${shell.key} ${variant.key}', (tester) async {
-          captureClipboard((_) {});
+          captureSecretClipboard((_) {});
 
           await pumpPanelHost(
             tester,
